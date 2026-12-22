@@ -93,7 +93,7 @@ int far AI_Set_Battle_Unit_Orders(int player)
 }
 
 /*
- * Carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (Battle_Unit_Attack) its f_43 target
+ * Carries out a unit's f_54 order: moves (AI_Move_Battle_Unit) and/or attacks (Battle_Unit_Attack) its f_43 target
  * while f_07 lasts, retargeting (AI_Set_Battle_Unit_Target) when the target dies, or casts a special.
  */
 void far FUN_889E4(int unit, int x, int y)
@@ -122,22 +122,22 @@ void far FUN_889E4(int unit, int x, int y)
                         }
                     }
                     if (found == 0)
-                        FUN_8A6F6(unit, 8, 12, -666, 8, 12);
+                        AI_Move_Battle_Unit(unit, 8, 12, -666, 8, 12);
                 } else
-                    FUN_8A6F6(unit, 8, 12, -666, 8, 12);
+                    AI_Move_Battle_Unit(unit, 8, 12, -666, 8, 12);
             } else
                 found = 1;
             if (found == 1) {
                 moves = 220;
                 if (battle_units[unit].target_idx == -1 && battle_units[unit].owner == 5 && battle_units[unit].owner == combat_attacker
                     && combat_target_type == 1)
-                    FUN_8A6F6(unit, 0, 0, -1, 0, 0);
+                    AI_Move_Battle_Unit(unit, 0, 0, -1, 0, 0);
                 else {
                     while (battle_units[unit].moves < moves && battle_units[unit].target_idx > -1 && battle_units[unit].moves > 0
                            && battle_units[unit].status == 0) {
                         moves = battle_units[unit].moves;
                         if (battle_units[unit].target_idx >= 0)
-                            FUN_8A6F6(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
+                            AI_Move_Battle_Unit(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
                                       battle_units[unit].target_idx, x, y);
                         if (battle_units[battle_units[unit].target_idx].status != 0)
                             AI_Set_Battle_Unit_Target(unit, 0);
@@ -152,7 +152,7 @@ void far FUN_889E4(int unit, int x, int y)
             if (Battle_Unit_Distance(unit, battle_units[unit].target_idx) != 1) {
                 moves = battle_units[unit].moves;
                 battle_units[unit].moves = 1;
-                FUN_8A6F6(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
+                AI_Move_Battle_Unit(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
                           battle_units[unit].target_idx, x, y);
                 battle_units[unit].moves = moves + battle_units[unit].moves - 1;
             }
@@ -166,7 +166,7 @@ void far FUN_889E4(int unit, int x, int y)
         break;
     case 0x67:
         if (battle_units[unit].target_idx >= 0) {
-            FUN_8A6F6(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
+            AI_Move_Battle_Unit(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
                       battle_units[unit].target_idx, x, y);
             if (battle_units[battle_units[unit].target_idx].status != 0)
                 AI_Set_Battle_Unit_Target(unit, 0);
@@ -180,7 +180,7 @@ void far FUN_889E4(int unit, int x, int y)
                    && battle_units[unit].status == 0) {
                 moves = battle_units[unit].moves;
                 if (battle_units[unit].ranged_attack_type == -1)
-                    FUN_8A6F6(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
+                    AI_Move_Battle_Unit(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
                               battle_units[unit].target_idx, x, y);
                 else
                     Battle_Unit_Attack(unit, battle_units[unit].target_idx, 0, 0);
@@ -222,7 +222,7 @@ void far FUN_889E4(int unit, int x, int y)
                 while (battle_units[unit].moves < moves && battle_units[unit].target_idx > -1 && battle_units[unit].moves > 0) {
                     moves = battle_units[unit].moves;
                     if (battle_units[unit].ranged_attack_type == -1)
-                        FUN_8A6F6(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
+                        AI_Move_Battle_Unit(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
                                   battle_units[unit].target_idx, x, y);
                     else
                         Battle_Unit_Attack(unit, battle_units[unit].target_idx, 0, 0);
@@ -629,14 +629,16 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
 }
 
 /*
- * Moves a unit via FUN_8A90D, first (for player combat_attacker, if the destination is blocked or
- * there is no target) to the nearest reachable square of x 5-8, y 10-13 by Find_Combat_Path path.
+ * Moves a computer battle unit toward combat square (x, y) or battle unit target, attacking it if it
+ * gets there (AI_Move_Battle_Unit_Along_Path). An attacker with no target (-1), or whose target stands where it cannot step
+ * (within the city walls), first goes to the nearest square it can reach in the walls' block. target
+ * -666: no target, but no detour either. (front_x, front_y): the side's front square, see AI_Move_Battle_Unit_Along_Path.
  */
-void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
+void far AI_Move_Battle_Unit(int unit, int x, int y, int target, int front_x, int front_y)
 {
     int try_x;
     int try_y;
-    int best;
+    int best;                   /* path length to the nearest square of the walls' block yet */
     int best_x;
     int best_y;
     int i;
@@ -668,15 +670,18 @@ void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
             }
         }
         if (best < 999)
-            FUN_8A90D(unit, best_x, best_y, -1, best_x, best_y);
+            AI_Move_Battle_Unit_Along_Path(unit, best_x, best_y, -1, best_x, best_y);
     }
-    FUN_8A90D(unit, x, y, target, max_x, max_y);
+    AI_Move_Battle_Unit_Along_Path(unit, x, y, target, front_x, front_y);
 }
 /*
- * Moves a unit step by step along the Find_Combat_Path path while its f_07 lasts, animating each
- * step, attacking (Battle_Unit_Attack) the target if it reaches it; returns 0 if there is no path.
+ * Moves a computer battle unit square by square along its path to combat square (x, y) or battle unit
+ * target while its moves last, shown with sound and animation, and attacks the target when it gets
+ * next to it. It goes no further than the row or column of (max_x, max_y), the side's front square
+ * (Find_Battle_Unit_Destination), but for the step onto its destination; no limit when that is the
+ * destination. Returns 0 if there is no path, else 1.
  */
-int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
+int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int max_x, int max_y)
 {
     int i;
     int dx;
@@ -686,23 +691,23 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
     int last_x;
     int last_y;
     int reached;
-    int first;
-    int ux;
-    int uy;
-    int min_x;
+    int first;                  /* 1 until the first step: it takes one whatever its moves */
+    int unit_x;
+    int unit_y;
+    int min_x;                  /* min_x to max_x, min_y to max_y: the squares it may step on */
     int min_y;
-    int adx;
-    int ady;
-    int animate;
-    int saved;
+    int dist_x;
+    int dist_y;
+    int shown;                  /* 1 unless Invisibility hides it from a side */
+    int move_sound;
     int start;
+    int frame_step;             /* 2 in Auto combat: half the animation frames */
     int step;
-    int n;
 
     if (auto_combat == 1)
-        step = 2;
+        frame_step = 2;
     else
-        step = 1;
+        frame_step = 1;
     Load_Combat_Move_Costs(unit);
     for (i = 0; i < num_battle_units; i++) {
         if (i != target && battle_units[i].status == 0)
@@ -726,48 +731,49 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
     battle_units[unit].facing_y = y;
     g_7082 = 0;
     battle_units[unit].moving = 1;
-    ux = battle_units[unit].x;
-    uy = battle_units[unit].y;
+    unit_x = battle_units[unit].x;
+    unit_y = battle_units[unit].y;
     if (target > -1) {
         x = battle_units[target].x;
         y = battle_units[target].y;
     }
+    /* the front limits the way it mostly goes: down or up, right or left, or both on a diagonal */
     if (max_x == x && max_y == y) {
         min_x = 0;
         max_x = 21;
         min_y = 0;
         max_y = 22;
     } else {
-        adx = abs(ux - x);
-        ady = abs(uy - y);
-        if (adx < ady) {
+        dist_x = abs(unit_x - x);
+        dist_y = abs(unit_y - y);
+        if (dist_x < dist_y) {
             min_x = 0;
             max_x = 21;
-            if (uy < y)
+            if (unit_y < y)
                 min_y = 0;
             else {
                 min_y = max_y;
                 max_y = 22;
             }
         }
-        if (adx > ady) {
+        if (dist_x > dist_y) {
             min_y = 0;
             max_y = 22;
-            if (ux < x)
+            if (unit_x < x)
                 min_x = 0;
             else {
                 min_x = max_x;
                 max_x = 21;
             }
         }
-        if (adx == ady) {
-            if (ux < x)
+        if (dist_x == dist_y) {
+            if (unit_x < x)
                 min_x = 0;
             else {
                 min_x = max_x;
                 max_x = 21;
             }
-            if (uy < y)
+            if (unit_y < y)
                 min_y = 0;
             else {
                 min_y = max_y;
@@ -779,13 +785,15 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
     if (((battle_units[unit].combat_enchantments & 0x8000) || (battle_units[unit].item_enchantments & 0x8000) || (battle_units[unit].abilities & 0x40)
             || (unit_list[battle_units[unit].unit_idx].enchantments & 0x8000))
         && battle_units[unit].owner != 0) {
+        /* shown only when each side owns it or sees invisible units */
         if ((battle_units[unit].owner == combat_attacker || attacker_sees_invisible == 1)
             && (battle_units[unit].owner == combat_defender || defender_sees_invisible == 1))
-            animate = 1;
+            shown = 1;
         else
-            animate = 0;
+            shown = 0;
     } else
-        animate = 1;
+        shown = 1;
+    /* Teleporting or Merging: one jump, to the square before the target or to the destination */
     start = 0;
     if ((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80)) {
         if (target > -1 && combat_path_x[combat_path_length - 1] == battle_units[target].x
@@ -795,15 +803,21 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         } else
             start = combat_path_length - 1;
     }
-    for (n = start; n < combat_path_length
-         && (first == 1 || battle_units[unit].moves - combat_path_costs[combat_path_y[n - 1] * 21 + combat_path_x[n - 1]] > 0); n++) {
-        if ((combat_path_x[n] > max_x || combat_path_x[n] < min_x || combat_path_y[n] > max_y || combat_path_y[n] < min_y)
-            && (combat_path_x[n] != x || combat_path_y[n] != y))
+    /* BUG: when the unit starts next to its target, it attacks at step 0 and tests here again with
+       combat_path_x[-1] and combat_path_y[-1], outside the path: whether it attacks once more turns
+       on the path cost of a stray square, not only on whether it has moves left. */
+    for (step = start; step < combat_path_length
+         && (first == 1 || battle_units[unit].moves - combat_path_costs[combat_path_y[step - 1] * 21 + combat_path_x[step - 1]] > 0); step++) {
+        if ((combat_path_x[step] > max_x || combat_path_x[step] < min_x || combat_path_y[step] > max_y || combat_path_y[step] < min_y)
+            && (combat_path_x[step] != x || combat_path_y[step] != y))
             break;
         first = 0;
-        battle_units[unit].facing_x = combat_path_x[n];
-        battle_units[unit].facing_y = combat_path_y[n];
+        battle_units[unit].facing_x = combat_path_x[step];
+        battle_units[unit].facing_y = combat_path_y[step];
         reached = 0;
+        /* LATENT BUG: with no target (-1 or -666) this reads battle_units[target], memory before the
+           table; were it to hold a live unit's status on a square of the path, the unit would attack
+           a battle unit that does not exist. */
         if (battle_units[unit].facing_x == battle_units[target].x && battle_units[unit].facing_y == battle_units[target].y
             && battle_units[target].status == 0)
             reached = 1;
@@ -812,28 +826,29 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
                 battle_units[unit].moves = -2;
             else
                 Battle_Unit_Attack(unit, target, 0, 0);
-            n--;
+            step--;             /* stays put: attacks again while its moves last */
             continue;
         }
+        /* a defender behind City Walls alone does not step out of their block */
         if (battle_units[unit].owner == combat_defender && ai_wall_flags == 1
-            && (combat_path_x[n] < 5 || combat_path_x[n] > 8 || combat_path_y[n] < 10 || combat_path_y[n] > 13)
+            && (combat_path_x[step] < 5 || combat_path_x[step] > 8 || combat_path_y[step] < 10 || combat_path_y[step] > 13)
             && Battle_Unit_Within_City_Walls(unit) == 1)
             break;
-        if (animate == 1) {
+        if (shown == 1) {
             if (!((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80))) {
                 if (sound_effects == 1) {
                     Play_Music_Or_Sound(silent_sound);
                     Mark_Space(world_data_space);
-                    saved = Load_Battle_Unit_Move_Sound(unit);
+                    move_sound = Load_Battle_Unit_Move_Sound(unit);
                     Undo_Space_To_Mark(world_data_space);
                 } else
-                    saved = -1;
+                    move_sound = -1;
                 battle_units[unit].move_step = 1;
-                if (saved != -1)
-                    Play_Music_Or_Sound(saved);
+                if (move_sound != -1)
+                    Play_Music_Or_Sound(move_sound);
                 if (movement_animations == 1) {
-                    for (i = 0; i < 8; i += step) {
-                        battle_units[unit].move_step = battle_units[unit].move_step + step;
+                    for (i = 0; i < 8; i += frame_step) {
+                        battle_units[unit].move_step = battle_units[unit].move_step + frame_step;
                         Draw_Combat_Screen();
                         Show_Back_Page();
                     }
@@ -845,36 +860,38 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
                 if (sound_effects == 1)
                     Play_Music_Or_Sound(silent_sound);
             } else if (battle_units[unit].movement_flags & 0x10)
-                Move_By_Teleporting(unit, combat_path_x[n], combat_path_y[n]);
+                Move_By_Teleporting(unit, combat_path_x[step], combat_path_y[step]);
             else
-                Move_By_Merging(unit, combat_path_x[n], combat_path_y[n]);
+                Move_By_Merging(unit, combat_path_x[step], combat_path_y[step]);
         }
         battle_units[unit].move_step = 0;
-        battle_units[unit].x = combat_path_x[n];
-        battle_units[unit].y = combat_path_y[n];
+        battle_units[unit].x = combat_path_x[step];
+        battle_units[unit].y = combat_path_y[step];
     }
     battle_units[unit].move_step = 0;
     battle_units[unit].moving = 0;
-    if (n > 1) {
-        prev_x = combat_path_x[n - 2];
-        prev_y = combat_path_y[n - 2];
-        last_x = combat_path_x[n - 1];
-        last_y = combat_path_y[n - 1];
+    /* it faces on along its last step */
+    if (step > 1) {
+        prev_x = combat_path_x[step - 2];
+        prev_y = combat_path_y[step - 2];
+        last_x = combat_path_x[step - 1];
+        last_y = combat_path_y[step - 1];
     } else {
         last_x = x;
         last_y = y;
     }
     dx = last_x - prev_x;
     dy = last_y - prev_y;
-    if (n != 0) {
-        battle_units[unit].x = combat_path_x[n - 1];
-        battle_units[unit].y = combat_path_y[n - 1];
+    if (step != 0) {
+        battle_units[unit].x = combat_path_x[step - 1];
+        battle_units[unit].y = combat_path_y[step - 1];
         battle_units[unit].facing_x = last_x + dx;
         battle_units[unit].facing_y = last_y + dy;
     }
-    battle_units[unit].moves = !((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80))
-        ? battle_units[unit].moves - combat_path_costs[battle_units[unit].y * 21 + battle_units[unit].x]
-        : battle_units[unit].moves - 2;
+    if (!((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80)))
+        battle_units[unit].moves = battle_units[unit].moves - combat_path_costs[battle_units[unit].y * 21 + battle_units[unit].x];
+    else
+        battle_units[unit].moves = battle_units[unit].moves - 2;
     return 1;
 }
 

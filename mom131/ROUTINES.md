@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2042 of 2221 routines are named, 2193 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2044 of 2221 routines are named, 2193 described.
 
 ## Files
 
@@ -106,7 +106,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S80330.C`](#s80330c): 9 routines, 8 named
 - [`S83180.C`](#s83180c): 12 routines, 10 named
 - [`S858B0.C`](#s858b0c): 16 routines, 16 named
-- [`S886A0.C`](#s886a0c): 9 routines, 5 named
+- [`S886A0.C`](#s886a0c): 9 routines, 7 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 15 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
 - [`S90C20.C`](#s90c20c): 13 routines, 13 named
@@ -187,7 +187,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Show_Back_Page(void)`  
   WIZARDS.EXE 0x6DC3, MAGIC.EXE 0x35EE2, ITEMMAKE.EXE 0x8D63; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Palette`](#apply_palette), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Left_To_Right_Wipe_To_Back_Page`](#left_to_right_wipe_to_back_page), [`Zoom_To_Back_Page`](#zoom_to_back_page).  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Disjunction`](#apply_disjunction), [`Apply_Spell_Binding`](#apply_spell_binding) and 99 more.
+  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Disjunction`](#apply_disjunction) and 99 more.
 - <a id="fade_out_4_steps"></a>**`Fade_Out_4_Steps`**: Fades the whole screen to black in four steps of 25%, one tick each.  
   `void far Fade_Out_4_Steps(void)`  
   WIZARDS.EXE 0x6E38, MAGIC.EXE 0x35CB9, ITEMMAKE.EXE 0x8DEE; also in `M303A0.C`, `I060B0.C`  
@@ -469,12 +469,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Mark_Space(register unsigned space)`  
   WIZARDS.EXE 0x7CC2, MAGIC.EXE 0x719E, ITEMMAKE.EXE 0xD18A; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earthquake`](#apply_earthquake) and 53 more.
+  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic) and 53 more.
 - <a id="undo_space_to_mark"></a>**`Undo_Space_To_Mark`**: Frees the blocks allocated from the space since Mark_Space marked it.  
   `void far Undo_Space_To_Mark(register unsigned space)`  
   WIZARDS.EXE 0x7CF0, MAGIC.EXE 0x71CC, ITEMMAKE.EXE 0xD1B8; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earthquake`](#apply_earthquake) and 63 more.
+  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic) and 63 more.
 - <a id="allocate_first_space_block"></a>**`Allocate_First_Space_Block`**: Frees every block of the space and allocates its first, of num_blocks blocks after a header of its own, quitting if the space is corrupted or too small; returns the block's segment.  
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
@@ -3251,7 +3251,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Play_Music_Or_Sound(int entry_seg)`  
   WIZARDS.EXE 0x2467B, MAGIC.EXE 0x22BBD, ITEMMAKE.EXE 0x290D1  
   Calls [`AIL_Format_VOC_File`](#ail_format_voc_file), [`AIL_Install_Timbre`](#ail_install_timbre), [`AIL_Play_VOC_File`](#ail_play_voc_file), [`AIL_Register_Sequence`](#ail_register_sequence), [`AIL_Shutdown`](#ail_shutdown), [`AIL_Start_Digital_Playback`](#ail_start_digital_playback), [`AIL_Start_Sequence`](#ail_start_sequence), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback), [`AIL_Timbre_Request`](#ail_timbre_request), [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`Far_Peek_Word`](#far_peek_word) and 5 more.  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`Draw_Conquest_Scene_Frame`](#draw_conquest_scene_frame), [`Found_Outpost`](#found_outpost), [`FUN_62084`](#fun_62084) and 41 more.
+  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`Draw_Conquest_Scene_Frame`](#draw_conquest_scene_frame), [`Found_Outpost`](#found_outpost) and 41 more.
 - <a id="set_music_volume"></a>**`Set_Music_Volume`**: Sets the loaded music's volume, percent (clamped to 0..100), at once; returns 0 if the sound is not started (the original returns no value otherwise).  
   `int far Set_Music_Volume(int percent)`  
   WIZARDS.EXE 0x249D8, MAGIC.EXE 0x22F1A, ITEMMAKE.EXE 0x2942E  
@@ -5588,7 +5588,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `void far Load_Combat_Move_Costs(int unit)`  
   WIZARDS.EXE 0x6CB64  
   Calls [`Far_Copy`](#far_copy), [`Get_Move_Kind`](#get_move_kind), [`Get_Teleporting_Or_Merging`](#get_teleporting_or_merging).  
-  Called by [`Fill_Combat_Grid`](#fill_combat_grid), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d), [`Move_Battle_Unit`](#move_battle_unit).
+  Called by [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Fill_Combat_Grid`](#fill_combat_grid), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`Move_Battle_Unit`](#move_battle_unit).
 - <a id="move_battle_unit"></a>**`Move_Battle_Unit`**: Moves the battle unit to combat square (x, y) along the cheapest path, square by square with its sound and animation (by Teleporting or Merging in one go), and spends its moves; it then faces on along its last step.  
   `int far Move_Battle_Unit(int unit, int x, int y)`  
   WIZARDS.EXE 0x6CC78  
@@ -6022,7 +6022,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Draw_Combat_Screen(void)`  
   WIZARDS.EXE 0x767A0  
   Calls [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Count_Combat_Effects`](#count_combat_effects), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Reset_Window`](#reset_window) and 5 more.  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Wrack`](#apply_wrack), [`Battle_Unit_Attack`](#battle_unit_attack), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units) and 16 more.
+  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Wrack`](#apply_wrack), [`Battle_Unit_Attack`](#battle_unit_attack), [`Cast_Call_Chaos`](#cast_call_chaos) and 16 more.
 - <a id="draw_active_unit_panel"></a>**`Draw_Active_Unit_Panel`**: Draws the active unit's panel in the combat status bar: its figure centred in a 32x25 box, its Melee, Range and Moves, its hero or unit type name and its damage bar; with no active unit (a Magic Vortex being moved) the vortex and "Move Magic Vortex 1 Space".  
   `void far Draw_Active_Unit_Panel(void)`  
   WIZARDS.EXE 0x76D57  
@@ -6694,10 +6694,10 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   WIZARDS.EXE 0x886A0  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Rate_Combat_Odds`](#rate_combat_odds), [`Roll_Die`](#roll_die).  
   Called by [`FUN_8972C`](#fun_8972c).
-- <a id="fun_889e4"></a>**`FUN_889E4`**: Carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (Battle_Unit_Attack) its f_43 target while f_07 lasts, retargeting (AI_Set_Battle_Unit_Target) when the target dies, or casts a special.  
+- <a id="fun_889e4"></a>**`FUN_889E4`**: Carries out a unit's f_54 order: moves (AI_Move_Battle_Unit) and/or attacks (Battle_Unit_Attack) its f_43 target while f_07 lasts, retargeting (AI_Set_Battle_Unit_Target) when the target dies, or casts a special.  
   `void far FUN_889E4(int unit, int x, int y)`  
   WIZARDS.EXE 0x889E4  
-  Calls [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Attack`](#battle_unit_attack), [`Battle_Unit_Distance`](#battle_unit_distance), [`FUN_81DBE`](#fun_81dbe), [`FUN_831CB`](#fun_831cb), [`FUN_8A6F6`](#fun_8a6f6), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Use_Summon_Demons`](#use_summon_demons).  
+  Calls [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Attack`](#battle_unit_attack), [`Battle_Unit_Distance`](#battle_unit_distance), [`FUN_81DBE`](#fun_81dbe), [`FUN_831CB`](#fun_831cb), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Use_Summon_Demons`](#use_summon_demons).  
   Called by [`FUN_8972C`](#fun_8972c).
 - <a id="sort_battle_units_by_moves"></a>**`Sort_Battle_Units_By_Moves`**: Insertion-sorts count battle unit indices in list by the units' moves left, fewest first.  
   `void far Sort_Battle_Units_By_Moves(int *list, int count)`  
@@ -6723,16 +6723,16 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   WIZARDS.EXE 0x89ED6  
   Calls [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die).  
   Called by [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target).
-- <a id="fun_8a6f6"></a>**`FUN_8A6F6`**: Moves a unit via FUN_8A90D, first (for player combat_attacker, if the destination is blocked or there is no target) to the nearest reachable square of x 5-8, y 10-13 by Find_Combat_Path path.  
-  `void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)`  
+- <a id="ai_move_battle_unit"></a>**`AI_Move_Battle_Unit`**: Moves a computer battle unit toward combat square (x, y) or battle unit target, attacking it if it gets there (AI_Move_Battle_Unit_Along_Path).  
+  `void far AI_Move_Battle_Unit(int unit, int x, int y, int target, int front_x, int front_y)`  
   WIZARDS.EXE 0x8A6F6  
-  Calls [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`Block_Ring_Around_City_Walls`](#block_ring_around_city_walls), [`Find_Combat_Path`](#find_combat_path), [`FUN_8A90D`](#fun_8a90d), [`Load_Combat_Move_Costs`](#load_combat_move_costs).  
+  Calls [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`Block_Ring_Around_City_Walls`](#block_ring_around_city_walls), [`Find_Combat_Path`](#find_combat_path), [`Load_Combat_Move_Costs`](#load_combat_move_costs).  
   Called by [`FUN_889E4`](#fun_889e4).
-- <a id="fun_8a90d"></a>**`FUN_8A90D`**: Moves a unit step by step along the Find_Combat_Path path while its f_07 lasts, animating each step, attacking (Battle_Unit_Attack) the target if it reaches it; returns 0 if there is no path.  
-  `int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)`  
+- <a id="ai_move_battle_unit_along_path"></a>**`AI_Move_Battle_Unit_Along_Path`**: Moves a computer battle unit square by square along its path to combat square (x, y) or battle unit target while its moves last, shown with sound and animation, and attacks the target when it gets next to it.  
+  `int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int max_x, int max_y)`  
   WIZARDS.EXE 0x8A90D  
   Calls [`Battle_Unit_Attack`](#battle_unit_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`Block_Ring_Around_City_Walls`](#block_ring_around_city_walls), [`Draw_Combat_Screen`](#draw_combat_screen), [`Find_Combat_Path`](#find_combat_path), [`Load_Battle_Unit_Move_Sound`](#load_battle_unit_move_sound), [`Load_Combat_Move_Costs`](#load_combat_move_costs), [`Mark_Space`](#mark_space), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting), [`Play_Music_Or_Sound`](#play_music_or_sound) and 2 more.  
-  Called by [`FUN_8A6F6`](#fun_8a6f6).
+  Called by [`AI_Move_Battle_Unit`](#ai_move_battle_unit).
 
 ## S8B3D0.C
 
@@ -7243,7 +7243,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Battle_Unit_Attack(int attacker, int target, int x, int y)`  
   WIZARDS.EXE 0x9AD04  
   Calls [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Draw_Combat_Screen`](#draw_combat_screen), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Attack_Exchange_Damage`](#roll_attack_exchange_damage), [`Roll_Die`](#roll_die), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Alt_Warning`](#show_alt_warning) and 3 more.  
-  Called by [`Battle_Unit_Move_Or_Attack`](#battle_unit_move_or_attack), [`FUN_889E4`](#fun_889e4), [`FUN_8A90D`](#fun_8a90d).
+  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Battle_Unit_Move_Or_Attack`](#battle_unit_move_or_attack), [`FUN_889E4`](#fun_889e4).
 - <a id="battle_unit_distance"></a>**`Battle_Unit_Distance`**: The distance in squares between battle units unit and other: the larger of |dx| and |dy|.  
   `int far Battle_Unit_Distance(int unit, int other)`  
   WIZARDS.EXE 0x9B50C  
@@ -7311,11 +7311,11 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Block_Moves_Through_City_Walls(int unit)`  
   WIZARDS.EXE 0x9E544  
   Calls [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls).  
-  Called by [`Fill_Combat_Grid`](#fill_combat_grid), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d), [`Move_Battle_Unit`](#move_battle_unit).
+  Called by [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Fill_Combat_Grid`](#fill_combat_grid), [`Move_Battle_Unit`](#move_battle_unit).
 - <a id="block_ring_around_city_walls"></a>**`Block_Ring_Around_City_Walls`**: Makes impassable in combat_move_costs the ring of squares round the city walls' block (rows 9 and 14, columns 4 and 9), keeping a unit within them from leaving.  
   `void far Block_Ring_Around_City_Walls(void)`  
   WIZARDS.EXE 0x9E81B  
-  Called by [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d).
+  Called by [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path).
 - <a id="get_combat_terrain"></a>**`Get_Combat_Terrain`**: Returns the combat terrain of map square (x, y) on a plane, as combat_terrain holds it: 6 water, 1 a city in strategic combat, 2 a Sorcery, 3 a Nature, 4 a Chaos node, else 0.  
   `int far Get_Combat_Terrain(int x, int y, int plane, int strategic)`  
   WIZARDS.EXE 0x9E8C0  
@@ -7335,7 +7335,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Load_Battle_Unit_Move_Sound(int unit)`  
   WIZARDS.EXE 0x9EC30  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_8A90D`](#fun_8a90d), [`Get_Battle_Unit_Move_Sound`](#get_battle_unit_move_sound).
+  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Get_Battle_Unit_Move_Sound`](#get_battle_unit_move_sound).
 - <a id="load_battle_unit_attack_sound"></a>**`Load_Battle_Unit_Attack_Sound`**: Loads a battle unit's attack sound into world_data_space and returns it: its unit type's sounds low nibble, 8 SOUNDFX entry 0x6A, else that CMBTSND entry.  
   `int far Load_Battle_Unit_Attack_Sound(int unit)`  
   WIZARDS.EXE 0x9ECB2  
@@ -7363,7 +7363,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_within_city_walls"></a>**`Battle_Unit_Within_City_Walls`**: Returns 1 if a battle unit stands within the city walls' block (columns 5-8, rows 10-13), else 0.  
   `int far Battle_Unit_Within_City_Walls(int unit)`  
   WIZARDS.EXE 0x9EFE3  
-  Called by [`Add_Collateral_Damage`](#add_collateral_damage), [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`FUN_8972C`](#fun_8972c), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d), [`Roll_Attack_Damage`](#roll_attack_damage), [`Target_Hidden_From_Attacker`](#target_hidden_from_attacker).
+  Called by [`Add_Collateral_Damage`](#add_collateral_damage), [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`FUN_8972C`](#fun_8972c), [`Roll_Attack_Damage`](#roll_attack_damage), [`Target_Hidden_From_Attacker`](#target_hidden_from_attacker).
 - <a id="square_has_standing_city_wall"></a>**`Square_Has_Standing_City_Wall`**: Returns 1 if the city walls stand and combat square (x, y) is one of their sections, still standing (the block's ring, not its inner 2x2), else 0.  
   `int far Square_Has_Standing_City_Wall(int x, int y)`  
   WIZARDS.EXE 0x9F046  
@@ -7932,12 +7932,12 @@ Load_Merchant_Screen initializes resources for the HIRE screen. Draw_Merchant_Of
   `void far Move_By_Teleporting(int unit, int x, int y)`  
   WIZARDS.EXE 0xAEDF4  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag) and 4 more.  
-  Called by [`FUN_8A90D`](#fun_8a90d), [`Move_Battle_Unit`](#move_battle_unit).
+  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Move_Battle_Unit`](#move_battle_unit).
 - <a id="move_by_merging"></a>**`Move_By_Merging`**: Moves a battle unit to combat square (x, y) by Merging: with its sound, its figures sink fading into the old square, then rise fading in out of the new; its facing moves along with it.  
   `void far Move_By_Merging(int unit, int x, int y)`  
   WIZARDS.EXE 0xAF07F  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Window`](#reset_window) and 6 more.  
-  Called by [`FUN_8A90D`](#fun_8a90d), [`Move_Battle_Unit`](#move_battle_unit).
+  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Move_Battle_Unit`](#move_battle_unit).
 - <a id="animate_unit_appearing"></a>**`Animate_Unit_Appearing`**: Plays a unit summoned, raised or animated in combat appearing on its combat square (x, y): the summoning animation and sound, the unit rising out of it facing the foe, and the message that caster (a battle unit or 20 + the wizard) cast spell (0: summoned a demon).  
   `void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)`  
   WIZARDS.EXE 0xAF380  
@@ -9387,7 +9387,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="find_combat_path"></a>**`Find_Combat_Path`**: Finds the cheapest combat path, diagonal steps costing 1 more, into combat_path_x/combat_path_y and combat_path_length (0 if there is none); returns 0 only when the destination is impassable.  
   `int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)`  
   WIZARDS.EXE 0xDBC80  
-  Called by [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d), [`Move_Battle_Unit`](#move_battle_unit).
+  Called by [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`Move_Battle_Unit`](#move_battle_unit).
 - <a id="mark_combat_reach"></a>**`Mark_Combat_Reach`**: Marks in combat_path_from_cells (1, else 0) the squares a unit at (from_x, from_y) with moves left can move into: those it reaches with less than moves spent before entering them.  
   `void far Mark_Combat_Reach(int from_x, int from_y, int moves)`  
   WIZARDS.EXE 0xDC12F  

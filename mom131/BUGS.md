@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (131)
+## Bugs (132)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -37,6 +37,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Select_Combat_Spell_Target`](ROUTINES.md#select_combat_spell_target) in `S858B0.C`: a Dispel Magic aimed at a vortex with no unit on its square returns the square's -1 or -2, not 99, and the spell then recalculates the stats of a battle unit before the table's start, overwriting the data there
 - [`AI_Set_Battle_Unit_Target`](ROUTINES.md#ai_set_battle_unit_target) in `S886A0.C`: target is -1 when the unit found no enemy to fight (as a hero shunning stronger ones does), and an ally's target_idx may be -1, or 99 after Summon Demons: these read outside battle_units, so whether the unit joins an ally's target (even -1) is left to chance; the check above has target > -1 && target < 36
 - [`AI_Pick_Battle_Unit_Target`](ROUTINES.md#ai_pick_battle_unit_target) in `S886A0.C`: FUN_889E4 carries out no order 0x6A, so a computer unit with Healing Spell (as Priests have) spends it here, heals no one and does nothing else this turn
+- [`AI_Move_Battle_Unit_Along_Path`](ROUTINES.md#ai_move_battle_unit_along_path) in `S886A0.C`: when the unit starts next to its target, it attacks at step 0 and tests here again with combat_path_x[-1] and combat_path_y[-1], outside the path: whether it attacks once more turns on the path cost of a stray square, not only on whether it has moves left.
 - [`Choose_Spell_Charges`](ROUTINES.md#choose_spell_charges) in `S8B3D0.C`: List_Known_Embeddable_Spells clears only the first 92 of the list's 120 entries, so on a fourth page (more than 84 spells known) a blank row may pick a stale spell
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: the right-hand page always exists, so this is always true: turning forward onto the last two pages shows the next-page corner until the turn ends
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: compares sections even when the book is ordered by realm (spell_book_ordering 0), so the title of a right-hand page starting a realm is missing while the leaf turns if its first spell is of the same section as the page before's
@@ -136,7 +137,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (44)
+## Latent bugs (45)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -159,6 +160,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Show_Hero_Level_Up`](ROUTINES.md#show_hero_level_up) in `S78920.C`: ends without a return value, so a hero that levels returns whatever AX holds; the one caller, FUN_BF11F, ignores it
 - [`Select_Combat_Spell_Target`](ROUTINES.md#select_combat_spell_target) in `S858B0.C`: Disrupt returns unit unset, on a first click a leftover stack value; the cast uses only the square, but a leftover 999 would drop it unseen
 - [`Roll_Spell_Damage`](ROUTINES.md#roll_spell_damage) in `S858B0.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last calculation left
+- [`AI_Move_Battle_Unit_Along_Path`](ROUTINES.md#ai_move_battle_unit_along_path) in `S886A0.C`: with no target (-1 or -666) this reads battle_units[target], memory before the table; were it to hold a live unit's status on a square of the path, the unit would attack a battle unit that does not exist.
 - [`Show_Learned_Spell`](ROUTINES.md#show_learned_spell) in `S932C0.C`: the realm should be (spell - 1) / 40; for the first spell of a realm this would make the first spell of the realm before it learnable instead. The callers have already marked the spell known, so it is always found and this never runs.
 - [`Replace_Known_Research_Spell`](ROUTINES.md#replace_known_research_spell) in `S932C0.C`: with no spell being researched (0) this reads spell_status[0][-1], the high byte of researching_spell itself; that is then 0, never 2, so nothing goes wrong
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: returns no value here and at the returns above but the first; no caller reads it, but one that did would get whatever the last calculation left
