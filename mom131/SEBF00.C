@@ -63,7 +63,7 @@ void far FUN_EBF00(void)
     selected_saved_game = -1;
     done = 0;
     Set_Redraw_Routine(Draw_Load_Save_Screen, 1);
-    FUN_EC64B();
+    Set_Load_Save_Screen_Help();
     while (done == 0) {
         input = FUN_1FC38();
         Mark_Time();
@@ -172,10 +172,13 @@ void far Draw_Load_Save_Screen(void)
     Draw_String_Centered(0xa0, 0xc1, "Copyright  Simtex Software, 1995   V1.31");
 }
 
-/* Loads help entry 27 of hlpentry.lbx into help_regions and shows it. */
-void far FUN_EC64B(void)
+/* Sets the in-game load/save screen's help: its 6 regions from HLPENTRY.LBX entry 27. */
+void far Set_Load_Save_Screen_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 27, (char *)help_regions, 0, 6, 10);
+    /* BUG: passes the entry number, 27, as the region count instead of 6: the 21 records after
+       the screen's own are left over from an earlier screen's help, so right-clicking where one
+       of those lay shows that screen's help text on the load/save screen. */
     Set_Help_Regions(help_regions, 27);
 }
 

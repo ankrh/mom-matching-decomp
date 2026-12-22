@@ -508,7 +508,7 @@ void far Set_Settings_Screen_Help(void);
 void far Load_Settings_File(void);
 void far Draw_Load_Save_Screen(void);
 void far FUN_EBF00(void);
-void far FUN_EC64B(void);
+void far Set_Load_Save_Screen_Help(void);
 void far FUN_EC67E(void);
 int far Get_Pressed_Control(void);
 void far AI_Trim_Neutral_Garrisons(void);

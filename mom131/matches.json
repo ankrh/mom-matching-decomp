@@ -370,7 +370,7 @@
       "AI_Order_Build_Road", "AI_Order_Wait", "AI_Order_Meld", "AI_Order_Purify", "Other_Unit_Nearby", "Other_Unit_Nearby_On_Landmass", "AI_Find_Crossing_Tower",
       "AI_Send_Settlers_To_New_Landmass", "AI_Add_Pickup_Point", "AI_Tower_Worth_Crossing", "FUN_EAD51"],
     "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "Map_VGA_File_Pages"],
-    "SEBF00.C": ["FUN_EBF00", "Draw_Load_Save_Screen", "FUN_EC64B", "FUN_EC67E"],
+    "SEBF00.C": ["FUN_EBF00", "Draw_Load_Save_Screen", "Set_Load_Save_Screen_Help", "FUN_EC67E"],
     "SEC810.C": ["Remove_Corruption", "Square_Is_Node", "Square_Food_In_Quarters", "Square_Production_Bonus", "Square_Gold_Bonus", "Road_Gold_Bonus",
       "Square_Is_River", "Square_Terrain_Special_Gold", "Square_Silver_Ore_Gold", "Square_Gold_Ore_Gold", "Square_Gems_Gold", "Square_Terrain_Special_Power", "Square_Mithril_Ore_Power",
       "Square_Adamantium_Ore_Power", "Square_Quork_Crystals_Power", "Square_Crysx_Crystals_Power", "Square_Has_Mithril_Ore", "Square_Has_Adamantium_Ore", "Square_Unit_Cost_Reduction", "City_Weapon_Quality",

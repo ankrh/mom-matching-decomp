@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1671 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1672 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -152,7 +152,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SE3F00.C`](#se3f00c): 5 routines, 0 named
 - [`SE51D0.C`](#se51d0c): 38 routines, 32 named
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
-- [`SEBF00.C`](#sebf00c): 4 routines, 1 named
+- [`SEBF00.C`](#sebf00c): 4 routines, 2 named
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
 - [`SEDF90.C`](#sedf90c): 38 routines, 35 named
 - [`SF2710.C`](#sf2710c): 6 routines, 2 named
@@ -2577,7 +2577,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (FUN_1A15E).  
   `void far Set_Help_Regions(struct Help_Region *regions, int count)`  
   WIZARDS.EXE 0x1A130, MAGIC.EXE 0x18672, ITEMMAKE.EXE 0x1EB87; also in `I1DB90.C`  
-  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`FUN_799B0`](#fun_799b0), [`FUN_83F12`](#fun_83f12), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_EC64B`](#fun_ec64b), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M066EE`](#fun_m066ee) and 34 more.
+  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`FUN_799B0`](#fun_799b0), [`FUN_83F12`](#fun_83f12), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M066EE`](#fun_m066ee), [`FUN_M32550`](#fun_m32550) and 34 more.
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
@@ -9895,8 +9895,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   WIZARDS.EXE 0xEC474  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_EBF00`](#fun_ebf00).
-- <a id="fun_ec64b"></a>**`FUN_EC64B`**: Loads help entry 27 of hlpentry.lbx into help_regions and shows it.  
-  `void far FUN_EC64B(void)`  
+- <a id="set_load_save_screen_help"></a>**`Set_Load_Save_Screen_Help`**: Sets the in-game load/save screen's help: its 6 regions from HLPENTRY.LBX entry 27.  
+  `void far Set_Load_Save_Screen_Help(void)`  
   WIZARDS.EXE 0xEC64B  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_EBF00`](#fun_ebf00).
