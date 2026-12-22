@@ -112,7 +112,7 @@ void far FUN_6395A(void)
         Set_Text_Shadow_Color(0);
         Set_Text_Background_Color(187);
         Set_Font_Line_Spacing(1);
-        FUN_682D9(cur_message, diplomacy_wizard);
+        Build_Diplomacy_Message(cur_message, diplomacy_wizard);
         Draw_Wrapped_Text(38, 140, 245, message_text, 0);
         break;
     }
@@ -373,7 +373,7 @@ void far FUN_6423A(int msg, int result)
     Set_Redraw_Routine(Draw_Diplomacy_Reply_Screen, 3);
     Set_Input_Delay(1);
     message_variant = -1;
-    FUN_682D9(cur_message, diplomacy_wizard);
+    Build_Diplomacy_Message(cur_message, diplomacy_wizard);
     done = 0;
     Clear_Controls();
     handle = Add_Click_Area(0, 0, 319, 199, "", -1);

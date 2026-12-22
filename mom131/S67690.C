@@ -242,7 +242,7 @@ int far FUN_67DB6(void)
     int i;
     int height;
 
-    FUN_682D9(cur_message, diplomacy_wizard);
+    Build_Diplomacy_Message(cur_message, diplomacy_wizard);
     cancel = -1000;
     for (i = 0; i < 7; i++)
         strcpy(menu_options[i], "[ ");
@@ -271,7 +271,7 @@ int far FUN_67DB6(void)
         strcat(menu_options[cancel], "Forget It");
         menu_options[cancel + 1][0] = 0;
         def = cancel;
-        FUN_682D9(cur_message, diplomacy_wizard);
+        Build_Diplomacy_Message(cur_message, diplomacy_wizard);
         break;
     }
     Set_Redraw_Routine(Draw_Diplomacy_Proposal_Screen, 3);
@@ -366,52 +366,161 @@ void far Draw_Diplomacy_Proposal_Screen(void)
 }
 
 /*
- * Loads a diplomacy message, expands its substitution codes using the selected player's data, and
- * caches the result.
+ * Puts diplomacy message `message` from wizard `player` into message_text. When message_variant is
+ * -1, picks a variant of it from DIPLOMSG, fills in its codes (128 and up: names of wizards, cities,
+ * spells, units and treaties, gold, the year), caches it, plays its music and sets the portrait's
+ * mood; else copies the cache.
  */
-void far FUN_682D9(int message, int player)
+void far Build_Diplomacy_Message(int message, int player)
 {
-    int i, unused, entry;
+    int i;
+    int unused;    /* set but never read; the bytes need it */
+    int entry;     /* a copy of message, which the bytes need */
     char buf[30];
     register int pos = 0;
+
     unused = 0;
     entry = message;
     if (message_variant == -1) {
+        /* message_music, message_mood and num_message_variants, from the message's 6-byte header */
         Load_LBX_Records_To_Buffer("DIPLOMSG", 0, (char *)&message_music, message, 1, 6);
-        if (num_players == 2) message_variant = Roll_Die(num_message_variants) - 2;
-        else message_variant = Roll_Die(num_message_variants) - 1;
-        if (message_variant < 0) message_variant = 0;
+        if (num_players == 2)
+            message_variant = Roll_Die(num_message_variants) - 2;
+        else
+            message_variant = Roll_Die(num_message_variants) - 1;
+        if (message_variant < 0)
+            message_variant = 0;
         Load_LBX_Records_To_Buffer("DIPLOMSG", 1, message_cache, message_variant + entry * 15, 1, 200);
         for (i = 0; i < 200 && message_cache[i] != 0; i++) {
             message_text[pos] = message_cache[i];
             switch ((unsigned char)message_text[pos]) {
-            case 128: message_text[pos] = 0; strcat(message_text, wizard_records[0].name); pos = strlen(message_text); break;
-            case 129: message_text[pos] = 0; strcat(message_text, wizard_records[player].name); pos = strlen(message_text); break;
-            case 130: message_text[pos] = 0; strcat(message_text, wizard_records[wizard_records[0].diplomacy_subject[player]].name); pos = strlen(message_text); break;
-            case 131: Far_String_Copy(message_text + pos, 0, &city_list[wizard_records[0].diplomacy_city[player]]); pos = strlen(message_text); break;
-            case 132: strcpy(message_text + pos, city_size_names[city_list[wizard_records[0].diplomacy_city[player]].size]); pos = strlen(message_text); break;
-            case 133: message_text[pos] = 0; strcat(message_text, wizard_records[wizard_records[0].war_request_target[player]].name); pos = strlen(message_text); break;
-            case 135: message_text[pos] = 0; strcat(message_text, wizard_records[wizard_records[0].f_194[player]].name); pos = strlen(message_text); break;
-            case 136: message_text[pos] = 0; itoa(wizard_records[0].f_23C[player], buf, 10); strcat(message_text, buf); pos = strlen(message_text); break;
-            case 137: message_text[pos] = 0; Far_String_Copy(buf, 0, &spell_data[wizard_records[0].exchange_spell_wanted[player]]); strcat(message_text, buf); pos = strlen(message_text); break;
-            case 138: message_text[pos] = 0; itoa(wizard_records[0].f_23C[player], buf, 10); strcat(message_text, buf); strcat(message_text, " gold"); pos = strlen(message_text); break;
-            case 139: message_text[pos] = 0; if (wizard_records[0].broken_treaty[player] == 2) strcat(message_text, "Alliance"); else if (wizard_records[0].broken_treaty[player] == 1) strcat(message_text, "Wizard Pact"); else strcat(message_text, "treaty"); pos = strlen(message_text); break;
-            case 140: message_text[pos] = 0; Far_String_Copy(buf, 0, &spell_data[wizard_records[0].diplomacy_subject[player]]); strcat(message_text, buf); pos = strlen(message_text); break;
-            case 141: message_text[pos] = 0; strcat(message_text, unit_types[wizard_records[0].diplomacy_subject[player]].name); pos = strlen(message_text); break;
-            case 142: message_text[pos] = 0; strcat(message_text, Indefinite_Article((int)unit_types[wizard_records[0].diplomacy_subject[player]].name)); pos = strlen(message_text); break;
-            case 143: message_text[pos] = 0; if (wizard_records[0].treaty[player] == 2) strcat(message_text, "Alliance"); else if (wizard_records[0].treaty[player] == 1) strcat(message_text, "Wizard Pact"); else strcat(message_text, "treaty"); pos = strlen(message_text); break;
-            case 144: message_text[pos] = 0; itoa(game_turn / 12 + 1400, buf, 10); strcat(message_text, buf); pos = strlen(message_text); break;
-            case 145: message_text[pos] = 0; Far_String_Copy(buf, 0, &spell_data[reply_spell]); strcat(message_text, buf); pos = strlen(message_text); break;
-            case 146: message_text[pos] = 0; strcat(message_text, wizard_records[war_target].name); pos = strlen(message_text); break;
-            case 147: message_text[pos] = 0; strcat(message_text, wizard_records[requested_target].name); pos = strlen(message_text); break;
-            case 148: message_text[pos] = 0; itoa(reply_gold, buf, 10); strcat(message_text, buf); pos = strlen(message_text); break;
-            default: pos++; break;
+            case 128:     /* the human player's name */
+                message_text[pos] = 0;
+                strcat(message_text, wizard_records[0].name);
+                pos = strlen(message_text);
+                break;
+            case 129:     /* the speaking wizard's name */
+                message_text[pos] = 0;
+                strcat(message_text, wizard_records[player].name);
+                pos = strlen(message_text);
+                break;
+            case 130:
+                message_text[pos] = 0;
+                strcat(message_text, wizard_records[wizard_records[0].diplomacy_subject[player]].name);
+                pos = strlen(message_text);
+                break;
+            case 131:     /* the city's name */
+                Far_String_Copy(message_text + pos, 0, &city_list[wizard_records[0].diplomacy_city[player]]);
+                pos = strlen(message_text);
+                break;
+            case 132:
+                strcpy(message_text + pos, city_size_names[city_list[wizard_records[0].diplomacy_city[player]].size]);
+                pos = strlen(message_text);
+                break;
+            case 133:
+                message_text[pos] = 0;
+                strcat(message_text, wizard_records[wizard_records[0].war_request_target[player]].name);
+                pos = strlen(message_text);
+                break;
+            case 135:
+                message_text[pos] = 0;
+                strcat(message_text, wizard_records[wizard_records[0].f_194[player]].name);
+                pos = strlen(message_text);
+                break;
+            case 136:
+                message_text[pos] = 0;
+                itoa(wizard_records[0].f_23C[player], buf, 10);
+                strcat(message_text, buf);
+                pos = strlen(message_text);
+                break;
+            case 137:
+                message_text[pos] = 0;
+                Far_String_Copy(buf, 0, &spell_data[wizard_records[0].exchange_spell_wanted[player]]);
+                strcat(message_text, buf);
+                pos = strlen(message_text);
+                break;
+            case 138:
+                message_text[pos] = 0;
+                itoa(wizard_records[0].f_23C[player], buf, 10);
+                strcat(message_text, buf);
+                strcat(message_text, " gold");
+                pos = strlen(message_text);
+                break;
+            case 139:
+                message_text[pos] = 0;
+                if (wizard_records[0].broken_treaty[player] == 2)
+                    strcat(message_text, "Alliance");
+                else if (wizard_records[0].broken_treaty[player] == 1)
+                    strcat(message_text, "Wizard Pact");
+                else
+                    strcat(message_text, "treaty");
+                pos = strlen(message_text);
+                break;
+            case 140:
+                message_text[pos] = 0;
+                Far_String_Copy(buf, 0, &spell_data[wizard_records[0].diplomacy_subject[player]]);
+                strcat(message_text, buf);
+                pos = strlen(message_text);
+                break;
+            case 141:
+                message_text[pos] = 0;
+                strcat(message_text, unit_types[wizard_records[0].diplomacy_subject[player]].name);
+                pos = strlen(message_text);
+                break;
+            case 142:
+                message_text[pos] = 0;
+                strcat(message_text, Indefinite_Article((int)unit_types[wizard_records[0].diplomacy_subject[player]].name));
+                pos = strlen(message_text);
+                break;
+            case 143:
+                message_text[pos] = 0;
+                if (wizard_records[0].treaty[player] == 2)
+                    strcat(message_text, "Alliance");
+                else if (wizard_records[0].treaty[player] == 1)
+                    strcat(message_text, "Wizard Pact");
+                else
+                    strcat(message_text, "treaty");
+                pos = strlen(message_text);
+                break;
+            case 144:     /* the year */
+                message_text[pos] = 0;
+                itoa(game_turn / 12 + 1400, buf, 10);
+                strcat(message_text, buf);
+                pos = strlen(message_text);
+                break;
+            case 145:
+                message_text[pos] = 0;
+                Far_String_Copy(buf, 0, &spell_data[reply_spell]);
+                strcat(message_text, buf);
+                pos = strlen(message_text);
+                break;
+            case 146:
+                message_text[pos] = 0;
+                strcat(message_text, wizard_records[war_target].name);
+                pos = strlen(message_text);
+                break;
+            case 147:
+                message_text[pos] = 0;
+                strcat(message_text, wizard_records[requested_target].name);
+                pos = strlen(message_text);
+                break;
+            case 148:
+                message_text[pos] = 0;
+                itoa(reply_gold, buf, 10);
+                strcat(message_text, buf);
+                pos = strlen(message_text);
+                break;
+            default:
+                pos++;
+                break;
             }
         }
         message_text[pos] = 0;
         strcpy(message_cache, message_text);
         Play_Diplomacy_Music(message_music);
         portrait_mood = message_mood;
-    } else strcpy(message_text, message_cache);
+    } else {
+        strcpy(message_text, message_cache);
+    }
 }
 
