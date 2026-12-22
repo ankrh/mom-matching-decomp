@@ -409,7 +409,7 @@ void far FUN_5B593(int, int, int);
 void far Draw_Outpost_Screen(void);
 void far Allocate_Outpost_Screen_Buffers(void);
 void far Get_Outpost_Unit_Box(int, int *, int *, int *, int *);
-void far FUN_5BCC9();
+void far Name_New_Outpost();
 void far Draw_New_Outpost_Dialog(void);
 int far City_Site_Problem(int, int, int);
 void far Awareness_Reveal_Cities(int);

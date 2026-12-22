@@ -27,7 +27,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
                     Play_Music_Or_Sound(music);
                 }
                 FUN_5B593(1, -1, -1);
-                FUN_5BCC9(cur_city, owner);
+                Name_New_Outpost(cur_city, owner);
                 FUN_45064();
                 Explore_Scouting_Range(x, y, plane, 2);
             } else {
@@ -263,32 +263,30 @@ void far Get_Outpost_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)
     *y2 = *y1 + 15;
 }
 
-/*
- * Lets the player type a name for record idx of city_list, keeping the old name if the new one is
- * empty.
- */
-void far FUN_5BCC9(int idx)
+/* Lets the human player name a newly founded outpost, city, in the New Outpost dialog: offers a name
+   picked for its race, kept if the player clears it. FUN_5B320 also passes the owner, unused here. */
+void far Name_New_Outpost(int city)
 {
-    int result, x, y;
+    int result, x, y;  /* result: Edit_Text's -1 for Esc, unused (Esc keeps the typed name too) */
     char name[16];
-    char old[16];
-    char colors[14];
+    char picked_name[16];
+    char cursor_colors[14];
 
     screen_transition = 0;
-    colors[0] = 'a';
-    colors[1] = 'a';
-    colors[2] = 'b';
-    colors[3] = 'b';
-    colors[4] = 'c';
-    colors[5] = 'c';
-    colors[6] = 'd';
-    colors[7] = 'd';
-    colors[8] = 'e';
-    colors[9] = 'e';
-    colors[10] = 'f';
-    colors[11] = 'f';
-    colors[12] = 'g';
-    colors[13] = 'g';
+    cursor_colors[0] = 'a';
+    cursor_colors[1] = 'a';
+    cursor_colors[2] = 'b';
+    cursor_colors[3] = 'b';
+    cursor_colors[4] = 'c';
+    cursor_colors[5] = 'c';
+    cursor_colors[6] = 'd';
+    cursor_colors[7] = 'd';
+    cursor_colors[8] = 'e';
+    cursor_colors[9] = 'e';
+    cursor_colors[10] = 'f';
+    cursor_colors[11] = 'f';
+    cursor_colors[12] = 'g';
+    cursor_colors[13] = 'g';
     x = 85;
     y = 100;
     Clear_Controls();
@@ -296,21 +294,20 @@ void far FUN_5BCC9(int idx)
     Copy_Shown_Page_To_Back_Page();
     Show_Back_Page();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    Pick_City_Name(city_list[idx].race, &city_list[idx]);
-    Far_String_Copy(name, 0, &city_list[idx]);
-    strcpy(old, name);
+    Pick_City_Name(city_list[city].race, &city_list[city]);
+    Far_String_Copy(name, 0, &city_list[city]);
+    strcpy(picked_name, name);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_New_Outpost_Dialog, 1);
     Clear_Controls();
     Set_Font(4, 4, 3, 3);
     Set_Font_Space_Width(1);
     Set_Text_Background_Color(0x67);
-    result = Edit_Text(x + 16, y + 21, 0x4b, name, 12, 0, 0, 0, colors, -1);
+    result = Edit_Text(x + 16, y + 21, 75, name, 12, 0, 0, 0, cursor_colors, -1);
     Trim_String(name);
-    if (strlen(name) < 1) {
-        strcpy(name, old);
-    }
-    Far_String_Copy(&city_list[idx], name, 0);
+    if (strlen(name) < 1)
+        strcpy(name, picked_name);
+    Far_String_Copy(&city_list[city], name, 0);
     Disable_Redraw_Routine();
     Clear_Controls();
 }

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1740 of 2221 routines are named, 2118 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1741 of 2221 routines are named, 2118 described.
 
 ## Files
 
@@ -69,7 +69,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S56D20.C`](#s56d20c): 3 routines, 0 named
 - [`S578B0.C`](#s578b0c): 12 routines, 7 named
 - [`S59350.C`](#s59350c): 11 routines, 4 named
-- [`S5B320.C`](#s5b320c): 9 routines, 6 named
+- [`S5B320.C`](#s5b320c): 9 routines, 7 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
 - [`S5EC80.C`](#s5ec80c): 3 routines, 1 named
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 1 named
@@ -1273,7 +1273,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
 - <a id="trim_string"></a>**`Trim_String`**: Trims the string str (near, DS) in place: moves it left past its leading spaces and cuts off its trailing space (the last character, if a space).  
   `void far Trim_String(char *str)`  
   WIZARDS.EXE 0xD89A, MAGIC.EXE 0xCD76, ITEMMAKE.EXE 0x12BC4  
-  Called by [`FUN_5BCC9`](#fun_5bcc9), [`FUN_M31F20`](#fun_m31f20), [`Name_Starting_City`](#name_starting_city).
+  Called by [`FUN_M31F20`](#fun_m31f20), [`Name_New_Outpost`](#name_new_outpost), [`Name_Starting_City`](#name_starting_city).
 - <a id="draw_string_to_bitmap"></a>**`Draw_String_To_Bitmap`**: Draw_String into a bitmap: draws text (near, DS) at (x, y) in the current font with its style, not justified (Draw_Styled_String_To_Bitmap), into the bitmap at segment bitmap_seg.  
   `void far Draw_String_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD8F9, MAGIC.EXE 0xCDD5, ITEMMAKE.EXE 0x12C23  
@@ -2337,7 +2337,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_mouse_regions"></a>**`Set_Mouse_Regions`**: Sets the screen's cursor regions: count records at regions (mouse_region_count, cur_mouse_regions), each a shape, a hotspot and a rectangle; region 0 is the default.  
   `void far Set_Mouse_Regions(int count, struct Mouse_Region *regions)`  
   WIZARDS.EXE 0x181FC, MAGIC.EXE 0x1673E, ITEMMAKE.EXE 0x1CD24  
-  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_578B0`](#fun_578b0), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B593`](#fun_5b593), [`FUN_5BCC9`](#fun_5bcc9) and 44 more.
+  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_578B0`](#fun_578b0), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B593`](#fun_5b593), [`FUN_5EC80`](#fun_5ec80) and 44 more.
 - <a id="set_cursor_for_point"></a>**`Set_Cursor_For_Point`**: Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges included), or of region 0.  
   `void far Set_Cursor_For_Point(unsigned x, unsigned y)`  
   WIZARDS.EXE 0x18240, MAGIC.EXE 0x16782, ITEMMAKE.EXE 0x1CD68  
@@ -2663,7 +2663,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Edit_Text(int x, int y, int width, char *text, int max_len, int background, int right_align,`  
   WIZARDS.EXE 0x1C841, MAGIC.EXE 0x1AD83, ITEMMAKE.EXE 0x21297; also in `I1DB90.C`  
   Calls [`Add_Text_Entry`](#add_text_entry), [`Clear_Controls`](#clear_controls), [`Draw_Text_Entry`](#draw_text_entry), [`Get_Font_Height`](#get_font_height), [`Get_String_Width`](#get_string_width), [`Key_Waiting`](#key_waiting), [`Mouse_Buttons`](#mouse_buttons), [`Read_Game_Key`](#read_game_key), [`Set_Input_Delay`](#set_input_delay), [`Take_Click`](#take_click), [`Take_Click_Point`](#take_click_point).  
-  Called by [`FUN_5BCC9`](#fun_5bcc9), [`FUN_A2144`](#fun_a2144), [`FUN_M31F20`](#fun_m31f20), [`Name_Starting_City`](#name_starting_city).
+  Called by [`FUN_A2144`](#fun_a2144), [`FUN_M31F20`](#fun_m31f20), [`Name_New_Outpost`](#name_new_outpost), [`Name_Starting_City`](#name_starting_city).
 - <a id="draw_text_entry"></a>**`Draw_Text_Entry`**: Draws a frame of the screen with text entry control `control` showing `text`: its background colour (f_1A, 0 none), the cursor at text_entry_cursor in the style f_1E and colours f_22, and the text.  
   `void far Draw_Text_Entry(int control, char *text)`  
   WIZARDS.EXE 0x1CC21, MAGIC.EXE 0x1B163, ITEMMAKE.EXE 0x21677; also in `I1DB90.C`  
@@ -4997,7 +4997,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b320"></a>**`FUN_5B320`**: int outpost_units[10]; unit_list indices  
   `int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)`  
   WIZARDS.EXE 0x5B320  
-  Calls [`Add_City`](#add_city), [`Build_Road`](#build_road), [`City_Site_Problem`](#city_site_problem), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_Set_Bit`](#far_set_bit), [`FUN_45064`](#fun_45064), [`FUN_5B593`](#fun_5b593), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 6 more.  
+  Calls [`Add_City`](#add_city), [`Build_Road`](#build_road), [`City_Site_Problem`](#city_site_problem), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_Set_Bit`](#far_set_bit), [`FUN_45064`](#fun_45064), [`FUN_5B593`](#fun_5b593), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Name_New_Outpost`](#name_new_outpost) and 6 more.  
   Called by [`FUN_77BCA`](#fun_77bca).
 - <a id="fun_5b593"></a>**`FUN_5B593`**: Runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.  
   `void far FUN_5B593(int p1, int p2, int p3)`  
@@ -5018,8 +5018,8 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   `void far Get_Outpost_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x5BC64  
   Called by [`Draw_Outpost_Screen`](#draw_outpost_screen), [`FUN_5B593`](#fun_5b593).
-- <a id="fun_5bcc9"></a>**`FUN_5BCC9`**: Lets the player type a name for record idx of city_list, keeping the old name if the new one is empty.  
-  `void far FUN_5BCC9(int idx)`  
+- <a id="name_new_outpost"></a>**`Name_New_Outpost`**: Lets the human player name a newly founded outpost, city, in the New Outpost dialog: offers a name picked for its race, kept if the player clears it.  
+  `void far Name_New_Outpost(int city)`  
   WIZARDS.EXE 0x5BCC9  
   Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_New_Outpost_Dialog`](#draw_new_outpost_dialog), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`Pick_City_Name`](#pick_city_name), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Redraw_Routine`](#set_redraw_routine) and 3 more.  
   Called by [`FUN_5B320`](#fun_5b320).
@@ -5027,7 +5027,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   `void far Draw_New_Outpost_Dialog(void)`  
   WIZARDS.EXE 0x5BE73  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Set_Font`](#set_font).  
-  Called by [`FUN_5BCC9`](#fun_5bcc9).
+  Called by [`Name_New_Outpost`](#name_new_outpost).
 - <a id="city_site_problem"></a>**`City_Site_Problem`**: Whether a city may be built on square x, y of a plane: 0 if so, else why not, as the Surveyor says it: 1 water, 2 a lair, 3 a tower (on either plane), 4 a node, 5 within 3 squares of another city.  
   `int far City_Site_Problem(int x, int y, int plane)`  
   WIZARDS.EXE 0x5BEBE  
@@ -8674,7 +8674,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Pick_City_Name(int race, char far *city_name)`  
   WIZARDS.EXE 0xC5229, MAGIC.EXE 0x3E8A3; also in `M364B0.C`  
   Calls [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_5B320`](#fun_5b320), [`FUN_5BCC9`](#fun_5bcc9), [`Name_Starting_City`](#name_starting_city), [`Place_Fortresses_And_Capitals`](#place_fortresses_and_capitals), [`Place_Neutral_Cities`](#place_neutral_cities).
+  Called by [`FUN_5B320`](#fun_5b320), [`Name_New_Outpost`](#name_new_outpost), [`Name_Starting_City`](#name_starting_city), [`Place_Fortresses_And_Capitals`](#place_fortresses_and_capitals), [`Place_Neutral_Cities`](#place_neutral_cities).
 - <a id="find_depletion_square"></a>**`Find_Depletion_Square`**: Finds the square of the Depletion event: a mineral (terrain special 1-7) in the city area of a random city of `player`; returns the city, or -1, and sets x, y, plane and the mineral in special.  
   `int far Find_Depletion_Square(int player, register int *x, register int *y, int *plane, int *special)`  
   WIZARDS.EXE 0xC5309  
