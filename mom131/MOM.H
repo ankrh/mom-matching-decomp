@@ -1650,7 +1650,7 @@ void far FUN_774FB(void);
 void far FUN_77729(int, int, int);
 int far FUN_78920(int);
 void far FUN_78C3C(void);
-void far FUN_78FA1(int, struct Ability_List *, int *);
+void far List_Hero_Level_Up_Abilities(int, struct Ability_List *, int *);
 int far FUN_7B750(void);
 void far FUN_7B8A0(int);
 void far FUN_7B8ED(int);

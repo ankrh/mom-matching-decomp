@@ -1,6 +1,6 @@
 /* FUN_78920: advances a hero's level and displays the level-up panel.
  * FUN_78C3C: draws a hero's level-up panel and lists the resulting improvements.
- * FUN_78FA1: builds the list of a hero's level, abilities, and casting points.
+ * List_Hero_Level_Up_Abilities: lists what a hero gains at its new level: level, To Hit, hero abilities, Caster mana.
  */
 #include "MOM.H"
 int g_C79C;
@@ -27,7 +27,7 @@ int far FUN_78920(int p1)
     text_buf = FUN_07AD2(100);
     unit_abilities = FUN_07B09(0x5f0);
     num_abilities = 0;
-    FUN_78FA1(p1, unit_abilities, &num_abilities);
+    List_Hero_Level_Up_Abilities(p1, unit_abilities, &num_abilities);
     if (num_abilities > 8) num_abilities = 8;
     Clear_Help_Regions(); FUN_7B504();
     done = 0;
@@ -110,187 +110,193 @@ void far FUN_78C3C(void)
     }
 }
 
-void far FUN_78FA1(int unit, struct Ability_List *list, int *count)
+/* Lists what a hero gains at its new level for the level-up panel: the level, +1 To Hit at levels
+ * 2, 5 and 8, each hero ability's bonus where it grows, and the Caster mana; *count gets the entries. */
+void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *count)
 {
-    long flags;
-    int hero, i, owner, value, show;
-    char text[20];
-    register int n;
+    long ability;
+    int hero_type, i, owner, amount, show_bonus;
+    char number[20];
+    register int num;
     *count = 0;
-    n = 0;
-    hero = unit_list[unit].unit_type;
+    num = 0;
+    hero_type = unit_list[unit].unit_type;
     owner = unit_list[unit].owner;
-    strcpy(list->names[n], hero_level_names[unit_list[unit].level]);
-    list->enchantments[n] = -1L;
-    list->pictures[n] = ability_icon_pictures[102 + unit_list[unit].level];
-    list->help_entries[n] = 0x215 + unit_list[unit].level;
-    n++;
+    strcpy(list->names[num], hero_level_names[unit_list[unit].level]);
+    list->enchantments[num] = -1L;
+    list->pictures[num] = ability_icon_pictures[102 + unit_list[unit].level];
+    list->help_entries[num] = 0x215 + unit_list[unit].level;
+    num++;
     if (unit_list[unit].level == 2 || unit_list[unit].level == 5 || unit_list[unit].level == 8) {
-        strcpy(list->names[n], "+");
-        value = 1;
-        itoa(value, text, 10);
-        strcat(list->names[n], text);
-        strcat(list->names[n], " To Hit");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[125];
-        list->help_entries[n] = 0x21f;
-        n++;
+        strcpy(list->names[num], "+");
+        amount = 1;
+        itoa(amount, number, 10);
+        strcat(list->names[num], number);
+        strcat(list->names[num], " To Hit");
+        list->enchantments[num] = -1L;
+        list->pictures[num] = ability_icon_pictures[125];
+        list->help_entries[num] = 0x21f;
+        num++;
     }
+    /* "}" after a name marks the hero ability's super form; amount stays -1 at a level where
+       the ability does not grow */
     for (i = 0; i < 23; i++) {
-        value = -1;
-        show = 1;
-        flags = hero_stats[owner][hero].abilities & hero_abilities[i].flag;
-        if (flags) {
-            switch (flags) {
+        amount = -1;
+        show_bonus = 1;
+        ability = hero_stats[owner][hero_type].abilities & hero_abilities[i].flag;
+        if (ability) {
+            switch (ability) {
             case 1L:
                 if (unit_list[unit].level % 2 == 0) {
-                    strcpy(list->names[n], "Leadership");
-                    value = (unit_list[unit].level + 1) / 3;
+                    strcpy(list->names[num], "Leadership");
+                    amount = (unit_list[unit].level + 1) / 3;
                 }
                 break;
             case 2L:
                 if (unit_list[unit].level % 2 == 0) {
-                    strcpy(list->names[n], "Leadership");
-                    strcat(list->names[n], "}");
-                    value = (unit_list[unit].level + 1) / 2;
+                    strcpy(list->names[num], "Leadership");
+                    strcat(list->names[num], "}");
+                    amount = (unit_list[unit].level + 1) / 2;
                 }
                 break;
             case 8L:
-                strcpy(list->names[n], "Legendary");
-                value = (unit_list[unit].level + 1) * 3;
+                strcpy(list->names[num], "Legendary");
+                amount = (unit_list[unit].level + 1) * 3;
                 break;
             case 16L:
-                strcpy(list->names[n], "Legendary");
-                strcat(list->names[n], "}");
-                value = (unit_list[unit].level + 1) * 9 / 2;
+                strcpy(list->names[num], "Legendary");
+                strcat(list->names[num], "}");
+                amount = (unit_list[unit].level + 1) * 9 / 2;
                 break;
             case 0x40L:
                 if (unit_list[unit].level % 2 == 0) {
-                    strcpy(list->names[n], "Blademaster");
-                    value = (unit_list[unit].level + 1) / 2;
+                    strcpy(list->names[num], "Blademaster");
+                    amount = (unit_list[unit].level + 1) / 2;
                 }
                 break;
             case 0x80L:
                 if (unit_list[unit].level % 2 == 0) {
-                    strcpy(list->names[n], "Blademaster");
-                    strcat(list->names[n], "}");
-                    value = (unit_list[unit].level + 1) * 3 / 4;
+                    strcpy(list->names[num], "Blademaster");
+                    strcat(list->names[num], "}");
+                    amount = (unit_list[unit].level + 1) * 3 / 4;
                 }
                 break;
             case 0x200L:
-                strcpy(list->names[n], "Armsmaster");
-                value = (unit_list[unit].level + 1) * 2;
+                strcpy(list->names[num], "Armsmaster");
+                amount = (unit_list[unit].level + 1) * 2;
                 break;
             case 0x400L:
-                strcpy(list->names[n], "Armsmaster");
-                strcat(list->names[n], "}");
-                value = (unit_list[unit].level + 1) * 3;
+                strcpy(list->names[num], "Armsmaster");
+                strcat(list->names[num], "}");
+                amount = (unit_list[unit].level + 1) * 3;
                 break;
             case 0x1000L:
                 if (unit_list[unit].level % 2 == 0) {
-                    strcpy(list->names[n], "Constitution");
-                    value = unit_list[unit].level + 1;
+                    strcpy(list->names[num], "Constitution");
+                    amount = unit_list[unit].level + 1;
                 }
                 break;
             case 0x2000L:
                 if (unit_list[unit].level % 2 == 0) {
-                    strcpy(list->names[n], "Constitution");
-                    strcat(list->names[n], "}");
-                    value = (unit_list[unit].level + 1) * 3 / 2;
+                    strcpy(list->names[num], "Constitution");
+                    strcat(list->names[num], "}");
+                    amount = (unit_list[unit].level + 1) * 3 / 2;
                 }
                 break;
             case 0x8000L:
-                strcpy(list->names[n], "Might");
-                value = unit_list[unit].level + 1;
+                strcpy(list->names[num], "Might");
+                amount = unit_list[unit].level + 1;
                 break;
             case 0x10000L:
-                strcpy(list->names[n], "Might");
-                strcat(list->names[n], "}");
-                value = (unit_list[unit].level + 1) * 3 / 2;
+                strcpy(list->names[num], "Might");
+                strcat(list->names[num], "}");
+                amount = (unit_list[unit].level + 1) * 3 / 2;
                 break;
             case 0x40000L:
-                strcpy(list->names[n], "Arcane Power");
-                value = unit_list[unit].level + 1;
+                strcpy(list->names[num], "Arcane Power");
+                amount = unit_list[unit].level + 1;
                 break;
             case 0x80000L:
-                strcpy(list->names[n], "Arcane Power");
-                strcat(list->names[n], "}");
-                value = (unit_list[unit].level + 1) * 3 / 2;
+                strcpy(list->names[num], "Arcane Power");
+                strcat(list->names[num], "}");
+                amount = (unit_list[unit].level + 1) * 3 / 2;
                 break;
             case 0x200000L:
-                strcpy(list->names[n], "Sage");
-                strcat(list->names[n], " ");
-                value = (unit_list[unit].level + 1) * 3;
-                itoa(value, text, 10);
-                strcat(list->names[n], text);
-                strcat(list->names[n], " rp");
-                show = 0;
+                strcpy(list->names[num], "Sage");
+                strcat(list->names[num], " ");
+                amount = (unit_list[unit].level + 1) * 3;
+                itoa(amount, number, 10);
+                strcat(list->names[num], number);
+                strcat(list->names[num], " rp");
+                show_bonus = 0;
                 break;
             case 0x400000L:
-                strcpy(list->names[n], "Sage");
-                strcat(list->names[n], "}");
-                strcat(list->names[n], " ");
-                value = (unit_list[unit].level + 1) * 9 / 2;
-                itoa(value, text, 10);
-                strcat(list->names[n], text);
-                strcat(list->names[n], " rp");
-                show = 0;
+                strcpy(list->names[num], "Sage");
+                strcat(list->names[num], "}");
+                strcat(list->names[num], " ");
+                amount = (unit_list[unit].level + 1) * 9 / 2;
+                itoa(amount, number, 10);
+                strcat(list->names[num], number);
+                strcat(list->names[num], " rp");
+                show_bonus = 0;
                 break;
             case 0x1000000L:
-                strcpy(list->names[n], "Prayermaster");
-                value = unit_list[unit].level + 1;
+                strcpy(list->names[num], "Prayermaster");
+                amount = unit_list[unit].level + 1;
                 break;
             case 0x2000000L:
-                strcpy(list->names[n], "Prayermaster");
-                strcat(list->names[n], "}");
-                value = (unit_list[unit].level + 1) * 3 / 2;
+                strcpy(list->names[num], "Prayermaster");
+                strcat(list->names[num], "}");
+                amount = (unit_list[unit].level + 1) * 3 / 2;
                 break;
             case 0x80000000UL:
-                strcpy(list->names[n], "Agility");
-                value = unit_list[unit].level + 1;
+                strcpy(list->names[num], "Agility");
+                amount = unit_list[unit].level + 1;
                 break;
             case 0x04000000L:
-                strcpy(list->names[n], "Agility");
-                strcat(list->names[n], "}");
-                value = (unit_list[unit].level + 1) * 3 / 2;
+                strcpy(list->names[num], "Agility");
+                strcat(list->names[num], "}");
+                amount = (unit_list[unit].level + 1) * 3 / 2;
                 break;
             }
-            if (value > 0) {
-                if (show == 1) {
-                    itoa(value, text, 10);
-                    strcat(list->names[n], " +");
-                    strcat(list->names[n], text);
+            if (amount > 0) {
+                if (show_bonus == 1) {
+                    itoa(amount, number, 10);
+                    strcat(list->names[num], " +");
+                    strcat(list->names[num], number);
                 }
-                list->enchantments[n] = -1L;
-                list->pictures[n] = ability_icon_pictures[hero_abilities[i].picture];
-                list->help_entries[n] = hero_abilities[i].help_entry;
-                n++;
+                list->enchantments[num] = -1L;
+                list->pictures[num] = ability_icon_pictures[hero_abilities[i].picture];
+                list->help_entries[num] = hero_abilities[i].help_entry;
+                num++;
             }
         }
     }
-    if (hero_stats[owner][hero].caster > 0) {
-        strcpy(list->names[n], "Caster");
-        strcat(list->names[n], " ");
+    /* Caster: the hero's mana (FUN_78920 loaded the hero into battle_unit), then its full Caster
+       mana in brackets when the mana is less */
+    if (hero_stats[owner][hero_type].caster > 0) {
+        strcpy(list->names[num], "Caster");
+        strcat(list->names[num], " ");
         if (battle_unit->caster > battle_unit->mana) {
-            value = battle_unit->mana;
-            itoa(value, text, 10);
-            strcat(list->names[n], text);
-            strcat(list->names[n], " (");
-            value = battle_unit->caster;
-            itoa(value, text, 10);
-            strcat(list->names[n], text);
-            strcat(list->names[n], ")");
+            amount = battle_unit->mana;
+            itoa(amount, number, 10);
+            strcat(list->names[num], number);
+            strcat(list->names[num], " (");
+            amount = battle_unit->caster;
+            itoa(amount, number, 10);
+            strcat(list->names[num], number);
+            strcat(list->names[num], ")");
         } else {
-            value = battle_unit->caster;
-            itoa(value, text, 10);
-            strcat(list->names[n], text);
+            amount = battle_unit->caster;
+            itoa(amount, number, 10);
+            strcat(list->names[num], number);
         }
-        strcat(list->names[n], " mp");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[55];
-        list->help_entries[n] = 0x22b;
-        n++;
+        strcat(list->names[num], " mp");
+        list->enchantments[num] = -1L;
+        list->pictures[num] = ability_icon_pictures[55];
+        list->help_entries[num] = 0x22b;
+        num++;
     }
-    *count = n;
+    *count = num;
 }
 
