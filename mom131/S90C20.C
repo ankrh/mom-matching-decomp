@@ -620,139 +620,150 @@ void far Draw_Combat_Spell_Book(register int x, int y, int caster)
     Draw_String_Centered(x + 0xD0, y + 6, spell_book_pages[cur_spell_book_page + 1].title);
 }
 
-/*
- * Animates in four frames the spell_book_pages record pages turning forward (dir 1) or back,
- * drawing records with Draw_Overland_Spell_Book_Page (mode 0) or Draw_Combat_Spell_Book_Page for column p and a page edge.
- */
-void far FUN_92548(int dir, int mode, int p)
+/* Animates, in four frames of the "book" animation, the spell book's leaf turning forward (forward 1) or back
+   from cur_spell_book_page, the overland book (combat 0) or the combat book of caster. */
+void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)
 {
-    register int color2;
-    register int n;
-    int color;
-    int k;
-    int j;
-    char marks[5];
+    register int turning_bitmap;    /* the turning leaf, scaled and sheared */
+    register int page;
+    int page_bitmap;
+    int frame;      /* first the realm, copying the realm bar segments */
+    int i;
+    char colors[5];
     int x;
     int y;
-    int pos[4];
+    int width_percent[4];   /* by frame: the turning leaf's width */
 
     x = 0x10;
     y = 0xA;
-    pos[0] = pos[3] = 0x55;
-    pos[1] = pos[2] = 0x37;
+    width_percent[0] = width_percent[3] = 85;
+    width_percent[1] = width_percent[2] = 55;
     Disable_Redraw_Routine();
     Open_EMM_Animation("book", 0);
-    if (mode == 0)
+    if (combat == 0)
         Reset_Screen_Space();
     Mark_Space(screen_space);
-    color = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x410);
-    color2 = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x578);
-    for (k = 0; k < 6; k++) {
-        realm_bar_pictures[k] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 4);
-        Draw_Picture_To_Bitmap(realm_bar_segment_pictures[k], realm_bar_pictures[k]);
+    page_bitmap = Allocate_Next_Space_Block(screen_space, 0x410);
+    turning_bitmap = Allocate_Next_Space_Block(screen_space, 0x578);
+    for (frame = 0; frame < 6; frame++) {
+        realm_bar_pictures[frame] = Allocate_Next_Space_Block(screen_space, 4);
+        Draw_Picture_To_Bitmap(realm_bar_segment_pictures[frame], realm_bar_pictures[frame]);
     }
     Cycle_Palette_Color(0xC6, 0x27, 0x1F, 0x19, 0x32, 0x2E, 0x2F, 3);
-    for (k = 0; k < 4; k++) {
+    for (frame = 0; frame < 4; frame++) {
         Set_Draw_To_Back_Page();
         Restore_Back_Page_From_Page_2();
-        if (dir == 1)
-            n = cur_spell_book_page;
+        /* the left-hand page lying under the turning leaf */
+        if (forward == 1)
+            page = cur_spell_book_page;
         else
-            n = cur_spell_book_page - 2;
-        if (n != 0 && spell_book_mode == 1)
+            page = cur_spell_book_page - 2;
+        if (page != 0 && spell_book_mode == 1)
             Draw_Picture(x + 0xD, y + 4, realm_bar_segment_pictures[11]);
-        if (mode == 0)
-            Draw_Overland_Spell_Book_Page(spell_book_pages[n], color);
+        if (combat == 0)
+            Draw_Overland_Spell_Book_Page(spell_book_pages[page], page_bitmap);
         else
-            Draw_Combat_Spell_Book_Page(spell_book_pages[n], color, p);
-        Draw_Bitmap(x + 0x10, y + 0x15, color);
-        marks[0] = 0x35;
-        for (j = 1; j < 5; j++)
-            marks[j] = 0x2E;
-        Set_Font_Colors(4, marks);
-        Draw_String_Centered(x + 0x46, y + 6, spell_book_pages[n].title);
-        n = dir == 1 ? cur_spell_book_page + 3 : cur_spell_book_page + 1;
-        if (n < num_spell_book_pages && spell_book_mode == 1)
+            Draw_Combat_Spell_Book_Page(spell_book_pages[page], page_bitmap, caster);
+        Draw_Bitmap(x + 0x10, y + 0x15, page_bitmap);
+        colors[0] = 0x35;
+        for (i = 1; i < 5; i++)
+            colors[i] = 0x2E;
+        Set_Font_Colors(4, colors);
+        Draw_String_Centered(x + 0x46, y + 6, spell_book_pages[page].title);
+        /* the right-hand page lying under it */
+        page = forward == 1 ? cur_spell_book_page + 3 : cur_spell_book_page + 1;
+        /* BUG: the right-hand page always exists, so this is always true: turning forward onto the last
+           two pages shows the next-page corner until the turn ends */
+        if (page < num_spell_book_pages && spell_book_mode == 1)
             Draw_Picture(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
-        if (mode == 0)
-            Draw_Overland_Spell_Book_Page(spell_book_pages[n], color);
+        if (combat == 0)
+            Draw_Overland_Spell_Book_Page(spell_book_pages[page], page_bitmap);
         else
-            Draw_Combat_Spell_Book_Page(spell_book_pages[n], color, p);
-        Draw_Bitmap(x + 0x94, y + 0x15, color);
-        marks[0] = 0x35;
-        for (j = 1; j < 5; j++)
-            marks[j] = 0x2E;
-        Set_Font_Colors(4, marks);
-        if (spell_data[spell_book_pages[n - 1].spells[0]].section != spell_data[spell_book_pages[n].spells[0]].section)
-            Draw_String_Centered(x + 0xD0, y + 6, spell_book_pages[n].title);
-        if (dir == 0)
-            Set_EMM_Animation_Frame(3 - k);
+            Draw_Combat_Spell_Book_Page(spell_book_pages[page], page_bitmap, caster);
+        Draw_Bitmap(x + 0x94, y + 0x15, page_bitmap);
+        colors[0] = 0x35;
+        for (i = 1; i < 5; i++)
+            colors[i] = 0x2E;
+        Set_Font_Colors(4, colors);
+        /* BUG: compares sections even when the book is ordered by realm (spell_book_ordering 0), so the
+           title of a right-hand page starting a realm is missing while the leaf turns if its first spell
+           is of the same section as the page before's */
+        if (spell_data[spell_book_pages[page - 1].spells[0]].section != spell_data[spell_book_pages[page].spells[0]].section)
+            Draw_String_Centered(x + 0xD0, y + 6, spell_book_pages[page].title);
+        if (forward == 0)
+            Set_EMM_Animation_Frame(3 - frame);
         Draw_EMM_Animation();
-        if (k < 2) {
-            if (dir == 1)
-                n = cur_spell_book_page + 1;
+        /* the turning leaf: the page lifting in the first two frames, its other side in the last two */
+        if (frame < 2) {
+            if (forward == 1)
+                page = cur_spell_book_page + 1;
             else
-                n = cur_spell_book_page;
+                page = cur_spell_book_page;
         } else {
-            n = dir == 1 ? cur_spell_book_page + 2 : cur_spell_book_page - 1;
+            page = forward == 1 ? cur_spell_book_page + 2 : cur_spell_book_page - 1;
         }
-        if (mode == 0)
-            Draw_Overland_Spell_Book_Page(spell_book_pages[n], color);
+        if (combat == 0)
+            Draw_Overland_Spell_Book_Page(spell_book_pages[page], page_bitmap);
         else
-            Draw_Combat_Spell_Book_Page(spell_book_pages[n], color, p);
-        Create_Blank_Bitmap(0x7A, 0xAF, color2);
-        Draw_Bitmap_To_Bitmap(0, 0x30, color2, color);
-        marks[0] = 0x35;
-        for (j = 1; j < 5; j++)
-            marks[j] = 0x2E;
-        Set_Font_Colors(4, marks);
-        if (abs(n - cur_spell_book_page) == 2 ||
-            spell_data[spell_book_pages[n - 1].spells[0]].section != spell_data[spell_book_pages[n].spells[0]].section)
-            Draw_String_Centered_To_Bitmap(0x3E, 0x1E, spell_book_pages[n].title, color2);
-        Scale_Bitmap(color2, pos[k], 100);
-        if ((dir == 1 && k == 0) || (dir == 0 && k == 3)) {
-            Shear_Bitmap_Columns(0, 0, 3, -4, color2);
-            Shear_Bitmap_Columns(4, -5, 9, -10, color2);
-            Shear_Bitmap_Columns(0xA, -0xB, 0x15, -0x10, color2);
-            Shear_Bitmap_Columns(0x16, -0x10, 0x20, -0x13, color2);
-            Shear_Bitmap_Columns(0x21, -0x13, 0x28, -0x13, color2);
-            Shear_Bitmap_Columns(0x29, -0x12, 0x3E, -0xD, color2);
-            Shear_Bitmap_Columns(0x3F, -0xC, 0x65, 5, color2);
-            Draw_Bitmap_Clipped(x + 0x94, y - 0x1C, color2);
+            Draw_Combat_Spell_Book_Page(spell_book_pages[page], page_bitmap, caster);
+        Create_Blank_Bitmap(0x7A, 0xAF, turning_bitmap);
+        Draw_Bitmap_To_Bitmap(0, 0x30, turning_bitmap, page_bitmap);
+        colors[0] = 0x35;
+        for (i = 1; i < 5; i++)
+            colors[i] = 0x2E;
+        Set_Font_Colors(4, colors);
+        /* BUG: a left-hand page is always titled, but only the one turned to going forward (two pages on)
+           is let through here: turning back, the lifting left-hand page loses its title in the first two
+           frames unless its first spell is of another section than the page before's; a right-hand
+           page on the leaf is tested by section as above */
+        if (abs(page - cur_spell_book_page) == 2 ||
+            spell_data[spell_book_pages[page - 1].spells[0]].section != spell_data[spell_book_pages[page].spells[0]].section)
+            Draw_String_Centered_To_Bitmap(0x3E, 0x1E, spell_book_pages[page].title, turning_bitmap);
+        Scale_Bitmap(turning_bitmap, width_percent[frame], 100);
+        /* bend the leaf: the right-hand page lifting, rising, then falling to the left, landing */
+        if ((forward == 1 && frame == 0) || (forward == 0 && frame == 3)) {
+            Shear_Bitmap_Columns(0, 0, 3, -4, turning_bitmap);
+            Shear_Bitmap_Columns(4, -5, 9, -10, turning_bitmap);
+            Shear_Bitmap_Columns(0xA, -0xB, 0x15, -0x10, turning_bitmap);
+            Shear_Bitmap_Columns(0x16, -0x10, 0x20, -0x13, turning_bitmap);
+            Shear_Bitmap_Columns(0x21, -0x13, 0x28, -0x13, turning_bitmap);
+            Shear_Bitmap_Columns(0x29, -0x12, 0x3E, -0xD, turning_bitmap);
+            Shear_Bitmap_Columns(0x3F, -0xC, 0x65, 5, turning_bitmap);
+            Draw_Bitmap_Clipped(x + 0x94, y - 0x1C, turning_bitmap);
         }
-        if ((dir == 1 && k == 1) || (dir == 0 && k == 2)) {
-            Shear_Bitmap_Columns(0, 0, 5, -8, color2);
-            Shear_Bitmap_Columns(6, -0xB, 0x10, -0x15, color2);
-            Shear_Bitmap_Columns(0x11, -0x16, 0x1A, -0x1B, color2);
-            Shear_Bitmap_Columns(0x1B, -0x1B, 0x26, -0x1D, color2);
-            Shear_Bitmap_Columns(0x27, -0x1D, 0x31, -0x1B, color2);
-            Shear_Bitmap_Columns(0x32, -0x1A, 0x3D, -0x15, color2);
-            Shear_Bitmap_Columns(0x3E, -0x14, 0x46, -0xC, color2);
-            Draw_Bitmap_Clipped(x + 0x94, y - 0x1E, color2);
+        if ((forward == 1 && frame == 1) || (forward == 0 && frame == 2)) {
+            Shear_Bitmap_Columns(0, 0, 5, -8, turning_bitmap);
+            Shear_Bitmap_Columns(6, -0xB, 0x10, -0x15, turning_bitmap);
+            Shear_Bitmap_Columns(0x11, -0x16, 0x1A, -0x1B, turning_bitmap);
+            Shear_Bitmap_Columns(0x1B, -0x1B, 0x26, -0x1D, turning_bitmap);
+            Shear_Bitmap_Columns(0x27, -0x1D, 0x31, -0x1B, turning_bitmap);
+            Shear_Bitmap_Columns(0x32, -0x1A, 0x3D, -0x15, turning_bitmap);
+            Shear_Bitmap_Columns(0x3E, -0x14, 0x46, -0xC, turning_bitmap);
+            Draw_Bitmap_Clipped(x + 0x94, y - 0x1E, turning_bitmap);
         }
-        if ((dir == 1 && k == 2) || (dir == 0 && k == 1)) {
-            Shear_Bitmap_Columns(0, -0x10, 9, -0x19, color2);
-            Shear_Bitmap_Columns(0xA, -0x19, 0x11, -0x1D, color2);
-            Shear_Bitmap_Columns(0x12, -0x1D, 0x1D, -0x20, color2);
-            Shear_Bitmap_Columns(0x1E, -0x21, 0x28, -0x1E, color2);
-            Shear_Bitmap_Columns(0x29, -0x1D, 0x34, -0x19, color2);
-            Shear_Bitmap_Columns(0x35, -0x18, 0x3F, -0xE, color2);
-            Shear_Bitmap_Columns(0x40, -0xC, 0x46, 0, color2);
-            Draw_Bitmap_Clipped(x + 0x47, y - 0x1C, color2);
+        if ((forward == 1 && frame == 2) || (forward == 0 && frame == 1)) {
+            Shear_Bitmap_Columns(0, -0x10, 9, -0x19, turning_bitmap);
+            Shear_Bitmap_Columns(0xA, -0x19, 0x11, -0x1D, turning_bitmap);
+            Shear_Bitmap_Columns(0x12, -0x1D, 0x1D, -0x20, turning_bitmap);
+            Shear_Bitmap_Columns(0x1E, -0x21, 0x28, -0x1E, turning_bitmap);
+            Shear_Bitmap_Columns(0x29, -0x1D, 0x34, -0x19, turning_bitmap);
+            Shear_Bitmap_Columns(0x35, -0x18, 0x3F, -0xE, turning_bitmap);
+            Shear_Bitmap_Columns(0x40, -0xC, 0x46, 0, turning_bitmap);
+            Draw_Bitmap_Clipped(x + 0x47, y - 0x1C, turning_bitmap);
         }
-        if ((dir == 1 && k == 3) || (dir == 0 && k == 0)) {
-            Shear_Bitmap_Columns(0, 0, 0x1F, -0x10, color2);
-            Shear_Bitmap_Columns(0x20, -0x10, 0x2F, -0x16, color2);
-            Shear_Bitmap_Columns(0x30, -0x16, 0x44, -0x1B, color2);
-            Shear_Bitmap_Columns(0x45, -0x1B, 0x52, -0x17, color2);
-            Shear_Bitmap_Columns(0x53, -0x17, 0x5C, -0x12, color2);
-            Shear_Bitmap_Columns(0x5D, -0x12, 0x65, -0xA, color2);
-            Draw_Bitmap_Clipped(x + 0x23, y - 0x16, color2);
+        if ((forward == 1 && frame == 3) || (forward == 0 && frame == 0)) {
+            Shear_Bitmap_Columns(0, 0, 0x1F, -0x10, turning_bitmap);
+            Shear_Bitmap_Columns(0x20, -0x10, 0x2F, -0x16, turning_bitmap);
+            Shear_Bitmap_Columns(0x30, -0x16, 0x44, -0x1B, turning_bitmap);
+            Shear_Bitmap_Columns(0x45, -0x1B, 0x52, -0x17, turning_bitmap);
+            Shear_Bitmap_Columns(0x53, -0x17, 0x5C, -0x12, turning_bitmap);
+            Shear_Bitmap_Columns(0x5D, -0x12, 0x65, -0xA, turning_bitmap);
+            Draw_Bitmap_Clipped(x + 0x23, y - 0x16, turning_bitmap);
         }
         Show_Back_Page();
     }
     Undo_Space_To_Mark(screen_space);
-    if (mode == 0)
+    if (combat == 0)
         Set_Redraw_Routine(FUN_B072F, 2);
     else
         Set_Redraw_Routine(Draw_Combat_Spell_Book_Screen, 2);

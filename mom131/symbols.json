@@ -1407,7 +1407,7 @@
   "Draw_Combat_Spell_Book_Page": {"WIZARDS.EXE": "0x91CB6"},
   "Draw_Overland_Spell_Book": {"WIZARDS.EXE": "0x921A7"},
   "Draw_Combat_Spell_Book": {"WIZARDS.EXE": "0x923B5"},
-  "FUN_92548": {"WIZARDS.EXE": "0x92548"},
+  "Animate_Casting_Book_Page_Turn": {"WIZARDS.EXE": "0x92548"},
   "Add_Spell_Book_Pages": {"WIZARDS.EXE": "0x92D88"},
   "Build_Spell_Book_Pages": {"WIZARDS.EXE": "0x92F8D"},
   "FUN_932C0": {"WIZARDS.EXE": "0x932C0"},

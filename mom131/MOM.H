@@ -1841,7 +1841,7 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page, int);
 void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page, int, int);
 void far Draw_Overland_Spell_Book(int, int);
 void far Draw_Combat_Spell_Book(int, int, int);
-void far FUN_92548(int, int, int);
+void far Animate_Casting_Book_Page_Turn(int, int, int);
 void far Add_Spell_Book_Pages(int, int, char *, int);
 void far Build_Spell_Book_Pages(int);
 /* M45880.C: its routines (1 of 2), in the order of its stub's thunks */

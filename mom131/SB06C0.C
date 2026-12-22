@@ -117,12 +117,12 @@ void far FUN_B0748(void)
         }
         if (input == btn_next && num_spell_book_pages - 2 > cur_spell_book_page) {
             Play_Click_Sound_2();
-            FUN_92548(1, 0, 0);
+            Animate_Casting_Book_Page_Turn(1, 0, 0);
             cur_spell_book_page += 2;
         }
         if (input == btn_prev && cur_spell_book_page > 1) {
             Play_Click_Sound_2();
-            FUN_92548(0, 0, 0);
+            Animate_Casting_Book_Page_Turn(0, 0, 0);
             cur_spell_book_page -= 2;
         }
         for (i = 0; i < 12; i++) {

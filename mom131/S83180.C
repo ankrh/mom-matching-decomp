@@ -354,7 +354,7 @@ int far FUN_83F12(int unit, int *slot)
         if (input == next && num_spell_book_pages - 2 > cur_spell_book_page) {
             Undo_Space_To_Mark(screen_space);
             Play_Click_Sound_2();
-            FUN_92548(1, 1, unit);
+            Animate_Casting_Book_Page_Turn(1, 1, unit);
             cur_spell_book_page += 2;
             Mark_Space(screen_space);
             work_picture_buf1 = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x442);
@@ -366,7 +366,7 @@ int far FUN_83F12(int unit, int *slot)
         if (input == prev && cur_spell_book_page > 1) {
             Undo_Space_To_Mark(screen_space);
             Play_Click_Sound_2();
-            FUN_92548(0, 1, unit);
+            Animate_Casting_Book_Page_Turn(0, 1, unit);
             cur_spell_book_page -= 2;
             Mark_Space(screen_space);
             work_picture_buf1 = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x442);
