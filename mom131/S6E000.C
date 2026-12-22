@@ -4,7 +4,7 @@
  * FUN_6F78B: draws conquest_front_picture and conquest_defeated_animation, configures text drawing, draws text_buf, and advances scene_frame.
  * FUN_6F66A: displays the Spell of Return casting animation until a key press or 40 frames pass.
  * FUN_6F3F4: updates display state, draws the indexed defeat_frames entry if its index is below 27, and advances scene_frame and defeat_frame_idx.
- * FUN_6EDAF: returns 1 if no entries from 1 to num_players-1 have f_03 equal to 1 or occur in city_list's f_12 fields; otherwise returns 0.
+ * All_Opponents_Defeated: returns 1 if every opponent (players 1 to num_players - 1) has lost its fortress and all its cities; otherwise 0.
  * FUN_6ED67: draws conquest_back_picture, conquest_conqueror_picture unless conquest_conqueror is 5, and conquest_front_picture at fixed positions.
  * FUN_6ED16: unless conquest_conqueror is 5 (then returns 0), draws conquest_lab_picture, calls FUN_15C35, and draws conquest_conqueror_picture and conquest_front_picture.
  * FUN_6E9EA: unless conquest_conqueror is 5 (then returns 0), draws conquest_back_picture, conquest_conqueror_picture and conquest_front_picture like FUN_6E90E, calls Save_Back_Page_To_Page_2, then loads the WIZLAB and CONQUEST images for the wizards conquest_defeated and conquest_conqueror and, if sound_effects is 1, the SOUNDFX sound 0x22 or 0x23 picked by conquest_defeated's wizard.
@@ -136,7 +136,7 @@ void far FUN_6E000(int loser, int winner, int city)
         FUN_7CDC0();
         FUN_07241();
         FUN_076FA("MAGIC.EXE", "JENNY", "", "");
-    } else if (FUN_6EDAF() == 1) {
+    } else if (All_Opponents_Defeated() == 1) {
         FUN_6EE2F(human_player);
         FUN_7CDC0();
         FUN_07241();
@@ -434,30 +434,32 @@ void far FUN_6ED67(void)
     FUN_13A01(0x64, 0x78, conquest_front_picture);
 }
 
-int far FUN_6EDAF(void)
+/* Returns 1 if every opponent of the human player (players 1 to num_players - 1) is defeated:
+   none still has an active fortress or holds a city; otherwise 0. */
+int far All_Opponents_Defeated(void)
 {
-    int j;
-    int n;
-    register int i;
-    register int count;
+    int city;
+    int cities_held;
+    register int player;
+    register int opponents_left;
 
-    count = 0;
-    for (i = 1; i < num_players; i++) {
-        if (wizard_fortresses[i].active == 1) {
-            count++;
+    opponents_left = 0;
+    for (player = 1; player < num_players; player++) {
+        if (wizard_fortresses[player].active == 1) {
+            opponents_left++;
         } else {
-            n = 0;
-            for (j = 0; j < city_count && n < 2; j++) {
-                if (city_list[j].owner == i) {
-                    n++;
+            cities_held = 0;
+            for (city = 0; city < city_count && cities_held < 2; city++) {
+                if (city_list[city].owner == player) {
+                    cities_held++;
                 }
             }
-            if (n > 0) {
-                count++;
+            if (cities_held > 0) {
+                opponents_left++;
             }
         }
     }
-    if (count == 0) {
+    if (opponents_left == 0) {
         return 1;
     } else {
         return 0;

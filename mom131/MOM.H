@@ -60,7 +60,7 @@ int far FUN_6E9EA(void);
 int far FUN_6EBC1(int);
 int far FUN_6ED16(void);
 void far FUN_6ED67(void);
-int far FUN_6EDAF(void);
+int far All_Opponents_Defeated(void);
 void far FUN_6EE2F(int);
 void far FUN_6F0F9(void);
 void far FUN_6F208(int);
