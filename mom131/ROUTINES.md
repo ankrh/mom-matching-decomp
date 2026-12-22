@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1343 of 2221 routines are named, 2047 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1344 of 2221 routines are named, 2048 described.
 
 ## Files
 
@@ -75,7 +75,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 1 named
 - [`S61010.C`](#s61010c): 4 routines, 0 named
 - [`S616D0.C`](#s616d0c): 7 routines, 1 named
-- [`S61F20.C`](#s61f20c): 14 routines, 5 named
+- [`S61F20.C`](#s61f20c): 14 routines, 6 named
 - [`S63790.C`](#s63790c): 19 routines, 2 named
 - [`S65490.C`](#s65490c): 18 routines, 6 named
 - [`S67690.C`](#s67690c): 5 routines, 0 named
@@ -866,11 +866,11 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Road_Path`](#draw_road_path), [`FUN_3FB79`](#fun_3fb79), [`FUN_5EF82`](#fun_5ef82), [`FUN_63138`](#fun_63138), [`FUN_6E90E`](#fun_6e90e) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Road_Path`](#draw_road_path), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3FB79`](#fun_3fb79), [`FUN_5EF82`](#fun_5ef82), [`FUN_6E90E`](#fun_6e90e) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Road_Path`](#draw_road_path), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef) and 60 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Road_Path`](#draw_road_path), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_3A900`](#fun_3a900) and 60 more.
 - <a id="fill_clipped_rectangle"></a>**`Fill_Clipped_Rectangle`**: Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.  
   `int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)`  
   WIZARDS.EXE 0xB2C4, MAGIC.EXE 0xA7A0, ITEMMAKE.EXE 0x105EE  
@@ -1033,7 +1033,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Line_Spacing(int gap)`  
   WIZARDS.EXE 0xC63A, MAGIC.EXE 0xBB16, ITEMMAKE.EXE 0x11964  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Retort_List`](#draw_retort_list), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_4C732`](#fun_4c732), [`FUN_52AB9`](#fun_52ab9), [`FUN_63138`](#fun_63138), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_63CC5`](#fun_63cc5), [`FUN_643DB`](#fun_643db), [`FUN_6462E`](#fun_6462e), [`FUN_66AB0`](#fun_66ab0) and 8 more.
+  Called by [`Draw_Retort_List`](#draw_retort_list), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_4C732`](#fun_4c732), [`FUN_52AB9`](#fun_52ab9), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_63CC5`](#fun_63cc5), [`FUN_643DB`](#fun_643db), [`FUN_6462E`](#fun_6462e), [`FUN_66AB0`](#fun_66ab0) and 8 more.
 - <a id="set_font_space_width"></a>**`Set_Font_Space_Width`**: Sets the width of the space, character 20h (byte 4Ah), in the current font.  
   `void far Set_Font_Space_Width(int width)`  
   WIZARDS.EXE 0xC662, MAGIC.EXE 0xBB3E, ITEMMAKE.EXE 0x1198C  
@@ -1376,7 +1376,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Road_Building_Panel`](#draw_road_building_panel), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9), [`FUN_63138`](#fun_63138), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_6462E`](#fun_6462e), [`FUN_6823F`](#fun_6823f) and 17 more.
+  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Road_Building_Panel`](#draw_road_building_panel), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_6462E`](#fun_6462e), [`FUN_6823F`](#fun_6823f) and 17 more.
 - <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
   `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
@@ -1394,7 +1394,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Wrapped_Text_Height(int width, char *text, int unused)`  
   WIZARDS.EXE 0xECA8, MAGIC.EXE 0xE184, ITEMMAKE.EXE 0x13FD2  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`FUN_3BE07`](#fun_3be07), [`FUN_62F3C`](#fun_62f3c), [`FUN_63138`](#fun_63138), [`FUN_63A7D`](#fun_63a7d), [`FUN_643DB`](#fun_643db), [`FUN_67DB6`](#fun_67db6), [`FUN_6823F`](#fun_6823f), [`FUN_88041`](#fun_88041), [`FUN_9D9FC`](#fun_9d9fc), [`FUN_9FACE`](#fun_9face), [`FUN_9FCBF`](#fun_9fcbf), [`FUN_CF300`](#fun_cf300) and 4 more.
+  Called by [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3BE07`](#fun_3be07), [`FUN_62F3C`](#fun_62f3c), [`FUN_63A7D`](#fun_63a7d), [`FUN_643DB`](#fun_643db), [`FUN_67DB6`](#fun_67db6), [`FUN_6823F`](#fun_6823f), [`FUN_88041`](#fun_88041), [`FUN_9D9FC`](#fun_9d9fc), [`FUN_9FACE`](#fun_9face), [`FUN_9FCBF`](#fun_9fcbf), [`FUN_CF300`](#fun_cf300) and 4 more.
 - <a id="get_wrapped_text_width"></a>**`Get_Wrapped_Text_Width`**: Returns the width in pixels that text wrapped within width spans when its lines are aligned left (0), right (1), centred (2) or justified (3).  
   `int far Get_Wrapped_Text_Width(int width, char *text, int align)`  
   WIZARDS.EXE 0xED06, MAGIC.EXE 0xE1E2, ITEMMAKE.EXE 0x14030  
@@ -1403,11 +1403,11 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="clear_wrap_boxes"></a>**`Clear_Wrap_Boxes`**: Removes every box that Wrap_Text lays text out around.  
   `void far Clear_Wrap_Boxes(void)`  
   WIZARDS.EXE 0xEE34, MAGIC.EXE 0xE310, ITEMMAKE.EXE 0x1415E  
-  Called by [`FUN_62F3C`](#fun_62f3c), [`FUN_63138`](#fun_63138).
+  Called by [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_62F3C`](#fun_62f3c).
 - <a id="add_wrap_box"></a>**`Add_Wrap_Box`**: Adds a box (screen corners left, top, right, bottom) for Wrap_Text to lay text out around; up to 4 are kept and more are ignored.  
   `void far Add_Wrap_Box(int left, int top, int right, int bottom)`  
   WIZARDS.EXE 0xEE3F, MAGIC.EXE 0xE31B, ITEMMAKE.EXE 0x14169  
-  Called by [`FUN_62F3C`](#fun_62f3c), [`FUN_63138`](#fun_63138).
+  Called by [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_62F3C`](#fun_62f3c).
 - <a id="add_picture_wrap_box"></a>**`Add_Picture_Wrap_Box`**: Adds, as Add_Wrap_Box does, a box for a picture drawn at (left, top), sized by the width and height at the start of the picture's segment.  
   `void far Add_Picture_Wrap_Box(int left, int top, int picture)`  
   WIZARDS.EXE 0xEE83, MAGIC.EXE 0xE35F, ITEMMAKE.EXE 0x141AD  
@@ -1528,7 +1528,7 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
 - <a id="apply_rotated_palette"></a>**`Apply_Rotated_Palette`**: Colour cycling: writes the shadow palette's (palette_seg) entries first to first + count - 1 to the DAC rotated up by step: the colour of entry first + i goes to DAC entry first + (i + step) mod count.  
   `void far Apply_Rotated_Palette(int first, unsigned count, unsigned step)`  
   WIZARDS.EXE 0xFA92, MAGIC.EXE 0xEF6E, ITEMMAKE.EXE 0x14DBC  
-  Called by [`FUN_63138`](#fun_63138), [`FUN_D0967`](#fun_d0967), [`FUN_D0EFB`](#fun_d0efb).
+  Called by [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_D0967`](#fun_d0967), [`FUN_D0EFB`](#fun_d0efb).
 - <a id="apply_bounced_palette"></a>**`Apply_Bounced_Palette`**: Colour cycling back and forth, as Apply_Rotated_Palette cycles round (none of the three executables calls it): writes the shadow palette's (palette_seg) entries first to first + count - 1 to the DAC as a window step entries along the range played forward, then backward, then forward again: with k = i + step mod (2 * count), DAC entry first + i gets the colour of entry first + k for k < count, firs  
   `void far Apply_Bounced_Palette(int first, unsigned count, unsigned step)`  
   WIZARDS.EXE 0xFB64, MAGIC.EXE 0xF040, ITEMMAKE.EXE 0x14E8E
@@ -2009,7 +2009,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
   Calls [`Draw_Clipped_EMM_Frame`](#draw_clipped_emm_frame), [`Draw_Clipped_Frame`](#draw_clipped_frame), [`Draw_Clipped_Remap_Frame`](#draw_clipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`FUN_3FB79`](#fun_3fb79), [`FUN_5EF82`](#fun_5ef82), [`FUN_63138`](#fun_63138), [`FUN_6E90E`](#fun_6e90e), [`FUN_6E9EA`](#fun_6e9ea), [`FUN_6EBC1`](#fun_6ebc1), [`FUN_6ED16`](#fun_6ed16), [`FUN_6ED67`](#fun_6ed67), [`FUN_78C3C`](#fun_78c3c), [`FUN_79C5B`](#fun_79c5b) and 27 more.
+  Called by [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3FB79`](#fun_3fb79), [`FUN_5EF82`](#fun_5ef82), [`FUN_6E90E`](#fun_6e90e), [`FUN_6E9EA`](#fun_6e9ea), [`FUN_6EBC1`](#fun_6ebc1), [`FUN_6ED16`](#fun_6ed16), [`FUN_6ED67`](#fun_6ed67), [`FUN_78C3C`](#fun_78c3c), [`FUN_79C5B`](#fun_79c5b) and 27 more.
 - <a id="draw_picture_to_bitmap"></a>**`Draw_Picture_To_Bitmap`**: draws picture's next frame into bitmap instead of onto the screen, decoding the frames before it too when each only draws its changes, and moves the picture on a frame.  
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
@@ -5157,7 +5157,7 @@ FUN_616D0 displays the selected record's panel until the escape key is pressed. 
 
 ## S61F20.C
 
-FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744. FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded. FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via FUN_63138 until a click or key, and returns 1 for yes, 0 for no/escape. FUN_63138 draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from FUN_635C8 via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane. Maps the signed byte at +4 of record idx of the 0x18-byte table at lair_sites to 0..4; other values draw Roll_Die(5) - 1.
+FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744. FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded. FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via Draw_Treasure_Box until a click or key, and returns 1 for yes, 0 for no/escape. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from FUN_635C8 via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane. Maps the signed byte at +4 of record idx of the 0x18-byte table at lair_sites to 0..4; other values draw Roll_Die(5) - 1.
 
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
@@ -5207,10 +5207,10 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_62f3c"></a>**`FUN_62F3C`**: (no description yet)  
   `int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8)`  
   WIZARDS.EXE 0x62F3C  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Wrap_Box`](#add_wrap_box), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Wrap_Boxes`](#clear_wrap_boxes), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_1FC38`](#fun_1fc38), [`FUN_63138`](#fun_63138), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height) and 7 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Wrap_Box`](#add_wrap_box), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Wrap_Boxes`](#clear_wrap_boxes), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_06DC3`](#fun_06dc3), [`FUN_1FC38`](#fun_1fc38), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height) and 7 more.  
   Called by [`FUN_623EE`](#fun_623ee).
-- <a id="fun_63138"></a>**`FUN_63138`**: (no description yet)  
-  `void far FUN_63138(void)`  
+- <a id="draw_treasure_box"></a>**`Draw_Treasure_Box`**: Draws the treasure box of FUN_62F3C: its frame cut to the text's height, the picture, the bottom with or without Yes/No buttons, the shadowed text, and a step of its color cycling.  
+  `void far Draw_Treasure_Box(void)`  
   WIZARDS.EXE 0x63138  
   Calls [`Add_Wrap_Box`](#add_wrap_box), [`Apply_Rotated_Palette`](#apply_rotated_palette), [`Clear_Wrap_Boxes`](#clear_wrap_boxes), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing) and 2 more.  
   Called by [`FUN_62F3C`](#fun_62f3c).

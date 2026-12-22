@@ -443,7 +443,7 @@ void far Add_List_Separator(int *, int, char *);
 char *far Indefinite_Article(int);
 void far FUN_62BF2(int, int, int *, int *, int *, int *, int *, int *, int *);
 int far FUN_62F3C(int, int, char *, int, int, int, int, int);
-void far FUN_63138(void);
+void far Draw_Treasure_Box(void);
 void far FUN_6334B(int, int, int, int *, int *);
 int far FUN_635C8(int);
 /* M303A0.C: its routines, in the order of its stub's thunks */
