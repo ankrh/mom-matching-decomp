@@ -282,7 +282,7 @@ int far FUN_B0F84(int player, int spell, int arg)
         }
     } else {
         if (spell == 0xD5) {
-            FUN_B9123(player);
+            Show_Mastery_Started_Screen(player);
             Enchantment_Spell_Relations(player, 0xD5, 1);
         }
         wizard_records[player].casting_cost = spell_data[spell].cost;

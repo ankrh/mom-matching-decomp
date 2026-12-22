@@ -412,7 +412,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             strcpy(message_buffer, num);
             strcat(message_buffer, raised > 1 ? " units have" : " unit has");
             strcat(message_buffer, " been transformed into zombies.");
-            FUN_B990D(0xAE);
+            Show_Raise_Undead_Screen(0xAE);
         }
         if (joined > 0) {
             itoa(joined, num, 10);
@@ -428,7 +428,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             } else {
                 strcat(message_buffer, " its creator.");
             }
-            FUN_B990D(Find_Undead_Creator(player));
+            Show_Raise_Undead_Screen(Find_Undead_Creator(player));
         }
     }
     if (combat_attacker != 0) {

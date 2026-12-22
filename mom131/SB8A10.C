@@ -157,16 +157,16 @@ void far Draw_Mastery_Started_Frame(void)
 }
 
 /*
- * Shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC
- * and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.
+ * Shows the screen announcing that wizard player has started casting the Spell of Mastery: its
+ * music and "spellscr" animations for 200 frames or until a click or escape, then the main screen.
  */
-void far FUN_B9123(int p1)
+void far Show_Mastery_Started_Screen(int player)
 {
     int key;
 
     Disable_Redraw_Routine();
     Fade_Music_And_Stop_Sound();
-    strcpy(message_buffer, wizard_records[p1].name);
+    strcpy(message_buffer, wizard_records[player].name);
     strcat(message_buffer, " has started casting the");
     spell_music = Load_LBX_Entry_Into_Space("music", 0xC, music_buf);
     Open_EMM_Animation("spellscr", 0x43);
@@ -206,7 +206,8 @@ void far FUN_B9123(int p1)
     Load_Palette(0, -1);
     Reset_Screen_Space();
     Set_Redraw_Routine(Redraw_Main_Screen, 2);
-    Set_Mouse_Regions(1, p1 ? &standard_mouse_regions[2] : &standard_mouse_regions[0]);
+    /* a computer wizard's casting comes during its turn: back to the wait pointer, not the arrow */
+    Set_Mouse_Regions(1, player ? &standard_mouse_regions[2] : &standard_mouse_regions[0]);
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
     Draw_Controls_And_Flip();
@@ -389,17 +390,17 @@ void far Draw_Raise_Undead_Frame(void)
 }
 
 /*
- * Loads the selected monster, draws its animation for up to 100 frames or until escape, then frees
- * its resources.
+ * Shows fallen units rising as undead after combat, message_buffer under unit_type's picture (as
+ * for Load_Raise_Undead_Pictures), for 100 frames or until a click or escape, then frees the pictures.
  */
-void far FUN_B990D(int p1)
+void far Show_Raise_Undead_Screen(int unit_type)
 {
     int input;
     int key;
     register int done;
 
-    Load_Raise_Undead_Pictures(p1);
-    animation_frame = 0;
+    Load_Raise_Undead_Pictures(unit_type);
+    animation_frame = 0;  /* the loop sets it again; the original stores it twice */
     Set_Redraw_Routine(Draw_Raise_Undead_Frame, 2);
     Clear_Controls();
     key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
