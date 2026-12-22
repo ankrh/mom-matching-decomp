@@ -13,13 +13,13 @@
    FUN_2252B: calls the far function at redraw_routine if redraw_on is set.
    FUN_22520: sets redraw_on to 1.
    FUN_22515: clears redraw_on.
-   FUN_19FF0: when recorder_ready is set, calls FUN_18F24 and FUN_18F49 and sets recorder_mode to 1.
-   * FUN_1A00C: if recorder_ready is set, calls FUN_18F42 and FUN_18F49 and sets recorder_mode to -1.
-   * FUN_1A028: clears recorder_mode, then calls FUN_18F50.
+   FUN_19FF0: when recorder_ready is set, calls Clear_Recorder_Buffer and Start_Recorder and sets recorder_mode to 1.
+   * FUN_1A00C: if recorder_ready is set, calls Rewind_Playback and Start_Recorder and sets recorder_mode to -1.
+   * FUN_1A028: clears recorder_mode, then calls Stop_Recorder.
    FUN_1A038: calls FUN_07B8F with a*4/16+1, stores the result in recorder_buffer_seg, sets recorder_ready to 1,
    g_8292 to b and recorder_max_entries to a.
    * FUN_1A069: if recorder_ready is set, reads recorder_max_entries * 4 bytes of the named file into segment recorder_buffer_seg,
-   *            calls FUN_18F6E and clears recorder_mode.
+   *            calls Find_Recording_End and clears recorder_mode.
    * FUN_1A0BD: if recorder_ready is set, writes recorder_max_entries * 4 bytes at recorder_buffer_seg:0 to the named file ("wb")
    *            and clears recorder_mode.
    * FUN_1A104: sets the flag cancel_disabled to 1.
@@ -43,7 +43,7 @@
    skipping cur, and returns its index (cur if none, 0 if no entry is enabled).
    FUN_1BBD1: unless mouse_input is set, takes the centre of entry n of control_table and, if it is on the
    320x200 screen, stores it in keyboard_pointer_x/keyboard_pointer_y, offsets it by Get_Cursor_Hotspot's result (cursor_hotspot) and
-   passes it to Set_Cursor_For_Point, Set_Pointer_Position, Restore_Under_Cursor, Save_Under_Cursor and FUN_18D32.
+   passes it to Set_Cursor_For_Point, Set_Pointer_Position, Restore_Under_Cursor, Save_Under_Cursor and Draw_Cursor_Shown_Page.
    * FUN_1BCE9: reads the point (Get_Pointer_X, Get_Pointer_Y), passes it to Set_Cursor_For_Point, stores Get_Cursor_Hotspot's
    offset in cursor_hotspot and returns the first entry of control_table (from 1) whose rectangle holds the
    offset point, or 0.
@@ -214,7 +214,7 @@ int far FUN_1906C(void)
             Restore_Under_Cursor();
             FUN_10E7B();
             Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
-            FUN_18D32(Get_Pointer_X(), Get_Pointer_Y());
+            Draw_Cursor_Shown_Page(Get_Pointer_X(), Get_Pointer_Y());
             Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
             Resume_Cursor_Drawing();
         }
@@ -556,7 +556,7 @@ int far FUN_1906C(void)
                         Restore_Under_Cursor();
                         FUN_21202(highlighted_control, 0);
                         Save_Under_Cursor(mx, my);
-                        FUN_18D32(mx, my);
+                        Draw_Cursor_Shown_Page(mx, my);
                         Set_Pointer_Position(mx, my);
                         Resume_Cursor_Drawing();
                     }
@@ -670,23 +670,23 @@ int far FUN_1906C(void)
 void far FUN_19FF0(void)
 {
     if (recorder_ready != 0) {
-        FUN_18F24();
-        FUN_18F49();
+        Clear_Recorder_Buffer();
+        Start_Recorder();
         recorder_mode = 1;
     }
 }
 void far FUN_1A00C(void)
 {
     if (recorder_ready != 0) {
-        FUN_18F42();
-        FUN_18F49();
+        Rewind_Playback();
+        Start_Recorder();
         recorder_mode = -1;
     }
 }
 void far FUN_1A028(void)
 {
     recorder_mode = 0;
-    FUN_18F50();
+    Stop_Recorder();
 }
 void far FUN_1A038(int a, int b)
 {
@@ -704,7 +704,7 @@ void far FUN_1A069(char *name)
         fh = DOS_Open_File(name, "rb");
         DOS_Read_File(0, recorder_buffer_seg, recorder_max_entries << 2, 1, fh);
         DOS_Close_File(fh);
-        result = FUN_18F6E();
+        result = Find_Recording_End();
         recorder_mode = 0;
     }
 }
@@ -817,7 +817,7 @@ int far FUN_1A2E4(void)
     y = keyboard_pointer_y;
     Restore_Under_Cursor();
     Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
-    FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
+    Draw_Cursor_Shown_Page(keyboard_pointer_x, keyboard_pointer_y);
     Get_Cursor_Shape(x, y);
     cursor_hotspot = Get_Cursor_Hotspot();
     oldfield = 0;
@@ -831,7 +831,7 @@ int far FUN_1A2E4(void)
             Restore_Under_Cursor();
             FUN_10E7B();
             Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
-            FUN_18D32(Get_Pointer_X(), Get_Pointer_Y());
+            Draw_Cursor_Shown_Page(Get_Pointer_X(), Get_Pointer_Y());
             Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
         }
         if (key == 0x1b) return -1;
@@ -1021,7 +1021,7 @@ int far FUN_1A959(int *field)
                 Set_Pointer_Position(keyboard_pointer_x, keyboard_pointer_y);
                 Restore_Under_Cursor();
                 Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
-                FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
+                Draw_Cursor_Shown_Page(keyboard_pointer_x, keyboard_pointer_y);
             }
             Resume_Cursor_Drawing();
         }
@@ -1307,7 +1307,7 @@ void far FUN_1BBD1(int n)
             Set_Pointer_Position(keyboard_pointer_x, keyboard_pointer_y);
             Restore_Under_Cursor();
             Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
-            FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
+            Draw_Cursor_Shown_Page(keyboard_pointer_x, keyboard_pointer_y);
         }
     }
 }
@@ -1417,7 +1417,7 @@ int far FUN_1BF7E(void)
                     Restore_Under_Cursor();
                     FUN_10E7B();
                     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
-                    FUN_18D32(Get_Pointer_X(), Get_Pointer_Y());
+                    Draw_Cursor_Shown_Page(Get_Pointer_X(), Get_Pointer_Y());
                     Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
                     Resume_Cursor_Drawing();
                     break;
@@ -1438,7 +1438,7 @@ int far FUN_1BF7E(void)
                     Restore_Under_Cursor();
                     FUN_10E7B();
                     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
-                    FUN_18D32(Get_Pointer_X(), Get_Pointer_Y());
+                    Draw_Cursor_Shown_Page(Get_Pointer_X(), Get_Pointer_Y());
                     Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
                     Resume_Cursor_Drawing();
                     break;
@@ -1550,7 +1550,7 @@ int far FUN_1C109(char key)
                 keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
                 Restore_Under_Cursor();
                 Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
-                FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
+                Draw_Cursor_Shown_Page(keyboard_pointer_x, keyboard_pointer_y);
                 Set_Pointer_Position(keyboard_pointer_x, keyboard_pointer_y);
             } else {
                 result = best;
@@ -2915,7 +2915,7 @@ int far FUN_1F72E(int dir)
             keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
             Restore_Under_Cursor();
             Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
-            FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
+            Draw_Cursor_Shown_Page(keyboard_pointer_x, keyboard_pointer_y);
             Set_Pointer_Position(keyboard_pointer_x, keyboard_pointer_y);
             *(int *)control_table[i].f_1A = control_table[i].f_18;
             Resume_Cursor_Drawing();
@@ -3461,7 +3461,7 @@ void far FUN_222C8(int n, int x, int y)
                         y = Get_Pointer_Y();
                     }
                     Save_Under_Cursor(x, y);
-                    FUN_18D32(x, y);
+                    Draw_Cursor_Shown_Page(x, y);
                     Set_Pointer_Position(x, y);
                 } else if (highlighted_control != n) {
                     Restore_Under_Cursor();
@@ -3481,7 +3481,7 @@ void far FUN_222C8(int n, int x, int y)
                         y = Get_Pointer_Y();
                     }
                     Save_Under_Cursor(x, y);
-                    FUN_18D32(x, y);
+                    Draw_Cursor_Shown_Page(x, y);
                     Set_Pointer_Position(x, y);
                 }
             }
@@ -3494,7 +3494,7 @@ void far FUN_222C8(int n, int x, int y)
             highlighted_control = -1;
             Set_Draw_To_Back_Page();
             Save_Under_Cursor(x, y);
-            FUN_18D32(x, y);
+            Draw_Cursor_Shown_Page(x, y);
             Set_Pointer_Position(x, y);
         }
     }
@@ -3591,7 +3591,7 @@ void far FUN_225C1(void)
     FUN_1FCFF();
     Set_Cursor_For_Point(x, y);
     Save_Back_Page_Under_Cursor(x, y);
-    FUN_18D58(x, y);
+    Draw_Cursor_Back_Page(x, y);
     FUN_127AF();
     Restore_Back_Page_Under_Cursor();
     Copy_Back_Page_Under_Cursor();

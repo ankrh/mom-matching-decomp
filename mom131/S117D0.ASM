@@ -23,7 +23,7 @@
         EXTRN   _Save_Back_Page_Under_Cursor:FAR                  ; mouse: save the back page under the cursor at (x, y)
         EXTRN   _Copy_Back_Page_Under_Cursor:FAR                  ; mouse: make the back page's saved background the shown page's
         EXTRN   _Restore_Back_Page_Under_Cursor:FAR                  ; mouse: put the saved background on the back page
-        EXTRN   _FUN_18D58:FAR                  ; mouse: draw the cursor on the back page at (x, y)
+        EXTRN   _Draw_Cursor_Back_Page:FAR                  ; mouse: draw the cursor on the back page at (x, y)
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC USE16 'DATA'
@@ -1502,7 +1502,7 @@ _FUN_1229E PROC FAR
         push    ax                              ; x
         call    _Set_Cursor_For_Point
         call    _Save_Back_Page_Under_Cursor
-        call    _FUN_18D58
+        call    _Draw_Cursor_Back_Page
         add     sp, 4
 
         ; Show the back page; rub the old cursor off the page now at the back

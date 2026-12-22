@@ -19,7 +19,7 @@
         EXTRN   _Save_Under_Cursor:FAR                  ; mouse: save the shown page under the cursor at (x, y)
         EXTRN   _Restore_Under_Cursor:FAR                  ; mouse: put the saved background back on the shown page
         EXTRN   _Restore_Back_Page_Under_Cursor:FAR                  ; mouse: put the saved background on the back page
-        EXTRN   _FUN_18D32:FAR                  ; mouse: draw the cursor on the shown page at (x, y)
+        EXTRN   _Draw_Cursor_Shown_Page:FAR                  ; mouse: draw the cursor on the shown page at (x, y)
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -265,7 +265,7 @@ L12889:
         call    _Restore_Under_Cursor
         call    _Save_Under_Cursor
         call    _Set_Cursor_For_Point
-        call    _FUN_18D32
+        call    _Draw_Cursor_Shown_Page
         call    _Set_Pointer_Position
         add     sp, 4
 

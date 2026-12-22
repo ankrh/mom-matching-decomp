@@ -66,9 +66,9 @@ S18190_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _Set_Mouse_Driver_Position, _Get_Last_Click_X, _Get_Last_Click_Y, _Get_Last_Click_Buttons, _Take_Click
         PUBLIC  _Take_Click_Point, _Set_Click_Point, _Set_Click, _Set_Click_If_Button_Down, _Save_Under_Cursor
         PUBLIC  _Save_Back_Page_Under_Cursor, _Save_Under_Cursor_Always, _Copy_Back_Page_Under_Cursor, _Restore_Under_Cursor, _Restore_Back_Page_Under_Cursor
-        PUBLIC  _FUN_18CAD, _FUN_18D32, _FUN_18D58, _FUN_18D7E, _FUN_18E4F
-        PUBLIC  _FUN_18F24, _FUN_18F42, _FUN_18F49, _FUN_18F50, _FUN_18F6E
-        PUBLIC  _FUN_18FA5, _FUN_18FF3
+        PUBLIC  _Restore_Cursor_Background_Page_2, _Draw_Cursor_Shown_Page, _Draw_Cursor_Back_Page, _Draw_Cursor_Shape_Shown_Page, _Draw_Cursor_Shape_Back_Page
+        PUBLIC  _Clear_Recorder_Buffer, _Rewind_Playback, _Start_Recorder, _Stop_Recorder, _Find_Recording_End
+        PUBLIC  _Record_Pointer_Entry, _FUN_18FF3
 
 ; Read_Game_Key's table of Alt+letter keystrokes, read through CS: each entry the BIOS keystroke word
 ; (scan code, ASCII 0) and the game's key code for it, A0h to B9h for Alt+A to Alt+Z
@@ -532,7 +532,7 @@ mh_gc_index     EQU     <word ptr [bp-0Ah]>     ; graphics controller index
 ; records the buttons as a click if any is down (Set_Click_If_Button_Down) and, while cursor_drawing_on allows, moves the
 ; cursor on the shown page: picks the shape for the new point if there are several regions
 ; (Set_Cursor_For_Point), puts back the background under the old cursor (Restore_Under_Cursor), saves the background
-; under the new one (Save_Under_Cursor) and draws it (FUN_18D32). Around the drawing it saves the VGA
+; under the new one (Save_Under_Cursor) and draws it (Draw_Cursor_Shown_Page). Around the drawing it saves the VGA
 ; registers that these change, sets the bit mask so that CPU writes go through whole, and
 ; restores them; it leaves the sequencer's index at SC_MAP_MASK.
 ;
@@ -623,7 +623,7 @@ L18494:
 L184D5:
         call    far ptr _Restore_Under_Cursor
         call    far ptr _Save_Under_Cursor
-        call    far ptr _FUN_18D32
+        call    far ptr _Draw_Cursor_Shown_Page
         add     sp, 4
 
         ; Restore the map mask, the read map, the bit mask and the graphics controller's index
@@ -2067,19 +2067,20 @@ L18C7C:
         ret
 _Restore_Back_Page_Under_Cursor ENDP
 
-; Stack slots of FUN_18CAD, after its push bp; mov bp, sp; sub sp, 6
+; Stack slots of Restore_Cursor_Background_Page_2, after its push bp; mov bp, sp; sub sp, 6
 rst2_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
 rst2_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
 rst2_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 
-; void far FUN_18CAD(void)
+; void far Restore_Cursor_Background_Page_2(void)
 ;
+; off-screen store, where a copy of the shown page has taken the cursor with it. Nothing in the
+; three executables calls it.
 ; As Restore_Under_Cursor, but puts the background saved in cursor_background back on page 2 (segment A800h), the
-; off-screen store, where a copy of the shown page has taken the cursor with it.
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
 ; sequencer's index at SC_MAP_MASK and the map mask at plane 3; saves SI, DI, ES and DS.
-_FUN_18CAD PROC FAR
+_Restore_Cursor_Background_Page_2 PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 6
@@ -2162,21 +2163,21 @@ L18D01:
         mov     sp, bp
         pop     bp
         ret
-_FUN_18CAD ENDP
+_Restore_Cursor_Background_Page_2 ENDP
 
-; Stack slots of FUN_18D32, after its push bp; mov bp, sp
+; Stack slots of Draw_Cursor_Shown_Page, after its push bp; mov bp, sp
 drws_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
 drws_y          EQU     <word ptr [bp+8]>       ; y of its top row
 
-; void far FUN_18D32(int x, int y)
+; void far Draw_Cursor_Shown_Page(int x, int y)
 ;
-; Draws the cursor shape (cursor_shape), if there is one, on the shown page at (x, y) (FUN_18D7E).
+; Draws the cursor shape (cursor_shape), if there is one, on the shown page at (x, y) (Draw_Cursor_Shape_Shown_Page).
 ;
 ; x, at [bp+6], and y, at [bp+8]: the cursor's top-left pixel.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the sequencer's index at
 ; SC_MAP_MASK; saves SI, DI, ES and DS.
-_FUN_18D32 PROC FAR
+_Draw_Cursor_Shown_Page PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -2192,7 +2193,7 @@ _FUN_18D32 PROC FAR
         je      L18D52
         mov     bx, drws_x
         mov     cx, drws_y
-        call    far ptr _FUN_18D7E
+        call    far ptr _Draw_Cursor_Shape_Shown_Page
 L18D52:
         pop     ds
         pop     es
@@ -2200,21 +2201,21 @@ L18D52:
         pop     si
         pop     bp
         ret
-_FUN_18D32 ENDP
+_Draw_Cursor_Shown_Page ENDP
 
-; Stack slots of FUN_18D58, after its push bp; mov bp, sp
+; Stack slots of Draw_Cursor_Back_Page, after its push bp; mov bp, sp
 drwb_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
 drwb_y          EQU     <word ptr [bp+8]>       ; y of its top row
 
-; void far FUN_18D58(int x, int y)
+; void far Draw_Cursor_Back_Page(int x, int y)
 ;
-; Draws the cursor shape (cursor_shape), if there is one, on the back page at (x, y) (FUN_18E4F).
+; Draws the cursor shape (cursor_shape), if there is one, on the back page at (x, y) (Draw_Cursor_Shape_Back_Page).
 ;
 ; x, at [bp+6], and y, at [bp+8]: the cursor's top-left pixel.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the sequencer's index at
 ; SC_MAP_MASK; saves SI, DI, ES and DS.
-_FUN_18D58 PROC FAR
+_Draw_Cursor_Back_Page PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -2230,7 +2231,7 @@ _FUN_18D58 PROC FAR
         je      L18D78
         mov     bx, drwb_x
         mov     cx, drwb_y
-        call    far ptr _FUN_18E4F
+        call    far ptr _Draw_Cursor_Shape_Back_Page
 L18D78:
         pop     ds
         pop     es
@@ -2238,13 +2239,13 @@ L18D78:
         pop     si
         pop     bp
         ret
-_FUN_18D58 ENDP
+_Draw_Cursor_Back_Page ENDP
 
-; Stack slots of FUN_18D7E, after its push bp; mov bp, sp; sub sp, 4
+; Stack slots of Draw_Cursor_Shape_Shown_Page, after its push bp; mov bp, sp; sub sp, 4
 dcs_image       EQU     <[bp-2]>                ; local: segment of the shape's image (word)
 dcs_rows        EQU     <[bp-4]>                ; local: rows drawn (word, read as a byte)
 
-; void far FUN_18D7E(void), with its arguments in registers
+; void far Draw_Cursor_Shape_Shown_Page(void), with its arguments in registers
 ;
 ; Draws a cursor shape on the shown page, skipping its pixels of colour 0, clipped at the right
 ; and bottom edges of the screen. The shape is CURSOR_SIZE pixels square, column by column, at
@@ -2256,7 +2257,7 @@ dcs_rows        EQU     <[bp-4]>                ; local: rows drawn (word, read 
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the sequencer's index at
 ; SC_MAP_MASK and the map mask at the last plane drawn; saves ES, DS, SI and DI.
-_FUN_18D7E PROC FAR
+_Draw_Cursor_Shape_Shown_Page PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -2400,15 +2401,15 @@ L18E47:
         mov     sp, bp
         pop     bp
         ret
-_FUN_18D7E ENDP
+_Draw_Cursor_Shape_Shown_Page ENDP
 
-; Stack slots of FUN_18E4F, after its push bp; mov bp, sp; sub sp, 4
+; Stack slots of Draw_Cursor_Shape_Back_Page, after its push bp; mov bp, sp; sub sp, 4
 dcb_image       EQU     <[bp-2]>                ; local: segment of the shape's image (word)
 dcb_rows        EQU     <[bp-4]>                ; local: rows drawn (word, read as a byte)
 
-; void far FUN_18E4F(void), with its arguments in registers
+; void far Draw_Cursor_Shape_Back_Page(void), with its arguments in registers
 ;
-; As FUN_18D7E, but draws on the back page (1 - shown_page).
+; As Draw_Cursor_Shape_Shown_Page, but draws on the back page (1 - shown_page).
 ;
 ; DX: the shape, from 1; 0 draws nothing.
 ; BX: x of the cursor's left edge.
@@ -2416,7 +2417,7 @@ dcb_rows        EQU     <[bp-4]>                ; local: rows drawn (word, read 
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the sequencer's index at
 ; SC_MAP_MASK and the map mask at the last plane drawn; saves ES, DS, SI and DI.
-_FUN_18E4F PROC FAR
+_Draw_Cursor_Shape_Back_Page PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -2561,19 +2562,19 @@ L18F1C:
         mov     sp, bp
         pop     bp
         ret
-_FUN_18E4F ENDP
+_Draw_Cursor_Shape_Back_Page ENDP
 
 ; The recorder. Its buffer, at segment recorder_buffer_seg, holds recorder_max_entries entries (n): the x words of all at
 ; offset 0, their y bytes at 2n and their button bytes at 3n; an x of FFFFh ends the recording.
 ; record_offset and playback_offset count in bytes of the x words (2 per entry). These routines expect
 ; DS = DGROUP.
 
-; void far FUN_18F24(void)
+; void far Clear_Recorder_Buffer(void)
 ;
-; Game logic: empties the recorder's buffer, filling its 4n bytes with FFFFh, and sets the record
-; and play positions (record_offset, playback_offset) to the start. Changes AX, CX, DI and ES, which it does not
+; Empties the recorder's buffer, filling its 4n bytes with FFFFh, and sets the record and play
+; positions (record_offset, playback_offset) to the start. Changes AX, CX, DI and ES, which it does not
 ; save although C keeps a register variable in DI, and the flags.
-_FUN_18F24 PROC FAR
+_Clear_Recorder_Buffer PROC FAR
         mov     ax, word ptr _recorder_buffer_seg
         mov     es, ax
         mov     ax, 0FFFFh
@@ -2587,31 +2588,31 @@ L18F35:
         mov     word ptr _record_offset, ax
         mov     word ptr _playback_offset, ax
         ret
-_FUN_18F24 ENDP
+_Clear_Recorder_Buffer ENDP
 
-; void far FUN_18F42(void)
+; void far Rewind_Playback(void)
 ;
-; Game logic: rewinds playback to the recording's start (playback_offset = 0). Changes nothing else.
-_FUN_18F42 PROC FAR
+; Rewinds playback to the recording's start (playback_offset = 0). Changes nothing else.
+_Rewind_Playback PROC FAR
         mov     word ptr _playback_offset, 0
         ret
-_FUN_18F42 ENDP
+_Rewind_Playback ENDP
 
-; void far FUN_18F49(void)
+; void far Start_Recorder(void)
 ;
-; Game logic: marks the recorder running (recorder_running = 1). Changes nothing else.
-_FUN_18F49 PROC FAR
+; Starts the recorder, recording or playing back (recorder_running = 1). Changes nothing else.
+_Start_Recorder PROC FAR
         mov     word ptr _recorder_running, 1
         ret
-_FUN_18F49 ENDP
+_Start_Recorder ENDP
 
-; void far FUN_18F50(void)
+; void far Stop_Recorder(void)
 ;
-; Game logic: stops the recorder (recorder_running = 0), first writing the end mark FFFFh unless the
+; Stops the recorder (recorder_running = 0), first writing the end mark FFFFh unless the
 ; buffer is full. It writes it at byte record_offset / 2, the entry count, rather than at record_offset, so the
 ; mark lands after the last entry only when none was recorded. Changes AX, BX, DI and ES, which
 ; it does not save, and the flags.
-_FUN_18F50 PROC FAR
+_Stop_Recorder PROC FAR
         mov     ax, word ptr _recorder_buffer_seg
         mov     es, ax
         mov     ax, 0FFFFh
@@ -2624,15 +2625,15 @@ _FUN_18F50 PROC FAR
 L18F67:
         mov     word ptr _recorder_running, 0
         ret
-_FUN_18F50 ENDP
+_Stop_Recorder ENDP
 
-; int far FUN_18F6E(void)
+; int far Find_Recording_End(void)
 ;
-; Game logic: after a recording is loaded, finds its end: sets record_offset to the byte offset of the
+; After a recording is loaded, finds its end: sets record_offset to the byte offset of the
 ; first x of FFFFh, or 2n if there is none, and returns it in AX. Changes BX and the flags; saves
 ; ES, DS, SI and DI. After its ret lie two instructions that nothing reaches, which would return
 ; recorder_running (the recorder running).
-_FUN_18F6E PROC FAR
+_Find_Recording_End PROC FAR
         push    es
         push    ds
         push    si
@@ -2664,14 +2665,15 @@ L18F96:
         ret
         mov     ax, word ptr _recorder_running
         retf
-_FUN_18F6E ENDP
+_Find_Recording_End ENDP
 
-; void far FUN_18FA5(int x, int y, int buttons)
+; void far Record_Pointer_Entry(int x, int y, int buttons)
 ;
-; Game logic: records an entry, x [bp+6], y [bp+8] and buttons [bp+0Ah] (low bytes of the last
-; two), at record_offset and advances it; with the buffer full it stops the recorder instead
-; (FUN_18F50). Changes AX, CX, and BX when full, and the flags; saves DS, ES, SI and DI.
-_FUN_18FA5 PROC FAR
+; Records the pointer's point and buttons as an entry, x [bp+6], y [bp+8] and buttons [bp+0Ah]
+; (low bytes of the last two), at record_offset and advances it; with the buffer full it stops the
+; recorder instead (Stop_Recorder). Nothing in the three executables calls it. Changes AX, CX, and BX
+; when full, and the flags; saves DS, ES, SI and DI.
+_Record_Pointer_Entry PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2685,7 +2687,7 @@ _FUN_18FA5 PROC FAR
         shl     cx, 1
         cmp     si, cx
         jne     L18FC9
-        call    _FUN_18F50
+        call    _Stop_Recorder
         pop     di
         pop     si
         pop     es
@@ -2713,16 +2715,16 @@ L18FC9:
         pop     ds
         pop     bp
         ret
-_FUN_18FA5 ENDP
+_Record_Pointer_Entry ENDP
 
 ; void far FUN_18FF3(void)
 ;
 ;
 ; Game logic: plays back the entry at playback_offset and advances it: records its click (Set_Click, the
 ; click dropped again with no buttons, Take_Click), moves the pointer there (Set_Pointer_Position) and
-; redraws the cursor on the shown page (Set_Cursor_For_Point, Restore_Under_Cursor, Save_Under_Cursor, FUN_18D32). At the end
+; redraws the cursor on the shown page (Set_Cursor_For_Point, Restore_Under_Cursor, Save_Under_Cursor, Draw_Cursor_Shown_Page). At the end
 ; of the recording (playback_offset reaching record_offset, or an x of FFFFh) it stops the recorder instead
-; (FUN_18F50). Changes AX, BX, CX, DX and the flags; saves DS, ES, SI and DI.
+; (Stop_Recorder). Changes AX, BX, CX, DX and the flags; saves DS, ES, SI and DI.
 _FUN_18FF3 PROC FAR
         push    ds
         push    es
@@ -2735,7 +2737,7 @@ _FUN_18FF3 PROC FAR
         cmp     ax, si
         jne     L19010
 L19007:
-        call    _FUN_18F50
+        call    _Stop_Recorder
         pop     di
         pop     si
         pop     es
@@ -2771,7 +2773,7 @@ L19042:
 L19052:
         call    _Restore_Under_Cursor
         call    _Save_Under_Cursor
-        call    _FUN_18D32
+        call    _Draw_Cursor_Shown_Page
         add     sp, 6
         inc     si
         inc     si
