@@ -1,7 +1,7 @@
 /*
  * FUN_42F20: the overland map's input loop: until done, re-creates the controls and hotkeys and
  *   handles the key or control FUN_1FC38 returns (screens, stack moves, map scrolling, turn end).
- * FUN_44287: sets its controls and group_unit_controls[0..8] to -1000, re-creates them via FUN_448C7 (or
+ * FUN_44287: sets its controls and group_unit_controls[0..8] to -1000, re-creates them via Add_Group_Unit_Controls (or
  *   next_turn_control via Add_Click_Area if all_units_moved is 1), Add_Grid_Control at map_view_x/map_view_y == map_view_target_x/map_view_target_y,
  *   FUN_446DA and FUN_443D1.
  * FUN_443D1: sets done_control..special_action_control from FUN_1DB79 calls while num_cur_group_units > 0 (special_action_control's
@@ -10,8 +10,7 @@
  *   help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by special_action), else to -1.
  * FUN_446DA: sets game_control..plane_control from seven FUN_1DB79 calls along the row y = 4.
  * FUN_447D4: draws the seven images game_button_picture..plane_button_picture along the row y = 4 via FUN_13D2C and FUN_13913.
- * FUN_448C7: for each of the num_cur_group_units entries, gets a rectangle from Get_Group_Unit_Box and sets group_unit_controls[i]
- *   from Add_Click_Area on it, shrunk by 1 at the top left and 2 at the bottom right.
+ * Add_Group_Unit_Controls: adds a click area over each unit of the selected group, into group_unit_controls.
  * FUN_44927: calls Reset_Window and Set_Draw_To_Back_Page, then FUN_4948F on &map_view_x, &map_view_y, map_plane,
  *   map_view_target_x, map_view_target_y and human_player.
  * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on map_view_x, map_view_y, map_plane and
@@ -748,7 +747,7 @@ void far FUN_44287(void)
         group_unit_controls[i] = -1000;
     }
     if (num_cur_group_units > 0) {
-        FUN_448C7();
+        Add_Group_Unit_Controls();
     } else if (all_units_moved == 1) {
         next_turn_control = Add_Click_Area(0xF8, 0xAF, 0x139, 0xC7, next_turn_hotkey, -1);
     }
@@ -873,17 +872,19 @@ void far FUN_447D4(void)
     FUN_13913(0x10E, 4, plane_button_picture);
 }
 
-void far FUN_448C7(void)
+/* Adds a click area over each unit of the selected group, into group_unit_controls; FUN_42F20 handles
+   a left click (the control) and a right click (its negative) on them. */
+void far Add_Group_Unit_Controls(void)
 {
-    int x1;
-    int y1;
-    int x2;
-    int y2;
+    int left;
+    int top;
+    int right;
+    int bottom;
     int i;
 
     for (i = 0; i < num_cur_group_units; i++) {
-        Get_Group_Unit_Box(i, &x1, &y1, &x2, &y2);
-        group_unit_controls[i] = Add_Click_Area(x1 - 1, y1 - 1, x2 - 2, y2 - 2, no_label, -1);
+        Get_Group_Unit_Box(i, &left, &top, &right, &bottom);
+        group_unit_controls[i] = Add_Click_Area(left - 1, top - 1, right - 2, bottom - 2, no_label, -1);
     }
 }
 

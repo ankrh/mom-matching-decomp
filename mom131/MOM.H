@@ -947,7 +947,7 @@ void far FUN_443D1(void);
 void far FUN_444EF(void);
 void far FUN_446DA(void);
 void far FUN_447D4(void);
-void far FUN_448C7(void);
+void far Add_Group_Unit_Controls(void);
 void far FUN_44927(void);
 void far FUN_44956(void);
 void far FUN_449C0(int);
