@@ -95,7 +95,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     switch (mode) {
     case 1:
     case 2:
-        FUN_5C1E0(unit_view_unit, unit_abilities, &num_abilities);
+        List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
         break;
     }
     first_shown_ability = 0;
@@ -174,7 +174,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                         FUN_6A2D5(unit_view_unit, 0);
                     else
                         hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
-                    FUN_5C1E0(unit_view_unit, unit_abilities, &num_abilities);
+                    List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
                     if (first_shown_ability >= num_abilities)
                         first_shown_ability -= 8;
                     abilities_scroll = 0;
@@ -209,7 +209,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     else
                         hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
                     FUN_8EAB9(unit_view_unit, battle_unit);
-                    FUN_5C1E0(unit_view_unit, unit_abilities, &num_abilities);
+                    List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
                     if (first_shown_ability >= num_abilities)
                         first_shown_ability -= 8;
                     abilities_scroll = 0;

@@ -2,7 +2,7 @@
    FUN_616D0 displays the selected record's panel until the escape key is pressed.
    FUN_6179D draws the selected record's panel, advances its icon and displays it at computed coordinates.
    FUN_617FC draws a item_list record's panel: its image and icon (FUN_61AD4), its name, then up to five
-     name/value text rows from FUN_5E5CF, spaced closer when there are five.
+     name/value text rows from List_Item_Popup_Powers, spaced closer when there are five.
    FUN_619C5 initializes and displays the selected record's panel until the escape key is pressed.
    FUN_61A99 draws the selected record's panel at (50, 50) and advances its icon.
    FUN_61AD4 draws a unit image and an icon selected from its flags.
@@ -77,7 +77,7 @@ void far FUN_617FC(int p1, int p2, int p3)
     Set_Font_Space_Width(1);
     Set_Text_Shadow_Color(0x2F);
     FUN_0DD64(0x1F, 0xC, &item_list[p1], p2);
-    FUN_5E5CF(p1, names, values, &count);
+    List_Item_Popup_Powers(p1, names, values, &count);
     FUN_13BBB(row_marker_picture, p3);
     colors[0] = 0x2E;
     colors[1] = 0xB1;

@@ -1,7 +1,7 @@
 /*
- * FUN_5C1E0: fills list with the names, ability_icon_pictures words and values of unit unit's level and experience, hero items (wizard_records slots), item_enchantment_table and hero_abilities hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (ability_table, immunity_table, spell_ability_table, attack_flag_table, ranged_attack_abilities, combat_spell_table tables), chaos_channel_abilities and status flags, and unit_enchantment_table enchantments, and stores how many in *count.
+ * List_Unit_Abilities: for the unit view, fills list with the names, pictures and help entries of unit unit's abilities: its level and experience, a hero's items or empty slots, item enchantments and hero abilities with their bonuses, Caster mana, ammo, To Hit, then battle_unit's movement, ability, immunity, spell, attack, ranged and combat spell abilities, Chaos Channel mutations, Undead, Stasis and its unit enchantments, and stores how many in *count.
  * List_Unit_Type_Abilities: for the build screen, fills list with the names, pictures and help entries of unit type type's abilities (its unit_types flags against the ability_table, immunity_table, spell_ability_table and attack_flag_table tables, with Roman-numeral or battle_unit numbers appended) and of battle_unit's ranged_attack_abilities entries, and stores how many in *count.
- * FUN_5E5CF: clears five texts, then fills names with item item's item_list bonuses ("+n Attack", to_hit_suffix, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its spell_data charges spell ("name x n") and the item_powers powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
+ * List_Item_Popup_Powers: for the item popup, fills names with item item's bonuses ("+n Attack" .. "-n Spell Save"), its spell charges ("name x n") and its item powers, with each power's description in descriptions, at most five, and stores how many in *count.
  */
 #include "MOM.H"
 struct Hero_Ability hero_abilities[23] = {{1, 43, 0, 0x203}, {2, 43, 0, 0x203}, {8, 45, 0, 0x204}, {16, 45, 0, 0x204}, {64, 47, 0, 0x205}, {128, 47, 0, 0x205}, {0x200, 46, 0, 0x206}, {0x400, 46, 0, 0x206}, {0x1000, 50, 0, 0x207}, {0x2000, 50, 0, 0x207}, {0x8000, 52, 0, 0x208}, {0x10000, 52, 0, 0x208}, {0x40000, 54, 0, 0x209}, {0x80000, 54, 0, 0x209}, {0x200000, 61, 0, 0x20A}, {0x400000, 61, 0, 0x20A}, {0x1000000, 57, 0, 0x20B}, {0x2000000, 57, 0, 0x20B}, {-0x80000000, 143, 0, 0x273}, {0x4000000, 143, 0, 0x273}, {0x8000000, 58, 0, 0x20C}, {0x10000000, 59, 0, 0x20D}, {0x20000000, 60, 0, 0x20E}};
@@ -16,18 +16,20 @@ struct Unit_Spell combat_spell_table[15] = {{plural_suffix + 541, 1, 101, 0, 0x1
 struct Unit_Spell item_enchantment_table[21] = {{lucky_name + 120, 0x80000, 0, 0, 0x22C}, {plural_suffix + 263, 64, 1, 0, 0x22D}, {plural_suffix + 634, 0x4000, 2, 0, 0x22E}, {plural_suffix + 423, 0x400000, 3, 0, 0x22F}, {plural_suffix + 274, 128, 4, 0, 0x230}, {plural_suffix + 287, 0x100, 5, 0, 0x231}, {plural_suffix + 454, 0x2000000, 6, 0, 0x232}, {plural_suffix + 460, 0x4000000, 7, 0, 0x233}, {empty_string + 48, 0x8000, 8, 0, 0x234}, {plural_suffix + 486, 0x10000000, 9, 0, 0x235}, {plural_suffix + 354, 0x2000, 10, 0, 0x236}, {plural_suffix + 511, 0x40000000, 11, 0, 0x237}, {plural_suffix + 525, -0x80000000, 12, 0, 0x238}, {plural_suffix + 317, 0x200, 13, 0, 0x239}, {plural_suffix + 301, 0x400, 14, 0, 0x23A}, {plural_suffix + 222, 8, 15, 0, 0x23B}, {plural_suffix + 375, 0x20000, 16, 0, 0x23C}, {plural_suffix + 382, 0x40000, 17, 0, 0x23D}, {plural_suffix + 200, 2, 21, 0, 0x23E}, {plural_suffix + 471, 0x8000000, 20, 0, 0x23F}, {merging_name, 0x20000000, 18, 0, 0x240}};
 char *unit_level_names[6] = {merging_name + 8, merging_name + 16, merging_name + 24, merging_name + 32, merging_name + 38, merging_name + 50}; /* by level: Recruit to Ultra Elite, then Champion */
 char *hero_level_names[9] = {merging_name + 59, merging_name + 64, merging_name + 73, merging_name + 81, merging_name + 50, merging_name + 91, merging_name + 96, merging_name + 107, merging_name + 118}; /* by level: Hero to Demi-God */
-void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
+/* Fills list with unit unit's abilities for the unit view, and stores how many in *count.
+   Its stats, movement and abilities come from battle_unit, which the caller loads with unit. */
+void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
 {
     int value;
     int i;
     int owner;
-    int slot;
+    int hero;
     int item;
-    long flags2;
-    long flags;
+    long enchantments;
+    long hero_ability;
     int type;
-    char bits;
-    int kind;
+    char mutations;
+    int ammo_kind;
     char buf[20];
     char roman[5][5];
     register int n;
@@ -59,9 +61,9 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
     }
     if (unit_list[unit].hero_idx != -1) {
         owner = unit_list[unit].owner;
-        slot = unit_list[unit].hero_idx;
+        hero = unit_list[unit].hero_idx;
         for (i = 0; i < 3; i++) {
-            item = wizard_records[owner].heroes[slot].items[i];
+            item = wizard_records[owner].heroes[hero].items[i];
             if (item > -1) {
                 Far_String_Copy(list->names[n], 0, &item_list[item]);
                 list->enchantments[n] = -99L;
@@ -70,8 +72,8 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             } else {
                 strcpy(list->names[n], empty_string);
                 list->enchantments[n] = -99L;
-                list->pictures[n] = ability_icon_pictures[wizard_records[owner].heroes[slot].item_slots[i] - 78];
-                list->help_entries[n] = -(wizard_records[owner].heroes[slot].item_slots[i] + 0x240);
+                list->pictures[n] = ability_icon_pictures[wizard_records[owner].heroes[hero].item_slots[i] - 78];
+                list->help_entries[n] = -(wizard_records[owner].heroes[hero].item_slots[i] + 0x240);
             }
             n++;
         }
@@ -85,9 +87,9 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             }
         }
         for (i = 0; i < 23; i++) {
-            flags = hero_stats[owner][type].abilities & hero_abilities[i].flag;
-            if (flags) {
-                switch (flags) {
+            hero_ability = hero_stats[owner][type].abilities & hero_abilities[i].flag;
+            if (hero_ability) {
+                switch (hero_ability) {
                 case 1L:
                     strcpy(list->names[n], leadership_name);
                     value = (unit_list[unit].level + 1) / 3;
@@ -238,20 +240,22 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             n++;
         }
     }
-    kind = battle_unit->ranged_attack_type / 10;
-    if (kind == 1 || kind == 2 || kind == 3) {
-        if ((kind == 3 && (battle_units[type].immunities & 0x6000)) ||
+    /* ammo by ranged attack type: 10s rock, 20 arrow, other 20s bullet, 30s spell; a caster shows mana instead */
+    ammo_kind = battle_unit->ranged_attack_type / 10;
+    if (ammo_kind == 1 || ammo_kind == 2 || ammo_kind == 3) {
+        if ((ammo_kind == 3 && (battle_units[type].immunities & 0x6000)) ||
             (unit_list[unit].hero_idx != -1 && hero_stats[unit_list[unit].owner][type].caster > 0)) {
+            /* empty: the compiler needs this form for the bytes */
         } else {
-            if (kind == 1)
+            if (ammo_kind == 1)
                 strcpy(list->names[n], rock_ammo_name);
-            if (kind == 2) {
+            if (ammo_kind == 2) {
                 if (battle_unit->ranged_attack_type == 20)
                     strcpy(list->names[n], arrow_ammo_name);
                 else
                     strcpy(list->names[n], bullet_ammo_name);
             }
-            if (kind == 3)
+            if (ammo_kind == 3)
                 strcpy(list->names[n], spell_ammo_name);
             value = battle_unit->ammo;
             itoa(value, buf, 10);
@@ -467,9 +471,9 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             n++;
         }
     }
-    bits = unit_list[unit].mutations;
+    mutations = unit_list[unit].mutations;
     for (i = 0; i < 3 && n < 0x27; i++) {
-        if (chaos_channel_abilities[i].flag & bits) {
+        if (chaos_channel_abilities[i].flag & mutations) {
             strcpy(list->names[n], chaos_channel_abilities[i].name);
             list->enchantments[n] = -1L;
             list->pictures[n] = ability_icon_pictures[chaos_channel_abilities[i].picture];
@@ -477,25 +481,25 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             n++;
         }
     }
-    bits = unit_list[unit].mutations;
-    if (bits & 0x20) {
+    mutations = unit_list[unit].mutations;
+    if (mutations & 0x20) {
         strcpy(list->names[n], undead_name);
         list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[120];
         list->help_entries[n] = 0x229;
         n++;
     }
-    bits = unit_list[unit].mutations;
-    if (bits & 0xC0) {
+    mutations = unit_list[unit].mutations;
+    if (mutations & 0xC0) {
         strcpy(list->names[n], "Stasis");
         list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[115];
         list->help_entries[n] = 0x22a;
         n++;
     }
-    flags2 = unit_list[unit].enchantments;
+    enchantments = unit_list[unit].enchantments;
     for (i = 0; i < 32 && n < 0x27; i++) {
-        if (flags2 & unit_enchantment_table[i].flag) {
+        if (enchantments & unit_enchantment_table[i].flag) {
             strcpy(list->names[n], unit_enchantment_table[i].name);
             list->enchantments[n] = unit_enchantment_table[i].flag;
             list->pictures[n] = ability_icon_pictures[unit_enchantment_table[i].picture];
@@ -695,7 +699,9 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
     *count = n;
 }
 
-void far FUN_5E5CF(int item, register char (*names)[20], char (*texts)[40], int *count)
+/* Fills names with item item's bonuses, spell charges and item powers for its popup, at most five,
+   each power's description (", life draining") in descriptions, and stores how many in *count. */
+void far List_Item_Popup_Powers(int item, register char (*names)[20], char (*descriptions)[40], int *count)
 {
     int i;
     char buf[30];
@@ -704,7 +710,7 @@ void far FUN_5E5CF(int item, register char (*names)[20], char (*texts)[40], int 
     *count = 0;
     n = 0;
     for (i = 0; i < 5; i++)
-        strcpy(texts[i], empty_string);
+        strcpy(descriptions[i], empty_string);
     if (item_list[item].attack > 0) {
         strcpy(names[n], plus_sign_text);
         itoa(item_list[item].attack, buf, 10);
@@ -766,7 +772,7 @@ void far FUN_5E5CF(int item, register char (*names)[20], char (*texts)[40], int 
     for (i = 0; i < 32 && n < 5; i++) {
         if (item_list[item].powers & item_powers[i].power_bit) {
             strcpy(names[n], item_powers[i].name);
-            strcpy(texts[n], item_powers[i].description);
+            strcpy(descriptions[n], item_powers[i].description);
             n++;
         }
     }
