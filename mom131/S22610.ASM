@@ -7,7 +7,7 @@
 ;   timer's count. A 17th timer (16) calls the BIOS's old handler 18.2 times a second, so the
 ;   BIOS clock keeps its time.
 ; - Drivers. Up to 16 loaded driver images, each with a table of functions (AIL_* in
-;   HARDWARE.INC); the API routines (FUN_23181 and on) put a function number in AX and jump
+;   HARDWARE.INC); the API routines (AIL_Detect_Device and on) put a function number in AX and jump
 ;   to Call_Driver_Function, which jumps on into the driver's function.
 ; - A DIGPAK driver (INT_DIGPAK) can be registered as well: L2338C is then its function table,
 ;   and the routines from FUN_2348A on play VOC files and sound buffers through it.
@@ -36,10 +36,10 @@ S22610_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         ASSUME  CS:S22610_TEXT, DS:DGROUP
         PUBLIC  _Find_Driver_Function, _Call_Driver_Function, _Timer_Interrupt_Handler, _Reset_Timer_Tables, _Call_BIOS_Timer_Handler
         PUBLIC  _Install_Timer_Handler, _Remove_Timer_Handler, _Set_PIT_Divisor, _Set_PIT_Period, _Divide_Unsigned_Long
-        PUBLIC  _Set_PIT_To_Shortest_Period, _AIL_Startup, _AIL_Shutdown, _FUN_22D8D, _FUN_22E58
-        PUBLIC  _FUN_22EA1, _FUN_22EBF, _FUN_22F22, _FUN_22F4B, _FUN_22FA0
-        PUBLIC  _FUN_23012, _FUN_2301D, _FUN_23031, _FUN_23114, _FUN_23150, _FUN_2315B
-        PUBLIC  _FUN_23181, _FUN_23187, _FUN_23239, _FUN_23284, _FUN_2328A
+        PUBLIC  _Set_PIT_To_Shortest_Period, _AIL_Startup, _AIL_Shutdown, _AIL_Register_Timer, _AIL_Release_Timer_Handle
+        PUBLIC  _AIL_Release_All_Timers, _AIL_Start_Timer, _FUN_22F22, _AIL_Set_Timer_Period, _AIL_Set_Timer_Frequency
+        PUBLIC  _FUN_23012, _AIL_Interrupt_Divisor, _AIL_Register_Driver, _FUN_23114, _FUN_23150, _AIL_Describe_Driver
+        PUBLIC  _AIL_Detect_Device, _AIL_Init_Driver, _FUN_23239, _FUN_23284, _FUN_2328A
         PUBLIC  _FUN_23296, _FUN_2329C, _FUN_232C6, _FUN_232CC, _FUN_232D2
         PUBLIC  _FUN_232D8, _FUN_232DE, _FUN_232E4, _FUN_232EA, _FUN_23302
         PUBLIC  _FUN_23308, _FUN_23314, _FUN_2331A, _FUN_23326, _FUN_2348A
@@ -51,7 +51,7 @@ S22610_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         PUBLIC  _FUN_23E79, _FUN_23EC1, _FUN_23F05
 
 ; Timer data. A timer handle 0-16 indexes each table; timer 16 chains to the BIOS
-L22610 LABEL BYTE                       ; timers registered by FUN_22D8D
+L22610 LABEL BYTE                       ; timers registered by AIL_Register_Timer
         db      0, 0
 L22612 LABEL BYTE                       ; depth of Timer_Interrupt_Handler, the INT_TIMER handler
         db      0, 0
@@ -148,7 +148,7 @@ L22794 LABEL BYTE                       ; 1 once each driver is initialized (16 
         db      0, 0, 0, 0
 L227B8 LABEL BYTE                       ; driver handle of the loops over all drivers
         db      0, 0, 0, 0, 0, 0
-L227BE LABEL BYTE                       ; FUN_23187: the service timer just registered
+L227BE LABEL BYTE                       ; AIL_Init_Driver: the service timer just registered
         db      0, 0
 ; Timer_Interrupt_Handler's stack, 200h bytes from L229C4 down. "Test" at its foot shows an overflow
 L227C0 LABEL BYTE
@@ -633,7 +633,7 @@ divisor_hi      EQU     <word ptr [bp+0Ch]>     ; ... high word
 ;
 ; Divides the unsigned dword dividend ([bp+6]) by divisor ([bp+0Ah]), with a 32-step
 ; shift-and-subtract loop, or one div when both fit 16 bits. A divisor of 0 raises the
-; divide-error interrupt. FUN_22FA0 turns a rate into a period with it.
+; divide-error interrupt. AIL_Set_Timer_Frequency turns a rate into a period with it.
 ;
 ; Returns DX:AX = the quotient. Changes AX, BX, CX and DX; saves BP, DS, SI and DI.
 _Divide_Unsigned_Long PROC FAR
@@ -844,7 +844,7 @@ L22D37:
         je      short L22D5E
         push    dx
         push    cs
-        call    near ptr _FUN_22E58
+        call    near ptr _AIL_Release_Timer_Handle
         add     sp, 2
 
         ; ... and shut it down
@@ -862,7 +862,7 @@ L22D70:
 
         ; Release the timers left
         push    cs
-        call    near ptr _FUN_22EA1
+        call    near ptr _AIL_Release_All_Timers
 
         ; Restore the flags
 L22D81:
@@ -876,19 +876,19 @@ L22D81:
         ret
 _AIL_Shutdown ENDP
 
-; Stack slots of FUN_22D8D (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of AIL_Register_Timer (far call: [bp+2] return offset, [bp+4] return segment)
 reg_callback    EQU     <dword ptr [bp+6]>      ; far routine the timer is to call
 
-; int far FUN_22D8D(void (far *reg_callback)(void))
+; int far AIL_Register_Timer(void (far *reg_callback)(void))
 ;
 ; Registers a timer that is to call reg_callback ([bp+6]), with the caller's DS, once started
-; (FUN_22EBF) and given a period (FUN_22F4B). The first timer also starts the timer service:
+; (AIL_Start_Timer) and given a period (AIL_Set_Timer_Period). The first timer also starts the timer service:
 ; resets the tables, installs Timer_Interrupt_Handler on INT_TIMER and starts timer 16, which calls the
 ; BIOS's handler every PIT_PERIOD_MAX_US microseconds.
 ;
 ; Returns AX = the timer handle (0-15), stopped and without a period, or -1 if all 16 are in
 ; use. Changes BX, CX, DX and ES; saves DS, SI, DI and the flags.
-_FUN_22D8D PROC FAR
+_AIL_Register_Timer PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -931,7 +931,7 @@ L22DB0:
         mov     word ptr cs:L2269A, 1
         call    _Install_Timer_Handler
 
-        ; Timer 16 runs at the BIOS's own rate: FUN_22F4B(16, PIT_PERIOD_MAX_US)
+        ; Timer 16 runs at the BIOS's own rate: AIL_Set_Timer_Period(16, PIT_PERIOD_MAX_US)
         push    ax                      ; push 0, the period's high word
         push    bp
         mov     bp, sp
@@ -948,7 +948,7 @@ L22DB0:
         mov     word ptr [bp+2], 10h
         pop     bp
         push    cs
-        call    near ptr _FUN_22F4B
+        call    near ptr _AIL_Set_Timer_Period
         add     sp, 6
         push    ax                      ; push 16
         push    bp
@@ -956,7 +956,7 @@ L22DB0:
         mov     word ptr [bp+2], 10h
         pop     bp
         push    cs
-        call    near ptr _FUN_22EBF
+        call    near ptr _AIL_Start_Timer
         add     sp, 2
 
         ; Take the new timer again: Reset_Timer_Tables cleared the tables
@@ -978,12 +978,12 @@ L22E4C:
         pop     ds
         pop     bp
         ret
-_FUN_22D8D ENDP
+_AIL_Register_Timer ENDP
 
-; Stack slots of FUN_22E58 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of AIL_Release_Timer_Handle (far call: [bp+2] return offset, [bp+4] return segment)
 rel_timer       EQU     <word ptr [bp+6]>       ; timer handle, or -1
 
-; void far FUN_22E58(int rel_timer)
+; void far AIL_Release_Timer_Handle(int rel_timer)
 ;
 ; Releases timer rel_timer ([bp+6]); nothing for -1 or a free timer. Releasing the last one
 ; sets the PIT back to the BIOS's rate (divisor 0) and gives INT_TIMER back to the BIOS's
@@ -991,7 +991,7 @@ rel_timer       EQU     <word ptr [bp+6]>       ; timer handle, or -1
 ; period.
 ;
 ; Returns nothing. Changes AX, BX, DX and ES; saves DS, SI, DI and the flags.
-_FUN_22E58 PROC FAR
+_AIL_Release_Timer_Handle PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1031,15 +1031,15 @@ L22E95:
         pop     ds
         pop     bp
         ret
-_FUN_22E58 ENDP
+_AIL_Release_Timer_Handle ENDP
 
-; FUN_22EA1 (no arguments)
+; AIL_Release_All_Timers (no arguments)
 ;
-; Releases timers 15 down to 0 (FUN_22E58), which in the end gives the PIT and INT_TIMER back
+; Releases timers 15 down to 0 (AIL_Release_Timer_Handle), which in the end gives the PIT and INT_TIMER back
 ; to the BIOS.
 ;
 ; Returns nothing. Changes AX, BX, DX and ES; saves DS, SI, DI and the flags.
-_FUN_22EA1 PROC FAR
+_AIL_Release_All_Timers PROC FAR
         push    ds
         push    si
         push    di
@@ -1048,7 +1048,7 @@ _FUN_22EA1 PROC FAR
         mov     si, 0Fh
 L22EA9:
         push    si
-        call    _FUN_22E58
+        call    _AIL_Release_Timer_Handle
         add     sp, 2
         dec     si
         jge     short L22EA9
@@ -1062,16 +1062,19 @@ L22EB4:
         pop     si
         pop     ds
         ret
-_FUN_22EA1 ENDP
+_AIL_Release_All_Timers ENDP
 
-; void far FUN_22EBF(int timer)
+; Stack slots of AIL_Start_Timer (far call: [bp+2] return offset, [bp+4] return segment)
+start_timer     EQU     <word ptr [bp+6]>       ; timer handle (0-16)
+
+; void far AIL_Start_Timer(int start_timer)
 ;
-; Starts timer [bp+6]: a stopped timer (state 1) becomes running (2), so that Timer_Interrupt_Handler counts
-; its time and calls it; a free or running one is left as it is. Its unreferenced neighbours
-; below start all timers, stop one, and stop all.
+; Starts timer start_timer ([bp+6]): a stopped timer (state 1) becomes running (2), so that
+; Timer_Interrupt_Handler counts its time and calls it; a free or running one is left as it
+; is. Its unreferenced neighbours below start all timers, stop one, and stop all.
 ;
 ; Returns nothing. Changes BX; saves DS, SI, DI and the flags.
-_FUN_22EBF PROC FAR
+_AIL_Start_Timer PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1079,7 +1082,7 @@ _FUN_22EBF PROC FAR
         push    di
         pushf
         cli
-        mov     bx, word ptr [bp+6]
+        mov     bx, start_timer
         shl     bx, 1
         cmp     word ptr cs:L2267A[bx], 1
         jne     short L22EDB
@@ -1106,7 +1109,7 @@ L22EDB:
         db      2, 75h, 7, 2Eh, 0C7h, 87h
         dw      offset L2267A
         db      1, 0, 80h
-_FUN_22EBF ENDP
+_AIL_Start_Timer ENDP
 
 ; FUN_22F22: not a routine of its own but the iret of the flag restore (see the top) of the
 ; unreferenced routine at 0x22F05, which ends here, followed by the one at 0x22F2D.
@@ -1119,18 +1122,18 @@ _FUN_22F22 PROC NEAR
         db      0Eh, 0E8h, 0FAh, 0FFh, 5Fh, 5Eh, 1Fh, 0CBh
 _FUN_22F22 ENDP
 
-; Stack slots of FUN_22F4B (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of AIL_Set_Timer_Period (far call: [bp+2] return offset, [bp+4] return segment)
 per_timer       EQU     <word ptr [bp+6]>       ; timer handle (0-16)
 per_us_lo       EQU     <word ptr [bp+8]>       ; period in microseconds, low word
 per_us_hi       EQU     <word ptr [bp+0Ah]>     ; ... high word
 
-; void far FUN_22F4B(int per_timer, unsigned long per_us)
+; void far AIL_Set_Timer_Period(int per_timer, unsigned long per_us)
 ;
 ; Gives timer per_timer ([bp+6]) a period of per_us ([bp+8]) microseconds, its count from 0,
 ; and reprograms the PIT if the shortest period changes (Set_PIT_To_Shortest_Period). The timer keeps its state.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES; saves DS, SI, DI and the flags.
-_FUN_22F4B PROC FAR
+_AIL_Set_Timer_Period PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1174,20 +1177,20 @@ L22F94:
         pop     ds
         pop     bp
         ret
-_FUN_22F4B ENDP
+_AIL_Set_Timer_Period ENDP
 
-; Stack slots of FUN_22FA0 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of AIL_Set_Timer_Frequency (far call: [bp+2] return offset, [bp+4] return segment)
 freq_timer      EQU     <word ptr [bp+6]>       ; timer handle (0-16)
 freq_hz_lo      EQU     <word ptr [bp+8]>       ; calls a second, low word
 freq_hz_hi      EQU     <word ptr [bp+0Ah]>     ; ... high word
 
-; void far FUN_22FA0(int freq_timer, unsigned long freq_hz)
+; void far AIL_Set_Timer_Frequency(int freq_timer, unsigned long freq_hz)
 ;
 ; Has timer freq_timer ([bp+6]) called freq_hz ([bp+8]) times a second: a period of
-; 1000000 / freq_hz microseconds (FUN_22F4B).
+; 1000000 / freq_hz microseconds (AIL_Set_Timer_Period).
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES; saves DS, SI, DI and the flags.
-_FUN_22FA0 PROC FAR
+_AIL_Set_Timer_Frequency PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1216,7 +1219,7 @@ _FUN_22FA0 PROC FAR
         push    dx
         push    ax
         push    freq_timer
-        call    _FUN_22F4B
+        call    _AIL_Set_Timer_Period
         add     sp, 6
 
         ; Restore the flags
@@ -1239,7 +1242,7 @@ L22FD5:
         db      0F3h, 0BAh, 0, 0, 52h, 50h, 0FFh, 76h
         db      6, 0Eh, 0E8h, 3Dh, 0FFh, 83h, 0C4h, 6
         db      80h
-_FUN_22FA0 ENDP
+_AIL_Set_Timer_Frequency ENDP
 
 ; FUN_23012: not a routine of its own but the iret of the flag restore (see the top) of the
 ; unreferenced routine at 0x22FE1, whose tail follows.
@@ -1249,13 +1252,13 @@ _FUN_23012 PROC NEAR
         db      5Dh, 0CBh
 _FUN_23012 ENDP
 
-; unsigned far FUN_2301D(void)
+; unsigned far AIL_Interrupt_Divisor(void)
 ;
 ; Returns AX = the PIT divisor last set (L22732). The address of this routine goes to each
-; driver with AIL_DESCRIBE_DRIVER (FUN_2315B).
+; driver with AIL_DESCRIBE_DRIVER (AIL_Describe_Driver).
 ;
 ; Changes AX; saves DS, SI, DI and the flags.
-_FUN_2301D PROC FAR
+_AIL_Interrupt_Divisor PROC FAR
         push    ds
         push    si
         push    di
@@ -1270,12 +1273,12 @@ L23026:
         pop     si
         pop     ds
         ret
-_FUN_2301D ENDP
+_AIL_Interrupt_Divisor ENDP
 
-; Stack slots of FUN_23031 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of AIL_Register_Driver (far call: [bp+2] return offset, [bp+4] return segment)
 drv_image       EQU     <dword ptr [bp+6]>      ; far address of the driver image in memory
 
-; int far FUN_23031(void far *drv_image)
+; int far AIL_Register_Driver(void far *drv_image)
 ;
 ; Registers the driver image loaded at drv_image ([bp+6]) under a free driver handle. An AIL
 ; driver (its "Copyright" at AIL_DRV_COPYRIGHT) gets its own function table, and is refused if
@@ -1285,7 +1288,7 @@ drv_image       EQU     <dword ptr [bp+6]>      ; far address of the driver imag
 ;
 ; Returns AX = the driver handle (0-15), or -1 if no handle is free or the image is neither or
 ; is refused. Changes BX, CX, DX and ES; saves DS, SI, DI and the flags.
-_FUN_23031 PROC FAR
+_AIL_Register_Driver PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1336,7 +1339,7 @@ L23082:
         ; description's first word) than this runtime's
         push    word ptr cs:L227B8
         push    cs
-        call    near ptr _FUN_2315B
+        call    near ptr _AIL_Describe_Driver
         add     sp, 2
         mov     es, dx
         mov     di, ax
@@ -1383,7 +1386,7 @@ L230D3:
         mov     word ptr cs:L22736[si], cs
         mov     word ptr cs:L23432, 0
         jmp     short L230C3
-_FUN_23031 ENDP
+_AIL_Register_Driver ENDP
 
 ; void far FUN_23114(int driver)
 ;
@@ -1426,22 +1429,22 @@ _FUN_23150 LABEL NEAR                   ; below reaches: popf without the 286's 
         ret
 _FUN_23114 ENDP
 
-; Stack slots of FUN_2315B (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of AIL_Describe_Driver (far call: [bp+2] return offset, [bp+4] return segment)
 desc_driver     EQU     <word ptr [bp+6]>       ; driver handle
 
-; void far *far FUN_2315B(int desc_driver)
+; struct Driver_Description far *far AIL_Describe_Driver(int desc_driver)
 ;
 ; Asks driver desc_driver ([bp+6]) for its description (AIL_DESCRIBE_DRIVER), handing it the
-; address of FUN_2301D, through which the driver can read the PIT divisor.
+; address of AIL_Interrupt_Divisor, through which the driver can read the PIT divisor.
 ;
 ; Returns DX:AX = far address of the description (AIL_DESC_*, AIL_DRVR_DSP), or 0:0 if the
 ; handle is free. Changes BX, CX and ES, and what the driver changes.
-_FUN_2315B PROC FAR
+_AIL_Describe_Driver PROC FAR
         push    bp
         mov     bp, sp
 
-        ; AIL_DESCRIBE_DRIVER(desc_driver, FUN_2301D)
-        push    ax                      ; push the segment of FUN_2301D
+        ; AIL_DESCRIBE_DRIVER(desc_driver, AIL_Interrupt_Divisor)
+        push    ax                      ; push the segment of AIL_Interrupt_Divisor
         push    bp
         mov     bp, sp
         mov     word ptr [bp+2], S22610_TEXT
@@ -1449,7 +1452,7 @@ _FUN_2315B PROC FAR
         push    ax                      ; push its offset
         push    bp
         mov     bp, sp
-        mov     word ptr [bp+2], offset _FUN_2301D
+        mov     word ptr [bp+2], offset _AIL_Interrupt_Divisor
         pop     bp
         push    desc_driver
         mov     ax, AIL_DESCRIBE_DRIVER
@@ -1457,28 +1460,28 @@ _FUN_2315B PROC FAR
         add     sp, 6
         pop     bp
         ret
-_FUN_2315B ENDP
+_AIL_Describe_Driver ENDP
 
-; int far FUN_23181(int driver, int io, int irq, int dma, int drq)
+; int far AIL_Detect_Device(int driver, int io, int irq, int dma, int drq)
 ;
 ; AIL_DETECT_DEVICE: asks driver [sp+4] whether its card answers at the I/O port, IRQ, DMA
 ; channel and DRQ given, all on the stack.
 ;
 ; Returns AX nonzero if it does, 0 if not or the driver lacks the function. Changes BX, CX
 ; and ES, and what the driver changes.
-_FUN_23181 PROC FAR
+_AIL_Detect_Device PROC FAR
         mov     ax, AIL_DETECT_DEVICE
         jmp     near ptr _Call_Driver_Function
-_FUN_23181 ENDP
+_AIL_Detect_Device ENDP
 
-; Stack slots of FUN_23187 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of AIL_Init_Driver (far call: [bp+2] return offset, [bp+4] return segment)
 init_driver     EQU     <word ptr [bp+6]>       ; driver handle
 init_io         EQU     <word ptr [bp+8]>       ; the card's I/O port
 init_irq        EQU     <word ptr [bp+0Ah]>     ; its IRQ
 init_dma        EQU     <word ptr [bp+0Ch]>     ; its DMA channel
 init_drq        EQU     <word ptr [bp+0Eh]>     ; its DRQ
 
-; void far FUN_23187(int init_driver, int init_io, int init_irq, int init_dma, int init_drq)
+; void far AIL_Init_Driver(int init_driver, int init_io, int init_irq, int init_dma, int init_drq)
 ;
 ; Initializes driver init_driver ([bp+6]) for the card at the port, IRQ, DMA channel and DRQ
 ; given (AIL_INIT_DRIVER), and marks it initialized. If its description asks for a service
@@ -1488,7 +1491,7 @@ init_drq        EQU     <word ptr [bp+0Eh]>     ; its DRQ
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the driver changes; saves DS, SI,
 ; DI and the flags.
-_FUN_23187 PROC FAR
+_AIL_Init_Driver PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1504,7 +1507,7 @@ _FUN_23187 PROC FAR
 L23198:
         mov     word ptr cs:L227BE, 0FFFFh
         push    init_driver
-        call    _FUN_2315B
+        call    _AIL_Describe_Driver
         add     sp, 2
         mov     es, dx
         mov     di, ax
@@ -1525,14 +1528,14 @@ L23198:
         mov     bx, ax
         push    es
         push    bx
-        call    _FUN_22D8D
+        call    _AIL_Register_Timer
         add     sp, 4
         mov     bx, init_driver
         shl     bx, 1
         mov     word ptr cs:L22774[bx], ax
         mov     word ptr cs:L227BE, ax
 
-        ; ... at the service rate: FUN_22FA0(timer, rate)
+        ; ... at the service rate: AIL_Set_Timer_Frequency(timer, rate)
         push    ax                      ; push 0, the rate's high word
         push    bp
         mov     bp, sp
@@ -1540,7 +1543,7 @@ L23198:
         pop     bp
         push    si
         push    ax
-        call    _FUN_22FA0
+        call    _AIL_Set_Timer_Frequency
         add     sp, 6
 
         ; Set the card up
@@ -1561,7 +1564,7 @@ L231F4:
         cmp     word ptr cs:L227BE, -1
         je      short L2322D
         push    word ptr cs:L227BE
-        call    _FUN_22EBF
+        call    _AIL_Start_Timer
         add     sp, 2
 
         ; Restore the flags
@@ -1574,7 +1577,7 @@ L2322D:
         pop     ds
         pop     bp
         ret
-_FUN_23187 ENDP
+_AIL_Init_Driver ENDP
 
 ; Stack slots of FUN_23239 (far call: ss:[bx+0] return offset, ss:[bx+2] return segment)
 shut_driver     EQU     <word ptr ss:[bx+4]>    ; driver handle; the sign-off text follows
@@ -1606,7 +1609,7 @@ _FUN_23239 PROC FAR
         cmp     dx, -1
         je      short L23265
         push    dx
-        call    _FUN_22E58
+        call    _AIL_Release_Timer_Handle
         add     sp, 2
 
         ; Hand over to the driver
@@ -1965,7 +1968,7 @@ _FUN_234C1 PROC FAR
         jne     short L234F4
 
         ; The runtime's PIT divisor (the driver may have changed it), and its handler
-        call    _FUN_2301D
+        call    _AIL_Interrupt_Divisor
         push    ax
         call    _Set_PIT_Divisor
         add     sp, 2
@@ -2871,7 +2874,7 @@ _FUN_23A76 PROC FAR
         mov     bp, sp
         mov     word ptr [bp+2], 0
         pop     bp
-        call    _FUN_22D8D
+        call    _AIL_Register_Timer
         add     sp, 4
         mov     word ptr cs:L23486, ax
         mov     word ptr cs:L23488, 1
@@ -2925,7 +2928,7 @@ _FUN_23ADB PROC FAR
 
         ; Release the timer
         push    word ptr cs:L23486
-        call    _FUN_22E58
+        call    _AIL_Release_Timer_Handle
         add     sp, 2
         pop     di
         pop     si

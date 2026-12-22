@@ -182,10 +182,10 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     }
     AIL_Startup();
     if (music_driver > 1) {
-        music_driver_handle = FUN_23031(music_driver_image);
+        music_driver_handle = AIL_Register_Driver(music_driver_image);
     }
     if (digi_driver > 0) {
-        digi_driver_handle = FUN_23031(digi_driver_image);
+        digi_driver_handle = AIL_Register_Driver(digi_driver_image);
     }
     if (music_driver_handle == -1 && music_driver > 1) {
         AIL_Shutdown(0L);
@@ -198,10 +198,10 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         FUN_24D5D(2);
     }
     if (music_driver > 1) {
-        music_driver_description = FUN_2315B(music_driver_handle);
+        music_driver_description = AIL_Describe_Driver(music_driver_handle);
     }
     if (digi_driver > 0) {
-        digi_driver_description = FUN_2315B(digi_driver_handle);
+        digi_driver_description = AIL_Describe_Driver(digi_driver_handle);
     }
     if (music_driver_description->driver_type != 3 && music_driver > 1) {
         AIL_Shutdown(0L);
@@ -242,12 +242,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         }
     }
     if (music_driver > 1) {
-        if (FUN_23181(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq) == 0) {
+        if (AIL_Detect_Device(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq) == 0) {
             if (set1) {
                 music_driver_description->dma_channel = oldZ1;
                 music_driver_description->io_port = oldX1;
                 music_driver_description->irq = oldY1;
-                if (FUN_23181(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel,
+                if (AIL_Detect_Device(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel,
                               music_driver_description->drq) == 0) {
                     AIL_Shutdown(0L);
                     playback_mode = 0;
@@ -261,12 +261,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         }
     }
     if (digi_driver > 0) {
-        if (FUN_23181(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq) == 0) {
+        if (AIL_Detect_Device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq) == 0) {
             if (set2) {
                 digi_driver_description->dma_channel = oldZ2;
                 digi_driver_description->io_port = oldX2;
                 digi_driver_description->irq = oldY2;
-                if (FUN_23181(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel,
+                if (AIL_Detect_Device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel,
                               digi_driver_description->drq) == 0) {
                     AIL_Shutdown(0L);
                     playback_mode = 0;
@@ -280,10 +280,10 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         }
     }
     if (digi_driver > 0) {
-        FUN_23187(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq);
+        AIL_Init_Driver(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq);
     }
     if (music_driver > 1) {
-        FUN_23187(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq);
+        AIL_Init_Driver(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq);
     }
     size = FUN_232C6(music_driver_handle);
     handle2 = FUN_07B8F((size >> 4) + 1);
