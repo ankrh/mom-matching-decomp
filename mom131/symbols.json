@@ -1108,7 +1108,7 @@
   "Change_Relations": {"WIZARDS.EXE": "0x65F71"},
   "Declare_War": {"WIZARDS.EXE": "0x6652C"},
   "Break_Treaty": {"WIZARDS.EXE": "0x66736"},
-  "FUN_66A49": {"WIZARDS.EXE": "0x66A49"},
+  "List_Exchange_Spells_And_Costs": {"WIZARDS.EXE": "0x66A49"},
   "FUN_66AB0": {"WIZARDS.EXE": "0x66AB0"},
   "FUN_67051": {"WIZARDS.EXE": "0x67051"},
   "Remove_City_Spells_Between": {"WIZARDS.EXE": "0x674E3"},

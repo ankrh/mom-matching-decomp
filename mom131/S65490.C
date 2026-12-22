@@ -478,31 +478,30 @@ int far Break_Treaty(int wizard, int other_wizard)
     wizard_records[wizard].hostility_timer = Roll_Die(10) + 15;
     wizard_records[other_wizard].hostility_timer = Roll_Die(10) + 15;
 }
-/*
- * Stores the count List_Exchange_Spells(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns
- * 0 when below 1), then sets each tradable_spell_costs[i] to Wizard_Research_Cost(b,
- * tradable_spells[i]).
- */
-int far FUN_66A49(int a, int b, int c)
+/* Lists in tradable_spells up to ten spells giver knows and receiver lacks, costing receiver at
+   least min_cost to research, with each one's cost to receiver; returns 0 if none, else nothing. */
+int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)
 {
-    int n;
+    int count;
     int i;
 
     num_tradable_spells = 0;
-    n = 0;
-    n = List_Exchange_Spells(b, a, c, tradable_spells);
-    if (n < 1) {
+    count = 0;   /* overwritten at once, but the original stores it */
+    count = List_Exchange_Spells(receiver, giver, min_cost, tradable_spells);
+    if (count < 1) {
         num_tradable_spells = 0;
         return 0;
     }
-    num_tradable_spells = n;
-    for (i = 0; i < num_tradable_spells; i++) tradable_spell_costs[i] = Wizard_Research_Cost(b, tradable_spells[i]);
+    num_tradable_spells = count;
+    /* BUG: research costs run past 255, but the table holds bytes, so a cost is kept only modulo
+       256 and the costs the wizards weigh in exchanging spells are mostly wrong */
+    for (i = 0; i < num_tradable_spells; i++) tradable_spell_costs[i] = Wizard_Research_Cost(receiver, tradable_spells[i]);
 }
 /*
  * Offers entry diplomacy_wizard up to four gold amounts (by wizard_records f_356, those above
  * player human_player's greyed out) via FUN_1F4B7; a paid amount comes off wizard_records[0].f_356
  * and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold
- * rows it lists FUN_66A49's items and a chosen one raises wizard_records f_152, f_13A and f_1A0
+ * rows it lists List_Exchange_Spells_And_Costs's items and a chosen one raises wizard_records f_152, f_13A and f_1A0
  * and is stored in wizard_records f_1B2; ends with FUN_6423A.
  */
 void far FUN_66AB0(void)
@@ -574,7 +573,7 @@ void far FUN_66AB0(void)
         FUN_6423A(1, 3);
         return;
     }
-    FUN_66A49(0, diplomacy_wizard, exchange_wanted_costs[i]);
+    List_Exchange_Spells_And_Costs(0, diplomacy_wizard, exchange_wanted_costs[i]);
     if (num_tradable_spells > 0) {
         choice = 0;
         for (i = 0; i < num_tradable_spells && i < 4; i++) {
@@ -611,7 +610,7 @@ void far FUN_66AB0(void)
     }
 }
 /*
- * Groups FUN_66A49's items for entry diplomacy_wizard by each of their own FUN_66A49 lists
+ * Groups List_Exchange_Spells_And_Costs's items for entry diplomacy_wizard by each of their own List_Exchange_Spells_And_Costs lists
  * (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player human_player pick one
  * of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one
  * given has the lower spell_data f_1C, lowers relations twice and calls Change_Relations(5, 0,
@@ -641,7 +640,7 @@ void far FUN_67051(void)
     if (wizard_records[0].treaty[diplomacy_wizard] == 2) d += 25;
     v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] / 2 + bonus + personality_relation_bonus[wizard_records[diplomacy_wizard].personality] * 2 + d - 125;
     t = Roll_Die(100) + v;
-    FUN_66A49(diplomacy_wizard, 0, 0);
+    List_Exchange_Spells_And_Costs(diplomacy_wizard, 0, 0);
     if (num_tradable_spells > 0) {
         num_exchange_wanted = num_tradable_spells;
         for (i = 0; i < num_tradable_spells; i++) {
@@ -650,7 +649,7 @@ void far FUN_67051(void)
         }
         num_exchange_choices = 0;
         for (i = 0; i < num_exchange_wanted; i++) {
-            FUN_66A49(0, diplomacy_wizard, exchange_wanted_costs[i]);
+            List_Exchange_Spells_And_Costs(0, diplomacy_wizard, exchange_wanted_costs[i]);
             if (num_tradable_spells > 0) {
                 exchange_num_offers[num_exchange_choices] = num_tradable_spells;
                 for (j = 0; j < num_tradable_spells; j++) exchange_offers[num_exchange_choices][j] = tradable_spells[j];

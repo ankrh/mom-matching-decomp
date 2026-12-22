@@ -178,7 +178,7 @@ void far FUN_63B23(void)
             active[1] = 0;
             active[3] = 0;
         }
-        FUN_66A49(human_player, diplomacy_wizard, 0);
+        List_Exchange_Spells_And_Costs(human_player, diplomacy_wizard, 0);
         if (wizard_records[0].gold < 25 && num_tradable_spells == 0) active[2] = 0;
         if (Lowest_Diplomacy_Interest() < -100) {
             FUN_6423A(71, 3);
@@ -398,7 +398,7 @@ int far FUN_643DB(int mode)
     unused = 0;
     amount = ((Roll_Die(8) + Roll_Die(8)) * game_turn / 25) * 25;
     if (amount > wizard_records[0].gold) amount = 0;
-    FUN_66A49(0, diplomacy_wizard, game_turn);
+    List_Exchange_Spells_And_Costs(0, diplomacy_wizard, game_turn);
     if (num_tradable_spells > 0) unit = tradable_spells[0];
     else available = 0;
     if (!amount && !available) return 0;
@@ -511,7 +511,7 @@ void far FUN_646A2(void)
         } else {
             msg = 67;
             if (roll >= 200) {
-                FUN_66A49(diplomacy_wizard, 0, 0);
+                List_Exchange_Spells_And_Costs(diplomacy_wizard, 0, 0);
                 if (num_tradable_spells > 0) {
                     wizard_records[0].peace_turns[diplomacy_wizard] = Roll_Die(15) + 5;
                     msg = 70;

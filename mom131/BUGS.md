@@ -2,11 +2,12 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (37)
+## Bugs (38)
 
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.
 - [`Scroll_Unit_Abilities`](ROUTINES.md#scroll_unit_abilities) in `S52040.C`: a list of 16, 24, 32 or 40 abilities wraps from its first page to an empty page past its last; the hero's wrap above steps back for this case
 - [`Draw_Mirror_Page`](ROUTINES.md#draw_mirror_page) in `S56D20.C`: the page has help areas 8-13 for six retorts; a wizard with a 7th to 10th retort (found in treasure) has their help take over the Relations, Treaties, Personality and Objective lines' areas, and an 11th or later writes past the page's 18 help areas
+- [`List_Exchange_Spells_And_Costs`](ROUTINES.md#list_exchange_spells_and_costs) in `S65490.C`: research costs run past 255, but the table holds bytes, so a cost is kept only modulo 256 and the costs the wizards weigh in exchanging spells are mostly wrong
 - [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (a road), not City Walls (35), so new City Walls never dissolve in
 - [`AI_Balance_Gold_And_Mana`](ROUTINES.md#ai_balance_gold_and_mana) in `SCAAF0.C`: sets mana to the gold instead of adding it, so the mana it had is lost
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: the third line draws the left side again where the top side belongs, so the beam has no top edge

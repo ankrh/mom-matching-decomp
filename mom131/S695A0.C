@@ -34,7 +34,7 @@ int far FUN_695A0(int a, int player)
         for (i = 1; i < num_players; i++)
             if (i != p && wizard_records[p].treaty[i] >= 3 && wizard_records[human_player].contacted[i] != 1) other = i;
         if (other != 0 && Roll_Die(10) == 1 && wizard_records[a].f_194[p] == 0) {
-            FUN_66A49(p, 0, 0);
+            List_Exchange_Spells_And_Costs(p, 0, 0);
             amount = 0;
             if (num_tradable_spells == 0) amount = (Roll_Die(3) + 1) * game_turn / 50 * 50;
         }
@@ -51,12 +51,12 @@ int far FUN_695A0(int a, int player)
             roll = score + Roll_Die(100) + adjustment - 125;
             factor = roll < 0 ? abs(roll) + 100 : 20000 / (roll + 200);
             if (factor < 50) factor = 50;
-            FUN_66A49(0, p, 0);
+            List_Exchange_Spells_And_Costs(0, p, 0);
             if (num_tradable_spells > 0) {
                 exchange_wanted_spells[0] = tradable_spells[0];
                 exchange_wanted_costs[0] = (long)tradable_spell_costs[0] * 100 / factor;
                 threshold = exchange_wanted_costs[0];
-                FUN_66A49(p, 0, threshold);
+                List_Exchange_Spells_And_Costs(p, 0, threshold);
                 found = 0;
                 for (i = 0; i < num_tradable_spells; i++) if (tradable_spell_costs[i] <= exchange_wanted_costs[0]) found = 1;
                 if (found != 0) result = 5;
@@ -90,7 +90,7 @@ int far FUN_695A0(int a, int player)
         if (Roll_Die(4) > 1)
             wizard_records[0].incentive_gold[p] = ((wizard_records[p].population_rating / (Roll_Die(3) + 1) + game_turn) / 25) * 25;
         else {
-            FUN_66A49(p, 0, 0);
+            List_Exchange_Spells_And_Costs(p, 0, 0);
             if (num_tradable_spells > 0) wizard_records[0].incentive_spell[p] = tradable_spells[0];
         }
     }
@@ -139,7 +139,7 @@ int far FUN_69AFD(int player)
                 if (Roll_Die(4) > 1)
                     wizard_records[0].incentive_gold[player] = ((wizard_records[player].population_rating / (Roll_Die(3) + 1) + game_turn) / 25) * 25;
                 else {
-                    FUN_66A49(player, 0, 0);
+                    List_Exchange_Spells_And_Costs(player, 0, 0);
                     if (num_tradable_spells > 0)
                         wizard_records[0].incentive_spell[player] = tradable_spells[0];
                 }

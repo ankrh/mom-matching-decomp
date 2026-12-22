@@ -200,7 +200,7 @@
       "FUN_64C83", "FUN_64E3C", "Draw_Relations_Images", "FUN_65006", "FUN_650AD", "Fortress_Landmass_Unit_Costs"],
     "S65490.C": ["Choose_Diplomacy_Opening", "Update_Relations", "FUN_6593A", "Roll_Proposal_Acceptance", "Lowest_Diplomacy_Interest", "Clamp_Treaty_Interest",
       "FUN_65CBF", "Break_Conflicting_Alliances", "Set_Treaty", "Make_Peace_Treaty", "Lower_Diplomacy_Interest", "Change_Relations", "Declare_War",
-      "Break_Treaty", "FUN_66A49", "FUN_66AB0", "FUN_67051", "Remove_City_Spells_Between"],
+      "Break_Treaty", "List_Exchange_Spells_And_Costs", "FUN_66AB0", "FUN_67051", "Remove_City_Spells_Between"],
     "S67690.C": ["FUN_67690", "FUN_67A20", "FUN_67DB6", "Draw_Diplomacy_Proposal_Screen", "FUN_682D9"],
     "S687F0.C": ["Queue_New_Contact_Greetings", "FUN_6885B", "FUN_68A41", "FUN_68EE4", "Choose_War_Request_Target", "FUN_690DF",
       "FUN_6911D", "Count_Down_Peace_Turns", "Raise_Diplomacy_Interests"],

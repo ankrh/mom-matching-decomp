@@ -918,7 +918,7 @@ void far Lower_Diplomacy_Interest(int, int);
 int far Change_Relations(int, int, int, int, int, int);
 int far Declare_War(int, int);
 int far Break_Treaty(int, int);
-int far FUN_66A49(int, int, int);
+int far List_Exchange_Spells_And_Costs(int, int, int);
 void far FUN_66AB0(void);
 void far FUN_67051(void);
 void far Remove_City_Spells_Between(int, int);

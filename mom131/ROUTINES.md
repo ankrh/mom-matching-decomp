@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1742 of 2221 routines are named, 2118 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1743 of 2221 routines are named, 2118 described.
 
 ## Files
 
@@ -77,7 +77,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S616D0.C`](#s616d0c): 7 routines, 5 named
 - [`S61F20.C`](#s61f20c): 14 routines, 7 named
 - [`S63790.C`](#s63790c): 19 routines, 7 named
-- [`S65490.C`](#s65490c): 18 routines, 13 named
+- [`S65490.C`](#s65490c): 18 routines, 14 named
 - [`S67690.C`](#s67690c): 5 routines, 1 named
 - [`S687F0.C`](#s687f0c): 9 routines, 4 named
 - [`S695A0.C`](#s695a0c): 6 routines, 3 named
@@ -5250,7 +5250,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_63b23"></a>**`FUN_63B23`**: Runs the diplomacy main menu loop, greying out options by relations, ending with a reply if the wizard is too hostile, and dispatching to the proposal, threat and other submenus until the player leaves.  
   `void far FUN_63B23(void)`  
   WIZARDS.EXE 0x63B23  
-  Calls [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6395A`](#fun_6395a), [`FUN_63CC5`](#fun_63cc5), [`FUN_6423A`](#fun_6423a), [`FUN_646A2`](#fun_646a2), [`FUN_66A49`](#fun_66a49), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Set_Font`](#set_font), [`Set_Input_Delay`](#set_input_delay) and 2 more.  
+  Calls [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6395A`](#fun_6395a), [`FUN_63CC5`](#fun_63cc5), [`FUN_6423A`](#fun_6423a), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Set_Font`](#set_font), [`Set_Input_Delay`](#set_input_delay) and 2 more.  
   Called by [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690).
 - <a id="fun_63cc5"></a>**`FUN_63CC5`**: Shows a six-option diplomacy menu, greying out options by the wizards' relations, resolves the chosen proposal, and shows the reply.  
   `void far FUN_63CC5(void)`  
@@ -5270,7 +5270,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_643db"></a>**`FUN_643DB`**: Offers a spell or gold as an additional bargaining condition and applies the accepted payment.  
   `int far FUN_643DB(int mode)`  
   WIZARDS.EXE 0x643DB  
-  Calls [`Add_Gold`](#add_gold), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Far_String_Copy`](#far_string_copy), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_65CBF`](#fun_65cbf), [`FUN_66A49`](#fun_66a49), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Input_Delay`](#set_input_delay), [`Set_Redraw_Routine`](#set_redraw_routine) and 2 more.  
+  Calls [`Add_Gold`](#add_gold), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Far_String_Copy`](#far_string_copy), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_65CBF`](#fun_65cbf), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Input_Delay`](#set_input_delay), [`Set_Redraw_Routine`](#set_redraw_routine) and 2 more.  
   Called by [`FUN_63CC5`](#fun_63cc5).
 - <a id="draw_diplomacy_reply_screen"></a>**`Draw_Diplomacy_Reply_Screen`**: Redraws the diplomacy screen under a reply or counter-offer: the portrait, the Relations images, the portrait's frame and the message in message_text at (38, 140).  
   `void far Draw_Diplomacy_Reply_Screen(void)`  
@@ -5280,7 +5280,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_646a2"></a>**`FUN_646A2`**: Shows the treaty-breaking/threat menu; breaks the pact, or rolls a threat whose outcome may declare war, cede a spell or pay gold, then shows the reply.  
   `void far FUN_646A2(void)`  
   WIZARDS.EXE 0x646A2  
-  Calls [`Add_Gold`](#add_gold), [`Break_Treaty`](#break_treaty), [`Declare_War`](#declare_war), [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`FUN_66A49`](#fun_66a49), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
+  Calls [`Add_Gold`](#add_gold), [`Break_Treaty`](#break_treaty), [`Declare_War`](#declare_war), [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_63B23`](#fun_63b23).
 - <a id="play_diplomacy_music"></a>**`Play_Diplomacy_Music`**: Plays the diplomacy wizard's Music for a diplomacy message's music_mode (DIPLOMSG): 0 or 1 its first MUSIC piece, 2 its second, if Background Music is on; does nothing if that mode already plays.  
   `int far Play_Diplomacy_Music(int music_mode)`  
@@ -5389,20 +5389,20 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   WIZARDS.EXE 0x66736  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Declare_War`](#declare_war), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690), [`FUN_68EE4`](#fun_68ee4), [`FUN_6911D`](#fun_6911d), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60).
-- <a id="fun_66a49"></a>**`FUN_66A49`**: Stores the count List_Exchange_Spells(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns 0 when below 1), then sets each tradable_spell_costs[i] to Wizard_Research_Cost(b, tradable_spells[i]).  
-  `int far FUN_66A49(int a, int b, int c)`  
+- <a id="list_exchange_spells_and_costs"></a>**`List_Exchange_Spells_And_Costs`**: Lists in tradable_spells up to ten spells giver knows and receiver lacks, costing receiver at least min_cost to research, with each one's cost to receiver; returns 0 if none, else nothing.  
+  `int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)`  
   WIZARDS.EXE 0x66A49  
   Calls [`List_Exchange_Spells`](#list_exchange_spells), [`Wizard_Research_Cost`](#wizard_research_cost).  
   Called by [`FUN_63B23`](#fun_63b23), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`FUN_695A0`](#fun_695a0), [`FUN_69AFD`](#fun_69afd).
-- <a id="fun_66ab0"></a>**`FUN_66AB0`**: Offers entry diplomacy_wizard up to four gold amounts (by wizard_records f_356, those above player human_player's greyed out) via FUN_1F4B7; a paid amount comes off wizard_records[0].f_356 and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold rows it lists FUN_66A49's items and a chosen one raises wizard_records f_152, f_13A and f_1A0 and is stored in wizard_  
+- <a id="fun_66ab0"></a>**`FUN_66AB0`**: Offers entry diplomacy_wizard up to four gold amounts (by wizard_records f_356, those above player human_player's greyed out) via FUN_1F4B7; a paid amount comes off wizard_records[0].f_356 and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold rows it lists List_Exchange_Spells_And_Costs's items and a chosen one raises wizard_records f_152, f_13A and f_1A0 and  
   `void far FUN_66AB0(void)`  
   WIZARDS.EXE 0x66AB0  
-  Calls [`Add_Gold`](#add_gold), [`Far_String_Copy`](#far_string_copy), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`FUN_66A49`](#fun_66a49), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Text_Background_Color`](#set_text_background_color).  
+  Calls [`Add_Gold`](#add_gold), [`Far_String_Copy`](#far_string_copy), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_63B23`](#fun_63b23).
-- <a id="fun_67051"></a>**`FUN_67051`**: Groups FUN_66A49's items for entry diplomacy_wizard by each of their own FUN_66A49 lists (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player human_player pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower spell_data f_1C, lowers relations twice and calls Change_Relations(5, 0, diplomacy_wizard); else FUN_  
+- <a id="fun_67051"></a>**`FUN_67051`**: Groups List_Exchange_Spells_And_Costs's items for entry diplomacy_wizard by each of their own List_Exchange_Spells_And_Costs lists (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player human_player pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower spell_data f_1C, lowers relations twice and calls Change_Re  
   `void far FUN_67051(void)`  
   WIZARDS.EXE 0x67051  
-  Calls [`Change_Relations`](#change_relations), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Far_String_Copy`](#far_string_copy), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`FUN_66A49`](#fun_66a49), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Text_Background_Color`](#set_text_background_color).  
+  Calls [`Change_Relations`](#change_relations), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Far_String_Copy`](#far_string_copy), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_63B23`](#fun_63b23).
 - <a id="remove_city_spells_between"></a>**`Remove_City_Spells_Between`**: On making peace: ends every city spell either wizard has on the other's cities.  
   `void far Remove_City_Spells_Between(int wizard_a, int wizard_b)`  
@@ -5489,12 +5489,12 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
 - <a id="fun_695a0"></a>**`FUN_695A0`**: (no description yet)  
   `int far FUN_695A0(int a, int player)`  
   WIZARDS.EXE 0x695A0  
-  Calls [`FUN_66A49`](#fun_66a49), [`FUN_69FAF`](#fun_69faf), [`Roll_Die`](#roll_die).  
+  Calls [`FUN_69FAF`](#fun_69faf), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Roll_Die`](#roll_die).  
   Called by [`FUN_6885B`](#fun_6885b).
 - <a id="fun_69afd"></a>**`FUN_69AFD`**: (no description yet)  
   `int far FUN_69AFD(int player)`  
   WIZARDS.EXE 0x69AFD  
-  Calls [`Break_Treaty`](#break_treaty), [`Declare_War`](#declare_war), [`FUN_66A49`](#fun_66a49), [`Roll_Die`](#roll_die).  
+  Calls [`Break_Treaty`](#break_treaty), [`Declare_War`](#declare_war), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Roll_Die`](#roll_die).  
   Called by [`FUN_6885B`](#fun_6885b).
 - <a id="recover_interests_clear_messages"></a>**`Recover_Interests_Clear_Messages`**: At each turn's end, raises every wizard's treaty, spell exchange and peace interest toward each computer wizard, short of final war, by 1-5 below 50 (twice below 0), then clears all pending messages and offers.  
   `void far Recover_Interests_Clear_Messages(void)`  
@@ -7519,12 +7519,12 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="wizard_research_cost"></a>**`Wizard_Research_Cost`**: The research cost of the spell for the wizard: -1 if the wizard's spell books in its realm cannot hold it (one book only common and uncommon spells, two up to rare), 0 if already known, 10% less if it is among the research choices (status 3), half again more if unknown (status 0).  
   `int far Wizard_Research_Cost(int wizard, int spell)`  
   WIZARDS.EXE 0xA312E  
-  Called by [`FUN_66A49`](#fun_66a49), [`List_Exchange_Spells`](#list_exchange_spells).
+  Called by [`List_Exchange_Spells`](#list_exchange_spells), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs).
 - <a id="list_exchange_spells"></a>**`List_Exchange_Spells`**: Lists into spells up to ten random spells, of realms both wizards have spell books in, that the other wizard knows and the wizard does not, costing the wizard at least min_cost to research; the spells to exchange in diplomacy or found in ruins.  
   `int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigned char *spells)`  
   WIZARDS.EXE 0xA3252  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Research_Cost`](#wizard_research_cost).  
-  Called by [`FUN_66A49`](#fun_66a49), [`FUN_67A20`](#fun_67a20), [`FUN_A3D26`](#fun_a3d26).
+  Called by [`FUN_67A20`](#fun_67a20), [`FUN_A3D26`](#fun_a3d26), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs).
 - <a id="city_attack_spell_relations"></a>**`City_Attack_Spell_Relations`**: After the caster casts a spell on or near a city, lowers the city owner's relations toward the caster (diplomacy message 13) if it is a curse (Chaos Rift, Evil Presence, Cursed Lands, Pestilence, Famine) or a destructive spell (Earthquake, Call the Void, Corruption, Raise Volcano).  
   `void far City_Attack_Spell_Relations(int caster, register int spell, register int city)`  
   WIZARDS.EXE 0xA33CE  
