@@ -1630,7 +1630,7 @@ int far Move_Fleeing_Units_To_Square(int, int, int, int);
 int far Move_Unit_If_Room(int, int, int, int, int);
 void far Set_Combat_Move_Cursor(void);
 int far Get_Ranged_Attack_Cursor(int, int);
-void far FUN_75A81(void);
+void far Add_Combat_Enchantment_Controls(void);
 int far Get_Move_Kind(int);
 void far FUN_75BE4(int, int, int, int);
 void far FUN_75C69(int, int, int, int, int);

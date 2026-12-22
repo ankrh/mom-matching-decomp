@@ -13,7 +13,7 @@
    (under 9); else 0.
    Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile
    or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3.
-   FUN_75A81(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0],
+   Add_Combat_Enchantment_Controls(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0],
    "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8).
    Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester
    or Mountaineer), else 1 walking.
@@ -559,7 +559,9 @@ int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
         cursor = 3;
     return cursor;
 }
-void far FUN_75A81(void)
+/* Adds the combat screen's controls for the combat enchantments shown, up to 4 a side from
+   first_attacker/defender_enchantment_icon on: the human player's at x 0xF7, the other's at 8. */
+void far Add_Combat_Enchantment_Controls(void)
 {
     int i, x;
 

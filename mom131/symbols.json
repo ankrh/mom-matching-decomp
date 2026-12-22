@@ -1219,7 +1219,7 @@
   "Move_Unit_If_Room": {"WIZARDS.EXE": "0x7555E"},
   "Set_Combat_Move_Cursor": {"WIZARDS.EXE": "0x755BB"},
   "Get_Ranged_Attack_Cursor": {"WIZARDS.EXE": "0x7592D"},
-  "FUN_75A81": {"WIZARDS.EXE": "0x75A81"},
+  "Add_Combat_Enchantment_Controls": {"WIZARDS.EXE": "0x75A81"},
   "Get_Move_Kind": {"WIZARDS.EXE": "0x75B58"},
   "FUN_75BE4": {"WIZARDS.EXE": "0x75BE4"},
   "FUN_75C69": {"WIZARDS.EXE": "0x75C69"},

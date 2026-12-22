@@ -225,7 +225,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             h1A = Add_Button(0xAA, 0xB2, "", combat_auto_button, "A", -1);
             h1C = Add_Button(0x90, 0xBC, "", combat_flee_button, "F", -1);
             h22 = Add_Click_Area(0x53, 0xAD, 0x74, 0xC6, "", -1);
-            FUN_75A81();
+            Add_Combat_Enchantment_Controls();
             h08 = Add_Click_Area(0, 0xA4, 0x13F, 0xC7, "\033", -1);
             hMap = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA4, &x, &y, -1);
             h20 = Add_Hotkey(" ");
