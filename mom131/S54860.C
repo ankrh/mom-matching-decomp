@@ -3,8 +3,6 @@
  *   (power locks, alchemy, cancelling a spell, wizard diplomacy, "More..." paging) until OK or a contact.
  * List_Active_Enchantments lists every wizard's active enchantments and their owners for the magic screen.
  * Load_Magic_Screen allocates the magic screen's buffers and loads its MAGIC.LBX images and LILWIZ portraits.
- * FUN_56437 runs the alchemy panel at (x, y): loads its MAGIC images, halves the rate unless f_64 is 1,
- *   loops until cancel/Esc or OK (which converts alchemy_amount gold<->power by alchemy_gold_to_mana), toggling direction.
  */
 #include "MOM.H"
 int treaty_pictures[15]; /* MAGIC.LBX 60..74: banner * 3 + treaty - 1 */
@@ -169,7 +167,7 @@ void far FUN_54860(void)
         }
         if (input == alchemy_control) {
             Play_Click_Sound();
-            FUN_56437(0x50, 0x3c);
+            Run_Alchemy_Panel(0x50, 0x3c);
             Set_Redraw_Routine(Draw_Magic_Screen, 1);
             Load_Magic_Screen();
             List_Active_Enchantments();
@@ -647,11 +645,13 @@ void far Load_Magic_Screen(void)
         treaty_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 0x3c, screen_space);
 }
 
-void far FUN_56437(int x, int y)
+/* Runs the alchemy panel at (x, y) over the current screen: the player picks how much gold or mana to
+   convert, and which way; OK converts it at 2 to 1, or 1 to 1 with the Alchemy retort. */
+void far Run_Alchemy_Panel(int x, int y)
 {
     register int input;
     register int done;
-    int hk_esc;
+    int escape_key;
 
     alchemy_x = x;
     alchemy_y = y;
@@ -683,9 +683,9 @@ void far FUN_56437(int x, int y)
         Mark_Time();
         Clear_Controls();
         Add_Alchemy_Panel_Controls();
-        hk_esc = Add_Hotkey("\033");
+        escape_key = Add_Hotkey("\033");
         input = Get_Input();
-        if (input == alchemy_cancel_control || input == alchemy_screen_control || input == hk_esc) {
+        if (input == alchemy_cancel_control || input == alchemy_screen_control || input == escape_key) {
             Play_Click_Sound();
             done = 1;
         }

@@ -63,7 +63,7 @@ void far FUN_578B0(void)
         }
         if (input == hero_items_alchemy_button) {
             Play_Click_Sound();
-            FUN_56437(hero_items_x + 63, hero_items_y + 58);
+            Run_Alchemy_Panel(hero_items_x + 63, hero_items_y + 58);
             Set_Redraw_Routine(Hero_Items_Redraw, 1);
             Hero_Items_Allocate_And_Load();
             Clear_Help_Regions();
