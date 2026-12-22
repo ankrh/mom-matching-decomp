@@ -1,7 +1,7 @@
 /*
  * FUN_5F7A0 resets the random_events random-event states when random_events_on is 0; otherwise, with a turn- and difficulty-scaled chance, picks a random event (types 1-18) for a valid player and target and marks it pending in random_events.
  * FUN_600E7 processes pending game events and updates their effects and notifications.
- * FUN_60F20 returns 1 if any of the 6 players has a positive entry in its 24-byte f_482 array, else 0.
+ * Any_Enchantment_Active returns 1 if any wizard has an Enchantment in play, else 0.
  */
 #include "MOM.H"
 int event_population_lost; /* in thousands */
@@ -127,7 +127,7 @@ int far FUN_5F7A0(void)
         }
         if (event == 10 && FUN_C5309(player, &a, &b, &c, &d) == -1) event = -1;
         if (event == 11 && FUN_C54B8(player, &a, &b, &c, &d) == -1) event = -1;
-        if (event == 3 && FUN_60F20() == 0) event = -1;
+        if (event == 3 && Any_Enchantment_Active() == 0) event = -1;
         if (event == 13 && random_events->bad_moon_status == 2) event = -1;
         if (event == 14 && random_events->good_moon_status == 2) event = -1;
         if (event == 7 && random_events->population_boom_status == 2 && random_events->population_boom_city == target) event = -1;
@@ -514,17 +514,18 @@ void far FUN_600E7(void)
     }
 }
 
-int far FUN_60F20(void)
+/* Returns 1 if any wizard has an Enchantment in play, else 0: a Disjunction event needs one. */
+int far Any_Enchantment_Active(void)
 {
-    int n;
-    int i;
-    unsigned char *entries;
+    int enchantment;
+    int player;
+    unsigned char *enchantments; /* read unsigned: any nonzero entry counts */
     int found;
     found = 0;
-    for (i = 0; i < 6 && found == 0; i++) {
-        entries = (unsigned char *)wizard_records[i].enchantments;
-        for (n = 0; n < 24 && found == 0; n++)
-            if ((int)entries[n] > 0) found = 1;
+    for (player = 0; player < 6 && found == 0; player++) {
+        enchantments = (unsigned char *)wizard_records[player].enchantments;
+        for (enchantment = 0; enchantment < 24 && found == 0; enchantment++)
+            if ((int)enchantments[enchantment] > 0) found = 1; /* the original's bytes need the (int) */
     }
     return found;
 }

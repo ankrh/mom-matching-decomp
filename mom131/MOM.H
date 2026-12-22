@@ -587,7 +587,7 @@ extern char merging_name[];
 extern char *mineral_names[];
 int far FUN_5F7A0(void);
 void far FUN_600E7(void);
-int far FUN_60F20(void);
+int far Any_Enchantment_Active(void);
 int far FUN_61010(void);
 void far FUN_6118C(void);
 int far FUN_61475(int);

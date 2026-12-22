@@ -188,7 +188,7 @@
       "FUN_5BE73", "FUN_5BEBE", "FUN_5C048"],
     "S5C1E0.C": ["FUN_5C1E0", "List_Unit_Type_Abilities", "FUN_5E5CF"],
     "S5EC80.C": ["FUN_5EC80", "FUN_5EF82", "FUN_5F637"],
-    "S5F7A0.C": ["FUN_5F7A0", "FUN_600E7", "FUN_60F20"],
+    "S5F7A0.C": ["FUN_5F7A0", "FUN_600E7", "Any_Enchantment_Active"],
     "S61010.C": ["FUN_61010", "FUN_6118C", "FUN_61475", "FUN_615C4"],
     "S616D0.C": ["FUN_616D0", "FUN_6179D", "FUN_617FC", "FUN_619C5", "FUN_61A99", "FUN_61AD4",
       "Advance_Item_Glow"],
