@@ -7,9 +7,6 @@
  *            WALLRISE entries (0: 12 from city_walls_style*12, 1: 14 from 0x24, 2: 14 from 0x32) into wall_rise_pictures.
  * FUN_F2B08: allocates combat_map, combat_draw_entries, combat_missiles and vortexes from the screen_space heap and the near
  *            buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x and combat_path_y.
- * FUN_F2BC2: fills combat_missiles[0..count-1] with a missile from each source figure's screen point to
- *            its target figure's (i % count2), its fig, 10 and one of 8 directions by the
- *            Vector_Angle angle, and sets num_combat_missiles to count.
  * FUN_F2D72: allocates 2 from the heap emm_page_frame + (unit & 1) * 0x200 + unit * 0x38 and loads the
  *            type's 8 figure pictures (file type / 15 + 1, entries (type % 15) * 8 on) into it,
  *            then returns unit.
@@ -151,62 +148,66 @@ void far FUN_F2B08(void)
     combat_path_y = FUN_07B09(0x3C);
 }
 
-void far FUN_F2BC2(int count, int count2, int sx_cell, int sy_cell, int tx_cell, int ty_cell,
-                   int fig)
+/* Starts a ranged attack's missiles: one from each of the shooter's num_figures figures on square
+   (from_x, from_y) to a figure on square (to_x, to_y), facing one of 8 ways, drawn from missile_pictures[picture]. */
+void far Start_Ranged_Attack_Missiles(int num_figures, int num_target_figures, int from_x, int from_y, int to_x, int to_y,
+                   int picture)
 {
     int i;
-    int dir;
+    int facing;
     int angle;
-    int x1;
-    int y1;
-    int x2;
-    int y2;
-    int sx;
-    int sy;
-    int tx;
-    int ty;
-    int ox;
-    int oy;
+    int figure_x;
+    int figure_y;
+    int target_figure_x;
+    int target_figure_y;
+    int start_x;
+    int start_y;
+    int target_x;
+    int target_y;
+    int square_x;
+    int square_y;
 
-    for (i = 0; i < count; i++) {
-        Get_Combat_Figure_Position(count, i, &x1, &y1);
-        Get_Combat_Figure_Position(count, i % count2, &x2, &y2);
-        Combat_Square_To_Screen(sx_cell, sy_cell, 0, 0, &sx, &sy);
-        Combat_Square_To_Screen(tx_cell, ty_cell, 0, 0, &tx, &ty);
-        y1 -= 8;
-        y2 -= 8;
-        ox = sx;
-        oy = sy + 8;
-        sx += x1;
-        sy += y1;
-        tx += x2;
-        ty += y2;
-        angle = Vector_Angle(tx - ox, ty - oy);
-        if (angle < 0x16 || angle > 0x151)
-            dir = 2;
-        else if (angle < 0x45)
-            dir = 3;
-        else if (angle < 0x70)
-            dir = 4;
-        else if (angle < 0x9E)
-            dir = 5;
-        else if (angle < 0xCA)
-            dir = 6;
-        else if (angle < 0xF8)
-            dir = 7;
-        else if (angle < 0x124)
-            dir = 0;
+    for (i = 0; i < num_figures; i++) {
+        Get_Combat_Figure_Position(num_figures, i, &figure_x, &figure_y);
+        /* the original places the target figure by num_figures, not num_target_figures */
+        Get_Combat_Figure_Position(num_figures, i % num_target_figures, &target_figure_x, &target_figure_y);
+        Combat_Square_To_Screen(from_x, from_y, 0, 0, &start_x, &start_y);
+        Combat_Square_To_Screen(to_x, to_y, 0, 0, &target_x, &target_y);
+        figure_y -= 8;
+        target_figure_y -= 8;
+        square_x = start_x;
+        square_y = start_y + 8;
+        start_x += figure_x;
+        start_y += figure_y;
+        target_x += target_figure_x;
+        target_y += target_figure_y;
+        /* the facing is the 45-degree sector of the angle, in degrees, from the shooter's square */
+        angle = Vector_Angle(target_x - square_x, target_y - square_y);
+        if (angle < 22 || angle > 337)
+            facing = 2;
+        else if (angle < 69)
+            facing = 3;
+        else if (angle < 112)
+            facing = 4;
+        else if (angle < 158)
+            facing = 5;
+        else if (angle < 202)
+            facing = 6;
+        else if (angle < 248)
+            facing = 7;
+        else if (angle < 292)
+            facing = 0;
         else
-            dir = 1;
-        combat_missiles[i].start_x = sx;
-        combat_missiles[i].start_y = sy;
-        combat_missiles[i].target_x = tx;
-        combat_missiles[i].target_y = ty;
-        combat_missiles[i].picture = fig;
+            facing = 1;
+        combat_missiles[i].start_x = start_x;
+        combat_missiles[i].start_y = start_y;
+        combat_missiles[i].target_x = target_x;
+        combat_missiles[i].target_y = target_y;
+        combat_missiles[i].picture = picture;
         combat_missiles[i].progress = 10;
-        combat_missiles[i].facing = dir;
+        combat_missiles[i].facing = facing;
     }
-    num_combat_missiles = count;
+    num_combat_missiles = num_figures;
 }
 
 int far FUN_F2D72(int type, int unit)

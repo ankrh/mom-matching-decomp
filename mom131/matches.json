@@ -383,7 +383,7 @@
       "FUN_EF84A", "FUN_EF9B6", "FUN_EFACC", "FUN_EFB62", "FUN_EFDBD", "Enemy_Group_On_Landmass", "AI_Find_Free_Node_City",
       "AI_Landmass_Has_Node_To_Meld", "FUN_F034B", "AI_Count_Group_Units", "Count_Units_Near_Square", "FUN_F05E0", "FUN_F086F", "AI_Group_May_Leave_City",
       "FUN_F0AB2", "FUN_F1A3B", "FUN_F1EA4", "AI_Clear_Unit_Orders"],
-    "SF2710.C": ["FUN_F2710", "FUN_F2840", "FUN_F2A2D", "FUN_F2B08", "FUN_F2BC2", "FUN_F2D72"],
+    "SF2710.C": ["FUN_F2710", "FUN_F2840", "FUN_F2A2D", "FUN_F2B08", "Start_Ranged_Attack_Missiles", "FUN_F2D72"],
     "SF2EF0.C": ["FUN_F2EF0", "FUN_F3092", "FUN_F34EA", "FUN_F3877", "FUN_F3E70", "FUN_F3F51",
       "FUN_F419C", "FUN_F4477"]
   },

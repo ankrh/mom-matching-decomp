@@ -1,7 +1,7 @@
 /*
    FUN_85B59: builds a value from a string of this file's data with screen_space and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws message_buffer at (0xF1,0xA8), then refreshes the combat cursor (Set_Spell_Target_Cursor).
    FUN_85BF7: picks the combat target mode (spell_target_mode) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
-   FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, Clear_Figures_Hit).
+   FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (Start_Ranged_Attack_Missiles), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, Clear_Figures_Hit).
    FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with silent_sound and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls Clear_Figures_Hit on both and clears f_5E.
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
    FUN_87823: deploys a side's units on the combat grid: splits them by Battle_Unit_Has_Ranged_Attack, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
@@ -503,10 +503,10 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     if (sound_effects == 0)
         width = -1;
     if (target != 99)
-        FUN_F2BC2(battle_units[unit].figures, battle_units[target].figures, battle_units[unit].x, battle_units[unit].y,
+        Start_Ranged_Attack_Missiles(battle_units[unit].figures, battle_units[target].figures, battle_units[unit].x, battle_units[unit].y,
                   battle_units[target].x, battle_units[target].y, fig);
     else
-        FUN_F2BC2(battle_units[unit].figures, 1, battle_units[unit].x, battle_units[unit].y, x, y, fig);
+        Start_Ranged_Attack_Missiles(battle_units[unit].figures, 1, battle_units[unit].x, battle_units[unit].y, x, y, fig);
     missile_frame = 0;
     g_7084 = 0;
     if (width != -1)
