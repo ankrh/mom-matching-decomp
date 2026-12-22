@@ -524,7 +524,7 @@ int far FUN_B29D4(int p)
                 if (p == 0) {
                     FUN_B6C92(-1, 3, p);
                     x = FUN_8D70B(0x89);
-                    FUN_58D6D(1, &x);
+                    Hero_Items_Place_New_Items(1, &x);
                 } else {
                     x = FUN_8D70B(0x88 - p);
                     FUN_7DAF0(p, 1, &x);

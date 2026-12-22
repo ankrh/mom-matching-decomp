@@ -12,7 +12,7 @@
  *   vault), checking the slot type, drowning and, between heroes, a 20-mana transfer cost.
  * FUN_58B3D: sets up the hero item screen's click fields (heroes, their item slots, vault slots,
  *   two buttons with hotkeys "A" and "O" when no item is held, alchemy, screen and full-screen).
- * FUN_58D6D: copies up to six entries, initializes the screen, and resets its state.
+ * Hero_Items_Place_New_Items: runs the hero item screen with up to six new items queued to place.
  * Hero_Items_Hero_Rect: gives the 32 by 32 rectangle of one of the six hero portraits, two to a row.
  * FUN_58E29: checks whether removing item from hero slot's unit would leave it on water with
  *   nothing to keep it afloat; if so warns "This unit will drown..." and returns 0, else 1.
@@ -477,15 +477,17 @@ void far FUN_58B3D(void)
     full_screen_field = Add_Click_Area(0, 0, 319, 199, "", -1);
 }
 
-void far FUN_58D6D(int p1, int * p2)
+/* Runs the hero item screen with new items (item_list indexes, at most six: treasure, a gift, a
+   merchant's or a newly made item) queued to be placed one by one among the heroes and the vault. */
+void far Hero_Items_Place_New_Items(int num_items, int *items)
 {
     int i;
-    if (p1 > 6) p1 = 6;
+    if (num_items > 6) num_items = 6;
     has_pending_items = 1;
-    num_pending_items = p1;
+    num_pending_items = num_items;
     next_pending_item = 0;
-    for (i = 0; i < p1; i++)
-        pending_items[i] = p2[i];
+    for (i = 0; i < num_items; i++)
+        pending_items[i] = items[i];
     FUN_578B0();
     screen_transition = 0;
     pending_item = -1;

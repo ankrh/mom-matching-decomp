@@ -262,7 +262,7 @@ void far FUN_600E7(void)
             FUN_06DC3();
             Copy_Shown_Page_To_Back_Page();
             units[0] = random_events->gift_item;
-            FUN_58D6D(1, units);
+            Hero_Items_Place_New_Items(1, units);
         }
     }
     if (random_events->disjunction_status == 1 || random_events->disjunction_status == 2) {

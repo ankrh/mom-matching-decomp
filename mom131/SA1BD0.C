@@ -84,7 +84,7 @@ void far FUN_A1D62(void)
         if (input == buy) {
             wizard_records[0].gold -= hire_price;
             FUN_B16CC();
-            FUN_58D6D(1, &merchant_item);
+            Hero_Items_Place_New_Items(1, &merchant_item);
             cur_screen = 5;
             done = 1;
         }

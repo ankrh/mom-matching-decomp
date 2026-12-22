@@ -149,7 +149,7 @@ int far FUN_62084(int p1, int p2)
             found_items_x = lair_sites[idx].x;
             found_items_y = lair_sites[idx].y;
             found_items_plane = lair_sites[idx].plane;
-            FUN_58D6D(lair_sites[idx].num_items, items);
+            Hero_Items_Place_New_Items(lair_sites[idx].num_items, items);
             found_items_at_square = 0;
             cur_screen = save;
         }
