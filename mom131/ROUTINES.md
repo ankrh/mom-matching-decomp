@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1543 of 2221 routines are named, 2093 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1545 of 2221 routines are named, 2093 described.
 
 ## Files
 
@@ -69,7 +69,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S56D20.C`](#s56d20c): 3 routines, 0 named
 - [`S578B0.C`](#s578b0c): 12 routines, 7 named
 - [`S59350.C`](#s59350c): 11 routines, 4 named
-- [`S5B320.C`](#s5b320c): 9 routines, 4 named
+- [`S5B320.C`](#s5b320c): 9 routines, 6 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
 - [`S5EC80.C`](#s5ec80c): 3 routines, 1 named
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 1 named
@@ -439,12 +439,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_561EE`](#fun_561ee) and 39 more.
+  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0) and 39 more.
 - <a id="near_allocate_next"></a>**`Near_Allocate_Next`**: Allocates the next size bytes of the near buffer and returns them.  
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266) and 26 more.
+  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb) and 26 more.
 - <a id="near_allocation_error"></a>**`Near_Allocation_Error`**: Quits with "Near Allocation too large by" the given number of bytes.  
   `void far Near_Allocation_Error(int excess_bytes)`  
   WIZARDS.EXE 0x7B45, MAGIC.EXE 0x7021, ITEMMAKE.EXE 0xD00D; also in `I0CF70.C`  
@@ -479,7 +479,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_4B56E`](#fun_4b56e), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_520E4`](#fun_520e4), [`FUN_56437`](#fun_56437), [`FUN_578B0`](#fun_578b0) and 24 more.
+  Called by [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_4B56E`](#fun_4b56e), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_520E4`](#fun_520e4), [`FUN_56437`](#fun_56437) and 24 more.
 - <a id="reset_space"></a>**`Reset_Space`**: Frees every block allocated from the space: only its header block stays used.  
   `void far Reset_Space(register unsigned space)`  
   WIZARDS.EXE 0x7DE7, MAGIC.EXE 0x72C3, ITEMMAKE.EXE 0xD2AF; also in `I0CF70.C`  
@@ -3711,7 +3711,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Draw_City_Spell_List(int left, int top)`  
   WIZARDS.EXE 0x3FDDD  
   Calls [`Draw_String`](#draw_string), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_5B9BC`](#fun_5b9bc).
+  Called by [`Draw_Outpost_Screen`](#draw_outpost_screen), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d).
 - <a id="add_city_spell_list_controls"></a>**`Add_City_Spell_List_Controls`**: Makes the city spell list at (left, top) clickable (city screen, city view and outpost screen): its scroll arrows, when it scrolls, and each of the up to 6 spells shown from first_shown_city_spell, which goes back to the top when it is past the end.  
   `void far Add_City_Spell_List_Controls(int left, int top)`  
   WIZARDS.EXE 0x3FEF6  
@@ -4218,7 +4218,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Draw_Unit_Picture(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x49959  
   Calls [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Greyscale_Bitmap`](#greyscale_bitmap), [`Outline_Bitmap`](#outline_bitmap), [`Replace_Bitmap_Color`](#replace_bitmap_color), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 2 more.  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`FUN_3D97D`](#fun_3d97d), [`FUN_5B9BC`](#fun_5b9bc).
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Outpost_Screen`](#draw_outpost_screen), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`FUN_3D97D`](#fun_3d97d).
 - <a id="draw_unit_damage_level_weapon"></a>**`Draw_Unit_Damage_Level_Weapon`**: Draws over a unit's picture at x, y: when damaged, a bar of the hit points it has left, in one of three colours by how many; its level's pips; its Magic, Mithril or Adamantium Weapon icon.  
   `void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)`  
   WIZARDS.EXE 0x49C64  
@@ -5002,22 +5002,22 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b593"></a>**`FUN_5B593`**: Runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.  
   `void far FUN_5B593(int p1, int p2, int p3)`  
   WIZARDS.EXE 0x5B593  
-  Calls [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_City_Spell_List`](#fill_city_spell_list), [`FUN_1FC38`](#fun_1fc38), [`FUN_485E9`](#fun_485e9), [`FUN_5B9BC`](#fun_5b9bc), [`FUN_5BC07`](#fun_5bc07), [`FUN_7B54B`](#fun_7b54b) and 17 more.  
+  Calls [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Click_Area`](#add_click_area), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Outpost_Screen`](#draw_outpost_screen), [`Fill_City_Spell_List`](#fill_city_spell_list), [`FUN_1FC38`](#fun_1fc38), [`FUN_485E9`](#fun_485e9), [`FUN_7B54B`](#fun_7b54b) and 17 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5B320`](#fun_5b320).
-- <a id="fun_5b9bc"></a>**`FUN_5B9BC`**: Draws the new outpost screen, including its units, population and name.  
-  `void far FUN_5B9BC(void)`  
+- <a id="draw_outpost_screen"></a>**`Draw_Outpost_Screen`**: Draws the outpost screen of cur_city: its view, units, houses (full ones for its population), title ("New Outpost Founded" or "Outpost Of" its name), city spells and race.  
+  `void far Draw_Outpost_Screen(void)`  
   WIZARDS.EXE 0x5B9BC  
   Calls [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_Picture`](#draw_unit_picture), [`Far_String_Copy`](#far_string_copy), [`Get_Outpost_Unit_Box`](#get_outpost_unit_box), [`Outpost_Population`](#outpost_population), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors) and 3 more.  
   Called by [`FUN_5B593`](#fun_5b593).
-- <a id="fun_5bc07"></a>**`FUN_5BC07`**: Allocates the segment's buffers (text_buf, text_part_buf, city_spell_list, city_spell_owners, city_spell_controls) and calls Allocate_First_Space_Block(screen_space, 1).  
-  `void far FUN_5BC07(void)`  
+- <a id="allocate_outpost_screen_buffers"></a>**`Allocate_Outpost_Screen_Buffers`**: Allocates the outpost screen's near buffers anew: its text buffers and the lists of city spells, their owners and controls; and empties screen_space.  
+  `void far Allocate_Outpost_Screen_Buffers(void)`  
   WIZARDS.EXE 0x5BC07  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_5B593`](#fun_5b593).
 - <a id="get_outpost_unit_box"></a>**`Get_Outpost_Unit_Box`**: Gives the box of the idx-th unit in the outpost screen's grid of units, five to a row; the screen's window is at 30, 50.  
   `void far Get_Outpost_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x5BC64  
-  Called by [`FUN_5B593`](#fun_5b593), [`FUN_5B9BC`](#fun_5b9bc).
+  Called by [`Draw_Outpost_Screen`](#draw_outpost_screen), [`FUN_5B593`](#fun_5b593).
 - <a id="fun_5bcc9"></a>**`FUN_5BCC9`**: Lets the player type a name for record idx of city_list, keeping the old name if the new one is empty.  
   `void far FUN_5BCC9(int idx)`  
   WIZARDS.EXE 0x5BCC9  
@@ -8467,7 +8467,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="outpost_population"></a>**`Outpost_Population`**: Returns the city's population_tens, which the outpost screen draws as full houses.  
   `int far Outpost_Population(int city)`  
   WIZARDS.EXE 0xBFEC5  
-  Called by [`FUN_5B9BC`](#fun_5b9bc).
+  Called by [`Draw_Outpost_Screen`](#draw_outpost_screen).
 - <a id="city_terrain_food"></a>**`City_Terrain_Food`**: Returns the food the terrain of the city's uncorrupted squares gives, half again under Gaia's Blessing: the base of its maximum population, beyond which farmers' food is halved.  
   `int far City_Terrain_Food(int city)`  
   WIZARDS.EXE 0xBFEDE  
@@ -8773,7 +8773,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Draw_Outpost_View(int city, int x, int y)`  
   WIZARDS.EXE 0xCA3D8  
   Calls [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Get_Random_Seed`](#get_random_seed), [`Set_Random_Seed`](#set_random_seed), [`VGA_Draw_Line`](#vga_draw_line).  
-  Called by [`FUN_5B9BC`](#fun_5b9bc).
+  Called by [`Draw_Outpost_Screen`](#draw_outpost_screen).
 - <a id="draw_outpost_view_scene"></a>**`Draw_Outpost_View_Scene`**: Draws the scene of the small outpost view of city at (x, y), clipped to it: a corner of the city backdrop, its city spells, mountains or hills nearby, and one house of its race's kind.  
   `void far Draw_Outpost_View_Scene(int city, int x, int y)`  
   WIZARDS.EXE 0xCA4E5  

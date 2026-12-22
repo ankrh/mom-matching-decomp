@@ -82,10 +82,10 @@ void far FUN_5B593(int p1, int p2, int p3)
     outpost_just_founded = p1;
     num_outpost_units = 0;
     List_City_Garrison(cur_city, &num_outpost_units, outpost_units);
-    FUN_5BC07();
+    Allocate_Outpost_Screen_Buffers();
     Fill_City_Spell_List();
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_5B9BC, 1);
+    Set_Redraw_Routine(Draw_Outpost_Screen, 1);
     Clear_Help_Regions();
     FUN_7B54B();
     g_C2A6 = 0;
@@ -125,7 +125,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                         first_shown_city_spell = 0;
                 }
                 Disable_Redraw_Routine();
-                Set_Redraw_Routine(FUN_5B9BC, 1);
+                Set_Redraw_Routine(Draw_Outpost_Screen, 1);
                 redraw = 1;
                 Reset_Map_Draw();
                 Clear_Help_Regions();
@@ -163,9 +163,9 @@ void far FUN_5B593(int p1, int p2, int p3)
                 Clear_Help_Regions();
                 Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
                 Show_Overland_Unit_View(outpost_units[i], x1 + 1, y1 + 1, x2 + 1, y2 + 1);
-                FUN_5BC07();
+                Allocate_Outpost_Screen_Buffers();
                 Disable_Redraw_Routine();
-                Set_Redraw_Routine(FUN_5B9BC, 1);
+                Set_Redraw_Routine(Draw_Outpost_Screen, 1);
                 Clear_Help_Regions();
                 FUN_7B54B();
                 redraw = 1;
@@ -174,7 +174,7 @@ void far FUN_5B593(int p1, int p2, int p3)
         }
         if (done == 0 && redraw == 0) {
             Restore_Back_Page_From_Page_2();
-            FUN_5B9BC();
+            Draw_Outpost_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
@@ -186,10 +186,11 @@ void far FUN_5B593(int p1, int p2, int p3)
     screen_transition = 3;
 }
 
-/* Draws the new outpost screen, including its units, population and name. */
-void far FUN_5B9BC(void)
+/* Draws the outpost screen of cur_city: its view, units, houses (full ones for its population),
+   title ("New Outpost Founded" or "Outpost Of" its name), city spells and race. */
+void far Draw_Outpost_Screen(void)
 {
-    int x, y, x1, y1, x2, y2, count, race;
+    int x, y, x1, y1, x2, y2, population, house_type;
     char colors[6];
     int i;
 
@@ -207,19 +208,20 @@ void far FUN_5B9BC(void)
         Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
         Draw_Unit_Picture(x1, y1, outpost_units[i], 1);
     }
-    race = race_types[city_list[cur_city].race].house_type;
-    count = Outpost_Population(cur_city);
+    house_type = race_types[city_list[cur_city].race].house_type;
+    population = Outpost_Population(cur_city);
     for (i = 0; i < 10; i++) {
         x1 = x + i * 14 + 8;
         y1 = y + 31;
-        if (i < count) Draw_Picture(x1, y1, outpost_full_house_pictures[race]);
-        else Draw_Picture(x1, y1, outpost_empty_house_pictures[race]);
+        if (i < population) Draw_Picture(x1, y1, outpost_full_house_pictures[house_type]);
+        else Draw_Picture(x1, y1, outpost_empty_house_pictures[house_type]);
     }
     Set_Font_Style_Shadow_Down(5, 5, 0, 0);
     Set_Text_Background_Color(26);
     Set_Text_Shadow_Color(1);
-    if (outpost_just_founded == 1) Draw_String_Centered(x + 124, y + 6, "New Outpost Founded");
-    else {
+    if (outpost_just_founded == 1) {
+        Draw_String_Centered(x + 124, y + 6, "New Outpost Founded");
+    } else {
         strcpy(text_buf, "Outpost Of ");
         Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
         strcat(text_buf, text_part_buf);
@@ -234,20 +236,18 @@ void far FUN_5B9BC(void)
     Draw_String(x + 6, y + 23, race_types[city_list[cur_city].race].name);
 }
 
-/*
- * Allocates the segment's buffers (text_buf, text_part_buf, city_spell_list, city_spell_owners,
- * city_spell_controls) and calls Allocate_First_Space_Block(screen_space, 1).
- */
-void far FUN_5BC07(void)
+/* Allocates the outpost screen's near buffers anew: its text buffers and the lists of city
+   spells, their owners and controls; and empties screen_space. */
+void far Allocate_Outpost_Screen_Buffers(void)
 {
-    int r;
+    int unused;
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     city_spell_list = Near_Allocate_Next(52);
     city_spell_owners = Near_Allocate_Next(52);
     city_spell_controls = Near_Allocate_Next(52);
-    r = Allocate_First_Space_Block(screen_space, 1);
+    unused = Allocate_First_Space_Block(screen_space, 1); /* the original stores the unused segment */
 }
 
 /* Gives the box of the idx-th unit in the outpost screen's grid of units, five to a row;
