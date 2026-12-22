@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1904 of 2221 routines are named, 2162 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1905 of 2221 routines are named, 2163 described.
 
 ## Files
 
@@ -75,7 +75,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 2 named
 - [`S61010.C`](#s61010c): 4 routines, 3 named
 - [`S616D0.C`](#s616d0c): 7 routines, 5 named
-- [`S61F20.C`](#s61f20c): 14 routines, 7 named
+- [`S61F20.C`](#s61f20c): 14 routines, 8 named
 - [`S63790.C`](#s63790c): 19 routines, 11 named
 - [`S65490.C`](#s65490c): 18 routines, 14 named
 - [`S67690.C`](#s67690c): 5 routines, 2 named
@@ -5159,7 +5159,7 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
 
 ## S61F20.C
 
-FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with Show_Notice. FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded. FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via Draw_Treasure_Box until a click or key, and returns 1 for yes, 0 for no/escape. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via Random_Treasure_Spell, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
+FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded. FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via Draw_Treasure_Box until a click or key, and returns 1 for yes, 0 for no/escape. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via Random_Treasure_Spell, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
 
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
@@ -5176,15 +5176,15 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_62084"></a>**`FUN_62084`**: (no description yet)  
   `int far FUN_62084(int p1, int p2)`  
   WIZARDS.EXE 0x62084  
-  Calls [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_623EE`](#fun_623ee), [`FUN_62617`](#fun_62617), [`FUN_62BF2`](#fun_62bf2), [`FUN_9545B`](#fun_9545b) and 13 more.  
+  Calls [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_623EE`](#fun_623ee), [`FUN_62BF2`](#fun_62bf2), [`FUN_9545B`](#fun_9545b), [`FUN_A2144`](#fun_a2144) and 13 more.  
   Called by [`FUN_62050`](#fun_62050), [`FUN_710D0`](#fun_710d0).
 - <a id="fun_623ee"></a>**`FUN_623EE`**: (no description yet)  
   `int far FUN_623EE(int p1)`  
   WIZARDS.EXE 0x623EE  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_62F3C`](#fun_62f3c), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_62084`](#fun_62084).
-- <a id="fun_62617"></a>**`FUN_62617`**: (no description yet)  
-  `void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6, int count, int *ids)`  
+- <a id="show_lair_treasure"></a>**`Show_Lair_Treasure`**: Shows the human player the treasure of lair_sites[lair], "Inside you find ...", in a notice at top: its gold, mana, prisoner, spell, spell books and retorts and items, alike ones counted together. prisoner and spell are -1 for none; books_and_retorts holds realms, or 100 + a retort; total_entries is the count of entries FUN_62BF2 gives.  
+  `void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prisoner, int total_entries,`  
   WIZARDS.EXE 0x62617  
   Calls [`Add_List_Separator`](#add_list_separator), [`Far_String_Copy`](#far_string_copy), [`Get_Item_Type_Name`](#get_item_type_name), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Show_Notice`](#show_notice).  
   Called by [`FUN_62084`](#fun_62084).
@@ -5196,11 +5196,11 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="add_list_separator"></a>**`Add_List_Separator`**: Counts one more entry of a list of total entries into *listed and appends to text the separator that goes before it: none before the first, " and " before the last, ", " otherwise.  
   `void far Add_List_Separator(int *listed_count, int total, char *list_text)`  
   WIZARDS.EXE 0x62B5C, MAGIC.EXE 0x35E99; also in `M303A0.C`  
-  Called by [`Build_Flee_Losses_Message`](#build_flee_losses_message), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Unit_View`](#draw_unit_view), [`FUN_62617`](#fun_62617), [`FUN_7433F`](#fun_7433f).
+  Called by [`Build_Flee_Losses_Message`](#build_flee_losses_message), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Unit_View`](#draw_unit_view), [`FUN_7433F`](#fun_7433f), [`Show_Lair_Treasure`](#show_lair_treasure).
 - <a id="indefinite_article"></a>**`Indefinite_Article`**: Returns the article for the name at name_address (a string's address, as the callers pass it), "an" before a vowel, else "a".  
   `char *far Indefinite_Article(int name_address)`  
   WIZARDS.EXE 0x62B9B  
-  Called by [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Spell_Target_Prompt`](#build_spell_target_prompt), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_46209`](#fun_46209), [`FUN_623EE`](#fun_623ee), [`FUN_62617`](#fun_62617).
+  Called by [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Spell_Target_Prompt`](#build_spell_target_prompt), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_46209`](#fun_46209), [`FUN_623EE`](#fun_623ee), [`Show_Lair_Treasure`](#show_lair_treasure).
 - <a id="fun_62bf2"></a>**`FUN_62BF2`**: (no description yet)  
   `void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9)`  
   WIZARDS.EXE 0x62BF2  
@@ -6749,7 +6749,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="get_item_type_name"></a>**`Get_Item_Type_Name`**: Returns the name of item_list[item_idx]'s item type; a Misc item's is its kind, which its picture shows.  
   `char *far Get_Item_Type_Name(int item_idx)`  
   WIZARDS.EXE 0x8BC18  
-  Called by [`FUN_62617`](#fun_62617), [`Make_New_Item_Name`](#make_new_item_name).
+  Called by [`Make_New_Item_Name`](#make_new_item_name), [`Show_Lair_Treasure`](#show_lair_treasure).
 - <a id="make_new_item_name"></a>**`Make_New_Item_Name`**: Makes the name of the item being made, item_list[item_idx], from its type and chosen item powers, as "+2 Sword of Flight" or "Staff of Fireball x3".  
   `char *far Make_New_Item_Name(int item_idx)`  
   WIZARDS.EXE 0x8BD00  
@@ -8994,7 +8994,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, int picture1, int picture1_x,`  
   WIZARDS.EXE 0xD0744, MAGIC.EXE 0x41BD4, ITEMMAKE.EXE 0xA77F; also in `M40790.C`  
   Calls [`Apply_Palette`](#apply_palette), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Flag_Palette_Range`](#flag_palette_range), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Load_Notice_Pictures`](#load_notice_pictures), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 8 more.  
-  Called by [`FUN_62617`](#fun_62617).
+  Called by [`Show_Lair_Treasure`](#show_lair_treasure).
 - <a id="draw_notice_box"></a>**`Draw_Notice_Box`**: Draws Show_Notice's notice box over the saved screen: the notice_style frame sized to message_box_text, its side with up to two pictures, the shadowed text, and a step of notice_color_cycle before and after.  
   `void far Draw_Notice_Box(void)`  
   WIZARDS.EXE 0xD0967, MAGIC.EXE 0x41DF7, ITEMMAKE.EXE 0xA9A2; also in `M40790.C`  

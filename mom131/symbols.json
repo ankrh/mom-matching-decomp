@@ -1066,7 +1066,7 @@
   "FUN_62050": {"WIZARDS.EXE": "0x62050"},
   "FUN_62084": {"WIZARDS.EXE": "0x62084"},
   "FUN_623EE": {"WIZARDS.EXE": "0x623EE"},
-  "FUN_62617": {"WIZARDS.EXE": "0x62617"},
+  "Show_Lair_Treasure": {"WIZARDS.EXE": "0x62617"},
   "Award_Lair_Gold_And_Mana": {"WIZARDS.EXE": "0x62B1B"},
   "Add_List_Separator": {"WIZARDS.EXE": "0x62B5C", "MAGIC.EXE": "0x35E99"},
   "Indefinite_Article": {"WIZARDS.EXE": "0x62B9B"},

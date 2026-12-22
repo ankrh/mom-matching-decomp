@@ -192,7 +192,7 @@
     "S61010.C": ["FUN_61010", "Build_Event_Message", "Pick_Event_Wizard", "Pick_Event_City"],
     "S616D0.C": ["FUN_616D0", "Draw_Growing_Item_Popup", "Draw_Item_Popup", "FUN_619C5", "Draw_Pending_Item_Popup", "Draw_Glowing_Item",
       "Advance_Item_Glow"],
-    "S61F20.C": ["Find_Lair_At", "Clear_Lair", "FUN_62050", "FUN_62084", "FUN_623EE", "FUN_62617",
+    "S61F20.C": ["Find_Lair_At", "Clear_Lair", "FUN_62050", "FUN_62084", "FUN_623EE", "Show_Lair_Treasure",
       "Award_Lair_Gold_And_Mana", "Add_List_Separator", "Indefinite_Article", "FUN_62BF2", "FUN_62F3C", "Draw_Treasure_Box", "FUN_6334B",
       "Lair_Spell_Book_Realm"],
     "S63790.C": ["FUN_63790", "Draw_Diplomacy_Screen", "Append_Incentive_Text", "Draw_Diplomacy_Menu_Screen", "FUN_63B23", "FUN_63CC5",

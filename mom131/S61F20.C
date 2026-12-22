@@ -1,5 +1,4 @@
-/* FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with Show_Notice.
-   FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded.
+/* FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded.
    FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
    FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
    FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via Draw_Treasure_Box until a click or key, and returns 1 for yes, 0 for no/escape.
@@ -120,7 +119,7 @@ int far FUN_62084(int p1, int p2)
         count = 0;
         FUN_62BF2(player, idx, items, &spell, &slot, &prisoner, &total, &count, ids);
         if (player == human_player)
-            FUN_62617(idx, delay, items, spell, prisoner, total, count, ids);
+            Show_Lair_Treasure(idx, delay, items, spell, prisoner, total, count, ids);
         Award_Lair_Gold_And_Mana(idx, player);
         notice_draw_mode = 0;
         if (prisoner != -1 && player == human_player) {
@@ -209,121 +208,130 @@ int far FUN_623EE(int p1)
     return result;
 }
 
-void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6, int count, int *ids)
+/* Shows the human player the treasure of lair_sites[lair], "Inside you find ...", in a notice at top:
+   its gold, mana, prisoner, spell, spell books and retorts and items, alike ones counted together.
+   prisoner and spell are -1 for none; books_and_retorts holds realms, or 100 + a retort;
+   total_entries is the count of entries FUN_62BF2 gives. */
+void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prisoner, int total_entries,
+                   int num_books_and_retorts, int *books_and_retorts)
 {
     register int i;
-    register int total = p6;
-    char *buf;
-    char *names[3];
-    int cnt[3];
-    int h;
-    int n;
-    int found;
-    char name[30];
+    register int total = total_entries;
+    char *entry_text;
+    char *item_names[3];
+    int counts[3];      /* how many alike of each entry; -1 for one counted with an earlier one */
+    int picture;
+    int num_items;
+    int listed;
+    char spell_name[30];
 
     treasure_text = Near_Allocate_First(500);
-    buf = Near_Allocate_Next(100);
+    entry_text = Near_Allocate_Next(100);
     for (i = 0; i < 3; i++)
-        names[i] = Near_Allocate_Next(20);
-    h = Load_LBX_Entry_Into_Space("RELOAD", 20, screen_space);
+        item_names[i] = Near_Allocate_Next(20);
+    picture = Load_LBX_Entry_Into_Space("RELOAD", 20, screen_space);
     strcpy(treasure_text, "Inside you find ");
     if (total < 1)
         strcat(treasure_text, "absolutely nothing");
-    found = 0;
-    if (lair_sites[idx].gold > 1) {
-        Add_List_Separator(&found, total, treasure_text);
-        itoa(lair_sites[idx].gold, buf, 10);
-        strcat(treasure_text, buf);
+    listed = 0;
+    /* BUG: > 1, where FUN_62BF2 counts gold > 0: ruins holding just 1 gold of a city's loot leave
+       it out of the list, which then reads "Inside you find ." (the gold is still given) */
+    if (lair_sites[lair].gold > 1) {
+        Add_List_Separator(&listed, total, treasure_text);
+        itoa(lair_sites[lair].gold, entry_text, 10);
+        strcat(treasure_text, entry_text);
         strcat(treasure_text, " gold");
     }
-    if (lair_sites[idx].mana > 1) {
-        Add_List_Separator(&found, total, treasure_text);
-        itoa(lair_sites[idx].mana, buf, 10);
-        strcat(treasure_text, buf);
+    /* LATENT BUG: > 1 as for gold; a lair's mana is a multiple of 10, so 1 mana, which would be
+       given but not listed, never comes */
+    if (lair_sites[lair].mana > 1) {
+        Add_List_Separator(&listed, total, treasure_text);
+        itoa(lair_sites[lair].mana, entry_text, 10);
+        strcat(treasure_text, entry_text);
         strcat(treasure_text, " mana crystals");
     }
     if (prisoner != -1) {
-        Add_List_Separator(&found, total, treasure_text);
+        Add_List_Separator(&listed, total, treasure_text);
         strcat(treasure_text, "a prisoner");
     }
     if (spell > -1) {
-        Add_List_Separator(&found, total, treasure_text);
-        Far_String_Copy(name, 0, &spell_data[spell]);
-        strcat(treasure_text, Indefinite_Article((int)name));
+        Add_List_Separator(&listed, total, treasure_text);
+        Far_String_Copy(spell_name, 0, &spell_data[spell]);    /* segment 0: DS */
+        strcat(treasure_text, Indefinite_Article((int)spell_name));
         strcat(treasure_text, " ");
-        strcat(treasure_text, name);
+        strcat(treasure_text, spell_name);
         strcat(treasure_text, " spell");
     }
-    if (count > 0) {
-        cnt[0] = 1;
-        cnt[1] = 1;
-        if (count > 1 && ids[0] == ids[1]) {
-            cnt[0] = 2;
-            cnt[1] = -1;
-            count--;
+    if (num_books_and_retorts > 0) {
+        counts[0] = 1;
+        counts[1] = 1;
+        if (num_books_and_retorts > 1 && books_and_retorts[0] == books_and_retorts[1]) {
+            counts[0] = 2;          /* two books of one realm */
+            counts[1] = -1;
+            num_books_and_retorts--;
             total--;
         }
-        for (i = 0; i < count; i++) {
-            Add_List_Separator(&found, total, treasure_text);
-            if (ids[i] < 100) {
-                itoa(cnt[i], buf, 10);
-                strcat(treasure_text, buf);
+        for (i = 0; i < num_books_and_retorts; i++) {
+            Add_List_Separator(&listed, total, treasure_text);
+            if (books_and_retorts[i] < 100) {
+                itoa(counts[i], entry_text, 10);
+                strcat(treasure_text, entry_text);
                 strcat(treasure_text, " ");
-                strcat(treasure_text, realm_names[ids[i]]);
+                strcat(treasure_text, realm_names[books_and_retorts[i]]);
                 strcat(treasure_text, " spell book");
-                if (cnt[i] > 1)
+                if (counts[i] > 1)
                     strcat(treasure_text, "s");
             } else {
                 strcat(treasure_text, "a retort of ");
-                strcat(treasure_text, retort_names[ids[i] - 100]);
+                strcat(treasure_text, retort_names[books_and_retorts[i] - 100]);
             }
         }
     }
-    n = lair_sites[idx].num_items;
-    if (n > 0) {
-        cnt[0] = -1;
-        cnt[1] = -1;
-        cnt[2] = -1;
-        for (i = 0; i < n; i++) {
-            cnt[i] = 1;
-            strcpy(names[i], Get_Item_Type_Name(items[i]));
+    num_items = lair_sites[lair].num_items;
+    if (num_items > 0) {
+        counts[0] = -1;
+        counts[1] = -1;
+        counts[2] = -1;
+        for (i = 0; i < num_items; i++) {
+            counts[i] = 1;
+            strcpy(item_names[i], Get_Item_Type_Name(items[i]));
         }
-        if (cnt[1] != -1 && stricmp(names[0], names[1]) == 0) {
-            cnt[0]++;
-            cnt[1] = -1;
+        if (counts[1] != -1 && stricmp(item_names[0], item_names[1]) == 0) {
+            counts[0]++;
+            counts[1] = -1;
         }
-        if (cnt[2] != -1 && stricmp(names[0], names[2]) == 0) {
-            cnt[0]++;
-            cnt[2] = -1;
+        if (counts[2] != -1 && stricmp(item_names[0], item_names[2]) == 0) {
+            counts[0]++;
+            counts[2] = -1;
         }
-        if (cnt[1] != -1 && cnt[2] != -1 && stricmp(names[1], names[2]) == 0) {
-            cnt[1]++;
-            cnt[2] = -1;
+        if (counts[1] != -1 && counts[2] != -1 && stricmp(item_names[1], item_names[2]) == 0) {
+            counts[1]++;
+            counts[2] = -1;
         }
-        for (i = 0; i < n; i++) {
-            if (cnt[i] == -1)
+        for (i = 0; i < num_items; i++) {
+            if (counts[i] == -1)
                 total--;
         }
-        for (i = 0; i < n; i++) {
-            if (cnt[i] == -1)
+        for (i = 0; i < num_items; i++) {
+            if (counts[i] == -1)
                 continue;
-            Add_List_Separator(&found, total, treasure_text);
-            if (cnt[i] > 1) {
-                itoa(cnt[i], buf, 10);
-                strcat(treasure_text, buf);
+            Add_List_Separator(&listed, total, treasure_text);
+            if (counts[i] > 1) {
+                itoa(counts[i], entry_text, 10);
+                strcat(treasure_text, entry_text);
                 strcat(treasure_text, " ");
-                strcat(treasure_text, names[i]);
+                strcat(treasure_text, item_names[i]);
                 strcat(treasure_text, "s");
             } else {
-                strcpy(buf, names[i]);
-                strcat(treasure_text, Indefinite_Article((int)buf));
+                strcpy(entry_text, item_names[i]);
+                strcat(treasure_text, Indefinite_Article((int)entry_text));
                 strcat(treasure_text, " ");
-                strcat(treasure_text, buf);
+                strcat(treasure_text, entry_text);
             }
         }
     }
     strcat(treasure_text, ".");
-    Show_Notice(0xBE, p2, 3, treasure_text, 0, h, 2, 8, 0, 0, 0, 2, 0);
+    Show_Notice(190, top, 3, treasure_text, 0, picture, 2, 8, 0, 0, 0, 2, 0);
 }
 
 /* Gives player the gold and mana of the treasure of lair_sites[lair]. */
