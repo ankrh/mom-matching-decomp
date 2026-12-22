@@ -931,7 +931,7 @@ void far FUN_3C94E(int p1)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Name_Starting_City_Dialog, 1);
     Save_Back_Page_To_Page_2();
-    FUN_C5229(city_list[city].race, &city_list[city]);
+    Pick_City_Name(city_list[city].race, &city_list[city]);
     Far_String_Copy(name, 0, &city_list[city]);
     strcpy(oldname, name);
     Clear_Controls();

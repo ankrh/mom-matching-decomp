@@ -646,7 +646,7 @@ void far Great_Wasting_Corrupt_Land(int player)
 }
 
 /*
- * For each place within 2 of city_list[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918 (10%
+ * For each place within 2 of city_list[a] (x wrapping at 60), calls Change_Square_To_Grasslands/Change_Square_To_Hills (10%
  * chance) where Square_Is_Desert/Square_Is_Volcano pass and Remove_Corruption (20%) where
  * Square_Has_Corruption passes.
  */
@@ -669,9 +669,9 @@ void far FUN_AD240(int a)
             if (y < 0 || y >= 40)
                 continue;
             if (Square_Is_Desert(wx, y, plane) && Roll_Die(100) <= 10)
-                FUN_C46FA(wx, y, plane);
+                Change_Square_To_Grasslands(wx, y, plane);
             if (Square_Is_Volcano(wx, y, plane) && Roll_Die(100) <= 10)
-                FUN_C4918(wx, y, plane);
+                Change_Square_To_Hills(wx, y, plane);
             if (Square_Has_Corruption(wx, y, plane) && Roll_Die(100) <= 20)
                 Remove_Corruption(wx, y, plane);
         }
@@ -679,7 +679,7 @@ void far FUN_AD240(int a)
 }
 
 /*
- * Calls FUN_C4570 at 3 + Roll_Die(3) random places (up to 50 tries each) that fail
+ * Calls Change_Square_To_Volcano at 3 + Roll_Die(3) random places (up to 50 tries each) that fail
  * Square_Is_Sailable/Square_Is_Volcano/Square_Is_River, whose square_terrain value % 0x2FA is not
  * 0xA8..0xAA and that are not within 2 of a city_list entry of side a on that plane; then
  * Count_Volcanoes.
@@ -721,7 +721,7 @@ void far FUN_AD395(int arg)
                     ok = 0;
             }
             if (ok == 1)
-                FUN_C4570(x, y, plane, arg);
+                Change_Square_To_Volcano(x, y, plane, arg);
         }
     }
     Count_Volcanoes();

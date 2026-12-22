@@ -1241,7 +1241,7 @@ void far FUN_BF11F(void)
     }
 }
 /*
- * On both planes, calls FUN_C489E on each square_terrain square whose value % 0x2FA is 0xB3 with a
+ * On both planes, calls Change_Square_To_Mountain on each square_terrain square whose value % 0x2FA is 0xB3 with a
  * 3-in-100 Roll_Die chance, then Count_Volcanoes.
  */
 void far FUN_BF5BF(void)
@@ -1256,7 +1256,7 @@ void far FUN_BF5BF(void)
             for (y = 0; y < 40; y++) {
                 terrain = square_terrain[plane][y][x] % 0x2FA;
                 if (terrain == 0xB3 && Roll_Die(100) < 3) {
-                    FUN_C489E(x, y, plane);
+                    Change_Square_To_Mountain(x, y, plane);
                 }
             }
         }

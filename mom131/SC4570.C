@@ -5,18 +5,17 @@ int forest_terrains[3] = {173, 163, 183};    /* read at 1-3 by a Roll_Die(3) rol
 int desert_terrains[4] = {184, 174, 175, 175};    /* read at 1-3 by a Roll_Die(3) roll */
 
 /*
- * Sets a square's square_terrain tile to 0xB3, ORs player + 1 into its square_flags value, re-
- * picks it and its neighbours with FUN_C4992, clears its square_terrain_specials byte and lets
- * FUN_C5146 roll a new one.
+ * Turns a square into a Volcano (Raise Volcano, Armageddon) owned by `player`, whose number + 1
+ * goes in the low three bits of square_flags; clears its terrain special and lets Add_Random_Terrain_Special roll one.
  */
-void far FUN_C4570(int x, int y, int plane, int player)
+void far Change_Square_To_Volcano(int x, int y, int plane, int player)
 {
-    square_terrain[plane][y][x] = 0xB3;
+    square_terrain[plane][y][x] = 0xB3;    /* Volcano */
     square_flags[plane][y][x] = square_flags[plane][y][x] | (player + 1);
-    FUN_C4992(x, y, plane);
-    square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0x2F;
+    Fit_Terrain_Around_Square(x, y, plane);
+    square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0x2F;    /* as written: overwritten at once */
     square_terrain_specials[plane][y][x] = 0;
-    FUN_C5146(x, y, plane);
+    Add_Random_Terrain_Special(x, y, plane);
 }
 
 /* Recounts each wizard's volcanoes from the owners (player + 1) in square_flags' low three bits. */
@@ -47,49 +46,51 @@ void far Count_Volcanoes(void)
     }
 }
 /*
- * Sets a square's square_terrain tile to one of grasslands_terrains picked by Roll_Die(2), re-
- * picks it and its neighbours with FUN_C4992, and clears the low three (owner) bits of its
- * square_flags value.
+ * Turns a square into Grasslands (Change Terrain, Gaia's Blessing), a tile of grasslands_terrains
+ * at random, and clears the Volcano owner in the low three bits of its square_flags.
  */
-void far FUN_C46FA(int x, int y, int plane)
+void far Change_Square_To_Grasslands(int x, int y, int plane)
 {
     square_terrain[plane][y][x] = grasslands_terrains[Roll_Die(2)];
-    FUN_C4992(x, y, plane);
+    Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
-/* Like FUN_C46FA, but picks the square's tile from forest_terrains by Roll_Die(3). */
-void far FUN_C4786(int x, int y, int plane)
+/* Turns a square into Forest (Change Terrain), a tile of forest_terrains at random, as
+   Change_Square_To_Grasslands does. */
+void far Change_Square_To_Forest(int x, int y, int plane)
 {
     square_terrain[plane][y][x] = forest_terrains[Roll_Die(3)];
-    FUN_C4992(x, y, plane);
+    Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
-/* Like FUN_C46FA, but picks the square's tile from desert_terrains by Roll_Die(3). */
-void far FUN_C4812(int x, int y, int plane)
+/* Turns a square into Desert, a tile of desert_terrains at random, as Change_Square_To_Grasslands does. */
+void far Change_Square_To_Desert(int x, int y, int plane)
 {
     square_terrain[plane][y][x] = desert_terrains[Roll_Die(3)];
-    FUN_C4992(x, y, plane);
+    Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
-/* Like FUN_C46FA, but sets the square's tile to 0xA4 (terrain class 5). */
-void far FUN_C489E(int x, int y, int plane)
+/* Turns a square into Mountain (Change Terrain on a Volcano, a Volcano dying out), as
+   Change_Square_To_Grasslands does. */
+void far Change_Square_To_Mountain(int x, int y, int plane)
 {
-    square_terrain[plane][y][x] = 0xA4;
-    FUN_C4992(x, y, plane);
+    square_terrain[plane][y][x] = 0xA4;    /* Mountain */
+    Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
-/* Like FUN_C46FA, but sets the square's tile to 0xAB (terrain class 4). */
-void far FUN_C4918(int x, int y, int plane)
+/* Turns a square into Hills (Change Terrain on a Mountain, Gaia's Blessing on a Volcano), as
+   Change_Square_To_Grasslands does. */
+void far Change_Square_To_Hills(int x, int y, int plane)
 {
-    square_terrain[plane][y][x] = 0xAB;
-    FUN_C4992(x, y, plane);
+    square_terrain[plane][y][x] = 0xAB;    /* Hills */
+    Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
 /*
- * Allocates terrain_type_tables and loads five 512-byte records of the "TERRTYPE" file into it,
- * then re-picks the tiles of a square and its eight neighbours with Fit_Terrain_To_Neighbors.
+ * Re-fits the tiles of a changed square and its eight neighbours to their neighbours, first loading
+ * the "TERRTYPE" tables (terrain_type_tables) that Fit_Terrain_To_Neighbors reads.
  */
-void far FUN_C4992(int x, int y, int plane)
+void far Fit_Terrain_Around_Square(int x, int y, int plane)
 {
     terrain_type_tables = Near_Allocate_First(0xA00);
     Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)terrain_type_tables, 0, 5, 0x200);
@@ -251,101 +252,148 @@ int far Terrain_Class(int x, int y, int plane)
     return 0;
 }
 /*
- * With a 1-in-5 chance (Roll_Die(5) <= 1), rolls Roll_Die(20) into a value 1-7, adds it to the
- * square's square_terrain_specials byte and keeps only the top three bits (& 0xE0); otherwise
- * returns 0.
+ * Gives a square a 1 in 5 chance of a mineral terrain special, 1 Iron Ore to 7 Adamantium Ore, but
+ * keeps only the top three bits (& 0xE0, a quirk of the original), so on the cleared byte of its one
+ * caller, Change_Square_To_Volcano's new Volcano, none is added. The return value means nothing.
  */
-int far FUN_C5146(int x, int y, int plane)
+int far Add_Random_Terrain_Special(int x, int y, int plane)
 {
-    int bonus;
+    int special;
     int roll;
 
     if (Roll_Die(5) > 1) {
         return 0;
     }
     roll = Roll_Die(20);
-    bonus = 0;
+    special = 0;
     switch (roll) {
     case 1: case 2: case 3: case 4: case 5:
-        bonus = 1;
+        special = 1;    /* Iron Ore */
         break;
     case 6: case 7: case 8:
-        bonus = 2;
+        special = 2;    /* Coal */
         break;
     case 9: case 10: case 11:
-        bonus = 3;
+        special = 3;    /* Silver Ore */
         break;
     case 12: case 13: case 14:
-        bonus = 4;
+        special = 4;    /* Gold Ore */
         break;
     case 15: case 16:
-        bonus = 5;
+        special = 5;    /* Gems */
         break;
     case 17: case 18:
-        bonus = 6;
+        special = 6;    /* Mithril Ore */
         break;
     case 19: case 20:
-        bonus = 7;
+        special = 7;    /* Adamantium Ore */
         break;
     }
-    square_terrain_specials[plane][y][x] = (bonus + square_terrain_specials[plane][y][x]) & 0xE0;
+    square_terrain_specials[plane][y][x] = (special + square_terrain_specials[plane][y][x]) & 0xE0;
 }
 /*
- * Loads record `record` of 20 14-byte names from the "CITYNAME" file, picks one at random that no
- * city_list record (of city_count) already uses (after 200 tries it loads a random record
- * instead), and copies it to dst.
+ * Names a new city: copies to city_name one of the 20 names of the race's "CITYNAME" record, picked
+ * at random until no city has it; after 200 tries a random race's record is taken instead.
  */
-void far FUN_C5229(int record, char *dst, int dst_seg)
+void far Pick_City_Name(int race, char far *city_name)
 {
     int tries;
     int pick;
-    char name[20];
-    register int i;
-    register char *names;
+    char other_name[20];
+    register int city;
+    register char *names;    /* 20 names of 14 bytes */
 
     names = Near_Allocate_First(0x118);
-    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, record, 1, 0x118);
+    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, race, 1, 0x118);
     tries = 0;
 retry:
     tries++;
     pick = Roll_Die(20) - 1;
-    for (i = 0; i < city_count; i++) {
-        Far_String_Copy(name, 0, &city_list[i]);
-        if (stricmp(name, names + pick * 14) == 0) {
+    for (city = 0; city < city_count; city++) {
+        Far_String_Copy(other_name, 0, &city_list[city]);    /* segment 0: DS */
+        if (stricmp(other_name, names + pick * 14) == 0) {
             if (tries < 200) {
                 goto retry;
-            } else {
+            } else {    /* the cities already passed are not checked again */
                 Load_LBX_Records_To_Buffer("CITYNAME", 0, names, Roll_Die(14) - 1, 1, 0x118);
             }
         }
     }
-    Far_String_Copy(dst, dst_seg, (struct Spell_Data _seg *)0 + (struct Spell_Data near *)(names + pick * 14));
+    /* a far pointer of segment 0, which Far_String_Copy takes for DS */
+    Far_String_Copy(city_name, (char _seg *)0 + (char near *)(names + pick * 14));
 }
 /*
- * Looks for a random city_list record of `player` (f_12) and a square within two of it (corners
- * excluded) whose square_terrain_specials low nibble is 1-7; returns the record and sets x, y,
- * plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
+ * Finds the square of the Depletion event: a mineral (terrain special 1-7) in the city area of a
+ * random city of `player`; returns the city, or -1, and sets x, y, plane and the mineral in special.
+ * As written its outer loop runs only while city_found == 0, so it returns -1 at once.
  */
-int far FUN_C5309(int player, register int *x, register int *y, int *plane, int *value)
+int far Find_Depletion_Square(int player, register int *x, register int *y, int *plane, int *special)
 {
-    int tries;
-    int found;
-    int idx;
-    int i;
+    int city_tries;
+    int city_found;
+    int city;
+    int square_tries;
 
-    found = -1;
-    for (tries = 0; tries < 100 && found == 0; tries++) {
-        idx = Roll_Die(city_count) - 1;
-        if (city_list[idx].owner == player) {
-            for (i = 0; i < 50 && found == -1; i++) {
+    city_found = -1;
+    for (city_tries = 0; city_tries < 100 && city_found == 0; city_tries++) {
+        city = Roll_Die(city_count) - 1;
+        if (city_list[city].owner == player) {
+            for (square_tries = 0; square_tries < 50 && city_found == -1; square_tries++) {
+                *x = Roll_Die(5) - 3;
+                *y = Roll_Die(5) - 3;
+                if ((*x == -2 && *y == -2) || (*x == 2 && *y == -2)
+                    || (*x == -2 && *y == 2) || (*x == 2 && *y == 2)) {
+                    continue;    /* the corners are outside the city area */
+                }
+                *x += city_list[city].x;
+                *y += city_list[city].y;
+                if (*x < 0) {
+                    *x += 60;
+                }
+                if (*x >= 60) {
+                    *x -= 60;
+                }
+                if (*y <= 0) {    /* row 0 too, as written; two tests, as || compiles differently */
+                    continue;
+                }
+                if (*y >= 40) {
+                    continue;
+                }
+                *plane = city_list[city].plane;
+                if ((square_terrain_specials[*plane][*y][*x] & 0xF) != 0
+                    && (square_terrain_specials[*plane][*y][*x] & 0xF) < 8) {
+                    city_found = city;
+                    *special = square_terrain_specials[*plane][*y][*x] & 0xF;
+                }
+            }
+        }
+    }
+    return city_found;
+}
+/*
+ * Finds the square of the New Mine event as Find_Depletion_Square does: a Hills or Mountain square with no
+ * mineral, and rolls the new one into special: 2 Coal (1 in 4), else 4 Gold Ore to 7 Adamantium Ore.
+ */
+int far Find_New_Mine_Square(int player, register int *x, register int *y, int *plane, int *special)
+{
+    int city_tries;
+    int city_found;
+    int city;
+    int square_tries;
+
+    city_found = -1;
+    for (city_tries = 0; city_tries < 100 && city_found == 0; city_tries++) {    /* never runs, as in Find_Depletion_Square */
+        city = Roll_Die(city_count) - 1;
+        if (city_list[city].owner == player) {
+            for (square_tries = 0; square_tries < 50 && city_found == -1; square_tries++) {
                 *x = Roll_Die(5) - 3;
                 *y = Roll_Die(5) - 3;
                 if ((*x == -2 && *y == -2) || (*x == 2 && *y == -2)
                     || (*x == -2 && *y == 2) || (*x == 2 && *y == 2)) {
                     continue;
                 }
-                *x += city_list[idx].x;
-                *y += city_list[idx].y;
+                *x += city_list[city].x;
+                *y += city_list[city].y;
                 if (*x < 0) {
                     *x += 60;
                 }
@@ -358,70 +406,20 @@ int far FUN_C5309(int player, register int *x, register int *y, int *plane, int 
                 if (*y >= 40) {
                     continue;
                 }
-                *plane = city_list[idx].plane;
-                if ((square_terrain_specials[*plane][*y][*x] & 0xF) != 0) {
-                    if ((square_terrain_specials[*plane][*y][*x] & 0xF) < 8) {
-                        found = idx;
-                        *value = square_terrain_specials[*plane][*y][*x] & 0xF;
+                *plane = city_list[city].plane;
+                if ((Terrain_Class(*x, *y, *plane) == 4 || Terrain_Class(*x, *y, *plane) == 5)    /* Hills, Mountain */
+                    && (square_terrain_specials[*plane][*y][*x] & 0xF) == 0) {
+                    city_found = city;
+                    if (Roll_Die(4) == 1) {
+                        *special = 2;
+                    } else {
+                        *special = Roll_Die(4) + 3;
                     }
                 }
             }
         }
     }
-    return found;
-}
-/*
- * Like FUN_C5309, but wants a square of terrain class 4 or 5 whose square_terrain_specials low
- * nibble is 0, and sets value to 2 (1 in 4) or Roll_Die(4) + 3; it too returns -1 at once as
- * written.
- */
-int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int *value)
-{
-    int tries;
-    int found;
-    int idx;
-    int i;
-
-    found = -1;
-    for (tries = 0; tries < 100 && found == 0; tries++) {
-        idx = Roll_Die(city_count) - 1;
-        if (city_list[idx].owner == player) {
-            for (i = 0; i < 50 && found == -1; i++) {
-                *x = Roll_Die(5) - 3;
-                *y = Roll_Die(5) - 3;
-                if ((*x == -2 && *y == -2) || (*x == 2 && *y == -2)
-                    || (*x == -2 && *y == 2) || (*x == 2 && *y == 2)) {
-                    continue;
-                }
-                *x += city_list[idx].x;
-                *y += city_list[idx].y;
-                if (*x < 0) {
-                    *x += 60;
-                }
-                if (*x >= 60) {
-                    *x -= 60;
-                }
-                if (*y <= 0) {
-                    continue;
-                }
-                if (*y >= 40) {
-                    continue;
-                }
-                *plane = city_list[idx].plane;
-                if (Terrain_Class(*x, *y, *plane) == 4 || Terrain_Class(*x, *y, *plane) == 5) {
-                    if ((square_terrain_specials[*plane][*y][*x] & 0xF) == 0) {
-                        found = idx;
-                        if (Roll_Die(4) == 1) {
-                            *value = 2;
-                        } else {
-                            *value = Roll_Die(4) + 3;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    return found;
+    return city_found;
 }
 /* Puts terrain special `special` on a square (New Mine), keeping the top four bits of its byte. */
 void far Set_Terrain_Special(int x, int y, int plane, int special)

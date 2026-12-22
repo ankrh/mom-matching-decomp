@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1639 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1650 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -135,7 +135,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 19 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 33 named
-- [`SC4570.C`](#sc4570c): 19 routines, 8 named
+- [`SC4570.C`](#sc4570c): 19 routines, 19 named
 - [`SC60E0.C`](#sc60e0c): 14 routines, 11 named
 - [`SCAAF0.C`](#scaaf0c): 18 routines, 13 named
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
@@ -160,7 +160,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M05A00.C`](#m05a00c): 9 routines, 3 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 26 named
-- [`M364B0.C`](#m364b0c): 54 routines, 40 named
+- [`M364B0.C`](#m364b0c): 54 routines, 41 named
 - [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 10 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
@@ -601,7 +601,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)`  
   WIZARDS.EXE 0x8C3F, MAGIC.EXE 0x811B, ITEMMAKE.EXE 0xE00A; also in `I0D6B0.C`  
   Calls [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`Add_Premade_Item`](#add_premade_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Build_Event_Message`](#build_event_message), [`Build_Random_Item`](#build_random_item), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Create_Random_Item`](#create_random_item), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0) and 79 more.
+  Called by [`Add_Premade_Item`](#add_premade_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Build_Event_Message`](#build_event_message), [`Build_Random_Item`](#build_random_item), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Create_Random_Item`](#create_random_item), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`Fit_Terrain_Around_Square`](#fit_terrain_around_square), [`FUN_4065A`](#fun_4065a) and 79 more.
 - <a id="open_lbx_entry"></a>**`Open_LBX_Entry`**: Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when second_header is set and g_7392 is not 2), gives an entry's file offset and size, and returns the file handle.  
   `int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)`  
   WIZARDS.EXE 0x8F6E, MAGIC.EXE 0x844A, ITEMMAKE.EXE 0xE2F1; also in `I0D6B0.C`  
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Warp_Creature`](#apply_warp_creature), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target) and 173 more.
+  Called by [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Warp_Creature`](#apply_warp_creature), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Change_Square_To_Desert`](#change_square_to_desert), [`Change_Square_To_Forest`](#change_square_to_forest) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -3537,7 +3537,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3c94e"></a>**`FUN_3C94E`**: Generates and edits a city name, retaining the generated name if the edit is empty.  
   `void far FUN_3C94E(int p1)`  
   WIZARDS.EXE 0x3C94E  
-  Calls [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`FUN_C5229`](#fun_c5229), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Font`](#set_font), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Text_Background_Color`](#set_text_background_color), [`Trim_String`](#trim_string).  
+  Calls [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`Pick_City_Name`](#pick_city_name), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Font`](#set_font), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Text_Background_Color`](#set_text_background_color), [`Trim_String`](#trim_string).  
   Called by [`FUN_42F20`](#fun_42f20).
 - <a id="draw_name_starting_city_dialog"></a>**`Draw_Name_Starting_City_Dialog`**: Redraws the Name Starting City dialog: the saved screen, the dialog's picture and its title.  
   `void far Draw_Name_Starting_City_Dialog(void)`  
@@ -4997,7 +4997,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b320"></a>**`FUN_5B320`**: int outpost_units[10]; unit_list indices  
   `int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)`  
   WIZARDS.EXE 0x5B320  
-  Calls [`Add_City`](#add_city), [`Build_Road`](#build_road), [`City_Site_Problem`](#city_site_problem), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_Set_Bit`](#far_set_bit), [`FUN_08266`](#fun_08266), [`FUN_45064`](#fun_45064), [`FUN_5B593`](#fun_5b593), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C5229`](#fun_c5229) and 6 more.  
+  Calls [`Add_City`](#add_city), [`Build_Road`](#build_road), [`City_Site_Problem`](#city_site_problem), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_Set_Bit`](#far_set_bit), [`FUN_08266`](#fun_08266), [`FUN_45064`](#fun_45064), [`FUN_5B593`](#fun_5b593), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_CF636`](#fun_cf636) and 6 more.  
   Called by [`FUN_77BCA`](#fun_77bca).
 - <a id="fun_5b593"></a>**`FUN_5B593`**: Runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.  
   `void far FUN_5B593(int p1, int p2, int p3)`  
@@ -5021,7 +5021,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5bcc9"></a>**`FUN_5BCC9`**: Lets the player type a name for record idx of city_list, keeping the old name if the new one is empty.  
   `void far FUN_5BCC9(int idx)`  
   WIZARDS.EXE 0x5BCC9  
-  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_New_Outpost_Dialog`](#draw_new_outpost_dialog), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`FUN_C5229`](#fun_c5229), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Redraw_Routine`](#set_redraw_routine) and 3 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_New_Outpost_Dialog`](#draw_new_outpost_dialog), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`Pick_City_Name`](#pick_city_name), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Redraw_Routine`](#set_redraw_routine) and 3 more.  
   Called by [`FUN_5B320`](#fun_5b320).
 - <a id="draw_new_outpost_dialog"></a>**`Draw_New_Outpost_Dialog`**: Redraws the New Outpost dialog, in which the player names a newly founded outpost: the dialog's picture and its title.  
   `void far Draw_New_Outpost_Dialog(void)`  
@@ -5081,12 +5081,12 @@ FUN_5F7A0 resets the random_events random-event states when random_events_on is 
 - <a id="fun_5f7a0"></a>**`FUN_5F7A0`**: int turns_since_last_event = 0; counts up to 5; no event until it reaches 5  
   `int far FUN_5F7A0(void)`  
   WIZARDS.EXE 0x5F7A0  
-  Calls [`Any_Enchantment_Active`](#any_enchantment_active), [`Create_Random_Item`](#create_random_item), [`Find_Fortress_City`](#find_fortress_city), [`FUN_C5309`](#fun_c5309), [`FUN_C54B8`](#fun_c54b8), [`List_City_Garrison`](#list_city_garrison), [`Pick_Event_City`](#pick_event_city), [`Pick_Event_Wizard`](#pick_event_wizard), [`Roll_Die`](#roll_die).  
+  Calls [`Any_Enchantment_Active`](#any_enchantment_active), [`Create_Random_Item`](#create_random_item), [`Find_Depletion_Square`](#find_depletion_square), [`Find_Fortress_City`](#find_fortress_city), [`Find_New_Mine_Square`](#find_new_mine_square), [`List_City_Garrison`](#list_city_garrison), [`Pick_Event_City`](#pick_event_city), [`Pick_Event_Wizard`](#pick_event_wizard), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_600e7"></a>**`FUN_600E7`**: (no description yet)  
   `void far FUN_600E7(void)`  
   WIZARDS.EXE 0x600E7  
-  Calls [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_44927`](#fun_44927), [`FUN_61010`](#fun_61010), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A48A2`](#fun_a48a2), [`FUN_A5DDF`](#fun_a5ddf) and 16 more.  
+  Calls [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Depletion_Square`](#find_depletion_square), [`Find_New_Mine_Square`](#find_new_mine_square), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_44927`](#fun_44927), [`FUN_61010`](#fun_61010), [`FUN_7DAF0`](#fun_7daf0) and 16 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="any_enchantment_active"></a>**`Any_Enchantment_Active`**: Returns 1 if any wizard has an Enchantment in play, else 0: a Disjunction event needs one.  
   `int far Any_Enchantment_Active(void)`  
@@ -7677,12 +7677,12 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a70b8"></a>**`FUN_A70B8`**: Spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its square_terrain terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a Get_Picture_Frame_Count-long (at least 12) animation centered there when visible and spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.  
   `int far FUN_A70B8(int player)`  
   WIZARDS.EXE 0xA70B8  
-  Calls [`Count_Volcanoes`](#count_volcanoes), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_C46FA`](#fun_c46fa), [`FUN_C4786`](#fun_c4786), [`FUN_C489E`](#fun_c489e), [`FUN_C4918`](#fun_c4918) and 23 more.  
+  Calls [`Change_Square_To_Forest`](#change_square_to_forest), [`Change_Square_To_Grasslands`](#change_square_to_grasslands), [`Change_Square_To_Hills`](#change_square_to_hills), [`Change_Square_To_Mountain`](#change_square_to_mountain), [`Count_Volcanoes`](#count_volcanoes), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29) and 23 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a7607"></a>**`FUN_A7607`**: Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wiza  
+- <a id="fun_a7607"></a>**`FUN_A7607`**: Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when visible, applies Change_Square_To_Volcano, bumps th  
   `int far FUN_A7607(int player)`  
   WIZARDS.EXE 0xA7607  
-  Calls [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Count_Volcanoes`](#count_volcanoes), [`Damage_City`](#damage_city), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_C4570`](#fun_c4570), [`FUN_CF636`](#fun_cf636), [`FUN_E25A2`](#fun_e25a2) and 7 more.  
+  Calls [`Change_Square_To_Volcano`](#change_square_to_volcano), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Count_Volcanoes`](#count_volcanoes), [`Damage_City`](#damage_city), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`FUN_E25A2`](#fun_e25a2) and 7 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a7aa2"></a>**`FUN_A7AA2`**: Spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its square_terrain_specials low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or enemy_spells 1, wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.  
   `int far FUN_A7AA2(int player)`  
@@ -7838,15 +7838,15 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAD0C0  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Sailable`](#square_is_sailable), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_BEE1F`](#fun_bee1f).
-- <a id="fun_ad240"></a>**`FUN_AD240`**: For each place within 2 of city_list[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918 (10% chance) where Square_Is_Desert/Square_Is_Volcano pass and Remove_Corruption (20%) where Square_Has_Corruption passes.  
+- <a id="fun_ad240"></a>**`FUN_AD240`**: For each place within 2 of city_list[a] (x wrapping at 60), calls Change_Square_To_Grasslands/Change_Square_To_Hills (10% chance) where Square_Is_Desert/Square_Is_Volcano pass and Remove_Corruption (20%) where Square_Has_Corruption passes.  
   `void far FUN_AD240(int a)`  
   WIZARDS.EXE 0xAD240  
-  Calls [`FUN_C46FA`](#fun_c46fa), [`FUN_C4918`](#fun_c4918), [`Remove_Corruption`](#remove_corruption), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Volcano`](#square_is_volcano).  
+  Calls [`Change_Square_To_Grasslands`](#change_square_to_grasslands), [`Change_Square_To_Hills`](#change_square_to_hills), [`Remove_Corruption`](#remove_corruption), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Volcano`](#square_is_volcano).  
   Called by [`FUN_BD98D`](#fun_bd98d).
-- <a id="fun_ad395"></a>**`FUN_AD395`**: Calls FUN_C4570 at 3 + Roll_Die(3) random places (up to 50 tries each) that fail Square_Is_Sailable/Square_Is_Volcano/Square_Is_River, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not within 2 of a city_list entry of side a on that plane; then Count_Volcanoes.  
+- <a id="fun_ad395"></a>**`FUN_AD395`**: Calls Change_Square_To_Volcano at 3 + Roll_Die(3) random places (up to 50 tries each) that fail Square_Is_Sailable/Square_Is_Volcano/Square_Is_River, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not within 2 of a city_list entry of side a on that plane; then Count_Volcanoes.  
   `void far FUN_AD395(int arg)`  
   WIZARDS.EXE 0xAD395  
-  Calls [`Count_Volcanoes`](#count_volcanoes), [`FUN_C4570`](#fun_c4570), [`Roll_Die`](#roll_die), [`Square_Is_River`](#square_is_river), [`Square_Is_Sailable`](#square_is_sailable), [`Square_Is_Volcano`](#square_is_volcano), [`Wrapped_Distance`](#wrapped_distance).  
+  Calls [`Change_Square_To_Volcano`](#change_square_to_volcano), [`Count_Volcanoes`](#count_volcanoes), [`Roll_Die`](#roll_die), [`Square_Is_River`](#square_is_river), [`Square_Is_Sailable`](#square_is_sailable), [`Square_Is_Volcano`](#square_is_volcano), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_BEE1F`](#fun_bee1f).
 - <a id="fun_ad52e"></a>**`FUN_AD52E`**: Picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless Square_Is_Sailable passes and its List_Square_Units list is empty or side a's and under 9, else FUN_E25A2), animates it if shown (spell_animations == 1), then makes a unit_list record there with FUN_97B30.  
   `void far FUN_AD52E(int arg)`  
@@ -8420,10 +8420,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBF11F  
   Calls [`Calc_Unit_Level`](#calc_unit_level), [`FUN_78920`](#fun_78920), [`List_Square_Units`](#list_square_units), [`Load_Battle_Unit`](#load_battle_unit), [`Roll_Resist`](#roll_resist).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bf5bf"></a>**`FUN_BF5BF`**: On both planes, calls FUN_C489E on each square_terrain square whose value % 0x2FA is 0xB3 with a 3-in-100 Roll_Die chance, then Count_Volcanoes.  
+- <a id="fun_bf5bf"></a>**`FUN_BF5BF`**: On both planes, calls Change_Square_To_Mountain on each square_terrain square whose value % 0x2FA is 0xB3 with a 3-in-100 Roll_Die chance, then Count_Volcanoes.  
   `void far FUN_BF5BF(void)`  
   WIZARDS.EXE 0xBF5BF  
-  Calls [`Count_Volcanoes`](#count_volcanoes), [`FUN_C489E`](#fun_c489e), [`Roll_Die`](#roll_die).  
+  Calls [`Change_Square_To_Mountain`](#change_square_to_mountain), [`Count_Volcanoes`](#count_volcanoes), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="disband_cheap_units"></a>**`Disband_Cheap_Units`**: From turn 100 disbands the computer wizards' units costing under half their average_unit_cost, sparing their garrisons, though every 25th turn each of their cities disbands its first such unit.  
   `int far Disband_Cheap_Units(void)`  
@@ -8618,70 +8618,70 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 
 ## SC4570.C
 
-- <a id="fun_c4570"></a>**`FUN_C4570`**: Sets a square's square_terrain tile to 0xB3, ORs player + 1 into its square_flags value, re- picks it and its neighbours with FUN_C4992, clears its square_terrain_specials byte and lets FUN_C5146 roll a new one.  
-  `void far FUN_C4570(int x, int y, int plane, int player)`  
+- <a id="change_square_to_volcano"></a>**`Change_Square_To_Volcano`**: Turns a square into a Volcano (Raise Volcano, Armageddon) owned by `player`, whose number + 1 goes in the low three bits of square_flags; clears its terrain special and lets Add_Random_Terrain_Special roll one.  
+  `void far Change_Square_To_Volcano(int x, int y, int plane, int player)`  
   WIZARDS.EXE 0xC4570  
-  Calls [`FUN_C4992`](#fun_c4992), [`FUN_C5146`](#fun_c5146).  
+  Calls [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Fit_Terrain_Around_Square`](#fit_terrain_around_square).  
   Called by [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395).
 - <a id="count_volcanoes"></a>**`Count_Volcanoes`**: Recounts each wizard's volcanoes from the owners (player + 1) in square_flags' low three bits.  
   `void far Count_Volcanoes(void)`  
   WIZARDS.EXE 0xC4655  
   Called by [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395), [`FUN_BD98D`](#fun_bd98d), [`FUN_BF5BF`](#fun_bf5bf).
-- <a id="fun_c46fa"></a>**`FUN_C46FA`**: Sets a square's square_terrain tile to one of grasslands_terrains picked by Roll_Die(2), re- picks it and its neighbours with FUN_C4992, and clears the low three (owner) bits of its square_flags value.  
-  `void far FUN_C46FA(int x, int y, int plane)`  
+- <a id="change_square_to_grasslands"></a>**`Change_Square_To_Grasslands`**: Turns a square into Grasslands (Change Terrain, Gaia's Blessing), a tile of grasslands_terrains at random, and clears the Volcano owner in the low three bits of its square_flags.  
+  `void far Change_Square_To_Grasslands(int x, int y, int plane)`  
   WIZARDS.EXE 0xC46FA  
-  Calls [`FUN_C4992`](#fun_c4992), [`Roll_Die`](#roll_die).  
+  Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square), [`Roll_Die`](#roll_die).  
   Called by [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240).
-- <a id="fun_c4786"></a>**`FUN_C4786`**: Like FUN_C46FA, but picks the square's tile from forest_terrains by Roll_Die(3).  
-  `void far FUN_C4786(int x, int y, int plane)`  
+- <a id="change_square_to_forest"></a>**`Change_Square_To_Forest`**: Turns a square into Forest (Change Terrain), a tile of forest_terrains at random, as Change_Square_To_Grasslands does.  
+  `void far Change_Square_To_Forest(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4786  
-  Calls [`FUN_C4992`](#fun_c4992), [`Roll_Die`](#roll_die).  
+  Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square), [`Roll_Die`](#roll_die).  
   Called by [`FUN_A70B8`](#fun_a70b8).
-- <a id="fun_c4812"></a>**`FUN_C4812`**: Like FUN_C46FA, but picks the square's tile from desert_terrains by Roll_Die(3).  
-  `void far FUN_C4812(int x, int y, int plane)`  
+- <a id="change_square_to_desert"></a>**`Change_Square_To_Desert`**: Turns a square into Desert, a tile of desert_terrains at random, as Change_Square_To_Grasslands does.  
+  `void far Change_Square_To_Desert(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4812  
-  Calls [`FUN_C4992`](#fun_c4992), [`Roll_Die`](#roll_die).
-- <a id="fun_c489e"></a>**`FUN_C489E`**: Like FUN_C46FA, but sets the square's tile to 0xA4 (terrain class 5).  
-  `void far FUN_C489E(int x, int y, int plane)`  
+  Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square), [`Roll_Die`](#roll_die).
+- <a id="change_square_to_mountain"></a>**`Change_Square_To_Mountain`**: Turns a square into Mountain (Change Terrain on a Volcano, a Volcano dying out), as Change_Square_To_Grasslands does.  
+  `void far Change_Square_To_Mountain(int x, int y, int plane)`  
   WIZARDS.EXE 0xC489E  
-  Calls [`FUN_C4992`](#fun_c4992).  
+  Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square).  
   Called by [`FUN_A70B8`](#fun_a70b8), [`FUN_BF5BF`](#fun_bf5bf).
-- <a id="fun_c4918"></a>**`FUN_C4918`**: Like FUN_C46FA, but sets the square's tile to 0xAB (terrain class 4).  
-  `void far FUN_C4918(int x, int y, int plane)`  
+- <a id="change_square_to_hills"></a>**`Change_Square_To_Hills`**: Turns a square into Hills (Change Terrain on a Mountain, Gaia's Blessing on a Volcano), as Change_Square_To_Grasslands does.  
+  `void far Change_Square_To_Hills(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4918  
-  Calls [`FUN_C4992`](#fun_c4992).  
+  Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square).  
   Called by [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240).
-- <a id="fun_c4992"></a>**`FUN_C4992`**: Allocates terrain_type_tables and loads five 512-byte records of the "TERRTYPE" file into it, then re-picks the tiles of a square and its eight neighbours with Fit_Terrain_To_Neighbors.  
-  `void far FUN_C4992(int x, int y, int plane)`  
+- <a id="fit_terrain_around_square"></a>**`Fit_Terrain_Around_Square`**: Re-fits the tiles of a changed square and its eight neighbours to their neighbours, first loading the "TERRTYPE" tables (terrain_type_tables) that Fit_Terrain_To_Neighbors reads.  
+  `void far Fit_Terrain_Around_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4992  
   Calls [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first).  
-  Called by [`FUN_C4570`](#fun_c4570), [`FUN_C46FA`](#fun_c46fa), [`FUN_C4786`](#fun_c4786), [`FUN_C4812`](#fun_c4812), [`FUN_C489E`](#fun_c489e), [`FUN_C4918`](#fun_c4918).
+  Called by [`Change_Square_To_Desert`](#change_square_to_desert), [`Change_Square_To_Forest`](#change_square_to_forest), [`Change_Square_To_Grasslands`](#change_square_to_grasslands), [`Change_Square_To_Hills`](#change_square_to_hills), [`Change_Square_To_Mountain`](#change_square_to_mountain), [`Change_Square_To_Volcano`](#change_square_to_volcano).
 - <a id="fit_terrain_to_neighbors"></a>**`Fit_Terrain_To_Neighbors`**: Gives a Desert, Tundra, Mountain or Hills square the tile that joins it to the like squares among its eight neighbours; other terrain stays.  
   `int far Fit_Terrain_To_Neighbors(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4A65  
   Calls [`Map_EMM_Data`](#map_emm_data), [`Terrain_Class`](#terrain_class).  
-  Called by [`FUN_C4992`](#fun_c4992).
+  Called by [`Fit_Terrain_Around_Square`](#fit_terrain_around_square).
 - <a id="terrain_class"></a>**`Terrain_Class`**: The terrain class Fit_Terrain_To_Neighbors matches neighbours by: 0 node or volcano, 1 ocean or shore, 2 other land (rivers too), 3 desert, 4 hills, 5 mountain, 6 tundra; x wraps, off the top or bottom is 0.  
   `int far Terrain_Class(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5019  
-  Called by [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`FUN_C54B8`](#fun_c54b8).
-- <a id="fun_c5146"></a>**`FUN_C5146`**: With a 1-in-5 chance (Roll_Die(5) <= 1), rolls Roll_Die(20) into a value 1-7, adds it to the square's square_terrain_specials byte and keeps only the top three bits (& 0xE0); otherwise returns 0.  
-  `int far FUN_C5146(int x, int y, int plane)`  
+  Called by [`Find_New_Mine_Square`](#find_new_mine_square), [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors).
+- <a id="add_random_terrain_special"></a>**`Add_Random_Terrain_Special`**: Gives a square a 1 in 5 chance of a mineral terrain special, 1 Iron Ore to 7 Adamantium Ore, but keeps only the top three bits (& 0xE0, a quirk of the original), so on the cleared byte of its one caller, Change_Square_To_Volcano's new Volcano, none is added.  
+  `int far Add_Random_Terrain_Special(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5146  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_C4570`](#fun_c4570).
-- <a id="fun_c5229"></a>**`FUN_C5229`**: Loads record `record` of 20 14-byte names from the "CITYNAME" file, picks one at random that no city_list record (of city_count) already uses (after 200 tries it loads a random record instead), and copies it to dst.  
-  `void far FUN_C5229(int record, char *dst, int dst_seg)`  
+  Called by [`Change_Square_To_Volcano`](#change_square_to_volcano).
+- <a id="pick_city_name"></a>**`Pick_City_Name`**: Names a new city: copies to city_name one of the 20 names of the race's "CITYNAME" record, picked at random until no city has it; after 200 tries a random race's record is taken instead.  
+  `void far Pick_City_Name(int race, char far *city_name)`  
   WIZARDS.EXE 0xC5229, MAGIC.EXE 0x3E8A3; also in `M364B0.C`  
   Calls [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die).  
   Called by [`FUN_3C94E`](#fun_3c94e), [`FUN_5B320`](#fun_5b320), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_M36D7F`](#fun_m36d7f), [`Place_Neutral_Cities`](#place_neutral_cities).
-- <a id="fun_c5309"></a>**`FUN_C5309`**: Looks for a random city_list record of `player` (f_12) and a square within two of it (corners excluded) whose square_terrain_specials low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).  
-  `int far FUN_C5309(int player, register int *x, register int *y, int *plane, int *value)`  
+- <a id="find_depletion_square"></a>**`Find_Depletion_Square`**: Finds the square of the Depletion event: a mineral (terrain special 1-7) in the city area of a random city of `player`; returns the city, or -1, and sets x, y, plane and the mineral in special.  
+  `int far Find_Depletion_Square(int player, register int *x, register int *y, int *plane, int *special)`  
   WIZARDS.EXE 0xC5309  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7).
-- <a id="fun_c54b8"></a>**`FUN_C54B8`**: Like FUN_C5309, but wants a square of terrain class 4 or 5 whose square_terrain_specials low nibble is 0, and sets value to 2 (1 in 4) or Roll_Die(4) + 3; it too returns -1 at once as written.  
-  `int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int *value)`  
+- <a id="find_new_mine_square"></a>**`Find_New_Mine_Square`**: Finds the square of the New Mine event as Find_Depletion_Square does: a Hills or Mountain square with no mineral, and rolls the new one into special: 2 Coal (1 in 4), else 4 Gold Ore to 7 Adamantium Ore.  
+  `int far Find_New_Mine_Square(int player, register int *x, register int *y, int *plane, int *special)`  
   WIZARDS.EXE 0xC54B8  
   Calls [`Roll_Die`](#roll_die), [`Terrain_Class`](#terrain_class).  
   Called by [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7).
@@ -10531,7 +10531,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 
 ## M364B0.C
 
-FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts. FUN_M40465 is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest. Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares. Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number. Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1). Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3). Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node. Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress. Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display. Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. FUN_M37BEB(plane): on square_terrain map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the scatter_direction_dx/scatter_direction_dy offset tables. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura. FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. FUN_C5229 selects a random city name, retrying names already in use.
+FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts. FUN_M40465 is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest. Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares. Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number. Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1). Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3). Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node. Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress. Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display. Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. FUN_M37BEB(plane): on square_terrain map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the scatter_direction_dx/scatter_direction_dy offset tables. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura. FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. Pick_City_Name selects a random city name, retrying names already in use.
 
 - <a id="fun_m364b0"></a>**`FUN_M364B0`**: (no description yet)  
   `void far FUN_M364B0(void)`  
@@ -10555,7 +10555,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="fun_m36d7f"></a>**`FUN_M36D7F`**: Places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and lair_sites records, with a Get_City_Area_Food score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from starting_race for the fi  
   `void far FUN_M36D7F(void)`  
   MAGIC.EXE 0x36D7F  
-  Calls [`Approximate_Distance`](#approximate_distance), [`Create_Unit`](#create_unit), [`FUN_C5229`](#fun_c5229), [`Get_City_Area_Food`](#get_city_area_food), [`Is_Forest_Square`](#is_forest_square), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
+  Calls [`Approximate_Distance`](#approximate_distance), [`Create_Unit`](#create_unit), [`Get_City_Area_Food`](#get_city_area_food), [`Is_Forest_Square`](#is_forest_square), [`Pick_City_Name`](#pick_city_name), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_M364B0`](#fun_m364b0).
 - <a id="clear_landmasses"></a>**`Clear_Landmasses`**: Clears the plane's square_landmass, no square yet on a landmass, and numbers the next one 1.  
   `void far Clear_Landmasses(int plane)`  
@@ -10646,9 +10646,9 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="place_neutral_cities"></a>**`Place_Neutral_Cities`**: Gives every landmass of the plane a random race of its plane, then founds 15 neutral cities on land squares clear of fortresses, cities, nodes, towers and lairs, each with a race (3 in 4 its landmass's), population and size, buildings by population that the race may build, a garrison and a name.  
   `int far Place_Neutral_Cities(int plane)`  
   MAGIC.EXE 0x3D872  
-  Calls [`Approximate_Distance`](#approximate_distance), [`Create_Unit`](#create_unit), [`FUN_C5229`](#fun_c5229), [`Is_Forest_Square`](#is_forest_square), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
+  Calls [`Approximate_Distance`](#approximate_distance), [`Create_Unit`](#create_unit), [`Is_Forest_Square`](#is_forest_square), [`Pick_City_Name`](#pick_city_name), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_M364B0`](#fun_m364b0).
-- [`FUN_C5229`](#fun_c5229): compiled here too, from the same code as in `SC4570.C`.
+- [`Pick_City_Name`](#pick_city_name): compiled here too, from the same code as in `SC4570.C`.
 - <a id="build_neutral_city_roads"></a>**`Build_Neutral_City_Roads`**: Clears the plane's square_flags, then joins each two neutral cities of the plane on the same landmass and less than 11 apart with a road (enchanted on Myrror, plane 1) along the straight path between them, unless it crosses water or other blocking tiles; then gives every city a road.  
   `void far Build_Neutral_City_Roads(int plane)`  
   MAGIC.EXE 0x3E983  

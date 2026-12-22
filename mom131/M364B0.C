@@ -15,7 +15,7 @@
  * Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura.
  * FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
  * Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it.
- * FUN_C5229 selects a random city name, retrying names already in use.
+ * Pick_City_Name selects a random city name, retrying names already in use.
  */
 #include "MOM.H"
 int landmass_races[200]; /* race of each square_landmass number, for neutral cities */
@@ -254,7 +254,7 @@ void far FUN_M36BC5(void)
  * tower_sites and lair_sites records, with a Get_City_Area_Food score of at least 8 - i/3
  * (restarting with smaller distances after 1000 tries); then sets up a city_list record per site
  * (f_0E from starting_race for the first, else random by f_6D/game_difficulty, redoing placement
- * for 7 off Is_Forest_Square squares), names it with FUN_C5229, and creates its units with
+ * for 7 off Is_Forest_Square squares), names it with Pick_City_Name, and creates its units with
  * Create_Unit by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
  */
 void far FUN_M36D7F(void)
@@ -401,7 +401,7 @@ again:
         city_list[city_count].buildings[0x27 - 0x1F] = 1;
         city_list[city_count].buildings[0x22 - 0x1F] = 1;
         city_list[city_count].buildings[0x3F - 0x1F] = 1;
-        FUN_C5229(city_list[city_count].race, &city_list[city_count]);
+        Pick_City_Name(city_list[city_count].race, &city_list[city_count]);
         city_count++;
     }
     for (j = 0; j < num_players; j++) {
@@ -2478,36 +2478,41 @@ int far Place_Neutral_Cities(int plane)
             for (i = 0; i < city_list[city_count].population / 4 && i < 9; i++)
                 Create_Unit(ranged_unit_type, 5, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
         }
-        FUN_C5229(city_list[city_count].race, &city_list[city_count]);
+        Pick_City_Name(city_list[city_count].race, &city_list[city_count]);
         city_count++;
     }
 }
 
-void far FUN_C5229(int record, char *dst, int dst_seg)
+/*
+ * Names a new city: copies to city_name one of the 20 names of the race's "CITYNAME" record, picked
+ * at random until no city has it; after 200 tries a random race's record is taken instead.
+ */
+void far Pick_City_Name(int race, char far *city_name)
 {
     int tries;
     int pick;
-    char name[20];
-    register int i;
-    register char *names;
+    char other_name[20];
+    register int city;
+    register char *names;    /* 20 names of 14 bytes */
 
     names = Near_Allocate_First(0x118);
-    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, record, 1, 0x118);
+    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, race, 1, 0x118);
     tries = 0;
 retry:
     tries++;
     pick = Roll_Die(20) - 1;
-    for (i = 0; i < city_count; i++) {
-        Far_String_Copy(name, 0, &city_list[i]);
-        if (stricmp(name, names + pick * 14) == 0) {
+    for (city = 0; city < city_count; city++) {
+        Far_String_Copy(other_name, 0, &city_list[city]);    /* segment 0: DS */
+        if (stricmp(other_name, names + pick * 14) == 0) {
             if (tries < 200) {
                 goto retry;
-            } else {
+            } else {    /* the cities already passed are not checked again */
                 Load_LBX_Records_To_Buffer("CITYNAME", 0, names, Roll_Die(14) - 1, 1, 0x118);
             }
         }
     }
-    Far_String_Copy(dst, dst_seg, (struct Spell_Data _seg *)0 + (struct Spell_Data near *)(names + pick * 14));
+    /* a far pointer of segment 0, which Far_String_Copy takes for DS */
+    Far_String_Copy(city_name, (char _seg *)0 + (char near *)(names + pick * 14));
 }
 
 /* Clears the plane's square_flags, then joins each two neutral cities of the plane on the same

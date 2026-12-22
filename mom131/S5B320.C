@@ -31,7 +31,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
                 FUN_45064();
                 Explore_Scouting_Range(x, y, plane, 2);
             } else {
-                FUN_C5229(city_list[city].race, &city_list[city]);
+                Pick_City_Name(city_list[city].race, &city_list[city]);
             }
             for (i = 0; i < num_players; i++) {
                 if (wizard_records[i].enchantments[23] > 0) {
@@ -296,7 +296,7 @@ void far FUN_5BCC9(int idx)
     Copy_Shown_Page_To_Back_Page();
     Show_Back_Page();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_C5229(city_list[idx].race, &city_list[idx]);
+    Pick_City_Name(city_list[idx].race, &city_list[idx]);
     Far_String_Copy(name, 0, &city_list[idx]);
     strcpy(old, name);
     Disable_Redraw_Routine();

@@ -374,16 +374,16 @@ int far FUN_A70B8(int player)
                 Mark_Time();
                 if (i == 8) {
                     if (Square_Is_Grasslands(x, y, p)) {
-                        FUN_C4786(x, y, p);
+                        Change_Square_To_Forest(x, y, p);
                     } else if (Square_Is_Swamp(x, y, p) || Square_Is_Forest(x, y, p) ||
                                Square_Is_Desert(x, y, p) || Square_Is_Hills(x, y, p)) {
-                        FUN_C46FA(x, y, p);
+                        Change_Square_To_Grasslands(x, y, p);
                     }
                     if (Square_Is_Volcano(x, y, p)) {
-                        FUN_C489E(x, y, p);
+                        Change_Square_To_Mountain(x, y, p);
                         Count_Volcanoes();
                     } else if (Square_Is_Mountain(x, y, p)) {
-                        FUN_C4918(x, y, p);
+                        Change_Square_To_Hills(x, y, p);
                     }
                 }
                 Set_Draw_To_Back_Page();
@@ -398,16 +398,16 @@ int far FUN_A70B8(int player)
             Undo_Space_To_Mark(screen_space);
         } else {
             if (Square_Is_Grasslands(x, y, p)) {
-                FUN_C4786(x, y, p);
+                Change_Square_To_Forest(x, y, p);
             } else if (Square_Is_Swamp(x, y, p) || Square_Is_Forest(x, y, p) ||
                        Square_Is_Desert(x, y, p) || Square_Is_Hills(x, y, p)) {
-                FUN_C46FA(x, y, p);
+                Change_Square_To_Grasslands(x, y, p);
             }
             if (Square_Is_Volcano(x, y, p)) {
-                FUN_C489E(x, y, p);
+                Change_Square_To_Mountain(x, y, p);
                 Count_Volcanoes();
             } else if (Square_Is_Mountain(x, y, p)) {
-                FUN_C4918(x, y, p);
+                Change_Square_To_Hills(x, y, p);
             }
         }
     }
@@ -426,7 +426,7 @@ int far FUN_A70B8(int player)
  * Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is
  * 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on
  * the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when
- * visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls
+ * visible, applies Change_Square_To_Volcano, bumps the player's wizard_records f_28 and calls
  * City_Attack_Spell_Relations on the noted units; returns ok.
  */
 int far FUN_A7607(int player)
@@ -520,7 +520,7 @@ int far FUN_A7607(int player)
             FUN_B1A03(0x62);
             FUN_B1D9F(x, y, p);
         }
-        FUN_C4570(x, y, p, player);
+        Change_Square_To_Volcano(x, y, p, player);
         FUN_B16B3();
         wizard_records[player].volcanoes++;
         Count_Volcanoes();

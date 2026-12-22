@@ -125,8 +125,8 @@ int far FUN_5F7A0(void)
                 if (strong > weak) event = -1;
             }
         }
-        if (event == 10 && FUN_C5309(player, &a, &b, &c, &d) == -1) event = -1;
-        if (event == 11 && FUN_C54B8(player, &a, &b, &c, &d) == -1) event = -1;
+        if (event == 10 && Find_Depletion_Square(player, &a, &b, &c, &d) == -1) event = -1;
+        if (event == 11 && Find_New_Mine_Square(player, &a, &b, &c, &d) == -1) event = -1;
         if (event == 3 && Any_Enchantment_Active() == 0) event = -1;
         if (event == 13 && random_events->bad_moon_status == 2) event = -1;
         if (event == 14 && random_events->good_moon_status == 2) event = -1;
@@ -400,7 +400,7 @@ void far FUN_600E7(void)
         player = random_events->depletion_player;
         event_type = 10;
         event_player = random_events->depletion_player;
-        i = FUN_C5309(player, &q1, &q2, &q3, &q4);
+        i = Find_Depletion_Square(player, &q1, &q2, &q3, &q4);
         random_events->depletion_city = i;
         event_city = random_events->depletion_city;
         Remove_Terrain_Special(q1, q2, q3);
@@ -414,7 +414,7 @@ void far FUN_600E7(void)
         player = random_events->new_mine_player;
         event_type = 11;
         event_player = random_events->new_mine_player;
-        i = FUN_C54B8(player, &q1, &q2, &q3, &q4);
+        i = Find_New_Mine_Square(player, &q1, &q2, &q3, &q4);
         random_events->new_mine_city = i;
         event_city = i;
         Set_Terrain_Special(q1, q2, q3, q4);
