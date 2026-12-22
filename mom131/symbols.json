@@ -1457,7 +1457,7 @@
   "Spell_Cost_Reduction": {"WIZARDS.EXE": "0x98189"},
   "Count_Wizard_Heroes": {"WIZARDS.EXE": "0x982E9"},
   "Count_Dead_Heroes": {"WIZARDS.EXE": "0x9831B"},
-  "FUN_98369": {"WIZARDS.EXE": "0x98369"},
+  "Pick_Random_Hero": {"WIZARDS.EXE": "0x98369"},
   "Calculate_Unit_Movement": {"WIZARDS.EXE": "0x98494"},
   "Unit_Not_Fantastic_Or_Undead": {"WIZARDS.EXE": "0x986BD"},
   "Power_Cheat": {"WIZARDS.EXE": "0x98706"},

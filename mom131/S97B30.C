@@ -179,47 +179,43 @@ int far Count_Dead_Heroes(int player)
     return dead;
 }
 
-/*
- * Picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to
- * kind 0) whose hero_stats f_00 is not negative, whose wizard_records f_5A[3]/f_5A[4] is positive
- * for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most Wizard_Fame(p)
- * (200 for mode 1), trying 10 times (100 for mode > 0) while unit_count + 1 < 1000; returns the
- * type or -1.
- */
-int far FUN_98369(int p, int mode, int kind)
+/* Picks a random hero the wizard can get (not hired or dead, Life/Death heroes only with such books, Fame
+   enough unless any_fame): kind 0 any but the Chosen, 1 ordinary, 2 a champion. Returns it or -1. */
+int far Pick_Random_Hero(int player, int any_fame, int kind)
 {
     int found;
-    int limit;
+    int fame;
     int tries;
-    int maxTries;
-    int i;
+    int max_tries;
+    int hero;
 
     tries = 0;
-    if (mode > 0) maxTries = 100;
-    else maxTries = 10;
-    limit = Wizard_Fame(p);
-    if (mode == 1) limit = 200;
+    /* any_fame: a lair's prisoner or Summon Hero/Champion; otherwise a hero offering to be hired */
+    if (any_fame > 0) max_tries = 100;
+    else max_tries = 10;
+    fame = Wizard_Fame(player);
+    if (any_fame == 1) fame = 200;
     found = 0;
-retry:
+retry:  /* a goto, not a loop: a for (;;) with break gives other code */
     if (unit_count + 1 < 1000) {
         do {
             tries++;
-            if (kind == 0) i = Roll_Die(0x22) - 1;
-            else if (kind == 1) i = Roll_Die(0x18) - 1;
-            else i = Roll_Die(10) + 0x17;
-            if (hero_stats[p][i].level >= 0
-                && ((i != 0x1B && i != 0x1C) || wizard_records[p].spell_books[3] > 0)
-                && ((i != 0x1D && i != 0x20) || wizard_records[p].spell_books[4] > 0)
-                && (unit_types[i].cost - 100) / 10 <= limit)
+            if (kind == 0) hero = Roll_Die(0x22) - 1;           /* Dwarf .. Chaos Warrior */
+            else if (kind == 1) hero = Roll_Die(0x18) - 1;      /* Dwarf .. Warlock */
+            else hero = Roll_Die(10) + 0x17;                    /* Unknown .. Chaos Warrior */
+            if (hero_stats[player][hero].level >= 0
+                && ((hero != 0x1B && hero != 0x1C) || wizard_records[player].spell_books[3] > 0)    /* Priestess, Paladin: Life */
+                && ((hero != 0x1D && hero != 0x20) || wizard_records[player].spell_books[4] > 0)    /* Black Knight, Necromancer: Death */
+                && (unit_types[hero].cost - 100) / 10 <= fame)
                 found = 1;
-        } while (found == 0 && tries < maxTries);
+        } while (found == 0 && tries < max_tries);
     }
     if (kind == 2 && found == 0) {
-        kind = 0;
+        kind = 0;   /* no champion: the tries are used up, so one roll among all heroes */
         goto retry;
     }
     if (found == 0) return -1;
-    else return i;
+    else return hero;
 }
 
 /* Returns the unit's movement in half moves: its type's, at least 3 moves with Flight (0x20000)

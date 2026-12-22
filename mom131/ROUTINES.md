@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1609 of 2221 routines are named, 2103 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1610 of 2221 routines are named, 2103 described.
 
 ## Files
 
@@ -113,7 +113,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S932C0.C`](#s932c0c): 12 routines, 5 named
 - [`S957C0.C`](#s957c0c): 3 routines, 0 named
 - [`S95BA0.C`](#s95ba0c): 26 routines, 25 named
-- [`S97B30.C`](#s97b30c): 14 routines, 12 named
+- [`S97B30.C`](#s97b30c): 14 routines, 13 named
 - [`S98F60.C`](#s98f60c): 15 routines, 7 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 1 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 13 named
@@ -5202,7 +5202,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_62bf2"></a>**`FUN_62BF2`**: (no description yet)  
   `void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9)`  
   WIZARDS.EXE 0x62BF2  
-  Calls [`Create_Random_Item`](#create_random_item), [`Far_Test_Bit`](#far_test_bit), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_6334B`](#fun_6334b), [`FUN_98369`](#fun_98369), [`FUN_A2F89`](#fun_a2f89), [`List_Owner_Units_At`](#list_owner_units_at).  
+  Calls [`Create_Random_Item`](#create_random_item), [`Far_Test_Bit`](#far_test_bit), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_6334B`](#fun_6334b), [`FUN_A2F89`](#fun_a2f89), [`List_Owner_Units_At`](#list_owner_units_at), [`Pick_Random_Hero`](#pick_random_hero).  
   Called by [`FUN_62084`](#fun_62084).
 - <a id="fun_62f3c"></a>**`FUN_62F3C`**: (no description yet)  
   `int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8)`  
@@ -7097,7 +7097,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="wizard_fame"></a>**`Wizard_Fame`**: A wizard's fame: its own, plus its Legendary heroes' (3 or 4.5 per level) and 10 for Just Cause (global enchantment 18).  
   `int far Wizard_Fame(int player)`  
   WIZARDS.EXE 0x9744E  
-  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`FUN_56E4C`](#fun_56e4c), [`FUN_98369`](#fun_98369), [`FUN_BE267`](#fun_be267), [`FUN_C173B`](#fun_c173b).
+  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`FUN_56E4C`](#fun_56e4c), [`FUN_BE267`](#fun_be267), [`FUN_C173B`](#fun_c173b), [`Pick_Random_Hero`](#pick_random_hero).
 - <a id="first_empty_hero_slot"></a>**`First_Empty_Hero_Slot`**: The first of a wizard's six hero slots with no unit, or -1 if all are taken.  
   `int far First_Empty_Hero_Slot(int player)`  
   WIZARDS.EXE 0x97575  
@@ -7153,8 +7153,8 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Count_Dead_Heroes(int player)`  
   WIZARDS.EXE 0x9831B  
   Called by [`FUN_DDDD5`](#fun_dddd5).
-- <a id="fun_98369"></a>**`FUN_98369`**: Picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose hero_stats f_00 is not negative, whose wizard_records f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most Wizard_Fame(p) (200 for mode 1), trying 10 times (100 for mode > 0) while unit_count + 1 < 1000; returns the type or -1.  
-  `int far FUN_98369(int p, int mode, int kind)`  
+- <a id="pick_random_hero"></a>**`Pick_Random_Hero`**: Picks a random hero the wizard can get (not hired or dead, Life/Death heroes only with such books, Fame enough unless any_fame): kind 0 any but the Chosen, 1 ordinary, 2 a champion.  
+  `int far Pick_Random_Hero(int player, int any_fame, int kind)`  
   WIZARDS.EXE 0x98369  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Fame`](#wizard_fame).  
   Called by [`FUN_62BF2`](#fun_62bf2), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_BE267`](#fun_be267).
@@ -7783,10 +7783,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 
 ## SAB9F0.C
 
-- <a id="fun_ab9f0"></a>**`FUN_AB9F0`**: Gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (FUN_98369) for a, failing with a message_buffer message for a == 0 or past the unit_count limit; then FUN_A2144 for a == 0, else FUN_AC2B6.  
+- <a id="fun_ab9f0"></a>**`FUN_AB9F0`**: Gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (Pick_Random_Hero) for a, failing with a message_buffer message for a == 0 or past the unit_count limit; then FUN_A2144 for a == 0, else FUN_AC2B6.  
   `int far FUN_AB9F0(register int a, int b)`  
   WIZARDS.EXE 0xAB9F0  
-  Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_450AA`](#fun_450aa), [`FUN_98369`](#fun_98369), [`FUN_A2144`](#fun_a2144), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B16B3`](#fun_b16b3), [`FUN_B6C92`](#fun_b6c92), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group), [`Reset_Screen_Space`](#reset_screen_space).  
+  Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_450AA`](#fun_450aa), [`FUN_A2144`](#fun_a2144), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B16B3`](#fun_b16b3), [`FUN_B6C92`](#fun_b6c92), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group), [`Pick_Random_Hero`](#pick_random_hero), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_abc11"></a>**`FUN_ABC11`**: Like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.  
   `int far FUN_ABC11(register int a)`  
@@ -8388,7 +8388,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_be267"></a>**`FUN_BE267`**: For each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list offer (player 0), for buying FUN_C173B's units with f_356, and for First_Empty_Hero_Slot's event.  
   `void far FUN_BE267(void)`  
   WIZARDS.EXE 0xBE267  
-  Calls [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_485E0`](#fun_485e0), [`FUN_97B30`](#fun_97b30), [`FUN_98369`](#fun_98369), [`FUN_A1D62`](#fun_a1d62), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A2A35`](#fun_a2a35), [`FUN_C173B`](#fun_c173b) and 4 more.  
+  Calls [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_485E0`](#fun_485e0), [`FUN_97B30`](#fun_97b30), [`FUN_A1D62`](#fun_a1d62), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A2A35`](#fun_a2a35), [`FUN_C173B`](#fun_c173b), [`Make_Room_In_Group`](#make_room_in_group) and 4 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_be657"></a>**`FUN_BE657`**: For each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0, then if f_262 < 0 (or 0 with game_turn < 2) picks a new spell (FUN_95103 for player 0, FUN_DC440 for others) and sets f_25A to its cost (f_22 for 0xD5).  
   `void far FUN_BE657(void)`  

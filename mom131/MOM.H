@@ -1896,7 +1896,7 @@ int far Calculate_Spell_Cost(int, int, int);
 int far Spell_Cost_Reduction(int, int);
 int far Count_Wizard_Heroes(int);
 int far Count_Dead_Heroes(int);
-int far FUN_98369(int, int, int);
+int far Pick_Random_Hero(int, int, int);
 int far Calculate_Unit_Movement(int);
 int far Unit_Not_Fantastic_Or_Undead(int);
 void far Power_Cheat(void);

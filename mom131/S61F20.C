@@ -430,7 +430,7 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
             prisoner = 0;
             *p6 = -1;
         } else {
-            *p5 = FUN_98369(player, 1, prisoner);
+            *p5 = Pick_Random_Hero(player, 1, prisoner);
             if (*p5 > -1) {
                 *p6 = First_Empty_Hero_Slot(player);
                 if (*p6 == -1)

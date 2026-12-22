@@ -1,7 +1,7 @@
 #include "MOM.H"
 
 /*
- * Gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (FUN_98369) for a, failing with a
+ * Gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (Pick_Random_Hero) for a, failing with a
  * message_buffer message for a == 0 or past the unit_count limit; then FUN_A2144 for a == 0, else
  * FUN_AC2B6.
  */
@@ -20,7 +20,7 @@ int far FUN_AB9F0(register int a, int b)
         }
         return 0;
     }
-    j = FUN_98369(a, 1, b);
+    j = Pick_Random_Hero(a, 1, b);
     if (j == -1 || (unit_count >= 950 && a != 0) || unit_count >= 980) {
         if (a == 0) {
             FUN_B16B3();

@@ -866,7 +866,7 @@ void far FUN_BE267(void)
         chance = chance / ((Count_Wizard_Heroes(i) + 1) / 2 + 1);
         if (Roll_Die(100) <= chance && unit_count + 1 < 1000) {
             b = First_Empty_Hero_Slot(i);
-            a = FUN_98369(i, 0, 0);
+            a = Pick_Random_Hero(i, 0, 0);
             if (b > -1 && a > -1) {
                 if (i == 0) {
                     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
