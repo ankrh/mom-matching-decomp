@@ -234,11 +234,9 @@ void far AI_Send_Neutral_Groups(void)
     }
 }
 
-/*
- * Allocates buffers and initializes the ai_landmass_surplus pointers from
- * ai_landmass_enemy_strength.
- */
-void far FUN_F3E70(void)
+/* Allocates the computer players' tables anew from the near buffer: city, group, known spell and
+   landmass tables; ai_landmass_surplus shares ai_landmass_enemy_strength's buffers. */
+void far AI_Allocate_Tables(void)
 {
     ai_city_own_value = Near_Allocate_First(200);
     ai_city_enemy_value = Near_Allocate_Next(200);
@@ -260,111 +258,112 @@ void far FUN_F3E70(void)
     ai_landmass_surplus[1] = ai_landmass_enemy_strength[1];
 }
 
-/*
- * Counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus
- * Roll_Die(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by
- * Army_Gold_Upkeep + 2 * Total_Mana_Upkeep, 2 if Calculate_Wizard_Skill(p) is below 20 or 1.5
- * times player 0's, 1 if Count_Known_Spells(p) is below 20, 4 if any f_49E of p is 3 or more, and
- * 5 if p has spell 0x3A, 0xAB or 0xBF (Wizard_Knows_Spell) and player 0 researches spell 0xD5 or
- * p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell
- * 0xBF's.
- */
-int far FUN_F3F51(register int p)
+/* Every 16..25 turns sets computer wizard `player`'s ai_mode to the last that applies: 0; 3 if its
+   upkeep is below the human's; 2 if its skill is under 20 or under 1.5 times the human's; 1 if it
+   knows under 20 spells; 4 at war (hostility 3) with anyone; 5 if it knows Spell Blast, Drain Power
+   or Cruel Unminding and the human casts Spell of Mastery or it is hostile to the human and casts a
+   spell costing Cruel Unminding's or more. Returns 0 while the timer runs; else falls off the end. */
+int far AI_Set_Mode(register int player)
 {
-    int war;
+    int at_war;
     int mode;
-    int unused;
+    int unused_mode;  /* set and never read */
     int weaker;
-    int cities;
-    int big;
+    int num_cities;
+    int few_spells;
     int i;
 
-    wizard_records[p].ai_mode_timer--;
-    if (wizard_records[p].ai_mode_timer > 0) return 0;
-    wizard_records[p].ai_mode_timer = Roll_Die(10) + 15;
-    war = 0;
+    wizard_records[player].ai_mode_timer--;
+    if (wizard_records[player].ai_mode_timer > 0) return 0;
+    wizard_records[player].ai_mode_timer = Roll_Die(10) + 15;
+    at_war = 0;
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[p].hostility[i] >= 3) war = 1;
+        if (wizard_records[player].hostility[i] >= 3) at_war = 1;
     }
-    if (Army_Gold_Upkeep(p) + Total_Mana_Upkeep(p) * 2 < Army_Gold_Upkeep(0) + Total_Mana_Upkeep(0) * 2) {
+    /* upkeep: its units' gold and twice its mana (units, city spells, enchantments) */
+    if (Army_Gold_Upkeep(player) + Total_Mana_Upkeep(player) * 2 < Army_Gold_Upkeep(0) + Total_Mana_Upkeep(0) * 2) {
         weaker = 1;
     } else {
         weaker = 0;
     }
-    cities = 0;
+    num_cities = 0;
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == p) cities++;
+        if (city_list[i].owner == player) num_cities++;
     }
-    if (Count_Known_Spells(p) < 20 || Count_Known_Spells(p) * 3 / 4 > Count_Known_Spells(p)) {
-        big = 1;
+    /* BUG: the second test compares the wizard's spell count with itself and is never true; it
+       likely meant the human's (as the skill test below), so falling behind the human in spells
+       known never makes a computer wizard turn to research (mode 1) */
+    if (Count_Known_Spells(player) < 20 || Count_Known_Spells(player) * 3 / 4 > Count_Known_Spells(player)) {
+        few_spells = 1;
     } else {
-        big = 0;
+        few_spells = 0;
     }
-    unused = 0;
-    if (big == 1) unused = 5;
-    if (cities < 4) unused = 4;
-    if (cities < 10) unused = 3;
-    if (weaker == 1) unused = 1;
-    if (Army_Gold_Upkeep(p) * 2 > wizard_records[p].gold) unused = 2;
+    unused_mode = 0;
+    if (few_spells == 1) unused_mode = 5;
+    if (num_cities < 4) unused_mode = 4;
+    if (num_cities < 10) unused_mode = 3;
+    if (weaker == 1) unused_mode = 1;
+    if (Army_Gold_Upkeep(player) * 2 > wizard_records[player].gold) unused_mode = 2;
     mode = 0;
     if (weaker == 1) mode = 3;
-    if (Calculate_Wizard_Skill(p) < Calculate_Wizard_Skill(0) * 3 / 2 || Calculate_Wizard_Skill(p) < 20) mode = 2;
-    if (big == 1) mode = 1;
-    if (war == 1) mode = 4;
-    if (Wizard_Knows_Spell(p, 0x3A) == 1 || Wizard_Knows_Spell(p, 0xAB) == 1 || Wizard_Knows_Spell(p, 0xBF) == 1) {
-        if (wizard_records[0].casting_spell == 0xD5) mode = 5;
-        if (wizard_records[p].hostility[0] >= 2 && spell_data[wizard_records[p].casting_spell].cost >= spell_data[0xBF].cost) mode = 5;
+    if (Calculate_Wizard_Skill(player) < Calculate_Wizard_Skill(0) * 3 / 2 || Calculate_Wizard_Skill(player) < 20) mode = 2;
+    if (few_spells == 1) mode = 1;
+    if (at_war == 1) mode = 4;
+    /* Spell Blast, Drain Power, Cruel Unminding */
+    if (Wizard_Knows_Spell(player, 0x3A) == 1 || Wizard_Knows_Spell(player, 0xAB) == 1 || Wizard_Knows_Spell(player, 0xBF) == 1) {
+        if (wizard_records[0].casting_spell == 0xD5) mode = 5;  /* Spell of Mastery */
+        /* the wizard's own spell, not the human's as in the test above */
+        if (wizard_records[player].hostility[0] >= 2 && spell_data[wizard_records[player].casting_spell].cost >= spell_data[0xBF].cost) mode = 5;
     }
-    wizard_records[p].ai_mode = mode;
+    wizard_records[player].ai_mode = mode;
 }
 
-/*
- * From turn 100 (game_turn), counts down wizard_records f_4AA of player p (returns 0 while above
- * 0), resets it to 15 plus Roll_Die(10), sets f_49E[5] to 3 and recomputes p's f_49E stance
- * toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or
- * p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching
- * 0xD5, 2 or 3 by Roll_Die(100) rolls against a chance from f_152, f_1A0, the
- * personality_relation_bonus entry for f_18 and that 0xD5 research.
- */
-int far FUN_F419C(int p)
+/* From turn 100, every 16..25 turns sets computer wizard `player`'s hostility toward each wizard
+   it has met: war (3, by personality at times 4) at war or while it casts Fire Elemental; else,
+   with no pact, alliance or peace unless the other casts Spell of Mastery, a roll on relations
+   and personality for hostile (2) or war (3); 3 toward the neutral player. Returns 0 while the
+   timer runs; else falls off the end. */
+int far AI_Set_Hostility(int player)
 {
     int chance;
-    int i;
+    int other;
 
     if (game_turn < 100) return 0;
-    wizard_records[p].hostility_timer--;
-    if (wizard_records[p].hostility_timer > 0) return 0;
-    wizard_records[p].hostility_timer = Roll_Die(10) + 15;
-    wizard_records[p].hostility[5] = 3;
-    for (i = 0; i < num_players; i++) {
-        wizard_records[p].hostility[i] = 0;
-        if (i == p) continue;
-        if (wizard_records[p].contacted[i] != 1) continue;
-        if (wizard_records[p].treaty[i] == 3 || wizard_records[p].casting_spell == 0x5A) {
-            wizard_records[p].hostility[i] = 3;
-            if (wizard_records[p].personality == 0) {
-                if (Roll_Die(10) <= 4) wizard_records[p].hostility[i] = 4;
-            } else if (wizard_records[p].personality == 1) {
-                if (Roll_Die(10) <= 2) wizard_records[p].hostility[i] = 4;
-            } else if (wizard_records[p].personality >= 3) {
-                if (Roll_Die(10) == 1) wizard_records[p].hostility[i] = 4;
+    wizard_records[player].hostility_timer--;
+    if (wizard_records[player].hostility_timer > 0) return 0;
+    wizard_records[player].hostility_timer = Roll_Die(10) + 15;
+    wizard_records[player].hostility[5] = 3;
+    for (other = 0; other < num_players; other++) {
+        wizard_records[player].hostility[other] = 0;
+        if (other == player) continue;
+        if (wizard_records[player].contacted[other] != 1) continue;
+        if (wizard_records[player].treaty[other] == 3 || wizard_records[player].casting_spell == 0x5A) {  /* War, Fire Elemental */
+            wizard_records[player].hostility[other] = 3;
+            /* Maniacal 40%, Ruthless 20%, Chaotic, Lawful and Peaceful 10%; Aggressive never */
+            if (wizard_records[player].personality == 0) {
+                if (Roll_Die(10) <= 4) wizard_records[player].hostility[other] = 4;
+            } else if (wizard_records[player].personality == 1) {
+                if (Roll_Die(10) <= 2) wizard_records[player].hostility[other] = 4;
+            } else if (wizard_records[player].personality >= 3) {
+                if (Roll_Die(10) == 1) wizard_records[player].hostility[other] = 4;
             }
             continue;
         }
-        if ((wizard_records[p].treaty[i] == 2 || wizard_records[p].treaty[i] == 1 || wizard_records[p].peace_turns[i] != 0)
-            && wizard_records[i].casting_spell != 0xD5) continue;
-        chance = wizard_records[p].relations[i] < 0 ? -wizard_records[p].relations[i] / 2 + 50
-                                        : (100 - wizard_records[p].relations[i]) / 4;
-        if (wizard_records[p].personality == 4 && wizard_records[p].hidden_relations[i] < 0)
+        if ((wizard_records[player].treaty[other] == 2 || wizard_records[player].treaty[other] == 1 || wizard_records[player].peace_turns[other] != 0)
+            && wizard_records[other].casting_spell != 0xD5) continue;  /* Spell of Mastery */
+        chance = wizard_records[player].relations[other] < 0 ? -wizard_records[player].relations[other] / 2 + 50
+                                        : (100 - wizard_records[player].relations[other]) / 4;
+        /* a Lawful wizard (bonus -40) bearing a grudge adds 40 instead */
+        if (wizard_records[player].personality == 4 && wizard_records[player].hidden_relations[other] < 0)
             chance -= personality_relation_bonus[15];
         else
-            chance += personality_relation_bonus[wizard_records[p].personality + 11];
-        chance += wizard_records[p].hidden_relations[i];
-        if (wizard_records[i].casting_spell == 0xD5) chance += 50;
+            chance += personality_relation_bonus[wizard_records[player].personality + 11];
+        chance += wizard_records[player].hidden_relations[other];
+        if (wizard_records[other].casting_spell == 0xD5) chance += 50;
         if (Roll_Die(100) < chance) {
-            wizard_records[p].hostility[i] = 2;
+            wizard_records[player].hostility[other] = 2;
             if (Roll_Die(100) < chance && Roll_Die(100) < chance)
-                wizard_records[p].hostility[i] = 3;
+                wizard_records[player].hostility[other] = 3;
         }
     }
 }

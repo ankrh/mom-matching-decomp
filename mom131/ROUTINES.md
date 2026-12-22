@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1692 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1695 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -156,7 +156,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
 - [`SEDF90.C`](#sedf90c): 38 routines, 37 named
 - [`SF2710.C`](#sf2710c): 6 routines, 3 named
-- [`SF2EF0.C`](#sf2ef0c): 8 routines, 3 named
+- [`SF2EF0.C`](#sf2ef0c): 8 routines, 6 named
 - [`M05A00.C`](#m05a00c): 9 routines, 3 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 26 named
@@ -439,12 +439,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Random_Item`](#build_random_item), [`Disband_Cheap_Units`](#disband_cheap_units), [`Fit_Desert_Tiles`](#fit_desert_tiles) and 39 more.
+  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Random_Item`](#build_random_item), [`Disband_Cheap_Units`](#disband_cheap_units) and 39 more.
 - <a id="near_allocate_next"></a>**`Near_Allocate_Next`**: Allocates the next size bytes of the near buffer and returns them.  
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e) and 26 more.
+  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a) and 26 more.
 - <a id="near_allocation_error"></a>**`Near_Allocation_Error`**: Quits with "Near Allocation too large by" the given number of bytes.  
   `void far Near_Allocation_Error(int excess_bytes)`  
   WIZARDS.EXE 0x7B45, MAGIC.EXE 0x7021, ITEMMAKE.EXE 0xD00D; also in `I0CF70.C`  
@@ -7032,7 +7032,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Army_Gold_Upkeep(int player)`  
   WIZARDS.EXE 0x9632E  
   Calls [`Unit_Gold_Upkeep`](#unit_gold_upkeep), [`Wizard_Fame`](#wizard_fame).  
-  Called by [`FUN_4C040`](#fun_4c040), [`FUN_F3F51`](#fun_f3f51), [`Gold_Upkeep_Shortfall`](#gold_upkeep_shortfall), [`Pay_Upkeep`](#pay_upkeep), [`Wizard_Net_Income`](#wizard_net_income).
+  Called by [`AI_Set_Mode`](#ai_set_mode), [`FUN_4C040`](#fun_4c040), [`Gold_Upkeep_Shortfall`](#gold_upkeep_shortfall), [`Pay_Upkeep`](#pay_upkeep), [`Wizard_Net_Income`](#wizard_net_income).
 - <a id="army_food_upkeep"></a>**`Army_Food_Upkeep`**: A wizard's food upkeep: one per normal unit (type over 0x22, not fantastic) that is not undead.  
   `int far Army_Food_Upkeep(int player)`  
   WIZARDS.EXE 0x96380  
@@ -7050,7 +7050,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Total_Mana_Upkeep(int player)`  
   WIZARDS.EXE 0x966A2  
   Calls [`City_Spells_Upkeep`](#city_spells_upkeep), [`Enchantments_Upkeep`](#enchantments_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_4C040`](#fun_4c040), [`FUN_F3F51`](#fun_f3f51), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Pay_Upkeep`](#pay_upkeep), [`Turns_To_Cast_Spell`](#turns_to_cast_spell), [`Wizard_Net_Income`](#wizard_net_income).
+  Called by [`AI_Set_Mode`](#ai_set_mode), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_4C040`](#fun_4c040), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Pay_Upkeep`](#pay_upkeep), [`Turns_To_Cast_Spell`](#turns_to_cast_spell), [`Wizard_Net_Income`](#wizard_net_income).
 - <a id="unit_mana_upkeep"></a>**`Unit_Mana_Upkeep`**: A unit's mana upkeep per turn: its unit type's for a fantastic unit (half again if undead) or the Chosen (0x22), cut to 3/4 (rounded up) by Conjurer, plus each of its enchantments'.  
   `int far Unit_Mana_Upkeep(int unit)`  
   WIZARDS.EXE 0x96718  
@@ -7135,7 +7135,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
-  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_38820`](#fun_38820), [`FUN_6F48A`](#fun_6f48a), [`FUN_F3F51`](#fun_f3f51), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
+  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Set_Mode`](#ai_set_mode), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_38820`](#fun_38820), [`FUN_6F48A`](#fun_6f48a), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
 - <a id="calculate_spell_cost"></a>**`Calculate_Spell_Cost`**: Returns the wizard's casting cost for spell, in combat (in_combat 1) or overland (0): half again for Nature and Life spells under any wizard's Evil Omens, five times overland for eligibility 0, 2 and 3, less Spell_Cost_Reduction's percent.  
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
@@ -8786,10 +8786,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far AI_Will_Hire_Mercenary(int player, int cost)`  
   WIZARDS.EXE 0xCAAF0  
   Called by [`Pick_Mercenary_Offer`](#pick_mercenary_offer).
-- <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (FUN_F419C ..  
+- <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (AI_Set_Hostility ..  
   `void far FUN_CAB1F(void)`  
   WIZARDS.EXE 0xCAB1F  
-  Calls [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`AI_Set_Tax_Rate_And_Farmers`](#ai_set_tax_rate_and_farmers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups) and 14 more.  
+  Calls [`AI_Allocate_Tables`](#ai_allocate_tables), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Set_Hostility`](#ai_set_hostility), [`AI_Set_Mode`](#ai_set_mode), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers) and 14 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
@@ -8803,11 +8803,11 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="wizard_knows_spell"></a>**`Wizard_Knows_Spell`**: Returns 1 if wizard `player` knows spell `spell` (a spell_data index, 0 for none), else 0.  
   `int far Wizard_Knows_Spell(int player, int spell)`  
   WIZARDS.EXE 0xCB742  
-  Called by [`FUN_F3F51`](#fun_f3f51).
+  Called by [`AI_Set_Mode`](#ai_set_mode).
 - <a id="count_known_spells"></a>**`Count_Known_Spells`**: Returns how many spells wizard `player` knows, over all realms.  
   `int far Count_Known_Spells(int player)`  
   WIZARDS.EXE 0xCB787  
-  Called by [`FUN_F3F51`](#fun_f3f51).
+  Called by [`AI_Set_Mode`](#ai_set_mode).
 - <a id="ai_survey_cities_and_groups"></a>**`AI_Survey_Cities_And_Groups`**: Surveys the map for computer wizard `player` (5: the neutrals): values its and its enemies' cities, gathers its own and all other units by square into groups, rates the forces at each city and counts its transports.  
   `void far AI_Survey_Cities_And_Groups(int player)`  
   WIZARDS.EXE 0xCB7C7  
@@ -10297,18 +10297,18 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   WIZARDS.EXE 0xF3877  
   Calls [`AI_Group_Attack`](#ai_group_attack), [`Find_Neutral_Groups`](#find_neutral_groups), [`List_Square_Units`](#list_square_units), [`Map_EMM_Data`](#map_emm_data), [`Remove_Unit`](#remove_unit), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_f3e70"></a>**`FUN_F3E70`**: Allocates buffers and initializes the ai_landmass_surplus pointers from ai_landmass_enemy_strength.  
-  `void far FUN_F3E70(void)`  
+- <a id="ai_allocate_tables"></a>**`AI_Allocate_Tables`**: Allocates the computer players' tables anew from the near buffer: city, group, known spell and landmass tables; ai_landmass_surplus shares ai_landmass_enemy_strength's buffers.  
+  `void far AI_Allocate_Tables(void)`  
   WIZARDS.EXE 0xF3E70  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_f3f51"></a>**`FUN_F3F51`**: Counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus Roll_Die(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by Army_Gold_Upkeep + 2 * Total_Mana_Upkeep, 2 if Calculate_Wizard_Skill(p) is below 20 or 1.5 times player 0's, 1 if Count_Known_Spells(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0x  
-  `int far FUN_F3F51(register int p)`  
+- <a id="ai_set_mode"></a>**`AI_Set_Mode`**: Every 16..25 turns sets computer wizard `player`'s ai_mode to the last that applies: 0; 3 if its upkeep is below the human's; 2 if its skill is under 20 or under 1.5 times the human's; 1 if it knows under 20 spells; 4 at war (hostility 3) with anyone; 5 if it knows Spell Blast, Drain Power or Cruel Unminding and the human casts Spell of Mastery or it is hostile to the human and casts a spell costi  
+  `int far AI_Set_Mode(register int player)`  
   WIZARDS.EXE 0xF3F51  
   Calls [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Count_Known_Spells`](#count_known_spells), [`Roll_Die`](#roll_die), [`Total_Mana_Upkeep`](#total_mana_upkeep), [`Wizard_Knows_Spell`](#wizard_knows_spell).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_f419c"></a>**`FUN_F419C`**: From turn 100 (game_turn), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus Roll_Die(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by Roll_Die(10  
-  `int far FUN_F419C(int p)`  
+- <a id="ai_set_hostility"></a>**`AI_Set_Hostility`**: From turn 100, every 16..25 turns sets computer wizard `player`'s hostility toward each wizard it has met: war (3, by personality at times 4) at war or while it casts Fire Elemental; else, with no pact, alliance or peace unless the other casts Spell of Mastery, a roll on relations and personality for hostile (2) or war (3); 3 toward the neutral player.  
+  `int far AI_Set_Hostility(int player)`  
   WIZARDS.EXE 0xF419C  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_CAB1F`](#fun_cab1f).

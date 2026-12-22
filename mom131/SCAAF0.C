@@ -13,7 +13,7 @@ int far AI_Will_Hire_Mercenary(int player, int cost)
 /*
  * The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03
  * = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to
- * time_stop_player - 1 when set) planning chain (FUN_F419C .. AI_Trim_Settlers_And_Engineers, re-choosing f_52 via
+ * time_stop_player - 1 when set) planning chain (AI_Set_Hostility .. AI_Trim_Settlers_And_Engineers, re-choosing f_52 via
  * FUN_B29D4/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units
  * (FUN_77930) and then the neutral player 5's, and finishes with FUN_F34EA, FUN_F3092, AI_Trim_Neutral_Garrisons
  * and AI_Disband_Units_In_Stasis.
@@ -37,13 +37,13 @@ void far FUN_CAB1F(void)
         }
     }
     Map_EMM_Data();
-    FUN_F3E70();
+    AI_Allocate_Tables();
     for (p = 1; p < num_players; p++) {
         if (time_stop_player != 0 && time_stop_player - 1 != p) continue;
         if (wizard_fortresses[p].active != 1 && wizard_records[p].casting_spell != 0xD6) continue;
         summoning_circle_countdown[p]--;
-        FUN_F419C(p);
-        FUN_F3F51(p);
+        AI_Set_Hostility(p);
+        AI_Set_Mode(p);
         g_6F60 = 0;
         AI_List_Hostile_Wizards(p);
         AI_Survey_Cities_And_Groups(p);
@@ -54,7 +54,7 @@ void far FUN_CAB1F(void)
             Map_EMM_Data();
             wizard_records[p].casting_spell = 0;
             if (ai_refresh_needed == 1) {
-                FUN_F3E70();
+                AI_Allocate_Tables();
                 AI_List_Hostile_Wizards(p);
                 AI_Survey_Cities_And_Groups(p);
             }
@@ -204,7 +204,7 @@ int far AI_Set_Power_Distribution(int player)
                 share = 2;
             if (wizard_records[player].alchemy != 0 && Roll_Die(3) == 1)
                 share = 0;
-            if (wizard_records[player].ai_mode == 6 && Roll_Die(3) == 1)  /* never: FUN_F3F51 sets 0..5 */
+            if (wizard_records[player].ai_mode == 6 && Roll_Die(3) == 1)  /* never: AI_Set_Mode sets 0..5 */
                 share = 0;
             if (wizard_records[player].ai_mode == 1 && Roll_Die(3) == 1)
                 share = 2;
