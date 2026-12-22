@@ -331,7 +331,7 @@
       "FUN_CA4E5"],
     "SCAAF0.C": ["AI_Will_Hire_Mercenary", "FUN_CAB1F", "AI_Evaluate_Landmasses", "FUN_CB353", "Wizard_Knows_Spell", "Count_Known_Spells",
       "FUN_CB7C7", "AI_List_Hostile_Wizards", "AI_Find_Weakest_Landmass", "Count_Units_At", "FUN_CCBB3", "FUN_CD083", "FUN_CD1DD",
-      "FUN_CD376", "FUN_CD52A", "FUN_CD58D", "FUN_CD798", "FUN_CD965"],
+      "FUN_CD376", "FUN_CD52A", "Map_AI_Tables", "FUN_CD798", "FUN_CD965"],
     "SCDC30.C": ["FUN_CDC30", "FUN_CDC35", "FUN_CDC3A", "FUN_CDC3F", "FUN_CDC44", "FUN_CDC49"],
     "SCDC60.ASM": ["Find_Cheapest_Paths"],
     "SCE470.C": ["FUN_CE470", "FUN_CE47A", "FUN_CE51E", "Get_Path_Search_Box", "FUN_CEB6B", "FUN_CEC7F",

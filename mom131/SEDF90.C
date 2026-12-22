@@ -1027,7 +1027,7 @@ int far FUN_F0AB2(int n)
     unsigned c[2][60];
     register int p;
 
-    FUN_CD58D();
+    Map_AI_Tables();
     found = 0;
     for (p = 0; p < 2; p++) {
         for (j = 0; j < 60 && found == 0; j++) {
@@ -1257,7 +1257,7 @@ void far FUN_F1A3B(int p)
     register int i;
     register int plane;
 
-    FUN_CD58D();
+    Map_AI_Tables();
     for (i = 0; i < 6; i++) {
         if (wizard_records[p].treaty[i] == 1 || wizard_records[p].treaty[i] == 2 ||
             wizard_records[p].peace_turns[i] > 0 || wizard_records[p].hostility[i] < 2)
@@ -1330,7 +1330,7 @@ void far FUN_F1EA4(int n)
     register int i;
 
     target = -1;
-    FUN_CD58D();
+    Map_AI_Tables();
     for (i = 0; i < num_players && target == -1; i++) {
         if (wizard_records[n].treaty[i] >= 3 || wizard_records[i].casting_spell == 90)
             target = i;

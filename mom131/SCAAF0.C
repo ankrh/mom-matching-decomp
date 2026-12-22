@@ -14,8 +14,7 @@
  * FUN_CD1DD: for each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus Count_Units_At of its f_0F/f_10/f_11, capped at f_14.
  * FUN_CD376: for wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling Remove_Unit(i, 0) on each unit beyond the first in a cell (cell values 1..59).
  * FUN_CD52A: calls Remove_Unit for active flagged entries whose type's f_08 is below 7.
- * FUN_CD58D: calls EMM_Map_Four_Pages_Multiple(0, contxxx_emm_handle), then points the AI work tables (landmass_square_x, landmass_square_y, landmass_square_next, landmass_square_heads, ai_group_x..ai_group_sizes, ai_square_threats, coastal_square_x, coastal_square_y, coastal_square_next, coastal_square_heads and the 80 ai_group_units rows) at Segment_To_Far_Pointer of fixed offsets from the base emm_page_frame.
- * FUN_CD798: calls FUN_CD58D, then for each plane links the square_landmass map squares of each nonzero type into lists: landmass_square_heads[plane][type] heads each list, landmass_square_next chains the entries (-1 ends a list), and landmass_square_x/landmass_square_y hold each entry's x/y; ends with Map_EMM_Data.
+ * FUN_CD798: calls Map_AI_Tables, then for each plane links the square_landmass map squares of each nonzero type into lists: landmass_square_heads[plane][type] heads each list, landmass_square_next chains the entries (-1 ends a list), and landmass_square_x/landmass_square_y hold each entry's x/y; ends with Map_EMM_Data.
  * FUN_CD965: like FUN_CD798, but links only the square_landmass squares of each nonzero type for which Square_Is_Sea(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: coastal_square_heads heads each list, coastal_square_next chains the entries, coastal_square_x/coastal_square_y hold each entry's x/y; ends with Map_EMM_Data.
  */
 #include "MOM.H"
@@ -730,7 +729,10 @@ void far FUN_CD52A(void)
             Remove_Unit(i, 0);
 }
 
-void far FUN_CD58D(void)
+/* Maps CONTXXX's four EMM pages into the page frame and points the AI's work tables (the landmass
+   and coastal square lists, the groups' squares, types, sizes and units, and ai_square_threats)
+   at their places there. */
+void far Map_AI_Tables(void)
 {
     int i;
 
@@ -773,7 +775,7 @@ void far FUN_CD798(void)
     int prev;
     register int plane;
 
-    FUN_CD58D();
+    Map_AI_Tables();
     for (i = 0; i < 60; i++) {
         landmass_square_heads[0][i] = -1;
         landmass_square_heads[1][i] = -1;
@@ -823,7 +825,7 @@ void far FUN_CD965(void)
     int found;
     register int plane;
 
-    FUN_CD58D();
+    Map_AI_Tables();
     for (i = 0; i < 60; i++) {
         coastal_square_heads[0][i] = -1;
         coastal_square_heads[1][i] = -1;

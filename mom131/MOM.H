@@ -217,7 +217,7 @@ void far FUN_CD083(int);
 void far FUN_CD1DD(void);
 void far FUN_CD376(int);
 void far FUN_CD52A(void);
-void far FUN_CD58D(void);
+void far Map_AI_Tables(void);
 void far FUN_CD798(void);
 void far FUN_CD965(void);
 void far FUN_13DFC(int, int, int, int);

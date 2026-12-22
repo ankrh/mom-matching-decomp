@@ -69,7 +69,7 @@ void far FUN_E51D0(int p)
     ai_at_war_with_human = 0;
     if ((wizard_records[p].hostility[0] >= 3 || wizard_records[p].treaty[0] >= 3) && wizard_records[p].peace_turns[0] == 0)
         ai_at_war_with_human = 1;
-    FUN_CD58D();
+    Map_AI_Tables();
     ai_num_pickup_points = 0;
     ai_target_group_size = game_turn / 30 + 2;
     if (ai_target_group_size > 9)
@@ -955,7 +955,7 @@ int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
                     best = ratio;
                     bestIdx = i;
                 }
-                FUN_CD58D();
+                Map_AI_Tables();
             }
         }
     }
@@ -1616,7 +1616,7 @@ int far FUN_E9831(int player, int region)
                           &n12, &n14);
                 score = (n20 * 10 + n22 + n24 + n26 + n28 * 3 + n2A * 5 + n2C * 10 + n30 * 20 +
                          n32 * 50 + n12 * 50) / dist;
-                FUN_CD58D();
+                Map_AI_Tables();
                 if (score > best) {
                     best = score;
                     bestX = tx;
@@ -2089,7 +2089,7 @@ void far FUN_EAD51(int n, int j, register int p)
     int type;
     int d;
 
-    FUN_CD58D();
+    Map_AI_Tables();
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == n && unit_types[unit_list[i].unit_type].construction == 0 &&
             square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == j)
