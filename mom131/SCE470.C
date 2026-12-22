@@ -1,7 +1,7 @@
 /*
  * FUN_CE470: returns 2.
  * FUN_CE47A: prepares the map, finds a path if the destination is reachable, and copies its tile values to the output array.
- * FUN_CE51E: returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from FUN_CDC64 into p12/p13/p14, first confined to the FUN_CEA78 box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).
+ * FUN_CE51E: returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from Find_Cheapest_Paths into p12/p13/p14, first confined to the FUN_CEA78 box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).
  * FUN_CEA78: widens the span between (x1, y1) and (x2, y2) into a box: top/bottom extend the y range by a quarter of its size (top clamped to 0..39); left/right extend the x range by a quarter of its size, or by 5 when it spans over 30, wrapping on a 60-wide world.
  * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls Get_Wrapped_Line_Path and marks its entries with 2.
  * FUN_CEC7F: after FUN_0AD61, builds the path_map movement map of plane p7: with p6, fills it with 2 and clears tiles whose square_flags bits 0x18 are both set; with p5, copies square_movement_costs layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via Far_Min_Bytes.
@@ -89,7 +89,7 @@ retry:
                 for (x = right + 1; x < left; x++)
                     path_map->move_cost[y][x] = -1;
         }
-        FUN_CDC64(p7, p8, path_map);
+        Find_Cheapest_Paths(p7, p8, path_map);
         n = 0;
         pos = p9 + p10 * 60;
         while (path_map->prev_square[pos] != pos) {
@@ -110,7 +110,7 @@ retry:
         }
     }
     if (p15 == 0) {
-        FUN_CDC64(p7, p8, path_map);
+        Find_Cheapest_Paths(p7, p8, path_map);
         n = 0;
         pos = p9 + p10 * 60;
         while (path_map->prev_square[pos] != pos) {

@@ -27,10 +27,10 @@
  *   as the New Mine event does; the byte's top four bits stay.
  * Remove_Terrain_Special: removes a square's terrain special (the low nibble), as the Depletion event does.
  * FUN_C56FA: clears each city_list record's f_65 bits, then for each record next to a square_flags bit-8 square marks those squares
- *   of its square_landmass type in path_map, runs FUN_CDC64 from it and FUN_103D1-links it with each later same-type record it reaches.
+ *   of its square_landmass type in path_map, runs Find_Cheapest_Paths from it and FUN_103D1-links it with each later same-type record it reaches.
  * FUN_C5A51: like FUN_C56FA, but only for the city_list records whose square_landmass type equals that of square (x, y, plane).
  * FUN_C5E36: if squares (x1, y1) and (x2, y2) share a nonzero square_landmass type, marks that type's squares in path_map, runs
- *   FUN_CDC64 from (x1, y1), and writes the path it links back from (x2, y2) to xs/ys; returns its length (0 if none).
+ *   Find_Cheapest_Paths from (x1, y1), and writes the path it links back from (x2, y2) to xs/ys; returns its length (0 if none).
  */
 #include "MOM.H"
 int (*terrain_type_tables)[256];    /* TERRTYPE records: square_terrain value by neighbour mask; 0 desert/tundra, 1 mountain/hills */
@@ -487,7 +487,7 @@ void far FUN_C56FA(void)
                         }
                     }
                 }
-                FUN_CDC64(x, y, path_map);
+                Find_Cheapest_Paths(x, y, path_map);
                 for (i = 0; i < count; i++) {
                     k = city_list[list[i]].x + city_list[list[i]].y * 60;
                     if (path_map->prev_square[k] != k) {
@@ -569,7 +569,7 @@ void far FUN_C5A51(int x, int y, int plane)
                             }
                         }
                     }
-                    FUN_CDC64(ux, uy, path_map);
+                    Find_Cheapest_Paths(ux, uy, path_map);
                     for (i = 0; i < count; i++) {
                         k = city_list[list[i]].x + city_list[list[i]].y * 60;
                         if (path_map->prev_square[k] != k) {
@@ -615,7 +615,7 @@ int far FUN_C5E36(int x1, int y1, int x2, int y2, int plane, signed char *xs, si
     if (path_map->move_cost[y2][x2] == -1) {
         return 0;
     }
-    FUN_CDC64(x1, y1, path_map);
+    Find_Cheapest_Paths(x1, y1, path_map);
     n = 0;
     cur = x2 + y2 * 60;
     while (path_map->prev_square[cur] != cur) {

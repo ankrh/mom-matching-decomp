@@ -7,11 +7,11 @@ _DATA   ENDS
 
 SCDC60_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:SCDC60_TEXT, DS:DGROUP
-        PUBLIC  _FUN_CDC64
+        PUBLIC  _Find_Cheapest_Paths
 
-; FUN_CDC64: game logic, no hardware or DOS. Finds the cheapest path from one square to every
-; square of a 60 x 40 movement map that wraps from east to west, for the movement code of
-; SC4570.C and SCE470.C, which then follow f_12C0 back from the destination.
+; Find_Cheapest_Paths: game logic, no hardware or DOS. Finds the cheapest path from one square to every
+; square of a path_map (60 x 40, wrapping from east to west), for the movement code of
+; SC4570.C and SCE470.C, which then follow prev_square back from the destination.
 ;
 ; Called far, C convention (the caller pops the arguments):
 ;   [bp+6]    x of the start square (0-59)
@@ -19,30 +19,33 @@ SCDC60_TEXT SEGMENT WORD PUBLIC 'CODE'
 ;   [bp+0Ah]  offset of the map (struct Path_Map far *): not read, so the map must start at offset 0
 ;   [bp+0Ch]  segment of the map
 ; The map holds three arrays of 60 * 40 = 2400 squares, indexed y * 60 + x:
-;   0000h  f_0     bytes: cost of entering each square, FFh where it cannot be entered (caller's)
-;   0960h  f_960   bytes: cheapest total cost from the start; set here to FFh, 0 at the start
-;   12C0h  f_12C0  words: index of the square before each one on its cheapest path; set here to
-;                  the square's own index, which it keeps when no path reaches it
-; Returns nothing in a register: the results are f_960 and f_12C0. Changes AX, BX, CX, DX and
-; the flags; saves ES, DS, SI and DI, and expects the direction flag clear. DS and ES point at
-; the map while it runs, so it keeps its two variables in the code segment:
-;   LCDC60  byte: 1 when the current pass has lowered some square's cost
+;   0000h  move_cost    bytes: cost of entering each square, FFh where it cannot be entered
+;                       (filled by the caller)
+;   0960h  pad960       bytes: the total cost, the cheapest from the start to each square; set
+;                       here to FFh, and 0 at the start
+;   12C0h  prev_square  words: index of the square before each one on its cheapest path; set here
+;                       to the square's own index, which it keeps when no path reaches it
+; Returns nothing in a register: the results are the total costs and prev_square. Changes AX, BX,
+; CX, DX and the flags; saves ES, DS, SI and DI, and expects the direction flag clear. DS and ES
+; point at the map while it runs, so it keeps its two variables in the code segment:
+;   LCDC60  byte: 1 when the current pass has lowered some square's total cost
 ;   LCDC62  word: y * 60, the index of the start row's first square
 ;
 ; Method: relaxes each enterable square against its eight neighbours, taking
-; f_960[neighbour] + f_0[square] when it is below f_960[square] (a sum past 255 is never taken)
-; and recording the neighbour in f_12C0. A pass sweeps the rows from the start row down to row
-; 38, then from the start row up to row 1, each row from west to east; a sweep stops early after
-; a row with no enterable square. Passes repeat until one changes nothing. Rows 0 and 39 are
-; swept only when the start is on them. Each row's first and last squares have their own copy
-; of the code, so that west of column 0 is column 59 and east of column 59 is column 0; the
-; middle 58 squares are done two per loop step. SI walks f_0, BX f_960 and DI f_12C0, CH counts
-; the row's enterable squares and DL holds the current square's cost.
+; total[neighbour] + move_cost[square] when it is below total[square] (a sum past 255 is never
+; taken) and recording the neighbour in prev_square. A pass sweeps the rows from the start row
+; down to row 38, then from the start row up to row 1, each row from west to east; a sweep stops
+; early after a row with no enterable square. Passes repeat until one changes nothing. Rows 0
+; and 39 are swept only when the start is on them. Each row's first and last squares have their
+; own copy of the code, so that west of column 0 is column 59 and east of column 59 is column 0;
+; the middle 58 squares are done two per loop step. SI walks move_cost, one square ahead after
+; its LODSB (so SI + n - 1 is the index of the neighbour at +n), BX the total costs and DI
+; prev_square; CH counts the row's enterable squares and DL holds the current square's cost.
 LCDC60 LABEL BYTE
         db      1, 0
 LCDC62 LABEL BYTE
         db      0, 0
-_FUN_CDC64 PROC FAR
+_Find_Cheapest_Paths PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -73,7 +76,7 @@ LCDC97:
         add     di, 960h
         mov     ax, 0
         stosb
-LCDCA5:
+LCDCA5:                                 ; a pass: first sweep the start row and those below it
         mov     byte ptr cs:LCDC60, 0
         mov     si, 0
         mov     bx, 960h
@@ -551,7 +554,7 @@ LCE06C:
         cmp     si, 910h
         jns     LCE07D
         jmp     near ptr LCDCC8
-LCE07D:
+LCE07D:                                 ; then sweep the start row and those above it
         mov     si, 0
         mov     bx, 960h
         mov     di, 12C0h
@@ -1031,7 +1034,7 @@ LCE43E:
         cmp     si, 3Ch
         js      LCE458
         jmp     near ptr LCE09A
-LCE458:
+LCE458:                                 ; another pass while this one lowered a cost
         cmp     byte ptr cs:LCDC60, 1
         jne     LCE463
         jmp     near ptr LCDCA5
@@ -1042,7 +1045,7 @@ LCE463:
         pop     es
         pop     bp
         ret
-_FUN_CDC64 ENDP
+_Find_Cheapest_Paths ENDP
 
 SCDC60_TEXT ENDS
         END

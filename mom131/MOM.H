@@ -2048,7 +2048,7 @@ int far FUN_72A63(int, int *, int *);
 int far FUN_72B0D(int, int *);
 int far FUN_BFB20(void);
 extern long turn_random_seed;
-void far FUN_CDC64(int, int, struct Path_Map far *);
+void far Find_Cheapest_Paths(int, int, struct Path_Map far *);
 int far Far_Test_Bit(int, char far *);
 extern int bit_masks[];
 void far FUN_103D1(int, char far *);
