@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1871 of 2221 routines are named, 2157 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1873 of 2221 routines are named, 2157 described.
 
 ## Files
 
@@ -128,7 +128,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SAE020.C`](#sae020c): 21 routines, 5 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 4 named
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
-- [`SB4B90.C`](#sb4b90c): 12 routines, 3 named
+- [`SB4B90.C`](#sb4b90c): 12 routines, 5 named
 - [`SB6960.C`](#sb6960c): 13 routines, 3 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 4 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
@@ -8084,8 +8084,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB4B90  
   Calls [`Clear_Controls`](#clear_controls), [`Far_String_Copy`](#far_string_copy), [`FUN_CF89D`](#fun_cf89d), [`Near_Allocate_First`](#near_allocate_first), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page).  
   Called by [`FUN_AC5A0`](#fun_ac5a0).
-- <a id="fun_b4cdd"></a>**`FUN_B4CDD`**: Calls Reset_Screen_Space and Mark_Space(screen_space), sets work_picture_buf2 from Allocate_Next_Space_Block, loads entries 5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and g_CA30, then calls Reset_Color_Cycle.  
-  `void far FUN_B4CDD(void)`  
+- <a id="load_overland_additional_power"></a>**`Load_Overland_Additional_Power`**: Loads the overland Additional Power panel's pictures from SPELLSCR.LBX: its background (5), slider knob (3), slider bar (4, drawn animated through work_picture_buf2) and OK button (0x2A).  
+  `void far Load_Overland_Additional_Power(void)`  
   WIZARDS.EXE 0xB4CDD  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Reset_Color_Cycle`](#reset_color_cycle), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`FUN_B4FCD`](#fun_b4fcd).
@@ -8097,10 +8097,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b4fcd"></a>**`FUN_B4FCD`**: Sets up the panel of Draw_Overland_Additional_Power for a spell at slot, with a additional_power_slider slider (from 3) and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and wizard_records[0].f_50/f_4E.  
   `void far FUN_B4FCD(int spell, int slot)`  
   WIZARDS.EXE 0xB4FCD  
-  Calls [`Add_Button`](#add_button), [`Add_Slider_Control`](#add_slider_control), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`FUN_B4CDD`](#fun_b4cdd), [`Get_Input`](#get_input), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page), [`Spell_Cost_Reduction`](#spell_cost_reduction) and 2 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Slider_Control`](#add_slider_control), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`Get_Input`](#get_input), [`Load_Overland_Additional_Power`](#load_overland_additional_power), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page), [`Spell_Cost_Reduction`](#spell_cost_reduction) and 2 more.  
   Called by [`FUN_B0F84`](#fun_b0f84).
-- <a id="fun_b518e"></a>**`FUN_B518E`**: Loads the same screen_space/spellscr_lbx data as FUN_B4CDD (without Reset_Screen_Space), sets work_picture_buf1 from Allocate_Next_Space_Block, fills realm_bar_pictures[0..5] the same way, each passed to Draw_Picture_To_Bitmap with realm_bar_segment_pictures[i], then calls Reset_Color_Cycle.  
-  `void far FUN_B518E(void)`  
+- <a id="load_combat_additional_power"></a>**`Load_Combat_Additional_Power`**: Loads the combat Additional Power panel's pictures as Load_Overland_Additional_Power does, keeping the combat's own screen space, plus the page bitmap and realm bar bitmaps that Draw_Combat_Spell_Book redraws with.  
+  `void far Load_Combat_Additional_Power(void)`  
   WIZARDS.EXE 0xB518E  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Mark_Space`](#mark_space), [`Reset_Color_Cycle`](#reset_color_cycle).  
   Called by [`FUN_B54BD`](#fun_b54bd).
@@ -8112,7 +8112,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b54bd"></a>**`FUN_B54BD`**: Caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C and Calculate_Spell_Cost past unit 0x13, else by battle_units[unit].f_40), runs the Draw_Combat_Additional_Power panel until its button is picked, and returns g_CA12.  
   `int far FUN_B54BD(int spell, int slot, int unit)`  
   WIZARDS.EXE 0xB54BD  
-  Calls [`Add_Button`](#add_button), [`Add_Slider_Control`](#add_slider_control), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_B518E`](#fun_b518e), [`Get_Input`](#get_input), [`Mark_Time`](#mark_time) and 7 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Slider_Control`](#add_slider_control), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Background`](#draw_combat_background), [`Get_Input`](#get_input), [`Load_Combat_Additional_Power`](#load_combat_additional_power), [`Mark_Time`](#mark_time) and 7 more.  
   Called by [`FUN_831CB`](#fun_831cb).
 - <a id="fun_b57c8"></a>**`FUN_B57C8`**: Allocates active_enchantment_spells/active_enchantment_owners, draws a backdrop sized by num_players, loads g_CA30, selection_highlight, wizard_portrait_pictures[1..] (from wizard_records[i]), wizard_gem_picture/2, work_picture_buf1/6 and list_box_down_button/4, then counts active_enchantment_owners into num_wizard_enchantments, points wizard1_enchantments..wizard4_enchantments at the running sums  
   `void far FUN_B57C8(int arg)`  

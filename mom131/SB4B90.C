@@ -82,11 +82,10 @@ int far FUN_B4B90(int count, int *list)
 }
 
 /*
- * Calls Reset_Screen_Space and Mark_Space(screen_space), sets work_picture_buf2 from Allocate_Next_Space_Block, loads
- * entries 5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and
- * g_CA30, then calls Reset_Color_Cycle.
+ * Loads the overland Additional Power panel's pictures from SPELLSCR.LBX: its background (5), slider
+ * knob (3), slider bar (4, drawn animated through work_picture_buf2) and OK button (0x2A).
  */
-void far FUN_B4CDD(void)
+void far Load_Overland_Additional_Power(void)
 {
     Reset_Screen_Space();
     Mark_Space(screen_space);
@@ -164,7 +163,7 @@ void far FUN_B4FCD(int spell, int slot)
         x = 0xA5;
     }
     y = slot % 6 * 0x16 + 0x15;
-    FUN_B4CDD();
+    Load_Overland_Additional_Power();
     animation_frame = 0;
     g_CA12 = spell_data[spell].cost;
     additional_power_slider = 3;
@@ -197,11 +196,10 @@ void far FUN_B4FCD(int spell, int slot)
 }
 
 /*
- * Loads the same screen_space/spellscr_lbx data as FUN_B4CDD (without Reset_Screen_Space), sets
- * work_picture_buf1 from Allocate_Next_Space_Block, fills realm_bar_pictures[0..5] the same way, each passed to
- * Draw_Picture_To_Bitmap with realm_bar_segment_pictures[i], then calls Reset_Color_Cycle.
+ * Loads the combat Additional Power panel's pictures as Load_Overland_Additional_Power does, keeping the combat's own
+ * screen space, plus the page bitmap and realm bar bitmaps that Draw_Combat_Spell_Book redraws with.
  */
-void far FUN_B518E(void)
+void far Load_Combat_Additional_Power(void)
 {
     int i;
 
@@ -313,7 +311,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
         x = 0xA5;
     }
     y = slot % 6 * 0x16 + 0x15;
-    FUN_B518E();
+    Load_Combat_Additional_Power();
     animation_frame = 0;
     g_CA12 = spell_data[spell].cost;
     additional_power_slider = 3;
