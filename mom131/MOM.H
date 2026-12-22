@@ -438,7 +438,7 @@ int far FUN_62050(int, int, int, int);
 int far FUN_62084(int, int);
 int far FUN_623EE(int);
 void far FUN_62617(int, int, int *, int, int, int, int, int *);
-void far FUN_62B1B(int, int);
+void far Award_Lair_Gold_And_Mana(int, int);
 void far Add_List_Separator(int *, int, char *);
 char *far Indefinite_Article(int);
 void far FUN_62BF2(int, int, int *, int *, int *, int *, int *, int *, int *);

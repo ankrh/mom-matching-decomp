@@ -193,7 +193,7 @@
     "S616D0.C": ["FUN_616D0", "FUN_6179D", "FUN_617FC", "FUN_619C5", "FUN_61A99", "FUN_61AD4",
       "Advance_Item_Glow"],
     "S61F20.C": ["Find_Lair_At", "Clear_Lair", "FUN_62050", "FUN_62084", "FUN_623EE", "FUN_62617",
-      "FUN_62B1B", "Add_List_Separator", "Indefinite_Article", "FUN_62BF2", "FUN_62F3C", "FUN_63138", "FUN_6334B",
+      "Award_Lair_Gold_And_Mana", "Add_List_Separator", "Indefinite_Article", "FUN_62BF2", "FUN_62F3C", "FUN_63138", "FUN_6334B",
       "FUN_635C8"],
     "S63790.C": ["FUN_63790", "FUN_6395A", "FUN_639F9", "FUN_63A7D", "FUN_63B23", "FUN_63CC5",
       "FUN_64104", "FUN_6423A", "FUN_643DB", "FUN_6462E", "FUN_646A2", "FUN_64A7C", "FUN_64AC1",

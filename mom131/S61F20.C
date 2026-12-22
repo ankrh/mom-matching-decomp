@@ -8,7 +8,7 @@
    FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
    FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from FUN_635C8 via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n.
    Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and ").
-   FUN_62B1B adds a lair_sites record's f_0A and f_0C amounts to the supplied player.
+   Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure.
    Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1.
    Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
    Maps the signed byte at +4 of record idx of the 0x18-byte table at lair_sites to 0..4; other
@@ -123,7 +123,7 @@ int far FUN_62084(int p1, int p2)
         FUN_62BF2(player, idx, items, &spell, &slot, &prisoner, &total, &count, ids);
         if (player == human_player)
             FUN_62617(idx, delay, items, spell, prisoner, total, count, ids);
-        FUN_62B1B(idx, player);
+        Award_Lair_Gold_And_Mana(idx, player);
         notice_draw_mode = 0;
         if (prisoner != -1 && player == human_player) {
             Stop_Group_Blink();
@@ -328,12 +328,11 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
     FUN_D0744(0xBE, p2, 3, treasure_text, 0, h, 2, 8, 0, 0, 0, 2, 0);
 }
 
-void far FUN_62B1B(int p1, int p2)
+/* Gives player the gold and mana of the treasure of lair_sites[lair]. */
+void far Award_Lair_Gold_And_Mana(register int lair, register int player)
 {
-    register int idx = p1;
-    register int player = p2;
-    Add_Gold(player, lair_sites[idx].gold);
-    Add_Mana(player, lair_sites[idx].mana);
+    Add_Gold(player, lair_sites[lair].gold);
+    Add_Mana(player, lair_sites[lair].mana);
 }
 
 /* Counts one more entry of a list of total entries into *listed and appends to text the separator
