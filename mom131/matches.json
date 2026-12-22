@@ -175,7 +175,7 @@
       "Unit_Can_Swim", "Items_Give_Wind_Walking", "Items_Give_Water_Walking", "Items_Give_Flight", "Unit_Has_Invisibility", "Unit_Has_Endurance", "Items_Give_Planar_Travel",
       "Unit_Is_Non_Corporeal"],
     "S52040.C": ["FUN_52040", "FUN_520E4", "FUN_5219F", "FUN_529D6", "FUN_52AB9", "FUN_538A9",
-      "FUN_539B1", "FUN_53B82", "Get_Movement_Icon", "FUN_53E75", "FUN_54033", "Set_Ability_Help", "FUN_54314",
+      "Draw_Stat_Icons", "Draw_Hit_Points_Icons", "Get_Movement_Icon", "FUN_53E75", "Add_Ability_Controls", "Set_Ability_Help", "Add_Ability_Arrow_Buttons",
       "Clear_Ability_Controls", "FUN_543D4", "Get_Melee_Icon", "Get_Range_Icon", "FUN_5458B", "Init_Build_View_Abilities"],
     "S54860.C": ["FUN_54860", "FUN_54EF3", "FUN_55E9C", "List_Active_Enchantments", "FUN_561EE", "FUN_56437",
       "FUN_56668", "FUN_569CB"],

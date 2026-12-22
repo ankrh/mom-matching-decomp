@@ -208,7 +208,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     else
         accept = Add_Button(x + 0xdd, y + 0x8f, "Accept", blank_button_picture, "A", -1);
     reject = Add_Button(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
-    FUN_54033(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
+    Add_Ability_Controls(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
     Set_Font(0, 0, 2, 0);
     Set_Draw_To_Back_Page();
     FUN_A1F6E();
@@ -248,7 +248,7 @@ int far FUN_A2144(int p1, int p2, int p3)
             done = 1;
         }
         Clear_Controls_After(reject);
-        FUN_54033(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
+        Add_Ability_Controls(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
         if (!done) {
             Set_Draw_To_Back_Page();
             FUN_A1F6E();

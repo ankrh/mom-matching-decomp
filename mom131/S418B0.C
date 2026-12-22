@@ -233,7 +233,7 @@ void far FUN_41DEC(void)
     }
     Clear_Ability_Controls();
     if (((int *)build_choices)[build_choice_idx] >= 100) {
-        FUN_54033(build_screen_x + 0x55, build_screen_y + 0x6c, build_abilities, num_abilities, first_shown_ability);
+        Add_Ability_Controls(build_screen_x + 0x55, build_screen_y + 0x6c, build_abilities, num_abilities, first_shown_ability);
         help_regions[38].help_entry = -1;
         help_regions[39].help_entry = -1;
         help_regions[40].help_entry = -1;

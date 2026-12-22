@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1332 of 2221 routines are named, 2043 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1336 of 2221 routines are named, 2043 described.
 
 ## Files
 
@@ -64,7 +64,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S4F4F0.C`](#s4f4f0c): 9 routines, 7 named
 - [`S50200.C`](#s50200c): 15 routines, 11 named
 - [`S51540.C`](#s51540c): 14 routines, 14 named
-- [`S52040.C`](#s52040c): 19 routines, 6 named
+- [`S52040.C`](#s52040c): 19 routines, 10 named
 - [`S54860.C`](#s54860c): 8 routines, 1 named
 - [`S56D20.C`](#s56d20c): 3 routines, 0 named
 - [`S578B0.C`](#s578b0c): 12 routines, 4 named
@@ -916,7 +916,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
   `void far Draw_Rectangle_Effect(register int x1, register int y1, int x2, int y2, int mode, int arg1, int arg2, int arg3, int arg4)`  
   WIZARDS.EXE 0xB89D, MAGIC.EXE 0xAD79, ITEMMAKE.EXE 0x10BC7  
   Calls [`Fill_Diagonal_Color_Cycle`](#fill_diagonal_color_cycle), [`Fill_Two_Color_Noise`](#fill_two_color_noise), [`Fill_Vertical_Color_Bands`](#fill_vertical_color_bands), [`Greyscale_Rectangle`](#greyscale_rectangle), [`Remap_Rect_Colors`](#remap_rect_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_3D00C`](#fun_3d00c), [`FUN_418B0`](#fun_418b0), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_539B1`](#fun_539b1), [`FUN_53B82`](#fun_53b82), [`FUN_59AA4`](#fun_59aa4), [`FUN_5A213`](#fun_5a213), [`FUN_600E7`](#fun_600e7) and 7 more.
+  Called by [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Hit_Points_Icons`](#draw_hit_points_icons), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Stat_Icons`](#draw_stat_icons), [`FUN_3D00C`](#fun_3d00c), [`FUN_418B0`](#fun_418b0), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_59AA4`](#fun_59aa4), [`FUN_5A213`](#fun_5a213), [`FUN_600E7`](#fun_600e7) and 7 more.
 - <a id="dos_print_string"></a>**`DOS_Print_String`**: Prints a '$'-terminated message to the DOS console (INT 21h, function 9).  
   `void far DOS_Print_String(char *message)`  
   WIZARDS.EXE 0xB977, MAGIC.EXE 0xAE53, ITEMMAKE.EXE 0x10CA1  
@@ -2004,7 +2004,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Move_Type_Icons`](#draw_move_type_icons) and 134 more.
+  Called by [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Hit_Points_Icons`](#draw_hit_points_icons), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
@@ -2695,7 +2695,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Add_Picture_Area(int x, int y, int picture, char *key, int help_entry)`  
   WIZARDS.EXE 0x1D6C7, MAGIC.EXE 0x1BC09, ITEMMAKE.EXE 0x2211D; also in `I1DB90.C`  
   Calls [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width).  
-  Called by [`FUN_54033`](#fun_54033), [`FUN_75A81`](#fun_75a81), [`FUN_78920`](#fun_78920).
+  Called by [`Add_Ability_Controls`](#add_ability_controls), [`FUN_75A81`](#fun_75a81), [`FUN_78920`](#fun_78920).
 - <a id="add_clipped_picture_area"></a>**`Add_Clipped_Picture_Area`**: Add_Picture_Area with the area clipped to the clip window; -10000, and no control, if the picture lies wholly outside it.  
   `int far Add_Clipped_Picture_Area(int x, int y, int picture, char *key, int help_entry)`  
   WIZARDS.EXE 0x1D80E, MAGIC.EXE 0x1BD50, ITEMMAKE.EXE 0x22264; also in `I1DB90.C`  
@@ -2713,7 +2713,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Add_Button(int x, int y, char *label, int picture, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DB79, MAGIC.EXE 0x1C0BB, ITEMMAKE.EXE 0x225CF; also in `I1DB90.C`  
   Calls [`Init_Button_Control`](#init_button_control).  
-  Called by [`Add_City_Buttons`](#add_city_buttons), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Group_Order_Buttons`](#add_group_order_buttons), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons), [`Add_Road_Building_Controls`](#add_road_building_controls), [`FUN_41DEC`](#fun_41dec), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_50AB2`](#fun_50ab2), [`FUN_5219F`](#fun_5219f), [`FUN_54314`](#fun_54314) and 21 more.
+  Called by [`Add_Ability_Arrow_Buttons`](#add_ability_arrow_buttons), [`Add_City_Buttons`](#add_city_buttons), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Group_Order_Buttons`](#add_group_order_buttons), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons), [`Add_Road_Building_Controls`](#add_road_building_controls), [`FUN_41DEC`](#fun_41dec), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_50AB2`](#fun_50ab2), [`FUN_5219F`](#fun_5219f) and 21 more.
 - <a id="add_toggle_button"></a>**`Add_Toggle_Button`**: Adds a toggle button (type 1): picking it flips the int at address `variable` between 0 and 1, and it is drawn pressed while that is 1.  
   `int far Add_Toggle_Button(int x, int y, char *label, int picture, int variable, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DBB8, MAGIC.EXE 0x1C0FA, ITEMMAKE.EXE 0x2260E; also in `I1DB90.C`  
@@ -2730,7 +2730,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_click_area"></a>**`Add_Click_Area`**: Adds a click area control over the rectangle (x1, y1)-(x2, y2), also picked by the key *key, with HELP.LBX record help_entry (-1 for none).  
   `int far Add_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DCC9, MAGIC.EXE 0x1C20B, ITEMMAKE.EXE 0x2271F; also in `I1DB90.C`  
-  Called by [`Add_City_Resource_Controls`](#add_city_resource_controls), [`Add_City_Row_Controls`](#add_city_row_controls), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_City_View_Area_Controls`](#add_city_view_area_controls), [`Add_Group_List_Controls`](#add_group_list_controls), [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Army_List_Add_Controls`](#army_list_add_controls), [`FUN_104D9`](#fun_104d9), [`FUN_3C421`](#fun_3c421) and 64 more.
+  Called by [`Add_Ability_Controls`](#add_ability_controls), [`Add_City_Resource_Controls`](#add_city_resource_controls), [`Add_City_Row_Controls`](#add_city_row_controls), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_City_View_Area_Controls`](#add_city_view_area_controls), [`Add_Group_List_Controls`](#add_group_list_controls), [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Army_List_Add_Controls`](#army_list_add_controls), [`FUN_104D9`](#fun_104d9) and 64 more.
 - <a id="add_clipped_click_area"></a>**`Add_Clipped_Click_Area`**: Add_Click_Area with the rectangle clipped to the clip window; -10000, and no control, if it lies wholly outside.  
   `int far Add_Clipped_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DDC4, MAGIC.EXE 0x1C306, ITEMMAKE.EXE 0x2281A; also in `I1DB90.C`
@@ -3789,7 +3789,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_41dec"></a>**`FUN_41DEC`**: (no description yet)  
   `void far FUN_41DEC(void)`  
   WIZARDS.EXE 0x41DEC  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Ability_Controls`](#clear_ability_controls), [`FUN_54033`](#fun_54033), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
+  Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Ability_Controls`](#clear_ability_controls), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_418B0`](#fun_418b0).
 - <a id="fun_41f9f"></a>**`FUN_41F9F`**: (no description yet)  
   `void far FUN_41F9F(void)`  
@@ -4734,7 +4734,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_5219f"></a>**`FUN_5219F`**: Displays a unit information screen and handles ability selection and unit dismissal.  
   `void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x5219F  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Disband_Unit`](#disband_unit), [`Flag_Palette_Range`](#flag_palette_range) and 35 more.  
+  Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Disband_Unit`](#disband_unit) and 35 more.  
   Called by [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4).
 - <a id="fun_529d6"></a>**`FUN_529D6`**: Draws the unit information screen and its available buttons.  
   `void far FUN_529D6()`  
@@ -4744,20 +4744,20 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_52ab9"></a>**`FUN_52AB9`**: Draws the information panel for a unit (name, moves, upkeep, combat stats) or, in mode 0, for a city's build choice (cost, maintenance and what a building allows).  
   `void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int b, int c)`  
   WIZARDS.EXE 0x52AB9  
-  Calls [`Add_List_Separator`](#add_list_separator), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`FUN_538A9`](#fun_538a9), [`FUN_539B1`](#fun_539b1), [`FUN_53B82`](#fun_53b82) and 20 more.  
+  Calls [`Add_List_Separator`](#add_list_separator), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Hit_Points_Icons`](#draw_hit_points_icons), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Stat_Icons`](#draw_stat_icons), [`Draw_String`](#draw_string), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`FUN_538A9`](#fun_538a9) and 20 more.  
   Called by [`FUN_41FAE`](#fun_41fae), [`FUN_529D6`](#fun_529d6), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_A26A2`](#fun_a26a2).
 - <a id="fun_538a9"></a>**`FUN_538A9`**: Draws three components of a unit's upkeep using their combined total.  
   `void far FUN_538A9(int x, int y, int unit)`  
   WIZARDS.EXE 0x538A9  
   Calls [`Draw_Resource_Icons`](#draw_resource_icons), [`Unit_Gold_Upkeep`](#unit_gold_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
   Called by [`FUN_52AB9`](#fun_52ab9).
-- <a id="fun_539b1"></a>**`FUN_539B1`**: Draws a row of stat icons (base plus bonus, wrapping into a second offset row past the width), with lost ones in the alternate icon and bonus ones boxed.  
-  `int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int bonus)`  
+- <a id="draw_stat_icons"></a>**`Draw_Stat_Icons`**: Draws a unit view stat (Melee, Range, Armor, Resist) as a row of icons, per_row to a row and the rest in a second row just below and right: the bonus in gold icons, the penalty's lost points darkened.  
+  `int far Draw_Stat_Icons(int left, int top, int icon, int value, int per_row, int bonus, int penalty)`  
   WIZARDS.EXE 0x539B1  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect).  
   Called by [`FUN_52AB9`](#fun_52ab9).
-- <a id="fun_53b82"></a>**`FUN_53B82`**: Draws a row of stat icons (total capped at twice the width, overflow drawn in a second offset row), the last `lost` in the alternate icon and the last `marked` boxed.  
-  `int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, int lost)`  
+- <a id="draw_hit_points_icons"></a>**`Draw_Hit_Points_Icons`**: Draws the unit view's Hits as icons, per_row to a row and the rest in a second row just below and right: the bonus in gold icons, the front figure's damage darkened from the end.  
+  `int far Draw_Hit_Points_Icons(int left, int top, int icon, int hit_points, int damage, int per_row, int bonus)`  
   WIZARDS.EXE 0x53B82  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect).  
   Called by [`FUN_52AB9`](#fun_52ab9).
@@ -4770,24 +4770,24 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   WIZARDS.EXE 0x53E75  
   Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`FUN_61AD4`](#fun_61ad4), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_52AB9`](#fun_52ab9).
-- <a id="fun_54033"></a>**`FUN_54033`**: Creates the click areas for the Ability_List list entries FUN_53E75 draws (same paging and two- column layout) and the up/down controls: icon and name areas in item_picture_controls/item_name_controls for -99 entries, else in ability_picture_controls/ability_name_controls with the entry's f_4B0 kept in shown_ability_enchantments.  
-  `void far FUN_54033(int x, int y, struct Ability_List *list, int count, int start)`  
+- <a id="add_ability_controls"></a>**`Add_Ability_Controls`**: Adds the unit view's controls for the abilities page from start that FUN_53E75 draws, and its up and down arrows: an item's picture and name controls, or an ability's with its enchantment.  
+  `void far Add_Ability_Controls(int x, int y, struct Ability_List *list, int count, int start)`  
   WIZARDS.EXE 0x54033  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Picture_Area`](#add_picture_area), [`Clear_Ability_Controls`](#clear_ability_controls), [`FUN_54314`](#fun_54314).  
+  Calls [`Add_Ability_Arrow_Buttons`](#add_ability_arrow_buttons), [`Add_Click_Area`](#add_click_area), [`Add_Picture_Area`](#add_picture_area), [`Clear_Ability_Controls`](#clear_ability_controls).  
   Called by [`FUN_41DEC`](#fun_41dec), [`FUN_5219F`](#fun_5219f), [`FUN_A2144`](#fun_a2144).
 - <a id="set_ability_help"></a>**`Set_Ability_Help`**: Sets the help of the unit view's abilities page shown, in help_regions counted from first_region: its entries at +15 (+11 on a hero's first page), and none for the up/down arrows (+7, +8) unless it scrolls.  
   `void far Set_Ability_Help(struct Ability_List *list, int count, int first_region)`  
   WIZARDS.EXE 0x541D9  
   Called by [`FUN_5219F`](#fun_5219f), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1).
-- <a id="fun_54314"></a>**`FUN_54314`**: Initializes and, when enabled, creates the up and down controls.  
-  `void far FUN_54314(register int x, register int y)`  
+- <a id="add_ability_arrow_buttons"></a>**`Add_Ability_Arrow_Buttons`**: Adds the up and down arrow buttons of the unit view's abilities, when they scroll; else none (-1000).  
+  `void far Add_Ability_Arrow_Buttons(register int x, register int y)`  
   WIZARDS.EXE 0x54314  
   Calls [`Add_Button`](#add_button).  
-  Called by [`FUN_54033`](#fun_54033).
+  Called by [`Add_Ability_Controls`](#add_ability_controls).
 - <a id="clear_ability_controls"></a>**`Clear_Ability_Controls`**: Clears the abilities list's controls (ability and item click areas, up/down arrows) to -1000, none.  
   `void far Clear_Ability_Controls(void)`  
   WIZARDS.EXE 0x54375  
-  Called by [`FUN_41DEC`](#fun_41dec), [`FUN_54033`](#fun_54033).
+  Called by [`Add_Ability_Controls`](#add_ability_controls), [`FUN_41DEC`](#fun_41dec).
 - <a id="fun_543d4"></a>**`FUN_543D4`**: Handles list navigation and determines the number of entries to display.  
   `void far FUN_543D4(register int input, register int *count)`  
   WIZARDS.EXE 0x543D4  
@@ -7482,7 +7482,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a2144"></a>**`FUN_A2144`**: (no description yet)  
   `int far FUN_A2144(int p1, int p2, int p3)`  
   WIZARDS.EXE 0xA2144  
-  Calls [`Add_Button`](#add_button), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Controls`](#draw_controls), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff) and 32 more.  
+  Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Controls`](#draw_controls), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3) and 32 more.  
   Called by [`FUN_62084`](#fun_62084), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_BE267`](#fun_be267).
 - <a id="fun_a26a2"></a>**`FUN_A26A2`**: (no description yet)  
   `void far FUN_A26A2(void)`  

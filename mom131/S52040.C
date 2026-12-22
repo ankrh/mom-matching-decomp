@@ -118,7 +118,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        FUN_54033(unit_view_x + 8, unit_view_y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
+        Add_Ability_Controls(unit_view_x + 8, unit_view_y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
         ((void (far *)(int, int, int, int))Set_Font)(4, 4, 0, 0);
         Set_Text_Background_Color(0xcb);
         unit_view_ok_control = -1000;
@@ -440,23 +440,23 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         color = 0xf;
         if (m == 0)
             color = 10;
-        FUN_539B1(xoff + unit_view_x + 0x31, unit_view_y + 0x2f, icon, battle_unit->melee, color,
+        Draw_Stat_Icons(xoff + unit_view_x + 0x31, unit_view_y + 0x2f, icon, battle_unit->melee, color,
                   battle_unit->melee_bonus, battle_unit->melee_penalty);
         Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x3a, "Range");
         if (battle_unit->ranged_attack_type != -1 && (battle_unit->ranged_attack_type / 10 == 1 ||
             battle_unit->ranged_attack_type / 10 == 2 || battle_unit->ranged_attack_type / 10 == 3)) {
             Get_Range_Icon(battle_unit->ranged_attack_type, &icon);
-            FUN_539B1(xoff + unit_view_x + 0x31, unit_view_y + 0x3a, icon, battle_unit->range, color,
+            Draw_Stat_Icons(xoff + unit_view_x + 0x31, unit_view_y + 0x3a, icon, battle_unit->range, color,
                       battle_unit->range_bonus, battle_unit->range_penalty);
         }
         Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x44, "Armor");
-        FUN_539B1(xoff + unit_view_x + 0x31, unit_view_y + 0x44, 9, battle_unit->defense, color,
+        Draw_Stat_Icons(xoff + unit_view_x + 0x31, unit_view_y + 0x44, 9, battle_unit->defense, color,
                   battle_unit->defense_bonus, battle_unit->defense_penalty);
         Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x4f, "Resist");
-        FUN_539B1(xoff + unit_view_x + 0x31, unit_view_y + 0x4f, 0xe, battle_unit->resistance, color,
+        Draw_Stat_Icons(xoff + unit_view_x + 0x31, unit_view_y + 0x4f, 0xe, battle_unit->resistance, color,
                   battle_unit->resistance_bonus, battle_unit->resistance_penalty);
         Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x5a, "Hits");
-        FUN_53B82(xoff + unit_view_x + 0x31, unit_view_y + 0x5a, 10, battle_unit->hit_points, battle_unit->front_figure_damage,
+        Draw_Hit_Points_Icons(xoff + unit_view_x + 0x31, unit_view_y + 0x5a, 10, battle_unit->hit_points, battle_unit->front_figure_damage,
                   color, battle_unit->hit_points_bonus);
         FUN_53E75(xoff + unit_view_x + 8, unit_view_y + 0x6c, a, b, first_shown_ability, c);
         break;
@@ -572,54 +572,55 @@ void far FUN_538A9(int x, int y, int unit)
 }
 
 /*
- * Draws a row of stat icons (base plus bonus, wrapping into a second offset row past the width),
- * with lost ones in the alternate icon and bonus ones boxed.
+ * Draws a unit view stat (Melee, Range, Armor, Resist) as a row of icons, per_row to a row and the
+ * rest in a second row just below and right: the bonus in gold icons, the penalty's lost points darkened.
  */
-int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int bonus)
+int far Draw_Stat_Icons(int left, int top, int icon, int value, int per_row, int bonus, int penalty)
 {
     int y;
-    int rest;
+    int second_row;
     int total;
     int x;
     int i;
 
-    total = base + bonus;
+    total = value + penalty;
     if (total < 1)
         return 0;
-    if (width * 2 < total) {
-        if (width * 2 < base) {
-            total = width * 2;
-            bonus = 0;
+    if (per_row * 2 < total) {
+        if (per_row * 2 < value) {
+            total = per_row * 2;
+            penalty = 0;
         } else {
-            bonus = width * 2 - base;
-            total = base + bonus;
+            penalty = per_row * 2 - value;
+            total = value + penalty;
         }
     }
-    lost = total - lost;
+    /* from here on bonus and penalty hold the first gold and the first darkened icon */
     bonus = total - bonus;
-    x = x0;
-    y = y0;
-    if (total > width) {
-        rest = total - width;
-        for (i = 0; i < width; i++) {
-            if (i >= lost)
+    penalty = total - penalty;
+    x = left;
+    y = top;
+    if (total > per_row) {
+        second_row = total - per_row;
+        for (i = 0; i < per_row; i++) {
+            if (i >= bonus)
                 Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
             else
                 Draw_Picture(x, y, stat_icon_pictures[icon]);
-            if (i >= bonus)
+            if (i >= penalty)
                 Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
             if ((i + 1) % 5 == 0)
                 x += 2;
         }
-        x = x0 + 3;
-        y = y0 + 2;
-        for (i = 0; i < rest; i++) {
-            if (i + width >= lost)
+        x = left + 3;
+        y = top + 2;
+        for (i = 0; i < second_row; i++) {
+            if (i + per_row >= bonus)
                 Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
             else
                 Draw_Picture(x, y, stat_icon_pictures[icon]);
-            if (i + width >= bonus)
+            if (i + per_row >= penalty)
                 Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
             if ((i + 1) % 5 == 0)
@@ -627,11 +628,11 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
         }
     } else {
         for (i = 0; i < total; i++) {
-            if (i >= lost)
+            if (i >= bonus)
                 Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
             else
                 Draw_Picture(x, y, stat_icon_pictures[icon]);
-            if (i >= bonus)
+            if (i >= penalty)
                 Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
             if ((i + 1) % 5 == 0)
@@ -641,31 +642,31 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
 }
 
 /*
- * Draws a row of stat icons (total capped at twice the width, overflow drawn in a second offset
- * row), the last `lost` in the alternate icon and the last `marked` boxed.
+ * Draws the unit view's Hits as icons, per_row to a row and the rest in a second row just below
+ * and right: the bonus in gold icons, the front figure's damage darkened from the end.
  */
-int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, int lost)
+int far Draw_Hit_Points_Icons(int left, int top, int icon, int hit_points, int damage, int per_row, int bonus)
 {
     int y;
-    int thr;
-    int w;
-    int rest;
+    int first_damaged;
+    int row_length;
+    int second_row;
     int x;
     int i;
 
-    lost = total - lost;
-    if (total < 1)
+    bonus = hit_points - bonus;  /* from here on, the first gold icon */
+    if (hit_points < 1)
         return 0;
-    if (width * 2 < total)
-        total = width * 2;
-    x = x0;
-    y = y0;
-    if (total > width) {
-        w = width;
-        rest = total - width;
-        if (marked < rest) {
-            for (i = 0; i < width; i++) {
-                if (i >= lost)
+    if (per_row * 2 < hit_points)
+        hit_points = per_row * 2;
+    x = left;
+    y = top;
+    if (hit_points > per_row) {
+        row_length = per_row;
+        second_row = hit_points - per_row;
+        if (damage < second_row) {
+            for (i = 0; i < per_row; i++) {
+                if (i >= bonus)
                     Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
                 else
                     Draw_Picture(x, y, stat_icon_pictures[icon]);
@@ -673,23 +674,24 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
                 if ((i + 1) % 5 == 0)
                     x += 2;
             }
-            x = x0 + 3;
-            y = y0 + 2;
-            thr = rest - marked;
-            for (i = 0; i < rest; i++) {
-                if (i >= lost - width)
+            x = left + 3;
+            y = top + 2;
+            first_damaged = second_row - damage;
+            for (i = 0; i < second_row; i++) {
+                if (i >= bonus - per_row)
                     Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
                 else
                     Draw_Picture(x, y, stat_icon_pictures[icon]);
-                if (i >= thr)
+                if (i >= first_damaged)
                     Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
                 x += 10;
                 if ((i + 1) % 5 == 0)
                     x += 2;
             }
         } else {
-            for (i = 0; i < rest; i++) {
-                if (i >= lost - width)
+            /* the damage fills the second row's icons: they go behind, the full row in front */
+            for (i = 0; i < second_row; i++) {
+                if (i >= bonus - per_row)
                     Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
                 else
                     Draw_Picture(x, y, stat_icon_pictures[icon]);
@@ -698,15 +700,15 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
                 if ((i + 1) % 5 == 0)
                     x += 2;
             }
-            x = x0 + 3;
-            y = y0 + 2;
-            thr = w - (marked - rest);
-            for (i = 0; i < w; i++) {
-                if (i >= lost)
+            x = left + 3;
+            y = top + 2;
+            first_damaged = row_length - (damage - second_row);
+            for (i = 0; i < row_length; i++) {
+                if (i >= bonus)
                     Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
                 else
                     Draw_Picture(x, y, stat_icon_pictures[icon]);
-                if (i >= thr)
+                if (i >= first_damaged)
                     Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
                 x += 10;
                 if ((i + 1) % 5 == 0)
@@ -714,13 +716,13 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
             }
         }
     } else {
-        thr = total - marked;
-        for (i = 0; i < total; i++) {
-            if (i >= lost)
+        first_damaged = hit_points - damage;
+        for (i = 0; i < hit_points; i++) {
+            if (i >= bonus)
                 Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
             else
                 Draw_Picture(x, y, stat_icon_pictures[icon]);
-            if (i >= thr)
+            if (i >= first_damaged)
                 Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
             if ((i + 1) % 5 == 0)
@@ -801,48 +803,46 @@ void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start
 }
 
 /*
- * Creates the click areas for the Ability_List list entries FUN_53E75 draws (same paging and two-
- * column layout) and the up/down controls: icon and name areas in
- * item_picture_controls/item_name_controls for -99 entries, else in
- * ability_picture_controls/ability_name_controls with the entry's f_4B0 kept in
- * shown_ability_enchantments.
+ * Adds the unit view's controls for the abilities page from start that FUN_53E75 draws, and its
+ * up and down arrows: an item's picture and name controls, or an ability's with its enchantment.
  */
-void far FUN_54033(int x, int y, struct Ability_List *list, int count, int start)
+void far Add_Ability_Controls(int x, int y, struct Ability_List *list, int count, int start)
 {
-    int n;
-    int px;
-    int k;
+    int num_shown;
+    int entry_x;
+    int item_slot;
     register int i;
-    register int py;
+    register int entry_y;
 
     Clear_Ability_Controls();
-    n = 8;
-    if (start + n > count)
-        n = count - start;
+    num_shown = 8;
+    if (start + num_shown > count)
+        num_shown = count - start;
     if (first_shown_ability == 0 && unit_view_is_hero == 1)
-        n = 4;
-    FUN_54314(x + 0xc4, y - 3);
-    k = 0;
-    py = y;
-    for (i = 0; i < n; i++) {
-        px = x;
-        if (n > 4 && i > 3) {
-            px += 0x6b;
+        num_shown = 4;
+    Add_Ability_Arrow_Buttons(x + 0xc4, y - 3);
+    item_slot = 0;
+    entry_y = y;
+    for (i = 0; i < num_shown; i++) {
+        entry_x = x;
+        if (num_shown > 4 && i > 3) {
+            /* the second column of four */
+            entry_x += 0x6b;
             if (i == 4)
-                py = y;
+                entry_y = y;
         }
         if (list->enchantments[i + start] == -99L) {
-            item_picture_controls[k] = Add_Picture_Area(px, py, list->pictures[i + start], "", -1);
-            item_name_controls[k] = Add_Click_Area(px + 0x13, py + 5, px + 0x5d, py + 0xd, "", -1);
-            k++;
+            item_picture_controls[item_slot] = Add_Picture_Area(entry_x, entry_y, list->pictures[i + start], "", -1);
+            item_name_controls[item_slot] = Add_Click_Area(entry_x + 0x13, entry_y + 5, entry_x + 0x5d, entry_y + 0xd, "", -1);
+            item_slot++;
         } else {
-            ability_picture_controls[i] = Add_Picture_Area(px, py, list->pictures[i + start], "",
+            ability_picture_controls[i] = Add_Picture_Area(entry_x, entry_y, list->pictures[i + start], "",
                 list->help_entries[i + start]);
-            ability_name_controls[i] = Add_Click_Area(px + 0x13, py + 5, px + 0x5d, py + 0xd, "",
+            ability_name_controls[i] = Add_Click_Area(entry_x + 0x13, entry_y + 5, entry_x + 0x5d, entry_y + 0xd, "",
                 list->help_entries[i + start]);
             shown_ability_enchantments[i] = list->enchantments[i + start];
         }
-        py += 0x11;
+        entry_y += 0x11;
     }
 }
 
@@ -876,8 +876,8 @@ void far Set_Ability_Help(struct Ability_List *list, int count, int first_region
     }
 }
 
-/* Initializes and, when enabled, creates the up and down controls. */
-void far FUN_54314(register int x, register int y)
+/* Adds the up and down arrow buttons of the unit view's abilities, when they scroll; else none (-1000). */
+void far Add_Ability_Arrow_Buttons(register int x, register int y)
 {
     ability_up_control = -1000;
     ability_down_control = -1000;
