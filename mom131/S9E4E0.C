@@ -500,7 +500,7 @@ void far FUN_9F3E7(int count, int *units)
     int i;
     int attacker;
 
-    FUN_6A2A4();
+    Allocate_Unit_View_Buffers();
     Set_Draw_To_Back_Page();
     FUN_44927();
     Save_Back_Page_To_Page_2();

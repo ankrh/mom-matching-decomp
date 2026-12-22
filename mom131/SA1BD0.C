@@ -105,7 +105,7 @@ void far FUN_A1EB4(int n)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Reset_Space(screen_space);
     Near_Allocate_Reset();
-    FUN_6A2A4();
+    Allocate_Unit_View_Buffers();
     minimap_picture = Allocate_Next_Space_Block(screen_space, 0x12F);
     hire_background = FUN_08283("HIRE", 0, screen_space);
     item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 30);

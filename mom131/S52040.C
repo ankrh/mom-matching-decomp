@@ -32,7 +32,7 @@ void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
 {
     FUN_3A64E();
     Mark_Space(screen_space);
-    FUN_6A2A4();
+    Allocate_Unit_View_Buffers();
     if (unit_list[unit].unit_type > 0x22)
         FUN_6A2D5(unit, 0);
     else
@@ -53,7 +53,7 @@ void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
     FUN_3A64E();
     result = Allocate_First_Space_Block(screen_space, 1);
     Mark_Space(screen_space);
-    FUN_6A2A4();
+    Allocate_Unit_View_Buffers();
     unit_view_no_zoom = 0;
     if (unit_list[i].unit_type > 0x22)
         FUN_6A2D5(i, 0);
@@ -156,7 +156,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     redraw = 1;
                     Undo_Space_To_Mark(screen_space);
                     Mark_Space(screen_space);
-                    FUN_6A2A4();
+                    Allocate_Unit_View_Buffers();
                     if (unit_list[unit_view_unit].unit_type > 0x22)
                         FUN_6A2D5(unit_view_unit, 0);
                     else
@@ -190,7 +190,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     redraw = 1;
                     Undo_Space_To_Mark(screen_space);
                     Mark_Space(screen_space);
-                    FUN_6A2A4();
+                    Allocate_Unit_View_Buffers();
                     if (unit_list[unit_view_unit].unit_type > 0x22)
                         FUN_6A2D5(unit_view_unit, 0);
                     else

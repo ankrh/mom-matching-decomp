@@ -19,11 +19,9 @@ void far Load_Battle_Unit_From_Unit_Type(int unit_type, struct Battle_Unit far *
     record->poison_strength = unit_types[unit_type].ability_strength;
 }
 
-/*
- * Allocates buffers text_buf and unit_abilities and a block from screen_space in
- * unit_item_picture_buf.
- */
-void far FUN_6A2A4(void)
+/* Allocates the unit view's buffers: its text, its list of abilities and, from screen_space,
+   the bitmap a hero's items are drawn in. */
+void far Allocate_Unit_View_Buffers(void)
 {
     text_buf = Near_Allocate_First(100);
     unit_abilities = Near_Allocate_Next(0x5F0);
