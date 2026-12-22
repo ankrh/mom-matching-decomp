@@ -1478,7 +1478,7 @@ void far FUN_1E770(int);
 void far FUN_1E8A2(int);
 void far FUN_21202(int, int);
 void far FUN_222C8(int, int, int);
-void far FUN_2252B(void);
+void far Call_Redraw_Routine(void);
 void far FUN_2253B(void);
 void far FUN_22575(void);
 extern int text_entry_cursor;

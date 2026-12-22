@@ -10,7 +10,7 @@
    FUN_225AF: resets the control table and sets input_delay to 1 via FUN_1FC82.
    FUN_22575: calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set, using redraw_ticks.
    FUN_2253B: calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set.
-   FUN_2252B: calls the far function at redraw_routine if redraw_on is set.
+   Call_Redraw_Routine: draws the current screen with the routine FUN_224B9 set (redraw_routine), if redraw_on is set.
    FUN_22520: sets redraw_on to 1.
    FUN_22515: clears redraw_on.
    FUN_19FF0: when recorder_ready is set, calls Clear_Recorder_Buffer and Start_Recorder and sets recorder_mode to 1.
@@ -143,7 +143,7 @@ int cursor_hotspot;
 int saved_control_count;
 int control_count;
 long saved_redraw_routine;
-long redraw_routine;   /* a far routine, called by FUN_2252B */
+long redraw_routine;   /* a far routine, called by Call_Redraw_Routine */
 struct Control far *control_table;
 int redraw_on = 0;
 int last_hotkey_control = 0;
@@ -548,7 +548,7 @@ int far FUN_1906C(void)
             if (field == 0) {
                 if (highlighted_control != -1) {
                     if (control_table[highlighted_control].type == 6) {
-                        FUN_2252B();
+                        Call_Redraw_Routine();
                     }
                     if (control_table[highlighted_control].type != 3 && control_table[highlighted_control].type != 10
                         && control_table[highlighted_control].type != 11) {
@@ -569,7 +569,7 @@ int far FUN_1906C(void)
                 && (highlighted_control == -1 || control_table[field].type != 12
                     || control_table[highlighted_control].type != 12)) {
                 if (control_table[highlighted_control].type == 6) {
-                    FUN_2252B();
+                    Call_Redraw_Routine();
                 }
                 FUN_222C8(field, mx, my);
             }
@@ -607,7 +607,7 @@ int far FUN_1906C(void)
             }
         }
         if (control_table[pressed_control].type == 6) {
-            FUN_2252B();
+            Call_Redraw_Routine();
         }
     }
     pressed_control = 0;
@@ -1578,7 +1578,7 @@ void far FUN_1C3FF(int n)
 
     tries = 4;
     if (mouse_input != 0) {
-        while (Mouse_Buttons() != 0) FUN_2252B();
+        while (Mouse_Buttons() != 0) Call_Redraw_Routine();
     }
     text_entry_cursor = 0;
     cursor_blink_count = 0;
@@ -1889,7 +1889,7 @@ void far FUN_1CC21(int n, char *text)
     Set_Draw_To_Back_Page();
     Near_Copy(cur, control_table[n].f_22, FUN_0EF1D());
     strcpy(buf, text);
-    FUN_2252B();
+    Call_Redraw_Routine();
     w = control_table[n].x2 - control_table[n].x1;
     i = n;
     FUN_0DE88(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
@@ -2702,7 +2702,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
         }
         list_scroll = 0;
-        FUN_2252B();
+        Call_Redraw_Routine();
         Apply_Palette();
         FUN_225C1();
         if (flag == 0) {
@@ -2790,7 +2790,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
         if (r != 0) done = 1;
         if ((r > 0 && flags[r - 1] == 0 && flags != 0) || r == ctl) done = 0;
         if (done != 0) break;
-        FUN_2252B();
+        Call_Redraw_Routine();
         if (list_hover_selects != 0) {
             hit = FUN_1BDB9();
             if (hit > 0) *sel = control_table[hit].f_18;
@@ -3540,10 +3540,11 @@ void far FUN_22520(void)
     redraw_on = 1;
 }
 
-void far FUN_2252B(void)
+/* Draws the current screen with the routine FUN_224B9 set, if redraw_on is set. */
+void far Call_Redraw_Routine(void)
 {
     if (redraw_on)
-        (*(void (far **)(void))&redraw_routine)();
+        (*(void (far **)(void))&redraw_routine)();  /* redraw_routine is held as a long */
 }
 
 void far FUN_2253B(void)
@@ -3551,7 +3552,7 @@ void far FUN_2253B(void)
     if (redraw_on) {
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_2252B();
+        Call_Redraw_Routine();
         Apply_Palette();
         FUN_225C1();
         Wait_Ticks_After_Mark(1);
@@ -3566,7 +3567,7 @@ void far FUN_22575(void)
     if (redraw_on) {
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_2252B();
+        Call_Redraw_Routine();
         Apply_Palette();
         FUN_225C1();
         Wait_Ticks_After_Mark(redraw_ticks);
