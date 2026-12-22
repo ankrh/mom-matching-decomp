@@ -1,38 +1,37 @@
 #include "MOM.H"
 
 /*
- * Picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with
- * List_Castable_Combat_Spells and returns the slot FUN_B9C1D scores highest (0 if none scores
- * above 0).
+ * Chooses the combat spell a computer-run caster (battle unit, or player + 20) casts: of the spells
+ * it can afford, the one FUN_B9C1D scores highest at the combat's odds; 0, no spell, if none scores above 0.
  */
-int far FUN_B9B60(int unit)
+int far AI_Choose_Combat_Spell(int caster)
 {
-    int percent;
-    int best;
-    int best_slot;
+    int value;      /* the cost multiplier, then each spell's score */
+    int best_score;
+    int best_spell;
     int i;
     int player;
-    int level;
-    int list[92];
+    int odds;
+    int spells[92];
 
-    player = unit > 19 ? unit - 20 : battle_units[unit].owner;
-    best = 0;
-    best_slot = 0;
-    if (unit > 19) {
-        percent = Combat_Cost_Multiplier(unit - 20);
+    player = caster > 19 ? caster - 20 : battle_units[caster].owner;
+    best_score = 0;
+    best_spell = 0;
+    if (caster > 19) {
+        value = Combat_Cost_Multiplier(caster - 20);
     } else {
-        percent = 1;
+        value = 1;
     }
-    List_Castable_Combat_Spells(unit, list, percent);
-    level = Rate_Combat_Odds(player);
+    List_Castable_Combat_Spells(caster, spells, value);
+    odds = Rate_Combat_Odds(player);
     for (i = 0; i < g_C926; i++) {
-        percent = FUN_B9C1D(player, list[i], level);
-        if (percent > best) {
-            best = percent;
-            best_slot = list[i];
+        value = FUN_B9C1D(player, spells[i], odds);
+        if (value > best_score) {
+            best_score = value;
+            best_spell = spells[i];
         }
     }
-    return best_slot;
+    return best_spell;
 }
 /*
  * Scores casting spell for player at a level index (an AI choice), by a switch over the spell on

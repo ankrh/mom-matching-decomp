@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1925 of 2221 routines are named, 2172 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1926 of 2221 routines are named, 2172 described.
 
 ## Files
 
@@ -131,7 +131,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB4B90.C`](#sb4b90c): 12 routines, 5 named
 - [`SB6960.C`](#sb6960c): 13 routines, 5 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 7 named
-- [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
+- [`SB9B60.C`](#sb9b60c): 6 routines, 5 named
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 21 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 33 named
@@ -6564,7 +6564,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="fun_831cb"></a>**`FUN_831CB`**: (no description yet)  
   `int far FUN_831CB(int unit)`  
   WIZARDS.EXE 0x831CB  
-  Calls [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_81DBE`](#fun_81dbe), [`FUN_83F12`](#fun_83f12), [`FUN_85BF7`](#fun_85bf7), [`FUN_87BAA`](#fun_87baa), [`FUN_AE73A`](#fun_ae73a) and 11 more.  
+  Calls [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_81DBE`](#fun_81dbe), [`FUN_83F12`](#fun_83f12), [`FUN_85BF7`](#fun_85bf7), [`FUN_87BAA`](#fun_87baa) and 11 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_7AFEE`](#fun_7afee), [`FUN_889E4`](#fun_889e4).
 - <a id="fun_83f12"></a>**`FUN_83F12`**: (no description yet)  
   `int far FUN_83F12(int unit, int *slot)`  
@@ -6583,7 +6583,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="combat_cost_multiplier"></a>**`Combat_Cost_Multiplier`**: Returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress: 5 there, 10 to 30 farther (30 on the other plane; Channeler counts as near), 1 for the neutral player 5.  
   `int far Combat_Cost_Multiplier(int player)`  
   WIZARDS.EXE 0x84EAD  
-  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_831CB`](#fun_831cb), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9B60`](#fun_b9b60).
+  Called by [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_831CB`](#fun_831cb), [`FUN_B54BD`](#fun_b54bd).
 - <a id="pick_earth_to_mud_target"></a>**`Pick_Earth_To_Mud_Target`**: Picks the combat square for player's Earth to Mud: the one with the most enemy and fewest own units (of those without movement flags 8, 0x10, 0x80 or ability 0x800) within 2 squares, nearer counting more.  
   `int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x84F81  
@@ -7330,7 +7330,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Rate_Combat_Odds(int player)`  
   WIZARDS.EXE 0x9EAAF  
   Calls [`Battle_Unit_Rating`](#battle_unit_rating).  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Computer_Should_Flee_Combat`](#computer_should_flee_combat), [`FUN_B9B60`](#fun_b9b60).
+  Called by [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Computer_Should_Flee_Combat`](#computer_should_flee_combat).
 - <a id="load_battle_unit_move_sound"></a>**`Load_Battle_Unit_Move_Sound`**: Loads a battle unit's movement sound into world_data_space and returns it: its unit type's sounds high nibble, 0 SOUNDFX entry 0x6A, 13 NEWSOUND entry 0, else that SOUNDFX entry.  
   `int far Load_Battle_Unit_Move_Sound(int unit)`  
   WIZARDS.EXE 0x9EC30  
@@ -8268,8 +8268,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 
 ## SB9B60.C
 
-- <a id="fun_b9b60"></a>**`FUN_B9B60`**: Picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with List_Castable_Combat_Spells and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).  
-  `int far FUN_B9B60(int unit)`  
+- <a id="ai_choose_combat_spell"></a>**`AI_Choose_Combat_Spell`**: Chooses the combat spell a computer-run caster (battle unit, or player + 20) casts: of the spells it can afford, the one FUN_B9C1D scores highest at the combat's odds; 0, no spell, if none scores above 0.  
+  `int far AI_Choose_Combat_Spell(int caster)`  
   WIZARDS.EXE 0xB9B60  
   Calls [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`FUN_B9C1D`](#fun_b9c1d), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Rate_Combat_Odds`](#rate_combat_odds).  
   Called by [`FUN_831CB`](#fun_831cb).
@@ -8277,7 +8277,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far FUN_B9C1D(int player, int spell, int level)`  
   WIZARDS.EXE 0xB9C1D  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Fill_Combat_Grid`](#fill_combat_grid), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die), [`Spell_Cost_Reduction`](#spell_cost_reduction).  
-  Called by [`FUN_B9B60`](#fun_b9b60).
+  Called by [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell).
 - <a id="battle_unit_rating"></a>**`Battle_Unit_Rating`**: Returns a battle unit's combat rating, as the combat AI weighs it: its Melee_Attack_Rating (with any Thrown, Breath or Gaze), the Defense_Rating of its hit points left and, with a ranged attack, its Ranged_Attack_Rating.  
   `int far Battle_Unit_Rating(int unit)`  
   WIZARDS.EXE 0xBB9DF  
@@ -8296,7 +8296,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplier)`  
   WIZARDS.EXE 0xBC1C9  
   Calls [`Calculate_Spell_Cost`](#calculate_spell_cost).  
-  Called by [`Calculate_Realm_Threats`](#calculate_realm_threats), [`FUN_B9B60`](#fun_b9b60).
+  Called by [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Calculate_Realm_Threats`](#calculate_realm_threats).
 
 ## SBC4A0.C
 

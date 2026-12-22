@@ -95,7 +95,7 @@ int far FUN_831CB(int unit)
         if (unit < 20 && battle_units[unit].charges > 0 && battle_units[unit].action == 0x6b)
             spell = item_list[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items[0]].spell;
         else
-            spell = FUN_B9B60(unit);
+            spell = AI_Choose_Combat_Spell(unit);
         if (spell > 0 && unit < 20) {
             battle_units[unit].target_idx = unit;
             if (battle_units[unit].owner != 0)

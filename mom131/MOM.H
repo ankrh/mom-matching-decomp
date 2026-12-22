@@ -2119,7 +2119,7 @@ void far Restore_Back_Page_From_Page_3(void);
 void far FUN_56D20(int, int, int, int, int);
 void far Draw_Mirror_Page(void);
 void far Load_Mirror_Pictures(void);
-int far FUN_B9B60(int);
+int far AI_Choose_Combat_Spell(int);
 int far FUN_B9C1D(int, int, int);
 int far Battle_Unit_Rating(int);
 void far Calculate_Realm_Threats(void);
