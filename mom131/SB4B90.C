@@ -295,7 +295,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
                - (int)((max_additional_power + (long)spell_data[spell].cost) * x / 100) > wizard_records[0].combat_skill_left) {
             max_additional_power--;
         }
-        x = FUN_84EAD(0);
+        x = Combat_Cost_Multiplier(0);
         if ((int)(wizard_records[0].mana * 10L / x) - FUN_9807C(0, spell, 1) < max_additional_power) {
             max_additional_power = (int)(wizard_records[0].mana * 10L / x) - FUN_9807C(0, spell, 1);
         }

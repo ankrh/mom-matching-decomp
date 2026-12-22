@@ -8,7 +8,7 @@
               empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").
    FUN_77093: draws six pictures at fixed screen spots, picked by auto_combat, the state of unit active_battle_unit
               and num_combat_effects, and calls FUN_13D2C(picture, 0) on some of them first.
-   FUN_7724C: prints wizard human_player's f_4C and f_25C with three labels, then FUN_84EAD(human_player)
+   FUN_7724C: prints wizard human_player's f_4C and f_25C with three labels, then Combat_Cost_Multiplier(human_player)
               in tenths as "N.Nx", labeled "Skill:", "Mana:" and "Range:".
    FUN_77379: prints unit active_battle_unit's f_00, f_01 and f_07 with icons picked from active_unit_attack_icons by
               Battle_Unit_Melee_Icon/Battle_Unit_Range_Icon, and a movement_icons icon picked by Get_Move_Kind's state.
@@ -306,7 +306,7 @@ void far FUN_7724C(void)
     FUN_0CC63(0xC8, 0xAC, "Skill:");
     FUN_0CA4C(0xEC, 0xB5, wizard_records[human_player].mana);
     FUN_0CC63(0xC8, 0xB5, "Mana:");
-    value = FUN_84EAD(human_player);
+    value = Combat_Cost_Multiplier(human_player);
     itoa(value, num, 10);
     FUN_0CC63(0xC8, 0xBE, "Range:");
     if (value < 10) {

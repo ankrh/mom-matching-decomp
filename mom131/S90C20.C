@@ -14,7 +14,7 @@
  * FUN_917E0: draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/casting_limit
  *            segments, the unit's name and its value; blanks the unused rows.
  * FUN_91CB6: like FUN_917E0 for column p: a bar of f_1A (p < 19) or FUN_9807C value against
- *            casting_limit (p <= 19) or a FUN_84EAD/wizard_records[0].f_25C limit (p > 19), none for some unit kinds.
+ *            casting_limit (p <= 19) or a Combat_Cost_Multiplier/wizard_records[0].f_25C limit (p > 19), none for some unit kinds.
  * FUN_921A7: draws at (x, y) the spell_book_picture picture, realm_bar_segment_pictures[11]/[10] if more records lie before or
  *            after cur_spell_book_page, then records spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with FUN_917E0.
  * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in work_picture_buf1.
@@ -270,7 +270,7 @@ int far FUN_9122D(int p)
     g_C926 = 0;
     num_spell_book_pages = 0;
     if (p > 0x13) {
-        n = FUN_84EAD(0);
+        n = Combat_Cost_Multiplier(0);
         casting_limit = wizard_records[0].combat_skill_left;
         if ((int)(wizard_records[0].mana * 10L / n) < casting_limit)
             casting_limit = (int)(wizard_records[0].mana * 10L / n);
@@ -470,7 +470,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
                 bars = 40;
             } else {
                 if (p > 0x13) {
-                    bars = FUN_84EAD(0);
+                    bars = Combat_Cost_Multiplier(0);
                     w = wizard_records[0].combat_skill_left;
                     if ((int)(wizard_records[0].mana * 10L / bars) < w)
                         w = (int)(wizard_records[0].mana * 10L / bars);

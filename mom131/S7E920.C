@@ -172,7 +172,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         }
     }
     if (combat_attacker < num_players) {
-        mana_a = 10L * wizard_records[combat_attacker].mana / FUN_84EAD(combat_attacker);
+        mana_a = 10L * wizard_records[combat_attacker].mana / Combat_Cost_Multiplier(combat_attacker);
         if (wizard_records[combat_attacker].skill < mana_a) {
             mana_a = wizard_records[combat_attacker].skill;
         }
@@ -233,7 +233,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         mana_a = 0;
     }
     if (combat_defender < num_players) {
-        mana_b = 10L * wizard_records[combat_defender].mana / FUN_84EAD(combat_defender);
+        mana_b = 10L * wizard_records[combat_defender].mana / Combat_Cost_Multiplier(combat_defender);
         if (wizard_records[combat_defender].skill < mana_b) {
             mana_b = wizard_records[combat_defender].skill;
         }
@@ -313,7 +313,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_a3 = spell_a3 * spend_a / 5;
             bonus_a1 += (int)(ranged_a * bonus_a2 / 100);
             spell_a3 = spell_a3 / 2;
-            wizard_records[combat_attacker].mana -= FUN_84EAD(combat_attacker) * spend_a / 10;
+            wizard_records[combat_attacker].mana -= Combat_Cost_Multiplier(combat_attacker) * spend_a / 10;
             mana_a -= spend_a;
             if (spend_a > mana_a) {
                 spend_a = mana_a;
@@ -329,7 +329,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_b3 = spell_b3 * spend_b / 5;
             bonus_b1 = ranged_b * bonus_b2 / 100;
             spell_b3 = spell_b3 / 2;
-            wizard_records[combat_defender].mana -= FUN_84EAD(combat_defender) * spend_b / 10;
+            wizard_records[combat_defender].mana -= Combat_Cost_Multiplier(combat_defender) * spend_b / 10;
             mana_b -= spend_b;
             if (spend_b > mana_b) {
                 spend_b = mana_b;
@@ -362,7 +362,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_a2 = spell_a2 * spend_a / 5;
             bonus_a3 = spell_a2 * spend_a / 5;
             bonus_a1 += (int)(ranged_a * bonus_a2 / 100);
-            wizard_records[combat_attacker].mana -= FUN_84EAD(combat_attacker) * spend_a / 10;
+            wizard_records[combat_attacker].mana -= Combat_Cost_Multiplier(combat_attacker) * spend_a / 10;
             mana_a -= spend_a / 2;
             if (mana_a / 2 < spend_a) {
                 spend_a = mana_a / 2;
@@ -377,7 +377,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_b2 = spell_b2 * spend_b / 5;
             bonus_b3 = spell_b2 * spend_b / 5;
             bonus_b1 = ranged_b * bonus_b2 / 100;
-            wizard_records[combat_defender].mana -= FUN_84EAD(combat_defender) * spend_b / 10;
+            wizard_records[combat_defender].mana -= Combat_Cost_Multiplier(combat_defender) * spend_b / 10;
             mana_b -= spend_b / 2;
             if (mana_b / 2 < spend_b) {
                 spend_b = mana_b / 2;

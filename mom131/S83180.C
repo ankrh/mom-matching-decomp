@@ -6,15 +6,15 @@
    castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell.
    FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast
    in this combat (no valid target, wrong place, already in effect, too many units), else 0.
-   FUN_84DF8(spell): returns the fixed modifier (0, 1 or -1 to -5) for one of twenty listed spells, else 0.
-   FUN_84EAD(pl): returns player pl's combat casting cost factor in tenths: 1 for player 5, 5 at distance 0
-   from the combat location, else 10 plus 5 per step of 5 past distance 5 (30 on another plane), distance 2 if f_3E is set.
-   FUN_84F81(pl, x, y): returns -1 when combat_terrain is 6; otherwise scores every square of the 21x22 combat grid (+3-d for
-   each eligible enemy of pl, -(3-d) for each of pl's own, within distance 2), stores the best in *x, *y and returns 99, or -1 if no score is above 0.
-   FUN_851E5(pl, x, y): for a player pl other than combat_defender, when combat_map->f_1556 is 1, stores the fixed square of the first set
-   flag of five in combat_map->f_1558 ((8,13), (8,11), (8,10), (7,13) or (7,10)) in *x, *y and returns 99; else returns -1.
+   Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none.
+   Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's
+   distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player).
+   Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units
+   within 2 squares; stores it in *x, *y and returns 99, else -1.
+   Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt;
+   stores it in *x, *y and returns 99, else -1.
    FUN_8528D(pl, x, y): picks the eligible enemy battle unit of pl with the best FUN_BB9DF score (+30 on a flagged combat_map->f_1558
-   square at x 5-7, y 11-13), stores its square in *x, *y and returns its index; failing one, tries the same fixed squares as FUN_851E5, else -1.
+   square at x 5-7, y 11-13), stores its square in *x, *y and returns its index; failing one, tries the same fixed squares as Pick_Disrupt_Target, else -1.
    FUN_854F9(pl): returns the index of pl's live battle unit with f_08 at least 200 and the best FUN_BB9DF score scaled by
    f_13*f_10 / (f_0D*f_10 - f_39), or -1 if none scores above 0.
    FUN_85606(pl): returns -1 when pl's wizard_fortresses location is the combat location; otherwise like FUN_854F9, but over pl's live
@@ -128,7 +128,7 @@ int far FUN_831CB(int unit)
                     amt = wizard_records[pl].combat_skill_left;
                     if (spell_data[spell].cost << 2 < amt)
                         amt = spell_data[spell].cost << 2;
-                    v12 = FUN_84EAD(pl);
+                    v12 = Combat_Cost_Multiplier(pl);
                     if ((int)(10L * wizard_records[pl].mana / v12) < amt + spell_data[spell].cost)
                         amt = (int)(10L * wizard_records[pl].mana / v12) - spell_data[spell].cost;
                 } else {
@@ -174,7 +174,7 @@ int far FUN_831CB(int unit)
                     FUN_127E3();
                     FUN_AE73A(unit, v16, spell, "Counter Magic");
                     if (unit > 19) {
-                        vc = FUN_84EAD(unit - 20);
+                        vc = Combat_Cost_Multiplier(unit - 20);
                         wizard_records[unit - 20].combat_skill_left -= v6;
                         wizard_records[unit - 20].mana -= v6 * vc / 10;
                     } else {
@@ -222,7 +222,7 @@ int far FUN_831CB(int unit)
                     FUN_127E3();
                     FUN_AE73A(unit, 5, spell, "");
                     if (unit > 19) {
-                        vc = FUN_84EAD(unit - 20);
+                        vc = Combat_Cost_Multiplier(unit - 20);
                         wizard_records[unit - 20].combat_skill_left -= amt;
                         wizard_records[unit - 20].mana -= amt * vc / 10;
                     } else {
@@ -269,7 +269,7 @@ int far FUN_831CB(int unit)
             FUN_81DBE(spell, va, unit, vc, ve, amt, 1);
             ret = 2;
             if (unit > 19) {
-                vc = FUN_84EAD(unit - 20);
+                vc = Combat_Cost_Multiplier(unit - 20);
                 wizard_records[unit - 20].combat_skill_left -= v6;
                 wizard_records[unit - 20].mana -= v6 * vc / 10;
             } else {
@@ -581,69 +581,78 @@ int far FUN_846C8(int spell)
     }
     return ret;
 }
-int far FUN_84DF8(int spell)
+/* Returns the modifier a combat curse puts on its target's Resistance roll (negative makes it harder
+   to resist), 0 for a spell with none. */
+int far Spell_Resistance_Modifier(int spell)
 {
-    int r;
+    int modifier;
 
-    r = 0;
-    if (spell == 0x58) r = 0;
-    if (spell == 0x59) r = -1;
-    if (spell == 0xa2) r = -2;
-    if (spell == 0xa5) r = -2;
-    if (spell == 0xac) r = -1;
-    if (spell == 0xbb) r = -1;
-    if (spell == 0xa8) r = 1;
-    if (spell == 0xb6) r = 1;
-    if (spell == 0xc0) r = -5;
-    if (spell == 0xc2) r = -2;
-    if (spell == 0xc7) r = 0;
-    if (spell == 0x86) r = -4;
-    if (spell == 0x96) r = -2;
-    if (spell == 0x16) r = 0;
-    if (spell == 0x35) r = 0;
-    if (spell == 0x40) r = -3;
-    if (spell == 0x2e) r = -4;
-    if (spell == 0x44) r = -5;
-    if (spell == 0x49) r = -2;
-    if (spell == 0x4b) r = -3;
-    return r;
+    modifier = 0;
+    if (spell == 0x58) modifier = 0;    /* Shatter */
+    if (spell == 0x59) modifier = -1;   /* Warp Creature */
+    if (spell == 0xa2) modifier = -2;   /* Weakness */
+    if (spell == 0xa5) modifier = -2;   /* Black Sleep */
+    if (spell == 0xac) modifier = -1;   /* Possession */
+    if (spell == 0xbb) modifier = -1;   /* Black Wind */
+    if (spell == 0xa8) modifier = 1;    /* Terror */
+    if (spell == 0xb6) modifier = 1;    /* Wrack */
+    if (spell == 0xc0) modifier = -5;   /* Word of Death */
+    if (spell == 0xc2) modifier = -2;   /* Death Spell */
+    if (spell == 0xc7) modifier = 0;    /* Death Wish */
+    if (spell == 0x86) modifier = -4;   /* Dispel Evil */
+    if (spell == 0x96) modifier = -2;   /* Holy Word */
+    if (spell == 0x16) modifier = 0;    /* Petrify */
+    if (spell == 0x35) modifier = 0;    /* Vertigo */
+    if (spell == 0x40) modifier = -3;   /* Banish */
+    if (spell == 0x2e) modifier = -4;   /* Confusion */
+    if (spell == 0x44) modifier = -5;   /* Stasis */
+    if (spell == 0x49) modifier = -2;   /* Creature Binding */
+    if (spell == 0x4b) modifier = -3;   /* Great Unsummoning */
+    return modifier;
 }
-int far FUN_84EAD(int pl)
+/* Returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from
+   their fortress: 5 there, 10 to 30 farther (30 on the other plane; Channeler counts as near), 1 for
+   the neutral player 5. */
+int far Combat_Cost_Multiplier(int player)
 {
-    int dy, d, dist;
+    int dy, dx, dist;
 
-    if (pl == 5)
+    if (player == 5)
         return 1;
-    if (wizard_fortresses[pl].plane != combat_plane) {
+    if (wizard_fortresses[player].plane != combat_plane) {
         dist = 30;
     } else {
-        dy = abs(wizard_fortresses[pl].y - combat_y);
-        d = abs(wizard_fortresses[pl].x - combat_x);
-        if (d > 30)
-            d = 60 - d;
-        if (d < dy)
+        dy = abs(wizard_fortresses[player].y - combat_y);
+        dx = abs(wizard_fortresses[player].x - combat_x);
+        if (dx > 30)                    /* the map wraps east to west */
+            dx = 60 - dx;
+        if (dx < dy)
             dist = dy;
         else
-            dist = d;
+            dist = dx;
     }
     if (dist == 0) {
         return 5;
-    } else {
-        if (wizard_records[pl].channeler > 0)
+    } else {                            /* the else and the reused dx are as the bytes need */
+        if (wizard_records[player].channeler > 0)
             dist = 2;
-        d = 10;
-        if (dist > 5) d += 5;
-        if (dist > 10) d += 5;
-        if (dist > 15) d += 5;
-        if (dist > 20) d += 5;
+        dx = 10;                        /* now the multiplier */
+        if (dist > 5) dx += 5;
+        if (dist > 10) dx += 5;
+        if (dist > 15) dx += 5;
+        if (dist > 20) dx += 5;
     }
-    return d;
+    return dx;
 }
-int far FUN_84F81(int pl, int *px, int *py)
+/* Picks the combat square for player's Earth to Mud: the one with the most enemy and fewest own
+   units (of those without movement flags 8, 0x10, 0x80 or ability 0x800) within 2 squares, nearer
+   counting more. Stores it in *target_x, *target_y and returns 99; -1 if none scores above 0 or
+   combat_terrain is 6. */
+int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
 {
-    int dx, dy, ret, x, y, best, i, score;
+    int dx, dy, result, x, y, best, i, score;
 
-    ret = -1;
+    result = -1;
     best = 0;
     if (combat_terrain == 6)
         return -1;
@@ -651,7 +660,7 @@ int far FUN_84F81(int pl, int *px, int *py)
         for (y = 0; y < 22; y++) {
             score = 0;
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].owner != pl && battle_units[i].status == 0 &&
+                if (battle_units[i].owner != player && battle_units[i].status == 0 &&
                     (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x80) == 0 &&
                     (battle_units[i].movement_flags & 0x10) == 0 && (battle_units[i].abilities & 0x800) == 0) {
                     dx = abs(x - battle_units[i].x);
@@ -662,7 +671,7 @@ int far FUN_84F81(int pl, int *px, int *py)
                     } else if (dy <= 2)
                         score = score + 3 - dy;
                 }
-                if (battle_units[i].owner == pl && battle_units[i].status == 0 &&
+                if (battle_units[i].owner == player && battle_units[i].status == 0 &&
                     (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x80) == 0 &&
                     (battle_units[i].movement_flags & 0x10) == 0 && (battle_units[i].abilities & 0x800) == 0) {
                     dx = abs(x - battle_units[i].x);
@@ -676,43 +685,47 @@ int far FUN_84F81(int pl, int *px, int *py)
             }
             if (score > best) {
                 best = score;
-                *px = x;
-                *py = y;
-                ret = 99;
+                *target_x = x;
+                *target_y = y;
+                result = 99;
             }
         }
     }
-    return ret;
+    return result;
 }
-int far FUN_851E5(int pl, int *px, int *py)
+/* Picks the city wall square for the attacking player's Disrupt: meant as the first standing one of
+   five fixed squares, stored in *target_x, *target_y with 99 returned; else returns -1. */
+int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)
 {
-    int ret;
+    int result;
 
-    ret = -1;
-    if (combat_defender != pl && combat_map->city_walls == 1) {
-        if (combat_map->wall_sections[15][0] == 1) {
-            *px = 8;
-            *py = 13;
-            ret = 99;
-        } else if (combat_map->wall_sections[13][0] == 1) {
-            *px = 8;
-            *py = 11;
-            ret = 99;
-        } else if (combat_map->wall_sections[12][0] == 1) {
-            *px = 8;
-            *py = 10;
-            ret = 99;
-        } else if (combat_map->wall_sections[14][3] == 1) {
-            *px = 7;
-            *py = 13;
-            ret = 99;
-        } else if (combat_map->wall_sections[11][3] == 1) {
-            *px = 7;
-            *py = 10;
-            ret = 99;
+    result = -1;
+    if (combat_defender != player && combat_map->city_walls == 1) {
+        /* indexed [y][x], not [y - 10][x - 5] as the field is laid out, so these read past
+           wall_sections, not the walls: a quirk of the original */
+        if (combat_map->wall_sections[13][8] == 1) {
+            *target_x = 8;
+            *target_y = 13;
+            result = 99;
+        } else if (combat_map->wall_sections[11][8] == 1) {
+            *target_x = 8;
+            *target_y = 11;
+            result = 99;
+        } else if (combat_map->wall_sections[10][8] == 1) {
+            *target_x = 8;
+            *target_y = 10;
+            result = 99;
+        } else if (combat_map->wall_sections[13][7] == 1) {
+            *target_x = 7;
+            *target_y = 13;
+            result = 99;
+        } else if (combat_map->wall_sections[10][7] == 1) {
+            *target_x = 7;
+            *target_y = 10;
+            result = 99;
         }
     }
-    return ret;
+    return result;
 }
 int far FUN_8528D(int pl, int *px, int *py)
 {

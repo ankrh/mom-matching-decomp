@@ -22,7 +22,7 @@ int far FUN_B9B60(int unit)
     best = 0;
     best_slot = 0;
     if (unit > 19) {
-        percent = FUN_84EAD(unit - 20);
+        percent = Combat_Cost_Multiplier(unit - 20);
     } else {
         percent = 1;
     }
@@ -941,7 +941,7 @@ void far FUN_BBB4E(void)
     int i;
     int type;
 
-    percent = FUN_84EAD(combat_attacker);
+    percent = Combat_Cost_Multiplier(combat_attacker);
     FUN_BC1C9(combat_attacker + 20, list, percent);
     for (i = 0; i < g_C926; i++) {
         type = spell_data[list[i]].type;
@@ -950,7 +950,7 @@ void far FUN_BBB4E(void)
             attacker_spell_realms = attacker_spell_realms | (1 << spell_data[list[i]].realm);
         }
     }
-    percent = FUN_84EAD(combat_defender);
+    percent = Combat_Cost_Multiplier(combat_defender);
     FUN_BC1C9(combat_defender + 20, list, percent);
     for (i = 0; i < g_C926; i++) {
         type = spell_data[list[i]].type;

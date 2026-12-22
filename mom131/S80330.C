@@ -85,7 +85,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if ((flags & 0x40000000L) != 0
                 && (spell_data[spell].realm == 2 || spell_data[spell].realm == 4)) continue;
             if (FUN_6D74C(i)) {
-                modifier = FUN_84DF8(spell);
+                modifier = Spell_Resistance_Modifier(spell);
                 n = FUN_9900D(battle_units[i], spell_data[spell].realm);
                 n += modifier;
                 if (n >= 10) continue;
@@ -148,7 +148,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if (spell == 0x49 && battle_units[i].race < 0x0F) continue;
             if (spell == 0x58 && battle_units[i].melee <= 1 && battle_units[i].range <= 1) continue;
             if (!FUN_6D74C(i)) continue;
-            modifier = FUN_84DF8(spell);
+            modifier = Spell_Resistance_Modifier(spell);
             n = FUN_9900D(battle_units[i], spell_data[spell].realm);
             n += modifier;
             if (n >= 10) continue;
@@ -242,10 +242,10 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             result = FUN_8162B(arg);
         }
         if (spell == 1) {
-            result = FUN_84F81(arg, x, y);
+            result = Pick_Earth_To_Mud_Target(arg, x, y);
         }
         if (spell == 0x52) {
-            result = FUN_851E5(arg, x, y);
+            result = Pick_Disrupt_Target(arg, x, y);
         }
         if (spell == 0xCD) {
             result = FUN_85606(arg);
@@ -525,7 +525,7 @@ void far FUN_81DBE(register int spell, register int unit, int caster, int x, int
 
     owner = caster >= 20 ? caster - 20 : battle_units[caster].owner;
     flags = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-    modifier = FUN_84DF8(spell);
+    modifier = Spell_Resistance_Modifier(spell);
     if (caster < 19 && unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
             if (wizard_records[owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[i] > -1) {
