@@ -233,7 +233,7 @@
     "S78920.C": ["Show_Hero_Level_Up", "Draw_Hero_Level_Up_Panel", "List_Hero_Level_Up_Abilities"],
     "S799B0.C": ["Show_Combat_Info_Panel", "Draw_Combat_Info_Panel", "Fill_Combat_Effects", "Fill_Common_Combat_Effects", "Count_Combat_Effects", "Find_Combat_Node_Aura",
       "Draw_Unit_Figures_Picture", "Activate_Next_Battle_Unit", "Activate_Nearest_Battle_Unit", "Show_Combat_Cast_Warning", "Move_Confused_Unit_Randomly", "Allocate_Combat_Tables_And_Icons", "Allocate_Combat_Near_Buffers",
-      "FUN_7AFEE"],
+      "Cast_Spell_As_Wizard_Or_Unit"],
     "S7B220.C": ["Set_Main_Screen_Help", "Set_Army_List_Help", "Set_Hero_Items_Help", "Set_City_List_Help", "Set_Magic_Screen_Help", "Set_City_Screen_Help",
       "Set_Mirror_Help", "Set_Cartographer_Help", "Set_Historian_Help", "Set_Astrologer_Help", "Set_Alchemy_Help", "Set_Build_Screen_Help", "Set_Unit_View_Help",
       "Set_City_View_Help", "Set_Hero_Level_Up_Help", "Set_Group_List_Help", "Set_Outpost_Screen_Help", "Set_Spell_Target_Help", "Set_Road_Building_Help", "Set_Surveyor_Help",

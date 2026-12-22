@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2132 of 2221 routines are named, 2207 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2133 of 2221 routines are named, 2207 described.
 
 ## Files
 
@@ -95,7 +95,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S77930.C`](#s77930c): 13 routines, 13 named
 - [`S788C0.C`](#s788c0c): 1 routines, 1 named
 - [`S78920.C`](#s78920c): 3 routines, 3 named
-- [`S799B0.C`](#s799b0c): 14 routines, 13 named
+- [`S799B0.C`](#s799b0c): 14 routines, 14 named
 - [`S7B220.C`](#s7b220c): 24 routines, 24 named
 - [`S7B750.C`](#s7b750c): 13 routines, 13 named
 - [`S7C8F0.C`](#s7c8f0c): 2 routines, 2 named
@@ -2771,7 +2771,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_controls"></a>**`Clear_Controls`**: Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls and the active text field.  
   `void far Clear_Controls(void)`  
   WIZARDS.EXE 0x1E9D3, MAGIC.EXE 0x1CF15, ITEMMAKE.EXE 0x23429; also in `I1DB90.C`  
-  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Edit_Text`](#edit_text) and 92 more.
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Spell_As_Wizard_Or_Unit`](#cast_spell_as_wizard_or_unit), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed) and 92 more.
 - <a id="set_list_color_set_2"></a>**`Set_List_Color_Set_2`**: Sets list_color_set_2, the third argument the list entries' text is drawn with (Set_Font), to color_set if it is 1 to 14, else to 0.  
   `void far Set_List_Color_Set_2(int color_set)`  
   WIZARDS.EXE 0x1E9F6, MAGIC.EXE 0x1CF38, ITEMMAKE.EXE 0x2344C; also in `I1DB90.C`
@@ -6194,7 +6194,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Show_Combat_Cast_Warning(int reason)`  
   WIZARDS.EXE 0x7AAAE  
   Calls [`Clear_Controls`](#clear_controls), [`Show_Alt_Warning`](#show_alt_warning).  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee).
+  Called by [`Cast_Spell_As_Wizard_Or_Unit`](#cast_spell_as_wizard_or_unit), [`FUN_6B110`](#fun_6b110).
 - <a id="move_confused_unit_randomly"></a>**`Move_Confused_Unit_Randomly`**: Moves a battle unit under Confusion's random-move effect to a random square it can reach (up to 600 tries at combat_grid), then ends its turn.  
   `void far Move_Confused_Unit_Randomly(int unit_arg)`  
   WIZARDS.EXE 0x7AAD8  
@@ -6210,8 +6210,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7AF70  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`FUN_6B110`](#fun_6b110).
-- <a id="fun_7afee"></a>**`FUN_7AFEE`**: If wizard_can_cast is 1, asks with Show_List_Box (naming the unit's unit_types entry) whether to run Cast_Combat_Spell for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it for the unit; reports a 0 result with Show_Combat_Cast_Warning(2), then calls Draw_Combat_Background.  
-  `void far FUN_7AFEE(int unit)`  
+- <a id="cast_spell_as_wizard_or_unit"></a>**`Cast_Spell_As_Wizard_Or_Unit`**: The Spell button when the player's battle unit unit can cast: if the wizard has not cast this turn, asks "Who Will Cast" (the wizard, the unit or Cancel), else the unit casts; warns when the caster can cast nothing, then redraws.  
+  `void far Cast_Spell_As_Wizard_Or_Unit(int unit)`  
   WIZARDS.EXE 0x7AFEE  
   Calls [`Cast_Combat_Spell`](#cast_combat_spell), [`Clear_Controls`](#clear_controls), [`Draw_Combat_Background`](#draw_combat_background), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Show_List_Box`](#show_list_box).  
   Called by [`FUN_6B110`](#fun_6b110).
@@ -6565,7 +6565,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Cast_Combat_Spell(int caster)`  
   WIZARDS.EXE 0x831CB  
   Calls [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Apply_Combat_Spell`](#apply_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`List_Combat_Enchantment_Icons`](#list_combat_enchantment_icons), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die) and 11 more.  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_7AFEE`](#fun_7afee), [`FUN_889E4`](#fun_889e4).
+  Called by [`Cast_Spell_As_Wizard_Or_Unit`](#cast_spell_as_wizard_or_unit), [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_889E4`](#fun_889e4).
 - <a id="run_combat_spell_book"></a>**`Run_Combat_Spell_Book`**: Runs the combat spell book for caster (a battle unit, or 20 + the player), two pages at a time, until the player picks a spell that can be cast here or closes the book (0); returns the spell, its place (0-11) in *slot.  
   `int far Run_Combat_Spell_Book(int caster, int *slot)`  
   WIZARDS.EXE 0x83F12  
@@ -8974,7 +8974,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Show_List_Box(int rows, char **items, int scrolling, char *title)`  
   WIZARDS.EXE 0xCF89D, MAGIC.EXE 0x40D2D, ITEMMAKE.EXE 0x98D8; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Center_List_Box`](#center_list_box), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_List_Box`](#draw_list_box), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 8 more.  
-  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Raise_Dead`](#apply_raise_dead), [`Cast_Spell_Ward`](#cast_spell_ward), [`FUN_7AFEE`](#fun_7afee), [`Pick_Hero_To_Resurrect`](#pick_hero_to_resurrect), [`Run_Advisor`](#run_advisor), [`Run_Tax_Collector`](#run_tax_collector).
+  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Raise_Dead`](#apply_raise_dead), [`Cast_Spell_As_Wizard_Or_Unit`](#cast_spell_as_wizard_or_unit), [`Cast_Spell_Ward`](#cast_spell_ward), [`Pick_Hero_To_Resurrect`](#pick_hero_to_resurrect), [`Run_Advisor`](#run_advisor), [`Run_Tax_Collector`](#run_tax_collector).
 - <a id="draw_list_box"></a>**`Draw_List_Box`**: Draws Show_List_Box's list box over the saved screen: its frame, list_box_rows rows (with a scroll bar if list_box_scrolling), the title, and the items from list_box_first_item on, the hovered row lit.  
   `void far Draw_List_Box(void)`  
   WIZARDS.EXE 0xCFD81, MAGIC.EXE 0x41211, ITEMMAKE.EXE 0x9DBC; also in `M40790.C`  
@@ -10257,7 +10257,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far Draw_Combat_Background(void)`  
   WIZARDS.EXE 0xF2840  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space), [`Reset_Window`](#reset_window), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Raise_Dead`](#apply_raise_dead), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Combat_Spell`](#cast_combat_spell), [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Raise_Dead`](#apply_raise_dead), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Combat_Spell`](#cast_combat_spell), [`Cast_Spell_As_Wizard_Or_Unit`](#cast_spell_as_wizard_or_unit), [`FUN_6B110`](#fun_6b110), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="load_wall_rise_pictures"></a>**`Load_Wall_Rise_Pictures`**: Loads into wall_rise_pictures the WALLRISE frames of the wall a combat spell raises, wall_kind (0 Wall of Stone, in the city walls' style, 1 Wall of Fire, 2 Wall of Darkness), past figure_pictures' 18 work bitmaps as Allocate_Combat_Tables_And_Icons places them, in space it then undoes to its mark.  
   `void far Load_Wall_Rise_Pictures(int wall_kind)`  
   WIZARDS.EXE 0xF2A2D  

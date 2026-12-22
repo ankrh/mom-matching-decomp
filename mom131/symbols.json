@@ -1267,7 +1267,7 @@
   "Move_Confused_Unit_Randomly": {"WIZARDS.EXE": "0x7AAD8"},
   "Allocate_Combat_Tables_And_Icons": {"WIZARDS.EXE": "0x7AB77"},
   "Allocate_Combat_Near_Buffers": {"WIZARDS.EXE": "0x7AF70"},
-  "FUN_7AFEE": {"WIZARDS.EXE": "0x7AFEE"},
+  "Cast_Spell_As_Wizard_Or_Unit": {"WIZARDS.EXE": "0x7AFEE"},
   "Set_Main_Screen_Help": {"WIZARDS.EXE": "0x7B220"},
   "Set_Army_List_Help": {"WIZARDS.EXE": "0x7B253"},
   "Set_Hero_Items_Help": {"WIZARDS.EXE": "0x7B286"},

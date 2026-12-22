@@ -1677,7 +1677,7 @@ void far Show_Combat_Cast_Warning(int);
 void far Move_Confused_Unit_Randomly(int);
 void far Allocate_Combat_Tables_And_Icons(void);
 void far Allocate_Combat_Near_Buffers(void);
-void far FUN_7AFEE(int);
+void far Cast_Spell_As_Wizard_Or_Unit(int);
 void far Allocate_Strategic_Combat_Tables(void);
 int far FUN_7E9E9(int *, int, int, int, int, int, int);
 void far Heal_Battle_Unit(int, int, int);

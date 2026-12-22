@@ -785,28 +785,25 @@ void far Allocate_Combat_Near_Buffers(void)
     }
     text_buf = Near_Allocate_Next(0x14);
 }
-/*
- * If wizard_can_cast is 1, asks with Show_List_Box (naming the unit's unit_types entry) whether to run
- * Cast_Combat_Spell for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it
- * for the unit; reports a 0 result with Show_Combat_Cast_Warning(2), then calls Draw_Combat_Background.
- */
-void far FUN_7AFEE(int unit)
+/* The Spell button when the player's battle unit unit can cast: if the wizard has not cast this turn, asks "Who Will
+   Cast" (the wizard, the unit or Cancel), else the unit casts; warns when the caster can cast nothing, then redraws. */
+void far Cast_Spell_As_Wizard_Or_Unit(int unit)
 {
     int choice;
-    char *list[4];
-    register int result;
+    char *choices[4];
+    register int result;            /* Cast_Combat_Spell's: 0 nothing castable, 2 cast; 1 on Cancel */
 
     if (wizard_can_cast == 1) {
-        list[0] = wizard_records[0].name;
-        list[1] = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name;
-        list[2] = "Cancel";
-        list[3] = empty_text;
+        choices[0] = wizard_records[0].name;
+        choices[1] = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name;
+        choices[2] = "Cancel";
+        choices[3] = empty_text;
         Clear_Controls();
-        choice = Show_List_Box(3, list, 0, "Who Will Cast");
+        choice = Show_List_Box(3, choices, 0, "Who Will Cast");
         switch (choice) {
         case 0:
-            result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(human_player + 0x14, combat_x, combat_y, combat_plane);
-            switch (result) {
+            result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(human_player + 20, combat_x, combat_y, combat_plane);
+            switch (result) {       /* a switch, not an if: the bytes need its jump */
             case 2:
                 wizard_can_cast = 0;
                 break;
