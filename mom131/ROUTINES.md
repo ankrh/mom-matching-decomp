@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1768 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1769 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -126,7 +126,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA90F0.C`](#sa90f0c): 10 routines, 3 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 6 named
 - [`SAE020.C`](#sae020c): 21 routines, 4 named
-- [`SB06C0.C`](#sb06c0c): 12 routines, 0 named
+- [`SB06C0.C`](#sb06c0c): 12 routines, 1 named
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 2 named
 - [`SB6960.C`](#sb6960c): 13 routines, 2 named
@@ -6910,7 +6910,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Draw_Overland_Spell_Book(int x, int y)`  
   WIZARDS.EXE 0x921A7  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Mark_Space`](#mark_space), [`Set_Font_Colors`](#set_font_colors), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
-  Called by [`FUN_B072F`](#fun_b072f), [`FUN_B4D64`](#fun_b4d64).
+  Called by [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen), [`FUN_B4D64`](#fun_b4d64).
 - <a id="draw_combat_spell_book"></a>**`Draw_Combat_Spell_Book`**: Draws at (x, y) the open combat spell book of caster (a battle unit below 20, else player caster - 20): its page-turn corners and its two current pages, drawn by Draw_Combat_Spell_Book_Page in work_picture_buf1, with their titles.  
   `void far Draw_Combat_Spell_Book(register int x, int y, int caster)`  
   WIZARDS.EXE 0x923B5  
@@ -6919,7 +6919,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="animate_casting_book_page_turn"></a>**`Animate_Casting_Book_Page_Turn`**: Animates, in four frames of the "book" animation, the spell book's leaf turning forward (forward 1) or back from cur_spell_book_page, the overland book (combat 0) or the combat book of caster.  
   `void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)`  
   WIZARDS.EXE 0x92548  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Picture`](#draw_picture) and 16 more.  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen) and 16 more.  
   Called by [`FUN_83F12`](#fun_83f12), [`FUN_B0748`](#fun_b0748).
 - <a id="add_spell_book_pages"></a>**`Add_Spell_Book_Pages`**: Adds spell book pages holding the count spells of spell_list in group, a section (spell_book_ordering 1) or realm, or any (-1), spells_per_page to a page; the first page and each later left-hand page get title.  
   `void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_page)`  
@@ -7988,15 +7988,15 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xB06C0  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`FUN_44927`](#fun_44927), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_B0748`](#fun_b0748).
-- <a id="fun_b072f"></a>**`FUN_B072F`**: Calls Restore_Back_Page_From_Page_2, then Draw_Overland_Spell_Book with 16 and 10.  
-  `void far FUN_B072F(void)`  
+- <a id="draw_overland_spell_book_screen"></a>**`Draw_Overland_Spell_Book_Screen`**: Redraws the overland spell book screen: the background FUN_B06C0 saved in page 2, under the open spell book at 16,10; the spell book's redraw routine.  
+  `void far Draw_Overland_Spell_Book_Screen(void)`  
   WIZARDS.EXE 0xB072F  
   Calls [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2).  
   Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`FUN_B0748`](#fun_b0748).
 - <a id="fun_b0748"></a>**`FUN_B0748`**: Runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets the player page through with the arrows, confirms replacing the spell in progress, checks the choice with FUN_B1427 and on a cast calls FUN_B0F84 for player 0.  
   `void far FUN_B0748(void)`  
   WIZARDS.EXE 0xB0748  
-  Calls [`Add_Click_Area`](#add_click_area), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Far_String_Copy`](#far_string_copy), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_1FC38`](#fun_1fc38), [`FUN_B06C0`](#fun_b06c0), [`FUN_B072F`](#fun_b072f) and 17 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen), [`Far_String_Copy`](#far_string_copy), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_1FC38`](#fun_1fc38), [`FUN_B06C0`](#fun_b06c0) and 17 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
 - <a id="fun_b0f84"></a>**`FUN_B0F84`**: Sets up spell `spell` for player `player` in wizard_records (f_4E from Calculate_Spell_Cost or the 0xCF/0xD3 special cases, f_50, f_52); for player 0, when f_4E fits within the smaller of f_54 and f_25C, takes it from both and returns 1, otherwise 0.  
   `int far FUN_B0F84(int player, int spell, int arg)`  

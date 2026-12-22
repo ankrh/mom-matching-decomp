@@ -2055,7 +2055,7 @@ void far Far_Set_Bit(int, char far *);
 void far Far_Clear_Bit(int, char far *);
 void far Near_Toggle_Bit(unsigned, unsigned char *);
 void far FUN_B06C0(void);
-void far FUN_B072F(void);
+void far Draw_Overland_Spell_Book_Screen(void);
 void far FUN_B0748(void);
 int far FUN_B0F84(int, int, int);
 void far FUN_B1427(int, int *);

@@ -17,8 +17,9 @@ void far FUN_B06C0(void)
     Load_LBX_Records_To_Buffer("hlpentry", 0, (char *)help_regions, 0, 15, 10);
 }
 
-/* Calls Restore_Back_Page_From_Page_2, then Draw_Overland_Spell_Book with 16 and 10. */
-void far FUN_B072F(void)
+/* Redraws the overland spell book screen: the background FUN_B06C0 saved in page 2, under the open
+   spell book at 16,10; the spell book's redraw routine. */
+void far Draw_Overland_Spell_Book_Screen(void)
 {
     Restore_Back_Page_From_Page_2();
     Draw_Overland_Spell_Book(16, 10);
@@ -72,7 +73,7 @@ void far FUN_B0748(void)
     }
     if (found == 0)
         cur_spell_book_page = casting_spell_book_page;
-    Set_Redraw_Routine(FUN_B072F, 2);
+    Set_Redraw_Routine(Draw_Overland_Spell_Book_Screen, 2);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Shadow_Down(0, 3, 0, 0);
     Clear_Controls();
@@ -199,7 +200,7 @@ void far FUN_B0748(void)
                 }
             }
         }
-        Set_Redraw_Routine(FUN_B072F, 2);
+        Set_Redraw_Routine(Draw_Overland_Spell_Book_Screen, 2);
         if (done == 0) {
             Clear_Controls();
             x0 = 16;
@@ -214,7 +215,7 @@ void far FUN_B0748(void)
             btn_next = Add_Click_Area(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, "F", -1);
             btn_prev = Add_Click_Area(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, "B", -1);
             Set_Draw_To_Back_Page();
-            FUN_B072F();
+            Draw_Overland_Spell_Book_Screen();
             Show_Back_Page();
         }
     }

@@ -764,7 +764,7 @@ void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)
     }
     Undo_Space_To_Mark(screen_space);
     if (combat == 0)
-        Set_Redraw_Routine(FUN_B072F, 2);
+        Set_Redraw_Routine(Draw_Overland_Spell_Book_Screen, 2);
     else
         Set_Redraw_Routine(Draw_Combat_Spell_Book_Screen, 2);
 }
