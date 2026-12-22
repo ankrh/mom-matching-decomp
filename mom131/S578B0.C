@@ -17,9 +17,11 @@ int hero_items_x;
 int destroy_item_field;
 int held_item_source;         /* hero 0-5, 6 vault, 7 the place it was found, -1 none */
 int held_item;         /* item_list index, -1 none */
-void far FUN_578B0(void)
+/* Runs the hero item screen: moving items among the heroes' slots and the vault (left-click), viewing
+   items and heroes (right-click), destroying the held item, Alchemy, and placing any pending new items. */
+void far Run_Hero_Items_Screen(void)
 {
-    int done, input, mouse, x, y, esc, pic;
+    int done, input, hovered, x, y, esc_hotkey, popup_space;   /* hovered, popup_space: set, never used */
     int x1, y1, x2, y2;
     int i, j;
     Hero_Items_Allocate_And_Load();
@@ -53,11 +55,12 @@ void far FUN_578B0(void)
         Mark_Time();
         Clear_Controls();
         Hero_Items_Add_Controls();
-        esc = Add_Hotkey("\033");
-        input = Get_Input();
-        mouse = Get_Hovered_Control();
+        esc_hotkey = Add_Hotkey("\033");
+        input = Get_Input();   /* a control, negated for a right-click */
+        hovered = Get_Hovered_Control();
+        /* the screen is left only with no item held */
         if ((input == hero_items_ok_button && held_item == -1) || (input == full_screen_field && held_item == -1) ||
-            (input == esc && held_item == -1)) {
+            (input == esc_hotkey && held_item == -1)) {
             Play_Click_Sound();
             done = 1;
         }
@@ -70,12 +73,13 @@ void far FUN_578B0(void)
             Set_Hero_Items_Help();
             screen_transition = 3;
         }
+        /* right-click on a portrait: the hero's unit view */
         for (i = 0; i < 6; i++) {
             if (held_item == -1 && -hero_portrait_fields[i] == input) {
                 Play_Click_Sound_2();
                 Clear_Help_Regions();
                 Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
-                j = wizard_records[human_player].heroes[i].unit_idx;
+                j = wizard_records[human_player].heroes[i].unit_idx;   /* the hero's unit */
                 Show_Overland_Unit_View(j, x1, y1, x2, y2);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
@@ -84,6 +88,7 @@ void far FUN_578B0(void)
                 Set_Hero_Items_Help();
             }
         }
+        /* right-click on an item: its item view */
         for (i = 0; i < 6; i++) {
             for (j = 0; j < 3; j++) {
                 if (-hero_item_slot_fields[i][j] == input && wizard_records[human_player].heroes[i].items[j] > -1) {
@@ -92,7 +97,7 @@ void far FUN_578B0(void)
                     x = hero_items_x + i % 2 * 136 + j * 29 + 54;
                     y = hero_items_y + i / 2 * 47 + 28;
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                    pic = Allocate_First_Space_Block(screen_space, 1);
+                    popup_space = Allocate_First_Space_Block(screen_space, 1);   /* restarts screen_space for the popup's pictures */
                     Show_Item_Popup(wizard_records[0].heroes[i].items[j], x + 8, y + 8);
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                     Set_Redraw_Routine(Hero_Items_Redraw, 1);
@@ -108,7 +113,7 @@ void far FUN_578B0(void)
                 Play_Click_Sound_2();
                 Clear_Help_Regions();
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                pic = Allocate_First_Space_Block(screen_space, 1);
+                popup_space = Allocate_First_Space_Block(screen_space, 1);   /* restarts screen_space for the popup's pictures */
                 Show_Item_Popup(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
@@ -118,12 +123,13 @@ void far FUN_578B0(void)
                 break;
             }
         }
+        /* left-click on a slot: take, place or swap the held item */
         for (i = 0; i < 6; i++) {
             for (j = 0; j < 3; j++) {
                 if (hero_item_slot_fields[i][j] == input) {
                     Play_Click_Sound();
                     Clear_Help_Regions();
-                    FUN_58724(i, j);
+                    Hero_Items_Click_Item_Slot(i, j);
                     Set_Redraw_Routine(Hero_Items_Redraw, 1);
                     Clear_Help_Regions();
                     Set_Hero_Items_Help();
@@ -135,7 +141,7 @@ void far FUN_578B0(void)
             if (vault_item_fields[i] == input) {
                 Play_Click_Sound();
                 Clear_Help_Regions();
-                FUN_58724(6, i);
+                Hero_Items_Click_Item_Slot(6, i);
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
                 Clear_Help_Regions();
                 Set_Hero_Items_Help();
@@ -146,7 +152,7 @@ void far FUN_578B0(void)
             Disable_Redraw_Routine();
             Play_Click_Sound();
             Clear_Help_Regions();
-            FUN_585CC();
+            Hero_Items_Destroy_Held_Item();
             Clear_Help_Regions();
             Set_Hero_Items_Help();
             Set_Redraw_Routine(Hero_Items_Redraw, 1);
@@ -312,97 +318,99 @@ void far Hero_Items_Draw_Held_Item(int x, int y, int item)
     Draw_Clipped_String_Centered(x + 12, y + 19, text_buf);
 }
 
-/* Asks whether to destroy the held item for half its value in mana crystals. */
-void far FUN_585CC(void)
+/* Asks whether to destroy the held item, shown over the destroy-item area, for half its cost in mana
+   crystals, and if so destroys it (frees its item_list record) and adds the mana. */
+void far Hero_Items_Destroy_Held_Item(void)
 {
-    int saved, x, y;
-    int amount;
+    int item, x, y;
+    int mana;
     Clear_Controls();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    saved = held_item;
+    item = held_item;   /* the screen is drawn without it at the pointer */
     held_item = -1;
     Hero_Items_Redraw();
-    held_item = saved;
+    held_item = item;
     x = hero_items_x + 18;
     y = hero_items_y + 160;
     Hero_Items_Draw_Held_Item(x, y, held_item);
     Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
-    amount = item_list[held_item].cost / 2;
+    mana = item_list[held_item].cost / 2;
     strcpy(text_buf, "Do you want to destroy your \002");
     Far_String_Copy(text_part_buf, 0, &item_list[held_item]);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, "\001 and gain ");
-    itoa(amount, text_part_buf, 10);
+    itoa(mana, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, " mana crystals?");
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     if (Show_Confirm_Box(text_buf) == 1) {
-        Add_Mana(human_player, amount);
-        item_list[held_item].cost = -1;
+        Add_Mana(human_player, mana);
+        item_list[held_item].cost = -1;   /* the record is free */
         held_item_source = -1;
         held_item = -1;
         Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     } else Set_Mouse_Regions(1, &standard_mouse_regions[1]);
 }
 
-/*
- * Picks up or drops the held item (held_item) at hero slot's item slot idx (slot 6 is the vault),
- * checking the slot type, drowning and, between heroes, a 20-mana transfer cost.
- */
-void far FUN_58724(int slot, int idx)
+/* A left-click on a slot of hero (0-5; 6 the vault): picks up its item, or puts down or swaps the held
+   one if the slot takes it; never so the hero drowns, and an Item Teleport costs 20 mana crystals. */
+void far Hero_Items_Click_Item_Slot(int hero, int slot)
 {
-    int flag;
-    int *p;
-    int ok;
-    if (slot == 6) p = wizard_records[human_player].vault_items;
-    else p = wizard_records[human_player].heroes[slot].items;
+    int allowed;   /* the item fits the slot, then also the move goes ahead */
+    int *items;    /* the hero's items or the vault's */
+    int removable;
+    if (hero == 6) items = wizard_records[human_player].vault_items;
+    else items = wizard_records[human_player].heroes[hero].items;
     if (held_item == -1) {
-        if (p[idx] > -1) {
-            ok = 1;
-            if (slot != 6)
-                if (Can_Remove_Item_Without_Drowning(slot, p[idx]) == 0) ok = 0;
-            if (ok == 1) {
-                held_item_source = slot;
-                held_item = p[idx];
-                p[idx] = -1;
+        if (items[slot] > -1) {
+            removable = 1;
+            if (hero != 6 && Can_Remove_Item_Without_Drowning(hero, items[slot]) == 0) removable = 0;
+            if (removable == 1) {
+                held_item_source = hero;
+                held_item = items[slot];
+                items[slot] = -1;
                 Set_Mouse_Regions(1, &standard_mouse_regions[1]);
             }
         }
     } else {
-        flag = 0;
-        if (p[idx] < 0) {
-            if (wizard_records[human_player].heroes[slot].item_slots[idx] == 3 &&
+        /* A slot takes items of its own type; a sword or stave slot (3) swords and staves, a bow slot
+           (2) bows and swords. For the vault the tests read heroes[6], past the heroes into the
+           record's other fields; harmless, since any item goes into the vault. */
+        allowed = 0;
+        if (items[slot] < 0) {
+            if (wizard_records[human_player].heroes[hero].item_slots[slot] == 3 &&
                 (item_list[held_item].slot == 1 || item_list[held_item].slot == 4))
-                flag = 1;
-            if (wizard_records[0].heroes[slot].item_slots[idx] == 2 &&
+                allowed = 1;
+            if (wizard_records[0].heroes[hero].item_slots[slot] == 2 &&
                 (item_list[held_item].slot == 1 || item_list[held_item].slot == 2))
-                flag = 1;
-            if (item_list[held_item].slot == wizard_records[0].heroes[slot].item_slots[idx])
-                flag = 1;
-            if (slot == 6) flag = 1;
+                allowed = 1;
+            if (item_list[held_item].slot == wizard_records[0].heroes[hero].item_slots[slot])
+                allowed = 1;
+            if (hero == 6) allowed = 1;
         } else {
-            if (slot == 6) flag = 1;
-            if (item_list[held_item].slot == item_list[p[idx]].slot)
-                flag = 1;
-            if (wizard_records[0].heroes[slot].item_slots[idx] == 3 &&
+            /* a swap: the held item fits where an item of its own slot type is */
+            if (hero == 6) allowed = 1;
+            if (item_list[held_item].slot == item_list[items[slot]].slot)
+                allowed = 1;
+            if (wizard_records[0].heroes[hero].item_slots[slot] == 3 &&
                 (item_list[held_item].slot == 1 || item_list[held_item].slot == 4))
-                flag = 1;
-            if (wizard_records[0].heroes[slot].item_slots[idx] == 2 &&
+                allowed = 1;
+            if (wizard_records[0].heroes[hero].item_slots[slot] == 2 &&
                 (item_list[held_item].slot == 1 || item_list[held_item].slot == 2))
-                flag = 1;
+                allowed = 1;
         }
-        if (flag != 1) return;
-        ok = 1;
-        if (slot != 6 && p[idx] > -1) {
-            if (Can_Remove_Item_Without_Drowning(slot, p[idx]) == 0) {
-                ok = 0;
-                flag = 0;
+        if (allowed != 1) return;
+        removable = 1;
+        if (hero != 6 && items[slot] > -1) {
+            if (Can_Remove_Item_Without_Drowning(hero, items[slot]) == 0) {
+                removable = 0;
+                allowed = 0;
             }
         }
-        if (ok == 1) {
-            if (Same_Location_As_Item_Source(held_item_source, slot) == 1) {
-                flag = 1;
+        if (removable == 1) {
+            if (Same_Location_As_Item_Source(held_item_source, hero) == 1) {
+                allowed = 1;
             } else if (wizard_records[human_player].mana >= 20) {
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 Show_Back_Page();
@@ -410,9 +418,9 @@ void far FUN_58724(int slot, int idx)
                 itoa(20, text_part_buf, 10);
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, " mana crystals\001?");
-                flag = Show_Confirm_Box(text_buf);
+                allowed = Show_Confirm_Box(text_buf);
                 Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-                if (flag == 1)
+                if (allowed == 1)
                     wizard_records[human_player].mana = wizard_records[human_player].mana - 20;
             } else {
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
@@ -420,20 +428,20 @@ void far FUN_58724(int slot, int idx)
                 Show_Back_Page();
                 Show_Alt_Warning("You do not have enough mana crystals to transfer this item.");
                 Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-                flag = 0;
+                allowed = 0;
             }
         }
-        if (p[idx] < 0) {
-            if (flag == 1) {
+        if (items[slot] < 0) {
+            if (allowed == 1) {
                 held_item_source = -1;
-                p[idx] = held_item;
+                items[slot] = held_item;
                 held_item = -1;
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
             }
-        } else if (flag == 1) {
+        } else if (allowed == 1) {
             Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-            Swap_Ints(p + idx, &held_item);
-            held_item_source = slot;
+            Swap_Ints(&items[slot], &held_item);
+            held_item_source = hero;
         }
     }
 }
@@ -483,7 +491,7 @@ void far Hero_Items_Place_New_Items(int num_items, int *items)
     next_pending_item = 0;
     for (i = 0; i < num_items; i++)
         pending_items[i] = items[i];
-    FUN_578B0();
+    Run_Hero_Items_Screen();
     screen_transition = 0;
     pending_item = -1;
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);

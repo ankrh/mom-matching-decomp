@@ -262,7 +262,7 @@ void far FUN_06CCF(void)
             Run_Build_Screen();
             break;
         case 9:
-            FUN_578B0();
+            Run_Hero_Items_Screen();
             break;
         case 10:
             FUN_46209();

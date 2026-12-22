@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2029 of 2221 routines are named, 2193 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2032 of 2221 routines are named, 2193 described.
 
 ## Files
 
@@ -67,7 +67,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S52040.C`](#s52040c): 19 routines, 18 named
 - [`S54860.C`](#s54860c): 8 routines, 8 named
 - [`S56D20.C`](#s56d20c): 3 routines, 3 named
-- [`S578B0.C`](#s578b0c): 12 routines, 9 named
+- [`S578B0.C`](#s578b0c): 12 routines, 12 named
 - [`S59350.C`](#s59350c): 11 routines, 10 named
 - [`S5B320.C`](#s5b320c): 9 routines, 9 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
@@ -181,7 +181,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_06ccf"></a>**`FUN_06CCF`**: Loops until cur_screen is 4, each pass resetting input (Clear_Controls, Set_Mouse_Regions(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls Play_Background_Music (now 1) or Stop_Music.  
   `void far FUN_06CCF(void)`  
   WIZARDS.EXE 0x6CCF  
-  Calls [`Clear_Controls`](#clear_controls), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_4AFA0`](#fun_4afa0), [`FUN_578B0`](#fun_578b0), [`FUN_59350`](#fun_59350), [`FUN_63790`](#fun_63790), [`FUN_B0748`](#fun_b0748), [`FUN_EBF00`](#fun_ebf00), [`Play_Background_Music`](#play_background_music), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen) and 5 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_4AFA0`](#fun_4afa0), [`FUN_59350`](#fun_59350), [`FUN_63790`](#fun_63790), [`FUN_B0748`](#fun_b0748), [`FUN_EBF00`](#fun_ebf00), [`Play_Background_Music`](#play_background_music), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen) and 5 more.  
   Called by [`main`](#main).
 - <a id="show_back_page"></a>**`Show_Back_Page`**: Shows the back page with the transition screen_transition asks for (1 wipe, 2 fade in, 3 dissolve, 4 zoom, 5 palette only, else a plain flip), then resets it to none.  
   `void far Show_Back_Page(void)`  
@@ -233,7 +233,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Click_Sound(void)`  
   WIZARDS.EXE 0x71FF  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_6B110`](#fun_6b110), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B8101`](#fun_b8101), [`Run_Alchemy_Panel`](#run_alchemy_panel) and 15 more.
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B8101`](#fun_b8101), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen) and 15 more.
 - <a id="play_warning_sound"></a>**`Play_Warning_Sound`**: Plays the warning sound (SOUNDFX.LBX entry 0, g_941A) if Sound Effects is on: for the warning box, and for a spell that fizzles in auto combat.  
   `void far Play_Warning_Sound(void)`  
   WIZARDS.EXE 0x7215, MAGIC.EXE 0x5E3A, ITEMMAKE.EXE 0x8D45; also in `M05A00.C`, `I060B0.C`  
@@ -243,7 +243,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Click_Sound_2(void)`  
   WIZARDS.EXE 0x722B  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_578B0`](#fun_578b0), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B5DC0`](#fun_b5dc0), [`Run_Combat_Spell_Book`](#run_combat_spell_book).
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B5DC0`](#fun_b5dc0), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Hero_Items_Screen`](#run_hero_items_screen).
 - <a id="fun_07241"></a>**`FUN_07241`**: Empty: called each time WIZARDS.EXE is left, at the end of main and before running MAGIC.EXE on quitting, winning or losing.  
   `void far FUN_07241(void)`  
   WIZARDS.EXE 0x7241  
@@ -1514,7 +1514,7 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
 - <a id="apply_palette"></a>**`Apply_Palette`**: Loads the shadow palette (palette_seg) into the DAC: writes each entry whose flag is set, at most PAL_RETRACE_ENTRIES of them after each start of a vertical retrace so that the change does not show as snow, then clears all 256 flags.  
   `void far Apply_Palette(void)`  
   WIZARDS.EXE 0xF818, MAGIC.EXE 0xECF4, ITEMMAKE.EXE 0x14B42  
-  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0) and 28 more.
+  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_A0A45`](#fun_a0a45) and 28 more.
 - <a id="apply_faded_palette"></a>**`Apply_Faded_Palette`**: Fades the DAC toward black: writes each flagged entry of the shadow palette (palette_seg) as its colour times (100 - percent) / 100, 128 entries per vertical retrace, and clears all the flags.  
   `void far Apply_Faded_Palette(int percent)`  
   WIZARDS.EXE 0xF878, MAGIC.EXE 0xED54, ITEMMAKE.EXE 0x14BA2  
@@ -1622,7 +1622,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="swap_ints"></a>**`Swap_Ints`**: Swaps the integers *a and *b, as when ordering two corners of a rectangle.  
   `void far Swap_Ints(int *a, int *b)`  
   WIZARDS.EXE 0x102E1, MAGIC.EXE 0xF7BD, ITEMMAKE.EXE 0x1560B  
-  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Draw_Bitmap_Quad`](#draw_bitmap_quad), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_58724`](#fun_58724), [`List_City_Spells`](#list_city_spells), [`Shear_Bitmap_Columns`](#shear_bitmap_columns), [`Zoom_Window_To`](#zoom_window_to).
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Draw_Bitmap_Quad`](#draw_bitmap_quad), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`List_City_Spells`](#list_city_spells), [`Shear_Bitmap_Columns`](#shear_bitmap_columns), [`Zoom_Window_To`](#zoom_window_to).
 - <a id="near_swap"></a>**`Near_Swap`**: Swaps n bytes (at least 1) between a and b in DS, as two neighbouring records of a list.  
   `int far Near_Swap(char *a, char *b, int n)`  
   WIZARDS.EXE 0x10303, MAGIC.EXE 0xF7DF, ITEMMAKE.EXE 0x1562D  
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_5219F`](#fun_5219f), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724) and 57 more.
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_5219F`](#fun_5219f), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -1897,7 +1897,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_2"></a>**`Save_Back_Page_To_Page_2`**: Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_2(void)`  
   WIZARDS.EXE 0x1291A, MAGIC.EXE 0x10E5C, ITEMMAKE.EXE 0x17442  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Research_Spell`](#choose_research_spell), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a), [`FUN_78920`](#fun_78920), [`FUN_7CDC0`](#fun_7cdc0) and 44 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Research_Spell`](#choose_research_spell), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a), [`FUN_78920`](#fun_78920), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_7E9E9`](#fun_7e9e9) and 44 more.
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
@@ -1999,7 +1999,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Load_Picture_Base_Palette(register unsigned picture)`  
   WIZARDS.EXE 0x138DC, MAGIC.EXE 0x11E1E, ITEMMAKE.EXE 0x18404  
   Calls [`Far_Copy`](#far_copy), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Summoning_Screen`](#load_summoning_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen) and 8 more.
+  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Summoning_Screen`](#load_summoning_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen) and 8 more.
 - <a id="draw_picture"></a>**`Draw_Picture`**: draws picture's next frame, unclipped, with its top left corner at screen (x, y) of the draw page, loading its palette first if it carries one, and moves the picture on a frame.  
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
@@ -2337,7 +2337,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_mouse_regions"></a>**`Set_Mouse_Regions`**: Sets the screen's cursor regions: count records at regions (mouse_region_count, cur_mouse_regions), each a shape, a hotspot and a rectangle; region 0 is the default.  
   `void far Set_Mouse_Regions(int count, struct Mouse_Region *regions)`  
   WIZARDS.EXE 0x181FC, MAGIC.EXE 0x1673E, ITEMMAKE.EXE 0x1CD24  
-  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_578B0`](#fun_578b0), [`FUN_585CC`](#fun_585cc) and 44 more.
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_6B110`](#fun_6b110), [`FUN_74699`](#fun_74699) and 44 more.
 - <a id="set_cursor_for_point"></a>**`Set_Cursor_For_Point`**: Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges included), or of region 0.  
   `void far Set_Cursor_For_Point(unsigned x, unsigned y)`  
   WIZARDS.EXE 0x18240, MAGIC.EXE 0x16782, ITEMMAKE.EXE 0x1CD68  
@@ -2581,7 +2581,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
-  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_59350`](#fun_59350), [`FUN_6B110`](#fun_6b110), [`FUN_78920`](#fun_78920), [`FUN_7CDC0`](#fun_7cdc0) and 35 more.
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_59350`](#fun_59350), [`FUN_6B110`](#fun_6b110), [`FUN_78920`](#fun_78920), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_A2144`](#fun_a2144) and 35 more.
 - <a id="show_help_at_pointer"></a>**`Show_Help_At_Pointer`**: Shows the help of the first help region (Set_Help_Regions) under the pointer that has help.  
   `int far Show_Help_At_Pointer(void)`  
   WIZARDS.EXE 0x1A15E, MAGIC.EXE 0x186A0, ITEMMAKE.EXE 0x1EBB5; also in `I1DB90.C`  
@@ -2634,7 +2634,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Get_Hovered_Control(void)`  
   WIZARDS.EXE 0x1BDB9, MAGIC.EXE 0x1A2FB, ITEMMAKE.EXE 0x2080F; also in `I1DB90.C`  
   Calls [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Draw_List_Box`](#draw_list_box), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B73AF`](#fun_b73af), [`FUN_B8101`](#fun_b8101), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry) and 9 more.
+  Called by [`Draw_List_Box`](#draw_list_box), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B73AF`](#fun_b73af), [`FUN_B8101`](#fun_b8101), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Run_Army_List_Screen`](#run_army_list_screen) and 9 more.
 - <a id="wait_for_key"></a>**`Wait_For_Key`**: Waits for a key and returns the game's code for it (Read_Game_Key).  
   `int far Wait_For_Key(void)`  
   WIZARDS.EXE 0x1BF2B, MAGIC.EXE 0x1A46D, ITEMMAKE.EXE 0x20981; also in `I1DB90.C`  
@@ -2737,7 +2737,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_hotkey"></a>**`Add_Hotkey`**: Adds a click area off screen, so that only the key *key picks it.  
   `int far Add_Hotkey(char *key)`  
   WIZARDS.EXE 0x1DF57, MAGIC.EXE 0x1C499, ITEMMAKE.EXE 0x229AD; also in `I1DB90.C`  
-  Called by [`Add_City_Buttons`](#add_city_buttons), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_6B110`](#fun_6b110), [`FUN_9D71C`](#fun_9d71c), [`FUN_EBF00`](#fun_ebf00), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen) and 15 more.
+  Called by [`Add_City_Buttons`](#add_city_buttons), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_9D71C`](#fun_9d71c), [`FUN_EBF00`](#fun_ebf00), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen) and 15 more.
 - <a id="add_set_value_area"></a>**`Add_Set_Value_Area`**: Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address `variable` and makes Get_Mouse_Input return return_value.  
   `int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,`  
   WIZARDS.EXE 0x1E04D, MAGIC.EXE 0x1C58F, ITEMMAKE.EXE 0x22AA3; also in `I1DB90.C`  
@@ -3744,7 +3744,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="add_mana"></a>**`Add_Mana`**: Adds amount (or takes away, when negative) to the player's mana, up to 30000.  
   `void far Add_Mana(int player, int amount)`  
   WIZARDS.EXE 0x404EC  
-  Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`FUN_585CC`](#fun_585cc), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`Run_Alchemy_Panel`](#run_alchemy_panel).
+  Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_Alchemy_Panel`](#run_alchemy_panel).
 - <a id="get_city_spell_help_entry"></a>**`Get_City_Spell_Help_Entry`**: Returns the help entry (a record of HELP.LBX entry 2) for a city spell, a city_spells index; -1 for none.  
   `int far Get_City_Spell_Help_Entry(int city_spell)`  
   WIZARDS.EXE 0x40560  
@@ -4186,7 +4186,7 @@ FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square sel
   `void far Show_Overland_Unit_View(register int unit, int left, int top, int right, int bottom)`  
   WIZARDS.EXE 0x49323  
   Calls [`Load_Battle_Unit`](#load_battle_unit), [`Run_Overland_Unit_View`](#run_overland_unit_view), [`Set_Mouse_Regions`](#set_mouse_regions).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_578B0`](#fun_578b0), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Outpost_Screen`](#run_outpost_screen).
+  Called by [`FUN_42F20`](#fun_42f20), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Run_Outpost_Screen`](#run_outpost_screen).
 
 ## S493B0.C
 
@@ -4845,7 +4845,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Run_Alchemy_Panel(int x, int y)`  
   WIZARDS.EXE 0x56437  
   Calls [`Add_Alchemy_Panel_Controls`](#add_alchemy_panel_controls), [`Add_Gold`](#add_gold), [`Add_Hotkey`](#add_hotkey), [`Add_Mana`](#add_mana), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Get_Input`](#get_input) and 10 more.  
-  Called by [`FUN_578B0`](#fun_578b0), [`Run_Magic_Screen`](#run_magic_screen).
+  Called by [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Run_Magic_Screen`](#run_magic_screen).
 - <a id="draw_alchemy_panel"></a>**`Draw_Alchemy_Panel`**: Draws the alchemy panel: the gold or mana the slider gives (its share of all the wizard has, at most 999), what it turns into, and the bar flowing the conversion's way, one frame further on each call.  
   `void far Draw_Alchemy_Panel(void)`  
   WIZARDS.EXE 0x56668  
@@ -4877,16 +4877,16 @@ The magic screen: the power distribution among mana, research and skill, the oth
 
 ## S578B0.C
 
-- <a id="fun_578b0"></a>**`FUN_578B0`**: int held_item; item_list index, -1 none  
-  `void far FUN_578B0(void)`  
+- <a id="run_hero_items_screen"></a>**`Run_Hero_Items_Screen`**: Runs the hero item screen: moving items among the heroes' slots and the vault (left-click), viewing items and heroes (right-click), destroying the held item, Alchemy, and placing any pending new items.  
+  `void far Run_Hero_Items_Screen(void)`  
   WIZARDS.EXE 0x578B0  
-  Calls [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Input`](#get_input), [`Hero_Items_Add_Controls`](#hero_items_add_controls), [`Hero_Items_Allocate_And_Load`](#hero_items_allocate_and_load) and 17 more.  
+  Calls [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Input`](#get_input), [`Hero_Items_Add_Controls`](#hero_items_add_controls), [`Hero_Items_Allocate_And_Load`](#hero_items_allocate_and_load), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item) and 17 more.  
   Called by [`FUN_06CCF`](#fun_06ccf), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items).
 - <a id="hero_items_redraw"></a>**`Hero_Items_Redraw`**: The hero item screen's redraw routine (Set_Redraw_Routine): draws the screen by Hero_Items_Draw.  
   `void far Hero_Items_Redraw(void)`  
   WIZARDS.EXE 0x57E27  
   Calls [`Hero_Items_Draw`](#hero_items_draw).  
-  Called by [`FUN_578B0`](#fun_578b0), [`FUN_585CC`](#fun_585cc).
+  Called by [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_Hero_Items_Screen`](#run_hero_items_screen).
 - <a id="hero_items_draw"></a>**`Hero_Items_Draw`**: Draws the hero item screen: each hero's portrait, name and item slots, with "Same Location" or "Item Teleport" while an item is held, the vault, gold and mana, the buttons and the held item.  
   `void far Hero_Items_Draw(void)`  
   WIZARDS.EXE 0x57E31  
@@ -4896,45 +4896,45 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Hero_Items_Allocate_And_Load(void)`  
   WIZARDS.EXE 0x58266  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
-  Called by [`FUN_578B0`](#fun_578b0).
+  Called by [`Run_Hero_Items_Screen`](#run_hero_items_screen).
 - <a id="same_location_as_item_source"></a>**`Same_Location_As_Item_Source`**: Returns 1 if moving the held item from source to destination (hero 0-5, 6 the vault, 7 the square it was found on) needs no Item Teleport: the vault, or a hero on the same square.  
   `int far Same_Location_As_Item_Source(int source, int destination)`  
   WIZARDS.EXE 0x5839E  
-  Called by [`FUN_58724`](#fun_58724), [`Hero_Items_Draw`](#hero_items_draw).
+  Called by [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Draw`](#hero_items_draw).
 - <a id="hero_items_draw_held_item"></a>**`Hero_Items_Draw_Held_Item`**: Draws the held item (an item_list index) glowing at (x, y) with its name centred below, clipped to the screen, since at the mouse pointer it may run off its edge.  
   `void far Hero_Items_Draw_Held_Item(int x, int y, int item)`  
   WIZARDS.EXE 0x58567  
   Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Glowing_Item`](#draw_glowing_item), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`FUN_585CC`](#fun_585cc), [`Hero_Items_Draw`](#hero_items_draw).
-- <a id="fun_585cc"></a>**`FUN_585CC`**: Asks whether to destroy the held item for half its value in mana crystals.  
-  `void far FUN_585CC(void)`  
+  Called by [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Hero_Items_Draw`](#hero_items_draw).
+- <a id="hero_items_destroy_held_item"></a>**`Hero_Items_Destroy_Held_Item`**: Asks whether to destroy the held item, shown over the destroy-item area, for half its cost in mana crystals, and if so destroys it (frees its item_list record) and adds the mana.  
+  `void far Hero_Items_Destroy_Held_Item(void)`  
   WIZARDS.EXE 0x585CC  
   Calls [`Add_Mana`](#add_mana), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_String_Copy`](#far_string_copy), [`Hero_Items_Draw_Held_Item`](#hero_items_draw_held_item), [`Hero_Items_Redraw`](#hero_items_redraw), [`Set_Mouse_Regions`](#set_mouse_regions), [`Show_Back_Page`](#show_back_page), [`Show_Confirm_Box`](#show_confirm_box).  
-  Called by [`FUN_578B0`](#fun_578b0).
-- <a id="fun_58724"></a>**`FUN_58724`**: Picks up or drops the held item (held_item) at hero slot's item slot idx (slot 6 is the vault), checking the slot type, drowning and, between heroes, a 20-mana transfer cost.  
-  `void far FUN_58724(int slot, int idx)`  
+  Called by [`Run_Hero_Items_Screen`](#run_hero_items_screen).
+- <a id="hero_items_click_item_slot"></a>**`Hero_Items_Click_Item_Slot`**: A left-click on a slot of hero (0-5; 6 the vault): picks up its item, or puts down or swaps the held one if the slot takes it; never so the hero drowns, and an Item Teleport costs 20 mana crystals.  
+  `void far Hero_Items_Click_Item_Slot(int hero, int slot)`  
   WIZARDS.EXE 0x58724  
   Calls [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Same_Location_As_Item_Source`](#same_location_as_item_source), [`Set_Mouse_Regions`](#set_mouse_regions), [`Show_Alt_Warning`](#show_alt_warning), [`Show_Back_Page`](#show_back_page), [`Show_Confirm_Box`](#show_confirm_box), [`Swap_Ints`](#swap_ints).  
-  Called by [`FUN_578B0`](#fun_578b0).
+  Called by [`Run_Hero_Items_Screen`](#run_hero_items_screen).
 - <a id="hero_items_add_controls"></a>**`Hero_Items_Add_Controls`**: Adds the hero item screen's controls: each hero's portrait and item slots, the vault, the Alchemy ("A") and OK ("O") buttons while no item is held, the destroy-item area, the window and the screen.  
   `void far Hero_Items_Add_Controls(void)`  
   WIZARDS.EXE 0x58B3D  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Hero_Items_Hero_Rect`](#hero_items_hero_rect).  
-  Called by [`FUN_578B0`](#fun_578b0).
+  Called by [`Run_Hero_Items_Screen`](#run_hero_items_screen).
 - <a id="hero_items_place_new_items"></a>**`Hero_Items_Place_New_Items`**: Runs the hero item screen with new items (item_list indexes, at most six: treasure, a gift, a merchant's or a newly made item) queued to be placed one by one among the heroes and the vault.  
   `void far Hero_Items_Place_New_Items(int num_items, int *items)`  
   WIZARDS.EXE 0x58D6D  
-  Calls [`FUN_578B0`](#fun_578b0), [`Set_Mouse_Regions`](#set_mouse_regions).  
+  Calls [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A1D62`](#fun_a1d62), [`FUN_B29D4`](#fun_b29d4).
 - <a id="hero_items_hero_rect"></a>**`Hero_Items_Hero_Rect`**: Gives the 32 by 32 rectangle of one of the hero item screen's six hero portraits, two to a row.  
   `void far Hero_Items_Hero_Rect(int hero, int *x1, int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x58DD2  
-  Called by [`FUN_578B0`](#fun_578b0), [`Hero_Items_Add_Controls`](#hero_items_add_controls), [`Hero_Items_Draw`](#hero_items_draw).
+  Called by [`Hero_Items_Add_Controls`](#hero_items_add_controls), [`Hero_Items_Draw`](#hero_items_draw), [`Run_Hero_Items_Screen`](#run_hero_items_screen).
 - <a id="can_remove_item_without_drowning"></a>**`Can_Remove_Item_Without_Drowning`**: Returns 1 if the item (an item_list index) may be taken from the human player's hero (a hero slot); 0, after warning "This unit will drown...", if that would leave the hero on water with nothing to carry it.  
   `int far Can_Remove_Item_Without_Drowning(int hero, int item)`  
   WIZARDS.EXE 0x58E29  
   Calls [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`List_Owner_Units_At`](#list_owner_units_at), [`Show_Alt_Warning`](#show_alt_warning), [`Square_Is_Sailable`](#square_is_sailable), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`FUN_58724`](#fun_58724).
+  Called by [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot).
 
 ## S59350.C
 
@@ -5126,7 +5126,7 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
   `void far Show_Item_Popup(int item, int x, int y)`  
   WIZARDS.EXE 0x616D0  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Get_Input`](#get_input), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Reset_Picture_Grow`](#reset_picture_grow), [`Save_Back_Page_To_Page_3`](#save_back_page_to_page_3), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page) and 1 more.  
-  Called by [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0).
+  Called by [`FUN_5219F`](#fun_5219f), [`Run_Hero_Items_Screen`](#run_hero_items_screen).
 - <a id="draw_growing_item_popup"></a>**`Draw_Growing_Item_Popup`**: Redraw routine of Show_Item_Popup: draws item_popup_item's popup, advances its glow and draws it at the next step of its growth out of (item_popup_x, item_popup_y).  
   `void far Draw_Growing_Item_Popup(void)`  
   WIZARDS.EXE 0x6179D  
@@ -5141,7 +5141,7 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
   `void far Show_Pending_Item_Popup(void)`  
   WIZARDS.EXE 0x619C5  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Get_Input`](#get_input), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Redraw_Routine`](#set_redraw_routine) and 2 more.  
-  Called by [`FUN_578B0`](#fun_578b0).
+  Called by [`Run_Hero_Items_Screen`](#run_hero_items_screen).
 - <a id="draw_pending_item_popup"></a>**`Draw_Pending_Item_Popup`**: Redraw routine of Show_Pending_Item_Popup: draws the popup of pending_item, the found item waiting to be placed, at (50, 50) and advances its glow.  
   `void far Draw_Pending_Item_Popup(void)`  
   WIZARDS.EXE 0x61A99  
@@ -6232,7 +6232,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Set_Hero_Items_Help(void)`  
   WIZARDS.EXE 0x7B286  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_578B0`](#fun_578b0).
+  Called by [`Run_Hero_Items_Screen`](#run_hero_items_screen).
 - <a id="set_city_list_help"></a>**`Set_City_List_Help`**: Sets the city list's help:the 10 records of "hlpentry" entry 4, into help_regions.  
   `void far Set_City_List_Help(void)`  
   WIZARDS.EXE 0x7B2B9  
@@ -8944,7 +8944,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Show_Confirm_Box(char *question)`  
   WIZARDS.EXE 0xCF300, MAGIC.EXE 0x40790, ITEMMAKE.EXE 0x933B; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Confirm_Box`](#draw_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_5219F`](#fun_5219f), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_8C445`](#fun_8c445), [`FUN_B0748`](#fun_b0748), [`FUN_B1427`](#fun_b1427), [`Run_City_Screen`](#run_city_screen) and 4 more.
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_5219F`](#fun_5219f), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_8C445`](#fun_8c445), [`FUN_B0748`](#fun_b0748), [`FUN_B1427`](#fun_b1427), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_City_Screen`](#run_city_screen) and 4 more.
 - <a id="draw_confirm_box"></a>**`Draw_Confirm_Box`**: Draws Show_Confirm_Box's Yes/No confirmation box on the back page: its frame cut to the height of message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.  
   `void far Draw_Confirm_Box(void)`  
   WIZARDS.EXE 0xCF4F1, MAGIC.EXE 0x40981, ITEMMAKE.EXE 0x952C; also in `M40790.C`  
@@ -8954,7 +8954,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Alt_Warning(char *msg)`  
   WIZARDS.EXE 0xCF622, MAGIC.EXE 0x40AB2, ITEMMAKE.EXE 0x965D; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Battle_Unit_Attack`](#battle_unit_attack), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`FUN_58724`](#fun_58724), [`FUN_B8101`](#fun_b8101), [`Run_Build_Screen`](#run_build_screen), [`Run_Magic_Screen`](#run_magic_screen), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message), [`Warn_Combat_Spell_Not_Castable`](#warn_combat_spell_not_castable).
+  Called by [`Battle_Unit_Attack`](#battle_unit_attack), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`FUN_B8101`](#fun_b8101), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Run_Build_Screen`](#run_build_screen), [`Run_Magic_Screen`](#run_magic_screen), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message), [`Warn_Combat_Spell_Not_Castable`](#warn_combat_spell_not_castable).
 - <a id="show_warning"></a>**`Show_Warning`**: Shows the message in the plain warning box until a key or click.  
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
