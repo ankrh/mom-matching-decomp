@@ -516,7 +516,7 @@ int far FUN_ACA3D(register int a)
                 map_plane = (map_plane + 1) % 2;
                 t = Group_Scouting_Range(a, x, y, map_plane);
                 FUN_7216E(a, x, y, map_plane, t);
-                FUN_4E9B0(x, y, map_plane);
+                Explore_Square(x, y, map_plane);
                 FUN_6DA79();
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);
             } else if (FUN_6D9A2(x, y, other) != 0)
@@ -527,7 +527,7 @@ int far FUN_ACA3D(register int a)
             if (a == 0 || FUN_6D9A2(x, y, other) != 0) {
                 map_plane = (map_plane + 1) % 2;
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);
-                FUN_4E9B0(x, y, map_plane);
+                Explore_Square(x, y, map_plane);
                 screen_transition = 3;
                 Set_Draw_To_Back_Page();
                 FUN_44927();

@@ -110,7 +110,7 @@ int far FUN_4F4F0(void)
         }
         if (input == minimap_control) {
             FUN_071FF();
-            FUN_4E61C(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
+            Get_Minimap_Origin(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
             map_view_target_x = minimap_grid_col + x;
             map_view_target_y = minimap_grid_row + y;
             map_view_x = map_view_target_x;

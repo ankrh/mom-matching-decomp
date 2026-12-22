@@ -10,12 +10,12 @@
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    Find_Node_At: the node on a square of a plane, or -1.
-   FUN_45805: if the first of p1 units in p2 stands on one of the six tower_sites records (and Planar_Seal_In_Effect() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via FUN_4E9B0 for human_player; otherwise moves flagged units to plane p3 and clears their flag.
+   FUN_45805: if the first of p1 units in p2 stands on one of the six tower_sites records (and Planar_Seal_In_Effect() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via Explore_Square for human_player; otherwise moves flagged units to plane p3 and clears their flag.
    FUN_459C4: updates unit plane flags for coordinates matching the six tower_sites records.
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
    FUN_45A86: fills both maps with 15, initializes player flags, and refreshes the display.
    FUN_45B1A: returns without doing anything.
-   FUN_45B1F: calls FUN_4E9B0 for a square around the given coordinates, wrapping horizontally and clipping vertically.
+   FUN_45B1F: calls Explore_Square for a square around the given coordinates, wrapping horizontally and clipping vertically.
    FUN_45BD4: changes planes, handles selected units and planar seal restrictions, and refreshes the map.
    FUN_45E34: checks whether unit p1's stack can travel to plane p2 at its location, returning -1 if it can and -2 if it is blocked (by an enemy city or units there, an own city's rules, or more than 9 units).
  */
@@ -237,8 +237,8 @@ int far FUN_45805(int count, int *units, int plane)
         unit = units[0];
         tower_sites[idx].owner = unit_list[unit].owner;
         if (unit_list[unit].owner == human_player) {
-            FUN_4E9B0(tower_sites[idx].x, tower_sites[idx].y, 0);
-            FUN_4E9B0(tower_sites[idx].x, tower_sites[idx].y, 1);
+            Explore_Square(tower_sites[idx].x, tower_sites[idx].y, 0);
+            Explore_Square(tower_sites[idx].x, tower_sites[idx].y, 1);
         }
     } else {
         for (i = 0; i < count; i++) {
@@ -305,7 +305,7 @@ int far FUN_45B1F(int p1, int p2, int p3, int p4)
     radius = p4;
     if (radius == 0) return 0;
     if (radius == 1) {
-        FUN_4E9B0(p1, p2, p3);
+        Explore_Square(p1, p2, p3);
         return 0;
     }
     radius = radius - 1;
@@ -319,7 +319,7 @@ int far FUN_45B1F(int p1, int p2, int p3, int p4)
             for (i = startx; i < startx + radius; i++) {
                 if (i >= 60) x = i - 60;
                 else x = i;
-                FUN_4E9B0(x, y, p3);
+                Explore_Square(x, y, p3);
             }
         }
     }

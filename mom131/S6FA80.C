@@ -66,7 +66,7 @@ void far FUN_6FA80(void)
         }
         if (ctl == minimap_control) {
             FUN_071FF();
-            FUN_4E61C(&dx, &dy, (map_view_x + 6) % 60, map_view_y + 5, 0x3a, 0x1e);
+            Get_Minimap_Origin(&dx, &dy, (map_view_x + 6) % 60, map_view_y + 5, 0x3a, 0x1e);
             map_view_target_x = minimap_grid_col + dx;
             map_view_target_y = minimap_grid_row + dy;
             map_view_x = map_view_target_x;

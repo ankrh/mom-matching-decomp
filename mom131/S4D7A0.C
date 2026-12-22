@@ -93,7 +93,7 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
             map_view_y = y;
         }
     }
-    FUN_4E61C(&minimap_x, &minimap_y, (x + 6) % 60, y + 5, minimap_width, minimap_height);
+    Get_Minimap_Origin(&minimap_x, &minimap_y, (x + 6) % 60, y + 5, minimap_width, minimap_height);
     FUN_D37D3(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height, 0, 0, 0);
     FUN_D2525(p1, p2, p3, p4, x, y, plane);
     if (moved == 0)

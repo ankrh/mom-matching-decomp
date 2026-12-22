@@ -238,7 +238,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         }
         if (abs(input) == minimap_control) {
             FUN_071FF();
-            FUN_4E61C(&sx, &sy, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
+            Get_Minimap_Origin(&sx, &sy, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
             map_view_target_x = minimap_grid_col + sx;
             map_view_target_y = minimap_grid_row + sy;
             Clamp_Map_View_Target();
