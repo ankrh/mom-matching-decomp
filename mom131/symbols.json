@@ -1682,7 +1682,7 @@
   "List_Castable_Combat_Spells": {"WIZARDS.EXE": "0xBC1C9"},
   "Update_All_City_Economies": {"WIZARDS.EXE": "0xBC4A0"},
   "Clear_End_Of_Turn_Summary": {"WIZARDS.EXE": "0xBC4B9", "MAGIC.EXE": "0x48369"},
-  "FUN_BC4F0": {"WIZARDS.EXE": "0xBC4F0"},
+  "Advance_City_Production": {"WIZARDS.EXE": "0xBC4F0"},
   "Collect_Gold_Income": {"WIZARDS.EXE": "0xBCA91"},
   "Collect_Mana_Research_Skill": {"WIZARDS.EXE": "0xBCD27"},
   "Pay_Upkeep": {"WIZARDS.EXE": "0xBCE47"},

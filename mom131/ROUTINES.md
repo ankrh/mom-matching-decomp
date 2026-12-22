@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2012 of 2221 routines are named, 2191 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2013 of 2221 routines are named, 2191 described.
 
 ## Files
 
@@ -132,7 +132,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB6960.C`](#sb6960c): 13 routines, 9 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 9 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 6 named
-- [`SBC4A0.C`](#sbc4a0c): 28 routines, 21 named
+- [`SBC4A0.C`](#sbc4a0c): 28 routines, 22 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 33 named
 - [`SC4570.C`](#sc4570c): 19 routines, 19 named
@@ -543,7 +543,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="far_string_copy"></a>**`Far_String_Copy`**: Copies a NUL-terminated string, the NUL included, between two far pointers: mostly a city, building, spell, item or hero name between a far table and a buffer in DS.  
   `void far Far_String_Copy(char far *dst, char far *src)`  
   WIZARDS.EXE 0x8211, MAGIC.EXE 0x76ED, ITEMMAKE.EXE 0xD683  
-  Called by [`Add_Hero`](#add_hero), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Apply_Spell_Binding`](#apply_spell_binding), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Cities_Screen`](#draw_cities_screen) and 67 more.
+  Called by [`Add_Hero`](#add_hero), [`Advance_City_Production`](#advance_city_production), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Apply_Spell_Binding`](#apply_spell_binding), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Debug_List_Known_Spells`](#debug_list_known_spells) and 67 more.
 
 ## S08240.C
 
@@ -601,7 +601,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)`  
   WIZARDS.EXE 0x8C3F, MAGIC.EXE 0x811B, ITEMMAKE.EXE 0xE00A; also in `I0D6B0.C`  
   Calls [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`Add_Hero`](#add_hero), [`Add_Premade_Item`](#add_premade_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Add_Unit`](#add_unit), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Battle_Unit_Attack`](#battle_unit_attack), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Build_Random_Item`](#build_random_item), [`Choose_Random_Premade_Item`](#choose_random_premade_item) and 79 more.
+  Called by [`Add_Hero`](#add_hero), [`Add_Premade_Item`](#add_premade_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Battle_Unit_Attack`](#battle_unit_attack), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Build_Random_Item`](#build_random_item) and 79 more.
 - <a id="open_lbx_entry"></a>**`Open_LBX_Entry`**: Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when second_header is set and g_7392 is not 2), gives an entry's file offset and size, and returns the file handle.  
   `int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)`  
   WIZARDS.EXE 0x8F6E, MAGIC.EXE 0x844A, ITEMMAKE.EXE 0xE2F1; also in `I0D6B0.C`  
@@ -3943,7 +3943,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_city_garrison"></a>**`List_City_Garrison`**: Lists in units[] the unit_list indices of the garrison of city_list[city], its owner's units on its square (at most 9), and stores their number in *count.  
   `void far List_City_Garrison(int city, int *count, int *units)`  
   WIZARDS.EXE 0x4533A  
-  Called by [`Apply_Earthquake`](#apply_earthquake), [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5B593`](#fun_5b593), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`FUN_A48A2`](#fun_a48a2), [`FUN_A6061`](#fun_a6061), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_ABD91`](#fun_abd91) and 7 more.
+  Called by [`Advance_City_Production`](#advance_city_production), [`Apply_Earthquake`](#apply_earthquake), [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5B593`](#fun_5b593), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`FUN_A48A2`](#fun_a48a2), [`FUN_A6061`](#fun_a6061), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d) and 7 more.
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
@@ -4006,7 +4006,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `int far Explore_Scouting_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x45B1F  
   Calls [`Explore_Square`](#explore_square).  
-  Called by [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Change_Planes`](#change_planes), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
+  Called by [`Advance_City_Production`](#advance_city_production), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Change_Planes`](#change_planes), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_B29D4`](#fun_b29d4), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
 - <a id="change_planes"></a>**`Change_Planes`**: The Plane button: turns the map view to the other plane, *plane, taking player's selected units along if they can change planes; the view stays if they cannot cross at their square, or if Planar Seal is in effect and they could cross or stand on a Tower.  
   `void far Change_Planes(int player, int *view_x, int *view_y, int *plane)`  
   WIZARDS.EXE 0x45BD4  
@@ -7125,7 +7125,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Make_Room_In_Group(int unit)`  
   WIZARDS.EXE 0x979A2  
   Calls [`List_Square_Units`](#list_square_units), [`Move_Unit_Nearby_Or_Disband`](#move_unit_nearby_or_disband), [`Remove_Unit`](#remove_unit), [`Unit_Gold_Upkeep`](#unit_gold_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_A2144`](#fun_a2144), [`FUN_A2A35`](#fun_a2a35), [`FUN_A8518`](#fun_a8518), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`FUN_BE267`](#fun_be267).
+  Called by [`Advance_City_Production`](#advance_city_production), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A2144`](#fun_a2144), [`FUN_A2A35`](#fun_a2a35), [`FUN_A8518`](#fun_a8518), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_B29D4`](#fun_b29d4), [`FUN_BE267`](#fun_be267).
 
 ## S97B30.C
 
@@ -7133,7 +7133,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)`  
   WIZARDS.EXE 0x97B30  
   Calls [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Calc_Unit_Level`](#calc_unit_level), [`City_Weapon_Quality`](#city_weapon_quality), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Remove_City`](#remove_city), [`Show_Warning`](#show_warning).  
-  Called by [`Add_Hero`](#add_hero), [`Create_Lair_Guards`](#create_lair_guards), [`FUN_81DBE`](#fun_81dbe), [`FUN_A27A1`](#fun_a27a1), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`FUN_BE267`](#fun_be267), [`FUN_F3092`](#fun_f3092), [`FUN_F34EA`](#fun_f34ea), [`Use_Summon_Demons`](#use_summon_demons).
+  Called by [`Add_Hero`](#add_hero), [`Advance_City_Production`](#advance_city_production), [`Create_Lair_Guards`](#create_lair_guards), [`FUN_81DBE`](#fun_81dbe), [`FUN_A27A1`](#fun_a27a1), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4), [`FUN_BE267`](#fun_be267), [`FUN_F3092`](#fun_f3092), [`FUN_F34EA`](#fun_f34ea), [`Use_Summon_Demons`](#use_summon_demons).
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
@@ -8309,8 +8309,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Clear_End_Of_Turn_Summary(void)`  
   WIZARDS.EXE 0xBC4B9, MAGIC.EXE 0x48369; also in `M45880.C`  
   Called by [`FUN_957C0`](#fun_957c0), [`Init_New_Game`](#init_new_game).
-- <a id="fun_bc4f0"></a>**`FUN_BC4F0`**: Adds a city_list record's f_5D to its progress f_5E and, once that reaches the City_Production_Cost threshold, completes its task f_1C (below 100) or item f_1C - 100.  
-  `void far FUN_BC4F0(int unit)`  
+- <a id="advance_city_production"></a>**`Advance_City_Production`**: Adds a city's production for the turn to what it is producing and, once that reaches its cost, finishes the building or unit and sets the next (-4: the computer or Grand Vizier chooses).  
+  `void far Advance_City_Production(int city)`  
   WIZARDS.EXE 0xBC4F0  
   Calls [`Add_Unit`](#add_unit), [`City_Production_Cost`](#city_production_cost), [`Explore_Scouting_Range`](#explore_scouting_range), [`Far_String_Copy`](#far_string_copy), [`Grand_Vizier_Choose_Production`](#grand_vizier_choose_production), [`List_City_Garrison`](#list_city_garrison), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group), [`Show_Warning`](#show_warning).  
   Called by [`FUN_BD98D`](#fun_bd98d).
@@ -8372,10 +8372,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Mana_Upkeep_Shortfall(void)`  
   WIZARDS.EXE 0xBD94A  
   Calls [`Compute_Wizards_Power`](#compute_wizards_power), [`Total_Mana_Upkeep`](#total_mana_upkeep).
-- <a id="fun_bd98d"></a>**`FUN_BD98D`**: Grows each city_list record's f_18 by City_Population_Growth, raising or lowering its size f_14 (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.  
+- <a id="fun_bd98d"></a>**`FUN_BD98D`**: Grows each city_list record's f_18 by City_Population_Growth, raising or lowering its size f_14 (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0, and runs Advance_City_Production and the f_44/f_53/f_54/f_59/f_5C calls.  
   `void far FUN_BD98D(void)`  
   WIZARDS.EXE 0xBD98D  
-  Calls [`Apply_Consecration`](#apply_consecration), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_ABD91`](#fun_abd91), [`FUN_BC4F0`](#fun_bc4f0), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die), [`Stream_Of_Life_Heal_Garrison`](#stream_of_life_heal_garrison) and 1 more.  
+  Calls [`Advance_City_Production`](#advance_city_production), [`Apply_Consecration`](#apply_consecration), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_ABD91`](#fun_abd91), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die), [`Stream_Of_Life_Heal_Garrison`](#stream_of_life_heal_garrison) and 1 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="hero_caster_skill_bonus"></a>**`Hero_Caster_Skill_Bonus`**: Returns the casting skill the player's heroes add this turn: half the Caster mana of each hero standing at the player's fortress.  
   `int far Hero_Caster_Skill_Bonus(int player)`  
@@ -8522,7 +8522,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Production_Cost(int city)`  
   WIZARDS.EXE 0xC1257  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Square_Unit_Cost_Reduction`](#square_unit_cost_reduction).  
-  Called by [`City_Production_Left`](#city_production_left), [`Draw_Production_Progress`](#draw_production_progress), [`Draw_Unit_View`](#draw_unit_view), [`FUN_BC4F0`](#fun_bc4f0).
+  Called by [`Advance_City_Production`](#advance_city_production), [`City_Production_Left`](#city_production_left), [`Draw_Production_Progress`](#draw_production_progress), [`Draw_Unit_View`](#draw_unit_view).
 - <a id="find_fortress_unit_square"></a>**`Find_Fortress_Unit_Square`**: Finds where a new unit of unit_type can appear at the player's fortress: returns 1 with the fortress city's square if it holds under 9 units, else 0, having stored the last square around it with room (and land, unless the type flies, swims or sails), if any.  
   `int far Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xC143B  
@@ -8959,7 +8959,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Add_Unit`](#add_unit), [`Change_Planes`](#change_planes), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_5B320`](#fun_5b320), [`FUN_7DAF0`](#fun_7daf0), [`FUN_8C445`](#fun_8c445), [`FUN_A0A45`](#fun_a0a45), [`FUN_A4EEE`](#fun_a4eee) and 23 more.
+  Called by [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Change_Planes`](#change_planes), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_5B320`](#fun_5b320), [`FUN_7DAF0`](#fun_7daf0), [`FUN_8C445`](#fun_8c445), [`FUN_A0A45`](#fun_a0a45) and 23 more.
 - <a id="show_warning_box"></a>**`Show_Warning_Box`**: Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centred on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.  
   `void far Show_Warning_Box(char *msg)`  
   WIZARDS.EXE 0xCF64A, MAGIC.EXE 0x40ADA, ITEMMAKE.EXE 0x9685; also in `M40790.C`  
@@ -9687,7 +9687,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Grand_Vizier_Choose_Production(int city)`  
   WIZARDS.EXE 0xE4ACD  
   Calls [`Count_Units_At`](#count_units_at), [`List_Build_Choices`](#list_build_choices), [`Pick_By_Weight`](#pick_by_weight), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_957C0`](#fun_957c0), [`FUN_BC4F0`](#fun_bc4f0).
+  Called by [`Advance_City_Production`](#advance_city_production), [`FUN_957C0`](#fun_957c0).
 
 ## SE51D0.C
 

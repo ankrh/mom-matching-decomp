@@ -311,7 +311,7 @@
     "SB8A10.C": ["Load_Mastery_Loss_Screen", "Draw_Spell_Of_Mastery_Loss_Frame", "FUN_B8F98", "Draw_Mastery_Started_Frame", "Show_Mastery_Started_Screen", "Load_Spell_Of_Mastery_Screen",
       "Draw_Spell_Of_Mastery_Frame", "FUN_B94AC", "Load_Raise_Undead_Pictures", "Draw_Raise_Undead_Frame", "Show_Raise_Undead_Screen"],
     "SB9B60.C": ["AI_Choose_Combat_Spell", "AI_Score_Combat_Spell", "Battle_Unit_Rating", "Calculate_Realm_Threats", "Calculate_Realm_Strength", "List_Castable_Combat_Spells"],
-    "SBC4A0.C": ["Update_All_City_Economies", "Clear_End_Of_Turn_Summary", "FUN_BC4F0", "Collect_Gold_Income", "Collect_Mana_Research_Skill", "Pay_Upkeep",
+    "SBC4A0.C": ["Update_All_City_Economies", "Clear_End_Of_Turn_Summary", "Advance_City_Production", "Collect_Gold_Income", "Collect_Mana_Research_Skill", "Pay_Upkeep",
       "Disband_Units_For_Food", "Disband_Units_For_Gold", "Dissipate_For_Mana_Upkeep", "Dissipate_Fantastic_Units", "Dissipate_City_Spells", "Dissipate_Enchantments", "Dissipate_Unit_Spells",
       "Gold_Upkeep_Shortfall", "Mana_Upkeep_Shortfall", "FUN_BD98D", "Hero_Caster_Skill_Bonus", "Advance_Spell_Casting", "FUN_BE267", "FUN_BE657",
       "FUN_BE765", "Heal_Unit", "Heal_All_Units", "FUN_BEE1F", "FUN_BF11F", "Volcanoes_To_Mountains", "Disband_Cheap_Units",

@@ -31,90 +31,96 @@ void far Clear_End_Of_Turn_Summary(void)
 }
 
 /*
- * Adds a city_list record's f_5D to its progress f_5E and, once that reaches the City_Production_Cost
- * threshold, completes its task f_1C (below 100) or item f_1C - 100.
+ * Adds a city's production for the turn to what it is producing and, once that reaches its cost,
+ * finishes the building or unit and sets the next (-4: the computer or Grand Vizier chooses).
  */
-void far FUN_BC4F0(int unit)
+void far Advance_City_Production(int city)
 {
-    int a[9];
-    char name[20];
-    int b;
-    int limit;
+    int garrison[9];
+    char city_name[20];
+    int garrison_count;
+    int cost;
 
-    limit = City_Production_Cost(unit);
-    if (city_list[unit].population > 0) {
-        if (city_list[unit].producing < 100) {
-            if (city_list[unit].producing < 3) {
-                if (city_list[unit].owner != 0) {
-                    city_list[unit].producing = -4;
-                }
-            } else {
-                city_list[unit].production_accumulated = city_list[unit].production_accumulated + (city_list[unit].owner == 5 ?
-                    city_list[unit].production / 2 : city_list[unit].production);
-                if (city_list[unit].production_accumulated >= limit) {
-                    if (city_list[unit].buildings[city_list[unit].producing] < 0) {
-                        city_list[unit].buildings[city_list[unit].producing] = 1;
-                        if (building_data[city_list[unit].producing].replaces != -1) {
-                            city_list[unit].buildings[building_data[city_list[unit].producing].replaces] = 0;
-                        }
-                    } else {
-                        city_list[unit].buildings[city_list[unit].producing] =
-                            city_list[unit].buildings[city_list[unit].producing] + 1;
-                    }
-                    if (city_list[unit].producing == 18 && city_list[unit].owner == 0) {
-                        Explore_Scouting_Range(city_list[unit].x, city_list[unit].y,
-                                  city_list[unit].plane, 6);
-                    }
-                    city_list[unit].num_buildings++;
-                    city_list[unit].production_accumulated = 0;
-                    if (city_list[unit].owner == 0) {
-                        if (num_production_reports < 20) {
-                            production_reports[num_production_reports].city = unit;
-                            production_reports[num_production_reports].producing = city_list[unit].producing;
-                            num_production_reports++;
-                        }
-                        if (grand_vizier == 1) {
-                            city_list[unit].producing = -4;
-                        } else {
-                            city_list[unit].producing = 2;
-                        }
-                    } else {
-                        city_list[unit].producing = -4;
-                    }
-                }
+    cost = City_Production_Cost(city);
+    if (city_list[city].population <= 0) {
+        return;
+    }
+    if (city_list[city].producing < 100) {
+        if (city_list[city].producing < 3) {
+            /* Trade Goods and Housing (or nothing) never finish; a computer wizard chooses again */
+            if (city_list[city].owner != 0) {
+                city_list[city].producing = -4;
             }
         } else {
-            city_list[unit].production_accumulated = city_list[unit].production_accumulated + city_list[unit].production;
-            if (city_list[unit].production_accumulated >= limit) {
-                if (unit_count + 1 < 1000) {
-                    Add_Unit(city_list[unit].producing - 100, city_list[unit].owner,
-                              city_list[unit].x, city_list[unit].y,
-                              city_list[unit].plane, unit);
-                    Make_Room_In_Group(unit_count - 1);
-                    List_City_Garrison(unit, &b, a);
-                    if (city_list[unit].owner != 0 || grand_vizier == 1) {
-                        city_list[unit].producing = -4;
-                    }
-                } else if (city_list[unit].owner == 0) {
-                    Load_LBX_Records_To_Buffer(unit_limit_message_lbx, 0, message_buffer, 0x42, 1, 0x96);
-                    Far_String_Copy(name, 0, &city_list[unit]);
-                    strcat(message_buffer, name);
-                    strcat(message_buffer, must_disband_units_text);
-                    Show_Warning(message_buffer);
-                    if (city_list[unit].owner == 0 && grand_vizier == 0) {
-                        city_list[unit].producing = 1;
-                    } else {
-                        city_list[unit].producing = -4;
+            /* the neutral player (5) builds buildings at half speed */
+            city_list[city].production_accumulated = city_list[city].production_accumulated +
+                (city_list[city].owner == 5 ? city_list[city].production / 2 : city_list[city].production);
+            if (city_list[city].production_accumulated >= cost) {
+                if (city_list[city].buildings[city_list[city].producing] < 0) {
+                    city_list[city].buildings[city_list[city].producing] = 1;
+                    if (building_data[city_list[city].producing].replaces != -1) {
+                        city_list[city].buildings[building_data[city_list[city].producing].replaces] = 0;
                     }
                 } else {
-                    city_list[unit].producing = -4;
+                    /* written out, not ++, as the original compiles */
+                    city_list[city].buildings[city_list[city].producing] =
+                        city_list[city].buildings[city_list[city].producing] + 1;
                 }
-                city_list[unit].production_accumulated = 0;
+                if (city_list[city].producing == 18 && city_list[city].owner == 0) {  /* Oracle */
+                    Explore_Scouting_Range(city_list[city].x, city_list[city].y, city_list[city].plane, 6);
+                }
+                city_list[city].num_buildings++;
+                city_list[city].production_accumulated = 0;
+                if (city_list[city].owner == 0) {
+                    if (num_production_reports < 20) {
+                        production_reports[num_production_reports].city = city;
+                        production_reports[num_production_reports].producing = city_list[city].producing;
+                        num_production_reports++;
+                    }
+                    if (grand_vizier == 1) {
+                        city_list[city].producing = -4;
+                    } else {
+                        city_list[city].producing = 2;  /* Housing */
+                    }
+                } else {
+                    city_list[city].producing = -4;
+                }
             }
         }
-        if (city_list[unit].owner == 0 && grand_vizier == 1 && city_list[unit].producing == -4) {
-            Grand_Vizier_Choose_Production(unit);
+    } else {
+        /* written out, not +=, as the original compiles (so too above) */
+        city_list[city].production_accumulated = city_list[city].production_accumulated + city_list[city].production;
+        if (city_list[city].production_accumulated >= cost) {
+            if (unit_count + 1 < 1000) {
+                /* BUG: Add_Unit refuses a unit past 950 units for a computer wizard and past 980 for
+                   anyone, but the city's production is spent all the same: the unit is lost without
+                   the warning below, and Make_Room_In_Group works on the last unit already there. */
+                Add_Unit(city_list[city].producing - 100, city_list[city].owner,
+                         city_list[city].x, city_list[city].y, city_list[city].plane, city);
+                Make_Room_In_Group(unit_count - 1);
+                List_City_Garrison(city, &garrison_count, garrison);
+                if (city_list[city].owner != 0 || grand_vizier == 1) {
+                    city_list[city].producing = -4;
+                }
+            } else if (city_list[city].owner == 0) {
+                Load_LBX_Records_To_Buffer(unit_limit_message_lbx, 0, message_buffer, 0x42, 1, 0x96);
+                Far_String_Copy(city_name, 0, &city_list[city]);
+                strcat(message_buffer, city_name);
+                strcat(message_buffer, must_disband_units_text);
+                Show_Warning(message_buffer);
+                if (city_list[city].owner == 0 && grand_vizier == 0) {
+                    city_list[city].producing = 1;  /* Trade Goods */
+                } else {
+                    city_list[city].producing = -4;
+                }
+            } else {
+                city_list[city].producing = -4;
+            }
+            city_list[city].production_accumulated = 0;
         }
+    }
+    if (city_list[city].owner == 0 && grand_vizier == 1 && city_list[city].producing == -4) {
+        Grand_Vizier_Choose_Production(city);
     }
 }
 
@@ -566,7 +572,7 @@ int far Mana_Upkeep_Shortfall(void)
 /*
  * Grows each city_list record's f_18 by City_Population_Growth, raising or lowering its size f_14 (and f_13,
  * f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0,
- * and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
+ * and runs Advance_City_Production and the f_44/f_53/f_54/f_59/f_5C calls.
  */
 void far FUN_BD98D(void)
 {
@@ -640,7 +646,7 @@ void far FUN_BD98D(void)
                     num_city_deaths++;
                 }
             }
-            FUN_BC4F0(i);
+            Advance_City_Production(i);
         }
         if ((signed char)city_list[i].city_spells[0x59 - 0x43] > 0) {
             Apply_Consecration(i);

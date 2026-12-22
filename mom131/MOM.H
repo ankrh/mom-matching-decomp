@@ -1858,7 +1858,7 @@ void far Init_Random_Events(void);
 void far Init_Hero_Stats(void);
 void far Clear_End_Of_Turn_Summary(void);
 void far Update_All_City_Economies(void);
-void far FUN_BC4F0(int);
+void far Advance_City_Production(int);
 void far Collect_Gold_Income(void);
 void far Collect_Mana_Research_Skill(void);
 void far Pay_Upkeep(void);
