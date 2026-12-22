@@ -91,7 +91,7 @@ int far FUN_63790(void)
         case 0:
         case 1:
         case 2:
-            key = FUN_1DCC9(0, 0, 319, 199, "", -1);
+            key = Add_Click_Area(0, 0, 319, 199, "", -1);
             break;
         }
         if (done == 0) {
@@ -373,7 +373,7 @@ void far FUN_6423A(int msg, int result)
     FUN_682D9(cur_message, diplomacy_wizard);
     done = 0;
     FUN_1E9D3();
-    handle = FUN_1DCC9(0, 0, 319, 199, "", -1);
+    handle = Add_Click_Area(0, 0, 319, 199, "", -1);
     while (done == 0) {
         Mark_Time();
         if (FUN_1FC38()) done = 1;

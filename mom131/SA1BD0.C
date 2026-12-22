@@ -62,7 +62,7 @@ void far FUN_A1D62(void)
     int reject, buy, x, y;
     register int done, input;
     FUN_4AB89();
-    FUN_1D9DE(1, 1);
+    Set_Pressed_Text_Offset(1, 1);
     FUN_A1BD0();
     x = 5;
     y = 15;
@@ -177,7 +177,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_3A64E();
     FUN_A1EB4(unit);
     FUN_224B9(FUN_A1F6E, 2);
-    FUN_1D9DE(1, 1);
+    Set_Pressed_Text_Offset(1, 1);
     screen_transition = 0;
     x = 0x19;
     y = 0x11;
@@ -216,7 +216,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     Apply_Palette();
     FUN_11964();
     FUN_08C3F("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
-    FUN_1A130(help_regions, 0x17);
+    Set_Help_Regions(help_regions, 0x17);
     done = 0;
     FUN_1FC82(2);
     while (!done) {
@@ -266,7 +266,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_3A631();
     FUN_B16B3();
     FUN_4AB94();
-    FUN_1A147();
+    Clear_Help_Regions();
     return result;
 }
 
@@ -309,7 +309,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     mercenary_unit_type = unit;
     num_mercenaries = p2;
     hire_price = p4;
-    FUN_1D9DE(1, 1);
+    Set_Pressed_Text_Offset(1, 1);
     FUN_97B30(mercenary_unit_type, 0, wizard_fortresses->x, wizard_fortresses->y, wizard_fortresses->plane, -1);
     unit_list[unit_count - 1].level = p3;
     unit_list[unit_count - 1].experience = level_experience[p3];
@@ -332,7 +332,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     done = 0;
     FUN_1FC82(2);
     FUN_08C3F("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
-    FUN_1A130(help_regions, 0x17);
+    Set_Help_Regions(help_regions, 0x17);
     while (!done) {
         FUN_541D9(unit_abilities, num_abilities, 0);
         input = FUN_1FC38();
@@ -361,7 +361,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_07CF0(screen_space);
     ((void (far *)(int))Near_Allocate_Undo)(screen_space);
     FUN_4AB94();
-    FUN_1A147();
+    Clear_Help_Regions();
     return result;
 }
 

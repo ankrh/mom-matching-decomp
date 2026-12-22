@@ -93,18 +93,18 @@ void far FUN_B0748(void)
     FUN_0C62F(0);
     FUN_0C54E(0, 3, 0, 0);
     FUN_1E9D3();
-    FUN_1A130(help_regions, 15);
+    Set_Help_Regions(help_regions, 15);
     x0 = 16;
     y0 = 12;
     for (i = 0; i < 6; i++)
-        fields[i] = FUN_1DCC9(x0 + 0x10, y0 + i * 0x16 + 0x11, x0 + 0x89, y0 + i * 0x16 + 0x22,
+        fields[i] = Add_Click_Area(x0 + 0x10, y0 + i * 0x16 + 0x11, x0 + 0x89, y0 + i * 0x16 + 0x22,
                               "", -1);
     for (i = 0; i < 6; i++)
-        fields[i + 6] = FUN_1DCC9(x0 + 0x94, y0 + i * 0x16 + 0x11, x0 + 0x10C,
+        fields[i + 6] = Add_Click_Area(x0 + 0x94, y0 + i * 0x16 + 0x11, x0 + 0x10C,
                                   y0 + i * 0x16 + 0x22, "", -1);
-    btn_ok = FUN_1DCC9(x0 + 0x9F, y0 + 0x9A, x0 + 0xB1, y0 + 0xB7, (char *)-1, -1);
-    btn_next = FUN_1DCC9(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, "F", -1);
-    btn_prev = FUN_1DCC9(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, "B", -1);
+    btn_ok = Add_Click_Area(x0 + 0x9F, y0 + 0x9A, x0 + 0xB1, y0 + 0xB7, (char *)-1, -1);
+    btn_next = Add_Click_Area(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, "F", -1);
+    btn_prev = Add_Click_Area(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, "B", -1);
     done = 0;
     while (done == 0) {
         input = FUN_1FC38();
@@ -222,14 +222,14 @@ void far FUN_B0748(void)
             x0 = 16;
             y0 = 12;
             for (i = 0; i < 6; i++)
-                fields[i] = FUN_1DCC9(x0 + 0x10, y0 + i * 0x16 + 0x11, x0 + 0x89,
+                fields[i] = Add_Click_Area(x0 + 0x10, y0 + i * 0x16 + 0x11, x0 + 0x89,
                                       y0 + i * 0x16 + 0x22, "", -1);
             for (i = 0; i < 6; i++)
-                fields[i + 6] = FUN_1DCC9(x0 + 0x94, y0 + i * 0x16 + 0x11, x0 + 0x10C,
+                fields[i + 6] = Add_Click_Area(x0 + 0x94, y0 + i * 0x16 + 0x11, x0 + 0x10C,
                                           y0 + i * 0x16 + 0x22, "", -1);
-            btn_ok = FUN_1DCC9(x0 + 0x9F, y0 + 0x9A, x0 + 0xB1, y0 + 0xB7, "\033", -1);
-            btn_next = FUN_1DCC9(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, "F", -1);
-            btn_prev = FUN_1DCC9(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, "B", -1);
+            btn_ok = Add_Click_Area(x0 + 0x9F, y0 + 0x9A, x0 + 0xB1, y0 + 0xB7, "\033", -1);
+            btn_next = Add_Click_Area(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, "F", -1);
+            btn_prev = Add_Click_Area(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, "B", -1);
             Set_Draw_To_Back_Page();
             FUN_B072F();
             FUN_06DC3();
@@ -240,7 +240,7 @@ void far FUN_B0748(void)
     casting_spell_book_page = cur_spell_book_page;
     FUN_1E9D3();
     FUN_4AB94();
-    FUN_1A147();
+    Clear_Help_Regions();
     if (cast == 1)
         FUN_B0F84(0, spell, slot);
     else

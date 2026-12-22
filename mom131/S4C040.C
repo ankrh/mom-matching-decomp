@@ -73,7 +73,7 @@ void far FUN_4C040(void)
     FUN_0F3DE(0, 0xF3);
     FUN_0F3BB(0, 0xFF);
     FUN_0F31B(0, 1);
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B253();
     army_list_selected = 0;
     done = 0;
@@ -83,13 +83,13 @@ void far FUN_4C040(void)
         FUN_4CDFE();
         info = FUN_1DB79(0x111, 0xA3, "", army_list_info_button_picture, "I", -1);
         ok = FUN_1DB79(0x111, 0xB6, "", army_list_ok_button_picture, "O", -1);
-        esc = FUN_1DF57("\033");
+        esc = Add_Hotkey("\033");
         if (first_shown_row == 0) {
             upKey = -1000;
             upR = -1000;
             upL = -1000;
         } else {
-            upKey = FUN_1DF57("U");
+            upKey = Add_Hotkey("U");
             upR = FUN_1DB79(0xFA, 0x1A, "", army_list_up_arrow_picture, "", -1);
             upL = FUN_1DB79(0x3C, 0x1A, "", army_list_up_arrow_picture, "", -1);
         }
@@ -98,7 +98,7 @@ void far FUN_4C040(void)
             downR = -1000;
             downL = -1000;
         } else {
-            downKey = FUN_1DF57("D");
+            downKey = Add_Hotkey("D");
             downR = FUN_1DB79(0xFA, 0x8B, "", army_list_down_arrow_picture, "", -1);
             downL = FUN_1DB79(0x3C, 0x8B, "", army_list_down_arrow_picture, "", -1);
         }
@@ -153,7 +153,7 @@ void far FUN_4C040(void)
         }
         for (i = 0; i < num_army_unit_controls; i++) {
             if (-army_unit_controls[i] == input) {
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_4CFC9(i, &x1, &y1, &x2, &y2);
                 FUN_49323(army_list_units[i], x1, y1, x2, y2);
                 FUN_224B9(FUN_4C732, 1);
@@ -165,7 +165,7 @@ void far FUN_4C040(void)
                 army_gold_upkeep = FUN_9632E(human_player);
                 army_mana_upkeep = FUN_966A2(human_player);
                 army_food_upkeep = FUN_96380(human_player);
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B253();
                 redraw = 1;
                 FUN_4D327();
@@ -199,7 +199,7 @@ void far FUN_4C040(void)
         }
         for (i = 0; i < num_army_hero_controls; i++) {
             if (-army_hero_controls[i] == input) {
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_4D5D0(i, &x1, &y1, &x2, &y2);
                 FUN_49323(army_hero_units[i], x1, y1, x2, y2);
                 FUN_224B9(FUN_4C732, 1);
@@ -210,7 +210,7 @@ void far FUN_4C040(void)
                 army_gold_upkeep = FUN_9632E(human_player);
                 army_mana_upkeep = FUN_966A2(human_player);
                 army_food_upkeep = FUN_96380(human_player);
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B253();
                 FUN_4D327();
                 redraw = 1;
@@ -228,7 +228,7 @@ void far FUN_4C040(void)
     FUN_0F3BB(0, 0xDF);
     FUN_0F280();
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     Reset_Window();
     FUN_1E9D3();
 }
@@ -378,7 +378,7 @@ void far FUN_4CDFE(void)
             y1 = army_grid_top + i * 22 + 1;
             x2 = x1 + 18;
             y2 = y1 + 15;
-            army_unit_controls[num_army_unit_controls] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+            army_unit_controls[num_army_unit_controls] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             num_army_unit_controls++;
         }
     }
@@ -388,7 +388,7 @@ void far FUN_4CDFE(void)
         y1 = army_grid_top + i * 22 + 1;
         x2 = x1 + 0xA2;
         y2 = y1 + 15;
-        army_row_controls[num_army_row_controls] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+        army_row_controls[num_army_row_controls] = Add_Click_Area(x1, y1, x2, y2, "", -1);
         num_army_row_controls++;
     }
     num_army_hero_controls = 6;
@@ -396,7 +396,7 @@ void far FUN_4CDFE(void)
         slot = wizard_records[human_player].heroes[i].unit_idx;
         if (slot > -1 && unit_list[slot].owner != -1) {
             FUN_4D5D0(i, &x1, &y1, &x2, &y2);
-            army_hero_controls[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+            army_hero_controls[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             army_hero_units[i] = wizard_records[human_player].heroes[i].unit_idx;
         } else {
             army_hero_controls[i] = -1000;

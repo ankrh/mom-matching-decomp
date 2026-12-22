@@ -2,7 +2,7 @@
  * FUN_42F20: the overland map's input loop: until done, re-creates the controls and hotkeys and
  *   handles the key or control FUN_1FC38 returns (screens, stack moves, map scrolling, turn end).
  * FUN_44287: sets its controls and group_unit_controls[0..8] to -1000, re-creates them via FUN_448C7 (or
- *   next_turn_control via FUN_1DCC9 if all_units_moved is 1), FUN_1E187 at map_view_x/map_view_y == map_view_target_x/map_view_target_y,
+ *   next_turn_control via Add_Click_Area if all_units_moved is 1), FUN_1E187 at map_view_x/map_view_y == map_view_target_x/map_view_target_y,
  *   FUN_446DA and FUN_443D1.
  * FUN_443D1: sets done_control..special_action_control from FUN_1DB79 calls while num_cur_group_units > 0 (special_action_control's
  *   by special_action), else sets them to -1000 and, if all_units_moved is 0, sets wait_control again from FUN_1DB79.
@@ -11,7 +11,7 @@
  * FUN_446DA: sets game_control..plane_control from seven FUN_1DB79 calls along the row y = 4.
  * FUN_447D4: draws the seven images game_button_picture..plane_button_picture along the row y = 4 via FUN_13D2C and FUN_13913.
  * FUN_448C7: for each of the num_cur_group_units entries, gets a rectangle from FUN_4AC47 and sets group_unit_controls[i]
- *   from FUN_1DCC9 on it, shrunk by 1 at the top left and 2 at the bottom right.
+ *   from Add_Click_Area on it, shrunk by 1 at the top left and 2 at the bottom right.
  * FUN_44927: calls Reset_Window and Set_Draw_To_Back_Page, then FUN_4948F on &map_view_x, &map_view_y, map_plane,
  *   map_view_target_x, map_view_target_y and human_player.
  * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on map_view_x, map_view_y, map_plane and
@@ -168,7 +168,7 @@ void far FUN_42F20(void)
     asked = 0;
     FUN_1FC82(1);
     Reset_Color_Cycle();
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B220();
     idle = -1;
     FUN_44927();
@@ -178,37 +178,37 @@ void far FUN_42F20(void)
         Mark_Time();
         FUN_1E9D3();
         FUN_44287();
-        k_2E16 = FUN_1DF57(x_hotkey);
+        k_2E16 = Add_Hotkey(x_hotkey);
         k_none = -1000;
-        k_2E18 = FUN_1DF57(exclamation_hotkey);
-        k_2E1A = FUN_1DF57(at_sign_hotkey);
-        k_2E1C = FUN_1DF57(number_sign_hotkey);
-        k_2E1E = FUN_1DF57(center_hotkey);
-        k_2E20 = FUN_1D577(debug_t_hotkey);
-        k_2E22 = FUN_1D577(next_turn_hotkey);
-        k_2E24 = FUN_1D577(plane_hotkey);
-        k_2E26 = FUN_1DF57(deselect_q_hotkey);
-        k_2E28 = FUN_1DF57(deselect_u_hotkey);
-        k_2E2A = FUN_1DF57(move_up_left_hotkey);
-        k_2E2C = FUN_1DF57(move_up_hotkey);
-        k_2E2E = FUN_1DF57(move_up_right_hotkey);
-        k_2E30 = FUN_1DF57(move_left_hotkey);
-        k_2E32 = FUN_1DF57(move_right_hotkey);
-        k_2E34 = FUN_1DF57(move_down_left_hotkey);
-        k_2E36 = FUN_1DF57(move_down_hotkey);
-        k_2E38 = FUN_1DF57(move_down_right_hotkey);
-        k_2E3A = FUN_1DF57(save_game_hotkey);
-        k_2E3C = FUN_1DF57(surveyor_hotkey);
-        k_2E3E = FUN_1DF57(cartographer_hotkey);
-        k_2E40 = FUN_1DF57(apprentice_hotkey);
-        k_2E42 = FUN_1DF57(historian_hotkey);
-        k_2E44 = FUN_1DF57("\022");
-        k_2E46 = FUN_1DF57("\023");
-        k_2E48 = FUN_1DF57("\024");
-        k_2E4A = FUN_1DF57("\025");
-        k_2E4C = FUN_1DF57("\026");
-        k_2E4E = FUN_1D577("K");
-        k_2E50 = FUN_1D577("A");
+        k_2E18 = Add_Hotkey(exclamation_hotkey);
+        k_2E1A = Add_Hotkey(at_sign_hotkey);
+        k_2E1C = Add_Hotkey(number_sign_hotkey);
+        k_2E1E = Add_Hotkey(center_hotkey);
+        k_2E20 = Add_Key_String(debug_t_hotkey);
+        k_2E22 = Add_Key_String(next_turn_hotkey);
+        k_2E24 = Add_Key_String(plane_hotkey);
+        k_2E26 = Add_Hotkey(deselect_q_hotkey);
+        k_2E28 = Add_Hotkey(deselect_u_hotkey);
+        k_2E2A = Add_Hotkey(move_up_left_hotkey);
+        k_2E2C = Add_Hotkey(move_up_hotkey);
+        k_2E2E = Add_Hotkey(move_up_right_hotkey);
+        k_2E30 = Add_Hotkey(move_left_hotkey);
+        k_2E32 = Add_Hotkey(move_right_hotkey);
+        k_2E34 = Add_Hotkey(move_down_left_hotkey);
+        k_2E36 = Add_Hotkey(move_down_hotkey);
+        k_2E38 = Add_Hotkey(move_down_right_hotkey);
+        k_2E3A = Add_Hotkey(save_game_hotkey);
+        k_2E3C = Add_Hotkey(surveyor_hotkey);
+        k_2E3E = Add_Hotkey(cartographer_hotkey);
+        k_2E40 = Add_Hotkey(apprentice_hotkey);
+        k_2E42 = Add_Hotkey(historian_hotkey);
+        k_2E44 = Add_Hotkey("\022");
+        k_2E46 = Add_Hotkey("\023");
+        k_2E48 = Add_Hotkey("\024");
+        k_2E4A = Add_Hotkey("\025");
+        k_2E4C = Add_Hotkey("\026");
+        k_2E4E = Add_Key_String("K");
+        k_2E50 = Add_Key_String("A");
         input = FUN_1FC38();
         if (input == k_2E3C) {
             FUN_59350(0);
@@ -448,7 +448,7 @@ void far FUN_42F20(void)
                 FUN_D24E0();
                 FUN_4A5FE();
                 redraw = 1;
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B220();
                 break;
             }
@@ -614,14 +614,14 @@ void far FUN_42F20(void)
                     } else {
                         x = map_grid_col * 20;
                         y = map_grid_row * 18 + 20;
-                        FUN_1A147();
+                        Clear_Help_Regions();
                         FUN_5EC80(val, 0, x, y);
                         FUN_224B9(FUN_44927, 1);
                         FUN_4A5E7();
                         FUN_44F1A();
                         FUN_D24E0();
                         FUN_4A5FE();
-                        FUN_1A147();
+                        Clear_Help_Regions();
                         FUN_7B220();
                     }
                     redraw = 1;
@@ -634,7 +634,7 @@ void far FUN_42F20(void)
                             transition_zoom_x = map_grid_col * 20;
                             transition_zoom_y = map_grid_row * 18 + 20;
                             transition_zoom_steps = 8;
-                            FUN_1A147();
+                            Clear_Help_Regions();
                             x = map_grid_col * 20;
                             y = map_grid_row * 18 + 20;
                             FUN_5B593(0, x, y);
@@ -644,7 +644,7 @@ void far FUN_42F20(void)
                             FUN_D24E0();
                             FUN_4A5FE();
                             redraw = 1;
-                            FUN_1A147();
+                            Clear_Help_Regions();
                             FUN_7B220();
                             g_C088 = 1;
                         } else {
@@ -656,7 +656,7 @@ void far FUN_42F20(void)
                             done = 1;
                         }
                     } else {
-                        FUN_1A147();
+                        Clear_Help_Regions();
                         FUN_3D460();
                         FUN_224B9(FUN_44927, 1);
                         FUN_4A5E7();
@@ -664,7 +664,7 @@ void far FUN_42F20(void)
                         FUN_D24E0();
                         FUN_4A5FE();
                         redraw = 1;
-                        FUN_1A147();
+                        Clear_Help_Regions();
                         FUN_7B220();
                         g_C088 = 1;
                     }
@@ -719,7 +719,7 @@ void far FUN_42F20(void)
         redraw = 0;
     }
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     Reset_Window();
 }
 void far FUN_44287(void)
@@ -750,7 +750,7 @@ void far FUN_44287(void)
     if (num_cur_group_units > 0) {
         FUN_448C7();
     } else if (all_units_moved == 1) {
-        next_turn_control = FUN_1DCC9(0xF8, 0xAF, 0x139, 0xC7, next_turn_hotkey, -1);
+        next_turn_control = Add_Click_Area(0xF8, 0xAF, 0x139, 0xC7, next_turn_hotkey, -1);
     }
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
         map_grid_control = FUN_1E187(0, 0x14, 0x14, 0x12, 0xC, 0xA, &map_grid_col, &map_grid_row, -1);
@@ -883,7 +883,7 @@ void far FUN_448C7(void)
 
     for (i = 0; i < num_cur_group_units; i++) {
         FUN_4AC47(i, &x1, &y1, &x2, &y2);
-        group_unit_controls[i] = FUN_1DCC9(x1 - 1, y1 - 1, x2 - 2, y2 - 2, no_label, -1);
+        group_unit_controls[i] = Add_Click_Area(x1 - 1, y1 - 1, x2 - 2, y2 - 2, no_label, -1);
     }
 }
 
@@ -907,7 +907,7 @@ void far FUN_44956(void)
     FUN_4A5FE();
     FUN_224B9(FUN_44927, 1);
     FUN_D24E0();
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B220();
     g_C088 = 1;
 }

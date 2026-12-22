@@ -487,9 +487,9 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     if (treasure_box_has_buttons == 1) {
         yes = FUN_1DB79(message_box_x + 100, y + 5, "", confirm_yes_button, "Y", -1);
         no = FUN_1DB79(message_box_x + 0x11, y + 5, "", confirm_no_button, "N", -1);
-        box = FUN_1DCC9(message_box_x, message_box_y, message_box_x + 0xB8, y + 0x1C, "", -1);
+        box = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB8, y + 0x1C, "", -1);
     }
-    esc = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+    esc = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     FUN_224B9(FUN_63138, 1);
     result = 1;
     done = 0;

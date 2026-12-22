@@ -538,9 +538,9 @@ void far FUN_9D71C(void)
     FUN_127E3();
     FUN_224B9(FUN_9D6C2, 1);
     done = 0;
-    key1 = FUN_1DF57("r");
-    key2 = FUN_1DF57("R");
-    skip = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+    key1 = Add_Hotkey("r");
+    key2 = Add_Hotkey("R");
+    skip = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     for (i = 0; i < 400 && done == 0; i++) {
         input = FUN_1FC38();
         if (input == skip) {
@@ -562,7 +562,7 @@ void far FUN_9D71C(void)
                 report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
             }
             FUN_1E9D3();
-            skip = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+            skip = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         }
         if (done == 0) {
             Set_Draw_To_Back_Page();

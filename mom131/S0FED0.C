@@ -773,7 +773,7 @@ void far FUN_104BC(int a, int b, int c, int d)
 /*
  * FUN_104D9: game logic. Shows a dialog on a cleared screen: the title in a box, with up to three
  * buttons under it labelled s1, s2 and s3 (an empty string leaves its button out), and waits for
- * a choice through the control table (FUN_1DCC9, FUN_1FC38), redrawing each frame.
+ * a choice through the control table (Add_Click_Area, FUN_1FC38), redrawing each frame.
  * Arguments on the stack: title at [bp+6], s1, s2, s3 at [bp+8], [bp+0Ah], [bp+0Ch] (near
  * strings in DS), r0 to r3 at [bp+0Eh] to [bp+14h]. Locals: done (never set), h0 to h3, the
  * controls of the whole screen and of the buttons, and key, the control chosen. Returns AX = r1,
@@ -819,19 +819,19 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
         if (*s1 != 0) {
             FUN_0B7E2(0x78, 0x82, 0xC8, 0x91, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
             FUN_0CA11(0xA0, 0x88, s1);
-            h1 = FUN_1DCC9(0x78, 0x82, 0xC8, 0x91, "", (int)"NO_HELP");
+            h1 = Add_Click_Area(0x78, 0x82, 0xC8, 0x91, "", (int)"NO_HELP");
         }
         if (*s2 != 0) {
             FUN_0B7E2(0x78, 0x96, 0xC8, 0xA5, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
             FUN_0CA11(0xA0, 0x9C, s2);
-            h2 = FUN_1DCC9(0x78, 0x96, 0xC8, 0xA5, "", (int)"NO_HELP");
+            h2 = Add_Click_Area(0x78, 0x96, 0xC8, 0xA5, "", (int)"NO_HELP");
         }
         if (*s3 != 0) {
             FUN_0B7E2(0x78, 0xAA, 0xC8, 0xB9, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
             FUN_0CA11(0xA0, 0xB0, s3);
-            h3 = FUN_1DCC9(0x78, 0xAA, 0xC8, 0xB9, "", (int)"NO_HELP");
+            h3 = Add_Click_Area(0x78, 0xAA, 0xC8, 0xB9, "", (int)"NO_HELP");
         }
-        h0 = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
+        h0 = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
         FUN_225C1();
     }
 }

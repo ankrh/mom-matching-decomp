@@ -71,7 +71,7 @@ int far FUN_4F4F0(void)
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_D24E0();
     FUN_4A5FE();
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B5B1();
     FUN_1FC82(1);
     done = 0;
@@ -133,7 +133,7 @@ int far FUN_4F4F0(void)
     }
     FUN_1E9D3();
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     Reset_Window();
 }
 

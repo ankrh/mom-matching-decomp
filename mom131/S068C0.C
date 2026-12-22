@@ -197,7 +197,7 @@ void far main(void)
     sound_mode = 2;
     FUN_0B091(input_mode, sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
     Disable_Debug();
-    FUN_1A104();
+    Disable_Cancel();
     FUN_D5540(0x11f8);
     FUN_38388(8);
     FUN_38AB0();
@@ -213,7 +213,7 @@ void far main(void)
         emm_overlay_handle = 0;
     FUN_0F19E(0, -1);
     FUN_0F29D();
-    FUN_1D9DE(1, 1);
+    Set_Pressed_Text_Offset(1, 1);
     Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
     Apply_Palette();
     FUN_06E70();

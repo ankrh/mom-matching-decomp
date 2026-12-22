@@ -29,7 +29,7 @@ int far FUN_78920(int p1)
     num_abilities = 0;
     FUN_78FA1(p1, unit_abilities, &num_abilities);
     if (num_abilities > 8) num_abilities = 8;
-    FUN_1A147(); FUN_7B504();
+    Clear_Help_Regions(); FUN_7B504();
     done = 0;
     while (!done) {
         Mark_Time(); FUN_1E9D3();
@@ -37,12 +37,12 @@ int far FUN_78920(int p1)
         for (i = 0; i < num_abilities; i++) {
             ability_picture_controls[i] = FUN_1D6C7(x, y, unit_abilities->pictures[i], "", unit_abilities->help_entries[i]);
             help_regions[i].help_entry = unit_abilities->help_entries[i];
-            ability_name_controls[i] = FUN_1DCC9(x + 19, y + 5, x + 93, y + 13, "", unit_abilities->help_entries[i]);
+            ability_name_controls[i] = Add_Click_Area(x + 19, y + 5, x + 93, y + 13, "", unit_abilities->help_entries[i]);
             x = level_up_x + 13;
             if (i != 0) { if (i % 2 == 1) y += 17; else x += 115; } else x += 115;
         }
         bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;
-        cancel = FUN_1DCC9(0, 0, 319, 199, "\033", -1);
+        cancel = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         input = FUN_1FC38();
         for (i = 0; i < num_abilities; i++) {
             if (ability_picture_controls[i] == input || ability_name_controls[i] == input) { done = -1; break; }
@@ -50,7 +50,7 @@ int far FUN_78920(int p1)
         if (input == cancel) done = -1;
         if (!done) { Restore_Back_Page_From_Page_2(); FUN_78C3C(); FUN_06DC3(); Wait_Ticks_After_Mark(1); }
     }
-    FUN_3A631(); FUN_1A147(); Reset_Window(); FUN_1E9D3(); FUN_22515(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
+    FUN_3A631(); Clear_Help_Regions(); Reset_Window(); FUN_1E9D3(); FUN_22515(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
 }
 
 void far FUN_78C3C(void)

@@ -318,19 +318,19 @@ int far FUN_83F12(int unit, int *slot)
     cur_spell_book_page = combat_spell_book_page;
     FUN_224B9(FUN_831AD, 2);
     FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
-    FUN_1A130(help_regions, 15);
+    Set_Help_Regions(help_regions, 15);
     FUN_0C62F(0);
     FUN_0C54E(0, 3, 0, 0);
     FUN_1E9D3();
     x = 16;
     y = 12;
     for (i = 0; i < 6; i++)
-        left[i] = FUN_1DCC9(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+        left[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
     for (i = 0; i < 6; i++)
-        right[i] = FUN_1DCC9(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
-    ok = FUN_1DCC9(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, (char *)-1, -1);
-    next = FUN_1DCC9(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
-    prev = FUN_1DCC9(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
+        right[i] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
+    ok = Add_Click_Area(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, (char *)-1, -1);
+    next = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
+    prev = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
     done = 0;
     while (done == 0) {
         input = FUN_1FC38();
@@ -415,12 +415,12 @@ int far FUN_83F12(int unit, int *slot)
             x = 16;
             y = 12;
             for (i = 0; i < 6; i++)
-                left[i] = FUN_1DCC9(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+                left[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
             for (i = 0; i < 6; i++)
-                right[i] = FUN_1DCC9(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
-            ok = FUN_1DCC9(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, "\x1b", -1);
-            next = FUN_1DCC9(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
-            prev = FUN_1DCC9(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
+                right[i] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
+            ok = Add_Click_Area(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, "\x1b", -1);
+            next = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
+            prev = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
             Set_Draw_To_Back_Page();
             FUN_831AD();
             FUN_06DC3();
@@ -428,7 +428,7 @@ int far FUN_83F12(int unit, int *slot)
     }
     combat_spell_book_page = cur_spell_book_page;
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     Near_Allocate_Undo();
     FUN_07CF0(screen_space);
     FUN_1E9D3();

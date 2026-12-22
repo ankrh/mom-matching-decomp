@@ -1,5 +1,5 @@
 /* FUN_799B0: loads the panel's pictures and entries, centres the panel, then redraws it with
-   FUN_79C5B until FUN_1DCC9's field is the one FUN_1FC38 returns, and releases them.
+   FUN_79C5B until Add_Click_Area's field is the one FUN_1FC38 returns, and releases them.
    FUN_79C5B: draws the panel sized by num_common_effects and num_enchantment_rows, the two players' names over their
    columns, and each combat_effects entry's picture and text, recording its hit box in help_regions.
    FUN_79F7B: for two players (combat_opponent, human_player), fills combat_effects entries for each of four
@@ -104,7 +104,7 @@ void far FUN_799B0(void)
     }
     combat_info_top = 100 - height / 2;
     height = combat_info_top + height;
-    FUN_1A147();
+    Clear_Help_Regions();
     for (i = 0; i < 20; i++) {
         help_regions[i].help_entry = -1;
         help_regions[i].x1 = 0;
@@ -112,12 +112,12 @@ void far FUN_799B0(void)
         help_regions[i].x2 = 0;
         help_regions[i].y2 = 0;
     }
-    FUN_1A130(help_regions, 20);
+    Set_Help_Regions(help_regions, 20);
     done = 0;
     while (done == 0) {
         Mark_Time();
         FUN_1E9D3();
-        field = FUN_1DCC9(0, 0, 0x13F, 0xC7, escape_hotkey, -1);
+        field = Add_Click_Area(0, 0, 0x13F, 0xC7, escape_hotkey, -1);
         key = FUN_1FC38();
         if (key == field) {
             done = -1;
@@ -134,7 +134,7 @@ void far FUN_799B0(void)
     FUN_1E9D3();
     FUN_22515();
     screen_transition = 3;
-    FUN_1A147();
+    Clear_Help_Regions();
 }
 void far FUN_79C5B(void)
 {

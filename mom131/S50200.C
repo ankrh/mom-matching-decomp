@@ -71,7 +71,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     FUN_50F0A();
     FUN_D24E0();
     FUN_4A5FE();
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B57E();
     FUN_1FC82(4);
     done = 0;
@@ -184,13 +184,13 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             if (spell_target != -1) {
                                 done = 1;
                             } else {
-                                FUN_1A147();
+                                Clear_Help_Regions();
                                 FUN_50DE8();
                                 FUN_50CC9();
                                 FUN_50CFA(spell_target_kind, spell);
                                 FUN_224B9(FUN_50B84, 1);
                                 FUN_50F0A();
-                                FUN_1A147();
+                                Clear_Help_Regions();
                                 FUN_7B57E();
                                 FUN_D24E0();
                                 FUN_4A5FE();
@@ -208,7 +208,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             if (spell_target != -1) {
                                 done = 1;
                             } else {
-                                FUN_1A147();
+                                Clear_Help_Regions();
                                 FUN_50DE8();
                                 FUN_50CC9();
                                 FUN_50CFA(spell_target_kind, spell);
@@ -216,7 +216,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 FUN_50F0A();
                                 FUN_D24E0();
                                 FUN_4A5FE();
-                                FUN_1A147();
+                                Clear_Help_Regions();
                                 FUN_7B57E();
                                 redraw = 1;
                             }
@@ -258,7 +258,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         if (spell_target_kind == 0 || spell_target_kind == 1) {
                             sx = map_grid_col * 20;
                             sy = map_grid_row * 18 + 20;
-                            FUN_1A147();
+                            Clear_Help_Regions();
                             FUN_5EC80(id, 0, sx, sy);
                             FUN_224B9(FUN_50B84, 1);
                             FUN_50CC9();
@@ -266,7 +266,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             FUN_50F0A();
                             FUN_D24E0();
                             FUN_4A5FE();
-                            FUN_1A147();
+                            Clear_Help_Regions();
                             FUN_7B57E();
                             redraw = 1;
                         }
@@ -274,7 +274,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         if (spell_target_kind == 2 || spell_target_kind == 3) {
                             sx = map_grid_col * 20;
                             sy = map_grid_row * 18 + 20;
-                            FUN_1A147();
+                            Clear_Help_Regions();
                             FUN_5EC80(id, 0, sx, sy);
                             FUN_224B9(FUN_50B84, 1);
                             FUN_50CC9();
@@ -282,7 +282,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             FUN_50F0A();
                             FUN_D24E0();
                             FUN_4A5FE();
-                            FUN_1A147();
+                            Clear_Help_Regions();
                             FUN_7B57E();
                             redraw = 1;
                         }
@@ -312,7 +312,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                     }
                     if (ok == 1) {
                         cur_city = id;
-                        FUN_1A147();
+                        Clear_Help_Regions();
                         FUN_3D460();
                         FUN_224B9(FUN_50B84, 1);
                         FUN_50CC9();
@@ -320,7 +320,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         FUN_50F0A();
                         FUN_D24E0();
                         FUN_4A5FE();
-                        FUN_1A147();
+                        Clear_Help_Regions();
                         FUN_7B57E();
                         redraw = 1;
                     }
@@ -339,7 +339,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         redraw = 0;
     }
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_22515();
     FUN_1E9D3();
     Reset_Window();

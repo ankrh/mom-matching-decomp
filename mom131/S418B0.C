@@ -51,7 +51,7 @@ void far FUN_418B0(void)
     register int i, done;
 
     FUN_3A64E();
-    FUN_1A147();
+    Clear_Help_Regions();
     build_screen_x = 0;
     build_screen_y = 0;
     build_row_width = 0x4a;
@@ -114,7 +114,7 @@ void far FUN_418B0(void)
         Mark_Time();
         FUN_1E9D3();
         FUN_41DEC();
-        escape = FUN_1DF57("\033");
+        escape = Add_Hotkey("\033");
         input = FUN_1FC38();
         other = FUN_1BDB9();
         if (input == build_cancel_control || input == escape) {
@@ -125,7 +125,7 @@ void far FUN_418B0(void)
         for (i = 0; i < num_build_choices; i++) {
             if (((int *)build_choice_controls)[i] == input) {
                 FUN_071FF();
-                FUN_1A147();
+                Clear_Help_Regions();
                 if (i < num_supported_choices) {
                     if (city_garrison_full == 1 && i < num_unit_choices) {
                         strcpy(text_buf, "There are already too many units currently in the city.");
@@ -173,7 +173,7 @@ void far FUN_418B0(void)
         redraw = 0;
     }
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_1E9D3();
     Reset_Window();
     if (build_screen_caller == 1)
@@ -229,7 +229,7 @@ void far FUN_41DEC(void)
         }
         x2 = build_row_width + x - 1;
         y2 = build_row_height + y - 1;
-        ((int *)build_choice_controls)[i] = FUN_1DCC9(x, y, x2, y2, "", -1);
+        ((int *)build_choice_controls)[i] = Add_Click_Area(x, y, x2, y2, "", -1);
     }
     FUN_54375();
     if (((int *)build_choices)[build_choice_idx] >= 100) {

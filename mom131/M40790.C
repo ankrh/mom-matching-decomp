@@ -153,8 +153,8 @@ int far FUN_CF300(char *msg)
     FUN_1E9D3();
     yes = FUN_1DB79(message_box_x + 0x65, message_box_y + width + 15, "", confirm_yes_button, "Y", -1);
     no = FUN_1DB79(message_box_x + 0x12, message_box_y + width + 15, "", confirm_no_button, "N", -1);
-    box = FUN_1DCC9(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
-    anywhere = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1B", -1);
+    box = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
+    anywhere = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1B", -1);
     FUN_224B9(FUN_CF4F1, 1);
     done = 0;
     while (!done) {
@@ -339,13 +339,13 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
             list_box_row_controls[i] = -1000;
         for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
             if (list_box_scrolling == 1)
-                list_box_row_controls[i] = FUN_1DCC9(list_box_left + FUN_13DD3(list_box_left_picture) + FUN_13DD3(list_box_scroll_bar_picture),
+                list_box_row_controls[i] = Add_Click_Area(list_box_left + FUN_13DD3(list_box_left_picture) + FUN_13DD3(list_box_scroll_bar_picture),
                                       list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i,
                                       list_box_right - FUN_13DD3(list_box_right_picture),
                                       list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * (i + 1) - 1,
                                       "", -1);
             else
-                list_box_row_controls[i] = FUN_1DCC9(list_box_left + FUN_13DD3(list_box_left_picture),
+                list_box_row_controls[i] = Add_Click_Area(list_box_left + FUN_13DD3(list_box_left_picture),
                                       list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i,
                                       list_box_right - FUN_13DD3(list_box_right_picture),
                                       list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * (i + 1) - 1,
@@ -360,8 +360,8 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
                                  list_box_bottom - FUN_13DE7(list_box_bottom_picture) - 2 - FUN_13DE7(list_box_down_button),
                                  "", list_box_down_button, "", -1);
         }
-        box = FUN_1DCC9(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
-        cancel = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1B", -1);
+        box = Add_Click_Area(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
+        cancel = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1B", -1);
         FUN_06DC3();
     }
     FUN_22515();

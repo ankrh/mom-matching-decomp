@@ -65,7 +65,7 @@ void far FUN_4AFA0(void)
         FUN_4BE79();
         FUN_0DE88(0, 0, 6, 0xF);
         ok = FUN_1DB79(0xEF, 0xB6, "", cities_screen_ok_button_picture, "O", -1);
-        esc = FUN_1DF57("\033");
+        esc = Add_Hotkey("\033");
         if (first_shown_row == 0) {
             help_regions[0].help_entry = -1;
             help_regions[2].help_entry = -1;
@@ -75,7 +75,7 @@ void far FUN_4AFA0(void)
         } else {
             help_regions[0].help_entry = 0xF4;
             help_regions[2].help_entry = 0xF4;
-            up_key = FUN_1DF57("U");
+            up_key = Add_Hotkey("U");
             up_l = FUN_1DB79(0xB, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
             up_r = FUN_1DB79(0x12B, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
         }
@@ -88,7 +88,7 @@ void far FUN_4AFA0(void)
         } else {
             help_regions[1].help_entry = 0xF5;
             help_regions[3].help_entry = 0xF5;
-            dn_key = FUN_1DF57("D");
+            dn_key = Add_Hotkey("D");
             dn_l = FUN_1DB79(0xB, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
             dn_r = FUN_1DB79(0x12B, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
         }
@@ -175,7 +175,7 @@ void far FUN_4AFA0(void)
         }
         redraw = 0;
     }
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_22515();
     Reset_Window();
     FUN_1E9D3();
@@ -381,7 +381,7 @@ void far FUN_4BE79(void)
         y = i * 14 + 26;
         x2 = x + 0x103;
         y2 = y + 8;
-        cities_screen_row_controls[num_cities_screen_row_controls] = FUN_1DCC9(x, y, x2, y2, "", -1);
+        cities_screen_row_controls[num_cities_screen_row_controls] = Add_Click_Area(x, y, x2, y2, "", -1);
         num_cities_screen_row_controls++;
     }
 }

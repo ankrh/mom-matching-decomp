@@ -64,25 +64,25 @@ void far FUN_9FE90(void)
     settings_options = &sound_effects;
     Set_Mouse_Regions(1, &load_screen_mouse_region);
     FUN_1E9D3();
-    esc = FUN_1DF57("\033");
-    ok_control = FUN_1DCC9(0x109, 0xAF, 0x132, 0xBD, "O", -1);
+    esc = Add_Hotkey("\033");
+    ok_control = Add_Click_Area(0x109, 0xAF, 0x132, 0xBD, "O", -1);
     for (i = 0; i < 8; i++) {
         j = i;
         if (j == 7)
             j = 8;
-        fields[i] = FUN_1DCC9(0x1F, ys[j], 0xAF, ys[j] + 9, "", -1);
+        fields[i] = Add_Click_Area(0x1F, ys[j], 0xAF, ys[j] + 9, "", -1);
     }
-    fields[8] = FUN_1DCC9(0x1F, ys[11], 0xAF, ys[11] + 9, "", -1);
-    fields[9] = FUN_1DCC9(0x1F, ys[12], 0xAF, ys[12] + 9, "", -1);
+    fields[8] = Add_Click_Area(0x1F, ys[11], 0xAF, ys[11] + 9, "", -1);
+    fields[9] = Add_Click_Area(0x1F, ys[12], 0xAF, ys[12] + 9, "", -1);
     for (i = 0; i < 8; i++) {
         j = i;
         if (i > 5)
             j++;
         if (i > 1)
             j++;
-        fields[i + 10] = FUN_1DCC9(0xC0, ys[j], 0x136, ys[j] + 9, "", -1);
+        fields[i + 10] = Add_Click_Area(0xC0, ys[j], 0x136, ys[j] + 9, "", -1);
     }
-    ok = FUN_1DCC9(0xC0, 0x4A, 0x136, 0x53, "", -1);
+    ok = Add_Click_Area(0xC0, 0x4A, 0x136, 0x53, "", -1);
     done = 0;
     drawn = 0;
     load_screen_fade_in = 0;
@@ -125,7 +125,7 @@ void far FUN_9FE90(void)
         }
     }
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     if (settings_screen_state == 2)
         cur_screen = 1;
     settings_screen_state = 3;
@@ -138,7 +138,7 @@ void far FUN_A0248(void)
     int i;
     int n;
 
-    cur = FUN_1A2DA();
+    cur = Get_Pressed_Control();
     FUN_13913(0, 0, load_screen_background);
     VGA_Fill_Rectangle(0x109, 0xAF, 0x132, 0xBD, 0);
     ((void (far *)(int, int, int))FUN_0C54E)(2, 2, 0x2D);
@@ -287,6 +287,6 @@ void far FUN_A07DE(void)
 void far FUN_A08C3(void)
 {
     FUN_08C3F("hlpentry.lbx", 0x22, (char *)help_regions, 0, 21, 10);
-    FUN_1A130(help_regions, 21);
+    Set_Help_Regions(help_regions, 21);
 }
 

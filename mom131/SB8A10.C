@@ -182,7 +182,7 @@ void far FUN_B9123(int p1)
     if (background_music == 1)
         FUN_2467B(spell_music);
     FUN_1E9D3();
-    key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+    key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     for (combat_x = 0; combat_x < 200 && FUN_1FC38() != key; ) {
         if (combat_x == 0x11)
             FUN_15BC0("spellscr", 0x44);
@@ -275,7 +275,7 @@ void far FUN_B94AC(int p1)
     if (background_music == 1)
         FUN_2467B(spell_music);
     FUN_1E9D3();
-    key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+    key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     end = (num_players - 1) * 0x3C + 0xC;
     for (j = 1; j < num_players; j++)
         if (wizard_records[j].casting_spell == 0xD6)
@@ -369,7 +369,7 @@ void far FUN_B990D(int p1)
     animation_frame = 0;
     FUN_224B9(FUN_B97C9, 2);
     FUN_1E9D3();
-    key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+    key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     done = 0;
     for (animation_frame = 0; animation_frame < 100 && !done; animation_frame++) {
         Mark_Time();

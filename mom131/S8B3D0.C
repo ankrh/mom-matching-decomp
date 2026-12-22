@@ -448,9 +448,9 @@ void far FUN_8C1E5(void)
                 continue;
             }
             if (row != 2) {
-                item_power_fields[i + base] = FUN_1DCC9(x, y - 2, x + 0x4E, y + 7, "", -1);
+                item_power_fields[i + base] = Add_Click_Area(x, y - 2, x + 0x4E, y + 7, "", -1);
             } else {
-                item_power_fields[i + base] = FUN_1DCC9(x, y - 2, x + 0x62, y + 7, "", -1);
+                item_power_fields[i + base] = Add_Click_Area(x, y - 2, x + 0x62, y + 7, "", -1);
             }
             y += 0xB;
         }
@@ -883,12 +883,12 @@ char far FUN_8D364(void)
     FUN_1E9D3();
     first_shown_spell_entry = 0;
     FUN_224B9(FUN_8D0D2, 2);
-    ok = FUN_1DCC9(0xBB, 0xA8, 0xCD, 0xC7, (char *)-1, -1);
-    up = FUN_1DCC9(left + 0x103, top + 2, left + 0x110, top + 0xF, "F", -1);
-    down = FUN_1DCC9(left + 0xD, top + 2, left + 0x1A, top + 0xE, "B", -1);
+    ok = Add_Click_Area(0xBB, 0xA8, 0xCD, 0xC7, (char *)-1, -1);
+    up = Add_Click_Area(left + 0x103, top + 2, left + 0x110, top + 0xF, "F", -1);
+    down = Add_Click_Area(left + 0xD, top + 2, left + 0x1A, top + 0xE, "B", -1);
     ((void (far *)(int, int))FUN_0C54E)(3, 0xF);
     for (i = 0; i < 0x1C; i++) {
-        ctrls[i] = FUN_1DCC9(left + i / 14 * 0x82 + 0x1C, top + i % 14 * 10 + 7,
+        ctrls[i] = Add_Click_Area(left + i / 14 * 0x82 + 0x1C, top + i % 14 * 10 + 7,
                              left + i / 14 * 0x82 + 0x85, top + i % 14 * 10 + 0x10, "", -1);
     }
     done = 0;

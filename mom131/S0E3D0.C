@@ -5,7 +5,7 @@
    FUN_0E565: like FUN_0E3D1, draws each laid-out line left-aligned (0, FUN_0D400),
    right-aligned (1, FUN_0CB62) or centred (2, FUN_0CB97).
    FUN_0E665: lays out a string with FUN_0E978 and, measuring each line as aligned left, right,
-   centred or justified, passes each span between a pair of 0x04 marks to FUN_1E04D.
+   centred or justified, passes each span between a pair of 0x04 marks to Add_Set_Value_Area.
    FUN_0E978: lays out a text string into lines (left, right, y and start position of each in
    the text_line_lefts/text_line_rights/text_line_tops/text_line_starts tables, count in num_text_lines) around the wrap_box_bottoms..wrap_box_lefts boxes.
    FUN_0ECA8: lays out a string at (0, 0) in width w and returns the height of the text (last
@@ -202,7 +202,7 @@ void far FUN_0E665(int x, int y, int w, char *s, int align, int arg10, char *arg
             c = s[pos];
         } while (c != 0 && c != 0x15 && c != 0x0D && c != 0x14 && c != 0x19 && c != 0x1D);
         for (p = 0; p < n; p++) {
-            FUN_1E04D(handle, arg10, cnt, starts[p] - 1, text_line_tops[i] - 1, ends[p], text_line_tops[i] + h,
+            Add_Set_Value_Area(handle, arg10, cnt, starts[p] - 1, text_line_tops[i] - 1, ends[p], text_line_tops[i] + h,
                       arg12, arg14);
             cnt++;
         }

@@ -28,7 +28,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     Save_Back_Page_To_Page_2();
     FUN_06DC3();
     FUN_576CB();
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_95E3B();
     FUN_22515();
     FUN_224B9(FUN_56E4C, 1);
@@ -45,7 +45,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     while (!done) {
         Mark_Time();
         FUN_1E9D3();
-        done_key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1b", -1);
+        done_key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1b", -1);
         key = FUN_1FC38();
         if (key == done_key) {
             FUN_071FF();
@@ -58,7 +58,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
             Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_1E9D3();
     FUN_22515();
     screen_transition = 3;

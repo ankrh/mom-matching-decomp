@@ -89,7 +89,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     FUN_1E9D3();
     FUN_22515();
     FUN_224B9(FUN_529D6, 1);
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B484(mode);
     num_abilities = 0;
     switch (mode) {
@@ -142,15 +142,15 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         if (mode == 1)
             unit_dismiss_control = FUN_1DB79(unit_view_x + 0xde, unit_view_y + 0x8f,
                                "Dismiss", blank_button_picture, "D", -1);
-        unit_view_panel_control = FUN_1DCC9(unit_view_x, unit_view_y, unit_view_x + 0xd9,
+        unit_view_panel_control = Add_Click_Area(unit_view_x, unit_view_y, unit_view_x + 0xd9,
                            unit_view_y + 0xb8, "", -1);
         unit_view_button_panel_control = -1000;
         if (mode != 2)
-            unit_view_button_panel_control = FUN_1DCC9(unit_view_x + 0xd5, unit_view_y + 0x85,
+            unit_view_button_panel_control = Add_Click_Area(unit_view_x + 0xd5, unit_view_y + 0x85,
                                unit_view_x + 0x118, unit_view_y + 0xb7, "", -1);
-        unit_view_screen_control = FUN_1DCC9(0, 0, 0x13f, 0xc7, "", -1);
-        key1 = FUN_1DF57("\x1b");
-        key2 = FUN_1DF57("X");
+        unit_view_screen_control = Add_Click_Area(0, 0, 0x13f, 0xc7, "", -1);
+        key1 = Add_Hotkey("\x1b");
+        key2 = Add_Hotkey("X");
         FUN_541D9(unit_abilities, num_abilities, 0);
         input = FUN_1FC38();
         secondary = FUN_1BDB9();
@@ -161,7 +161,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 FUN_071FF();
                 selected = wizard_records[unit_list[unit_view_unit].owner].heroes[unit_list[unit_view_unit].hero_idx].items[i];
                 if (selected != -1) {
-                    FUN_1A147();
+                    Clear_Help_Regions();
                     FUN_616D0(selected, unit_view_x + 0x10, unit_view_y + 0x74 + (i + 1) * 17);
                     FUN_22515();
                     FUN_224B9(FUN_529D6, 1);
@@ -192,7 +192,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             if (ability_picture_controls[i] == input || ability_name_controls[i] == input) {
                 if (shown_ability_enchantments[i] != -1L && shown_ability_enchantments[i] != -99L) {
                 FUN_071FF();
-                FUN_1A147();
+                Clear_Help_Regions();
                 result = FUN_6A7C0(unit_view_unit, shown_ability_enchantments[i], text_buf);
                 if (result == 1) {
                     done = -1;
@@ -235,7 +235,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 strcat(text_buf, wizard_records[human_player].heroes[unit_list[unit_view_unit].hero_idx].name);
                 strcat(text_buf, "\x01?");
             }
-            FUN_1A147();
+            Clear_Help_Regions();
             if (FUN_CF300(text_buf) == 1) {
                 done = 1;
                 FUN_45A73(unit_view_unit);
@@ -267,7 +267,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     Reset_Window();
     FUN_1E9D3();
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
 }
 
 void far FUN_529D6()
@@ -817,12 +817,12 @@ void far FUN_54033(int x, int y, struct Ability_List *list, int count, int start
         }
         if (list->enchantments[i + start] == -99L) {
             item_picture_controls[k] = FUN_1D6C7(px, py, list->pictures[i + start], "", -1);
-            item_name_controls[k] = FUN_1DCC9(px + 0x13, py + 5, px + 0x5d, py + 0xd, "", -1);
+            item_name_controls[k] = Add_Click_Area(px + 0x13, py + 5, px + 0x5d, py + 0xd, "", -1);
             k++;
         } else {
             ability_picture_controls[i] = FUN_1D6C7(px, py, list->pictures[i + start], "",
                 list->help_entries[i + start]);
-            ability_name_controls[i] = FUN_1DCC9(px + 0x13, py + 5, px + 0x5d, py + 0xd, "",
+            ability_name_controls[i] = Add_Click_Area(px + 0x13, py + 5, px + 0x5d, py + 0xd, "",
                 list->help_entries[i + start]);
             shown_ability_enchantments[i] = list->enchantments[i + start];
         }

@@ -44,7 +44,7 @@
    FUN_M32FED runs the picks screen: loads NEWGAME.LBX images, clears player 0's specials and realm books, makes the realm-book, special-ability and OK fields, then loops until Esc (returns 3) or OK with all picks made (returns 5), toggling clicked specials within the picks left and showing an error message (pick_error) when a pick is not allowed.
    FUN_M32550 runs the Select Race screen: loads NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a pick (Myrran only with the Myrran special, else a message) stored in starting_race, flashes the chosen race name four times and returns 7.
    FUN_M343CF runs the spell-picks screens: loads NEWGAME.LBX images, clears player 0's starting_spells spells, loads 30 help entries, then for each realm in the order 3,4,2,0,1 with more than one book copies the preset picks from default_starting_spells and loops until Esc (returns 4) or OK with all picks made, toggling clicked spells within each rarity's pick count and showing an error message (pick_error); returns 6 when done.
-   FUN_M34B4A sets up the spell-pick grid for realm spell_pick_realm: clears 30 help entries, then for each of the common_spell_picks/C40/C54 counts (indexed by player 0's book count in that realm) that is set, makes a 2x5 block of FUN_1DCC9 fields in new_game_controls and gives that block's 10 help entries ids realm*40 + 1/11/21 on, and registers the entries.
+   FUN_M34B4A sets up the spell-pick grid for realm spell_pick_realm: clears 30 help entries, then for each of the common_spell_picks/C40/C54 counts (indexed by player 0's book count in that realm) that is set, makes a 2x5 block of Add_Click_Area fields in new_game_controls and gives that block's 10 help entries ids realm*40 + 1/11/21 on, and registers the entries.
    FUN_M34E2B draws the spell-picks screen: background, portrait, the wizard's shadowed name, the realm book icons, the OK button (pressed or greyed, setting pick_error when clicked with picks left), the shadowed picks-left count, then FUN_M32DAA's abilities list and FUN_M350DF's spell grid. */
 #include "MOM.H"
 struct Starting_Spells starting_spells[6];
@@ -125,7 +125,7 @@ int far FUN_M303A0(void)
     screen = 0;
     done = 0;
     while (done == 0) {
-        FUN_1A147();
+        Clear_Help_Regions();
         switch (screen) {
         case -1:
             return 0;
@@ -239,9 +239,9 @@ void far FUN_M30516(void)
     y = 0xAB;
     Set_Mouse_Regions(1, new_game_mouse_region);
     FUN_1E9D3();
-    esc = FUN_1DF57("\x1b");
-    quit_control = FUN_1DCC9(x, y, x + 0x27, y + 13, "\x1b", -1);
-    load_control = FUN_1DCC9(x + 0x28, y, x + 0x4E, y + 13, "L", -1);
+    esc = Add_Hotkey("\x1b");
+    quit_control = Add_Click_Area(x, y, x + 0x27, y + 13, "\x1b", -1);
+    load_control = Add_Click_Area(x + 0x28, y, x + 0x4E, y + 13, "L", -1);
     new_game_ok_control = -1000;
     num_saved_games = 0;
     for (i = 1; i < 9; i++) {
@@ -259,8 +259,8 @@ void far FUN_M30516(void)
     for (i = 0; i < 8; i++)
         fields[i] = -1000;
     for (i = 0; i < num_saved_games; i++)
-        fields[saved_game_slots[i]] = FUN_1DCC9(x, saved_game_slots[i] * 15 + 0x2F, x + 0xDC, saved_game_slots[i] * 15 + 0x38, wizards_exe_name + 11, -1);
-    load_screen_settings_control = FUN_1DCC9(0xAC, y, 0xE5, y + 13, wizards_exe_name + 11, -1);
+        fields[saved_game_slots[i]] = Add_Click_Area(x, saved_game_slots[i] * 15 + 0x2F, x + 0xDC, saved_game_slots[i] * 15 + 0x38, wizards_exe_name + 11, -1);
+    load_screen_settings_control = Add_Click_Area(0xAC, y, 0xE5, y + 13, wizards_exe_name + 11, -1);
     last_selection = -1;
     done = 0;
     FUN_224B9(FUN_M308FC, 1);
@@ -281,12 +281,12 @@ void far FUN_M30516(void)
             FUN_07215();
         }
         if (input == load_control && last_selection >= 0) {
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_M304CF(last_selection);
             done = 1;
         }
         if (input == load_screen_settings_control) {
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_9FE90();
             pending_menu_choice = 1;
             done = 1;
@@ -303,7 +303,7 @@ void far FUN_M30516(void)
         }
     }
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
 }
 
 void far FUN_M308FC(void)
@@ -317,7 +317,7 @@ void far FUN_M308FC(void)
 
     colors[0] = 0x22;
     colors[1] = 0x2B;
-    menu_selection = FUN_1A2DA();
+    menu_selection = Get_Pressed_Control();
     x = 0x2B;
     y = 0xAB;
     Set_Draw_To_Back_Page();
@@ -406,10 +406,10 @@ int far FUN_M30B4E(void)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     new_game_ok_control = FUN_1DB79(0xFC, 0xB3, wizards_exe_name + 11, new_game_ok_button, wizards_exe_name + 11, -1);
     quit_control = FUN_1DB79(0xAB, 0xB3, wizards_exe_name + 11, back_button, "\x1b", -1);
-    difficulty_setting_control = FUN_1DCC9(0xFA, 0x26, 0x13B, 0x36, wizards_exe_name + 11, -1);
-    opponents_setting_control = FUN_1DCC9(0xFA, 0x41, 0x13B, 0x51, wizards_exe_name + 11, -1);
-    land_size_setting_control = FUN_1DCC9(0xFA, 0x5C, 0x13B, 0x6C, wizards_exe_name + 11, -1);
-    magic_setting_control = FUN_1DCC9(0xFA, 0x77, 0x13B, 0x87, wizards_exe_name + 11, -1);
+    difficulty_setting_control = Add_Click_Area(0xFA, 0x26, 0x13B, 0x36, wizards_exe_name + 11, -1);
+    opponents_setting_control = Add_Click_Area(0xFA, 0x41, 0x13B, 0x51, wizards_exe_name + 11, -1);
+    land_size_setting_control = Add_Click_Area(0xFA, 0x5C, 0x13B, 0x6C, wizards_exe_name + 11, -1);
+    magic_setting_control = Add_Click_Area(0xFA, 0x77, 0x13B, 0x87, wizards_exe_name + 11, -1);
     done = 0;
     faded = 0;
     FUN_224B9(FUN_M30F7E, 1);
@@ -419,7 +419,7 @@ int far FUN_M30B4E(void)
         Mark_Time();
         if (input == quit_control) {
             FUN_22515();
-            FUN_1A147();
+            Clear_Help_Regions();
             return -1;
         }
         if (input == new_game_ok_control) {
@@ -427,7 +427,7 @@ int far FUN_M30B4E(void)
             fwrite(&sound_effects, 0x1D2, 1, fp);
             fclose(fp);
             FUN_22515();
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_M31442();
             land_size = setup_land_size;
             game_magic = setup_magic;
@@ -485,7 +485,7 @@ void far FUN_M30F7E(void)
     VGA_Fill_Rectangle(0xFB, 0xB2, 0x13B, 0xC1, 0);
     VGA_Fill_Rectangle(0xAA, 0xB2, 0xEA, 0xC1, 0);
     FUN_13913(0xA5, 0, new_game_panel);
-    menu_selection = FUN_1A2DA();
+    menu_selection = Get_Pressed_Control();
     FUN_0DE88(3, 15);
     if (menu_selection != difficulty_setting_control) {
         FUN_13913(0xFB, 0x27, new_game_pictures);
@@ -586,10 +586,10 @@ int far FUN_M31510(void)
     wizard_screen_mode = 8;
     new_game_controls[14] = -1000;
     for (i = 0; i < 7; i++)
-        new_game_controls[i] = FUN_1DCC9(0xA8, i * 22 + 0x1A, 0xED, i * 22 + 0x2A, wizards_exe_name + 11, -1);
+        new_game_controls[i] = Add_Click_Area(0xA8, i * 22 + 0x1A, 0xED, i * 22 + 0x2A, wizards_exe_name + 11, -1);
     for (i = 0; i < count; i++)
-        new_game_controls[i + 7] = FUN_1DCC9(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, wizards_exe_name + 11, -1);
-    esc = FUN_1DF57("\x1b");
+        new_game_controls[i + 7] = Add_Click_Area(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, wizards_exe_name + 11, -1);
+    esc = Add_Hotkey("\x1b");
     FUN_224B9(FUN_M31741, 1);
     FUN_M35DF4(setup_difficulty < 1 ? 0 : 1);
     FUN_1FC82(2);
@@ -601,14 +601,14 @@ int far FUN_M31510(void)
         for (i = 0; i < 14; i++) {
             if (new_game_controls[i] == input) {
                 FUN_22515();
-                FUN_1A147();
+                Clear_Help_Regions();
                 Set_Up_Preset_Wizard(i);
                 return 3;
             }
         }
         if (input == new_game_controls[14]) {
             FUN_22515();
-            FUN_1A147();
+            Clear_Help_Regions();
             return 2;
         }
         if (done == 0) {
@@ -634,7 +634,7 @@ void far FUN_M31741(void)
     register int i;
     register int sel;
 
-    sel = FUN_1A2DA();
+    sel = Get_Pressed_Control();
     if (FUN_1BDB9())
         shown_wizard = FUN_1BDB9() - 1;
     FUN_13913(0, 0, screen_background);
@@ -736,10 +736,10 @@ int far FUN_M31D36(void)
     shown_wizard = 0;
     wizard_screen_mode = 7;
     for (i = 0; i < 7; i++)
-        new_game_controls[i] = FUN_1DCC9(0xA8, i * 22 + 0x1A, 0xED, i * 22 + 0x2A, wizards_exe_name + 11, -1);
+        new_game_controls[i] = Add_Click_Area(0xA8, i * 22 + 0x1A, 0xED, i * 22 + 0x2A, wizards_exe_name + 11, -1);
     for (i = 0; i < 7; i++)
-        new_game_controls[i + 7] = FUN_1DCC9(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, wizards_exe_name + 11, -1);
-    esc = FUN_1DF57("\x1b");
+        new_game_controls[i + 7] = Add_Click_Area(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, wizards_exe_name + 11, -1);
+    esc = Add_Hotkey("\x1b");
     FUN_224B9(FUN_M31741, 1);
     FUN_M35DC1();
     FUN_1FC82(2);
@@ -751,7 +751,7 @@ int far FUN_M31D36(void)
         for (i = 0; i < 14; i++) {
             if (new_game_controls[i] == input) {
                 FUN_22515();
-                FUN_1A147();
+                Clear_Help_Regions();
                 wizard_records[0].portrait = i;
                 strcpy(wizard_records[0].name, preset_wizards[i].name);
                 done = 1;
@@ -839,12 +839,12 @@ int far FUN_M32148(void)
     FUN_1E9D3();
     done = 0;
     faded = 0;
-    new_game_controls[0] = FUN_1DCC9(0xAF, 0x15, 0x139, 0x37, wizards_exe_name + 11, -1);
-    new_game_controls[1] = FUN_1DCC9(0xAF, 0x38, 0x139, 0x5D, wizards_exe_name + 11, -1);
-    new_game_controls[2] = FUN_1DCC9(0xAF, 0x5E, 0x139, 0x80, wizards_exe_name + 11, -1);
-    new_game_controls[3] = FUN_1DCC9(0xAF, 0x81, 0x139, 0xA2, wizards_exe_name + 11, -1);
-    new_game_controls[4] = FUN_1DCC9(0xAF, 0xA3, 0x139, 0xC7, wizards_exe_name + 11, -1);
-    esc = FUN_1DF57("\x1b");
+    new_game_controls[0] = Add_Click_Area(0xAF, 0x15, 0x139, 0x37, wizards_exe_name + 11, -1);
+    new_game_controls[1] = Add_Click_Area(0xAF, 0x38, 0x139, 0x5D, wizards_exe_name + 11, -1);
+    new_game_controls[2] = Add_Click_Area(0xAF, 0x5E, 0x139, 0x80, wizards_exe_name + 11, -1);
+    new_game_controls[3] = Add_Click_Area(0xAF, 0x81, 0x139, 0xA2, wizards_exe_name + 11, -1);
+    new_game_controls[4] = Add_Click_Area(0xAF, 0xA3, 0x139, 0xC7, wizards_exe_name + 11, -1);
+    esc = Add_Hotkey("\x1b");
     FUN_224B9(FUN_M3237C, 1);
     FUN_M35D8E();
     while (done == 0) {
@@ -886,7 +886,7 @@ int far FUN_M32148(void)
         }
     }
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     return 99;
 }
 
@@ -959,10 +959,10 @@ int far FUN_M32550(void)
     faded = 0;
     abilities = &wizard_records[0].alchemy;
     for (i = 0; i < 9; i++)
-        new_game_controls[i] = FUN_1DCC9(0xD3, i * 10 + 0x26, 0x10E, i * 10 + 0x2D, wizards_exe_name + 11, -1);
+        new_game_controls[i] = Add_Click_Area(0xD3, i * 10 + 0x26, 0x10E, i * 10 + 0x2D, wizards_exe_name + 11, -1);
     for (i = 0; i < 5; i++)
-        new_game_controls[i + 9] = FUN_1DCC9(0xD3, i * 10 + 0x93, 0x10E, i * 10 + 0x9A, wizards_exe_name + 11, -1);
-    esc = FUN_1DF57("\x1b");
+        new_game_controls[i + 9] = Add_Click_Area(0xD3, i * 10 + 0x93, 0x10E, i * 10 + 0x9A, wizards_exe_name + 11, -1);
+    esc = Add_Hotkey("\x1b");
     FUN_224B9(FUN_M329A7, 1);
     FUN_M35E66();
     while (done == 0) {
@@ -984,10 +984,10 @@ int far FUN_M32550(void)
                 }
             } else if (new_game_controls[i] == input) {
                 FUN_22515();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_CF636("You can not select a Myrran race unless you have the Myrran special.");
                 FUN_224B9(FUN_M329A7, 1);
-                FUN_1A130(help_regions, 14);
+                Set_Help_Regions(help_regions, 14);
             }
         }
         if (done == 0) {
@@ -1036,7 +1036,7 @@ int far FUN_M32550(void)
         Wait_Ticks_After_Mark(1);
     }
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     return 7;
 }
 
@@ -1229,14 +1229,14 @@ int far FUN_M32FED(void)
     selection_mark = FUN_08283("NEWGAME.LBX", 0x34, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     FUN_1E9D3();
-    FUN_1A104();
+    Disable_Cancel();
     abilities = &wizard_records[0].alchemy;
     done = 0;
     faded = 0;
     shown_wizard = 0;
     picks_left = 11;
     all_picks_made = 0;
-    new_game_ok_control = FUN_1DCC9(0xFB, 0xB5, 0x11A, 0xC4, wizards_exe_name + 11, -1);
+    new_game_ok_control = Add_Click_Area(0xFB, 0xB5, 0x11A, 0xC4, wizards_exe_name + 11, -1);
     life_book_slider = 0;
     death_book_slider = 0;
     chaos_book_slider = 0;
@@ -1253,11 +1253,11 @@ int far FUN_M32FED(void)
     new_game_controls[3] = ((t_1E2E5)FUN_1E2E5)(0xBE, 0x7D, 0, 0x60, 0, 0x5F, 0x60, 0x16, &nature_book_slider, wizards_exe_name + 11, -1);
     new_game_controls[4] = ((t_1E2E5)FUN_1E2E5)(0xBE, 0x97, 0, 0x60, 0, 0x5F, 0x60, 0x16, &sorcery_book_slider, wizards_exe_name + 11, -1);
     for (i = 0; i < 6; i++) {
-        retort_controls[i] = FUN_1DCC9(0xA4, i * 7 + 5, 0xCA, i * 7 + 10, wizards_exe_name + 11, -1);
-        retort_controls[i + 6] = FUN_1DCC9(0xCB, i * 7 + 5, 0xFC, i * 7 + 10, wizards_exe_name + 11, -1);
-        retort_controls[i + 12] = FUN_1DCC9(0xFD, i * 7 + 5, 0x13F, i * 7 + 10, wizards_exe_name + 11, -1);
+        retort_controls[i] = Add_Click_Area(0xA4, i * 7 + 5, 0xCA, i * 7 + 10, wizards_exe_name + 11, -1);
+        retort_controls[i + 6] = Add_Click_Area(0xCB, i * 7 + 5, 0xFC, i * 7 + 10, wizards_exe_name + 11, -1);
+        retort_controls[i + 12] = Add_Click_Area(0xFD, i * 7 + 5, 0x13F, i * 7 + 10, wizards_exe_name + 11, -1);
     }
-    esc = FUN_1DF57("\x1b");
+    esc = Add_Hotkey("\x1b");
     wizard_records[0].spell_books[0] = 0;
     wizard_records[0].spell_books[1] = 0;
     wizard_records[0].spell_books[2] = 0;
@@ -1344,10 +1344,10 @@ int far FUN_M32FED(void)
                 break;
             }
             FUN_22515();
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_CF636(text);
             FUN_224B9(FUN_M33830, 1);
-            FUN_1A130(help_regions, 25);
+            Set_Help_Regions(help_regions, 25);
             pick_error = 0;
         }
         for (i = 0; i < 18; i++) {
@@ -1395,7 +1395,7 @@ int far FUN_M32FED(void)
         }
     }
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     return 5;
 }
 
@@ -1421,7 +1421,7 @@ void far FUN_M33830(void)
     register int i, j;
 
     abilities = &wizard_records[0].alchemy;
-    sel = FUN_1A2DA();
+    sel = Get_Pressed_Control();
     x = 0x24;
     FUN_13913(0, 0, screen_background);
     FUN_13913(0x18, 10, wizard_portraits[wizard_records[0].portrait]);
@@ -1719,8 +1719,8 @@ int far FUN_M343CF(void)
         spell_pick_realm = order[r];
         all_picks_made = 0;
         FUN_1E9D3();
-        quit_control = FUN_1DF57("\x1b");
-        new_game_ok_control = FUN_1DCC9(0xFB, 0xB5, 0x11A, 0xC4, wizards_exe_name + 11, -1);
+        quit_control = Add_Hotkey("\x1b");
+        new_game_ok_control = Add_Click_Area(0xFB, 0xB5, 0x11A, 0xC4, wizards_exe_name + 11, -1);
         for (i = 0; i < 30; i++)
             new_game_controls[i] = -1000;
         if (wizard_records[0].spell_books[spell_pick_realm] > 1) {
@@ -1908,7 +1908,7 @@ void far FUN_M34B4A(void)
         if (common_spell_picks[idx + 1] > 0 && common_spell_picks[idx + 1] < 10) {
             for (i = 0; i < 2; i++)
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[cnt] = FUN_1DCC9(i * 0x4A + 0xAA, y + j * 7, i * 0x4E + 0xF0, y + j * 7 + 5, wizards_exe_name + 11, -1);
+                    new_game_controls[cnt] = Add_Click_Area(i * 0x4A + 0xAA, y + j * 7, i * 0x4E + 0xF0, y + j * 7 + 5, wizards_exe_name + 11, -1);
                     cnt++;
                 }
             for (i = 0; i < 10; i++)
@@ -1919,7 +1919,7 @@ void far FUN_M34B4A(void)
             y = k * 0x33 + 0x27;
             for (i = 0; i < 2; i++)
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[cnt] = FUN_1DCC9(i * 0x4A + 0xAA, y + j * 7, i * 0x4E + 0xF0, y + j * 7 + 5, wizards_exe_name + 11, -1);
+                    new_game_controls[cnt] = Add_Click_Area(i * 0x4A + 0xAA, y + j * 7, i * 0x4E + 0xF0, y + j * 7 + 5, wizards_exe_name + 11, -1);
                     cnt++;
                 }
             for (i = 0; i < 10; i++)
@@ -1930,7 +1930,7 @@ void far FUN_M34B4A(void)
             y = k * 0x33 + 0x27;
             for (i = 0; i < 2; i++)
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[cnt] = FUN_1DCC9(i * 0x4A + 0xAA, y + j * 7, i * 0x4E + 0xF0, y + j * 7 + 5, wizards_exe_name + 11, -1);
+                    new_game_controls[cnt] = Add_Click_Area(i * 0x4A + 0xAA, y + j * 7, i * 0x4E + 0xF0, y + j * 7 + 5, wizards_exe_name + 11, -1);
                     cnt++;
                 }
             for (i = 0; i < 10; i++)
@@ -1938,7 +1938,7 @@ void far FUN_M34B4A(void)
             k++;
         }
     }
-    FUN_1A130(help_regions, 30);
+    Set_Help_Regions(help_regions, 30);
 }
 
 void far FUN_M34E2B(void)
@@ -1948,7 +1948,7 @@ void far FUN_M34E2B(void)
     char text[10];
     register int i, x;
 
-    menu_selection = FUN_1A2DA();
+    menu_selection = Get_Pressed_Control();
     FUN_13913(0, 0, screen_background);
     FUN_13913(0xB5, 0x12, new_game_panel);
     FUN_13913(0xC4, 0xB4, magic_setting_button);
@@ -2315,25 +2315,25 @@ void far FUN_06E70(void)
 void far FUN_M35D28(void)
 {
     FUN_08C3F("hlpentry.lbx", 26, (char *)help_regions, 0, 4, 10);
-    FUN_1A130(help_regions, 4);
+    Set_Help_Regions(help_regions, 4);
 }
 
 void far FUN_M35D5B(void)
 {
     FUN_08C3F("hlpentry.lbx", 29, (char *)help_regions, 0, 6, 10);
-    FUN_1A130(help_regions, 6);
+    Set_Help_Regions(help_regions, 6);
 }
 
 void far FUN_M35D8E(void)
 {
     FUN_08C3F("hlpentry.lbx", 30, (char *)help_regions, 0, 1, 10);
-    FUN_1A130(help_regions, 1);
+    Set_Help_Regions(help_regions, 1);
 }
 
 void far FUN_M35DC1(void)
 {
     FUN_08C3F("hlpentry.lbx", 31, (char *)help_regions, 0, 1, 10);
-    FUN_1A130(help_regions, 1);
+    Set_Help_Regions(help_regions, 1);
 }
 
 void far FUN_M35DF4(int p)
@@ -2341,19 +2341,19 @@ void far FUN_M35DF4(int p)
     FUN_08C3F("hlpentry.lbx", 32, (char *)help_regions, 0, 15, 10);
     if (p)
         help_regions[14].help_entry = 0x2A1;
-    FUN_1A130(help_regions, 15);
+    Set_Help_Regions(help_regions, 15);
 }
 
 void far FUN_M35E33(void)
 {
     FUN_08C3F("hlpentry.lbx", 33, (char *)help_regions, 0, 25, 10);
-    FUN_1A130(help_regions, 25);
+    Set_Help_Regions(help_regions, 25);
 }
 
 void far FUN_M35E66(void)
 {
     FUN_08C3F("hlpentry.lbx", 35, (char *)help_regions, 0, 14, 10);
-    FUN_1A130(help_regions, 14);
+    Set_Help_Regions(help_regions, 14);
 }
 
 void far FUN_62B5C(int * p1, int p2, char * p3)

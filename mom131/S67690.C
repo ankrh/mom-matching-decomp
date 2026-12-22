@@ -133,7 +133,7 @@ int far FUN_67690(void)
         case 0:
         case 1:
         case 2:
-            field = FUN_1DCC9(0, 0, 319, 199, "", -1);
+            field = Add_Click_Area(0, 0, 319, 199, "", -1);
             break;
         }
         if (!done) {
@@ -277,7 +277,7 @@ int far FUN_67DB6(void)
     }
     if (cur_message == 2 || cur_message == 48) {
         FUN_1E9D3();
-        unused = FUN_1DCC9(0, 0, 319, 199, "", -1);
+        unused = Add_Click_Area(0, 0, 319, 199, "", -1);
         while (!FUN_1FC38()) {
             Mark_Time();
             FUN_6823F();

@@ -223,7 +223,7 @@ int far FUN_93B00(int spell, int mode)
         screen_transition = 2;
         FUN_06DC3();
         FUN_1E9D3();
-        i = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
+        i = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
         FUN_224B9(FUN_939B3, 2);
         for (k = 0; k < 60 && FUN_1FC38() == 0; k++) {
             Mark_Time();
@@ -313,7 +313,7 @@ int far FUN_93B00(int spell, int mode)
         FUN_0EF89(0, 0x11, 0x80, text, 0, work_picture_buf1);
         FUN_1E9D3();
         anim_frame = 0;
-        win = FUN_1DCC9(0, 0, 0x13F, 0xC7, (char *)-1, -1);
+        win = Add_Click_Area(0, 0, 0x13F, 0xC7, (char *)-1, -1);
         done = 0;
         FUN_224B9(FUN_94275, 2);
         for (anim_frame = 0; anim_frame < 45 && done == 0; anim_frame++) {
@@ -487,11 +487,11 @@ void far FUN_946DC(void)
     FUN_944E5(cur_spell_book_page);
     FUN_224B9(FUN_93854, 2);
     FUN_1E9D3();
-    left = FUN_1DCC9(0xF, 7, 0x1E, 0x16, "", -1);
-    right = FUN_1DCC9(0x122, 7, 0x131, 0x16, "", -1);
-    esc = FUN_1DCC9(0, 0x19, 0x13F, 0xC7, "\033", -1);
+    left = Add_Click_Area(0xF, 7, 0x1E, 0x16, "", -1);
+    right = Add_Click_Area(0x122, 7, 0x131, 0x16, "", -1);
+    esc = Add_Click_Area(0, 0x19, 0x13F, 0xC7, "\033", -1);
     done = 0;
-    FUN_1A130(help_regions, 10);
+    Set_Help_Regions(help_regions, 10);
     while (done == 0) {
         input = FUN_1FC38();
         for (i = 0; i < 4; i++) {
@@ -541,7 +541,7 @@ void far FUN_946DC(void)
         }
     }
     research_spell_book_page = cur_spell_book_page;
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_22515();
 }
 
@@ -698,7 +698,7 @@ int far FUN_95103(void)
     for (i = 0; i < 8; i++) {
         x = i / 4 * 0x93 + 0x19;
         y = i % 4 * 0x25 + 0x19;
-        areas[i] = FUN_1DCC9(x, y, x + 0x6E, y + 0x21, "", -1);
+        areas[i] = Add_Click_Area(x, y, x + 0x6E, y + 0x21, "", -1);
     }
     screen_transition = 3;
     Set_Draw_To_Back_Page();
@@ -706,7 +706,7 @@ int far FUN_95103(void)
     FUN_06DC3();
     done = 0;
     FUN_08C3F("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
-    FUN_1A130(help_regions, 10);
+    Set_Help_Regions(help_regions, 10);
     help_regions[0].help_entry = -1;
     help_regions[1].help_entry = -1;
     while (done == 0) {
@@ -741,7 +741,7 @@ int far FUN_95103(void)
             FUN_06DC3();
         }
     }
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_22515();
 }
 

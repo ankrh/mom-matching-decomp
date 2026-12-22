@@ -41,14 +41,14 @@ void far FUN_6FA80(void)
     FUN_D24E0();
     FUN_4A5FE();
     FUN_1FC82(1);
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B5E4();
     done = 0;
     while (done == 0) {
         Mark_Time();
         FUN_1E9D3();
         FUN_6FCAF();
-        cancel = FUN_1DF57("\033");
+        cancel = Add_Hotkey("\033");
         ctl = FUN_1FC38();
         ctl2 = FUN_1BDB9();
         if (ctl == map_cancel_control || ctl == cancel) {
@@ -89,7 +89,7 @@ void far FUN_6FA80(void)
     }
     FUN_1E9D3();
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     Reset_Window();
     map_plane = saved_plane;
 }

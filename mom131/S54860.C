@@ -65,7 +65,7 @@ void far FUN_54860(void)
     int hk_ok;
     int hk_alch;
 
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B2EC();
     redraw = 0;
     for (i = 0; i < 4; i++) {
@@ -105,15 +105,15 @@ void far FUN_54860(void)
     summoning_circle_city = Find_Summoning_Circle_City(human_player);
     FUN_1FC82(1);
     quit = 0;
-    hk_ok = FUN_1D577("RVL");
-    hk_alch = FUN_1D577("PWR");
-    hk_dest = FUN_1D577("DESTIN");
+    hk_ok = Add_Key_String("RVL");
+    hk_alch = Add_Key_String("PWR");
+    hk_dest = Add_Key_String("DESTIN");
     while (quit == 0) {
         Mark_Time();
         FUN_1FB53(hk_dest);
         FUN_55E9C();
-        hk_x = FUN_1DF57("X");
-        hk_esc = FUN_1DF57("\033");
+        hk_x = Add_Hotkey("X");
+        hk_esc = Add_Hotkey("\033");
         input = FUN_1FC38();
         if (input == hk_ok) {
             FUN_45A86();
@@ -126,7 +126,7 @@ void far FUN_54860(void)
         if (input == hk_dest) {
             FUN_CF622("Write it up, give me a save game.");
             FUN_224B9(FUN_54EF3, 1);
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_7B2EC();
             redraw = 1;
         }
@@ -164,13 +164,13 @@ void far FUN_54860(void)
                     if (num_active_enchantments > 18) show_more = 1;
                 }
                 FUN_224B9(FUN_54EF3, 1);
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B2EC();
                 redraw = 1;
                 FUN_1E9D3();
-                hk_ok = FUN_1D577("RVL");
-                hk_alch = FUN_1D577("PWR");
-                hk_dest = FUN_1D577("DESTIN");
+                hk_ok = Add_Key_String("RVL");
+                hk_alch = Add_Key_String("PWR");
+                hk_dest = Add_Key_String("DESTIN");
                 break;
             }
         }
@@ -187,13 +187,13 @@ void far FUN_54860(void)
                 casting_limit = mana_income + wizard_records[0].mana;
             else
                 casting_limit = 0;
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_7B2EC();
             screen_transition = 3;
             FUN_1E9D3();
-            hk_ok = FUN_1D577("RVL");
-            hk_alch = FUN_1D577("PWR");
-            hk_dest = FUN_1D577("DESTIN");
+            hk_ok = Add_Key_String("RVL");
+            hk_alch = Add_Key_String("PWR");
+            hk_dest = Add_Key_String("DESTIN");
             redraw = 1;
         }
         for (i = 0; i < num_opponent_wizards; i++) {
@@ -207,12 +207,12 @@ void far FUN_54860(void)
                 FUN_561EE();
                 FUN_56155();
                 FUN_224B9(FUN_54EF3, 1);
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B2EC();
                 FUN_1E9D3();
-                hk_ok = FUN_1D577("RVL");
-                hk_alch = FUN_1D577("PWR");
-                hk_dest = FUN_1D577("DESTIN");
+                hk_ok = Add_Key_String("RVL");
+                hk_alch = Add_Key_String("PWR");
+                hk_dest = Add_Key_String("DESTIN");
                 redraw = 1;
                 break;
             }
@@ -245,7 +245,7 @@ void far FUN_54860(void)
     }
     FUN_1E9D3();
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     cur_screen = 5;
     if (quit == 2) cur_screen = 15;
 }
@@ -554,13 +554,13 @@ void far FUN_55E9C(void)
     FUN_1E2E5(0x7e, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &skill_slider, "S", -1);
     magic_ok_control = FUN_1DB79(0x123, 0xb5, "RVL" + 3, magic_ok_button_picture, "O", -1);
     alchemy_control = FUN_1DB79(0xe8, 0xb5, "RVL" + 3, magic_alchemy_button_picture, "A", -1);
-    mana_lock_control = FUN_1DCC9(0x1c, 0x52, 0x29, 0x65, "RVL" + 3, -1);
-    research_lock_control = FUN_1DCC9(0x4b, 0x52, 0x58, 0x65, "RVL" + 3, -1);
-    skill_lock_control = FUN_1DCC9(0x7a, 0x52, 0x87, 0x65, "RVL" + 3, -1);
+    mana_lock_control = Add_Click_Area(0x1c, 0x52, 0x29, 0x65, "RVL" + 3, -1);
+    research_lock_control = Add_Click_Area(0x4b, 0x52, 0x58, 0x65, "RVL" + 3, -1);
+    skill_lock_control = Add_Click_Area(0x7a, 0x52, 0x87, 0x65, "RVL" + 3, -1);
     for (i = 0; i < num_opponent_wizards; i++) {
         x = i * 0x4d + 0x1d;
         y = 10;
-        opponent_controls[i] = FUN_1DCC9(x, y, x + 0x1e, y + 0x20, "RVL" + 3, -1);
+        opponent_controls[i] = Add_Click_Area(x, y, x + 0x1e, y + 0x20, "RVL" + 3, -1);
     }
     num_enchantment_controls = 0;
     x = 0xa9;
@@ -568,16 +568,16 @@ void far FUN_55E9C(void)
     if (num_active_enchantments < 10) {
         num_enchantment_controls = num_active_enchantments;
         for (i = 0; i < num_active_enchantments; i++)
-            enchantment_controls[i] = FUN_1DCC9(x, i * 10 + y, x + 0x78, i * 10 + y + 9, "RVL" + 3, -1);
+            enchantment_controls[i] = Add_Click_Area(x, i * 10 + y, x + 0x78, i * 10 + y + 9, "RVL" + 3, -1);
     } else {
         num_enchantment_controls = num_active_enchantments - first_shown_enchantment;
         if (num_enchantment_controls > 18) num_enchantment_controls = 18;
         for (i = 0; i < num_enchantment_controls; i++)
-            enchantment_controls[i] = FUN_1DCC9(i % 2 * 0x46 + x, i / 2 * 9 + y,
+            enchantment_controls[i] = Add_Click_Area(i % 2 * 0x46 + x, i / 2 * 9 + y,
                 i % 2 * 0x46 + x + 0x3f, i / 2 * 9 + y + 6, "RVL" + 3, -1);
     }
     more_control = -1000;
-    if (show_more == 1) more_control = FUN_1DCC9(0x11e, 0xa3, 0x133, 0xa9, "RVL" + 3, -1);
+    if (show_more == 1) more_control = Add_Click_Area(0x11e, 0xa3, 0x133, 0xa9, "RVL" + 3, -1);
 }
 
 void far FUN_56155(void)
@@ -653,7 +653,7 @@ void far FUN_56437(int x, int y)
     alchemy_frame = 0;
     alchemy_amount = 0;
     alchemy_slider = 3;
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_224B9(FUN_56668, 1);
     FUN_7B41E();
     alchemy_picture_buf = FUN_07D1E(screen_space, 0x28);
@@ -678,7 +678,7 @@ void far FUN_56437(int x, int y)
         Mark_Time();
         FUN_1E9D3();
         FUN_569CB();
-        hk_esc = FUN_1DF57("\033");
+        hk_esc = Add_Hotkey("\033");
         input = FUN_1FC38();
         if (input == alchemy_cancel_control || input == alchemy_screen_control || input == hk_esc) {
             FUN_071FF();
@@ -708,7 +708,7 @@ void far FUN_56437(int x, int y)
     }
     FUN_1E9D3();
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
 }
 
 void far FUN_56668(void)
@@ -778,7 +778,7 @@ void far FUN_569CB(void)
         alchemy_direction_control = FUN_1DB79(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, alchemy_to_mana_button_picture, " ", -1);
     else
         alchemy_direction_control = FUN_1DB79(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, alchemy_to_gold_button_picture, " ", -1);
-    alchemy_panel_control = FUN_1DCC9(alchemy_x, alchemy_y, alchemy_x + 0x9d, alchemy_y + 0x41, "RVL" + 3, -1);
-    alchemy_screen_control = FUN_1DCC9(0, 0, 0x13f, 0xc7, "RVL" + 3, -1);
+    alchemy_panel_control = Add_Click_Area(alchemy_x, alchemy_y, alchemy_x + 0x9d, alchemy_y + 0x41, "RVL" + 3, -1);
+    alchemy_screen_control = Add_Click_Area(0, 0, 0x13f, 0xc7, "RVL" + 3, -1);
 }
 

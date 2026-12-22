@@ -181,7 +181,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_6D3EE();
     FUN_1FC82(3);
     FUN_744A0();
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B617();
     g_C79C = 1;
     while (done == 0) {
@@ -189,7 +189,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
         Mark_Time();
         FUN_1E9D3();
         if (auto_combat == 1) {
-            h2C = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+            h2C = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
             key = FUN_1FC38();
             if (key == h2C) {
                 FUN_071FF();
@@ -224,11 +224,11 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             }
             h1A = FUN_1DB79(0xAA, 0xB2, "", combat_auto_button, "A", -1);
             h1C = FUN_1DB79(0x90, 0xBC, "", combat_flee_button, "F", -1);
-            h22 = FUN_1DCC9(0x53, 0xAD, 0x74, 0xC6, "", -1);
+            h22 = Add_Click_Area(0x53, 0xAD, 0x74, 0xC6, "", -1);
             FUN_75A81();
-            h08 = FUN_1DCC9(0, 0xA4, 0x13F, 0xC7, "\033", -1);
+            h08 = Add_Click_Area(0, 0xA4, 0x13F, 0xC7, "\033", -1);
             hMap = FUN_1E187(0, 0, 1, 1, 0x13F, 0xA4, &x, &y, -1);
-            h20 = FUN_1DF57(" ");
+            h20 = Add_Hotkey(" ");
             key = FUN_1FC38();
             if (key == h1A) {
                 FUN_071FF();
@@ -342,7 +342,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     if (battle_units[unit].owner == human_player) {
                         if (active_battle_unit == unit) {
                             FUN_071FF();
-                            FUN_1A147();
+                            Clear_Help_Regions();
                             Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                             saved = battle_units[unit].moves;
                             battle_units[unit].moves = FUN_9F12D(unit);
@@ -358,7 +358,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             FUN_224B9(FUN_767A0, 1);
                             FUN_744A0();
                             FUN_F2840();
-                            FUN_1A147();
+                            Clear_Help_Regions();
                             FUN_7B617();
                             g_C79C = 1;
                         } else {
@@ -368,7 +368,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         }
                     } else {
                         FUN_071FF();
-                        FUN_1A147();
+                        Clear_Help_Regions();
                         Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                         saved = battle_units[unit].moves;
                         battle_units[unit].moves = FUN_9F12D(unit);
@@ -384,7 +384,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         FUN_224B9(FUN_767A0, 1);
                         FUN_744A0();
                         FUN_F2840();
-                        FUN_1A147();
+                        Clear_Help_Regions();
                         FUN_7B617();
                         g_C79C = 1;
                     }
@@ -393,7 +393,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             if (key == h14) {
                 FUN_071FF();
                 redraw = 1;
-                FUN_1A147();
+                Clear_Help_Regions();
                 if (battle_units[active_battle_unit].moves > 0 && (battle_units[active_battle_unit].mana >= 3
                         || FUN_7458C(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) {
                     FUN_7AFEE(active_battle_unit);
@@ -419,7 +419,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_6D3EE();
                 FUN_744A0();
                 FUN_F2840();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B617();
                 g_C79C = 1;
                 winner = FUN_7B750();
@@ -439,14 +439,14 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             if (key == h1E) {
                 units_immobilized = 0;
                 FUN_071FF();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_799B0();
                 FUN_7AF70();
                 FUN_224B9(FUN_767A0, 1);
                 FUN_6D3EE();
                 FUN_744A0();
                 FUN_F2840();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B617();
                 g_C79C = 1;
             }
@@ -467,7 +467,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             }
             if (key == -h22) {
                 FUN_071FF();
-                FUN_1A147();
+                Clear_Help_Regions();
                 saved = battle_units[active_battle_unit].moves;
                 battle_units[active_battle_unit].moves = FUN_9F12D(active_battle_unit);
                 savedL = unit_list[battle_units[active_battle_unit].unit_idx].enchantments;
@@ -482,7 +482,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_224B9(FUN_767A0, 1);
                 FUN_F2840();
                 FUN_744A0();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B617();
                 g_C79C = 1;
             }
@@ -513,7 +513,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             redraw = 0;
         }
     }
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_0F3DE(0, 0xFF);
     FUN_0F3BB(0, 0xDF);
     FUN_0F29D();

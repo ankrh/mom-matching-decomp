@@ -231,7 +231,7 @@ void far main(void)
     itemmake_input_mode = 1;
     itemmake_sound_mode = 2;
     FUN_0B091(itemmake_input_mode, itemmake_sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
-    FUN_1A104();
+    Disable_Cancel();
     FUN_0991C("RESOURCE.LBX");
     FUN_0991C("SPEcial2.LBX");
     FUN_I08E5D();
@@ -554,7 +554,7 @@ void far FUN_I07364(void)
                 y += 3;
             } else {
                 if (group != 2) width = 78; else width = 98;
-                power_fields[i + base] = FUN_1DCC9(x, y - 2, x + width, y + 7, item_picture_ranges + 0x2F, -1);
+                power_fields[i + base] = Add_Click_Area(x, y - 2, x + width, y + 7, item_picture_ranges + 0x2F, -1);
                 y += 11;
             }
         }
@@ -900,13 +900,13 @@ char far FUN_I08875(void)
     chosen_spell_entry = -1;
     FUN_1E9D3();
     FUN_224B9(FUN_I08635, 2);
-    cancel = FUN_1DCC9(187, 168, 205, 199, (char *)-1, -1);
-    up = FUN_1DCC9(42, 16, 57, 31, (char *)-1, -1);
-    down = FUN_1DCC9(286, 16, 301, 31, (char *)-1, -1);
+    cancel = Add_Click_Area(187, 168, 205, 199, (char *)-1, -1);
+    up = Add_Click_Area(42, 16, 57, 31, (char *)-1, -1);
+    down = Add_Click_Area(286, 16, 301, 31, (char *)-1, -1);
     for (i = 0; i < 26; i++) fields[i] = -1000;
     FUN_0C54E(3, 15);
     for (i = 0; i + first_spell_entry < num_embeddable_spells && i < 26; i++)
-        fields[i] = FUN_1DCC9(x + i / 13 * 140 + 18, y + i % 13 * 10 + 17, x + i / 13 * 140 + 123, y + i % 13 * 10 + 26, item_picture_ranges + 0x2F, -1);
+        fields[i] = Add_Click_Area(x + i / 13 * 140 + 18, y + i % 13 * 10 + 17, x + i / 13 * 140 + 123, y + i % 13 * 10 + 26, item_picture_ranges + 0x2F, -1);
     done = 0;
     while (done == 0) {
         input = FUN_1FC38();

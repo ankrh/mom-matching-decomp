@@ -73,7 +73,7 @@ void far FUN_59350(int p1)
             labels[i] = names[i];
         FUN_7B67D();
         choice = FUN_CF89D(9, labels, 0, "Select An Advisor");
-        FUN_1A147();
+        Clear_Help_Regions();
     } else {
         choice = p1;
     }
@@ -169,7 +169,7 @@ void far FUN_596A8(void)
     labels[7] = buf[7];
     FUN_7B64A();
     choice = FUN_CF89D(7, labels, 0, " Tax Per Population ");
-    FUN_1A147();
+    Clear_Help_Regions();
     if (choice != -1)
         wizard_records[human_player].tax_rate = choice;
     FUN_BC4A0();
@@ -188,13 +188,13 @@ void far FUN_599B1(void)
     FUN_0F3BB(0, 255);
     FUN_0F280();
     FUN_224B9(FUN_59AA4, 1);
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B3B8();
     done = 0;
     while (!done) {
         Mark_Time();
         FUN_1E9D3();
-        cancel = FUN_1DCC9(0, 0, 0x13f, 0xc7, "\033", -1);
+        cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
         input = FUN_1FC38();
         if (input == cancel) {
             FUN_071FF();
@@ -206,7 +206,7 @@ void far FUN_599B1(void)
             Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_22515();
     Reset_Window();
     FUN_1E9D3();
@@ -331,7 +331,7 @@ void far FUN_5A0F5(void)
     FUN_0F280();
     Restore_Back_Page_From_Page_2();
     FUN_224B9(FUN_5A213, 1);
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B3EB();
     astrologer_screen_x = 20;
     astrologer_screen_y = 11;
@@ -339,7 +339,7 @@ void far FUN_5A0F5(void)
     while (!done) {
         Mark_Time();
         FUN_1E9D3();
-        cancel = FUN_1DCC9(0, 0, 0x13f, 0xc7, "\033", -1);
+        cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
         input = FUN_1FC38();
         if (input == cancel) {
             FUN_071FF();
@@ -352,7 +352,7 @@ void far FUN_5A0F5(void)
         }
     }
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     Reset_Window();
     FUN_1E9D3();
 }
@@ -435,7 +435,7 @@ void far FUN_5A539(void)
 
     text_buf = FUN_07AD2(100);
     FUN_224B9((void (far *)(void))FUN_5A6F0, 1);
-    FUN_1A147();
+    Clear_Help_Regions();
     cartographer_plane = map_plane;
     cartographer_map_x = 16;
     cartographer_map_y = 27;
@@ -446,9 +446,9 @@ void far FUN_5A539(void)
     while (!done) {
         Mark_Time();
         FUN_1E9D3();
-        plane = FUN_1DCC9(0x11d, 0xb4, 0x13a, 0xc7, "N", -1);
-        cancel = FUN_1DCC9(0x109, 0x8f, 0x12b, 0xa9, "C", -1);
-        esc = FUN_1DF57("\033");
+        plane = Add_Click_Area(0x11d, 0xb4, 0x13a, 0xc7, "N", -1);
+        cancel = Add_Click_Area(0x109, 0x8f, 0x12b, 0xa9, "C", -1);
+        esc = Add_Hotkey("\033");
         map = FUN_1E187(cartographer_map_x, cartographer_map_y, 4, 4, 0x3c, 0x28, &x, &y, -1);
         input = FUN_1FC38();
         if (input == plane) {
@@ -479,7 +479,7 @@ void far FUN_5A539(void)
         }
     }
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     Reset_Window();
     FUN_1E9D3();
     screen_transition = 2;

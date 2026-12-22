@@ -208,7 +208,7 @@ void far main(int argc, char **argv)
     FUN_0B091(input_mode, sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
     Disable_Debug();
     FUN_D5540(0x17d4);
-    FUN_1A104();
+    Disable_Cancel();
     FUN_0F19E(0, -1);
     Apply_Palette();
     if (argv[1][0] == 'J' && argv[1][1] == 'E' && argv[1][2] == 'N' && argv[1][3] == 'N' &&
@@ -254,12 +254,12 @@ void far FUN_M05E3F(void)
     done = 0;
     fade_in_pending = 1;
     pending_menu_choice = -1;
-    FUN_1A104();
+    Disable_Cancel();
     while (!done) {
         FUN_0C62F(0);
-        FUN_1A147();
+        Clear_Help_Regions();
         choice = FUN_M05FEA();
-        FUN_1A147();
+        Clear_Help_Regions();
         fade_in_pending = 0;
         switch (choice) {
         case 0: FUN_24AEF(); FUN_M304CF(8); settings_screen_state = -1; break;
@@ -354,7 +354,7 @@ int far FUN_M05FEA(void)
     FUN_1E9D3();
     row = 0;
     if (saved_games_exist != 0) {
-        load_control = FUN_1DCC9(0x6C, 0x96, 0xD3, 0xA1, magic_exe_empty_name, -1);
+        load_control = Add_Click_Area(0x6C, 0x96, 0xD3, 0xA1, magic_exe_empty_name, -1);
         help_regions[0].help_entry = 0x275;
         help_regions[0].x1 = 0x6C;
         help_regions[0].y1 = 0x94;
@@ -365,7 +365,7 @@ int far FUN_M05FEA(void)
         row = 1;
     }
     if (continue_save_exists != 0) {
-        continue_control = FUN_1DCC9(0x6C, row * 12 + 0x8A, 0xD3, row * 12 + 0x95, magic_exe_empty_name, -1);
+        continue_control = Add_Click_Area(0x6C, row * 12 + 0x8A, 0xD3, row * 12 + 0x95, magic_exe_empty_name, -1);
         help_regions[1].help_entry = 0x274;
         help_regions[1].x1 = 0x6C;
         help_regions[1].y1 = row * 12 + 0x8A;
@@ -374,43 +374,43 @@ int far FUN_M05FEA(void)
     } else {
         continue_control = -1000;
     }
-    new_game_control = FUN_1DCC9(0x6C, 0xA2, 0xD3, 0xAD, magic_exe_empty_name, -1);
+    new_game_control = Add_Click_Area(0x6C, 0xA2, 0xD3, 0xAD, magic_exe_empty_name, -1);
     help_regions[2].help_entry = 0x276;
     help_regions[2].x1 = 0x6C;
     help_regions[2].y1 = 0xA2;
     help_regions[2].x2 = 0xD3;
     help_regions[2].y2 = 0xAD;
-    hall_of_fame_control = FUN_1DCC9(0x6C, 0xAE, 0xD3, 0xB9, magic_exe_empty_name, -1);
+    hall_of_fame_control = Add_Click_Area(0x6C, 0xAE, 0xD3, 0xB9, magic_exe_empty_name, -1);
     help_regions[3].help_entry = 0x31E;
     help_regions[3].x1 = 0x6C;
     help_regions[3].y1 = 0xAE;
     help_regions[3].x2 = 0xD3;
     help_regions[3].y2 = 0xB9;
-    quit_control = FUN_1DCC9(0x6C, 0xBA, 0xD3, 0xC7, magic_exe_empty_name, -1);
+    quit_control = Add_Click_Area(0x6C, 0xBA, 0xD3, 0xC7, magic_exe_empty_name, -1);
     help_regions[4].help_entry = 0x277;
     help_regions[4].x1 = 0x6C;
     help_regions[4].y1 = 0xBA;
     help_regions[4].x2 = 0xD3;
     help_regions[4].y2 = 0xC7;
     if (continue_save_exists != 0)
-        cont = FUN_1DF57("C", -1);
+        cont = Add_Hotkey("C", -1);
     else
         cont = -1000;
     if (saved_games_exist != 0)
-        load = FUN_1DF57("L", -1);
+        load = Add_Hotkey("L", -1);
     else
         load = -1000;
-    newg = FUN_1DF57("N", -1);
-    hof = FUN_1DF57("H", -1);
-    quit = FUN_1DF57("Q", -1);
-    esc = FUN_1DF57("\x1b", -1);
+    newg = Add_Hotkey("N", -1);
+    hof = Add_Hotkey("H", -1);
+    quit = Add_Hotkey("Q", -1);
+    esc = Add_Hotkey("\x1b", -1);
     Set_Mouse_Regions(1, main_menu_mouse_region);
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
     FUN_1BBD1(new_game_control);
     FUN_13D92(main_menu_animation);
     menu_selection = -1;
     FUN_224B9(FUN_M064BA, 2);
-    FUN_1A130(help_regions, 5);
+    Set_Help_Regions(help_regions, 5);
     FUN_1FC82(4);
     while (done == 0) {
         Mark_Time();
@@ -452,7 +452,7 @@ int far FUN_M05FEA(void)
         }
     }
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     return menu_selection;
 }
 
@@ -523,6 +523,6 @@ void far FUN_395EF(void)
 void far FUN_M066EE(void)
 {
     FUN_08C3F("hlpentry", 25, (char *)help_regions, 0, 4, 10);
-    FUN_1A130(help_regions, 4);
+    Set_Help_Regions(help_regions, 4);
 }
 

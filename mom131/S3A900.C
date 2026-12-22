@@ -266,7 +266,7 @@ void far FUN_3A900(void)
     while (done == 0) {
         Mark_Time();
         FUN_3C421();
-        esc = FUN_1DF57("X");
+        esc = Add_Hotkey("X");
         input = FUN_1FC38();
         hovered_city_control = FUN_1BDB9();
         for (i = 0; i < 7; i++) {
@@ -274,7 +274,7 @@ void far FUN_3A900(void)
                 FUN_4065A(i);
                 redraw = 1;
                 FUN_3CBF2();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B31F();
                 FUN_224B9(FUN_3BAEF, 1);
                 FUN_3CF93();
@@ -342,7 +342,7 @@ void far FUN_3A900(void)
             build_screen_caller = 2;
             FUN_418B0();
             FUN_3CBF2();
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_7B31F();
             FUN_224B9(FUN_3BAEF, 1);
             FUN_95BA0(cur_city);
@@ -365,7 +365,7 @@ void far FUN_3A900(void)
             map_view_target_x = map_view_x;
             map_view_target_y = map_view_y;
             FUN_22515();
-            FUN_1A147();
+            Clear_Help_Regions();
             if (empty == 1) {
                 num_cur_group_units = 0;
             } else {
@@ -377,7 +377,7 @@ void far FUN_3A900(void)
             FUN_071FF();
             cost = wizard_records[human_player].gold;
             if (production_turns_left > 1 && FUN_3F007(cur_city) <= cost) {
-                FUN_1A147();
+                Clear_Help_Regions();
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 strcpy(text_buf, "Do you wish to spend \002");
                 itoa(FUN_3F007(cur_city), text_part_buf, 10);
@@ -402,13 +402,13 @@ void far FUN_3A900(void)
             FUN_224B9(FUN_3BAEF, 1);
             redraw = 1;
             FUN_D24E0();
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_7B31F();
         }
         for (i = 0; i < num_shown_city_spells; i++) {
             if (((int *)city_spell_controls)[i] == input && ((int *)city_spell_owners)[first_shown_city_spell + i] == human_player) {
                 FUN_071FF();
-                FUN_1A147();
+                Clear_Help_Regions();
                 strcpy(text_buf, "Do you wish to turn off the \002");
                 strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
                 strcat(text_buf, "\001 spell?");
@@ -428,7 +428,7 @@ void far FUN_3A900(void)
                 FUN_224B9(FUN_3BAEF, 1);
                 redraw = 1;
                 FUN_D24E0();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B31F();
                 break;
             }
@@ -441,7 +441,7 @@ void far FUN_3A900(void)
                     if (city_list[cur_city].sold_building == 1) {
                         FUN_CF636("You can only sell back one building each turn.");
                     } else if (FUN_3EB4F(bld, cur_city, &k) == 1) {
-                        FUN_1A147();
+                        Clear_Help_Regions();
                         k = 0;
                         if (FUN_3EC1F(cur_city, bld) == 0) {
                             strcpy(text_buf, "Selling back your \002");
@@ -458,7 +458,7 @@ void far FUN_3A900(void)
                             FUN_CF636(text_buf);
                             k = 1;
                         }
-                        FUN_1A147();
+                        Clear_Help_Regions();
                         cost = ((int far (*)(int, int))FUN_3EF23)(bld, cur_city);
                         strcpy(text_buf, "Do you wish to sell back the \002");
                         Far_String_Copy(text_part_buf, 0, &building_data[bld]);
@@ -485,7 +485,7 @@ void far FUN_3A900(void)
                             city_list[cur_city].sold_building = 1;
                         }
                     } else {
-                        FUN_1A147();
+                        Clear_Help_Regions();
                         if (k > -1) {
                             strcpy(text_buf, "You cannot sell back the ");
                             Far_String_Copy(text_part_buf, 0, &building_data[bld]);
@@ -504,7 +504,7 @@ void far FUN_3A900(void)
                 FUN_224B9(FUN_3BAEF, 1);
                 redraw = 1;
                 FUN_D24E0();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B31F();
                 break;
             }
@@ -541,7 +541,7 @@ void far FUN_3A900(void)
                 FUN_485E9(human_player, &city_map_x, &city_map_y, map_plane, x, y);
                 FUN_3FDA8();
                 FUN_D24E0();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B31F();
                 break;
             }
@@ -582,7 +582,7 @@ void far FUN_3A900(void)
     }
     city_screen_new_building = -1;
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_1E9D3();
     Reset_Window();
     FUN_4D9ED();
@@ -798,7 +798,7 @@ void far FUN_3C421(void)
     g_BF88 = -1000;
     for (i = 0; i < num_cur_group_units; i++) {
         FUN_40375(i, &x1, &y1, &x2, &y2);
-        group_unit_controls[i] = FUN_1DCC9(x1 + 1, y1 + 1, x2 + 1, y2 + 1, "", -1);
+        group_unit_controls[i] = Add_Click_Area(x1 + 1, y1 + 1, x2 + 1, y2 + 1, "", -1);
     }
     FUN_3FEF6(0x8B, 0x33);
     FUN_3C507();
@@ -818,7 +818,7 @@ void far FUN_3C507(void)
         y1 = city_view_areas[i].y1;
         x2 = city_view_areas[i].x2;
         y2 = city_view_areas[i].y2;
-        ((int *)city_view_area_controls)[num_city_view_area_controls] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+        ((int *)city_view_area_controls)[num_city_view_area_controls] = Add_Click_Area(x1, y1, x2, y2, "", -1);
         num_city_view_area_controls++;
     }
 }
@@ -830,7 +830,7 @@ void far FUN_3C5A6(void)
         city_buy_control = FUN_1DB79(214, 188, "", city_buy_button_picture, "B", -1);
     city_change_control = FUN_1DB79(247, 188, "", city_change_button_picture, "C", -1);
     city_ok_control = FUN_1DB79(286, 188, "", city_ok_button_picture, "O", -1);
-    city_escape_control = FUN_1DF57("\033");
+    city_escape_control = Add_Hotkey("\033");
 }
 
 void far FUN_3C62E(void)

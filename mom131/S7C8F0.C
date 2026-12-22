@@ -26,13 +26,13 @@ void far FUN_7C8F0(void)
     Save_Back_Page_To_Page_3();
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_224B9(FUN_7CA92, 2);
     done = 0;
     while (!done) {
         Mark_Time();
         FUN_1E9D3();
-        exit_key = FUN_1DCC9(0, 0, 319, 199, "\033", -1);
+        exit_key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         key = FUN_1FC38();
         if (key == exit_key)
             done = -1;
@@ -46,7 +46,7 @@ void far FUN_7C8F0(void)
     Reset_Window();
     FUN_1E9D3();
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_06E38();
     FUN_0F19E(0, -1);
     Reset_Color_Cycle();

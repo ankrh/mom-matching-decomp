@@ -50,7 +50,7 @@ void far FUN_578B0(void)
     FUN_138DC(hero_items_background_picture);
     Apply_Palette();
     Save_Back_Page_To_Page_2();
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_224B9(FUN_57E27, 1);
     FUN_7B286();
     done = 0;
@@ -71,7 +71,7 @@ void far FUN_578B0(void)
         Mark_Time();
         FUN_1E9D3();
         FUN_58B3D();
-        esc = FUN_1DF57("\033");
+        esc = Add_Hotkey("\033");
         input = FUN_1FC38();
         mouse = FUN_1BDB9();
         if ((input == hero_items_ok_button && held_item == -1) || (input == full_screen_field && held_item == -1) ||
@@ -84,28 +84,28 @@ void far FUN_578B0(void)
             FUN_56437(hero_items_x + 63, hero_items_y + 58);
             FUN_224B9(FUN_57E27, 1);
             FUN_58266();
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_7B286();
             screen_transition = 3;
         }
         for (i = 0; i < 6; i++) {
             if (held_item == -1 && -hero_portrait_fields[i] == input) {
                 FUN_0722B();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_58DD2(i, &x1, &y1, &x2, &y2);
                 j = wizard_records[human_player].heroes[i].unit_idx;
                 FUN_49323(j, x1, y1, x2, y2);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 FUN_224B9(FUN_57E27, 1);
                 FUN_58266();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B286();
             }
         }
         for (i = 0; i < 6; i++) {
             for (j = 0; j < 3; j++) {
                 if (-hero_item_slot_fields[i][j] == input && wizard_records[human_player].heroes[i].items[j] > -1) {
-                    FUN_1A147();
+                    Clear_Help_Regions();
                     FUN_0722B();
                     x = hero_items_x + i % 2 * 136 + j * 29 + 54;
                     y = hero_items_y + i / 2 * 47 + 28;
@@ -115,7 +115,7 @@ void far FUN_578B0(void)
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                     FUN_224B9(FUN_57E27, 1);
                     FUN_58266();
-                    FUN_1A147();
+                    Clear_Help_Regions();
                     FUN_7B286();
                     break;
                 }
@@ -124,14 +124,14 @@ void far FUN_578B0(void)
         for (i = 0; i < 4; i++) {
             if (-vault_item_fields[i] == input && wizard_records[human_player].vault_items[i] > -1) {
                 FUN_0722B();
-                FUN_1A147();
+                Clear_Help_Regions();
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 pic = FUN_07D1E(screen_space, 1);
                 FUN_616D0(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 FUN_224B9(FUN_57E27, 1);
                 FUN_58266();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B286();
                 break;
             }
@@ -140,10 +140,10 @@ void far FUN_578B0(void)
             for (j = 0; j < 3; j++) {
                 if (hero_item_slot_fields[i][j] == input) {
                     FUN_071FF();
-                    FUN_1A147();
+                    Clear_Help_Regions();
                     FUN_58724(i, j);
                     FUN_224B9(FUN_57E27, 1);
-                    FUN_1A147();
+                    Clear_Help_Regions();
                     FUN_7B286();
                     break;
                 }
@@ -152,10 +152,10 @@ void far FUN_578B0(void)
         for (i = 0; i < 4; i++) {
             if (vault_item_fields[i] == input) {
                 FUN_071FF();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_58724(6, i);
                 FUN_224B9(FUN_57E27, 1);
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B286();
                 break;
             }
@@ -163,9 +163,9 @@ void far FUN_578B0(void)
         if (input == destroy_item_field && held_item > -1) {
             FUN_22515();
             FUN_071FF();
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_585CC();
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_7B286();
             FUN_224B9(FUN_57E27, 1);
         }
@@ -176,7 +176,7 @@ void far FUN_578B0(void)
         }
     }
     FUN_1E9D3();
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_22515();
     cur_screen = 2;
     screen_transition = 3;
@@ -453,15 +453,15 @@ void far FUN_58B3D(void)
         hero_portrait_fields[i] = -1000;
         if (wizard_records[0].heroes[i].unit_idx > -1) {
             FUN_58DD2(i, &x1, &y1, &x2, &y2);
-            hero_portrait_fields[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+            hero_portrait_fields[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             for (j = 0; j < 3; j++)
-                hero_item_slot_fields[i][j] = FUN_1DCC9(x1 + j * 29 + 40, y1 + 16, x1 + j * 29 + 61, y1 + 33, "", -1);
+                hero_item_slot_fields[i][j] = Add_Click_Area(x1 + j * 29 + 40, y1 + 16, x1 + j * 29 + 61, y1 + 33, "", -1);
         }
     }
     for (i = 0; i < 4; i++) {
         x = hero_items_x + i * 21 + 52;
         y = hero_items_y + 172;
-        vault_item_fields[i] = FUN_1DCC9(x, y, x + 19, y + 15, "", -1);
+        vault_item_fields[i] = Add_Click_Area(x, y, x + 19, y + 15, "", -1);
     }
     hero_items_alchemy_button = -1000;
     hero_items_ok_button = -1000;
@@ -469,9 +469,9 @@ void far FUN_58B3D(void)
         hero_items_alchemy_button = FUN_1DB79(hero_items_x + 219, hero_items_y + 155, "", hero_alchemy_button_picture, "A", -1);
         hero_items_ok_button = FUN_1DB79(hero_items_x + 219, hero_items_y + 175, "", hero_items_ok_button_picture, "O", -1);
     }
-    destroy_item_field = FUN_1DCC9(hero_items_x + 9, hero_items_y + 155, hero_items_x + 48, hero_items_y + 189, "", -1);
-    hero_items_window_field = FUN_1DCC9(hero_items_x, hero_items_y, hero_items_x + 283, hero_items_y + 195, "", -1);
-    full_screen_field = FUN_1DCC9(0, 0, 319, 199, "", -1);
+    destroy_item_field = Add_Click_Area(hero_items_x + 9, hero_items_y + 155, hero_items_x + 48, hero_items_y + 189, "", -1);
+    hero_items_window_field = Add_Click_Area(hero_items_x, hero_items_y, hero_items_x + 283, hero_items_y + 195, "", -1);
+    full_screen_field = Add_Click_Area(0, 0, 319, 199, "", -1);
 }
 
 void far FUN_58D6D(int p1, int * p2)

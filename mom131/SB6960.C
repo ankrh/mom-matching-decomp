@@ -4,7 +4,7 @@
    FUN_B6AFF: draws that screen's pictures (summoned_picture raised by animation_frame while it is below 30) and
    prints a caption by g_CA2C: a unit type's name with summoned_text, or one of three fixed texts.
    FUN_B6C92: plays item b + 13 of the music_lbx file, sets that screen up for a and c and redraws
-   it for 130 or 40 frames (by spell_animations) or until the key FUN_1DCC9 set up is pressed.
+   it for 130 or 40 frames (by spell_animations) or until the key Add_Click_Area set up is pressed.
    FUN_B6DD9: draws picture 73 of the spellscr_lower_lbx file and two captions: city_size_names's text by
    city_list[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or you_cast_text) with spell_data[a]'s.
    FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each city_view_areas entry whose city_view_area_controls
@@ -23,7 +23,7 @@
    a caption completed_casting_text or wizard_records[g_CA50]'s name + has_cast_text, and from g_CA12 34 spell_data[cur_spell]'s name.
    FUN_B79D0: plays the music_lbx item for unit type b (40, or its f_20 + 19), loads FUN_B753F's
    pictures for b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30)
-   or until the key FUN_1DCC9 set up is pressed.
+   or until the key Add_Click_Area set up is pressed.
    FUN_B7BA5: draws a four-slot panel (spellscr_caps_lbx picture 72 if a is 0x3A, else 0), one lilwiz_capitalized_lbx
    picture per wizard_records record by f_00 * 5 + f_16, or magic_caps_lbx 6/51 by wizard_fortresses[i + 1].f_03, then FUN_08C3F.
    FUN_B7D85: labels that panel's slots with relation_treaty_names's relation text for wizard_records[i + 1] (or, when
@@ -174,7 +174,7 @@ void far FUN_B6C92(int a, int b, int c)
     FUN_224B9(FUN_B6AFF, 2);
     screen_transition = 3;
     FUN_1E9D3();
-    done_key = FUN_1DCC9(0, 0, 319, 199, no_hotkey, -1);
+    done_key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
     if (spell_animations == 1) {
         limit = 130;
     } else {
@@ -390,10 +390,10 @@ void far FUN_B73AF(int a, int b, int c)
         y1 = city_view_areas[i].y1;
         x2 = city_view_areas[i].x2;
         y2 = city_view_areas[i].y2;
-        ((int *)city_view_area_controls)[num_city_view_area_controls] = FUN_1DCC9(x1, y1, x2, y2, no_hotkey, -1);
+        ((int *)city_view_area_controls)[num_city_view_area_controls] = Add_Click_Area(x1, y1, x2, y2, no_hotkey, -1);
         num_city_view_area_controls++;
     }
-    key = FUN_1DCC9(0, 0, 319, 199, no_hotkey, -1);
+    key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
     for (i = 0; i < 250 && FUN_1FC38() == 0; i++) {
         g_CA2C = FUN_1BDB9();
         Mark_Time();
@@ -542,7 +542,7 @@ void far FUN_B79D0(int a, int b)
     FUN_07CC2(screen_space);
     FUN_B753F(b, a);
     FUN_1E9D3();
-    done_key = FUN_1DCC9(0, 0, 319, 199, no_hotkey, -1);
+    done_key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
     FUN_224B9(FUN_B76DE, 2);
     leave_screen = 0;
     for (g_CA12 = 0; g_CA12 < 120 && leave_screen == 0; g_CA12++) {
@@ -723,7 +723,7 @@ int far FUN_B8101(int a)
     FUN_224B9(FUN_B7D85, 2);
     FUN_1E9D3();
     for (i = 0; i < 4; i++) {
-        opponent_wizards[i] = FUN_1DCC9(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
+        opponent_wizards[i] = Add_Click_Area(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                               x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, no_hotkey, -1);
     }
     if (a != 0x3a) {
@@ -744,7 +744,7 @@ int far FUN_B8101(int a)
             }
         }
     }
-    FUN_1A130(help_regions, 7);
+    Set_Help_Regions(help_regions, 7);
     leave_screen = 0;
     while (leave_screen == 0) {
         key = FUN_1FC38();
@@ -778,7 +778,7 @@ int far FUN_B8101(int a)
                 FUN_224B9(FUN_B7D85, 2);
                 FUN_1E9D3();
                 for (i = 0; i < 4; i++) {
-                    opponent_wizards[i] = FUN_1DCC9(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
+                    opponent_wizards[i] = Add_Click_Area(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                                           x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, no_hotkey, -1);
                 }
                 if (a != 0x3a) {
@@ -799,7 +799,7 @@ int far FUN_B8101(int a)
                         }
                     }
                 }
-                FUN_1A130(help_regions, 7);
+                Set_Help_Regions(help_regions, 7);
             }
         }
         if (leave_screen == 0) {
@@ -819,7 +819,7 @@ int far FUN_B8101(int a)
             FUN_2467B(spell_sound);
         }
         FUN_1E9D3();
-        done_key = FUN_1DCC9(0, 0, 0x13f, 0xc7, no_hotkey, -1);
+        done_key = Add_Click_Area(0, 0, 0x13f, 0xc7, no_hotkey, -1);
         switch (spell_data[a].f_20.w) {
         case 0:
             cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
@@ -864,6 +864,6 @@ int far FUN_B8101(int a)
     FUN_B16CC();
     ((void (far *)(void))FUN_07CF0)();
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     return target;
 }

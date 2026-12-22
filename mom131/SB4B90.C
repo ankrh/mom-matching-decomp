@@ -494,7 +494,7 @@ int far FUN_B5DC0(int spell, int player)
         for (i = 0; i < (num_players - 1) * 3; i++) {
             x2 = x + 0x4A;
             y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
-            fields[i] = FUN_1DCC9(x2, y2, x2 + 0x78, y2 + 0xD, blank_text, -1);
+            fields[i] = Add_Click_Area(x2, y2, x2 + 0x78, y2 + 0xD, blank_text, -1);
         }
         for (i = 0; i < num_players - 1; i++) {
             if (enchantment_list_scroll[i] > 0) {
@@ -538,7 +538,7 @@ int far FUN_B5DC0(int spell, int player)
             for (i = 0; i < (num_players - 1) * 3; i++) {
                 x2 = x + 0x4A;
                 y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
-                fields[i] = FUN_1DCC9(x2, y2, x2 + 0x78, y2 + 0xD, blank_text, -1);
+                fields[i] = Add_Click_Area(x2, y2, x2 + 0x78, y2 + 0xD, blank_text, -1);
             }
             for (i = 0; i < num_players - 1; i++) {
                 if (enchantment_list_scroll[i] > 0) {
@@ -560,7 +560,7 @@ int far FUN_B5DC0(int spell, int player)
         }
     }
     FUN_1E9D3();
-    fields[0] = FUN_1DCC9(0, 0, 0x13F, 0xC7, blank_text, -1);
+    fields[0] = Add_Click_Area(0, 0, 0x13F, 0xC7, blank_text, -1);
     if (picked > -1) {
         if (spell != 0x4C) {
             FUN_B6576(pos, player, spell, row);

@@ -52,13 +52,13 @@ void far FUN_7CDC0(void)
             banished_wizard_portraits[count] = FUN_08283("HALOFAM", wizard_records[i].portrait + 1, screen_space);
             count++;
         }
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B6B0();
     done = 0;
     while (done == 0) {
         Mark_Time();
         FUN_1E9D3();
-        hotkey = FUN_1DCC9(0, 0, 319, 199, "\033", -1);
+        hotkey = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         key = FUN_1FC38();
         if (key == hotkey) done = -1;
         if (done == 0) {
@@ -72,7 +72,7 @@ void far FUN_7CDC0(void)
     Reset_Window();
     FUN_1E9D3();
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     for (i = 0; i < 10; i++) {
         if (hall_of_fame_scores[i] < final_score) {
             for (j = 8; j >= i; j--) {

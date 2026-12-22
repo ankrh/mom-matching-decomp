@@ -708,7 +708,7 @@ void far FUN_A6061(int p)
     Save_Back_Page_To_Page_2();
     FUN_06DC3();
     FUN_1E9D3();
-    k = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
+    k = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
     for (i = 0; i < 120 && FUN_1FC38() == 0; i++) {
         if (i < 16) {
             FUN_124D9(FUN_0FFA8(4) + 1, FUN_0FFA8(3) + 1);

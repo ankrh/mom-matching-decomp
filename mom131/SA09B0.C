@@ -112,10 +112,10 @@ int far FUN_A0A45(int show_empty)
     FUN_224B9(FUN_A09B0, 1);
     done = 0;
     if (report_text_height > 127) {
-        up = FUN_1DCC9(28, 9, 288, 25, "U", -1);
-        down = FUN_1DCC9(28, 170, 288, 190, "D", -1);
+        up = Add_Click_Area(28, 9, 288, 25, "U", -1);
+        down = Add_Click_Area(28, 170, 288, 190, "D", -1);
     } else { up = -1000; down = -1000; }
-    all = FUN_1DCC9(0, 0, 319, 199, "\033", -1);
+    all = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     while (!done) {
         key = FUN_1FC38();
         if (key == all) done = 1;

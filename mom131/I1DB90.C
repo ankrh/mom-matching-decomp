@@ -22,25 +22,9 @@
    *            calls Find_Recording_End and clears recorder_mode.
    * FUN_1A0BD: if recorder_ready is set, writes recorder_max_entries * 4 bytes at recorder_buffer_seg:0 to the named file ("wb")
    *            and clears recorder_mode.
-   * FUN_1A104: sets the flag cancel_disabled to 1.
-   * FUN_1A10F clears the word cancel_disabled.
-   * FUN_1A11A: sets the flag return_on_press to 1.
-   * FUN_1A125: clears return_on_press.
-   * FUN_1A130: stores a record pointer in cur_help_regions and a count in help_region_count, and sets flag help_regions_on to 1.
-   * FUN_1A147: clears help_regions_on, help_region_count and the record pointer cur_help_regions.
    * FUN_1A15E: finds the first of the help_region_count records at cur_help_regions whose rectangle holds the point
    *            (Get_Pointer_X, Get_Pointer_Y), calls FUN_EB900 with its id and returns 0; else returns 1.
-   FUN_1A221: for entry |n| of the far table control_table (control_count entries), returns f_04 - f_00 + 1,
-   or 0 if n is out of range.
-   FUN_1A26E: for entry |n| of the far table control_table (control_count entries), returns f_06 - f_02 + 1,
-   or 0 if n is out of range.
-   * FUN_1A2BC: returns the global click_x.
-   FUN_1A2C6 returns click_y.
-   FUN_1A2D0 returns click_button.
-   FUN_1A2DA: returns the word at pressed_control.
    FUN_1A2E4: handles control keys and text entry, returning the selected control or its value.
-   FUN_1AE25: from point (x, y) finds the nearest enabled entry of control_table in direction (dirx, diry),
-   skipping cur, and returns its index (cur if none, 0 if no entry is enabled).
    FUN_1BBD1: unless mouse_input is set, takes the centre of entry n of control_table and, if it is on the
    320x200 screen, stores it in keyboard_pointer_x/keyboard_pointer_y, offsets it by Get_Cursor_Hotspot's result (cursor_hotspot) and
    passes it to Set_Cursor_For_Point, Set_Pointer_Position, Restore_Under_Cursor, Save_Under_Cursor and Draw_Cursor_Shown_Page.
@@ -56,7 +40,7 @@
    FUN_1BF7E: waits for input while handling special keys, restores the control count and returns -1.
    FUN_1C109: maps a direction key (L R U D, diagonals W X Y Z) to a step, hands vertical steps
    to FUN_1F72E when list_active is set, else moves the pointer to the centre of the control_table entry
-   FUN_1AE25 finds from the one under it (if on screen) and returns that entry's index.
+   Find_Control_In_Direction finds from the one under it (if on screen) and returns that entry's index.
    FUN_1C3FF: runs the text-entry edit loop for field n of control_table (cursor keys, delete, backspace,
    typed chars up to f_20 chars and the field's width) until Enter, Esc or a click, then stores the text.
    FUN_1C841: adds a text-entry field (FUN_1D008) at x, y of width w and runs its edit loop on text
@@ -67,16 +51,12 @@
    arguments, upper-cased key char) and returns its index.
    FUN_1D1D7: appends a type 11 entry with no key to control_table (rectangle x, y to x+w, y+FUN_0EF1D(),
    its arguments) and returns its index.
-   FUN_1D33A: decrements f_06 (the bottom edge) of entry n of control_table.
    FUN_1D367: appends a type 10 entry to control_table (rectangle x, y-1 to x+w, y+FUN_0EF1D()+1, its
    arguments, upper-cased key char) and returns its index.
-   FUN_1D577: appends a type 8 hotkey-only entry to control_table (off-screen rectangle at 500, the key
-   string's length and upper-cased first char) and returns its index.
    FUN_1D6C7: appends a type 5 picture entry to control_table (rectangle x, y sized by FUN_13DD3 and
    FUN_13DE7 of pic, f_0A and pic, upper-cased key char) and returns its index.
    FUN_1D80E: like FUN_1D6C7 but clips the rectangle to the clip box clip_left..clip_bottom, returning
    -10000 without adding an entry if the picture lies wholly outside it.
-   FUN_1D9DE: stores its two arguments in pressed_text_x_offset and pressed_text_y_offset.
    FUN_1D9EF: fills entry control_count of control_table (without appending it) with a picture rectangle x, y
    to x+FUN_13DD3(pic)-1, y+FUN_13DE7(pic)-1, f_16, f_0C/f_0E from FUN_0D7F5/FUN_0D80A, f_0A,
    pic, f_1C from FUN_15F44(pic) and the upper-cased key char.
@@ -85,14 +65,9 @@
    FUN_1DBB8: like FUN_1DB79 but sets the type f_08 to 1 and f_1A to its fifth argument.
    FUN_1DC0C: like FUN_1DBB8 but sets the type f_08 to 2.
    FUN_1DC60: like FUN_1DBB8 but sets the type f_08 to 3 and also f_18 to its sixth argument.
-   FUN_1DCC9: appends a type 7 entry to control_table (rectangle x1, y1 to x2, y2, its f_0A, and the key
    *key, uppercased if a lowercase letter) and returns its index.
-   FUN_1DDC4: like FUN_1DCC9 but returns -10000 if the rectangle misses the clip box clip_left..clip_bottom
+   Add_Clipped_Click_Area: like Add_Click_Area but returns -10000 if the rectangle misses the clip box clip_left..clip_bottom
    and otherwise clips it to that box.
-   FUN_1DF57: appends a type 7 hotkey-only entry to control_table (off-screen rectangle at 500, f_0A -1,
-   upper-cased key char) and returns its index.
-   FUN_1E04D: appends a type 9 entry to control_table (rectangle x1, y1 to x2, y2, f_0A, f_16, f_18, f_1A
-   and the upper-cased key char) and returns its index.
    FUN_1E187: appends a type 12 grid entry to control_table (rectangle x, y to x+cols*cw-1, y+rows*ch-1,
    f_18 cols, f_1A rows, f_1C/f_1E the cell output pointers, f_0A, no key) and returns its index.
    FUN_1E2E5: forwards its arguments to FUN_1E316, inserting 0 before the key and last argument.
@@ -129,7 +104,29 @@
    f_1C..f_1E (to f_18 when above 100 percent), not above f_18, using inline asm for the far access.
    FUN_1E316: appends a type 6 entry to control_table (rectangle x, y to x+w, y+h, f_16, f_18, f_1C/f_1E
    pointers, f_0A, f_20 0 if w > h else 1, text offset f_22 and segment f_1A (DS if 0), upper-cased
-   key char) and returns its index. */
+   key char) and returns its index.
+   * Disable_Cancel: stops Esc and a right-click cancelling the controls (cancel_disabled).
+   * Enable_Cancel: lets Esc and a right-click cancel the controls again.
+   * Enable_Return_On_Press: makes FUN_1906C return a control as soon as it is pressed (return_on_press).
+   * Disable_Return_On_Press: makes FUN_1906C wait again for a pressed control's release.
+   * Set_Help_Regions: sets the help regions (cur_help_regions, help_region_count) a right-click shows help for.
+   * Clear_Help_Regions: removes the help regions.
+   Get_Control_Width: returns the width of control |n| of control_table, or 0 if there is no such control.
+   Get_Control_Height: returns the height of control |n| of control_table, or 0 if there is no such control.
+   * Get_Click_X: returns the pointer x of the last click on a control (click_x).
+   Get_Click_Y: returns the pointer y of the last click on a control (click_y).
+   Get_Click_Button: returns the mouse buttons of the last click on a control (click_button).
+   Get_Pressed_Control: returns the control being pressed (pressed_control), 0 for none.
+   Find_Control_In_Direction: from point (x, y) finds the nearest selectable control in direction (dir_x, dir_y),
+   skipping from_control, and returns its index (from_control if none, 0 if no control is selectable).
+   Shorten_Control: moves the bottom edge (y2) of control n of control_table up one pixel.
+   Add_Key_String: appends a type 8 key string control to control_table (off screen at 500, picked by typing
+   the keys of its string in turn) and returns its index.
+   Set_Pressed_Text_Offset: sets the offset of a pressed button's text (pressed_text_x_offset, pressed_text_y_offset).
+   Add_Click_Area: appends a type 7 click area to control_table (rectangle x1, y1 to x2, y2, help entry, and the key
+   Add_Hotkey: appends a type 7 click area off screen (at 500), picked only by its key, and returns its index.
+   Add_Set_Value_Area: appends a type 9 click area to control_table (rectangle x1, y1 to x2, y2) that stores a value in
+   a variable and returns return_value when picked, and returns its index. */
 #include "MOM.H"
 struct Help_Region *cur_help_regions;
 int click_button;   /* 1 left, 2 right */
@@ -719,29 +716,35 @@ void far FUN_1A0BD(char *name)
         recorder_mode = 0;
     }
 }
-void far FUN_1A104(void)
+/* Esc and a right-click no longer cancel the controls (FUN_1906C does not return -1 for them). */
+void far Disable_Cancel(void)
 {
     cancel_disabled = 1;
 }
-void far FUN_1A10F(void)
+/* Esc and a right-click cancel the controls again. */
+void far Enable_Cancel(void)
 {
     cancel_disabled = 0;
 }
-void far FUN_1A11A(void)
+/* FUN_1906C returns a control as soon as it is pressed, without waiting for its release. */
+void far Enable_Return_On_Press(void)
 {
     return_on_press = 1;
 }
-void far FUN_1A125(void)
+/* FUN_1906C waits again for a pressed control's release. */
+void far Disable_Return_On_Press(void)
 {
     return_on_press = 0;
 }
-void far FUN_1A130(struct Help_Region *p, int n)
+/* Makes a right-click inside one of the count regions show that region's help (FUN_1A15E). */
+void far Set_Help_Regions(struct Help_Region *regions, int count)
 {
-    cur_help_regions = p;
+    cur_help_regions = regions;
     help_regions_on = 1;
-    help_region_count = n;
+    help_region_count = count;
 }
-void far FUN_1A147(void)
+/* Removes the help regions Set_Help_Regions set. */
+void far Clear_Help_Regions(void)
 {
     help_regions_on = 0;
     help_region_count = 0;
@@ -773,37 +776,41 @@ int far FUN_1A15E(void)
     }
     return 1;
 }
-int far FUN_1A221(int n)
+/* Width in pixels of control |control| (as FUN_1906C returns it, negated for a right-click); 0 if there is no such control. */
+int far Get_Control_Width(int control)
 {
-    int count;
+    int width;
 
-    if (n < 0) n = -n;
-    if (n >= control_count) return 0;
-    count = control_table[n].x2 - control_table[n].x1 + 1;
-    return count;
+    if (control < 0) control = -control;
+    if (control >= control_count) return 0;
+    width = control_table[control].x2 - control_table[control].x1 + 1;
+    return width;
 }
-int far FUN_1A26E(int n)
+/* Height in pixels of control |control|; 0 if there is no such control. */
+int far Get_Control_Height(int control)
 {
-    int count;
+    int height;
 
-    if (n < 0) n = -n;
-    if (n >= control_count) return 0;
-    count = control_table[n].y2 - control_table[n].y1 + 1;
-    return count;
+    if (control < 0) control = -control;
+    if (control >= control_count) return 0;
+    height = control_table[control].y2 - control_table[control].y1 + 1;
+    return height;
 }
-int far FUN_1A2BC(void)
+/* The pointer position and mouse buttons of the last click on a control. */
+int far Get_Click_X(void)
 {
     return click_x;
 }
-int far FUN_1A2C6(void)
+int far Get_Click_Y(void)
 {
     return click_y;
 }
-int far FUN_1A2D0(void)
+int far Get_Click_Button(void)
 {
     return click_button;
 }
-int far FUN_1A2DA(void)
+/* The control being pressed, 0 for none. */
+int far Get_Pressed_Control(void)
 {
     return pressed_control;
 }
@@ -1070,14 +1077,16 @@ int far FUN_1A959(int *field)
     return key;
 }
 
-int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
+/* For a direction key: the selectable control (no key, no grid) nearest (x, y) along (dir_x, dir_y) or else within a
+   cone, other than from_control; from_control if none lies that way, 0 if no control is selectable. */
+int far Find_Control_In_Direction(int dir_x, int dir_y, int from_control, int x, int y)
 {
     int i;
     int dx;
     int dy;
-    int result;
-    int count;
-    int flag;
+    int nearest;
+    int num_selectable;
+    int selectable;
     long ratio;
     long best;
     long dist;
@@ -1086,60 +1095,60 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
     dy = 500;
     ratio = 500;
     best = 200000L;
-    result = cur;
-    for (i = 1, count = 0; i < control_count; i++) {
+    nearest = from_control;
+    for (i = 1, num_selectable = 0; i < control_count; i++) {
         if (control_table[i].type < 12 && control_table[i].hotkey == 0) {
             if (control_table[i].type != 10) {
-                count++;
+                num_selectable++;
             } else if (control_table[i].enabled != 0) {
-                count++;
+                num_selectable++;
             }
         }
     }
-    if (count == 0) {
+    if (num_selectable == 0) {
         return 0;
     }
-    if (diry != 0 && dirx == 0) {
+    if (dir_y != 0 && dir_x == 0) {
         for (i = 1; i < control_count; i++) {
-            if (i == cur) {
+            if (i == from_control) {
                 if (control_count - 1 == i) break;
                 else i = i + 1;
             }
-            flag = 0;
+            selectable = 0;
             if (control_table[i].type < 12 && control_table[i].hotkey == 0) {
                 if (control_table[i].type == 10) {
-                    if (control_table[i].enabled != 0) flag = 1;
+                    if (control_table[i].enabled != 0) selectable = 1;
                 } else {
-                    flag = 1;
+                    selectable = 1;
                 }
             }
-            if (flag == 0) continue;
-            dy = (diry < 0)
+            if (selectable == 0) continue;
+            dy = (dir_y < 0)
                 ? y - control_table[i].y1 - (control_table[i].y2 - control_table[i].y1) / 2
                 : (control_table[i].y2 - control_table[i].y1) / 2 + control_table[i].y1 - y;
             dx = (control_table[i].x2 - control_table[i].x1) / 2 + control_table[i].x1 - x;
             if (control_table[i].x1 <= x && control_table[i].x2 >= x && (dx < -6 || dx > 6)) dx = 6;
             if (dx > -6 && dx < 6 && dy > 0 && dy < best) {
                 best = dy;
-                result = i;
+                nearest = i;
             }
         }
-        if (result == cur) {
+        if (nearest == from_control) {
             for (i = 1; i < control_count; i++) {
-                if (i == cur) {
+                if (i == from_control) {
                     if (control_count - 1 == i) break;
                     else i = i + 1;
                 }
-                flag = 0;
+                selectable = 0;
                 if (control_table[i].type < 12 && control_table[i].hotkey == 0) {
                     if (control_table[i].type == 10) {
-                        if (control_table[i].enabled != 0) flag = 1;
+                        if (control_table[i].enabled != 0) selectable = 1;
                     } else {
-                        flag = 1;
+                        selectable = 1;
                     }
                 }
-                if (flag == 0) continue;
-                dy = (diry < 0)
+                if (selectable == 0) continue;
+                dy = (dir_y < 0)
                     ? y - control_table[i].y1 - (control_table[i].y2 - control_table[i].y1) / 2
                     : (control_table[i].y2 - control_table[i].y1) / 2 + control_table[i].y1 - y;
                 dx = (control_table[i].x2 - control_table[i].x1) / 2 + control_table[i].x1 - x;
@@ -1152,53 +1161,53 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
                     dist = (long)dx * dx + (long)dy * dy;
                     if (dist < best) {
                         best = dist;
-                        result = i;
+                        nearest = i;
                     }
                 }
             }
         }
     }
-    if (dirx != 0 && diry == 0) {
+    if (dir_x != 0 && dir_y == 0) {
         for (i = 1; i < control_count; i++) {
-            if (i == cur) {
+            if (i == from_control) {
                 if (control_count - 1 == i) break;
                 else i = i + 1;
             }
-            flag = 0;
+            selectable = 0;
             if (control_table[i].type < 12 && control_table[i].hotkey == 0) {
                 if (control_table[i].type == 10) {
-                    if (control_table[i].enabled != 0) flag = 1;
+                    if (control_table[i].enabled != 0) selectable = 1;
                 } else {
-                    flag = 1;
+                    selectable = 1;
                 }
             }
-            if (flag == 0) continue;
-            dx = (dirx < 0)
+            if (selectable == 0) continue;
+            dx = (dir_x < 0)
                 ? x - control_table[i].x1 - (control_table[i].x2 - control_table[i].x1) / 2
                 : control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 - x;
             dy = (control_table[i].y2 - control_table[i].y1) / 2 + control_table[i].y1 - y;
             if (control_table[i].y1 <= y && control_table[i].y2 >= y && (dy < -6 || dy > 6)) dy = 6;
             if (dy > -6 && dy < 6 && dx > 0 && dx < best) {
                 best = dx;
-                result = i;
+                nearest = i;
             }
         }
-        if (result == cur) {
+        if (nearest == from_control) {
             for (i = 1; i < control_count; i++) {
-                if (i == cur) {
+                if (i == from_control) {
                     if (control_count - 1 == i) break;
                     else i = i + 1;
                 }
-                flag = 0;
+                selectable = 0;
                 if (control_table[i].type < 12 && control_table[i].hotkey == 0) {
                     if (control_table[i].type == 10) {
-                        if (control_table[i].enabled != 0) flag = 1;
+                        if (control_table[i].enabled != 0) selectable = 1;
                     } else {
-                        flag = 1;
+                        selectable = 1;
                     }
                 }
-                if (flag == 0) continue;
-                dx = (dirx < 0)
+                if (selectable == 0) continue;
+                dx = (dir_x < 0)
                     ? x - control_table[i].x1 - (control_table[i].x2 - control_table[i].x1) / 2
                     : control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 - x;
                 dy = (control_table[i].y2 - control_table[i].y1) / 2 + control_table[i].y1 - y;
@@ -1211,28 +1220,28 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
                     dist = (long)dx * dx + (long)dy * dy;
                     if (dist < best) {
                         best = dist;
-                        result = i;
+                        nearest = i;
                     }
                 }
             }
         }
     }
-    if (dirx != 0 && diry < 0) {
+    if (dir_x != 0 && dir_y < 0) {
         for (i = 1; i < control_count; i++) {
-            if (i == cur) {
+            if (i == from_control) {
                 if (control_count - 1 == i) break;
                 else i = i + 1;
             }
-            flag = 0;
+            selectable = 0;
             if (control_table[i].type < 12 && control_table[i].hotkey == 0) {
                 if (control_table[i].type == 10) {
-                    if (control_table[i].enabled != 0) flag = 1;
+                    if (control_table[i].enabled != 0) selectable = 1;
                 } else {
-                    flag = 1;
+                    selectable = 1;
                 }
             }
-            if (flag == 0) continue;
-            dx = (dirx > 0)
+            if (selectable == 0) continue;
+            dx = (dir_x > 0)
                 ? control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 - x
                 : x - control_table[i].x1 - (control_table[i].x2 - control_table[i].x1) / 2;
             dy = y - (control_table[i].y2 - control_table[i].y1) / 2 - control_table[i].y1;
@@ -1247,27 +1256,27 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
                 dist = (long)dx * dx + (long)dy * dy;
                 if (dist < best) {
                     best = dist;
-                    result = i;
+                    nearest = i;
                 }
             }
         }
     }
-    if (dirx != 0 && diry > 0) {
+    if (dir_x != 0 && dir_y > 0) {
         for (i = 1; i < control_count; i++) {
-            if (i == cur) {
+            if (i == from_control) {
                 if (control_count - 1 == i) break;
                 else i = i + 1;
             }
-            flag = 0;
+            selectable = 0;
             if (control_table[i].type < 12 && control_table[i].hotkey == 0) {
                 if (control_table[i].type == 10) {
-                    if (control_table[i].enabled != 0) flag = 1;
+                    if (control_table[i].enabled != 0) selectable = 1;
                 } else {
-                    flag = 1;
+                    selectable = 1;
                 }
             }
-            if (flag == 0) continue;
-            dx = (dirx > 0)
+            if (selectable == 0) continue;
+            dx = (dir_x > 0)
                 ? control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 - x
                 : x - control_table[i].x1 - (control_table[i].x2 - control_table[i].x1) / 2;
             dy = (control_table[i].y2 - control_table[i].y1) / 2 + control_table[i].y1 - y;
@@ -1282,12 +1291,12 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
                 dist = (long)dx * dx + (long)dy * dy;
                 if (dist < best) {
                     best = dist;
-                    result = i;
+                    nearest = i;
                 }
             }
         }
     }
-    return result;
+    return nearest;
 }
 void far FUN_1BBD1(int n)
 {
@@ -1538,7 +1547,7 @@ int far FUN_1C109(char key)
     }
     result = best;
     if (dx != 0 || dy != 0) {
-        result = FUN_1AE25(dx, dy, best, x, y);
+        result = Find_Control_In_Direction(dx, dy, best, x, y);
         if (result != best && result != 0) {
             keyboard_pointer_x = control_table[result].x1 + (control_table[result].x2 - control_table[result].x1) / 2;
             keyboard_pointer_y = control_table[result].y1 + (control_table[result].y2 - control_table[result].y1) / 2;
@@ -1995,9 +2004,10 @@ int far FUN_1D1D7(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, c
     control_count = control_count + 1;
     return control_count - 1;
 }
-void far FUN_1D33A(int n)
+/* Moves the bottom edge of control `control` up one pixel. */
+void far Shorten_Control(int control)
 {
-    control_table[n].y2 = control_table[n].y2 - 1;
+    control_table[control].y2 = control_table[control].y2 - 1;
 }
 int far FUN_1D367(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, int *a9,
                   int *a10, int a11, char *a12, char *key, int a14)
@@ -2027,12 +2037,14 @@ int far FUN_1D367(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, i
     control_count = control_count + 1;
     return control_count - 1;
 }
-int far FUN_1D577(char *key)
+/* Adds a key string control: off screen, picked by typing the keys of `keys` (such as "RVL") in turn;
+   it starts at the first key (f_18), and f_1A holds the string's length. Returns its index. */
+int far Add_Key_String(char *keys)
 {
     char buf[30];
     int len;
 
-    strcpy(buf, key);
+    strcpy(buf, keys);
     for (len = 0; buf[len] != 0 && len < 30; len++) {
     }
     control_table[control_count].x1 = 500;
@@ -2041,7 +2053,7 @@ int far FUN_1D577(char *key)
     control_table[control_count].y2 = 500;
     control_table[control_count].type = 8;
     control_table[control_count].help_entry = -1;
-    control_table[control_count].f_16 = (int)key;
+    control_table[control_count].f_16 = (int)keys;
     control_table[control_count].f_18 = 0;
     control_table[control_count].f_1A = len;
     control_table[control_count].hotkey = buf[0];
@@ -2110,10 +2122,11 @@ int far FUN_1D80E(int x, int y, int pic, char *key, int a5)
     control_count = control_count + 1;
     return control_count - 1;
 }
-void far FUN_1D9DE(int a, int b)
+/* Sets how far a pressed button's text is drawn from its centre. */
+void far Set_Pressed_Text_Offset(int x_offset, int y_offset)
 {
-    pressed_text_x_offset = a;
-    pressed_text_y_offset = b;
+    pressed_text_x_offset = x_offset;
+    pressed_text_y_offset = y_offset;
 }
 void far FUN_1D9EF(int x, int y, int a3, int pic, char *key, int a6)
 {
@@ -2164,14 +2177,16 @@ int far FUN_1DC60(int x, int y, char *a3, int pic, int a5, int a6, char *key, in
     control_count = control_count + 1;
     return control_count - 1;
 }
-int far FUN_1DCC9(int x1, int y1, int x2, int y2, char *key, int a6)
+/* Adds a click area control over the rectangle (x1, y1)-(x2, y2), also picked by the key *key,
+   with HELP.LBX record help_entry (-1 for none). Returns its index. */
+int far Add_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)
 {
     control_table[control_count].x1 = x1;
     control_table[control_count].y1 = y1;
     control_table[control_count].x2 = x2;
     control_table[control_count].y2 = y2;
     control_table[control_count].type = 7;
-    control_table[control_count].help_entry = a6;
+    control_table[control_count].help_entry = help_entry;
     control_table[control_count].hotkey = *key;
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
         control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
@@ -2179,7 +2194,8 @@ int far FUN_1DCC9(int x1, int y1, int x2, int y2, char *key, int a6)
     control_count = control_count + 1;
     return control_count - 1;
 }
-int far FUN_1DDC4(int x1, int y1, int x2, int y2, char *key, int a6)
+/* Add_Click_Area with the rectangle clipped to the clip window; -10000, and no control, if it lies wholly outside. */
+int far Add_Clipped_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)
 {
     if (x2 < clip_left || x1 > clip_right) {
         return -10000;
@@ -2208,7 +2224,7 @@ int far FUN_1DDC4(int x1, int y1, int x2, int y2, char *key, int a6)
         control_table[control_count].y2 = clip_bottom;
     }
     control_table[control_count].type = 7;
-    control_table[control_count].help_entry = a6;
+    control_table[control_count].help_entry = help_entry;
     control_table[control_count].hotkey = *key;
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
         control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
@@ -2216,7 +2232,8 @@ int far FUN_1DDC4(int x1, int y1, int x2, int y2, char *key, int a6)
     control_count = control_count + 1;
     return control_count - 1;
 }
-int far FUN_1DF57(char *key)
+/* Adds a click area off screen, so that only the key *key picks it. Returns its index. */
+int far Add_Hotkey(char *key)
 {
     control_table[control_count].x1 = 500;
     control_table[control_count].y1 = 500;
@@ -2231,17 +2248,20 @@ int far FUN_1DF57(char *key)
     control_count = control_count + 1;
     return control_count - 1;
 }
-int far FUN_1E04D(int a6, int a8, int aA, int x1, int y1, int x2, int y2, char *key, int a16)
+/* Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address
+   `variable` and makes FUN_1906C return return_value. Returns its index. */
+int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,
+                  int help_entry)
 {
     control_table[control_count].x1 = x1;
     control_table[control_count].y1 = y1;
     control_table[control_count].x2 = x2;
     control_table[control_count].y2 = y2;
-    control_table[control_count].help_entry = a16;
+    control_table[control_count].help_entry = help_entry;
     control_table[control_count].type = 9;
-    control_table[control_count].f_18 = aA;
-    control_table[control_count].f_16 = a6;
-    control_table[control_count].f_1A = a8;
+    control_table[control_count].f_18 = value;
+    control_table[control_count].f_16 = return_value;
+    control_table[control_count].f_1A = variable;
     control_table[control_count].hotkey = *key;
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
         control_table[control_count].hotkey = control_table[control_count].hotkey - 32;

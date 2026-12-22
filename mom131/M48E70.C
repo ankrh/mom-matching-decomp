@@ -28,8 +28,8 @@ void far FUN_M48E70(void)
     if (background_music == 1) FUN_2467B(music);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
-    esc_field = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
-    esc_hotkey = FUN_1DF57("\x1b");
+    esc_field = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
+    esc_hotkey = Add_Hotkey("\x1b");
     for (scene = 0; scene < 13; scene++) {
         FUN_15BC0("INTRO.LBX", scene);
         skip = 0;

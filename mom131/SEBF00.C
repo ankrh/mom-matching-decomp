@@ -52,12 +52,12 @@ void far FUN_EBF00(void)
     y = 0xab;
     Set_Mouse_Regions(1, &load_screen_mouse_region);
     FUN_1E9D3();
-    esc = FUN_1DF57("\033");
-    quit_game_control = FUN_1DCC9(x, y, x + 0x27, y + 0xd, "", -1);
-    load_game_control = FUN_1DCC9(x + 0x28, y, x + 0x4e, y + 0xd, "", -1);
-    save_game_control = FUN_1DCC9(0x7a, y, 0x9f, y + 0xd, "", -1);
-    ok_control = FUN_1DCC9(0xe7, y, 0x10e, y + 0xd, "", -1);
-    settings_control = FUN_1DCC9(0xac, y, 0xe5, y + 0xd, "", -1);
+    esc = Add_Hotkey("\033");
+    quit_game_control = Add_Click_Area(x, y, x + 0x27, y + 0xd, "", -1);
+    load_game_control = Add_Click_Area(x + 0x28, y, x + 0x4e, y + 0xd, "", -1);
+    save_game_control = Add_Click_Area(0x7a, y, 0x9f, y + 0xd, "", -1);
+    ok_control = Add_Click_Area(0xe7, y, 0x10e, y + 0xd, "", -1);
+    settings_control = Add_Click_Area(0xac, y, 0xe5, y + 0xd, "", -1);
     FUN_0DE88(3, 1, 3);
     for (i = 0; i < 8; i++)
         fields[i] = FUN_1D1D7(x, i * 15 + 0x2f, 0x104, saved_game_names[i], 0x13, 0, save_slot_highlight, -1);
@@ -89,7 +89,7 @@ void far FUN_EBF00(void)
         }
         if (input == load_game_control && selected_saved_game >= 0) {
             settings_screen_state = -1;
-            FUN_1A147();
+            Clear_Help_Regions();
             FUN_38388(selected_saved_game);
             load = 1;
             done = 1;
@@ -117,7 +117,7 @@ void far FUN_EBF00(void)
     }
     FUN_1E9D3();
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     if (settings_screen_state == -1) cur_screen = 5;
     if (cur_screen == 5) {
         screen_transition = 2;
@@ -141,7 +141,7 @@ void far FUN_EC474(void)
     int selected, i;
     colors[0] = 0x22;
     colors[1] = 0x2b;
-    selected = FUN_1A2DA();
+    selected = Get_Pressed_Control();
     x = 0x2b;
     y = 0xab;
     Set_Draw_To_Back_Page();
@@ -172,7 +172,7 @@ void far FUN_EC474(void)
 void far FUN_EC64B(void)
 {
     FUN_08C3F("hlpentry.lbx", 27, (char *)help_regions, 0, 6, 10);
-    FUN_1A130(help_regions, 27);
+    Set_Help_Regions(help_regions, 27);
 }
 
 void far FUN_EC67E(void)

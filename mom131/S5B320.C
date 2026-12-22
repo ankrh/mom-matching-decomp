@@ -96,7 +96,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     FUN_3FDA8();
     FUN_22515();
     FUN_224B9(FUN_5B9BC, 1);
-    FUN_1A147();
+    Clear_Help_Regions();
     FUN_7B54B();
     g_C2A6 = 0;
     FUN_1FC82(1);
@@ -108,11 +108,11 @@ void far FUN_5B593(int p1, int p2, int p3)
         if (outpost_just_founded == 0) {
             for (i = 0; i < num_outpost_units; i++) {
                 FUN_5BC64(i, &x1, &y1, &x2, &y2);
-                group_unit_controls[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+                group_unit_controls[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             }
         }
         FUN_3FEF6(x + 0x72, y + 0x36);
-        cancel = FUN_1DCC9(0, 0, 0x13f, 0xc7, "\033", -1);
+        cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
         input = FUN_1FC38();
         if (input == cancel) {
             FUN_071FF();
@@ -121,7 +121,7 @@ void far FUN_5B593(int p1, int p2, int p3)
         for (i = 0; i < num_shown_city_spells; i++) {
             if (((int *)city_spell_controls)[i] == input && ((int *)city_spell_owners)[first_shown_city_spell + i] == human_player) {
                 FUN_071FF();
-                FUN_1A147();
+                Clear_Help_Regions();
                 strcpy(text_buf, "Do you wish to turn off the \002");
                 strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
                 strcat(text_buf, "\001 spell?");
@@ -138,7 +138,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                 FUN_224B9(FUN_5B9BC, 1);
                 redraw = 1;
                 FUN_D24E0();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B54B();
                 break;
             }
@@ -170,13 +170,13 @@ void far FUN_5B593(int p1, int p2, int p3)
         for (i = 0; i < num_outpost_units; i++) {
             if (-group_unit_controls[i] == input) {
                 FUN_071FF();
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_5BC64(i, &x1, &y1, &x2, &y2);
                 FUN_49323(outpost_units[i], x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 FUN_5BC07();
                 FUN_22515();
                 FUN_224B9(FUN_5B9BC, 1);
-                FUN_1A147();
+                Clear_Help_Regions();
                 FUN_7B54B();
                 redraw = 1;
                 break;
@@ -192,7 +192,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     }
     FUN_1E9D3();
     FUN_22515();
-    FUN_1A147();
+    Clear_Help_Regions();
     screen_transition = 3;
 }
 
