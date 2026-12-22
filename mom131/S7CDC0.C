@@ -88,7 +88,7 @@ void far FUN_7CDC0(void)
             break;
         }
     }
-    FUN_7C8F0();
+    Run_Hall_Of_Fame_Screen();
     Fade_Out_4_Steps();
     Load_Palette(0, -1);
     Reset_Color_Cycle();

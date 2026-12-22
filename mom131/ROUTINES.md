@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1978 of 2221 routines are named, 2190 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1979 of 2221 routines are named, 2190 described.
 
 ## Files
 
@@ -98,7 +98,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S799B0.C`](#s799b0c): 14 routines, 12 named
 - [`S7B220.C`](#s7b220c): 24 routines, 24 named
 - [`S7B750.C`](#s7b750c): 13 routines, 13 named
-- [`S7C8F0.C`](#s7c8f0c): 2 routines, 1 named
+- [`S7C8F0.C`](#s7c8f0c): 2 routines, 2 named
 - [`S7CDC0.C`](#s7cdc0c): 2 routines, 1 named
 - [`S7DAD0.C`](#s7dad0c): 3 routines, 0 named
 - [`S7DAF0.C`](#s7daf0c): 5 routines, 4 named
@@ -192,7 +192,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Fade_Out_4_Steps(void)`  
   WIZARDS.EXE 0x6E38, MAGIC.EXE 0x35CB9, ITEMMAKE.EXE 0x8DEE; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_63790`](#fun_63790), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B8F98`](#fun_b8f98), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516) and 5 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_63790`](#fun_63790), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B8F98`](#fun_b8f98), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen) and 5 more.
 - <a id="fade_in_4_steps"></a>**`Fade_In_4_Steps`**: Fades the whole screen in from black in four steps (75%, 50%, 25%, 0% faded), one tick each; it starts at 75%, as if the screen were already black.  
   `void far Fade_In_4_Steps(void)`  
   WIZARDS.EXE 0x6E70, MAGIC.EXE 0x35CF1, ITEMMAKE.EXE 0x8E26; also in `M303A0.C`, `I060B0.C`  
@@ -1446,7 +1446,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Load_Palette(int palette, int first, int last)`  
   WIZARDS.EXE 0xF19E, MAGIC.EXE 0xE67A, ITEMMAKE.EXE 0x144C8  
   Calls [`Flag_Palette_Range`](#flag_palette_range), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Set_Font`](#set_font).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`main`](#main), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene) and 2 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`main`](#main), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene) and 2 more.
 - <a id="build_shade_remap_table"></a>**`Build_Shade_Remap_Table`**: Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens with: each colour maps to the palette entry nearest that colour shaded 50% toward black.  
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
@@ -1456,7 +1456,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Build_Remap_Tables(void)`  
   WIZARDS.EXE 0xF29D, MAGIC.EXE 0xE779, ITEMMAKE.EXE 0x145C7  
   Calls [`Build_Remap_Table`](#build_remap_table), [`Far_Peek_Byte`](#far_peek_byte).  
-  Called by [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_EBF00`](#fun_ebf00), [`main`](#main), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Victory_Scene`](#show_victory_scene).
+  Called by [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_EBF00`](#fun_ebf00), [`main`](#main), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Victory_Scene`](#show_victory_scene).
 - <a id="build_remap_table_range"></a>**`Build_Remap_Table_Range`**: Builds colour-remap tables first..last (either order) as Build_Remap_Tables does.  
   `void far Build_Remap_Table_Range(int first, int last)`  
   WIZARDS.EXE 0xF31B, MAGIC.EXE 0xE7F7, ITEMMAKE.EXE 0x14645  
@@ -1471,7 +1471,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Unflag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3DE, MAGIC.EXE 0xE8BA, ITEMMAKE.EXE 0x14708  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene) and 3 more.
+  Called by [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene) and 3 more.
 - <a id="blacken_palette_range"></a>**`Blacken_Palette_Range`**: Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC.  
   `void far Blacken_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF400, MAGIC.EXE 0xE8DC, ITEMMAKE.EXE 0x1472A
@@ -1490,7 +1490,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
 - <a id="reset_color_cycle"></a>**`Reset_Color_Cycle`**: Restarts colour cycling: the next Cycle_Palette_Color starts from the first colour of its gradient.  
   `void far Reset_Color_Cycle(void)`  
   WIZARDS.EXE 0xF4C8, MAGIC.EXE 0xE9A4, ITEMMAKE.EXE 0x147F2  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_83F12`](#fun_83f12), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_B0748`](#fun_b0748), [`Load_Combat_Additional_Power`](#load_combat_additional_power), [`Load_Overland_Additional_Power`](#load_overland_additional_power), [`Show_Conquest_Scene`](#show_conquest_scene) and 2 more.
+  Called by [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_83F12`](#fun_83f12), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_B0748`](#fun_b0748), [`Load_Combat_Additional_Power`](#load_combat_additional_power), [`Load_Overland_Additional_Power`](#load_overland_additional_power), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene) and 2 more.
 - <a id="cycle_palette_color"></a>**`Cycle_Palette_Color`**: Sets DAC entry dac_entry, through the BIOS rather than the shadow palette, to the next colour of the gradient (r1, g1, b1)..(r2, g2, b2) (0-63 each), cycling back and forth step units per call.  
   `void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int g2, int b2, int step)`  
   WIZARDS.EXE 0xF4D3, MAGIC.EXE 0xE9AF, ITEMMAKE.EXE 0x147FD  
@@ -1514,7 +1514,7 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
 - <a id="apply_palette"></a>**`Apply_Palette`**: Loads the shadow palette (palette_seg) into the DAC: writes each entry whose flag is set, at most PAL_RETRACE_ENTRIES of them after each start of a vertical retrace so that the change does not show as snow, then clears all 256 flags.  
   `void far Apply_Palette(void)`  
   WIZARDS.EXE 0xF818, MAGIC.EXE 0xECF4, ITEMMAKE.EXE 0x14B42  
-  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0) and 28 more.
+  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0) and 28 more.
 - <a id="apply_faded_palette"></a>**`Apply_Faded_Palette`**: Fades the DAC toward black: writes each flagged entry of the shadow palette (palette_seg) as its colour times (100 - percent) / 100, 128 entries per vertical retrace, and clears all the flags.  
   `void far Apply_Faded_Palette(int percent)`  
   WIZARDS.EXE 0xF878, MAGIC.EXE 0xED54, ITEMMAKE.EXE 0x14BA2  
@@ -1905,7 +1905,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_3"></a>**`Save_Back_Page_To_Page_3`**: Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_3(void)`  
   WIZARDS.EXE 0x129A0, MAGIC.EXE 0x10EE2, ITEMMAKE.EXE 0x174C8  
-  Called by [`Draw_Cartographer_Map`](#draw_cartographer_map), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`Open_City_Spell_View`](#open_city_spell_view), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Item_Popup`](#show_item_popup), [`Show_Victory_Scene`](#show_victory_scene).
+  Called by [`Draw_Cartographer_Map`](#draw_cartographer_map), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`Open_City_Spell_View`](#open_city_spell_view), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Item_Popup`](#show_item_popup), [`Show_Victory_Scene`](#show_victory_scene).
 - <a id="restore_back_page_from_page_3"></a>**`Restore_Back_Page_From_Page_3`**: Restores the back page from page 3 (AC00h), where Save_Back_Page_To_Page_3 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_3(void)`  
   WIZARDS.EXE 0x129E3, MAGIC.EXE 0x10F25, ITEMMAKE.EXE 0x1750B  
@@ -2886,7 +2886,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Controls_And_Flip(void)`  
   WIZARDS.EXE 0x225C1, MAGIC.EXE 0x20B03, ITEMMAKE.EXE 0x27017; also in `I1DB90.C`  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Controls`](#draw_controls), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_9545B`](#fun_9545b), [`FUN_9FE90`](#fun_9fe90), [`FUN_B8F98`](#fun_b8f98) and 25 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_9545B`](#fun_9545b), [`FUN_9FE90`](#fun_9fe90), [`FUN_B8F98`](#fun_b8f98), [`FUN_B9123`](#fun_b9123) and 25 more.
 
 ## S22610.ASM
 
@@ -6404,8 +6404,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 
 ## S7C8F0.C
 
-- <a id="fun_7c8f0"></a>**`FUN_7C8F0`**: Displays the Hall of Fame screen until the exit key is pressed.  
-  `void far FUN_7C8F0(void)`  
+- <a id="run_hall_of_fame_screen"></a>**`Run_Hall_Of_Fame_Screen`**: Shows the Hall of Fame screen (from the main menu, or after the final score) until a click or Esc, then restores the game palette and clears the screen.  
+  `void far Run_Hall_Of_Fame_Screen(void)`  
   WIZARDS.EXE 0x7C8F0, MAGIC.EXE 0x49BD0  
   Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Picture`](#draw_picture), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`Get_Input`](#get_input) and 16 more.  
   Called by [`FUN_7CDC0`](#fun_7cdc0), [`FUN_M05E3F`](#fun_m05e3f).
@@ -6413,7 +6413,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Draw_Hall_Of_Fame(void)`  
   WIZARDS.EXE 0x7CA92, MAGIC.EXE 0x49D72  
   Calls [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_7C8F0`](#fun_7c8f0).
+  Called by [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen).
 
 ## S7CDC0.C
 
@@ -10331,7 +10331,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
 - <a id="fun_m05e3f"></a>**`FUN_M05E3F`**: (no description yet)  
   `void far FUN_M05E3F(void)`  
   MAGIC.EXE 0x5E3F  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_M30516`](#fun_m30516), [`Init_Credits`](#init_credits), [`Quit_With_Message`](#quit_with_message), [`Run_Main_Menu`](#run_main_menu), [`Run_New_Game_Screens`](#run_new_game_screens), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Start_Game_From_Save`](#start_game_from_save), [`Stop_Music`](#stop_music).
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_M30516`](#fun_m30516), [`Init_Credits`](#init_credits), [`Quit_With_Message`](#quit_with_message), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Main_Menu`](#run_main_menu), [`Run_New_Game_Screens`](#run_new_game_screens), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Start_Game_From_Save`](#start_game_from_save), [`Stop_Music`](#stop_music).
 - <a id="load_main_menu_and_portraits"></a>**`Load_Main_Menu_And_Portraits`**: Loads the main menu's pictures (MAINSCRN's title animation and background, VORTEX's five buttons) and the fourteen wizard portraits, and puts MAINSCRN, WIZARDS and SPELLDAT in reserved EMM.  
   `void far Load_Main_Menu_And_Portraits(void)`  
   MAGIC.EXE 0x5F2A  

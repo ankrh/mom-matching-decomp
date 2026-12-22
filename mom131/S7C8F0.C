@@ -1,9 +1,12 @@
 #include "MOM.H"
 char *hall_of_fame_race_names[14] = {"Barbarians", "Beastmen", "Dark Elves", "Draconians", "Dwarves", "Gnolls", "Halflings", "High Elves", "High Men", "Klackons", "Lizardmen", "Nomads", "Orcs", "Trolls"};
-/* Displays the Hall of Fame screen until the exit key is pressed. */
-void far FUN_7C8F0(void)
+/*
+ * Shows the Hall of Fame screen (from the main menu, or after the final score) until a click or
+ * Esc, then restores the game palette and clears the screen.
+ */
+void far Run_Hall_Of_Fame_Screen(void)
 {
-    int picture;
+    unsigned picture;
     int key;
     int exit_key;
     int done;

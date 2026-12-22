@@ -262,7 +262,7 @@ void far FUN_M05E3F(void)
         case 1: FUN_M30516(); break;
         case 2: Run_New_Game_Screens(); settings_screen_state = -1; break;
         case 3: done = 1; settings_screen_state = -1; break;
-        case 4: FUN_7C8F0(); Init_Credits(); break;
+        case 4: Run_Hall_Of_Fame_Screen(); Init_Credits(); break;
         }
     }
     Quit_With_Message("Thank you for playing Master of Magic!");

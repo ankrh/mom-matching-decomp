@@ -1305,7 +1305,7 @@
   "Battle_Unit_Melee_Icon": {"WIZARDS.EXE": "0x7C1EE"},
   "Battle_Unit_Range_Icon": {"WIZARDS.EXE": "0x7C256"},
   "Draw_Auto_Unit_Information": {"WIZARDS.EXE": "0x7C326"},
-  "FUN_7C8F0": {"WIZARDS.EXE": "0x7C8F0", "MAGIC.EXE": "0x49BD0"},
+  "Run_Hall_Of_Fame_Screen": {"WIZARDS.EXE": "0x7C8F0", "MAGIC.EXE": "0x49BD0"},
   "Draw_Hall_Of_Fame": {"WIZARDS.EXE": "0x7CA92", "MAGIC.EXE": "0x49D72"},
   "FUN_7CDC0": {"WIZARDS.EXE": "0x7CDC0"},
   "Draw_Final_Score_Screen": {"WIZARDS.EXE": "0x7D1A1"},
