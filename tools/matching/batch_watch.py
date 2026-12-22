@@ -318,7 +318,8 @@ def main():
     root.title(f'Sweep: {a.sweep[0]}' if a.sweep else 'Matching batch')
     head = ttk.Label(root, font=('Segoe UI', 10, 'bold'))
     head.pack(anchor='w', padx=8, pady=(8, 4))
-    tree = ttk.Treeview(root, columns=[c[0] for c in columns], show='headings', height=24)
+    body = ttk.Frame(root)
+    tree = ttk.Treeview(body, columns=[c[0] for c in columns], show='headings', height=24)
     order = {'key': None, 'reverse': False}     # None: the plan's order
 
     def sort_by(key):
@@ -335,12 +336,11 @@ def main():
     for tag, colour in (('matched', '#d7f5d7'), ('failed', '#f8d7d7'), ('running', '#fff3c4'),
                         ('waiting', '#ffffff')):
         tree.tag_configure(tag, background=colour)
-    body = ttk.Frame(root)
     body.pack(fill='both', expand=True, padx=8)
     bar = ttk.Scrollbar(body, orient='vertical', command=tree.yview)
     tree.configure(yscrollcommand=bar.set)
     bar.pack(side='right', fill='y')
-    tree.pack(in_=body, side='left', fill='both', expand=True)
+    tree.pack(side='left', fill='both', expand=True)
 
     turned = {'delta': 0}                   # wheel turn not yet scrolled: Windows counts 120 a notch
 
