@@ -68,9 +68,9 @@ void far FUN_3D460(void)
     int i;
 
     FUN_1E9D3();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_06DC3();
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_22515();
@@ -185,7 +185,7 @@ void far FUN_3D460(void)
             redraw = 1;
         }
         if (done == 0 && redraw == 0) {
-            FUN_1295D();
+            Restore_Back_Page_From_Page_2();
             FUN_3D97D();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
@@ -229,7 +229,7 @@ void far FUN_3D97D(void)
         }
     }
     Reset_Window();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_13913(city_view_x - 1, city_view_y, city_view_background_picture);
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C662(1);
@@ -1371,7 +1371,7 @@ void far FUN_4065A(int page)
     FUN_22515();
     ((void (far *)(void (far *)(void)))FUN_224B9)(FUN_40A89);
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     full = 0;
     breakdown_first_row = 0;
     num_breakdown_rows = 0;
@@ -1508,8 +1508,8 @@ void far FUN_40A89(void)
     x = 0x32;
     y = 100 - (h + 0x30) / 2;
     y2 = y + h + 0x17;
-    FUN_1278A();
-    FUN_1295D();
+    Set_Draw_To_Back_Page();
+    Restore_Back_Page_From_Page_2();
     Set_Window(0, 0, 0x13F, y2);
     FUN_13A01(x, y, breakdown_top_picture);
     Reset_Window();

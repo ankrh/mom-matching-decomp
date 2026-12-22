@@ -2,7 +2,7 @@
    control, waits for a click on an enabled entry and returns its index (-1 if cancelled).
    FUN_21202(n, state): redraws control n of control_table by its type f_08 and the given state: picture and
    centred text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls FUN_1C3FF/FUN_1E4F3.
-   FUN_222C8(n, x, y): for an on-screen point, makes control n of control_table the highlighted one (highlighted_control), redrawing the old one unhighlighted and the new one highlighted, and redraws the pointer at (x, y) (the current point for type 4); with mouse_input clear, draws n highlighted once between FUN_12778 and FUN_1278A.
+   FUN_222C8(n, x, y): for an on-screen point, makes control n of control_table the highlighted one (highlighted_control), redrawing the old one unhighlighted and the new one highlighted, and redraws the pointer at (x, y) (the current point for type 4); with mouse_input clear, draws n highlighted once between Set_Draw_To_Shown_Page and Set_Draw_To_Back_Page.
    FUN_225C1: reads two coordinates and passes them through three routines, then calls cleanup routines.
    FUN_225AF: resets the control table and sets input_delay to 1 via FUN_1FC82.
    FUN_22575: calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set, using redraw_ticks.
@@ -1918,7 +1918,7 @@ void far FUN_1CC21(int n, char *text)
     register int j;
 
     Mark_Time();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Near_Copy(cur, control_table[n].f_22, FUN_0EF1D());
     strcpy(buf, text);
     FUN_2252B();
@@ -3017,7 +3017,7 @@ int far FUN_1FC38(void)
     } else {
         result = FUN_1A2E4();
     }
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     return result;
 }
 
@@ -3059,7 +3059,7 @@ void far FUN_1FCFF(void)
     y1 = clip_top;
     y2 = clip_bottom;
     Reset_Window();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     for (i = 1; i < control_count; i++) {
         if (highlighted_control == i && control_table[i].type != 4 && control_table[i].type != 12) {
             FUN_21202(i, 1);
@@ -3520,11 +3520,11 @@ void far FUN_222C8(int n, int x, int y)
             FUN_18544();
         } else {
             FUN_18B89();
-            FUN_12778();
+            Set_Draw_To_Shown_Page();
             highlighted_control = n;
             FUN_21202(n, 1);
             highlighted_control = -1;
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_18906(x, y);
             FUN_18D32(x, y);
             FUN_18800(x, y);
@@ -3582,7 +3582,7 @@ void far FUN_2253B(void)
 {
     if (redraw_on) {
         Mark_Time();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_2252B();
         Apply_Palette();
         FUN_225C1();
@@ -3597,7 +3597,7 @@ void far FUN_22575(void)
 {
     if (redraw_on) {
         Mark_Time();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_2252B();
         Apply_Palette();
         FUN_225C1();

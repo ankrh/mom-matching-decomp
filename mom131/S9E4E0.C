@@ -493,9 +493,9 @@ void far FUN_9F3E7(int count, int *units)
     int attacker;
 
     FUN_6A2A4();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_44927();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     attacker = unit_list[units[0]].owner;
     defender = city_list[combat_target_idx].owner;
     g_C926 = 0;
@@ -757,7 +757,7 @@ void far FUN_9FCBF(void)
 
     FUN_0DE88(4, 4, 15);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + width + 12);
     FUN_13A01(message_box_x, message_box_y, confirm_box_picture);
     Reset_Window();

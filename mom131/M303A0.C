@@ -230,9 +230,9 @@ void far FUN_M30516(void)
         fade_in_pending = 1;
         FUN_06E38();
         VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-        FUN_12778();
+        Set_Draw_To_Shown_Page();
         VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_0F19E(1, -1);
     }
     x = 0x2B;
@@ -320,7 +320,7 @@ void far FUN_M308FC(void)
     menu_selection = FUN_1A2DA();
     x = 0x2B;
     y = 0xAB;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_13913(0, 0, screen_background);
     VGA_Fill_Rectangle(0x2A, 0xAA, 0x7B, 0xB8, 0);
@@ -371,9 +371,9 @@ int far FUN_M30B4E(void)
     if (fade_in_pending != 0)
         FUN_06E38();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_12778();
+    Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_0F19E(0, -1);
     screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
     new_game_panel = FUN_08283("NEWGAME.LBX", 1, screen_space);
@@ -400,9 +400,9 @@ int far FUN_M30B4E(void)
         setup_magic = 0;
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
-    FUN_12778();
+    Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     new_game_ok_control = FUN_1DB79(0xFC, 0xB3, wizards_exe_name + 11, new_game_ok_button, wizards_exe_name + 11, -1);
     quit_control = FUN_1DB79(0xAB, 0xB3, wizards_exe_name + 11, back_button, "\x1b", -1);

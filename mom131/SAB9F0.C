@@ -347,7 +347,7 @@ int far FUN_AC5A0(register int a)
             return 0;
         } else {
             FUN_4A5D0();
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_44927();
             FUN_06DC3();
             if (count == 1)
@@ -429,13 +429,13 @@ void far FUN_AC91B(register int a, int b, int c)
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = 1 - unit_list[list[i]].plane;
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_11317(x, y, x + 0x14, y + 0x12, spell_animation);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
-    FUN_12778();
+    Set_Draw_To_Shown_Page();
 }
 
 int far FUN_ACA3D(register int a)
@@ -500,7 +500,7 @@ int far FUN_ACA3D(register int a)
             if (a == 0 || FUN_6D9A2(x, y, z) != 0) {
                 for (i = 0; i < 0x65; i += 5) {
                     FUN_1312F(h, spell_animation);
-                    FUN_1278A();
+                    Set_Draw_To_Back_Page();
                     FUN_44927();
                     FUN_17775(h, i);
                     FUN_152D2(sx, sy, h);
@@ -529,7 +529,7 @@ int far FUN_ACA3D(register int a)
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);
                 FUN_4E9B0(x, y, map_plane);
                 screen_transition = 3;
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 FUN_44927();
                 FUN_06DC3();
                 screen_transition = 0;
@@ -537,7 +537,7 @@ int far FUN_ACA3D(register int a)
                 FUN_AC91B(x, y, map_plane);
                 for (i = 100; i >= 0x32; i -= 10) {
                     FUN_1312F(h, spell_animation);
-                    FUN_1278A();
+                    Set_Draw_To_Back_Page();
                     FUN_D24E0();
                     FUN_44927();
                     FUN_17775(h, i);
@@ -549,7 +549,7 @@ int far FUN_ACA3D(register int a)
             if (a == 0) {
                 for (i = 0x32; i <= 100; i += 10) {
                     FUN_1312F(h, spell_animation);
-                    FUN_1278A();
+                    Set_Draw_To_Back_Page();
                     FUN_D24E0();
                     FUN_44927();
                     FUN_17775(h, i);
@@ -589,7 +589,7 @@ int far FUN_ACA3D(register int a)
                 FUN_2467B(spell_sound);
             for (i = 100; i >= 0; i -= 5) {
                 FUN_1312F(h, spell_animation);
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 FUN_D24E0();
                 FUN_44927();
                 FUN_17775(h, i);

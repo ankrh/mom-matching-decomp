@@ -83,10 +83,10 @@ void far FUN_5B593(int p1, int p2, int p3)
     screen_transition = 0;
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_1E9D3();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_127E3();
     FUN_06DC3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     x = 30;
     y = 50;
     outpost_just_founded = p1;
@@ -183,7 +183,7 @@ void far FUN_5B593(int p1, int p2, int p3)
             }
         }
         if (done == 0 && redraw == 0) {
-            FUN_1295D();
+            Restore_Back_Page_From_Page_2();
             FUN_5B9BC();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
@@ -206,7 +206,7 @@ void far FUN_5B9BC(void)
     y = 50;
     Reset_Window();
     help_regions[0].help_entry = race_types[city_list[cur_city].race].house_type + 0x1f8;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_13913(x, y, outpost_background_picture);
     FUN_CA3D8(cur_city, x + 185, y + 30);
     Reset_Window();
@@ -291,7 +291,7 @@ void far FUN_5BCC9(int idx)
     x = 85;
     y = 100;
     FUN_1E9D3();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_127E3();
     FUN_06DC3();
     FUN_181FC(1, &standard_mouse_regions[0]);

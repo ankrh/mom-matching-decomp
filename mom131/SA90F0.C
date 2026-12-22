@@ -521,7 +521,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
             Wait_Ticks_After_Mark(2);
         }
         FUN_07CF0(screen_space);
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_06DC3();
     }
@@ -667,7 +667,7 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
             bl = 0x3F;
             break;
         }
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_88174(d, spell);
         FUN_06DC3();
@@ -691,11 +691,11 @@ void far FUN_AB04D(int side, int c, int x, int y)
     int u;
 
     FUN_F2840();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     count = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status > 0 && battle_units[i].owner == side && battle_units[i].race < 15 &&
@@ -717,7 +717,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
             choice = FUN_CF89D(6, names, 1, select_unit_to_raise_text);
         }
     }
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
     if (choice != -1) {
@@ -757,7 +757,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
         FUN_8FF09(&battle_units[u]);
         FUN_AF380(u, x, y, 0x89, c);
     }
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
 }
@@ -774,11 +774,11 @@ void far FUN_AB474(int side, int c)
 
     count = 0;
     FUN_F2840();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 20 &&
             (!(battle_units[i].immunities & 0x20) || battle_units[i].owner == side) &&

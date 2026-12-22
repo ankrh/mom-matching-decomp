@@ -103,7 +103,7 @@ int far FUN_B4B90(int count, int *list)
     pick = FUN_CF89D(n, labels, more, select_hero_to_resurrect_text);
     FUN_1E9D3();
     FUN_4A5D0();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_06DC3();
     FUN_224B9(FUN_44927, 2);
@@ -136,7 +136,7 @@ void far FUN_B4D64(void)
     }
     y = g_CA50 % 6 * 0x16 + 0x15;
     animation_frame = (animation_frame + 1) % 8;
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     FUN_921A7(0x10, 0xA);
     FUN_13913(x - 4, y + 1, background_picture);
     g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
@@ -199,7 +199,7 @@ void far FUN_B4FCD(int spell, int slot)
             leave_screen = 1;
         }
         if (leave_screen == 0) {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_B4D64();
             FUN_06DC3();
         }
@@ -242,7 +242,7 @@ void far FUN_B525C(void)
     }
     y = g_CA50 % 6 * 0x16 + 0x15;
     animation_frame = (animation_frame + 1) % 8;
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     FUN_923B5(0x10, 0xA, g_CA28);
     FUN_13913(x - 4, y + 1, background_picture);
     g_CA12 = (additional_power_slider - 3L) * max_additional_power / 100;
@@ -284,7 +284,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     g_CA28 = unit;
     cur_spell = spell;
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     if (unit > 0x13) {
         x = FUN_98189(0, cur_spell);
         max_additional_power = spell_data[cur_spell].cost << 2;
@@ -327,7 +327,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
             leave_screen = 1;
         }
         if (leave_screen == 0) {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_B525C();
             FUN_06DC3();
         }
@@ -356,7 +356,7 @@ void far FUN_B57C8(int arg)
     g_CA30 = FUN_08283(spellscr_lbx, 1, screen_space);
     x = 0x32;
     y = (5 - num_players) * 0x17;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_44927();
     Set_Window(0, 0, 0x13F, y + (num_players - 2) * 0x2E + 0x38);
     FUN_13A01(x, y, g_CA30);
@@ -367,8 +367,8 @@ void far FUN_B57C8(int arg)
         VGA_Draw_Line(x, y + (num_players - 2) * 0x2E + 0x3E, x + 0xD0,
                   y + (num_players - 2) * 0x2E + 0x3E, 1);
     }
-    FUN_1291A();
-    FUN_12778();
+    Save_Back_Page_To_Page_2();
+    Set_Draw_To_Shown_Page();
     FUN_07CF0(screen_space);
     FUN_07CC2(screen_space);
     selection_highlight = FUN_08283(spellscr_lbx, 7, screen_space);
@@ -418,7 +418,7 @@ void far FUN_B5AE5(void)
     for (j = 1; j < 6; j++) {
         colors[j] = j + 0xB1;
     }
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     if (g_CA2C > 0 && (num_players - 1) * 3 >= g_CA2C) {
         FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
     }
@@ -553,7 +553,7 @@ int far FUN_B5DC0(int spell, int player)
                 }
             }
             if (leave_screen == 0) {
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 FUN_B5AE5();
                 FUN_06DC3();
             }
@@ -614,7 +614,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
     for (i = 0; i < 0x36 && key == 0; i++) {
         key = FUN_1FC38();
         Mark_Time();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_B5AE5();
         if (i > 0x17) {
             showing_prompt = 0;
@@ -679,7 +679,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
     for (i = 0; i < 0x18 && key == 0; i++) {
         key = FUN_1FC38();
         Mark_Time();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_B5AE5();
         if (i > 10) {
             showing_prompt = 0;

@@ -646,8 +646,8 @@ void far FUN_92548(int dir, int mode, int p)
     }
     Cycle_Palette_Color(0xC6, 0x27, 0x1F, 0x19, 0x32, 0x2E, 0x2F, 3);
     for (k = 0; k < 4; k++) {
-        FUN_1278A();
-        FUN_1295D();
+        Set_Draw_To_Back_Page();
+        Restore_Back_Page_From_Page_2();
         if (dir == 1)
             n = cur_spell_book_page;
         else

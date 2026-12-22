@@ -47,7 +47,7 @@ void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int
         FUN_1FB6F(p1);
     }
     Seed_Random_From_Timer();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
 }
 
 void far FUN_0B12E(int p1, int p2, int p3, char *p4)

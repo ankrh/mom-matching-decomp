@@ -809,11 +809,11 @@ void far FUN_0D2B8(int x, int y, char *text)
     /* the call pushes two words, MOM.H declares three */
     ((void (far *)(int, int))FUN_0DE88)(0, 0);
     /* draw on the page being shown ... */
-    FUN_12778();
+    Set_Draw_To_Shown_Page();
     FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
     /* ... and on the back page */
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
     Set_Window(left, top, right, bottom);

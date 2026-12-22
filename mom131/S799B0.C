@@ -74,7 +74,7 @@ void far FUN_799B0(void)
     FUN_224B9(FUN_79C5B, 1);
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     text_buf = FUN_07AD2(0x50);
     for (i = 0; i < 14; i++) {
         combat_effects[i] = FUN_07B09(0x1E);
@@ -123,7 +123,7 @@ void far FUN_799B0(void)
             done = -1;
         }
         if (done == 0) {
-            FUN_1295D();
+            Restore_Back_Page_From_Page_2();
             FUN_79C5B();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
@@ -147,7 +147,7 @@ void far FUN_79C5B(void)
     register int i;
     register int top;
 
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     if (num_common_effects > 0) {
         top = num_common_effects / 2 * 19 + 9;
     } else {

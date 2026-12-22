@@ -7,7 +7,7 @@
  * Beep(): beeps the PC speaker through the BIOS teletype bell.
  * Read_Key(): waits for a keystroke and returns it from the BIOS (scan code and character).
  * FUN_0FEF3(): calls Mark_Time, then Wait_Ticks_After_Mark with 30.
- * FUN_0FF07(): calls FUN_12778 and FUN_1278A, after each filling the full 320x200 screen with VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0).
+ * FUN_0FF07(): calls Set_Draw_To_Shown_Page and Set_Draw_To_Back_Page, after each filling the full 320x200 screen with VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0).
  * Set_Random_Seed(seed): sets the random number generator's state random_seed to seed.
  * Get_Random_Seed(): returns random_seed, to be restored later with Set_Random_Seed.
  * Seed_Random_From_Timer(): seeds random_seed from the BIOS timer tick count.
@@ -84,15 +84,15 @@ void far FUN_0FEF3(void)
 
 /*
  * FUN_0FF07: game logic. Clears both screen pages to colour 0: points drawing at the shown page
- * (FUN_12778) and fills the whole 320x200 screen (VGA_Fill_Rectangle), then the same for the back page
- * (FUN_1278A), where drawing is left pointing. No arguments. Returns nothing. Changes AX, BX, CX,
+ * (Set_Draw_To_Shown_Page) and fills the whole 320x200 screen (VGA_Fill_Rectangle), then the same for the back page
+ * (Set_Draw_To_Back_Page), where drawing is left pointing. No arguments. Returns nothing. Changes AX, BX, CX,
  * DX, ES (C convention).
  */
 void far FUN_0FF07(void)
 {
-    FUN_12778();
+    Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
 }
 
@@ -809,7 +809,7 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
         if (key == h3) {
             return r3;
         }
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
         FUN_0B7E2(5, 5, 0x13B, 0xC7, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
         FUN_0B7E2(0x64, 0x5A, 0xDC, 0x6E, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
@@ -857,7 +857,7 @@ void far FUN_10731(int x, int y, int steps, int page)
     FUN_1E9D3();
     seg = page + 1;
     FUN_13176(320, 200, seg);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_108B9(seg + 1);
     FUN_127E3();
     EMM_Write(0, seg, 0L, 32000, vga_file_handle);
@@ -875,7 +875,7 @@ void far FUN_10731(int x, int y, int steps, int page)
         if (d > 200) b = 200 - scale * 2;
         FUN_15AE7(seg, scale, scale);
         FUN_173E7(seg, 0, 1);
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_152D2(a, b, seg);
         FUN_225C1();
         Wait_Ticks_After_Mark(1);

@@ -1,5 +1,5 @@
-/* FUN_83180(): runs FUN_F2840, FUN_1278A and FUN_767A0, calls FUN_13913(16, 10, spell_book_picture), then FUN_1291A.
-   FUN_831AD(): runs FUN_1295D, then calls FUN_923B5(16, 10, combat_caster).
+/* FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls FUN_13913(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2.
+   FUN_831AD(): runs Restore_Back_Page_From_Page_2, then calls FUN_923B5(16, 10, combat_caster).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
    FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a
@@ -24,15 +24,15 @@
 void far FUN_83180(void)
 {
     FUN_F2840();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_13913(16, 10, spell_book_picture);
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
 }
 
 void far FUN_831AD(void)
 {
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     FUN_923B5(16, 10, combat_caster);
 }
 int far FUN_831CB(int unit)
@@ -84,7 +84,7 @@ int far FUN_831CB(int unit)
             } while (FUN_846C8(spell) != 0);
             if (spell_data[spell].type < 0x11 || flag == 1) {
                 FUN_F2840();
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 FUN_767A0();
                 FUN_06DC3();
             }
@@ -120,7 +120,7 @@ int far FUN_831CB(int unit)
                 wizard_records[0].casting_cost_left = v2;
                 wizard_records[0].casting_spell = v4;
                 FUN_F2840();
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 FUN_767A0();
                 FUN_06DC3();
             } else {
@@ -168,7 +168,7 @@ int far FUN_831CB(int unit)
             }
             if (combat_wide_enchantments[vc] > 0) {
                 if (FUN_AEA76(combat_wide_enchantments[vc], amt, pl, spell_data[spell].realm)) {
-                    FUN_1278A();
+                    Set_Draw_To_Back_Page();
                     FUN_767A0();
                     FUN_06DC3();
                     FUN_127E3();
@@ -216,7 +216,7 @@ int far FUN_831CB(int unit)
 
             if (vc > -1 && spell > -1 && spell_data[spell].realm != vc) {
                 if (FUN_AEA76(0x32, amt, pl, spell_data[spell].realm)) {
-                    FUN_1278A();
+                    Set_Draw_To_Back_Page();
                     FUN_767A0();
                     FUN_06DC3();
                     FUN_127E3();
@@ -421,7 +421,7 @@ int far FUN_83F12(int unit, int *slot)
             ok = FUN_1DCC9(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, "\x1b", -1);
             next = FUN_1DCC9(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
             prev = FUN_1DCC9(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_831AD();
             FUN_06DC3();
         }

@@ -628,7 +628,7 @@ void far FUN_3BAEF(void)
     }
     help_region14_entry = -1;
     Reset_Window();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_D24E0();
     FUN_4DB8C(0x3A, 0x1E);
     FUN_4D7A0(0xD7, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
@@ -919,7 +919,7 @@ void far FUN_3C94E(int p1)
     FUN_1E9D3();
     FUN_22515();
     FUN_224B9(FUN_3CADB, 1);
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_C5229(city_list[city].race, &city_list[city]);
     Far_String_Copy(name, 0, &city_list[city]);
     strcpy(oldname, name);
@@ -939,8 +939,8 @@ void far FUN_3CADB(void)
 {
     register int x = 60, y = 30;
 
-    FUN_1278A();
-    FUN_1295D();
+    Set_Draw_To_Back_Page();
+    Restore_Back_Page_From_Page_2();
     FUN_13913(x, y, name_dialog_picture);
     FUN_0DE88(4, 4, 0, 0);
     FUN_0CC63(x + 10, y + 6, "Name Starting City");

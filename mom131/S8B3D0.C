@@ -85,10 +85,10 @@ void far FUN_8B3D0(void)
     known_embeddable_spells = FUN_07B09(0x78);
     FUN_08C3F("ITEMPOW", 0, itempow_records, 0, 0x43, 0x1E);
     entry = FUN_08266("SPELLSCR", 0xD, screen_space);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_13913(0, 0, entry);
-    FUN_1291A();
-    FUN_12778();
+    Save_Back_Page_To_Page_2();
+    Set_Draw_To_Shown_Page();
     item_done_button_picture = FUN_08266("SPELLSCR", 0x18, screen_space);
     for (i = 0; i < 0x10; i++) {
         item_name_field_colors[i] = i % 4 + 0xB1;
@@ -124,7 +124,7 @@ void far FUN_8B5BD(void)
     register int j;
     register int base;
 
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     for (row = 0; row < 3; row++) {
         base = 0;
         for (k = 0; k < row; k++) {
@@ -637,7 +637,7 @@ again:
             ((void (far *)(char *, char *, int))strcpy)(message_buffer, FUN_8BD00(0x89), 0);
         }
         if (done == 0) {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_8B5BD();
             FUN_1FCFF();
             FUN_06DC3();
@@ -935,7 +935,7 @@ char far FUN_8D364(void)
                         }
                     }
                     if (item_list[0x89].charges == 0) {
-                        FUN_1278A();
+                        Set_Draw_To_Back_Page();
                         FUN_8D0D2();
                         FUN_06DC3();
                     }
@@ -945,7 +945,7 @@ char far FUN_8D364(void)
             }
         }
         if (done == 0) {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_8D0D2();
             FUN_06DC3();
         }

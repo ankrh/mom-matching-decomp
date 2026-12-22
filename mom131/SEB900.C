@@ -83,7 +83,7 @@ void far FUN_EB900(int entry)
     x = 0x32;
     top = 100 - (height + padT + padB) / 2;
     bottom = top + padT + height - 1;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13f, bottom);
     FUN_13A01(x, top, pic1);
     Reset_Window();

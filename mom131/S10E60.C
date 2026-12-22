@@ -47,7 +47,7 @@ int far FUN_10E7B(void)
 
     if (debug_disabled == 1) return 0;
     /* Read the page on screen (draw_page_seg) and keep the mouse handler from redrawing the cursor. */
-    FUN_12778();
+    Set_Draw_To_Shown_Page();
     FUN_1852C();
     /* Find the first SCRDMPnn.FLI that does not exist yet (FUN_074B0: DOS find first). */
     number = 0;
@@ -112,7 +112,7 @@ int far FUN_10E7B(void)
     fclose(file);
     /* Let the mouse handler redraw again, and draw to the back page again. */
     FUN_18544();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
 }
 
 /*
@@ -223,7 +223,7 @@ int far Is_Debug_Disabled(void)
 
 /*
  * FUN_11317: game logic. Grabs the rectangle (p1, p2)-(p3, p4) of the back page into a picture
- * at segment p5: draws to the back page (FUN_1278A), writes the picture's header for the
+ * at segment p5: draws to the back page (Set_Draw_To_Back_Page), writes the picture's header for the
  * rectangle's width and height (FUN_13176), and copies the pixels into the paragraph after the
  * header (Read_Screen_Rectangle).
  */
@@ -231,7 +231,7 @@ void far FUN_11317(int p1, int p2, int p3, int p4, int p5)
 {
     register int width, height;
 
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     width = p3 - p1 + 1;
     height = p4 - p2 + 1;
     if (width < 0) width = -width;

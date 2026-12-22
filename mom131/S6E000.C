@@ -7,7 +7,7 @@
  * FUN_6EDAF: returns 1 if no entries from 1 to num_players-1 have f_03 equal to 1 or occur in city_list's f_12 fields; otherwise returns 0.
  * FUN_6ED67: draws conquest_back_picture, conquest_conqueror_picture unless conquest_conqueror is 5, and conquest_front_picture at fixed positions.
  * FUN_6ED16: unless conquest_conqueror is 5 (then returns 0), draws conquest_lab_picture, calls FUN_15C35, and draws conquest_conqueror_picture and conquest_front_picture.
- * FUN_6E9EA: unless conquest_conqueror is 5 (then returns 0), draws conquest_back_picture, conquest_conqueror_picture and conquest_front_picture like FUN_6E90E, calls FUN_1291A, then loads the WIZLAB and CONQUEST images for the wizards conquest_defeated and conquest_conqueror and, if sound_effects is 1, the SOUNDFX sound 0x22 or 0x23 picked by conquest_defeated's wizard.
+ * FUN_6E9EA: unless conquest_conqueror is 5 (then returns 0), draws conquest_back_picture, conquest_conqueror_picture and conquest_front_picture like FUN_6E90E, calls Save_Back_Page_To_Page_2, then loads the WIZLAB and CONQUEST images for the wizards conquest_defeated and conquest_conqueror and, if sound_effects is 1, the SOUNDFX sound 0x22 or 0x23 picked by conquest_defeated's wizard.
  * FUN_6EBC1(mode): unless conquest_conqueror is 5 (then returns 0), with mode 1 draws conquest_lab_picture at (0x45, 0x4B) and conquest_effect_animation at (0xB1, 0x3E); otherwise draws conquest_effect_animation, sets its frame to its FUN_13DA9 count - 1, and draws conquest_defeated_animation at (0x42, 0x10) 1 to 4 times by its FUN_13DA9 count (after FUN_13D2C(conquest_defeated_animation, 0) for counts 1-3); then draws conquest_conqueror_picture and conquest_front_picture via FUN_13A01.
  * FUN_6E3DC(winner, loser): unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser> banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in text_buf, loads the WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or scene_frame passes 30, then restores the screen.
  * FUN_6E000(loser, winner, city): eliminates wizard loser (unless they still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks, units, magic_nodes entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", "").
@@ -167,7 +167,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     FUN_06E38();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     count = 0;
@@ -178,11 +178,11 @@ int far FUN_6E3DC(int winner, int loser)
     }
     FUN_0F19E(3, -1);
     Apply_Palette();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     i = FUN_08266("WIZLAB", 0x13, screen_space);
     FUN_13913(0, 0, i);
-    FUN_1291A();
-    FUN_129A0();
+    Save_Back_Page_To_Page_2();
+    Save_Back_Page_To_Page_3();
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
     if (conquest_conqueror != 5) {
@@ -264,7 +264,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_0F3DE(0, 0xFF);
     FUN_0F3BB(0, 0xDF);
     FUN_0F29D();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_181FC(1, &standard_mouse_regions[0]);
@@ -273,9 +273,9 @@ int far FUN_6E3DC(int winner, int loser)
 
 void far FUN_6E80F(void)
 {
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Reset_Window();
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     if (scene_frame == 0) {
         FUN_13913(0x45, 0x4B, conquest_lab_picture);
     }
@@ -347,7 +347,7 @@ int far FUN_6E9EA(void)
     x = 0x1E - (scene_frame - 1) * 5;
     y = 0x3C - (scene_frame - 1) * 10;
     FUN_13A01(x + 0x64, y + 0x78, conquest_front_picture);
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     conquest_lab_picture = FUN_08266("WIZLAB", wizard_records[conquest_defeated].portrait, screen_space);
     conquest_conqueror_picture = FUN_08283("CONQUEST", wizard_records[conquest_conqueror].portrait + 0x21, screen_space);
     conquest_defeated_animation = FUN_08283("CONQUEST", wizard_records[conquest_defeated].portrait + 0x12, screen_space);
@@ -479,12 +479,12 @@ void far FUN_6EE2F(int player)
     FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     FUN_06E38();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_0F19E(5, -1);
     Apply_Palette();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     pic = FUN_08266("WIN", 0, screen_space);
     FUN_13913(0, 0, pic);
     switch (wizard_records[player].portrait) {
@@ -511,8 +511,8 @@ void far FUN_6EE2F(int player)
     }
     pic = FUN_08266("WIN", n, screen_space);
     FUN_13913(0x16, 0x8F, pic);
-    FUN_1291A();
-    FUN_129A0();
+    Save_Back_Page_To_Page_2();
+    Save_Back_Page_To_Page_3();
     ending_wizard_picture = FUN_08266("WIN", wizard_records[player].portrait + 3, screen_space);
     win_overlay_picture = FUN_08266("WIN", 1, world_data_space);
     FUN_15BC0("WIN", 2);
@@ -553,7 +553,7 @@ void far FUN_6EE2F(int player)
     FUN_0F3DE(0, 0xFF);
     FUN_0F3BB(0, 0xDF);
     FUN_0F29D();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_181FC(1, &standard_mouse_regions[0]);
@@ -568,9 +568,9 @@ void far FUN_6F0F9(void)
     register int i;
 
     strcpy(buf, " ");
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Reset_Window();
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     n = FUN_13DA9(ending_wizard_picture);
     FUN_13D2C(ending_wizard_picture, 0);
     for (i = 0; i <= n; i++) {
@@ -604,12 +604,12 @@ void far FUN_6F208(int player)
     FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     FUN_06E38();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_0F19E(6, -1);
     Apply_Palette();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     defeat_frame_idx = 0;
     ending_wizard_picture = FUN_08266("LOSE", wizard_records[player].portrait + 1, screen_space);
     defeat_scaled_picture = FUN_07E1C(screen_space, 0x190);
@@ -650,7 +650,7 @@ void far FUN_6F208(int player)
     FUN_0F3DE(0, 0xFF);
     FUN_0F3BB(0, 0xDF);
     FUN_0F29D();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_181FC(1, &standard_mouse_regions[0]);
@@ -662,7 +662,7 @@ void far FUN_6F3F4(void)
     int x;
     int y;
 
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_15C35();
     if (defeat_frame_idx < 27) {
         x = defeat_frames[defeat_frame_idx].x;
@@ -714,7 +714,7 @@ int far FUN_6F48A(int player, int winner)
         strcat(message_buffer, " turns remaining until you may return. Do you wish to resign?");
         r = FUN_CF300(message_buffer);
     } else if (player != 5) {
-        FUN_1291A();
+        Save_Back_Page_To_Page_2();
         FUN_6F66A(player);
         FUN_A3D26(winner, player);
     }
@@ -763,8 +763,8 @@ void far FUN_6F78B(void)
     register int x = 0x33;
     register int y = 0x1c;
 
-    FUN_1278A();
-    FUN_1295D();
+    Set_Draw_To_Back_Page();
+    Restore_Back_Page_From_Page_2();
     FUN_13913(x, y, conquest_front_picture);
     FUN_13913(x + 8, y + 8, conquest_defeated_animation);
     FUN_0C62F(0x10);

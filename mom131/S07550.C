@@ -98,11 +98,11 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
     int i;
     char msg[80];
 
-    /* Stop the sound; while drawing goes to page 0 (FUN_127A0), copy the shown page to the
+    /* Stop the sound; while drawing goes to page 0 (Get_Draw_Page), copy the shown page to the
        back page (FUN_127E3) and call FUN_225C1. Then shut the mouse driver and the sound
        drivers down. */
     FUN_24AEF();
-    if (!FUN_127A0()) {
+    if (!Get_Draw_Page()) {
         FUN_127E3();
         FUN_225C1();
     }

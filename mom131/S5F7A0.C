@@ -256,7 +256,7 @@ void far FUN_600E7(void)
             FUN_0F3DE(0, 255);
             FUN_0F3BB(0, 223);
             FUN_0F280();
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_44927();
             FUN_0B89D(0, 0, 319, 199, 3);
             FUN_06DC3();

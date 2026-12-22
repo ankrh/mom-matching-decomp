@@ -23,9 +23,9 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
 
     mirror_wizard = wizard;
     FUN_1E9D3();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_06DC3();
     FUN_576CB();
     FUN_1A147();
@@ -36,7 +36,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     mirror_left = 0x4B;
     mirror_top = 2;
     if (mirror_wizard != human_player) {
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_56E4C();
         FUN_D1167(mirror_left, mirror_top, mirror_left + 0xB3, mirror_top + 0xC3, x1, y1, x2, y2, 1);
     }
@@ -52,7 +52,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
             done = -1;
         }
         if (!done) {
-            FUN_1295D();
+            Restore_Back_Page_From_Page_2();
             FUN_56E4C();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
@@ -103,7 +103,7 @@ void far FUN_56E4C(void)
     helps[17] = 0x2B9;
     if (mirror_wizard != human_player)
         FUN_D1503();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_13913(mirror_left, mirror_top, mirror_background_picture);
     FUN_13913(mirror_left + 11, mirror_top + 11, wizard_portrait_pictures[0]);
     FUN_0C62F(0xEA);

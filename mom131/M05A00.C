@@ -221,9 +221,9 @@ void far main(int argc, char **argv)
     FUN_395EF();
     FUN_M49B83();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_12778();
+    Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_24AEF();
     music = ((int (far *)(char *, int))FUN_0824A)("music", 0x68);
     if (background_music == 1)
@@ -322,9 +322,9 @@ int far FUN_M05FEA(void)
     if (fade_in_pending != 0)
         FUN_06E38();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_12778();
+    Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_0F19E(2, -1);
     FUN_A06B7();
     help_regions[0].help_entry = -1;
@@ -466,7 +466,7 @@ void far FUN_M064BA(void)
     int n;
 
     hit = FUN_1BDB9();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     n = FUN_13DA9(main_menu_animation);
     FUN_13D2C(main_menu_animation, 0);

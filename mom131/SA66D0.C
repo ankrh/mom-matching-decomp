@@ -235,7 +235,7 @@ int far FUN_A6E16(int player)
         }
         for (i = 0; i < 22; i++) {
             Mark_Time();
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
             FUN_D24E0();
             FUN_44927();
@@ -338,7 +338,7 @@ int far FUN_A70B8(int player)
             FUN_B1D29(0xF);
             FUN_B1A03(0xF);
             for (i = 0; i < 2; i++) {
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 FUN_44927();
                 FUN_06DC3();
             }
@@ -371,7 +371,7 @@ int far FUN_A70B8(int player)
                         FUN_C4918(x, y, p);
                     }
                 }
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 FUN_D24E0();
                 FUN_44927();
                 FUN_13D2C(spell_animation, i);
@@ -658,7 +658,7 @@ int far FUN_A8017(int player)
             FUN_B1D29(0x55);
             FUN_B1A03(0x55);
             for (i = 0; i < 2; i++) {
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 FUN_44927();
                 FUN_06DC3();
             }
@@ -679,7 +679,7 @@ int far FUN_A8017(int player)
                 if (i == 11) {
                     square_flags[p][y][x] = square_flags[p][y][x] | 0x20;
                 }
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 FUN_D24E0();
                 FUN_44927();
                 FUN_13D2C(spell_animation, i);
@@ -776,7 +776,7 @@ int far FUN_A8690(int player)
             FUN_15BC0("specfx", 0x2E);
             for (i = 0; i < 22; i++) {
                 Mark_Time();
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
                 FUN_D24E0();
                 FUN_44927();

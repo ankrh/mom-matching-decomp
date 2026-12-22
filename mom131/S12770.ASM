@@ -29,17 +29,17 @@ _DATA   ENDS
 
 S12770_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S12770_TEXT, DS:DGROUP
-        PUBLIC  _FUN_12778, _FUN_1278A, _FUN_127A0, _FUN_127AF, _FUN_127E3
-        PUBLIC  _FUN_12805, _FUN_128CB, _FUN_1291A, _FUN_1295D, _FUN_129A0
-        PUBLIC  _FUN_129E3, _FUN_12A26
+        PUBLIC  _Set_Draw_To_Shown_Page, _Set_Draw_To_Back_Page, _Get_Draw_Page, _FUN_127AF, _FUN_127E3
+        PUBLIC  _FUN_12805, _FUN_128CB, _Save_Back_Page_To_Page_2, _Restore_Back_Page_From_Page_2, _Save_Back_Page_To_Page_3
+        PUBLIC  _Restore_Back_Page_From_Page_3, _Copy_Planar_Image_To_Draw_Page
 
-; void far FUN_12778(void)
+; void far Set_Draw_To_Shown_Page(void)
 ;
 ; Points drawing at the page being shown: draw_page_seg = segment of page shown_page, so that what is
 ; drawn appears at once.
 ;
 ; Takes no arguments, returns nothing. Changes AX.
-_FUN_12778 PROC FAR
+_Set_Draw_To_Shown_Page PROC FAR
         ; Segment of the shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
         mov     ax, word ptr _shown_page
         mov     ah, al
@@ -49,14 +49,14 @@ _FUN_12778 PROC FAR
         add     ax, VGA_SEGMENT
         mov     word ptr _draw_page_seg, ax
         ret
-_FUN_12778 ENDP
+_Set_Draw_To_Shown_Page ENDP
 
-; void far FUN_1278A(void)
+; void far Set_Draw_To_Back_Page(void)
 ;
 ; Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.
 ;
 ; Takes no arguments, returns nothing. Changes AX.
-_FUN_1278A PROC FAR
+_Set_Draw_To_Back_Page PROC FAR
         ; Segment of the back page: VGA_SEGMENT + (1 - shown_page) * VGA_PAGE_PARAS
         mov     ax, 1
         sub     ax, word ptr _shown_page
@@ -67,14 +67,14 @@ _FUN_1278A PROC FAR
         add     ax, VGA_SEGMENT
         mov     word ptr _draw_page_seg, ax
         ret
-_FUN_1278A ENDP
+_Set_Draw_To_Back_Page ENDP
 
-; int far FUN_127A0(void)
+; int far Get_Draw_Page(void)
 ;
 ; Returns in AX the screen page drawing goes to: 0 if draw_page_seg is page 0's segment, else 1.
 ;
 ; Takes no arguments. Changes AX.
-_FUN_127A0 PROC FAR
+_Get_Draw_Page PROC FAR
         mov     ax, word ptr _draw_page_seg
         cmp     ax, VGA_SEGMENT
         je      L127AC
@@ -83,13 +83,13 @@ _FUN_127A0 PROC FAR
 L127AC:
         sub     ax, ax
         ret
-_FUN_127A0 ENDP
+_Get_Draw_Page ENDP
 
 ; void far FUN_127AF(void)
 ;
 ; Flips the screen pages: shows the back page (shown_page = 1 - shown_page), waits for the vertical
 ; retrace, at whose start the CRT controller takes up the new start address, and then points
-; drawing at the page now hidden (FUN_1278A). Writes only the start address's high byte, so
+; drawing at the page now hidden (Set_Draw_To_Back_Page). Writes only the start address's high byte, so
 ; the low byte must be 0.
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX and DX; saves ES, DS, SI and DI.
@@ -123,7 +123,7 @@ _FUN_127AF PROC FAR
 
         ; Wait until the new page is on screen, then draw to the old one
         call    _Wait_For_Vertical_Retrace
-        call    _FUN_1278A
+        call    _Set_Draw_To_Back_Page
 
         pop     di
         pop     si
@@ -353,7 +353,7 @@ _FUN_128CB PROC FAR
         ret
 _FUN_128CB ENDP
 
-; void far FUN_1291A(void)
+; void far Save_Back_Page_To_Page_2(void)
 ;
 ; Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the
 ; latches, four pixels per byte. Does not hold off the mouse handler's cursor redraw.
@@ -361,7 +361,7 @@ _FUN_128CB ENDP
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX
 ; and DX; saves DS, ES, SI and DI. Leaves the map mask at all planes and the graphics
 ; controller's bit mask at GC_BM_CPU.
-_FUN_1291A PROC FAR
+_Save_Back_Page_To_Page_2 PROC FAR
         push    ds
         push    es
         push    si
@@ -410,18 +410,18 @@ _FUN_1291A PROC FAR
         pop     es
         pop     ds
         ret
-_FUN_1291A ENDP
+_Save_Back_Page_To_Page_2 ENDP
 
-; void far FUN_1295D(void)
+; void far Restore_Back_Page_From_Page_2(void)
 ;
-; Restores the back page from page 2 (A800h), where FUN_1291A stored it: a whole-screen copy
+; Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy
 ; through the latches, four pixels per byte. Does not hold off the mouse handler's cursor
 ; redraw.
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, CX and
 ; DX; saves DS, ES, SI and DI. Leaves the map mask at all planes and the graphics
 ; controller's bit mask at GC_BM_CPU.
-_FUN_1295D PROC FAR
+_Restore_Back_Page_From_Page_2 PROC FAR
         push    ds
         push    es
         push    si
@@ -470,9 +470,9 @@ _FUN_1295D PROC FAR
         pop     es
         pop     ds
         ret
-_FUN_1295D ENDP
+_Restore_Back_Page_From_Page_2 ENDP
 
-; void far FUN_129A0(void)
+; void far Save_Back_Page_To_Page_3(void)
 ;
 ; Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the
 ; latches, four pixels per byte. Does not hold off the mouse handler's cursor redraw.
@@ -480,7 +480,7 @@ _FUN_1295D ENDP
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX
 ; and DX; saves DS, ES, SI and DI. Leaves the map mask at all planes and the graphics
 ; controller's bit mask at GC_BM_CPU.
-_FUN_129A0 PROC FAR
+_Save_Back_Page_To_Page_3 PROC FAR
         push    ds
         push    es
         push    si
@@ -529,18 +529,18 @@ _FUN_129A0 PROC FAR
         pop     es
         pop     ds
         ret
-_FUN_129A0 ENDP
+_Save_Back_Page_To_Page_3 ENDP
 
-; void far FUN_129E3(void)
+; void far Restore_Back_Page_From_Page_3(void)
 ;
-; Restores the back page from page 3 (AC00h), where FUN_129A0 stored it: a whole-screen copy
+; Restores the back page from page 3 (AC00h), where Save_Back_Page_To_Page_3 stored it: a whole-screen copy
 ; through the latches, four pixels per byte. Does not hold off the mouse handler's cursor
 ; redraw.
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, CX and
 ; DX; saves DS, ES, SI and DI. Leaves the map mask at all planes and the graphics
 ; controller's bit mask at GC_BM_CPU.
-_FUN_129E3 PROC FAR
+_Restore_Back_Page_From_Page_3 PROC FAR
         push    ds
         push    es
         push    si
@@ -589,12 +589,12 @@ _FUN_129E3 PROC FAR
         pop     es
         pop     ds
         ret
-_FUN_129E3 ENDP
+_Restore_Back_Page_From_Page_3 ENDP
 
-; Stack slots of FUN_12A26 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Copy_Planar_Image_To_Draw_Page (far call: [bp+2] return offset, [bp+4] return segment)
 pl_src_seg      EQU     <word ptr [bp+6]>       ; segment of the planar image, at offset 0
 
-; void far FUN_12A26(unsigned src_seg)
+; void far Copy_Planar_Image_To_Draw_Page(unsigned src_seg)
 ;
 ; Copies a full-screen image held plane by plane in ordinary memory, at src_seg:0 ([bp+6]),
 ; to the page draw_page_seg: 16000 bytes for plane 0, then plane 1, 2 and 3, 64000 bytes in all.
@@ -603,7 +603,7 @@ pl_src_seg      EQU     <word ptr [bp+6]>       ; segment of the planar image, a
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, CX and DX; saves DS, ES, SI
 ; and DI. Leaves the map mask at plane 3 only.
-_FUN_12A26 PROC FAR
+_Copy_Planar_Image_To_Draw_Page PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -653,7 +653,7 @@ _FUN_12A26 PROC FAR
         pop     ds
         pop     bp
         ret
-_FUN_12A26 ENDP
+_Copy_Planar_Image_To_Draw_Page ENDP
 
 S12770_TEXT ENDS
         END

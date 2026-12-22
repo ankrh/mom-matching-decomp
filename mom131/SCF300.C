@@ -182,7 +182,7 @@ void far FUN_CF4F1(void)
 
     FUN_0DE88(4, 4, 15);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + width + 12);
     FUN_13A01(message_box_x, message_box_y, confirm_box_picture);
     Reset_Window();
@@ -243,7 +243,7 @@ void far FUN_CF752(void)
 
     FUN_0DE88(4, 4, 4);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + width + 12);
     if (warning_alt_style == 0)
         FUN_13A01(message_box_x, message_box_y, warning_box_picture);
@@ -276,7 +276,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
 
     FUN_0C778();
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_D20A6();
     list_box_left_picture = FUN_08266("RESOURCE", 5, screen_space);
     list_box_bottom_left_picture = FUN_08283("RESOURCE", 6, screen_space);
@@ -329,7 +329,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
             list_box_first_item--;
         if (picked == down)
             list_box_first_item++;
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_CFD81();
         FUN_1E9D3();
         up = -1000;
@@ -378,7 +378,7 @@ void far FUN_CFD81(void)
         picked = 0;
     if (picked > 0)
         list_box_highlighted_row = picked - 1;
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     Set_Window(list_box_left, list_box_top, list_box_right, list_box_bottom);
     FUN_13A01(list_box_left, list_box_top, list_box_left_picture);
     FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture), list_box_top, list_box_top_picture);
@@ -547,10 +547,10 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     if (notice_draw_mode == 2)
         FUN_127E3();
     if (fade == 1) {
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_0B89D(0, 0, 0x13F, 0xC7, 3);
     }
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     message_box_text = msg;
     notice_picture1 = pic1;
     notice_picture2 = pic2;
@@ -575,7 +575,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     Apply_Palette();
     done = 0;
     if (notice_draw_mode == 1) {
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_D0967();
     } else
         FUN_1BF7E();
@@ -604,10 +604,10 @@ void far FUN_D0967(void)
         Apply_Rotated_Palette(0xF7, 8, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     ((void (far *)(int, int))FUN_0DE88)(4, 0);
     width = FUN_0ED06(0xAF, message_box_text, 0);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Set_Window(0, 0, width + message_box_x + off + 12, 0xC7);
     FUN_13A01(message_box_x, message_box_y, notice_box_pictures[notice_style]);
     if (notice_style == 2)
@@ -691,10 +691,10 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     if (notice_draw_mode == 2)
         FUN_127E3();
     if (fade == 1) {
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_0B89D(0, 0, 0x13F, 0xC7, 3);
     }
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     message_box_text = msg;
     notice_picture1 = pic1;
     notice_picture2 = pic2;
@@ -722,7 +722,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     FUN_0F280();
     done = 0;
     if (notice_draw_mode == 1) {
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_D0967();
     } else
         FUN_1BF7E();
@@ -744,11 +744,11 @@ void far FUN_D0EFB(void)
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     ((void (far *)(int, int))FUN_0DE88)(4, 0);
     width = FUN_0ED06(0xAF, message_box_text, 0);
     x = width + message_box_x + notice_realm_text_x[notice_realm];
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Set_Window(0, 0, x, 0xC7);
     FUN_13A01(message_box_x, message_box_y, notice_box_pictures[notice_style]);
     FUN_13913(message_box_x + notice_realm_picture_x[notice_realm] - 1, message_box_y + notice_realm_picture_y[notice_realm], notice_realm_pictures[notice_realm]);
@@ -831,15 +831,15 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
     FUN_13176(w, h, pic);
     fullW = x2 - x1 + 1;
     fullH = y2 - y1 + 1;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Read_Screen_Rectangle(pic + 1, x1, y1, x2, y2);
     Far_Copy((void _seg *)screenSeg + (void near *)0, (void _seg *)pic + (void near *)0, size);
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_071FA();
     for (i = 0; i < 5; i++) {
         Mark_Time();
-        FUN_1295D();
+        Restore_Back_Page_From_Page_2();
         cx1 = (x1 - sx1) * i / 5 + sx1;
         cy1 = (y1 - sy1) * i / 5 + sy1;
         cx2 = (x2 - sx2) * i / 5 + sx2;
@@ -853,7 +853,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
         pctX = w * 100 / fullW;
         pctY = h * 100 / fullH;
         FUN_15AE7(pic, pctX, pctY);
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         cx1 = (ex1 - sx1) * i / 5 + sx1;
         cy1 = (ey1 - sy1) * i / 5 + sy1;
         cx2 = (ex2 - sx2) * i / 5 + sx2;
@@ -880,7 +880,7 @@ int far FUN_D1503(void)
 {
     if (zoom_hatch == 0)
         return 0;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_D1558(zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom, zoom_end_left, zoom_end_top, zoom_end_right, zoom_end_bottom,
               0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
 }
@@ -898,7 +898,7 @@ void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
     char colors[3][4][12];
     register int s;
 
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     seed = Get_Random_Seed();
     Set_Random_Seed(0x188EDL);
     for (i = 0; i < 4; i++) {

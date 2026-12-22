@@ -281,11 +281,11 @@ void far FUN_I06594(void)
     embeddable_spells = FUN_07B09(0x82);
     FUN_08C3F("ITEMPOW.LBX", 0, (char *)item_power_records, 0, 0x43, 0x1e);
     temp = FUN_08266("SPELLSCR.LBX", 13, screen_space);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_13913(0, 0, temp);
     Apply_Palette();
-    FUN_1291A();
-    FUN_12778();
+    Save_Back_Page_To_Page_2();
+    Set_Draw_To_Shown_Page();
     done_button_picture = FUN_08266("SPELLSCR.LBX", 24, screen_space);
     for (i = 0; i < 10; i++)
         type_pictures[i] = FUN_08283("SPELLSCR.LBX", i + 14, screen_space);
@@ -312,7 +312,7 @@ void far FUN_I0676A(void)
     char text[20];
     char name[20];
     register int i, base;
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     for (row = 0; row < 3; row++) {
         base = 0;
         for (n = 0; n < row; n++)
@@ -711,7 +711,7 @@ int far FUN_I0765C(void)
         FUN_I07364();
         FUN_I07E0F();
         if (done == 0) {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_I0676A();
             FUN_1FCFF();
             FUN_06DC3();
@@ -933,7 +933,7 @@ char far FUN_I08875(void)
                     for (j = 0; j < 4; j++)
                         if (fields[j] == input) item_data[cur_item].charges = j + 1;
                     if (item_data[cur_item].charges == 0) {
-                        FUN_1278A();
+                        Set_Draw_To_Back_Page();
                         FUN_I08635();
                         FUN_06DC3();
                     }
@@ -943,7 +943,7 @@ char far FUN_I08875(void)
             }
         }
         if (done == 0) {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_I08635();
             FUN_06DC3();
         }

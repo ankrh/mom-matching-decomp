@@ -22,10 +22,10 @@ int hire_price; /* in gold */
 void far FUN_A1BD0(void)
 {
     FUN_4A5D0();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_44927();
-    FUN_1291A();
-    FUN_12778();
+    Save_Back_Page_To_Page_2();
+    Set_Draw_To_Shown_Page();
     hire_background = FUN_08283("HIRE", 2, screen_space);
     merchant_button = FUN_08283("HIRE", 1, screen_space);
     item_picture_work_buf = FUN_07E1C(screen_space, 1200);
@@ -41,7 +41,7 @@ void far FUN_A1C40(void)
     y = 15;
     FUN_61E5C();
     FUN_617FC(merchant_item, item_picture_work_buf, work_picture_buf2);
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     FUN_13913(x, y, hire_background);
     strcpy(message_buffer, "A merchant arrives and offers a magic ");
     Far_String_Copy(buf, 0, &item_list[merchant_item]);
@@ -89,7 +89,7 @@ void far FUN_A1D62(void)
             done = 1;
         }
         if (!done) {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_A1C40();
             FUN_06DC3();
         }
@@ -123,7 +123,7 @@ void far FUN_A1F6E(void)
     register int x, y;
     x = 0x19;
     y = 0x11;
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     FUN_13913(x - 0x19, 0, hire_background);
     FUN_0C701(0xA3);
@@ -169,11 +169,11 @@ int far FUN_A2144(int p1, int p2, int p3)
     hero_offer_type = p3;
     FUN_4AB89();
     FUN_4A5D0();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_D24E0();
     FUN_44927();
-    FUN_1291A();
-    FUN_12778();
+    Save_Back_Page_To_Page_2();
+    Set_Draw_To_Shown_Page();
     FUN_3A64E();
     FUN_A1EB4(unit);
     FUN_224B9(FUN_A1F6E, 2);
@@ -210,7 +210,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
     FUN_54033(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
     FUN_0DE88(0, 0, 2, 0);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_A1F6E();
     FUN_1FCFF();
     Apply_Palette();
@@ -250,7 +250,7 @@ int far FUN_A2144(int p1, int p2, int p3)
         FUN_1FB53(reject);
         FUN_54033(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
         if (!done) {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_A1F6E();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
@@ -274,7 +274,7 @@ void far FUN_A26A2(void)
 {
     char buf[10];
     register int x = 25, y = 17;
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     FUN_13913(x - 25, 0, hire_background);
     FUN_0C701(0xa3);
@@ -300,11 +300,11 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     y = 0x11;
     FUN_4AB89();
     FUN_4A5D0();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_D24E0();
     FUN_44927();
-    FUN_1291A();
-    FUN_12778();
+    Save_Back_Page_To_Page_2();
+    Set_Draw_To_Shown_Page();
     FUN_3A64E();
     mercenary_unit_type = unit;
     num_mercenaries = p2;
@@ -324,7 +324,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
     FUN_0DE88(0, 0, 2, 0);
     screen_transition = 3;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_A26A2();
     FUN_1FCFF();
     FUN_06DC3();
@@ -349,7 +349,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
             result = 1;
         }
         if (!done) {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_A26A2();
             FUN_06DC3();
         }

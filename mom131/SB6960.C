@@ -93,10 +93,10 @@ void far FUN_B6960(int a, int b)
     summon_background_picture = FUN_08283(spellscr_capitalized_lbx, 9, screen_space);
     handle = FUN_08283(spellscr_capitalized_lbx, pic, screen_space);
     FUN_138DC(handle);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_13913(30, 42, summon_background_picture);
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_07CF0(screen_space);
     FUN_07CC2(screen_space);
     summon_back_picture = FUN_08283(spellscr_capitalized_lbx, 10, screen_space);
@@ -127,7 +127,7 @@ void far FUN_B6AFF(void)
 
     x = 30;
     y = 42;
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     Set_Window(x + 7, y + 8, 319, 199);
     FUN_13A01(x + 8, y + 3, casting_wizard_picture);
     FUN_13913(x + 55, y + 54, summon_back_picture);
@@ -187,7 +187,7 @@ void far FUN_B6C92(int a, int b, int c)
         if (key == done_key) {
             leave_screen = 1;
         }
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_B6AFF();
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
@@ -207,7 +207,7 @@ void far FUN_B6DD9(int a, int b)
 
     FUN_127E3();
     city_spell_view_picture = FUN_08266(spellscr_lower_lbx, 73, screen_space);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_13913(53, 38, city_spell_view_picture);
     FUN_0C62F(17);
     FUN_0C54E(5, 5, 0, 0);
@@ -228,7 +228,7 @@ void far FUN_B6DD9(int a, int b)
     Far_String_Copy(name, 0, &spell_data[a]);
     strcat(message_buffer, name);
     FUN_0CA11(160, 164, message_buffer);
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     Near_Allocate_Mark();
     city_view_area_controls = FUN_07AD2(144);
 }
@@ -241,7 +241,7 @@ void far FUN_B6F75(void)
 
     x = 53;
     y = 38;
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     FUN_C60EB(g_CA50, x + 5, y + 27, g_CA52, g_CA52);
     for (i = 0; i < num_city_view_area_controls; i++) {
         if (((int *)city_view_area_controls)[i] == g_CA2C) {
@@ -312,11 +312,11 @@ int far FUN_B7148(int a, int b, int c)
     FUN_07DE7(screen_space);
     FUN_224B9(FUN_B6F75, 2);
     showing_prompt = 0;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_B6F75();
-    FUN_129A0();
+    Save_Back_Page_To_Page_3();
     showing_prompt = 1;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_B6F75();
     showing_prompt = 0;
     if (spell_animations == 0) {
@@ -326,15 +326,15 @@ int far FUN_B7148(int a, int b, int c)
         y = city_list[a].y;
         FUN_50C2C(map_view_x, map_view_y, &x, &y);
         FUN_D1167(0x35, 0x26, 0x10c, 0xa2, x, y, x + 0x14, y + 0x12, 0);
-        FUN_1278A();
-        FUN_129E3();
-        FUN_1291A();
+        Set_Draw_To_Back_Page();
+        Restore_Back_Page_From_Page_3();
+        Save_Back_Page_To_Page_2();
         FUN_06DC3();
         if (b == 0x1a) {
             FUN_B1D29(b);
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_B6F75();
-            FUN_1291A();
+            Save_Back_Page_To_Page_2();
             if (spell_sound != -1) {
                 FUN_2467B(spell_sound);
             }
@@ -342,13 +342,13 @@ int far FUN_B7148(int a, int b, int c)
                 FUN_124D9(FUN_0FFA8(i) / 5, FUN_0FFA8(i) / 5);
                 FUN_06DC3();
             }
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_B6F75();
             FUN_06DC3();
             spell_sound = -1;
         } else {
             for (i = 0; i < 8; i++) {
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 FUN_B6F75();
                 FUN_06DC3();
             }
@@ -376,7 +376,7 @@ void far FUN_B73AF(int a, int b, int c)
     }
     g_CA52 = 0;
     screen_transition = 3;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_B6F75();
     FUN_06DC3();
     if (b != 0x1a && spell_sound > -1) {
@@ -397,7 +397,7 @@ void far FUN_B73AF(int a, int b, int c)
     for (i = 0; i < 250 && FUN_1FC38() == 0; i++) {
         g_CA2C = FUN_1BDB9();
         Mark_Time();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_B6F75();
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
@@ -569,7 +569,7 @@ void far FUN_B79D0(int a, int b)
         if (g_CA12 == 34) {
             screen_transition = 3;
         }
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_B76DE();
         FUN_06DC3();
     }
@@ -602,7 +602,7 @@ void far FUN_B7BA5(int a)
     for (n = 1; n < num_players; n++) {
         wizard_portrait_pictures[n] = FUN_08283(lilwiz_capitalized_lbx, wizard_records[n].portrait * 5 + wizard_records[n].banner, screen_space);
     }
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_13913(x - 5, y - 10, wizard_target_background);
     ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
@@ -618,8 +618,8 @@ void far FUN_B7BA5(int a)
             FUN_13913(px, py - 1, defeated_wizard_gem_picture);
         }
     }
-    FUN_1291A();
-    FUN_12778();
+    Save_Back_Page_To_Page_2();
+    Set_Draw_To_Shown_Page();
     FUN_08C3F(hlpentry_lbx, 0x25, (char *)help_regions, 0, 7, 10);
 }
 
@@ -641,7 +641,7 @@ void far FUN_B7D85(void)
     for (i = 1; i < 6; i++) {
         colors[i] = i + 0xb1;
     }
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
     FUN_0C701(0xf9);
     for (i = 0; i < 4; i++) {
@@ -803,7 +803,7 @@ int far FUN_B8101(int a)
             }
         }
         if (leave_screen == 0) {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_B7D85();
             FUN_06DC3();
         }
@@ -846,7 +846,7 @@ int far FUN_B8101(int a)
         }
         for (i = 0; i < 0x2d && FUN_1FC38() != done_key; i++) {
             Mark_Time();
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             if (i == 12) {
                 showing_prompt = 0;
             }

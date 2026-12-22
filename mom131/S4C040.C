@@ -239,8 +239,8 @@ void far FUN_4C732(void)
     char c2[6], c1[6];
     register int i, n;
     FUN_4D327();
-    FUN_1278A();
-    FUN_1295D();
+    Set_Draw_To_Back_Page();
+    Restore_Back_Page_From_Page_2();
     strcpy(text_buf, "The Armies Of ");
     strcat(text_buf, wizard_records[human_player].name);
     for (i = 0; i < 5; i++)
@@ -536,10 +536,10 @@ void far FUN_4D351(void)
     army_hero_controls = FUN_07B09(12);
     army_hero_units = FUN_07B09(12);
     army_row_controls = FUN_07B09(12);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     item_slot_pictures[0] = FUN_08266("ARMYLIST", 0, screen_space);
     FUN_13913(0, 0, item_slot_pictures[0]);
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     army_list_up_arrow_picture = FUN_08266("ARMYLIST", 1, screen_space);
     army_list_down_arrow_picture = FUN_08283("ARMYLIST", 2, screen_space);
     army_list_info_button_picture = FUN_08283("ARMYLIST", 3, screen_space);

@@ -282,7 +282,7 @@ void far FUN_54EF3(void)
         }
         j++;
     }
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_13913(0, 0, magic_background_picture);
     FUN_13D2C(magic_ok_button_picture, 0);
     FUN_13913(0x123, 0xb5, magic_ok_button_picture);
@@ -668,9 +668,9 @@ void far FUN_56437(int x, int y)
     alchemy_ratio = 2;
     if (wizard_records[human_player].alchemy == 1) alchemy_ratio = 1;
     FUN_1E9D3();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_06DC3();
     FUN_1FC82(1);
     done = 0;
@@ -700,7 +700,7 @@ void far FUN_56437(int x, int y)
             alchemy_gold_to_mana = !alchemy_gold_to_mana;
         }
         if (!done) {
-            FUN_1295D();
+            Restore_Back_Page_From_Page_2();
             FUN_56668();
             FUN_06DC3();
             Wait_Ticks_After_Mark(2);
@@ -718,7 +718,7 @@ void far FUN_56668(void)
 
     buffer[0] = 0xc0;
     buffer[1] = 0xb3;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     if (alchemy_gold_to_mana == 1)
         alchemy_frame = (alchemy_frame + 1) % 8;
     else

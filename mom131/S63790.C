@@ -114,8 +114,8 @@ int far FUN_63790(void)
 
 void far FUN_6395A(void)
 {
-    FUN_1278A();
-    FUN_1295D();
+    Set_Draw_To_Back_Page();
+    Restore_Back_Page_From_Page_2();
     if (diplomacy_mode != 1) FUN_64AC1();
     FUN_13913(95, 1, portrait_frame_picture);
     FUN_64FAD();
@@ -154,8 +154,8 @@ int far FUN_639F9(int unit, int amount)
 void far FUN_63A7D(void)
 {
     register int height;
-    FUN_1278A();
-    FUN_1295D();
+    Set_Draw_To_Back_Page();
+    Restore_Back_Page_From_Page_2();
     FUN_64AC1();
     FUN_13913(95, 1, portrait_frame_picture);
     FUN_64FAD();
@@ -439,8 +439,8 @@ int far FUN_643DB(int mode)
 
 void far FUN_6462E(void)
 {
-    FUN_1278A();
-    FUN_1295D();
+    Set_Draw_To_Back_Page();
+    Restore_Back_Page_From_Page_2();
     FUN_64AC1();
     FUN_64FAD();
     FUN_13913(95, 1, portrait_frame_picture);
@@ -568,7 +568,7 @@ void far FUN_64AC1(void)
         }
     }
     frame = FUN_13DA9(portrait_appear_image);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     switch (portrait_mood) {
     case 0:
     case 1:
@@ -628,19 +628,19 @@ void far FUN_64C83(void)
     diplomacy_background = FUN_08266("DIPLOMAC", 0, screen_space);
     for (i = 0; i < 11; i++) left_relation_images[i] = FUN_08283("DIPLOMAC", i + 2, screen_space);
     for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, screen_space);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_13913(0, 0, diplomacy_background);
     FUN_64FAD();
     FUN_1E9D3();
     Apply_Palette();
     FUN_225C1();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_13913(0, 0, diplomacy_background);
     FUN_64FAD();
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     if (diplomacy_mode != 1) FUN_65006();
     FUN_64E3C();
 }
@@ -686,7 +686,7 @@ void far FUN_65006(void)
     Wait_Ticks_After_Mark(6);
     for (i = 0; i < 5; i++) {
         Mark_Time();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_13913(107, 13, image);
         FUN_13913(95, 1, portrait_frame_picture);
         FUN_06DC3();

@@ -442,7 +442,7 @@ int far FUN_A3D26(int p1, int p2)
         FUN_4A5D0();
         FUN_B16B3();
         FUN_127E3();
-        FUN_1291A();
+        Save_Back_Page_To_Page_2();
         switch (i) {
         case 0:
             strcpy(message_buffer, "You find no new spells in the ruins.");

@@ -109,7 +109,7 @@ void far FUN_6FCAF(void)
 void far FUN_6FD69(void)
 {
     Reset_Window();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     FUN_13913(0, 0, main_screen_background_picture);
     FUN_4DB9D(251, 21, 58, 30);

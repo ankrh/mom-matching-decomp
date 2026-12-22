@@ -3,7 +3,7 @@
    FUN_41D4C allocates six buffers and stores their addresses in globals.
    FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls FUN_6A2D5(entry - 100, 1).
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
-   FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
+   FUN_41F9F calls Set_Draw_To_Back_Page followed by FUN_41FAE.
    FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each build_choices entry's row with its colors and name.
    FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city cur_city: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else FUN_42CB8), then unit_types units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
    FUN_424B4 counts city `city`'s city_list f_1F buildings into f_1E, lists into `list` up to 12 unit_types units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
@@ -99,7 +99,7 @@ void far FUN_418B0(void)
     redraw = 0;
     first = 1;
     FUN_1E9D3();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_127E3();
     FUN_138DC(build_view_background_picture);
     Apply_Palette();
@@ -107,7 +107,7 @@ void far FUN_418B0(void)
     FUN_0F3BB(0, 0xff);
     FUN_0F31B(0, 1);
     FUN_0B89D(0, 0, 0x13f, 0xc7, 3);
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_1FC82(1);
     done = 0;
     while (done == 0) {
@@ -164,7 +164,7 @@ void far FUN_418B0(void)
         }
         FUN_543D4(input, &help);
         if (done == 0 && redraw == 0) {
-            FUN_1295D();
+            Restore_Back_Page_From_Page_2();
             FUN_41F9F();
             FUN_06DC3();
             first = 0;
@@ -250,7 +250,7 @@ void far FUN_41DEC(void)
 
 void far FUN_41F9F(void)
 {
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_41FAE();
 }
 

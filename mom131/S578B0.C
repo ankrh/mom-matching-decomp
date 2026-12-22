@@ -46,10 +46,10 @@ void far FUN_578B0(void)
     held_item = -1;
     held_item_source = -1;
     FUN_1E9D3();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_138DC(hero_items_background_picture);
     Apply_Palette();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_1A147();
     FUN_224B9(FUN_57E27, 1);
     FUN_7B286();
@@ -195,8 +195,8 @@ void far FUN_57E31(void)
     int kind;
     int i, j;
     FUN_181FC(1, held_item > -1 ? &standard_mouse_regions[1] : &standard_mouse_regions[0]);
-    FUN_1278A();
-    FUN_1295D();
+    Set_Draw_To_Back_Page();
+    Restore_Back_Page_From_Page_2();
     FUN_13913(hero_items_x, hero_items_y, hero_items_background_picture);
     for (i = 0; i < 6; i++) {
         hero = &wizard_records[human_player].heroes[i];

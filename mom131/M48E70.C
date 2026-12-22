@@ -44,7 +44,7 @@ void far FUN_M48E70(void)
             Mark_Time();
             key = FUN_1FC38();
             if (key == esc_field || key == esc_hotkey) skip = 1;
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             if (frame == 0) VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             FUN_15C35();
             if (scene == 2 && frame > 6) {

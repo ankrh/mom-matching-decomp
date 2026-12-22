@@ -566,7 +566,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     }
     for (i = 0; i < count; i++) {
         Mark_Time();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);

@@ -223,7 +223,7 @@ void far FUN_4B622(void)
     int y;
 
     FUN_4BEE6();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_13913(0, 0, cities_screen_background_picture);
     if (first_shown_row == 0 && cities_screen_num_cities > 9) {
         FUN_13D2C(cities_screen_up_arrow_picture, 1);

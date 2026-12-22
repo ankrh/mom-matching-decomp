@@ -332,7 +332,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         fixed = 1;
     }
     Reset_Window();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     if (visible == 1) {
         FUN_4D9E2();
         FUN_4DCE7(*px, *py, plane);
@@ -422,7 +422,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
             FUN_50C2C(*px, *py, &qx, &qy);
             Set_Window(0, 20, 239, 199);
             for (j = 0; j < steps; j++) {
-                FUN_1278A();
+                Set_Draw_To_Back_Page();
                 sx = sx + dx;
                 sy = sy + dy;
                 if (j == 1 && player == human_player) {

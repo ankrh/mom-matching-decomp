@@ -537,7 +537,7 @@ void far FUN_81DBE(register int spell, register int unit, int caster, int x, int
         FUN_87036(spell, unit, damage, 0);
 apply:
         FUN_87389(unit, damage);
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_06DC3();
         break;
@@ -597,7 +597,7 @@ apply:
                     }
                 }
             }
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_767A0();
             FUN_06DC3();
         }
@@ -622,7 +622,7 @@ apply:
                 battle_units[unit].action = 4;
                 battle_units[unit].moves = 0;
             }
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_767A0();
             FUN_06DC3();
             value = FUN_9F12D(unit);
@@ -640,7 +640,7 @@ apply:
                 battle_units[unit].moves = value;
             }
         } else {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_767A0();
             FUN_06DC3();
         }
@@ -656,7 +656,7 @@ apply:
                 battle_units[unit].action = 4;
                 battle_units[unit].moves = 0;
             }
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_767A0();
             FUN_06DC3();
             value = FUN_9F12D(unit);
@@ -674,7 +674,7 @@ apply:
                 battle_units[unit].moves = value;
             }
         } else {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_767A0();
             FUN_06DC3();
         }
@@ -687,7 +687,7 @@ apply:
         } else {
             battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments | spell_data[spell].f_20.l;
         }
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_06DC3();
         value = FUN_9F12D(unit);
@@ -741,7 +741,7 @@ apply:
     case 19:
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
         screen_transition = 3;
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_06DC3();
         screen_transition = 0;
@@ -773,7 +773,7 @@ apply:
     case 18:
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
         screen_transition = 3;
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_06DC3();
         screen_transition = 0;

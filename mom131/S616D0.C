@@ -23,7 +23,7 @@ void far FUN_616D0(int p1, int p2, int p3)
     item_popup_x = p2;
     item_popup_y = p3;
     FUN_224B9(FUN_6179D, 1);
-    FUN_129A0();
+    Save_Back_Page_To_Page_3();
     item_popup_picture = FUN_07E1C(screen_space, 0x4B0);
     hero_items_picture_buf = FUN_07E1C(screen_space, 0x32);
     FUN_D209B();
@@ -50,8 +50,8 @@ void far FUN_616D0(int p1, int p2, int p3)
 void far FUN_6179D(void)
 {
     int x, y;
-    FUN_1278A();
-    FUN_129E3();
+    Set_Draw_To_Back_Page();
+    Restore_Back_Page_From_Page_3();
     FUN_617FC(item_popup_item, item_popup_picture, hero_items_picture_buf);
     FUN_61E5C();
     FUN_D1F53(item_popup_x, item_popup_y, item_popup_picture, 5, &x, &y);
@@ -106,7 +106,7 @@ void far FUN_619C5(void)
 {
     int input, key;
     int done;
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_138DC(hero_items_background_picture);
     FUN_0F280();
     item_popup_picture = FUN_07D1E(screen_space, 0x4B0);
@@ -132,8 +132,8 @@ void far FUN_619C5(void)
 
 void far FUN_61A99(void)
 {
-    FUN_1278A();
-    FUN_1295D();
+    Set_Draw_To_Back_Page();
+    Restore_Back_Page_From_Page_2();
     FUN_617FC(pending_item, item_popup_picture, hero_items_picture_buf);
     FUN_152D2(0x32, 0x32, item_popup_picture);
     FUN_61E5C();

@@ -145,9 +145,9 @@ void far FUN_D5A1B(void)
     register int i;
     register int t;
 
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     FUN_D85F5();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Set_Window(0, 0, 319, 163);
     for (i = 0; i < 22; i++) {
         a = i / 2;

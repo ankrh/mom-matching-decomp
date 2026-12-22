@@ -114,12 +114,12 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     Apply_Palette();
     FUN_0F3BB(0xf4, 0xff);
     FUN_0F29D();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_1FC82(4);
     unit_view_first_draw = 1;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_529D6();
     if (unit_view_no_zoom == 0)
         FUN_D119D(unit_view_x, unit_view_y, unit_view_x + 0xd9, unit_view_y + 0xb8,
@@ -256,7 +256,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             done = -1;
         }
         if (done == 0 && redraw == 0) {
-            FUN_1295D();
+            Restore_Back_Page_From_Page_2();
             FUN_529D6();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
@@ -304,7 +304,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
     unit_view_y = y;
     u = unit;
     u2 = unit;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     if (unit_view_first_draw == 1)
         VGA_Fill_Rectangle(unit_view_x, unit_view_y, unit_view_x + 0x119, unit_view_y + 0xb7, 0);
     if (m == 0)

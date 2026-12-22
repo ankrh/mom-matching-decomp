@@ -54,7 +54,7 @@ void far FUN_F2840(void)
     int i;
     int j;
 
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     Reset_Window();
     FUN_D858D();
     for (i = 0; i < 0x16; i++) {
@@ -110,7 +110,7 @@ void far FUN_F2840(void)
     else
         defender_melee_frame = 1;
     FUN_13913(0, 0xA4, combat_panel_picture);
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
 }
 
 void far FUN_F2A2D(int kind)

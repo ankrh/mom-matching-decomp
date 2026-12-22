@@ -32,7 +32,7 @@ void far FUN_767A0(void)
     int i;
     int pos;
 
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_774FB();
     FUN_D5A1B();
     Reset_Window();

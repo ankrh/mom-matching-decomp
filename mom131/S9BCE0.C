@@ -481,7 +481,7 @@ int far FUN_9D535(int player)
 
 void far FUN_9D6C2(void)
 {
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     Set_Window(0, 0, 0x13F, report_view_height + report_scroll_y);
     FUN_13A01(0x36, report_scroll_y, report_scroll_pic);
     Reset_Window();
@@ -526,11 +526,11 @@ void far FUN_9D71C(void)
         }
     }
     report_scroll_bottom_picture = FUN_08283("help", 1, screen_space);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     report_view_height = FUN_9D9FC();
     report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
     FUN_1E9D3();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_9D6C2();
     screen_transition = 3;
     FUN_06DC3();
@@ -565,7 +565,7 @@ void far FUN_9D71C(void)
             skip = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
         }
         if (done == 0) {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_9D6C2();
             FUN_06DC3();
         }

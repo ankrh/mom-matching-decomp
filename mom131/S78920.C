@@ -15,7 +15,7 @@ int far FUN_78920(int p1)
     int done, input, cancel, y, bottom, music;
     register int i, x;
     if (unit_list[p1].level > 7) return 0;
-    FUN_24A57(); FUN_4A5D0(); FUN_B16B3(); FUN_127E3(); FUN_1291A(); FUN_3A64E();
+    FUN_24A57(); FUN_4A5D0(); FUN_B16B3(); FUN_127E3(); Save_Back_Page_To_Page_2(); FUN_3A64E();
     level_up_unit = p1; level_up_x = 31; level_up_y = 41;
     FUN_1E9D3(); FUN_22515(); FUN_224B9(FUN_78C3C, 1);
     unit_list[level_up_unit].level = unit_list[level_up_unit].level + 1;
@@ -48,7 +48,7 @@ int far FUN_78920(int p1)
             if (ability_picture_controls[i] == input || ability_name_controls[i] == input) { done = -1; break; }
         }
         if (input == cancel) done = -1;
-        if (!done) { FUN_1295D(); FUN_78C3C(); FUN_06DC3(); Wait_Ticks_After_Mark(1); }
+        if (!done) { Restore_Back_Page_From_Page_2(); FUN_78C3C(); FUN_06DC3(); Wait_Ticks_After_Mark(1); }
     }
     FUN_3A631(); FUN_1A147(); Reset_Window(); FUN_1E9D3(); FUN_22515(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
 }
@@ -62,7 +62,7 @@ void far FUN_78C3C(void)
     int i, x;
     owner = unit_list[level_up_unit].owner;
     level = unit_list[level_up_unit].level;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;
     Set_Window(level_up_x, level_up_y, level_up_x + 250, bottom);
     FUN_13A01(level_up_x, level_up_y, level_up_top_pic);

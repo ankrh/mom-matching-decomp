@@ -69,7 +69,7 @@ void far FUN_M364B0(void)
     magic_exe_building_data = (struct Building_Type far *)Segment_To_Far_Pointer(FUN_082A0("BUILDDAT", 0, 0, 36, 52));
     FUN_181FC(1, &building_worlds_mouse_region);
     FUN_127E3();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_13913(75, 67, building_worlds_picture);
     FUN_0DE88(3, 3);
     FUN_0CC63(88, 76, "Building The Worlds...");
@@ -2747,7 +2747,7 @@ int far FUN_M3F9DF(int x, int y, int plane)
 int far FUN_M3FA23(int p1)
 {
     int width;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     if (!p1) return 0;
     if (p1 >= 100)
         VGA_Fill_Rectangle(0x5a, 0x59, 0xe1, 0x5e, 0xac);

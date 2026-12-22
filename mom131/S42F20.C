@@ -12,7 +12,7 @@
  * FUN_447D4: draws the seven images game_button_picture..plane_button_picture along the row y = 4 via FUN_13D2C and FUN_13913.
  * FUN_448C7: for each of the num_cur_group_units entries, gets a rectangle from FUN_4AC47 and sets group_unit_controls[i]
  *   from FUN_1DCC9 on it, shrunk by 1 at the top left and 2 at the bottom right.
- * FUN_44927: calls Reset_Window and FUN_1278A, then FUN_4948F on &map_view_x, &map_view_y, map_plane,
+ * FUN_44927: calls Reset_Window and Set_Draw_To_Back_Page, then FUN_4948F on &map_view_x, &map_view_y, map_plane,
  *   map_view_target_x, map_view_target_y and human_player.
  * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on map_view_x, map_view_y, map_plane and
  *   FUN_224B9 on FUN_44927, 1 among them), then sets g_C088 to 1.
@@ -890,7 +890,7 @@ void far FUN_448C7(void)
 void far FUN_44927(void)
 {
     Reset_Window();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_4948F(&map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
 }
 

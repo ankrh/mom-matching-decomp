@@ -337,8 +337,8 @@ int far FUN_67DB6(void)
 void far FUN_6823F(void)
 {
     int height;
-    FUN_1278A();
-    FUN_1295D();
+    Set_Draw_To_Back_Page();
+    Restore_Back_Page_From_Page_2();
     FUN_64AC1();
     FUN_13913(95, 1, portrait_frame_picture);
     FUN_64FAD();

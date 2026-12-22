@@ -1,7 +1,7 @@
 /*
  * FUN_B06C0: runs a fixed sequence of calls, passing FUN_0B89D the full-screen rectangle
  *            0,0-319,199 with 3 and FUN_08C3F "hlpentry" and the help_regions table.
- * FUN_B072F: calls FUN_1295D, then FUN_921A7 with 16 and 10.
+ * FUN_B072F: calls Restore_Back_Page_From_Page_2, then FUN_921A7 with 16 and 10.
  * FUN_B0748: runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets
  *            the player page through with the arrows, confirms replacing the spell in progress,
  *            checks the choice with FUN_B1427 and on a cast calls FUN_B0F84 for player 0.
@@ -11,8 +11,8 @@
  * FUN_B1427: checks a spell against its preconditions; when one fails, loads message 12-17
  *            into message_buffer with FUN_08C3F, shows it and replaces *result with its answer
  *            (with 0 for spell 0x7C).
- * FUN_B16B3: calls FUN_1278A, FUN_D24E0, FUN_44927 and FUN_06DC3 in turn.
- * FUN_B16CC: calls FUN_1278A, FUN_D24E0, FUN_44927 and FUN_11964 in turn.
+ * FUN_B16B3: calls Set_Draw_To_Back_Page, FUN_D24E0, FUN_44927 and FUN_06DC3 in turn.
+ * FUN_B16CC: calls Set_Draw_To_Back_Page, FUN_D24E0, FUN_44927 and FUN_11964 in turn.
  * FUN_B16E5: unless both wizards are nonzero (then returns 0), builds in message_buffer a message from
  *            target's and caster's wizard_records names, `name` and spell `spell`, and shows it with
  *            FUN_D0CC4 and a picture loaded by FUN_08283.
@@ -30,19 +30,19 @@
 void far FUN_B06C0(void)
 {
     FUN_4A5D0();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_D24E0();
     FUN_44927();
     FUN_0B89D(0, 0, 0x13F, 0xC7, 3);
     FUN_13913(16, 10, spell_book_picture);
-    FUN_1291A();
-    FUN_12778();
+    Save_Back_Page_To_Page_2();
+    Set_Draw_To_Shown_Page();
     FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
 }
 
 void far FUN_B072F(void)
 {
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     FUN_921A7(16, 10);
 }
 
@@ -230,7 +230,7 @@ void far FUN_B0748(void)
             btn_ok = FUN_1DCC9(x0 + 0x9F, y0 + 0x9A, x0 + 0xB1, y0 + 0xB7, "\033", -1);
             btn_next = FUN_1DCC9(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, "F", -1);
             btn_prev = FUN_1DCC9(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, "B", -1);
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_B072F();
             FUN_06DC3();
         }
@@ -398,7 +398,7 @@ void far FUN_B1427(int spell, int *result)
 
 void far FUN_B16B3(void)
 {
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_D24E0();
     FUN_44927();
     FUN_06DC3();
@@ -406,7 +406,7 @@ void far FUN_B16B3(void)
 
 void far FUN_B16CC(void)
 {
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_D24E0();
     FUN_44927();
     FUN_11964();
@@ -421,7 +421,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     if (caster != 0 && target != 0)
         return 0;
     FUN_4A5D0();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_06DC3();
     FUN_127E3();
@@ -461,7 +461,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     FUN_06DC3();
     FUN_D0CC4(0xA0, 0x50, 1, message_buffer, 0, pic, -1, 7, 0, 0, 0, 1, 0);
     FUN_4A5D0();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_06DC3();
     FUN_24A57();

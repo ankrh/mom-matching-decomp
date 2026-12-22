@@ -127,7 +127,7 @@ void far FUN_AE126(int player)
                 }
             }
         }
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         for (k = 0; k < n; k++) {
             if (k > i) continue;
@@ -251,7 +251,7 @@ void far FUN_AE656(int spell, int arg)
         break;
     }
     for (wall_spell_frame = 0; wall_spell_frame < frames; wall_spell_frame++) {
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_88174(arg, spell);
         FUN_06DC3();
@@ -336,7 +336,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
         FUN_07215();
         for (i = 0; i < 30; i++) {
             Mark_Time();
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_767A0();
             FUN_88041();
             FUN_06DC3();
@@ -372,7 +372,7 @@ void far FUN_AEAD6(int a, int b, int arg)
     tile_spell_animating = 1;
     for (i = 0; i < FUN_13DBE(spell_animation); i++) {
         tile_spell_frame = i;
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_88174(arg, 11);
         FUN_06DC3();
@@ -428,10 +428,10 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
         count = 13;
         break;
     }
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_88174(arg, spell);
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_07CC2(screen_space);
     FUN_B1A03(spell);
     if (spell_sound != -1) {
@@ -448,8 +448,8 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
         } else {
             FUN_13D2C(spell_animation, i % 3);
         }
-        FUN_1278A();
-        FUN_1295D();
+        Set_Draw_To_Back_Page();
+        Restore_Back_Page_From_Page_2();
         if (i > 10) {
             FUN_13A01(sx, sy, spell_animation);
             FUN_06DC3();
@@ -532,7 +532,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     FUN_07CF0(world_data_space);
     for (i = 150; i > 0; i -= step) {
         Mark_Time();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         if (i > 50) {
             FUN_13176(45, 42, work_picture_buf);
@@ -556,7 +556,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     battle_units[unit].y = y;
     battle_units[unit].facing_x = battle_units[unit].facing_x - (old_x - x);
     battle_units[unit].facing_y = battle_units[unit].facing_y - (old_y - y);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
 }
@@ -591,7 +591,7 @@ void far FUN_AF07F(int unit, int x, int y)
     battle_units[unit].status = 4;
     for (i = 4; i > 0; i--) {
         Mark_Time();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_13176(45, 42, work_picture_buf);
         FUN_1312F(work_picture_buf, unit_figures_picture);
@@ -603,12 +603,12 @@ void far FUN_AF07F(int unit, int x, int y)
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
     }
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
     for (i = 0; i < 5; i++) {
         Mark_Time();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_13176(45, 42, work_picture_buf);
         FUN_1312F(work_picture_buf, unit_figures_picture);
@@ -625,7 +625,7 @@ void far FUN_AF07F(int unit, int x, int y)
     battle_units[unit].y = y;
     battle_units[unit].facing_x = battle_units[unit].facing_x - (old_x - x);
     battle_units[unit].facing_y = battle_units[unit].facing_y - (old_y - y);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
 }
@@ -673,7 +673,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
         if (i == 14) {
             battle_units[unit].status = 0;
         }
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_88174(b, a);
         FUN_13176(45, 42, work_picture_buf);
@@ -688,7 +688,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
     }
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
     tile_spell_animating = 0;
@@ -710,7 +710,7 @@ void far FUN_AF5D2(int x, int y, int arg)
         FUN_06DC3();
     }
     for (i = 0; i < 2; i++) {
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         if (arg > -1) {
             FUN_88174(arg, 0x5B);
@@ -730,7 +730,7 @@ void far FUN_AF5D2(int x, int y, int arg)
         }
         FUN_06DC3();
     }
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
 }
@@ -886,7 +886,7 @@ void far FUN_AFBDC(int index, int x, int y)
     }
     for (i = 0; i < 8; i++) {
         vortexes[index].move_frame = i;
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_06DC3();
     }
@@ -938,7 +938,7 @@ int far FUN_AFE51(int unit, int animate)
         return 0;
     }
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != player && battle_units[i].status == 0) {
             delays[i] = FUN_0FFA8(5) - 1;
@@ -949,11 +949,11 @@ int far FUN_AFE51(int unit, int animate)
         }
     }
     FUN_F2840();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_D20A6();
     pics[0] = FUN_08266("monster", 0x2F, screen_space);
     pics[1] = FUN_08283("specfx", 3, screen_space);
@@ -978,14 +978,14 @@ int far FUN_AFE51(int unit, int animate)
     }
     for (frame = 0; frame < longest + 4; frame++) {
         Mark_Time();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         if ((longest + 4) / 2 == frame) {
             FUN_D20F0();
             FUN_B02BC(player, actions);
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_767A0();
             FUN_88174(unit, 0x73);
-            FUN_1291A();
+            Save_Back_Page_To_Page_2();
             FUN_D20A6();
             pics[0] = FUN_08266("monster", 0x2F, screen_space);
             pics[1] = FUN_08283("specfx", 3, screen_space);
@@ -996,7 +996,7 @@ int far FUN_AFE51(int unit, int animate)
             pics[6] = pics[2];
             pics[7] = FUN_08283("cmbtfx", 4, screen_space);
         }
-        FUN_1295D();
+        Restore_Back_Page_From_Page_2();
         for (i = 0; i < num_battle_units; i++) {
             if (delays[i] > -1) {
                 FUN_DB8CE(xs[i], ys[i], 4, 4, &x, &y);

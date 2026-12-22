@@ -8,7 +8,7 @@
    FUN_5A213: draws the "Current Status Of Wizards" screen: for each wizard the player human_player has met (f_128), bars of Army Strength, Magic Power and Spell Research (f_35E, f_35A, f_35C, capped at 200) in the wizard's color.
    FUN_5A539: the Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips the shown plane cartographer_plane, "C" or Esc leaves, a click on the map moves the view (map_plane/map_view_x/map_view_y) there and leaves; between inputs it redraws via FUN_5A6F0.
    FUN_5A6F0: on the overview map of plane cartographer_plane, redraws it and, if the mouse is over a visible city square from city_list, prints that city's name above it in its owner's color; returns 0 when the mouse is outside the map.
-   FUN_5A906: draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's magic_nodes and lair_sites sites, tower_sites entries and visible unit_list units in their owners' colors, and city squares from city_list, then closes with FUN_1291A or FUN_129A0.
+   FUN_5A906: draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's magic_nodes and lair_sites sites, tower_sites entries and visible unit_list units in their owners' colors, and city squares from city_list, then closes with Save_Back_Page_To_Page_2 or Save_Back_Page_To_Page_3.
    FUN_5B0A0: toggles Grand Vizier building selection, asking for confirmation before enabling it.
  */
 #include "MOM.H"
@@ -183,7 +183,7 @@ void far FUN_599B1(void)
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
     historian_background = FUN_08266("RELOAD", 0, screen_space);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_138DC(historian_background);
     FUN_0F3BB(0, 255);
     FUN_0F280();
@@ -233,7 +233,7 @@ void far FUN_59AA4(void)
     strcpy(months[10], "November");
     strcpy(months[11], "December");
     colors[0]=0xac; colors[1]=0xd8; colors[2]=0x7c; colors[3]=0xc9; colors[4]=0xd3;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_13913(0, 0, historian_background);
     for (i=1;i<6;i++) palette[i]=i+0xb1;
     FUN_0C6BD(4,palette);
@@ -321,15 +321,15 @@ void far FUN_5A0F5(void)
     text_part_buf = FUN_07B09(100);
     astrologer_background = FUN_08266("RELOAD", 1, screen_space);
     FUN_1E9D3();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_06DC3();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_138DC(astrologer_background);
     FUN_0F3BB(0, 255);
     FUN_0F280();
-    FUN_1295D();
+    Restore_Back_Page_From_Page_2();
     FUN_224B9(FUN_5A213, 1);
     FUN_1A147();
     FUN_7B3EB();
@@ -374,7 +374,7 @@ void far FUN_5A213(void)
     colors[2] = 0x7c;
     colors[3] = 0xc9;
     colors[4] = 0xd3;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_13913(astrologer_screen_x, astrologer_screen_y, astrologer_background);
     for (i = 1; i < 6; i++)
         palette[i] = i + 0xb1;
@@ -501,13 +501,13 @@ int far FUN_5A6F0(void)
     colors[3] = 0xc9;
     colors[4] = banner_colors[6][4];
     colors[5] = neutral_banner_color;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     switch (cartographer_plane) {
     case 0:
-        FUN_1295D();
+        Restore_Back_Page_From_Page_2();
         break;
     case 1:
-        FUN_129E3();
+        Restore_Back_Page_From_Page_3();
         break;
     }
     x = FUN_187EA();
@@ -555,7 +555,7 @@ void far FUN_5A906(int plane)
     colors[3] = 0xc9;
     colors[4] = banner_colors[6][4];
     colors[5] = neutral_banner_color;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     pic = FUN_08266("RELOAD", 2, screen_space);
     FUN_13913(0, 0, pic);
     cartographer_map_picture = FUN_07D1E(screen_space, 0x9c4);
@@ -647,10 +647,10 @@ void far FUN_5A906(int plane)
     }
     switch (plane) {
     case 0:
-        FUN_1291A();
+        Save_Back_Page_To_Page_2();
         break;
     case 1:
-        FUN_129A0();
+        Save_Back_Page_To_Page_3();
         break;
     }
 }

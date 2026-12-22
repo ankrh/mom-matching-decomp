@@ -23,9 +23,9 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     FUN_3A663();
     FUN_138DC(group_list_top_picture);
     Apply_Palette();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_127E3();
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     result = -1;
     group_list_unit = p1;
     FUN_181FC(1, &standard_mouse_regions[0]);
@@ -54,7 +54,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     group_list_top = 97 - group_list_bottom / 2;
     group_list_bottom = group_list_top + group_list_bottom;
     saved = FUN_07D1E(screen_space, 1);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_5EF82();
     FUN_D1167(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5, p3, p4, p3 + 19, p4 + 16, 1);
     FUN_22515();
@@ -78,7 +78,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
             }
         }
         if (!done && !flag) {
-            FUN_1295D();
+            Restore_Back_Page_From_Page_2();
             FUN_5EF82();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
@@ -114,7 +114,7 @@ void far FUN_5EF82(void)
     FUN_0C62F(0);
     for (i = 0; i < 50; i++)
         help_regions[i].help_entry = -1;
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_D1503();
     Set_Window(0, 0, 319, group_list_bottom);
     FUN_13A01(group_list_left, group_list_top, group_list_top_picture);

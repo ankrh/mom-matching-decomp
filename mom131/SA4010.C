@@ -697,7 +697,7 @@ void far FUN_A6061(int p)
     portrait_frame_picture = FUN_08283("BACKGRND", 0x12, screen_space);
     FUN_B1D29(0x1A);
     if (spell_sound != -1) FUN_2467B(spell_sound);
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     FUN_D24E0();
     FUN_44927();
     FUN_13913(0x3A, 0x21, portrait_frame_picture);
@@ -705,7 +705,7 @@ void far FUN_A6061(int p)
     FUN_0C62F(0);
     FUN_0C5D5(5, 0, 0, 0);
     FUN_0E3D1(0x2D, 0xA6, 0x98, message_buffer, 2);
-    FUN_1291A();
+    Save_Back_Page_To_Page_2();
     FUN_06DC3();
     FUN_1E9D3();
     k = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
@@ -713,7 +713,7 @@ void far FUN_A6061(int p)
         if (i < 16) {
             FUN_124D9(FUN_0FFA8(4) + 1, FUN_0FFA8(3) + 1);
         } else {
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_D24E0();
             FUN_44927();
             FUN_13913(0x3A, 0x21, portrait_frame_picture);

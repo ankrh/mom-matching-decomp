@@ -96,7 +96,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_22515();
     FUN_1E9D3();
     FUN_06E38();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     screen_transition = 0;
@@ -522,7 +522,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_22515();
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_127E3();
-    FUN_129A0();
+    Save_Back_Page_To_Page_3();
     if (opponent_fled == 1) {
         outcome = 5;
     } else if (winner == human_player) {
@@ -534,8 +534,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     } else {
         outcome = 2;
     }
-    FUN_129E3();
-    FUN_1291A();
+    Restore_Back_Page_From_Page_3();
+    Save_Back_Page_To_Page_2();
     FUN_24A57();
     FUN_DBAA0();
     FUN_3A631();

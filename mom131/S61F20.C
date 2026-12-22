@@ -110,7 +110,7 @@ int far FUN_62084(int p1, int p2)
         FUN_0F3DE(0, 0xFF);
         FUN_0F3BB(0, 0xDF);
         FUN_0F280();
-        FUN_1278A();
+        Set_Draw_To_Back_Page();
         FUN_44927();
         FUN_06DC3();
         FUN_127E3();
@@ -138,7 +138,7 @@ int far FUN_62084(int p1, int p2)
             FUN_0F3DE(0, 0xFF);
             FUN_0F3BB(0, 0xDF);
             FUN_0F280();
-            FUN_1278A();
+            Set_Draw_To_Back_Page();
             FUN_44927();
             FUN_06DC3();
             FUN_127E3();
@@ -523,7 +523,7 @@ void far FUN_63138(void)
     Add_Wrap_Box(0, 0, 0x39, 0x2D);
     w = FUN_0ECA8(0xA6, message_box_text);
     Clear_Wrap_Boxes();
-    FUN_1278A();
+    Set_Draw_To_Back_Page();
     h = w;
     if (h < 70)
         h = 75;
