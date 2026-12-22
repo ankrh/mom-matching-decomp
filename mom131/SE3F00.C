@@ -1,9 +1,9 @@
 /*
    FUN_E3F00 visits a player's units, choosing new orders or considering their costs based on their current orders.
-   FUN_E3FE8 picks a new city_list f_1C order for `player`'s unit `unit`: a fixed order by FUN_CCB59's value or chance, else a weighted pick (FUN_06F96) among FUN_424B4's candidates.
+   FUN_E3FE8 picks a new city_list f_1C order for `player`'s unit `unit`: a fixed order by Count_Units_At's value or chance, else a weighted pick (FUN_06F96) among FUN_424B4's candidates.
    FUN_E475C selects a unit's order from weighted candidates, filtering by their properties and a random threshold.
    FUN_E4A28 compares a randomized unit cost with a player's funds and calls FUN_3EFB1 when funds exceed it.
-   FUN_E4ACD picks a new city_list f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing FUN_0FFA8(15) against FUN_CCB59's value (never when game_turn < 20 and the value is over 1), and weighing unit_types f_14 candidates by game_turn / 30 against ai_num_transports, the count of such units on its tile.
+   FUN_E4ACD picks a new city_list f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing FUN_0FFA8(15) against Count_Units_At's value (never when game_turn < 20 and the value is over 1), and weighing unit_types f_14 candidates by game_turn / 30 against ai_num_transports, the count of such units on its tile.
  */
 #include "MOM.H"
 void far FUN_E3F00(int player)
@@ -98,7 +98,7 @@ int far FUN_E3FE8(int player, int unit)
             }
         }
     }
-    val = FUN_CCB59(x, y, plane);
+    val = Count_Units_At(x, y, plane);
     if (tile == owner) {
         if (FUN_0FFA8(30) > val)
             lucky = 1;
@@ -195,7 +195,7 @@ void far FUN_E475C(int unit)
 
     FUN_424B4(unit, &count, &a2, &a4, targets);
     tile = square_landmass[city_list[unit].plane][city_list[unit].y][city_list[unit].x];
-    if (FUN_CCB59(city_list[unit].x, city_list[unit].y, city_list[unit].plane) < FUN_0FFA8(15) + 5)
+    if (Count_Units_At(city_list[unit].x, city_list[unit].y, city_list[unit].plane) < FUN_0FFA8(15) + 5)
         lucky = 1;
     else
         lucky = 0;
@@ -299,7 +299,7 @@ int far FUN_E4ACD(int unit)
             }
         }
     }
-    val = FUN_CCB59(x, y, plane);
+    val = Count_Units_At(x, y, plane);
     if (FUN_0FFA8(15) > val)
         lucky = 1;
     else

@@ -1,17 +1,17 @@
 /*
- * FUN_CAAF0: returns 1 if game_turn is at least 50 and half of wizard p1's f_356 is at least p2, else 0.
+ * AI_Will_Hire_Mercenary: whether a computer wizard hires a mercenary at a cost: from turn 50, for at most half its gold.
  * FUN_CAB1F: the AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (FUN_F419C .. FUN_CD376, re-choosing f_52 via FUN_B29D4/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units (FUN_77930) and then the neutral player 5's, and finishes with FUN_F34EA, FUN_F3092, FUN_F2EF0 and FUN_CD52A.
- * FUN_CAE63: aggregates map-region values by plane and computes their adjusted differences.
+ * AI_Evaluate_Landmasses: rates each landmass for a wizard: own and enemy strength and value, and own strength's surplus (ai_landmass_*).
  * FUN_CB353: counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and game_turn < 30, with f_2B the remainder of 100.
- * FUN_CB742: tests whether a nonzero index selects value 2 in a wizard's f_264 array.
- * FUN_CB787: counts entries equal to 2 in a wizard's f_264 array.
+ * Wizard_Knows_Spell: whether a wizard knows a spell.
+ * Count_Known_Spells: counts the spells a wizard knows.
  * FUN_CB7C7: for wizard p, scores city_list entries (own in ai_city_own_value, allied/owner-5 in ai_city_enemy_value), groups p's unit_list units by location into ai_own_groups stacks (flags, strength, area) adding their value to ai_city_own_strength, groups other units into enemy_groups adding value to ai_city_enemy_strength for matching/nearby entries, then counts p's units with f_14 > 0 in ai_num_transports.
- * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
- * FUN_CCACF: finds the plane and area with nonzero ai_landmass_own_value and the lowest ai_landmass_surplus below 10000.
- * FUN_CCB59: counts unit_list entries whose first three fields match the arguments.
+ * AI_List_Hostile_Wizards: lists in ai_hostile_wizards the other wizards a wizard is hostile to, with no peace turns left.
+ * AI_Find_Weakest_Landmass: finds the landmass holding something of the wizard's with the lowest ai_landmass_surplus below 10000.
+ * Count_Units_At: counts the units on a square.
  * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once game_turn reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
  * FUN_CD083: adjusts wizard p's f_58 based on Wizard_Net_Income, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.
- * FUN_CD1DD: for each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
+ * FUN_CD1DD: for each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus Count_Units_At of its f_0F/f_10/f_11, capped at f_14.
  * FUN_CD376: for wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
  * FUN_CD58D: calls EMM_Map_Four_Pages_Multiple(0, contxxx_emm_handle), then points the AI work tables (landmass_square_x, landmass_square_y, landmass_square_next, landmass_square_heads, ai_group_x..ai_group_sizes, ai_square_threats, coastal_square_x, coastal_square_y, coastal_square_next, coastal_square_heads and the 80 ai_group_units rows) at Segment_To_Far_Pointer of fixed offsets from the base emm_page_frame.
@@ -21,10 +21,12 @@
 #include "MOM.H"
 int g_6F60 = 0;
 char g_6F62[20] = {2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 10, 0, 10, 0, 50, 0, 50, 0};
-int far FUN_CAAF0(int p1, int p2)
+/* Whether computer wizard `player` hires a mercenary costing `cost` gold: not before turn 50,
+   and only if the cost is at most half its gold. Returns 1 if so, else 0. */
+int far AI_Will_Hire_Mercenary(int player, int cost)
 {
     if (game_turn < 50) return 0;
-    if (wizard_records[p1].gold / 2 < p2) return 0;
+    if (wizard_records[player].gold / 2 < cost) return 0;
     return 1;
 }
 
@@ -55,9 +57,9 @@ void far FUN_CAB1F(void)
         FUN_F419C(p);
         FUN_F3F51(p);
         g_6F60 = 0;
-        FUN_CCA7A(p);
+        AI_List_Hostile_Wizards(p);
         FUN_CB7C7(p);
-        FUN_CAE63(p);
+        AI_Evaluate_Landmasses(p);
         FUN_F1EA4(p);
         if (wizard_records[p].casting_cost_left <= 0 && wizard_records[p].casting_spell != 0) {
             FUN_B29D4(p);
@@ -65,7 +67,7 @@ void far FUN_CAB1F(void)
             wizard_records[p].casting_spell = 0;
             if (ai_refresh_needed == 1) {
                 FUN_F3E70();
-                FUN_CCA7A(p);
+                AI_List_Hostile_Wizards(p);
                 FUN_CB7C7(p);
             }
             if (wizard_records[p].casting_spell == 0) FUN_DCD26(p);
@@ -106,9 +108,12 @@ void far FUN_CAB1F(void)
     FUN_CD52A();
 }
 
-void far FUN_CAE63(int p1)
+/* Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair
+   guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy
+   strength and a tenth of own value, less a margin of 25. */
+void far AI_Evaluate_Landmasses(int player)
 {
-    int area, plane, value;
+    int landmass, plane, surplus;
     register int i;
     for (i = 0; i < 60; i++) {
         ai_landmass_own_strength[0][i] = 0; ai_landmass_own_strength[1][i] = 0;
@@ -118,50 +123,50 @@ void far FUN_CAE63(int p1)
     }
     for (i = 0; i < ai_num_own_groups; i++) {
         plane = ai_own_groups[i].plane;
-        area = square_landmass[plane][ai_own_groups[i].y][ai_own_groups[i].x];
-        if (area < 60) ai_landmass_own_strength[plane][area] += ai_own_groups[i].strength / 10;
+        landmass = square_landmass[plane][ai_own_groups[i].y][ai_own_groups[i].x];
+        if (landmass < 60) ai_landmass_own_strength[plane][landmass] += ai_own_groups[i].strength / 10;
     }
     for (i = 0; i < ai_num_enemy_groups; i++) {
         plane = enemy_groups[i].plane;
-        area = square_landmass[plane][enemy_groups[i].y][enemy_groups[i].x];
-        if (area < 60) ai_landmass_enemy_strength[plane][area] += enemy_groups[i].strength / 10;
+        landmass = square_landmass[plane][enemy_groups[i].y][enemy_groups[i].x];
+        if (landmass < 60) ai_landmass_enemy_strength[plane][landmass] += enemy_groups[i].strength / 10;
     }
     for (i = 0; i < 102; i++) {
         if (lair_sites[i].active == 1) {
             plane = lair_sites[i].plane;
-            area = square_landmass[plane][lair_sites[i].y][lair_sites[i].x];
-            if (area < 60) {
-                ai_landmass_enemy_strength[plane][area] += (lair_sites[i].guard1_count & 15) * (unit_types[lair_sites[i].guard1_unit_type].cost / 10);
-                ai_landmass_enemy_strength[plane][area] += (lair_sites[i].guard2_count & 15) * (unit_types[lair_sites[i].guard2_unit_type].cost / 10);
+            landmass = square_landmass[plane][lair_sites[i].y][lair_sites[i].x];
+            if (landmass < 60) {
+                ai_landmass_enemy_strength[plane][landmass] += (lair_sites[i].guard1_count & 15) * (unit_types[lair_sites[i].guard1_unit_type].cost / 10);
+                ai_landmass_enemy_strength[plane][landmass] += (lair_sites[i].guard2_count & 15) * (unit_types[lair_sites[i].guard2_unit_type].cost / 10);
             }
         }
     }
     for (i = 0; i < city_count; i++) {
         plane = city_list[i].plane;
-        area = square_landmass[plane][city_list[i].y][city_list[i].x];
-        if (area < 60) {
-            ai_landmass_own_value[plane][area] += ai_city_own_value[i];
-            ai_landmass_enemy_value[plane][area] += ai_city_enemy_value[i];
+        landmass = square_landmass[plane][city_list[i].y][city_list[i].x];
+        if (landmass < 60) {
+            ai_landmass_own_value[plane][landmass] += ai_city_own_value[i];
+            ai_landmass_enemy_value[plane][landmass] += ai_city_enemy_value[i];
         }
     }
     for (i = 0; i < 30; i++) {
         plane = magic_nodes[i].plane;
-        area = square_landmass[plane][magic_nodes[i].y][magic_nodes[i].x];
-        if (area < 60) {
-            if (magic_nodes[i].owner == p1)
-                ai_landmass_own_value[plane][area] += magic_nodes[i].power * (game_magic + 1) * 2;
+        landmass = square_landmass[plane][magic_nodes[i].y][magic_nodes[i].x];
+        if (landmass < 60) {
+            if (magic_nodes[i].owner == player)
+                ai_landmass_own_value[plane][landmass] += magic_nodes[i].power * (game_magic + 1) * 2;
             else
-                ai_landmass_enemy_value[plane][area] += magic_nodes[i].power * (game_magic + 1) * 2;
+                ai_landmass_enemy_value[plane][landmass] += magic_nodes[i].power * (game_magic + 1) * 2;
         }
     }
     for (plane = 0; plane < 2; plane++) {
-        for (area = 0; area < 60; area++) {
-            value = ai_landmass_own_strength[plane][area] - ai_landmass_own_value[plane][area] / 10 - ai_landmass_enemy_strength[plane][area];
-            if (value > 0) {
-                value -= 25;
-                if (value < 0) value = 0;
+        for (landmass = 0; landmass < 60; landmass++) {
+            surplus = ai_landmass_own_strength[plane][landmass] - ai_landmass_own_value[plane][landmass] / 10 - ai_landmass_enemy_strength[plane][landmass];
+            if (surplus > 0) {
+                surplus -= 25;
+                if (surplus < 0) surplus = 0;
             }
-            ai_landmass_surplus[plane][area] = value;
+            ai_landmass_surplus[plane][landmass] = surplus;
         }
     }
 }
@@ -255,22 +260,24 @@ int far FUN_CB353(int p)
     wizard_records[p].mana_percent = 100 - wizard_records[p].skill_percent - wizard_records[p].research_percent;
 }
 
-int far FUN_CB742(int p1, int p2)
+/* Returns 1 if wizard `player` knows spell `spell` (a spell_data index, 0 for none), else 0. */
+int far Wizard_Knows_Spell(int player, int spell)
 {
-    if (p2 == 0)
+    if (spell == 0)
         return 0;
-    if (wizard_records[p1].spell_status[(p2 - 1) / 40][(p2 - 1) % 40] == 2)
+    if (wizard_records[player].spell_status[(spell - 1) / 40][(spell - 1) % 40] == 2)
         return 1;
     return 0;
 }
 
-int far FUN_CB787(int p1)
+/* Returns how many spells wizard `player` knows, over all realms. */
+int far Count_Known_Spells(int player)
 {
-    register int j, i, count;
+    register int realm, spell, count;
     count = 0;
-    for (j = 0; j < 6; j++)
-        for (i = 0; i < 40; i++)
-            if (wizard_records[p1].spell_status[j][i] == 2)
+    for (realm = 0; realm < 6; realm++)
+        for (spell = 0; spell < 40; spell++)
+            if (wizard_records[player].spell_status[realm][spell] == 2)
                 count++;
     return count;
 }
@@ -504,47 +511,52 @@ void far FUN_CB7C7(int p)
             ai_num_transports++;
 }
 
-void far FUN_CCA7A(int p1)
+/* Lists in ai_hostile_wizards (count in ai_num_hostile_wizards) the other wizards that wizard
+   `player` is hostile to and has no peace turns left with. */
+void far AI_List_Hostile_Wizards(register int player)
 {
-    register int wizard = p1;
-    register int i;
+    register int other;
     ai_num_hostile_wizards = 0;
-    for (i = 0; i < num_players; i++) {
-        if (wizard_records[wizard].hostility[i] >= 2 &&
-            wizard_records[wizard].peace_turns[i] == 0 && wizard != i) {
-            ai_hostile_wizards[ai_num_hostile_wizards] = i;
+    for (other = 0; other < num_players; other++) {
+        if (wizard_records[player].hostility[other] >= 2 &&
+            wizard_records[player].peace_turns[other] == 0 && player != other) {
+            ai_hostile_wizards[ai_num_hostile_wizards] = other;
             ai_num_hostile_wizards++;
         }
     }
 }
 
-int far FUN_CCACF(int *p1, int *p2)
+/* Finds, among the landmasses holding something of the computer wizard's (ai_landmass_own_value),
+   the one with the lowest ai_landmass_surplus below 10000; stores it and its plane (-1 if none)
+   and returns 1 if one was found, else 0. */
+int far AI_Find_Weakest_Landmass(int *weakest_landmass, int *weakest_plane)
 {
-    int best, min;
-    register int plane, i, selected;
-    best = -1;
-    selected = -1;
-    min = 10000;
+    int best_landmass, min_surplus;
+    register int plane, landmass, best_plane;
+    best_landmass = -1;
+    best_plane = -1;
+    min_surplus = 10000;
     for (plane = 0; plane < 2; plane++)
-        for (i = 0; i < 60; i++)
-            if (ai_landmass_own_value[plane][i] != 0 && ai_landmass_surplus[plane][i] < min) {
-                best = i;
-                selected = plane;
-                min = ai_landmass_surplus[plane][i];
+        for (landmass = 0; landmass < 60; landmass++)
+            if (ai_landmass_own_value[plane][landmass] != 0 && ai_landmass_surplus[plane][landmass] < min_surplus) {
+                best_landmass = landmass;
+                best_plane = plane;
+                min_surplus = ai_landmass_surplus[plane][landmass];
             }
-    *p1 = best;
-    *p2 = selected;
-    if (selected != -1) return 1;
+    *weakest_landmass = best_landmass;
+    *weakest_plane = best_plane;
+    if (best_plane != -1) return 1;
     return 0;
 }
 
-int far FUN_CCB59(int p1, int p2, int p3)
+/* Returns how many units, of any owner, stand on square `x`, `y` of `plane`. */
+int far Count_Units_At(int x, int y, int plane)
 {
-    register int count, i;
+    register int count, unit;
     count = 0;
-    for (i = 0; i < unit_count; i++)
-        if (unit_list[i].x == p1 && unit_list[i].y == p2 &&
-            unit_list[i].plane == p3)
+    for (unit = 0; unit < unit_count; unit++)
+        if (unit_list[unit].x == x && unit_list[unit].y == y &&
+            unit_list[unit].plane == plane)
             count++;
     return count;
 }
@@ -660,7 +672,7 @@ void far FUN_CD1DD(void)
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == 5) {
             a = FUN_C1A99(i);
-            b = FUN_CCB59(city_list[i].x, city_list[i].y, city_list[i].plane);
+            b = Count_Units_At(city_list[i].x, city_list[i].y, city_list[i].plane);
             if (city_list[i].race == 6 || city_list[i].buildings[0x29 - 0x1F] == 1) {
                 city_list[i].farmers = (a + b) / 3;
                 if ((a + b) % 3) {

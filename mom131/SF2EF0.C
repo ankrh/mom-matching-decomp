@@ -4,7 +4,7 @@
  * FUN_F34EA: selects a type-5 city_list location sharing a region with another type and creates units drawn from its existing units.
  * FUN_F3877: for each ai_own_groups entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
  * FUN_F3E70: allocates buffers and initializes the ai_landmass_surplus pointers from ai_landmass_enemy_strength.
- * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by Army_Gold_Upkeep + 2 * Total_Mana_Upkeep, 2 if Calculate_Wizard_Skill(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
+ * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by Army_Gold_Upkeep + 2 * Total_Mana_Upkeep, 2 if Calculate_Wizard_Skill(p) is below 20 or 1.5 times player 0's, 1 if Count_Known_Spells(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (Wizard_Knows_Spell) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
  * FUN_F419C: from turn 100 (game_turn), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the personality_relation_bonus entry for f_18 and that 0xD5 research.
  * FUN_F4477: rebuilds the ai_own_groups list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a city_list record, setting f_03 to 8 if Unit_Is_Flying or Unit_Can_Cross_Water holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
  */
@@ -273,7 +273,7 @@ int far FUN_F3F51(register int p)
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == p) cities++;
     }
-    if (FUN_CB787(p) < 20 || FUN_CB787(p) * 3 / 4 > FUN_CB787(p)) {
+    if (Count_Known_Spells(p) < 20 || Count_Known_Spells(p) * 3 / 4 > Count_Known_Spells(p)) {
         big = 1;
     } else {
         big = 0;
@@ -289,7 +289,7 @@ int far FUN_F3F51(register int p)
     if (Calculate_Wizard_Skill(p) < Calculate_Wizard_Skill(0) * 3 / 2 || Calculate_Wizard_Skill(p) < 20) mode = 2;
     if (big == 1) mode = 1;
     if (war == 1) mode = 4;
-    if (FUN_CB742(p, 0x3A) == 1 || FUN_CB742(p, 0xAB) == 1 || FUN_CB742(p, 0xBF) == 1) {
+    if (Wizard_Knows_Spell(p, 0x3A) == 1 || Wizard_Knows_Spell(p, 0xAB) == 1 || Wizard_Knows_Spell(p, 0xBF) == 1) {
         if (wizard_records[0].casting_spell == 0xD5) mode = 5;
         if (wizard_records[p].hostility[0] >= 2 && spell_data[wizard_records[p].casting_spell].cost >= spell_data[0xBF].cost) mode = 5;
     }
