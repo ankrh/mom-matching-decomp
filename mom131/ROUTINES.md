@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2097 of 2221 routines are named, 2203 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2099 of 2221 routines are named, 2205 described.
 
 ## Files
 
@@ -75,7 +75,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 2 named
 - [`S61010.C`](#s61010c): 4 routines, 4 named
 - [`S616D0.C`](#s616d0c): 7 routines, 7 named
-- [`S61F20.C`](#s61f20c): 14 routines, 12 named
+- [`S61F20.C`](#s61f20c): 14 routines, 14 named
 - [`S63790.C`](#s63790c): 19 routines, 13 named
 - [`S65490.C`](#s65490c): 18 routines, 15 named
 - [`S67690.C`](#s67690c): 5 routines, 3 named
@@ -556,7 +556,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Ask_Enter_Lair`](#ask_enter_lair), [`Ask_Raze_City`](#ask_raze_city), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`Found_Outpost`](#found_outpost) and 49 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Ask_Enter_Lair`](#ask_enter_lair), [`Ask_Raze_City`](#ask_raze_city), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Lair`](#enter_lair), [`Enter_Wizards_Name`](#enter_wizards_name) and 49 more.
 - <a id="append_lbx_entry_to_space"></a>**`Append_LBX_Entry_To_Space`**: Loads an LBX entry into the given space after the blocks it already uses; returns the entry's segment.  
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
@@ -1451,7 +1451,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
   Calls [`Build_Remap_Table`](#build_remap_table).  
-  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Show_Notice`](#show_notice), [`Show_Pending_Item_Popup`](#show_pending_item_popup) and 2 more.
+  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Lair`](#enter_lair), [`FUN_600E7`](#fun_600e7), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Show_Notice`](#show_notice), [`Show_Pending_Item_Popup`](#show_pending_item_popup) and 2 more.
 - <a id="build_remap_tables"></a>**`Build_Remap_Tables`**: Builds all 24 colour-remap tables for the loaded palette: table 0 the shade (50% black), tables 1-23 tinted by their specification in remap_specs_seg, 4 bytes each: red, green, blue, percent.  
   `void far Build_Remap_Tables(void)`  
   WIZARDS.EXE 0xF29D, MAGIC.EXE 0xE779, ITEMMAKE.EXE 0x145C7  
@@ -1466,12 +1466,12 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Flag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3BB, MAGIC.EXE 0xE897, ITEMMAKE.EXE 0x146E5  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Animate_Combat_Spell`](#animate_combat_spell), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Fill_Palette_Gradient`](#fill_palette_gradient), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110) and 20 more.
+  Called by [`Animate_Combat_Spell`](#animate_combat_spell), [`Enter_Lair`](#enter_lair), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Fill_Palette_Gradient`](#fill_palette_gradient), [`FUN_600E7`](#fun_600e7), [`FUN_6B110`](#fun_6b110) and 20 more.
 - <a id="unflag_palette_range"></a>**`Unflag_Palette_Range`**: Clears the changed flags of shadow palette entries first..last, so that Apply_Palette leaves those DAC entries as they are.  
   `void far Unflag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3DE, MAGIC.EXE 0xE8BA, ITEMMAKE.EXE 0x14708  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Notice`](#show_notice) and 3 more.
+  Called by [`Enter_Lair`](#enter_lair), [`FUN_600E7`](#fun_600e7), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Notice`](#show_notice) and 3 more.
 - <a id="blacken_palette_range"></a>**`Blacken_Palette_Range`**: Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC.  
   `void far Blacken_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF400, MAGIC.EXE 0xE8DC, ITEMMAKE.EXE 0x1472A
@@ -1638,7 +1638,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_set_bit"></a>**`Far_Set_Bit`**: Sets bit number bit of the far bit array bits (mask bit_masks[bit & 7] of byte bit >> 3): a city known to a wizard, a road connection, a lair flag, a visible square.  
   `void far Far_Set_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103D1, MAGIC.EXE 0xF8AD, ITEMMAKE.EXE 0x156FB  
-  Called by [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Found_Outpost`](#found_outpost), [`FUN_62084`](#fun_62084), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Set_Square_Visible`](#set_square_visible), [`Update_City_Areas`](#update_city_areas), [`Update_Landmass_Road_Connections`](#update_landmass_road_connections), [`Update_Road_Connections`](#update_road_connections).
+  Called by [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Enter_Lair`](#enter_lair), [`Found_Outpost`](#found_outpost), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Set_Square_Visible`](#set_square_visible), [`Update_City_Areas`](#update_city_areas), [`Update_Landmass_Road_Connections`](#update_landmass_road_connections), [`Update_Road_Connections`](#update_road_connections).
 - <a id="far_clear_bit"></a>**`Far_Clear_Bit`**: Clears bit number bit of the far bit array bits: a square no longer visible.  
   `void far Far_Clear_Bit(int bit_number, char far *bits)`  
   WIZARDS.EXE 0x103FE, MAGIC.EXE 0xF8DA, ITEMMAKE.EXE 0x15728  
@@ -3874,7 +3874,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Redraw_Main_Screen(void)`  
   WIZARDS.EXE 0x44927  
   Calls [`Draw_Main_Screen`](#draw_main_screen), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Resurrection`](#cast_resurrection), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017) and 18 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Resurrection`](#cast_resurrection), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`Enter_Lair`](#enter_lair), [`FUN_600E7`](#fun_600e7), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017) and 18 more.
 - <a id="restore_main_screen"></a>**`Restore_Main_Screen`**: Sets the overland main screen up again after an advisor, a plane change or a group's orders or move: its minimap, controls, the group's blinking, the map view, the redraw routine and the help.  
   `void far Restore_Main_Screen(void)`  
   WIZARDS.EXE 0x44956  
@@ -3918,7 +3918,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Play_Background_Music(void)`  
   WIZARDS.EXE 0x45064  
   Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`FUN_62084`](#fun_62084), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game) and 14 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Lair`](#enter_lair), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game) and 14 more.
 - <a id="select_group_of_unit"></a>**`Select_Group_Of_Unit`**: Selects the human player's group on the unit's square, brings it into the map view and starts it blinking.  
   `void far Select_Group_Of_Unit(int unit)`  
   WIZARDS.EXE 0x450AA  
@@ -4271,7 +4271,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Reset_Screen_Space(void)`  
   WIZARDS.EXE 0x4A5D0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Continue_Unit_Move`](#continue_unit_move), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_7E9E9`](#fun_7e9e9) and 43 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Continue_Unit_Move`](#continue_unit_move), [`Enter_Lair`](#enter_lair), [`FUN_600E7`](#fun_600e7), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_7E9E9`](#fun_7e9e9) and 43 more.
 - <a id="allocate_main_screen_minimap"></a>**`Allocate_Main_Screen_Minimap`**: The same as Reset_Screen_Space: the main screen calls it as it opens and as it comes back from a window or a move, to allocate its minimap_picture first in an emptied screen_space.  
   `void far Allocate_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5E7  
@@ -4440,7 +4440,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
 - <a id="stop_group_blink"></a>**`Stop_Group_Blink`**: Stops the active group blinking: it is drawn steadily on the map view (group_blink_frame -1).  
   `void far Stop_Group_Blink(void)`  
   WIZARDS.EXE 0x4D9D7  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`FUN_46209`](#fun_46209), [`FUN_62084`](#fun_62084), [`Move_Group_Toward`](#move_group_toward), [`Pick_Spell_Target`](#pick_spell_target), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Show_Random_Event`](#show_random_event).
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Enter_Lair`](#enter_lair), [`FUN_46209`](#fun_46209), [`Move_Group_Toward`](#move_group_toward), [`Pick_Spell_Target`](#pick_spell_target), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Show_Random_Event`](#show_random_event).
 - <a id="hide_active_group"></a>**`Hide_Active_Group`**: Hides the active group: neither the blink nor the map view draws it (group_blink_frame -2).  
   `void far Hide_Active_Group(void)`  
   WIZARDS.EXE 0x4D9E2  
@@ -4449,7 +4449,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Start_Group_Blink(void)`  
   WIZARDS.EXE 0x4D9ED  
   Calls [`Reset_Map_Draw`](#reset_map_draw).  
-  Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_46209`](#fun_46209), [`FUN_62084`](#fun_62084), [`Move_Group_To_Square`](#move_group_to_square), [`Move_Group_Toward`](#move_group_toward), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Restore_Main_Screen`](#restore_main_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group) and 2 more.
+  Called by [`Continue_Group_Move`](#continue_group_move), [`Enter_Lair`](#enter_lair), [`FUN_46209`](#fun_46209), [`Move_Group_To_Square`](#move_group_to_square), [`Move_Group_Toward`](#move_group_toward), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Restore_Main_Screen`](#restore_main_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group) and 2 more.
 - <a id="draw_group_blink"></a>**`Draw_Group_Blink`**: Steps the active group's blink on the map view at (view_x, view_y) and, in its shown frames (4..7, or drawn steadily), draws its first selected unit on its square and rebuilds the minimap marking it.  
   `void far Draw_Group_Blink(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DA0B  
@@ -4925,7 +4925,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Hero_Items_Place_New_Items(int num_items, int *items)`  
   WIZARDS.EXE 0x58D6D  
   Calls [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Set_Mouse_Regions`](#set_mouse_regions).  
-  Called by [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_B29D4`](#fun_b29d4), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Show_Merchant_Offer`](#show_merchant_offer).
+  Called by [`Enter_Lair`](#enter_lair), [`FUN_600E7`](#fun_600e7), [`FUN_B29D4`](#fun_b29d4), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Show_Merchant_Offer`](#show_merchant_offer).
 - <a id="hero_items_hero_rect"></a>**`Hero_Items_Hero_Rect`**: Gives the 32 by 32 rectangle of one of the hero item screen's six hero portraits, two to a row.  
   `void far Hero_Items_Hero_Rect(int hero, int *x1, int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x58DD2  
@@ -5159,40 +5159,40 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
 
 ## S61F20.C
 
-FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
+Lairs: finding and clearing them, entering one, asking the human player first, and rolling, showing and giving its treasure: gold, mana, a prisoner, a spell, spell books, retorts and items.
 
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x61F20  
-  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path), [`Find_Land_Square_Near`](#find_land_square_near), [`FUN_62050`](#fun_62050), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove), [`Resolve_Fleeing_Units`](#resolve_fleeing_units).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path), [`Enter_Lair_At`](#enter_lair_at), [`Find_Land_Square_Near`](#find_land_square_near), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove), [`Resolve_Fleeing_Units`](#resolve_fleeing_units).
 - <a id="clear_lair"></a>**`Clear_Lair`**: Marks lair_sites[lair] cleared; a tower also clears its twin, the standing lair on the same square of the other plane.  
   `void far Clear_Lair(int lair)`  
   WIZARDS.EXE 0x61F97  
-  Called by [`FUN_62084`](#fun_62084).
-- <a id="fun_62050"></a>**`FUN_62050`**: (no description yet)  
-  `int far FUN_62050(int p1, int p2, int p3, int p4)`  
+  Called by [`Enter_Lair`](#enter_lair).
+- <a id="enter_lair_at"></a>**`Enter_Lair_At`**: Has player enter the standing lair on map square x, y of plane, as Enter_Lair does; returns 1 when there is none there.  
+  `int far Enter_Lair_At(int x, int y, int plane, int player)`  
   WIZARDS.EXE 0x62050  
-  Calls [`Find_Lair_At`](#find_lair_at), [`FUN_62084`](#fun_62084).
-- <a id="fun_62084"></a>**`FUN_62084`**: (no description yet)  
-  `int far FUN_62084(int p1, int p2)`  
+  Calls [`Enter_Lair`](#enter_lair), [`Find_Lair_At`](#find_lair_at).
+- <a id="enter_lair"></a>**`Enter_Lair`**: Has player enter lair_sites[lair]: the human player is asked first, the guardians are fought, and a win gives the treasure and clears the lair.  
+  `int far Enter_Lair(int lair, int player_num)`  
   WIZARDS.EXE 0x62084  
   Calls [`Ask_Enter_Lair`](#ask_enter_lair), [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Learn_Spell`](#learn_spell), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 13 more.  
-  Called by [`FUN_62050`](#fun_62050), [`Move_Group_Toward`](#move_group_toward).
+  Called by [`Enter_Lair_At`](#enter_lair_at), [`Move_Group_Toward`](#move_group_toward).
 - <a id="ask_enter_lair"></a>**`Ask_Enter_Lair`**: Asks the human player whether to enter lair_sites[lair]: "You have found ..." beside the lair's picture and, when it is guarded, the guardians scouts have spotted, with Yes/No buttons.  
   `int far Ask_Enter_Lair(int lair)`  
   WIZARDS.EXE 0x623EE  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm), [`Set_Mouse_Regions`](#set_mouse_regions), [`Show_Treasure_Box`](#show_treasure_box).  
-  Called by [`FUN_62084`](#fun_62084).
+  Called by [`Enter_Lair`](#enter_lair).
 - <a id="show_lair_treasure"></a>**`Show_Lair_Treasure`**: Shows the human player the treasure of lair_sites[lair], "Inside you find ...", in a notice at top: its gold, mana, prisoner, spell, spell books and retorts and items, alike ones counted together. prisoner and spell are -1 for none; books_and_retorts holds realms, or 100 + a retort; total_entries is the count of entries Roll_Lair_Treasure gives.  
   `void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prisoner, int total_entries,`  
   WIZARDS.EXE 0x62617  
   Calls [`Add_List_Separator`](#add_list_separator), [`Far_String_Copy`](#far_string_copy), [`Get_Item_Type_Name`](#get_item_type_name), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Show_Notice`](#show_notice).  
-  Called by [`FUN_62084`](#fun_62084).
+  Called by [`Enter_Lair`](#enter_lair).
 - <a id="award_lair_gold_and_mana"></a>**`Award_Lair_Gold_And_Mana`**: Gives player the gold and mana of the treasure of lair_sites[lair].  
   `void far Award_Lair_Gold_And_Mana(register int lair, register int player)`  
   WIZARDS.EXE 0x62B1B  
   Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana).  
-  Called by [`FUN_62084`](#fun_62084).
+  Called by [`Enter_Lair`](#enter_lair).
 - <a id="add_list_separator"></a>**`Add_List_Separator`**: Counts one more entry of a list of total entries into *listed and appends to text the separator that goes before it: none before the first, " and " before the last, ", " otherwise.  
   `void far Add_List_Separator(int *listed_count, int total, char *list_text)`  
   WIZARDS.EXE 0x62B5C, MAGIC.EXE 0x35E99; also in `M303A0.C`  
@@ -5205,7 +5205,7 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   `void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *prisoner_hero, int *prisoner_slot,`  
   WIZARDS.EXE 0x62BF2  
   Calls [`Award_Lair_Books_And_Retorts`](#award_lair_books_and_retorts), [`Create_Random_Item`](#create_random_item), [`Far_Test_Bit`](#far_test_bit), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`List_Owner_Units_At`](#list_owner_units_at), [`Pick_Random_Hero`](#pick_random_hero), [`Random_Treasure_Spell`](#random_treasure_spell).  
-  Called by [`FUN_62084`](#fun_62084).
+  Called by [`Enter_Lair`](#enter_lair).
 - <a id="show_treasure_box"></a>**`Show_Treasure_Box`**: Shows text in the treasure box beside picture (with its colors cycling when color_cycle is 1), with Yes/No buttons when has_buttons is 1, until a pick.  
   `int far Show_Treasure_Box(int x, int y, char *text, int picture, int picture_x, int picture_y, int has_buttons,`  
   WIZARDS.EXE 0x62F3C  
@@ -5811,7 +5811,7 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
 - <a id="move_group_toward"></a>**`Move_Group_Toward`**: Moves a player's group of num_units units toward (dest_x, dest_y) as far as its moves go (path_mode 0 or 3: the cheapest path; 2: one square along the road its Engineers build), fighting the lair, city or units met at the end, charging the moves and setting go-to orders; *view_x, *view_y: the map view.  
   `int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int *view_x, int *view_y, int plane,`  
   WIZARDS.EXE 0x710D0  
-  Calls [`Build_Road`](#build_road), [`Cut_Group_Path`](#cut_group_path), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Group_Path`](#find_group_path), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_72D60`](#fun_72d60), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`Listed_Units_Moves`](#listed_units_moves) and 10 more.  
+  Calls [`Build_Road`](#build_road), [`Cut_Group_Path`](#cut_group_path), [`Enter_Lair`](#enter_lair), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Group_Path`](#find_group_path), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_72D60`](#fun_72d60), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`Listed_Units_Moves`](#listed_units_moves) and 10 more.  
   Called by [`Continue_Group_Move`](#continue_group_move), [`Move_Group_To_Square`](#move_group_to_square).
 - <a id="move_group_along_path"></a>**`Move_Group_Along_Path`**: Moves a player's group of num_units units along the first path_length squares of the path (path_x, path_y), sliding its top unit across the map view (top left square *view_x, *view_y) square by square when the human player can see it, exploring and making contacts on the way.  
   `void far Move_Group_Along_Path(int player, int plane, int path_length, int *view_x, int *view_y, int *units,`  
@@ -5855,7 +5855,7 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
   `int far Attack_Lair(register int lair, register int player)`  
   WIZARDS.EXE 0x736A0  
   Calls [`FUN_72D60`](#fun_72d60), [`List_Owner_Units_At`](#list_owner_units_at).  
-  Called by [`FUN_62084`](#fun_62084).
+  Called by [`Enter_Lair`](#enter_lair).
 - <a id="fun_73718"></a>**`FUN_73718`**: (no description yet)  
   `int far FUN_73718(int attacker, int unit, int plane)`  
   WIZARDS.EXE 0x73718  
@@ -6994,7 +6994,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Replace_Known_Research_Spell(int faded)`  
   WIZARDS.EXE 0x9545B  
   Calls [`Choose_Research_Spell`](#choose_research_spell), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Load_Palette`](#load_palette), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_62084`](#fun_62084), [`FUN_63790`](#fun_63790).
+  Called by [`Enter_Lair`](#enter_lair), [`FUN_63790`](#fun_63790).
 
 ## S957C0.C
 
@@ -7485,7 +7485,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)`  
   WIZARDS.EXE 0xA2144  
   Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Add_Hero`](#add_hero), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Controls`](#draw_controls), [`Draw_Hero_Offer`](#draw_hero_offer), [`Edit_Text`](#edit_text) and 32 more.  
-  Called by [`Cast_Incarnation`](#cast_incarnation), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_62084`](#fun_62084), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
+  Called by [`Cast_Incarnation`](#cast_incarnation), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Enter_Lair`](#enter_lair), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
 - <a id="draw_mercenary_offer"></a>**`Draw_Mercenary_Offer`**: Draws the mercenary offer: the unit's view on the HIRE panel and the title giving how many mercenaries are for hire and their price in gold.  
   `void far Draw_Mercenary_Offer(void)`  
   WIZARDS.EXE 0xA26A2  
@@ -8401,7 +8401,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Learn_Spell(int player, int spell, int notify)`  
   WIZARDS.EXE 0xBE765  
   Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Near_Delete_Record`](#near_delete_record), [`Play_Background_Music`](#play_background_music), [`Show_Learned_Spell`](#show_learned_spell), [`Update_Research_Spells`](#update_research_spells).  
-  Called by [`FUN_62084`](#fun_62084), [`FUN_65CBF`](#fun_65cbf), [`FUN_A3CFC`](#fun_a3cfc), [`FUN_A3D26`](#fun_a3d26), [`Learn_Researched_Spells`](#learn_researched_spells).
+  Called by [`Enter_Lair`](#enter_lair), [`FUN_65CBF`](#fun_65cbf), [`FUN_A3CFC`](#fun_a3cfc), [`FUN_A3D26`](#fun_a3d26), [`Learn_Researched_Spells`](#learn_researched_spells).
 - <a id="heal_unit"></a>**`Heal_Unit`**: Heals a unit for the turn: a fifth of its figures' hit points when a Healer tends it (marking it healed in unit_heal_divisors), else 1/divisor of them, the fraction left over by chance.  
   `void far Heal_Unit(int unit, int divisor, int by_healer)`  
   WIZARDS.EXE 0xBE9A3  

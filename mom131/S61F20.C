@@ -1,11 +1,5 @@
-/* FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
-   FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
-   Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1.
-   Indefinite_Article returns the article for a name: "an" before a vowel, else "a".
-   Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and ").
-   Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure.
-   Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1.
-   Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane. */
+/* Lairs: finding and clearing them, entering one, asking the human player first, and rolling,
+   showing and giving its treasure: gold, mana, a prisoner, a spell, spell books, retorts and items. */
 #include "MOM.H"
 char *treasure_text;
 int treasure_box_has_buttons;    /* 1 Yes/No buttons, 0 none */
@@ -49,58 +43,66 @@ void far Clear_Lair(int lair)
     }
 }
 
-int far FUN_62050(int p1, int p2, int p3, int p4)
+/* Has player enter the standing lair on map square x, y of plane, as Enter_Lair does; returns 1
+   when there is none there. Nothing calls it. */
+int far Enter_Lair_At(int x, int y, int plane, int player)
 {
-    register int idx = Find_Lair_At(p1, p2, p3);
+    register int lair_idx = Find_Lair_At(x, y, plane);
     register int result = 1;
-    if (idx != -1)
-        result = FUN_62084(idx, p4);
+    if (lair_idx != -1)
+        result = Enter_Lair(lair_idx, player);
     return result;
 }
 
-int far FUN_62084(int p1, int p2)
+/* Has player enter lair_sites[lair]: the human player is asked first, the guardians are fought, and
+   a win gives the treasure and clears the lair. Returns 1 for a win, 0 for a loss, 99 when the human
+   player chooses not to enter. */
+int far Enter_Lair(int lair, int player_num)
 {
-    register int idx = p1;
-    register int player = p2;
+    register int lair_idx = lair;   /* copied: a register parameter takes another register */
+    register int player = player_num;
     int result;
-    int delay;
+    int notice_top;         /* the treasure notice's y */
     int items[3];
     int spell;
-    int prisoner;
-    int slot;
-    int total;
-    int save;
-    int h;
-    int count;
-    int ids[2];
+    int prisoner_slot;      /* the hero slot the prisoner takes, -1 for no prisoner */
+    int prisoner_hero;
+    int total_entries;
+    int saved_screen;
+    int music;
+    int num_books_and_retorts;
+    int books_and_retorts[2];
 
     Clear_Controls();
     notice_draw_mode = 0;
     result = 1;
     if (player == human_player) {
         if (event_music == 1) {
-            h = Load_LBX_Entry_Into_Space("MUSIC", 0x69, music_buf);
-            Play_Music_Or_Sound(h);
+            music = Load_LBX_Entry_Into_Space("MUSIC", 0x69, music_buf);
+            Play_Music_Or_Sound(music);
         }
-        result = Ask_Enter_Lair(idx);
-        Far_Set_Bit(1, &lair_sites[idx].flags);
+        result = Ask_Enter_Lair(lair_idx);
+        Far_Set_Bit(1, &lair_sites[lair_idx].flags);
         Play_Background_Music();
         if (result == 0)
             return 99;
     }
-    delay = 100;
+    notice_top = 100;
     notice_draw_mode = 0;
+    /* LATENT BUG: combat_target_idx, not lair_idx: entered through Enter_Lair_At, which leaves
+       combat_target_idx as it is, a prisoner would be placed, and the units counted for it, on
+       another lair's square; its one caller passes combat_target_idx */
     combat_x = lair_sites[combat_target_idx].x;
     combat_y = lair_sites[combat_target_idx].y;
     combat_plane = lair_sites[combat_target_idx].plane;
-    if (result == 1 && (lair_sites[idx].guard1_count & 15) > 0) {
+    if (result == 1 && (lair_sites[lair_idx].guard1_count & 15) > 0) {
         notice_draw_mode = 0;
-        result = Attack_Lair(idx, player);
+        result = Attack_Lair(lair_idx, player);
         if (player == human_player)
-            Far_Set_Bit(2, &lair_sites[idx].flags);
+            Far_Set_Bit(2, &lair_sites[lair_idx].flags);
     }
     if (result == 1 && player == human_player) {
-        delay = 60;
+        notice_top = 60;
         Clear_Controls();
         Reset_Screen_Space();
         Unflag_Palette_Range(0, 0xFF);
@@ -112,23 +114,25 @@ int far FUN_62084(int p1, int p2)
         Copy_Shown_Page_To_Back_Page();
     }
     if (result == 1) {
-        count = 0;
-        Roll_Lair_Treasure(player, idx, items, &spell, &slot, &prisoner, &total, &count, ids);
+        num_books_and_retorts = 0;
+        Roll_Lair_Treasure(player, lair_idx, items, &spell, &prisoner_hero, &prisoner_slot, &total_entries,
+                           &num_books_and_retorts, books_and_retorts);
         if (player == human_player)
-            Show_Lair_Treasure(idx, delay, items, spell, prisoner, total, count, ids);
-        Award_Lair_Gold_And_Mana(idx, player);
+            Show_Lair_Treasure(lair_idx, notice_top, items, spell, prisoner_slot, total_entries,
+                               num_books_and_retorts, books_and_retorts);
+        Award_Lair_Gold_And_Mana(lair_idx, player);
         notice_draw_mode = 0;
-        if (prisoner != -1 && player == human_player) {
+        if (prisoner_slot != -1 && player == human_player) {
             Stop_Group_Blink();
-            if (Show_Hero_Offer(prisoner, slot, 2) == 1) {
+            if (Show_Hero_Offer(prisoner_slot, prisoner_hero, 2) == 1) {   /* 2: a prisoner */
                 unit_list[unit_count - 1].x = combat_x;
                 unit_list[unit_count - 1].y = combat_y;
                 unit_list[unit_count - 1].plane = combat_plane;
             }
             Start_Group_Blink();
         }
-        if (lair_sites[idx].num_items > 0 && player == human_player) {
-            save = cur_screen;
+        if (lair_sites[lair_idx].num_items > 0 && player == human_player) {
+            saved_screen = cur_screen;
             Clear_Controls();
             Reset_Screen_Space();
             Unflag_Palette_Range(0, 0xFF);
@@ -139,16 +143,16 @@ int far FUN_62084(int p1, int p2)
             Show_Back_Page();
             Copy_Shown_Page_To_Back_Page();
             found_items_at_square = 1;
-            found_items_x = lair_sites[idx].x;
-            found_items_y = lair_sites[idx].y;
-            found_items_plane = lair_sites[idx].plane;
-            Hero_Items_Place_New_Items(lair_sites[idx].num_items, items);
+            found_items_x = lair_sites[lair_idx].x;
+            found_items_y = lair_sites[lair_idx].y;
+            found_items_plane = lair_sites[lair_idx].plane;
+            Hero_Items_Place_New_Items(lair_sites[lair_idx].num_items, items);
             found_items_at_square = 0;
-            cur_screen = save;
+            cur_screen = saved_screen;
         }
         if (spell > -1)
             Learn_Spell(player, spell, 1);
-        Clear_Lair(idx);
+        Clear_Lair(lair_idx);
     }
     confirm_box_x_offset = 0;
     confirm_box_y_offset = 0;

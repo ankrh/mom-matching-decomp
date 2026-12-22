@@ -171,7 +171,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
         attack_lead_unit = lead_unit;
         attack_defender = defender;
         if (combat_target_type == 5) { /* a lair */
-            switch (FUN_62084(combat_target_idx, player)) {
+            switch (Enter_Lair(combat_target_idx, player)) {
             case 0: /* beaten: those left on the lair's square go back */
                 for (i = 0; i < num_units; i++) {
                     if (unit_list[units[i]].x == combat_x && unit_list[units[i]].y == combat_y) {

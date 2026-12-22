@@ -175,7 +175,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (61)
+## Latent bugs (62)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -193,6 +193,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Cities_Screen`](ROUTINES.md#run_cities_screen) in `S4AFA0.C`: as above
 - [`Run_Road_Building_Screen`](ROUTINES.md#run_road_building_screen) in `S4F4F0.C`: this leaves cur_screen at 7, so FUN_06CCF would reopen the screen without end and the game would hang; Check_Build_Road_Action offers Build Road only off sailable squares.
 - [`Run_Unit_View`](ROUTINES.md#run_unit_view) in `S52040.C`: steps back a page of 8, though a hero's second page starts at 4: if the enchantment were all a hero listed past its first page, the list would start at -4, before its first entry; but every hero has an ability of its own listed there
+- [`Enter_Lair`](ROUTINES.md#enter_lair) in `S61F20.C`: combat_target_idx, not lair_idx: entered through Enter_Lair_At, which leaves combat_target_idx as it is, a prisoner would be placed, and the units counted for it, on another lair's square; its one caller passes combat_target_idx
 - [`Show_Lair_Treasure`](ROUTINES.md#show_lair_treasure) in `S61F20.C`: > 1 as for gold; a lair's mana is a multiple of 10, so 1 mana, which would be given but not listed, never comes
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: as above, wizard_cost is never zeroed here
