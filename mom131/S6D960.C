@@ -1,19 +1,20 @@
-/* FUN_6D960 clears 300 bytes of the selected buffer.
+/* Clear_Visible_Squares clears a plane's square_visible bits.
    FUN_6D9A2 tests the selected buffer bit and the map square at a coordinate.
    FUN_6DA0F sets the bit for a coordinate in the selected buffer.
    FUN_6DA44 clears the bit for a coordinate in the selected buffer.
    FUN_6DA79 rebuilds both buffers for player human_player from its units' and cities' ranges and marks contacts.
    FUN_6DDF3 sets buffer bits for nonzero map squares within a rectangular radius.
    FUN_6DE9D marks contact between the current player and a visible unit's owner.
-   FUN_6DFB1 tests whether the selected map square has a nonzero square_explored value.
+   Square_Is_Explored tests whether a square of a plane is explored (nonzero square_explored value).
  */
 #include "MOM.H"
-void far FUN_6D960(int p1)
+/* Clears a plane's square_visible bits: no square of it is in the human player's sight. */
+void far Clear_Visible_Squares(int plane)
 {
-    register int size = 2400;
+    register int size = 2400;  /* 60 x 40 squares, one bit each */
     register int i;
     size = size / 8;
-    if (p1 == 0) {
+    if (plane == 0) {
         for (i = 0; i < size; i++)
             square_visible_arcanus[i] = 0;
     } else {
@@ -30,7 +31,7 @@ int far FUN_6D9A2(register int p1, register int p2, int p3)
         a = Far_Test_Bit(index, square_visible_arcanus);
     else
         a = Far_Test_Bit(index, square_visible_myrror);
-    b = FUN_6DFB1(p1, p2, p3);
+    b = Square_Is_Explored(p1, p2, p3);
     if (a != 0 && b == 1)
         return 1;
     else
@@ -61,11 +62,11 @@ void far FUN_6DA79(void)
     register int i, p;
     p = 0;
     for (pass = 0; pass < 2; pass++) {
-        FUN_6D960(p);
+        Clear_Visible_Squares(p);
         if (wizard_records[human_player].enchantments[7] != 0) {
             for (y = 0; y < 40; y++) {
                 for (i = 0; i < 60; i++) {
-                    if (FUN_6DFB1(i, y, p) == 1)
+                    if (Square_Is_Explored(i, y, p) == 1)
                         FUN_6DA0F(i, y, p);
                 }
             }
@@ -135,7 +136,7 @@ int far FUN_6DDF3(int x, int y, int p, int range)
         if (j < 40) {
             for (i = startx; i < startx + radius; i++) {
                 wrapped = i >= 60 ? i - 60 : i;
-                if (FUN_6DFB1(wrapped, j, p) == 1)
+                if (Square_Is_Explored(wrapped, j, p) == 1)
                     FUN_6DA0F(wrapped, j, p);
             }
         }
@@ -154,9 +155,10 @@ void far FUN_6DE9D(register int i, register int p)
     }
 }
 
-int far FUN_6DFB1(int x, int y, int p)
+/* Returns 1 if square (x, y) of a plane is explored, at least partly, else 0. */
+int far Square_Is_Explored(int x, int y, int plane)
 {
-    if (square_explored[p][y][x] != 0)
+    if (square_explored[plane][y][x] != 0)  /* not "return ... != 0": that compiles differently */
         return 1;
     else
         return 0;
