@@ -436,10 +436,10 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
     } else {
         if (c == 0) {
             if (spell == 0xC2 && (frames + 4) / 2 == frame) {
-                FUN_AACBE(side);
+                Apply_Death_Spell(side);
             }
             if (spell == 0x96 && (frames + 4) / 2 == frame) {
-                FUN_AAB2B(side);
+                Apply_Holy_Word(side);
             }
             if (spell == 0x6D && (frames + 4) / 2 == frame) {
                 FUN_AAA4A(side);
@@ -473,10 +473,10 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
             Mark_Time();
             if ((frames + 4) / 2 == frame) {
                 if (spell == 0xC2) {
-                    FUN_AACBE(side);
+                    Apply_Death_Spell(side);
                 }
                 if (spell == 0x96) {
-                    FUN_AAB2B(side);
+                    Apply_Holy_Word(side);
                 }
                 if (spell == 0x6D) {
                     FUN_AAA4A(side);
@@ -537,66 +537,68 @@ void far FUN_AAA4A(int side)
     }
 }
 /*
- * For each unit not of the side given, with f_34 0, flags lacking 0x20 and 0x4000 and f_0B >= 15,
- * makes f_0D rolls of Roll_Resist at -2 (-7 if unit_list f_17 has 0x20), each success FUN_87389ing
- * f_10 to it.
+ * Holy Word's effect: each figure of every enemy fantastic unit in play without Wraith Form or Spell
+ * Lock resists against Life at -2 (-7 if undead) or is destroyed by irreversible damage.
  */
-void far FUN_AAB2B(int side)
+void far Apply_Holy_Word(int side)
 {
     int i;
-    int j;
-    int n;
-    unsigned long flags;
-    int mod;
-    int args[3];
+    int figure;
+    int num_figures;
+    unsigned long enchantments;
+    int modifier;
+    int damage[3];
 
-    args[0] = 0;
-    args[1] = 0;
-    args[2] = 0;
+    damage[0] = 0;
+    damage[1] = 0;
+    damage[2] = 0;
     for (i = 0; i < num_battle_units; i++) {
-        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-        if (battle_units[i].owner != side && battle_units[i].status == 0 && !(flags & 0x20) &&
-            !(flags & 0x4000L) && battle_units[i].race >= 15) {
-            mod = -2;
-            if (unit_list[battle_units[i].unit_idx].mutations & 0x20) {
-                mod += -5;
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        if (battle_units[i].owner != side && battle_units[i].status == 0 &&
+            !(enchantments & 0x20) &&           /* Wraith Form */
+            !(enchantments & 0x4000L) &&        /* Spell Lock */
+            battle_units[i].race >= 15) {       /* fantastic */
+            modifier = -2;
+            if (unit_list[battle_units[i].unit_idx].mutations & 0x20) {    /* undead */
+                modifier += -5;     /* not -= 5, which compiles to other bytes */
             }
-            n = battle_units[i].figures;
-            for (j = 0; j < n; j++) {
-                args[2] = 0;
-                if (Roll_Resist(battle_units[i], mod, 3) > 0) {
-                    args[2] = battle_units[i].hit_points;
-                    Apply_Battle_Unit_Damage(i, args);
+            num_figures = battle_units[i].figures;
+            for (figure = 0; figure < num_figures; figure++) {
+                damage[2] = 0;
+                if (Roll_Resist(battle_units[i], modifier, 3) > 0) {    /* Life */
+                    damage[2] = battle_units[i].hit_points;
+                    Apply_Battle_Unit_Damage(i, damage);
                 }
             }
         }
     }
 }
 /*
- * For each unit not of the side given, with f_34 0, flags lacking 0x20 and f_18 lacking 0x40,
- * makes f_0D rolls of Roll_Resist at -2 (arg 4), each success FUN_87389ing f_10 as args[0].
+ * Death Spell's effect: each figure of every enemy unit in play without Wraith Form or Death Immunity
+ * resists against Death at -2 or is killed by a figure's worth of damage.
  */
-void far FUN_AACBE(int side)
+void far Apply_Death_Spell(int side)
 {
-    int n;
-    unsigned long flags;
-    int args[3];
+    int num_figures;
+    unsigned long enchantments;
+    int damage[3];
     int i;
-    int j;
+    int figure;
 
-    args[0] = 0;
-    args[1] = 0;
-    args[2] = 0;
+    damage[0] = 0;
+    damage[1] = 0;
+    damage[2] = 0;
     for (i = 0; i < num_battle_units; i++) {
-        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-        if (battle_units[i].owner != side && battle_units[i].status == 0 && !(flags & 0x20) &&
-            !(battle_units[i].immunities & 0x40)) {
-            n = battle_units[i].figures;
-            for (j = 0; j < n; j++) {
-                args[0] = 0;
-                if (Roll_Resist(battle_units[i], -2, 4) > 0) {
-                    args[0] = battle_units[i].hit_points;
-                    Apply_Battle_Unit_Damage(i, args);
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        if (battle_units[i].owner != side && battle_units[i].status == 0 &&
+            !(enchantments & 0x20) &&                   /* Wraith Form */
+            !(battle_units[i].immunities & 0x40)) {     /* Death Immunity */
+            num_figures = battle_units[i].figures;
+            for (figure = 0; figure < num_figures; figure++) {
+                damage[0] = 0;
+                if (Roll_Resist(battle_units[i], -2, 4) > 0) {    /* Death */
+                    damage[0] = battle_units[i].hit_points;
+                    Apply_Battle_Unit_Damage(i, damage);
                 }
             }
         }

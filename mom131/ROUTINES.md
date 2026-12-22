@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1766 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1768 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -123,7 +123,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
 - [`SA4010.C`](#sa4010c): 16 routines, 3 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
-- [`SA90F0.C`](#sa90f0c): 10 routines, 1 named
+- [`SA90F0.C`](#sa90f0c): 10 routines, 3 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 6 named
 - [`SAE020.C`](#sae020c): 21 routines, 4 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 0 named
@@ -6641,7 +6641,7 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and Draw_Combat_
   `void far Apply_Battle_Unit_Damage(int unit, int *new_damage)`  
   WIZARDS.EXE 0x87389  
   Calls [`Battle_Unit_Is_Combat_Summon`](#battle_unit_is_combat_summon), [`Get_Combat_Winner`](#get_combat_winner), [`Set_Sees_Invisible`](#set_sees_invisible).  
-  Called by [`Apply_Cracks_Call`](#apply_cracks_call), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_81DBE`](#fun_81dbe), [`FUN_9AD04`](#fun_9ad04), [`FUN_9EDAA`](#fun_9edaa), [`FUN_A44A0`](#fun_a44a0), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AAB2B`](#fun_aab2b), [`FUN_AACBE`](#fun_aacbe), [`FUN_AE126`](#fun_ae126), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc) and 1 more.
+  Called by [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_81DBE`](#fun_81dbe), [`FUN_9AD04`](#fun_9ad04), [`FUN_9EDAA`](#fun_9edaa), [`FUN_A44A0`](#fun_a44a0), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AE126`](#fun_ae126), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc) and 1 more.
 - <a id="target_hidden_from_attacker"></a>**`Target_Hidden_From_Attacker`**: Whether an attacker can see its target to shoot at it: 0 it can, 1 the target is invisible (Invisibility, unless the attacker has True Sight or Illusions Immunity), 2 the target stands behind a Wall of Darkness, seen from outside without True Sight.  
   `int far Target_Hidden_From_Attacker(int attacker, int target)`  
   WIZARDS.EXE 0x876C0  
@@ -7206,7 +7206,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Roll_Resist(struct Battle_Unit battle_unit, int modifier, int realm)`  
   WIZARDS.EXE 0x98FCB  
   Calls [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Roll_Die`](#roll_die).  
-  Called by [`Count_Feared_Figures`](#count_feared_figures), [`FUN_6C5C7`](#fun_6c5c7), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_A44A0`](#fun_a44a0), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_AAB2B`](#fun_aab2b), [`FUN_AACBE`](#fun_aacbe), [`FUN_AE126`](#fun_ae126), [`FUN_AE597`](#fun_ae597), [`FUN_B02BC`](#fun_b02bc) and 1 more.
+  Called by [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Count_Feared_Figures`](#count_feared_figures), [`FUN_6C5C7`](#fun_6c5c7), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_A44A0`](#fun_a44a0), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_AE126`](#fun_ae126), [`FUN_AE597`](#fun_ae597), [`FUN_B02BC`](#fun_b02bc) and 1 more.
 - <a id="battle_unit_resistance"></a>**`Battle_Unit_Resistance`**: Battle unit u's resistance against a spell or effect of realm realm (-1 for one of no realm, such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist Elements, Bless and Resist Magic added.  
   `int far Battle_Unit_Resistance(struct Battle_Unit u, int realm)`  
   WIZARDS.EXE 0x9900D  
@@ -7748,20 +7748,20 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_aa6dd"></a>**`FUN_AA6DD`**: Plays spell's combat animation over the target units (side's own for 0x95, else the others; 0x73 goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.  
   `int far FUN_AA6DD(int side, int spell, int c, int d)`  
   WIZARDS.EXE 0xAA6DD  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_9ED16`](#fun_9ed16), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AAB2B`](#fun_aab2b), [`FUN_AACBE`](#fun_aacbe), [`FUN_AFE51`](#fun_afe51), [`FUN_B1A03`](#fun_b1a03), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Heal_Battle_Unit`](#heal_battle_unit) and 9 more.  
+  Calls [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_9ED16`](#fun_9ed16), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AFE51`](#fun_afe51), [`FUN_B1A03`](#fun_b1a03), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Heal_Battle_Unit`](#heal_battle_unit) and 9 more.  
   Called by [`FUN_AAE11`](#fun_aae11).
 - <a id="fun_aaa4a"></a>**`FUN_AAA4A`**: For each unit not of the side given and with f_34 0, whose combined flags (unit_list f_18 | f_3A | f_2C) lack 0x20 and 0x40000000, gets Roll_Spell_Damage 0x6D args and FUN_87389s them.  
   `void far FUN_AAA4A(int side)`  
   WIZARDS.EXE 0xAAA4A  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Roll_Spell_Damage`](#roll_spell_damage).  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
-- <a id="fun_aab2b"></a>**`FUN_AAB2B`**: For each unit not of the side given, with f_34 0, flags lacking 0x20 and 0x4000 and f_0B >= 15, makes f_0D rolls of Roll_Resist at -2 (-7 if unit_list f_17 has 0x20), each success FUN_87389ing f_10 to it.  
-  `void far FUN_AAB2B(int side)`  
+- <a id="apply_holy_word"></a>**`Apply_Holy_Word`**: Holy Word's effect: each figure of every enemy fantastic unit in play without Wraith Form or Spell Lock resists against Life at -2 (-7 if undead) or is destroyed by irreversible damage.  
+  `void far Apply_Holy_Word(int side)`  
   WIZARDS.EXE 0xAAB2B  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Roll_Resist`](#roll_resist).  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
-- <a id="fun_aacbe"></a>**`FUN_AACBE`**: For each unit not of the side given, with f_34 0, flags lacking 0x20 and f_18 lacking 0x40, makes f_0D rolls of Roll_Resist at -2 (arg 4), each success FUN_87389ing f_10 as args[0].  
-  `void far FUN_AACBE(int side)`  
+- <a id="apply_death_spell"></a>**`Apply_Death_Spell`**: Death Spell's effect: each figure of every enemy unit in play without Wraith Form or Death Immunity resists against Death at -2 or is killed by a figure's worth of damage.  
+  `void far Apply_Death_Spell(int side)`  
   WIZARDS.EXE 0xAACBE  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Roll_Resist`](#roll_resist).  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
