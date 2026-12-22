@@ -31,31 +31,30 @@ void far FUN_B8A10(int p1)
 }
 
 /*
- * Draws one frame of the Spell of Mastery cast animation by frame counter animation_frame: titles,
- * then g_CA5A, a growing wave over work_picture_buf1 and losing_wizard_animation, then
- * losing_wizard_animation alone, and familiar_picture.
+ * Draws frame animation_frame of the human player's defeat by another wizard's Spell of Mastery:
+ * the winner's message, the player's wizard warped and shrunk as losing_wizard_animation fades in.
  */
-void far FUN_B8AF2(void)
+void far Draw_Spell_Of_Mastery_Loss_Frame(void)
 {
     int x;
     int y;
     int w;
     int h;
-    int bar_x;
-    int text_x;
-    char colors[16];
+    int wizard_x;
+    int effect_x;
+    char font_colors[16];
     register int i;
-    register int ny;
+    register int lift;
 
     for (i = 0; i < 16; i++)
-        colors[i] = 5;
+        font_colors[i] = 5;
     Restore_Back_Page_From_Page_2();
     Reset_Picture_Frame(wizard_picture);
     Draw_Picture_To_Bitmap(wizard_picture, work_picture_buf1);
     Get_Bitmap_Solid_Bounds(work_picture_buf1, &x, &y, &w, &h);
-    text_x = x + w / 2 + 0x23;
+    effect_x = x + w / 2 + 0x23;
     Reset_Picture_Frame(wizard_picture);
-    Set_Font_Colors(5, colors);
+    Set_Font_Colors(5, font_colors);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 0xF, 0, 0);
     ((int (far *)(int, int, char *, int))Draw_String_Centered)(0xA0, 5, message_buffer, 2);
@@ -63,38 +62,39 @@ void far FUN_B8AF2(void)
     if (animation_frame < 0xC) {
         Draw_Picture(0x3D, 0x44, wizard_picture);
         Set_Picture_Frame(g_CA5A, animation_frame / 2);
-        Draw_Picture(text_x, 0x22, g_CA5A);
+        Draw_Picture(effect_x, 0x22, g_CA5A);
     } else if (animation_frame < 0x18) {
         Set_Picture_Frame(g_CA5A, 5);
-        Draw_Picture(text_x, 0x22, g_CA5A);
-        bar_x = 0x3D;
-        ny = -y;
+        Draw_Picture(effect_x, 0x22, g_CA5A);
+        wizard_x = 0x3D;  /* unused, but the original stores it */
+        lift = -y;
         if ((animation_frame - 0xC) / 2 < 2) {
-            Shear_Bitmap_Columns(x, 0, x + w / 4, ny / 6, work_picture_buf1);
-            Shear_Bitmap_Columns(x + w / 4 + 1, ny / 6, x + w / 2, ny / 3, work_picture_buf1);
-            Shear_Bitmap_Columns(x + w / 2 + 1, ny / 3, x + w * 3 / 4, ny / 6, work_picture_buf1);
-            Shear_Bitmap_Columns(x + w * 3 / 4 + 1, ny / 6, x + w, 0, work_picture_buf1);
+            Shear_Bitmap_Columns(x, 0, x + w / 4, lift / 6, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w / 4 + 1, lift / 6, x + w / 2, lift / 3, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w / 2 + 1, lift / 3, x + w * 3 / 4, lift / 6, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w * 3 / 4 + 1, lift / 6, x + w, 0, work_picture_buf1);
         } else if ((animation_frame - 0xC) / 2 < 4) {
-            Shear_Bitmap_Columns(x, 0, x + w / 4, ny / 4, work_picture_buf1);
-            Shear_Bitmap_Columns(x + w / 4 + 1, ny / 4, x + w / 2, ny / 2, work_picture_buf1);
-            Shear_Bitmap_Columns(x + w / 2 + 1, ny / 2, x + w * 3 / 4, ny / 4, work_picture_buf1);
-            Shear_Bitmap_Columns(x + w * 3 / 4 + 1, ny / 4, x + w, 0, work_picture_buf1);
+            Shear_Bitmap_Columns(x, 0, x + w / 4, lift / 4, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w / 4 + 1, lift / 4, x + w / 2, lift / 2, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w / 2 + 1, lift / 2, x + w * 3 / 4, lift / 4, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w * 3 / 4 + 1, lift / 4, x + w, 0, work_picture_buf1);
         } else {
-            Shear_Bitmap_Columns(x, 0, x + w / 4, ny / 2, work_picture_buf1);
-            Shear_Bitmap_Columns(x + w / 2 + 1, ny / 2, x + w / 2, ny, work_picture_buf1);
-            Shear_Bitmap_Columns(x + w / 2 + 1, ny, x + w * 3 / 4, ny / 2, work_picture_buf1);
-            Shear_Bitmap_Columns(x + w * 3 / 4 + 1, ny / 2, x + w, 0, work_picture_buf1);
+            Shear_Bitmap_Columns(x, 0, x + w / 4, lift / 2, work_picture_buf1);
+            /* the original starts this piece at w / 2, not w / 4 */
+            Shear_Bitmap_Columns(x + w / 2 + 1, lift / 2, x + w / 2, lift, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w / 2 + 1, lift, x + w * 3 / 4, lift / 2, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w * 3 / 4 + 1, lift / 2, x + w, 0, work_picture_buf1);
         }
         Scale_Bitmap(work_picture_buf1, 100 - (animation_frame - 0xC) * 6, 100);
-        bar_x = (animation_frame - 0xC) * 0x2CA / 200 + 0x3D;
-        Draw_Bitmap(bar_x, 0x44, work_picture_buf1);
+        wizard_x = (animation_frame - 0xC) * 0x2CA / 200 + 0x3D;
+        Draw_Bitmap(wizard_x, 0x44, work_picture_buf1);
         Reset_Picture_Frame(losing_wizard_animation);
         Draw_Picture_To_Bitmap(losing_wizard_animation, work_picture_buf1);
         Dissolve_Bitmap(work_picture_buf1, (animation_frame - 0xC) * 8);
-        Draw_Bitmap(text_x, 0x22, work_picture_buf1);
+        Draw_Bitmap(effect_x, 0x22, work_picture_buf1);
     } else if (animation_frame < 0x24) {
         Set_Picture_Frame(losing_wizard_animation, (animation_frame - 0x18) / 2);
-        Draw_Picture(text_x, 0x22, losing_wizard_animation);
+        Draw_Picture(effect_x, 0x22, losing_wizard_animation);
     }
     Draw_Picture(0xBE, 0xA0, familiar_picture);
 }
@@ -114,16 +114,16 @@ void far FUN_B8F98(void)
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     FUN_B8A10(wizard_records[0].portrait);
-    Set_Redraw_Routine(FUN_B8AF2, 2);
+    Set_Redraw_Routine(Draw_Spell_Of_Mastery_Loss_Frame, 2);
     animation_frame = 0;
     screen_transition = 3;
     Set_Draw_To_Back_Page();
-    FUN_B8AF2();
+    Draw_Spell_Of_Mastery_Loss_Frame();
     FUN_06DC3();
     for (animation_frame = 0; animation_frame < 0x2B; animation_frame++) {
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_B8AF2();
+        Draw_Spell_Of_Mastery_Loss_Frame();
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
     }
@@ -348,21 +348,24 @@ void far FUN_B970E(int p1)
         raised_unit_picture = FUN_08283("Monster", 0x2F, screen_space);
 }
 
-/* Draws the monster reveal animation and its caption according to animation_frame. */
-void far FUN_B97C9(void)
+/*
+ * Draws frame animation_frame of fallen units raised as undead after combat: the raised unit's
+ * picture climbs out of the ground over rise_frames frames, with message_buffer below.
+ */
+void far Draw_Raise_Undead_Frame(void)
 {
     register int x = 0x46;
     register int y = 0xE;
-    int duration = 0x28;
+    int rise_frames = 0x28;
 
     Restore_Back_Page_From_Page_2();
     Draw_Picture(x, y, raise_background_picture);
     Set_Window(0, 0, 0x13F, y + 0x6D);
-    if (animation_frame < duration) {
-        Draw_Clipped_Picture(x, y + 0x11 - animation_frame * 0x11 / duration, g_CA60);
-        Draw_Clipped_Picture(x, y + 0x28 - animation_frame * 0x28 / duration, g_CA5E);
+    if (animation_frame < rise_frames) {
+        Draw_Clipped_Picture(x, y + 0x11 - animation_frame * 0x11 / rise_frames, g_CA60);
+        Draw_Clipped_Picture(x, y + 0x28 - animation_frame * 0x28 / rise_frames, g_CA5E);
         Draw_Picture(x, y, g_CA62);
-        Draw_Clipped_Picture(x + 0x4E, y + 0x6E - animation_frame * 0x50 / duration, raised_unit_picture);
+        Draw_Clipped_Picture(x + 0x4E, y + 0x6E - animation_frame * 0x50 / rise_frames, raised_unit_picture);
     } else {
         Draw_Picture(x, y, g_CA60);
         Draw_Picture(x, y, g_CA5E);
@@ -387,7 +390,7 @@ void far FUN_B990D(int p1)
 
     FUN_B970E(p1);
     animation_frame = 0;
-    Set_Redraw_Routine(FUN_B97C9, 2);
+    Set_Redraw_Routine(Draw_Raise_Undead_Frame, 2);
     Clear_Controls();
     key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     done = 0;
@@ -398,7 +401,7 @@ void far FUN_B990D(int p1)
             done = 1;
         if (!done) {
             Set_Draw_To_Back_Page();
-            FUN_B97C9();
+            Draw_Raise_Undead_Frame();
             FUN_06DC3();
         }
         Wait_Ticks_After_Mark(2);

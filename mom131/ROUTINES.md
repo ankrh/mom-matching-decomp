@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1384 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1386 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -130,7 +130,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 1 named
 - [`SB6960.C`](#sb6960c): 13 routines, 2 named
-- [`SB8A10.C`](#sb8a10c): 11 routines, 0 named
+- [`SB8A10.C`](#sb8a10c): 11 routines, 2 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 11 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 0 named
@@ -866,11 +866,11 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Road_Path`](#draw_road_path) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Resource_Breakdown`](#draw_resource_breakdown) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Road_Path`](#draw_road_path) and 60 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Resource_Breakdown`](#draw_resource_breakdown) and 60 more.
 - <a id="fill_clipped_rectangle"></a>**`Fill_Clipped_Rectangle`**: Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.  
   `int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)`  
   WIZARDS.EXE 0xB2C4, MAGIC.EXE 0xA7A0, ITEMMAKE.EXE 0x105EE  
@@ -1019,7 +1019,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Outline(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5D5, MAGIC.EXE 0xBAB1, ITEMMAKE.EXE 0x118FF  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_52AB9`](#fun_52ab9), [`FUN_53E75`](#fun_53e75), [`FUN_5A906`](#fun_5a906), [`FUN_5EF82`](#fun_5ef82), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_A6061`](#fun_a6061), [`FUN_B6F75`](#fun_b6f75), [`FUN_B76DE`](#fun_b76de) and 2 more.
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_52AB9`](#fun_52ab9), [`FUN_53E75`](#fun_53e75), [`FUN_5A906`](#fun_5a906), [`FUN_5EF82`](#fun_5ef82), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_A6061`](#fun_a6061), [`FUN_B6F75`](#fun_b6f75) and 2 more.
 - <a id="set_font_style_outline_heavy"></a>**`Set_Font_Style_Outline_Heavy`**: Set_Font_Style_Shadow_Down with style 5, the outline and a shadow two pixels down-right.  
   `void far Set_Font_Style_Outline_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC602, MAGIC.EXE 0xBADE, ITEMMAKE.EXE 0x1192C  
@@ -1376,7 +1376,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Road_Building_Panel`](#draw_road_building_panel), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame), [`Draw_Surveyor_Square`](#draw_surveyor_square), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`Draw_Treasure_Box`](#draw_treasure_box) and 17 more.
+  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Road_Building_Panel`](#draw_road_building_panel), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame), [`Draw_Surveyor_Square`](#draw_surveyor_square), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen) and 17 more.
 - <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
   `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
@@ -1901,7 +1901,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame) and 42 more.
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Resource_Breakdown`](#draw_resource_breakdown) and 42 more.
 - <a id="save_back_page_to_page_3"></a>**`Save_Back_Page_To_Page_3`**: Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_3(void)`  
   WIZARDS.EXE 0x129A0, MAGIC.EXE 0x10EE2, ITEMMAKE.EXE 0x174C8  
@@ -1966,7 +1966,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)`  
   WIZARDS.EXE 0x131FA, MAGIC.EXE 0x1173C, ITEMMAKE.EXE 0x17D22  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Swap_Ints`](#swap_ints).  
-  Called by [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_B8AF2`](#fun_b8af2).
+  Called by [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0).
 - <a id="shift_bitmap_columns"></a>**`Shift_Bitmap_Columns`**: moves each column x of bitmap down by offsets[x] pixels (up where it is negative), filling what it uncovers with colour 0.  
   `void far Shift_Bitmap_Columns(signed char *offsets, unsigned bitmap)`  
   WIZARDS.EXE 0x133FD, MAGIC.EXE 0x1193F, ITEMMAKE.EXE 0x17F25  
@@ -2009,12 +2009,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
   Calls [`Draw_Clipped_EMM_Frame`](#draw_clipped_emm_frame), [`Draw_Clipped_Frame`](#draw_clipped_frame), [`Draw_Clipped_Remap_Frame`](#draw_clipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Summoning_Screen`](#draw_summoning_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_3FB79`](#fun_3fb79) and 27 more.
+  Called by [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Summoning_Screen`](#draw_summoning_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Wizlab_Frame`](#draw_wizlab_frame) and 27 more.
 - <a id="draw_picture_to_bitmap"></a>**`Draw_Picture_To_Bitmap`**: draws picture's next frame into bitmap instead of onto the screen, decoding the frames before it too when each only draws its changes, and moves the picture on a frame.  
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
   Calls [`Decode_EMM_Frame_To_Bitmap`](#decode_emm_frame_to_bitmap), [`Decode_Frame_To_Bitmap`](#decode_frame_to_bitmap), [`Far_Copy`](#far_copy), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette), [`Prepare_Frame_Bitmap`](#prepare_frame_bitmap).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3C6F1`](#fun_3c6f1) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture) and 23 more.
 - <a id="set_picture_frame"></a>**`Set_Picture_Frame`**: sets the frame picture draws next (bit 15 of frame ignored); a frame past the last wraps round into the loop from the loop frame to the last.  
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
@@ -2024,7 +2024,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de), [`FUN_B8101`](#fun_b8101), [`FUN_B8AF2`](#fun_b8af2), [`FUN_B93AB`](#fun_b93ab) and 6 more.
+  Called by [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de), [`FUN_B8101`](#fun_b8101), [`FUN_B93AB`](#fun_b93ab) and 6 more.
 - <a id="get_picture_frame"></a>**`Get_Picture_Frame`**: returns the frame picture draws next, from 0.  
   `int far Get_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13DA9, MAGIC.EXE 0x122EB, ITEMMAKE.EXE 0x188D1  
@@ -2068,7 +2068,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Bitmap(int x, int y, register unsigned bitmap)`  
   WIZARDS.EXE 0x152D2, MAGIC.EXE 0x13814, ITEMMAKE.EXE 0x19DFA  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9) and 22 more.
+  Called by [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3BE07`](#fun_3be07) and 22 more.
 - <a id="draw_bitmap_clipped"></a>**`Draw_Bitmap_Clipped`**: draws bitmap with its top left at screen column x, row y of the page at draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom (Draw_Bitmap_Part).  
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
@@ -2115,7 +2115,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Scale_Bitmap(unsigned bitmap, register int x_percent, register int y_percent)`  
   WIZARDS.EXE 0x15AE7, MAGIC.EXE 0x14029, ITEMMAKE.EXE 0x1A60F  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Enlarge_Bitmap`](#enlarge_bitmap), [`Far_Peek_Word`](#far_peek_word), [`Shrink_Bitmap`](#shrink_bitmap).  
-  Called by [`FUN_6F3F4`](#fun_6f3f4), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_B6276`](#fun_b6276), [`FUN_B8AF2`](#fun_b8af2), [`FUN_D119D`](#fun_d119d), [`Step_Picture_Grow`](#step_picture_grow), [`Zoom_To_Back_Page`](#zoom_to_back_page).
+  Called by [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_B6276`](#fun_b6276), [`FUN_D119D`](#fun_d119d), [`Step_Picture_Grow`](#step_picture_grow), [`Zoom_To_Back_Page`](#zoom_to_back_page).
 - <a id="fun_15bc0"></a>**`FUN_15BC0`**: Opens an animation held in EMS: keeps the LBX file name p1 ([bp+6], near) in emm_animation_lbx_name and the entry p2 ([bp+8]) in emm_animation_entry, loads the entry's first 3FACh bytes into EMS handle vga_file_handle from page 0 (FUN_15DA3), copies their 16-byte header to the picture header at segment emm_animation_seg (EMM_Read), and points that header at the data: handle vga_file_handle at 0Ah,  
   `void far FUN_15BC0(char * p1, int p2)`  
   WIZARDS.EXE 0x15BC0, MAGIC.EXE 0x14102, ITEMMAKE.EXE 0x1A6E8  
@@ -2174,7 +2174,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Get_Bitmap_Solid_Bounds(unsigned bitmap, int *left, int *top, int *box_width, int *box_height)`  
   WIZARDS.EXE 0x16368, MAGIC.EXE 0x148AA, ITEMMAKE.EXE 0x1AE90  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_76D57`](#fun_76d57), [`FUN_B8AF2`](#fun_b8af2), [`FUN_EB900`](#fun_eb900).
+  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_76D57`](#fun_76d57), [`FUN_EB900`](#fun_eb900).
 
 ## S16440.ASM
 
@@ -2281,7 +2281,7 @@ A bitmap is a header paragraph, then its pixels column by column from offset BMP
   `void far Dissolve_Bitmap(unsigned bitmap, int percent)`  
   WIZARDS.EXE 0x17775, MAGIC.EXE 0x15CB7, ITEMMAKE.EXE 0x1C29D  
   Calls [`Next_Random_Register`](#next_random_register), [`Random_Number`](#random_number).  
-  Called by [`FUN_ACA3D`](#fun_aca3d), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_B6576`](#fun_b6576), [`FUN_B8AF2`](#fun_b8af2), [`FUN_C8021`](#fun_c8021), [`FUN_D2E21`](#fun_d2e21).
+  Called by [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_B6576`](#fun_b6576), [`FUN_C8021`](#fun_c8021), [`FUN_D2E21`](#fun_d2e21).
 - <a id="greyscale_bitmap"></a>**`Greyscale_Bitmap`**: void far Greyscale_Bitmap(unsigned bitmap, int base)  
   `Game logic (no hardware). As Greyscale_Bitmap (bitmap [bp+6], base [bp+8]), but each colour's byte`  
   WIZARDS.EXE 0x177E5, MAGIC.EXE 0x15D27, ITEMMAKE.EXE 0x1C30D  
@@ -8213,15 +8213,15 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB8A10  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_B8F98`](#fun_b8f98).
-- <a id="fun_b8af2"></a>**`FUN_B8AF2`**: Draws one frame of the Spell of Mastery cast animation by frame counter animation_frame: titles, then g_CA5A, a growing wave over work_picture_buf1 and losing_wizard_animation, then losing_wizard_animation alone, and familiar_picture.  
-  `void far FUN_B8AF2(void)`  
+- <a id="draw_spell_of_mastery_loss_frame"></a>**`Draw_Spell_Of_Mastery_Loss_Frame`**: Draws frame animation_frame of the human player's defeat by another wizard's Spell of Mastery: the winner's message, the player's wizard warped and shrunk as losing_wizard_animation fades in.  
+  `void far Draw_Spell_Of_Mastery_Loss_Frame(void)`  
   WIZARDS.EXE 0xB8AF2  
   Calls [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds), [`Reset_Picture_Frame`](#reset_picture_frame), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Scale_Bitmap`](#scale_bitmap), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Picture_Frame`](#set_picture_frame) and 2 more.  
   Called by [`FUN_B8F98`](#fun_b8f98).
 - <a id="fun_b8f98"></a>**`FUN_B8F98`**: Plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.  
   `void far FUN_B8F98(void)`  
   WIZARDS.EXE 0xB8F98  
-  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_06DC3`](#fun_06dc3), [`FUN_07241`](#fun_07241), [`FUN_08266`](#fun_08266), [`FUN_6F208`](#fun_6f208), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8A10`](#fun_b8a10), [`FUN_B8AF2`](#fun_b8af2) and 9 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_06DC3`](#fun_06dc3), [`FUN_07241`](#fun_07241), [`FUN_08266`](#fun_08266), [`FUN_6F208`](#fun_6f208), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8A10`](#fun_b8a10) and 9 more.  
   Called by [`FUN_B94AC`](#fun_b94ac).
 - <a id="fun_b90a3"></a>**`FUN_B90A3`**: Calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs FUN_15C35 Get_EMM_Animation_Frame() + 1 times, then draws message_buffer (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.  
   `void far FUN_B90A3(void)`  
@@ -8253,15 +8253,15 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB970E  
   Calls [`FUN_08283`](#fun_08283), [`Mark_Space`](#mark_space).  
   Called by [`FUN_B990D`](#fun_b990d).
-- <a id="fun_b97c9"></a>**`FUN_B97C9`**: Draws the monster reveal animation and its caption according to animation_frame.  
-  `void far FUN_B97C9(void)`  
+- <a id="draw_raise_undead_frame"></a>**`Draw_Raise_Undead_Frame`**: Draws frame animation_frame of fallen units raised as undead after combat: the raised unit's picture climbs out of the ground over rise_frames frames, with message_buffer below.  
+  `void far Draw_Raise_Undead_Frame(void)`  
   WIZARDS.EXE 0xB97C9  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Set_Window`](#set_window).  
   Called by [`FUN_B990D`](#fun_b990d).
 - <a id="fun_b990d"></a>**`FUN_B990D`**: Loads the selected monster, draws its animation for up to 100 frames or until escape, then frees its resources.  
   `void far FUN_B990D(int p1)`  
   WIZARDS.EXE 0xB990D  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`FUN_06DC3`](#fun_06dc3), [`FUN_1FC38`](#fun_1fc38), [`FUN_B970E`](#fun_b970e), [`FUN_B97C9`](#fun_b97c9), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`FUN_06DC3`](#fun_06dc3), [`FUN_1FC38`](#fun_1fc38), [`FUN_B970E`](#fun_b970e), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_9BCE0`](#fun_9bce0).
 
 ## SB9B60.C
