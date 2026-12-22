@@ -287,7 +287,7 @@ void far FUN_M05F2A(void)
 /*
  * The main menu: returns a pending pending_menu_choice choice if set; else scans SAVE1..9.GAM into
  * save_slots (saved_games_exist when any of 1..8 exists, continue_save_exists when SAVE9 does),
- * sets up the buttons, hotkeys and help entries, and loops redrawing with FUN_M064BA until a
+ * sets up the buttons, hotkeys and help entries, and loops redrawing with Draw_Main_Menu until a
  * control is chosen, returning menu_selection (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).
  */
 int far FUN_M05FEA(void)
@@ -410,7 +410,7 @@ int far FUN_M05FEA(void)
     Move_Pointer_To_Control(new_game_control);
     Reset_Picture_Frame(main_menu_animation);
     menu_selection = -1;
-    Set_Redraw_Routine(FUN_M064BA, 2);
+    Set_Redraw_Routine(Draw_Main_Menu, 2);
     Set_Help_Regions(help_regions, 5);
     Set_Input_Delay(4);
     while (done == 0) {
@@ -441,7 +441,7 @@ int far FUN_M05FEA(void)
         if (menu_selection == -1)
             done = 0;
         if (done == 0) {
-            FUN_M064BA();
+            Draw_Main_Menu();
             Draw_Controls_And_Flip();
             if (fade_in_pending != 0 && first == 0) {
                 Fade_In_4_Steps();
@@ -458,58 +458,57 @@ int far FUN_M05FEA(void)
 }
 
 /*
- * Clears the screen and redraws a menu: background main_menu_animation (all its frames) and
- * main_menu_background, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0
- * when Get_Hovered_Control's hit is its control, else frame 1; then steps main_menu_frame modulo
- * 20.
+ * Draws one frame of the main menu: the animated title, the background, the credits once faded in,
+ * and the Continue, Load, New Game, Hall of Fame and Quit buttons, the hovered one lit (frame 0).
  */
-void far FUN_M064BA(void)
+void far Draw_Main_Menu(void)
 {
     register int x = 0x7B;
     register int y = 0x8D;
-    int hit;
-    int row;
+    int hovered;
+    int continue_row; /* 1 when Continue takes the place of a missing Load */
     int i;
-    int n;
+    int frame;
 
-    hit = Get_Hovered_Control();
+    hovered = Get_Hovered_Control();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    n = Get_Picture_Frame(main_menu_animation);
+    /* an animation frame draws over the ones before it, so redraw them all up to the current one */
+    frame = Get_Picture_Frame(main_menu_animation);
     Set_Picture_Frame(main_menu_animation, 0);
-    for (i = 0; i <= n; i++)
+    for (i = 0; i <= frame; i++)
         Draw_Picture(0, 0, main_menu_animation);
     Draw_Picture(0, 0x29, main_menu_background);
     if (fade_in_pending == 0)
         Draw_Credits_Frame();
-    row = 0;
+    continue_row = 0;
     if (saved_games_exist != 0) {
-        if (hit == load_control)
+        if (hovered == load_control)
             Reset_Picture_Frame(load_button);
         else
             Set_Picture_Frame(load_button, 1);
         Draw_Picture(x, y + 12, load_button);
     } else {
-        row = 1;
+        continue_row = 1;
     }
     if (continue_save_exists != 0) {
-        if (hit == continue_control)
+        if (hovered == continue_control)
             Reset_Picture_Frame(continue_button);
         else
             Set_Picture_Frame(continue_button, 1);
-        Draw_Picture(x, y + row * 12, continue_button);
+        Draw_Picture(x, y + continue_row * 12, continue_button);
     }
-    if (hit == new_game_control)
+    if (hovered == new_game_control)
         Reset_Picture_Frame(new_game_button);
     else
         Set_Picture_Frame(new_game_button, 1);
     Draw_Picture(x, y + 24, new_game_button);
-    if (hit == hall_of_fame_control)
+    if (hovered == hall_of_fame_control)
         Reset_Picture_Frame(hall_of_fame_button);
     else
         Set_Picture_Frame(hall_of_fame_button, 1);
     Draw_Picture(x, y + 36, hall_of_fame_button);
-    if (hit == quit_control)
+    if (hovered == quit_control)
         Reset_Picture_Frame(quit_button);
     else
         Set_Picture_Frame(quit_button, 1);

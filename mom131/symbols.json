@@ -3976,7 +3976,7 @@
   "FUN_M05E3F": {"MAGIC.EXE": "0x5E3F"},
   "FUN_M05F2A": {"MAGIC.EXE": "0x5F2A"},
   "FUN_M05FEA": {"MAGIC.EXE": "0x5FEA"},
-  "FUN_M064BA": {"MAGIC.EXE": "0x64BA"},
+  "Draw_Main_Menu": {"MAGIC.EXE": "0x64BA"},
   "FUN_M06694": {"MAGIC.EXE": "0x6694"},
   "FUN_M066EE": {"MAGIC.EXE": "0x66EE"},
   "FUN_M303A0": {"MAGIC.EXE": "0x303A0"},

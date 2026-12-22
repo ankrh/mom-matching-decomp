@@ -1398,7 +1398,7 @@ extern int main_menu_frame;
 extern struct Mouse_Region main_menu_mouse_region[];
 extern char magic_exe_empty_name[];
 int far FUN_M05FEA(void);
-void far FUN_M064BA(void);
+void far Draw_Main_Menu(void);
 extern struct Starting_Spells default_starting_spells;
 extern int common_spell_picks[], uncommon_spell_picks[], rare_spell_picks[];
 extern int retort_requirements[][7];

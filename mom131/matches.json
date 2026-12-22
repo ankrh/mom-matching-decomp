@@ -388,7 +388,7 @@
       "FUN_F419C", "Find_Neutral_Groups"]
   },
   "MAGIC.EXE": {
-    "M05A00.C": ["main", "FUN_07215", "FUN_M05E3F", "FUN_M05F2A", "FUN_M05FEA", "FUN_M064BA",
+    "M05A00.C": ["main", "FUN_07215", "FUN_M05E3F", "FUN_M05F2A", "FUN_M05FEA", "Draw_Main_Menu",
       "FUN_M06694", "FUN_395EF", "FUN_M066EE"],
     "M2EFF0.C": ["Save_Game", "Load_Game"],
     "M303A0.C": ["FUN_M303A0", "FUN_M304CF", "FUN_M30516", "FUN_M308FC", "FUN_M30B4E", "FUN_M30F7E",
