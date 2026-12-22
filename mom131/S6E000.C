@@ -101,7 +101,7 @@ void far FUN_6E000(int loser, int winner, int city)
         q[i] = 0;
     }
     if (r != 1) {
-        FUN_6E3DC(loser, winner);
+        Show_Conquest_Scene(loser, winner);
     }
     for (i = 0; i < num_players; i++) {
         wizard_records[i].treaty[loser] = 0;
@@ -114,37 +114,43 @@ void far FUN_6E000(int loser, int winner, int city)
     }
     FUN_A3D26(winner, loser);
     if (loser == human_player) {
-        FUN_6F208(loser);
+        Show_Defeat_Scene(loser);
         FUN_7CDC0();
         FUN_07241();
         Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
     } else if (All_Opponents_Defeated() == 1) {
-        FUN_6EE2F(human_player);
+        Show_Victory_Scene(human_player);
         FUN_7CDC0();
         FUN_07241();
         Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
     }
 }
 
-int far FUN_6E3DC(int winner, int loser)
+/*
+ * Shows the conquest scene of conqueror (5: raiders) taking defeated's fortress: "X banishes Y" if defeated
+ * holds more than one city, else "X defeats Y"; a click, Esc or 31 frames end it. Returns 0, showing nothing,
+ * if a wizard takes the raiders' (5) fortress; else nothing.
+ */
+int far Show_Conquest_Scene(int defeated, int conqueror)
 {
     int done;
-    int b;
-    int a;
-    int h;
-    int count;
-    char buf[4];
-    register int i;
+    int input;
+    int click_area;
+    int music;
+    int cities_held;
+    char space[4];
+    register int i; /* also a picture, then a MUSIC entry */
 
-    strcpy(buf, " ");
-    if (loser != 5 && winner == 5) {
+    strcpy(space, " ");
+    if (conqueror != 5 && defeated == 5) {
         return 0;
     }
-    if (loser == human_player) {
-        Near_Set_Bit(winner, wizard_records[human_player].pad354);
+    if (conqueror == human_player) {
+        /* the human's record of the wizards they banished */
+        Near_Set_Bit(defeated, wizard_records[human_player].pad354);
     }
-    conquest_defeated = winner;
-    conquest_conqueror = loser;
+    conquest_defeated = defeated;
+    conquest_conqueror = conqueror;
     Fade_Music_And_Stop_Sound();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
@@ -152,10 +158,10 @@ int far FUN_6E3DC(int winner, int loser)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Draw_Controls_And_Flip();
-    count = 0;
-    for (i = 0; i < city_count && count < 2; i++) {
+    cities_held = 0;
+    for (i = 0; i < city_count && cities_held < 2; i++) {
         if (city_list[i].owner == conquest_defeated) {
-            count++;
+            cities_held++;
         }
     }
     Load_Palette(3, -1);
@@ -168,47 +174,48 @@ int far FUN_6E3DC(int winner, int loser)
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     if (conquest_conqueror != 5) {
-        strcpy(text_buf, wizard_records[loser].name);
-        strcat(text_buf, buf);
-        if (count > 1) {
+        strcpy(text_buf, wizard_records[conqueror].name);
+        strcat(text_buf, space);
+        if (cities_held > 1) {
             strcat(text_buf, "banishes");
         } else {
             strcat(text_buf, "defeats");
         }
-        strcat(text_buf, buf);
-        strcat(text_buf, wizard_records[winner].name);
+        strcat(text_buf, space);
+        strcat(text_buf, wizard_records[defeated].name);
     } else {
         strcpy(text_buf, "Raiders");
-        strcat(text_buf, buf);
+        strcat(text_buf, space);
         strcat(text_buf, "destroy");
-        strcat(text_buf, buf);
-        strcpy(text_part_buf, wizard_records[winner].name);
-        if (count > 1) {
+        strcat(text_buf, space);
+        strcpy(text_part_buf, wizard_records[defeated].name);
+        if (cities_held > 1) {
             Append_Possessive(text_part_buf);
             strcat(text_buf, text_part_buf);
-            strcat(text_buf, buf);
+            strcat(text_buf, space);
             strcat(text_buf, "fortress");
         } else {
             strcat(text_buf, text_part_buf);
         }
         strcat(text_buf, ".");
     }
-    conquest_lab_picture = Load_LBX_Entry_Into_Space("WIZLAB", wizard_records[winner].portrait, screen_space);
-    conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[loser].portrait, screen_space);
+    conquest_lab_picture = Load_LBX_Entry_Into_Space("WIZLAB", wizard_records[defeated].portrait, screen_space);
+    conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conqueror].portrait, screen_space);
     conquest_front_picture = Append_LBX_Entry_To_Space("CONQUEST", 0xE, screen_space);
     conquest_back_picture = Append_LBX_Entry_To_Space("CONQUEST", 0xF, screen_space);
     Open_EMM_Animation("CONQUEST", 0x11);
     if (background_music == 1) {
-        i = 0x6D;
-        if (winner == human_player) {
+        i = 0x6D; /* the victory scene's music; the defeat scene's if the human is defeated */
+        if (defeated == human_player) {
             i = 0x6E;
         }
-        h = Load_LBX_Entry_Into_Space("MUSIC", i, music_buf);
-        Play_Music_Or_Sound(h);
+        music = Load_LBX_Entry_Into_Space("MUSIC", i, music_buf);
+        Play_Music_Or_Sound(music);
     }
     Set_Redraw_Routine(Draw_Conquest_Scene_Frame, 6);
     scene_frame = 0;
     done = 0;
+    /* frame 0, the defeated wizard's lab, three times */
     for (i = 0; i < 3; i++) {
         Mark_Time();
         Draw_Conquest_Scene_Frame();
@@ -221,9 +228,9 @@ int far FUN_6E3DC(int winner, int loser)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        a = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-        b = Get_Input();
-        if (b == a) {
+        click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        input = Get_Input();
+        if (input == click_area) {
             done = -1;
         }
         if (scene_frame > 30) {
@@ -476,14 +483,18 @@ int far All_Opponents_Defeated(void)
     }
 }
 
-void far FUN_6EE2F(int player)
+/*
+ * Shows the victory scene of player, who has won the game: their portrait over the WIN background with
+ * the victory speech; a click, Esc or 91 frames end it.
+ */
+void far Show_Victory_Scene(int player)
 {
     int done;
-    int b;
-    int a;
-    int h;
-    register int n;
-    register int pic;
+    int input;
+    int click_area;
+    int music;
+    register int entry; /* WIN entry drawn at the bottom left, by player's portrait */
+    register int pic;   /* also the MUSIC entry */
 
     Save_World_Data_Space();
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(world_data_space, 0x2CA));
@@ -501,27 +512,27 @@ void far FUN_6EE2F(int player)
     Draw_Picture(0, 0, pic);
     switch (wizard_records[player].portrait) {
     case 1:
-        n = 0x14;
+        entry = 0x14;
         break;
     case 2:
-        n = 0x13;
+        entry = 0x13;
         break;
     case 5:
-        n = 0x15;
+        entry = 0x15;
         break;
     case 7:
-        n = 0x16;
+        entry = 0x16;
         break;
     case 9:
     case 11:
     case 13:
-        n = 0x12;
+        entry = 0x12;
         break;
     default:
-        n = 0x11;
+        entry = 0x11;
         break;
     }
-    pic = Load_LBX_Entry_Into_Space("WIN", n, screen_space);
+    pic = Load_LBX_Entry_Into_Space("WIN", entry, screen_space);
     Draw_Picture(0x16, 0x8F, pic);
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
@@ -530,8 +541,8 @@ void far FUN_6EE2F(int player)
     Open_EMM_Animation("WIN", 2);
     if (background_music == 1) {
         pic = 0x6D;
-        h = Load_LBX_Entry_Into_Space("MUSIC", pic, music_buf);
-        Play_Music_Or_Sound(h);
+        music = Load_LBX_Entry_Into_Space("MUSIC", pic, music_buf);
+        Play_Music_Or_Sound(music);
     }
     Set_Redraw_Routine(Draw_Victory_Scene_Frame, 4);
     done = 0;
@@ -540,9 +551,9 @@ void far FUN_6EE2F(int player)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        a = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-        b = Get_Input();
-        if (b == a) {
+        click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        input = Get_Input();
+        if (input == click_area) {
             done = -1;
         }
         if (scene_frame > 90) {
@@ -610,11 +621,15 @@ void far Draw_Victory_Scene_Frame(void)
     scene_frame++;
 }
 
-void far FUN_6F208(int player)
+/*
+ * Shows the defeat scene of player, who has lost the game: their portrait spinning away over the LOSE
+ * animation; a click or 46 frames end it.
+ */
+void far Show_Defeat_Scene(int player)
 {
-    int b;
-    int a;
-    int h;
+    int input;
+    int click_area;
+    int music;
     register int done;
 
     Fade_Music_And_Stop_Sound();
@@ -632,8 +647,8 @@ void far FUN_6F208(int player)
     defeat_scaled_picture = Allocate_Next_Space_Block(screen_space, 0x190);
     Open_EMM_Animation("LOSE", 0);
     if (background_music == 1) {
-        h = Load_LBX_Entry_Into_Space("MUSIC", 0x6E, music_buf);
-        Play_Music_Or_Sound(h);
+        music = Load_LBX_Entry_Into_Space("MUSIC", 0x6E, music_buf);
+        Play_Music_Or_Sound(music);
     }
     Set_Redraw_Routine(Draw_Defeat_Scene_Frame, 4);
     done = 0;
@@ -642,9 +657,9 @@ void far FUN_6F208(int player)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        a = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
-        b = Get_Input();
-        if (b == a) {
+        click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1); /* no Esc here, unlike the other scenes */
+        input = Get_Input();
+        if (input == click_area) {
             done = -1;
         }
         if (scene_frame > 45) {
@@ -718,7 +733,7 @@ int far FUN_6F48A(int player, int winner)
     wizard_records[winner].fame += 5;
     wizard_records[player].mana = wizard_records[player].mana / 2;
     Add_Mana(winner, wizard_records[player].mana);
-    FUN_6E3DC(player, winner);
+    Show_Conquest_Scene(player, winner);
     for (i = 0; i < num_players; i++) {
         if (i != player && i != winner) {
             Change_Relations(-20, winner, i, 7, 0, 0);
@@ -736,21 +751,24 @@ int far FUN_6F48A(int player, int winner)
         r = FUN_CF300(message_buffer);
     } else if (player != 5) {
         Save_Back_Page_To_Page_2();
-        FUN_6F66A(player);
+        Show_Spell_Of_Return_Scene(player);
         FUN_A3D26(winner, player);
     }
     return r;
 }
 
-/* Displays the Spell of Return casting animation until a key press or 40 frames pass. */
-void far FUN_6F66A(int player)
+/*
+ * Shows player, a banished computer wizard, beginning to cast the Spell of Return in a box over the
+ * saved screen; a click, Esc or 41 frames end it.
+ */
+void far Show_Spell_Of_Return_Scene(int player)
 {
-    int b;
-    int a;
-    char buf[4];
+    int input;
+    int click_area;
+    char space[4]; /* unused */
     register int done;
 
-    strcpy(buf, " ");
+    strcpy(space, " ");
     text_buf = Near_Allocate_First(100);
     strcpy(text_buf, wizard_records[player].name);
     strcat(text_buf, " begins casting the Spell Of Return.");
@@ -764,10 +782,14 @@ void far FUN_6F66A(int player)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        a = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-        b = Get_Input();
-        if (b == a) done = -1;
-        if (scene_frame > 40) done = -1;
+        click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        input = Get_Input();
+        if (input == click_area) {
+            done = -1;
+        }
+        if (scene_frame > 40) {
+            done = -1;
+        }
         if (done == 0) {
             Draw_Spell_Of_Return_Frame();
             Show_Back_Page();

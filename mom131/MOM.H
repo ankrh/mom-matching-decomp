@@ -53,7 +53,7 @@ int far Surveyor_City_At(int, int, int);
 void far Set_Surveyor_Title_Font(void);
 void far Set_Surveyor_Detail_Font(void);
 void far FUN_6E000(int, int, int);
-int far FUN_6E3DC(int, int);
+int far Show_Conquest_Scene(int, int);
 void far Draw_Conquest_Scene_Frame(void);
 void far Draw_Conqueror_Approaching(void);
 int far Start_Conquest_Effect(void);
@@ -61,12 +61,12 @@ int far Draw_Conquest_Effect(int);
 int far Draw_Conquest_Animation(void);
 void far Draw_Conqueror_Arrived(void);
 int far All_Opponents_Defeated(void);
-void far FUN_6EE2F(int);
+void far Show_Victory_Scene(int);
 void far Draw_Victory_Scene_Frame(void);
-void far FUN_6F208(int);
+void far Show_Defeat_Scene(int);
 void far Draw_Defeat_Scene_Frame(void);
 int far FUN_6F48A(int, int);
-void far FUN_6F66A(int);
+void far Show_Spell_Of_Return_Scene(int);
 void far Draw_Spell_Of_Return_Frame(void);
 /* Zero bytes that tools/matching/layout_dos.py gives a placeholder, so that it is as long as its
    routine and every routine compiles at its address. */

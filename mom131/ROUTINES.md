@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1971 of 2221 routines are named, 2186 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1975 of 2221 routines are named, 2189 described.
 
 ## Files
 
@@ -85,7 +85,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
 - [`S6C580.C`](#s6c580c): 10 routines, 8 named
 - [`S6D960.C`](#s6d960c): 8 routines, 8 named
-- [`S6E000.C`](#s6e000c): 16 routines, 10 named
+- [`S6E000.C`](#s6e000c): 16 routines, 14 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 11 named
 - [`S710D0.C`](#s710d0c): 6 routines, 5 named
 - [`S72D60.C`](#s72d60c): 6 routines, 3 named
@@ -192,7 +192,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Fade_Out_4_Steps(void)`  
   WIZARDS.EXE 0x6E38, MAGIC.EXE 0x35CB9, ITEMMAKE.EXE 0x8DEE; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_63790`](#fun_63790), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B8F98`](#fun_b8f98), [`FUN_B9123`](#fun_b9123) and 5 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_63790`](#fun_63790), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B8F98`](#fun_b8f98), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516) and 5 more.
 - <a id="fade_in_4_steps"></a>**`Fade_In_4_Steps`**: Fades the whole screen in from black in four steps (75%, 50%, 25%, 0% faded), one tick each; it starts at 75%, as if the screen were already black.  
   `void far Fade_In_4_Steps(void)`  
   WIZARDS.EXE 0x6E70, MAGIC.EXE 0x35CF1, ITEMMAKE.EXE 0x8E26; also in `M303A0.C`, `I060B0.C`  
@@ -1446,7 +1446,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Load_Palette(int palette, int first, int last)`  
   WIZARDS.EXE 0xF19E, MAGIC.EXE 0xE67A, ITEMMAKE.EXE 0x144C8  
   Calls [`Flag_Palette_Range`](#flag_palette_range), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Set_Font`](#set_font).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516) and 2 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`main`](#main), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene) and 2 more.
 - <a id="build_shade_remap_table"></a>**`Build_Shade_Remap_Table`**: Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens with: each colour maps to the palette entry nearest that colour shaded 50% toward black.  
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
@@ -1456,7 +1456,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Build_Remap_Tables(void)`  
   WIZARDS.EXE 0xF29D, MAGIC.EXE 0xE779, ITEMMAKE.EXE 0x145C7  
   Calls [`Build_Remap_Table`](#build_remap_table), [`Far_Peek_Byte`](#far_peek_byte).  
-  Called by [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_EBF00`](#fun_ebf00), [`main`](#main).
+  Called by [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_EBF00`](#fun_ebf00), [`main`](#main), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Victory_Scene`](#show_victory_scene).
 - <a id="build_remap_table_range"></a>**`Build_Remap_Table_Range`**: Builds colour-remap tables first..last (either order) as Build_Remap_Tables does.  
   `void far Build_Remap_Table_Range(int first, int last)`  
   WIZARDS.EXE 0xF31B, MAGIC.EXE 0xE7F7, ITEMMAKE.EXE 0x14645  
@@ -1471,7 +1471,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Unflag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3DE, MAGIC.EXE 0xE8BA, ITEMMAKE.EXE 0x14708  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen) and 3 more.
+  Called by [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene) and 3 more.
 - <a id="blacken_palette_range"></a>**`Blacken_Palette_Range`**: Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC.  
   `void far Blacken_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF400, MAGIC.EXE 0xE8DC, ITEMMAKE.EXE 0x1472A
@@ -1490,7 +1490,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
 - <a id="reset_color_cycle"></a>**`Reset_Color_Cycle`**: Restarts colour cycling: the next Cycle_Palette_Color starts from the first colour of its gradient.  
   `void far Reset_Color_Cycle(void)`  
   WIZARDS.EXE 0xF4C8, MAGIC.EXE 0xE9A4, ITEMMAKE.EXE 0x147F2  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_83F12`](#fun_83f12), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_B0748`](#fun_b0748) and 2 more.
+  Called by [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_83F12`](#fun_83f12), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_B0748`](#fun_b0748), [`Load_Combat_Additional_Power`](#load_combat_additional_power), [`Load_Overland_Additional_Power`](#load_overland_additional_power), [`Show_Conquest_Scene`](#show_conquest_scene) and 2 more.
 - <a id="cycle_palette_color"></a>**`Cycle_Palette_Color`**: Sets DAC entry dac_entry, through the BIOS rather than the shadow palette, to the next colour of the gradient (r1, g1, b1)..(r2, g2, b2) (0-63 each), cycling back and forth step units per call.  
   `void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int g2, int b2, int step)`  
   WIZARDS.EXE 0xF4D3, MAGIC.EXE 0xE9AF, ITEMMAKE.EXE 0x147FD  
@@ -1514,7 +1514,7 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
 - <a id="apply_palette"></a>**`Apply_Palette`**: Loads the shadow palette (palette_seg) into the DAC: writes each entry whose flag is set, at most PAL_RETRACE_ENTRIES of them after each start of a vertical retrace so that the change does not show as snow, then clears all 256 flags.  
   `void far Apply_Palette(void)`  
   WIZARDS.EXE 0xF818, MAGIC.EXE 0xECF4, ITEMMAKE.EXE 0x14B42  
-  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc) and 28 more.
+  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0) and 28 more.
 - <a id="apply_faded_palette"></a>**`Apply_Faded_Palette`**: Fades the DAC toward black: writes each flagged entry of the shadow palette (palette_seg) as its colour times (100 - percent) / 100, 128 entries per vertical retrace, and clears all the flags.  
   `void far Apply_Faded_Palette(int percent)`  
   WIZARDS.EXE 0xF878, MAGIC.EXE 0xED54, ITEMMAKE.EXE 0x14BA2  
@@ -1650,7 +1650,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="near_set_bit"></a>**`Near_Set_Bit`**: Sets bit number bit of the near bit array bits (bit bit & 7 of byte bit >> 3).  
   `void far Near_Set_Bit(unsigned bit, char *bits)`  
   WIZARDS.EXE 0x10468, MAGIC.EXE 0xF944, ITEMMAKE.EXE 0x15792  
-  Called by [`FUN_6E3DC`](#fun_6e3dc), [`FUN_7CDC0`](#fun_7cdc0).
+  Called by [`FUN_7CDC0`](#fun_7cdc0), [`Show_Conquest_Scene`](#show_conquest_scene).
 - <a id="near_toggle_bit"></a>**`Near_Toggle_Bit`**: Toggles bit number bit of the near bit array bits (bit bit & 7 of byte bit >> 3).  
   `void far Near_Toggle_Bit(unsigned bit, unsigned char *bits)`  
   WIZARDS.EXE 0x10492, MAGIC.EXE 0xF96E, ITEMMAKE.EXE 0x157BC
@@ -1897,7 +1897,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_2"></a>**`Save_Back_Page_To_Page_2`**: Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_2(void)`  
   WIZARDS.EXE 0x1291A, MAGIC.EXE 0x10E5C, ITEMMAKE.EXE 0x17442  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3D460`](#fun_3d460), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_5B593`](#fun_5b593), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f) and 44 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3D460`](#fun_3d460), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_5B593`](#fun_5b593), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a), [`FUN_78920`](#fun_78920) and 44 more.
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
@@ -1905,7 +1905,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_3"></a>**`Save_Back_Page_To_Page_3`**: Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_3(void)`  
   WIZARDS.EXE 0x129A0, MAGIC.EXE 0x10EE2, ITEMMAKE.EXE 0x174C8  
-  Called by [`Draw_Cartographer_Map`](#draw_cartographer_map), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`Open_City_Spell_View`](#open_city_spell_view), [`Show_Item_Popup`](#show_item_popup).
+  Called by [`Draw_Cartographer_Map`](#draw_cartographer_map), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`Open_City_Spell_View`](#open_city_spell_view), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Item_Popup`](#show_item_popup), [`Show_Victory_Scene`](#show_victory_scene).
 - <a id="restore_back_page_from_page_3"></a>**`Restore_Back_Page_From_Page_3`**: Restores the back page from page 3 (AC00h), where Save_Back_Page_To_Page_3 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_3(void)`  
   WIZARDS.EXE 0x129E3, MAGIC.EXE 0x10F25, ITEMMAKE.EXE 0x1750B  
@@ -2120,7 +2120,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Open_EMM_Animation(char *lbx_name, int entry)`  
   WIZARDS.EXE 0x15BC0, MAGIC.EXE 0x14102, ITEMMAKE.EXE 0x1A6E8  
   Calls [`EMM_Read`](#emm_read), [`Far_Poke_Word`](#far_poke_word), [`Load_EMM_Animation_Data`](#load_emm_animation_data).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`Play_Intro_Animation`](#play_intro_animation).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`Play_Intro_Animation`](#play_intro_animation), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Victory_Scene`](#show_victory_scene).
 - <a id="draw_emm_animation"></a>**`Draw_EMM_Animation`**: draws the next frame of the animation Open_EMM_Animation opened at (0, 0), loading its palette first if it carries one, and moves the animation on a frame.  
   `void far Draw_EMM_Animation(void)`  
   WIZARDS.EXE 0x15C35, MAGIC.EXE 0x14177, ITEMMAKE.EXE 0x1A75D  
@@ -2886,7 +2886,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Controls_And_Flip(void)`  
   WIZARDS.EXE 0x225C1, MAGIC.EXE 0x20B03, ITEMMAKE.EXE 0x27017; also in `I1DB90.C`  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Controls`](#draw_controls), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0) and 25 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_9545B`](#fun_9545b), [`FUN_9FE90`](#fun_9fe90), [`FUN_B8F98`](#fun_b8f98) and 25 more.
 
 ## S22610.ASM
 
@@ -3264,7 +3264,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Fade_Music_And_Stop_Sound(void)`  
   WIZARDS.EXE 0x24A57, MAGIC.EXE 0x22F99, ITEMMAKE.EXE 0x294AD  
   Calls [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Set_Relative_Volume`](#ail_set_relative_volume), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback).  
-  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7CDC0`](#fun_7cdc0) and 14 more.
+  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_A6061`](#fun_a6061), [`FUN_B16E5`](#fun_b16e5) and 14 more.
 - <a id="get_music_status"></a>**`Get_Music_Status`**: Returns the music's AIL sequence status (0 stopped, 1 playing, 2 done); 2 when the sound is not started or plays no music.  
   `int far Get_Music_Status(void)`  
   WIZARDS.EXE 0x24ABB, MAGIC.EXE 0x22FFD, ITEMMAKE.EXE 0x29511  
@@ -3752,7 +3752,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="append_possessive"></a>**`Append_Possessive`**: Makes a name possessive: appends "'" after a final s, else "'s".  
   `void far Append_Possessive(char *name)`  
   WIZARDS.EXE 0x40624  
-  Called by [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_6E3DC`](#fun_6e3dc).
+  Called by [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Show_Conquest_Scene`](#show_conquest_scene).
 - <a id="run_resource_breakdown"></a>**`Run_Resource_Breakdown`**: Shows the window that breaks down the city's food, production, building maintenance, gold, power or research (page, a city_resource_controls index) until the player clicks anywhere.  
   `void far Run_Resource_Breakdown(int page)`  
   WIZARDS.EXE 0x4065A  
@@ -3918,7 +3918,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Play_Background_Music(void)`  
   WIZARDS.EXE 0x45064  
   Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`Check_Background_Music`](#check_background_music), [`FUN_06CCF`](#fun_06ccf), [`FUN_06EA7`](#fun_06ea7), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f) and 14 more.
+  Called by [`Check_Background_Music`](#check_background_music), [`FUN_06CCF`](#fun_06ccf), [`FUN_06EA7`](#fun_06ea7), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920) and 14 more.
 - <a id="select_group_of_unit"></a>**`Select_Group_Of_Unit`**: Selects the human player's group on the unit's square, brings it into the map view and starts it blinking.  
   `void far Select_Group_Of_Unit(int unit)`  
   WIZARDS.EXE 0x450AA  
@@ -5670,10 +5670,10 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6e000"></a>**`FUN_6E000`**: (no description yet)  
   `void far FUN_6E000(int loser, int winner, int city)`  
   WIZARDS.EXE 0x6E000  
-  Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana), [`All_Opponents_Defeated`](#all_opponents_defeated), [`Change_Relations`](#change_relations), [`FUN_07241`](#fun_07241), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_6F48A`](#fun_6f48a), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_A3D26`](#fun_a3d26), [`List_City_Garrison`](#list_city_garrison) and 2 more.  
+  Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana), [`All_Opponents_Defeated`](#all_opponents_defeated), [`Change_Relations`](#change_relations), [`FUN_07241`](#fun_07241), [`FUN_6F48A`](#fun_6f48a), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_A3D26`](#fun_a3d26), [`List_City_Garrison`](#list_city_garrison), [`Remove_Unit`](#remove_unit), [`Run_Game_Program`](#run_game_program), [`Show_Conquest_Scene`](#show_conquest_scene) and 2 more.  
   Called by [`FUN_3E4F9`](#fun_3e4f9).
-- <a id="fun_6e3dc"></a>**`FUN_6E3DC`**: (no description yet)  
-  `int far FUN_6E3DC(int winner, int loser)`  
+- <a id="show_conquest_scene"></a>**`Show_Conquest_Scene`**: Shows the conquest scene of conqueror (5: raiders) taking defeated's fortress: "X banishes Y" if defeated holds more than one city, else "X defeats Y"; a click, Esc or 31 frames end it.  
+  `int far Show_Conquest_Scene(int defeated, int conqueror)`  
   WIZARDS.EXE 0x6E3DC  
   Calls [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Append_Possessive`](#append_possessive), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Conquest_Scene_Frame`](#draw_conquest_scene_frame), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps) and 23 more.  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a).
@@ -5681,7 +5681,7 @@ The human player's sight on the overland map: which squares of each plane its un
   `void far Draw_Conquest_Scene_Frame(void)`  
   WIZARDS.EXE 0x6E80F  
   Calls [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Animation`](#draw_conquest_animation), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Outline_Heavy`](#set_font_style_outline_heavy), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 1 more.  
-  Called by [`FUN_6E3DC`](#fun_6e3dc).
+  Called by [`Show_Conquest_Scene`](#show_conquest_scene).
 - <a id="draw_conqueror_approaching"></a>**`Draw_Conqueror_Approaching`**: Conquest scene frames 1 to 6: draws the defeated wizard's lab, then the conqueror (none for raiders) and the pictures behind and in front of them, all sliding in toward where they stop.  
   `void far Draw_Conqueror_Approaching(void)`  
   WIZARDS.EXE 0x6E90E  
@@ -5711,8 +5711,8 @@ The human player's sight on the overland map: which squares of each plane its un
   `int far All_Opponents_Defeated(void)`  
   WIZARDS.EXE 0x6EDAF  
   Called by [`FUN_6E000`](#fun_6e000).
-- <a id="fun_6ee2f"></a>**`FUN_6EE2F`**: (no description yet)  
-  `void far FUN_6EE2F(int player)`  
+- <a id="show_victory_scene"></a>**`Show_Victory_Scene`**: Shows the victory scene of player, who has won the game: their portrait over the WIN background with the victory speech; a click, Esc or 91 frames end it.  
+  `void far Show_Victory_Scene(int player)`  
   WIZARDS.EXE 0x6EE2F  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Draw_Victory_Scene_Frame`](#draw_victory_scene_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range) and 22 more.  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_B94AC`](#fun_b94ac).
@@ -5720,9 +5720,9 @@ The human player's sight on the overland map: which squares of each plane its un
   `void far Draw_Victory_Scene_Frame(void)`  
   WIZARDS.EXE 0x6F0F9  
   Calls [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Get_Picture_Frame`](#get_picture_frame), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Outline_Heavy`](#set_font_style_outline_heavy), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_6EE2F`](#fun_6ee2f).
-- <a id="fun_6f208"></a>**`FUN_6F208`**: (no description yet)  
-  `void far FUN_6F208(int player)`  
+  Called by [`Show_Victory_Scene`](#show_victory_scene).
+- <a id="show_defeat_scene"></a>**`Show_Defeat_Scene`**: Shows the defeat scene of player, who has lost the game: their portrait spinning away over the LOSE animation; a click or 46 frames end it.  
+  `void far Show_Defeat_Scene(int player)`  
   WIZARDS.EXE 0x6F208  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`Get_Input`](#get_input) and 16 more.  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_B8F98`](#fun_b8f98).
@@ -5730,14 +5730,14 @@ The human player's sight on the overland map: which squares of each plane its un
   `void far Draw_Defeat_Scene_Frame(void)`  
   WIZARDS.EXE 0x6F3F4  
   Calls [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_Rotated_Bitmap`](#draw_rotated_bitmap), [`Scale_Bitmap`](#scale_bitmap), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_6F208`](#fun_6f208).
+  Called by [`Show_Defeat_Scene`](#show_defeat_scene).
 - <a id="fun_6f48a"></a>**`FUN_6F48A`**: (no description yet)  
   `int far FUN_6F48A(int player, int winner)`  
   WIZARDS.EXE 0x6F48A  
-  Calls [`Add_Mana`](#add_mana), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6F66A`](#fun_6f66a), [`FUN_A3D26`](#fun_a3d26), [`FUN_B16B3`](#fun_b16b3), [`FUN_CF300`](#fun_cf300), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Reset_Screen_Space`](#reset_screen_space) and 1 more.  
+  Calls [`Add_Mana`](#add_mana), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_A3D26`](#fun_a3d26), [`FUN_B16B3`](#fun_b16b3), [`FUN_CF300`](#fun_cf300), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Show_Conquest_Scene`](#show_conquest_scene) and 1 more.  
   Called by [`FUN_6E000`](#fun_6e000).
-- <a id="fun_6f66a"></a>**`FUN_6F66A`**: Displays the Spell of Return casting animation until a key press or 40 frames pass.  
-  `void far FUN_6F66A(int player)`  
+- <a id="show_spell_of_return_scene"></a>**`Show_Spell_Of_Return_Scene`**: Shows player, a banished computer wizard, beginning to cast the Spell of Return in a box over the saved screen; a click, Esc or 41 frames end it.  
+  `void far Show_Spell_Of_Return_Scene(int player)`  
   WIZARDS.EXE 0x6F66A  
   Calls [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Time`](#mark_time), [`Near_Allocate_First`](#near_allocate_first), [`Reset_Window`](#reset_window), [`Set_Input_Delay`](#set_input_delay), [`Set_Redraw_Routine`](#set_redraw_routine) and 2 more.  
   Called by [`FUN_6F48A`](#fun_6f48a).
@@ -5745,7 +5745,7 @@ The human player's sight on the overland map: which squares of each plane its un
   `void far Draw_Spell_Of_Return_Frame(void)`  
   WIZARDS.EXE 0x6F78B  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_6F66A`](#fun_6f66a).
+  Called by [`Show_Spell_Of_Return_Scene`](#show_spell_of_return_scene).
 
 ## S6FA80.C
 
@@ -8223,7 +8223,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b8f98"></a>**`FUN_B8F98`**: Plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.  
   `void far FUN_B8F98(void)`  
   WIZARDS.EXE 0xB8F98  
-  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_6F208`](#fun_6f208), [`FUN_7CDC0`](#fun_7cdc0), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_World_Data_Space`](#load_world_data_space) and 9 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_7CDC0`](#fun_7cdc0), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_World_Data_Space`](#load_world_data_space), [`Mark_Time`](#mark_time) and 9 more.  
   Called by [`FUN_B94AC`](#fun_b94ac).
 - <a id="draw_mastery_started_frame"></a>**`Draw_Mastery_Started_Frame`**: Draws a frame of the screen announcing that a wizard has started casting the Spell of Mastery: the "spellscr" animation one frame on, under message_buffer and "Spell of Mastery"; counts the frames in combat_x.  
   `void far Draw_Mastery_Started_Frame(void)`  
@@ -8248,7 +8248,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b94ac"></a>**`FUN_B94AC`**: Plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.  
   `void far FUN_B94AC(int p1)`  
   WIZARDS.EXE 0xB94AC  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_7CDC0`](#fun_7cdc0) and 19 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8F98`](#fun_b8f98) and 19 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="load_raise_undead_pictures"></a>**`Load_Raise_Undead_Pictures`**: Loads the pictures of the screen of units raised from the dead after combat: the grave and the "Monster" picture of unit_type (Zombies, or the units' creator; 10 for none has its own picture).  
   `void far Load_Raise_Undead_Pictures(register int unit_type)`  
@@ -9375,12 +9375,12 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far Load_World_Data_Space(void)`  
   WIZARDS.EXE 0xDBAA0  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Read_File`](#dos_read_file).  
-  Called by [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac).
+  Called by [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac), [`Show_Victory_Scene`](#show_victory_scene).
 - <a id="save_world_data_space"></a>**`Save_World_Data_Space`**: Saves the world data space (cities, map squares) to COMBAT.TMP, so that diplomacy, combat or the victory scene can load pictures there; Load_World_Data_Space loads it back.  
   `void far Save_World_Data_Space(void)`  
   WIZARDS.EXE 0xDBB1E  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Write_File`](#dos_write_file).  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_B94AC`](#fun_b94ac), [`Load_Diplomacy_Screen`](#load_diplomacy_screen).
+  Called by [`FUN_6B110`](#fun_6b110), [`FUN_B94AC`](#fun_b94ac), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Show_Victory_Scene`](#show_victory_scene).
 
 ## SDBC80.C
 
