@@ -110,7 +110,7 @@ void far Set_Hero_Level_Up_Help(void)
     Set_Help_Regions(help_regions, 8);
 }
 
-/* Registers the group list's help: no hlpentry record is loaded, as FUN_5EF82 fills help_regions
+/* Registers the group list's help: no hlpentry record is loaded, as Draw_Group_List fills help_regions
    as it draws (5 statistics per unit row, then the window; the rest of the 50 stay unused). */
 void far Set_Group_List_Help(void)
 {

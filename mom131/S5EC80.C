@@ -51,10 +51,10 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     group_list_bottom = group_list_top + group_list_bottom;
     saved = Allocate_First_Space_Block(screen_space, 1);
     Set_Draw_To_Back_Page();
-    FUN_5EF82();
+    Draw_Group_List();
     Zoom_Window(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5, p3, p4, p3 + 19, p4 + 16, 1);
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_5EF82, 1);
+    Set_Redraw_Routine(Draw_Group_List, 1);
     Set_Input_Delay(1);
     Clear_Help_Regions();
     Set_Group_List_Help();
@@ -75,7 +75,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
         }
         if (!done && !flag) {
             Restore_Back_Page_From_Page_2();
-            FUN_5EF82();
+            Draw_Group_List();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
@@ -90,23 +90,25 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     return result;
 }
 
-/* Draws a unit list and its statistics, and sets up their help regions. */
-void far FUN_5EF82(void)
+/* Draws the group list window: the owner's title in its banner colour, then per unit its picture,
+   name and statistics with their icons, filling help_regions for each statistic and the window. */
+void far Draw_Group_List(void)
 {
-    int a, x, y, kind;
-    char colors[6];
-    int image, px, py, values[5], saved;
-    register int i, j;
+    int index;   /* the unit's hero slot, then a statistic's icon */
+    int row_x, row_y, unit_type;
+    char font_colors[6];
+    int icon_picture, stat_x, stat_y, stats[5], saved_unit_type;
+    register int i, stat;
 
-    if (group_list_owner == 5)
+    if (group_list_owner == 5)   /* the neutral player, whose record follows wizard_records */
         wizard_records[group_list_owner].banner = 5;
-    colors[0] = banner_colors[6][wizard_records[group_list_owner].banner];
-    colors[1] = banner_colors[6][wizard_records[group_list_owner].banner];
-    colors[2] = banner_colors[6][wizard_records[group_list_owner].banner];
-    colors[3] = banner_colors[6][wizard_records[group_list_owner].banner];
-    colors[4] = banner_colors[6][wizard_records[group_list_owner].banner];
-    colors[5] = banner_colors[6][wizard_records[group_list_owner].banner];
-    Set_Font_Colors(4, colors);
+    font_colors[0] = banner_colors[6][wizard_records[group_list_owner].banner];
+    font_colors[1] = banner_colors[6][wizard_records[group_list_owner].banner];
+    font_colors[2] = banner_colors[6][wizard_records[group_list_owner].banner];
+    font_colors[3] = banner_colors[6][wizard_records[group_list_owner].banner];
+    font_colors[4] = banner_colors[6][wizard_records[group_list_owner].banner];
+    font_colors[5] = banner_colors[6][wizard_records[group_list_owner].banner];
+    Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
     Set_Text_Shadow_Color(0);
     for (i = 0; i < 50; i++)
@@ -129,83 +131,83 @@ void far FUN_5EF82(void)
     Set_Font_Style_Outline(4, 15, 0, 0);
     Set_Text_Shadow_Color(252);
     Draw_String_Centered(group_list_left + 118, group_list_top + 7, text_buf);
-    x = group_list_left + group_list_rows_left;
-    y = group_list_top + group_list_rows_top;
+    row_x = group_list_left + group_list_rows_left;
+    row_y = group_list_top + group_list_rows_top;
     for (i = 0; i < group_list_count; i++) {
-        kind = unit_list[group_list_units[i]].unit_type;
-        Draw_Unit_With_Banner(x, y, group_list_units[i],
+        unit_type = unit_list[group_list_units[i]].unit_type;
+        Draw_Unit_With_Banner(row_x, row_y, group_list_units[i],
                   unit_list[group_list_units[i]].owner == human_player ? 1 : 3);
-        a = unit_list[group_list_units[i]].hero_idx;
-        if (a != -1)
-            strcpy(text_buf, wizard_records[(int)unit_list[group_list_units[i]].owner].heroes[a].name);
+        index = unit_list[group_list_units[i]].hero_idx;
+        if (index != -1)
+            strcpy(text_buf, wizard_records[(int)unit_list[group_list_units[i]].owner].heroes[index].name);
         else
-            strcpy(text_buf, unit_types[kind].name);
-        colors[0] = 0xC5;
-        colors[1] = -1;
-        colors[2] = 0x50;
-        colors[3] = -1;
-        Set_Font_Colors(2, colors);
+            strcpy(text_buf, unit_types[unit_type].name);
+        font_colors[0] = 0xC5;
+        font_colors[1] = -1;
+        font_colors[2] = 0x50;
+        font_colors[3] = -1;
+        Set_Font_Colors(2, font_colors);
         Set_Font_Style_Outline(2, 15, 0, 0);
         Set_Text_Shadow_Color(251);
-        Draw_String(x + 24, y + 5, text_buf);
-        saved = unit_list[group_list_units[i]].unit_type;
+        Draw_String(row_x + 24, row_y + 5, text_buf);
+        saved_unit_type = unit_list[group_list_units[i]].unit_type;
         Load_Battle_Unit(group_list_units[i], battle_unit);
-        unit_list[group_list_units[i]].unit_type = saved;
-        colors[0] = 0xFA;
-        colors[1] = 0xFC;
-        Set_Font_Colors(1, colors);
+        unit_list[group_list_units[i]].unit_type = saved_unit_type;
+        font_colors[0] = 0xFA;
+        font_colors[1] = 0xFC;
+        Set_Font_Colors(1, font_colors);
         Set_Font(1, 15, 0, 0);
         Set_Text_Shadow_Color(252);
-        px = group_list_left + 140;
-        py = y + 7;
-        values[0] = battle_unit->melee;
+        stat_x = group_list_left + 140;
+        stat_y = row_y + 7;
+        stats[0] = battle_unit->melee;
         if (battle_unit->ranged_attack_type != -1 && (battle_unit->ranged_attack_type / 10 == 1 ||
             battle_unit->ranged_attack_type / 10 == 2 || battle_unit->ranged_attack_type / 10 == 3))
-            values[1] = battle_unit->range;
+            stats[1] = battle_unit->range;
         else
-            values[1] = 0;
-        values[2] = battle_unit->defense;
-        values[3] = battle_unit->hit_points;
-        values[4] = battle_unit->moves / 2;
-        for (j = 0; j < 5; j++) {
-            if (values[j] > 0) {
-                Draw_Number_Right(px, py, values[j]);
-                help_regions[i * 5 + j].x1 = px - 9;
-                help_regions[i * 5 + j].y1 = py - 2;
-                help_regions[i * 5 + j].x2 = px + 9;
-                help_regions[i * 5 + j].y2 = py + 5;
-                switch (j) {
+            stats[1] = 0;
+        stats[2] = battle_unit->defense;
+        stats[3] = battle_unit->hit_points;
+        stats[4] = battle_unit->moves / 2;
+        for (stat = 0; stat < 5; stat++) {
+            if (stats[stat] > 0) {
+                Draw_Number_Right(stat_x, stat_y, stats[stat]);
+                help_regions[i * 5 + stat].x1 = stat_x - 9;
+                help_regions[i * 5 + stat].y1 = stat_y - 2;
+                help_regions[i * 5 + stat].x2 = stat_x + 9;
+                help_regions[i * 5 + stat].y2 = stat_y + 5;
+                switch (stat) {
                 case 0:
-                    help_regions[i * 5 + j].help_entry = 383;
-                    Get_Melee_Icon(battle_unit->weapon_quality, &a);
-                    image = stat_icon_pictures[a];
+                    help_regions[i * 5 + stat].help_entry = 383;
+                    Get_Melee_Icon(battle_unit->weapon_quality, &index);
+                    icon_picture = stat_icon_pictures[index];
                     break;
                 case 1:
-                    help_regions[i * 5 + j].help_entry = 387;
-                    Get_Range_Icon(battle_unit->ranged_attack_type, &a);
-                    image = stat_icon_pictures[a];
+                    help_regions[i * 5 + stat].help_entry = 387;
+                    Get_Range_Icon(battle_unit->ranged_attack_type, &index);
+                    icon_picture = stat_icon_pictures[index];
                     break;
                 case 2:
-                    help_regions[i * 5 + j].help_entry = 393;
-                    image = stat_icon_pictures[9];
+                    help_regions[i * 5 + stat].help_entry = 393;
+                    icon_picture = stat_icon_pictures[9];
                     break;
                 case 3:
-                    help_regions[i * 5 + j].help_entry = 395;
-                    image = stat_icon_pictures[10];
+                    help_regions[i * 5 + stat].help_entry = 395;
+                    icon_picture = stat_icon_pictures[10];
                     break;
                 case 4:
-                    help_regions[i * 5 + j].help_entry = 382;
-                    Get_Movement_Icon((signed char)battle_unit->movement_flags, &a);
-                    image = stat_icon_pictures[a];
+                    help_regions[i * 5 + stat].help_entry = 382;
+                    Get_Movement_Icon((signed char)battle_unit->movement_flags, &index);
+                    icon_picture = stat_icon_pictures[index];
                     break;
                 }
-                Draw_Picture(px + 1, py - 2, image);
-                VGA_Draw_Line(px + 1, py - 1, px + 1, py + 5, 197);
-                VGA_Draw_Line(px + 1, py + 5, px + 9, py + 5, 246);
+                Draw_Picture(stat_x + 1, stat_y - 2, icon_picture);
+                VGA_Draw_Line(stat_x + 1, stat_y - 1, stat_x + 1, stat_y + 5, 197);
+                VGA_Draw_Line(stat_x + 1, stat_y + 5, stat_x + 9, stat_y + 5, 246);
             }
-            px += 20;
+            stat_x += 20;
         }
-        y += 19;
+        row_y += 19;
     }
     help_regions[group_list_count * 5].x1 = group_list_left;
     help_regions[group_list_count * 5].y1 = group_list_top;

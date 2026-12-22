@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1743 of 2221 routines are named, 2118 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1744 of 2221 routines are named, 2118 described.
 
 ## Files
 
@@ -71,7 +71,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S59350.C`](#s59350c): 11 routines, 4 named
 - [`S5B320.C`](#s5b320c): 9 routines, 7 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
-- [`S5EC80.C`](#s5ec80c): 3 routines, 1 named
+- [`S5EC80.C`](#s5ec80c): 3 routines, 2 named
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 1 named
 - [`S61010.C`](#s61010c): 4 routines, 3 named
 - [`S616D0.C`](#s616d0c): 7 routines, 5 named
@@ -866,7 +866,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Group_List`](#draw_group_list) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
@@ -950,7 +950,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_draw_line"></a>**`VGA_Draw_Line`**: Draws a line of colour [bp+0Eh] (low byte) from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both ends included, on the page that draw_page_seg points at.  
   `void far VGA_Draw_Line(int x1, int y1, int x2, int y2, int colour)`  
   WIZARDS.EXE 0xBB1E, MAGIC.EXE 0xAFFA, ITEMMAKE.EXE 0x10E48  
-  Called by [`Clip_And_Draw_Line`](#clip_and_draw_line), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_View`](#draw_city_view), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Double_Outline`](#draw_double_outline), [`Draw_Historian_Graph_Line`](#draw_historian_graph_line), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Minimap`](#draw_minimap), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Sized_Outline`](#draw_sized_outline), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message) and 5 more.
+  Called by [`Clip_And_Draw_Line`](#clip_and_draw_line), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_View`](#draw_city_view), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Double_Outline`](#draw_double_outline), [`Draw_Group_List`](#draw_group_list), [`Draw_Historian_Graph_Line`](#draw_historian_graph_line), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Minimap`](#draw_minimap), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Sized_Outline`](#draw_sized_outline) and 5 more.
 - <a id="vga_draw_pattern_line"></a>**`VGA_Draw_Pattern_Line`**: VGA_Draw_Line with a pattern: draws the line from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that draw_page_seg points at in the len [bp+10h] colours at DS:pattern [bp+0Eh], a colour a pixel, from colour phase [bp+12h] (below len) on, back to the first after the last.  
   `void far VGA_Draw_Pattern_Line(int x1, int y1, int x2, int y2, char *pattern, int len, int phase)`  
   WIZARDS.EXE 0xBC27, MAGIC.EXE 0xB103, ITEMMAKE.EXE 0x10F51  
@@ -1019,7 +1019,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Outline(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5D5, MAGIC.EXE 0xBAB1, ITEMMAKE.EXE 0x118FF  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`Draw_Unit_View`](#draw_unit_view), [`FUN_5A906`](#fun_5a906), [`FUN_5EF82`](#fun_5ef82), [`FUN_A6061`](#fun_a6061), [`FUN_B6F75`](#fun_b6f75) and 2 more.
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Group_List`](#draw_group_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`Draw_Unit_View`](#draw_unit_view), [`FUN_5A906`](#fun_5a906), [`FUN_A6061`](#fun_a6061), [`FUN_B6F75`](#fun_b6f75) and 2 more.
 - <a id="set_font_style_outline_heavy"></a>**`Set_Font_Style_Outline_Heavy`**: Set_Font_Style_Shadow_Down with style 5, the outline and a shadow two pixels down-right.  
   `void far Set_Font_Style_Outline_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC602, MAGIC.EXE 0xBADE, ITEMMAKE.EXE 0x1192C  
@@ -1118,7 +1118,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
   Calls [`Draw_String_Right`](#draw_string_right).  
-  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Mirror_Page`](#draw_mirror_page), [`Draw_Surveyor_Panel`](#draw_surveyor_panel) and 3 more.
+  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Group_List`](#draw_group_list), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Mirror_Page`](#draw_mirror_page) and 3 more.
 - <a id="draw_number_centered"></a>**`Draw_Number_Centered`**: the end x.  
   `int far Draw_Number_Centered(int x, int y, int value)`  
   WIZARDS.EXE 0xCA82, MAGIC.EXE 0xBF5E, ITEMMAKE.EXE 0x11DAC  
@@ -2009,7 +2009,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
   Calls [`Draw_Clipped_EMM_Frame`](#draw_clipped_emm_frame), [`Draw_Clipped_Frame`](#draw_clipped_frame), [`Draw_Clipped_Remap_Frame`](#draw_clipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_List_Box`](#draw_list_box) and 27 more.
+  Called by [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Group_List`](#draw_group_list), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel) and 27 more.
 - <a id="draw_picture_to_bitmap"></a>**`Draw_Picture_To_Bitmap`**: draws picture's next frame into bitmap instead of onto the screen, decoding the frames before it too when each only draws its changes, and moves the picture on a frame.  
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
@@ -4208,12 +4208,12 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="step_unit_glow"></a>**`Step_Unit_Glow`**: Advances the enchanted units' outline glow, glow_step, one frame every second call.  
   `void far Step_Unit_Glow(void)`  
   WIZARDS.EXE 0x49897  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Draw_City_Units`](#draw_city_units), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Draw_Group_Units`](#draw_group_units), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Unit_Figures`](#draw_unit_figures), [`FUN_5EF82`](#fun_5ef82).
+  Called by [`Army_List_Draw`](#army_list_draw), [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Draw_City_Units`](#draw_city_units), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Draw_Group_List`](#draw_group_list), [`Draw_Group_Units`](#draw_group_units), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Unit_Figures`](#draw_unit_figures).
 - <a id="draw_unit_with_banner"></a>**`Draw_Unit_With_Banner`**: Draws a unit at x, y: its owner's banner square, unless mode is 0, then Draw_Unit_Picture's picture. mode: 0 unselected and 1 selected in the group panel (1 also the human player's in a list or city), 2 on the map, 3 another wizard's in a list.  
   `void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x498CB  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_Picture`](#draw_unit_picture).  
-  Called by [`Draw_City_Units`](#draw_city_units), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Group_Units`](#draw_group_units), [`Draw_Map_Units`](#draw_map_units), [`FUN_5EF82`](#fun_5ef82), [`FUN_719EF`](#fun_719ef).
+  Called by [`Draw_City_Units`](#draw_city_units), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Group_List`](#draw_group_list), [`Draw_Group_Units`](#draw_group_units), [`Draw_Map_Units`](#draw_map_units), [`FUN_719EF`](#fun_719ef).
 - <a id="draw_unit_picture"></a>**`Draw_Unit_Picture`**: Draws a unit's picture at x, y in its owner's banner colors: invisible ones outlined, the human player's patrolling ones grey, with its spell glow; modes 0 and 1 (as Draw_Unit_With_Banner) add the human player's order letter: B build road, P purify, G go to (B if building a road), C casting.  
   `void far Draw_Unit_Picture(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x49959  
@@ -4764,7 +4764,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="get_movement_icon"></a>**`Get_Movement_Icon`**: Sets *icon to the stat_icon_pictures index of the Moves icon for a unit's movement_flags: 12 for flying (8), 13 for sailing (2) or swimming (4), else 11 for walking.  
   `void far Get_Movement_Icon(int movement_flags, register int *icon)`  
   WIZARDS.EXE 0x53E02  
-  Called by [`Draw_Unit_View`](#draw_unit_view), [`FUN_5EF82`](#fun_5ef82).
+  Called by [`Draw_Group_List`](#draw_group_list), [`Draw_Unit_View`](#draw_unit_view).
 - <a id="draw_unit_abilities"></a>**`Draw_Unit_Abilities`**: Draws the unit view's page of abilities from start, up to 8 in two columns of four (4 on a hero's first page): each one's frame, picture and name, a hero's item glowing, drawn in item_picture_buf.  
   `void far Draw_Unit_Abilities(int x, int y, struct Ability_List *list, int count, int start, unsigned item_picture_buf)`  
   WIZARDS.EXE 0x53E75  
@@ -4796,11 +4796,11 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="get_melee_icon"></a>**`Get_Melee_Icon`**: Sets *icon to the stat_icon_pictures index of the Melee icon for a unit's weapon_quality: 2 magic weapon 3, 3 mithril 2, 4 adamantium 4, else 0 (0 normal, 1 a hero's, fantastic or enchanted weapon).  
   `void far Get_Melee_Icon(int weapon_quality, register int *icon)`  
   WIZARDS.EXE 0x544B9  
-  Called by [`Draw_Unit_View`](#draw_unit_view), [`FUN_5EF82`](#fun_5ef82).
+  Called by [`Draw_Group_List`](#draw_group_list), [`Draw_Unit_View`](#draw_unit_view).
 - <a id="get_range_icon"></a>**`Get_Range_Icon`**: Sets *icon to the stat_icon_pictures index of the Range icon for a unit's ranged_attack_type: 1 a magical attack (30-38), 6 rocks (10, 11) or bullets (21, 22), else 5 (arrows, 20); also 8 Thrown (100) and 7 Fire Breath, Lightning Breath or Stoning Gaze (101-103), which no caller passes.  
   `void far Get_Range_Icon(int ranged_attack_type, int *icon)`  
   WIZARDS.EXE 0x544FB  
-  Called by [`Draw_Unit_View`](#draw_unit_view), [`FUN_5EF82`](#fun_5ef82).
+  Called by [`Draw_Group_List`](#draw_group_list), [`Draw_Unit_View`](#draw_unit_view).
 - <a id="fun_5458b"></a>**`FUN_5458B`**: Initializes unit information state and loads a portrait when the unit has one.  
   `void far FUN_5458B(int unit, int count)`  
   WIZARDS.EXE 0x5458B  
@@ -5061,10 +5061,10 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5ec80"></a>**`FUN_5EC80`**: Shows a list of units at the selected unit's location and returns the chosen unit.  
   `int far FUN_5EC80(int p1, int p2, int p3, int p4)`  
   WIZARDS.EXE 0x5EC80  
-  Calls [`Add_Group_List_Controls`](#add_group_list_controls), [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631), [`FUN_3A663`](#fun_3a663), [`FUN_5EF82`](#fun_5ef82) and 17 more.  
+  Calls [`Add_Group_List_Controls`](#add_group_list_controls), [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Group_List`](#draw_group_list), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631), [`FUN_3A663`](#fun_3a663) and 17 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_50200`](#fun_50200).
-- <a id="fun_5ef82"></a>**`FUN_5EF82`**: Draws a unit list and its statistics, and sets up their help regions.  
-  `void far FUN_5EF82(void)`  
+- <a id="draw_group_list"></a>**`Draw_Group_List`**: Draws the group list window: the owner's title in its banner colour, then per unit its picture, name and statistics with their icons, filling help_regions for each statistic and the window.  
+  `void far Draw_Group_List(void)`  
   WIZARDS.EXE 0x5EF82  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Get_Melee_Icon`](#get_melee_icon), [`Get_Movement_Icon`](#get_movement_icon), [`Get_Range_Icon`](#get_range_icon), [`Load_Battle_Unit`](#load_battle_unit), [`Redraw_Zoom_Beam`](#redraw_zoom_beam), [`Reset_Window`](#reset_window) and 9 more.  
   Called by [`FUN_5EC80`](#fun_5ec80).
@@ -6291,7 +6291,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7B504  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_78920`](#fun_78920).
-- <a id="set_group_list_help"></a>**`Set_Group_List_Help`**: Registers the group list's help: no hlpentry record is loaded, as FUN_5EF82 fills help_regions as it draws (5 statistics per unit row, then the window; the rest of the 50 stay unused).  
+- <a id="set_group_list_help"></a>**`Set_Group_List_Help`**: Registers the group list's help: no hlpentry record is loaded, as Draw_Group_List fills help_regions as it draws (5 statistics per unit row, then the window; the rest of the 50 stay unused).  
   `void far Set_Group_List_Help(void)`  
   WIZARDS.EXE 0x7B537  
   Calls [`Set_Help_Regions`](#set_help_regions).  
@@ -6840,7 +6840,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EAB9  
   Calls [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Far_Copy`](#far_copy), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
-  Called by [`FUN_5219F`](#fun_5219f), [`FUN_5EF82`](#fun_5ef82), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_78920`](#fun_78920), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061) and 7 more.
+  Called by [`Draw_Group_List`](#draw_group_list), [`FUN_5219F`](#fun_5219f), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_78920`](#fun_78920), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061) and 7 more.
 - <a id="calculate_battle_unit_stats"></a>**`Calculate_Battle_Unit_Stats`**: Calculates the battle unit's stats afresh from its unit type: Caster, level, Lucky, hero abilities and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points.  
   `void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EDFD  
@@ -9022,7 +9022,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Redraw_Zoom_Beam(void)`  
   WIZARDS.EXE 0xD1503, MAGIC.EXE 0x42993, ITEMMAKE.EXE 0xB53E; also in `M40790.C`  
   Calls [`Draw_Zoom_Beam`](#draw_zoom_beam), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Draw_Mirror_Page`](#draw_mirror_page), [`Draw_Unit_View_Screen`](#draw_unit_view_screen), [`FUN_5EF82`](#fun_5ef82).
+  Called by [`Draw_Group_List`](#draw_group_list), [`Draw_Mirror_Page`](#draw_mirror_page), [`Draw_Unit_View_Screen`](#draw_unit_view_screen).
 - <a id="draw_zoom_beam"></a>**`Draw_Zoom_Beam`**: Draws the Expanding Help beam joining the start rectangle to the end one, hatched every 2 pixels with speckled patterns of the colour pairs; a fixed random seed makes every redraw the same.  
   `void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int start_bottom,`  
   WIZARDS.EXE 0xD1558, MAGIC.EXE 0x429E8, ITEMMAKE.EXE 0xB593; also in `M40790.C`  
