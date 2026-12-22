@@ -617,15 +617,15 @@ int far Find_Road_Building_Path(int, int, int, int, int, signed char *, signed c
 /* M364B0.C: its routines (1 of 2), in the order of its stub's thunks */
 void far FUN_M364B0(void);
 void far Set_Lair_Starting_Guard_Counts(void);
-void far FUN_M367F4(int);
-void far FUN_M36BC5(void);
-void far FUN_M36D7F(void);
+void far Add_Land_Around_Island_Sites(int);
+void far Place_Towers(void);
+void far Place_Fortresses_And_Capitals(void);
 void far Clear_Landmasses(int);
-void far FUN_M3793E(int);
-void far FUN_M37BEB(int plane);
-void far FUN_M38026(int);
-void far FUN_M382B9(int);
-void far FUN_M38575(void);
+void far Balance_Node_Realms(int);
+void far Add_Tundra_Desert_And_Swamp(int);
+void far Set_Terrain_By_Land_Height(int);
+void far Raise_Land(int);
+void far Place_Nodes(void);
 void far Place_Node_Aura(int, signed char far *, signed char far *, int, int);
 int far Node_Aura_Overlaps(int);
 void far Choose_Node_Realm(int, signed char far *, signed char far *, int, signed char far *);

@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (29)
+## Bugs (34)
 
 - [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (a road), not City Walls (35), so new City Walls never dissolve in
 - [`AI_Balance_Gold_And_Mana`](ROUTINES.md#ai_balance_gold_and_mana) in `SCAAF0.C`: sets mana to the gold instead of adding it, so the mana it had is lost
@@ -29,14 +29,20 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: threatened is still 1 when a threatened landmass forced this rebuild, and then no square is looked at: the wizard is left with no new landmass to settle.
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: center_x, center_y are not set yet (they hold whatever the stack held), so the landmass chosen is nearest no square in particular.
 - [`AI_Set_Mode`](ROUTINES.md#ai_set_mode) in `SF2EF0.C`: the second test compares the wizard's spell count with itself and is never true; it likely meant the human's (as the skill test below), so falling behind the human in spells known never makes a computer wizard turn to research (mode 1)
+- [`Place_Towers`](ROUTINES.md#place_towers) in `M364B0.C`: tries is never set to 0, so it starts at whatever the stack holds: from more than 500 the towers may stand closer than 10 squares at once, and from a large negative number the distance never shrinks.
+- [`Place_Fortresses_And_Capitals`](ROUTINES.md#place_fortresses_and_capitals) in `M364B0.C`: a High Elf capital is meant only in Forest, but x, y and plane are the last fortress's square, not this player's, and the goto re-enters the fortress loop with wizard at 6: it places a seventh fortress past the six, then founds every capital anew with new rolls, so High Elf capitals still stand outside Forest.
+- [`Balance_Node_Realms`](ROUTINES.md#balance_node_realms) in `M364B0.C`: excess, the Sorcery nodes too many, is never counted down as nodes are turned, so a single one too many raises the Chaos and Nature nodes to 6 (or 3) each.
+- [`Add_Tundra_Desert_And_Swamp`](ROUTINES.md#add_tundra_desert_and_swamp) in `M364B0.C`: the rows wrap like the columns, though the map does not wrap north and south: a walk that leaves it at the bottom goes on at the top, laying Desert among the Tundra there (and the other way round).
+- [`Place_Nodes`](ROUTINES.md#place_nodes) in `M364B0.C`: the land test reads Arcanus's square, not Myrror's, so Myrror's nodes are kept off Arcanus's oceans instead of their own and may stand in Myrror's sea.
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: starting from Nature's books, the search finds no other realm when Nature is the primary realm, so such a wizard's secondary realm is Nature as well
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: every case but Nature's tests the Nature spell in the summon's place (Basilisk, for Life Path Finding) instead of the summon: it is not made learnable when the wizard may learn or knows that Nature spell, and a known summon can become merely learnable again
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (4)
+## Latent bugs (5)
 
 - [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which FUN_D89F0 never sets, would set it off.
 - [`Set_Combat_Map_Tiles`](ROUTINES.md#set_combat_map_tiles) in `SD89F0.C`: a river square with river on one side only, such as the first one Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.
 - [`AI_Pick_Enemy_Flat_Land_Square`](ROUTINES.md#ai_pick_enemy_flat_land_square) in `SDC440.C`: plane, not best_plane, as in AI_Pick_Enemy_Land_Square; a caller would get the plane of the last city tried, not of the square found.
 - [`AI_Send_Settlers`](ROUTINES.md#ai_send_settlers) in `SE51D0.C`: every group holds at least the unit that made it, so this test is never true and the settlers are never held back for it
+- [`Add_Tundra_Desert_And_Swamp`](ROUTINES.md#add_tundra_desert_and_swamp) in `M364B0.C`: y is 11-30, so this test of rows 35-45 (the map ends at row 39) is never true; it would act only if y could reach row 35.

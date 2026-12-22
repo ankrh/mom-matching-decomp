@@ -11,9 +11,7 @@
  * Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display.
  * Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start.
  * Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1.
- * FUN_M37BEB(plane): on square_terrain map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the scatter_direction_dx/scatter_direction_dy offset tables.
  * Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura.
- * FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
  * Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it.
  * Pick_City_Name selects a random city name, retrying names already in use.
  */
@@ -48,31 +46,31 @@ void far FUN_M364B0(void)
     Draw_Building_Worlds_Progress(10);
     Clear_Landmasses(1);
     Draw_Building_Worlds_Progress(15);
-    FUN_M382B9(0);
+    Raise_Land(0);
     Draw_Building_Worlds_Progress(20);
-    FUN_M382B9(1);
+    Raise_Land(1);
     Draw_Building_Worlds_Progress(25);
-    FUN_M38026(0);
+    Set_Terrain_By_Land_Height(0);
     Draw_Building_Worlds_Progress(30);
-    FUN_M38026(1);
+    Set_Terrain_By_Land_Height(1);
     Draw_Building_Worlds_Progress(35);
-    FUN_M37BEB(0);
+    Add_Tundra_Desert_And_Swamp(0);
     Draw_Building_Worlds_Progress(40);
-    FUN_M37BEB(1);
+    Add_Tundra_Desert_And_Swamp(1);
     Draw_Building_Worlds_Progress(45);
-    FUN_M38575();
+    Place_Nodes();
     Draw_Building_Worlds_Progress(50);
-    FUN_M3793E(0);
-    FUN_M3793E(1);
+    Balance_Node_Realms(0);
+    Balance_Node_Realms(1);
     Draw_Building_Worlds_Progress(55);
-    FUN_M36BC5();
+    Place_Towers();
     Draw_Building_Worlds_Progress(60);
-    FUN_M367F4(0);
-    FUN_M367F4(1);
+    Add_Land_Around_Island_Sites(0);
+    Add_Land_Around_Island_Sites(1);
     Generate_Lairs();
     Draw_Building_Worlds_Progress(65);
     unit_count = 0;
-    FUN_M36D7F();
+    Place_Fortresses_And_Capitals();
     Draw_Building_Worlds_Progress(70);
     Place_Neutral_Cities(0);
     Place_Neutral_Cities(1);
@@ -125,74 +123,82 @@ void far Set_Lair_Starting_Guard_Counts(void)
     }
 }
 
-void far FUN_M367F4(int plane)
+/* Gives a node or tower standing alone in the sea (Ocean or Shore on all four sides), two times in
+   three, 2-9 tries at turning a random square beside it into Grasslands, so that it stands on land. */
+void far Add_Land_Around_Island_Sites(int plane)
 {
     int x, y;
-    int tile, i, found, n, dx, dy, flag, k;
+    int tile, i, on_tower, num_tries, dx, dy, add_land, neighbour;
     for (y = 1; y < 39; y++) {
         for (x = 1; x < 59; x++) {
             tile = square_terrain[plane][y][x];
-            found = 0;
+            on_tower = 0;
             for (i = 0; i < 6; i++)
                 if (tower_sites[i].y == y && tower_sites[i].x == x)
-                    found = 1;
-            if (tile == 0xA8 || tile == 0xA9 || tile == 0xAA || found == 1) {
+                    on_tower = 1;
+            if (tile == 0xA8 || tile == 0xA9 || tile == 0xAA || on_tower == 1) {  /* a node or a tower */
                 if (Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1 && Square_Is_Ocean_Or_Shore(x - 1, y, plane) == 1 &&
                     Square_Is_Ocean_Or_Shore(x + 1, y, plane) == 1 && Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1 &&
                     Roll_Die(3) > 1) {
-                    n = Roll_Die(8) + 1;
-                    for (i = 0; i < n; i++) {
+                    num_tries = Roll_Die(8) + 1;
+                    for (i = 0; i < num_tries; i++) {
                         dx = Roll_Die(3) - 2;
                         dy = Roll_Die(3) - 2;
                         if ((dx != 0 || dy != 0) && Tower_At_Square(x + dx, y + dy) == 0 &&
                             Node_At_Square(x + dx, y + dy, plane) == 0) {
-                        k = dx + dy * 3 + 1;
-                        flag = 0;
-                        switch (k) {
-                        case 1:
-                            if (square_terrain[plane][y + dy + 1][x + dx] != 0 || square_terrain[plane][y + dy][x + dx + 1] != 0)
-                                flag = 1;
-                            else
-                                flag = 0;
-                            break;
-                        case 2:
-                            flag = 1;
-                            break;
-                        case 3:
-                            if (square_terrain[plane][y + dy + 1][x + dx] != 0 || square_terrain[plane][y + dy][x + dx - 1] != 0)
-                                flag = 1;
-                            else
-                                flag = 0;
-                            break;
-                        case 4:
-                            flag = 1;
-                            break;
-                        case 5:
-                            flag = 0;
-                            break;
-                        case 6:
-                            flag = 1;
-                            break;
-                        case 7:
-                            if (square_terrain[plane][y + dy - 1][x + dx] != 0 || square_terrain[plane][y + dy][x + dx + 1] != 0)
-                                flag = 1;
-                            else
-                                flag = 0;
-                            break;
-                        case 8:
-                            flag = 1;
-                            break;
-                        case 9:
-                            if (square_terrain[plane][y + dy - 1][x + dx] != 0 || square_terrain[plane][y + dy][x + dx - 1] != 0)
-                                flag = 1;
-                            else
-                                flag = 0;
-                            break;
-                        }
-                        if (flag == 1) {
-                            Set_Square_Landmass(plane, x + dx, y + dy);
-                            square_terrain[plane][y + dy][x + dx] = 0xA2;
-                        }
+                            /* the cases number the 3 by 3 squares 1-9 from the northwest, the site
+                               itself 5: a side square is always land, a corner only beside land.
+                               BUG: the number should be dx + dy * 3 + 5; as it is, only the squares
+                               east and south of the site (cases 2 and 4) and the one southwest
+                               (case 3, when a square beyond it is land) are ever turned, never those
+                               to the north or west, so the land always grows to one side. */
+                            neighbour = dx + dy * 3 + 1;
+                            add_land = 0;
+                            switch (neighbour) {
+                            case 1:
+                                if (square_terrain[plane][y + dy + 1][x + dx] != 0 || square_terrain[plane][y + dy][x + dx + 1] != 0)
+                                    add_land = 1;
+                                else
+                                    add_land = 0;
+                                break;
+                            case 2:
+                                add_land = 1;
+                                break;
+                            case 3:
+                                if (square_terrain[plane][y + dy + 1][x + dx] != 0 || square_terrain[plane][y + dy][x + dx - 1] != 0)
+                                    add_land = 1;
+                                else
+                                    add_land = 0;
+                                break;
+                            case 4:
+                                add_land = 1;
+                                break;
+                            case 5:
+                                add_land = 0;
+                                break;
+                            case 6:
+                                add_land = 1;
+                                break;
+                            case 7:
+                                if (square_terrain[plane][y + dy - 1][x + dx] != 0 || square_terrain[plane][y + dy][x + dx + 1] != 0)
+                                    add_land = 1;
+                                else
+                                    add_land = 0;
+                                break;
+                            case 8:
+                                add_land = 1;
+                                break;
+                            case 9:
+                                if (square_terrain[plane][y + dy - 1][x + dx] != 0 || square_terrain[plane][y + dy][x + dx - 1] != 0)
+                                    add_land = 1;
+                                else
+                                    add_land = 0;
+                                break;
+                            }
+                            if (add_land == 1) {
+                                Set_Square_Landmass(plane, x + dx, y + dy);
+                                square_terrain[plane][y + dy][x + dx] = 0xA2;  /* Grasslands */
+                            }
                         }
                     }
                 }
@@ -201,249 +207,245 @@ void far FUN_M367F4(int plane)
     }
 }
 
-/*
- * Places 6 tower_sites sites at random squares (2-55, 2-35), preferring land on either
- * square_terrain plane, at least a distance (10, dropping after every 500 tries) from earlier
- * sites and 4 from each magic_nodes record; joins each square's regions on both planes and sets it
- * to 0xA2 there. FUN_M3793E(plane): counts the plane's 30 magic_nodes records by f_2D (0/1/2); for
- * the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then
- * turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on square_terrain,
- * joining regions with Set_Square_Landmass. FUN_M382B9(plane): clears square_terrain map plane,
- * then until the land count passes 360/480/720 (by land_size) raises land with random walks: from
- * random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29
- * steps by the map_direction_dx/map_direction_dy tables, repeating a direction ever less often and
- * staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with
- * Set_Square_Landmass. Set_Square_Explored sets a square's
- * square_explored bits, if the square is on the 60 by 40 map.
- */
-void far FUN_M36BC5(void)
+/* Places the 6 towers on random squares, the same on both planes, mostly where either plane has land,
+   at least 10 squares from each other (fewer after every 50 tries past 500) and 4 from every node;
+   each tower's square becomes Grasslands on both planes. */
+void far Place_Towers(void)
 {
-    int x, y, dist, tries;
-    int i, n;
-    dist = 10;
-    for (n = 0; n < 6; n++) {
+    int x, y, min_distance, tries;
+    int i, tower;
+    min_distance = 10;
+    for (tower = 0; tower < 6; tower++) {
     retry:
+        /* BUG: tries is never set to 0, so it starts at whatever the stack holds: from more than
+           500 the towers may stand closer than 10 squares at once, and from a large negative
+           number the distance never shrinks. */
         tries++;
         if (tries > 500) {
             tries = 450;
-            dist--;
+            min_distance--;
         }
         x = Roll_Die(54) + 2;
         y = Roll_Die(34) + 2;
-        if (square_terrain[0][y][x] == 0 && square_terrain[1][y][x] == 0 && Roll_Die(40) > 1)
+        if (square_terrain[0][y][x] == 0 && square_terrain[1][y][x] == 0 && Roll_Die(40) > 1)  /* Ocean on both */
             goto retry;
-        for (i = 0; i < n; i++)
-            if (Wrapped_Distance(x, y, tower_sites[i].x, tower_sites[i].y, 60) < dist)
+        for (i = 0; i < tower; i++)
+            if (Wrapped_Distance(x, y, tower_sites[i].x, tower_sites[i].y, 60) < min_distance)
                 goto retry;
         for (i = 0; i < 30; i++)
             if (Wrapped_Distance(x, y, magic_nodes[i].x, magic_nodes[i].y, 60) < 4)
                 goto retry;
-        tower_sites[n].x = x;
-        tower_sites[n].y = y;
-        tower_sites[n].owner = -1;
+        tower_sites[tower].x = x;
+        tower_sites[tower].y = y;
+        tower_sites[tower].owner = -1;
         Set_Square_Landmass(0, x, y);
         Set_Square_Landmass(1, x, y);
-        square_terrain[0][y][x] = 0xA2;
+        square_terrain[0][y][x] = 0xA2;  /* Grasslands */
         square_terrain[1][y][x] = 0xA2;
     }
 }
 
-/*
- * Places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at
- * random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes,
- * tower_sites and lair_sites records, with a Get_City_Area_Food score of at least 8 - i/3
- * (restarting with smaller distances after 1000 tries); then sets up a city_list record per site
- * (f_0E from starting_race for the first, else random by f_6D/game_difficulty, redoing placement
- * for 7 off Is_Forest_Square squares), names it with Pick_City_Name, and creates its units with
- * Create_Unit by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
- */
-void far FUN_M36D7F(void)
+/* Places the wizards' fortresses on random land squares of each wizard's plane, with enough food
+   round them and away from each other, nodes, towers and lairs (easing the distances after every
+   1000 tries); then founds each player's capital there, of a random race for computer wizards
+   (the plane's races, fewer on Hard and Impossible), and gives it its starting garrison. */
+void far Place_Fortresses_And_Capitals(void)
 {
-    int k, type;
-    int i, counts[2], plane, x, y, tries, bad, j, dist, dist2, tries2;
-    dist = 16;
-    dist2 = 8;
+    int k, unit_type;
+    int wizard, num_on_plane[2], plane, x, y, tries, blocked, player, min_fortress_distance, min_site_distance, food_tries;
+    /* num_on_plane is counted but never used */
+    min_fortress_distance = 16;
+    min_site_distance = 8;
 restart:
-    dist--;
-    dist2--;
-    if (dist2 < 1)
-        dist2 = 1;
-    if (dist < 10)
-        dist = 10;
+    min_fortress_distance--;
+    min_site_distance--;
+    if (min_site_distance < 1)
+        min_site_distance = 1;
+    if (min_fortress_distance < 10)
+        min_fortress_distance = 10;
     tries = 0;
-    counts[0] = 0;
-    counts[1] = 0;
-    tries2 = 0;
+    num_on_plane[0] = 0;
+    num_on_plane[1] = 0;
+    food_tries = 0;
 again:
-    for (i = 0; i < 6 && tries < 1000; i++) {
+    /* all six fortresses, the last one the neutral player's; after 500 squares short of food,
+       each further one starts the fortresses over */
+    for (wizard = 0; wizard < 6 && tries < 1000; wizard++) {
     retry:
         tries++;
         plane = 0;
-        if (wizard_records[i].myrran != 0)
+        if (wizard_records[wizard].myrran != 0)
             plane = 1;
         x = Roll_Die(54) + 2;
         y = Roll_Die(34) + 2;
-        bad = 0;
-        if (square_terrain[plane][y][x] == 0)
-            bad = 1;
-        for (k = 0; k < i; k++)
+        blocked = 0;
+        if (square_terrain[plane][y][x] == 0)  /* Ocean */
+            blocked = 1;
+        for (k = 0; k < wizard; k++)
             if (wizard_fortresses[k].plane == plane &&
-                Wrapped_Distance(x, y, wizard_fortresses[k].x, wizard_fortresses[k].y, 60) < dist)
-                bad = 1;
+                Wrapped_Distance(x, y, wizard_fortresses[k].x, wizard_fortresses[k].y, 60) < min_fortress_distance)
+                blocked = 1;
         for (k = 0; k < 30; k++)
             if (magic_nodes[k].plane == plane &&
-                Wrapped_Distance(x, y, magic_nodes[k].x, magic_nodes[k].y, 60) < dist2 / 2)
-                bad = 1;
+                Wrapped_Distance(x, y, magic_nodes[k].x, magic_nodes[k].y, 60) < min_site_distance / 2)
+                blocked = 1;
         for (k = 0; k < 6; k++)
-            if (Approximate_Distance(x, y, tower_sites[k].x, tower_sites[k].y) < dist2 / 2)
-                bad = 1;
+            if (Approximate_Distance(x, y, tower_sites[k].x, tower_sites[k].y) < min_site_distance / 2)
+                blocked = 1;
         for (k = 0; k < 102; k++)
             if (lair_sites[k].plane == plane &&
-                Wrapped_Distance(x, y, lair_sites[k].x, lair_sites[k].y, 60) < dist2 / 2)
-                bad = 1;
-        if (tries < 1000 && bad == 1)
+                Wrapped_Distance(x, y, lair_sites[k].x, lair_sites[k].y, 60) < min_site_distance / 2)
+                blocked = 1;
+        if (tries < 1000 && blocked == 1)
             goto retry;
-        if (Get_City_Area_Food(x, y, plane) < 8 - i / 3) {
-            tries2++;
-            if (tries2 > 500)
+        if (Get_City_Area_Food(x, y, plane) < 8 - wizard / 3) {
+            food_tries++;
+            if (food_tries > 500)
                 goto again;
             else
                 goto retry;
         }
-        wizard_fortresses[i].x = x;
-        wizard_fortresses[i].y = y;
-        wizard_fortresses[i].plane = plane;
-        wizard_fortresses[i].active = 1;
-        counts[plane]++;
+        wizard_fortresses[wizard].x = x;
+        wizard_fortresses[wizard].y = y;
+        wizard_fortresses[wizard].plane = plane;
+        wizard_fortresses[wizard].active = 1;
+        num_on_plane[plane]++;
     }
     if (tries >= 1000)
         goto restart;
     city_count = 0;
-    for (j = 0; j < num_players; j++) {
-        if (j == 0) {
+    for (player = 0; player < num_players; player++) {
+        if (player == 0) {
             city_list[city_count].race = starting_race;
         } else {
-            if (wizard_records[j].myrran != 0) {
+            if (wizard_records[player].myrran != 0) {
                 switch (Roll_Die(5)) {
-                case 1: city_list[city_count].race = 1; break;
-                case 2: city_list[city_count].race = 2; break;
-                case 3: city_list[city_count].race = 3; break;
-                case 4: city_list[city_count].race = 4; break;
-                case 5: city_list[city_count].race = 13; break;
+                case 1: city_list[city_count].race = 1; break;     /* Beastmen */
+                case 2: city_list[city_count].race = 2; break;     /* Dark Elf */
+                case 3: city_list[city_count].race = 3; break;     /* Draconian */
+                case 4: city_list[city_count].race = 4; break;     /* Dwarven */
+                case 5: city_list[city_count].race = 13; break;    /* Troll */
                 }
             } else if (game_difficulty > 2) {
                 switch (Roll_Die(5)) {
-                case 1: city_list[city_count].race = 9; break;
-                case 2: city_list[city_count].race = 7; break;
-                case 3: city_list[city_count].race = 6; break;
-                case 4: city_list[city_count].race = 8; break;
-                case 5: city_list[city_count].race = 11; break;
+                case 1: city_list[city_count].race = 9; break;     /* Klackon */
+                case 2: city_list[city_count].race = 7; break;     /* High Elf */
+                case 3: city_list[city_count].race = 6; break;     /* Halfling */
+                case 4: city_list[city_count].race = 8; break;     /* High Men */
+                case 5: city_list[city_count].race = 11; break;    /* Nomad */
                 }
             } else {
                 switch (Roll_Die(9)) {
-                case 1: city_list[city_count].race = 0; break;
-                case 2: city_list[city_count].race = 5; break;
-                case 3: city_list[city_count].race = 6; break;
-                case 4: city_list[city_count].race = 7; break;
-                case 5: city_list[city_count].race = 8; break;
-                case 6: city_list[city_count].race = 9; break;
-                case 7: city_list[city_count].race = 10; break;
-                case 8: city_list[city_count].race = 11; break;
-                case 9: city_list[city_count].race = 12; break;
+                case 1: city_list[city_count].race = 0; break;     /* Barbarian */
+                case 2: city_list[city_count].race = 5; break;     /* Gnoll */
+                case 3: city_list[city_count].race = 6; break;     /* Halfling */
+                case 4: city_list[city_count].race = 7; break;     /* High Elf */
+                case 5: city_list[city_count].race = 8; break;     /* High Men */
+                case 6: city_list[city_count].race = 9; break;     /* Klackon */
+                case 7: city_list[city_count].race = 10; break;    /* Lizardman */
+                case 8: city_list[city_count].race = 11; break;    /* Nomad */
+                case 9: city_list[city_count].race = 12; break;    /* Orc */
                 }
             }
+            /* BUG: a High Elf capital is meant only in Forest, but x, y and plane are the last
+               fortress's square, not this player's, and the goto re-enters the fortress loop with
+               wizard at 6: it places a seventh fortress past the six, then founds every capital
+               anew with new rolls, so High Elf capitals still stand outside Forest. */
             if (city_list[city_count].race == 7 && Is_Forest_Square(x, y, plane) == 0)
                 goto retry;
         }
-        city_list[city_count].x = wizard_fortresses[j].x;
-        city_list[city_count].y = wizard_fortresses[j].y;
-        city_list[city_count].plane = wizard_fortresses[j].plane;
-        city_list[city_count].owner = j;
+        city_list[city_count].x = wizard_fortresses[player].x;
+        city_list[city_count].y = wizard_fortresses[player].y;
+        city_list[city_count].plane = wizard_fortresses[player].plane;
+        city_list[city_count].owner = player;
         city_list[city_count].size = 1;
         city_list[city_count].population = 4;
         city_list[city_count].num_buildings = 0;
         city_list[city_count].production_accumulated = 0;
         city_list[city_count].population_tens = 0;
-        if (j == 0)
-            city_list[city_count].producing = 2;
+        if (player == 0)
+            city_list[city_count].producing = 2;    /* Housing */
         else
-            city_list[city_count].producing = -4;
-        city_list[city_count].city_spells[0x43 - 0x43] = 0;
-        city_list[city_count].city_spells[0x5A - 0x43] = 0;
-        city_list[city_count].city_spells[0x44 - 0x43] = 0;
-        city_list[city_count].city_spells[0x45 - 0x43] = 0;
-        city_list[city_count].city_spells[0x46 - 0x43] = 0;
-        city_list[city_count].city_spells[0x47 - 0x43] = 0;
-        city_list[city_count].city_spells[0x48 - 0x43] = 0;
-        city_list[city_count].city_spells[0x49 - 0x43] = 0;
-        city_list[city_count].city_spells[0x5B - 0x43] = 0;
-        city_list[city_count].city_spells[0x4A - 0x43] = 0;
-        city_list[city_count].city_spells[0x4B - 0x43] = 0;
-        city_list[city_count].city_spells[0x50 - 0x43] = 0;
-        city_list[city_count].city_spells[0x4E - 0x43] = 0;
-        city_list[city_count].city_spells[0x4F - 0x43] = 0;
-        city_list[city_count].city_spells[0x4D - 0x43] = 0;
-        city_list[city_count].city_spells[0x4C - 0x43] = 0;
-        city_list[city_count].city_spells[0x51 - 0x43] = 0;
-        city_list[city_count].city_spells[0x52 - 0x43] = 0;
-        city_list[city_count].city_spells[0x53 - 0x43] = 0;
-        city_list[city_count].city_spells[0x54 - 0x43] = 0;
-        city_list[city_count].city_spells[0x55 - 0x43] = 0;
-        city_list[city_count].city_spells[0x56 - 0x43] = 0;
-        city_list[city_count].city_spells[0x57 - 0x43] = 0;
-        city_list[city_count].city_spells[0x58 - 0x43] = 0;
-        city_list[city_count].city_spells[0x59 - 0x43] = 0;
-        city_list[city_count].city_spells[0x5C - 0x43] = 0;
+            city_list[city_count].producing = -4;   /* the computer chooses */
+        /* no city spells */
+        city_list[city_count].city_spells[0] = 0;
+        city_list[city_count].city_spells[23] = 0;
+        city_list[city_count].city_spells[1] = 0;
+        city_list[city_count].city_spells[2] = 0;
+        city_list[city_count].city_spells[3] = 0;
+        city_list[city_count].city_spells[4] = 0;
+        city_list[city_count].city_spells[5] = 0;
+        city_list[city_count].city_spells[6] = 0;
+        city_list[city_count].city_spells[24] = 0;
+        city_list[city_count].city_spells[7] = 0;
+        city_list[city_count].city_spells[8] = 0;
+        city_list[city_count].city_spells[13] = 0;
+        city_list[city_count].city_spells[11] = 0;
+        city_list[city_count].city_spells[12] = 0;
+        city_list[city_count].city_spells[10] = 0;
+        city_list[city_count].city_spells[9] = 0;
+        city_list[city_count].city_spells[14] = 0;
+        city_list[city_count].city_spells[15] = 0;
+        city_list[city_count].city_spells[16] = 0;
+        city_list[city_count].city_spells[17] = 0;
+        city_list[city_count].city_spells[18] = 0;
+        city_list[city_count].city_spells[19] = 0;
+        city_list[city_count].city_spells[20] = 0;
+        city_list[city_count].city_spells[21] = 0;
+        city_list[city_count].city_spells[22] = 0;
+        city_list[city_count].city_spells[25] = 0;
         city_list[city_count].farmers = 3;
-        for (k = 0; k < 0x24; k++)
+        for (k = 0; k < 36; k++)
             city_list[city_count].buildings[k] = -1;
         city_list[city_count].buildings[0] = 0;
-        city_list[city_count].buildings[0x27 - 0x1F] = 1;
-        city_list[city_count].buildings[0x22 - 0x1F] = 1;
-        city_list[city_count].buildings[0x3F - 0x1F] = 1;
+        city_list[city_count].buildings[8] = 1;     /* Smithy */
+        city_list[city_count].buildings[3] = 1;     /* Barracks */
+        city_list[city_count].buildings[32] = 1;    /* Builders Hall */
         Pick_City_Name(city_list[city_count].race, &city_list[city_count]);
         city_count++;
     }
-    for (j = 0; j < num_players; j++) {
-        switch (city_list[j].race) {
-        case 0: type = 0x27; break;
-        case 1: type = 0x2E; break;
-        case 2: type = 0x39; break;
-        case 3: type = 0x42; break;
-        case 4: type = 0x4C; break;
-        case 5: type = 0x53; break;
-        case 6: type = 0x59; break;
-        case 7: type = 0x5F; break;
-        case 8: type = 0x68; break;
-        case 9: type = 0x72; break;
-        case 10: type = 0x78; break;
-        case 11: type = 0x7F; break;
-        case 12: type = 0x89; break;
-        case 13: type = 0x93; break;
+    /* each capital's garrison: one unit of its race's Spearmen and one of its Swordsmen; Dwarven
+       capitals, the race having no Spearmen, two of Dwarven Swordsmen */
+    for (player = 0; player < num_players; player++) {
+        switch (city_list[player].race) {
+        case 0: unit_type = 0x27; break;
+        case 1: unit_type = 0x2E; break;
+        case 2: unit_type = 0x39; break;
+        case 3: unit_type = 0x42; break;
+        case 4: unit_type = 0x4C; break;
+        case 5: unit_type = 0x53; break;
+        case 6: unit_type = 0x59; break;
+        case 7: unit_type = 0x5F; break;
+        case 8: unit_type = 0x68; break;
+        case 9: unit_type = 0x72; break;
+        case 10: unit_type = 0x78; break;
+        case 11: unit_type = 0x7F; break;
+        case 12: unit_type = 0x89; break;
+        case 13: unit_type = 0x93; break;
         }
-        if (city_list[j].race != 4)
-            Create_Unit(type, j, city_list[j].x, city_list[j].y, city_list[j].plane, j);
+        if (city_list[player].race != 4)
+            Create_Unit(unit_type, player, city_list[player].x, city_list[player].y, city_list[player].plane, player);
     }
-    for (j = 0; j < num_players; j++) {
-        switch (city_list[j].race) {
-        case 0: type = 0x28; break;
-        case 1: type = 0x2F; break;
-        case 2: type = 0x3A; break;
-        case 3: type = 0x43; break;
-        case 4: type = 0x4C; break;
-        case 5: type = 0x54; break;
-        case 6: type = 0x5A; break;
-        case 7: type = 0x60; break;
-        case 8: type = 0x69; break;
-        case 9: type = 0x73; break;
-        case 10: type = 0x79; break;
-        case 11: type = 0x80; break;
-        case 12: type = 0x8A; break;
-        case 13: type = 0x94; break;
+    for (player = 0; player < num_players; player++) {
+        switch (city_list[player].race) {
+        case 0: unit_type = 0x28; break;
+        case 1: unit_type = 0x2F; break;
+        case 2: unit_type = 0x3A; break;
+        case 3: unit_type = 0x43; break;
+        case 4: unit_type = 0x4C; break;
+        case 5: unit_type = 0x54; break;
+        case 6: unit_type = 0x5A; break;
+        case 7: unit_type = 0x60; break;
+        case 8: unit_type = 0x69; break;
+        case 9: unit_type = 0x73; break;
+        case 10: unit_type = 0x79; break;
+        case 11: unit_type = 0x80; break;
+        case 12: unit_type = 0x8A; break;
+        case 13: unit_type = 0x94; break;
         }
-        if (city_list[j].race == 4)
-            Create_Unit(type, j, city_list[j].x, city_list[j].y, city_list[j].plane, j);
-        Create_Unit(type, j, city_list[j].x, city_list[j].y, city_list[j].plane, j);
+        if (city_list[player].race == 4)
+            Create_Unit(unit_type, player, city_list[player].x, city_list[player].y, city_list[player].plane, player);
+        Create_Unit(unit_type, player, city_list[player].x, city_list[player].y, city_list[player].plane, player);
     }
 }
 
@@ -457,97 +459,104 @@ void far Clear_Landmasses(int plane)
             square_landmass[plane][y][x] = 0;
 }
 
-void far FUN_M3793E(int plane)
+/* Where the plane has more than 9 (Arcanus) or 4 (Myrror) Sorcery nodes, turns random Sorcery nodes
+   into Chaos and then Nature nodes, toward 6 (Arcanus) or 3 (Myrror) of each. */
+void far Balance_Node_Realms(int plane)
 {
-    int n2, n0, n1, i, add2, add1, excess;
-    int idx;
-    n2 = 0;
-    n0 = 0;
-    n1 = 0;
+    int num_chaos, num_sorcery, num_nature, i, chaos_to_add, nature_to_add, excess;
+    int node;
+    num_chaos = 0;
+    num_sorcery = 0;
+    num_nature = 0;
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].plane == plane) {
             switch (magic_nodes[i].type) {
             case 0:
-                n0++;
+                num_sorcery++;
                 break;
             case 1:
-                n1++;
+                num_nature++;
                 break;
             case 2:
-                n2++;
+                num_chaos++;
                 break;
             }
         }
     }
-    add2 = 0;
-    add1 = 0;
+    /* BUG: excess, the Sorcery nodes too many, is never counted down as nodes are turned, so a
+       single one too many raises the Chaos and Nature nodes to 6 (or 3) each. */
+    chaos_to_add = 0;
+    nature_to_add = 0;
     if (plane == 0) {
-        if (n0 > 9)
-            excess = n0 - 9;
+        if (num_sorcery > 9)
+            excess = num_sorcery - 9;
         else
             excess = 0;
-        while (n2 < 6 && excess > 0) {
-            n2++;
-            add2++;
+        while (num_chaos < 6 && excess > 0) {
+            num_chaos++;
+            chaos_to_add++;
         }
-        while (n1 < 6 && excess > 0) {
-            n1++;
-            add1++;
+        while (num_nature < 6 && excess > 0) {
+            num_nature++;
+            nature_to_add++;
         }
     } else {
-        if (n0 > 4)
-            excess = n0 - 4;
+        if (num_sorcery > 4)
+            excess = num_sorcery - 4;
         else
             excess = 0;
-        while (n2 < 3 && excess > 0) {
-            n2++;
-            add2++;
+        while (num_chaos < 3 && excess > 0) {
+            num_chaos++;
+            chaos_to_add++;
         }
-        while (n1 < 3 && excess > 0) {
-            n1++;
-            add1++;
-        }
-    }
-    while (add2 > 0) {
-        idx = Roll_Die(30) - 1;
-        if (magic_nodes[idx].plane == plane && magic_nodes[idx].type == 0) {
-            magic_nodes[idx].type = 2;
-            square_terrain[plane][magic_nodes[idx].y][magic_nodes[idx].x] = 0xAA;
-            Set_Square_Landmass(plane, magic_nodes[idx].x, magic_nodes[idx].y);
-            add2--;
+        while (num_nature < 3 && excess > 0) {
+            num_nature++;
+            nature_to_add++;
         }
     }
-    while (add1 > 0) {
-        idx = Roll_Die(30) - 1;
-        if (magic_nodes[idx].plane == plane && magic_nodes[idx].type == 0) {
-            magic_nodes[idx].type = 1;
-            square_terrain[plane][magic_nodes[idx].y][magic_nodes[idx].x] = 0xA9;
-            Set_Square_Landmass(plane, magic_nodes[idx].x, magic_nodes[idx].y);
-            add1--;
+    while (chaos_to_add > 0) {
+        node = Roll_Die(30) - 1;
+        if (magic_nodes[node].plane == plane && magic_nodes[node].type == 0) {
+            magic_nodes[node].type = 2;
+            square_terrain[plane][magic_nodes[node].y][magic_nodes[node].x] = 0xAA;  /* Chaos node */
+            Set_Square_Landmass(plane, magic_nodes[node].x, magic_nodes[node].y);
+            chaos_to_add--;
+        }
+    }
+    while (nature_to_add > 0) {
+        node = Roll_Die(30) - 1;
+        if (magic_nodes[node].plane == plane && magic_nodes[node].type == 0) {
+            magic_nodes[node].type = 1;
+            square_terrain[plane][magic_nodes[node].y][magic_nodes[node].x] = 0xA9;  /* Nature node */
+            Set_Square_Landmass(plane, magic_nodes[node].x, magic_nodes[node].y);
+            nature_to_add--;
         }
     }
 }
 
-void far FUN_M37BEB(int plane)
+/* Turns Grasslands and Forest near the north and south edges (rows 2-7 and 32-37) into Tundra, less
+   often the further from the edge, then lays 8 patches of Desert over the land and 8 of Swamp over
+   Forest, each by random walks from a random square away from the edges. */
+void far Add_Tundra_Desert_And_Swamp(int plane)
 {
-    int k;
+    int step;
     int x;
     int y;
-    int n;
-    int cx;
-    int cy;
-    int d;
-    int dir;
-    int count;
+    int patch;
+    int walk_x;
+    int walk_y;
+    int arm;
+    int direction;
+    int num_steps;
     int unused;
     register int row;
     register int col;
 
     for (row = 2; row < 8; row++) {
         for (col = 0; col < 60; col++) {
-            if ((square_terrain[plane][row][col] == 0xA2 || square_terrain[plane][row][col] == 0xA3)
+            if ((square_terrain[plane][row][col] == 0xA2 || square_terrain[plane][row][col] == 0xA3)  /* Grasslands, Forest */
                 && Roll_Die(8) + 2 >= row) {
-                square_terrain[plane][row][col] = 0xA7;
+                square_terrain[plane][row][col] = 0xA7;  /* Tundra */
             }
             if ((square_terrain[plane][39 - row][col] == 0xA2 || square_terrain[plane][39 - row][col] == 0xA3)
                 && Roll_Die(8) + 2 >= row) {
@@ -555,69 +564,79 @@ void far FUN_M37BEB(int plane)
             }
         }
     }
-    for (n = 0; n < 8; n++) {
-        x = Roll_Die(0x36) + 2;
-        y = Roll_Die(0x18) + 8;
-        if (square_terrain[plane][y][x] == 0xA3) {
-            square_terrain[plane][y][x] = 0xA5;
+    /* Desert: from the centre and the four squares beside it, a walk of 5-10 steps each */
+    for (patch = 0; patch < 8; patch++) {
+        x = Roll_Die(54) + 2;
+        y = Roll_Die(24) + 8;
+        if (square_terrain[plane][y][x] == 0xA3) {  /* Forest */
+            square_terrain[plane][y][x] = 0xA5;  /* Desert */
         }
-        for (d = 0; d < 5; d++) {
-            cx = scatter_direction_dx[d] + x;
-            cy = scatter_direction_dy[d] + y;
+        for (arm = 0; arm < 5; arm++) {
+            walk_x = scatter_direction_dx[arm] + x;
+            walk_y = scatter_direction_dy[arm] + y;
             unused = -1;
-            count = Roll_Die(6) + 4;
-            for (k = 0; k < count; k++) {
-                dir = Roll_Die(4) - 1;
-                col = cx + scatter_direction_dx[dir];
-                row = cy + scatter_direction_dy[dir];
+            num_steps = Roll_Die(6) + 4;
+            for (step = 0; step < num_steps; step++) {
+                direction = Roll_Die(4) - 1;
+                col = walk_x + scatter_direction_dx[direction];
+                row = walk_y + scatter_direction_dy[direction];
+                /* BUG: the rows wrap like the columns, though the map does not wrap north and
+                   south: a walk that leaves it at the bottom goes on at the top, laying Desert
+                   among the Tundra there (and the other way round). */
                 if (col >= 60) col = col - 60;
                 if (row >= 40) row = row - 40;
                 if (col < 0) col = col + 60;
                 if (row < 0) row = row + 40;
-                cx = col;
-                cy = row;
-                if (square_terrain[plane][cy][cx] != 0) {
-                    square_terrain[plane][cy][cx] = 0xA5;
+                walk_x = col;
+                walk_y = row;
+                if (square_terrain[plane][walk_y][walk_x] != 0) {  /* any land */
+                    square_terrain[plane][walk_y][walk_x] = 0xA5;
                 }
             }
         }
     }
-    for (n = 0; n < 8; n++) {
+    /* Swamp: the same, walks of 3-5 steps */
+    for (patch = 0; patch < 8; patch++) {
     retry:
-        x = Roll_Die(0x38) + 1;
-        y = Roll_Die(0x14) + 10;
-        if (y >= 0x23 && y <= 0x2D) goto retry;
-        if (square_terrain[plane][y][x] == 0xA3) {
-            square_terrain[plane][y][x] = 0xA6;
+        x = Roll_Die(56) + 1;
+        y = Roll_Die(20) + 10;
+        /* LATENT BUG: y is 11-30, so this test of rows 35-45 (the map ends at row 39) is never
+           true; it would act only if y could reach row 35. */
+        if (y >= 35 && y <= 45) goto retry;
+        if (square_terrain[plane][y][x] == 0xA3) {  /* Forest */
+            square_terrain[plane][y][x] = 0xA6;  /* Swamp */
         }
-        for (d = 0; d < 5; d++) {
-            cx = scatter_direction_dx[d] + x;
-            cy = scatter_direction_dy[d] + y;
+        for (arm = 0; arm < 5; arm++) {
+            walk_x = scatter_direction_dx[arm] + x;
+            walk_y = scatter_direction_dy[arm] + y;
             unused = -1;
-            count = Roll_Die(3) + 2;
-            for (k = 0; k < count; k++) {
-                dir = Roll_Die(4) - 1;
-                col = cx + scatter_direction_dx[dir];
-                row = cy + scatter_direction_dy[dir];
+            num_steps = Roll_Die(3) + 2;
+            for (step = 0; step < num_steps; step++) {
+                direction = Roll_Die(4) - 1;
+                col = walk_x + scatter_direction_dx[direction];
+                row = walk_y + scatter_direction_dy[direction];
                 if (col >= 60) col = col - 60;
                 if (row >= 40) row = row - 40;
                 if (col < 0) col = col + 60;
                 if (row < 0) row = row + 40;
-                cx = col;
-                cy = row;
-                if (square_terrain[plane][cy][cx] == 0xA3) {
-                    square_terrain[plane][cy][cx] = 0xA6;
+                walk_x = col;
+                walk_y = row;
+                if (square_terrain[plane][walk_y][walk_x] == 0xA3) {
+                    square_terrain[plane][walk_y][walk_x] = 0xA6;
                 }
             }
         }
     }
 }
 
-void far FUN_M38026(int plane)
+/* Turns the land Raise_Land raised into terrain by its height (the walks that crossed each square):
+   1 Grasslands (Forest 1 time in 4), 2-3 Forest, 4-5 Hills, more Mountain. Then makes the top and
+   bottom rows Tundra, with runs of 1-4 Tundra squares in the rows beside them. */
+void far Set_Terrain_By_Land_Height(int plane)
 {
     int row;
-    int k;
-    int n;
+    int i;
+    int run_length;
     register int col;
 
     for (row = 0; row < 40; row++) {
@@ -625,59 +644,63 @@ void far FUN_M38026(int plane)
             if (square_terrain[plane][row][col] != 0) {
                 if (square_terrain[plane][row][col] > 3) {
                     if (square_terrain[plane][row][col] == 4 || square_terrain[plane][row][col] == 5) {
-                        square_terrain[plane][row][col] = 0xAB;
+                        square_terrain[plane][row][col] = 0xAB;  /* Hills */
                     } else {
-                        square_terrain[plane][row][col] = 0xA4;
+                        square_terrain[plane][row][col] = 0xA4;  /* Mountain */
                     }
                 } else if (square_terrain[plane][row][col] > 1) {
-                    square_terrain[plane][row][col] = 0xA3;
+                    square_terrain[plane][row][col] = 0xA3;  /* Forest */
                 } else if (Roll_Die(4) == 1) {
                     square_terrain[plane][row][col] = 0xA3;
                 } else {
-                    square_terrain[plane][row][col] = 0xA2;
+                    square_terrain[plane][row][col] = 0xA2;  /* Grasslands */
                 }
             }
         }
     }
     for (col = 0; col < 60; col++) {
-        square_terrain[plane][0][col] = 0xA7;
+        square_terrain[plane][0][col] = 0xA7;  /* Tundra */
         square_terrain[plane][39][col] = 0xA7;
         if (Roll_Die(4) == 1) {
-            n = Roll_Die(4);
-            for (k = 0; k < n && col + k < 60; k++) {
-                square_terrain[plane][1][col + k] = 0xA7;
+            run_length = Roll_Die(4);
+            for (i = 0; i < run_length && col + i < 60; i++) {
+                square_terrain[plane][1][col + i] = 0xA7;
             }
         }
         if (Roll_Die(4) == 1) {
-            n = Roll_Die(4);
-            for (k = 0; k < n && col + k < 60; k++) {
-                square_terrain[plane][38][col + k] = 0xA7;
+            run_length = Roll_Die(4);
+            for (i = 0; i < run_length && col + i < 60; i++) {
+                square_terrain[plane][38][col + i] = 0xA7;
             }
         }
     }
 }
 
-void far FUN_M382B9(int plane)
+/* Empties the plane to Ocean, then raises land until more squares than the Land Size allows (360,
+   480 or 720) are land: from each random seed square (the first 8 in different parts of the map),
+   3-5 random walks, longer for a larger Land Size, add one to the height of each square they cross
+   and put it on a landmass. A walk keeps its direction ever less often and stays off the edges. */
+void far Raise_Land(int plane)
 {
-    int land;
-    int limit;
+    int land_squares;
+    int max_land_squares;
     int x;
     int y;
-    int nx;
-    int ny;
-    int steps;
-    int k;
-    int dir;
-    int lastdir;
-    int rep;
-    int seeds;
-    int cellw;
-    int cellh;
-    int arms;
-    int j;
-    int sx;
-    int sy;
-    int grid[5][5];
+    int next_x;
+    int next_y;
+    int num_steps;
+    int step;
+    int direction;
+    int last_direction;
+    int repeats;        /* how often in a row the walk has kept last_direction, plus 1 */
+    int seeds_left;     /* seeds still to be put in a cell of seed_cells no seed has */
+    int cell_width;
+    int cell_height;
+    int num_arms;
+    int arm;
+    int seed_x;
+    int seed_y;
+    int seed_cells[5][5];
     register int col;
     register int row;
 
@@ -686,99 +709,98 @@ void far FUN_M382B9(int plane)
             square_terrain[plane][row][col] = 0;
     for (row = 0; row < 5; row++)
         for (col = 0; col < 5; col++)
-            grid[row][col] = 0;
-    seeds = 8;
-    cellw = 16;
-    cellh = 11;
-    land = 0;
+            seed_cells[row][col] = 0;
+    seeds_left = 8;
+    cell_width = 16;
+    cell_height = 11;
+    land_squares = 0;
     switch (land_size) {
-    case 0:
-        limit = 360;
+    case 0:  /* Small */
+        max_land_squares = 360;
         break;
-    case 1:
-        limit = 480;
+    case 1:  /* Medium */
+        max_land_squares = 480;
         break;
-    case 2:
-        limit = 720;
+    case 2:  /* Large */
+        max_land_squares = 720;
         break;
     }
-    while (land <= limit) {
-        lastdir = -1;
-        rep = 1;
+    while (land_squares <= max_land_squares) {
+        last_direction = -1;
+        repeats = 1;
     retry:
-        sx = Roll_Die(46) + 6;
-        sy = Roll_Die(26) + 6;
-        if (seeds > 0) {
-            if (grid[sy / cellh][sx / cellw] == 1)
+        seed_x = Roll_Die(46) + 6;
+        seed_y = Roll_Die(26) + 6;
+        if (seeds_left > 0) {
+            if (seed_cells[seed_y / cell_height][seed_x / cell_width] == 1)
                 goto retry;
-            grid[sy / cellh][sx / cellw] = 1;
-            seeds--;
+            seed_cells[seed_y / cell_height][seed_x / cell_width] = 1;
+            seeds_left--;
         }
-        arms = Roll_Die(3) + 2;
-        for (j = 0; j < arms; j++) {
+        num_arms = Roll_Die(3) + 2;
+        for (arm = 0; arm < num_arms; arm++) {
             switch (land_size) {
             case 0:
-                steps = Roll_Die(10) + 5;
+                num_steps = Roll_Die(10) + 5;
                 break;
             case 1:
-                steps = Roll_Die(10) + 10;
+                num_steps = Roll_Die(10) + 10;
                 break;
             case 2:
-                steps = Roll_Die(10) + 20;
+                num_steps = Roll_Die(10) + 20;
                 break;
             }
-            x = sx + scatter_direction_dx[j];
-            y = sy + scatter_direction_dy[j];
-            for (k = 0; k < steps && land <= limit; k++) {
+            /* each arm starts beside the seed, or on it for the fifth */
+            x = seed_x + scatter_direction_dx[arm];
+            y = seed_y + scatter_direction_dy[arm];
+            for (step = 0; step < num_steps && land_squares <= max_land_squares; step++) {
                 if (square_terrain[plane][y][x] == 0)
-                    land++;
+                    land_squares++;
                 square_terrain[plane][y][x]++;
                 Set_Square_Landmass(plane, x, y);
             again:
-                dir = Roll_Die(4) - 1;
-                if (dir == lastdir) {
-                    if (Roll_Die(rep * 2) != 1)
+                direction = Roll_Die(4) - 1;
+                if (direction == last_direction) {
+                    if (Roll_Die(repeats * 2) != 1)
                         goto again;
-                    rep++;
+                    repeats++;
                 } else {
-                    rep = 1;
+                    repeats = 1;
                 }
-                lastdir = dir;
-                nx = x + map_direction_dx[dir];
-                ny = y + map_direction_dy[dir];
-                if (nx < 2) goto bad;
-                if (ny < 4) goto bad;
-                if (nx >= 58) goto bad;
-                if (ny >= 36) {
-                bad:
-                    lastdir = -1;
+                last_direction = direction;
+                next_x = x + map_direction_dx[direction];
+                next_y = y + map_direction_dy[direction];
+                /* off columns 2-57 or rows 4-35: choose again; one test with || compiles
+                   differently */
+                if (next_x < 2) goto off_edge;
+                if (next_y < 4) goto off_edge;
+                if (next_x >= 58) goto off_edge;
+                if (next_y >= 36) {
+                off_edge:
+                    last_direction = -1;
                     goto again;
                 }
-                x = nx;
-                y = ny;
+                x = next_x;
+                y = next_y;
             }
         }
     }
 }
 
-/*
- * Places magic_nodes records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around
- * a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from
- * earlier records (on plane 1 only those of plane 1), sizes 4+Roll_Die(6) / 9+Roll_Die(11)
- * points laid out by Place_Node_Aura and typed by Choose_Node_Realm, retrying where Node_Aura_Overlaps finds a
- * clash. FUN_M3F9DF returns whether the square is one of the shore tiles 0x62-0xA1, which a new
- * river may not end beside.
- */
-void far FUN_M38575(void)
+/* Places the 30 nodes, 16 on Arcanus of power 5-10 and 14 on Myrror of power 10-20, each on a random
+   square near its own place in a grid over the map, mostly on land, off the edges, at least 3 squares
+   from the plane's earlier nodes and with an aura clear of every earlier node's, of either plane;
+   each gets its aura and realm. */
+void far Place_Nodes(void)
 {
-    int ox, oy, x, y;
-    int i, j;
-    for (i = 0; i < 16; i++) {
-    retry0:
-        ox = i % 5 * 12;
-        oy = i / 5 * 10;
-        x = Roll_Die(24) + ox - 1;
-        y = Roll_Die(20) + oy - 1;
+    int grid_x, grid_y, x, y;
+    int node, other;
+    for (node = 0; node < 16; node++) {
+    retry_arcanus:
+        grid_x = node % 5 * 12;
+        grid_y = node / 5 * 10;
+        x = Roll_Die(24) + grid_x - 1;
+        y = Roll_Die(20) + grid_y - 1;
         if (x >= 60)
             x = x - 60;
         if (y >= 40)
@@ -787,36 +809,38 @@ void far FUN_M38575(void)
             x = x + 60;
         if (y < 0)
             y = y + 40;
+        /* off columns 3-56 or rows 2-36: one test with || compiles differently */
         if (x < 3)
-            goto retry0;
+            goto retry_arcanus;
         if (y < 2)
-            goto retry0;
+            goto retry_arcanus;
         if (x >= 57)
-            goto retry0;
+            goto retry_arcanus;
         if (y >= 37)
-            goto retry0;
-        if (square_terrain[0][y][x] == 0 && Roll_Die(40) != 1)
-            goto retry0;
-        for (j = 0; j < i; j++)
-            if (Wrapped_Distance(x, y, magic_nodes[j].x, magic_nodes[j].y, 60) < 3)
-                goto retry0;
-        magic_nodes[i].x = x;
-        magic_nodes[i].y = y;
-        magic_nodes[i].plane = 0;
-        magic_nodes[i].f_2E = 0;
-        magic_nodes[i].owner = -1;
-        magic_nodes[i].power = Roll_Die(6) + 4;
-        Place_Node_Aura(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
-        if (Node_Aura_Overlaps(i) == 1)
-            goto retry0;
-        Choose_Node_Realm(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, magic_nodes[i].plane, &magic_nodes[i].type);
+            goto retry_arcanus;
+        if (square_terrain[0][y][x] == 0 && Roll_Die(40) != 1)  /* Ocean, 39 times in 40 */
+            goto retry_arcanus;
+        for (other = 0; other < node; other++)
+            if (Wrapped_Distance(x, y, magic_nodes[other].x, magic_nodes[other].y, 60) < 3)
+                goto retry_arcanus;
+        magic_nodes[node].x = x;
+        magic_nodes[node].y = y;
+        magic_nodes[node].plane = 0;
+        magic_nodes[node].f_2E = 0;
+        magic_nodes[node].owner = -1;
+        magic_nodes[node].power = Roll_Die(6) + 4;
+        Place_Node_Aura(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y, x, y);
+        if (Node_Aura_Overlaps(node) == 1)
+            goto retry_arcanus;
+        Choose_Node_Realm(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y, magic_nodes[node].plane, &magic_nodes[node].type);
     }
-    for (i = 16; i < 30; i++) {
-    retry1:
-        ox = (i - 20) % 5 * 12;
-        oy = (i - 20) / 5 * 20;
-        x = Roll_Die(24) + ox - 1;
-        y = Roll_Die(40) + oy - 1;
+    for (node = 16; node < 30; node++) {
+    retry_myrror:
+        /* node - 20 is negative for the first four, whose places wrap round from the east */
+        grid_x = (node - 20) % 5 * 12;
+        grid_y = (node - 20) / 5 * 20;
+        x = Roll_Die(24) + grid_x - 1;
+        y = Roll_Die(40) + grid_y - 1;
         if (x >= 60)
             x = x - 60;
         if (y >= 40)
@@ -826,29 +850,31 @@ void far FUN_M38575(void)
         if (y < 0)
             y = y + 40;
         if (x < 3)
-            goto retry1;
+            goto retry_myrror;
         if (y < 2)
-            goto retry1;
+            goto retry_myrror;
         if (x >= 57)
-            goto retry1;
+            goto retry_myrror;
         if (y >= 37)
-            goto retry1;
+            goto retry_myrror;
+        /* BUG: the land test reads Arcanus's square, not Myrror's, so Myrror's nodes are kept
+           off Arcanus's oceans instead of their own and may stand in Myrror's sea. */
         if (square_terrain[0][y][x] == 0 && Roll_Die(25) != 1)
-            goto retry1;
-        for (j = 0; j < i; j++)
-            if (magic_nodes[j].plane == 1)
-                if (Wrapped_Distance(x, y, magic_nodes[j].x, magic_nodes[j].y, 60) < 3)
-                    goto retry1;
-        magic_nodes[i].x = x;
-        magic_nodes[i].y = y;
-        magic_nodes[i].plane = 1;
-        magic_nodes[i].f_2E = 0;
-        magic_nodes[i].owner = -1;
-        magic_nodes[i].power = Roll_Die(11) + 9;
-        Place_Node_Aura(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
-        if (Node_Aura_Overlaps(i) == 1)
-            goto retry1;
-        Choose_Node_Realm(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, magic_nodes[i].plane, &magic_nodes[i].type);
+            goto retry_myrror;
+        for (other = 0; other < node; other++)
+            if (magic_nodes[other].plane == 1)
+                if (Wrapped_Distance(x, y, magic_nodes[other].x, magic_nodes[other].y, 60) < 3)
+                    goto retry_myrror;
+        magic_nodes[node].x = x;
+        magic_nodes[node].y = y;
+        magic_nodes[node].plane = 1;
+        magic_nodes[node].f_2E = 0;
+        magic_nodes[node].owner = -1;
+        magic_nodes[node].power = Roll_Die(11) + 9;
+        Place_Node_Aura(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y, x, y);
+        if (Node_Aura_Overlaps(node) == 1)
+            goto retry_myrror;
+        Choose_Node_Realm(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y, magic_nodes[node].plane, &magic_nodes[node].type);
     }
 }
 
@@ -1579,7 +1605,7 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
  * between them, unless a path square holds tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally gives
  * every city's square a road (the Myrror enchantment there reuses the last path square).
  * Node_At_Square returns whether one of the 30 nodes stands on the square. Tower_At_Square returns
- * whether one of the 6 towers stands on the square (on either plane). FUN_M367F4(plane): for each
+ * whether one of the 6 towers stands on the square (on either plane). Add_Land_Around_Island_Sites(plane): for each
  * inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours
  * all pass Square_Is_Ocean_Or_Shore, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way,
  * skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions
