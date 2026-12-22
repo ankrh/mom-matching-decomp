@@ -441,10 +441,10 @@ void far Show_Lair_Treasure(int, int, int *, int, int, int, int, int *);
 void far Award_Lair_Gold_And_Mana(int, int);
 void far Add_List_Separator(int *, int, char *);
 char *far Indefinite_Article(int);
-void far FUN_62BF2(int, int, int *, int *, int *, int *, int *, int *, int *);
+void far Roll_Lair_Treasure(int, int, int *, int *, int *, int *, int *, int *, int *);
 int far Show_Treasure_Box(int, int, char *, int, int, int, int, int);
 void far Draw_Treasure_Box(void);
-void far FUN_6334B(int, int, int, int *, int *);
+void far Award_Lair_Books_And_Retorts(int, int, int, int *, int *);
 int far Lair_Spell_Book_Realm(int);
 /* M303A0.C: its routines, in the order of its stub's thunks */
 void far Draw_Load_Screen(void);

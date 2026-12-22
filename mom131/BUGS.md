@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (147)
+## Bugs (151)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -24,8 +24,12 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Can_Remove_Item_Without_Drowning`](ROUTINES.md#can_remove_item_without_drowning) in `S578B0.C`: Wraith Form, by spell or by another item, is not looked for, though it carries a hero over water: such a hero on water may give up none of its other items, "This unit will drown".
 - [`Run_Outpost_Screen`](ROUTINES.md#run_outpost_screen) in `S5B320.C`: with 12 city spells (any multiple of 6) scrolling up from the first page shows an empty page; the copy in S3A900.C steps back to the last full page
 - [`Show_Group_List`](ROUTINES.md#show_group_list) in `S5EC80.C`: skip_draw is read before it is ever set, so whether the first frame is redrawn depends on what the stack held; the zoom has already shown the window, so it hardly shows.
-- [`Show_Lair_Treasure`](ROUTINES.md#show_lair_treasure) in `S61F20.C`: > 1, where FUN_62BF2 counts gold > 0: ruins holding just 1 gold of a city's loot leave it out of the list, which then reads "Inside you find ." (the gold is still given)
+- [`Show_Lair_Treasure`](ROUTINES.md#show_lair_treasure) in `S61F20.C`: > 1, where Roll_Lair_Treasure counts gold > 0: ruins holding just 1 gold of a city's loot leave it out of the list, which then reads "Inside you find ." (the gold is still given)
+- [`Roll_Lair_Treasure`](ROUTINES.md#roll_lair_treasure) in `S61F20.C`: the item's value goes in as Create_Random_Item's mode and the budget is 0, the two swapped (as the call below shows): a lair's items are of any cost, whatever their value
+- [`Roll_Lair_Treasure`](ROUTINES.md#roll_lair_treasure) in `S61F20.C`: a spell book or retort treasure (5 or 6) counts here as well as in its books and retorts or the item given instead, one entry too many: the list's last entry follows ", " instead of " and ", as in "Inside you find 1 Chaos spell book, 1 Death spell book."
 - [`Show_Treasure_Box`](ROUTINES.md#show_treasure_box) in `S61F20.C`: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the Yes button when there are buttons, so the test for -1 is never true: Esc enters the lair instead of turning back
+- [`Award_Lair_Books_And_Retorts`](ROUTINES.md#award_lair_books_and_retorts) in `S61F20.C`: Infernal Power and Divine Power come only here, past the tests below that bar them with Life or Death books: a Life wizard can find Infernal Power, a Death wizard Divine Power
+- [`Award_Lair_Books_And_Retorts`](ROUTINES.md#award_lair_books_and_retorts) in `S61F20.C`: Famous is a two-pick retort, given only above, so this never runs: a Famous found in a lair brings none of its 10 fame
 - [`Choose_Diplomacy_Target_Wizard`](ROUTINES.md#choose_diplomacy_target_wizard) in `S63790.C`: choice is never set before the menu reads it as its highlighted entry, so the list may open with whichever wizard (or Forget It) a leftover stack value names highlighted, not the first.
 - [`List_Exchange_Spells_And_Costs`](ROUTINES.md#list_exchange_spells_and_costs) in `S65490.C`: research costs run past 255, but the table holds bytes, so a cost is kept only modulo 256 and the costs the wizards weigh in exchanging spells are mostly wrong
 - [`Choose_Diplomacy_Messages`](ROUTINES.md#choose_diplomacy_messages) in `S687F0.C`: counts the relations twice and is the wrong way round (Choose_Diplomacy_Opening refuses to talk at mood less relations <= -100): the wizard opens a talk only when its mood and interest have sunk below -100, so a friendly wizard all but never proposes a treaty or asks for help in its wars, and one that would refuse to talk does

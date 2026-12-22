@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2073 of 2221 routines are named, 2200 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2075 of 2221 routines are named, 2202 described.
 
 ## Files
 
@@ -75,7 +75,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 2 named
 - [`S61010.C`](#s61010c): 4 routines, 4 named
 - [`S616D0.C`](#s616d0c): 7 routines, 7 named
-- [`S61F20.C`](#s61f20c): 14 routines, 10 named
+- [`S61F20.C`](#s61f20c): 14 routines, 12 named
 - [`S63790.C`](#s63790c): 19 routines, 13 named
 - [`S65490.C`](#s65490c): 18 routines, 15 named
 - [`S67690.C`](#s67690c): 5 routines, 3 named
@@ -1634,7 +1634,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_test_bit"></a>**`Far_Test_Bit`**: Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a visible square.  
   `int far Far_Test_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103A4, MAGIC.EXE 0xF880, ITEMMAKE.EXE 0x156CE  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Send_Engineers`](#ai_send_engineers), [`City_Wild_Game_Food`](#city_wild_game_food), [`FUN_62BF2`](#fun_62bf2), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Is_Shared`](#square_is_shared), [`Square_Is_Visible`](#square_is_visible), [`Survey_City_Site`](#survey_city_site), [`Surveyor_Lair_At`](#surveyor_lair_at), [`Surveyor_Node_At`](#surveyor_node_at) and 2 more.
+  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Send_Engineers`](#ai_send_engineers), [`City_Wild_Game_Food`](#city_wild_game_food), [`Road_Gold_Bonus`](#road_gold_bonus), [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Square_Is_Shared`](#square_is_shared), [`Square_Is_Visible`](#square_is_visible), [`Survey_City_Site`](#survey_city_site), [`Surveyor_Lair_At`](#surveyor_lair_at), [`Surveyor_Node_At`](#surveyor_node_at) and 2 more.
 - <a id="far_set_bit"></a>**`Far_Set_Bit`**: Sets bit number bit of the far bit array bits (mask bit_masks[bit & 7] of byte bit >> 3): a city known to a wizard, a road connection, a lair flag, a visible square.  
   `void far Far_Set_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103D1, MAGIC.EXE 0xF8AD, ITEMMAKE.EXE 0x156FB  
@@ -3947,7 +3947,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
-  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Attack_Lair`](#attack_lair), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Carry_Out_Create_Outpost_Order`](#carry_out_create_outpost_order), [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_62BF2`](#fun_62bf2) and 6 more.
+  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Attack_Lair`](#attack_lair), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Carry_Out_Create_Outpost_Order`](#carry_out_create_outpost_order), [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_73718`](#fun_73718) and 6 more.
 - <a id="list_enemy_units_at"></a>**`List_Enemy_Units_At`**: Lists in units[] the unit_list indices of the units of any owner but owner on square (x, y) of plane, or in a tower there, skipping removed units (owner -1); *count gets their number.  
   `void far List_Enemy_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x4548C  
@@ -5159,7 +5159,7 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
 
 ## S61F20.C
 
-FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via Random_Treasure_Spell, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via Add_Spell_Book (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
+FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
 
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
@@ -5176,14 +5176,14 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
 - <a id="fun_62084"></a>**`FUN_62084`**: (no description yet)  
   `int far FUN_62084(int p1, int p2)`  
   WIZARDS.EXE 0x62084  
-  Calls [`Ask_Enter_Lair`](#ask_enter_lair), [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_62BF2`](#fun_62bf2), [`FUN_BE765`](#fun_be765), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items) and 13 more.  
+  Calls [`Ask_Enter_Lair`](#ask_enter_lair), [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_BE765`](#fun_be765), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 13 more.  
   Called by [`FUN_62050`](#fun_62050), [`Move_Group_Toward`](#move_group_toward).
 - <a id="ask_enter_lair"></a>**`Ask_Enter_Lair`**: Asks the human player whether to enter lair_sites[lair]: "You have found ..." beside the lair's picture and, when it is guarded, the guardians scouts have spotted, with Yes/No buttons.  
   `int far Ask_Enter_Lair(int lair)`  
   WIZARDS.EXE 0x623EE  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm), [`Set_Mouse_Regions`](#set_mouse_regions), [`Show_Treasure_Box`](#show_treasure_box).  
   Called by [`FUN_62084`](#fun_62084).
-- <a id="show_lair_treasure"></a>**`Show_Lair_Treasure`**: Shows the human player the treasure of lair_sites[lair], "Inside you find ...", in a notice at top: its gold, mana, prisoner, spell, spell books and retorts and items, alike ones counted together. prisoner and spell are -1 for none; books_and_retorts holds realms, or 100 + a retort; total_entries is the count of entries FUN_62BF2 gives.  
+- <a id="show_lair_treasure"></a>**`Show_Lair_Treasure`**: Shows the human player the treasure of lair_sites[lair], "Inside you find ...", in a notice at top: its gold, mana, prisoner, spell, spell books and retorts and items, alike ones counted together. prisoner and spell are -1 for none; books_and_retorts holds realms, or 100 + a retort; total_entries is the count of entries Roll_Lair_Treasure gives.  
   `void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prisoner, int total_entries,`  
   WIZARDS.EXE 0x62617  
   Calls [`Add_List_Separator`](#add_list_separator), [`Far_String_Copy`](#far_string_copy), [`Get_Item_Type_Name`](#get_item_type_name), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Show_Notice`](#show_notice).  
@@ -5201,10 +5201,10 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   `char *far Indefinite_Article(int name_address)`  
   WIZARDS.EXE 0x62B9B  
   Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Spell_Target_Prompt`](#build_spell_target_prompt), [`FUN_46209`](#fun_46209), [`Run_City_Screen`](#run_city_screen), [`Show_Building_Completed`](#show_building_completed), [`Show_Lair_Treasure`](#show_lair_treasure).
-- <a id="fun_62bf2"></a>**`FUN_62BF2`**: (no description yet)  
-  `void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9)`  
+- <a id="roll_lair_treasure"></a>**`Roll_Lair_Treasure`**: Rolls the treasure of lair_sites[lair] for player, for Show_Lair_Treasure: its items, its spell (-1 none), its spell books and retorts, given at once (realms, or 100 + a retort, and their number), a prisoner hero (-1 none) and the hero slot it takes (-1 none), and the treasure's number of entries.  
+  `void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *prisoner_hero, int *prisoner_slot,`  
   WIZARDS.EXE 0x62BF2  
-  Calls [`Create_Random_Item`](#create_random_item), [`Far_Test_Bit`](#far_test_bit), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_6334B`](#fun_6334b), [`List_Owner_Units_At`](#list_owner_units_at), [`Pick_Random_Hero`](#pick_random_hero), [`Random_Treasure_Spell`](#random_treasure_spell).  
+  Calls [`Award_Lair_Books_And_Retorts`](#award_lair_books_and_retorts), [`Create_Random_Item`](#create_random_item), [`Far_Test_Bit`](#far_test_bit), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`List_Owner_Units_At`](#list_owner_units_at), [`Pick_Random_Hero`](#pick_random_hero), [`Random_Treasure_Spell`](#random_treasure_spell).  
   Called by [`FUN_62084`](#fun_62084).
 - <a id="show_treasure_box"></a>**`Show_Treasure_Box`**: Shows text in the treasure box beside picture (with its colors cycling when color_cycle is 1), with Yes/No buttons when has_buttons is 1, until a pick.  
   `int far Show_Treasure_Box(int x, int y, char *text, int picture, int picture_x, int picture_y, int has_buttons,`  
@@ -5216,16 +5216,16 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   WIZARDS.EXE 0x63138  
   Calls [`Add_Wrap_Box`](#add_wrap_box), [`Apply_Rotated_Palette`](#apply_rotated_palette), [`Clear_Wrap_Boxes`](#clear_wrap_boxes), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing) and 2 more.  
   Called by [`Show_Treasure_Box`](#show_treasure_box).
-- <a id="fun_6334b"></a>**`FUN_6334B`**: (no description yet)  
-  `void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)`  
+- <a id="award_lair_books_and_retorts"></a>**`Award_Lair_Books_And_Retorts`**: Gives player num_picks (1 or 2) picks of lair_sites[lair]'s treasure, listing them in books_and_retorts (realms, or 100 + a retort) and their number in *num_given: a book of the lair's realm three times in four, else a retort (a two-pick one only as both picks of two, never Myrran).  
+  `void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *num_given, int *books_and_retorts)`  
   WIZARDS.EXE 0x6334B  
   Calls [`Add_Spell_Book`](#add_spell_book), [`Lair_Spell_Book_Realm`](#lair_spell_book_realm), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_62BF2`](#fun_62bf2).
+  Called by [`Roll_Lair_Treasure`](#roll_lair_treasure).
 - <a id="lair_spell_book_realm"></a>**`Lair_Spell_Book_Realm`**: Returns the realm of the spell book that lair_sites[lair] yields (0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death): a node's own, Life from temples, Death from dungeons, keeps and ancient ruins, else random.  
   `int far Lair_Spell_Book_Realm(int lair)`  
   WIZARDS.EXE 0x635C8  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_6334B`](#fun_6334b).
+  Called by [`Award_Lair_Books_And_Retorts`](#award_lair_books_and_retorts).
 
 ## S63790.C
 
@@ -6811,7 +6811,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Create_Random_Item(int mode, int *spell_books, int budget)`  
   WIZARDS.EXE 0x8D987  
   Calls [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Build_Random_Item`](#build_random_item), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_62BF2`](#fun_62bf2), [`FUN_B0F84`](#fun_b0f84), [`FUN_BE267`](#fun_be267), [`Roll_Random_Event`](#roll_random_event).
+  Called by [`FUN_B0F84`](#fun_b0f84), [`FUN_BE267`](#fun_be267), [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Roll_Random_Event`](#roll_random_event).
 
 ## S8DBD0.C
 
@@ -7103,7 +7103,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="first_empty_hero_slot"></a>**`First_Empty_Hero_Slot`**: The first of a wizard's six hero slots with no unit, or -1 if all are taken.  
   `int far First_Empty_Hero_Slot(int player)`  
   WIZARDS.EXE 0x97575  
-  Called by [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_62BF2`](#fun_62bf2), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_BE267`](#fun_be267).
+  Called by [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_BE267`](#fun_be267), [`Roll_Lair_Treasure`](#roll_lair_treasure).
 - <a id="city_building_maintenance"></a>**`City_Building_Maintenance`**: The gold maintenance per turn of a city's buildings, built (1) or replaced (0).  
   `int far City_Building_Maintenance(int city)`  
   WIZARDS.EXE 0x975AB  
@@ -7159,7 +7159,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Pick_Random_Hero(int player, int any_fame, int kind)`  
   WIZARDS.EXE 0x98369  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Fame`](#wizard_fame).  
-  Called by [`FUN_62BF2`](#fun_62bf2), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_BE267`](#fun_be267).
+  Called by [`FUN_AB9F0`](#fun_ab9f0), [`FUN_BE267`](#fun_be267), [`Roll_Lair_Treasure`](#roll_lair_treasure).
 - <a id="calculate_unit_movement"></a>**`Calculate_Unit_Movement`**: Returns the unit's movement in half moves: its type's, at least 3 moves with Flight (0x20000) and 2 with Chaos Channels wings (mutation 8), a move more with Endurance (0x2000), plus its hero items' movement; a ship's is half again or halved as more wizards' Wind Mastery is its owner's or not.  
   `int far Calculate_Unit_Movement(int unit)`  
   WIZARDS.EXE 0x98494  
@@ -7517,7 +7517,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Random_Treasure_Spell(int player, int rarity)`  
   WIZARDS.EXE 0xA2F89  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_62BF2`](#fun_62bf2).
+  Called by [`Roll_Lair_Treasure`](#roll_lair_treasure).
 - <a id="wizard_research_cost"></a>**`Wizard_Research_Cost`**: The research cost of the spell for the wizard: -1 if the wizard's spell books in its realm cannot hold it (one book only common and uncommon spells, two up to rare), 0 if already known, 10% less if it is among the research choices (status 3), half again more if unknown (status 0).  
   `int far Wizard_Research_Cost(int wizard, int spell)`  
   WIZARDS.EXE 0xA312E  
@@ -7546,7 +7546,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Add_Spell_Book(int wizard, int realm)`  
   WIZARDS.EXE 0xA3B11  
   Calls [`Near_Delete_Record`](#near_delete_record), [`Roll_Die`](#roll_die), [`Update_Research_Spells`](#update_research_spells).  
-  Called by [`FUN_6334B`](#fun_6334b).
+  Called by [`Award_Lair_Books_And_Retorts`](#award_lair_books_and_retorts).
 - <a id="fun_a3cfc"></a>**`FUN_A3CFC`**: Applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.  
   `void far FUN_A3CFC(int p1)`  
   WIZARDS.EXE 0xA3CFC  

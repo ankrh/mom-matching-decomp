@@ -2,8 +2,6 @@
    FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
    Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1.
    Indefinite_Article returns the article for a name: "an" before a vowel, else "a".
-   FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via Random_Treasure_Spell, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
-   FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via Add_Spell_Book (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n.
    Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and ").
    Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure.
    Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1.
@@ -115,7 +113,7 @@ int far FUN_62084(int p1, int p2)
     }
     if (result == 1) {
         count = 0;
-        FUN_62BF2(player, idx, items, &spell, &slot, &prisoner, &total, &count, ids);
+        Roll_Lair_Treasure(player, idx, items, &spell, &slot, &prisoner, &total, &count, ids);
         if (player == human_player)
             Show_Lair_Treasure(idx, delay, items, spell, prisoner, total, count, ids);
         Award_Lair_Gold_And_Mana(idx, player);
@@ -212,7 +210,7 @@ int far Ask_Enter_Lair(int lair)
 /* Shows the human player the treasure of lair_sites[lair], "Inside you find ...", in a notice at top:
    its gold, mana, prisoner, spell, spell books and retorts and items, alike ones counted together.
    prisoner and spell are -1 for none; books_and_retorts holds realms, or 100 + a retort;
-   total_entries is the count of entries FUN_62BF2 gives. */
+   total_entries is the count of entries Roll_Lair_Treasure gives. */
 void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prisoner, int total_entries,
                    int num_books_and_retorts, int *books_and_retorts)
 {
@@ -235,7 +233,7 @@ void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prison
     if (total < 1)
         strcat(treasure_text, "absolutely nothing");
     listed = 0;
-    /* BUG: > 1, where FUN_62BF2 counts gold > 0: ruins holding just 1 gold of a city's loot leave
+    /* BUG: > 1, where Roll_Lair_Treasure counts gold > 0: ruins holding just 1 gold of a city's loot leave
        it out of the list, which then reads "Inside you find ." (the gold is still given) */
     if (lair_sites[lair].gold > 1) {
         Add_List_Separator(&listed, total, treasure_text);
@@ -374,89 +372,100 @@ char *far Indefinite_Article(int name_address)
         return articles[1];
 }
 
-void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9)
+/* Rolls the treasure of lair_sites[lair] for player, for Show_Lair_Treasure: its items, its spell
+   (-1 none), its spell books and retorts, given at once (realms, or 100 + a retort, and their number),
+   a prisoner hero (-1 none) and the hero slot it takes (-1 none), and the treasure's number of entries. */
+void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *prisoner_hero, int *prisoner_slot,
+                   int *total_entries, int *num_books_and_retorts, int *books_and_retorts)
 {
-    register int idx = p2;
+    register int lair_idx = lair;   /* copied: a register parameter takes another register */
     register int total;
     int i;
     int gold;
     int mana;
-    int kind;
-    int prisoner;
-    int n;
-    int count;
-    int list[9];
+    int special;        /* the lair's spell_or_special */
+    int has_prisoner;
+    int num_items;
+    int num_units;
+    int units[9];
 
-    gold = lair_sites[idx].gold;
-    mana = lair_sites[idx].mana;
-    kind = lair_sites[idx].spell_or_special;
-    prisoner = Far_Test_Bit(0, &lair_sites[idx].flags);
-    n = lair_sites[idx].num_items;
-    for (i = 0; i < n; i++)
-        items[i] = Create_Random_Item((&lair_sites[idx].item_value_1)[i], wizard_records[player].spell_books, 0);
-    *p8 = 0;
-    *p4 = -1;
-    if (kind > 0) {
-        switch (kind) {
-        case 0: case 1: case 2: case 3: case 4:
-            *p4 = Random_Treasure_Spell(player, kind);
-            if (*p4 < 1) {
-                kind = 0;
-                *p4 = -1;
+    gold = lair_sites[lair_idx].gold;
+    mana = lair_sites[lair_idx].mana;
+    special = lair_sites[lair_idx].spell_or_special;
+    has_prisoner = Far_Test_Bit(0, &lair_sites[lair_idx].flags);
+    num_items = lair_sites[lair_idx].num_items;
+    /* BUG: the item's value goes in as Create_Random_Item's mode and the budget is 0, the two
+       swapped (as the call below shows): a lair's items are of any cost, whatever their value */
+    for (i = 0; i < num_items; i++)
+        items[i] = Create_Random_Item((&lair_sites[lair_idx].item_value_1)[i], wizard_records[player].spell_books, 0);
+    *num_books_and_retorts = 0;
+    *spell = -1;
+    if (special > 0) {
+        switch (special) {
+        case 0: case 1: case 2: case 3: case 4:     /* a spell of that rarity */
+            *spell = Random_Treasure_Spell(player, special);
+            if (*spell < 1) {
+                special = 0;
+                *spell = -1;
             }
             break;
-        case 5:
-            FUN_6334B(player, idx, 1, p8, p9);
-            if (*p8 < 1) {
-                if (lair_sites[idx].num_items < 3) {
-                    lair_sites[idx].num_items = lair_sites[idx].num_items + 1;
-                    n = lair_sites[idx].num_items;
-                    items[n - 1] = Create_Random_Item(0, wizard_records[player].spell_books, 1200);
+        case 5:     /* one spell book or retort, else an item worth up to 1200 or 1000 mana */
+            Award_Lair_Books_And_Retorts(player, lair_idx, 1, num_books_and_retorts, books_and_retorts);
+            if (*num_books_and_retorts < 1) {
+                if (lair_sites[lair_idx].num_items < 3) {
+                    /* not ++, which compiles otherwise */
+                    lair_sites[lair_idx].num_items = lair_sites[lair_idx].num_items + 1;
+                    num_items = lair_sites[lair_idx].num_items;
+                    items[num_items - 1] = Create_Random_Item(0, wizard_records[player].spell_books, 1200);
                 } else {
-                    lair_sites[idx].mana += 1000;
+                    lair_sites[lair_idx].mana += 1000;
                 }
             }
             break;
-        case 6:
-            FUN_6334B(player, idx, 2, p8, p9);
-            if (*p8 < 1) {
-                if (lair_sites[idx].num_items < 3) {
-                    lair_sites[idx].num_items = lair_sites[idx].num_items + 1;
-                    n = lair_sites[idx].num_items;
-                    items[n - 1] = Create_Random_Item(0, wizard_records[player].spell_books, 1200);
+        case 6:     /* two */
+            Award_Lair_Books_And_Retorts(player, lair_idx, 2, num_books_and_retorts, books_and_retorts);
+            if (*num_books_and_retorts < 1) {
+                if (lair_sites[lair_idx].num_items < 3) {
+                    lair_sites[lair_idx].num_items = lair_sites[lair_idx].num_items + 1;
+                    num_items = lair_sites[lair_idx].num_items;
+                    items[num_items - 1] = Create_Random_Item(0, wizard_records[player].spell_books, 1200);
                 } else {
-                    lair_sites[idx].mana += 1000;
+                    lair_sites[lair_idx].mana += 1000;
                 }
             }
             break;
         }
     }
-    *p5 = -1;
-    *p6 = -1;
-    if (prisoner > 0) {
-        List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &count, list);
-        if (count >= 9) {
-            prisoner = 0;
-            *p6 = -1;
+    *prisoner_hero = -1;
+    *prisoner_slot = -1;
+    if (has_prisoner > 0) {
+        /* none when the player's group there is full */
+        List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &num_units, units);
+        if (num_units >= 9) {
+            has_prisoner = 0;
+            *prisoner_slot = -1;
         } else {
-            *p5 = Pick_Random_Hero(player, 1, prisoner);
-            if (*p5 > -1) {
-                *p6 = First_Empty_Hero_Slot(player);
-                if (*p6 == -1)
-                    prisoner = 0;
+            *prisoner_hero = Pick_Random_Hero(player, 1, has_prisoner);
+            if (*prisoner_hero > -1) {
+                *prisoner_slot = First_Empty_Hero_Slot(player);
+                if (*prisoner_slot == -1)
+                    has_prisoner = 0;
             } else {
-                prisoner = 0;
+                has_prisoner = 0;
             }
         }
     }
     total = 0;
     if (gold > 0) total++;
     if (mana > 0) total++;
-    if (kind > 0) total++;
-    if (prisoner > 0) total++;
-    total += n;
-    total = total + *p8;
-    *p7 = total;
+    /* BUG: a spell book or retort treasure (5 or 6) counts here as well as in its books and retorts
+       or the item given instead, one entry too many: the list's last entry follows ", " instead of
+       " and ", as in "Inside you find 1 Chaos spell book, 1 Death spell book." */
+    if (special > 0) total++;
+    if (has_prisoner > 0) total++;
+    total += num_items;
+    total = total + *num_books_and_retorts;     /* not +=, which compiles otherwise */
+    *total_entries = total;
 }
 
 /* Shows text in the treasure box beside picture (with its colors cycling when color_cycle is 1), with
@@ -577,78 +586,87 @@ void far Draw_Treasure_Box(void)
     }
 }
 
-void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)
+/* Gives player num_picks (1 or 2) picks of lair_sites[lair]'s treasure, listing them in
+   books_and_retorts (realms, or 100 + a retort) and their number in *num_given: a book of the lair's
+   realm three times in four, else a retort (a two-pick one only as both picks of two, never Myrran).
+   No book once the wizard has 13, no retort once 6; Life and Death books exclude each other. */
+void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *num_given, int *books_and_retorts)
 {
-    register int *n = count_out;
-    int r;
+    register int *given = num_given;
+    int retort;
     int i;
-    signed char *flags;
-    int owned;
-    int chance;
-    int sum;
-    int picks[5];
+    signed char *retorts;       /* the wizard's 18 retorts, from alchemy on */
+    int num_retorts;
+    int roll;
+    int num_books;
+    int two_pick_retorts[5];
     int done;
     int ok;
     int tries;
     int realm;
     register int j;
 
-    picks[0] = 1;
-    picks[1] = 8;
-    picks[2] = 6;
-    picks[3] = 13;
-    picks[4] = 5;
-    *n = 0;
+    two_pick_retorts[0] = 1;    /* Warlord */
+    two_pick_retorts[1] = 8;    /* Channeler */
+    two_pick_retorts[2] = 6;    /* Divine Power */
+    two_pick_retorts[3] = 13;   /* Famous */
+    two_pick_retorts[4] = 5;    /* Infernal Power */
+    *given = 0;
     done = 0;
-    for (i = 0; i < count && done == 0; i++) {
-        owned = 0;
-        flags = &wizard_records[player].alchemy;
+    for (i = 0; i < num_picks && done == 0; i++) {
+        num_retorts = 0;
+        retorts = &wizard_records[player].alchemy;
         for (j = 0; j < 18; j++)
-            if (flags[j] == 1) owned++;
-        chance = Roll_Die(100);
-        sum = 0;
+            if (retorts[j] == 1) num_retorts++;
+        roll = Roll_Die(100);
+        num_books = 0;
         for (j = 0; j < 5; j++)
-            sum += wizard_records[player].spell_books[j];
-        if (owned > 5 && sum > 12) done = -1;
+            num_books += wizard_records[player].spell_books[j];
+        if (num_retorts > 5 && num_books > 12) done = -1;
         if (done != 0) continue;
-        if (owned > 5) chance = 0;
-        if (sum > 12) chance = 100;
-        if (chance < 75) {
-            realm = Lair_Spell_Book_Realm(idx);
+        if (num_retorts > 5) roll = 0;
+        if (num_books > 12) roll = 100;
+        if (roll < 75) {
+            realm = Lair_Spell_Book_Realm(lair);
             ok = 1;
-            if (realm == 3 && wizard_records[player].spell_books[4] > 0) ok = 0;
-            if (realm == 4 && wizard_records[player].spell_books[3] > 0) ok = 0;
+            if (realm == 3 && wizard_records[player].spell_books[4] > 0) ok = 0;    /* Life, not with Death */
+            if (realm == 4 && wizard_records[player].spell_books[3] > 0) ok = 0;    /* Death, not with Life */
             if (ok == 1) {
                 Add_Spell_Book(player, realm);
-                list[*n] = realm;
-                *n = *n + 1;
+                books_and_retorts[*given] = realm;
+                *given = *given + 1;
             }
         } else {
             for (tries = 0; tries < 100; tries++) {
-                r = Roll_Die(18) - 1;
-                if (flags[r] != 0) continue;
+                retort = Roll_Die(18) - 1;
+                if (retorts[retort] != 0) continue;
                 ok = 0;
                 for (j = 0; j < 5 && ok == 0; j++)
-                    if (picks[j] == r) ok = 1;
-                if (r == 9) ok = 0;
+                    if (two_pick_retorts[j] == retort) ok = 1;
+                if (retort == 9) ok = 0;    /* never Myrran */
                 if (ok == 1) {
-                    if (i == 0 && count == 2) {
-                        flags[r] = 1;
+                    /* BUG: Infernal Power and Divine Power come only here, past the tests below that
+                       bar them with Life or Death books: a Life wizard can find Infernal Power, a
+                       Death wizard Divine Power */
+                    if (i == 0 && num_picks == 2) {
+                        retorts[retort] = 1;
                         tries = 1000;
-                        list[*n] = r + 100;
-                        *n = 1;
+                        books_and_retorts[*given] = retort + 100;
+                        *given = 1;
                         done = -1;
                     }
                 } else {
                     ok = 1;
-                    if (r == 9) ok = 0;
-                    if (r == 5 && wizard_records[player].spell_books[3] > 0) ok = 0;
-                    if (r == 6 && wizard_records[player].spell_books[4] > 0) ok = 0;
+                    if (retort == 9) ok = 0;
+                    if (retort == 5 && wizard_records[player].spell_books[3] > 0) ok = 0;
+                    if (retort == 6 && wizard_records[player].spell_books[4] > 0) ok = 0;
                     if (ok == 1) {
-                        flags[r] = 1;
-                        list[*n] = r + 100;
-                        *n = *n + 1;
-                        if (r == 13) wizard_records[player].fame += 10;
+                        retorts[retort] = 1;
+                        books_and_retorts[*given] = retort + 100;
+                        *given = *given + 1;
+                        /* BUG: Famous is a two-pick retort, given only above, so this never runs: a
+                           Famous found in a lair brings none of its 10 fame */
+                        if (retort == 13) wizard_records[player].fame += 10;
                         tries = 1000;
                     }
                 }
