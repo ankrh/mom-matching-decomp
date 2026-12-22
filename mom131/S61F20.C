@@ -471,7 +471,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     notice_picture1_y = p6;
     notice_color_cycle = p8;
     FUN_0DE88(4, 4, 15);
-    FUN_0EE3F(0, 0, 0x39, 0x2D);
+    Add_Wrap_Box(0, 0, 0x39, 0x2D);
     w = FUN_0ECA8(0xA6, message_box_text);
     h = w + 0x22;
     message_box_x = 0x44;
@@ -510,7 +510,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     FUN_1E9D3();
     FUN_0C7E6();
     Reset_Window();
-    FUN_0EE34();
+    Clear_Wrap_Boxes();
     return result;
 }
 
@@ -520,9 +520,9 @@ void far FUN_63138(void)
     int h;
 
     FUN_0DE88(4, 4, 15);
-    FUN_0EE3F(0, 0, 0x39, 0x2D);
+    Add_Wrap_Box(0, 0, 0x39, 0x2D);
     w = FUN_0ECA8(0xA6, message_box_text);
-    FUN_0EE34();
+    Clear_Wrap_Boxes();
     FUN_1278A();
     h = w;
     if (h < 70)
@@ -539,15 +539,15 @@ void far FUN_63138(void)
     FUN_0C6BD(4, message_shadow_colors);
     FUN_0DE88(4, 15, 15);
     FUN_0C63A(2);
-    FUN_0EE3F(message_box_x, message_box_y, message_box_x + 0x3A, message_box_y + 0x37);
+    Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x3A, message_box_y + 0x37);
     FUN_0E3D1(message_box_x + 10, message_box_y + 11, 0xA6, message_box_text, 0);
-    FUN_0EE3F(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
+    Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
     FUN_0E3D1(message_box_x + 9, message_box_y + 11, 0xA6, message_box_text, 0);
     FUN_0C701(0x12);
     FUN_0C6BD(4, message_text_colors);
     FUN_0DE88(4, 4, 15);
     FUN_0C63A(2);
-    FUN_0EE3F(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
+    Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
     FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
     if (notice_color_cycle == 1) {
         FUN_0FA92(0xF7, 8, notice_color_cycle_step);

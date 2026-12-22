@@ -1,7 +1,7 @@
 /*
    FUN_0E3D1: lays out a string with FUN_0E978 and draws each line left-aligned (0, FUN_0CC63),
    right-aligned (1, FUN_0C9DC), centred (2, FUN_0CA11) or justified (3, FUN_0CC41, last line
-   left-aligned), then restores the string's spaces (FUN_0EEF7) and clears the box count num_wrap_boxes.
+   left-aligned), then restores the string's spaces (Restore_Wrapped_Spaces) and clears the box count num_wrap_boxes.
    FUN_0E565: like FUN_0E3D1, draws each laid-out line left-aligned (0, FUN_0D400),
    right-aligned (1, FUN_0CB62) or centred (2, FUN_0CB97).
    FUN_0E665: lays out a string with FUN_0E978 and, measuring each line as aligned left, right,
@@ -12,12 +12,13 @@
    line's y plus the font height), or 0 if it has no lines, restoring the string's spaces.
    FUN_0ED06: lays out a string at (0, 0) in width w and returns the width its lines span when
    aligned left, right, centred or justified (rightmost end - leftmost start + 1).
-   FUN_0EE34: clears the box count num_wrap_boxes.
-   FUN_0EE3F: adds a box (left, top, right, bottom) to the wrap_box_lefts/wrap_box_tops/wrap_box_rights/wrap_box_bottoms tables
-   if fewer than 4 are set, and counts it in num_wrap_boxes.
+   Clear_Wrap_Boxes: removes every box the text wraps around (num_wrap_boxes = 0).
+   Add_Wrap_Box: adds a box (left, top, right, bottom) for the text to wrap around to the
+   wrap_box_lefts/wrap_box_tops/wrap_box_rights/wrap_box_bottoms tables if fewer than 4 are set,
+   and counts it in num_wrap_boxes.
    FUN_0EE83: adds a box at (left, top) sized by the width and height Far_Peek_Word gives for a
-   picture, the same way as FUN_0EE3F.
-   FUN_0EEF7: turns the 0x15 line-break marks FUN_0E978 put in a string back into spaces.
+   picture, the same way as Add_Wrap_Box.
+   Restore_Wrapped_Spaces: turns the 0x15 line-break marks FUN_0E978 put in a string back into spaces.
    FUN_0EF1D: returns the current font's height (Far_Peek_Word(fonts_seg, 0x10)).
    FUN_0EF3E: returns the current font's widest glyph width (of the 0x60 at offset 0x4A) plus
    its letter gap (offset 0x48).
@@ -66,7 +67,7 @@ void far FUN_0E3D1(int x, int y, int w, char *s, int align)
             break;
         }
     }
-    FUN_0EEF7(s);
+    Restore_Wrapped_Spaces(s);
     num_wrap_boxes = 0;
 }
 void far FUN_0E565(int x, int y, int w, char *s, int align)
@@ -89,7 +90,7 @@ void far FUN_0E565(int x, int y, int w, char *s, int align)
             break;
         }
     }
-    FUN_0EEF7(s);
+    Restore_Wrapped_Spaces(s);
     num_wrap_boxes = 0;
 }
 
@@ -206,7 +207,7 @@ void far FUN_0E665(int x, int y, int w, char *s, int align, int arg10, char *arg
             cnt++;
         }
     }
-    FUN_0EEF7(s);
+    Restore_Wrapped_Spaces(s);
 }
 int far FUN_0E978(int x, int y, int w, char *s)
 {
@@ -334,7 +335,7 @@ int far FUN_0ECA8(int w, char *s, int unused)
         return 0;
     }
     bottom = text_line_tops[num_text_lines - 1] + h;
-    FUN_0EEF7(s);
+    Restore_Wrapped_Spaces(s);
     return bottom;
 }
 int far FUN_0ED06(int w, char *s, int align)
@@ -379,16 +380,19 @@ int far FUN_0ED06(int w, char *s, int align)
             maxright = right;
         }
     }
-    FUN_0EEF7(s);
+    Restore_Wrapped_Spaces(s);
     width = maxright - minleft + 1;
     return width;
 }
-void far FUN_0EE34(void)
+/* Removes every box that FUN_0E978 lays text out around. */
+void far Clear_Wrap_Boxes(void)
 {
     num_wrap_boxes = 0;
 }
 
-void far FUN_0EE3F(int left, int top, int right, int bottom)
+/* Adds a box (screen corners left, top, right, bottom) for FUN_0E978 to lay text out around;
+   up to 4 are kept and more are ignored. */
+void far Add_Wrap_Box(int left, int top, int right, int bottom)
 {
     if (num_wrap_boxes < 4) {
         wrap_box_lefts[num_wrap_boxes] = left;
@@ -415,13 +419,15 @@ void far FUN_0EE83(int left, int top, int pic)
     }
 }
 
-void far FUN_0EEF7(char *s)
+/* Turns the 0x15 line-break marks that FUN_0E978 puts in place of the spaces where it wraps
+   a text back into spaces. */
+void far Restore_Wrapped_Spaces(char *text)
 {
     int i;
 
-    for (i = 0; s[i] != 0; i++) {
-        if (s[i] == 0x15) {
-            s[i] = 0x20;
+    for (i = 0; text[i] != 0; i++) {
+        if (text[i] == 0x15) {
+            text[i] = ' ';
         }
     }
 }
@@ -478,7 +484,7 @@ void far FUN_0EF89(int x, int y, int w, char *s, int align, int color)
             break;
         }
     }
-    FUN_0EEF7(s);
+    Restore_Wrapped_Spaces(s);
     num_wrap_boxes = 0;
 }
 
