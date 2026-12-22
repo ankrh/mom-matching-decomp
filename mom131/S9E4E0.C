@@ -765,7 +765,7 @@ int far FUN_9FACE(char *msg)
             result = 1;
         }
         Draw_Combat_Confirm_Box();
-        FUN_06DC3();
+        Show_Back_Page();
     }
     Disable_Redraw_Routine();
     Clear_Controls();

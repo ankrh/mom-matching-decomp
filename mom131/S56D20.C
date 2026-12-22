@@ -22,7 +22,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    FUN_06DC3();
+    Show_Back_Page();
     FUN_576CB();
     Clear_Help_Regions();
     Compute_Wizards_Power();
@@ -44,13 +44,13 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
         done_key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1b", -1);
         key = FUN_1FC38();
         if (key == done_key) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = -1;
         }
         if (!done) {
             Restore_Back_Page_From_Page_2();
             FUN_56E4C();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }

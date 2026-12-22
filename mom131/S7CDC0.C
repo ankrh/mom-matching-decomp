@@ -62,7 +62,7 @@ void far FUN_7CDC0(void)
         if (key == hotkey) done = -1;
         if (done == 0) {
             Draw_Final_Score_Screen();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
     }

@@ -85,12 +85,12 @@ void far FUN_4AFA0(void)
         input = FUN_1FC38();
         sel = Get_Hovered_Control();
         if (input == -1 || input == ok || input == esc) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
             cur_screen = 5;
         }
         if (input == up_l || input == up_r || input == up_key) {
-            FUN_071FF();
+            Play_Click_Sound();
             if (first_shown_row != 0) {
                 if (first_shown_row - 5 >= 0)
                     first_shown_row -= 5;
@@ -101,7 +101,7 @@ void far FUN_4AFA0(void)
             }
         }
         if (input == dn_l || input == dn_r || input == dn_key) {
-            FUN_071FF();
+            Play_Click_Sound();
             if (first_shown_row + 9 < cities_screen_num_cities) {
                 if (first_shown_row + 14 < cities_screen_num_cities)
                     first_shown_row += 5;
@@ -113,7 +113,7 @@ void far FUN_4AFA0(void)
         }
         for (i = 0; i < num_cities_screen_row_controls; i++) {
             if (cities_screen_row_controls[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 cur_city = cities_screen_shown_cities[i];
                 if (city_list[cur_city].size == 0) {
                     map_plane = city_list[cur_city].plane;
@@ -132,7 +132,7 @@ void far FUN_4AFA0(void)
         }
         for (i = 0; i < num_cities_screen_row_controls; i++) {
             if (-cities_screen_row_controls[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 cities_screen_first_row = first_shown_row;
                 cur_city = cities_screen_shown_cities[i];
                 if (city_list[cur_city].size == 0) {
@@ -160,7 +160,7 @@ void far FUN_4AFA0(void)
         }
         if (done == 0 && redraw == 0) {
             FUN_4B622();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
         redraw = 0;

@@ -85,12 +85,12 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         input = FUN_1FC38();
         v6 = Get_Hovered_Control();
         if (input == spell_target_cancel_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             result = 0;
             done = -1;
         }
         if (input == plane_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
             Reset_Map_Draw();
             Build_Main_Screen_Minimap();
@@ -108,7 +108,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                 id = map_view_squares[map_grid_row][map_grid_col];
             }
             if (id != -1) {
-                FUN_071FF();
+                Play_Click_Sound();
                 id = abs(id);
                 if (spell_target_kind == 4) {
                     done = Set_Spell_Target_Square(map_grid_col, map_grid_row);
@@ -237,7 +237,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             }
         }
         if (abs(input) == minimap_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             Get_Minimap_Origin(&sx, &sy, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
             map_view_target_x = minimap_grid_col + sx;
             map_view_target_y = minimap_grid_row + sy;
@@ -251,7 +251,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         if (input == -map_grid_control) {
             id = map_view_squares[map_grid_row][map_grid_col];
             if (id != -1) {
-                FUN_071FF();
+                Play_Click_Sound();
                 id = abs(id);
                 if (id < 1000) {
                     if (unit_list[id].owner == human_player) {
@@ -333,7 +333,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         }
         if (done == 0 && redraw == 0) {
             FUN_50B84();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
         redraw = 0;

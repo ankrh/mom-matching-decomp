@@ -52,12 +52,12 @@ void far FUN_6FA80(void)
         ctl = FUN_1FC38();
         ctl2 = Get_Hovered_Control();
         if (ctl == map_cancel_control || ctl == cancel) {
-            FUN_071FF();
+            Play_Click_Sound();
             cur_screen = 5;
             done = -1;
         }
         if (ctl == plane_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
             Reset_Map_Draw();
             Build_Main_Screen_Minimap();
@@ -65,7 +65,7 @@ void far FUN_6FA80(void)
             Set_Redraw_Routine(FUN_6FD69, 1);
         }
         if (ctl == minimap_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             Get_Minimap_Origin(&dx, &dy, (map_view_x + 6) % 60, map_view_y + 5, 0x3a, 0x1e);
             map_view_target_x = minimap_grid_col + dx;
             map_view_target_y = minimap_grid_row + dy;
@@ -83,7 +83,7 @@ void far FUN_6FA80(void)
         }
         if (done == 0) {
             FUN_6FD69();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }

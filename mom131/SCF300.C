@@ -129,7 +129,7 @@ int far FUN_CF300(char *msg)
             result = 1;
         }
         Draw_Confirm_Box();
-        FUN_06DC3();
+        Show_Back_Page();
     }
     Disable_Redraw_Routine();
     Clear_Controls();
@@ -203,7 +203,7 @@ void far FUN_CF64A(char *msg)
     message_box_y = (200 - height) / 2;
     Set_Redraw_Routine(Draw_Warning_Box, 1);
     done = 0;
-    FUN_07215();
+    Play_Warning_Sound();
     FUN_1BF7E();
     Restore_Text_Background_Colors();
     Reset_Window();
@@ -343,7 +343,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
         }
         box = Add_Click_Area(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
         cancel = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1B", -1);
-        FUN_06DC3();
+        Show_Back_Page();
     }
     Disable_Redraw_Routine();
     Restore_Text_Background_Colors();

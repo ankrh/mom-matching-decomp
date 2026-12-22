@@ -80,7 +80,7 @@ int far FUN_63790(void)
         }
         if (done == 0) {
             FUN_6395A();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(3);
         }
     }
@@ -382,7 +382,7 @@ void far FUN_6423A(int msg, int result)
         if (FUN_1FC38()) done = 1;
         if (done == 0) {
             Draw_Diplomacy_Reply_Screen();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(3);
         }
     }
@@ -717,7 +717,7 @@ void far FUN_65006(void)
         Set_Draw_To_Back_Page();
         Draw_Picture(107, 13, image);
         Draw_Picture(95, 1, portrait_frame_picture);
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(3);
     }
 }

@@ -395,7 +395,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
             strcat(message_buffer, name);
             strcat(message_buffer, " spell.");
             FUN_85B59();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
     }
@@ -524,7 +524,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
             g_7084 = (g_7084 + 1) % 3;
         }
         FUN_767A0();
-        FUN_06DC3();
+        Show_Back_Page();
         for (j = 0; j < num_combat_missiles; j++) {
             combat_missiles[j].progress += step;
             if (combat_missiles[j].progress > 100)
@@ -577,7 +577,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
         Mark_Time();
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     Clear_Figures_Hit(unit);

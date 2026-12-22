@@ -75,7 +75,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     Clear_Controls();
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
-    FUN_06DC3();
+    Show_Back_Page();
     Save_Back_Page_To_Page_2();
     x = 30;
     y = 50;
@@ -105,12 +105,12 @@ void far FUN_5B593(int p1, int p2, int p3)
         cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
         input = FUN_1FC38();
         if (input == cancel) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = -1;
         }
         for (i = 0; i < num_shown_city_spells; i++) {
             if (((int *)city_spell_controls)[i] == input && ((int *)city_spell_owners)[first_shown_city_spell + i] == human_player) {
-                FUN_071FF();
+                Play_Click_Sound();
                 Clear_Help_Regions();
                 strcpy(text_buf, "Do you wish to turn off the \002");
                 strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
@@ -134,20 +134,20 @@ void far FUN_5B593(int p1, int p2, int p3)
             }
         }
         if (input == city_spells_up_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             first_shown_city_spell -= 6;
             if (first_shown_city_spell < 0) first_shown_city_spell = num_city_spells / 6 * 6;
             redraw = 1;
         }
         if (input == city_spells_down_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             first_shown_city_spell += 6;
             if (first_shown_city_spell >= num_city_spells) first_shown_city_spell = 0;
             redraw = 1;
         }
         for (i = 0; i < num_outpost_units; i++) {
             if (group_unit_controls[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 if (city_list[cur_city].owner == human_player) {
                     map_focus_x = city_list[cur_city].x;
                     map_focus_y = city_list[cur_city].y;
@@ -159,7 +159,7 @@ void far FUN_5B593(int p1, int p2, int p3)
         }
         for (i = 0; i < num_outpost_units; i++) {
             if (-group_unit_controls[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 Clear_Help_Regions();
                 Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
                 Show_Overland_Unit_View(outpost_units[i], x1 + 1, y1 + 1, x2 + 1, y2 + 1);
@@ -175,7 +175,7 @@ void far FUN_5B593(int p1, int p2, int p3)
         if (done == 0 && redraw == 0) {
             Restore_Back_Page_From_Page_2();
             FUN_5B9BC();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
@@ -294,7 +294,7 @@ void far FUN_5BCC9(int idx)
     Clear_Controls();
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
-    FUN_06DC3();
+    Show_Back_Page();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_C5229(city_list[idx].race, &city_list[idx]);
     Far_String_Copy(name, 0, &city_list[idx]);

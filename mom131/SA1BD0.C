@@ -91,7 +91,7 @@ void far FUN_A1D62(void)
         if (!done) {
             Set_Draw_To_Back_Page();
             FUN_A1C40();
-            FUN_06DC3();
+            Show_Back_Page();
         }
     }
     Undo_Space_To_Mark(screen_space);
@@ -226,7 +226,7 @@ int far FUN_A2144(int p1, int p2, int p3)
         FUN_543D4(input, &i);
         if (input == reject) {
             done = 1;
-            FUN_0722B();
+            Play_Click_Sound_2();
             if (unit_list[unit_count - 1].level < 4 && p3 == 0) {
                 unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1;
                 unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
@@ -234,7 +234,7 @@ int far FUN_A2144(int p1, int p2, int p3)
             Remove_Unit(unit_count - 1, 1);
         }
         if (input == accept) {
-            FUN_071FF();
+            Play_Click_Sound();
             merchant_item = 1;
             hero_stats[0][unit].level = -20;
             if (hero_offer_type == 0) wizard_records[0].gold -= hire_price;
@@ -252,7 +252,7 @@ int far FUN_A2144(int p1, int p2, int p3)
         if (!done) {
             Set_Draw_To_Back_Page();
             FUN_A1F6E();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }
@@ -327,7 +327,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     Set_Draw_To_Back_Page();
     FUN_A26A2();
     Draw_Controls();
-    FUN_06DC3();
+    Show_Back_Page();
     screen_transition = 0;
     done = 0;
     Set_Input_Delay(2);
@@ -338,12 +338,12 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
         input = FUN_1FC38();
         if (input == reject) {
             done = 1;
-            FUN_0722B();
+            Play_Click_Sound_2();
             unit_count = unit_count - 1;
             result = 0;
         }
         if (input == hire) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
             unit_count = unit_count - 1;
             result = 1;
@@ -351,7 +351,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
         if (!done) {
             Set_Draw_To_Back_Page();
             FUN_A26A2();
-            FUN_06DC3();
+            Show_Back_Page();
         }
     }
     Clear_Controls();

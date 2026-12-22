@@ -751,7 +751,7 @@ void far FUN_92548(int dir, int mode, int p)
             Shear_Bitmap_Columns(0x5D, -0x12, 0x65, -0xA, color2);
             Draw_Bitmap_Clipped(x + 0x23, y - 0x16, color2);
         }
-        FUN_06DC3();
+        Show_Back_Page();
     }
     Undo_Space_To_Mark(screen_space);
     if (mode == 0)

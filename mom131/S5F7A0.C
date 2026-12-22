@@ -259,7 +259,7 @@ void far FUN_600E7(void)
             Set_Draw_To_Back_Page();
             FUN_44927();
             Draw_Rectangle_Effect(0, 0, 319, 199, 3);
-            FUN_06DC3();
+            Show_Back_Page();
             Copy_Shown_Page_To_Back_Page();
             units[0] = random_events->gift_item;
             Hero_Items_Place_New_Items(1, units);

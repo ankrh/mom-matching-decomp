@@ -230,7 +230,8 @@ void far main(int argc, char **argv)
     Quit_With_Memory_Report();
 }
 
-void far FUN_07215(void)
+/* Empty: MAGIC.EXE's warning sound plays nothing (its warning box and the load screen's Quit call it). */
+void far Play_Warning_Sound(void)
 {
 }
 

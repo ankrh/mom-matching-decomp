@@ -107,7 +107,7 @@ int far FUN_A0A45(int show_empty)
         Draw_Turn_Event_Report(show_empty);
         Reset_Window(); FUN_15C35();
         if (i == 0) { Apply_Palette(); Dissolve_To_Back_Page(); }
-        else FUN_06DC3();
+        else Show_Back_Page();
     }
     Copy_Shown_Page_To_Back_Page();
     Set_Redraw_Routine(Draw_Event_Report_Arrows, 1);
@@ -121,7 +121,7 @@ int far FUN_A0A45(int show_empty)
         key = FUN_1FC38();
         if (key == all) done = 1;
         if (key == up && report_scroll_y < 0) {
-            FUN_0722B(); FUN_15BC0("Scroll", 3);
+            Play_Click_Sound_2(); FUN_15BC0("Scroll", 3);
             for (i = 0; i < 5 && report_scroll_y < 0; i++) {
                 Mark_Time();
                 report_scroll_y = report_scroll_y + 5;
@@ -135,12 +135,12 @@ int far FUN_A0A45(int show_empty)
                 Draw_Turn_Event_Report(show_empty); Reset_Window(); FUN_15C35();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
                 if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
-                FUN_06DC3(); Wait_Ticks_After_Mark(2);
+                Show_Back_Page(); Wait_Ticks_After_Mark(2);
             }
             Copy_Shown_Page_To_Back_Page();
         }
         if (key == down && -report_text_height + 127 < report_scroll_y) {
-            FUN_0722B(); FUN_15BC0("Scroll", 4);
+            Play_Click_Sound_2(); FUN_15BC0("Scroll", 4);
             for (i = 0; i < 5 && -report_text_height + 127 < report_scroll_y; i++) {
                 Mark_Time();
                 report_scroll_y = report_scroll_y - 6;
@@ -155,11 +155,11 @@ int far FUN_A0A45(int show_empty)
                 Draw_Turn_Event_Report(show_empty); Reset_Window(); FUN_15C35();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
                 if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
-                FUN_06DC3(); Wait_Ticks_After_Mark(2);
+                Show_Back_Page(); Wait_Ticks_After_Mark(2);
             }
             Copy_Shown_Page_To_Back_Page();
         }
-        if (!done) { Set_Draw_To_Back_Page(); Draw_Event_Report_Arrows(); FUN_06DC3(); }
+        if (!done) { Set_Draw_To_Back_Page(); Draw_Event_Report_Arrows(); Show_Back_Page(); }
     }
     Disable_Redraw_Routine(); Undo_Space_To_Mark(screen_space); FUN_B16B3(); Copy_Shown_Page_To_Back_Page();
 }

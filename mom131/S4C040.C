@@ -104,7 +104,7 @@ void far FUN_4C040(void)
         input = FUN_1FC38();
         hover = Get_Hovered_Control();
         if (input == ok || input == esc) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
             cur_screen = 5;
             FUN_485E0(human_player);
@@ -114,13 +114,13 @@ void far FUN_4C040(void)
                 FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
         }
         if (input == info) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
             pending_item = -1;
             cur_screen = 9;
         }
         if (input == upR || input == upL || input == upKey) {
-            FUN_071FF();
+            Play_Click_Sound();
             if (first_shown_row != 0) {
                 first_shown_row--;
                 Army_List_Fill_Rows();
@@ -128,7 +128,7 @@ void far FUN_4C040(void)
             }
         }
         if (input == downR || input == downL || input == downKey) {
-            FUN_071FF();
+            Play_Click_Sound();
             if (first_shown_row + 6 < army_num_groups) {
                 first_shown_row++;
                 Army_List_Fill_Rows();
@@ -137,7 +137,7 @@ void far FUN_4C040(void)
         }
         for (i = 0; i < num_army_unit_controls; i++) {
             if (army_unit_controls[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 cur_unit = army_list_units[i];
                 map_plane = unit_list[cur_unit].plane;
                 FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
@@ -185,7 +185,7 @@ void far FUN_4C040(void)
         }
         for (i = 0; i < num_army_hero_controls; i++) {
             if (army_hero_controls[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 cur_unit = wizard_records[human_player].heroes[i].unit_idx;
                 map_plane = unit_list[cur_unit].plane;
                 FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
@@ -218,7 +218,7 @@ void far FUN_4C040(void)
         }
         if (done == 0 && redraw == 0) {
             FUN_4C732();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
         redraw = 0;

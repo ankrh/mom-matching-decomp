@@ -58,11 +58,11 @@ void far FUN_578B0(void)
         mouse = Get_Hovered_Control();
         if ((input == hero_items_ok_button && held_item == -1) || (input == full_screen_field && held_item == -1) ||
             (input == esc && held_item == -1)) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
         }
         if (input == hero_items_alchemy_button) {
-            FUN_071FF();
+            Play_Click_Sound();
             FUN_56437(hero_items_x + 63, hero_items_y + 58);
             Set_Redraw_Routine(FUN_57E27, 1);
             FUN_58266();
@@ -72,7 +72,7 @@ void far FUN_578B0(void)
         }
         for (i = 0; i < 6; i++) {
             if (held_item == -1 && -hero_portrait_fields[i] == input) {
-                FUN_0722B();
+                Play_Click_Sound_2();
                 Clear_Help_Regions();
                 Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
                 j = wizard_records[human_player].heroes[i].unit_idx;
@@ -88,7 +88,7 @@ void far FUN_578B0(void)
             for (j = 0; j < 3; j++) {
                 if (-hero_item_slot_fields[i][j] == input && wizard_records[human_player].heroes[i].items[j] > -1) {
                     Clear_Help_Regions();
-                    FUN_0722B();
+                    Play_Click_Sound_2();
                     x = hero_items_x + i % 2 * 136 + j * 29 + 54;
                     y = hero_items_y + i / 2 * 47 + 28;
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
@@ -105,7 +105,7 @@ void far FUN_578B0(void)
         }
         for (i = 0; i < 4; i++) {
             if (-vault_item_fields[i] == input && wizard_records[human_player].vault_items[i] > -1) {
-                FUN_0722B();
+                Play_Click_Sound_2();
                 Clear_Help_Regions();
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 pic = Allocate_First_Space_Block(screen_space, 1);
@@ -121,7 +121,7 @@ void far FUN_578B0(void)
         for (i = 0; i < 6; i++) {
             for (j = 0; j < 3; j++) {
                 if (hero_item_slot_fields[i][j] == input) {
-                    FUN_071FF();
+                    Play_Click_Sound();
                     Clear_Help_Regions();
                     FUN_58724(i, j);
                     Set_Redraw_Routine(FUN_57E27, 1);
@@ -133,7 +133,7 @@ void far FUN_578B0(void)
         }
         for (i = 0; i < 4; i++) {
             if (vault_item_fields[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 Clear_Help_Regions();
                 FUN_58724(6, i);
                 Set_Redraw_Routine(FUN_57E27, 1);
@@ -144,7 +144,7 @@ void far FUN_578B0(void)
         }
         if (input == destroy_item_field && held_item > -1) {
             Disable_Redraw_Routine();
-            FUN_071FF();
+            Play_Click_Sound();
             Clear_Help_Regions();
             FUN_585CC();
             Clear_Help_Regions();
@@ -153,7 +153,7 @@ void far FUN_578B0(void)
         }
         if (done == 0) {
             FUN_57E27();
-            FUN_06DC3();
+            Show_Back_Page();
             if (held_item == -1) Wait_Ticks_After_Mark(1);
         }
     }
@@ -326,7 +326,7 @@ void far FUN_585CC(void)
     x = hero_items_x + 18;
     y = hero_items_y + 160;
     FUN_58567(x, y, held_item);
-    FUN_06DC3();
+    Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     amount = item_list[held_item].cost / 2;
     strcpy(text_buf, "Do you want to destroy your \002");
@@ -405,7 +405,7 @@ void far FUN_58724(int slot, int idx)
                 flag = 1;
             } else if (wizard_records[human_player].mana >= 20) {
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                FUN_06DC3();
+                Show_Back_Page();
                 strcpy(text_buf, "Do you wish to make this transfer at a cost of \002");
                 itoa(20, text_part_buf, 10);
                 strcat(text_buf, text_part_buf);
@@ -417,7 +417,7 @@ void far FUN_58724(int slot, int idx)
             } else {
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 Copy_Shown_Page_To_Back_Page();
-                FUN_06DC3();
+                Show_Back_Page();
                 FUN_CF622("You do not have enough mana crystals to transfer this item.");
                 Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 flag = 0;

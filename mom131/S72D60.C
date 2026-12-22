@@ -276,7 +276,7 @@ void far FUN_73838(void)
     Reset_Map_Draw();
     Build_Main_Screen_Minimap();
     FUN_4948F(&x, &y, combat_plane, x, y, human_player);
-    FUN_06DC3();
+    Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Reset_Map_Draw();
     Mark_Time();

@@ -235,7 +235,7 @@ void far FUN_M30516(void)
         }
         if (input == quit_control || input == esc) {
             done = 1;
-            FUN_07215();
+            Play_Warning_Sound();
         }
         if (input == load_control && last_selection >= 0) {
             Clear_Help_Regions();
@@ -2430,7 +2430,8 @@ void far FUN_071F5(void)
 {
 }
 
-void far FUN_06DC3(void)
+/* Shows the back page: MAGIC.EXE has no screen transitions, only the plain flip. */
+void far Show_Back_Page(void)
 {
     Draw_Controls_And_Flip();
 }

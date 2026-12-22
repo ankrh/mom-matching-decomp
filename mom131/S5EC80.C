@@ -76,7 +76,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
         if (!done && !flag) {
             Restore_Back_Page_From_Page_2();
             FUN_5EF82();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
         flag = 0;

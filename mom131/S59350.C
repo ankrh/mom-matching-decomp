@@ -198,12 +198,12 @@ void far FUN_599B1(void)
         cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
         input = FUN_1FC38();
         if (input == cancel) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
         }
         if (!done) {
             Draw_Historian_Screen();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }
@@ -365,7 +365,7 @@ void far FUN_5A0F5(void)
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    FUN_06DC3();
+    Show_Back_Page();
     Set_Draw_To_Back_Page();
     Load_Picture_Base_Palette(astrologer_background);
     Flag_Palette_Range(0, 255);
@@ -383,12 +383,12 @@ void far FUN_5A0F5(void)
         cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
         input = FUN_1FC38();
         if (input == cancel) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
         }
         if (!done) {
             Draw_Astrologer_Screen();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }
@@ -501,11 +501,11 @@ void far FUN_5A539(void)
         map = Add_Grid_Control(cartographer_map_x, cartographer_map_y, 4, 4, 0x3c, 0x28, &x, &y, -1);
         input = FUN_1FC38();
         if (input == plane) {
-            FUN_071FF();
+            Play_Click_Sound();
             cartographer_plane = 1 - cartographer_plane;
         }
         if (input == cancel || input == esc) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
         }
         if (input == map) {
@@ -523,7 +523,7 @@ void far FUN_5A539(void)
         }
         if (!done) {
             Draw_Cartographer_Screen();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }

@@ -115,7 +115,7 @@ int far FUN_62084(int p1, int p2)
         Build_Shade_Remap_Table();
         Set_Draw_To_Back_Page();
         FUN_44927();
-        FUN_06DC3();
+        Show_Back_Page();
         Copy_Shown_Page_To_Back_Page();
     }
     if (result == 1) {
@@ -143,7 +143,7 @@ int far FUN_62084(int p1, int p2)
             Build_Shade_Remap_Table();
             Set_Draw_To_Back_Page();
             FUN_44927();
-            FUN_06DC3();
+            Show_Back_Page();
             Copy_Shown_Page_To_Back_Page();
             found_items_at_square = 1;
             found_items_x = lair_sites[idx].x;
@@ -510,7 +510,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
             result = 1;
         }
         Draw_Treasure_Box();
-        FUN_06DC3();
+        Show_Back_Page();
     }
     Disable_Redraw_Routine();
     Clear_Controls();

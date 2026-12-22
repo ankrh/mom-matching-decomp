@@ -743,7 +743,7 @@ void far FUN_A6061(int p)
     Set_Font_Style_Outline(5, 0, 0, 0);
     Draw_Wrapped_Text(0x2D, 0xA6, 0x98, message_buffer, 2);
     Save_Back_Page_To_Page_2();
-    FUN_06DC3();
+    Show_Back_Page();
     Clear_Controls();
     k = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
     for (i = 0; i < 120 && FUN_1FC38() == 0; i++) {
@@ -759,7 +759,7 @@ void far FUN_A6061(int p)
             Set_Font_Style_Outline(5, 0, 0, 0);
             Draw_Wrapped_Text(0x2D, 0xA6, 0x98, message_buffer, 2);
         }
-        FUN_06DC3();
+        Show_Back_Page();
     }
     for (i = 0; i < city_count; i++) {
         n = 0;

@@ -169,7 +169,7 @@ void far FUN_B6C92(int a, int b, int c)
         }
         Set_Draw_To_Back_Page();
         Draw_Summoning_Screen();
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
         screen_transition = 0;
     }
@@ -324,7 +324,7 @@ int far FUN_B7148(int a, int b, int c)
         Set_Draw_To_Back_Page();
         Restore_Back_Page_From_Page_3();
         Save_Back_Page_To_Page_2();
-        FUN_06DC3();
+        Show_Back_Page();
         if (b == 0x1a) {
             FUN_B1D29(b);
             Set_Draw_To_Back_Page();
@@ -335,17 +335,17 @@ int far FUN_B7148(int a, int b, int c)
             }
             for (i = 35; i > 5; i--) {
                 Draw_Screen_Shake_Frame(Roll_Die(i) / 5, Roll_Die(i) / 5);
-                FUN_06DC3();
+                Show_Back_Page();
             }
             Set_Draw_To_Back_Page();
             FUN_B6F75();
-            FUN_06DC3();
+            Show_Back_Page();
             spell_sound = -1;
         } else {
             for (i = 0; i < 8; i++) {
                 Set_Draw_To_Back_Page();
                 FUN_B6F75();
-                FUN_06DC3();
+                Show_Back_Page();
             }
         }
     }
@@ -378,7 +378,7 @@ void far FUN_B73AF(int a, int b, int c)
     screen_transition = 3;
     Set_Draw_To_Back_Page();
     FUN_B6F75();
-    FUN_06DC3();
+    Show_Back_Page();
     if (b != 0x1a && spell_sound > -1) {
         Play_Music_Or_Sound(spell_sound);
     }
@@ -399,7 +399,7 @@ void far FUN_B73AF(int a, int b, int c)
         Mark_Time();
         Set_Draw_To_Back_Page();
         FUN_B6F75();
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     Near_Allocate_Undo();
@@ -587,7 +587,7 @@ void far FUN_B79D0(int a, int b)
         }
         Set_Draw_To_Back_Page();
         FUN_B76DE();
-        FUN_06DC3();
+        Show_Back_Page();
     }
     Undo_Space_To_Mark(screen_space);
     Fade_Music_And_Stop_Sound();
@@ -787,7 +787,7 @@ int far FUN_B8101(int a)
         }
         for (i = 0; i < 4; i++) {
             if (opponent_wizards[i] == key && wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
-                FUN_071FF();
+                Play_Click_Sound();
                 target = i + 1;
                 if (a == 0x3a) {
                     cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
@@ -802,7 +802,7 @@ int far FUN_B8101(int a)
                 }
             }
             if (-opponent_wizards[i] == key && wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
-                FUN_071FF();
+                Play_Click_Sound();
                 target = i + 1;
                 FUN_56D20(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                           x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48);
@@ -837,7 +837,7 @@ int far FUN_B8101(int a)
         if (leave_screen == 0) {
             Set_Draw_To_Back_Page();
             Draw_Target_Wizard_Screen();
-            FUN_06DC3();
+            Show_Back_Page();
         }
     }
     if (done == 0) {
@@ -889,7 +889,7 @@ int far FUN_B8101(int a)
                 }
                 Draw_Picture(px, py, spell_animation);
             }
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
     }

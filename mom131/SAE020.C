@@ -107,7 +107,7 @@ void far FUN_AE126(int player)
                 Draw_Clipped_Picture(x, y, spell_animation);
             }
         }
-        FUN_06DC3();
+        Show_Back_Page();
     }
     Undo_Space_To_Mark(screen_space);
 }
@@ -232,7 +232,7 @@ void far FUN_AE656(int spell, int arg)
         Set_Draw_To_Back_Page();
         FUN_767A0();
         Draw_Spell_Cast_Message(arg, spell);
-        FUN_06DC3();
+        Show_Back_Page();
     }
     wall_spell_animating = 0;
 }
@@ -316,13 +316,13 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     if (auto_combat == 0) {
         FUN_CF622(message_buffer);
     } else {
-        FUN_07215();
+        Play_Warning_Sound();
         for (i = 0; i < 30; i++) {
             Mark_Time();
             Set_Draw_To_Back_Page();
             FUN_767A0();
             Draw_Combat_Message();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
     }
@@ -364,7 +364,7 @@ void far FUN_AEAD6(int a, int b, int arg)
         Set_Draw_To_Back_Page();
         FUN_767A0();
         Draw_Spell_Cast_Message(arg, 11);
-        FUN_06DC3();
+        Show_Back_Page();
     }
     tile_spell_animating = 0;
 }
@@ -446,13 +446,13 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
         Restore_Back_Page_From_Page_2();
         if (i > 10) {
             Draw_Clipped_Picture(sx, sy, spell_animation);
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         } else {
             Draw_Clipped_Picture(x, y, spell_animation);
             x += dx;
             y += dy;
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }
@@ -489,7 +489,7 @@ void far FUN_AED48(int x, int y, int big, int a, int b)
         FUN_767A0();
         Draw_Spell_Cast_Message(a, b);
         Draw_Clipped_Picture(sx, sy, spell_animation);
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
 }
@@ -551,7 +551,7 @@ void far FUN_AEDF4(int unit, int x, int y)
             Set_Bitmap_Remap_Flag(work_picture_buf);
             Draw_Bitmap_Clipped(tx, ty, work_picture_buf);
         }
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     battle_units[unit].status = 0;
@@ -561,7 +561,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     battle_units[unit].facing_y = battle_units[unit].facing_y - (old_y - y);
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
 }
 
 /*
@@ -607,12 +607,12 @@ void far FUN_AF07F(int unit, int x, int y)
         Set_Bitmap_Remap_Flag(work_picture_buf);
         Draw_Bitmap_Clipped(sx, sy + (5 - i) * 5, work_picture_buf);
         Reset_Window();
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
     for (i = 0; i < 5; i++) {
         Mark_Time();
         Set_Draw_To_Back_Page();
@@ -624,7 +624,7 @@ void far FUN_AF07F(int unit, int x, int y)
         Set_Bitmap_Remap_Flag(work_picture_buf);
         Draw_Bitmap_Clipped(tx, ty + 20 - i * 5, work_picture_buf);
         Reset_Window();
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     battle_units[unit].status = 0;
@@ -634,7 +634,7 @@ void far FUN_AF07F(int unit, int x, int y)
     battle_units[unit].facing_y = battle_units[unit].facing_y - (old_y - y);
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
 }
 
 /*
@@ -697,12 +697,12 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
             Draw_Bitmap_Clipped(sx, sy + 21 - (i - 6) * 3, work_picture_buf);
             Reset_Window();
         }
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
     tile_spell_animating = 0;
     Undo_Space_To_Mark(screen_space);
     Undo_Space_To_Mark(world_data_space);
@@ -724,7 +724,7 @@ void far FUN_AF5D2(int x, int y, int arg)
         if (arg > -1) {
             Draw_Spell_Cast_Message(arg, 0x5B);
         }
-        FUN_06DC3();
+        Show_Back_Page();
     }
     for (i = 0; i < 2; i++) {
         Set_Draw_To_Back_Page();
@@ -738,18 +738,18 @@ void far FUN_AF5D2(int x, int y, int arg)
         }
         Set_Picture_Frame(spell_animation, Roll_Die(4) - 1);
         Draw_Clipped_Picture(sx, sy - 0xC7, spell_animation);
-        FUN_06DC3();
+        Show_Back_Page();
     }
     for (i = 0; i < 5; i++) {
         FUN_767A0();
         if (arg > -1) {
             Draw_Spell_Cast_Message(arg, 0x5B);
         }
-        FUN_06DC3();
+        Show_Back_Page();
     }
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
 }
 
 /* Magic Vortex: adds a vortex belonging to player owner at combat tile (x, y). */
@@ -843,7 +843,7 @@ void far FUN_AF8BF(int index)
             if (done == 0) {
                 FUN_767A0();
                 Set_Vortex_Move_Cursor(index);
-                FUN_06DC3();
+                Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }
         }
@@ -919,7 +919,7 @@ void far FUN_AFBDC(int index, int x, int y)
         vortexes[index].move_frame = i;
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_06DC3();
+        Show_Back_Page();
     }
     vortexes[index].x = x;
     vortexes[index].y = y;
@@ -986,7 +986,7 @@ int far FUN_AFE51(int unit, int animate)
     Draw_Combat_Background();
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     Save_Screen_Space_To_EMM();
@@ -1049,7 +1049,7 @@ int far FUN_AFE51(int unit, int animate)
                 }
             }
         }
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     Restore_Screen_Space_From_EMM();

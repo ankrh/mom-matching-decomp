@@ -77,12 +77,12 @@ int far FUN_4F4F0(void)
         input = FUN_1FC38();
         scroll = Get_Hovered_Control();
         if (input == map_cancel_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             cur_screen = 5;
             done = -1;
         }
         if (input == road_ok_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             if (road_turns > 0) {
                 Clear_Controls();
                 Disable_Redraw_Routine();
@@ -97,14 +97,14 @@ int far FUN_4F4F0(void)
             done = -1;
         }
         if (input == map_grid_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             x = (map_view_x + map_grid_col) % 60;
             y = map_view_y + map_grid_row;
             Reset_Map_Draw();
             Plot_Road_Path(x, y);
         }
         if (input == minimap_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             Get_Minimap_Origin(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
             map_view_target_x = minimap_grid_col + x;
             map_view_target_y = minimap_grid_row + y;
@@ -122,7 +122,7 @@ int far FUN_4F4F0(void)
         }
         if (done == 0) {
             FUN_4F98D();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }

@@ -112,16 +112,16 @@ void far FUN_B0748(void)
             }
         }
         if (input == btn_ok) {
-            FUN_0722B();
+            Play_Click_Sound_2();
             done = 1;
         }
         if (input == btn_next && num_spell_book_pages - 2 > cur_spell_book_page) {
-            FUN_0722B();
+            Play_Click_Sound_2();
             FUN_92548(1, 0, 0);
             cur_spell_book_page += 2;
         }
         if (input == btn_prev && cur_spell_book_page > 1) {
-            FUN_0722B();
+            Play_Click_Sound_2();
             FUN_92548(0, 0, 0);
             cur_spell_book_page -= 2;
         }
@@ -130,7 +130,7 @@ void far FUN_B0748(void)
                 continue;
             if (i < 6) {
                 if (spell_book_pages[cur_spell_book_page].num_spells > i) {
-                    FUN_071FF();
+                    Play_Click_Sound();
                     slot = i;
                     spell = spell_book_pages[cur_spell_book_page].spells[i];
                     if (spell == wizard_records[0].casting_spell) {
@@ -153,7 +153,7 @@ void far FUN_B0748(void)
                 }
             } else {
                 if (spell_book_pages[cur_spell_book_page + 1].num_spells > i - 6) {
-                    FUN_071FF();
+                    Play_Click_Sound();
                     spell = spell_book_pages[cur_spell_book_page + 1].spells[i - 6];
                     slot = i;
                     if (spell == wizard_records[0].casting_spell) {
@@ -215,7 +215,7 @@ void far FUN_B0748(void)
             btn_prev = Add_Click_Area(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, "B", -1);
             Set_Draw_To_Back_Page();
             FUN_B072F();
-            FUN_06DC3();
+            Show_Back_Page();
         }
     }
     Disable_Redraw_Routine();
@@ -389,13 +389,13 @@ void far FUN_B1427(int spell, int *result)
     *result = value;
 }
 
-/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and FUN_06DC3 in turn. */
+/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and Show_Back_Page in turn. */
 void far FUN_B16B3(void)
 {
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     FUN_44927();
-    FUN_06DC3();
+    Show_Back_Page();
 }
 
 /* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and Dissolve_To_Back_Page in turn. */
@@ -423,7 +423,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     FUN_4A5D0();
     Set_Draw_To_Back_Page();
     FUN_44927();
-    FUN_06DC3();
+    Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     ai_refresh_needed = 1;
     Fade_Music_And_Stop_Sound();
@@ -458,12 +458,12 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     strcat(message_buffer, buf);
     strcat(message_buffer, " spell to fizzle.");
     Copy_Shown_Page_To_Back_Page();
-    FUN_06DC3();
+    Show_Back_Page();
     FUN_D0CC4(0xA0, 0x50, 1, message_buffer, 0, pic, -1, 7, 0, 0, 0, 1, 0);
     FUN_4A5D0();
     Set_Draw_To_Back_Page();
     FUN_44927();
-    FUN_06DC3();
+    Show_Back_Page();
     Fade_Music_And_Stop_Sound();
     FUN_45064();
     Undo_Space_To_Mark(screen_space);
@@ -609,7 +609,7 @@ void far FUN_B1D9F(int x, int y, int z)
         FUN_44927();
         if (i >= 3)
             Draw_Clipped_Picture(sx - 0x14, sy - 0x12, spell_animation);
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     Mark_Time();

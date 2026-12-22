@@ -120,7 +120,7 @@ int far FUN_DC440(int p)
         }
         total += w[i];
     }
-    sel = FUN_0702B(w, n);
+    sel = Pick_By_Long_Weight(w, n);
     wizard_records[p].researching_spell = units[sel];
 }
 
@@ -188,9 +188,9 @@ void far FUN_DCD26(int p)
 /*
  * Weighs 11 choices for player p (index 1 by Count_Wizard_Heroes, enemy nodes and
  * Summoning_Circle_At_Fortress; 4 and 5 by own/other players' cities, nodes, units and
- * f_482[0..21] flags; 7 by wizard_records[p].f_4BA, the wizard FUN_06F96 picks from wizard_records
+ * f_482[0..21] flags; 7 by wizard_records[p].f_4BA, the wizard Pick_By_Weight picks from wizard_records
  * f_152/f_1A0/f_158; 2, 3, 8, 9, 6, 10 by ai_known_spell_groups kinds and spells p has) and
- * returns the index FUN_06F96 picks, choice 0 weighted 1.
+ * returns the index Pick_By_Weight picks, choice 0 weighted 1.
  */
 int far FUN_DCE25(int p)
 {
@@ -344,7 +344,7 @@ int far FUN_DCE25(int p)
             if (ai_hostile_wizards[i] == 0)
                 w2[i] *= game_difficulty + 1;
         }
-        wizard_records[p].target_wizard_idx = FUN_06F96(w2, ai_num_hostile_wizards);
+        wizard_records[p].target_wizard_idx = Pick_By_Weight(w2, ai_num_hostile_wizards);
     } else
         wizard_records[p].target_wizard_idx = -1;
     if (wizard_records[p].target_wizard_idx != -1) {
@@ -445,7 +445,7 @@ int far FUN_DCE25(int p)
             w[6] = 100;
     }
     w[0] = 1;
-    return FUN_06F96(w, 11);
+    return Pick_By_Weight(w, 11);
 }
 
 /* Lists in ai_known_spells the spells the player knows, but for those of a fixed set of AI groups,
@@ -481,7 +481,7 @@ void far AI_List_Known_Spells(int player)
 }
 /*
  * Weighs 42 unit types player p has (f_236 == 2) in ai_spell_weights, mostly by squared cost/10,
- * damped when other players have certain settings, and returns the type FUN_06F96 picks (0 if
+ * damped when other players have certain settings, and returns the type Pick_By_Weight picks (0 if
  * none).
  */
 int far FUN_DDDD5(int p)
@@ -668,7 +668,7 @@ int far FUN_DDDD5(int p)
             else
                 ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
-    r = FUN_06F96(ai_spell_weights, 50);
+    r = Pick_By_Weight(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x06;
     case 2: return 0x09;
@@ -718,7 +718,7 @@ int far FUN_DDDD5(int p)
 /*
  * Gives fixed weights in ai_spell_weights to 40 unit types player p has (f_236 == 2), some only
  * while certain flags are clear, damps them when other players have certain settings, and returns
- * the type FUN_06F96 picks (0 if none).
+ * the type Pick_By_Weight picks (0 if none).
  */
 int far FUN_DE6E2(int p)
 {
@@ -853,7 +853,7 @@ int far FUN_DE6E2(int p)
         else
             ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
     }
-    r = FUN_06F96(ai_spell_weights, 50);
+    r = Pick_By_Weight(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x02;
     case 2: return 0x07;
@@ -899,7 +899,7 @@ int far FUN_DE6E2(int p)
 
 /*
  * Weighs 4 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10, damped when other
- * players have certain settings, and returns the type FUN_06F96 picks (0 if none).
+ * players have certain settings, and returns the type Pick_By_Weight picks (0 if none).
  */
 int far FUN_DECC8(int p)
 {
@@ -931,7 +931,7 @@ int far FUN_DECC8(int p)
             else
                 ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
-    r = FUN_06F96(ai_spell_weights, 50);
+    r = Pick_By_Weight(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x28;
     case 2: return 0x9C;
@@ -943,7 +943,7 @@ int far FUN_DECC8(int p)
 /*
  * Weighs 20 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10 (0x87 by cost/20
  * and only if More_Myrror_Cities_Than_Human(p)), most only while a flag f_482[0..23] is clear,
- * damps them when other players have certain settings, and returns the type FUN_06F96 picks (0 if
+ * damps them when other players have certain settings, and returns the type Pick_By_Weight picks (0 if
  * none).
  */
 int far FUN_DEE53(int p)
@@ -1015,7 +1015,7 @@ int far FUN_DEE53(int p)
             else
                 ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
-    r = FUN_06F96(ai_spell_weights, 50);
+    r = Pick_By_Weight(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x26;
     case 2: return 0x39;
@@ -1043,7 +1043,7 @@ int far FUN_DEE53(int p)
 /*
  * Weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights by cost/2..10 (two also need
  * f_25C >= 3000 or f_482[14] clear), zeroes ten of them unless Wizard_Knows_Any_City(p), damps
- * them when other players have certain settings, and returns the type FUN_06F96 picks (0 if none).
+ * them when other players have certain settings, and returns the type Pick_By_Weight picks (0 if none).
  */
 int far FUN_DF35C(int p)
 {
@@ -1121,7 +1121,7 @@ int far FUN_DF35C(int p)
             else
                 ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
-    r = FUN_06F96(ai_spell_weights, 50);
+    r = Pick_By_Weight(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x19;
     case 2: return 0x1A;
@@ -1148,7 +1148,7 @@ int far FUN_DF35C(int p)
 /*
  * Weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights, each only when its target
  * search (AI_Find_Wall_Of_Stone_City .. FUN_E0B51) finds one, damps them when other players have
- * certain settings, and returns the type FUN_06F96 picks (0 if none).
+ * certain settings, and returns the type Pick_By_Weight picks (0 if none).
  */
 int far FUN_DF758(int p)
 {
@@ -1231,7 +1231,7 @@ int far FUN_DF758(int p)
         else
             ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
     }
-    r = FUN_06F96(ai_spell_weights, 50);
+    r = Pick_By_Weight(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x03;
     case 2: return 0x12;

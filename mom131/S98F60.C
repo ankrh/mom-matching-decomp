@@ -694,7 +694,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
     }
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
 }
 
 /* The distance in squares between battle units unit and other: the larger of |dx| and |dy|. */

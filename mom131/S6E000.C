@@ -213,7 +213,7 @@ int far FUN_6E3DC(int winner, int loser)
         Mark_Time();
         FUN_6E80F();
         scene_frame = 0;
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(5);
     }
     scene_frame = 0;
@@ -231,7 +231,7 @@ int far FUN_6E3DC(int winner, int loser)
         }
         if (done == 0) {
             FUN_6E80F();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(5);
         }
     }
@@ -578,7 +578,7 @@ void far FUN_6EE2F(int player)
         }
         if (done == 0) {
             FUN_6F0F9();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(4);
         }
     }
@@ -676,7 +676,7 @@ void far FUN_6F208(int player)
         }
         if (done == 0) {
             FUN_6F3F4();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(4);
         }
     }
@@ -794,7 +794,7 @@ void far FUN_6F66A(int player)
         if (scene_frame > 40) done = -1;
         if (done == 0) {
             Draw_Spell_Of_Return_Frame();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(5);
         }
     }

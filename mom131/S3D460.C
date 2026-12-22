@@ -38,7 +38,7 @@ void far FUN_3D460(void)
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    FUN_06DC3();
+    Show_Back_Page();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_3D97D, 1);
@@ -94,24 +94,24 @@ void far FUN_3D460(void)
             }
         }
         if (abs(input) == cancel) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
         }
         for (i = 0; i < num_city_view_units; i++) {
             if (((int *)city_view_unit_controls)[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 done = -1;
             }
         }
         for (i = 0; i < num_city_view_area_controls; i++) {
             if (((int *)city_view_area_controls)[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 done = -1;
             }
         }
         for (i = 0; i < num_shown_city_spells; i++) {
             if (((int *)city_spell_controls)[i] == input && ((int *)city_spell_owners)[first_shown_city_spell + i] == human_player) {
-                FUN_071FF();
+                Play_Click_Sound();
                 Clear_Help_Regions();
                 strcpy(text_buf, "Do you wish to turn off the \002");
                 strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
@@ -136,7 +136,7 @@ void far FUN_3D460(void)
             }
         }
         if (input == city_spells_up_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             first_shown_city_spell -= 6;
             if (first_shown_city_spell < 0) {
                 first_shown_city_spell = (num_city_spells / 6) * 6;
@@ -144,7 +144,7 @@ void far FUN_3D460(void)
             redraw = 1;
         }
         if (input == city_spells_down_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             first_shown_city_spell += 6;
             if (first_shown_city_spell >= num_city_spells) {
                 first_shown_city_spell = 0;
@@ -154,7 +154,7 @@ void far FUN_3D460(void)
         if (done == 0 && redraw == 0) {
             Restore_Back_Page_From_Page_2();
             FUN_3D97D();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
@@ -1576,7 +1576,7 @@ void far FUN_4065A(int page)
         }
         if (done == 0) {
             Draw_Resource_Breakdown();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }

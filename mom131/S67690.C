@@ -136,7 +136,7 @@ int far FUN_67690(void)
         }
         if (!done) {
             FUN_6395A();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(3);
         }
     }
@@ -292,7 +292,7 @@ int far FUN_67DB6(void)
         while (!FUN_1FC38()) {
             Mark_Time();
             FUN_6823F();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(3);
         }
         sel = 1;

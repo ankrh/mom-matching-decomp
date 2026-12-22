@@ -84,7 +84,7 @@ int far FUN_831CB(int unit)
                 Draw_Combat_Background();
                 Set_Draw_To_Back_Page();
                 FUN_767A0();
-                FUN_06DC3();
+                Show_Back_Page();
             }
         }
     } else {
@@ -120,7 +120,7 @@ int far FUN_831CB(int unit)
                 Draw_Combat_Background();
                 Set_Draw_To_Back_Page();
                 FUN_767A0();
-                FUN_06DC3();
+                Show_Back_Page();
             } else {
                 if (unit > 19) {
                     amt = wizard_records[pl].combat_skill_left;
@@ -168,7 +168,7 @@ int far FUN_831CB(int unit)
                 if (FUN_AEA76(combat_wide_enchantments[vc], amt, pl, spell_data[spell].realm)) {
                     Set_Draw_To_Back_Page();
                     FUN_767A0();
-                    FUN_06DC3();
+                    Show_Back_Page();
                     Copy_Shown_Page_To_Back_Page();
                     FUN_AE73A(unit, v16, spell, "Counter Magic");
                     if (unit > 19) {
@@ -216,7 +216,7 @@ int far FUN_831CB(int unit)
                 if (FUN_AEA76(0x32, amt, pl, spell_data[spell].realm)) {
                     Set_Draw_To_Back_Page();
                     FUN_767A0();
-                    FUN_06DC3();
+                    Show_Back_Page();
                     Copy_Shown_Page_To_Back_Page();
                     FUN_AE73A(unit, 5, spell, "");
                     if (unit > 19) {
@@ -333,7 +333,7 @@ int far FUN_83F12(int unit, int *slot)
     while (done == 0) {
         input = FUN_1FC38();
         if (input == ok) {
-            FUN_0722B();
+            Play_Click_Sound_2();
             done = 1;
             result = 0;
         }
@@ -351,7 +351,7 @@ int far FUN_83F12(int unit, int *slot)
         }
         if (input == next && num_spell_book_pages - 2 > cur_spell_book_page) {
             Undo_Space_To_Mark(screen_space);
-            FUN_0722B();
+            Play_Click_Sound_2();
             FUN_92548(1, 1, unit);
             cur_spell_book_page += 2;
             Mark_Space(screen_space);
@@ -363,7 +363,7 @@ int far FUN_83F12(int unit, int *slot)
         }
         if (input == prev && cur_spell_book_page > 1) {
             Undo_Space_To_Mark(screen_space);
-            FUN_0722B();
+            Play_Click_Sound_2();
             FUN_92548(0, 1, unit);
             cur_spell_book_page -= 2;
             Mark_Space(screen_space);
@@ -377,14 +377,14 @@ int far FUN_83F12(int unit, int *slot)
             if (left[i] == input) {
                 if (i < 6) {
                     if (spell_book_pages[cur_spell_book_page].num_spells > i) {
-                        FUN_071FF();
+                        Play_Click_Sound();
                         idx = i;
                         result = spell_book_pages[cur_spell_book_page].spells[i];
                     } else
                         result = -1;
                 } else {
                     if (spell_book_pages[cur_spell_book_page + 1].num_spells > i - 6) {
-                        FUN_071FF();
+                        Play_Click_Sound();
                         result = spell_book_pages[cur_spell_book_page + 1].spells[i - 6];
                         idx = i;
                     } else
@@ -421,7 +421,7 @@ int far FUN_83F12(int unit, int *slot)
             prev = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
             Set_Draw_To_Back_Page();
             FUN_831AD();
-            FUN_06DC3();
+            Show_Back_Page();
         }
     }
     combat_spell_book_page = cur_spell_book_page;

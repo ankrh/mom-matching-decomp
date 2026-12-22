@@ -499,7 +499,7 @@ restart:
                     sum = 0;
                     for (m = 0; m <= 4; m++) sum += w[m];
                     if (sum > 0) {
-                        amt = FUN_06F96(w, 5) + 2;
+                        amt = Pick_By_Weight(w, 5) + 2;
                         if (amt == 2) amt = 3;
                         else if (amt == 3) amt = 4;
                         else if (amt == 4) amt = 2;
@@ -1118,30 +1118,32 @@ int far Calculate_Skill(register int player)
     return skill;
 }
 
-/* Selects an index by weight, halving the weights until their sum is below 512. */
-int far FUN_06F96(int *p1, int p2)
+/* Picks one of count choices at random, each as likely as its weight; returns 0 if all weigh
+   nothing. Halves every weight, in the caller's array, until they sum to less than 512. */
+int far Pick_By_Weight(int *weight_list, int count)
 {
-    int i, remaining, index, j;
-    register int *weights;
+    int i, remaining, pick, j;
+    register int *weights = weight_list;
     register unsigned total;
-    weights = p1;
+
 restart:
     total = 0;
-    for (i = 0; i < p2; i++) {
+    for (i = 0; i < count; i++) {
         total += weights[i];
         if (total >= 512) {
-            for (j = 0; j < p2; j++)
+            for (j = 0; j < count; j++)
                 weights[j] = (unsigned)weights[j] >> 1;
             goto restart;
         }
     }
-    if (total == 0) return 0;
+    if (total == 0)
+        return 0;
     remaining = Roll_Die(total) - weights[0];
-    index = 0;
-    while (remaining > 0 && index < p2 - 1) {
-        index++;
-        remaining = remaining - weights[index];
+    pick = 0;
+    while (remaining > 0 && pick < count - 1) {
+        pick++;
+        remaining = remaining - weights[pick];  /* not -=, which compiles differently */
     }
-    return index;
+    return pick;
 }
 

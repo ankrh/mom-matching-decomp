@@ -308,7 +308,7 @@ void far FUN_3A900(void)
             Reset_Map_Draw();
         }
         if (input == city_spells_up_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             first_shown_city_spell -= 6;
             if (first_shown_city_spell < 0)
                 first_shown_city_spell = num_city_spells / 6 * 6;
@@ -317,14 +317,14 @@ void far FUN_3A900(void)
             redraw = 1;
         }
         if (input == city_spells_down_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             first_shown_city_spell += 6;
             if (first_shown_city_spell >= num_city_spells)
                 first_shown_city_spell = 0;
             redraw = 1;
         }
         if (input == city_change_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             build_screen_caller = 2;
             FUN_418B0();
             FUN_3CBF2();
@@ -347,7 +347,7 @@ void far FUN_3A900(void)
         }
         if (input == city_ok_control || input == city_escape_control) {
             num_cur_group_units = 0;
-            FUN_071FF();
+            Play_Click_Sound();
             map_view_target_x = map_view_x;
             map_view_target_y = map_view_y;
             Disable_Redraw_Routine();
@@ -360,7 +360,7 @@ void far FUN_3A900(void)
             cur_screen = 5;
         }
         if (input == city_buy_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             cost = wizard_records[human_player].gold;
             if (production_turns_left > 1 && FUN_3F007(cur_city) <= cost) {
                 Clear_Help_Regions();
@@ -393,7 +393,7 @@ void far FUN_3A900(void)
         }
         for (i = 0; i < num_shown_city_spells; i++) {
             if (((int *)city_spell_controls)[i] == input && ((int *)city_spell_owners)[first_shown_city_spell + i] == human_player) {
-                FUN_071FF();
+                Play_Click_Sound();
                 Clear_Help_Regions();
                 strcpy(text_buf, "Do you wish to turn off the \002");
                 strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
@@ -421,7 +421,7 @@ void far FUN_3A900(void)
         }
         for (i = 0; i < num_city_view_area_controls; i++) {
             if (((int *)city_view_area_controls)[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 bld = city_view_areas[i].building;
                 if (bld <= 0x24) {
                     if (city_list[cur_city].sold_building == 1) {
@@ -497,7 +497,7 @@ void far FUN_3A900(void)
         }
         for (i = 0; i < num_cur_group_units; i++) {
             if (group_unit_controls[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 map_view_target_x = map_view_x;
                 map_view_target_y = map_view_y;
                 done = 1;
@@ -534,7 +534,7 @@ void far FUN_3A900(void)
         }
         for (i = 0; i < city_list[cur_city].population - City_Rebels(cur_city); i++) {
             if (((int *)townsfolk_controls)[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 minpop = City_Minimum_Farmers(cur_city);
                 used = City_Rebels(cur_city);
                 if (minpop == 0) {
@@ -561,7 +561,7 @@ void far FUN_3A900(void)
         if (done == 0 && redraw == 0) {
             FUN_3BAEF();
             FUN_CDC44();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
         redraw = 0;

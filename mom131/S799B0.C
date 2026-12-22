@@ -103,7 +103,7 @@ void far FUN_799B0(void)
         if (done == 0) {
             Restore_Back_Page_From_Page_2();
             Draw_Combat_Info_Panel();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }

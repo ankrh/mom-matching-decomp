@@ -1,6 +1,6 @@
 /*
    FUN_E3F00 visits a player's units, choosing new orders or considering their costs based on their current orders.
-   FUN_E3FE8 picks a new city_list f_1C order for `player`'s unit `unit`: a fixed order by Count_Units_At's value or chance, else a weighted pick (FUN_06F96) among List_Build_Choices's candidates.
+   FUN_E3FE8 picks a new city_list f_1C order for `player`'s unit `unit`: a fixed order by Count_Units_At's value or chance, else a weighted pick (Pick_By_Weight) among List_Build_Choices's candidates.
    FUN_E475C selects a unit's order from weighted candidates, filtering by their properties and a random threshold.
    FUN_E4A28 compares a randomized unit cost with a player's funds and calls FUN_3EFB1 when funds exceed it.
    FUN_E4ACD picks a new city_list f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing Roll_Die(15) against Count_Units_At's value (never when game_turn < 20 and the value is over 1), and weighing unit_types f_14 candidates by game_turn / 30 against ai_num_transports, the count of such units on its tile.
@@ -182,7 +182,7 @@ int far FUN_E3FE8(int player, int unit)
             weights[i] = 0;
         }
     }
-    pick = FUN_06F96(weights, count);
+    pick = Pick_By_Weight(weights, count);
     city_list[unit].producing = targets[pick];
 }
 
@@ -223,7 +223,7 @@ void far FUN_E475C(int unit)
     if (city_list[unit].buildings[0x22 - 0x1F] == -1)
         city_list[unit].producing = 3;
     else {
-        pick = FUN_06F96(weights, count);
+        pick = Pick_By_Weight(weights, count);
         city_list[unit].producing = targets[pick];
     }
 }
@@ -374,7 +374,7 @@ int far FUN_E4ACD(int unit)
             weights[i] = 0;
         }
     }
-    pick = FUN_06F96(weights, count);
+    pick = Pick_By_Weight(weights, count);
     city_list[unit].producing = targets[pick];
 }
 

@@ -280,8 +280,9 @@ void far FUN_06CCF(void)
     }
 }
 
-/* Calls routines selected by screen_transition, then resets it to zero. */
-void far FUN_06DC3(void)
+/* Shows the back page with the transition screen_transition asks for (1 wipe, 2 fade in, 3
+   dissolve, 4 zoom, 5 palette only, else a plain flip), then resets it to none. */
+void far Show_Back_Page(void)
 {
     switch (screen_transition) {
     case 1:
@@ -374,19 +375,20 @@ void far FUN_06EA7(void)
             time_stop_player = i + 1;
 }
 
-/* Selects an index by weight, halving the weights until their sum is below 512. */
-int far FUN_06F96(int * p1, int p2)
+/* Picks one of count choices at random, each as likely as its weight; returns 0 if all weigh
+   nothing. Halves every weight, in the caller's array, until they sum to less than 512. */
+int far Pick_By_Weight(int *weight_list, int count)
 {
-    int i, remaining, choice, j;
-    register int *weights = p1;
+    int i, remaining, pick, j;
+    register int *weights = weight_list;
     register unsigned total;
 
 restart:
     total = 0;
-    for (i = 0; i < p2; i++) {
+    for (i = 0; i < count; i++) {
         total += weights[i];
         if (total >= 512) {
-            for (j = 0; j < p2; j++)
+            for (j = 0; j < count; j++)
                 weights[j] = (unsigned)weights[j] >> 1;
             goto restart;
         }
@@ -394,27 +396,28 @@ restart:
     if (total == 0)
         return 0;
     remaining = Roll_Die(total) - weights[0];
-    choice = 0;
-    while (remaining > 0 && choice < p2 - 1) {
-        choice++;
-        remaining = remaining - weights[choice];
+    pick = 0;
+    while (remaining > 0 && pick < count - 1) {
+        pick++;
+        remaining = remaining - weights[pick];  /* not -=, which compiles differently */
     }
-    return choice;
+    return pick;
 }
 
-/* Selects an index by long weight, halving the weights until their sum is below 512. */
-int far FUN_0702B(long * p1, int p2)
+/* Pick_By_Weight for long weights: picks one of count choices at random, each as likely as its
+   weight; returns 0 if all weigh nothing. Halves every weight until they sum to less than 512. */
+int far Pick_By_Long_Weight(long *weight_list, int count)
 {
     long total;
-    int i, remaining, choice, j;
-    register long *weights = p1;
+    int i, remaining, pick, j;
+    register long *weights = weight_list;
 
 restart:
     total = 0;
-    for (i = 0; i < p2; i++) {
+    for (i = 0; i < count; i++) {
         total += weights[i];
         if (total >= 512) {
-            for (j = 0; j < p2; j++)
+            for (j = 0; j < count; j++)
                 weights[j] = weights[j] / 2;
             goto restart;
         }
@@ -422,53 +425,55 @@ restart:
     if (total == 0)
         return 0;
     remaining = Roll_Die((int)total) - weights[0];
-    choice = 0;
-    while (remaining > 0 && choice < p2 - 1) {
-        choice++;
-        remaining -= (int)weights[choice];
+    pick = 0;
+    while (remaining > 0 && pick < count - 1) {
+        pick++;
+        remaining -= (int)weights[pick];
     }
-    return choice;
+    return pick;
 }
 
-/* Adds random values to nonzero entries and returns the index of the largest unsigned entry. */
-int far FUN_070F5(unsigned *p1, int count, int amount)
+/* Adds a random 1 to amount to each nonzero value, in the caller's array, and returns the index
+   of the highest value then (the first, of equals). Nothing calls it. */
+int far Pick_Highest_Plus_Random(unsigned *value_list, int count, int amount)
 {
     unsigned best;
-    int choice;
-    register unsigned *values = p1;
+    int pick;
+    register unsigned *values = value_list;
     register int i;
 
     for (i = 0; i < count; i++)
         if (values[i] != 0)
             values[i] += Roll_Die(amount);
     best = values[0];
-    choice = 0;
+    pick = 0;
     for (i = 1; i < count; i++)
         if (values[i] > best) {
-            choice = i;
+            pick = i;
             best = values[i];
         }
-    return choice;
+    return pick;
 }
 
-/* Adds random values to nonzero long entries and returns the index of the largest entry. */
-int far FUN_07159(long *values, int count, int amount)
+/* Pick_Highest_Plus_Random for long values: adds a random 1 to amount to each nonzero value and returns the
+   index of the highest value then (the first, of equals). Nothing calls it. */
+int far Pick_Highest_Long_Plus_Random(long *values, int count, int amount)
 {
     long best;
-    int choice;
+    int pick;
     register int i;
 
     for (i = 0; i < count; i++)
         if (values[i] != 0)
             values[i] += Roll_Die(amount);
     best = values[0];
-    choice = 0;
+    pick = 0;
     for (i = 1; i < count; i++)
         if (values[i] > best) {
-            choice = i;
+            pick = i;
             best = values[i];
         }
-    return choice;
+    return pick;
 }
 
 /* Empty: called by the help box's zoom (FUN_D119D) when expanding_help is off, in place of the
@@ -482,22 +487,24 @@ void far FUN_071FA(void)
 {
 }
 
-/* Plays sound button_click_sound when sound_effects is 1. */
-void far FUN_071FF(void)
+/* Plays the button click sound (SOUNDFX.LBX entry 2) if Sound Effects is on. */
+void far Play_Click_Sound(void)
 {
     if (sound_effects == 1)
         Play_Music_Or_Sound(button_click_sound);
 }
 
-/* Plays sound g_941A when sound_effects is 1. */
-void far FUN_07215(void)
+/* Plays the warning sound (SOUNDFX.LBX entry 0, g_941A) if Sound Effects is on: for the warning
+   box, and for a spell that fizzles in auto combat. */
+void far Play_Warning_Sound(void)
 {
     if (sound_effects == 1)
         Play_Music_Or_Sound(g_941A);
 }
 
-/* Plays sound button_click_sound when sound_effects is 1. */
-void far FUN_0722B(void)
+/* Plays the button click sound, the same as Play_Click_Sound; used for page turns, scrolling and
+   picking a unit or item. */
+void far Play_Click_Sound_2(void)
 {
     if (sound_effects == 1)
         Play_Music_Or_Sound(button_click_sound);

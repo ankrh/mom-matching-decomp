@@ -145,7 +145,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         FUN_543D4(input, &count);
         for (i = 0; i < 3; i++) {
             if (-item_picture_controls[i] == input || -item_name_controls[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 selected = wizard_records[unit_list[unit_view_unit].owner].heroes[unit_list[unit_view_unit].hero_idx].items[i];
                 if (selected != -1) {
                     Clear_Help_Regions();
@@ -178,7 +178,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         for (i = 0; i < count && flag == 1; i++) {
             if (ability_picture_controls[i] == input || ability_name_controls[i] == input) {
                 if (shown_ability_enchantments[i] != -1L && shown_ability_enchantments[i] != -99L) {
-                FUN_071FF();
+                Play_Click_Sound();
                 Clear_Help_Regions();
                 result = FUN_6A7C0(unit_view_unit, shown_ability_enchantments[i], text_buf);
                 if (result == 1) {
@@ -212,7 +212,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             }
         }
         if (input == unit_dismiss_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             if (unit_list[unit_view_unit].hero_idx == -1) {
                 strcpy(text_buf, "Do you wish to disband the unit of \x02");
                 strcat(text_buf, unit_types[unit_list[unit_view_unit].unit_type].name);
@@ -239,13 +239,13 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             redraw = 1;
         }
         if (input == unit_view_screen_control || input == unit_view_ok_control || input == key1) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = -1;
         }
         if (done == 0 && redraw == 0) {
             Restore_Back_Page_From_Page_2();
             FUN_529D6();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
@@ -908,7 +908,7 @@ void far Clear_Ability_Controls(void)
 void far FUN_543D4(register int input, register int *count)
 {
     if (input == ability_down_control) {
-        FUN_071FF();
+        Play_Click_Sound();
         if (first_shown_ability == 0 && unit_view_is_hero == 1)
             first_shown_ability += 4;
         else
@@ -917,7 +917,7 @@ void far FUN_543D4(register int input, register int *count)
             first_shown_ability = 0;
     }
     if (input == ability_up_control) {
-        FUN_071FF();
+        Play_Click_Sound();
         if (first_shown_ability == 0 && unit_view_is_hero == 1) {
             first_shown_ability = ((num_abilities - 4) / 8) * 8 + 4;
             if (first_shown_ability != 4 && first_shown_ability == num_abilities)

@@ -35,7 +35,7 @@ void far FUN_7C8F0(void)
             done = -1;
         if (!done) {
             Draw_Hall_Of_Fame();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
     }

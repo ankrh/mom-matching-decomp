@@ -508,13 +508,13 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                     }
                 }
             }
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
         Undo_Space_To_Mark(screen_space);
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_06DC3();
+        Show_Back_Page();
     }
 }
 /*
@@ -679,7 +679,7 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
         Set_Draw_To_Back_Page();
         FUN_767A0();
         Draw_Spell_Cast_Message(d, spell);
-        FUN_06DC3();
+        Show_Back_Page();
         for (i = 0; i < 20; i++) {
             Flag_Palette_Range(0, 0xFF);
             Apply_Tinted_Palette(i * 2, r, g, bl);
@@ -707,7 +707,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
     Draw_Combat_Background();
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     count = 0;
@@ -733,7 +733,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
     }
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
     if (choice != -1) {
         if (side != 0) {
             do {
@@ -773,7 +773,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
     }
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
 }
 /*
  * Raises a fallen unit (not 6, f_0B not 20, unit_list f_06 -1, f_02 not 9) for the side, picked
@@ -795,7 +795,7 @@ void far FUN_AB474(int side, int c)
     Draw_Combat_Background();
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     for (i = 0; i < num_battle_units; i++) {

@@ -45,7 +45,7 @@ int far FUN_78920(int p1)
             if (ability_picture_controls[i] == input || ability_name_controls[i] == input) { done = -1; break; }
         }
         if (input == cancel) done = -1;
-        if (!done) { Restore_Back_Page_From_Page_2(); Draw_Hero_Level_Up_Panel(); FUN_06DC3(); Wait_Ticks_After_Mark(1); }
+        if (!done) { Restore_Back_Page_From_Page_2(); Draw_Hero_Level_Up_Panel(); Show_Back_Page(); Wait_Ticks_After_Mark(1); }
     }
     FUN_3A631(); Clear_Help_Regions(); Reset_Window(); Clear_Controls(); Disable_Redraw_Routine(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
 }

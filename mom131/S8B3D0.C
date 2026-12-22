@@ -629,7 +629,7 @@ again:
             Set_Draw_To_Back_Page();
             FUN_8B5BD();
             Draw_Controls();
-            FUN_06DC3();
+            Show_Back_Page();
             screen_transition = 0;
         }
     }
@@ -945,7 +945,7 @@ char far FUN_8D364(void)
                     if (item_list[0x89].charges == 0) {
                         Set_Draw_To_Back_Page();
                         FUN_8D0D2();
-                        FUN_06DC3();
+                        Show_Back_Page();
                     }
                 }
                 done = 1;
@@ -955,7 +955,7 @@ char far FUN_8D364(void)
         if (done == 0) {
             Set_Draw_To_Back_Page();
             FUN_8D0D2();
-            FUN_06DC3();
+            Show_Back_Page();
         }
     }
     strcpy(message_buffer, saved);

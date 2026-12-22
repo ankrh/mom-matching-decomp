@@ -708,7 +708,7 @@ int far FUN_I0765C(void)
             Set_Draw_To_Back_Page();
             Draw_Item_Editor();
             Draw_Controls();
-            FUN_06DC3();
+            Show_Back_Page();
             itemmake_screen_transition = 0;
         }
     }
@@ -946,7 +946,7 @@ char far FUN_I08875(void)
                     if (item_data[cur_item].charges == 0) {
                         Set_Draw_To_Back_Page();
                         Draw_Embed_Spell_List();
-                        FUN_06DC3();
+                        Show_Back_Page();
                     }
                 }
                 done = 1;
@@ -956,7 +956,7 @@ char far FUN_I08875(void)
         if (done == 0) {
             Set_Draw_To_Back_Page();
             Draw_Embed_Spell_List();
-            FUN_06DC3();
+            Show_Back_Page();
         }
     }
     return result;
@@ -1017,27 +1017,30 @@ void far Delete_Item(int item_idx)
     item_data[item_idx].cost = 0;
 }
 
-/* Plays the button click sound (SOUNDFX.LBX entry 2); unlike WIZARDS.EXE's FUN_071FF it
+/* Plays the button click sound (SOUNDFX.LBX entry 2); unlike WIZARDS.EXE's Play_Click_Sound it
    does not check the Sound Effects setting. */
 void far Play_Button_Click_Sound(void)
 {
     Play_Music_Or_Sound(itemmake_button_click_sound);
 }
 
-void far FUN_07215(void)
+/* Plays the warning sound (SOUNDFX.LBX entry 0); unlike WIZARDS.EXE's Play_Warning_Sound it does not
+   check the Sound Effects setting. */
+void far Play_Warning_Sound(void)
 {
     Play_Music_Or_Sound(warning_sound);
 }
 
-/* Plays the button click sound, the same as Play_Button_Click_Sound (as WIZARDS.EXE has FUN_0722B
-   beside FUN_071FF); nothing in ITEMMAKE.EXE calls either. */
+/* Plays the button click sound, the same as Play_Button_Click_Sound (as WIZARDS.EXE has Play_Click_Sound_2
+   beside Play_Click_Sound); nothing in ITEMMAKE.EXE calls either. */
 void far Play_Button_Click_Sound_2(void)
 {
     Play_Music_Or_Sound(itemmake_button_click_sound);
 }
 
-/* Performs the selected screen operation, resets it, and optionally displays elapsed time. */
-void far FUN_06DC3(void)
+/* Shows the back page with the transition itemmake_screen_transition asks for (0 plain flip,
+   1 wipe, 2 fade in, 3 dissolve, 4 zoom), resets it, and prints the frame's ticks if show_frame_time. */
+void far Show_Back_Page(void)
 {
     switch (itemmake_screen_transition) {
     case 0: Apply_Palette(); Draw_Controls_And_Flip(); break;

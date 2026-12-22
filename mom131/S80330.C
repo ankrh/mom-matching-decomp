@@ -543,7 +543,7 @@ apply:
         Apply_Battle_Unit_Damage(unit, damage);
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_06DC3();
+        Show_Back_Page();
         break;
     case 22:
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
@@ -603,7 +603,7 @@ apply:
             }
             Set_Draw_To_Back_Page();
             FUN_767A0();
-            FUN_06DC3();
+            Show_Back_Page();
         }
         break;
     case 13:
@@ -628,7 +628,7 @@ apply:
             }
             Set_Draw_To_Back_Page();
             FUN_767A0();
-            FUN_06DC3();
+            Show_Back_Page();
             value = Calculate_Battle_Unit_Movement(unit);
             same = 0;
             if (battle_units[unit].moves == value) {
@@ -646,7 +646,7 @@ apply:
         } else {
             Set_Draw_To_Back_Page();
             FUN_767A0();
-            FUN_06DC3();
+            Show_Back_Page();
         }
         break;
     case 14:
@@ -662,7 +662,7 @@ apply:
             }
             Set_Draw_To_Back_Page();
             FUN_767A0();
-            FUN_06DC3();
+            Show_Back_Page();
             value = Calculate_Battle_Unit_Movement(unit);
             same = 0;
             if (battle_units[unit].moves == value) {
@@ -680,7 +680,7 @@ apply:
         } else {
             Set_Draw_To_Back_Page();
             FUN_767A0();
-            FUN_06DC3();
+            Show_Back_Page();
         }
         break;
     case 1:
@@ -693,7 +693,7 @@ apply:
         }
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_06DC3();
+        Show_Back_Page();
         value = Calculate_Battle_Unit_Movement(unit);
         same = 0;
         if (battle_units[unit].moves == value) {
@@ -747,7 +747,7 @@ apply:
         screen_transition = 3;
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_06DC3();
+        Show_Back_Page();
         screen_transition = 0;
         if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
             strength *= 2;
@@ -779,7 +779,7 @@ apply:
         screen_transition = 3;
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_06DC3();
+        Show_Back_Page();
         screen_transition = 0;
         if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
             strength *= 2;
@@ -898,7 +898,7 @@ apply:
         break;
     }
     FUN_767A0();
-    FUN_06DC3();
+    Show_Back_Page();
 }
 
 /* The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without

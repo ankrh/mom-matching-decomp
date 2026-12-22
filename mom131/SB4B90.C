@@ -76,7 +76,7 @@ int far FUN_B4B90(int count, int *list)
     FUN_4A5D0();
     Set_Draw_To_Back_Page();
     FUN_44927();
-    FUN_06DC3();
+    Show_Back_Page();
     Set_Redraw_Routine(FUN_44927, 2);
     return list[pick];
 }
@@ -188,7 +188,7 @@ void far FUN_B4FCD(int spell, int slot)
         if (leave_screen == 0) {
             Set_Draw_To_Back_Page();
             FUN_B4D64();
-            FUN_06DC3();
+            Show_Back_Page();
         }
         Wait_Ticks_After_Mark(2);
     }
@@ -331,7 +331,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
         if (leave_screen == 0) {
             Set_Draw_To_Back_Page();
             FUN_B525C();
-            FUN_06DC3();
+            Show_Back_Page();
         }
         Wait_Ticks_After_Mark(2);
     }
@@ -541,7 +541,7 @@ int far FUN_B5DC0(int spell, int player)
             }
             for (i = 0; i < (num_players - 1) * 3; i++) {
                 if (fields[i] == key && g_CA2C != 0) {
-                    FUN_071FF();
+                    Play_Click_Sound();
                     picked = (&wizard1_enchantments)[i / 3][i % 3 + enchantment_list_scroll[i / 3]];
                     row = i / 3 + 1;
                     pos = i;
@@ -550,11 +550,11 @@ int far FUN_B5DC0(int spell, int player)
             }
             for (i = 0; i < num_players - 1; i++) {
                 if (down[i] == key && enchantment_list_scroll[i] > 0) {
-                    FUN_0722B();
+                    Play_Click_Sound_2();
                     enchantment_list_scroll[i]--;
                 }
                 if (up[i] == key && enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
-                    FUN_0722B();
+                    Play_Click_Sound_2();
                     enchantment_list_scroll[i]++;
                 }
             }
@@ -579,7 +579,7 @@ int far FUN_B5DC0(int spell, int player)
             if (leave_screen == 0) {
                 Set_Draw_To_Back_Page();
                 Draw_Disjunction_Screen();
-                FUN_06DC3();
+                Show_Back_Page();
             }
         }
     }
@@ -665,7 +665,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
         } else {
             Draw_Clipped_Picture(x3 - x3 / 12 * (i - 0x23), y2, spell_animation);
         }
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     if (flag == 1) {
@@ -728,7 +728,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
             Draw_Bitmap(x2, y2, work_picture_buf1);
         }
         Draw_Picture(x2 - 4, y2 - 0xC, spell_animation);
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     g_CA52 = 1;

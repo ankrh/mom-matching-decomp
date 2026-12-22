@@ -118,13 +118,13 @@ void far FUN_418B0(void)
         input = FUN_1FC38();
         other = Get_Hovered_Control();
         if (input == build_cancel_control || input == escape) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
             cur_screen = 0;
         }
         for (i = 0; i < num_build_choices; i++) {
             if (((int *)build_choice_controls)[i] == input) {
-                FUN_071FF();
+                Play_Click_Sound();
                 Clear_Help_Regions();
                 if (i < num_supported_choices) {
                     if (city_garrison_full == 1 && i < num_unit_choices) {
@@ -156,7 +156,7 @@ void far FUN_418B0(void)
             }
         }
         if (input == build_ok_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             city_list[cur_city].producing = ((int *)build_choices)[build_choice_idx];
             done = 1;
             cur_screen = 0;
@@ -166,7 +166,7 @@ void far FUN_418B0(void)
         if (done == 0 && redraw == 0) {
             Restore_Back_Page_From_Page_2();
             FUN_41F9F();
-            FUN_06DC3();
+            Show_Back_Page();
             first = 0;
             Wait_Ticks_After_Mark(2);
         }

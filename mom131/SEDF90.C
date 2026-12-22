@@ -1325,7 +1325,7 @@ void far AI_Build_Square_Threats(int player)
  * For each plane, checks player n's ai_target_landmass_arcanus target region against its
  * ai_landmass_plans status and a hostile player, and if it must be replaced, weights every region
  * by enemy city_list presence and Wrapped_Distance distance from n's centre (else by free
- * landmass_square_heads tiles) and picks a new one with FUN_06F96.
+ * landmass_square_heads tiles) and picks a new one with Pick_By_Weight.
  */
 void far FUN_F1EA4(int n)
 {
@@ -1480,7 +1480,7 @@ void far FUN_F1EA4(int n)
             if (k == 0)
                 (&ai_target_landmass_arcanus)[p][n] = 0;
             else
-                (&ai_target_landmass_arcanus)[p][n] = FUN_06F96(w, 60);
+                (&ai_target_landmass_arcanus)[p][n] = Pick_By_Weight(w, 60);
         }
     }
 }

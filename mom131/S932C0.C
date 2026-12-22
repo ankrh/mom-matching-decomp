@@ -116,7 +116,7 @@ void far FUN_932C0(register int mode)
             Shear_Bitmap_Columns(0x67, -0x11, 0x73, -6, color);
             Draw_Bitmap_Clipped(0x27, -0x16, color);
         }
-        FUN_06DC3();
+        Show_Back_Page();
     }
     Set_Redraw_Routine(FUN_93854, 2);
     Undo_Space_To_Mark(screen_space);
@@ -229,7 +229,7 @@ int far FUN_93B00(int spell, int mode)
         Set_Draw_To_Back_Page();
         Draw_Wizlab_Frame();
         screen_transition = 2;
-        FUN_06DC3();
+        Show_Back_Page();
         Clear_Controls();
         i = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
         Set_Redraw_Routine(Draw_Wizlab_Frame, 2);
@@ -237,7 +237,7 @@ int far FUN_93B00(int spell, int mode)
             Mark_Time();
             Set_Draw_To_Back_Page();
             Draw_Wizlab_Frame();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
         Clear_Controls();
@@ -245,7 +245,7 @@ int far FUN_93B00(int spell, int mode)
         Fade_Out_4_Steps();
         Set_Draw_To_Back_Page();
         Blank_Screen();
-        FUN_06DC3();
+        Show_Back_Page();
         FUN_0F19E(0, -1);
         Reset_Color_Cycle();
         Flag_Palette_Range(0, 0xFE);
@@ -330,7 +330,7 @@ int far FUN_93B00(int spell, int mode)
                 Cycle_Palette_Color(0xC6, 0x12, 0xE, 9, 0x26, 0x26, 0x35, 2);
             Set_Draw_To_Back_Page();
             Draw_Learned_Spell_Frame();
-            FUN_06DC3();
+            Show_Back_Page();
             if (anim_frame == 0)
                 screen_transition = 0;
         }
@@ -355,7 +355,7 @@ int far FUN_93B00(int spell, int mode)
                 spell_book_mode = 1;
                 Set_Draw_To_Back_Page();
                 FUN_93854();
-                FUN_06DC3();
+                Show_Back_Page();
             }
             if (cur_spell_book_page < research_spell_book_page) {
                 FUN_944E5(research_spell_book_page);
@@ -366,7 +366,7 @@ int far FUN_93B00(int spell, int mode)
                 spell_book_mode = 1;
                 Set_Draw_To_Back_Page();
                 FUN_93854();
-                FUN_06DC3();
+                Show_Back_Page();
             }
             Flag_Palette_Range(0, 0xE0);
             Build_Remap_Table_Range(10, 11);
@@ -375,7 +375,7 @@ int far FUN_93B00(int spell, int mode)
         Set_Draw_To_Back_Page();
         FUN_93854();
         Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-        FUN_06DC3();
+        Show_Back_Page();
     } else {
         Reset_Space(screen_space);
         FUN_4A5D0();
@@ -542,7 +542,7 @@ void far FUN_946DC(void)
                 Far_String_Copy(spell_descriptions[i], spell_descriptions[i + 8]);
             Set_Draw_To_Back_Page();
             FUN_93854();
-            FUN_06DC3();
+            Show_Back_Page();
         }
         if (input == left && cur_spell_book_page > 1) {
             FUN_944E5(cur_spell_book_page - 2);
@@ -552,12 +552,12 @@ void far FUN_946DC(void)
                 Far_String_Copy(spell_descriptions[i], spell_descriptions[i + 8]);
             Set_Draw_To_Back_Page();
             FUN_93854();
-            FUN_06DC3();
+            Show_Back_Page();
         }
         if (done == 0) {
             Set_Draw_To_Back_Page();
             FUN_93854();
-            FUN_06DC3();
+            Show_Back_Page();
         }
     }
     research_spell_book_page = cur_spell_book_page;
@@ -735,7 +735,7 @@ int far FUN_95103(void)
     screen_transition = 3;
     Set_Draw_To_Back_Page();
     FUN_93854();
-    FUN_06DC3();
+    Show_Back_Page();
     done = 0;
     Load_LBX_Records_To_Buffer("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
     Set_Help_Regions(help_regions, 10);
@@ -770,7 +770,7 @@ int far FUN_95103(void)
         if (done == 0) {
             Set_Draw_To_Back_Page();
             FUN_93854();
-            FUN_06DC3();
+            Show_Back_Page();
         }
     }
     Clear_Help_Regions();

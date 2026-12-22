@@ -246,7 +246,7 @@ int far FUN_A6E16(int player)
             Reset_Map_Draw();
             FUN_44927();
             FUN_15C35();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
         for (x = map_view_x; x <= map_view_x + 11; x++) {
@@ -357,7 +357,7 @@ int far FUN_A70B8(int player)
             for (i = 0; i < 2; i++) {
                 Set_Draw_To_Back_Page();
                 FUN_44927();
-                FUN_06DC3();
+                Show_Back_Page();
             }
             if (spell_sound != -1) {
                 Play_Music_Or_Sound(spell_sound);
@@ -393,7 +393,7 @@ int far FUN_A70B8(int player)
                 FUN_44927();
                 Set_Picture_Frame(spell_animation, i);
                 Draw_Clipped_Picture(vx - 20, vy - 18, spell_animation);
-                FUN_06DC3();
+                Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }
             FUN_B16B3();
@@ -699,7 +699,7 @@ int far FUN_A8017(int player)
             for (i = 0; i < 2; i++) {
                 Set_Draw_To_Back_Page();
                 FUN_44927();
-                FUN_06DC3();
+                Show_Back_Page();
             }
             if (spell_sound != -1) {
                 Play_Music_Or_Sound(spell_sound);
@@ -723,7 +723,7 @@ int far FUN_A8017(int player)
                 FUN_44927();
                 Set_Picture_Frame(spell_animation, i);
                 Draw_Clipped_Picture(vx - 20, vy - 18, spell_animation);
-                FUN_06DC3();
+                Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }
         } else {
@@ -831,7 +831,7 @@ int far FUN_A8690(int player)
                 Reset_Map_Draw();
                 FUN_44927();
                 FUN_15C35();
-                FUN_06DC3();
+                Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }
             Play_Music_Or_Sound(pic);

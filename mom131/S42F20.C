@@ -153,7 +153,7 @@ void far FUN_42F20(void)
     FUN_7B220();
     idle = -1;
     FUN_44927();
-    FUN_06DC3();
+    Show_Back_Page();
     done = 0;
     while (done == 0) {
         Mark_Time();
@@ -279,32 +279,32 @@ void far FUN_42F20(void)
             redraw = 1;
         }
         if (input == info_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             cur_screen = 0xE;
             done = 1;
         }
         if (input == game_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
             cur_screen = 1;
         }
         if (input == cities_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
             cur_screen = 3;
         }
         if (input == magic_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
             cur_screen = 6;
         }
         if (input == armies_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
             cur_screen = 2;
         }
         if (input == spells_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             if (wizard_records[human_player].casting_spell == 0xD6) {
                 i = wizard_records[human_player].casting_cost_left / wizard_records[human_player].skill;
                 itoa(i, buf, 10);
@@ -322,7 +322,7 @@ void far FUN_42F20(void)
             }
         }
         if (input == patrol_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             Start_Group_Blink();
             Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 1, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
@@ -334,7 +334,7 @@ void far FUN_42F20(void)
             }
         }
         if (input == special_action_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             switch (special_action) {
             case 9:
                 FUN_47FD1();
@@ -368,7 +368,7 @@ void far FUN_42F20(void)
             }
         }
         if (input == done_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             Start_Group_Blink();
             Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 4, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
@@ -380,7 +380,7 @@ void far FUN_42F20(void)
             }
         }
         if (input == wait_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             Start_Group_Blink();
             Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 5, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
@@ -392,7 +392,7 @@ void far FUN_42F20(void)
             }
         }
         if (input == plane_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_44956();
             Reset_Map_Draw();
@@ -403,7 +403,7 @@ void far FUN_42F20(void)
         }
         for (i = 0; i < num_cur_group_units; i++) {
             if (group_unit_controls[i] == input) {
-                FUN_0722B();
+                Play_Click_Sound_2();
                 Toggle_Group_Unit(i);
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
                 g_C088 = 1;
@@ -416,7 +416,7 @@ void far FUN_42F20(void)
                 Set_Unit_Draw_Priorities();
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
                 FUN_44927();
-                FUN_06DC3();
+                Show_Back_Page();
                 Get_Group_Unit_Box(i, &x, &y, &x2, &y2);
                 Show_Overland_Unit_View(cur_group_units[i].unit, x, y, x + 18, y + 18);
                 Set_Redraw_Routine(FUN_44927, 1);
@@ -436,7 +436,7 @@ void far FUN_42F20(void)
         }
         if (input == next_turn_control || (time_stop_player > 0 && human_player + 1 != time_stop_player) ||
             (all_units_moved == 1 && asked == 0 && end_of_turn_wait == 0 && Any_Unit_Without_Standing_Order() == 1)) {
-            FUN_071FF();
+            Play_Click_Sound();
             Wizard_Net_Income(human_player, &b38, &b36, &b3A);
             redraw = 1;
             if (b36 < 0) {
@@ -451,7 +451,7 @@ void far FUN_42F20(void)
                         cur_screen = -1;
                         FUN_44927();
                         Clear_Controls();
-                        FUN_06DC3();
+                        Show_Back_Page();
                         cur_screen = 0xA;
                         asked = 0;
                     } else {
@@ -464,7 +464,7 @@ void far FUN_42F20(void)
                 cur_screen = -1;
                 FUN_44927();
                 Clear_Controls();
-                FUN_06DC3();
+                Show_Back_Page();
                 cur_screen = 0xA;
                 asked = 0;
                 done = -1;
@@ -571,7 +571,7 @@ void far FUN_42F20(void)
         if (-map_grid_control == input) {
             val = map_view_squares[map_grid_row][map_grid_col];
             if (val != -1) {
-                FUN_0722B();
+                Play_Click_Sound_2();
                 val = abs(val);
                 if (val < 1000) {
                     if (unit_list[val].owner == human_player) {
@@ -658,7 +658,7 @@ void far FUN_42F20(void)
             }
         }
         if (abs(input) == minimap_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             Get_Minimap_Origin(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 0x3A, 0x1E);
             map_view_target_x = minimap_grid_col + x;
             map_view_target_y = minimap_grid_row + y;
@@ -694,7 +694,7 @@ void far FUN_42F20(void)
             }
             FUN_CDC3F();
             FUN_7DADA();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
         redraw = 0;

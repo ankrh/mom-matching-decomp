@@ -535,7 +535,7 @@ void far FUN_9D71C(void)
     Set_Draw_To_Back_Page();
     FUN_9D6C2();
     screen_transition = 3;
-    FUN_06DC3();
+    Show_Back_Page();
     screen_transition = 0;
     Copy_Shown_Page_To_Back_Page();
     Set_Redraw_Routine(FUN_9D6C2, 1);
@@ -569,7 +569,7 @@ void far FUN_9D71C(void)
         if (done == 0) {
             Set_Draw_To_Back_Page();
             FUN_9D6C2();
-            FUN_06DC3();
+            Show_Back_Page();
         }
     }
     Disable_Redraw_Routine();

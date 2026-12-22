@@ -329,7 +329,7 @@ int far FUN_AC5A0(register int a)
             FUN_4A5D0();
             Set_Draw_To_Back_Page();
             FUN_44927();
-            FUN_06DC3();
+            Show_Back_Page();
             if (count == 1)
                 j = list[0];
             else
@@ -499,7 +499,7 @@ int far FUN_ACA3D(register int a)
                     Dissolve_Bitmap(h, i);
                     Draw_Bitmap(sx, sy, h);
                     Apply_Palette();
-                    FUN_06DC3();
+                    Show_Back_Page();
                 }
             }
         }
@@ -525,7 +525,7 @@ int far FUN_ACA3D(register int a)
                 screen_transition = 3;
                 Set_Draw_To_Back_Page();
                 FUN_44927();
-                FUN_06DC3();
+                Show_Back_Page();
                 screen_transition = 0;
                 Update_Visible_Squares();
                 FUN_AC91B(x, y, map_plane);
@@ -537,7 +537,7 @@ int far FUN_ACA3D(register int a)
                     Dissolve_Bitmap(h, i);
                     Draw_Bitmap(sx, sy, h);
                     Apply_Palette();
-                    FUN_06DC3();
+                    Show_Back_Page();
                 }
             }
             if (a == 0) {
@@ -549,7 +549,7 @@ int far FUN_ACA3D(register int a)
                     Dissolve_Bitmap(h, i);
                     Draw_Bitmap(sx, sy, h);
                     Apply_Palette();
-                    FUN_06DC3();
+                    Show_Back_Page();
                 }
             }
             for (i = 0; i < n; i++)
@@ -589,7 +589,7 @@ int far FUN_ACA3D(register int a)
                 Dissolve_Bitmap(h, i);
                 Draw_Bitmap(sx, sy, h);
                 Apply_Palette();
-                FUN_06DC3();
+                Show_Back_Page();
             }
             Play_Music_Or_Sound(hdl);
         }

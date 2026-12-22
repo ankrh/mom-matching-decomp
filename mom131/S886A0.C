@@ -808,12 +808,12 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
                     for (i = 0; i < 8; i += step) {
                         battle_units[unit].move_step = battle_units[unit].move_step + step;
                         FUN_767A0();
-                        FUN_06DC3();
+                        Show_Back_Page();
                     }
                 } else {
                     battle_units[unit].move_step = 7;
                     FUN_767A0();
-                    FUN_06DC3();
+                    Show_Back_Page();
                 }
                 if (sound_effects == 1)
                     Play_Music_Or_Sound(silent_sound);

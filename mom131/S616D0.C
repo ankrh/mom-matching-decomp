@@ -30,12 +30,12 @@ void far FUN_616D0(int p1, int p2, int p3)
         key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         input = FUN_1FC38();
         if (input == key) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = -1;
         }
         if (!done) {
             Draw_Growing_Item_Popup();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }
@@ -124,7 +124,7 @@ void far FUN_619C5(void)
             done = -1;
         if (!done) {
             Draw_Pending_Item_Popup();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
     }

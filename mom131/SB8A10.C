@@ -119,12 +119,12 @@ void far FUN_B8F98(void)
     screen_transition = 3;
     Set_Draw_To_Back_Page();
     Draw_Spell_Of_Mastery_Loss_Frame();
-    FUN_06DC3();
+    Show_Back_Page();
     for (animation_frame = 0; animation_frame < 0x2B; animation_frame++) {
         Mark_Time();
         Set_Draw_To_Back_Page();
         Draw_Spell_Of_Mastery_Loss_Frame();
-        FUN_06DC3();
+        Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     Load_World_Data_Space();
@@ -402,7 +402,7 @@ void far FUN_B990D(int p1)
         if (!done) {
             Set_Draw_To_Back_Page();
             Draw_Raise_Undead_Frame();
-            FUN_06DC3();
+            Show_Back_Page();
         }
         Wait_Ticks_After_Mark(2);
     }

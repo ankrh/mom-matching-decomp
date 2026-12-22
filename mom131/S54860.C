@@ -124,24 +124,24 @@ void far FUN_54860(void)
             redraw = 1;
         }
         if (input == mana_lock_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             mana_locked = !mana_locked;
         }
         if (input == skill_lock_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             skill_locked = !skill_locked;
         }
         if (input == research_lock_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             research_locked = !research_locked;
         }
         if (input == magic_ok_control || input == hk_esc) {
-            FUN_071FF();
+            Play_Click_Sound();
             quit = -1;
         }
         for (i = 0; i < num_enchantment_controls; i++) {
             if (enchantment_controls[i] == input && active_enchantment_owners[i + first_shown_enchantment] == human_player) {
-                FUN_071FF();
+                Play_Click_Sound();
                 strcpy(text_buf, "Do you wish to cancel your \002");
                 Far_String_Copy(text_part_buf, 0, &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
                 strcat(text_buf, text_part_buf);
@@ -168,7 +168,7 @@ void far FUN_54860(void)
             }
         }
         if (input == alchemy_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             FUN_56437(0x50, 0x3c);
             Set_Redraw_Routine(Draw_Magic_Screen, 1);
             FUN_561EE();
@@ -191,7 +191,7 @@ void far FUN_54860(void)
         }
         for (i = 0; i < num_opponent_wizards; i++) {
             if (-opponent_controls[i] == input && opponent_wizards[i] > 0) {
-                FUN_071FF();
+                Play_Click_Sound();
                 x1 = i * 0x4d + 0x1d;
                 y1 = 10;
                 x2 = x1 + 0x1e;
@@ -215,7 +215,7 @@ void far FUN_54860(void)
                 if (wizard_records[human_player].casting_spell == 0xd6) {
                     FUN_CF622("You may not contact other wizards while you are banished.");
                 } else {
-                    FUN_071FF();
+                    Play_Click_Sound();
                     diplomacy_wizard = opponent_wizards[i];
                     cur_screen = 15;
                     quit = 2;
@@ -224,14 +224,14 @@ void far FUN_54860(void)
             }
         }
         if (abs(input) == more_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             first_shown_enchantment += 18;
             if (first_shown_enchantment >= num_active_enchantments) first_shown_enchantment = 0;
             redraw = 1;
         }
         if (quit == 0 && redraw == 0) {
             Draw_Magic_Screen();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
@@ -672,7 +672,7 @@ void far FUN_56437(int x, int y)
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    FUN_06DC3();
+    Show_Back_Page();
     Set_Input_Delay(1);
     done = 0;
     while (!done) {
@@ -682,11 +682,11 @@ void far FUN_56437(int x, int y)
         hk_esc = Add_Hotkey("\033");
         input = FUN_1FC38();
         if (input == alchemy_cancel_control || input == alchemy_screen_control || input == hk_esc) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
         }
         if (input == alchemy_ok_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             done = 1;
             if (alchemy_gold_to_mana == 1) {
                 wizard_records[0].gold = wizard_records[0].gold - alchemy_amount;
@@ -697,13 +697,13 @@ void far FUN_56437(int x, int y)
             }
         }
         if (input == alchemy_direction_control) {
-            FUN_071FF();
+            Play_Click_Sound();
             alchemy_gold_to_mana = !alchemy_gold_to_mana;
         }
         if (!done) {
             Restore_Back_Page_From_Page_2();
             Draw_Alchemy_Panel();
-            FUN_06DC3();
+            Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
     }
