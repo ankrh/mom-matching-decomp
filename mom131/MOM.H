@@ -1409,7 +1409,7 @@ void far FUN_131FA(int, int, int, int, int);
 void far FUN_15AE7(int, int, int);
 void far FUN_15BC0(char *, int);
 void far FUN_15C35(void);
-void far FUN_113FE(int, int, int, int);
+void far Draw_EMM_Animation_Frame(int, int, unsigned, int);
 int far FUN_15F16(void);
 void far FUN_15F2C(int);
 int far FUN_15438(int, int, int, int);

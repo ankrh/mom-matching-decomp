@@ -1071,7 +1071,7 @@ _FUN_0FBF9 ENDP
 ; and frame n of one with them takes frame record n, which may change no colours at all.
 ; A picture held in expanded memory (PIC_EMM_HANDLE nonzero) is read through the EMS page frame
 ; (emm_page_frame): its first logical page is mapped into physical pages 0 and 1 both, not the next one
-; into page 1 as FUN_113FE does, so a palette past the first 16K reads the wrong bytes.
+; into page 1 as Draw_EMM_Animation_Frame does, so a palette past the first 16K reads the wrong bytes.
 ;
 ; Returns nothing; EMS errors are ignored, and the mapping is left in place. Changes AX, BX, CX,
 ; DX and the flags; saves SI, DI, ES and DS. Does not check that the entries fit in the 256.

@@ -1,9 +1,11 @@
 ; Segment at file offset 0x113F0, written in assembly (ASSEMBLY.md: TASM segments).
-; Draws a frame of a picture whose data is held in expanded memory (EMM) onto the planar
-; (unchained 256-colour) screen page at segment draw_page_seg: FUN_113FE maps the frame into the EMS page
-; frame and decodes it column by column, one VGA plane per column; FUN_115F4 does the same for
-; frames with colour-remap pixels, which recolour the screen under them; FUN_115C5 slides the
-; mapped window on through the frame. S12A60.ASM holds similar decoders.
+; Draws a frame of the EMM animation (FUN_15C35, S13120.C), a picture whose data is held in
+; expanded memory, whole onto the planar (unchained 256-colour) screen page at segment draw_page_seg:
+;   Draw_EMM_Animation_Frame  maps the frame into the EMS page frame and draws it column by column, one VGA
+;              plane per column
+;   Map_Next_EMM_Frame_Page  maps the frame's next 16K page, sliding the window on through the frame
+;   Draw_EMM_Animation_Remap_Frame  draws a frame with remap colours, which recolour the screen under them
+; S12A60.ASM holds similar decoders.
 ;
 ; A frame, as these routines read it: one byte they skip, then for each column of the picture
 ; either PIC_EMPTY_COLUMN alone, or a big-endian word (bit 15 set if the column is repeat-coded,
@@ -13,7 +15,7 @@
 
         INCLUDE HARDWARE.INC
 
-; A picture's header, the first bytes of the picture both in conventional memory (FUN_113FE's
+; A picture's header, the first bytes of the picture both in conventional memory (Draw_EMM_Animation_Frame's
 ; pic) and in the copy of its LBX entry in EMM
 PIC_WIDTH       EQU     00h     ; word: width, the number of columns
 PIC_EMM_HANDLE  EQU     0Ah     ; byte (conventional copy): EMS handle holding the picture's data
@@ -25,7 +27,7 @@ PIC_FRAME_OFFSETS EQU   12h     ; dwords (EMM copy): each frame's offset from th
 ; Pixel bytes of a frame
 PIC_EMPTY_COLUMN EQU    0FFh    ; a column's first byte: the column has no pixels
 PIC_REPEAT      EQU     0E0h    ; repeat-coded columns: this byte and up is a repeat code
-PIC_REMAP       EQU     0E8h    ; FUN_115F4: this colour and up picks colour-remap table
+PIC_REMAP       EQU     0E8h    ; Draw_EMM_Animation_Remap_Frame: this colour and up picks colour-remap table
                                 ; (colour - PIC_REMAP) of the 24 at segment remap_tables_seg
 
 DGROUP  GROUP   _DATA
@@ -41,43 +43,35 @@ _DATA   ENDS
 
 S113F0_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S113F0_TEXT, DS:DGROUP
-        PUBLIC  _FUN_113FE, _FUN_115C5, _FUN_115F4
+        PUBLIC  _Draw_EMM_Animation_Frame, _Map_Next_EMM_Frame_Page, _Draw_EMM_Animation_Remap_Frame
 
-; Scratch words in the code segment, set by FUN_113FE for the frame being drawn, since DS points
+; Scratch words in the code segment, set by Draw_EMM_Animation_Frame for the frame being drawn, since DS points
 ; at the EMS page frame while it is drawn:
-; L113F8: the logical page mapped into physical page 0 (FUN_115C5 advances it)
-L113F8 LABEL BYTE
+frame_page LABEL BYTE                   ; the logical page in physical page 0 (Map_Next_EMM_Frame_Page advances it)
         db      0, 0
-; L113FA: the EMS handle of the picture's data
-L113FA LABEL BYTE
+frame_handle LABEL BYTE                 ; the EMS handle of the picture's data
         db      0, 0
-; L113FC: the picture's width, the number of columns to draw
-L113FC LABEL BYTE
+frame_columns LABEL BYTE                ; the picture's width, the number of columns to draw
         db      0, 0
 
-; Stack slots of FUN_113FE, after its push bp; mov bp, sp
+; Stack slots of Draw_EMM_Animation_Frame, after its push bp; mov bp, sp
 draw_x          EQU     <word ptr [bp+6]>       ; screen column of the left edge
 draw_y          EQU     <word ptr [bp+8]>       ; screen row of the top edge
 draw_pic        EQU     <word ptr [bp+0Ah]>     ; segment of the picture's header
 draw_frame      EQU     <word ptr [bp+0Ch]>     ; frame to draw, from 0
 
-; void far FUN_113FE(int x, int y, unsigned pic, int frame)
+; void far Draw_EMM_Animation_Frame(int x, int y, unsigned pic, int frame)
+; Draws frame `frame` (from 0) of the EMM picture whose header is at segment pic, whole and unclipped,
+; with its top left at (x, y) on the page at draw_page_seg; FUN_15C35 draws the EMM animation with it.
 ;
-; Draws a frame of a picture held in EMM, such as an animation loaded by FUN_15C35, onto the
-; screen page at draw_page_seg with its top left corner at (x, y), without clipping. The header at pic:0
-; gives the width and where the picture's data starts in EMM; the data's own header gives the
-; frame's offset and whether the picture uses remap pixels. Maps the two logical pages from the
-; one holding the frame into physical pages 0 and 1 of the page frame (emm_page_frame) and decodes the
-; frame from there; FUN_115C5 slides the window on as the decoding nears its end. A picture with
-; remap pixels is drawn by FUN_115F4 instead.
-;
-; x at [bp+6], y at [bp+8], pic at [bp+0Ah], frame at [bp+0Ch].
-;
-; Returns nothing; EMS errors are ignored, and the window stays mapped. Changes AX, BX, CX, DX,
-; the flags, the VGA's sequencer index and map mask (and with FUN_115F4 the graphics controller's
-; index and read map) and the words at L113F8 to L113FC; SI, DI, ES and DS are restored. Draws
-; upwards: the direction flag must be clear, as Borland C leaves it.
-_FUN_113FE PROC FAR
+; The header at pic:0 gives the width and where the data starts in EMM; the data's own header
+; gives the frame's offset and the remap flag (a picture with remap colours goes to Draw_EMM_Animation_Remap_Frame).
+; The frame is read through physical pages 0 and 1 of the page frame (emm_page_frame), which
+; Map_Next_EMM_Frame_Page slides on as the decoding nears their end. EMS errors are ignored, and the window
+; stays mapped. Saves SI, DI, ES and DS; changes AX, BX, CX, DX, the flags, the VGA's indexes,
+; map mask and read map, and frame_page to frame_columns. Expects the direction flag clear, as
+; Borland C leaves it.
+_Draw_EMM_Animation_Frame PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -90,7 +84,7 @@ _FUN_113FE PROC FAR
         mov     ds, ax
         mov     es, ax
         mov     ax, word ptr ds:[PIC_WIDTH]
-        mov     word ptr cs:L113FC, ax
+        mov     word ptr cs:frame_columns, ax
 
         ; DX = the data's EMS handle, BX = its first logical page, SI = DI = its offset there
         mov     si, PIC_EMM_HANDLE
@@ -146,14 +140,14 @@ _FUN_113FE PROC FAR
         adc     ah, 0
         add     dx, word ptr es:[PIC_EMM_OFFSET]
         cmp     dx, EMS_PAGE_SIZE
-        jb      L11476
+        jb      draw_keep_page
         and     dx, EMS_PAGE_SIZE - 1
         inc     ax
 
         ; Keep the page; DI = the picture's remap flag, read while the data's start is mapped;
         ; SI = the frame's offset, BX = its page
-L11476:
-        mov     word ptr cs:L113F8, ax
+draw_keep_page:
+        mov     word ptr cs:frame_page, ax
         mov     bx, PIC_REMAP_FLAG
         add     bx, di
         mov     bl, byte ptr [bx]
@@ -162,10 +156,10 @@ L11476:
         mov     si, dx
         mov     bx, ax
 
-        ; Keep the handle (DX) for FUN_115C5
+        ; Keep the handle (DX) for Map_Next_EMM_Frame_Page
         mov     dl, byte ptr es:[PIC_EMM_HANDLE]
         xor     dh, dh
-        mov     word ptr cs:L113FA, dx
+        mov     word ptr cs:frame_handle, dx
 
         ; EMS: map the frame's page into physical page 0 and the next into page 1
         push    bx
@@ -178,14 +172,14 @@ L11476:
         inc     bx
         int     INT_EMS
 
-        ; Remap pixels: FUN_115F4 draws the frame from SI and the window mapped here
+        ; Remap pixels: Draw_EMM_Animation_Remap_Frame draws the frame from SI and the window mapped here
         cmp     di, 0
-        je      L114C1
+        je      draw_columns
         push    draw_pic
         nop
         push    draw_y
         push    draw_x
-        call    far ptr _FUN_115F4
+        call    far ptr _Draw_EMM_Animation_Remap_Frame
         add     sp, 6
         pop     ds
         pop     es
@@ -195,7 +189,7 @@ L11476:
         ret
 
         ; Sequencer: select the map mask, which each column sets to its plane
-L114C1:
+draw_columns:
         mov     ax, DGROUP
         mov     ds, ax
         mov     dx, SC_INDEX
@@ -225,18 +219,18 @@ L114C1:
         ; DS = the page frame, BX = columns left
         mov     bx, word ptr _emm_page_frame
         mov     ds, bx
-        mov     bx, word ptr cs:L113FC
+        mov     bx, word ptr cs:frame_columns
 
         ; Each column: keep its top; slide the window on 16K once SI is within 1K of its end,
         ; so that a column never runs past it
-L114FD:
+draw_next_column:
         push    di
         cmp     si, 2 * EMS_PAGE_SIZE - 400h
-        jb      L11507
-        call    _FUN_115C5
+        jb      draw_column
+        call    _Map_Next_EMM_Frame_Page
 
         ; Sequencer: write only to the column's plane
-L11507:
+draw_column:
         mov     dx, SC_DATA
         mov     al, ah
         out     dx, al
@@ -244,16 +238,16 @@ L11507:
         ; An empty column, or DX = its byte count, bit 15 set if it is repeat-coded
         lodsb
         cmp     al, PIC_EMPTY_COLUMN
-        je      L1154B
+        je      draw_column_done
         mov     dh, al
         lodsb
         mov     dl, al
         cmp     dh, 0
-        js      L1155B
+        js      draw_repeat_column
 
         ; Plain column, each run: move DI down the rows to skip (the run's second byte, times
         ; VGA_ROW_BYTES as 5 * 16)
-L1151C:
+draw_run:
         mov     cl, byte ptr [si+1]
         xor     ch, ch
         mov     al, cl
@@ -277,34 +271,34 @@ L1151C:
         sub     dx, cx
 
         ; Copy the pixels down the column, a row apart
-L11540:
+draw_pixel:
         movsb
         add     di, VGA_ROW_BYTES - 1
-        loop    L11540
+        loop    draw_pixel
         cmp     dx, 1
-        jns     L1151C
+        jns     draw_run
 
         ; Column done: back to its top; stop after the last
-L1154B:
+draw_column_done:
         pop     di
         dec     bx
-        je      L115BF
+        je      draw_done
 
         ; Next column's plane; after plane 3, plane 0 of the next byte
         shl     ah, 1
         cmp     ah, 9
-        js      L11559
+        js      draw_same_byte
         mov     ah, 1
         inc     di
-L11559:
-        jmp     short L114FD
+draw_same_byte:
+        jmp     short draw_next_column
 
         ; Repeat-coded column: drop the flag from the byte count
-L1155B:
+draw_repeat_column:
         and     dx, 7FFFh
 
-        ; Each run: move DI down the rows to skip, as at L1151C
-L1155F:
+        ; Each run: move DI down the rows to skip, as at draw_run
+draw_repeat_run:
         mov     cl, byte ptr [si+1]
         xor     ch, ch
         mov     al, cl
@@ -328,85 +322,81 @@ L1155F:
         sub     dx, cx
 
         ; Each byte: a pixel to write, or a repeat code
-L11583:
+draw_repeat_byte:
         lodsb
         cmp     al, PIC_REPEAT
-        jae     L11595
+        jae     draw_repeat_code
         stosb
         add     di, VGA_ROW_BYTES - 1
-        loop    L11583
+        loop    draw_repeat_byte
         cmp     dx, 1
-        jns     L1155F
-        jmp     short L1154B
+        jns     draw_repeat_run
+        jmp     short draw_column_done
 
         ; Repeat code: write the next byte (code AND 1Fh) + 1 times down the column
-L11595:
+draw_repeat_code:
         and     al, 1Fh
         inc     al
         push    cx
         mov     cl, al
         xor     ch, ch
         lodsb
-L1159F:
+draw_repeat_pixel:
         stosb
         add     di, VGA_ROW_BYTES - 1
-        loop    L1159F
+        loop    draw_repeat_pixel
 
         ; The code and its byte were two of the run's bytes
         pop     cx
         dec     cx
-        loop    L11583
+        loop    draw_repeat_byte
         cmp     dx, 1
-        jns     L1155F
+        jns     draw_repeat_run
 
-        ; Column done, as at L1154B
+        ; Column done, as at draw_column_done
         pop     di
         dec     bx
-        je      L115BF
+        je      draw_done
         shl     ah, 1
         cmp     ah, 9
-        js      L115BC
+        js      draw_repeat_same_byte
         mov     ah, 1
         inc     di
-L115BC:
-        jmp     near ptr L114FD
+draw_repeat_same_byte:
+        jmp     near ptr draw_next_column
 
-L115BF:
+draw_done:
         pop     ds
         pop     es
         pop     di
         pop     si
         pop     bp
         ret
-_FUN_113FE ENDP
+_Draw_EMM_Animation_Frame ENDP
 
-; FUN_115C5 (near, registers only)
+; Map_Next_EMM_Frame_Page (near, registers only)
+; Maps the frame's next 16K page: logical pages frame_page + 1 and + 2 of frame_handle into physical
+; pages 0 and 1, and moves SI, the next byte to decode, 16K back so that it points at the same byte.
 ;
-; Slides the EMS window of the frame being drawn on by one 16K page: maps the next logical page
-; of handle L113FA into physical page 0 and the one after into physical page 1, and moves SI back
-; by 16K so that it points at the same byte. Called by the decoders of FUN_113FE and FUN_115F4.
-;
-; SI: the offset in the page frame of the next byte to decode. L113F8: the logical page in
-; physical page 0, which it advances; L113FA: the EMS handle.
-;
-; Returns SI - EMS_PAGE_SIZE. Keeps AX (the plane mask in AH) and BX (the column count); changes
-; CX (to AX), DX, the flags and L113F8. EMS errors are ignored.
-_FUN_115C5 PROC NEAR
+; Called by the decoders of Draw_EMM_Animation_Frame and Draw_EMM_Animation_Remap_Frame. Advances frame_page. Keeps AX (the plane
+; mask in AH) and BX (the column count); changes CX (to AX), DX and the flags. EMS errors are
+; ignored.
+_Map_Next_EMM_Frame_Page PROC NEAR
         push    bx
         mov     cx, ax
 
         ; EMS: map the next logical page into physical page 0
-        inc     word ptr cs:L113F8
+        inc     word ptr cs:frame_page
         mov     ax, EMS_MAP_PAGE SHL 8 OR 0
-        mov     bx, word ptr cs:L113F8
-        mov     dx, word ptr cs:L113FA
+        mov     bx, word ptr cs:frame_page
+        mov     dx, word ptr cs:frame_handle
         int     INT_EMS
 
         ; EMS: map the one after it into physical page 1
         mov     ax, EMS_MAP_PAGE SHL 8 OR 1
-        mov     bx, word ptr cs:L113F8
+        mov     bx, word ptr cs:frame_page
         inc     bx
-        mov     dx, word ptr cs:L113FA
+        mov     dx, word ptr cs:frame_handle
         int     INT_EMS
 
         ; The same byte, now 16K lower in the page frame
@@ -414,30 +404,23 @@ _FUN_115C5 PROC NEAR
         mov     ax, cx
         pop     bx
         ret
-_FUN_115C5 ENDP
+_Map_Next_EMM_Frame_Page ENDP
 
-; Stack slots of FUN_115F4, after its push bp; mov bp, sp
+; Stack slots of Draw_EMM_Animation_Remap_Frame, after its push bp; mov bp, sp
 remap_x         EQU     <word ptr [bp+6]>       ; screen column of the left edge
 remap_y         EQU     <word ptr [bp+8]>       ; screen row of the top edge
 
-; void far FUN_115F4(int x, int y, unsigned pic)
+; void far Draw_EMM_Animation_Remap_Frame(int x, int y, unsigned pic)
+; Draws the frame Draw_EMM_Animation_Frame has mapped (SI: its offset in the page frame) at (x, y) as Draw_EMM_Animation_Frame
+; does, except that a colour of PIC_REMAP or more is a shade, which recolours the pixel under it.
 ;
-; FUN_113FE's decoder for pictures with remap pixels, called by it once the frame is mapped:
-; draws the frame at (x, y) on the screen page at draw_page_seg as FUN_113FE does, except that a pixel
-; of PIC_REMAP or more is not a colour but a shade: it picks one of the 24 colour-remap tables of
-; 256 bytes at segment remap_tables_seg (16 paragraphs each), and the screen pixel under it becomes that
-; pixel's entry in the table. To read the screen it sets the graphics controller's read map to
-; the plane each column writes. In a repeat-coded column only repeated pixels can be shades: a
-; single byte of PIC_REPEAT or more is always a repeat code, so the test for PIC_REMAP after it
-; never succeeds.
-;
-; x at [bp+6], y at [bp+8]; pic, at [bp+0Ah], is not used. SI: the frame's offset in the page
-; frame, past its first byte; L113F8 to L113FC as FUN_113FE sets them.
-;
-; Returns nothing. Changes AX, BX, CX, DX, SI, DI, ES, DS (to the page frame), the flags, the
-; VGA's sequencer and graphics controller indexes, map mask and read map, and L113F8; unlike the
-; segment's other far routine it saves none of them, leaving that to FUN_113FE.
-_FUN_115F4 PROC FAR
+; A shade picks one of the 24 colour-remap tables of 256 bytes at segment remap_tables_seg (16
+; paragraphs each), and the screen pixel under it becomes its entry there; to read the screen
+; the graphics controller's read map follows each column's plane. pic ([bp+0Ah]) is not read.
+; Quirk: in a repeat-coded column only repeated pixels can be shades, since a single byte of
+; PIC_REPEAT or more is always a repeat code, so the test for PIC_REMAP after it never succeeds.
+; Unlike Draw_EMM_Animation_Frame it saves no registers, leaving that to Draw_EMM_Animation_Frame, its only caller.
+_Draw_EMM_Animation_Remap_Frame PROC FAR
         push    bp
         mov     bp, sp
 
@@ -474,17 +457,17 @@ _FUN_115F4 PROC FAR
         ; DS = the page frame, BX = columns left
         mov     bx, word ptr _emm_page_frame
         mov     ds, bx
-        mov     bx, word ptr cs:L113FC
+        mov     bx, word ptr cs:frame_columns
 
         ; Each column: keep its top; slide the window on 16K once SI is within 1K of its end
-L1163B:
+remap_next_column:
         push    di
         cmp     si, 2 * EMS_PAGE_SIZE - 400h
-        jb      L11645
-        call    _FUN_115C5
+        jb      remap_column
+        call    _Map_Next_EMM_Frame_Page
 
         ; Graphics controller: read from the column's plane
-L11645:
+remap_column:
         mov     dx, GC_INDEX
         mov     al, GC_READ_MAP
         out     dx, al
@@ -508,17 +491,17 @@ L11645:
         ; An empty column, or DX = its byte count, bit 15 set if it is repeat-coded
         lodsb
         cmp     al, PIC_EMPTY_COLUMN
-        je      L116A9
+        je      remap_column_done
         mov     dh, al
         lodsb
         mov     dl, al
         cmp     dh, 0
-        jns     L11675
-        jmp     near ptr L11702
+        jns     remap_run
+        jmp     near ptr remap_repeat_column
 
         ; Plain column, each run: move DI down the rows to skip (the run's second byte, times
         ; VGA_ROW_BYTES as 5 * 16)
-L11675:
+remap_run:
         mov     cl, byte ptr [si+1]
         xor     ch, ch
         mov     al, cl
@@ -542,21 +525,21 @@ L11675:
         sub     dx, cx
 
         ; Each pixel: a colour to write down the column, or a shade
-L11699:
+remap_pixel:
         lodsb
         cmp     al, PIC_REMAP
-        jae     L116CB
+        jae     remap_shade
         stosb
         add     di, VGA_ROW_BYTES - 1
-        loop    L11699
+        loop    remap_pixel
         cmp     dx, 1
-        jns     L11675
+        jns     remap_run
 
         ; Column done: back to its top; stop after the last
-L116A9:
+remap_column_done:
         pop     di
         dec     bx
-        je      L116C9
+        je      remap_done
 
         ; Next column's plane, in both nibbles of AH; after plane 3, plane 0 of the next byte
         mov     cl, ah
@@ -565,20 +548,20 @@ L116A9:
         and     ah, 0Fh
         shl     ah, 1
         cmp     ah, 9
-        js      L116C4
+        js      remap_same_byte
         mov     cl, 0
         mov     ah, 1
         inc     di
-L116C4:
+remap_same_byte:
         or      ah, cl
-        jmp     near ptr L1163B
+        jmp     near ptr remap_next_column
 
-L116C9:
+remap_done:
         pop     bp
         ret
 
         ; Shade: DS = its remap table; replace the screen pixel by its entry there
-L116CB:
+remap_shade:
         sub     al, PIC_REMAP
         push    si
         push    ds
@@ -600,17 +583,17 @@ L116CB:
         pop     si
         stosb
         add     di, VGA_ROW_BYTES - 1
-        loop    L11699
+        loop    remap_pixel
         cmp     dx, 1
-        js      L116A9
-        jmp     near ptr L11675
+        js      remap_column_done
+        jmp     near ptr remap_run
 
         ; Repeat-coded column: drop the flag from the byte count
-L11702:
+remap_repeat_column:
         and     dx, 7FFFh
 
-        ; Each run: move DI down the rows to skip, as at L11675
-L11706:
+        ; Each run: move DI down the rows to skip, as at remap_run
+remap_repeat_run:
         mov     cl, byte ptr [si+1]
         xor     ch, ch
         mov     al, cl
@@ -634,23 +617,23 @@ L11706:
         sub     dx, cx
 
         ; Each byte: a repeat code, or a colour to write (the shade test cannot succeed here)
-L1172A:
+remap_repeat_byte:
         lodsb
         cmp     al, PIC_REPEAT
-        jae     L1177A
+        jae     remap_repeat_code
         cmp     al, PIC_REMAP
-        jae     L11743
+        jae     remap_single_shade
         stosb
         add     di, VGA_ROW_BYTES - 1
-        loop    L1172A
+        loop    remap_repeat_byte
         cmp     dx, 1
-        jns     L11706
-        jmp     near ptr L116A9
+        jns     remap_repeat_run
+        jmp     near ptr remap_column_done
         ; Unreachable: pop bp; ret
         db      5Dh, 0CBh
 
-        ; Single shade, as at L116CB (unreachable)
-L11743:
+        ; Single shade, as at remap_shade (unreachable)
+remap_single_shade:
         sub     al, PIC_REMAP
         push    si
         push    ds
@@ -672,13 +655,13 @@ L11743:
         pop     si
         stosb
         add     di, VGA_ROW_BYTES - 1
-        loop    L1172A
+        loop    remap_repeat_byte
         cmp     dx, 1
-        jns     L11702
-        jmp     near ptr L116A9
+        jns     remap_repeat_column
+        jmp     near ptr remap_column_done
 
         ; Repeat code: CX = (code AND 1Fh) + 1, AL = the byte to repeat, a colour or a shade
-L1177A:
+remap_repeat_code:
         and     al, 1Fh
         inc     al
         push    cx
@@ -686,26 +669,26 @@ L1177A:
         xor     ch, ch
         lodsb
         cmp     al, PIC_REMAP
-        jae     L1179D
+        jae     remap_repeat_shade
 
         ; Colour: write it CX times down the column
-L11788:
+remap_repeat_colour:
         stosb
         add     di, VGA_ROW_BYTES - 1
-        loop    L11788
+        loop    remap_repeat_colour
 
         ; The code and its byte were two of the run's bytes
         pop     cx
         dec     cx
-        loop    L1172A
+        loop    remap_repeat_byte
         cmp     dx, 1
-        jns     L1179A
-        jmp     near ptr L116A9
-L1179A:
-        jmp     near ptr L11706
+        jns     remap_to_repeat_run
+        jmp     near ptr remap_column_done
+remap_to_repeat_run:
+        jmp     near ptr remap_repeat_run
 
         ; Shade: DS = its remap table; replace CX screen pixels down the column by their entries
-L1179D:
+remap_repeat_shade:
         sub     al, PIC_REMAP
         push    si
         push    ds
@@ -719,13 +702,13 @@ L1179D:
         shl     si, 1
         add     si, word ptr _remap_tables_seg
         mov     ds, si
-L117BA:
+remap_shade_pixel:
         mov     al, byte ptr es:[di]
         mov     si, ax
         and     si, 0FFh
         movsb
         add     di, VGA_ROW_BYTES - 1
-        loop    L117BA
+        loop    remap_shade_pixel
 
         ; The code and its byte were two of the run's bytes
         pop     ds
@@ -733,15 +716,15 @@ L117BA:
         pop     cx
         dec     cx
         dec     cx
-        je      L117D3
-        jmp     near ptr L1172A
-L117D3:
+        je      remap_shade_run_end
+        jmp     near ptr remap_repeat_byte
+remap_shade_run_end:
         cmp     dx, 1
-        jns     L1179A
-        jmp     near ptr L116A9
+        jns     remap_to_repeat_run
+        jmp     near ptr remap_column_done
         ; Unreachable: pop bp; ret
         db      5Dh, 0CBh
-_FUN_115F4 ENDP
+_Draw_EMM_Animation_Remap_Frame ENDP
 
 S113F0_TEXT ENDS
         END

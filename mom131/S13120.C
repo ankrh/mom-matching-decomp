@@ -36,7 +36,7 @@
    FUN_159CF: gets the picture's 256-entry color values from FUN_1741E, scales each used one into p3 steps between their least and greatest, maps steps p4-p5 through the byte table p2 (others to 0xFF) and remaps the colors with FUN_173E7.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
    FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
-   FUN_15C35: advances emm_animation_seg's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle vga_file_handle, loads that chunk of emm_animation_lbx_name entry emm_animation_entry into page 1 (error 16 if over 64K) and draws it with FUN_113FE.
+   FUN_15C35: advances emm_animation_seg's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle vga_file_handle, loads that chunk of emm_animation_lbx_name entry emm_animation_entry into page 1 (error 16 if over 64K) and draws it with Draw_EMM_Animation_Frame.
    FUN_15DA3: loads entry emm_animation_entry of LBX file emm_animation_lbx_name, skipping skip bytes and at most max_size, into
    EMM handle vga_file_handle in 16K pages from first_page, reporting errors through FUN_0919A.
    FUN_15F16: reads the word at offset 4 in the picture referenced by emm_animation_seg.
@@ -1616,7 +1616,7 @@ void far FUN_15BC0(char * p1, int p2)
  * loads the frame's palette first if it carries one. Reads the frame's start and end offsets
  * from the frame table in EMS handle vga_file_handle (EMM_Read), loads the frame's bytes from the LBX
  * entry into EMS from page 1 (FUN_15DA3; error 16 through FUN_0919A if over 64K), points the
- * frame's table entry at 4000h, the start of page 1, while FUN_113FE draws it at (0, 0), and
+ * frame's table entry at 4000h, the start of page 1, while Draw_EMM_Animation_Frame draws it at (0, 0), and
  * then restores the entry (EMM_Write). No arguments. Returns nothing. Changes AX, BX, CX, DX,
  * ES (C convention).
  */
@@ -1645,7 +1645,7 @@ void far FUN_15C35(void)
     page = 0x4000L;
     EMM_Write((int)&page, 0, frame * 4 + 0x12, 4, vga_file_handle);
     FUN_15DA3(start, size, 1);
-    FUN_113FE(0, 0, emm_animation_seg, frame);
+    Draw_EMM_Animation_Frame(0, 0, emm_animation_seg, frame);
     EMM_Write((int)&start, 0, frame * 4 + 0x12, 4, vga_file_handle);
 }
 
