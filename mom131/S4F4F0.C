@@ -59,7 +59,7 @@ int far FUN_4F4F0(void)
     Start_Group_Blink();
     Set_Text_Shadow_Color(0);
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_4F98D, 1);
+    Set_Redraw_Routine(Draw_Road_Building_Screen, 1);
     minimap_picture = Allocate_First_Space_Block(screen_space, 153);
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
@@ -121,7 +121,7 @@ int far FUN_4F4F0(void)
             Clamp_Map_View_Target();
         }
         if (done == 0) {
-            FUN_4F98D();
+            Draw_Road_Building_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
@@ -152,8 +152,9 @@ void far Add_Road_Building_Controls(void)
     road_ok_control = Add_Button(246, 181, "", panel_ok_button_picture, "O", -1);
 }
 
-/* Prepares and draws the road construction screen and its controls. */
-void far FUN_4F98D(void)
+/* Draws a frame of the road-building screen to the back page: the scrolled map view, the main screen's
+   frame, minimap, menu bar and gold and mana, the Road Building panel and the planned road. */
+void far Draw_Road_Building_Screen(void)
 {
     Reset_Window();
     Set_Draw_To_Back_Page();

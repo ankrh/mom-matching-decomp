@@ -943,7 +943,7 @@
   "Draw_Minimap_Marking_Square": {"WIZARDS.EXE": "0x4F428"},
   "FUN_4F4F0": {"WIZARDS.EXE": "0x4F4F0"},
   "Add_Road_Building_Controls": {"WIZARDS.EXE": "0x4F897"},
-  "FUN_4F98D": {"WIZARDS.EXE": "0x4F98D"},
+  "Draw_Road_Building_Screen": {"WIZARDS.EXE": "0x4F98D"},
   "Draw_Road_Building_Panel": {"WIZARDS.EXE": "0x4FA0E"},
   "Draw_Road_Path": {"WIZARDS.EXE": "0x4FBBF"},
   "Plot_Road_Path": {"WIZARDS.EXE": "0x4FD24"},

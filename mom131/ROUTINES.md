@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1825 of 2221 routines are named, 2148 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1826 of 2221 routines are named, 2148 described.
 
 ## Files
 
@@ -61,7 +61,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S4C040.C`](#s4c040c): 12 routines, 11 named
 - [`S4D7A0.C`](#s4d7a0c): 15 routines, 14 named
 - [`S4E4C0.C`](#s4e4c0c): 9 routines, 9 named
-- [`S4F4F0.C`](#s4f4f0c): 9 routines, 7 named
+- [`S4F4F0.C`](#s4f4f0c): 9 routines, 8 named
 - [`S50200.C`](#s50200c): 15 routines, 13 named
 - [`S51540.C`](#s51540c): 14 routines, 14 named
 - [`S52040.C`](#s52040c): 19 routines, 15 named
@@ -3864,7 +3864,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `void far Draw_Menu_Bar_Buttons(void)`  
   WIZARDS.EXE 0x447D4  
   Calls [`Draw_Picture`](#draw_picture), [`Set_Picture_Frame`](#set_picture_frame).  
-  Called by [`Draw_Main_Screen`](#draw_main_screen), [`FUN_4F98D`](#fun_4f98d), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69).
+  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69).
 - <a id="add_group_unit_controls"></a>**`Add_Group_Unit_Controls`**: Adds a click area over each unit of the selected group, into group_unit_controls; FUN_42F20 handles a left click (the control) and a right click (its negative) on them.  
   `void far Add_Group_Unit_Controls(void)`  
   WIZARDS.EXE 0x448C7  
@@ -4196,7 +4196,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Draw_Gold_And_Mana(void)`  
   WIZARDS.EXE 0x493B0  
   Calls [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`Draw_Main_Screen`](#draw_main_screen), [`FUN_4F98D`](#fun_4f98d), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69).
+  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69).
 - <a id="draw_main_screen"></a>**`Draw_Main_Screen`**: Draws the whole overland main screen: the map view of plane, scrolled as Scroll_And_Draw_Map_View does, the minimap, the group's units and orders or else the income and Next Turn panels, the gold and mana, the shown path, the menu bar and the Moves.  
   `void far Draw_Main_Screen(int *view_x, int *view_y, int plane, int target_x, int target_y, int player)`  
   WIZARDS.EXE 0x4948F  
@@ -4429,7 +4429,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int *view_x, int *view_y, int plane, int target_x, int target_y, int player)`  
   WIZARDS.EXE 0x4D7A0  
   Calls [`Build_Minimap`](#build_minimap), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Map_Window`](#draw_map_window), [`Draw_Unexplored_Squares`](#draw_unexplored_squares), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
-  Called by [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`FUN_4F98D`](#fun_4f98d), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69), [`FUN_719EF`](#fun_719ef).
+  Called by [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69), [`FUN_719EF`](#fun_719ef).
 - <a id="clamp_map_view_target"></a>**`Clamp_Map_View_Target`**: Keeps the map view's scroll target on the map: rows 0..30, columns wrapped to 0..59; a view at column 0 bound for the far east starts from column 60 instead.  
   `void far Clamp_Map_View_Target(void)`  
   WIZARDS.EXE 0x4D970  
@@ -4463,7 +4463,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Draw_Minimap(int left, int top, int width, int height)`  
   WIZARDS.EXE 0x4DB9D  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Reset_Window`](#reset_window), [`VGA_Draw_Line`](#vga_draw_line).  
-  Called by [`Draw_Main_Screen`](#draw_main_screen), [`FUN_4F98D`](#fun_4f98d), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69).
+  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69).
 - <a id="fill_map_view_squares"></a>**`Fill_Map_View_Squares`**: Fills map_view_squares for the 12x10 map view at (view_x, view_y) on the plane: in each square an explored city (1000 + its index), else the visible unit of highest draw priority, else -1; x wraps round the 60 columns.  
   `void far Fill_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DCE7  
@@ -4543,15 +4543,15 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
 - <a id="fun_4f4f0"></a>**`FUN_4F4F0`**: Road-building screen: computes turns to build from the stack's builders, then runs the input loop until OK or Cancel.  
   `int far FUN_4F4F0(void)`  
   WIZARDS.EXE 0x4F4F0  
-  Calls [`Add_Road_Building_Controls`](#add_road_building_controls), [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Continue_Group_Move`](#continue_group_move), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_1FC38`](#fun_1fc38) and 23 more.  
+  Calls [`Add_Road_Building_Controls`](#add_road_building_controls), [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Continue_Group_Move`](#continue_group_move), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares) and 23 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
 - <a id="add_road_building_controls"></a>**`Add_Road_Building_Controls`**: Adds the road-building screen's controls: the map and minimap click grids while the view is not scrolling, and the Cancel (C) and OK (O) buttons; the other main-screen controls are cleared.  
   `void far Add_Road_Building_Controls(void)`  
   WIZARDS.EXE 0x4F897  
   Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control).  
   Called by [`FUN_4F4F0`](#fun_4f4f0).
-- <a id="fun_4f98d"></a>**`FUN_4F98D`**: Prepares and draws the road construction screen and its controls.  
-  `void far FUN_4F98D(void)`  
+- <a id="draw_road_building_screen"></a>**`Draw_Road_Building_Screen`**: Draws a frame of the road-building screen to the back page: the scrolled map view, the main screen's frame, minimap, menu bar and gold and mana, the Road Building panel and the planned road.  
+  `void far Draw_Road_Building_Screen(void)`  
   WIZARDS.EXE 0x4F98D  
   Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`Draw_Road_Building_Panel`](#draw_road_building_panel), [`Draw_Road_Path`](#draw_road_path), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Scroll_And_Draw_Map_View`](#scroll_and_draw_map_view), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_4F4F0`](#fun_4f4f0).
@@ -4559,12 +4559,12 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Draw_Road_Building_Panel(void)`  
   WIZARDS.EXE 0x4FA0E  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_4F98D`](#fun_4f98d).
+  Called by [`Draw_Road_Building_Screen`](#draw_road_building_screen).
 - <a id="draw_road_path"></a>**`Draw_Road_Path`**: Draws the planned road on the map, square centre to square centre, in 4 colors that cycle each frame (another 4 if road_turns is -1, blocked by water); a step to view column 29 is left undrawn.  
   `void far Draw_Road_Path(void)`  
   WIZARDS.EXE 0x4FBBF  
   Calls [`Draw_Clipped_Pattern_Line`](#draw_clipped_pattern_line), [`Reset_Window`](#reset_window), [`Set_Window`](#set_window).  
-  Called by [`FUN_4F98D`](#fun_4f98d).
+  Called by [`Draw_Road_Building_Screen`](#draw_road_building_screen).
 - <a id="plot_road_path"></a>**`Plot_Road_Path`**: Plots the road from the start square toward the clicked square (x, y), at most 10 squares, and sets road_turns to the turns to build it: cut short at 120 turns, -1 at large water.  
   `int far Plot_Road_Path(int x, int y)`  
   WIZARDS.EXE 0x4FD24  
@@ -9059,7 +9059,7 @@ The far routines take their arguments in C order on the stack: after push bp; mo
 - <a id="reset_map_draw"></a>**`Reset_Map_Draw`**: forgets the map window's last position, so that the next Draw_Map_Window redraws every square.  
   `void far Reset_Map_Draw(void)`  
   WIZARDS.EXE 0xD24E0  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_4F98D`](#fun_4f98d), [`FUN_50200`](#fun_50200) and 23 more.
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200) and 23 more.
 - <a id="save_map_draw_state"></a>**`Save_Map_Draw_State`**: saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets the last x, so that the next Draw_Map_Window (of a small window drawn over the map) redraws every square.  
   `void far Save_Map_Draw_State(void)`  
   WIZARDS.EXE 0xD24F1  
