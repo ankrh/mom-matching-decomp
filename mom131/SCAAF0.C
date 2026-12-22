@@ -74,7 +74,7 @@ void far FUN_CAB1F(void)
         FUN_E3F00(p);
         AI_Build_Square_Threats(p);
         FUN_F0AB2(p);
-        FUN_E51D0(p);
+        AI_Give_Unit_Orders(p);
         Map_EMM_Data();
         AI_Trim_Settlers_And_Engineers(p);
     }

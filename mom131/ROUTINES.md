@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1684 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1690 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -150,7 +150,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
 - [`SDC440.C`](#sdc440c): 59 routines, 49 named
 - [`SE3F00.C`](#se3f00c): 5 routines, 0 named
-- [`SE51D0.C`](#se51d0c): 38 routines, 32 named
+- [`SE51D0.C`](#se51d0c): 38 routines, 38 named
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
 - [`SEBF00.C`](#sebf00c): 4 routines, 2 named
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
@@ -815,7 +815,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Map_EMM_Data(void)`  
   WIZARDS.EXE 0xAD61, MAGIC.EXE 0xA23D, ITEMMAKE.EXE 0x1008B  
   Calls [`EMM_Map_Four_Pages`](#emm_map_four_pages).  
-  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Build_Road`](#build_road), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Power_Breakdown`](#city_power_breakdown), [`City_Production_Breakdown`](#city_production_breakdown) and 26 more.
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Build_Road`](#build_road), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Power_Breakdown`](#city_power_breakdown) and 26 more.
 - <a id="allocate_first_emm_block"></a>**`Allocate_First_EMM_Block`**: Frees every EMMDATAH block and allocates its first, of num_blocks paragraphs after a block header of its own, quitting if EMMDATAH is too small; returns the block's segment in the page frame.  
   `int far Allocate_First_EMM_Block(int num_blocks)`  
   WIZARDS.EXE 0xAD74, MAGIC.EXE 0xA250, ITEMMAKE.EXE 0x1009E  
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Pick_Floating_Island_Square`](#ai_pick_floating_island_square), [`AI_Pick_Spell_Ward_City`](#ai_pick_spell_ward_city), [`AI_Pick_Summoning_Circle_City`](#ai_pick_summoning_circle_city), [`AI_Pick_Warp_Node_Target`](#ai_pick_warp_node_target), [`AI_Pick_Wizard_Spell_Target`](#ai_pick_wizard_spell_target), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders) and 173 more.
+  Called by [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Pick_Floating_Island_Square`](#ai_pick_floating_island_square), [`AI_Pick_Spell_Ward_City`](#ai_pick_spell_ward_city), [`AI_Pick_Summoning_Circle_City`](#ai_pick_summoning_circle_city), [`AI_Pick_Warp_Node_Target`](#ai_pick_warp_node_target), [`AI_Pick_Wizard_Spell_Target`](#ai_pick_wizard_spell_target), [`AI_Replan_Landmass`](#ai_replan_landmass) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -1680,11 +1680,11 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="approximate_distance"></a>**`Approximate_Distance`**: Approximate distance from (x1, y1) to (x2, y2), without wrap: the longer of the two axis distances plus half the shorter.  
   `int far Approximate_Distance(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0x109FD, MAGIC.EXE 0xFED9  
-  Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`FUN_E9831`](#fun_e9831), [`FUN_M36D7F`](#fun_m36d7f), [`Place_Neutral_Cities`](#place_neutral_cities).
+  Called by [`AI_Send_Settlers`](#ai_send_settlers), [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`FUN_M36D7F`](#fun_m36d7f), [`Place_Neutral_Cities`](#place_neutral_cities).
 - <a id="wrapped_distance"></a>**`Wrapped_Distance`**: Distance in squares from (x1, y1) to (x2, y2), the longer axis distance, going the shorter way round a map that wraps east-west every width squares (60 overland).  
   `int far Wrapped_Distance(int x1, int y1, int x2, int y2, int width)`  
   WIZARDS.EXE 0x10A48, MAGIC.EXE 0xFF24  
-  Called by [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit), [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Nearest_Coastal_Square`](#ai_nearest_coastal_square), [`AI_Nearest_Enemy_Group_Square`](#ai_nearest_enemy_group_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Melders`](#ai_send_melders), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`City_Site_Problem`](#city_site_problem) and 15 more.
+  Called by [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit), [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Nearest_Coastal_Square`](#ai_nearest_coastal_square), [`AI_Nearest_Enemy_Group_Square`](#ai_nearest_enemy_group_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Replan_Landmass`](#ai_replan_landmass), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets) and 15 more.
 - <a id="get_line_path"></a>**`Get_Line_Path`**: Writes into path_xs/path_ys the squares of a straight line from (x1, y1) to (x2, y2), not counting the start, without wrap, and returns their count.  
   `int far Get_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys)`  
   WIZARDS.EXE 0x10AA9, MAGIC.EXE 0xFF85
@@ -4668,7 +4668,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
-  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29) and 12 more.
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups) and 12 more.
 - <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0.  
   `int far Unit_Has_Wind_Walking(int unit_idx)`  
   WIZARDS.EXE 0x51C3C  
@@ -4676,7 +4676,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Cross_Water(register int unit)`  
   WIZARDS.EXE 0x51C9B  
-  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_E6B00`](#fun_e6b00) and 5 more.
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0) and 5 more.
 - <a id="unit_is_sailing"></a>**`Unit_Is_Sailing`**: 1 if the unit's type sails (movement flag 2), as ships do; else 0.  
   `int far Unit_Is_Sailing(int unit)`  
   WIZARDS.EXE 0x51D11  
@@ -5032,7 +5032,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   `int far City_Site_Problem(int x, int y, int plane)`  
   WIZARDS.EXE 0x5BEBE  
   Calls [`Square_Is_Sailable`](#square_is_sailable), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`Check_Create_Outpost_Action`](#check_create_outpost_action), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_5B320`](#fun_5b320), [`FUN_E9831`](#fun_e9831).
+  Called by [`AI_Send_Settlers`](#ai_send_settlers), [`Check_Create_Outpost_Action`](#check_create_outpost_action), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_5B320`](#fun_5b320).
 - <a id="awareness_reveal_cities"></a>**`Awareness_Reveal_Cities`**: Casting Awareness: reveals every city to the wizard, exploring each city's square for the human player and marking each city known to a computer wizard.  
   `void far Awareness_Reveal_Cities(int wizard)`  
   WIZARDS.EXE 0x5C048  
@@ -7180,7 +7180,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Unit_Rating(int unit)`  
   WIZARDS.EXE 0x98918  
   Calls [`Defense_Rating`](#defense_rating), [`Load_Battle_Unit`](#load_battle_unit), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Square_Threat`](#ai_square_threat), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`FUN_E7D99`](#fun_e7d99).
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Square_Threat`](#ai_square_threat), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups).
 - <a id="set_unit_type_upkeep_and_sounds"></a>**`Set_Unit_Type_Upkeep_And_Sounds`**: Sets the gold upkeep of the heroes and normal unit types (all before the first fantastic one, 0x9A) to cost / 50 rounded up, none for each race's Spearmen, and every unit type's sounds.  
   `void far Set_Unit_Type_Upkeep_And_Sounds(void)`  
   WIZARDS.EXE 0x98A30  
@@ -8574,7 +8574,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Survey_City_Site(int x, int y, int plane, int *max_population, int *production_bonus, int *gold_bonus,`  
   WIZARDS.EXE 0xC2746  
   Calls [`City_Maximum_Population`](#city_maximum_population), [`Far_Test_Bit`](#far_test_bit), [`Map_EMM_Data`](#map_emm_data), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Food_In_Quarters`](#square_food_in_quarters), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Has_Adamantium_Ore`](#square_has_adamantium_ore), [`Square_Has_Mithril_Ore`](#square_has_mithril_ore), [`Square_Is_Sailable`](#square_is_sailable), [`Square_Production_Bonus`](#square_production_bonus), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold), [`Square_Terrain_Special_Power`](#square_terrain_special_power) and 1 more.  
-  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_E9831`](#fun_e9831).
+  Called by [`AI_Send_Settlers`](#ai_send_settlers), [`Draw_Surveyor_Panel`](#draw_surveyor_panel).
 - <a id="update_city_areas"></a>**`Update_City_Areas`**: Remakes the bit maps of the squares in some city's area (5 by 5 without the corners, not wrapping east-west) and of those in more than one city's area, which Square_Is_Shared reads.  
   `void far Update_City_Areas(void)`  
   WIZARDS.EXE 0xC2D99  
@@ -8789,7 +8789,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (FUN_F419C ..  
   `void far FUN_CAB1F(void)`  
   WIZARDS.EXE 0xCAB1F  
-  Calls [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`AI_Set_Tax_Rate_And_Farmers`](#ai_set_tax_rate_and_farmers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons) and 14 more.  
+  Calls [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`AI_Set_Tax_Rate_And_Farmers`](#ai_set_tax_rate_and_farmers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups) and 14 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
@@ -8853,7 +8853,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Map_AI_Tables(void)`  
   WIZARDS.EXE 0xCD58D  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`AI_Build_Square_Threats`](#ai_build_square_threats), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_E51D0`](#fun_e51d0), [`FUN_E7D99`](#fun_e7d99), [`FUN_E9831`](#fun_e9831), [`FUN_EAD51`](#fun_ead51), [`FUN_F0AB2`](#fun_f0ab2), [`FUN_F1EA4`](#fun_f1ea4).
+  Called by [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Replan_Landmass`](#ai_replan_landmass), [`AI_Send_Settlers`](#ai_send_settlers), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_F0AB2`](#fun_f0ab2), [`FUN_F1EA4`](#fun_f1ea4).
 - <a id="build_landmass_square_lists"></a>**`Build_Landmass_Square_Lists`**: Lists, in the AI's EMM tables, the land squares of each landmass of both planes: a chain per landmass from landmass_square_heads through landmass_square_next (-1 ends it), each square's x and y in landmass_square_x and landmass_square_y.  
   `void far Build_Landmass_Square_Lists(void)`  
   WIZARDS.EXE 0xCD798  
@@ -8912,7 +8912,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Find_Group_Path(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char * step_x, signed char * step_y, signed char * step_move_cost, int in_search_box, int moves, int num_to_carry, int group_size, int player)`  
   WIZARDS.EXE 0xCE51E  
   Calls [`Block_Path_Map_Squares`](#block_path_map_squares), [`Far_Copy`](#far_copy), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Get_Path_Search_Box`](#get_path_search_box), [`Map_EMM_Data`](#map_emm_data), [`Set_Path_Map_Move_Costs`](#set_path_map_move_costs).  
-  Called by [`Find_Go_To_Path`](#find_go_to_path), [`FUN_710D0`](#fun_710d0), [`FUN_E7D99`](#fun_e7d99).
+  Called by [`AI_Pick_Group_Target`](#ai_pick_group_target), [`Find_Go_To_Path`](#find_go_to_path), [`FUN_710D0`](#fun_710d0).
 - <a id="get_path_search_box"></a>**`Get_Path_Search_Box`**: Gives the box of squares a path from (start_x, start_y) to (dest_x, dest_y) is first searched in: the span widened by a quarter each way, or, over 30 columns apart, the short way round the wrapping world by 5; left > right when it wraps.  
   `void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, int *left, int *top, int *right, int *bottom)`  
   WIZARDS.EXE 0xCEA78  
@@ -9687,46 +9687,46 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 
 ## SE51D0.C
 
-- <a id="fun_e51d0"></a>**`FUN_E51D0`**: int ai_at_war_with_human = 0; 1: treaty or hostility toward player 0 is war and no peace_turns left  
-  `void far FUN_E51D0(int p)`  
+- <a id="ai_give_unit_orders"></a>**`AI_Give_Unit_Orders`**: Gives computer wizard `player`'s units their orders for the turn: disbands what it cannot keep, then, landmass by landmass on both planes, sends out its settlers, engineers, melders and purifiers, attacks targets, gathers and crosses to each landmass's target and garrisons.  
+  `void far AI_Give_Unit_Orders(int player)`  
   WIZARDS.EXE 0xE51D0  
-  Calls [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Gather_Groups_At_Target`](#ai_gather_groups_at_target), [`AI_Halt_Near_Weak_Cities`](#ai_halt_near_weak_cities), [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_List_Landmass_Targets`](#ai_list_landmass_targets), [`AI_List_Strongest_Units`](#ai_list_strongest_units), [`AI_Move_Groups_Off_Home_Plane`](#ai_move_groups_off_home_plane), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Melders`](#ai_send_melders) and 9 more.  
+  Calls [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Gather_Groups_At_Target`](#ai_gather_groups_at_target), [`AI_Halt_Near_Weak_Cities`](#ai_halt_near_weak_cities), [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_List_Landmass_Targets`](#ai_list_landmass_targets), [`AI_List_Strongest_Units`](#ai_list_strongest_units), [`AI_Move_Groups_Off_Home_Plane`](#ai_move_groups_off_home_plane), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets) and 9 more.  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_e53dd"></a>**`FUN_E53DD`**: Refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.  
-  `int far FUN_E53DD(int region, int plane, int player)`  
+- <a id="ai_send_strongest_to_target"></a>**`AI_Send_Strongest_To_Target`**: Sends the player's strongest free units on `landmass` to its target square, once they make up a full group there (or the landmass is one to settle, a staging target or without targets: status 3, 5 or 6); with 9 units at the target, a 1 in 20 chance first replans the landmass (AI_Replan_Landmass).  
+  `int far AI_Send_Strongest_To_Target(int landmass_arg, int plane, int player)`  
   WIZARDS.EXE 0xE53DD  
-  Calls [`AI_Order_Go_To`](#ai_order_go_to), [`FUN_EAD51`](#fun_ead51), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Calls [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Replan_Landmass`](#ai_replan_landmass), [`Roll_Die`](#roll_die).  
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_send_garrisons"></a>**`AI_Send_Garrisons`**: Garrisons the player's cities on `landmass` of `plane`, or else its unguarded nodes, with the units of the AI's groups in the open (types 0 and 1) not at the landmass's target, each to the nearest site still wanting units; units with Construction, Create Outpost or Meld With Node stay.  
   `void far AI_Send_Garrisons(int player, int plane, int landmass)`  
   WIZARDS.EXE 0xE54D2  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_move_units_at_sea"></a>**`AI_Move_Units_At_Sea`**: If the player has a target landmass on `plane`, sends there the idle units at sea that fly, cross water or are non corporeal (not transports or units with Meld With Node), then removes every group stranded at sea: no unit of it under orders, and none, not even a transport, able to cross.  
   `int far AI_Move_Units_At_Sea(int player, int plane)`  
   WIZARDS.EXE 0xE5C84  
   Calls [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`Remove_Unit`](#remove_unit), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying), [`Unit_Is_Non_Corporeal`](#unit_is_non_corporeal), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_move_transports_at_sea"></a>**`AI_Move_Transports_At_Sea`**: Steers the player's transports at sea on `plane`: a loaded one not under way lands its units on a free square beside it (of the new landmass to settle, if it carries Settlers, else of the target landmass or one with no own or allied city) or sails toward the new or target landmass; an empty one sails to the nearest pickup point with room.  
   `void far AI_Move_Transports_At_Sea(int player, int plane)`  
   WIZARDS.EXE 0xE60B6  
   Calls [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Wait`](#ai_order_wait), [`AI_Send_Melders`](#ai_send_melders), [`Other_Unit_Nearby_On_Landmass`](#other_unit_nearby_on_landmass), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e6b00"></a>**`FUN_E6B00`**: For each ai_group_types type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by AI_Order_Go_To; if none did and some stack has 8 or more units, finds the free (ai_square_threats 0) region-a tile on plane b nearest the centre of player c's (&ai_target_landmass_arcanus)[b][c] region and sets it as c's ai_landmass_plans region-a target with status 5.  
-  `void far FUN_E6B00(int a, int plane, int c)`  
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
+- <a id="ai_send_groups_to_targets"></a>**`AI_Send_Groups_To_Targets`**: Sends each of the AI's groups in the open (type 1) on `landmass` with no unit under orders to attack the best target it can take (AI_Pick_Group_Target).  
+  `void far AI_Send_Groups_To_Targets(int landmass, int plane_arg, int player)`  
   WIZARDS.EXE 0xE6B00  
-  Calls [`AI_Order_Go_To`](#ai_order_go_to), [`FUN_E7D99`](#fun_e7d99), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Calls [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying), [`Wrapped_Distance`](#wrapped_distance).  
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_gather_groups_at_target"></a>**`AI_Gather_Groups_At_Target`**: Gathers the AI's groups in the open (type 1) on `landmass` at its target square, as many units as the group standing there has room for of 9 (none if no group stands there), and boards the rest onto transports lying beside them.  
   `void far AI_Gather_Groups_At_Target(int landmass, int plane, int player)`  
   WIZARDS.EXE 0xE6E11  
   Calls [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_send_water_crossers"></a>**`AI_Send_Water_Crossers`**: Sends the units of the AI's groups in the open (types 0 and 1) off the player's target landmass on `plane` that fly or cross water, but those with Meld With Node, to its target.  
   `void far AI_Send_Water_Crossers(int player, int plane)`  
   WIZARDS.EXE 0xE6EF1  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_group_gather_and_embark"></a>**`AI_Group_Gather_And_Embark`**: Sends up to `room` units of AI group `group` to target_x, target_y, unless it stands there, making the water beside the target a pickup point; then, with the player's units on the water beside the group, holds the transports there and boards the group's units onto the last of those squares while the transports have room.  
   `void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int target_x, int target_y, int room, int player)`  
   WIZARDS.EXE 0xE7074  
@@ -9736,21 +9736,21 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `void far AI_List_Landmass_Targets(int player, int landmass, int plane)`  
   WIZARDS.EXE 0xE7440  
   Calls [`AI_Add_Target`](#ai_add_target), [`AI_Tower_Worth_Crossing`](#ai_tower_worth_crossing).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_add_target"></a>**`AI_Add_Target`**: Adds x, y to the AI's target list (ai_target_x), with the strength guarding it and its value, while the list holds fewer than 25.  
   `void far AI_Add_Target(int x, int y, int strength, int value)`  
   WIZARDS.EXE 0xE7D55  
   Called by [`AI_List_Landmass_Targets`](#ai_list_landmass_targets).
-- <a id="fun_e7d99"></a>**`FUN_E7D99`**: ai_target_x/ai_target_y in *outAoutB, clears its ai_target_value and returns 1, or returns 0 if none.  
-  `int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)`  
+- <a id="ai_pick_group_target"></a>**`AI_Pick_Group_Target`**: Picks the target (ai_target_x) best worth AI group `group` at x, y attacking: one guarded by less than 4/3 of its strength (Unit_Rating / 10), of the highest value for its distance, by a path if the group got stuck on its last move.  
+  `int far AI_Pick_Group_Target(int x, int y, int *target_x, int *target_y, int group, int slot)`  
   WIZARDS.EXE 0xE7D99  
   Calls [`Find_Group_Path`](#find_group_path), [`Map_AI_Tables`](#map_ai_tables), [`Unit_Rating`](#unit_rating), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_E6B00`](#fun_e6b00).
+  Called by [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets).
 - <a id="ai_list_landmass_groups"></a>**`AI_List_Landmass_Groups`**: Gathers the player's units on `landmass` of `plane` into AI groups by square (types: 1 in the open, 3 on a city or other site, 4 the fortress; 0 a lone unit), units under orders leaving an empty slot, and counts those at or bound for the landmass's target; an attacking group (order 16) goes on to the nearest enemy units, or with none left is released.  
   `void far AI_List_Landmass_Groups(int player, int landmass, int plane)`  
   WIZARDS.EXE 0xE7F76  
   Calls [`AI_Nearest_Enemy_Group_Square`](#ai_nearest_enemy_group_square), [`AI_Order_Go_To`](#ai_order_go_to).  
-  Called by [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea).
 - <a id="ai_nearest_enemy_group_square"></a>**`AI_Nearest_Enemy_Group_Square`**: Finds the square of `landmass` nearest AI group `group` holding units of a wizard not at peace with the player, off any city, lair or node (ai_square_threats); returns 1 with it in *x_out, *y_out, else 0.  
   `int far AI_Nearest_Enemy_Group_Square(int group, int landmass, int *x_out, int *y_out, int plane_arg)`  
   WIZARDS.EXE 0xE83F5  
@@ -9759,32 +9759,32 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="ai_halt_near_weak_cities"></a>**`AI_Halt_Near_Weak_Cities`**: Halts each of the AI's own groups (ai_own_groups) under a go to order that stands within a square of another's city on `plane` holding fewer than 4 units: clears its units' orders and the group's, to be given new ones.  
   `void far AI_Halt_Near_Weak_Cities(int plane, int player)`  
   WIZARDS.EXE 0xE8501  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_disband_unaffordable_units"></a>**`AI_Disband_Unaffordable_Units`**: Disbands the computer player's units its income cannot keep: while its food or gold per turn (Wizard_Net_Income) falls short, its lowest-rated normal unit or hero on land, rated double on a landmass without ai_landmass_surplus; then, while its mana falls short, likewise its fantastic units.  
   `void far AI_Disband_Unaffordable_Units(int player)`  
   WIZARDS.EXE 0xE875E  
   Calls [`Remove_Unit`](#remove_unit), [`Unit_Rating`](#unit_rating), [`Wizard_Net_Income`](#wizard_net_income).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_move_groups_off_home_plane"></a>**`AI_Move_Groups_Off_Home_Plane`**: Moves each of the computer player's groups (ai_own_groups) on its fortress's plane that stands on a tower or in its own city under Astral Gate, and may change planes there, to the other plane, with every unit on that square.  
   `int far AI_Move_Groups_Off_Home_Plane(int player)`  
   WIZARDS.EXE 0xE8AAE  
   Calls [`Group_Can_Change_Planes_At`](#group_can_change_planes_at).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_send_transports_to_sea"></a>**`AI_Send_Transports_To_Sea`**: Sends the transports of each of the AI's groups not yet given orders that stands on land, as in a city, out to a square of water beside it.  
   `void far AI_Send_Transports_To_Sea(void)`  
   WIZARDS.EXE 0xE8CD7  
   Calls [`AI_Group_Send_Transports`](#ai_group_send_transports), [`Wrapped_Square_Is_Ocean_Or_Shore`](#wrapped_square_is_ocean_or_shore).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_send_noncombat_units_out"></a>**`AI_Send_Noncombat_Units_Out`**: Sends the noncombat units of the AI's groups on a city or other site (types 3 and 4) out to an empty land square beside it: those with Create Outpost or Construction, and those with Meld With Node unless they stand on a node of `plane`.  
   `void far AI_Send_Noncombat_Units_Out(int plane)`  
   WIZARDS.EXE 0xE8E27  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_list_strongest_units"></a>**`AI_List_Strongest_Units`**: Lists the AI's nine strongest units free to send out (ai_strongest_units) and its nine strongest that can fly or cross water (ai_water_crosser_units), from the AI groups on the current landmass: all of a lone unit or a group in the open (unless its first unit is already on its way), and all but five of a group on a city or other site, or at its fortress before turn 100.  
   `void far AI_List_Strongest_Units(void)`  
   WIZARDS.EXE 0xE9006  
   Calls [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_add_strongest_of_group"></a>**`AI_Add_Strongest_Of_Group`**: Adds the up to `max_units` strongest combat units of AI group `group` (none with Construction, Create Outpost, Meld With Node or a transport's room; rated Unit_Rating / 10) to the AI's nine strongest units, and those that can fly or cross water to its nine strongest water crossers, each list kept sorted strongest first.  
   `void far AI_Add_Strongest_Of_Group(int group, int group_size, int max_units)`  
   WIZARDS.EXE 0xE90C2  
@@ -9794,30 +9794,30 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `void far AI_Send_Melders(int player)`  
   WIZARDS.EXE 0xE956F  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Meld`](#ai_order_meld), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e9831"></a>**`FUN_E9831`**: Returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails City_Site_Problem and Roll_Die(5) is at most a chance set by the player's f_1A (only when Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to AI_Find_Cros  
-  `int far FUN_E9831(int player, int region)`  
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea).
+- <a id="ai_send_settlers"></a>**`AI_Send_Settlers`**: Sends out the player's Settlers on `landmass`: each settles where it stands at a chance its wizard's objective sets (Expansionist most), if the site is good and, from turn 100, no other's units are near (or 1 in 5); else crosses at a tower, goes to the best city site of the landmass for its distance, or heads for a new landmass (AI_Send_Settlers_To_New_Landmass).  
+  `int far AI_Send_Settlers(int player, int landmass)`  
   WIZARDS.EXE 0xE9831  
   Calls [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Settle`](#ai_order_settle), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`Approximate_Distance`](#approximate_distance), [`City_Site_Problem`](#city_site_problem), [`Map_AI_Tables`](#map_ai_tables), [`Other_Unit_Nearby`](#other_unit_nearby), [`Roll_Die`](#roll_die), [`Survey_City_Site`](#survey_city_site).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_send_purifiers"></a>**`AI_Send_Purifiers`**: Finds the first corrupted square of `landmass` on `plane` free of others' units with an unguarded city, lair or node (ai_square_threats exactly 0x8000) within 2 squares; returns 0 if there is none.  
   `int far AI_Send_Purifiers(int landmass, register int plane)`  
   WIZARDS.EXE 0xE9BF0  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Purify`](#ai_order_purify).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_send_engineers"></a>**`AI_Send_Engineers`**: Sends each of the AI's units with Construction to the nearest city on its plane (on `landmass` unless its ai_own_groups entry has flag 8); within a square of it, has the unit build a road (AI_Order_Build_Road) to the nearest city of the same landmass not yet joined to it by road.  
   `void far AI_Send_Engineers(int landmass)`  
   WIZARDS.EXE 0xE9DF8  
   Calls [`AI_Order_Build_Road`](#ai_order_build_road), [`AI_Order_Go_To`](#ai_order_go_to), [`Far_Test_Bit`](#far_test_bit), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_E51D0`](#fun_e51d0).
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
 - <a id="ai_order_go_to"></a>**`AI_Order_Go_To`**: Orders the unit to go to x, y and takes it out of AI group `group` (its ai_group_units slot `slot`): order 16 (move) onto others' units in the open, else 3 (go to).  
   `int far AI_Order_Go_To(int unit, int x, int y, int group, int slot)`  
   WIZARDS.EXE 0xEA19B  
-  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Melders`](#ai_send_melders), [`AI_Send_Noncombat_Units_Out`](#ai_send_noncombat_units_out), [`AI_Send_Purifiers`](#ai_send_purifiers), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`FUN_E53DD`](#fun_e53dd), [`FUN_E6B00`](#fun_e6b00) and 1 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets), [`AI_Send_Melders`](#ai_send_melders), [`AI_Send_Noncombat_Units_Out`](#ai_send_noncombat_units_out), [`AI_Send_Purifiers`](#ai_send_purifiers), [`AI_Send_Settlers`](#ai_send_settlers), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Strongest_To_Target`](#ai_send_strongest_to_target) and 1 more.
 - <a id="ai_order_settle"></a>**`AI_Order_Settle`**: Orders the unit to settle (order 10) and takes it out of its AI group slot.  
   `int far AI_Order_Settle(int unit, int group, int slot)`  
   WIZARDS.EXE 0xEA259  
-  Called by [`FUN_E9831`](#fun_e9831).
+  Called by [`AI_Send_Settlers`](#ai_send_settlers).
 - <a id="ai_order_build_road"></a>**`AI_Order_Build_Road`**: Orders the unit to build a road from where it stands to x, y (order 2) and takes it out of its AI group slot.  
   `int far AI_Order_Build_Road(int unit, int x, int y, int group, int slot)`  
   WIZARDS.EXE 0xEA297  
@@ -9837,7 +9837,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="other_unit_nearby"></a>**`Other_Unit_Nearby`**: Returns 1 if a unit not of `player` stands on `plane` within `range` squares of x, y (the column not wrapping), else 0.  
   `int far Other_Unit_Nearby(int x, int y, int plane, int range, int player)`  
   WIZARDS.EXE 0xEA419  
-  Called by [`FUN_E9831`](#fun_e9831).
+  Called by [`AI_Send_Settlers`](#ai_send_settlers).
 - <a id="other_unit_nearby_on_landmass"></a>**`Other_Unit_Nearby_On_Landmass`**: As Other_Unit_Nearby, counting only units on a square of `landmass`.  
   `int far Other_Unit_Nearby_On_Landmass(int x, int y, int plane, int range, int player, int landmass)`  
   WIZARDS.EXE 0xEA4E5  
@@ -9846,12 +9846,12 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far AI_Find_Crossing_Tower(int player, int unit, int *tower_x, int *tower_y, int plane)`  
   WIZARDS.EXE 0xEA600  
   Calls [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_E9831`](#fun_e9831).
+  Called by [`AI_Send_Settlers`](#ai_send_settlers).
 - <a id="ai_send_settlers_to_new_landmass"></a>**`AI_Send_Settlers_To_New_Landmass`**: Sends a Settlers unit at x, y toward the player's new landmass to settle, if there is one: straight there if it flies or crosses water; else to the coast, or from beside water onto a transport next to it, or with none there has it wait and makes the water a pickup point.  
   `int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int player, int group, int slot)`  
   WIZARDS.EXE 0xEA86D  
   Calls [`AI_Free_Land_Square_Near`](#ai_free_land_square_near), [`AI_Nearest_Coastal_Square`](#ai_nearest_coastal_square), [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Wait`](#ai_order_wait), [`FUN_ED75E`](#fun_ed75e), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`FUN_E9831`](#fun_e9831).
+  Called by [`AI_Send_Settlers`](#ai_send_settlers).
 - <a id="ai_add_pickup_point"></a>**`AI_Add_Pickup_Point`**: Adds x, y on `plane` to the AI's transport pickup points (ai_pickup_x), unless it is there already or the list holds 15.  
   `int far AI_Add_Pickup_Point(int x, int y, int plane)`  
   WIZARDS.EXE 0xEAB55  
@@ -9860,11 +9860,11 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)`  
   WIZARDS.EXE 0xEABBF  
   Called by [`AI_List_Landmass_Targets`](#ai_list_landmass_targets).
-- <a id="fun_ead51"></a>**`FUN_EAD51`**: For player n, region j and plane p, rebuilds that one region's ai_landmass_plans status (1 to 4) and target x, y from city_list and unit_list strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the landmass_square_heads or coastal_square_heads tile lists.  
-  `void far FUN_EAD51(int n, int j, register int p)`  
+- <a id="ai_replan_landmass"></a>**`AI_Replan_Landmass`**: Replans the player's landmass `landmass` of `plane` at once, as FUN_F0AB2 replans them all: clears its units' orders, rates it held, contested, to settle or to avoid (status 1 to 4) by the cities and the cost of the units on it, and picks a free target square for it anew.  
+  `void far AI_Replan_Landmass(int player, int landmass, register int plane)`  
   WIZARDS.EXE 0xEAD51  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_E53DD`](#fun_e53dd).
+  Called by [`AI_Send_Strongest_To_Target`](#ai_send_strongest_to_target).
 
 ## SEB900.C
 

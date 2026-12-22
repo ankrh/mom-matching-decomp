@@ -21,75 +21,85 @@ int g_D490;
 char g_D492[2];
 char g_7114[2] = {0, 0};
 int ai_at_war_with_human = 0;         /* 1: treaty or hostility toward player 0 is war and no peace_turns left */
-void far FUN_E51D0(int p)
+/*
+ * Gives computer wizard `player`'s units their orders for the turn: disbands what it cannot keep,
+ * then, landmass by landmass on both planes, sends out its settlers, engineers, melders and
+ * purifiers, attacks targets, gathers and crosses to each landmass's target and garrisons.
+ */
+void far AI_Give_Unit_Orders(int player)
 {
     int plane;
-    register int i;
+    register int landmass;
 
     ai_at_war_with_human = 0;
-    if ((wizard_records[p].hostility[0] >= 3 || wizard_records[p].treaty[0] >= 3) && wizard_records[p].peace_turns[0] == 0)
+    if ((wizard_records[player].hostility[0] >= 3 || wizard_records[player].treaty[0] >= 3) && wizard_records[player].peace_turns[0] == 0)
         ai_at_war_with_human = 1;
     Map_AI_Tables();
     ai_num_pickup_points = 0;
     ai_target_group_size = game_turn / 30 + 2;
     if (ai_target_group_size > 9)
         ai_target_group_size = 9;
-    AI_Disband_Unaffordable_Units(p);
-    AI_Move_Groups_Off_Home_Plane(p);
+    AI_Disband_Unaffordable_Units(player);
+    AI_Move_Groups_Off_Home_Plane(player);
     AI_Send_Transports_To_Sea();
-    AI_Halt_Near_Weak_Cities(plane, p);
+    /* BUG: `plane` is not yet set here, so only weak cities on whatever plane the stack leaves
+       in it halt the groups beside them, and none if it holds neither 0 nor 1 */
+    AI_Halt_Near_Weak_Cities(plane, player);
     for (plane = 0; plane < 2; plane++) {
-        ai_landmass_target_x = ai_landmass_plans[plane].target_x + p * 180;
-        ai_landmass_target_y = ai_landmass_plans[plane].target_y + p * 180;
-        ai_landmass_status = ai_landmass_plans[plane].status + p * 180;
-        for (i = 1; i < 60; i++) {
-            AI_List_Landmass_Groups(p, i, plane);
+        ai_landmass_target_x = ai_landmass_plans[plane].target_x + player * 180;
+        ai_landmass_target_y = ai_landmass_plans[plane].target_y + player * 180;
+        ai_landmass_status = ai_landmass_plans[plane].status + player * 180;
+        for (landmass = 1; landmass < 60; landmass++) {
+            AI_List_Landmass_Groups(player, landmass, plane);
             AI_Send_Noncombat_Units_Out(plane);
             AI_List_Strongest_Units();
-            AI_Send_Melders(p);
-            FUN_E9831(p, i);
-            AI_Send_Purifiers(i, plane);
-            AI_Send_Engineers(i);
-            AI_List_Landmass_Targets(p, i, plane);
-            FUN_E6B00(i, plane, p);
-            if (ai_landmass_status[i] >= 5 || ai_landmass_status[i] == 1 || ai_landmass_status[i] == 4 || ai_landmass_status[i] == 3)
-                AI_Send_Water_Crossers(p, plane);
-            if (ai_landmass_status[i] >= 5 || ai_landmass_status[i] == 1)
-                AI_Gather_Groups_At_Target(i, plane, p);
-            FUN_E53DD(i, plane, p);
-            if (ai_landmass_status[i] == 1 || ai_landmass_status[i] == 2 || ai_landmass_status[i] >= 5)
-                AI_Send_Garrisons(p, plane, i);
+            AI_Send_Melders(player);
+            AI_Send_Settlers(player, landmass);
+            AI_Send_Purifiers(landmass, plane);
+            AI_Send_Engineers(landmass);
+            AI_List_Landmass_Targets(player, landmass, plane);
+            AI_Send_Groups_To_Targets(landmass, plane, player);
+            if (ai_landmass_status[landmass] >= 5 || ai_landmass_status[landmass] == 1 || ai_landmass_status[landmass] == 4 || ai_landmass_status[landmass] == 3)
+                AI_Send_Water_Crossers(player, plane);
+            if (ai_landmass_status[landmass] >= 5 || ai_landmass_status[landmass] == 1)
+                AI_Gather_Groups_At_Target(landmass, plane, player);
+            AI_Send_Strongest_To_Target(landmass, plane, player);
+            if (ai_landmass_status[landmass] == 1 || ai_landmass_status[landmass] == 2 || ai_landmass_status[landmass] >= 5)
+                AI_Send_Garrisons(player, plane, landmass);
         }
-        AI_Move_Units_At_Sea(p, plane);
-        AI_Move_Transports_At_Sea(p, plane);
+        AI_Move_Units_At_Sea(player, plane);
+        AI_Move_Transports_At_Sea(player, plane);
     }
     Map_EMM_Data();
 }
 
 /*
- * Refreshes the region status on a chance when its target is full, then sends selected units to
- * the region target if the target needs them and the region status permits it.
+ * Sends the player's strongest free units on `landmass` to its target square, once they make up
+ * a full group there (or the landmass is one to settle, a staging target or without targets:
+ * status 3, 5 or 6); with 9 units at the target, a 1 in 20 chance first replans the landmass
+ * (AI_Replan_Landmass). Returns 0, or nothing.
  */
-int far FUN_E53DD(int region, int plane, int player)
+int far AI_Send_Strongest_To_Target(int landmass_arg, int plane, int player)
 {
-    int count, x, unit, stack;
-    register int i, r = region;
+    int max_units, slot, unit, group;
+    register int i, landmass = landmass_arg;
 
     if (ai_units_at_target == 9 && Roll_Die(20) == 1)
-        FUN_EAD51(player, r, plane);
+        AI_Replan_Landmass(player, landmass, plane);
     if (ai_units_at_target + ai_units_to_target >= ai_target_group_size)
         return 0;
-    if ((ai_landmass_plans[plane].target_y + player * 180)[r + 60] < 5 &&
-        (ai_landmass_plans[plane].target_y + player * 180)[r + 60] != 3 &&
+    if (ai_landmass_plans[plane].status[player * 180 + landmass] < 5 &&
+        ai_landmass_plans[plane].status[player * 180 + landmass] != 3 &&
         ai_units_at_target + ai_units_to_target + ai_num_strongest < ai_target_group_size)
         return 0;
-    count = 9 - ai_units_to_target;
-    for (i = 0; i < count && i < ai_num_strongest; i++) {
-        stack = ai_strongest_groups[i];
-        x = ai_strongest_slots[i];
+    max_units = 9 - ai_units_to_target;
+    for (i = 0; i < max_units && i < ai_num_strongest; i++) {
+        group = ai_strongest_groups[i];
+        slot = ai_strongest_slots[i];
         unit = ai_strongest_units[i];
-        AI_Order_Go_To(unit, ai_landmass_target_x[r], ai_landmass_target_y[r], stack, x);
+        AI_Order_Go_To(unit, ai_landmass_target_x[landmass], ai_landmass_target_y[landmass], group, slot);
     }
+    /* no return value here, as in the original */
 }
 
 /*
@@ -522,93 +532,93 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
 }
 
 /*
- * For each ai_group_types type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its
- * units there by AI_Order_Go_To; if none did and some stack has 8 or more units, finds the free
- * (ai_square_threats 0) region-a tile on plane b nearest the centre of player c's
- * (&ai_target_landmass_arcanus)[b][c] region and sets it as c's ai_landmass_plans region-a target
- * with status 5.
+ * Sends each of the AI's groups in the open (type 1) on `landmass` with no unit under orders to
+ * attack the best target it can take (AI_Pick_Group_Target). If none went and a group of 8 or more stands
+ * there, makes the landmass a staging target (status 5): its free coastal square nearest the
+ * middle of the coast of the player's target landmass on `plane`, to cross from.
  */
-void far FUN_E6B00(int a, int plane, int c)
+void far AI_Send_Groups_To_Targets(int landmass, int plane_arg, int player)
 {
-    register int b = plane;
+    register int plane = plane_arg;
     int x;
     int y;
-    int outA;
-    int outB;
-    int j;
-    int blocked;
-    int count;
-    int v;
-    int empty;
-    int sx;
-    int sy;
-    int k;
-    int bestX;
-    int tx;
-    int ty;
-    int ok;
-    int bestY;
-    int best;
-    int n;
-    int big;
-    register int i;
+    int target_x;
+    int target_y;
+    int slot;
+    int cannot_cross;   /* set and never read */
+    int group_size;
+    int unit;
+    int under_orders;
+    int mid_x;
+    int mid_y;
+    int square;
+    int best_x;
+    int square_x;
+    int square_y;
+    int none_sent;
+    int best_y;
+    int best_dist;
+    int n;              /* the coastal squares counted, then a distance */
+    int big_group;
+    register int group;
 
-    big = 0;
-    ok = 1;
-    for (i = 0; i < ai_num_groups; i++) {
-        if (ai_group_types[i] == 1) {
-            count = ai_group_sizes[i];
-            x = ai_group_x[i];
-            y = ai_group_y[i];
-            if (count >= 8) big = 1;
-            blocked = 0;
-            empty = 0;
-            for (j = 0; j < count; j++) {
-                v = ai_group_units[i][j];
-                if (v != -1) {
-                    if (Unit_Is_Flying(v) == 0 && Unit_Can_Cross_Water(v) == 0) blocked = 1;
+    big_group = 0;
+    none_sent = 1;
+    for (group = 0; group < ai_num_groups; group++) {
+        if (ai_group_types[group] == 1) {
+            group_size = ai_group_sizes[group];
+            x = ai_group_x[group];
+            y = ai_group_y[group];
+            if (group_size >= 8) big_group = 1;
+            cannot_cross = 0;
+            under_orders = 0;
+            for (slot = 0; slot < group_size; slot++) {
+                unit = ai_group_units[group][slot];
+                if (unit != -1) {
+                    if (Unit_Is_Flying(unit) == 0 && Unit_Can_Cross_Water(unit) == 0) cannot_cross = 1;
                 } else {
-                    empty = 1;
+                    under_orders = 1;
                 }
             }
-            if (empty == 0 && FUN_E7D99(x, y, &outA, &outB, i, j) == 1) {
-                ok = 0;
-                for (j = 0; j < count; j++) {
-                    v = ai_group_units[i][j];
-                    AI_Order_Go_To(v, outA, outB, i, j);
+            if (under_orders == 0 && AI_Pick_Group_Target(x, y, &target_x, &target_y, group, slot) == 1) {
+                none_sent = 0;
+                for (slot = 0; slot < group_size; slot++) {
+                    unit = ai_group_units[group][slot];
+                    AI_Order_Go_To(unit, target_x, target_y, group, slot);
                 }
             }
             g_D490 = 0;
         }
     }
-    if (big == 1 && ok == 1 && (&ai_target_landmass_arcanus)[b][c] != 0 && (&ai_target_landmass_arcanus)[b][c] != a) {
-        sx = 0;
-        sy = 0;
+    if (big_group == 1 && none_sent == 1 && (&ai_target_landmass_arcanus)[plane][player] != 0 &&
+        (&ai_target_landmass_arcanus)[plane][player] != landmass) {
+        mid_x = 0;
+        mid_y = 0;
         n = 0;
-        for (k = coastal_square_heads[b][(&ai_target_landmass_arcanus)[b][c]]; k != -1; k = coastal_square_next[b][k]) {
-            sx += coastal_square_x[b][k];
-            sy += coastal_square_y[b][k];
+        for (square = coastal_square_heads[plane][(&ai_target_landmass_arcanus)[plane][player]]; square != -1; square = coastal_square_next[plane][square]) {
+            mid_x += coastal_square_x[plane][square];
+            mid_y += coastal_square_y[plane][square];
             n++;
         }
-        sx /= n;
-        sy /= n;
-        best = 1000;
-        for (k = coastal_square_heads[b][a]; k != -1; k = coastal_square_next[b][k]) {
-            tx = coastal_square_x[b][k];
-            ty = coastal_square_y[b][k];
-            if (ai_square_threats[b][ty * 60 + tx] == 0) {
-                n = Wrapped_Distance(sx, sy, tx, ty, 60);
-                if (n < best) {
-                    best = n;
-                    bestX = tx;
-                    bestY = ty;
+        mid_x /= n;
+        mid_y /= n;
+        best_dist = 1000;
+        for (square = coastal_square_heads[plane][landmass]; square != -1; square = coastal_square_next[plane][square]) {
+            square_x = coastal_square_x[plane][square];
+            square_y = coastal_square_y[plane][square];
+            if (ai_square_threats[plane][square_y * 60 + square_x] == 0) {
+                n = Wrapped_Distance(mid_x, mid_y, square_x, square_y, 60);
+                if (n < best_dist) {
+                    best_dist = n;
+                    best_x = square_x;
+                    best_y = square_y;
                 }
             }
         }
-        if (best != 1000) {
-            ai_landmass_plans[b].status[c * 180 + a] = 5;
-            ai_landmass_plans[b].target_x[c * 180 + a] = bestX;
-            ai_landmass_plans[b].target_y[c * 180 + a] = bestY;
+        if (best_dist != 1000) {
+            ai_landmass_plans[plane].status[player * 180 + landmass] = 5;
+            ai_landmass_plans[plane].target_x[player * 180 + landmass] = best_x;
+            ai_landmass_plans[plane].target_y[player * 180 + landmass] = best_y;
         }
     }
 }
@@ -932,62 +942,60 @@ void far AI_Add_Target(int x, int y, int strength, int value)
 }
 
 /*
- * Sums Unit_Rating(v) / 10 over the ai_group_sizes[idx] entries v of ai_group_units[idx]; among the
- * ai_num_targets targets with ai_target_value > 0 and ai_target_strength * 3 / 4 below that sum,
- * picks the one with the highest ai_target_value / (4 * Wrapped_Distance distance from (a, b)),
- * checking reachability by Find_Group_Path unless the last unit's f_10 is 0; stores its
- * ai_target_x/ai_target_y in *outA/*outB, clears its ai_target_value and returns 1, or returns 0
- * if none.
+ * Picks the target (ai_target_x) best worth AI group `group` at x, y attacking: one guarded by less
+ * than 4/3 of its strength (Unit_Rating / 10), of the highest value for its distance, by a path if
+ * the group got stuck on its last move. Returns 1 with it in *target_x, *target_y, taking it off
+ * the list, else 0. `slot` serves only as a loop counter; the value the caller passes is unused.
  */
-int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
+int far AI_Pick_Group_Target(int x, int y, int *target_x, int *target_y, int group, int slot)
 {
-    int count;
-    int v;
-    int sum;
+    int group_size;
+    int unit;
+    int strength;
+    int best_worth;
     int best;
-    int bestIdx;
-    int ratio;
+    int worth;
     int dist;
-    int tmp;
-    int f2;
-    int f3;
-    int f10;
+    int rating;
+    int unit_plane;
+    int owner;
+    int stuck;      /* of the group's last unit: it could not move on its last go to */
     int i;
 
-    count = ai_group_sizes[idx];
-    sum = 0;
-    for (n = 0; n < count; n++) {
-        v = ai_group_units[idx][n];
-        if (v != -1) {
-            f2 = unit_list[v].plane;
-            f3 = unit_list[v].owner;
-            f10 = (unsigned char)unit_list[v].f_10;
-            tmp = Unit_Rating(v) / 10;
-            sum += tmp;
+    group_size = ai_group_sizes[group];
+    strength = 0;
+    for (slot = 0; slot < group_size; slot++) {
+        unit = ai_group_units[group][slot];
+        if (unit != -1) {
+            unit_plane = unit_list[unit].plane;
+            owner = unit_list[unit].owner;
+            stuck = (unsigned char)unit_list[unit].f_10;
+            rating = Unit_Rating(unit) / 10;
+            strength += rating;
         }
     }
-    best = 0;
-    bestIdx = -1;
+    best_worth = 0;
+    best = -1;
     for (i = 0; i < ai_num_targets; i++) {
-        if (ai_target_value[i] > 0 && ai_target_strength[i] * 3 / 4 < sum) {
-            dist = Wrapped_Distance(ai_target_x[i], ai_target_y[i], a, b, 60);
+        if (ai_target_value[i] > 0 && ai_target_strength[i] * 3 / 4 < strength) {
+            dist = Wrapped_Distance(ai_target_x[i], ai_target_y[i], x, y, 60);
             if (dist < 1) dist = 1;
-            ratio = ai_target_value[i] / (dist * 4);
-            if (ratio < 1) ratio = 1;
-            if (ratio > best) {
-                if (f10 == 0 || Find_Group_Path(0, 0, 0, 0, 0, 0, a, b, ai_target_x[i], ai_target_y[i], f2,
-                        path_x, path_y, path_move_costs, 1, 4, count, count, f3) > 0) {
-                    best = ratio;
-                    bestIdx = i;
+            worth = ai_target_value[i] / (dist * 4);
+            if (worth < 1) worth = 1;
+            if (worth > best_worth) {
+                if (stuck == 0 || Find_Group_Path(0, 0, 0, 0, 0, 0, x, y, ai_target_x[i], ai_target_y[i], unit_plane,
+                        path_x, path_y, path_move_costs, 1, 4, group_size, group_size, owner) > 0) {
+                    best_worth = worth;
+                    best = i;
                 }
                 Map_AI_Tables();
             }
         }
     }
-    if (bestIdx == -1) return 0;
-    *outA = ai_target_x[bestIdx];
-    *outB = ai_target_y[bestIdx];
-    ai_target_value[bestIdx] = 0;
+    if (best == -1) return 0;
+    *target_x = ai_target_x[best];
+    *target_y = ai_target_y[best];
+    ai_target_value[best] = 0;
     return 1;
 }
 
@@ -1607,104 +1615,110 @@ void far AI_Send_Melders(int player)
 }
 
 /*
- * Returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit
- * whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails
- * City_Site_Problem and Roll_Die(5) is at most a chance set by the player's f_1A (only when
- * Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else
- * sends it to AI_Find_Crossing_Tower's target, else to the best-scoring free tile (Survey_City_Site
- * values over Approximate_Distance distance) in the landmass_square_heads/landmass_square_next
- * list of region `region`, or hands it to AI_Send_Settlers_To_New_Landmass if there is none.
+ * Sends out the player's Settlers on `landmass`: each settles where it stands at a chance its
+ * wizard's objective sets (Expansionist most), if the site is good and, from turn 100, no
+ * other's units are near (or 1 in 5); else crosses at a tower, goes to the best city site of the landmass
+ * for its distance, or heads for a new landmass (AI_Send_Settlers_To_New_Landmass).
+ * Returns 0, or nothing.
  */
-int far FUN_E9831(int player, int region)
+int far AI_Send_Settlers(int player, int landmass)
 {
-    int extra;
-    int outX, outY;
-    int j;
-    int count;
+    int survey_plane;
+    int tower_x, tower_y;
+    int slot;
+    int group_size;
     int x;
     int y;
     int dist;
-    int n12, n14;
-    int chance;
-    int flag;
-    int best;
-    int ty;
-    int tx;
-    int n20, n22, n24, n26, n28, n2A, n2C;
+    int sailable_nearby, unexplored;
+    int settle_chance;
+    int empty_site_group;
+    int best_score;
+    int square_y;
+    int square_x;
+    int max_population, production_bonus, gold_bonus, unit_cost_reduction, terrain_special_gold,
+        terrain_special_power, nightshade;
     int score;
-    int n30, n32;
-    int bestX, bestY;
+    int mithril_ore, adamantium_ore;
+    int best_x, best_y;
     int plane;
-    int k;
-    register int i;
+    int square;
+    register int group;
     register int unit;
 
-    chance = 1;
-    if (wizard_records[player].objective == 4)
-        chance = 4;
-    else if (wizard_records[player].objective == 1)
-        chance = 2;
-    else if (wizard_records[player].objective == 0)
-        chance = 2;
-    else if (wizard_records[player].objective == 3)
-        chance = 1;
-    else if (wizard_records[player].objective == 2)
-        chance = 3;
-    flag = 0;
-    for (i = 0; i < ai_num_groups; i++) {
-        if (ai_group_types[i] == 3 && ai_group_sizes[i] < 1)
-            flag = 1;
+    settle_chance = 1;   /* in 5 */
+    if (wizard_records[player].objective == 4)          /* Expansionist */
+        settle_chance = 4;
+    else if (wizard_records[player].objective == 1)     /* Militarist */
+        settle_chance = 2;
+    else if (wizard_records[player].objective == 0)     /* Pragmatist */
+        settle_chance = 2;
+    else if (wizard_records[player].objective == 3)     /* Perfectionist */
+        settle_chance = 1;
+    else if (wizard_records[player].objective == 2)     /* Theurgist */
+        settle_chance = 3;
+    empty_site_group = 0;
+    for (group = 0; group < ai_num_groups; group++) {
+        /* LATENT BUG: every group holds at least the unit that made it, so this test is never
+           true and the settlers are never held back for it */
+        if (ai_group_types[group] == 3 && ai_group_sizes[group] < 1)
+            empty_site_group = 1;
     }
-    if (flag == 1)
+    if (empty_site_group == 1)
         return 0;
-    for (i = 0; i < ai_num_groups; i++) {
-        count = ai_group_sizes[i];
-        for (j = 0; j < count; j++) {
-            unit = ai_group_units[i][j];
+    for (group = 0; group < ai_num_groups; group++) {
+        group_size = ai_group_sizes[group];
+        for (slot = 0; slot < group_size; slot++) {
+            unit = ai_group_units[group][slot];
             if (unit == -1)
                 continue;
-            if (!(unit_types[unit_list[unit].unit_type].abilities & 0x20))
+            if (!(unit_types[unit_list[unit].unit_type].abilities & 0x20))   /* Create Outpost */
                 continue;
             x = unit_list[unit].x;
             y = unit_list[unit].y;
             plane = unit_list[unit].plane;
             if ((Other_Unit_Nearby(x, y, plane, 3, player) == 0 || game_turn < 100 || Roll_Die(5) == 1) &&
-                City_Site_Problem(x, y, plane) == 0 && Roll_Die(5) <= chance) {
-                AI_Order_Settle(unit, i, j);
+                City_Site_Problem(x, y, plane) == 0 && Roll_Die(5) <= settle_chance) {
+                AI_Order_Settle(unit, group, slot);
                 continue;
             }
-            if (AI_Find_Crossing_Tower(player, unit, &outX, &outY, plane) == 1) {
-                AI_Order_Go_To(unit, outX, outY, i, j);
+            if (AI_Find_Crossing_Tower(player, unit, &tower_x, &tower_y, plane) == 1) {
+                AI_Order_Go_To(unit, tower_x, tower_y, group, slot);
                 continue;
             }
-            best = -1;
-            for (k = landmass_square_heads[plane][region]; k != -1; k = landmass_square_next[plane][k]) {
-                tx = landmass_square_x[plane][k];
-                ty = landmass_square_y[plane][k];
-                if (City_Site_Problem(tx, ty, plane) != 0)
+            best_score = -1;
+            for (square = landmass_square_heads[plane][landmass]; square != -1; square = landmass_square_next[plane][square]) {
+                square_x = landmass_square_x[plane][square];
+                square_y = landmass_square_y[plane][square];
+                if (City_Site_Problem(square_x, square_y, plane) != 0)
                     continue;
-                if (ai_square_threats[plane][ty * 60 + tx] & 0x3fff)
+                if (ai_square_threats[plane][square_y * 60 + square_x] & 0x3fff)
                     continue;
-                dist = Approximate_Distance(x, y, tx, ty);
+                dist = Approximate_Distance(x, y, square_x, square_y);
                 if (dist == 0)
                     continue;
-                Survey_City_Site(tx, ty, extra, &n20, &n22, &n24, &n26, &n28, &n2A, &n2C, &n30, &n32,
-                          &n12, &n14);
-                score = (n20 * 10 + n22 + n24 + n26 + n28 * 3 + n2A * 5 + n2C * 10 + n30 * 20 +
-                         n32 * 50 + n12 * 50) / dist;
+                /* BUG: survey_plane is never set, so the site is surveyed on whatever plane the
+                   stack holds, not `plane`: the settlers' choice of site goes by the wrong map */
+                Survey_City_Site(square_x, square_y, survey_plane, &max_population, &production_bonus, &gold_bonus,
+                          &unit_cost_reduction, &terrain_special_gold, &terrain_special_power, &nightshade,
+                          &mithril_ore, &adamantium_ore, &sailable_nearby, &unexplored);
+                score = (max_population * 10 + production_bonus + gold_bonus + unit_cost_reduction +
+                         terrain_special_gold * 3 + terrain_special_power * 5 + nightshade * 10 +
+                         mithril_ore * 20 + adamantium_ore * 50 + sailable_nearby * 50) / dist;
                 Map_AI_Tables();
-                if (score > best) {
-                    best = score;
-                    bestX = tx;
-                    bestY = ty;
+                if (score > best_score) {
+                    best_score = score;
+                    best_x = square_x;
+                    best_y = square_y;
                 }
             }
-            if (best == -1)
-                AI_Send_Settlers_To_New_Landmass(unit, x, y, plane, player, i, j);
+            if (best_score == -1)
+                AI_Send_Settlers_To_New_Landmass(unit, x, y, plane, player, group, slot);
             else
-                AI_Order_Go_To(unit, bestX, bestY, i, j);
+                AI_Order_Go_To(unit, best_x, best_y, group, slot);
         }
     }
+    /* no return value here, as in the original */
 }
 
 /* Finds the first corrupted square of `landmass` on `plane` free of others' units with an
@@ -2158,162 +2172,175 @@ int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)
 }
 
 /*
- * For player n, region j and plane p, rebuilds that one region's ai_landmass_plans status (1 to 4)
- * and target x, y from city_list and unit_list strengths, like FUN_F0AB2 does for every region,
- * then picks a free target tile from the landmass_square_heads or coastal_square_heads tile lists.
+ * Replans the player's landmass `landmass` of `plane` at once, as FUN_F0AB2 replans them all:
+ * clears its units' orders, rates it held, contested, to settle or to avoid (status 1 to 4) by
+ * the cities and the cost of the units on it, and picks a free target square for it anew.
  */
-void far FUN_EAD51(int n, int j, register int p)
+void far AI_Replan_Landmass(int player, int landmass, register int plane)
 {
     int i;
-    int count;
+    int num_cities;
     int x;
     int y;
-    int k;
-    int best;
-    int cx;
-    int cy;
-    int found;
-    int sx;
-    int sy;
-    int bx;
-    int by;
-    unsigned a;
-    unsigned c;
+    int square;
+    int best_dist;
+    int mid_x;
+    int mid_y;
+    int threat;
+    int square_x;   /* also a count of coastal squares */
+    int square_y;
+    int best_x;
+    int best_y;
+    unsigned own_strength;     /* first the sum of the cities' x */
+    unsigned enemy_strength;   /* first the sum of the cities' y */
     int type;
-    int d;
+    int dist;
 
     Map_AI_Tables();
+    /* BUG: the landmass number is matched on each unit's own plane, so the player's units on the
+       other plane's landmass of that number lose their orders too */
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == n && unit_types[unit_list[i].unit_type].construction == 0 &&
-            square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == j)
+        if (unit_list[i].owner == player && unit_types[unit_list[i].unit_type].construction == 0 &&
+            square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == landmass)
             unit_list[i].order = 0;
     }
-    ai_landmass_plans[p].status[n * 180 + j] = 0;
-    a = 0;
-    c = 0;
+    ai_landmass_plans[plane].status[player * 180 + landmass] = 0;
+    own_strength = 0;
+    enemy_strength = 0;
+    /* BUG: `plane` is overwritten with each city's plane here and each unit's plane below, so the
+       rest rates and retargets the landmass of this number on the plane of the last unit in the
+       list (often the wrong one), counting cities and units of both planes' landmasses */
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == n) {
-            p = city_list[i].plane;
-            if (square_landmass[p][city_list[i].y][city_list[i].x] == j) {
-                a += city_list[i].x;
-                c += city_list[i].y;
-                ai_landmass_plans[p].status[n * 180 + j] = ai_landmass_plans[p].status[n * 180 + j] + 1;
+        if (city_list[i].owner == player) {
+            plane = city_list[i].plane;
+            if (square_landmass[plane][city_list[i].y][city_list[i].x] == landmass) {
+                own_strength += city_list[i].x;
+                enemy_strength += city_list[i].y;
+                ai_landmass_plans[plane].status[player * 180 + landmass] = ai_landmass_plans[plane].status[player * 180 + landmass] + 1;
             }
         }
     }
-    count = ai_landmass_plans[p].status[n * 180 + j];
-    if (count > 0) {
-        ai_landmass_plans[p].target_x[n * 180 + j] = a / count;
-        ai_landmass_plans[p].target_y[n * 180 + j] = c / count;
+    num_cities = ai_landmass_plans[plane].status[player * 180 + landmass];
+    if (num_cities > 0) {
+        ai_landmass_plans[plane].target_x[player * 180 + landmass] = own_strength / num_cities;
+        ai_landmass_plans[plane].target_y[player * 180 + landmass] = enemy_strength / num_cities;
     }
+    /* BUG: the sums of the cities' x and y are not cleared first (FUN_F0AB2 clears them), so
+       each city's column counts toward the player's strength and its row toward the enemy's */
     for (i = 0; i < unit_count; i++) {
         type = unit_list[i].unit_type;
-        if (!(unit_types[type].abilities & 0x20)) {
-            p = unit_list[i].plane;
-            if (square_landmass[p][unit_list[i].y][unit_list[i].x] == j) {
-                if (unit_list[i].owner == n)
-                    a += unit_types[type].cost;
+        if (!(unit_types[type].abilities & 0x20)) {   /* not Create Outpost */
+            plane = unit_list[i].plane;
+            if (square_landmass[plane][unit_list[i].y][unit_list[i].x] == landmass) {
+                if (unit_list[i].owner == player)
+                    own_strength += unit_types[type].cost;
                 else
-                    c += unit_types[type].cost;
+                    enemy_strength += unit_types[type].cost;
             }
         }
     }
-    if (ai_landmass_plans[p].status[n * 180 + j] > 0) {
-        if (a > c * 10)
-            ai_landmass_plans[p].status[n * 180 + j] = 1;
+    if (ai_landmass_plans[plane].status[player * 180 + landmass] > 0) {
+        if (own_strength > enemy_strength * 10)
+            ai_landmass_plans[plane].status[player * 180 + landmass] = 1;
         else
-            ai_landmass_plans[p].status[n * 180 + j] = 2;
+            ai_landmass_plans[plane].status[player * 180 + landmass] = 2;
     } else {
-        ai_landmass_plans[p].status[n * 180 + j] = 3;
+        ai_landmass_plans[plane].status[player * 180 + landmass] = 3;
     }
+    /* an allied city keeps the player from settling there */
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner != n && city_list[i].owner != 5 &&
-            square_landmass[p][city_list[i].y][city_list[i].x] == j &&
-            wizard_records[n].treaty[city_list[i].owner] == 2 &&
-            ai_landmass_plans[p].status[n * 180 + j] == 3)
-            ai_landmass_plans[p].status[n * 180 + j] = 4;
+        if (city_list[i].owner != player && city_list[i].owner != 5 &&
+            square_landmass[plane][city_list[i].y][city_list[i].x] == landmass &&
+            wizard_records[player].treaty[city_list[i].owner] == 2 &&
+            ai_landmass_plans[plane].status[player * 180 + landmass] == 3)
+            ai_landmass_plans[plane].status[player * 180 + landmass] = 4;
     }
-    ai_landmass_plans[0].status[n * 180] = 4;
-    ai_landmass_plans[1].status[n * 180] = 4;
-    if (ai_landmass_plans[p].status[n * 180 + j] == 2 || ai_landmass_plans[p].status[n * 180 + j] == 1 ||
-        ai_landmass_plans[p].status[n * 180 + j] == 4) {
-        x = ai_landmass_plans[p].target_x[n * 180 + j];
-        y = ai_landmass_plans[p].target_y[n * 180 + j];
-        best = 1000;
-        for (k = landmass_square_heads[p][j]; k != -1; k = landmass_square_next[p][k]) {
-            d = Wrapped_Distance(landmass_square_x[p][k], landmass_square_y[p][k], x, y, 60) + Roll_Die(5);
-            if (d < best) {
-                sx = landmass_square_x[p][k];
-                sy = landmass_square_y[p][k];
-                found = ai_square_threats[p][sy * 60 + sx];
-                if (found == 0) {
-                    best = d;
-                    bx = landmass_square_x[p][k];
-                    by = landmass_square_y[p][k];
+    ai_landmass_plans[0].status[player * 180] = 4;   /* the sea */
+    ai_landmass_plans[1].status[player * 180] = 4;
+    if (ai_landmass_plans[plane].status[player * 180 + landmass] == 2 || ai_landmass_plans[plane].status[player * 180 + landmass] == 1 ||
+        ai_landmass_plans[plane].status[player * 180 + landmass] == 4) {
+        /* a free square near the middle of its cities */
+        x = ai_landmass_plans[plane].target_x[player * 180 + landmass];
+        y = ai_landmass_plans[plane].target_y[player * 180 + landmass];
+        best_dist = 1000;
+        for (square = landmass_square_heads[plane][landmass]; square != -1; square = landmass_square_next[plane][square]) {
+            dist = Wrapped_Distance(landmass_square_x[plane][square], landmass_square_y[plane][square], x, y, 60) + Roll_Die(5);
+            if (dist < best_dist) {
+                square_x = landmass_square_x[plane][square];
+                square_y = landmass_square_y[plane][square];
+                threat = ai_square_threats[plane][square_y * 60 + square_x];
+                if (threat == 0) {
+                    best_dist = dist;
+                    best_x = landmass_square_x[plane][square];
+                    best_y = landmass_square_y[plane][square];
                 }
             }
         }
-        if (best < 1000) {
-            ai_landmass_plans[p].target_x[n * 180 + j] = bx;
-            ai_landmass_plans[p].target_y[n * 180 + j] = by;
+        if (best_dist < 1000) {
+            ai_landmass_plans[plane].target_x[player * 180 + landmass] = best_x;
+            ai_landmass_plans[plane].target_y[player * 180 + landmass] = best_y;
         } else {
-            ai_landmass_plans[p].target_x[n * 180 + j] = 0;
-            ai_landmass_plans[p].target_y[n * 180 + j] = 0;
-            ai_landmass_plans[p].status[n * 180 + j] = 4;
+            ai_landmass_plans[plane].target_x[player * 180 + landmass] = 0;
+            ai_landmass_plans[plane].target_y[player * 180 + landmass] = 0;
+            ai_landmass_plans[plane].status[player * 180 + landmass] = 4;
         }
     }
-    if (ai_landmass_plans[p].status[n * 180 + j] == 3) {
-        x = ai_landmass_plans[p].target_x[n * 180 + j];
-        y = ai_landmass_plans[p].target_y[n * 180 + j];
-        best = 1000;
-        for (k = coastal_square_heads[p][j]; k != -1; k = coastal_square_next[p][k]) {
-            sx = coastal_square_x[p][k];
-            sy = coastal_square_y[p][k];
-            if (ai_square_threats[p][sy * 60 + sx] == 0) {
-                d = Wrapped_Distance(sx, sy, x, y, 60) + Roll_Die(20);
-                if (d < best) {
-                    best = d;
-                    bx = coastal_square_x[p][k];
-                    by = coastal_square_y[p][k];
+    if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3) {
+        /* a free coastal square near the old target, to land on */
+        x = ai_landmass_plans[plane].target_x[player * 180 + landmass];
+        y = ai_landmass_plans[plane].target_y[player * 180 + landmass];
+        best_dist = 1000;
+        for (square = coastal_square_heads[plane][landmass]; square != -1; square = coastal_square_next[plane][square]) {
+            square_x = coastal_square_x[plane][square];
+            square_y = coastal_square_y[plane][square];
+            if (ai_square_threats[plane][square_y * 60 + square_x] == 0) {
+                dist = Wrapped_Distance(square_x, square_y, x, y, 60) + Roll_Die(20);
+                if (dist < best_dist) {
+                    best_dist = dist;
+                    best_x = coastal_square_x[plane][square];
+                    best_y = coastal_square_y[plane][square];
                 }
             }
         }
-        if (best < 1000) {
-            ai_landmass_plans[p].target_x[n * 180 + j] = bx;
-            ai_landmass_plans[p].target_y[n * 180 + j] = by;
+        if (best_dist < 1000) {
+            ai_landmass_plans[plane].target_x[player * 180 + landmass] = best_x;
+            ai_landmass_plans[plane].target_y[player * 180 + landmass] = best_y;
         } else {
-            ai_landmass_plans[p].target_x[n * 180 + j] = 0;
-            ai_landmass_plans[p].target_y[n * 180 + j] = 0;
-            ai_landmass_plans[p].status[n * 180 + j] = 4;
+            ai_landmass_plans[plane].target_x[player * 180 + landmass] = 0;
+            ai_landmass_plans[plane].target_y[player * 180 + landmass] = 0;
+            ai_landmass_plans[plane].status[player * 180 + landmass] = 4;
         }
     }
-    if (ai_landmass_plans[p].status[n * 180 + j] == 1) {
-        cx = 0;
-        cy = 0;
-        sx = 0;
-        for (k = coastal_square_heads[p][(&ai_target_landmass_arcanus)[p][n]]; k != -1; k = coastal_square_next[p][k]) {
-            cx += coastal_square_x[p][k];
-            cy += coastal_square_y[p][k];
-            sx++;
+    if (ai_landmass_plans[plane].status[player * 180 + landmass] == 1) {
+        /* a held landmass: its free coastal square nearest the middle of the target landmass's coast */
+        mid_x = 0;
+        mid_y = 0;
+        square_x = 0;
+        for (square = coastal_square_heads[plane][(&ai_target_landmass_arcanus)[plane][player]]; square != -1; square = coastal_square_next[plane][square]) {
+            mid_x += coastal_square_x[plane][square];
+            mid_y += coastal_square_y[plane][square];
+            square_x++;
         }
-        cx /= sx;
-        cy /= sx;
-        best = 1000;
-        for (k = coastal_square_heads[p][j]; k != -1; k = coastal_square_next[p][k]) {
-            d = Wrapped_Distance(coastal_square_x[p][k], coastal_square_y[p][k], cx, cy, 60) + Roll_Die(5);
-            if (d < best) {
-                sx = coastal_square_x[p][k];
-                sy = coastal_square_y[p][k];
-                if (ai_square_threats[p][sy * 60 + sx] == 0) {
-                    best = d;
-                    bx = sx;
-                    by = sy;
+        /* BUG: with no target landmass on the plane (0, the sea, has no coastal squares) the count
+           is 0 and this divides by zero, ending the game with a divide error */
+        mid_x /= square_x;
+        mid_y /= square_x;
+        best_dist = 1000;
+        for (square = coastal_square_heads[plane][landmass]; square != -1; square = coastal_square_next[plane][square]) {
+            dist = Wrapped_Distance(coastal_square_x[plane][square], coastal_square_y[plane][square], mid_x, mid_y, 60) + Roll_Die(5);
+            if (dist < best_dist) {
+                square_x = coastal_square_x[plane][square];
+                square_y = coastal_square_y[plane][square];
+                if (ai_square_threats[plane][square_y * 60 + square_x] == 0) {
+                    best_dist = dist;
+                    best_x = square_x;
+                    best_y = square_y;
                 }
             }
         }
-        if (best < 1000) {
-            ai_landmass_plans[p].target_x[n * 180 + j] = bx;
-            ai_landmass_plans[p].target_y[n * 180 + j] = by;
+        if (best_dist < 1000) {
+            ai_landmass_plans[plane].target_x[player * 180 + landmass] = best_x;
+            ai_landmass_plans[plane].target_y[player * 180 + landmass] = best_y;
         }
     }
 }
