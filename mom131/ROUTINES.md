@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1163 of 2221 routines are named, 1996 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1166 of 2221 routines are named, 1996 described.
 
 ## Files
 
@@ -47,7 +47,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S38AB0.C`](#s38ab0c): 34 routines, 1 named
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
 - [`S3A900.C`](#s3a900c): 17 routines, 2 named
-- [`S3D460.C`](#s3d460c): 40 routines, 18 named
+- [`S3D460.C`](#s3d460c): 40 routines, 21 named
 - [`S418B0.C`](#s418b0c): 12 routines, 4 named
 - [`S42F20.C`](#s42f20c): 10 routines, 1 named
 - [`S44E70.C`](#s44e70c): 9 routines, 2 named
@@ -1010,7 +1010,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3FDDD`](#fun_3fddd), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_B4D64`](#fun_b4d64), [`FUN_B525C`](#fun_b525c), [`FUN_I0676A`](#fun_i0676a), [`FUN_M308FC`](#fun_m308fc).
+  Called by [`Draw_City_Spell_List`](#draw_city_spell_list), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_B4D64`](#fun_b4d64), [`FUN_B525C`](#fun_b525c), [`FUN_I0676A`](#fun_i0676a), [`FUN_M308FC`](#fun_m308fc).
 - <a id="set_font_style_shadow_heavy"></a>**`Set_Font_Style_Shadow_Heavy`**: Set_Font_Style_Shadow_Down with style 3, a shadow two pixels down-right.  
   `void far Set_Font_Style_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5A8, MAGIC.EXE 0xBA84, ITEMMAKE.EXE 0x118D2  
@@ -1019,7 +1019,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Outline(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5D5, MAGIC.EXE 0xBAB1, ITEMMAKE.EXE 0x118FF  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`FUN_3DDE0`](#fun_3dde0), [`FUN_4A662`](#fun_4a662), [`FUN_52AB9`](#fun_52ab9), [`FUN_53E75`](#fun_53e75), [`FUN_54EF3`](#fun_54ef3), [`FUN_5A6F0`](#fun_5a6f0), [`FUN_5A906`](#fun_5a906), [`FUN_5EF82`](#fun_5ef82), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_A6061`](#fun_a6061), [`FUN_B6F75`](#fun_b6f75), [`FUN_B76DE`](#fun_b76de) and 2 more.
+  Called by [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_4A662`](#fun_4a662), [`FUN_52AB9`](#fun_52ab9), [`FUN_53E75`](#fun_53e75), [`FUN_54EF3`](#fun_54ef3), [`FUN_5A6F0`](#fun_5a6f0), [`FUN_5A906`](#fun_5a906), [`FUN_5EF82`](#fun_5ef82), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_A6061`](#fun_a6061), [`FUN_B6F75`](#fun_b6f75), [`FUN_B76DE`](#fun_b76de) and 2 more.
 - <a id="set_font_style_outline_heavy"></a>**`Set_Font_Style_Outline_Heavy`**: Set_Font_Style_Shadow_Down with style 5, the outline and a shadow two pixels down-right.  
   `void far Set_Font_Style_Outline_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC602, MAGIC.EXE 0xBADE, ITEMMAKE.EXE 0x1192C  
@@ -1028,7 +1028,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
 - <a id="set_text_shadow_color"></a>**`Set_Text_Shadow_Color`**: Sets the colour (a DAC entry) of the font style's shadow and outline copies (text_shadow_color).  
   `void far Set_Text_Shadow_Color(int color)`  
   WIZARDS.EXE 0xC62F, MAGIC.EXE 0xBB0B, ITEMMAKE.EXE 0x11959  
-  Called by [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_3DDE0`](#fun_3dde0), [`FUN_3E8CB`](#fun_3e8cb), [`FUN_3FDDD`](#fun_3fddd), [`FUN_41FAE`](#fun_41fae), [`FUN_42F20`](#fun_42f20), [`FUN_493B0`](#fun_493b0), [`FUN_49959`](#fun_49959), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662) and 64 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_42F20`](#fun_42f20), [`FUN_493B0`](#fun_493b0), [`FUN_49959`](#fun_49959), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662) and 64 more.
 - <a id="set_font_line_spacing"></a>**`Set_Font_Line_Spacing`**: Sets the current font's line advance (44h) to its height plus gap.  
   `void far Set_Font_Line_Spacing(int gap)`  
   WIZARDS.EXE 0xC63A, MAGIC.EXE 0xBB16, ITEMMAKE.EXE 0x11964  
@@ -1038,7 +1038,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Space_Width(int width)`  
   WIZARDS.EXE 0xC662, MAGIC.EXE 0xBB3E, ITEMMAKE.EXE 0x1198C  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D97D`](#fun_3d97d), [`FUN_3DDE0`](#fun_3dde0), [`FUN_3E8CB`](#fun_3e8cb), [`FUN_3FDDD`](#fun_3fddd), [`FUN_41FAE`](#fun_41fae), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_52AB9`](#fun_52ab9), [`FUN_53E75`](#fun_53e75) and 12 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_52AB9`](#fun_52ab9), [`FUN_53E75`](#fun_53e75) and 12 more.
 - <a id="set_font_char_spacing"></a>**`Set_Font_Char_Spacing`**: Sets the current font's gap between characters (48h).  
   `void far Set_Font_Char_Spacing(int gap)`  
   WIZARDS.EXE 0xC67A, MAGIC.EXE 0xBB56, ITEMMAKE.EXE 0x119A4  
@@ -1052,12 +1052,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Colors(int font, char *colors)`  
   WIZARDS.EXE 0xC6BD, MAGIC.EXE 0xBB99, ITEMMAKE.EXE 0x119E7  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_3E8CB`](#fun_3e8cb), [`FUN_3FDDD`](#fun_3fddd), [`FUN_40A89`](#fun_40a89), [`FUN_41FAE`](#fun_41fae), [`FUN_49959`](#fun_49959), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_4FA0E`](#fun_4fa0e) and 69 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Credits_Frame`](#draw_credits_frame), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_40A89`](#fun_40a89), [`FUN_41FAE`](#fun_41fae), [`FUN_49959`](#fun_49959), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_4FA0E`](#fun_4fa0e) and 69 more.
 - <a id="set_text_background_color"></a>**`Set_Text_Background_Color`**: Sets the text's background colour, colour index 0, to color: in all 16 colour sets, in the current colours and in colour blocks 0, 1 and 2.  
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_3DDE0`](#fun_3dde0), [`FUN_3E8CB`](#fun_3e8cb), [`FUN_3FDDD`](#fun_3fddd), [`FUN_41DEC`](#fun_41dec), [`FUN_493B0`](#fun_493b0), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662), [`FUN_5219F`](#fun_5219f), [`FUN_54EF3`](#fun_54ef3) and 47 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_41DEC`](#fun_41dec), [`FUN_493B0`](#fun_493b0), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662), [`FUN_5219F`](#fun_5219f), [`FUN_54EF3`](#fun_54ef3) and 47 more.
 - <a id="save_text_background_colors"></a>**`Save_Text_Background_Colors`**: Saves the background colours that Set_Text_Background_Color sets: colour 0 of the 16 colour sets in saved_color_set_backgrounds, of the current colours and blocks 0-2 in saved_font_backgrounds.  
   `void far Save_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC778, MAGIC.EXE 0xBC54, ITEMMAKE.EXE 0x11AA2  
@@ -1077,7 +1077,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Draw_Far_String_Centered(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC88F, MAGIC.EXE 0xBD6B, ITEMMAKE.EXE 0x11BB9  
   Calls [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`FUN_3DDE0`](#fun_3dde0), [`FUN_54EF3`](#fun_54ef3), [`FUN_5A6F0`](#fun_5a6f0), [`FUN_B6F75`](#fun_b6f75), [`FUN_B76DE`](#fun_b76de), [`FUN_B7D85`](#fun_b7d85).
+  Called by [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_54EF3`](#fun_54ef3), [`FUN_5A6F0`](#fun_5a6f0), [`FUN_B6F75`](#fun_b6f75), [`FUN_B76DE`](#fun_b76de), [`FUN_B7D85`](#fun_b7d85).
 - <a id="draw_far_string_right"></a>**`Draw_Far_String_Right`**: The right-aligned Draw_Far_String: draws the far string text so that it ends at x (Draw_String_Right).  
   `int far Draw_Far_String_Right(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC8BB, MAGIC.EXE 0xBD97, ITEMMAKE.EXE 0x11BE5  
@@ -1113,7 +1113,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Number_Centered`](#draw_number_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_104D9`](#fun_104d9), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_3DDE0`](#fun_3dde0), [`FUN_40A89`](#fun_40a89), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622) and 50 more.
+  Called by [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Number_Centered`](#draw_number_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_104D9`](#fun_104d9), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_40A89`](#fun_40a89), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622) and 50 more.
 - <a id="draw_number_right"></a>**`Draw_Number_Right`**: The right-aligned Draw_Number: draws value in decimal ending at x; returns the end x.  
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
@@ -1164,7 +1164,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`Draw_Far_String`](#draw_far_string), [`Draw_Long_Number`](#draw_long_number), [`Draw_Number`](#draw_number), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_1CC21`](#fun_1cc21), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07), [`FUN_3CADB`](#fun_3cadb), [`FUN_3D97D`](#fun_3d97d) and 47 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Long_Number`](#draw_long_number), [`Draw_Number`](#draw_number), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_1CC21`](#fun_1cc21), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
   `void far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
@@ -1333,7 +1333,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="set_font"></a>**`Set_Font`**: Makes font (0-7) the current one, with its colour blocks 0-2 from colour sets color_set_0-2 (0-15; any other value, or a missing argument's garbage, becomes 0).  
   `void far Set_Font(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xDE88, MAGIC.EXE 0xD364, ITEMMAKE.EXE 0x131B2  
-  Called by [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_0F19E`](#fun_0f19e), [`FUN_104D9`](#fun_104d9), [`FUN_1C3FF`](#fun_1c3ff), [`FUN_1CC21`](#fun_1cc21), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3C94E`](#fun_3c94e), [`FUN_3CADB`](#fun_3cadb) and 62 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_0F19E`](#fun_0f19e), [`FUN_104D9`](#fun_104d9), [`FUN_1C3FF`](#fun_1c3ff), [`FUN_1CC21`](#fun_1cc21), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3C94E`](#fun_3c94e) and 62 more.
 - <a id="draw_char"></a>**`Draw_Char`**: Draws character c of the current font on the page that draw_page_seg points at, its top left at (x, y), opaque: the glyph's colour index 0 is drawn too, in current colour 0.  
   `int far Draw_Char(int x, int y, int c)`  
   WIZARDS.EXE 0xDFCE, MAGIC.EXE 0xD4AA, ITEMMAKE.EXE 0x132F8  
@@ -3502,12 +3502,12 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3baef"></a>**`FUN_3BAEF`**: Fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.  
   `void far FUN_3BAEF(void)`  
   WIZARDS.EXE 0x3BAEF  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_3BE07`](#fun_3be07), [`FUN_3C62E`](#fun_3c62e), [`FUN_3D00C`](#fun_3d00c), [`FUN_3DDE0`](#fun_3dde0), [`FUN_3FB79`](#fun_3fb79), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window) and 6 more.  
+  Calls [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_3BE07`](#fun_3be07), [`FUN_3C62E`](#fun_3c62e), [`FUN_3D00C`](#fun_3d00c), [`FUN_3FB79`](#fun_3fb79), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window) and 6 more.  
   Called by [`FUN_3A900`](#fun_3a900).
 - <a id="fun_3be07"></a>**`FUN_3BE07`**: Draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in producing_name.  
   `void far FUN_3BE07(void)`  
   WIZARDS.EXE 0x3BE07  
-  Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`FUN_07E1C`](#fun_07e1c), [`FUN_3CB90`](#fun_3cb90), [`FUN_3CCCF`](#fun_3cccf), [`FUN_3F5E1`](#fun_3f5e1) and 18 more.  
+  Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`FUN_07E1C`](#fun_07e1c), [`FUN_3CB90`](#fun_3cb90), [`FUN_3CCCF`](#fun_3cccf) and 18 more.  
   Called by [`FUN_3BAEF`](#fun_3baef).
 - <a id="fun_3c421"></a>**`FUN_3C421`**: Clears the input areas, resets map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a Get_City_Unit_Box grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.  
   `void far FUN_3C421(void)`  
@@ -3590,15 +3590,15 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3d97d"></a>**`FUN_3D97D`**: Sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the city_view_areas label of hovered_city_control, 5.. from Get_City_Spell_Help_Entry of the listed names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in text_buf, Far_String_Copy text, race_types race name, FUN_3FFED icons, the city_view_units entries of hovered_city_control v  
   `void far FUN_3D97D(void)`  
   WIZARDS.EXE 0x3D97D  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_3DDE0`](#fun_3dde0), [`FUN_3FDDD`](#fun_3fddd), [`FUN_3FFED`](#fun_3ffed), [`FUN_49959`](#fun_49959), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 6 more.  
+  Calls [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_3FFED`](#fun_3ffed), [`FUN_49959`](#fun_49959), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 6 more.  
   Called by [`FUN_3D460`](#fun_3d460).
 - <a id="fun_3dd5a"></a>**`FUN_3DD5A`**: Allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via FUN_07AD2/FUN_07B09.  
   `void far FUN_3DD5A(void)`  
   WIZARDS.EXE 0x3DD5A  
   Calls [`FUN_07AD2`](#fun_07ad2), [`FUN_07B09`](#fun_07b09).  
   Called by [`FUN_3D460`](#fun_3d460).
-- <a id="fun_3dde0"></a>**`FUN_3DDE0`**: Returns 0 if a is -1; otherwise for each of the num_city_view_area_controls entries i with city_view_area_controls[i] equal to a, draws label city_view_areas[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name city_size_names[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via Draw_Far_String_Centered, wit  
-  `int far FUN_3DDE0(int a, int b, int c)`  
+- <a id="draw_hovered_building_label"></a>**`Draw_Hovered_Building_Label`**: Labels the building or feature whose control is hovered (control, -1 for none) on the city map whose left edge is at left (1 on the city screen, taken as 0): its name, "Destroyed" above a building sold or destroyed this turn, the owner's name above the Fortress.  
+  `int far Draw_Hovered_Building_Label(int control, int left, int owner)`  
   WIZARDS.EXE 0x3DDE0  
   Calls [`Append_Possessive`](#append_possessive), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_String_Centered`](#draw_string_centered), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_3BAEF`](#fun_3baef), [`FUN_3D97D`](#fun_3d97d).
@@ -3621,8 +3621,8 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3E82A  
   Calls [`Far_Delete_Record`](#far_delete_record), [`FUN_C2D99`](#fun_c2d99), [`FUN_C2F67`](#fun_c2f67), [`Remove_City_Production_Reports`](#remove_city_production_reports), [`Update_Road_Connections`](#update_road_connections).  
   Called by [`FUN_3E6F2`](#fun_3e6f2), [`FUN_72D60`](#fun_72d60), [`FUN_97B30`](#fun_97b30), [`FUN_9E087`](#fun_9e087), [`FUN_BD98D`](#fun_bd98d).
-- <a id="fun_3e8cb"></a>**`FUN_3E8CB`**: Draws n names city_spell_names[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owners[i] (all 6 for owner 10).  
-  `void far FUN_3E8CB(int a, int b, int *names, int *owners, int n)`  
+- <a id="draw_city_spell_columns"></a>**`Draw_City_Spell_Columns`**: Draws count city spells (city_spell_names indices, with their casters in owners, 10 for Nightshade) in two columns of four from (left, top), each in its caster's banner colour; the cities screen's list for the selected city.  
+  `void far Draw_City_Spell_Columns(int left, int top, int *spells, int *owners, int count)`  
   WIZARDS.EXE 0x3E8CB  
   Calls [`Draw_String`](#draw_string), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_4B622`](#fun_4b622).
@@ -3707,8 +3707,8 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3FDA8  
   Calls [`List_City_Spells`](#list_city_spells).  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_5B593`](#fun_5b593).
-- <a id="fun_3fddd"></a>**`FUN_3FDDD`**: Draws num_shown_city_spells names city_spell_names[city_spell_list[first_shown_city_spell + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owner city_spell_owners[first_shown_city_spell + i] (all 1 for owner 10), setting wizard_records[5].f_16 to 5 when an owner is 5.  
-  `void far FUN_3FDDD(int a, int b)`  
+- <a id="draw_city_spell_list"></a>**`Draw_City_Spell_List`**: Draws the shown part of the city spell list (city screen, city view and outpost screen) in a column from (left, top), each spell in its caster's banner colour (Nightshade, owner 10, in 1).  
+  `void far Draw_City_Spell_List(int left, int top)`  
   WIZARDS.EXE 0x3FDDD  
   Calls [`Draw_String`](#draw_string), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_5B9BC`](#fun_5b9bc).
@@ -3750,7 +3750,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="append_possessive"></a>**`Append_Possessive`**: Makes a name possessive: appends "'" after a final s, else "'s".  
   `void far Append_Possessive(char *name)`  
   WIZARDS.EXE 0x40624  
-  Called by [`FUN_3DDE0`](#fun_3dde0), [`FUN_6E3DC`](#fun_6e3dc).
+  Called by [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_6E3DC`](#fun_6e3dc).
 - <a id="fun_4065a"></a>**`FUN_4065A`**: Runs the FUN_40A89 screen for page breakdown_page (0..6): allocates text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city cur_city via FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/FUN_C3CF3, coun  
   `void far FUN_4065A(int page)`  
   WIZARDS.EXE 0x4065A  
@@ -4338,7 +4338,7 @@ Displays the current player's gold and mana totals. FUN_4948F prepares and draws
 - <a id="fun_4b622"></a>**`FUN_4B622`**: Draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per listed city (highlighting cities_screen_cur_row's) and the selected city's name and units.  
   `void far FUN_4B622(void)`  
   WIZARDS.EXE 0x4B622  
-  Calls [`Count_Shown_City_Rows`](#count_shown_city_rows), [`Draw_Far_String`](#draw_far_string), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_3E8CB`](#fun_3e8cb), [`FUN_42BB1`](#fun_42bb1), [`FUN_42C28`](#fun_42c28), [`FUN_4B4E3`](#fun_4b4e3) and 8 more.  
+  Calls [`Count_Shown_City_Rows`](#count_shown_city_rows), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Far_String`](#draw_far_string), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_42BB1`](#fun_42bb1), [`FUN_42C28`](#fun_42c28), [`FUN_4B4E3`](#fun_4b4e3) and 8 more.  
   Called by [`FUN_4AFA0`](#fun_4afa0).
 - <a id="list_player_cities"></a>**`List_Player_Cities`**: Lists the human player's cities for the city list screen; a city producing nothing (0) is set to Housing (2).  
   `void far List_Player_Cities(void)`  
@@ -5007,7 +5007,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b9bc"></a>**`FUN_5B9BC`**: Draws the new outpost screen, including its units, population and name.  
   `void far FUN_5B9BC(void)`  
   WIZARDS.EXE 0x5B9BC  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_3FDDD`](#fun_3fddd), [`FUN_49959`](#fun_49959), [`FUN_CA3D8`](#fun_ca3d8), [`Get_Outpost_Unit_Box`](#get_outpost_unit_box), [`Outpost_Population`](#outpost_population), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors) and 3 more.  
+  Calls [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_49959`](#fun_49959), [`FUN_CA3D8`](#fun_ca3d8), [`Get_Outpost_Unit_Box`](#get_outpost_unit_box), [`Outpost_Population`](#outpost_population), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors) and 3 more.  
   Called by [`FUN_5B593`](#fun_5b593).
 - <a id="fun_5bc07"></a>**`FUN_5BC07`**: Allocates the segment's buffers (text_buf, text_part_buf, city_spell_list, city_spell_owners, city_spell_controls) and calls FUN_07D1E(screen_space, 1).  
   `void far FUN_5BC07(void)`  

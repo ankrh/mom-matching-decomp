@@ -633,7 +633,7 @@ void far FUN_3BAEF(void)
     } else {
     }
     FUN_C60EB(cur_city, 4, 0x65, city_screen_new_building, city_screen_new_building);
-    FUN_3DDE0(hovered_city_control, 1, city_list[cur_city].owner);
+    Draw_Hovered_Building_Label(hovered_city_control, 1, city_list[cur_city].owner);
     if (city_list[cur_city].producing == 1 || city_list[cur_city].producing == 2) {
         Draw_Picture(0x104, 0x95, production_note_backdrop_picture);
         Set_Font_Style_Shadow_Up(0, 0, 0, 0);
@@ -712,7 +712,7 @@ void far FUN_3BE07(void)
     Draw_String_Right(0xD0, 0x13, text_buf);
     FUN_3FFED(cur_city, 4, 0x1B);
     FUN_3F5E1(cur_city, 6, 0x34);
-    FUN_3FDDD(0x8B, 0x33);
+    Draw_City_Spell_List(0x8B, 0x33);
     FUN_3CB90(city_unit_grid_left, city_unit_grid_top);
     colors[0] = 0xBE;
     colors[1] = 0xB3;

@@ -171,7 +171,7 @@ void far FUN_3D460(void)
  * names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in
  * text_buf, Far_String_Copy text, race_types race name, FUN_3FFED icons, the city_view_units
  * entries of hovered_city_control via FUN_49959 when Square_Is_Visible(f_0F, f_10, f_11) is 1
- * (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
+ * (else "No Report"), the Draw_City_Spell_List list, FUN_C60EB and Draw_Hovered_Building_Label labels.
  */
 void far FUN_3D97D(void)
 {
@@ -241,9 +241,9 @@ void far FUN_3D97D(void)
         help_regions[4].help_entry = 0x31B;
         Draw_String(city_view_x + 0x36, city_view_y + 0x40, "No Report");
     }
-    FUN_3FDDD(city_view_x + 0x8B, city_view_y + 0x33);
+    Draw_City_Spell_List(city_view_x + 0x8B, city_view_y + 0x33);
     FUN_C60EB(cur_city, city_view_x + 4, city_view_y + 0x65, 0, -1);
-    FUN_3DDE0(hovered_city_control, city_view_x, city_list[cur_city].owner);
+    Draw_Hovered_Building_Label(hovered_city_control, city_view_x, city_list[cur_city].owner);
 }
 /*
  * Allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via
@@ -266,43 +266,44 @@ void far FUN_3DD5A(void)
 }
 
 /*
- * Returns 0 if a is -1; otherwise for each of the num_city_view_area_controls entries i with
- * city_view_area_controls[i] equal to a, draws label city_view_areas[i] at (f_0A + 1, f_0C),
- * highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name city_size_names[f_00 -
- * 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via
- * Draw_Far_String_Centered, with "Destroyed" beside it when city_list[cur_city].f_1F[f_00] is 2.
+ * Labels the building or feature whose control is hovered (control, -1 for none) on the city map
+ * whose left edge is at left (1 on the city screen, taken as 0): its name, "Destroyed" above a
+ * building sold or destroyed this turn, the owner's name above the Fortress. A label near the
+ * map's left or right edge takes the small font. Returns 0 when nothing is hovered, else nothing
+ * in particular.
  */
-int far FUN_3DDE0(int a, int b, int c)
+int far Draw_Hovered_Building_Label(int control, int left, int owner)
 {
-    int hi;
+    int inner_right;
     char buf[26];
-    register int lo;
+    register int inner_left;
     register int i;
 
-    if (a == -1) {
+    if (control == -1) {
         return 0;
     }
-    hi = 0xAF;
-    if (b == 1) {
-        lo = 0x26;
+    inner_right = 0xAF;
+    if (left == 1) {
+        inner_left = 0x26;
     } else {
-        lo = b + 0x26;
-        hi = b + 0xAF;
+        inner_left = left + 0x26;
+        inner_right = left + 0xAF;
     }
     for (i = 0; i < num_city_view_area_controls; i++) {
-        if (((int *)city_view_area_controls)[i] != a) {
+        if (city_view_area_controls[i] != control) {
             continue;
         }
         if (city_view_areas[i].building >= 100) {
+            /* a feature: Summoning Circle, Earth Gate, ..., Altar of Battle */
             Set_Font_Style_Outline(1, 0, 0, 0);
-            if (city_view_areas[i].label_x <= lo || city_view_areas[i].label_x > hi) {
+            if (city_view_areas[i].label_x <= inner_left || city_view_areas[i].label_x > inner_right) {
                 Set_Font_Style_Outline(0, 0, 0, 0);
                 Set_Font_Space_Width(1);
             }
             Set_Text_Background_Color(8);
             Set_Text_Shadow_Color(0);
-            if (city_view_areas[i].building == 0x68) {
-                strcpy(buf, wizard_records[c].name);
+            if (city_view_areas[i].building == 104) {  /* Fortress */
+                strcpy(buf, wizard_records[owner].name);
                 Append_Possessive(buf);
                 Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y - 4, buf);
                 Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 3, city_size_names[city_view_areas[i].building - 94]);
@@ -310,7 +311,7 @@ int far FUN_3DDE0(int a, int b, int c)
                 Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, city_size_names[city_view_areas[i].building - 94]);
             }
         } else if (city_list[cur_city].buildings[city_view_areas[i].building] == 2) {
-            if (city_view_areas[i].label_x <= lo || city_view_areas[i].label_x > hi) {
+            if (city_view_areas[i].label_x <= inner_left || city_view_areas[i].label_x > inner_right) {
                 Set_Font_Style_Outline(0, 2, 0, 0);
                 Set_Font_Space_Width(1);
             } else {
@@ -321,7 +322,7 @@ int far FUN_3DDE0(int a, int b, int c)
             Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, "Destroyed");
             Draw_Far_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 6, &building_data[city_view_areas[i].building]);
         } else {
-            if (city_view_areas[i].label_x <= lo || city_view_areas[i].label_x > hi) {
+            if (city_view_areas[i].label_x <= inner_left || city_view_areas[i].label_x > inner_right) {
                 Set_Font_Style_Outline(0, 0, 0, 0);
                 Set_Font_Space_Width(1);
             } else {
@@ -510,54 +511,54 @@ void far FUN_3E82A(int a)
 }
 
 /*
- * Draws n names city_spell_names[names[i]] in two columns of four from (a, b), each in a 6-color
- * palette chosen by the wizard_records f_16 of owners[i] (all 6 for owner 10).
+ * Draws count city spells (city_spell_names indices, with their casters in owners, 10 for
+ * Nightshade) in two columns of four from (left, top), each in its caster's banner colour; the
+ * cities screen's list for the selected city. More than four take the small font.
  */
-void far FUN_3E8CB(int a, int b, int *names, int *owners, int n)
+void far Draw_City_Spell_Columns(int left, int top, int *spells, int *owners, int count)
 {
     int unused;
-    char buf[6];
     char colors[6];
+    char spell_colors[6];  /* by banner, 5 neutral */
     int x;
     int y;
-    unsigned char c;
+    unsigned char banner;
     int i;
     int j;
 
-    colors[0] = 0xDD;
-    colors[1] = 0xDA;
-    colors[2] = 0x7D;
-    colors[3] = 0xC9;
-    colors[4] = 0xD3;
-    colors[5] = 0x32;
+    spell_colors[0] = 0xDD;
+    spell_colors[1] = 0xDA;
+    spell_colors[2] = 0x7D;
+    spell_colors[3] = 0xC9;
+    spell_colors[4] = 0xD3;
+    spell_colors[5] = 0x32;
     unused = 0;
-    x = a;
-    for (i = 0; i < n; i++) {
-        y = b + i * 7;
+    x = left;
+    for (i = 0; i < count; i++) {
+        y = top + i * 7;
         if (i > 3) {
-            x = a + 0x3F;
-            y = b + (i - 4) * 7;
+            x = left + 0x3F;
+            y = top + (i - 4) * 7;
         }
         if (owners[i] == 10) {
             for (j = 0; j < 6; j++) {
-                buf[j] = 6;
+                colors[j] = 6;
             }
         } else {
-            c = wizard_records[owners[i]].banner;
+            banner = wizard_records[owners[i]].banner;
             for (j = 0; j < 6; j++) {
-                buf[j] = colors[c];
+                colors[j] = spell_colors[banner];
             }
         }
-        Set_Font_Colors(1, buf);
-        /* the call pushes four words, MOM.H declares three */
-        if (n > 4) {
-            ((void (far *)(int, int, int, int))Set_Font)(0, 0xF, 0, 0);
+        Set_Font_Colors(1, colors);
+        if (count > 4) {
+            Set_Font(0, 0xF, 0, 0);
         } else {
-            ((void (far *)(int, int, int, int))Set_Font)(1, 0xF, 0, 0);
+            Set_Font(1, 0xF, 0, 0);
         }
         Set_Font_Space_Width(1);
         Set_Text_Background_Color(2);
-        Draw_String(x, y, city_spell_names[names[i]]);
+        Draw_String(x, y, city_spell_names[spells[i]]);
     }
     Set_Text_Shadow_Color(0);
 }
@@ -1112,45 +1113,43 @@ void far Fill_City_Spell_List(void)
 }
 
 /*
- * Draws num_shown_city_spells names city_spell_names[city_spell_list[first_shown_city_spell + i]]
- * in a column 7 apart from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of
- * owner city_spell_owners[first_shown_city_spell + i] (all 1 for owner 10), setting
- * wizard_records[5].f_16 to 5 when an owner is 5.
+ * Draws the shown part of the city spell list (city screen, city view and outpost screen) in a
+ * column from (left, top), each spell in its caster's banner colour (Nightshade, owner 10, in 1).
  */
-void far FUN_3FDDD(int a, int b)
+void far Draw_City_Spell_List(int left, int top)
 {
-    char buf[6];
     char colors[6];
-    unsigned char c;
+    char spell_colors[6];  /* by banner, 5 neutral */
+    unsigned char banner;
     int i;
     int j;
 
-    colors[0] = 0xDE;
-    colors[1] = 0x4F;
-    colors[2] = 0x7F;
-    colors[3] = 0xC9;
-    colors[4] = 0xD3;
-    colors[5] = 0x32;
+    spell_colors[0] = 0xDE;
+    spell_colors[1] = 0x4F;
+    spell_colors[2] = 0x7F;
+    spell_colors[3] = 0xC9;
+    spell_colors[4] = 0xD3;
+    spell_colors[5] = 0x32;
     for (i = 0; i < num_shown_city_spells; i++) {
-        if (((int *)city_spell_owners)[i + first_shown_city_spell] == 10) {
+        if (city_spell_owners[i + first_shown_city_spell] == 10) {
             for (j = 0; j < 6; j++) {
-                buf[j] = 1;
+                colors[j] = 1;
             }
         } else {
-            if (((int *)city_spell_owners)[i + first_shown_city_spell] == 5) {
-                wizard_records[5].banner = 5;
+            if (city_spell_owners[i + first_shown_city_spell] == 5) {
+                wizard_records[5].banner = 5;  /* the neutral player's colour, set here each time */
             }
-            c = wizard_records[((int *)city_spell_owners)[i + first_shown_city_spell]].banner;
+            banner = wizard_records[city_spell_owners[i + first_shown_city_spell]].banner;
             for (j = 0; j < 6; j++) {
-                buf[j] = colors[c];
+                colors[j] = spell_colors[banner];
             }
         }
-        Set_Font_Colors(0, buf);
+        Set_Font_Colors(0, colors);
         Set_Font_Style_Shadow_Up(1, 0xF, 0, 0);
         Set_Text_Shadow_Color(6);
         Set_Text_Background_Color(7);
         Set_Font_Space_Width(1);
-        Draw_String(a, b + i * 7, city_spell_names[((int *)city_spell_list)[i + first_shown_city_spell]]);
+        Draw_String(left, top + i * 7, city_spell_names[city_spell_list[i + first_shown_city_spell]]);
     }
 }
 

@@ -339,7 +339,7 @@ void far FUN_4B622(void)
         n = num_city_spells;
         if (n > 8)
             n = 8;
-        FUN_3E8CB(0x64, 0xA8, city_spell_list, city_spell_owners, n);
+        Draw_City_Spell_Columns(0x64, 0xA8, city_spell_list, city_spell_owners, n);
         FUN_4B4E3();
     }
 }

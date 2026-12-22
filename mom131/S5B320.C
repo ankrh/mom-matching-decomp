@@ -225,7 +225,7 @@ void far FUN_5B9BC(void)
         strcat(text_buf, text_part_buf);
         Draw_String_Centered(x + 124, y + 6, text_buf);
     }
-    FUN_3FDDD(x + 114, y + 54);
+    Draw_City_Spell_List(x + 114, y + 54);
     colors[0] = 0xbe;
     colors[1] = 0xb3;
     Set_Font_Colors(0, colors);
