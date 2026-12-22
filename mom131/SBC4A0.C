@@ -51,7 +51,7 @@
    * FUN_BE765: takes half of spell_data's f_1C for a spell off the player's wizard_records f_22, marks it 2
    *            in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets
    *            the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
-   * FUN_BE9A3: takes FUN_8E668 times unit_types's f_15 from a unit_list record's f_11 (clamped at 0),
+   * FUN_BE9A3: takes Unit_Hit_Points times unit_types's f_15 from a unit_list record's f_11 (clamped at 0),
    *            a fifth of it and marking unit_heal_divisors 0x42 if flag, else one per amount plus a roll.
    * FUN_BEAC2: fills a new unit_heal_divisors per unit_list record (20, or 10/6 inside a city_list record, whose
    *            other players' records go to FUN_96984), runs FUN_BE9A3 on each record, and with
@@ -977,7 +977,7 @@ void far FUN_BE9A3(int unit, int amount, int flag)
 {
     int value;
 
-    value = FUN_8E668(unit) * unit_types[unit_list[unit].unit_type].figures;
+    value = Unit_Hit_Points(unit) * unit_types[unit_list[unit].unit_type].figures;
     if (flag != 0) {
         unit_list[unit].damage = unit_list[unit].damage - value / 5;
         if (unit_list[unit].damage < 0) {

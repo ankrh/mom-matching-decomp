@@ -257,7 +257,7 @@ void far FUN_49C64(int x, int y, int unit)
     int pic;
 
     type = unit_list[unit].unit_type;
-    maxhp = FUN_8E668(unit) * unit_types[type].figures;
+    maxhp = Unit_Hit_Points(unit) * unit_types[type].figures;
     hp = maxhp - unit_list[unit].damage;
     if (hp != maxhp && hp > 0) {
         len = hp * 10 / maxhp - 1;

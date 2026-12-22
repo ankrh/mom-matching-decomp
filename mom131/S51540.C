@@ -65,7 +65,7 @@ void far FUN_515F8(int * p1, int * p2, int p3)
             type = unit_list[unit].unit_type;
             flags = 0;
             if (unit_list[unit].hero_idx != -1) {
-                flags = FUN_8DBD0(unit, battle_unit);
+                flags = Apply_Hero_Items(unit, battle_unit);
                 flags = battle_unit->item_enchantments;
             }
             if (((char)unit_types[type].movement_flags & masks[i]) == 0x20) p1[i] = 1;
@@ -193,7 +193,7 @@ int far FUN_51DB8(int p1)
 
     unit = p1;
     if (unit_list[unit].hero_idx != -1) {
-        flags = FUN_8DBD0(unit, battle_unit);
+        flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & 0x100L) return 1;
     }
     return 0;
@@ -206,7 +206,7 @@ int far FUN_51E11(int p1)
 
     unit = p1;
     if (unit_list[unit].hero_idx != -1) {
-        flags = FUN_8DBD0(unit, battle_unit);
+        flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & 0x30000L) return 1;
     }
     return 0;
@@ -219,7 +219,7 @@ int far FUN_51E69(int p1)
 
     unit = p1;
     if (unit_list[unit].hero_idx != -1) {
-        flags = FUN_8DBD0(unit, battle_unit);
+        flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & 0x8000L) return 1;
     }
     if ((unit_list[unit].enchantments & 0x8000L) || (unit_types[unit_list[unit].unit_type].abilities & 0x40)) return 1;
@@ -240,7 +240,7 @@ int far FUN_51F32(int p1)
 
     unit = p1;
     if (unit_list[unit].hero_idx != -1) {
-        flags = FUN_8DBD0(unit, battle_unit);
+        flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & 0x10000000L) return 1;
     }
     return 0;
@@ -256,7 +256,7 @@ int far FUN_51F8A(int p1)
     type = unit_list[unit].unit_type;
     if ((unit_types[type].abilities & 0x800) || (unit_list[unit].enchantments & 0x20L)) return 1;
     if (unit_list[unit].hero_idx != -1) {
-        flags = FUN_8DBD0(unit, battle_unit);
+        flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & 0x20L) return 1;
     }
     return 0;

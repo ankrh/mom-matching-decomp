@@ -361,7 +361,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             }
             battle_units[i].extra_hit_points = 0;
             battle_units[i].combat_enchantments = 0;
-            lost = FUN_8E850(&battle_units[i]);
+            lost = Battle_Unit_Hit_Points(&battle_units[i]);
             lost = battle_units[i].hit_points - lost;
             battle_units[i].front_figure_damage = battle_units[i].front_figure_damage - lost;
             if (battle_units[i].front_figure_damage < 0) {

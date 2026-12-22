@@ -55,7 +55,7 @@ void far FUN_6C5C7(void)
         if (battle_units[i].status != 0)
             continue;
         FUN_8EDFD(&battle_units[i]);
-        FUN_8FF09(&battle_units[i]);
+        Apply_Combat_Effects(&battle_units[i]);
         battle_units[i].moves = FUN_9F12D(i);
         battle_units[i].action = 0;
         if ((combat_wide_enchantments[0x10] && battle_units[i].owner == combat_defender) ||

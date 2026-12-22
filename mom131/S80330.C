@@ -638,7 +638,7 @@ apply:
                 value = battle_units[unit].moves;
             }
             FUN_8EDFD(&battle_units[unit]);
-            FUN_8FF09(&battle_units[unit]);
+            Apply_Combat_Effects(&battle_units[unit]);
             if (same == 1) {
                 battle_units[unit].moves = FUN_9F12D(unit);
             } else {
@@ -672,7 +672,7 @@ apply:
                 value = battle_units[unit].moves;
             }
             FUN_8EDFD(&battle_units[unit]);
-            FUN_8FF09(&battle_units[unit]);
+            Apply_Combat_Effects(&battle_units[unit]);
             if (same == 1) {
                 battle_units[unit].moves = FUN_9F12D(unit);
             } else {
@@ -703,7 +703,7 @@ apply:
             value = battle_units[unit].moves;
         }
         FUN_8EDFD(&battle_units[unit]);
-        FUN_8FF09(&battle_units[unit]);
+        Apply_Combat_Effects(&battle_units[unit]);
         same = 0;
         if (same == 1) {
             battle_units[unit].moves = FUN_9F12D(unit);
@@ -734,7 +734,7 @@ apply:
                     value = battle_units[i].moves;
                 }
                 FUN_8EDFD(&battle_units[i]);
-                FUN_8FF09(&battle_units[i]);
+                Apply_Combat_Effects(&battle_units[i]);
                 if (same == 1) {
                     battle_units[i].moves = FUN_9F12D(i);
                 } else {
@@ -767,7 +767,7 @@ apply:
                 value = battle_units[i].moves;
             }
             FUN_8EDFD(&battle_units[i]);
-            FUN_8FF09(&battle_units[i]);
+            Apply_Combat_Effects(&battle_units[i]);
             if (same == 1) {
                 battle_units[i].moves = FUN_9F12D(i);
             } else {
@@ -798,7 +798,7 @@ apply:
             value = battle_units[unit].moves;
         }
         FUN_8EDFD(&battle_units[unit]);
-        FUN_8FF09(&battle_units[unit]);
+        Apply_Combat_Effects(&battle_units[unit]);
         if (same == 1) {
             battle_units[unit].moves = FUN_9F12D(unit);
         } else {
@@ -826,7 +826,7 @@ apply:
                 value = battle_units[unit].moves;
             }
             FUN_8EDFD(&battle_units[unit]);
-            FUN_8FF09(&battle_units[unit]);
+            Apply_Combat_Effects(&battle_units[unit]);
             if (same == 1) {
                 battle_units[unit].moves = FUN_9F12D(unit);
             } else {
@@ -860,7 +860,7 @@ apply:
                 value = battle_units[unit].moves;
             }
             FUN_8EDFD(&battle_units[unit]);
-            FUN_8FF09(&battle_units[unit]);
+            Apply_Combat_Effects(&battle_units[unit]);
             if (same == 1) {
                 battle_units[unit].moves = FUN_9F12D(unit);
             } else {
