@@ -6,13 +6,13 @@
  *            (spell_book_ordering 1) or realm.
  * FUN_90E8B: sets up the unit list: fills spell_list with List_Wizard_Spells, the limit casting_limit, tallies kinds,
  *            allocates and clears spell_book_pages pages of per units, packs them (and for per 4 two extras).
- * FUN_91158: sets wizard_records[p].f_56 from FUN_9801A, clamps f_2B*f_26/100 - Total_Mana_Upkeep + f_25C
- *            to 0..f_28, and returns FUN_9807C(p, arg, 0) divided by it (999 if it is 0).
+ * FUN_91158: sets wizard_records[p].f_56 from Calculate_Wizard_Skill, clamps f_2B*f_26/100 - Total_Mana_Upkeep + f_25C
+ *            to 0..f_28, and returns Calculate_Spell_Cost(p, arg, 0) divided by it (999 if it is 0).
  * FUN_9122D: builds the unit list for column p into spell_book_pages pages of 6, with limit casting_limit, and
  *            returns 1 if some listed unit is within the limit and allowed (or p's f_41 > 0).
  * FUN_917E0: draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/casting_limit
  *            segments, the unit's name and its value; blanks the unused rows.
- * FUN_91CB6: like FUN_917E0 for column p: a bar of f_1A (p < 19) or FUN_9807C value against
+ * FUN_91CB6: like FUN_917E0 for column p: a bar of f_1A (p < 19) or Calculate_Spell_Cost value against
  *            casting_limit (p <= 19) or a Combat_Cost_Multiplier/wizard_records[0].f_25C limit (p > 19), none for some unit kinds.
  * FUN_921A7: draws at (x, y) the spell_book_picture picture, realm_bar_segment_pictures[11]/[10] if more records lie before or
  *            after cur_spell_book_page, then records spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with FUN_917E0.
@@ -184,7 +184,7 @@ void far FUN_90E8B(int mode, int per)
         count = Spell_Research_Bonus(0, i * 40 + 1);
         research_per_realm[i] = base + (int)((long)base * count / 100L);
     }
-    wizard_records[0].skill = FUN_9801A(0);
+    wizard_records[0].skill = Calculate_Wizard_Skill(0);
     mana_income = wizard_records[0].mana_percent * wizard_records[0].power / 100 - Total_Mana_Upkeep(0);
     extra = FUN_BDED6(0);
     if (mana_income + wizard_records[0].mana > wizard_records[0].skill + extra)
@@ -237,7 +237,7 @@ int far FUN_91158(int p, int arg)
     int net;
 
     i = p;
-    wizard_records[i].skill = FUN_9801A(i);
+    wizard_records[i].skill = Calculate_Wizard_Skill(i);
     net = wizard_records[i].mana_percent * wizard_records[i].power / 100 - Total_Mana_Upkeep(i);
     if (net + wizard_records[i].mana > wizard_records[i].skill)
         d = wizard_records[i].skill;
@@ -245,7 +245,7 @@ int far FUN_91158(int p, int arg)
         d = net + wizard_records[i].mana;
     else
         d = 0;
-    total = FUN_9807C(i, arg, 0);
+    total = Calculate_Spell_Cost(i, arg, 0);
     if (d == 0)
         return 999;
     else
@@ -324,7 +324,7 @@ int far FUN_9122D(int p)
     result = 0;
     if (p > 0x13) {
         for (i = 0; i < g_C926; i++) {
-            if (FUN_9807C(p - 20, abs(spell_list[i]), 1) <= casting_limit &&
+            if (Calculate_Spell_Cost(p - 20, abs(spell_list[i]), 1) <= casting_limit &&
                 (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
                  (unit_types[spell_data[abs(spell_list[i])].f_20.w].movement_flags & 8) != 0 ||
                  (unit_types[spell_data[abs(spell_list[i])].f_20.w].abilities & 0x800)) &&
@@ -384,7 +384,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
                 marks[j] = 0xBB;
             FUN_0C6BD(1, marks);
             unit = rec.spells[i];
-            val = abs(unit) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : FUN_9807C(0, abs(unit), 0);
+            val = abs(unit) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(unit), 0);
             if (casting_limit == 0)
                 bars = 40;
             else
@@ -436,7 +436,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
             w = FUN_0E26A(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
             FUN_0D8F9(0, i * 22, name, color);
-            val = abs(unit) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : FUN_9807C(0, abs(unit), 0);
+            val = abs(unit) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(unit), 0);
             if (val < 0)
                 val = 0;
             if (val == 0 && spell_data[abs(unit)].type == 11)
@@ -469,7 +469,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
     for (i = 0; i < 6; i++) {
         if (rec.num_spells > i) {
             unit = rec.spells[i];
-            val = p < 0x13 ? spell_data[abs(unit)].cost : FUN_9807C(0, abs(unit), 1);
+            val = p < 0x13 ? spell_data[abs(unit)].cost : Calculate_Spell_Cost(0, abs(unit), 1);
             if (val == 0) {
                 bars = 40;
             } else {

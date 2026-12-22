@@ -347,7 +347,7 @@ void far FUN_6D3EE(void)
     if (kind == 6 || kind == 7)
         special = 1;
     moves = battle_units[active_battle_unit].moves;
-    type = FUN_98494(battle_units[active_battle_unit].unit_idx);
+    type = Calculate_Unit_Movement(battle_units[active_battle_unit].unit_idx);
     x = battle_units[active_battle_unit].x;
     y = battle_units[active_battle_unit].y;
     for (i = 0; i < 22; i++) {

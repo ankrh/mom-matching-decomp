@@ -1,19 +1,17 @@
-/*
-   FUN_97B30: adds record unit_count to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in city_list it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a wizard_fortresses entry), then applies the side's wizard_records f_64/f_482[11] and sets f_0C by Calc_Unit_Level; for src < -1 f_0E is level_experience[abs(src) - 1]; on success counts unit_count up and returns 1.
-   FUN_9801A: returns the least n for which 2 + 4 + ... + 2n reaches player p's long at wizard_records offset 0x25E, plus 10 if p's f_6E is positive.
-   FUN_9807C: returns player p's cost for a spell: spell_data f_1A, times 3/2 for realms 0/3 if any player has wizard_records f_482[1] positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
-   FUN_98189: returns player p's percentage bonus for a spell: 10 per wizard_records f_5A count above 7 for the spell's realm (spell_data f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
-   FUN_982E9: returns how many of player p's six 0x1C-byte slots at wizard_records offset 0x76 hold a word other than -1.
-   FUN_9831B: returns how many of player p's 0x22 hero_stats records have a negative f_00 other than -20.
+/* FUN_97B30: adds record unit_count to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in city_list it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a wizard_fortresses entry), then applies the side's wizard_records f_64/f_482[11] and sets f_0C by Calc_Unit_Level; for src < -1 f_0E is level_experience[abs(src) - 1]; on success counts unit_count up and returns 1.
    FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose hero_stats f_00 is not negative, whose wizard_records f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most Wizard_Fame(p) (200 for mode 1), trying 10 times (100 for mode > 0) while unit_count + 1 < 1000; returns the type or -1.
-   FUN_98494: returns unit n's value from its type's unit_types f_09: raised to 6 if its flags (f_18 or'd with its wizard_records slot's three item_list f_2E) have 0x20000, to 4 if f_17 has 8, plus 2 for flag 0x2000, plus the slot items' f_27; for types with unit_types f_14 it is times 3/2 or halved as more or fewer players with wizard_records f_482[4] are its owner than not.
-   FUN_986BD: returns 0 if unit n's type has unit_types f_1E bit 1 or its f_17 has 0x20, else 1.
-   FUN_98706: clears wizard_records[0].f_34[0..7]; for each player sets f_25C, f_356 and the long f_25E to 10000, f_56 and f_54 to FUN_9801A(p), and turns each odd byte of the 6x40 table f_264 into 2; then sets wizard_records[0].f_482[22] to 1 and wizard_records[0].f_262 to 0.
    FUN_987FF: returns type n's rating from its unit_types fields: Defense_Rating(f_12 * f_15, f_07), plus twice Ranged_Attack_Rating(f_03, f_15, f_20) when f_04 / 10 is at most 3, plus Melee_Attack_Rating(f_02, f_03 or 0, f_15, f_20, f_04 or -1), taking f_03/f_04 only when f_04 is at least 100.
    FUN_98918: returns 0 unless 0 <= n <= unit_count; else loads record n into *battle_unit by FUN_8EAB9 and returns its rating: Defense_Rating(f_0D * f_10 - f_39, f_05), plus twice Ranged_Attack_Rating(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus Melee_Attack_Rating(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.
-   FUN_98A30: sets unit_types f_0C for types 0..0x99 to (unit_types f_0A - 1) / 50 + 1, or 0 for the 14 types 0x27, 0x2E, ..., 0x93, then stores a constant in unit_types f_22 for each of types 0..197.
-   FUN_98EAF: for the num_production_reports entries of production_reports, lowers each f_00 above n by 1 and removes each entry whose f_00 equals n by shifting the later entries' f_00 down and lowering num_production_reports (without rechecking the entry moved into its place).
- */
+   Calculate_Wizard_Skill: returns a wizard's casting skill from its skill points (the least n for which 2 + 4 + ... + 2n reaches them), plus 10 for Archmage.
+   Calculate_Spell_Cost: returns a wizard's casting cost for a spell: its cost, half again for Nature and Life spells under any wizard's Evil Omens, five times overland for eligibility 0, 2 and 3, less Spell_Cost_Reduction's percent.
+   Spell_Cost_Reduction: returns a wizard's casting cost reduction for a spell, in percent: 10 per spell book of its realm above 7, 15 for Nature, Sorcery or Chaos Mastery, 50 for Artificer on item creation, 25 for Conjurer on summoning, 25 for Runemaster on Arcane.
+   Count_Wizard_Heroes: returns how many heroes a wizard has.
+   Count_Dead_Heroes: returns how many of a wizard's heroes are dead (hero_stats level negative, but not -20).
+   Calculate_Unit_Movement: returns a unit's movement in half moves: its type's, at least 3 moves with Flight and 2 with Chaos Channels wings, one more with Endurance, plus its hero items' movement; a ship's is half again or halved by Wind Mastery, its owner's or another wizard's.
+   Unit_Not_Fantastic_Or_Undead: returns 1 if a unit is neither fantastic nor undead (one Chaos Channels, Call Chaos or Black Channels may change), else 0.
+   Power_Cheat: the PWR cheat: gives every wizard 10000 mana, gold and skill points and the casting skill they bring, and teaches every learnable spell; clears the human wizard's research choices and casts Detect Magic for them.
+   Set_Unit_Type_Upkeep_And_Sounds: sets the gold upkeep of the hero and normal unit types to cost / 50 rounded up (none for each race's Spearmen), and every unit type's move and attack sounds.
+   Remove_City_Production_Reports: removes a city's production reports and renumbers those of the cities after it, as the city is removed from city_list (without rechecking the report moved into a removed one's place). */
 #include "MOM.H"
 
 int far FUN_97B30(int type, int side, int x, int y, int z, int src)
@@ -88,92 +86,102 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
     return 1;
 }
 
-int far FUN_9801A(int p)
+/* Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill
+   points, plus 10 for Archmage. */
+int far Calculate_Wizard_Skill(int player)
 {
     int step;
-    int n;
-    long sum;
+    int skill;
+    long points;
 
     step = 0;
-    n = 0;
-    sum = 0;
-    while (wizard_records[p].skill_points > sum) {
-        n++;
+    skill = 0;
+    points = 0;
+    while (wizard_records[player].skill_points > points) {
+        skill++;
         step += 2;
-        sum += step;
+        points += step;
     }
-    if (wizard_records[p].archmage > 0) n += 10;
-    return n;
+    if (wizard_records[player].archmage > 0) skill += 10;
+    return skill;
 }
 
-int far FUN_9807C(int p, int spell, int flag)
+/* Returns the wizard's casting cost for spell, in combat (in_combat 1) or overland (0): half again
+   for Nature and Life spells under any wizard's Evil Omens, five times overland for eligibility
+   0, 2 and 3, less Spell_Cost_Reduction's percent. */
+int far Calculate_Spell_Cost(int player, int spell, int in_combat)
 {
     int i;
-    int found;
-    int pct;
+    int evil_omens;
+    int reduction;
     int cost;
 
-    pct = FUN_98189(p, spell);
+    reduction = Spell_Cost_Reduction(player, spell);
     cost = spell_data[spell].cost;
     if (spell_data[spell].realm == 0 || spell_data[spell].realm == 3) {
-        found = 0;
+        evil_omens = 0;
         for (i = 0; i < num_players; i++) {
-            if (wizard_records[i].enchantments[1] > 0) found = 1;
+            if (wizard_records[i].enchantments[1] > 0) evil_omens = 1;
         }
-        if (found == 1) cost = cost * 3 / 2;
+        if (evil_omens == 1) cost = cost * 3 / 2;
     }
     if ((spell_data[spell].eligibility == 0 || spell_data[spell].eligibility == 2 || spell_data[spell].eligibility == 3)
-        && flag == 0)
+        && in_combat == 0)
         cost = cost * 5;
-    cost -= (long)cost * pct / 100;
+    cost -= (long)cost * reduction / 100;
     return cost;
 }
-int far FUN_98189(int p, int spell)
+/* Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and
+   Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost. */
+int far Spell_Cost_Reduction(int player, int spell)
 {
-    int extra;
-    int books;
-    int pct;
+    int extra_books;
+    int spell_books;
+    int percent;
 
-    pct = 0;
+    percent = 0;
     if (spell_data[spell].realm != 5)
-        books = wizard_records[p].spell_books[spell_data[spell].realm];
+        spell_books = wizard_records[player].spell_books[spell_data[spell].realm];
     else
-        books = 0;
-    if (books > 7) {
-        extra = books - 7;
-        pct += extra * 10;
+        spell_books = 0;
+    if (spell_books > 7) {
+        extra_books = spell_books - 7;
+        percent += extra_books * 10;
     }
-    if (spell_data[spell].realm == 0 && wizard_records[p].nature_mastery > 0) pct += 15;
-    if (spell_data[spell].realm == 1 && wizard_records[p].sorcery_mastery > 0) pct += 15;
-    if (spell_data[spell].realm == 2 && wizard_records[p].chaos_mastery > 0) pct += 15;
-    if (wizard_records[p].artificer > 0 && spell_data[spell].type == 11) pct += 50;
-    if (wizard_records[p].conjurer > 0 && spell_data[spell].type == 0) pct += 25;
-    if (spell_data[spell].realm == 5 && wizard_records[p].runemaster > 0) pct += 25;
-    return pct;
+    if (spell_data[spell].realm == 0 && wizard_records[player].nature_mastery > 0) percent += 15;
+    if (spell_data[spell].realm == 1 && wizard_records[player].sorcery_mastery > 0) percent += 15;
+    if (spell_data[spell].realm == 2 && wizard_records[player].chaos_mastery > 0) percent += 15;
+    if (wizard_records[player].artificer > 0 && spell_data[spell].type == 11) percent += 50;
+    if (wizard_records[player].conjurer > 0 && spell_data[spell].type == 0) percent += 25;
+    if (spell_data[spell].realm == 5 && wizard_records[player].runemaster > 0) percent += 25;
+    return percent;
 }
 
-int far FUN_982E9(int p)
+/* Returns how many of its six hero places the wizard has filled. */
+int far Count_Wizard_Heroes(int player)
 {
-    int n;
+    int heroes;
     int i;
 
-    n = 0;
+    heroes = 0;
     for (i = 0; i < 6; i++) {
-        if (wizard_records[p].heroes[i].unit_idx != -1) n++;
+        if (wizard_records[player].heroes[i].unit_idx != -1) heroes++;
     }
-    return n;
+    return heroes;
 }
 
-int far FUN_9831B(int p)
+/* Returns how many of the wizard's 34 heroes are dead: hero_stats level negative, -20 being
+   hired or gone. */
+int far Count_Dead_Heroes(int player)
 {
     int i;
-    int n;
+    int dead;
 
-    n = 0;
+    dead = 0;
     for (i = 0; i < 0x22; i++) {
-        if (hero_stats[p][i].level < 0 && hero_stats[p][i].level != -20) n++;
+        if (hero_stats[player][i].level < 0 && hero_stats[player][i].level != -20) dead++;
     }
-    return n;
+    return dead;
 }
 
 int far FUN_98369(int p, int mode, int kind)
@@ -212,61 +220,70 @@ retry:
     else return i;
 }
 
-int far FUN_98494(int n)
+/* Returns the unit's movement in half moves: its type's, at least 3 moves with Flight (0x20000)
+   and 2 with Chaos Channels wings (mutation 8), a move more with Endurance (0x2000), plus its
+   hero items' movement; a ship's is half again or halved as more wizards' Wind Mastery is its
+   owner's or not. Enchantments and item powers share their bits. */
+int far Calculate_Unit_Movement(int unit)
 {
-    int flagB;
-    int bonus;
-    int balance;
-    int *slot;
-    long flags;
+    int item_endurance;
+    int item_movement;
+    int wind_mastery;
+    int *items;
+    long enchantments;
     int i;
-    int v;
+    int movement;
 
-    bonus = 0;
-    flagB = 0;
-    flags = 0;
-    if (unit_list[n].hero_idx > -1) {
-        slot = wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].items;
+    item_movement = 0;
+    item_endurance = 0;
+    enchantments = 0;
+    if (unit_list[unit].hero_idx > -1) {
+        items = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items;
         for (i = 0; i < 3; i++) {
-            if (slot[i] > -1) {
-                if ((long)(item_list[slot[i]].powers & 0x2000) > 0) flagB = 1;
-                flags = flags | item_list[slot[i]].powers;
-                bonus += item_list[slot[i]].movement;
+            if (items[i] > -1) {
+                if ((long)(item_list[items[i]].powers & 0x2000) > 0) item_endurance = 1;
+                enchantments = enchantments | item_list[items[i]].powers;
+                item_movement += item_list[items[i]].movement;
             }
         }
     }
-    v = unit_types[unit_list[n].unit_type].movement;
-    flags = flags | unit_list[n].enchantments;
-    if (v < 6 && (flags & 0x20000L)) v = 6;
-    if ((unit_list[n].mutations & 8) && v < 4) v = 4;
-    if ((flags & 0x2000) > 0 || flagB == 1) v += 2;
-    v += bonus;
-    if (unit_types[unit_list[n].unit_type].transport_capacity > 0) {
-        balance = 0;
+    movement = unit_types[unit_list[unit].unit_type].movement;
+    enchantments = enchantments | unit_list[unit].enchantments;
+    if (movement < 6 && (enchantments & 0x20000L)) movement = 6;
+    if ((unit_list[unit].mutations & 8) && movement < 4) movement = 4;
+    if ((enchantments & 0x2000) > 0 || item_endurance == 1) movement += 2;
+    movement += item_movement;
+    if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
+        wind_mastery = 0;
         for (i = 0; i < num_players; i++) {
             if (wizard_records[i].enchantments[4] > 0) {
-                if (unit_list[n].owner == i) balance++;
-                else balance--;
+                if (unit_list[unit].owner == i) wind_mastery++;
+                else wind_mastery--;
             }
         }
-        if (balance > 0) v = v * 3 / 2;
-        if (balance < 0) v = v / 2;
+        if (wind_mastery > 0) movement = movement * 3 / 2;
+        if (wind_mastery < 0) movement = movement / 2;
     }
-    return v;
+    return movement;
 }
 
-int far FUN_986BD(int n)
+/* Returns 1 if the unit is neither fantastic (unit type ability 1) nor undead (mutation 0x20),
+   as Chaos Channels and Call Chaos need (Black Channels takes undead too); else 0. */
+int far Unit_Not_Fantastic_Or_Undead(int unit)
 {
     int ok;
 
     ok = 1;
-    if ((unit_types[unit_list[n].unit_type].abilities & 1) || (unit_list[n].mutations & 0x20)) ok = 0;
+    if ((unit_types[unit_list[unit].unit_type].abilities & 1) || (unit_list[unit].mutations & 0x20)) ok = 0;
     return ok;
 }
 
-void far FUN_98706(void)
+/* The PWR cheat of the magic screen: every wizard gets 10000 mana, gold and skill points, the
+   skill they give, and every learnable spell; the human wizard loses its research choices and
+   gets Detect Magic. */
+void far Power_Cheat(void)
 {
-    int k;
+    int realm;
     int j;
     int i;
 
@@ -275,16 +292,16 @@ void far FUN_98706(void)
         wizard_records[i].mana = 10000;
         wizard_records[i].gold = 10000;
         wizard_records[i].skill_points = 10000;
-        wizard_records[i].skill = FUN_9801A(i);
+        wizard_records[i].skill = Calculate_Wizard_Skill(i);
         wizard_records[i].skill_left = wizard_records[i].skill;
-        for (k = 0; k <= 5; k++) {
+        for (realm = 0; realm <= 5; realm++) {
             for (j = 0; j < 40; j++) {
-                if (wizard_records[i].spell_status[k][j] % 2 == 1)
-                    wizard_records[i].spell_status[k][j] = 2;
+                if (wizard_records[i].spell_status[realm][j] % 2 == 1)
+                    wizard_records[i].spell_status[realm][j] = 2;
             }
         }
     }
-    wizard_records[0].enchantments[22] = 1;
+    wizard_records[0].enchantments[22] = 1;     /* Detect Magic */
     wizard_records[0].researching_spell = 0;
 }
 
@@ -322,18 +339,21 @@ int far FUN_98918(int n)
     return v;
 }
 
-void far FUN_98A30(void)
+/* Sets the gold upkeep of the heroes and normal unit types (all before the first fantastic one,
+   0x9A) to cost / 50 rounded up, none for each race's Spearmen, and every unit type's sounds. */
+void far Set_Unit_Type_Upkeep_And_Sounds(void)
 {
-    int i;
+    int unit_type;
 
-    for (i = 0; i < 0x9A; i++) {
-        switch (i) {
+    for (unit_type = 0; unit_type < 0x9A; unit_type++) {
+        switch (unit_type) {
+        /* the Spearmen of each of the 14 races */
         case 0x27: case 0x2E: case 0x39: case 0x42: case 0x4C: case 0x53: case 0x59:
         case 0x5F: case 0x68: case 0x72: case 0x78: case 0x7F: case 0x89: case 0x93:
-            unit_types[i].upkeep = 0;
+            unit_types[unit_type].upkeep = 0;
             break;
         default:
-            unit_types[i].upkeep = (unit_types[i].cost - 1) / 50 + 1;
+            unit_types[unit_type].upkeep = (unit_types[unit_type].cost - 1) / 50 + 1;
         }
     }
     unit_types[0].sounds = 0x66;
@@ -536,15 +556,18 @@ void far FUN_98A30(void)
     unit_types[197].sounds = 0x92;
 }
 
-void far FUN_98EAF(int n)
+/* Removes the production reports of city, which is leaving city_list, and renumbers those of
+   the cities after it. The report moved into a removed one's place is not checked again. */
+void far Remove_City_Production_Reports(int city)
 {
     int i;
     int j;
 
+    /* "x = x - 1" on these signed chars, not "x--": the compiler gives each its own code */
     for (i = 0; i < num_production_reports; i++) {
-        if (production_reports[i].city > n) {
+        if (production_reports[i].city > city) {
             production_reports[i].city = production_reports[i].city - 1;
-        } else if (production_reports[i].city == n) {
+        } else if (production_reports[i].city == city) {
             for (j = i; j < num_production_reports; j++)
                 production_reports[j].city = production_reports[j + 1].city;
             num_production_reports = num_production_reports - 1;

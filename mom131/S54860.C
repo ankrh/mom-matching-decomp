@@ -120,7 +120,7 @@ void far FUN_54860(void)
             redraw = 1;
         }
         if (input == hk_alch) {
-            FUN_98706();
+            Power_Cheat();
             redraw = 1;
         }
         if (input == hk_dest) {
@@ -417,9 +417,9 @@ void far FUN_54EF3(void)
     FUN_0C701(0xe4);
     FUN_0C662(1);
     FUN_0CC63(5, 0xb1, "Casting Skill:");
-    itoa(FUN_9801A(human_player) + FUN_BDED6(human_player), text_buf, 10);
+    itoa(Calculate_Wizard_Skill(human_player) + FUN_BDED6(human_player), text_buf, 10);
     strcat(text_buf, "(");
-    itoa(FUN_9801A(human_player), text_part_buf, 10);
+    itoa(Calculate_Wizard_Skill(human_player), text_part_buf, 10);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, ")");
     FUN_0C9DC(0x5a, 0xb1, text_buf);

@@ -359,7 +359,7 @@ int far FUN_B29D4(int p)
                                 FUN_08C3F("message", 0, message_buffer, 0x18, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
-                            if ((spell_data[id].type == 0xf || id == 0x5d) && !FUN_986BD(v1)) {
+                            if ((spell_data[id].type == 0xf || id == 0x5d) && !Unit_Not_Fantastic_Or_Undead(v1)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
@@ -431,7 +431,7 @@ int far FUN_B29D4(int p)
                                 FUN_08C3F("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
-                            if (id == 0xaf && !FUN_986BD(v1) && (unit_list[v1].mutations & 0x20) == 0) {
+                            if (id == 0xaf && !Unit_Not_Fantastic_Or_Undead(v1) && (unit_list[v1].mutations & 0x20) == 0) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
@@ -683,7 +683,7 @@ int far FUN_B29D4(int p)
                                     wizard_records[v1].casting_cost_left = 0;
                                     wizard_records[v1].casting_cost = 0;
                                 } else
-                                    wizard_records[v1].casting_cost_left = FUN_9807C(v1, 0xd6, 0);
+                                    wizard_records[v1].casting_cost_left = Calculate_Spell_Cost(v1, 0xd6, 0);
                             }
                             break;
                         case 1:

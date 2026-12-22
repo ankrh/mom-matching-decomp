@@ -41,7 +41,7 @@
    * FUN_BDED6: sums half of battle_unit's f_3F, as FUN_8EAB9 fills it, over the player's six hero
    *            slots whose unit_list record stands at the player's wizard_fortresses position (f_00..f_02).
    * FUN_BE001: for each player (or only time_stop_player - 1), adds FUN_BDED6 to wizard_records f_54, sets f_56
-   *            from FUN_9801A, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
+   *            from Calculate_Wizard_Skill, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
    *            carries the f_54 debt into the next turn plus f_56.
    * FUN_BE267: for each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list
    *            offer (player 0), for buying FUN_C173B's units with f_356, and for First_Empty_Hero_Slot's event.
@@ -721,7 +721,7 @@ void far FUN_BE001(void)
             continue;
         }
         wizard_records[i].skill_left += FUN_BDED6(i);
-        wizard_records[i].skill = FUN_9801A(i);
+        wizard_records[i].skill = Calculate_Wizard_Skill(i);
         if (wizard_records[i].casting_spell > 0) {
             if (wizard_records[i].skill_left > wizard_records[i].mana) {
                 amount = wizard_records[i].mana;
@@ -874,7 +874,7 @@ void far FUN_BE267(void)
         if (i > 0) {
             chance += 10;
         }
-        chance = chance / ((FUN_982E9(i) + 1) / 2 + 1);
+        chance = chance / ((Count_Wizard_Heroes(i) + 1) / 2 + 1);
         if (FUN_0FFA8(100) <= chance && unit_count + 1 < 1000) {
             b = First_Empty_Hero_Slot(i);
             a = FUN_98369(i, 0, 0);

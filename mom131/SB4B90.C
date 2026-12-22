@@ -13,8 +13,8 @@
    from FUN_07E1C, fills realm_bar_pictures[0..5] the same way, each passed to FUN_13BBB with realm_bar_segment_pictures[i], then
    calls Reset_Color_Cycle.
    FUN_B525C: draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from additional_power_slider and max_additional_power,
-   and wizard_records[0].f_4E reduced by FUN_98189 only when g_CA28 is over 0x13.
-   FUN_B54BD: caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C and FUN_9807C past unit
+   and wizard_records[0].f_4E reduced by Spell_Cost_Reduction only when g_CA28 is over 0x13.
+   FUN_B54BD: caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C and Calculate_Spell_Cost past unit
    0x13, else by battle_units[unit].f_40), runs the FUN_B525C panel until its button is picked, and
    returns g_CA12.
    FUN_B57C8: allocates active_enchantment_spells/active_enchantment_owners, draws a backdrop sized by num_players, loads g_CA30, selection_highlight,
@@ -155,7 +155,7 @@ void far FUN_B4D64(void)
     FUN_0C9DC(x + 0x90, y + 8, text);
     g_CA12 += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = g_CA12;
-    wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, cur_spell) / 100;
+    wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
     FUN_13BBB(g_CA40, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 0xC7);
     FUN_1530B(x + animation_frame + 8, y + 0x17, work_picture_buf2);
@@ -191,7 +191,7 @@ void far FUN_B4FCD(int spell, int slot)
     g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
     g_CA12 += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = g_CA12;
-    wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, cur_spell) / 100;
+    wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
     while (leave_screen == 0) {
         Mark_Time();
         key = FUN_1FC38();
@@ -261,7 +261,7 @@ void far FUN_B525C(void)
     FUN_0C9DC(x + 0x90, y + 8, text);
     g_CA12 += spell_data[cur_spell].cost;
     if (g_CA28 > 0x13) {
-        wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, cur_spell) / 100;
+        wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
     } else {
         wizard_records[0].casting_cost_left = g_CA12;
     }
@@ -286,7 +286,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     FUN_127E3();
     Save_Back_Page_To_Page_2();
     if (unit > 0x13) {
-        x = FUN_98189(0, cur_spell);
+        x = Spell_Cost_Reduction(0, cur_spell);
         max_additional_power = spell_data[cur_spell].cost << 2;
         if ((int)(wizard_records[0].combat_skill_left * (x + 100L) / 100) < max_additional_power) {
             max_additional_power = wizard_records[0].combat_skill_left * (x + 100L) / 100;
@@ -296,8 +296,8 @@ int far FUN_B54BD(int spell, int slot, int unit)
             max_additional_power--;
         }
         x = Combat_Cost_Multiplier(0);
-        if ((int)(wizard_records[0].mana * 10L / x) - FUN_9807C(0, spell, 1) < max_additional_power) {
-            max_additional_power = (int)(wizard_records[0].mana * 10L / x) - FUN_9807C(0, spell, 1);
+        if ((int)(wizard_records[0].mana * 10L / x) - Calculate_Spell_Cost(0, spell, 1) < max_additional_power) {
+            max_additional_power = (int)(wizard_records[0].mana * 10L / x) - Calculate_Spell_Cost(0, spell, 1);
         }
     } else {
         max_additional_power = battle_units[unit].mana - spell_data[cur_spell].cost;

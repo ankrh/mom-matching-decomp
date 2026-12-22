@@ -207,7 +207,7 @@ void far FUN_8B5BD(void)
     FUN_0C54E(3, 0xF, 4, 4);
     FUN_0C62F(0x11);
     x = FUN_0CC63(0xC6, 0xB9, "Cost: ");
-    percent = FUN_98189(0, 0xCF);
+    percent = Spell_Cost_Reduction(0, 0xCF);
     total = new_item_cost;
     total -= (long)total * percent / 100;
     x = FUN_0C96B(x - 1, 0xB9, total);
@@ -652,7 +652,7 @@ again:
             screen_transition = 0;
         }
     }
-    percent = FUN_98189(0, 0xCF);
+    percent = Spell_Cost_Reduction(0, 0xCF);
     new_item_cost -= (long)new_item_cost * percent / 100;
     if (num_chosen_item_powers == 0) {
         FUN_08C3F("message", 0, text, 1, 1, 0x96);

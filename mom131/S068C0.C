@@ -350,7 +350,7 @@ void far FUN_06EA7(void)
     screen_transition = 0;
     FUN_C2D99();
     FUN_38820();
-    FUN_98A30();
+    Set_Unit_Type_Upkeep_And_Sounds();
     FUN_BFDD7();
     FUN_C1A08();
     FUN_95A5C();

@@ -830,7 +830,7 @@ int far FUN_B8101(int a)
                     wizard_records[target].casting_cost_left = 0;
                     wizard_records[target].casting_cost = 0;
                 } else {
-                    wizard_records[target].casting_cost_left = FUN_9807C(target, 0xd6, 0);
+                    wizard_records[target].casting_cost_left = Calculate_Spell_Cost(target, 0xd6, 0);
                 }
             }
             break;

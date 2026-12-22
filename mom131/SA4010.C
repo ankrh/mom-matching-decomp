@@ -1,5 +1,5 @@
 /*
-   FUN_A4010: takes 1-10% of player p's FUN_9801A value as r (at least 1), stores the sum of
+   FUN_A4010: takes 1-10% of player p's Calculate_Wizard_Skill value as r (at least 1), stores the sum of
    the first (value - r, less 10 if f_6E > 0) even numbers plus 1 in f_25E, and returns r.
    FUN_A40CE: stores unit's unit_list f_00..f_02 in found_items_x/found_items_y/found_items_plane (found_items_at_square = 1), runs
    FUN_A41C0 with e on every unit of unit_list at that same spot, then calls FUN_7DAF0 on the list.
@@ -48,7 +48,7 @@ int far FUN_A4010(int p)
     int x;
     int r;
 
-    x = FUN_9801A(p);
+    x = Calculate_Wizard_Skill(p);
     r = FUN_0FFA8(10);
     r = (long)x * r / 100;
     if (r == 0) r = 1;

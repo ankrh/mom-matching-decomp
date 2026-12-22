@@ -1,6 +1,6 @@
 /*
  * FUN_B9B60: picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with FUN_BC1C9 and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).
- * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus FUN_98189 / 2 and FUN_0FFA8(20).
+ * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus Spell_Cost_Reduction / 2 and FUN_0FFA8(20).
  * FUN_BB9DF: sums Melee_Attack_Rating and Defense_Rating over fields of the battle_units record of a unit, plus Ranged_Attack_Rating when FUN_9BB03 holds for it.
  * FUN_BBB4E: for both wizards (combat_attacker, combat_defender) sets attacker_spell_realms / defender_spell_realms bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills attacker_realm_strength / defender_realm_strength with FUN_BBCCC.
  * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active battle_units units, by figure strength and by ability/enchantment flags.
@@ -909,7 +909,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         }
         break;
     }
-    score += FUN_98189(player, spell) / 2;
+    score += Spell_Cost_Reduction(player, spell) / 2;
     score += FUN_0FFA8(20);
     return score;
 }
@@ -1065,7 +1065,7 @@ void far FUN_BC1C9(int unit, int *list, int percent)
             for (col = 0; col < 40; col++) {
                 slot = row * 40 + col + 1;
                 if (wizard_records[player].spell_status[row][col] == 2 && spell_data[slot].eligibility != 1) {
-                    cost = unit > 19 ? FUN_9807C(player, slot, 1) : spell_data[slot].cost;
+                    cost = unit > 19 ? Calculate_Spell_Cost(player, slot, 1) : spell_data[slot].cost;
                     if (cost <= limit) {
                         list[g_C926] = slot;
                         g_C926++;

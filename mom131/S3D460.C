@@ -6,7 +6,7 @@
  * Add_City: adds a blank city at the end of city_list; returns 1, or 0 if there are already 99.
  * FUN_3E4F9: moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
  * FUN_3E6F2: if c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when Destroy_Building(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls Check_Producing_Buildings(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.
- * FUN_3E82A: removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through Far_Delete_Record and FUN_98EAF, decrements city_count and refreshes via FUN_C2D99/FUN_C56FA.
+ * FUN_3E82A: removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through Far_Delete_Record and Remove_City_Production_Reports, decrements city_count and refreshes via FUN_C2D99/FUN_C56FA.
  * FUN_3E8CB: draws n names city_spell_names[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owners[i] (all 6 for owner 10).
  * Remove_City_Spell: ends a city spell on a city.
  * Get_Nth_City_Building: returns the city's n-th building (from 0) that stands or was sold or destroyed this turn, or 0.
@@ -496,7 +496,7 @@ void far FUN_3E82A(int a)
     while (i < city_count && done == 0) {
         if (i == a) {
             Far_Delete_Record(i, city_list, 0x72, city_count);
-            FUN_98EAF(a);
+            Remove_City_Production_Reports(a);
             city_count--;
             done = 1;
             FUN_C2D99();

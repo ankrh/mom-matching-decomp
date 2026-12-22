@@ -135,7 +135,7 @@ void far FUN_46509(void)
                 unit_list[i].finished = 1;
             if (unit_list[i].order == 5 || unit_list[i].order == 4)
                 unit_list[i].order = 0;
-            unit_list[i].movement = FUN_98494(i);
+            unit_list[i].movement = Calculate_Unit_Movement(i);
             unit_list[i].moves = unit_list[i].movement;
             if (unit_list[i].mutations & 0xC0) {
                 unit_list[i].moves = 0;
@@ -155,7 +155,7 @@ void far FUN_4663C(void)
             unit_list[i].finished = 1;
         if (unit_list[i].order == 5 || unit_list[i].order == 4)
             unit_list[i].order = 0;
-        unit_list[i].movement = FUN_98494(i);
+        unit_list[i].movement = Calculate_Unit_Movement(i);
         unit_list[i].moves = unit_list[i].movement;
         if (unit_list[i].mutations & 0xC0) {
             unit_list[i].moves = 0;

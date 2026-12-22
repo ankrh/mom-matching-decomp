@@ -5,7 +5,7 @@
  * FUN_B0748: runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets
  *            the player page through with the arrows, confirms replacing the spell in progress,
  *            checks the choice with FUN_B1427 and on a cast calls FUN_B0F84 for player 0.
- * FUN_B0F84: sets up spell `spell` for player `player` in wizard_records (f_4E from FUN_9807C or the
+ * FUN_B0F84: sets up spell `spell` for player `player` in wizard_records (f_4E from Calculate_Spell_Cost or the
  *            0xCF/0xD3 special cases, f_50, f_52); for player 0, when f_4E fits within the
  *            smaller of f_54 and f_25C, takes it from both and returns 1, otherwise 0.
  * FUN_B1427: checks a spell against its preconditions; when one fails, loads message 12-17
@@ -258,7 +258,7 @@ int far FUN_B0F84(int player, int spell, int arg)
     cost = wizard_records[player].skill_left > wizard_records[player].mana ? wizard_records[player].mana
                                                       : wizard_records[player].skill_left;
     if (spell_data[spell].type >= 0x11 && player == 0) {
-        wizard_records[player].casting_cost_left = FUN_9807C(0, spell, 0);
+        wizard_records[player].casting_cost_left = Calculate_Spell_Cost(0, spell, 0);
         FUN_B4FCD(spell, arg);
     } else if (spell_data[spell].type == 0x0B) {
         if (spell == 0xCF) {
@@ -299,7 +299,7 @@ int far FUN_B0F84(int player, int spell, int arg)
             FUN_A34FB(player, 0xD5, 1);
         }
         wizard_records[player].casting_cost = spell_data[spell].cost;
-        wizard_records[player].casting_cost_left = FUN_9807C(player, spell, 0);
+        wizard_records[player].casting_cost_left = Calculate_Spell_Cost(player, spell, 0);
         if (player != 0 && spell_data[spell].type >= 0x11) {
             wizard_records[player].casting_cost_left *= 3;
             wizard_records[player].casting_cost *= 3;

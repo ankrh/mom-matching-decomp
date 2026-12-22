@@ -364,7 +364,7 @@ void far FUN_8EDFD(struct Battle_Unit far *p)
     if (((p->abilities & 1) || p->race > 0x0D) && p->weapon_quality == 0) p->weapon_quality = 1;
     if (p->abilities & 0x800) p->movement_flags = p->movement_flags | 4;
     Apply_Unit_Enchantments(p, flags, flags2);
-    p->moves = FUN_98494(n);
+    p->moves = Calculate_Unit_Movement(n);
     flags = unit_list[n].enchantments | p->item_enchantments;
     if (p->moves < 3 && (flags & 0x20000L)) p->moves = 6;
     p->hit_points = Unit_Hit_Points(n);

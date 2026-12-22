@@ -176,7 +176,7 @@ int far FUN_CB353(int p)
     int c;
     int r;
 
-    a = FUN_9801A(p);
+    a = Calculate_Wizard_Skill(p);
     c = wizard_records[p].mana;
     wizard_records[p].power_distribution_timer--;
     if (wizard_records[p].power_distribution_timer > 0)
@@ -204,7 +204,7 @@ int far FUN_CB353(int p)
                 r = 1;
             if (wizard_records[p].objective == 3 && FUN_0FFA8(3) == 1)
                 r = 0;
-            if (FUN_9801A(p) > 100 && FUN_0FFA8(3) == 1)
+            if (Calculate_Wizard_Skill(p) > 100 && FUN_0FFA8(3) == 1)
                 r = 2;
             if (wizard_records[p].alchemy != 0 && FUN_0FFA8(3) == 1)
                 r = 0;

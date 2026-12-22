@@ -298,7 +298,7 @@ int far FUN_93B00(int spell, int mode)
         spell_animation = FUN_08283("SPECFX", 0x31, screen_space);
         Far_String_Copy(text, 0, spell_descriptions[side * 4 + j - 1]);
         FUN_13176(0x81, 0x25, work_picture_buf1);
-        cost = FUN_9807C(0, cur_spell, 0);
+        cost = Calculate_Spell_Cost(0, cur_spell, 0);
         for (k = 0; k < 16; k++)
             colors[k] = 0xC6;
         FUN_0C6BD(7, colors);
@@ -594,7 +594,7 @@ void far FUN_94AA1(int n, int color, int mode)
                 FUN_0C6BD(0, colors);
         }
         if (n < research_spell_book_page) {
-            cost = FUN_9807C(0, abs(spell_book_pages[n].spells[i]), 0);
+            cost = Calculate_Spell_Cost(0, abs(spell_book_pages[n].spells[i]), 0);
             if (casting_limit == 0)
                 turns = 999;
             else

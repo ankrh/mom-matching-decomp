@@ -109,12 +109,12 @@ int far FUN_831CB(int unit)
                 v4 = wizard_records[0].casting_spell;
                 wizard_records[0].casting_spell = spell;
                 if (unit > 19)
-                    wizard_records[0].casting_cost_left = FUN_9807C(0, spell, 1);
+                    wizard_records[0].casting_cost_left = Calculate_Spell_Cost(0, spell, 1);
                 else
                     wizard_records[0].casting_cost_left = spell_data[spell].cost;
                 amt = FUN_B54BD(spell, v8, unit);
                 if (unit > 19)
-                    v6 = amt - (int)(amt * (long)FUN_98189(pl, spell) / 100);
+                    v6 = amt - (int)(amt * (long)Spell_Cost_Reduction(pl, spell) / 100);
                 else
                     v6 = amt;
                 wizard_records[0].casting_cost_left = v2;
@@ -146,13 +146,13 @@ int far FUN_831CB(int unit)
                     v12 = amt;
                 amt = v14 + v12;
                 if (unit > 19)
-                    v6 = amt - (int)(amt * (long)FUN_98189(pl, spell) / 100);
+                    v6 = amt - (int)(amt * (long)Spell_Cost_Reduction(pl, spell) / 100);
                 else
                     v6 = amt;
             }
         } else {
             if (unit > 19)
-                amt = FUN_9807C(pl, spell, 1);
+                amt = Calculate_Spell_Cost(pl, spell, 1);
             else
                 amt = spell_data[spell].cost;
             v6 = amt;
@@ -395,7 +395,7 @@ int far FUN_83F12(int unit, int *slot)
                 if (unit < 19)
                     cost = spell_data[abs(result)].cost;
                 else
-                    cost = FUN_9807C(0, abs(result), 1);
+                    cost = Calculate_Spell_Cost(0, abs(result), 1);
                 if (spell_data[abs(result)].type == 0 && combat_terrain == 6 &&
                     (unit_types[spell_data[abs(result)].f_20.w].movement_flags & 8) == 0 &&
                     (unit_types[spell_data[abs(result)].f_20.w].abilities & 0x800) == 0)

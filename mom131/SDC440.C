@@ -3,7 +3,7 @@
    FUN_DCD26: lists player p's unit types (FUN_DDCC8), picks a unit type by the choice FUN_DCE25
    returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 .. FUN_DFD3D), drops it to 0 if its spell_data f_1A/50
    exceeds f_25C/10 plus Wizard_Net_Income's third value, and passes it to FUN_B0F84(p, type, unset local).
-   FUN_DCE25: weighs 11 choices for player p (index 1 by FUN_982E9, enemy nodes and FUN_E3CA0; 4 and
+   FUN_DCE25: weighs 11 choices for player p (index 1 by Count_Wizard_Heroes, enemy nodes and FUN_E3CA0; 4 and
    5 by own/other players' cities, nodes, units and f_482[0..21] flags; 7 by wizard_records[p].f_4BA, the
    wizard FUN_06F96 picks from wizard_records f_152/f_1A0/f_158; 2, 3, 8, 9, 6, 10 by ai_known_spell_groups kinds and spells
    p has) and returns the index FUN_06F96 picks, choice 0 weighted 1.
@@ -324,7 +324,7 @@ int far FUN_DCE25(int p)
             && city_list[i].plane == wizard_records[p].summoning_circle_plane)
             found = i;
     w[1] = 100;
-    w[1] += (6 - FUN_982E9(p)) * 10;
+    w[1] += (6 - Count_Wizard_Heroes(p)) * 10;
     if (wizard_records[p].ai_mode == 3)
         w[1] += 30;
     flag = 0;
@@ -688,7 +688,7 @@ int far FUN_DDDD5(int p)
     ai_spell_weights[32] *= ai_spell_weights[32];
     ai_spell_weights[33] *= ai_spell_weights[33];
     ai_spell_weights[34] *= ai_spell_weights[34];
-    if (has[0x85] == 2 && FUN_982E9(p) < 6 && FUN_9831B(p) > 0)
+    if (has[0x85] == 2 && Count_Wizard_Heroes(p) < 6 && Count_Dead_Heroes(p) > 0)
         ai_spell_weights[35] = 100;
     ai_spell_weights[36] = 0;
     ai_spell_weights[37] = 0;
@@ -719,7 +719,7 @@ int far FUN_DDDD5(int p)
     for (i = 0; i < unit_count; i++)
         if (unit_list[i].owner == p && unit_list[i].unit_type == 0x27)
             found = 1;
-    if (FUN_982E9(p) < 6) {
+    if (Count_Wizard_Heroes(p) < 6) {
         if (has[0x8E] == 2 && found == 1)
             ai_spell_weights[40] = 500;
         else if (has[0xD4] == 2)

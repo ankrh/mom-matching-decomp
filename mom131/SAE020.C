@@ -1038,7 +1038,7 @@ void far FUN_B02BC(int player, int *actions)
             }
             break;
         case 2:
-            if (FUN_986BD(battle_units[i].unit_idx)) {
+            if (Unit_Not_Fantastic_Or_Undead(battle_units[i].unit_idx)) {
                 FUN_A4DEF(battle_units[i].unit_idx);
             }
             break;
