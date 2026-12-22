@@ -1333,7 +1333,7 @@
   "FUN_81DBE": {"WIZARDS.EXE": "0x81DBE"},
   "Pick_Holy_Word_Target": {"WIZARDS.EXE": "0x82FA1"},
   "FUN_83180": {"WIZARDS.EXE": "0x83180"},
-  "FUN_831AD": {"WIZARDS.EXE": "0x831AD"},
+  "Draw_Combat_Spell_Book_Screen": {"WIZARDS.EXE": "0x831AD"},
   "FUN_831CB": {"WIZARDS.EXE": "0x831CB"},
   "FUN_83F12": {"WIZARDS.EXE": "0x83F12"},
   "FUN_846C8": {"WIZARDS.EXE": "0x846C8"},

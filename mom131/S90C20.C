@@ -757,7 +757,7 @@ void far FUN_92548(int dir, int mode, int p)
     if (mode == 0)
         Set_Redraw_Routine(FUN_B072F, 2);
     else
-        Set_Redraw_Routine(FUN_831AD, 2);
+        Set_Redraw_Routine(Draw_Combat_Spell_Book_Screen, 2);
 }
 
 /* Adds spell book pages holding the count spells of spell_list in group, a section (spell_book_ordering 1)

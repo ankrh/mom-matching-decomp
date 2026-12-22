@@ -1,5 +1,5 @@
 /* FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2.
-   FUN_831AD(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster).
+   Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
    FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a
@@ -28,7 +28,9 @@ void far FUN_83180(void)
     Save_Back_Page_To_Page_2();
 }
 
-void far FUN_831AD(void)
+/* Redraws the combat spell book screen: the battlefield FUN_83180 saved in page 2, under the open
+   spell book of combat_caster; the spell book's redraw routine. */
+void far Draw_Combat_Spell_Book_Screen(void)
 {
     Restore_Back_Page_From_Page_2();
     Draw_Combat_Spell_Book(16, 10, combat_caster);
@@ -314,7 +316,7 @@ int far FUN_83F12(int unit, int *slot)
     }
     spell_book_mode = 1;
     cur_spell_book_page = combat_spell_book_page;
-    Set_Redraw_Routine(FUN_831AD, 2);
+    Set_Redraw_Routine(Draw_Combat_Spell_Book_Screen, 2);
     Load_LBX_Records_To_Buffer("hlpentry", 0, (char *)help_regions, 0, 15, 10);
     Set_Help_Regions(help_regions, 15);
     Set_Text_Shadow_Color(0);
@@ -420,7 +422,7 @@ int far FUN_83F12(int unit, int *slot)
             next = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
             prev = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
             Set_Draw_To_Back_Page();
-            FUN_831AD();
+            Draw_Combat_Spell_Book_Screen();
             Show_Back_Page();
         }
     }
