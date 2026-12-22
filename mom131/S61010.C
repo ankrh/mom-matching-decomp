@@ -22,8 +22,8 @@ int far FUN_61010(void)
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     FUN_B16B3();
     Copy_Shown_Page_To_Back_Page();
-    event_message_text = FUN_07AD2(500);
-    event_message_record = FUN_07B09(500);
+    event_message_text = Near_Allocate_First(500);
+    event_message_record = Near_Allocate_Next(500);
     FUN_6118C();
     Clear_Controls();
     Set_Input_Delay(1);

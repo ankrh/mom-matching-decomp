@@ -147,8 +147,8 @@ void far FUN_90E8B(int mode, int per)
     int extra;
 
     n = per;
-    spell_list = Segment_To_Far_Pointer(FUN_07D1E(screen_space, 0xD));
-    research_per_realm = FUN_07AD2(0xC);
+    spell_list = Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0xD));
+    research_per_realm = Near_Allocate_First(0xC);
     num_city_spell_or_death = 0;
     num_special_or_chaos = 0;
     num_summoning_or_arcane = 0;
@@ -180,7 +180,7 @@ void far FUN_90E8B(int mode, int per)
     count += (num_enchantment_or_life + n - 1) / n;
     count += (num_unit_spell_or_nature + n - 1) / n;
     count += (num_combat_spell_or_sorcery + n - 1) / n;
-    spell_book_pages = FUN_07B09((count + 3) * 30);
+    spell_book_pages = Near_Allocate_Next((count + 3) * 30);
     for (i = 0; i < count + 3; i++) {
         spell_book_pages[i].num_spells = 0;
         strcpy(spell_book_pages[i].title, "");
@@ -250,7 +250,7 @@ int far FUN_9122D(int p)
 
     Near_Allocate_Mark();
     Mark_Space(screen_space);
-    spell_list = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 0xD));
+    spell_list = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0xD));
     num_city_spell_or_death = 0;
     num_special_or_chaos = 0;
     num_summoning_or_arcane = 0;
@@ -559,9 +559,9 @@ void far FUN_921A7(int px, int y)
 
     x = px;
     Mark_Space(screen_space);
-    color = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x41A);
+    color = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x41A);
     for (i = 0; i < 6; i++) {
-        realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
+        realm_bar_pictures[i] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 4);
         Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     Cycle_Palette_Color(0xC6, 0x29, 0x21, 0x1D, 0x30, 0x2B, 0x2B, 3);
@@ -647,10 +647,10 @@ void far FUN_92548(int dir, int mode, int p)
     if (mode == 0)
         FUN_4A5D0();
     Mark_Space(screen_space);
-    color = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x410);
-    color2 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x578);
+    color = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x410);
+    color2 = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x578);
     for (k = 0; k < 6; k++) {
-        realm_bar_pictures[k] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
+        realm_bar_pictures[k] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 4);
         Draw_Picture_To_Bitmap(realm_bar_segment_pictures[k], realm_bar_pictures[k]);
     }
     Cycle_Palette_Color(0xC6, 0x27, 0x1F, 0x19, 0x32, 0x2E, 0x2F, 3);

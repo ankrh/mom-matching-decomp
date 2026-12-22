@@ -157,8 +157,8 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     int u;
 
     Near_Allocate_Mark();
-    enchantment_spells = FUN_07B09(0x40);
-    combat_spell_spells = FUN_07B09(0x1E);
+    enchantment_spells = Near_Allocate_Next(0x40);
+    combat_spell_spells = Near_Allocate_Next(0x1E);
     enchantment_spells[0] = 0x63;
     combat_spell_spells[0] = 0x35;
     enchantment_spells[1] = 0x2C;

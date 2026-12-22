@@ -51,7 +51,7 @@ void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
     int result;
     register int i = unit;
     FUN_3A64E();
-    result = FUN_07D1E(screen_space, 1);
+    result = Allocate_First_Space_Block(screen_space, 1);
     Mark_Space(screen_space);
     FUN_6A2A4();
     unit_view_no_zoom = 0;
@@ -464,7 +464,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         px = unit_view_x + 6;
         py = unit_view_y + 4;
         Mark_Space(screen_space);
-        pic = FUN_07E1C(screen_space, 500);
+        pic = Allocate_Next_Space_Block(screen_space, 500);
         Undo_Space_To_Mark(screen_space);
         FUN_3CCCF(cur_city, u2, &t, &off, &pw, &ph, pic);
         px = px + ((0x2c - pw) / 2 - t);

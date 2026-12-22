@@ -30,12 +30,12 @@ void far FUN_6FA80(void)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_6FD69, 1);
     saved_plane = map_plane;
-    minimap_picture = FUN_07D1E(screen_space, 0x99);
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
-    surveyor_site_name = FUN_07B09(100);
-    surveyor_guard1_text = FUN_07B09(50);
-    surveyor_guard2_name = FUN_07B09(50);
+    minimap_picture = Allocate_First_Space_Block(screen_space, 0x99);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
+    surveyor_site_name = Near_Allocate_Next(100);
+    surveyor_guard1_text = Near_Allocate_Next(50);
+    surveyor_guard2_name = Near_Allocate_Next(50);
     Set_Unit_Draw_Priorities();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Reset_Map_Draw();

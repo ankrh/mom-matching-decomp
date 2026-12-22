@@ -204,14 +204,14 @@ void far main(void)
     FUN_I08E5D();
     FUN_I06559();
     spelldat_records = (struct Spelldat_Record far *)Segment_To_Far_Pointer(FUN_082A0("SPELLDAT.LBX", 0, 0, 0xd4, 0x24));
-    screen_space = FUN_07B8F(0x1068);
-    work_picture_buf = FUN_07B8F(100);
+    screen_space = Allocate_Far_Space(0x1068);
+    work_picture_buf = Allocate_Far_Space(100);
     FUN_0F19E(0, -1);
     Build_Remap_Tables();
     for (j = 0; j < 0x74; j++)
         itemmake_item_pictures[j] = ((int (far *)(char *, int))FUN_0824A)("ITEMS.LBX", j);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    item_data = (struct Item_Data far *)Segment_To_Far_Pointer(FUN_07B8F(0x36d));
+    item_data = (struct Item_Data far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x36d));
     FUN_I06594();
     handle = DOS_Open_File("ITEMDATA.LBX", item_picture_ranges + 0x72);
     DOS_Seek_File(handle, 0x224L, 0);
@@ -242,12 +242,12 @@ void far FUN_I06594(void)
 {
     int temp;
     register int i;
-    item_power_records = FUN_07AD2(0x7da);
-    listed_powers = FUN_07B09(0x88);
-    listed_power_selected = FUN_07B09(0x88);
-    type_pictures = FUN_07B09(0x14);
-    selected_type_pictures = FUN_07B09(0x14);
-    embeddable_spells = FUN_07B09(0x82);
+    item_power_records = Near_Allocate_First(0x7da);
+    listed_powers = Near_Allocate_Next(0x88);
+    listed_power_selected = Near_Allocate_Next(0x88);
+    type_pictures = Near_Allocate_Next(0x14);
+    selected_type_pictures = Near_Allocate_Next(0x14);
+    embeddable_spells = Near_Allocate_Next(0x82);
     Load_LBX_Records_To_Buffer("ITEMPOW.LBX", 0, (char *)item_power_records, 0, 0x43, 0x1e);
     temp = FUN_08266("SPELLSCR.LBX", 13, screen_space);
     Set_Draw_To_Back_Page();
@@ -267,7 +267,7 @@ void far FUN_I06594(void)
         charges_button_pictures[i] = FUN_08283("SPELLSCR.LBX", i + 38, screen_space);
     up_arrow_picture = FUN_08283("SPELLSCR.LBX", 43, screen_space);
     down_arrow_picture = FUN_08283("SPELLSCR.LBX", 44, screen_space);
-    item_picture_buf = FUN_07E1C(screen_space, 30);
+    item_picture_buf = Allocate_Next_Space_Block(screen_space, 30);
     spell_embedded = 0;
 }
 

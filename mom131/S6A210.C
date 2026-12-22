@@ -25,9 +25,9 @@ void far Load_Battle_Unit_From_Unit_Type(int unit_type, struct Battle_Unit far *
  */
 void far FUN_6A2A4(void)
 {
-    text_buf = FUN_07AD2(100);
-    unit_abilities = FUN_07B09(0x5F0);
-    unit_item_picture_buf = FUN_07E1C(screen_space, 30);
+    text_buf = Near_Allocate_First(100);
+    unit_abilities = Near_Allocate_Next(0x5F0);
+    unit_item_picture_buf = Allocate_Next_Space_Block(screen_space, 30);
 }
 
 /* Loads a figure from its numbered FIGURES LBX file into unit_figure_picture. */

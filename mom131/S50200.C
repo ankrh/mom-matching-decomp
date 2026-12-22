@@ -420,9 +420,9 @@ int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)
 
 void far FUN_50CC9(void)
 {
-    minimap_picture = FUN_07D1E(screen_space, 0x12f);
-    spell_target_mouse_regions = FUN_07AD2(0x618);
-    spell_target_prompt = FUN_07B09(100);
+    minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
+    spell_target_mouse_regions = Near_Allocate_First(0x618);
+    spell_target_prompt = Near_Allocate_Next(100);
 }
 
 /* Writes the casting prompt "Select a <kind> as the target for a <spell_name> spell." into

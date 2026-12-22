@@ -307,9 +307,9 @@ int far FUN_83F12(int unit, int *slot)
     Load_Picture_Base_Palette(spell_book_picture);
     Reset_Color_Cycle();
     Mark_Space(screen_space);
-    work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
+    work_picture_buf1 = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
-        realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
+        realm_bar_pictures[i] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 4);
         Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     spell_book_mode = 1;
@@ -355,9 +355,9 @@ int far FUN_83F12(int unit, int *slot)
             FUN_92548(1, 1, unit);
             cur_spell_book_page += 2;
             Mark_Space(screen_space);
-            work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
+            work_picture_buf1 = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x442);
             for (i = 0; i < 6; i++) {
-                realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
+                realm_bar_pictures[i] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 4);
                 Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
             }
         }
@@ -367,9 +367,9 @@ int far FUN_83F12(int unit, int *slot)
             FUN_92548(0, 1, unit);
             cur_spell_book_page -= 2;
             Mark_Space(screen_space);
-            work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
+            work_picture_buf1 = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x442);
             for (i = 0; i < 6; i++) {
-                realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
+                realm_bar_pictures[i] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 4);
                 Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
             }
         }

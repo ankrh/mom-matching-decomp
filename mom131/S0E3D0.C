@@ -492,20 +492,20 @@ void far Draw_Wrapped_Text_To_Bitmap(int x, int y, int width, char *text, int al
 /*
  * Sets line_tables_allocated and allocates the four line tables
  * text_line_lefts/text_line_rights/text_line_tops/text_line_starts, each Segment_To_Far_Pointer of
- * a block of 8 from FUN_07B8F.
+ * a block of 8 from Allocate_Far_Space.
  */
 void far FUN_0F129(void)
 {
     register int seg;
 
     line_tables_allocated = 1;
-    seg = FUN_07B8F(8);
+    seg = Allocate_Far_Space(8);
     text_line_lefts = Segment_To_Far_Pointer(seg);
-    seg = FUN_07B8F(8);
+    seg = Allocate_Far_Space(8);
     text_line_rights = Segment_To_Far_Pointer(seg);
-    seg = FUN_07B8F(8);
+    seg = Allocate_Far_Space(8);
     text_line_tops = Segment_To_Far_Pointer(seg);
-    seg = FUN_07B8F(8);
+    seg = Allocate_Far_Space(8);
     text_line_starts = Segment_To_Far_Pointer(seg);
 }
 

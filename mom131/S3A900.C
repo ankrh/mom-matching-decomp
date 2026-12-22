@@ -741,7 +741,7 @@ void far FUN_3BE07(void)
         x = 0xD7;
         y = 0x93;
         Mark_Space(screen_space);
-        image = FUN_07E1C(screen_space, 500);
+        image = Allocate_Next_Space_Block(screen_space, 500);
         Undo_Space_To_Mark(screen_space);
         FUN_3CCCF(cur_city, type, &x1, &y1, &x2, &y2, image);
         x = x + ((0x2C - x2) / 2 - x1);
@@ -876,9 +876,9 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     FUN_B16B3();
     Copy_Shown_Page_To_Back_Page();
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
-    image = FUN_07D1E(screen_space, 500);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
+    image = Allocate_First_Space_Block(screen_space, 500);
     strcpy(text_buf, "The ");
     strcat(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
@@ -998,16 +998,16 @@ int far FUN_3CB90(void)
 void far FUN_3CBF2(void)
 {
     int count;
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
-    producing_name = FUN_07B09(40);
-    buildings_sellable = FUN_07B09(72);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
+    producing_name = Near_Allocate_Next(40);
+    buildings_sellable = Near_Allocate_Next(72);
     count = 72;
-    city_view_area_controls = FUN_07B09(count * 2);
-    city_spell_controls = FUN_07B09(52);
-    city_spell_list = FUN_07B09(52);
-    city_spell_owners = FUN_07B09(52);
-    townsfolk_controls = FUN_07B09(40);
+    city_view_area_controls = Near_Allocate_Next(count * 2);
+    city_spell_controls = Near_Allocate_Next(52);
+    city_spell_list = Near_Allocate_Next(52);
+    city_spell_owners = Near_Allocate_Next(52);
+    townsfolk_controls = Near_Allocate_Next(40);
 }
 
 /* Loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100. */
@@ -1015,7 +1015,7 @@ void far FUN_3CC78(void)
 {
     int value;
 
-    minimap_picture = FUN_07D1E(screen_space, 0x12f);
+    minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
     if (city_list[cur_city].producing >= 100) {
         value = city_list[cur_city].producing - 100;
         FUN_6A2D5(value, 1);

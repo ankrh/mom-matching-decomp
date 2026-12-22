@@ -35,8 +35,8 @@ void far FUN_7CDC0(void)
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
     score_year_picture = FUN_08266("HALOFAM", 0x1D, screen_space);
     score_spell_picture = FUN_08283("HALOFAM", 0x1E, screen_space);
     score_fame_picture = FUN_08283("HALOFAM", 0x1F, screen_space);

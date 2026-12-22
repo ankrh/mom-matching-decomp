@@ -20,7 +20,7 @@ int far FUN_A2C70(int p1)
     g_C926 = 0;
     count = 0;
     flag = 0;
-    list = FUN_07AD2(200);
+    list = Near_Allocate_First(200);
     List_Research_Candidates(p1, list);
     if (wizard_records[p1].spell_status[5][12] == 2) {
         flag = 1;

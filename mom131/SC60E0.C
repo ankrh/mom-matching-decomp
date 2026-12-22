@@ -54,9 +54,9 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     if (extra > 0x22 && extra < 0x64) extra = 0;
     seed = Get_Random_Seed();
     Mark_Space(screen_space);
-    city_view_buf = FUN_07E1C(screen_space, 0x4E2);
-    city_view_areas = (struct City_View_Area far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 0xB0));
-    city_view_grid = (int (far *)[23])Segment_To_Far_Pointer(FUN_07E1C(screen_space, 0x2C));
+    city_view_buf = Allocate_Next_Space_Block(screen_space, 0x4E2);
+    city_view_areas = (struct City_View_Area far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0xB0));
+    city_view_grid = (int (far *)[23])Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0x2C));
     wx = city_list[player].x;
     wy = city_list[player].y;
     plane = city_list[player].plane;

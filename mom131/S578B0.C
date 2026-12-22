@@ -92,7 +92,7 @@ void far FUN_578B0(void)
                     x = hero_items_x + i % 2 * 136 + j * 29 + 54;
                     y = hero_items_y + i / 2 * 47 + 28;
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                    pic = FUN_07D1E(screen_space, 1);
+                    pic = Allocate_First_Space_Block(screen_space, 1);
                     FUN_616D0(wizard_records[0].heroes[i].items[j], x + 8, y + 8);
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                     Set_Redraw_Routine(FUN_57E27, 1);
@@ -108,7 +108,7 @@ void far FUN_578B0(void)
                 FUN_0722B();
                 Clear_Help_Regions();
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                pic = FUN_07D1E(screen_space, 1);
+                pic = Allocate_First_Space_Block(screen_space, 1);
                 FUN_616D0(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 Set_Redraw_Routine(FUN_57E27, 1);
@@ -253,13 +253,13 @@ void far FUN_57E31(void)
 void far FUN_58266(void)
 {
     int i, hero;
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
-    vault_item_fields = FUN_07B09(8);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
+    vault_item_fields = Near_Allocate_Next(8);
     for (i = 0; i < 6; i++)
-        hero_item_slot_fields[i] = FUN_07B09(6);
-    hero_portrait_fields = FUN_07B09(12);
-    hero_items_picture_buf = FUN_07D1E(screen_space, 30);
+        hero_item_slot_fields[i] = Near_Allocate_Next(6);
+    hero_portrait_fields = Near_Allocate_Next(12);
+    hero_items_picture_buf = Allocate_First_Space_Block(screen_space, 30);
     hero_items_background_picture = FUN_08283("ARMYLIST", 5, screen_space);
     hero_items_row_picture = FUN_08283("ARMYLIST", 6, screen_space);
     hero_alchemy_button_picture = FUN_08283("ARMYLIST", 7, screen_space);

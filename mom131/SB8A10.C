@@ -11,7 +11,7 @@ int raise_background_picture;
 /*
  * Loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and wizard_records[0].f_4C4 +
  * 0x1E, draws the first, puts the casting wizard spell_of_mastery_winner's name + " has cast the"
- * into message_buffer and sets work_picture_buf1 = FUN_07E1C(screen_space, 900).
+ * into message_buffer and sets work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 900).
  */
 void far FUN_B8A10(int p1)
 {
@@ -27,7 +27,7 @@ void far FUN_B8A10(int p1)
     g_CA5A = FUN_08266("spellose", 0x1D, screen_space);
     losing_wizard_animation = FUN_08283("spellose", p1, screen_space);
     wizard_picture = FUN_08283("spellose", p1 + 0xE, screen_space);
-    work_picture_buf1 = FUN_07E1C(screen_space, 0x384);
+    work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x384);
 }
 
 /*

@@ -115,6 +115,6 @@ void far FUN_M49B83(void)
 {
     credits_top_line = 0;
     credits_scroll_y = 95;
-    credits_bitmap = FUN_07D1E(screen_space, 0xC35);
+    credits_bitmap = Allocate_First_Space_Block(screen_space, 0xC35);
     Create_Blank_Bitmap(0x118, 0x7A, credits_bitmap);
 }

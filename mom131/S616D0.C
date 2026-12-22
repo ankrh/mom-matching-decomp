@@ -24,8 +24,8 @@ void far FUN_616D0(int p1, int p2, int p3)
     item_popup_y = p3;
     Set_Redraw_Routine(FUN_6179D, 1);
     Save_Back_Page_To_Page_3();
-    item_popup_picture = FUN_07E1C(screen_space, 0x4B0);
-    hero_items_picture_buf = FUN_07E1C(screen_space, 0x32);
+    item_popup_picture = Allocate_Next_Space_Block(screen_space, 0x4B0);
+    hero_items_picture_buf = Allocate_Next_Space_Block(screen_space, 0x32);
     Reset_Picture_Grow();
     done = 0;
     while (!done) {
@@ -109,8 +109,8 @@ void far FUN_619C5(void)
     Save_Back_Page_To_Page_2();
     Load_Picture_Base_Palette(hero_items_background_picture);
     Build_Shade_Remap_Table();
-    item_popup_picture = FUN_07D1E(screen_space, 0x4B0);
-    hero_items_picture_buf = FUN_07E1C(screen_space, 0x3C);
+    item_popup_picture = Allocate_First_Space_Block(screen_space, 0x4B0);
+    hero_items_picture_buf = Allocate_Next_Space_Block(screen_space, 0x3C);
     Set_Redraw_Routine(FUN_61A99, 1);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     done = 0;

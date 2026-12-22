@@ -1021,7 +1021,7 @@ void far FUN_BEAC2(void)
     int k;
     int i;
 
-    unit_heal_divisors = (char far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, ((unsigned)unit_count >> 4) + 4));
+    unit_heal_divisors = (char far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, ((unsigned)unit_count >> 4) + 4));
     for (i = 0; i < unit_count; i++) {
         unit_heal_divisors[i] = 20;
     }
@@ -1297,7 +1297,7 @@ int far FUN_BF643(void)
     if (game_turn < 100) {
         return 0;
     }
-    marks = FUN_07AD2(unit_count);
+    marks = Near_Allocate_First(unit_count);
     for (i = 0; i < unit_count; i++) {
         marks[i] = 0;
     }

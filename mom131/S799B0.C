@@ -53,13 +53,13 @@ void far FUN_799B0(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    text_buf = FUN_07AD2(0x50);
+    text_buf = Near_Allocate_First(0x50);
     for (i = 0; i < 14; i++) {
-        combat_effects[i] = FUN_07B09(0x1E);
+        combat_effects[i] = Near_Allocate_Next(0x1E);
     }
     Mark_Space(world_data_space);
     Mark_Space(screen_space);
-    FUN_07E1C(screen_space, 0x3DE);
+    Allocate_Next_Space_Block(screen_space, 0x3DE);
     combat_info_bottom_picture = FUN_08283(compix_lbx, 0x38, world_data_space);
     combat_info_middle_picture = FUN_08283(compix_lbx, 0x39, world_data_space);
     effect_frame_picture = FUN_08283(compix_lbx, 0x3B, world_data_space);
@@ -470,7 +470,7 @@ void far FUN_7A50E(int unit)
     int i;
     int dir;
 
-    unit_figures_picture = ((int (far *)(int, int))FUN_07E1C)(world_data_space, 0x7C);
+    unit_figures_picture = ((int (far *)(int, int))Allocate_Next_Space_Block)(world_data_space, 0x7C);
     if (battle_units[unit].status != 0) {
         return;
     }
@@ -531,7 +531,7 @@ void far FUN_7A50E(int unit)
         offset = 0x200;
     }
     offset += f0E * 0x38;
-    handle = FUN_07D1E(emm_page_frame + offset, 2);
+    handle = Allocate_First_Space_Block(emm_page_frame + offset, 2);
     table = Segment_To_Far_Pointer(handle);
     dir = 7;
     Set_Picture_Frame(table[dir], mode);
@@ -722,17 +722,17 @@ void far FUN_7AB77(void)
 {
     register int i;
 
-    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 0xF9));
-    holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
-    resistance_to_all_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
-    leadership_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
+    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0xF9));
+    holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 6));
+    resistance_to_all_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 6));
+    leadership_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 6));
     combat_spell_button = FUN_08283(compix_lbx, 1, screen_space);
     combat_wait_button = FUN_08283(compix_lbx, 2, screen_space);
     combat_done_button = FUN_08283(compix_lbx, 3, screen_space);
     combat_auto_button = FUN_08283(compix_lbx, 4, screen_space);
     combat_info_button = FUN_08283(compix_lbx, 0x14, screen_space);
     combat_flee_button = FUN_08283(compix_lbx, 0x15, screen_space);
-    combat_wide_enchantments = (signed char far *)Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
+    combat_wide_enchantments = (signed char far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 3));
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
     }
@@ -770,7 +770,7 @@ void far FUN_7AB77(void)
     damage_bar_picture = FUN_08283(compix_lbx, 0x12, screen_space);
     Mark_Space(screen_space);
     for (i = 0; i < 18; i++) {
-        figure_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x37);
+        figure_pictures[i] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x37);
     }
     Undo_Space_To_Mark(screen_space);
     FUN_7AF70();
@@ -778,22 +778,22 @@ void far FUN_7AB77(void)
 /*
  * Allocates the buffers combat_move_costs, combat_path_costs, combat_path_from_cells,
  * combat_path_x, combat_path_y, combat_mouse_region, combat_grid's 22 rows and text_buf with
- * FUN_07AD2 and FUN_07B09.
+ * Near_Allocate_First and Near_Allocate_Next.
  */
 void far FUN_7AF70(void)
 {
     register int i;
 
-    combat_move_costs = FUN_07AD2(0x1F8);
-    combat_path_costs = FUN_07B09(0x1F8);
-    combat_path_from_cells = FUN_07B09(0x3F0);
-    combat_path_x = FUN_07B09(0x3C);
-    combat_path_y = FUN_07B09(0x3C);
-    combat_mouse_region = FUN_07B09(0xC);
+    combat_move_costs = Near_Allocate_First(0x1F8);
+    combat_path_costs = Near_Allocate_Next(0x1F8);
+    combat_path_from_cells = Near_Allocate_Next(0x3F0);
+    combat_path_x = Near_Allocate_Next(0x3C);
+    combat_path_y = Near_Allocate_Next(0x3C);
+    combat_mouse_region = Near_Allocate_Next(0xC);
     for (i = 0; i < 22; i++) {
-        combat_grid[i] = FUN_07B09(0x15);
+        combat_grid[i] = Near_Allocate_Next(0x15);
     }
-    text_buf = FUN_07B09(0x14);
+    text_buf = Near_Allocate_Next(0x14);
 }
 /*
  * If wizard_can_cast is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run

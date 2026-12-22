@@ -194,7 +194,7 @@ void far FUN_ABFDD(int arg)
     register int j;
     char *flags;
 
-    flags = FUN_07AD2(unit_count);
+    flags = Near_Allocate_First(unit_count);
     for (i = 0; i < unit_count; i++)
         flags[i] = 0;
     for (i = 0; i < city_count; i++) {
@@ -481,8 +481,8 @@ int far FUN_ACA3D(register int a)
             Mark_Space(screen_space);
             hdl = FUN_08283("soundfx", 0x6A, screen_space);
             FUN_B1D29(0x84);
-            spell_animation = FUN_07E1C(screen_space, 0x1E);
-            h = FUN_07E1C(screen_space, 0x1E);
+            spell_animation = Allocate_Next_Space_Block(screen_space, 0x1E);
+            h = Allocate_Next_Space_Block(screen_space, 0x1E);
             FUN_489B8(&map_view_x, &map_view_y, x, y, z);
             map_plane = z;
             sx = x;
@@ -619,8 +619,8 @@ void far FUN_AD0C0(int arg)
     register int i;
     register int ok;
 
-    p1 = FUN_07AD2(0x32);
-    p2 = FUN_07B09(0x32);
+    p1 = Near_Allocate_First(0x32);
+    p2 = Near_Allocate_Next(0x32);
     n = FUN_0FFA8(3) + 3;
     for (k = 0; k < n; k++) {
         tries = 0;

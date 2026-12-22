@@ -497,7 +497,7 @@ int far FUN_B1A03(int spell)
 {
     int big;
 
-    FUN_07E1C(screen_space, 0x3F2);
+    Allocate_Next_Space_Block(screen_space, 0x3F2);
     big = 0;
     switch (spell) {
     case 0x60: spell_animation = FUN_08283("cmbtfx", 0x17, screen_space); break;

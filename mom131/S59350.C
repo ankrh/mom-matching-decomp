@@ -181,8 +181,8 @@ void far FUN_599B1(void)
     int cancel, input;
     register int done;
 
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
     historian_background = FUN_08266("RELOAD", 0, screen_space);
     Set_Draw_To_Back_Page();
     Load_Picture_Base_Palette(historian_background);
@@ -323,8 +323,8 @@ void far FUN_5A0F5(void)
     int cancel, input;
     register int done;
 
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
     astrologer_background = FUN_08266("RELOAD", 1, screen_space);
     Clear_Controls();
     Set_Draw_To_Back_Page();
@@ -449,7 +449,7 @@ void far FUN_5A539(void)
     int esc;
     register int done, input;
 
-    text_buf = FUN_07AD2(100);
+    text_buf = Near_Allocate_First(100);
     Set_Redraw_Routine((void (far *)(void))Draw_Cartographer_Screen, 1);
     Clear_Help_Regions();
     cartographer_plane = map_plane;
@@ -588,7 +588,7 @@ void far FUN_5A906(int plane)
     Set_Draw_To_Back_Page();
     pic = FUN_08266("RELOAD", 2, screen_space);
     Draw_Picture(0, 0, pic);
-    cartographer_map_picture = FUN_07D1E(screen_space, 0x9c4);
+    cartographer_map_picture = Allocate_First_Space_Block(screen_space, 0x9c4);
     for (i = 0; i < 6; i++)
         pics[i] = FUN_08283("RELOAD", i + 3, screen_space);
     Build_Cartographer_Map(plane, cartographer_map_picture);

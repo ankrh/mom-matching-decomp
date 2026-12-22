@@ -21,8 +21,8 @@ int far FUN_78920(int p1)
     level_up_bottom_pic = FUN_08283("RELOAD", 24, screen_space);
     hero_portrait_pic = FUN_08283("PORTRAIT", battle_unit->portrait, screen_space);
     if (event_music == 1) { music = FUN_08266("MUSIC", 115, music_buf); FUN_2467B(music); }
-    text_buf = FUN_07AD2(100);
-    unit_abilities = FUN_07B09(0x5f0);
+    text_buf = Near_Allocate_First(100);
+    unit_abilities = Near_Allocate_Next(0x5f0);
     num_abilities = 0;
     List_Hero_Level_Up_Abilities(p1, unit_abilities, &num_abilities);
     if (num_abilities > 8) num_abilities = 8;

@@ -611,12 +611,12 @@ void far FUN_561EE(void)
 {
     register int i;
 
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(0x1e);
-    active_enchantment_spells = FUN_07B09(0xc0);
-    active_enchantment_owners = FUN_07B09(0x60);
-    enchantment_controls = FUN_07B09(0x28);
-    opponent_controls = FUN_07B09(0xc);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(0x1e);
+    active_enchantment_spells = Near_Allocate_Next(0xc0);
+    active_enchantment_owners = Near_Allocate_Next(0x60);
+    enchantment_controls = Near_Allocate_Next(0x28);
+    opponent_controls = Near_Allocate_Next(0xc);
     for (i = 0; i < 0x60; i++) {
         active_enchantment_spells[i] = 0;
         active_enchantment_owners[i] = -1;
@@ -659,7 +659,7 @@ void far FUN_56437(int x, int y)
     Clear_Help_Regions();
     Set_Redraw_Routine(FUN_56668, 1);
     FUN_7B41E();
-    alchemy_picture_buf = FUN_07D1E(screen_space, 0x28);
+    alchemy_picture_buf = Allocate_First_Space_Block(screen_space, 0x28);
     alchemy_panel_picture = FUN_08283("MAGIC", 0x34, screen_space);
     alchemy_cancel_button_picture = FUN_08283("MAGIC", 0x35, screen_space);
     alchemy_ok_button_picture = FUN_08283("MAGIC", 0x36, screen_space);

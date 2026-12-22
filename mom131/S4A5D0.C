@@ -1,16 +1,16 @@
 #include "MOM.H"
 int shortage_flash; /* 0: negative gold, food and mana cycle red; -1 off (end of turn, hire screens) */
 char g_C094[4];
-/* Sets minimap_picture to the result of FUN_07D1E(screen_space, 0x12f). */
+/* Sets minimap_picture to the result of Allocate_First_Space_Block(screen_space, 0x12f). */
 void far FUN_4A5D0(void)
 {
-    minimap_picture = FUN_07D1E(screen_space, 0x12f);
+    minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
 }
 
-/* Sets minimap_picture to the result of FUN_07D1E(screen_space, 0x12f). */
+/* Sets minimap_picture to the result of Allocate_First_Space_Block(screen_space, 0x12f). */
 void far FUN_4A5E7(void)
 {
-    minimap_picture = FUN_07D1E(screen_space, 0x12f);
+    minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
 }
 
 /*

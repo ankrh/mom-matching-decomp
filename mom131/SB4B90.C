@@ -55,7 +55,7 @@ int far FUN_B4B90(int count, int *list)
     char (*buf)[40];
     int i;
 
-    buf = FUN_07AD2(0x4D8);
+    buf = Near_Allocate_First(0x4D8);
     for (i = 0; i < count; i++) {
         Far_String_Copy(buf[i], 0, &player_heroes[list[i]]);
         strcat(buf[i], the_text);
@@ -82,7 +82,7 @@ int far FUN_B4B90(int count, int *list)
 }
 
 /*
- * Calls FUN_4A5D0 and Mark_Space(screen_space), sets work_picture_buf2 from FUN_07E1C, loads
+ * Calls FUN_4A5D0 and Mark_Space(screen_space), sets work_picture_buf2 from Allocate_Next_Space_Block, loads
  * entries 5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and
  * g_CA30, then calls Reset_Color_Cycle.
  */
@@ -90,7 +90,7 @@ void far FUN_B4CDD(void)
 {
     FUN_4A5D0();
     Mark_Space(screen_space);
-    work_picture_buf2 = FUN_07E1C(screen_space, 0x28);
+    work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x28);
     background_picture = FUN_08283(spellscr_lbx, 5, screen_space);
     g_CA42 = FUN_08283(spellscr_lbx, 3, screen_space);
     g_CA40 = FUN_08283(spellscr_lbx, 4, screen_space);
@@ -199,7 +199,7 @@ void far FUN_B4FCD(int spell, int slot)
 
 /*
  * Loads the same screen_space/spellscr_lbx data as FUN_B4CDD (without FUN_4A5D0), sets
- * work_picture_buf1 from FUN_07E1C, fills realm_bar_pictures[0..5] the same way, each passed to
+ * work_picture_buf1 from Allocate_Next_Space_Block, fills realm_bar_pictures[0..5] the same way, each passed to
  * Draw_Picture_To_Bitmap with realm_bar_segment_pictures[i], then calls Reset_Color_Cycle.
  */
 void far FUN_B518E(void)
@@ -207,14 +207,14 @@ void far FUN_B518E(void)
     int i;
 
     Mark_Space(screen_space);
-    work_picture_buf2 = FUN_07E1C(screen_space, 0x28);
+    work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x28);
     background_picture = FUN_08283(spellscr_lbx, 5, screen_space);
     g_CA42 = FUN_08283(spellscr_lbx, 3, screen_space);
     g_CA40 = FUN_08283(spellscr_lbx, 4, screen_space);
     g_CA30 = FUN_08283(spellscr_lbx, 0x2A, screen_space);
-    work_picture_buf1 = FUN_07E1C(screen_space, 0x442);
+    work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
-        realm_bar_pictures[i] = FUN_07E1C(screen_space, 4);
+        realm_bar_pictures[i] = Allocate_Next_Space_Block(screen_space, 4);
         Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     Reset_Color_Cycle();
@@ -360,8 +360,8 @@ void far FUN_B57C8(int arg)
     Near_Allocate_Reset();
     FUN_4A5D0();
     Near_Allocate_Mark();
-    active_enchantment_spells = FUN_07B09(0x120);
-    active_enchantment_owners = FUN_07B09(0x90);
+    active_enchantment_spells = Near_Allocate_Next(0x120);
+    active_enchantment_owners = Near_Allocate_Next(0x90);
     Mark_Space(screen_space);
     g_CA30 = FUN_08283(spellscr_lbx, 1, screen_space);
     x = 0x32;
@@ -388,8 +388,8 @@ void far FUN_B57C8(int arg)
     }
     wizard_gem_picture = FUN_08283(magic_lbx, 6, screen_space);
     defeated_wizard_gem_picture = FUN_08283(magic_lbx, 0x33, screen_space);
-    work_picture_buf1 = FUN_07E1C(screen_space, 0x64);
-    work_picture_buf2 = FUN_07E1C(screen_space, 0x64);
+    work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x64);
+    work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x64);
     list_box_up_button = FUN_08283(resource_lbx, 0x20, screen_space);
     list_box_down_button = FUN_08283(resource_lbx, 0x21, screen_space);
     for (j = 0; j < num_players; j++) {

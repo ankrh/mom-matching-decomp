@@ -60,9 +60,9 @@ int far FUN_4F4F0(void)
     Set_Text_Shadow_Color(0);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_4F98D, 1);
-    minimap_picture = FUN_07D1E(screen_space, 153);
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
+    minimap_picture = Allocate_First_Space_Block(screen_space, 153);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Reset_Map_Draw();
     FUN_4A5FE();

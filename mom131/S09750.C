@@ -754,7 +754,7 @@ void far Map_EMM_Data(void)
 }
 
 /*
- * Resets emm_data_used, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs exceed
+ * Resets emm_data_used, maps EMM page 0, reports via Allocation_Error(4, ...) when n+1 paragraphs exceed
  * the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment emm_page_frame and advances
  * emm_data_used by n+2; returns the segment after the header.
  */
@@ -769,7 +769,7 @@ int far FUN_0AD74(int n)
     n = n + 1;
     room = 0xFFA - emm_data_used;
     if (room < n)
-        FUN_07F93(4, n - room);
+        Allocation_Error(4, n - room);
     Far_Poke_Word(seg, 4, 0x12FA);
     Far_Poke_Word(seg, 6, 0x4ECF);
     Far_Poke_Word(seg, 8, n - 1);
@@ -794,7 +794,7 @@ int far FUN_0AE1E(int n)
     n = n + 1;
     room = 0xFFA - emm_data_used;
     if (room < n)
-        FUN_07F93(4, n - room);
+        Allocation_Error(4, n - room);
     Far_Poke_Word(seg, 4, 0x12FA);
     Far_Poke_Word(seg, 6, 0x4ECF);
     Far_Poke_Word(seg, 8, n - 1);

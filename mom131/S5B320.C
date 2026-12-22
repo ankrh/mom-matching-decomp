@@ -236,18 +236,18 @@ void far FUN_5B9BC(void)
 
 /*
  * Allocates the segment's buffers (text_buf, text_part_buf, city_spell_list, city_spell_owners,
- * city_spell_controls) and calls FUN_07D1E(screen_space, 1).
+ * city_spell_controls) and calls Allocate_First_Space_Block(screen_space, 1).
  */
 void far FUN_5BC07(void)
 {
     int r;
 
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
-    city_spell_list = FUN_07B09(52);
-    city_spell_owners = FUN_07B09(52);
-    city_spell_controls = FUN_07B09(52);
-    r = FUN_07D1E(screen_space, 1);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
+    city_spell_list = Near_Allocate_Next(52);
+    city_spell_owners = Near_Allocate_Next(52);
+    city_spell_controls = Near_Allocate_Next(52);
+    r = Allocate_First_Space_Block(screen_space, 1);
 }
 
 /* Gives the box of the idx-th unit in the outpost screen's grid of units, five to a row;

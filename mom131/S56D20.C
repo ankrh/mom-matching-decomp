@@ -254,9 +254,9 @@ void far FUN_576CB(void)
     register int i;
     register int realm;
 
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(20);
-    mirror_book_pictures = FUN_07B09(40);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(20);
+    mirror_book_pictures = Near_Allocate_Next(40);
     wizard_portrait_pictures[0] = FUN_08266("LILWIZ", wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, screen_space);
     for (i = 0; i < 18; i++)
         spell_book_pictures[i] = FUN_08283("MAGIC", i + 0x21, screen_space);

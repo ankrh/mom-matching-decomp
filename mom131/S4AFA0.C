@@ -193,12 +193,12 @@ void far FUN_4B4E3(void)
 /* Allocates buffers and loads RELOAD and ARMYLIST resources. */
 void far FUN_4B56E(void)
 {
-    cities_screen_cities = FUN_07AD2(200);
-    cities_screen_shown_cities = FUN_07B09(18);
-    text_buf = FUN_07B09(80);
-    city_spell_list = FUN_07B09(52);
-    city_spell_owners = FUN_07B09(52);
-    minimap_picture = FUN_07D1E(screen_space, 0x99);
+    cities_screen_cities = Near_Allocate_First(200);
+    cities_screen_shown_cities = Near_Allocate_Next(18);
+    text_buf = Near_Allocate_Next(80);
+    city_spell_list = Near_Allocate_Next(52);
+    city_spell_owners = Near_Allocate_Next(52);
+    minimap_picture = Allocate_First_Space_Block(screen_space, 0x99);
     cities_screen_background_picture = FUN_08283("RELOAD", 0x15, screen_space);
     cities_screen_ok_button_picture = FUN_08283("RELOAD", 0x16, screen_space);
     cities_screen_up_arrow_picture = FUN_08283("ARMYLIST", 1, screen_space);

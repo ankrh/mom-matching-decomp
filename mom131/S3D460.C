@@ -247,22 +247,22 @@ void far FUN_3D97D(void)
 }
 /*
  * Allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via
- * FUN_07AD2/FUN_07B09.
+ * Near_Allocate_First/Near_Allocate_Next.
  */
 void far FUN_3DD5A(void)
 {
     int n;
 
-    text_buf = FUN_07AD2(80);
-    text_part_buf = FUN_07B09(80);
-    city_spell_list = FUN_07B09(52);
-    city_spell_owners = FUN_07B09(52);
-    city_spell_controls = FUN_07B09(52);
+    text_buf = Near_Allocate_First(80);
+    text_part_buf = Near_Allocate_Next(80);
+    city_spell_list = Near_Allocate_Next(52);
+    city_spell_owners = Near_Allocate_Next(52);
+    city_spell_controls = Near_Allocate_Next(52);
     n = 72;
-    city_view_area_controls = FUN_07B09(n * 2);
-    townsfolk_controls = FUN_07B09(40);
-    city_view_units = FUN_07B09(18);
-    city_view_unit_controls = FUN_07B09(18);
+    city_view_area_controls = Near_Allocate_Next(n * 2);
+    townsfolk_controls = Near_Allocate_Next(40);
+    city_view_units = Near_Allocate_Next(18);
+    city_view_unit_controls = Near_Allocate_Next(18);
 }
 
 /*
@@ -1460,11 +1460,11 @@ void far FUN_4065A(int page)
     register int base;
 
     breakdown_page = page;
-    text_buf = FUN_07AD2(80);
-    text_part_buf = FUN_07B09(80);
-    breakdown_amounts = FUN_07B09(100);
+    text_buf = Near_Allocate_First(80);
+    text_part_buf = Near_Allocate_Next(80);
+    breakdown_amounts = Near_Allocate_Next(100);
     for (i = 0; i < 0xF; i++) {
-        breakdown_labels[i] = FUN_07B09(50);
+        breakdown_labels[i] = Near_Allocate_Next(50);
     }
     breakdown_top_picture = FUN_08266("HELP", 0, screen_space);
     breakdown_bottom_picture = FUN_08283("HELP", 1, screen_space);

@@ -25,10 +25,10 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     result = -1;
     group_list_unit = p1;
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
-    group_list_units = FUN_07B09(18);
-    group_list_row_controls = FUN_07B09(18);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
+    group_list_units = Near_Allocate_Next(18);
+    group_list_row_controls = Near_Allocate_Next(18);
     group_list_owner = unit_list[group_list_unit].owner;
     group_list_count = 0;
     for (i = 0; i < unit_count && group_list_count < 9; i++) {
@@ -49,7 +49,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     group_list_bottom = group_list_rows_top + group_list_count * 19;
     group_list_top = 97 - group_list_bottom / 2;
     group_list_bottom = group_list_top + group_list_bottom;
-    saved = FUN_07D1E(screen_space, 1);
+    saved = Allocate_First_Space_Block(screen_space, 1);
     Set_Draw_To_Back_Page();
     FUN_5EF82();
     FUN_D1167(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5, p3, p4, p3 + 19, p4 + 16, 1);

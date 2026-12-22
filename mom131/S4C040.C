@@ -533,18 +533,18 @@ void far Army_List_Set_Shown_Rows(void)
 void far FUN_4D351(void)
 {
     register int i, unit;
-    army_group_x = FUN_07AD2(1000);
-    army_group_y = FUN_07B09(1000);
-    army_group_plane = FUN_07B09(1000);
-    army_row_unit_counts = FUN_07B09(0x36);
-    army_list_units = FUN_07B09(0x6C);
-    text_buf = FUN_07B09(100);
+    army_group_x = Near_Allocate_First(1000);
+    army_group_y = Near_Allocate_Next(1000);
+    army_group_plane = Near_Allocate_Next(1000);
+    army_row_unit_counts = Near_Allocate_Next(0x36);
+    army_list_units = Near_Allocate_Next(0x6C);
+    text_buf = Near_Allocate_Next(100);
     for (i = 0; i < 20; i++)
-        army_enchantment_names[i] = FUN_07B09(20);
-    army_unit_controls = FUN_07B09(0x6C);
-    army_hero_controls = FUN_07B09(12);
-    army_hero_units = FUN_07B09(12);
-    army_row_controls = FUN_07B09(12);
+        army_enchantment_names[i] = Near_Allocate_Next(20);
+    army_unit_controls = Near_Allocate_Next(0x6C);
+    army_hero_controls = Near_Allocate_Next(12);
+    army_hero_units = Near_Allocate_Next(12);
+    army_row_controls = Near_Allocate_Next(12);
     Set_Draw_To_Back_Page();
     item_slot_pictures[0] = FUN_08266("ARMYLIST", 0, screen_space);
     Draw_Picture(0, 0, item_slot_pictures[0]);
@@ -558,7 +558,7 @@ void far FUN_4D351(void)
         if (unit > -1 && unit_list[unit].owner != -1)
             hero_portrait_pictures[i] = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     }
-    minimap_picture = FUN_07E1C(screen_space, 0x99);
+    minimap_picture = Allocate_Next_Space_Block(screen_space, 0x99);
 }
 
 void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)

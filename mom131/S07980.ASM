@@ -1,6 +1,6 @@
 ; Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 ; Far memory: spaces allocated and freed straight through DOS, a check of the signature the far
-; allocator (FUN_07B8F and the others in I0CF70.C) writes into a space's header, and peeks and
+; allocator (Allocate_Far_Space and the others in I0CF70.C) writes into a space's header, and peeks and
 ; pokes of bytes, words and doublewords at segment:offset addresses given as two words.
 ; A block, as the game's memory messages count them, is one 16-byte paragraph.
 

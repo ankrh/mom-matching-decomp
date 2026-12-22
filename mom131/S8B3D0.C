@@ -35,15 +35,15 @@ void far FUN_8B3D0(void)
     int i;
     int entry;
 
-    itempow_records = FUN_07AD2(0x7DA);
-    listed_item_powers = FUN_07B09(0x6C);
-    listed_power_chosen = FUN_07B09(0x6C);
-    item_type_pictures = FUN_07B09(0x14);
-    item_type_buttons = FUN_07B09(0x14);
-    item_name_field_colors = FUN_07B09(0x10);
-    item_power_fields = FUN_07B09(0x6C);
-    chosen_item_type_pictures = FUN_07B09(0x14);
-    known_embeddable_spells = FUN_07B09(0x78);
+    itempow_records = Near_Allocate_First(0x7DA);
+    listed_item_powers = Near_Allocate_Next(0x6C);
+    listed_power_chosen = Near_Allocate_Next(0x6C);
+    item_type_pictures = Near_Allocate_Next(0x14);
+    item_type_buttons = Near_Allocate_Next(0x14);
+    item_name_field_colors = Near_Allocate_Next(0x10);
+    item_power_fields = Near_Allocate_Next(0x6C);
+    chosen_item_type_pictures = Near_Allocate_Next(0x14);
+    known_embeddable_spells = Near_Allocate_Next(0x78);
     Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, 0x43, 0x1E);
     entry = FUN_08266("SPELLSCR", 0xD, screen_space);
     Set_Draw_To_Back_Page();
@@ -66,7 +66,7 @@ void far FUN_8B3D0(void)
     for (i = 0; i < 4; i++) {
         charges_choice_pictures[i] = FUN_08283("SPELLSCR", i + 0x26, screen_space);
     }
-    item_picture_work_buf = FUN_07E1C(screen_space, 0x1E);
+    item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 0x1E);
     item_spell_embedded = 0;
     item_type_bit = 1;
 }
@@ -1046,7 +1046,7 @@ void far FUN_8D76F(int mode, int budget)
     item_list[0x88].charges = 0;
     item_list[0x88].type = kind;
     item_list[0x88].picture = new_item_picture;
-    itempow_records = FUN_07AD2(0x7DA);
+    itempow_records = Near_Allocate_First(0x7DA);
     Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, 0x43, 0x1E);
     more = 1;
     tries = 0;

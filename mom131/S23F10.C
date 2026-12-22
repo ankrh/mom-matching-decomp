@@ -266,7 +266,7 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         AIL_Init_Driver(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq);
     }
     size = AIL_State_Table_Size(music_driver_handle);
-    handle2 = FUN_07B8F((size >> 4) + 1);
+    handle2 = Allocate_Far_Space((size >> 4) + 1);
     sequence_state_table = (long)Segment_To_Far_Pointer(handle2);
     strcpy(timbre_file_name, "FAT.");
     Far_String_Copy(timbre_file_suffix, 0, music_driver_description->data_suffix);
@@ -276,12 +276,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         len = 2000;
     }
     if (len != 0) {
-        handle = FUN_07B8F(((unsigned long)len >> 4) + 1);
+        handle = Allocate_Far_Space(((unsigned long)len >> 4) + 1);
         buf = Segment_To_Far_Pointer(handle);
         AIL_Define_Timbre_Cache(music_driver_handle, buf, len);
     }
     sound_initialized = 1;
-    handle3 = FUN_07B8F(20);
+    handle3 = Allocate_Far_Space(20);
     timbre_buffer = Segment_To_Far_Pointer(handle3);
     if (music_driver == 9) {
         pic1 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 20);

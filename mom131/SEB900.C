@@ -26,11 +26,11 @@ void far FUN_EB900(int entry)
         (void _seg *)(screen_space + 0x800) + (void near *)0, 0x8000L);
     savedE8A2 = control_count;
     control_count = 0;
-    save = FUN_07D1E(screen_space, 0xfc);
+    save = Allocate_First_Space_Block(screen_space, 0xfc);
     Far_Copy((void _seg *)save + (void near *)0, (void _seg *)0 + (void near *)near_buffer, 0xfa0);
-    pic = FUN_07E1C(screen_space, 0xfa);
+    pic = Allocate_Next_Space_Block(screen_space, 0xfa);
     Near_Allocate_Mark();
-    help_record = FUN_07AD2(0x418);
+    help_record = Near_Allocate_First(0x418);
     count = 0;
     next = 1;
     maxW = 0;

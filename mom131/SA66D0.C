@@ -41,7 +41,7 @@ int far FUN_A6741(int player)
     int j;
 
     FUN_B79D0(player, 0xC7);
-    flags = FUN_07AD2(unit_count);
+    flags = Near_Allocate_First(unit_count);
     for (j = 0; j < unit_count; j++) {
         flags[j] = 1;
     }
@@ -98,7 +98,7 @@ int far FUN_A697D(int player)
     int j;
 
     FUN_B79D0(player, 0x4B);
-    flags = FUN_07AD2(unit_count);
+    flags = Near_Allocate_First(unit_count);
     for (j = 0; j < unit_count; j++) {
         flags[j] = 1;
     }

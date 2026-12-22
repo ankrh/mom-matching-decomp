@@ -379,7 +379,7 @@ void far FUN_38BEE(void)
     register int i;
 
     terrain_picture_table = (unsigned char (far *)[2])Segment_To_Far_Pointer(LBX_LOAD("TERRAIN.LBX", 1));
-    scratch_picture = FUN_07B8F(70);
+    scratch_picture = Allocate_Far_Space(70);
     terrain_minimap_colors = (unsigned char far *)Segment_To_Far_Pointer(LBX_LOAD("TERRAIN.LBX", 2));
     terrain_ems_handle = FUN_0992F("TERRAIN.LBX", 1);
     h = FUN_082A0("TERRSTAT", 1, 0, 1, 196);
@@ -413,7 +413,7 @@ void far FUN_38BEE(void)
     g_CBB0 = LBX_LOAD("MAPBACK", 54);
     for (i = 0; i < 8; i++)
         (&enchanted_road_n_picture)[i] = LBX_LOAD("MAPBACK", i + 55);
-    warped_node_buf = FUN_07B8F(24);
+    warped_node_buf = Allocate_Far_Space(24);
     for (i = 0; i < 5; i++)
         node_aura_pictures[i] = LBX_LOAD("MAPBACK", i + 63);
     g_BD80 = LBX_LOAD("MAPBACK", 89);
@@ -591,12 +591,12 @@ void far FUN_3964E(void)
 
 int far FUN_39665(void)
 {
-    FUN_07D1E(picture_space, 1);
+    Allocate_First_Space_Block(picture_space, 1);
 }
 
 void far FUN_39679(void)
 {
-    FUN_07D1E(world_data_rest_block, 1);
+    Allocate_First_Space_Block(world_data_rest_block, 1);
 }
 
 void far FUN_3968D(void)

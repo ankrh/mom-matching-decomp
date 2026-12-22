@@ -984,7 +984,7 @@ void far FUN_D7E43(int n, int frame, int a, int b, int c)
     }
     offset += n * 0x38;
     Reset_Figure_EMM_Space(n);
-    handle = FUN_07D1E(emm_page_frame + offset, 2);
+    handle = Allocate_First_Space_Block(emm_page_frame + offset, 2);
     pictures = Segment_To_Far_Pointer(handle);
     Set_Picture_Frame(pictures[frame], c);
     Draw_Picture_To_Bitmap(pictures[frame], work_picture_buf);
@@ -1329,7 +1329,7 @@ void far FUN_D85F5(void)
             offset = 0x200;
         }
         offset += n * 0x38;
-        handle = FUN_07D1E(emm_page_frame + offset, 2);
+        handle = Allocate_First_Space_Block(emm_page_frame + offset, 2);
         pictures = Segment_To_Far_Pointer(handle);
         Set_Picture_Frame(pictures[dir], color);
         work_picture_buf = figure_pictures[battle_units[i].figure_pictures_idx];

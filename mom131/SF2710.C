@@ -22,7 +22,7 @@ int far FUN_F2710(int kind, int alt)
         strcpy(name, alt == 0 ? "CMBMOUNT" : "CMBMOUNC");
     else if (kind == 5)
         strcpy(name, alt == 0 ? "CMBTUNDR" : "CMBTUNDC");
-    handle = FUN_07D1E(emm_page_frame, 1);
+    handle = Allocate_First_Space_Block(emm_page_frame, 1);
     for (i = 0; i < 0x30; i++)
         combat_tile_pictures[i] = FUN_08283(name, i, emm_page_frame);
     for (i = 0; i < 5; i++)
@@ -108,7 +108,7 @@ void far FUN_F2840(void)
 }
 
 /*
- * Stores kind in wall_rise_kind, fills figure_pictures[0-17] from FUN_07E1C and loads the kind's
+ * Stores kind in wall_rise_kind, fills figure_pictures[0-17] from Allocate_Next_Space_Block and loads the kind's
  * WALLRISE entries (0: 12 from city_walls_style*12, 1: 14 from 0x24, 2: 14 from 0x32) into
  * wall_rise_pictures.
  */
@@ -119,7 +119,7 @@ void far FUN_F2A2D(int kind)
     wall_rise_kind = kind;
     Mark_Space(screen_space);
     for (i = 0; i < 0x12; i++)
-        figure_pictures[i] = FUN_07E1C(screen_space, 0x37);
+        figure_pictures[i] = Allocate_Next_Space_Block(screen_space, 0x37);
     switch (kind) {
     case 0:
         for (i = 0; i < 0xC; i++)
@@ -144,15 +144,15 @@ void far FUN_F2A2D(int kind)
  */
 void far FUN_F2B08(void)
 {
-    combat_map = (struct Combat_Map far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, 0x15C));
-    combat_draw_entries = (struct Combat_Draw_Entry far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 0x1E2));
-    combat_missiles = (struct Combat_Missile far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 0xA));
-    vortexes = (struct Combat_Vortex far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
-    combat_move_costs = FUN_07AD2(0x1F8);
-    combat_path_costs = FUN_07B09(0x1F8);
-    combat_path_from_cells = FUN_07B09(0x3F0);
-    combat_path_x = FUN_07B09(0x3C);
-    combat_path_y = FUN_07B09(0x3C);
+    combat_map = (struct Combat_Map far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0x15C));
+    combat_draw_entries = (struct Combat_Draw_Entry far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0x1E2));
+    combat_missiles = (struct Combat_Missile far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0xA));
+    vortexes = (struct Combat_Vortex far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
+    combat_move_costs = Near_Allocate_First(0x1F8);
+    combat_path_costs = Near_Allocate_Next(0x1F8);
+    combat_path_from_cells = Near_Allocate_Next(0x3F0);
+    combat_path_x = Near_Allocate_Next(0x3C);
+    combat_path_y = Near_Allocate_Next(0x3C);
 }
 
 /* Starts a ranged attack's missiles: one from each of the shooter's num_figures figures on square
@@ -237,7 +237,7 @@ int far FUN_F2D72(int type, int unit)
     else
         off = 0x200;
     off += unit * 0x38;
-    handle = FUN_07D1E(emm_page_frame + off, 2);
+    handle = Allocate_First_Space_Block(emm_page_frame + off, 2);
     pics = Segment_To_Far_Pointer(handle);
     itoa(type / 15 + 1, num, 10);
     strcpy(name, "FIGURE");

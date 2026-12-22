@@ -595,12 +595,12 @@ void far Stop_Recording_Or_Playback(void)
     Stop_Recorder();
 }
 /*
- * Calls FUN_07B8F with a*4/16+1, stores the result in recorder_buffer_seg, sets recorder_ready to
+ * Calls Allocate_Far_Space with a*4/16+1, stores the result in recorder_buffer_seg, sets recorder_ready to
  * 1, g_8292 to b and recorder_max_entries to a.
  */
 void far FUN_1A038(int a, int b)
 {
-    recorder_buffer_seg = FUN_07B8F(a * 4 / 16 + 1);
+    recorder_buffer_seg = Allocate_Far_Space(a * 4 / 16 + 1);
     recorder_ready = 1;
     g_8292 = b;
     recorder_max_entries = a;
@@ -2983,7 +2983,7 @@ int far Get_Control_Count(void)
  */
 void far FUN_1FB6F(int mode)
 {
-    control_table = (struct Control far *)Segment_To_Far_Pointer(FUN_07B8F(0x165));
+    control_table = (struct Control far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x165));
     switch (mode) {
     case 0:
     reset:

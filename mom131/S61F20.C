@@ -177,8 +177,8 @@ int far FUN_623EE(int p1)
 
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     kind = lair_sites[idx].type;
-    treasure_text = FUN_07AD2(500);
-    buf = FUN_07B09(100);
+    treasure_text = Near_Allocate_First(500);
+    buf = Near_Allocate_Next(100);
     strcpy(treasure_text, "You have found ");
     strcat(treasure_text, lair_site_articles[kind]);
     strcat(treasure_text, " ");
@@ -223,10 +223,10 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
     int found;
     char name[30];
 
-    treasure_text = FUN_07AD2(500);
-    buf = FUN_07B09(100);
+    treasure_text = Near_Allocate_First(500);
+    buf = Near_Allocate_Next(100);
     for (i = 0; i < 3; i++)
-        names[i] = FUN_07B09(20);
+        names[i] = Near_Allocate_Next(20);
     h = FUN_08266("RELOAD", 20, screen_space);
     strcpy(treasure_text, "Inside you find ");
     if (total < 1)

@@ -72,13 +72,13 @@ void far FUN_0B188(char *name)
     strcpy(font_file_name, name);
     fonts_seg = ((int (far *)(char *, int))FUN_0824A)(name, 0);
     (&fonts_seg)[1] = ((int (far *)(char *, int))FUN_0824A)(name, 1);
-    palette_buffer_seg = FUN_07B8F(0x15c);
-    palette_seg = FUN_07B8F(0x40);
+    palette_buffer_seg = Allocate_Far_Space(0x15c);
+    palette_seg = Allocate_Far_Space(0x40);
     palette_flags_seg = palette_seg + 0x30;
-    saved_palette_seg = FUN_07B8F(0x30);
-    remap_tables_seg = FUN_07B8F(0x180);
-    (&emm_required_kb)[1] = FUN_07B8F(2);
-    grey_remap_seg = FUN_07B8F(0x60);
+    saved_palette_seg = Allocate_Far_Space(0x30);
+    remap_tables_seg = Allocate_Far_Space(0x180);
+    (&emm_required_kb)[1] = Allocate_Far_Space(2);
+    grey_remap_seg = Allocate_Far_Space(0x60);
     FUN_0F129();
     for (i = 0; i < 0x300; i++)
         Far_Poke_Byte(palette_seg, i, 0);

@@ -28,7 +28,7 @@ void far FUN_932C0(register int mode)
     Disable_Redraw_Routine();
     FUN_15BC0("book", 1);
     Mark_Space(screen_space);
-    color = FUN_07E1C(screen_space, 0x708);
+    color = Allocate_Next_Space_Block(screen_space, 0x708);
     realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, screen_space);
     realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, screen_space);
     for (i = 0; i < 4; i++) {
@@ -133,7 +133,7 @@ void far FUN_93854(void)
     anim_frame = (anim_frame + 1) % 8;
     Cycle_Palette_Color(0xC6, 0x1D, 0x29, 0x3F, 0x2C, 0x38, 0x3F, 2);
     Mark_Space(screen_space);
-    color = FUN_07E1C(screen_space, 0x708);
+    color = Allocate_Next_Space_Block(screen_space, 0x708);
     realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, screen_space);
     realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, screen_space);
     Restore_Back_Page_From_Page_2();
@@ -299,11 +299,11 @@ int far FUN_93B00(int spell, int mode)
         }
         Reset_Space(screen_space);
         for (i = 0; i < 16; i++)
-            spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 12));
+            spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 12));
         FUN_944E5(cur_spell_book_page);
         Mark_Space(screen_space);
-        work_picture_buf2 = FUN_07E1C(screen_space, 0x708);
-        work_picture_buf1 = FUN_07E1C(screen_space, 0x145);
+        work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x708);
+        work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x145);
         spell_animation = FUN_08283("SPECFX", 0x31, screen_space);
         Far_String_Copy(text, 0, spell_descriptions[side * 4 + j - 1]);
         Create_Blank_Bitmap(0x81, 0x25, work_picture_buf1);
@@ -504,7 +504,7 @@ void far FUN_946DC(void)
     Load_LBX_Records_To_Buffer("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
     Reset_Space(screen_space);
     for (i = 0; i < 16; i++)
-        spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
+        spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
     FUN_944E5(cur_spell_book_page);
     Set_Redraw_Routine(FUN_93854, 2);
     Clear_Controls();
@@ -721,7 +721,7 @@ int far FUN_95103(void)
     spell_book_mode = 0;
     Reset_Space(screen_space);
     for (i = 0; i < 16; i++)
-        spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
+        spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
     cur_spell_book_page = research_spell_book_page;
     FUN_944E5(cur_spell_book_page);
     Set_Redraw_Routine(FUN_93854, 2);

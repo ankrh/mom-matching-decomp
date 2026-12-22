@@ -14,7 +14,7 @@ void far Near_Allocate_Mark(void)
     near_buffer_saved_used = near_buffer_used;
 }
 
-/* Frees every near allocation made since the mark (set by Near_Allocate_Mark or FUN_07AD2). */
+/* Frees every near allocation made since the mark (set by Near_Allocate_Mark or Near_Allocate_First). */
 void far Near_Allocate_Undo(void)
 {
     near_buffer_used = near_buffer_saved_used;
@@ -27,55 +27,54 @@ void far Near_Allocate_Reset(void)
     near_buffer_saved_used = 0x100;
 }
 
-/* Sets buffer sizes, checks the limit and returns the buffer at near_buffer + 0x100. */
-void *far FUN_07AD2(int p1)
+/* Frees every near allocation and allocates the first, of size bytes, just past the near buffer's
+   reserved 0x100 bytes (of its 0x1130); marks the end of it for Near_Allocate_Undo. */
+void *far Near_Allocate_First(register unsigned size)
 {
-    register unsigned size = p1;
-    if (size > 0x1030)
-        FUN_07B45(size - 0x1130 + 0x100);
+    if (size > 0x1130 - 0x100)
+        Near_Allocation_Error(size - 0x1130 + 0x100);
     near_buffer_used = size + 0x100;
     near_buffer_saved_used = size + 0x100;
-    return (void *)((unsigned)near_buffer + 0x100);
+    return (void *)((unsigned)near_buffer + 0x100);  /* added as numbers: the bytes need it */
 }
 
-/* Reserves space in the buffer, checks the limit and returns its start. */
-void *far FUN_07B09(int p1)
+/* Allocates the next size bytes of the near buffer and returns them. */
+void *far Near_Allocate_Next(register unsigned size)
 {
-    register unsigned size = p1;
-    unsigned old;
+    unsigned start;
     if (size > 0x1130 - near_buffer_used)
-        FUN_07B45(size - 0x1130 + near_buffer_used);
-    old = near_buffer_used;
+        Near_Allocation_Error(size - 0x1130 + near_buffer_used);
+    start = near_buffer_used;
     near_buffer_used += size;
-    return (void *)((unsigned)near_buffer + old);
+    return (void *)((unsigned)near_buffer + start);  /* added as numbers: the bytes need it */
 }
 
-/* Reports a near allocation too large by the given number of bytes through Quit_With_Message. */
-void far FUN_07B45(int p1)
+/* Quits with "Near Allocation too large by" the given number of bytes. */
+void far Near_Allocation_Error(int excess_bytes)
 {
     strcpy(near_buffer, "Near Allocation too large by ");
-    itoa(p1, near_number_text, 10);
+    itoa(excess_bytes, near_number_text, 10);
     strcat(near_buffer, near_number_text);
     /* the original passes only the suffix here (the code pushes one argument) */
     ((void far (*)(char *))strcat)(" bytes");
     Quit_With_Message(near_buffer);
 }
 
-/* Allocates paragraphs, initializes their header and returns the usable segment. */
-int far FUN_07B8F(int p1)
+/* Allocates a space of num_blocks blocks (paragraphs) from the far heap, quitting if there is not
+   enough memory; writes its header (signature, size, one block used) and returns its segment. */
+int far Allocate_Far_Space(register unsigned num_blocks)
 {
-    register int size = p1;
-    volatile int result;
-    last_far_alloc = farmalloc(((unsigned long)(unsigned)size << 4) + 16);
+    volatile int space;  /* volatile: the code keeps the segment in a stack slot */
+    last_far_alloc = farmalloc(((unsigned long)num_blocks << 4) + 16);
     if (last_far_alloc == 0)
-        FUN_07F93(1, size);
-    result = FP_SEG(last_far_alloc) + 1;
-    Far_Poke_Word(result, 4, 0x12fa);
-    Far_Poke_Word(result, 6, 0x4ecf);
-    Far_Poke_Word(result, 8, size);
-    Far_Poke_Word(result, 10, 1);
+        Allocation_Error(1, num_blocks);
+    space = FP_SEG(last_far_alloc) + 1;
+    Far_Poke_Word(space, 4, 0x12fa);
+    Far_Poke_Word(space, 6, 0x4ecf);
+    Far_Poke_Word(space, 8, num_blocks);
+    Far_Poke_Word(space, 10, 1);
     Update_Worst_Free();
-    return result;
+    return space;
 }
 
 /* Allocates a space of num_blocks paragraphs with no space header (the LBX loaders' header buffer);
@@ -121,26 +120,27 @@ void far Undo_Space_To_Mark(register unsigned space)
     Far_Poke_Word(space, 10, mark);
 }
 
-/* Checks space and initializes a new block header after the given segment. */
-int far FUN_07D1E(int p1, int p2)
+/* Frees every block of the space and allocates its first, of num_blocks blocks after a header of
+   its own, quitting if the space is corrupted or too small; returns the block's segment. */
+int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)
 {
-    register unsigned size = p2;
-    register int next;
-    unsigned available;
-    size = size + 1;
-    next = p1 + 1;
-    available = Far_Peek_Word(p1, 8);
-    if (!Check_Space_Signature(p1))
-        FUN_07F93(3, size);
-    if (available < size)
-        FUN_07F93(2, size - available);
-    Far_Poke_Word(p1, 10, size + 1);
-    Far_Poke_Word(next, 4, 0x12fa);
-    Far_Poke_Word(next, 6, 0x4ecf);
-    Far_Poke_Word(next, 8, size - 1);
-    Far_Poke_Word(next, 10, 1);
-    Far_Poke_Word(next, 14, 1);
-    return next + 1;
+    register unsigned blocks = num_blocks;  /* copied, then counted up: the code does both */
+    register unsigned block;
+    unsigned space_size;
+    blocks = blocks + 1;  /* now with the block's header */
+    block = space + 1;
+    space_size = Far_Peek_Word(space, 8);
+    if (!Check_Space_Signature(space))
+        Allocation_Error(3, blocks);
+    if (space_size < blocks)
+        Allocation_Error(2, blocks - space_size);
+    Far_Poke_Word(space, 10, blocks + 1);
+    Far_Poke_Word(block, 4, 0x12fa);
+    Far_Poke_Word(block, 6, 0x4ecf);
+    Far_Poke_Word(block, 8, blocks - 1);
+    Far_Poke_Word(block, 10, 1);
+    Far_Poke_Word(block, 14, 1);
+    return block + 1;
 }
 
 /* Frees every block allocated from the space: only its header block stays used. The mark stays. */
@@ -152,24 +152,25 @@ void far Reset_Space(register unsigned space)
     Far_Poke_Word(space, 10, 1);
 }
 
-/* Checks space and initializes a new block header at the current position. */
-int far FUN_07E1C(int p1, int p2)
+/* Allocates the space's next free num_blocks blocks after a header of their own, quitting if the
+   space is corrupted or too small; returns the block's segment. */
+int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)
 {
-    register int value = p1;
-    register unsigned size = p2;
-    int next;
-    size = size + 1;
-    if (!Check_Space_Signature(value))
-        FUN_07F93(3, size);
-    if (Space_Free_Blocks(value) < size)
-        FUN_07F93(2, size - Space_Free_Blocks(value));
-    next = Far_Peek_Word(value, 10) + value;
-    Far_Poke_Word(value, 10, Far_Peek_Word(value, 10) + size);
-    Far_Poke_Word(next, 4, 0x12fa);
-    Far_Poke_Word(next, 6, 0x4ecf);
-    Far_Poke_Word(next, 8, size - 1);
-    Far_Poke_Word(next, 10, 1);
-    return next + 1;
+    register unsigned space = space_seg;  /* both copied: the code needs space in SI */
+    register unsigned blocks = num_blocks;  /* copied, then counted up: the code does both */
+    unsigned block;
+    blocks = blocks + 1;  /* now with the block's header */
+    if (!Check_Space_Signature(space))
+        Allocation_Error(3, blocks);
+    if (Space_Free_Blocks(space) < blocks)
+        Allocation_Error(2, blocks - Space_Free_Blocks(space));
+    block = Far_Peek_Word(space, 10) + space;
+    Far_Poke_Word(space, 10, Far_Peek_Word(space, 10) + blocks);
+    Far_Poke_Word(block, 4, 0x12fa);
+    Far_Poke_Word(block, 6, 0x4ecf);
+    Far_Poke_Word(block, 8, blocks - 1);
+    Far_Poke_Word(block, 10, 1);
+    return block + 1;
 }
 
 /* Returns how many blocks (paragraphs) of the space are still free: its size less those used. */
@@ -203,58 +204,54 @@ unsigned long far Make_Far_Address(unsigned segment, unsigned offset)
     return result;
 }
 
-/* Frees a space that FUN_07B8F, Allocate_Space_No_Header or Allocate_Entry_Space allocated, given by its segment:
+/* Frees a space that Allocate_Far_Space, Allocate_Space_No_Header or Allocate_Entry_Space allocated, given by its segment:
    farmalloc's block starts a paragraph before it, at offset 4. */
 void far Release_Space(int segment)
 {
     last_far_alloc = MK_FP(segment - 1, 4);
     farfree(last_far_alloc);
 }
-/*
- * Builds a memory-allocation error message for the given error kind and amount and reports it
- * through Quit_With_Message.
- */
-void far FUN_07F93(int kind, int p2)
+/* Quits with a memory allocation error: kind 1 Allocate_Far_Space failed, 2 the space was short by amount
+   blocks, 3 the space was corrupted, 4 the EMM was short. */
+void far Allocation_Error(int kind, register int amount)
 {
-    register int amount = p2;
-    char text[120];
+    char message[120];
     char number[20];
-    switch (kind)
-    {
+    switch (kind) {
     case 1:
-        strcpy(text, "Dynamic allocation too small for Allocate_Space()");
+        strcpy(message, "Dynamic allocation too small for Allocate_Space()");
         itoa(amount, number, 10);
-        strcat(text, " of ");
-        strcat(text, number);
-        strcat(text, " blocks");
+        strcat(message, " of ");
+        strcat(message, number);
+        strcat(message, " blocks");
         break;
     case 2:
-        strcpy(text, "Failed to reload");
-        strcat(text, " Allocate_Next_Block()");
-        strcat(text, ": Short by ");
+        strcpy(message, "Failed to reload");
+        strcat(message, " Allocate_Next_Block()");
+        strcat(message, ": Short by ");
         itoa(amount, number, 10);
-        strcat(text, number);
-        strcat(text, " blocks");
+        strcat(message, number);
+        strcat(message, " blocks");
         break;
     case 3:
-        strcpy(text, "Allocation space has been corrupted for");
+        strcpy(message, "Allocation space has been corrupted for");
         itoa(amount, number, 10);
-        strcat(text, " Allocate_Next_Block()");
-        strcat(text, " of ");
-        strcat(text, number);
-        strcat(text, " blocks");
+        strcat(message, " Allocate_Next_Block()");
+        strcat(message, " of ");
+        strcat(message, number);
+        strcat(message, " blocks");
         break;
     case 4:
-        strcpy(text, "Failed to reload");
-        strcat(text, " (EMM) ");
-        strcat(text, " Allocate_Next_Block()");
-        strcat(text, ": Short by ");
+        strcpy(message, "Failed to reload");
+        strcat(message, " (EMM) ");
+        strcat(message, " Allocate_Next_Block()");
+        strcat(message, ": Short by ");
         itoa(amount, number, 10);
-        strcat(text, number);
-        strcat(text, " blocks");
+        strcat(message, number);
+        strcat(message, " blocks");
         break;
     }
-    Quit_With_Message(text);
+    Quit_With_Message(message);
 }
 
 

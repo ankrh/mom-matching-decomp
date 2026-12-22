@@ -165,8 +165,8 @@ int far FUN_6E3DC(int winner, int loser)
     Draw_Picture(0, 0, i);
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
     if (conquest_conqueror != 5) {
         strcpy(text_buf, wizard_records[loser].name);
         strcat(text_buf, buf);
@@ -509,7 +509,7 @@ void far FUN_6EE2F(int player)
     register int pic;
 
     Save_World_Data_Space();
-    city_list = (struct City_Data far *)Segment_To_Far_Pointer(FUN_07D1E(world_data_space, 0x2CA));
+    city_list = (struct City_Data far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(world_data_space, 0x2CA));
     Fade_Music_And_Stop_Sound();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
@@ -648,7 +648,7 @@ void far FUN_6F208(int player)
     Set_Draw_To_Back_Page();
     defeat_frame_idx = 0;
     ending_wizard_picture = FUN_08266("LOSE", wizard_records[player].portrait + 1, screen_space);
-    defeat_scaled_picture = FUN_07E1C(screen_space, 0x190);
+    defeat_scaled_picture = Allocate_Next_Space_Block(screen_space, 0x190);
     FUN_15BC0("LOSE", 0);
     if (background_music == 1) {
         h = FUN_08266("MUSIC", 0x6E, music_buf);
@@ -770,7 +770,7 @@ void far FUN_6F66A(int player)
     register int done;
 
     strcpy(buf, " ");
-    text_buf = FUN_07AD2(100);
+    text_buf = Near_Allocate_First(100);
     strcpy(text_buf, wizard_records[player].name);
     strcat(text_buf, " begins casting the Spell Of Return.");
     conquest_defeated_animation = FUN_08266("VORTEX", 0, screen_space);

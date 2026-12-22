@@ -844,7 +844,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
     EMM_Map_Four_Pages(vga_file_handle, 0);
     screenSeg = emm_page_frame;
     Mark_Space(screen_space);
-    pic = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0xC35);
+    pic = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0xC35);
     size = (y2 - y1) * (x2 - x1) + 32;
     w = x2 - x1 + 1;
     h = y2 - y1 + 1;

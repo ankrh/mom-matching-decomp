@@ -189,19 +189,19 @@ void far FUN_418B0(void)
 
 void far FUN_41D4C(void)
 {
-    text_buf = FUN_07AD2(0x50);
-    build_abilities = FUN_07B09(0x5F0);
-    g_BFF4 = FUN_07B09(0x6E);
-    build_choices = FUN_07B09(0x28);
-    build_choice_controls = FUN_07B09(0x32);
-    building_description = FUN_07B09(0xC8);
+    text_buf = Near_Allocate_First(0x50);
+    build_abilities = Near_Allocate_Next(0x5F0);
+    g_BFF4 = Near_Allocate_Next(0x6E);
+    build_choices = Near_Allocate_Next(0x28);
+    build_choice_controls = Near_Allocate_Next(0x32);
+    building_description = Near_Allocate_Next(0xC8);
 }
 
 void far FUN_41D9F(void)
 {
     int n;
 
-    build_item_picture_buf = FUN_07D1E(screen_space, 30);
+    build_item_picture_buf = Allocate_First_Space_Block(screen_space, 30);
     if (((int *)build_choices)[build_choice_idx] >= 100) {
         n = ((int *)build_choices)[build_choice_idx] - 100;
         FUN_6A2D5(n, 1);

@@ -215,7 +215,7 @@ void far FUN_B6DD9(int a, int b)
     Draw_String_Centered(160, 164, message_buffer);
     Save_Back_Page_To_Page_2();
     Near_Allocate_Mark();
-    city_view_area_controls = FUN_07AD2(144);
+    city_view_area_controls = Near_Allocate_First(144);
 }
 
 /*
@@ -435,8 +435,8 @@ void far FUN_B753F(int a, int b)
     } else {
         pic = spell_data[unit].f_20.w;
     }
-    work_picture_buf1 = FUN_07E1C(screen_space, 0x302);
-    work_picture_buf2 = FUN_07E1C(screen_space, 0x302);
+    work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x302);
+    work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x302);
     if (g_CA12 == 20 || spell_animations == 0) {
         spell_animation = FUN_08283(specfx_capitalized_lbx, pic + 15, screen_space);
         g_CA28 = FUN_08283(specfx_capitalized_lbx, 54, screen_space);

@@ -1367,7 +1367,7 @@ void far FUN_M3A1F7(void)
     int *tbl;
     register int col, row;
 
-    tbl = (int *)FUN_07AD2(0xA00);
+    tbl = (int *)Near_Allocate_First(0xA00);
     Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)tbl, 0, 5, 0x200);
     for (plane = 0; plane < 2; plane++) {
         for (row = 0; row < 40; row++) {
@@ -1432,7 +1432,7 @@ void far FUN_M3A56F(void)
     int (*tbl)[256];
     register int row;
 
-    tbl = (int (*)[256])FUN_07AD2(0xA00);
+    tbl = (int (*)[256])Near_Allocate_First(0xA00);
     Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)tbl, 0, 5, 0x200);
     for (plane = 0; plane < 2; plane++) {
         for (row = 0; row < 40; row++) {
@@ -1613,7 +1613,7 @@ void far FUN_M3B751(void)
     register int col;
     register int row;
 
-    tbl = FUN_07AD2(0xA00);
+    tbl = Near_Allocate_First(0xA00);
     Load_LBX_Records_To_Buffer("TERRTYPE", 0, tbl, 0, 5, 0x200);
     for (plane = 0; plane < 2; plane++) {
         for (row = 0; row < 40; row++) {
@@ -2484,7 +2484,7 @@ void far FUN_C5229(int record, char *dst, int dst_seg)
     register int i;
     register char *names;
 
-    names = FUN_07AD2(0x118);
+    names = Near_Allocate_First(0x118);
     Load_LBX_Records_To_Buffer("CITYNAME", 0, names, record, 1, 0x118);
     tries = 0;
 retry:

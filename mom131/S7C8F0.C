@@ -21,8 +21,8 @@ void far FUN_7C8F0(void)
     Apply_Palette();
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
-    text_buf = FUN_07AD2(100);
-    text_part_buf = FUN_07B09(100);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
     Clear_Help_Regions();
     Set_Redraw_Routine(Draw_Hall_Of_Fame, 2);
     done = 0;
