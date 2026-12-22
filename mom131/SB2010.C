@@ -596,7 +596,7 @@ int far FUN_B29D4(int p)
                 }
                 if (id == 0xd1)
                     Awareness_Reveal_Cities(p);
-                FUN_A34FB(p, id, 1);
+                Enchantment_Spell_Relations(p, id, 1);
                 break;
             case 5:
                 ai_refresh_needed = 1;

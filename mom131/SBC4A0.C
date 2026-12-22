@@ -1068,7 +1068,7 @@ void far Heal_All_Units(void)
 }
 
 /*
- * For each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52 0xD5 and
+ * For each player, clears wizard_records f_50 if f_52 is 0, and calls Enchantment_Spell_Relations for f_52 0xD5 and
  * for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/FUN_ABFDD/FUN_AD395 for f_482[12]/[13]/[14]).
  */
 void far FUN_BEE1F(void)
@@ -1080,70 +1080,70 @@ void far FUN_BEE1F(void)
             wizard_records[i].casting_cost = 0;
         }
         if (wizard_records[i].casting_spell == 0xD5) {
-            FUN_A34FB(i, 0xD5, 2);
+            Enchantment_Spell_Relations(i, 0xD5, 2);
         }
         if (wizard_records[i].enchantments[0] > 0) {
-            FUN_A34FB(i, 0xC5, 10);
+            Enchantment_Spell_Relations(i, 0xC5, 10);
         }
         if (wizard_records[i].enchantments[1] > 0) {
-            FUN_A34FB(i, 0xC6, 10);
+            Enchantment_Spell_Relations(i, 0xC6, 10);
         }
         if (wizard_records[i].enchantments[2] > 0) {
-            FUN_A34FB(i, 0xBC, 10);
+            Enchantment_Spell_Relations(i, 0xBC, 10);
         }
         if (wizard_records[i].enchantments[3] > 0) {
-            FUN_A34FB(i, 0x3B, 10);
+            Enchantment_Spell_Relations(i, 0x3B, 10);
         }
         if (wizard_records[i].enchantments[4] > 0) {
-            FUN_A34FB(i, 0x39, 10);
+            Enchantment_Spell_Relations(i, 0x39, 10);
         }
         if (wizard_records[i].enchantments[5] > 0) {
-            FUN_A34FB(i, 0x4F, 10);
+            Enchantment_Spell_Relations(i, 0x4F, 10);
         }
         if (wizard_records[i].enchantments[6] > 0) {
-            FUN_A34FB(i, 0x50, 10);
+            Enchantment_Spell_Relations(i, 0x50, 10);
         }
         if (wizard_records[i].enchantments[7] > 0) {
-            FUN_A34FB(i, 0x22, 10);
+            Enchantment_Spell_Relations(i, 0x22, 10);
         }
         if (wizard_records[i].enchantments[8] > 0) {
-            FUN_A34FB(i, 0x28, 10);
+            Enchantment_Spell_Relations(i, 0x28, 10);
         }
         if (wizard_records[i].enchantments[9] > 0) {
-            FUN_A34FB(i, 0x26, 10);
+            Enchantment_Spell_Relations(i, 0x26, 10);
         }
         if (wizard_records[i].enchantments[10] > 0) {
-            FUN_A34FB(i, 0x74, 10);
+            Enchantment_Spell_Relations(i, 0x74, 10);
         }
         if (wizard_records[i].enchantments[11] > 0) {
-            FUN_A34FB(i, 0x75, 10);
+            Enchantment_Spell_Relations(i, 0x75, 10);
         }
         if (wizard_records[i].enchantments[12] > 0) {
             Great_Wasting_Corrupt_Land(i);
-            FUN_A34FB(i, 0x72, 10);
+            Enchantment_Spell_Relations(i, 0x72, 10);
         }
         if (wizard_records[i].enchantments[13] > 0) {
             FUN_ABFDD(i);
-            FUN_A34FB(i, 0x71, 10);
+            Enchantment_Spell_Relations(i, 0x71, 10);
         }
         if (wizard_records[i].enchantments[14] > 0) {
             FUN_AD395(i);
-            FUN_A34FB(i, 0x78, 10);
+            Enchantment_Spell_Relations(i, 0x78, 10);
         }
         if (wizard_records[i].enchantments[15] > 0) {
-            FUN_A34FB(i, 0x9D, 10);
+            Enchantment_Spell_Relations(i, 0x9D, 10);
         }
         if (wizard_records[i].enchantments[16] > 0) {
-            FUN_A34FB(i, 0x9C, 10);
+            Enchantment_Spell_Relations(i, 0x9C, 10);
         }
         if (wizard_records[i].enchantments[17] > 0) {
-            FUN_A34FB(i, 0x9E, 10);
+            Enchantment_Spell_Relations(i, 0x9E, 10);
         }
         if (wizard_records[i].enchantments[18] > 0) {
-            FUN_A34FB(i, 0x7F, 10);
+            Enchantment_Spell_Relations(i, 0x7F, 10);
         }
         if (wizard_records[i].enchantments[19] > 0) {
-            FUN_A34FB(i, 0x9A, 10);
+            Enchantment_Spell_Relations(i, 0x9A, 10);
         }
     }
 }

@@ -1603,7 +1603,7 @@ int far Random_Treasure_Spell(int, int);
 int far Wizard_Research_Cost(int, int);
 int far List_Exchange_Spells(int, int, int, unsigned char *);
 void far City_Attack_Spell_Relations(int, int, int);
-void far FUN_A34FB(int, int, int);
+void far Enchantment_Spell_Relations(int, int, int);
 void far Sort_Research_Spells(int, int);
 void far FUN_A3CFC(int);
 int far FUN_A3D26(int, int);

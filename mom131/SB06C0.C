@@ -284,7 +284,7 @@ int far FUN_B0F84(int player, int spell, int arg)
     } else {
         if (spell == 0xD5) {
             FUN_B9123(player);
-            FUN_A34FB(player, 0xD5, 1);
+            Enchantment_Spell_Relations(player, 0xD5, 1);
         }
         wizard_records[player].casting_cost = spell_data[spell].cost;
         wizard_records[player].casting_cost_left = Calculate_Spell_Cost(player, spell, 0);

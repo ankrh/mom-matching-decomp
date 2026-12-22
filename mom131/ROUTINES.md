@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1761 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1762 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -120,7 +120,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9FE90.C`](#s9fe90c): 5 routines, 4 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 2 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 3 named
-- [`SA2C70.C`](#sa2c70c): 11 routines, 6 named
+- [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
 - [`SA4010.C`](#sa4010c): 16 routines, 2 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 5 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 1 named
@@ -5378,7 +5378,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `int far Change_Relations(int change, int wizard, int other_wizard, int message, int city, int subject)`  
   WIZARDS.EXE 0x65F71  
   Calls [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
-  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_67051`](#fun_67051), [`FUN_67A20`](#fun_67a20), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A34FB`](#fun_a34fb), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_B29D4`](#fun_b29d4), [`React_To_Units_Near_Cities`](#react_to_units_near_cities) and 1 more.
+  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`FUN_67051`](#fun_67051), [`FUN_67A20`](#fun_67a20), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_B29D4`](#fun_b29d4), [`React_To_Units_Near_Cities`](#react_to_units_near_cities) and 1 more.
 - <a id="declare_war"></a>**`Declare_War`**: wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all interest in talks ends; returns 0 when they are already at war.  
   `int far Declare_War(int wizard, int enemy)`  
   WIZARDS.EXE 0x6652C  
@@ -7530,8 +7530,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA33CE  
   Calls [`Change_Relations`](#change_relations).  
   Called by [`FUN_A471B`](#fun_a471b), [`FUN_A5B60`](#fun_a5b60), [`FUN_A7607`](#fun_a7607), [`FUN_A8017`](#fun_a8017), [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a34fb"></a>**`FUN_A34FB`**: For spell p2 cast by player p1, calls Change_Relations on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).  
-  `void far FUN_A34FB(int p1, int p2, int p3)`  
+- <a id="enchantment_spell_relations"></a>**`Enchantment_Spell_Relations`**: Changes every other wizard's relations toward the caster for its Enchantment or its Spell of Mastery under way, by the spell's amount over divisor: 1 when cast or begun, then 10 a turn (2 for Spell of Mastery).  
+  `void far Enchantment_Spell_Relations(int caster, int spell, int divisor)`  
   WIZARDS.EXE 0xA34FB  
   Calls [`Change_Relations`](#change_relations).  
   Called by [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`FUN_BEE1F`](#fun_bee1f).
@@ -8001,7 +8001,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_b0f84"></a>**`FUN_B0F84`**: Sets up spell `spell` for player `player` in wizard_records (f_4E from Calculate_Spell_Cost or the 0xCF/0xD3 special cases, f_50, f_52); for player 0, when f_4E fits within the smaller of f_54 and f_25C, takes it from both and returns 1, otherwise 0.  
   `int far FUN_B0F84(int player, int spell, int arg)`  
   WIZARDS.EXE 0xB0F84  
-  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`Far_Copy`](#far_copy), [`FUN_8C445`](#fun_8c445), [`FUN_A34FB`](#fun_a34fb), [`FUN_B16CC`](#fun_b16cc), [`FUN_B29D4`](#fun_b29d4), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B9123`](#fun_b9123), [`Reset_Screen_Space`](#reset_screen_space).  
+  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Far_Copy`](#far_copy), [`FUN_8C445`](#fun_8c445), [`FUN_B16CC`](#fun_b16cc), [`FUN_B29D4`](#fun_b29d4), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B9123`](#fun_b9123), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`FUN_B0748`](#fun_b0748), [`FUN_DCD26`](#fun_dcd26).
 - <a id="fun_b1427"></a>**`FUN_B1427`**: Checks a spell against its preconditions; when one fails, loads message 12-17 into message_buffer with Load_LBX_Records_To_Buffer, shows it and replaces *result with its answer (with 0 for spell 0x7C).  
   `void far FUN_B1427(int spell, int *result)`  
@@ -8410,10 +8410,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBEAC2  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Heal_Unit`](#heal_unit), [`List_City_Garrison`](#list_city_garrison), [`List_Square_Units`](#list_square_units), [`Remove_Unit`](#remove_unit), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bee1f"></a>**`FUN_BEE1F`**: For each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52 0xD5 and for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/FUN_ABFDD/FUN_AD395 for f_482[12]/[13]/[14]).  
+- <a id="fun_bee1f"></a>**`FUN_BEE1F`**: For each player, clears wizard_records f_50 if f_52 is 0, and calls Enchantment_Spell_Relations for f_52 0xD5 and for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/FUN_ABFDD/FUN_AD395 for f_482[12]/[13]/[14]).  
   `void far FUN_BEE1F(void)`  
   WIZARDS.EXE 0xBEE1F  
-  Calls [`FUN_A34FB`](#fun_a34fb), [`FUN_ABFDD`](#fun_abfdd), [`FUN_AD395`](#fun_ad395), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).  
+  Calls [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`FUN_ABFDD`](#fun_abfdd), [`FUN_AD395`](#fun_ad395), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_bf11f"></a>**`FUN_BF11F`**: Updates each unit_list record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its level f_0C via Calc_Unit_Level, then gives units stacked with no hero slot the best hero_stats 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E.  
   `void far FUN_BF11F(void)`  

@@ -265,80 +265,86 @@ void far City_Attack_Spell_Relations(int caster, register int spell, register in
     }
 }
 
-/*
- * For spell p2 cast by player p1, calls Change_Relations on every other player with a per-spell amount
- * divided by p3 (some spells only if that player's f_5A entries are set).
- */
-void far FUN_A34FB(int p1, int p2, int p3)
+/* Changes every other wizard's relations toward the caster for its Enchantment or its Spell of
+   Mastery under way, by the spell's amount over divisor: 1 when cast or begun, then 10 a turn (2
+   for Spell of Mastery). Amounts under 10 round to 0, so Wind Mastery, Doom Mastery and Holy Arms
+   cost nothing in later turns. */
+void far Enchantment_Spell_Relations(int caster, int spell, int divisor)
 {
     int i;
 
     for (i = 0; i < num_players; i++) {
-        if (i == p1) {
+        if (i == caster) {
             continue;
         }
-        if (p2 == 0xD5) {
-            Change_Relations(-50 / p3, p1, i, 10, 0, p2);
+        if (spell == 0xD5) {   /* Spell of Mastery */
+            Change_Relations(-50 / divisor, caster, i, 10, 0, spell);
         }
-        if (p2 == 0xC5) {
-            Change_Relations(-12 / p3, p1, i, 12, 0, p2);
+        if (spell == 0xC5) {   /* Eternal Night */
+            Change_Relations(-12 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0xC6 && (wizard_records[i].spell_books[3] > 0 || wizard_records[i].spell_books[0] > 0)) {
-            Change_Relations(-20 / p3, p1, i, 12, 0, p2);
+        /* Evil Omens, toward wizards with Life or Nature books */
+        if (spell == 0xC6 && (wizard_records[i].spell_books[3] > 0 || wizard_records[i].spell_books[0] > 0)) {
+            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0xBC) {
-            Change_Relations(-14 / p3, p1, i, 12, 0, p2);
+        if (spell == 0xBC) {   /* Zombie Mastery */
+            Change_Relations(-14 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x3B) {
-            Change_Relations(10 / p3, p1, i, 0, 0, p2);
+        if (spell == 0x3B) {   /* Aura of Majesty: a gain, with no message */
+            Change_Relations(10 / divisor, caster, i, 0, 0, spell);
         }
-        if (p2 == 0x39) {
-            Change_Relations(-4 / p3, p1, i, 12, 0, p2);
+        if (spell == 0x39) {   /* Wind Mastery */
+            Change_Relations(-4 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x4F) {
-            Change_Relations(-25 / p3, p1, i, 12, 0, p2);
+        if (spell == 0x4F) {   /* Suppress Magic */
+            Change_Relations(-25 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x50) {
-            Change_Relations(0 / p3, p1, i, 12, 0, p2);
+        /* a change of 0, which Change_Relations ignores: these spells leave relations as they are */
+        if (spell == 0x50) {   /* Time Stop */
+            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x22) {
-            Change_Relations(0 / p3, p1, i, 12, 0, p2);
+        if (spell == 0x22) {   /* Nature Awareness */
+            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x28 && (wizard_records[i].spell_books[2] > 0 || wizard_records[i].spell_books[4] > 0)) {
-            Change_Relations(-20 / p3, p1, i, 12, 0, p2);
+        /* Nature's Wrath, toward wizards with Chaos or Death books */
+        if (spell == 0x28 && (wizard_records[i].spell_books[2] > 0 || wizard_records[i].spell_books[4] > 0)) {
+            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x26) {
-            Change_Relations(0 / p3, p1, i, 12, 0, p2);
+        if (spell == 0x26) {   /* Herb Mastery */
+            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x74 && wizard_records[i].spell_books[2] == 0) {
-            Change_Relations(-10 / p3, p1, i, 12, 0, p2);
+        /* Chaos Surge, toward wizards with no Chaos books */
+        if (spell == 0x74 && wizard_records[i].spell_books[2] == 0) {
+            Change_Relations(-10 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x75) {
-            Change_Relations(-8 / p3, p1, i, 12, 0, p2);
+        if (spell == 0x75) {   /* Doom Mastery */
+            Change_Relations(-8 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x72) {
-            Change_Relations(-20 / p3, p1, i, 12, 0, p2);
+        if (spell == 0x72) {   /* Great Wasting */
+            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x71) {
-            Change_Relations(-15 / p3, p1, i, 12, 0, p2);
+        if (spell == 0x71) {   /* Meteor Storm */
+            Change_Relations(-15 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x78) {
-            Change_Relations(-25 / p3, p1, i, 12, 0, p2);
+        if (spell == 0x78) {   /* Armageddon */
+            Change_Relations(-25 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x9D && wizard_records[i].spell_books[2] > 0) {
-            Change_Relations(-20 / p3, p1, i, 12, 0, p2);
+        /* Tranquility, toward wizards with Chaos books */
+        if (spell == 0x9D && wizard_records[i].spell_books[2] > 0) {
+            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x9C && wizard_records[i].spell_books[4] > 0) {
-            Change_Relations(-20 / p3, p1, i, 12, 0, p2);
+        /* Life Force, toward wizards with Death books */
+        if (spell == 0x9C && wizard_records[i].spell_books[4] > 0) {
+            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x9E) {
-            Change_Relations(-10 / p3, p1, i, 12, 0, p2);
+        if (spell == 0x9E) {   /* Crusade */
+            Change_Relations(-10 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x7F) {
-            Change_Relations(0 / p3, p1, i, 12, 0, p2);
+        if (spell == 0x7F) {   /* Just Cause: no change */
+            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
         }
-        if (p2 == 0x9A) {
-            Change_Relations(-5 / p3, p1, i, 12, 0, p2);
+        if (spell == 0x9A) {   /* Holy Arms */
+            Change_Relations(-5 / divisor, caster, i, 12, 0, spell);
         }
     }
 }
