@@ -3,7 +3,7 @@ int g_M34C2 = 0;
 int g_CA74;
 /*
  * On every fourth tick of game_turn, sets a full-screen (0,0)-(319,199) region via
- * Set_Mouse_Regions, calls FUN_37F90(8), restores state 0xEE, and clears g_CA74; otherwise returns
+ * Set_Mouse_Regions, calls Save_Game(8), restores state 0xEE, and clears g_CA74; otherwise returns
  * 0.
  */
 int far FUN_BFB20(void)
@@ -19,7 +19,7 @@ int far FUN_BFB20(void)
     r.x2 = 319;
     r.y2 = 199;
     Set_Mouse_Regions(1, &r);
-    FUN_37F90(8);
+    Save_Game(8);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     g_CA74 = 0;
 }

@@ -226,7 +226,7 @@ void far main(int argc, char **argv)
     FUN_0F19E(0, -1);
     Apply_Palette();
     FUN_M05E3F();
-    FUN_37F90(8);
+    Save_Game(8);
     FUN_07552();
 }
 

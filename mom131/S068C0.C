@@ -181,7 +181,7 @@ void far main(void)
     Disable_Debug();
     Disable_Cancel();
     FUN_D5540(0x11f8);
-    FUN_38388(8);
+    Load_Game(8);
     FUN_38AB0();
     /* Pseudo-registers: EMS function 59h called in the routine itself (ASSEMBLY.md). */
     _AX = 0x5901;

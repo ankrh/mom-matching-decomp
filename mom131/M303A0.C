@@ -137,7 +137,7 @@ int far FUN_M303A0(void)
     FUN_M364B0();
     Init_Random_Events();
     FUN_M45943();
-    FUN_37F90(8);
+    Save_Game(8);
     FUN_M304CF(8);
 }
 
@@ -148,8 +148,8 @@ void far FUN_M304CF(int p1)
     Stop_Music();
     Shutdown_Sound_Drivers();
     if (value != 8) {
-        FUN_38388(value);
-        FUN_37F90(8);
+        Load_Game(value);
+        Save_Game(8);
     }
     FUN_076FA(wizards_exe_name, wizards_exe_name + 12, wizards_exe_name + 12, wizards_exe_name + 11);
 }

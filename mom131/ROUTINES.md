@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1079 of 2221 routines are named, 1993 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1081 of 2221 routines are named, 1993 described.
 
 ## Files
 
@@ -42,7 +42,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S19060.C`](#s19060c): 85 routines, 56 named
 - [`S22610.ASM`](#s22610asm): 73 routines, 70 named
 - [`S23F10.C`](#s23f10c): 12 routines, 9 named
-- [`S37F90.C`](#s37f90c): 2 routines, 0 named
+- [`S37F90.C`](#s37f90c): 2 routines, 2 named
 - [`S38820.C`](#s38820c): 2 routines, 0 named
 - [`S38AB0.C`](#s38ab0c): 34 routines, 1 named
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
@@ -158,7 +158,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SF2710.C`](#sf2710c): 6 routines, 1 named
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 1 named
 - [`M05A00.C`](#m05a00c): 9 routines, 1 named
-- [`M2EFF0.C`](#m2eff0c): 2 routines, 0 named
+- [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 3 named
 - [`M364B0.C`](#m364b0c): 54 routines, 21 named
 - [`M40720.C`](#m40720c): 1 routines, 0 named
@@ -292,7 +292,7 @@ Every routine is far, takes its arguments on the stack in C's order (near pointe
   `long far Get_File_Size(char *path)`  
   WIZARDS.EXE 0x7396, MAGIC.EXE 0x6872, ITEMMAKE.EXE 0xC85E  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`FUN_077AD`](#fun_077ad), [`FUN_0992F`](#fun_0992f), [`FUN_0AEDC`](#fun_0aedc), [`FUN_38388`](#fun_38388), [`FUN_A06B7`](#fun_a06b7), [`FUN_M30B4E`](#fun_m30b4e).
+  Called by [`FUN_077AD`](#fun_077ad), [`FUN_0992F`](#fun_0992f), [`FUN_0AEDC`](#fun_0aedc), [`FUN_A06B7`](#fun_a06b7), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game`](#load_game).
 - <a id="get_file_time_stamp"></a>**`Get_File_Time_Stamp`**: Returns the time a file was last written, found with DOS's find first.  
   `long far Get_File_Time_Stamp(char *path)`  
   WIZARDS.EXE 0x73FE, MAGIC.EXE 0x68DA, ITEMMAKE.EXE 0xC8C6  
@@ -629,15 +629,15 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="dos_open_file"></a>**`DOS_Open_File`**: Opens the file name by mode ("r"/"rb": 3D00h read, "w"/"wb": 3C00h create, else 3D02h read/write); returns the DOS handle, or the error code if DOS failed.  
   `int far DOS_Open_File(char * name, char * mode)`  
   WIZARDS.EXE 0x93A1, MAGIC.EXE 0x887D, ITEMMAKE.EXE 0xE6CB  
-  Called by [`FUN_2467B`](#fun_2467b), [`FUN_37F90`](#fun_37f90), [`FUN_38388`](#fun_38388), [`Load_Recording`](#load_recording), [`Load_World_Data_Space`](#load_world_data_space), [`Save_Recording`](#save_recording), [`Save_World_Data_Space`](#save_world_data_space).
+  Called by [`FUN_2467B`](#fun_2467b), [`Load_Game`](#load_game), [`Load_Recording`](#load_recording), [`Load_World_Data_Space`](#load_world_data_space), [`Save_Game`](#save_game), [`Save_Recording`](#save_recording), [`Save_World_Data_Space`](#save_world_data_space).
 - <a id="dos_read_file"></a>**`DOS_Read_File`**: Reads size*count bytes from the open file into buf_segment:buf_offset (DS when buf_segment is 0), like fread; callers pass a far pointer as the two words. handle is not used.  
   `void far DOS_Read_File(unsigned buf_offset, unsigned buf_segment, int size, int count, int handle)`  
   WIZARDS.EXE 0x9418, MAGIC.EXE 0x88F4, ITEMMAKE.EXE 0xE742  
-  Called by [`FUN_38388`](#fun_38388), [`Load_Recording`](#load_recording), [`Load_Timbre`](#load_timbre), [`Load_World_Data_Space`](#load_world_data_space).
+  Called by [`Load_Game`](#load_game), [`Load_Recording`](#load_recording), [`Load_Timbre`](#load_timbre), [`Load_World_Data_Space`](#load_world_data_space).
 - <a id="dos_write_file"></a>**`DOS_Write_File`**: Writes size*count bytes from buf_segment:buf_offset (DS when buf_segment is 0) to the open file, like fwrite; returns DOS's AX, the bytes written.  
   `int far DOS_Write_File(unsigned buf_offset, unsigned buf_segment, int size, int count)`  
   WIZARDS.EXE 0x9447, MAGIC.EXE 0x8923, ITEMMAKE.EXE 0xE771  
-  Called by [`FUN_37F90`](#fun_37f90), [`Save_Recording`](#save_recording), [`Save_World_Data_Space`](#save_world_data_space).
+  Called by [`Save_Game`](#save_game), [`Save_Recording`](#save_recording), [`Save_World_Data_Space`](#save_world_data_space).
 - <a id="dos_seek_file"></a>**`DOS_Seek_File`**: Moves the open file's position to position from origin (0 start, 1 current, 2 end), like fseek; returns DOS's AX, the new position's low word. handle is not used.  
   `int far DOS_Seek_File(int handle, long position, int origin)`  
   WIZARDS.EXE 0x9476, MAGIC.EXE 0x8952, ITEMMAKE.EXE 0xE7A0  
@@ -645,7 +645,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="dos_close_file"></a>**`DOS_Close_File`**: Closes the open file (dos_file_handle); handle is not used.  
   `void far DOS_Close_File(int handle)`  
   WIZARDS.EXE 0x948C, MAGIC.EXE 0x8968, ITEMMAKE.EXE 0xE7B6  
-  Called by [`FUN_2467B`](#fun_2467b), [`FUN_37F90`](#fun_37f90), [`FUN_38388`](#fun_38388), [`Load_Recording`](#load_recording), [`Load_World_Data_Space`](#load_world_data_space), [`Save_Recording`](#save_recording), [`Save_World_Data_Space`](#save_world_data_space).
+  Called by [`FUN_2467B`](#fun_2467b), [`Load_Game`](#load_game), [`Load_Recording`](#load_recording), [`Load_World_Data_Space`](#load_world_data_space), [`Save_Game`](#save_game), [`Save_Recording`](#save_recording), [`Save_World_Data_Space`](#save_world_data_space).
 
 ## S09490.ASM
 
@@ -815,7 +815,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Map_EMM_Data(void)`  
   WIZARDS.EXE 0xAD61, MAGIC.EXE 0xA23D, ITEMMAKE.EXE 0x1008B  
   Calls [`EMM_Map_Four_Pages`](#emm_map_four_pages).  
-  Called by [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`FUN_37F90`](#fun_37f90), [`FUN_38388`](#fun_38388), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c), [`FUN_46C43`](#fun_46c43), [`FUN_957C0`](#fun_957c0), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFB90`](#fun_bfb90), [`FUN_BFCC7`](#fun_bfcc7), [`FUN_C1257`](#fun_c1257) and 26 more.
+  Called by [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c), [`FUN_46C43`](#fun_46c43), [`FUN_957C0`](#fun_957c0), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFB90`](#fun_bfb90), [`FUN_BFCC7`](#fun_bfcc7), [`FUN_C1257`](#fun_c1257), [`FUN_C1A99`](#fun_c1a99), [`FUN_C1C0B`](#fun_c1c0b) and 26 more.
 - <a id="fun_0ad74"></a>**`FUN_0AD74`**: Resets emm_data_used, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment emm_page_frame and advances emm_data_used by n+2; returns the segment after the header.  
   `int far FUN_0AD74(int n)`  
   WIZARDS.EXE 0xAD74, MAGIC.EXE 0xA250, ITEMMAKE.EXE 0x1009E  
@@ -1614,7 +1614,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_clear"></a>**`Far_Clear`**: Clears n bytes at the far pointer dst (segment 0 means DS).  
   `int far Far_Clear(void far *dst, int n)`  
   WIZARDS.EXE 0x10272, MAGIC.EXE 0xF74E, ITEMMAKE.EXE 0x1559C  
-  Called by [`FUN_38388`](#fun_38388), [`FUN_8C445`](#fun_8c445), [`Store_Edited_Item`](#store_edited_item), [`Store_New_Item`](#store_new_item).
+  Called by [`FUN_8C445`](#fun_8c445), [`Load_Game`](#load_game), [`Store_Edited_Item`](#store_edited_item), [`Store_New_Item`](#store_new_item).
 - <a id="far_fill"></a>**`Far_Fill`**: Fills n bytes at the far pointer dst (segment 0 means DS) with value's low byte.  
   `int far Far_Fill(void far *dst, int n, int value)`  
   WIZARDS.EXE 0x102A9, MAGIC.EXE 0xF785, ITEMMAKE.EXE 0x155D3  
@@ -3296,13 +3296,15 @@ The data lives in the code segment. Routines that change it disable interrupts w
 
 ## S37F90.C
 
-- <a id="fun_37f90"></a>**`FUN_37F90`**: Writes a save game and updates the saved-slot settings.  
-  `void far FUN_37F90(int p1)`  
+Saved games: the SAVEn.GAM files, written and read whole, table by table in one fixed order.
+
+- <a id="save_game"></a>**`Save_Game`**: Saves the game in progress to SAVE<slot + 1>.GAM. slot is 0-7 for the player's save slots, which MAGIC.SET then records as used, or 8 for SAVE9.GAM, the game that Continue resumes.  
+  `void far Save_Game(int slot)`  
   WIZARDS.EXE 0x37F90, MAGIC.EXE 0x2EFF0; also in `M2EFF0.C`  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Write_File`](#dos_write_file), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_BFB20`](#fun_bfb20), [`FUN_EBF00`](#fun_ebf00), [`FUN_M303A0`](#fun_m303a0), [`FUN_M304CF`](#fun_m304cf).
-- <a id="fun_38388"></a>**`FUN_38388`**: Loads save game SAVE<n+1>.GAM, reading player_heroes only if the file is 123300 bytes.  
-  `void far FUN_38388(int p1)`  
+- <a id="load_game"></a>**`Load_Game`**: Loads the game saved in SAVE<slot + 1>.GAM (slot as in Save_Game).  
+  `void far Load_Game(int slot)`  
   WIZARDS.EXE 0x38388, MAGIC.EXE 0x2F3E8; also in `M2EFF0.C`  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Read_File`](#dos_read_file), [`Far_Clear`](#far_clear), [`Get_File_Size`](#get_file_size), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_EBF00`](#fun_ebf00), [`FUN_M304CF`](#fun_m304cf), [`main`](#main).
@@ -8435,10 +8437,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 
 ## SBFB20.C
 
-- <a id="fun_bfb20"></a>**`FUN_BFB20`**: On every fourth tick of game_turn, sets a full-screen (0,0)-(319,199) region via Set_Mouse_Regions, calls FUN_37F90(8), restores state 0xEE, and clears g_CA74; otherwise returns 0.  
+- <a id="fun_bfb20"></a>**`FUN_BFB20`**: On every fourth tick of game_turn, sets a full-screen (0,0)-(319,199) region via Set_Mouse_Regions, calls Save_Game(8), restores state 0xEE, and clears g_CA74; otherwise returns 0.  
   `int far FUN_BFB20(void)`  
   WIZARDS.EXE 0xBFB20, MAGIC.EXE 0x40720; also in `M40720.C`  
-  Calls [`FUN_37F90`](#fun_37f90), [`Set_Mouse_Regions`](#set_mouse_regions).  
+  Calls [`Save_Game`](#save_game), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_957C0`](#fun_957c0).
 
 ## SBFB90.C
@@ -10352,8 +10354,10 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
 
 ## M2EFF0.C
 
-- [`FUN_37F90`](#fun_37f90): compiled here too, from the same code as in `S37F90.C`.
-- [`FUN_38388`](#fun_38388): compiled here too, from the same code as in `S37F90.C`.
+Saved games: the SAVEn.GAM files, written and read whole, table by table in one fixed order.
+
+- [`Save_Game`](#save_game): compiled here too, from the same code as in `S37F90.C`.
+- [`Load_Game`](#load_game): compiled here too, from the same code as in `S37F90.C`.
 
 ## M303A0.C
 
@@ -10362,12 +10366,12 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
 - <a id="fun_m303a0"></a>**`FUN_M303A0`**: int retort_screen_order[18] = {0, 1, 8, 10, 17, 15, 7, 9, 6, 13, 14, 16, 2, 3, 4, 5, 11, 12}; retort at each place on the picks screen, three columns of six  
   `int far FUN_M303A0(void)`  
   MAGIC.EXE 0x303A0  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_37F90`](#fun_37f90), [`FUN_M304CF`](#fun_m304cf), [`FUN_M30B4E`](#fun_m30b4e), [`FUN_M31510`](#fun_m31510), [`FUN_M31D36`](#fun_m31d36), [`FUN_M31F20`](#fun_m31f20), [`FUN_M32148`](#fun_m32148), [`FUN_M32550`](#fun_m32550), [`FUN_M32FED`](#fun_m32fed), [`FUN_M343CF`](#fun_m343cf), [`FUN_M364B0`](#fun_m364b0) and 2 more.  
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_M304CF`](#fun_m304cf), [`FUN_M30B4E`](#fun_m30b4e), [`FUN_M31510`](#fun_m31510), [`FUN_M31D36`](#fun_m31d36), [`FUN_M31F20`](#fun_m31f20), [`FUN_M32148`](#fun_m32148), [`FUN_M32550`](#fun_m32550), [`FUN_M32FED`](#fun_m32fed), [`FUN_M343CF`](#fun_m343cf), [`FUN_M364B0`](#fun_m364b0), [`FUN_M45943`](#fun_m45943) and 2 more.  
   Called by [`FUN_M05E3F`](#fun_m05e3f).
 - <a id="fun_m304cf"></a>**`FUN_M304CF`**: (no description yet)  
   `void far FUN_M304CF(int p1)`  
   MAGIC.EXE 0x304CF  
-  Calls [`FUN_06E38`](#fun_06e38), [`FUN_076FA`](#fun_076fa), [`FUN_37F90`](#fun_37f90), [`FUN_38388`](#fun_38388), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
+  Calls [`FUN_06E38`](#fun_06e38), [`FUN_076FA`](#fun_076fa), [`Load_Game`](#load_game), [`Save_Game`](#save_game), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
   Called by [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M303A0`](#fun_m303a0), [`FUN_M30516`](#fun_m30516).
 - <a id="fun_m30516"></a>**`FUN_M30516`**: (no description yet)  
   `void far FUN_M30516(void)`  

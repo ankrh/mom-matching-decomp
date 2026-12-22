@@ -119,7 +119,7 @@
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
     "S23F10.C": ["Load_Timbre", "FUN_23FD3", "FUN_2467B", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
       "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "FUN_24D5D"],
-    "S37F90.C": ["FUN_37F90", "FUN_38388"],
+    "S37F90.C": ["Save_Game", "Load_Game"],
     "S38820.C": ["FUN_38820", "FUN_389F2"],
     "S38AB0.C": ["FUN_38AB0", "Set_Unit_Type_Upkeep", "FUN_38BEE", "FUN_38F16", "FUN_38F1B", "FUN_392B5",
       "FUN_3959F", "FUN_395A4", "FUN_395A9", "FUN_395AE", "FUN_395B3", "FUN_395B8", "FUN_395BD",
@@ -390,7 +390,7 @@
   "MAGIC.EXE": {
     "M05A00.C": ["main", "FUN_07215", "FUN_M05E3F", "FUN_M05F2A", "FUN_M05FEA", "FUN_M064BA",
       "FUN_M06694", "FUN_395EF", "FUN_M066EE"],
-    "M2EFF0.C": ["FUN_37F90", "FUN_38388"],
+    "M2EFF0.C": ["Save_Game", "Load_Game"],
     "M303A0.C": ["FUN_M303A0", "FUN_M304CF", "FUN_M30516", "FUN_M308FC", "FUN_M30B4E", "FUN_M30F7E",
       "FUN_M31442", "FUN_M31510", "FUN_M31741", "FUN_M31D36", "FUN_M31F20", "FUN_M3202F",
       "FUN_M32148", "FUN_M3237C", "FUN_M32550", "FUN_M329A7", "FUN_M32DAA", "FUN_M32EF4",

@@ -257,7 +257,7 @@ void far FUN_42F20(void)
             debug_landmasses = 1 - debug_landmasses;
         }
         if (input == k_2E3A) {
-            FUN_37F90(8);
+            Save_Game(8);
         }
         if (input == k_2E16) {
         }

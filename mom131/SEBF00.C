@@ -78,7 +78,7 @@ void far FUN_EBF00(void)
         if (input == quit_game_control) {
             settings_screen_state = -1;
             FUN_07241();
-            FUN_37F90(8);
+            Save_Game(8);
             FUN_076FA("MAGIC.EXE", "JENNY", "", "");
             done = 1;
         }
@@ -89,13 +89,13 @@ void far FUN_EBF00(void)
         if (input == load_game_control && selected_saved_game >= 0) {
             settings_screen_state = -1;
             Clear_Help_Regions();
-            FUN_38388(selected_saved_game);
+            Load_Game(selected_saved_game);
             load = 1;
             done = 1;
         }
         if (input == save_game_control && selected_save_slot >= 0) {
             settings_screen_state = -1;
-            FUN_37F90(selected_save_slot);
+            Save_Game(selected_save_slot);
             done = 1;
         }
         if (input == settings_control) {
