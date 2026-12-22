@@ -1,147 +1,171 @@
 /*
-   FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spell trade priced by relations), sets its reply code and may add a gold or spell tribute.
-   FUN_69AFD evaluates a player's relationship and may trigger an event.
-   Recover_Interests_Clear_Messages adjusts relationship values and clears per-player temporary state.
-   FUN_69FAF is a stub check on a player that always returns zero.
-   Roll_Army_Strength_Advantage returns a randomized signed percentage difference between two players' army strengths.
-   Roll_Population_Advantage returns a randomized signed percentage difference between two players' values.
+ * The computer wizards' side of diplomacy with the human: the proposals, threats and declarations
+ * of war they open a talk with, the turn's end recovery of their interest in talks, and the rolls
+ * that weigh one wizard's army or population against another's.
  */
 #include "MOM.H"
-int far FUN_695A0(int a, int player)
+/*
+ * wizard picks a proposal to make target (the human; its one caller passes 0): a wizard pact
+ * (DIPLOMSG 45), an alliance (46) or a spell exchange (48), sweetening a pact or alliance now and
+ * then with gold or a spell as an incentive. Returns 0 on an early exit, else nothing.
+ */
+int far Propose_Treaty_Or_Exchange(int target, int player)
 {
-    int result, score, roll, other, amount, factor, found, threshold, bonus, adjustment;
-    register int i, p = player;
+    int proposal;      /* 0 none, 1 wizard pact, 2 alliance, 5 exchange spells */
+    int mood, roll, enemy, gold, price_divisor, found, min_cost, bonus, interest;
+    register int i, wizard = player;
 
-    if ((wizard_records[human_player].contacted[p] == 0 || wizard_records[p].contacted[human_player] == 0) &&
-        (wizard_records[0].diplomacy_reaction[0] == 0 || wizard_records[0].treaty[p] >= 3 || FUN_69FAF(p) == 1)) {
-        wizard_records[0].diplomacy_message[p] = 0;
+    /* BUG: [0] where [wizard] is meant, and && where || is: the human's reaction to itself is
+       always 0, so this only stops a wizard it and the human have not both met, never one at war with the
+       human, which may then still propose a spell exchange; the treaty test and FUN_69FAF never run */
+    if ((wizard_records[human_player].contacted[wizard] == 0 || wizard_records[wizard].contacted[human_player] == 0) &&
+        (wizard_records[0].diplomacy_reaction[0] == 0 || wizard_records[0].treaty[wizard] >= 3 || FUN_69FAF(wizard) == 1)) {
+        wizard_records[0].diplomacy_message[wizard] = 0;
         return 0;
     }
-    if (wizard_records[a].diplomacy_message[p] != 0 && Roll_Die(2) == 1) return 0;
-    result = 0;
+    /* a message already pending is kept half the time */
+    if (wizard_records[target].diplomacy_message[wizard] != 0 && Roll_Die(2) == 1) return 0;
+    proposal = 0;
     bonus = 0;
-    score = wizard_records[a].hidden_relations[p] + wizard_records[a].relations[p] + bonus + personality_relation_bonus[wizard_records[p].personality];
-    if (wizard_records[a].treaty[p] == 0 && wizard_records[a].relations[p] > 15) {
-        roll = score + Roll_Die(100) + wizard_records[a].treaty_interest[p];
-        if (roll >= 50) result = 1;
+    mood = wizard_records[target].hidden_relations[wizard] + wizard_records[target].relations[wizard] + bonus + personality_relation_bonus[wizard_records[wizard].personality];
+    if (wizard_records[target].treaty[wizard] == 0 && wizard_records[target].relations[wizard] > 15) {
+        roll = mood + Roll_Die(100) + wizard_records[target].treaty_interest[wizard];
+        if (roll >= 50) proposal = 1;
     }
-    if ((wizard_records[a].treaty[p] == 1 || result == 1) && wizard_records[a].relations[p] > 50) {
-        roll = score + Roll_Die(100) + wizard_records[a].treaty_interest[p];
-        if (roll >= 100) result = 2;
+    if ((wizard_records[target].treaty[wizard] == 1 || proposal == 1) && wizard_records[target].relations[wizard] > 50) {
+        roll = mood + Roll_Die(100) + wizard_records[target].treaty_interest[wizard];
+        if (roll >= 100) proposal = 2;
     }
-    if (result == 0) {
-        other = 0;
+    if (proposal == 0) {
+        /* left unfinished: an enemy of wizard that the human has not met, and a gold sum, are
+           picked and then never used, so no such proposal is made */
+        enemy = 0;
         for (i = 1; i < num_players; i++)
-            if (i != p && wizard_records[p].treaty[i] >= 3 && wizard_records[human_player].contacted[i] != 1) other = i;
-        if (other != 0 && Roll_Die(10) == 1 && wizard_records[a].f_194[p] == 0) {
-            List_Exchange_Spells_And_Costs(p, 0, 0);
-            amount = 0;
-            if (num_tradable_spells == 0) amount = (Roll_Die(3) + 1) * game_turn / 50 * 50;
+            if (i != wizard && wizard_records[wizard].treaty[i] >= 3 && wizard_records[human_player].contacted[i] != 1) enemy = i;
+        if (enemy != 0 && Roll_Die(10) == 1 && wizard_records[target].f_194[wizard] == 0) {
+            List_Exchange_Spells_And_Costs(wizard, 0, 0);
+            gold = 0;
+            if (num_tradable_spells == 0) gold = (Roll_Die(3) + 1) * game_turn / 50 * 50;
         }
     }
-    if (result == 0) {
-        roll = score + Roll_Die(100);
+    if (proposal == 0) {
+        roll = mood + Roll_Die(100);
         if (roll >= 25) {
             bonus = 0;
-            adjustment = wizard_records[a].exchange_interest[p];
-            if (adjustment > 0) adjustment = adjustment / 5;
-            if (adjustment > 30) adjustment = 30;
-            if (wizard_records[p].treaty[a] == 2) adjustment += 25;
-            score = wizard_records[a].hidden_relations[p] + wizard_records[a].relations[p] / 2 + bonus + personality_relation_bonus[wizard_records[p].personality] + adjustment - 125;
-            roll = score + Roll_Die(100) + adjustment - 125;
-            factor = roll < 0 ? abs(roll) + 100 : 20000 / (roll + 200);
-            if (factor < 50) factor = 50;
-            List_Exchange_Spells_And_Costs(0, p, 0);
+            interest = wizard_records[target].exchange_interest[wizard];
+            if (interest > 0) interest = interest / 5;
+            if (interest > 30) interest = 30;
+            if (wizard_records[wizard].treaty[target] == 2) interest += 25;
+            mood = wizard_records[target].hidden_relations[wizard] + wizard_records[target].relations[wizard] / 2 + bonus + personality_relation_bonus[wizard_records[wizard].personality] + interest - 125;
+            /* BUG: interest - 125 is already in mood and is added again, so the roll falls at
+               least 70 short and the wizard values the human's spell far below its worth */
+            roll = mood + Roll_Die(100) + interest - 125;
+            price_divisor = roll < 0 ? abs(roll) + 100 : 20000 / (roll + 200);
+            if (price_divisor < 50) price_divisor = 50;
+            /* the human's spell wizard wants, and the research cost it will give for it */
+            List_Exchange_Spells_And_Costs(0, wizard, 0);
             if (num_tradable_spells > 0) {
                 exchange_wanted_spells[0] = tradable_spells[0];
-                exchange_wanted_costs[0] = (long)tradable_spell_costs[0] * 100 / factor;
-                threshold = exchange_wanted_costs[0];
-                List_Exchange_Spells_And_Costs(p, 0, threshold);
+                exchange_wanted_costs[0] = (long)tradable_spell_costs[0] * 100 / price_divisor;
+                min_cost = exchange_wanted_costs[0];
+                List_Exchange_Spells_And_Costs(wizard, 0, min_cost);
                 found = 0;
                 for (i = 0; i < num_tradable_spells; i++) if (tradable_spell_costs[i] <= exchange_wanted_costs[0]) found = 1;
-                if (found != 0) result = 5;
+                if (found != 0) proposal = 5;
             }
         }
     }
-    if (result == 0 && wizard_records[0].relations[p] > 0 && wizard_records[p].population_rating < wizard_records[0].population_rating && wizard_records[0].treaty[p] == 0) result = 1;
-    switch (result) {
-    case 1: wizard_records[0].diplomacy_message[p] = 45; break;
-    case 2: wizard_records[0].diplomacy_message[p] = 46; break;
+    /* a smaller wizard on good terms seeks a pact anyway */
+    if (proposal == 0 && wizard_records[0].relations[wizard] > 0 && wizard_records[wizard].population_rating < wizard_records[0].population_rating && wizard_records[0].treaty[wizard] == 0) proposal = 1;
+    switch (proposal) {
+    case 1: wizard_records[0].diplomacy_message[wizard] = 45; break;
+    case 2: wizard_records[0].diplomacy_message[wizard] = 46; break;
     case 5:
         if (num_tradable_spells > 0) {
-            wizard_records[0].num_exchange_spells[p] = 0;
+            wizard_records[0].num_exchange_spells[wizard] = 0;
             for (i = 0; i < num_tradable_spells && i < 6; i++) {
                 if (tradable_spell_costs[i] <= exchange_wanted_costs[0]) {
-                    wizard_records[0].exchange_spells[p][wizard_records[0].num_exchange_spells[p]] = tradable_spells[i];
-                    wizard_records[0].num_exchange_spells[p] = wizard_records[0].num_exchange_spells[p] + 1;
+                    wizard_records[0].exchange_spells[wizard][wizard_records[0].num_exchange_spells[wizard]] = tradable_spells[i];
+                    /* not ++: the compiler needs the load, add and store for the bytes */
+                    wizard_records[0].num_exchange_spells[wizard] = wizard_records[0].num_exchange_spells[wizard] + 1;
                 }
             }
-            if (wizard_records[0].num_exchange_spells[p] > 0) {
-                wizard_records[0].diplomacy_message[p] = 48;
-                wizard_records[0].exchange_spell_wanted[p] = exchange_wanted_spells[0];
+            if (wizard_records[0].num_exchange_spells[wizard] > 0) {
+                wizard_records[0].diplomacy_message[wizard] = 48;
+                wizard_records[0].exchange_spell_wanted[wizard] = exchange_wanted_spells[0];
             }
-            wizard_records[p].exchange_interest[0] = 0;
-            wizard_records[0].exchange_interest[p] = 0;
+            wizard_records[wizard].exchange_interest[0] = 0;
+            wizard_records[0].exchange_interest[wizard] = 0;
         }
         break;
     }
-    if (wizard_records[p].population_rating != 0 && (result == 1 || result == 2) && wizard_records[p].personality > 1 &&
-        Roll_Die(100) <= wizard_records[0].population_rating * 30 / wizard_records[p].population_rating && Roll_Die(8) == 1) {
+    /* the larger the human beside wizard, the likelier an incentive: gold 3 times in 4, else a spell */
+    if (wizard_records[wizard].population_rating != 0 && (proposal == 1 || proposal == 2) && wizard_records[wizard].personality > 1 &&
+        Roll_Die(100) <= wizard_records[0].population_rating * 30 / wizard_records[wizard].population_rating && Roll_Die(8) == 1) {
         if (Roll_Die(4) > 1)
-            wizard_records[0].incentive_gold[p] = ((wizard_records[p].population_rating / (Roll_Die(3) + 1) + game_turn) / 25) * 25;
+            wizard_records[0].incentive_gold[wizard] = ((wizard_records[wizard].population_rating / (Roll_Die(3) + 1) + game_turn) / 25) * 25;
         else {
-            List_Exchange_Spells_And_Costs(p, 0, 0);
-            if (num_tradable_spells > 0) wizard_records[0].incentive_spell[p] = tradable_spells[0];
+            List_Exchange_Spells_And_Costs(wizard, 0, 0);
+            if (num_tradable_spells > 0) wizard_records[0].incentive_spell[wizard] = tradable_spells[0];
         }
     }
 }
 
-int far FUN_69AFD(int player)
+/*
+ * wizard, angered by the human, may declare war (DIPLOMSG 39) or, after a threat, break its treaty;
+ * at war, it may propose a peace treaty (49) with gold or a spell as an incentive. Returns 0 on an early exit.
+ */
+int far Consider_War_Or_Propose_Peace(int wizard)
 {
-    int score;
+    int mood;
     int bonus = 0;
     int roll;
 
-    if (wizard_records[human_player].contacted[player] != 1 || wizard_records[0].diplomacy_reaction[player] == 0) {
-        wizard_records[0].diplomacy_message[player] = 0;
+    if (wizard_records[human_player].contacted[wizard] != 1 || wizard_records[0].diplomacy_reaction[wizard] == 0) {
+        wizard_records[0].diplomacy_message[wizard] = 0;
         return 0;
     }
-    score = wizard_records[0].hidden_relations[player] + wizard_records[0].relations[player] + bonus +
-        personality_relation_bonus[wizard_records[player].personality];
-    if (wizard_records[0].treaty[player] < 3) {
-        if (wizard_records[0].relations[player] <= -75) {
-            Declare_War(player, 0);
-            wizard_records[0].diplomacy_message[player] = 39;
+    mood = wizard_records[0].hidden_relations[wizard] + wizard_records[0].relations[wizard] + bonus +
+        personality_relation_bonus[wizard_records[wizard].personality];
+    if (wizard_records[0].treaty[wizard] < 3) {
+        if (wizard_records[0].relations[wizard] <= -75) {
+            Declare_War(wizard, 0);
+            wizard_records[0].diplomacy_message[wizard] = 39;
         } else {
-            roll = score - Roll_Die(100) + wizard_records[0].treaty_interest[player];
+            roll = mood - Roll_Die(100) + wizard_records[0].treaty_interest[wizard];
             if (roll <= -100) {
-                if (wizard_records[0].threats[player] > 0) {
-                    wizard_records[0].threats[player] = wizard_records[0].threats[player] + 1;
-                    if (wizard_records[0].threats[player] > 2 || wizard_records[0].treaty[player] == 0) {
-                        if (Roll_Die(100) < -(wizard_records[0].diplomacy_reaction[player] + personality_relation_bonus[wizard_records[player].personality] / 2)) {
-                            Declare_War(player, 0);
-                            wizard_records[0].diplomacy_message[player] = 39;
-                            wizard_records[0].threats[player] = 1;
+                /* the first time only counts a threat; then, with no treaty or from the third
+                   time, it may declare war, else it breaks its treaty */
+                if (wizard_records[0].threats[wizard] > 0) {
+                    /* not ++: the compiler needs the load, add and store for the bytes */
+                    wizard_records[0].threats[wizard] = wizard_records[0].threats[wizard] + 1;
+                    if (wizard_records[0].threats[wizard] > 2 || wizard_records[0].treaty[wizard] == 0) {
+                        if (Roll_Die(100) < -(wizard_records[0].diplomacy_reaction[wizard] + personality_relation_bonus[wizard_records[wizard].personality] / 2)) {
+                            Declare_War(wizard, 0);
+                            wizard_records[0].diplomacy_message[wizard] = 39;
+                            wizard_records[0].threats[wizard] = 1;
                         }
                     } else {
-                        Break_Treaty(player, 0);
+                        Break_Treaty(wizard, 0);
                     }
                 } else {
-                    wizard_records[0].threats[player] = 1;
+                    wizard_records[0].threats[wizard] = 1;
                 }
             }
         }
     } else {
-        roll = score + Roll_Die(100) + wizard_records[0].peace_interest[player];
+        roll = mood + Roll_Die(100) + wizard_records[0].peace_interest[wizard];
         if (roll >= 50 && Roll_Die(8) == 1) {
-            wizard_records[0].diplomacy_message[player] = 49;
-            if (Roll_Die(100) <= wizard_records[player].population_rating * 30 / wizard_records[0].population_rating) {
+            wizard_records[0].diplomacy_message[wizard] = 49;
+            /* BUG: divides by the human's population rating unchecked: a human whose cities hold
+               fewer than 10,000 people stops the game with a divide error when wizard offers peace */
+            if (Roll_Die(100) <= wizard_records[wizard].population_rating * 30 / wizard_records[0].population_rating) {
                 if (Roll_Die(4) > 1)
-                    wizard_records[0].incentive_gold[player] = ((wizard_records[player].population_rating / (Roll_Die(3) + 1) + game_turn) / 25) * 25;
+                    wizard_records[0].incentive_gold[wizard] = ((wizard_records[wizard].population_rating / (Roll_Die(3) + 1) + game_turn) / 25) * 25;
                 else {
-                    List_Exchange_Spells_And_Costs(player, 0, 0);
+                    List_Exchange_Spells_And_Costs(wizard, 0, 0);
                     if (num_tradable_spells > 0)
-                        wizard_records[0].incentive_spell[player] = tradable_spells[0];
+                        wizard_records[0].incentive_spell[wizard] = tradable_spells[0];
                 }
             }
         }
@@ -189,7 +213,7 @@ void far Recover_Interests_Clear_Messages(void)
     }
 }
 
-/* A stub that never answers yes: FUN_695A0, lacking contact, also drops its offer to a player for whom this returns 1. */
+/* A stub that never answers yes: Propose_Treaty_Or_Exchange, lacking contact, also drops its offer to a player for whom this returns 1. */
 int far FUN_69FAF(int player)
 {
     return 0;

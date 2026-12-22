@@ -15,8 +15,8 @@ void far Queue_New_Contact_Greetings(void)
 
 /*
  * Unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active
- * player (from f_158, f_188, f_248, relation score and Roll_Die rolls, calling FUN_69AFD,
- * FUN_695A0 or Choose_War_Request_Target), then calls Consider_Treaty_Break_Or_War(0, i) and React_To_Units_Near_Cities(i, 0) while it stays 0.
+ * player (from f_158, f_188, f_248, relation score and Roll_Die rolls, calling Consider_War_Or_Propose_Peace,
+ * Propose_Treaty_Or_Exchange or Choose_War_Request_Target), then calls Consider_Treaty_Break_Or_War(0, i) and React_To_Units_Near_Cities(i, 0) while it stays 0.
  */
 int far FUN_6885B(void)
 {
@@ -50,19 +50,19 @@ int far FUN_6885B(void)
                 chance = wizard_records[0].diplomacy_reaction[i] * 2;
                 if (wizard_records[0].diplomacy_reaction[i] < 0) {
                     if (wizard_records[0].threats[i] > 0 || Roll_Die(75) < abs(chance)) {
-                        FUN_69AFD(i);
+                        Consider_War_Or_Propose_Peace(i);
                     } else {
                         wizard_records[0].diplomacy_message[i] = 0;
                     }
                 } else if (wizard_records[0].treaty[i] == 3 && Roll_Die(100) + 30 < wizard_records[0].peace_interest[i]) {
-                    FUN_69AFD(i);
+                    Consider_War_Or_Propose_Peace(i);
                 } else {
                     if (wizard_records[0].threats[i] == 0) chance += 3;
                     if (Roll_Die(100) < chance && Roll_Die(4) == 1) {
                         if (wizard_records[0].threats[i] > 0) {
                             wizard_records[0].threats[i] = 0;
                         } else {
-                            FUN_695A0(0, i);
+                            Propose_Treaty_Or_Exchange(0, i);
                         }
                     } else {
                         Choose_War_Request_Target(i);

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1849 of 2221 routines are named, 2154 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1851 of 2221 routines are named, 2156 described.
 
 ## Files
 
@@ -80,7 +80,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S65490.C`](#s65490c): 18 routines, 14 named
 - [`S67690.C`](#s67690c): 5 routines, 2 named
 - [`S687F0.C`](#s687f0c): 9 routines, 7 named
-- [`S695A0.C`](#s695a0c): 6 routines, 3 named
+- [`S695A0.C`](#s695a0c): 6 routines, 5 named
 - [`S6A210.C`](#s6a210c): 10 routines, 9 named
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
 - [`S6C580.C`](#s6c580c): 10 routines, 6 named
@@ -5385,17 +5385,17 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `int far Declare_War(int wizard, int enemy)`  
   WIZARDS.EXE 0x6652C  
   Calls [`Break_Treaty`](#break_treaty), [`Roll_Die`](#roll_die).  
-  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Change_Relations`](#change_relations), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60).
+  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Change_Relations`](#change_relations), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`FUN_72D60`](#fun_72d60).
 - <a id="break_treaty"></a>**`Break_Treaty`**: wizard breaks its wizard pact or alliance with other_wizard: the treaty ends both ways, is remembered as broken, and relations sour; returns 0 when the two are already at war.  
   `int far Break_Treaty(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x66736  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Declare_War`](#declare_war), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60), [`React_To_Units_Near_Cities`](#react_to_units_near_cities).
+  Called by [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Declare_War`](#declare_war), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690), [`FUN_72D60`](#fun_72d60), [`React_To_Units_Near_Cities`](#react_to_units_near_cities).
 - <a id="list_exchange_spells_and_costs"></a>**`List_Exchange_Spells_And_Costs`**: Lists in tradable_spells up to ten spells giver knows and receiver lacks, costing receiver at least min_cost to research, with each one's cost to receiver; returns 0 if none, else nothing.  
   `int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)`  
   WIZARDS.EXE 0x66A49  
   Calls [`List_Exchange_Spells`](#list_exchange_spells), [`Wizard_Research_Cost`](#wizard_research_cost).  
-  Called by [`FUN_63B23`](#fun_63b23), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`FUN_695A0`](#fun_695a0), [`FUN_69AFD`](#fun_69afd).
+  Called by [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`FUN_63B23`](#fun_63b23), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`Propose_Treaty_Or_Exchange`](#propose_treaty_or_exchange).
 - <a id="fun_66ab0"></a>**`FUN_66AB0`**: Offers entry diplomacy_wizard up to four gold amounts (by wizard_records f_356, those above player human_player's greyed out) via Run_List_Menu; a paid amount comes off wizard_records[0].f_356 and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold rows it lists List_Exchange_Spells_And_Costs's items and a chosen one raises wizard_records f_152, f_13A and f_1A0  
   `void far FUN_66AB0(void)`  
   WIZARDS.EXE 0x66AB0  
@@ -5445,10 +5445,10 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `void far Queue_New_Contact_Greetings(void)`  
   WIZARDS.EXE 0x687F0  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_6885b"></a>**`FUN_6885B`**: Unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and Roll_Die rolls, calling FUN_69AFD, FUN_695A0 or Choose_War_Request_Target), then calls Consider_Treaty_Break_Or_War(0, i) and React_To_Units_Near_Cities(i, 0) while it stays 0.  
+- <a id="fun_6885b"></a>**`FUN_6885B`**: Unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and Roll_Die rolls, calling Consider_War_Or_Propose_Peace, Propose_Treaty_Or_Exchange or Choose_War_Request_Target), then calls Consider_Treaty_Break_Or_War(0, i) and React_To_Units_Near_Cities(i, 0) while it stays 0.  
   `int far FUN_6885B(void)`  
   WIZARDS.EXE 0x6885B  
-  Calls [`Choose_War_Request_Target`](#choose_war_request_target), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`FUN_695A0`](#fun_695a0), [`FUN_69AFD`](#fun_69afd), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Roll_Die`](#roll_die).  
+  Calls [`Choose_War_Request_Target`](#choose_war_request_target), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Propose_Treaty_Or_Exchange`](#propose_treaty_or_exchange), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="consider_treaty_break_or_war"></a>**`Consider_Treaty_Break_Or_War`**: wizard weighs turning on target (met, not at war, the human not before turn 100): a Chaotic wizard may declare war outright, else its army against target's on its fortress's landmass may decide; then an ally at war with the human or a low mood may also make it break its treaty or declare war (Break_Treaty_Or_Declare_War).  
   `int far Consider_Treaty_Break_Or_War(int target, int wizard)`  
@@ -5486,15 +5486,15 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 
 ## S695A0.C
 
-FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spell trade priced by relations), sets its reply code and may add a gold or spell tribute. FUN_69AFD evaluates a player's relationship and may trigger an event. Recover_Interests_Clear_Messages adjusts relationship values and clears per-player temporary state. FUN_69FAF is a stub check on a player that always returns zero. Roll_Army_Strength_Advantage returns a randomized signed percentage difference between two players' army strengths. Roll_Population_Advantage returns a randomized signed percentage difference between two players' values.
+The computer wizards' side of diplomacy with the human: the proposals, threats and declarations of war they open a talk with, the turn's end recovery of their interest in talks, and the rolls that weigh one wizard's army or population against another's.
 
-- <a id="fun_695a0"></a>**`FUN_695A0`**: (no description yet)  
-  `int far FUN_695A0(int a, int player)`  
+- <a id="propose_treaty_or_exchange"></a>**`Propose_Treaty_Or_Exchange`**: wizard picks a proposal to make target (the human; its one caller passes 0): a wizard pact (DIPLOMSG 45), an alliance (46) or a spell exchange (48), sweetening a pact or alliance now and then with gold or a spell as an incentive.  
+  `int far Propose_Treaty_Or_Exchange(int target, int player)`  
   WIZARDS.EXE 0x695A0  
   Calls [`FUN_69FAF`](#fun_69faf), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Roll_Die`](#roll_die).  
   Called by [`FUN_6885B`](#fun_6885b).
-- <a id="fun_69afd"></a>**`FUN_69AFD`**: (no description yet)  
-  `int far FUN_69AFD(int player)`  
+- <a id="consider_war_or_propose_peace"></a>**`Consider_War_Or_Propose_Peace`**: wizard, angered by the human, may declare war (DIPLOMSG 39) or, after a threat, break its treaty; at war, it may propose a peace treaty (49) with gold or a spell as an incentive.  
+  `int far Consider_War_Or_Propose_Peace(int wizard)`  
   WIZARDS.EXE 0x69AFD  
   Calls [`Break_Treaty`](#break_treaty), [`Declare_War`](#declare_war), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Roll_Die`](#roll_die).  
   Called by [`FUN_6885B`](#fun_6885b).
@@ -5503,10 +5503,10 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   WIZARDS.EXE 0x69CE8  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_69faf"></a>**`FUN_69FAF`**: A stub that never answers yes: FUN_695A0, lacking contact, also drops its offer to a player for whom this returns 1.  
+- <a id="fun_69faf"></a>**`FUN_69FAF`**: A stub that never answers yes: Propose_Treaty_Or_Exchange, lacking contact, also drops its offer to a player for whom this returns 1.  
   `int far FUN_69FAF(int player)`  
   WIZARDS.EXE 0x69FAF  
-  Called by [`FUN_695A0`](#fun_695a0).
+  Called by [`Propose_Treaty_Or_Exchange`](#propose_treaty_or_exchange).
 - <a id="roll_army_strength_advantage"></a>**`Roll_Army_Strength_Advantage`**: Rolls how far player's army strength (the Astrologer's) is above other's: a random 1..percent by which it exceeds it, capped at 300, negative where it falls short, 0 if equal.  
   `int far Roll_Army_Strength_Advantage(int player, int other)`  
   WIZARDS.EXE 0x69FB8  

@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (63)
+## Bugs (66)
 
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: restores all three settings, though only the given ones were saved; the game gives the music drivers no DMA channel and most of them no IRQ, so after a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel but no I/O port, so the retry probes a stray port from the stack
@@ -13,6 +13,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Mirror_Page`](ROUTINES.md#draw_mirror_page) in `S56D20.C`: the page has help areas 8-13 for six retorts; a wizard with a 7th to 10th retort (found in treasure) has their help take over the Relations, Treaties, Personality and Objective lines' areas, and an 11th or later writes past the page's 18 help areas
 - [`List_Exchange_Spells_And_Costs`](ROUTINES.md#list_exchange_spells_and_costs) in `S65490.C`: research costs run past 255, but the table holds bytes, so a cost is kept only modulo 256 and the costs the wizards weigh in exchanging spells are mostly wrong
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: tests the human's wars (wizard_records[0]), not target's: a computer wizard turns on another computer wizard because the human is at war with its ally
+- [`Propose_Treaty_Or_Exchange`](ROUTINES.md#propose_treaty_or_exchange) in `S695A0.C`: [0] where [wizard] is meant, and && where || is: the human's reaction to itself is always 0, so this only stops a wizard it and the human have not both met, never one at war with the human, which may then still propose a spell exchange; the treaty test and FUN_69FAF never run
+- [`Propose_Treaty_Or_Exchange`](ROUTINES.md#propose_treaty_or_exchange) in `S695A0.C`: interest - 125 is already in mood and is added again, so the roll falls at least 70 short and the wizard values the human's spell far below its worth
+- [`Consider_War_Or_Propose_Peace`](ROUTINES.md#consider_war_or_propose_peace) in `S695A0.C`: divides by the human's population rating unchecked: a human whose cities hold fewer than 10,000 people stops the game with a divide error when wizard offers peace
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: the right-hand page always exists, so this is always true: turning forward onto the last two pages shows the next-page corner until the turn ends
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: compares sections even when the book is ordered by realm (spell_book_ordering 0), so the title of a right-hand page starting a realm is missing while the leaf turns if its first spell is of the same section as the page before's
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: a left-hand page is always titled, but only the one turned to going forward (two pages on) is let through here: turning back, the lifting left-hand page loses its title in the first two frames unless its first spell is of another section than the page before's; a right-hand page on the leaf is tested by section as above
