@@ -37,16 +37,16 @@ _DATA   ENDS
 
 S0F7E0_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S0F7E0_TEXT, DS:DGROUP
-        PUBLIC  _Apply_Palette, _Apply_Faded_Palette, _Apply_Tinted_Palette, _Apply_Rotated_Palette, _FUN_0FB64
-        PUBLIC  _FUN_0FBF9, _FUN_0FE29
+        PUBLIC  _Apply_Palette, _Apply_Faded_Palette, _Apply_Tinted_Palette, _Apply_Rotated_Palette, _Apply_Bounced_Palette
+        PUBLIC  _Build_Remap_Table, _Load_Picture_Palette
 
 ; Variables in the code segment, which the routines use while DS points at the shadow palette
 L0F7EC LABEL BYTE
-        db      0, 0                            ; Apply_Tinted_Palette: tint red; FUN_0FBF9: target red
+        db      0, 0                            ; Apply_Tinted_Palette: tint red; Build_Remap_Table: target red
 L0F7EE LABEL BYTE
-        db      0, 0                            ; Apply_Tinted_Palette: tint blue; FUN_0FBF9: target blue
+        db      0, 0                            ; Apply_Tinted_Palette: tint blue; Build_Remap_Table: target blue
 L0F7F0 LABEL BYTE
-        db      0, 0                            ; Apply_Tinted_Palette: tint green; FUN_0FBF9: target green
+        db      0, 0                            ; Apply_Tinted_Palette: tint green; Build_Remap_Table: target green
 L0F7F2 LABEL BYTE
         db      0, 0                            ; Apply_Rotated_Palette: first DAC entry of the upper part
 L0F7F4 LABEL BYTE
@@ -60,31 +60,31 @@ L0F7FA LABEL BYTE
 L0F7FC LABEL BYTE
         db      0, 0                            ; Apply_Rotated_Palette: its first colour in the shadow
 L0F7FE LABEL BYTE
-        db      0, 0                            ; FUN_0FB64: first entry of the range
+        db      0, 0                            ; Apply_Bounced_Palette: first entry of the range
 L0F800 LABEL BYTE
-        db      0, 0                            ; FUN_0FB64: entries in the range
+        db      0, 0                            ; Apply_Bounced_Palette: entries in the range
 L0F802 LABEL BYTE
-        db      0, 0                            ; FUN_0FB64: step, modulo twice the entries
+        db      0, 0                            ; Apply_Bounced_Palette: step, modulo twice the entries
 L0F804 LABEL BYTE
-        db      0, 0                            ; FUN_0FBF9: nearest entry found so far
+        db      0, 0                            ; Build_Remap_Table: nearest entry found so far
 L0F806 LABEL BYTE
-        db      0, 0                            ; FUN_0FBF9: its squared distance
+        db      0, 0                            ; Build_Remap_Table: its squared distance
 L0F808 LABEL BYTE
-        db      0, 0                            ; FUN_0FBF9: blended colour's red
+        db      0, 0                            ; Build_Remap_Table: blended colour's red
 L0F80A LABEL BYTE
-        db      0, 0                            ; FUN_0FBF9: blended colour's green
+        db      0, 0                            ; Build_Remap_Table: blended colour's green
 L0F80C LABEL BYTE
-        db      0, 0                            ; FUN_0FBF9: blended colour's blue
+        db      0, 0                            ; Build_Remap_Table: blended colour's blue
 L0F80E LABEL BYTE
         db      0, 0                            ; share of the palette's own colour, of 256
 L0F810 LABEL BYTE
-        db      0, 0                            ; FUN_0FBF9: colour being remapped
+        db      0, 0                            ; Build_Remap_Table: colour being remapped
 L0F812 LABEL BYTE
-        db      0, 0                            ; FUN_0FBF9: red of the target's share
+        db      0, 0                            ; Build_Remap_Table: red of the target's share
 L0F814 LABEL BYTE
-        db      0, 0                            ; FUN_0FBF9: green of the target's share
+        db      0, 0                            ; Build_Remap_Table: green of the target's share
 L0F816 LABEL BYTE
-        db      0, 0                            ; FUN_0FBF9: blue of the target's share
+        db      0, 0                            ; Build_Remap_Table: blue of the target's share
 cs_tint_red     EQU     <cs:L0F7EC>
 cs_tint_blue    EQU     <cs:L0F7EE>
 cs_tint_green   EQU     <cs:L0F7F0>
@@ -98,17 +98,31 @@ cs_range_first  EQU     <cs:L0F7FE>
 cs_range_count  EQU     <cs:L0F800>
 cs_range_shift  EQU     <cs:L0F802>
 cs_keep         EQU     <cs:L0F80E>
+cs_nearest      EQU     <cs:L0F804>
+cs_nearest_dist EQU     <cs:L0F806>
+cs_blend_red    EQU     <cs:L0F808>
+cs_blend_green  EQU     <cs:L0F80A>
+cs_blend_blue   EQU     <cs:L0F80C>
+cs_color        EQU     <cs:L0F810>
+cs_tint_red_share EQU   <cs:L0F812>
+cs_tint_green_share EQU <cs:L0F814>
+cs_tint_blue_share EQU  <cs:L0F816>
 
 ; Stack slots, after push bp; mov bp, sp (far call: [bp+2] return offset, [bp+4] segment)
 fade_percent    EQU     <word ptr [bp+6]>       ; Apply_Faded_Palette, Apply_Tinted_Palette: how far to fade, 0-100
 tint_red        EQU     <word ptr [bp+8]>       ; Apply_Tinted_Palette: colour faded toward, 0-63 each
 tint_green      EQU     <word ptr [bp+0Ah]>
 tint_blue       EQU     <word ptr [bp+0Ch]>
-cycle_first     EQU     <word ptr [bp+6]>       ; Apply_Rotated_Palette, FUN_0FB64: first entry cycled
+cycle_first     EQU     <word ptr [bp+6]>       ; Apply_Rotated_Palette, Apply_Bounced_Palette: first entry cycled
 cycle_count     EQU     <word ptr [bp+8]>       ; entries cycled
 cycle_step      EQU     <word ptr [bp+0Ah]>     ; how far the cycle has moved
-pal_pic         EQU     <word ptr [bp+6]>       ; FUN_0FE29: segment of the picture's header
-pal_frame       EQU     <word ptr [bp+8]>       ; FUN_0FE29: frame being drawn, from 0
+remap_table     EQU     <[bp+6]>                ; Build_Remap_Table, word: the colour-remap table built, 0-23
+remap_red       EQU     <[bp+8]>                ; word each: colour the table fades toward, 0-63 each
+remap_green     EQU     <[bp+0Ah]>
+remap_blue      EQU     <[bp+0Ch]>
+remap_percent   EQU     <[bp+0Eh]>              ; word: how far toward it, 0-100
+pal_pic         EQU     <word ptr [bp+6]>       ; Load_Picture_Palette: segment of the picture's header
+pal_frame       EQU     <word ptr [bp+8]>       ; Load_Picture_Palette: frame being drawn, from 0
 
 ; void far Apply_Palette(void)
 ;
@@ -701,9 +715,10 @@ L0FB4F:
         ret
 _Apply_Rotated_Palette ENDP
 
-; void far FUN_0FB64(int first, int count, int step)
+; void far Apply_Bounced_Palette(int first, unsigned count, unsigned step)
 ;
-; Colour cycling back and forth: writes the shadow palette's (palette_seg) entries first to
+; Colour cycling back and forth, as Apply_Rotated_Palette cycles round (none of the three
+; executables calls it): writes the shadow palette's (palette_seg) entries first to
 ; first + count - 1 to the DAC as a window step entries along the range played forward, then
 ; backward, then forward again: with k = i + step mod (2 * count), DAC entry first + i gets the
 ; colour of entry first + k for k < count, first + 2 * count - 1 - k for k < 2 * count, else
@@ -715,7 +730,7 @@ _Apply_Rotated_Palette ENDP
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, step's stack slot (to step mod 2 * count)
 ; and the words at L0F7FE to L0F802; saves SI, DI, ES and DS. Turns interrupts off for each
 ; entry's four writes. Expects the direction flag clear.
-_FUN_0FB64 PROC FAR
+_Apply_Bounced_Palette PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -806,65 +821,76 @@ L0FBC8:
         pop     si
         pop     bp
         ret
-_FUN_0FB64 ENDP
+_Apply_Bounced_Palette ENDP
 
-; void far FUN_0FBF9(int table, int red, int green, int blue, int percent)
+; void far Build_Remap_Table(int table, int red, int green, int blue, int percent)
 ;
-; Game logic (no hardware): builds colour-remap table `table` ([bp+6]), the 256 bytes at segment
-; remap_tables_seg + 16 * table, which maps each colour to the palette entry nearest that colour faded
-; percent ([bp+0Eh]) of the way toward red ([bp+8]), green ([bp+0Ah]), blue ([bp+0Ch]), from the
-; shadow palette (palette_seg). Nearest is the least squared distance among entries within 20 of the
-; colour in each of red, green and blue; entry 0 where none is.
-; With percent between 1 and 99, only the colours flagged in the shadow palette get a new byte,
-; and only flagged entries are candidates. With percent 0 or less the table becomes the identity;
-; with 100 or more (unsigned) every byte becomes the entry nearest red, green, blue themselves,
-; from all 256.
+; Builds colour-remap table `table` (0-23), the 256 bytes at segment remap_tables_seg + 16 * table,
+; which maps each colour to the shadow palette's (palette_seg) entry nearest that colour faded
+; percent of the way toward red, green, blue (0-63 each). The remap frames draw through it to shade
+; or tint what lies under them. Nearest is the least squared distance among the entries within 20
+; of the colour in each of red, green and blue, the lowest of equals; entry 0 where none is.
+; With percent 1 to 99 only the colours flagged in the shadow palette get a new byte, and only
+; flagged entries are candidates. With percent 0 the table becomes the identity; with 100 or more
+; (unsigned, so a negative percent too) every byte becomes the entry nearest red, green, blue
+; themselves, from all 256. table at [bp+6], red at [bp+8], green at [bp+0Ah], blue at [bp+0Ch],
+; percent at [bp+0Eh].
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the words at L0F7EC to L0F816; saves SI,
 ; DI, ES and DS. Expects the direction flag clear.
-_FUN_0FBF9 PROC FAR
+_Build_Remap_Table PROC FAR
         push    bp
         mov     bp, sp
         push    si
         push    di
         push    es
         push    ds
-        mov     ax, word ptr [bp+8]
-        mov     bx, word ptr [bp+0Ah]
-        mov     cx, word ptr [bp+0Ch]
-        mov     word ptr cs:L0F7EC, ax
-        mov     word ptr cs:L0F7F0, bx
-        mov     word ptr cs:L0F7EE, cx
-        mov     ax, 64h
-        sub     ax, word ptr [bp+0Eh]
+
+        ; Keep the target colour while DS is the palette
+        mov     ax, word ptr remap_red
+        mov     bx, word ptr remap_green
+        mov     cx, word ptr remap_blue
+        mov     word ptr cs_tint_red, ax
+        mov     word ptr cs_tint_green, bx
+        mov     word ptr cs_tint_blue, cx
+
+        ; AX = 100 - percent: all target at 100 or more, the identity at 0
+        mov     ax, PAL_PERCENT_MAX
+        sub     ax, word ptr remap_percent
         ja      L0FC22
         jmp     near ptr L0FD8F
 L0FC22:
-        cmp     ax, 64h
+        cmp     ax, PAL_PERCENT_MAX
         js      L0FC2A
         jmp     near ptr L0FD6B
+
+        ; Keep the share of each colour kept, of 256
 L0FC2A:
         mov     bx, 100h
         mul     bx
-        mov     bx, 64h
+        mov     bx, PAL_PERCENT_MAX
         div     bx
-        mov     word ptr cs:L0F80E, ax
-        mov     ax, word ptr [bp+0Eh]
+        mov     word ptr cs_keep, ax
+
+        ; BL = the target's share, of 256; keep red, green, blue times it / 256
+        mov     ax, word ptr remap_percent
         mov     bx, 100h
         mul     bx
-        mov     bx, 64h
+        mov     bx, PAL_PERCENT_MAX
         div     bx
         mov     bx, ax
-        mov     al, byte ptr [bp+8]
+        mov     al, byte ptr remap_red
         mul     bl
-        mov     byte ptr cs:L0F812, ah
-        mov     al, byte ptr [bp+0Ah]
+        mov     byte ptr cs_tint_red_share, ah
+        mov     al, byte ptr remap_green
         mul     bl
-        mov     byte ptr cs:L0F814, ah
-        mov     al, byte ptr [bp+0Ch]
+        mov     byte ptr cs_tint_green_share, ah
+        mov     al, byte ptr remap_blue
         mul     bl
-        mov     byte ptr cs:L0F816, ah
-        mov     bx, word ptr [bp+6]
+        mov     byte ptr cs_tint_blue_share, ah
+
+        ; ES = the table (16 paragraphs each), DS = the shadow palette; from colour 0
+        mov     bx, word ptr remap_table
         shl     bx, 1
         shl     bx, 1
         shl     bx, 1
@@ -874,70 +900,82 @@ L0FC2A:
         mov     es, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
-        mov     word ptr cs:L0F810, 0
+        mov     word ptr cs_color, 0
+
+        ; A colour not flagged keeps its byte
 L0FC83:
-        mov     si, word ptr cs:L0F810
-        add     si, 300h
+        mov     si, word ptr cs_color
+        add     si, PAL_FLAGS
         lodsb
         or      al, al
         jne     L0FC94
         jmp     near ptr L0FD54
+
+        ; Blend it: its red, green, blue times the share kept / 256, plus the target's share
 L0FC94:
-        mov     si, word ptr cs:L0F810
+        mov     si, word ptr cs_color
         mov     ax, si
         shl     si, 1
         add     si, ax
-        mov     bl, byte ptr cs:L0F80E
+        mov     bl, byte ptr cs_keep
         lodsb
         mul     bl
-        add     ah, byte ptr cs:L0F812
-        mov     byte ptr cs:L0F808, ah
+        add     ah, byte ptr cs_tint_red_share
+        mov     byte ptr cs_blend_red, ah
         lodsb
         mul     bl
-        add     ah, byte ptr cs:L0F814
-        mov     byte ptr cs:L0F80A, ah
+        add     ah, byte ptr cs_tint_green_share
+        mov     byte ptr cs_blend_green, ah
         lodsb
         mul     bl
-        add     ah, byte ptr cs:L0F816
-        mov     byte ptr cs:L0F80C, ah
-        mov     word ptr cs:L0F804, 0
-        mov     word ptr cs:L0F806, 2710h
-        mov     cx, 100h
+        add     ah, byte ptr cs_tint_blue_share
+        mov     byte ptr cs_blend_blue, ah
+
+        ; Nearest so far entry 0, at a distance more than any; DS:SI = the colours, DI = the
+        ; entry, CX = entries left
+        mov     word ptr cs_nearest, 0
+        mov     word ptr cs_nearest_dist, 10000
+        mov     cx, DAC_ENTRIES
         mov     si, 0
         mov     di, 0
+
+        ; Step SI past the entry; if it is flagged, step back and take its distance in red,
+        ; green, blue (BL, BH, AL), skipping it as soon as one is more than 20
 L0FCE2:
-        mov     al, byte ptr [di+300h]
+        mov     al, byte ptr [di+PAL_FLAGS]
         add     si, 3
         or      al, al
         je      L0FD47
         sub     si, 3
         lodsb
-        sub     al, byte ptr cs:L0F808
+        sub     al, byte ptr cs_blend_red
         jns     L0FCFA
         neg     al
 L0FCFA:
         add     si, 2
-        cmp     al, 15h
+        cmp     al, 21
         jns     L0FD47
         sub     si, 2
         mov     bl, al
         lodsb
-        sub     al, byte ptr cs:L0F80A
+        sub     al, byte ptr cs_blend_green
         jns     L0FD10
         neg     al
 L0FD10:
         inc     si
-        cmp     al, 15h
+        cmp     al, 21
         jns     L0FD47
         dec     si
         mov     bh, al
         lodsb
-        sub     al, byte ptr cs:L0F80C
+        sub     al, byte ptr cs_blend_blue
         jns     L0FD22
         neg     al
 L0FD22:
-        cmp     al, 15h
+        cmp     al, 21
         jns     L0FD47
+
+        ; DX = the squared distance; keep the entry if it is nearer than the nearest so far
         mul     al
         mov     dx, ax
         mov     al, bl
@@ -946,20 +984,24 @@ L0FD22:
         mov     al, bh
         mul     al
         add     dx, ax
-        cmp     dx, word ptr cs:L0F806
+        cmp     dx, word ptr cs_nearest_dist
         jae     L0FD47
-        mov     word ptr cs:L0F806, dx
-        mov     word ptr cs:L0F804, di
+        mov     word ptr cs_nearest_dist, dx
+        mov     word ptr cs_nearest, di
+
+        ; Next entry, until all 256 are done; then the colour's byte is the nearest
 L0FD47:
         inc     di
         loop    L0FCE2
-        mov     di, word ptr cs:L0F810
-        mov     al, byte ptr cs:L0F804
+        mov     di, word ptr cs_color
+        mov     al, byte ptr cs_nearest
         stosb
+
+        ; Next colour, until all 256 are done
 L0FD54:
-        mov     ax, word ptr cs:L0F810
+        mov     ax, word ptr cs_color
         inc     ax
-        mov     word ptr cs:L0F810, ax
+        mov     word ptr cs_color, ax
         cmp     ah, 0
         jne     L0FD65
         jmp     near ptr L0FC83
@@ -970,8 +1012,10 @@ L0FD65:
         pop     si
         pop     bp
         ret
+
+        ; No fade: the identity, each colour its own byte
 L0FD6B:
-        mov     ax, word ptr [bp+6]
+        mov     ax, word ptr remap_table
         shl     ax, 1
         shl     ax, 1
         shl     ax, 1
@@ -980,7 +1024,7 @@ L0FD6B:
         mov     es, ax
         mov     di, 0
         mov     al, 0
-        mov     cx, 100h
+        mov     cx, DAC_ENTRIES
 L0FD84:
         stosb
         inc     al
@@ -991,8 +1035,11 @@ L0FD84:
         pop     si
         pop     bp
         ret
+
+        ; Full fade: ES = the table, DS:SI = the colours, DI = the entry, CX = entries left;
+        ; nearest so far entry 0, at a distance more than any
 L0FD8F:
-        mov     bx, word ptr [bp+6]
+        mov     bx, word ptr remap_table
         shl     bx, 1
         shl     bx, 1
         shl     bx, 1
@@ -1002,39 +1049,44 @@ L0FD8F:
         mov     es, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
-        mov     word ptr cs:L0F804, 0
-        mov     word ptr cs:L0F806, 2710h
-        mov     cx, 100h
+        mov     word ptr cs_nearest, 0
+        mov     word ptr cs_nearest_dist, 10000
+        mov     cx, DAC_ENTRIES
         mov     si, 0
         mov     di, 0
+
+        ; The entry's distance from the target in red, green, blue (BL, BH, AL), skipping it as
+        ; soon as one is more than 20; flags are not looked at
 L0FDBD:
         lodsb
-        sub     al, byte ptr cs:L0F7EC
+        sub     al, byte ptr cs_tint_red
         jns     L0FDC7
         neg     al
 L0FDC7:
         add     si, 2
-        cmp     al, 15h
+        cmp     al, 21
         jns     L0FE14
         sub     si, 2
         mov     bl, al
         lodsb
-        sub     al, byte ptr cs:L0F7F0
+        sub     al, byte ptr cs_tint_green
         jns     L0FDDD
         neg     al
 L0FDDD:
         inc     si
-        cmp     al, 15h
+        cmp     al, 21
         jns     L0FE14
         dec     si
         mov     bh, al
         lodsb
-        sub     al, byte ptr cs:L0F7EE
+        sub     al, byte ptr cs_tint_blue
         jns     L0FDEF
         neg     al
 L0FDEF:
-        cmp     al, 15h
+        cmp     al, 21
         jns     L0FE14
+
+        ; DX = the squared distance; keep the entry if it is nearer than the nearest so far
         mul     al
         mov     dx, ax
         mov     al, bl
@@ -1043,16 +1095,18 @@ L0FDEF:
         mov     al, bh
         mul     al
         add     dx, ax
-        cmp     dx, word ptr cs:L0F806
+        cmp     dx, word ptr cs_nearest_dist
         jns     L0FE14
-        mov     word ptr cs:L0F806, dx
-        mov     word ptr cs:L0F804, di
+        mov     word ptr cs_nearest_dist, dx
+        mov     word ptr cs_nearest, di
+
+        ; Next entry, until all 256 are done; then every byte of the table is the nearest
 L0FE14:
         inc     di
         loop    L0FDBD
         mov     di, 0
-        mov     al, byte ptr cs:L0F804
-        mov     cx, 100h
+        mov     al, byte ptr cs_nearest
+        mov     cx, DAC_ENTRIES
         rep stosb
         pop     ds
         pop     es
@@ -1060,9 +1114,9 @@ L0FE14:
         pop     si
         pop     bp
         ret
-_FUN_0FBF9 ENDP
+_Build_Remap_Table ENDP
 
-; void far FUN_0FE29(unsigned pic, int frame)
+; void far Load_Picture_Palette(unsigned pic, int frame)
 ;
 ; Copies a picture's palette into the shadow palette (palette_seg) and flags the entries it sets, for
 ; Apply_Palette to load. Called for pictures whose header has a palette record (PIC_PALETTE nonzero).
@@ -1076,7 +1130,7 @@ _FUN_0FBF9 ENDP
 ; Returns nothing; EMS errors are ignored, and the mapping is left in place. Changes AX, BX, CX,
 ; DX and the flags; saves SI, DI, ES and DS. Does not check that the entries fit in the 256.
 ; Expects the direction flag clear.
-_FUN_0FE29 PROC FAR
+_Load_Picture_Palette PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -1199,7 +1253,7 @@ L0FECF:
         pop     si
         pop     bp
         ret
-_FUN_0FE29 ENDP
+_Load_Picture_Palette ENDP
 
 S0F7E0_TEXT ENDS
         END

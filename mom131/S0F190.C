@@ -10,8 +10,8 @@
  * the 300h colour bytes.
  *
  * FUN_0F19E: loads palette data, marks changed colors, and updates the selected range.
- * FUN_0F280: calls FUN_0FBF9 with entry 0 and values 0, 0, 0, 0x32.
- * FUN_0F29D: calls FUN_0FBF9(0, 0, 0, 0, 0x32), then for i = 1..23 FUN_0FBF9(i, ...) with the four
+ * FUN_0F280: calls Build_Remap_Table with entry 0 and values 0, 0, 0, 0x32.
+ * FUN_0F29D: calls Build_Remap_Table(0, 0, 0, 0, 0x32), then for i = 1..23 Build_Remap_Table(i, ...) with the four
  *   words Far_Peek_Byte(remap_specs_seg, 4*i + 0..3).
  * FUN_0F31B: same as FUN_0F29D for entries first..last only (swapped into order, entry 0 set to 0x32).
  * FUN_0F3BB: calls Far_Poke_Byte(palette_flags_seg, i, 1) for each index from first through last.
@@ -108,13 +108,13 @@ same3:
 }
 
 /*
- * FUN_0F280: game logic. Builds colour-remap table 0 (FUN_0FBF9 at 0xF7E0, tables in segment
+ * FUN_0F280: game logic. Builds colour-remap table 0 (Build_Remap_Table at 0xF7E0, tables in segment
  * remap_tables_seg) as the palette shaded 50% toward black. No arguments. Returns nothing. Changes AX, BX,
  * CX, DX, ES (C convention).
  */
 void far FUN_0F280(void)
 {
-    FUN_0FBF9(0, 0, 0, 0, 0x32);
+    Build_Remap_Table(0, 0, 0, 0, 0x32);
 }
 
 /*
@@ -128,10 +128,10 @@ void far FUN_0F29D(void)
     int i;
     int j;
 
-    FUN_0FBF9(0, 0, 0, 0, 0x32);
+    Build_Remap_Table(0, 0, 0, 0, 0x32);
     for (i = 1; i < 24; i++) {
         j = i * 4;
-        FUN_0FBF9(i, Far_Peek_Byte(remap_specs_seg, j), Far_Peek_Byte(remap_specs_seg, j + 1),
+        Build_Remap_Table(i, Far_Peek_Byte(remap_specs_seg, j), Far_Peek_Byte(remap_specs_seg, j + 1),
                   Far_Peek_Byte(remap_specs_seg, j + 2), Far_Peek_Byte(remap_specs_seg, j + 3));
     }
 }
@@ -150,12 +150,12 @@ void far FUN_0F31B(int first, int last)
         Swap_Ints(&first, &last);
     }
     if (first == 0) {
-        FUN_0FBF9(0, 0, 0, 0, 0x32);
+        Build_Remap_Table(0, 0, 0, 0, 0x32);
         first = 1;
     }
     for (i = first; i <= last; i++) {
         j = i * 4;
-        FUN_0FBF9(i, Far_Peek_Byte(remap_specs_seg, j), Far_Peek_Byte(remap_specs_seg, j + 1),
+        Build_Remap_Table(i, Far_Peek_Byte(remap_specs_seg, j), Far_Peek_Byte(remap_specs_seg, j + 1),
                   Far_Peek_Byte(remap_specs_seg, j + 2), Far_Peek_Byte(remap_specs_seg, j + 3));
     }
 }

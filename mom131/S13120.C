@@ -459,7 +459,7 @@ replace_nonzero_next:
 
 /*
  * FUN_138DC: game logic. Reads picture p1's ([bp+6], kept in SI) 16-byte header and, if word
- * 0Eh says it carries a palette, loads its palette for frame 0 (FUN_0FE29). Returns nothing.
+ * 0Eh says it carries a palette, loads its palette for frame 0 (Load_Picture_Palette). Returns nothing.
  * Changes AX, BX, CX, DX, ES (C convention).
  */
 void far FUN_138DC(register int p1)
@@ -467,14 +467,14 @@ void far FUN_138DC(register int p1)
     struct Picture_Header header;
     Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)p1 + (void near *)0, 16);
     if (header.palette_offset != 0)
-        FUN_0FE29(p1, 0);
+        Load_Picture_Palette(p1, 0);
 }
 
 /*
  * FUN_13913: game logic. Draws picture p3's ([bp+0Ah]) next frame, whole, with its top left
  * corner at screen column p1 ([bp+6], kept in SI), row p2 ([bp+8], kept in DI) of the page at
  * draw_page_seg, and moves word 4 on to the frame after it (back to the loop frame after the last).
- * Loads the frame's palette first if the picture carries one (FUN_0FE29). A picture in
+ * Loads the frame's palette first if the picture carries one (Load_Picture_Palette). A picture in
  * conventional memory is drawn by Draw_Unclipped_Frame, or Draw_Unclipped_Remap_Frame if it has remap colours; one in EMS
  * by FUN_12D5C. Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves ES.
  */
@@ -490,7 +490,7 @@ void far FUN_13913(register int p1, register int p2, int p3)
     else
         Far_Poke_Word(p3, 4, header.next_frame);
     if (header.palette_offset != 0)
-        FUN_0FE29(p3, frame);
+        Load_Picture_Palette(p3, frame);
     if (header.emm_handle == 0) {
         /* Assembly: ES saved around a far access (ASSEMBLY.md). */
         asm push es
@@ -579,7 +579,7 @@ int far FUN_13A01(int p1, int p2, int p3)
     else
         Far_Poke_Word(p3, 4, header.next_frame);
     if (header.palette_offset != 0)
-        FUN_0FE29(p3, frame);
+        Load_Picture_Palette(p3, frame);
     if (header.emm_handle == 0) {
         /* Assembly: ES saved around a far access (ASSEMBLY.md). */
         asm push es
@@ -627,7 +627,7 @@ int far FUN_13A01(int p1, int p2, int p3)
 /*
  * FUN_13BBB: EMS. Decodes picture p1's ([bp+6]) next frame into bitmap p2 ([bp+8], a segment)
  * and moves word 4 on to the frame after it (back to the loop frame after the last); loads the
- * frame's palette first if the picture carries one (FUN_0FE29). Prepare_Frame_Bitmap blanks the bitmap;
+ * frame's palette first if the picture carries one (Load_Picture_Palette). Prepare_Frame_Bitmap blanks the bitmap;
  * then, if the picture's byte 10h is 0 (each frame drawing only its changes), frames 0 to the
  * frame are decoded in turn, otherwise the frame alone: by Decode_Frame_To_Bitmap for a picture in
  * conventional memory, by FUN_17084 for one in EMS. For a picture in EMS it reads byte 10h
@@ -645,7 +645,7 @@ void far FUN_13BBB(int p1, int p2)
     header.next_frame++;
     if (header.next_frame >= header.num_frames) Far_Poke_Word(p1, 4, header.loop_frame);
     else Far_Poke_Word(p1, 4, header.next_frame);
-    if (header.palette_offset != 0) FUN_0FE29(p1, frame);
+    if (header.palette_offset != 0) Load_Picture_Palette(p1, frame);
     Prepare_Frame_Bitmap(p1, p2, frame);
     if (header.emm_handle == 0) {
         value = Far_Peek_Byte(p1, 16);
@@ -1636,7 +1636,7 @@ void far FUN_15C35(void)
     else
         Far_Poke_Word(emm_animation_seg, 4, next);
     if (Far_Peek_Word(emm_animation_seg, 14))
-        FUN_0FE29(emm_animation_seg, frame);
+        Load_Picture_Palette(emm_animation_seg, frame);
     EMM_Read(&start, 0, (long)(frame * 4 + 0x12), 4, vga_file_handle);
     EMM_Read(&end, 0, (long)(frame * 4 + 0x16), 4, vga_file_handle);
     size = end - start;
