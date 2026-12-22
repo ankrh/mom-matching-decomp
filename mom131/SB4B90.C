@@ -626,7 +626,7 @@ void far Apply_Spell_Binding(int line, int player, int spell, int wizard)
     top = (5 - num_players) * 0x17;
     Build_Remap_Table_Range(9, 10);
     enchantment = (&wizard1_enchantments)[wizard - 1][line % 3 + enchantment_list_scroll[wizard - 1]];
-    /* the computer's Spell Binding (FUN_A6F8F) has no such 20 times strength */
+    /* the computer's Spell Binding (Cast_Spell_Binding) has no such 20 times strength */
     wizard_records[player].casting_cost *= 0x14;
     success = 0;
     /* BUG: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2081 of 2221 routines are named, 2202 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2084 of 2221 routines are named, 2202 described.
 
 ## Files
 
@@ -122,7 +122,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 9 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 9 named
 - [`SA4010.C`](#sa4010c): 16 routines, 9 named
-- [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
+- [`SA66D0.C`](#sa66d0c): 18 routines, 9 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 10 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 8 named
 - [`SAE020.C`](#sae020c): 21 routines, 21 named
@@ -3943,7 +3943,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_city_garrison"></a>**`List_City_Garrison`**: Lists in units[] the unit_list indices of the garrison of city_list[city], its owner's units on its square (at most 9), and stores their number in *count.  
   `void far List_City_Garrison(int city, int *count, int *units)`  
   WIZARDS.EXE 0x4533A  
-  Called by [`Advance_City_Production`](#advance_city_production), [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd), [`Heal_All_Units`](#heal_all_units) and 7 more.
+  Called by [`Advance_City_Production`](#advance_city_production), [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd), [`Heal_All_Units`](#heal_all_units) and 7 more.
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
@@ -6452,7 +6452,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `void far Give_Slain_Hero_Items(register int player, register int num_items, int *items)`  
   WIZARDS.EXE 0x7DAF0  
   Calls [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning).  
-  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`FUN_600E7`](#fun_600e7), [`FUN_72D60`](#fun_72d60), [`FUN_A5B60`](#fun_a5b60), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd), [`FUN_B29D4`](#fun_b29d4), [`Strike_Group_With_Spell`](#strike_group_with_spell).
+  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`FUN_600E7`](#fun_600e7), [`FUN_72D60`](#fun_72d60), [`FUN_A5B60`](#fun_a5b60), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd), [`FUN_B29D4`](#fun_b29d4), [`Strike_Group_With_Spell`](#strike_group_with_spell).
 - <a id="destroy_item"></a>**`Destroy_Item`**: Destroys an item: a cost of 0 marks its item_list record unused.  
   `void far Destroy_Item(int item_idx)`  
   WIZARDS.EXE 0x7DB64  
@@ -6842,7 +6842,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EAB9  
   Calls [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Far_Copy`](#far_copy), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
-  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Draw_Group_List`](#draw_group_list), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_BF11F`](#fun_bf11f), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Load_Summoned_Battle_Unit`](#load_summoned_battle_unit), [`Run_Unit_View`](#run_unit_view), [`Set_Up_Battle_Units`](#set_up_battle_units) and 7 more.
+  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Draw_Group_List`](#draw_group_list), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_BF11F`](#fun_bf11f), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Load_Summoned_Battle_Unit`](#load_summoned_battle_unit), [`Run_Unit_View`](#run_unit_view), [`Set_Up_Battle_Units`](#set_up_battle_units) and 7 more.
 - <a id="calculate_battle_unit_stats"></a>**`Calculate_Battle_Unit_Stats`**: Calculates the battle unit's stats afresh from its unit type: Caster, level, Lucky, hero abilities and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points.  
   `void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EDFD  
@@ -7072,7 +7072,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Remove_Unit(int unit, int mode)`  
   WIZARDS.EXE 0x96984  
   Calls [`Calc_Unit_Base_Level`](#calc_unit_base_level), [`Destroy_Item`](#destroy_item), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Spawn_Raiders`](#ai_spawn_raiders), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Disband_Cheap_Units`](#disband_cheap_units), [`Disband_Unit`](#disband_unit) and 15 more.
+  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Spawn_Raiders`](#ai_spawn_raiders), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning) and 15 more.
 - <a id="sort_bytes_descending"></a>**`Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first.  
   `void far Sort_Bytes_Descending(signed char *bytes, int count)`  
   WIZARDS.EXE 0x96E07
@@ -7208,7 +7208,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Roll_Resist(struct Battle_Unit battle_unit, int modifier, int realm)`  
   WIZARDS.EXE 0x98FCB  
   Calls [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Roll_Die`](#roll_die).  
-  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Life_Drain`](#apply_life_drain), [`Apply_Wrack`](#apply_wrack), [`Count_Feared_Figures`](#count_feared_figures), [`FUN_81DBE`](#fun_81dbe), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_BF11F`](#fun_bf11f), [`Roll_Attack_Damage`](#roll_attack_damage) and 1 more.
+  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Life_Drain`](#apply_life_drain), [`Apply_Wrack`](#apply_wrack), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Count_Feared_Figures`](#count_feared_figures), [`FUN_81DBE`](#fun_81dbe), [`FUN_BF11F`](#fun_bf11f), [`Roll_Attack_Damage`](#roll_attack_damage) and 1 more.
 - <a id="battle_unit_resistance"></a>**`Battle_Unit_Resistance`**: Battle unit u's resistance against a spell or effect of realm realm (-1 for one of no realm, such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist Elements, Bless and Resist Magic added.  
   `int far Battle_Unit_Resistance(struct Battle_Unit u, int realm)`  
   WIZARDS.EXE 0x9900D  
@@ -7593,7 +7593,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_message)`  
   WIZARDS.EXE 0xA4AEA  
   Calls [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die), [`Show_Overland_Fizzle_Message`](#show_overland_fizzle_message).  
-  Called by [`FUN_A471B`](#fun_a471b), [`FUN_A52C7`](#fun_a52c7), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A7607`](#fun_a7607), [`FUN_A8017`](#fun_a8017), [`FUN_ABFDD`](#fun_abfdd), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`FUN_A471B`](#fun_a471b), [`FUN_A52C7`](#fun_a52c7), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A7607`](#fun_a7607), [`FUN_A8017`](#fun_a8017), [`FUN_ABFDD`](#fun_abfdd), [`FUN_B29D4`](#fun_b29d4).
 - <a id="apply_chaos_channels"></a>**`Apply_Chaos_Channels`**: Chaos Channels: gives the unit a random one of Demon Wings (mutation 8; not to a type that flies or sails), Fire Breath (0x10; only with no ranged attack or a Thrown one of at most 3) or Demon Skin (4).  
   `void far Apply_Chaos_Channels(int unit)`  
   WIZARDS.EXE 0xA4DEF  
@@ -7646,13 +7646,13 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Set_Hero_Item_Slots(int unit_type, int *item_slots)`  
   WIZARDS.EXE 0xA66D0  
   Called by [`Add_Hero`](#add_hero).
-- <a id="fun_a6741"></a>**`FUN_A6741`**: For each city (unit_list) not covered by player's 0xC7 checks and not the player's own, clears the three f_10 items of the owner's wizard_records f_76 slot f_06 and reports the cleared ones via Give_Slain_Hero_Items.  
-  `int far FUN_A6741(int player)`  
+- <a id="cast_death_wish"></a>**`Cast_Death_Wish`**: Death Wish: every unit not the caster's and not fantastic must Resist (Death) or die, except in cities whose defenses stop the spell; a slain hero's items go back to its owner.  
+  `int far Cast_Death_Wish(int player)`  
   WIZARDS.EXE 0xA6741  
   Calls [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a697d"></a>**`FUN_A697D`**: For each city (unit_list) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the three f_10 items of the owner's wizard_records f_76 slot f_06, reports any cleared via Give_Slain_Hero_Items and calls Remove_Unit.  
-  `int far FUN_A697D(int player)`  
+- <a id="cast_great_unsummoning"></a>**`Cast_Great_Unsummoning`**: Great Unsummoning: every fantastic unit, the caster's own too, without Spell Lock must Resist (Sorcery) at -3 or be unsummoned, except in cities whose defenses stop the spell.  
+  `int far Cast_Great_Unsummoning(int player)`  
   WIZARDS.EXE 0xA697D  
   Calls [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).  
   Called by [`FUN_B29D4`](#fun_b29d4).
@@ -7671,8 +7671,8 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA6E16  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_EMM_Animation`](#draw_emm_animation), [`Explore_Square`](#explore_square), [`FUN_BFDD2`](#fun_bfdd2), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Open_EMM_Animation`](#open_emm_animation), [`Pick_Spell_Target`](#pick_spell_target), [`Play_Music_Or_Sound`](#play_music_or_sound) and 8 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a6f8f"></a>**`FUN_A6F8F`**: Spell 0x4C: player 0 goes through Run_Disjunction_Screen; others pick a target player and spell_data item via AI_Pick_Enemy_Enchantment and, if Roll_Die(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's wizard_records f_482 flag from the target to the player.  
-  `int far FUN_A6F8F(int player)`  
+- <a id="cast_spell_binding"></a>**`Cast_Spell_Binding`**: Spell Binding: the human player picks on the Disjunction screen; a computer wizard takes a rival's global enchantment with a chance of mana spent / (Cost_Against_Dispel of it + mana spent).  
+  `int far Cast_Spell_Binding(int player)`  
   WIZARDS.EXE 0xA6F8F  
   Calls [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die), [`Run_Disjunction_Screen`](#run_disjunction_screen).  
   Called by [`FUN_B29D4`](#fun_b29d4).
@@ -8057,7 +8057,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="cost_against_dispel"></a>**`Cost_Against_Dispel`**: Returns a spell's cost as it counts against a dispel or counter: once, once more if its wizard (-1 none) has its realm's Mastery retort (Nature, Sorcery or Chaos), once more if Archmage.  
   `int far Cost_Against_Dispel(int cost, int wizard, int realm)`  
   WIZARDS.EXE 0xB207C  
-  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Disjunction`](#apply_disjunction), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Apply_Spell_Binding`](#apply_spell_binding), [`FUN_A6F8F`](#fun_a6f8f), [`FUN_B29D4`](#fun_b29d4), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Roll_Spell_Fizzle`](#roll_spell_fizzle), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Disjunction`](#apply_disjunction), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Apply_Spell_Binding`](#apply_spell_binding), [`Cast_Spell_Binding`](#cast_spell_binding), [`FUN_B29D4`](#fun_b29d4), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Roll_Spell_Fizzle`](#roll_spell_fizzle), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).
 - <a id="apply_overland_disenchant_area"></a>**`Apply_Overland_Disenchant_Area`**: Casts Disenchant Area (or Disenchant True) of the given strength on map square x,y,plane for a wizard: may unwarp a Warped node there, and dispel other wizards' city spells and unit enchantments there and Stasis on the wizard's own units, each with chance 250*strength/(cost+strength) in 250, showing the human player (wizard 0) a notice for each Stasis and up to five other spells dispelled.  
   `void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int wizard, int strength)`  
   WIZARDS.EXE 0xB20F4  
@@ -8128,7 +8128,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Run_Disjunction_Screen(int spell, int player)`  
   WIZARDS.EXE 0xB5DC0  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Apply_Disjunction`](#apply_disjunction), [`Apply_Spell_Binding`](#apply_spell_binding), [`Clear_Controls`](#clear_controls), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Input`](#get_input), [`Load_Disjunction_Screen`](#load_disjunction_screen), [`Near_Allocate_Undo`](#near_allocate_undo), [`Play_Click_Sound`](#play_click_sound) and 6 more.  
-  Called by [`FUN_A6F8F`](#fun_a6f8f), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Spell_Binding`](#cast_spell_binding), [`FUN_B29D4`](#fun_b29d4).
 - <a id="apply_spell_binding"></a>**`Apply_Spell_Binding`**: Resolves the human player's Spell Binding on the enchantment at line (3 * (wizard - 1) + its row on screen) of wizard's list: on success it becomes player's; then shows it on the screen. spell is the binding spell.  
   `void far Apply_Spell_Binding(int line, int player, int spell, int wizard)`  
   WIZARDS.EXE 0xB6276  
@@ -8191,7 +8191,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Run_Global_Spell_Screen(int player, int spell)`  
   WIZARDS.EXE 0xB79D0  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Get_Input`](#get_input), [`Load_Global_Spell_Pictures`](#load_global_spell_pictures), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Space`](#mark_space), [`Play_Background_Music`](#play_background_music), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Screen_Space`](#reset_screen_space) and 5 more.  
-  Called by [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`FUN_B29D4`](#fun_b29d4).
 - <a id="load_target_wizard_screen"></a>**`Load_Target_Wizard_Screen`**: Loads the screen for choosing the wizard spell targets (Spell Blast's has its own background): draws to page 2 each opponent's portrait if known, a gem if unknown, a broken gem if fallen, and loads the screen's help.  
   `void far Load_Target_Wizard_Screen(int spell)`  
   WIZARDS.EXE 0xB7BA5  
@@ -9588,7 +9588,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int player)`  
   WIZARDS.EXE 0xE1BB3  
   Calls [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found).  
-  Called by [`FUN_A6F8F`](#fun_a6f8f), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Spell_Binding`](#cast_spell_binding), [`FUN_B29D4`](#fun_b29d4).
 - <a id="ai_pick_square_spell_target"></a>**`AI_Pick_Square_Spell_Target`**: The computer player's target square for a spell cast on a map square: the spell's own picker stores x, y and plane and gives 1, or 0 if none. target_kind is not used.  
   `int far AI_Pick_Square_Spell_Target(int target_kind, int *out_x, int *out_y, int *out_plane, int spell, int owner)`  
   WIZARDS.EXE 0xE25A2  

@@ -24,50 +24,51 @@ void far Set_Hero_Item_Slots(int unit_type, int *item_slots)
 }
 
 /*
- * For each city (unit_list) not covered by player's 0xC7 checks and not the player's own, clears
- * the three f_10 items of the owner's wizard_records f_76 slot f_06 and reports the cleared ones
- * via Give_Slain_Hero_Items.
+ * Death Wish: every unit not the caster's and not fantastic must Resist (Death) or die,
+ * except in cities whose defenses stop the spell; a slain hero's items go back to its owner.
  */
-int far FUN_A6741(int player)
+int far Cast_Death_Wish(int player)
 {
-    char *flags;
-    int count;
-    int r;
+    char *in_reach;        /* per unit_list unit: 1 unless it stands in a city the spell cannot enter */
+    int num_garrison;
+    int passes;
     int owner;
-    int n;
-    int found[3];
-    int list[9];
+    int num_items;
+    int items[3];
+    int garrison[9];
     int i;
     int j;
 
     Run_Global_Spell_Screen(player, 0xC7);
-    flags = Near_Allocate_First(unit_count);
+    in_reach = Near_Allocate_First(unit_count);
     for (j = 0; j < unit_count; j++) {
-        flags[j] = 1;
+        in_reach[j] = 1;
     }
     for (i = 0; i < city_count; i++) {
-        r = Spell_Passes_City_Defenses(0xC7, i, player, 0);
-        if (r == 0) {
-            List_City_Garrison(i, &count, list);
-            for (j = 0; j < count; j++) {
-                flags[list[j]] = 0;
+        passes = Spell_Passes_City_Defenses(0xC7, i, player, 0);
+        if (passes == 0) {
+            List_City_Garrison(i, &num_garrison, garrison);
+            for (j = 0; j < num_garrison; j++) {
+                in_reach[garrison[j]] = 0;
             }
         }
     }
     for (i = 0; i < unit_count; i++) {
-        if (flags[i] != 1) continue;
+        if (in_reach[i] != 1) continue;
         Load_Battle_Unit(i, battle_unit);
         if (battle_unit->owner == player) continue;
-        if (battle_unit->abilities & 1) continue;
-        n = 0;
+        if (battle_unit->abilities & 1) continue;  /* fantastic */
+        num_items = 0;
         owner = unit_list[i].owner;
         if (Roll_Resist(*battle_unit, 0, 4) <= 0) continue;
         if (unit_list[i].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
                 if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {
-                    found[n] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
-                    n++;
+                    items[num_items] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
+                    num_items++;
                 }
+                /* BUG: 0 is an item, not an empty slot (-1); when Death Wish slays the Chosen,
+                   Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it */
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
         }
@@ -76,67 +77,72 @@ int far FUN_A6741(int player)
         found_items_y = unit_list[i].y;
         found_items_plane = unit_list[i].plane;
         Remove_Unit(i, 0);
-        Give_Slain_Hero_Items(owner, n, found);
+        Give_Slain_Hero_Items(owner, num_items, items);
     }
+    /* BUG: returns no value, so the caster's ok is whatever is left in AX, and Nature's Wrath
+       strikes back at a Death Wish only when that happens to be 1 */
 }
 
 /*
- * For each city (unit_list) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000
- * f_18 flag, clears the three f_10 items of the owner's wizard_records f_76 slot f_06, reports any
- * cleared via Give_Slain_Hero_Items and calls Remove_Unit.
+ * Great Unsummoning: every fantastic unit, the caster's own too, without Spell Lock must Resist
+ * (Sorcery) at -3 or be unsummoned, except in cities whose defenses stop the spell.
  */
-int far FUN_A697D(int player)
+int far Cast_Great_Unsummoning(int player)
 {
-    char *flags;
-    int count;
-    int r;
-    int n;
-    int found[3];
+    char *in_reach;        /* per unit_list unit: 1 unless it stands in a city the spell cannot enter */
+    int num_garrison;
+    int passes;
+    int num_items;
+    int items[3];
     int owner;
-    int list[9];
+    int garrison[9];
     int i;
     int j;
 
     Run_Global_Spell_Screen(player, 0x4B);
-    flags = Near_Allocate_First(unit_count);
+    in_reach = Near_Allocate_First(unit_count);
     for (j = 0; j < unit_count; j++) {
-        flags[j] = 1;
+        in_reach[j] = 1;
     }
     for (i = 0; i < city_count; i++) {
-        r = Spell_Passes_City_Defenses(0x4B, i, player, 0);
-        if (r == 0) {
-            List_City_Garrison(i, &count, list);
-            for (j = 0; j < count; j++) {
-                flags[list[j]] = 0;
+        passes = Spell_Passes_City_Defenses(0x4B, i, player, 0);
+        if (passes == 0) {
+            List_City_Garrison(i, &num_garrison, garrison);
+            for (j = 0; j < num_garrison; j++) {
+                in_reach[garrison[j]] = 0;
             }
         }
     }
     for (i = 0; i < unit_count; i++) {
-        if (flags[i] != 1) continue;
+        if (in_reach[i] != 1) continue;
         Load_Battle_Unit(i, battle_unit);
-        if (!(battle_unit->abilities & 1)) continue;
-        if (unit_list[i].enchantments & 0x4000L) continue;
-        n = 0;
+        if (!(battle_unit->abilities & 1)) continue;          /* fantastic */
+        if (unit_list[i].enchantments & 0x4000L) continue;    /* Spell Lock */
+        num_items = 0;
         owner = unit_list[i].owner;
         if (Roll_Resist(*battle_unit, -3, 1) <= 0) continue;
         if (unit_list[i].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
                 if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {
-                    found[n] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
-                    n++;
+                    items[num_items] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
+                    num_items++;
                 }
+                /* LATENT BUG: 0 is an item, not an empty slot (-1); were the Chosen fantastic,
+                   Remove_Unit would destroy its "items" and so wipe out item 0 */
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
-            if (n > 0) {
+            if (num_items > 0) {
                 found_items_at_square = 1;
                 found_items_x = unit_list[i].x;
                 found_items_y = unit_list[i].y;
                 found_items_plane = unit_list[i].plane;
-                Give_Slain_Hero_Items(owner, n, found);
+                Give_Slain_Hero_Items(owner, num_items, items);
             }
         }
         Remove_Unit(i, 0);
     }
+    /* LATENT BUG: returns no value, so the caster's ok is whatever is left in AX; harmless only
+       because the caller uses ok for Chaos and Death spells alone */
 }
 
 /*
@@ -267,32 +273,36 @@ int far FUN_A6E16(int player)
 }
 
 /*
- * Spell 0x4C: player 0 goes through Run_Disjunction_Screen; others pick a target player and spell_data item via
- * AI_Pick_Enemy_Enchantment and, if Roll_Die(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's
- * wizard_records f_482 flag from the target to the player.
+ * Spell Binding: the human player picks on the Disjunction screen; a computer wizard takes a rival's
+ * global enchantment with a chance of mana spent / (Cost_Against_Dispel of it + mana spent).
  */
-int far FUN_A6F8F(int player)
+int far Cast_Spell_Binding(int player)
 {
-    int item;
-    int target;
-    signed char far *flags;
+    int enchantment;
+    int wizard;
+    signed char far *enchantments;
     int ok;
     register int chance;
 
     if (player == 0) {
-        Run_Disjunction_Screen(0x4C, player);
-        return;
+        return Run_Disjunction_Screen(0x4C, player);
     }
-    ok = AI_Pick_Enemy_Enchantment(&target, &item, 0x4C, player);
+    ok = AI_Pick_Enemy_Enchantment(&wizard, &enchantment, 0x4C, player);
     if (ok != 1) return;
-    chance = Cost_Against_Dispel(spell_data[item].cost, target, spell_data[item].realm) + wizard_records[player].casting_cost;
+    /* BUG: enchantment is a slot of the wizard's enchantments (0..23), not a spell, as the computer's
+       Disjunction knows (Enchantment_To_Spell); here cost, realm and slot are those of one of the
+       first Nature spells, so the computer clears and takes some other slot, or a byte of the
+       wizard records beyond the enchantments, while the enchantment it picked stays with its rival */
+    chance = Cost_Against_Dispel(spell_data[enchantment].cost, wizard, spell_data[enchantment].realm) + wizard_records[player].casting_cost;
     chance = (long)wizard_records[player].casting_cost * 250 / chance;
     if (Roll_Die(250) <= chance) {
-        flags = wizard_records[target].enchantments;
-        flags[spell_data[item].f_20.w] = 0;
-        flags = wizard_records[player].enchantments;
-        flags[spell_data[item].f_20.w] = player + 1;
+        enchantments = wizard_records[wizard].enchantments;
+        enchantments[spell_data[enchantment].f_20.w] = 0;
+        enchantments = wizard_records[player].enchantments;
+        enchantments[spell_data[enchantment].f_20.w] = player + 1;
     }
+    /* LATENT BUG: the computer's path returns no value, so the caster's ok is whatever is left in
+       AX; harmless only because the caller uses ok for Chaos and Death spells alone */
 }
 
 /*

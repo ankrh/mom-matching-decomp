@@ -635,7 +635,7 @@ int far FUN_B29D4(int p)
                 if (id == 0x48)
                     ok = FUN_A889C(p);
                 if (id == 0x4c)
-                    ok = FUN_A6F8F(p);
+                    ok = Cast_Spell_Binding(p);
                 if (id == 0x5d)
                     ok = FUN_A4EEE(p);
                 if (id == 0xba)
@@ -651,9 +651,9 @@ int far FUN_B29D4(int p)
                 if (id == 0x8e)
                     ok = FUN_ABC11(p);
                 if (id == 0x4b)
-                    ok = FUN_A697D(p);
+                    ok = Cast_Great_Unsummoning(p);
                 if (id == 0xc7)
-                    ok = FUN_A6741(p);
+                    ok = Cast_Death_Wish(p);
                 if (id == 0xbb)
                     ok = FUN_A6BD1(p);
                 if (id == 0xad)

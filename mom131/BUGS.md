@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (156)
+## Bugs (159)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -69,6 +69,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Call_The_Void`](ROUTINES.md#apply_call_the_void) in `SA4010.C`: should be i >= 60; for a city in the last two columns, column 60 is left unwrapped and corrupts the westmost square of the row below instead
 - [`Apply_Call_The_Void`](ROUTINES.md#apply_call_the_void) in `SA4010.C`: should be j >= 40; for a city in the two southmost rows, row 40 lies past the plane, so Myrror's north edge (from Arcanus) or memory past the map gets corrupted
 - [`Apply_Natures_Wrath`](ROUTINES.md#apply_natures_wrath) in `SA4010.C`: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
+- [`Cast_Death_Wish`](ROUTINES.md#cast_death_wish) in `SA66D0.C`: 0 is an item, not an empty slot (-1); when Death Wish slays the Chosen, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
+- [`Cast_Death_Wish`](ROUTINES.md#cast_death_wish) in `SA66D0.C`: returns no value, so the caster's ok is whatever is left in AX, and Nature's Wrath strikes back at a Death Wish only when that happens to be 1
+- [`Cast_Spell_Binding`](ROUTINES.md#cast_spell_binding) in `SA66D0.C`: enchantment is a slot of the wizard's enchantments (0..23), not a spell, as the computer's Disjunction knows (Enchantment_To_Spell); here cost, realm and slot are those of one of the first Nature spells, so the computer clears and takes some other slot, or a byte of the wizard records beyond the enchantments, while the enchantment it picked stays with its rival
 - [`Apply_Disenchant_Area`](ROUTINES.md#apply_disenchant_area) in `SA90F0.C`: for a unit caster (a hero) the side is read through i, not yet set, instead of caster: the side of whichever unit i happens to name, so a hero may dispel its own side's spells instead
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: for a unit caster (a hero) the side is read through unit, not yet set, instead of caster: the side of whichever unit it happens to name, so a hero may dispel its own side's spells
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: j stops at 30, though enchantment_spells[31] holds Invulnerability's spell (and the signed "> 0" would fail its top bit anyway): Invulnerability is never dispelled, here or in the loop below
@@ -161,7 +164,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (54)
+## Latent bugs (57)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -196,6 +199,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: unlike a shot at a unit, a Caster's magical attack costs ammo here, not mana, and a hero loses its magical attack below 5 mana, not below 3; would show only if a hero or a Caster were a Wall Crusher, and none is
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: returns no value here; no caller reads it, but one that did would get whatever the last call left
 - [`Show_Hero_Offer`](ROUTINES.md#show_hero_offer) in `SA1BD0.C`: Edit_Text takes no hotkey, as Add_Text_Entry does: the empty key string lands in its help entry, and the -1 meant for it is ignored. A click ends the name's entry before any help could show, so the wrong help entry is never seen.
+- [`Cast_Great_Unsummoning`](ROUTINES.md#cast_great_unsummoning) in `SA66D0.C`: 0 is an item, not an empty slot (-1); were the Chosen fantastic, Remove_Unit would destroy its "items" and so wipe out item 0
+- [`Cast_Great_Unsummoning`](ROUTINES.md#cast_great_unsummoning) in `SA66D0.C`: returns no value, so the caster's ok is whatever is left in AX; harmless only because the caller uses ok for Chaos and Death spells alone
+- [`Cast_Spell_Binding`](ROUTINES.md#cast_spell_binding) in `SA66D0.C`: the computer's path returns no value, so the caster's ok is whatever is left in AX; harmless only because the caller uses ok for Chaos and Death spells alone
 - [`Cast_Spell_On_All_Units`](ROUTINES.md#cast_spell_on_all_units) in `SA90F0.C`: frame and num_frames are read here before they are set, so unseen, the spell takes effect only if their leftover values happen to agree; every caller animates
 - [`Apply_Animate_Dead`](ROUTINES.md#apply_animate_dead) in `SA90F0.C`: unlike Apply_Raise_Dead this asks whatever side casts; the computer never casts Animate Dead (Pick_Combat_Spell_Target finds it no target), but if it did, the player would pick the unit the enemy gets, or waste the enemy's spell with Esc.
 - [`Move_Vortexes`](ROUTINES.md#move_vortexes) in `SAE020.C`: the bounds let x reach 21 and y 22, one past the map, and flying_costs is read before them; x 21 reads the next row's x 0, always off the map (0xFF), and no vortex reaches the off-map bottom row, so no step leaves the map
