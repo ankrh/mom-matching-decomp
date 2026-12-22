@@ -91,7 +91,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     y = 50;
     outpost_just_founded = p1;
     num_outpost_units = 0;
-    FUN_4533A(cur_city, &num_outpost_units, outpost_units);
+    List_City_Garrison(cur_city, &num_outpost_units, outpost_units);
     FUN_5BC07();
     FUN_3FDA8();
     FUN_22515();

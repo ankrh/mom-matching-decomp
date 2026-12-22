@@ -114,9 +114,9 @@ int far FUN_5F7A0(void)
         if (event == 8) {
             strong = 0;
             weak = 0;
-            if (FUN_451E0(player) == target) event = -1;
+            if (Find_Fortress_City(player) == target) event = -1;
             else {
-                FUN_4533A(target, &count, units);
+                List_City_Garrison(target, &count, units);
                 for (i = 0; i < count && event == 8; i++) {
                     if (unit_types[unit_list[units[i]].unit_type].race >= 15) strong++;
                     else weak++;
@@ -232,11 +232,11 @@ void far FUN_600E7(void)
             if (player == human_player) event_message_variant = 0;
             else event_message_variant = 4;
             random_events->meteor_status = 0;
-            FUN_4533A(event_city, &before, units);
+            List_City_Garrison(event_city, &before, units);
             old_size = city_list[event_city].population;
             event_buildings_destroyed = FUN_A48A2(event_city);
             event_population_lost = old_size - city_list[event_city].population;
-            FUN_4533A(event_city, &count, units);
+            List_City_Garrison(event_city, &count, units);
             event_units_lost = before - count;
             FUN_61010();
         } else random_events->meteor_status = 0;
@@ -289,7 +289,7 @@ void far FUN_600E7(void)
         if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         p = random_events->marriage_city;
-        FUN_45534(city_list[p].x, city_list[p].y, city_list[p].plane, &count, units);
+        List_First_9_Units_At(city_list[p].x, city_list[p].y, city_list[p].plane, &count, units);
         for (i = 0; i < count; i++) {
             if (unit_list[units[i]].owner != -1)
                 unit_list[units[i]].owner = player;
@@ -316,11 +316,11 @@ void far FUN_600E7(void)
         random_events->earthquake_status = 0;
         if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
-        FUN_4533A(event_city, &before, units);
+        List_City_Garrison(event_city, &before, units);
         old_size = city_list[event_city].population;
         event_buildings_destroyed = FUN_A5DDF(event_city, &amount, other);
         event_population_lost = old_size - city_list[event_city].population;
-        FUN_4533A(event_city, &count, units);
+        List_City_Garrison(event_city, &count, units);
         event_units_lost = before - count;
         if (event_units_lost == 0 && event_population_lost == 0 && event_buildings_destroyed == 0) {
         } else {
@@ -376,7 +376,7 @@ void far FUN_600E7(void)
         random_events->rebellion_status = 0;
         if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
-        FUN_4533A(event_city, &count, units);
+        List_City_Garrison(event_city, &count, units);
         for (i = 0; i < count; i++) {
             if (unit_types[unit_list[units[i]].unit_type].race >= 15)
                 FUN_45A73(units[i]);

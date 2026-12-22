@@ -101,7 +101,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         if (input == map_grid_control) {
             ok = 0;
             if (spell_target_kind == 7) {
-                id = FUN_457A2((map_view_x + map_grid_col) % 60, (map_view_y + map_grid_row) % 40, map_plane);
+                id = Find_Node_At((map_view_x + map_grid_col) % 60, (map_view_y + map_grid_row) % 40, map_plane);
                 if (id != -1)
                     id += 1100;
             } else {
@@ -135,7 +135,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         case 0:
                         case 1:
                             if (city_list[id].owner == human_player) {
-                                FUN_4533A(id, &count, list);
+                                List_City_Garrison(id, &count, list);
                                 if (count > 0) {
                                     id = list[0];
                                     ok = 1;
@@ -145,7 +145,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         case 2:
                         case 3:
                             if (city_list[id].owner != human_player) {
-                                FUN_4533A(id, &count, list);
+                                List_City_Garrison(id, &count, list);
                                 if (count > 0) {
                                     id = list[0];
                                     ok = 1;
@@ -580,7 +580,7 @@ void far FUN_50F0A(void)
                         case 0:
                         case 1:
                             if (city_list[id].owner == human_player) {
-                                FUN_4533A(id, &count, list);
+                                List_City_Garrison(id, &count, list);
                                 if (count > 0)
                                     spell_target_mouse_regions[i].cursor = spell_target_cursor;
                             }
@@ -588,7 +588,7 @@ void far FUN_50F0A(void)
                         case 2:
                         case 3:
                             if (city_list[id].owner != human_player) {
-                                FUN_4533A(id, &count, list);
+                                List_City_Garrison(id, &count, list);
                                 if (count > 0)
                                     spell_target_mouse_regions[i].cursor = spell_target_cursor;
                             }

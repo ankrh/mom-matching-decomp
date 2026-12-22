@@ -47,7 +47,7 @@ void far FUN_4AFA0(void)
     FUN_4BDE0();
     first_shown_row = cities_screen_first_row;
     FUN_4BE46();
-    FUN_4533A(first_shown_row, &count, units);
+    List_City_Garrison(first_shown_row, &count, units);
     FUN_22515();
     FUN_224B9(FUN_4B622, 1);
     FUN_1FC82(1);
@@ -151,7 +151,7 @@ void far FUN_4AFA0(void)
                     FUN_4B56E();
                     FUN_4BDE0();
                     FUN_4BE46();
-                    FUN_4533A(first_shown_row, &count, units);
+                    List_City_Garrison(first_shown_row, &count, units);
                     FUN_4B4E3();
                     redraw = 1;
                 } else {

@@ -12,7 +12,7 @@
    FUN_A471B: picks a city (FUN_50200 for player 0, else FUN_E0F89) for spell 0x77; if
    FUN_A4AEA allows it, shows FUN_B1D9F at the city where seen, runs FUN_A48A2, FUN_A33CE.
    FUN_A48A2: sets bit 0x20 in square_flags on a random half of the tiles within 2 of city c (x
-   wrapping) that fail FUN_ED6A5, hits FUN_4533A's first unit with FUN_A40CE(.., 0x77), fills 36
+   wrapping) that fail FUN_ED6A5, hits List_City_Garrison's first unit with FUN_A40CE(.., 0x77), fills 36
    counts via FUN_3E6F2, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12, returns how many.
    FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
    spell_data realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against FUN_B207C; each FUN_B16E5s.
@@ -30,7 +30,7 @@
    at the wizard_fortresses spot; else FUN_E0F89), moves p's wizard_fortresses spot (and wizard_records f_2E..f_32 if equal) there.
    FUN_A5B60: picks a city for spell 0x1A (FUN_50200 for player 0, else FUN_E0F89), runs FUN_A5DDF on
    it between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
-   FUN_A5DDF: kills each of city c's FUN_4533A units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
+   FUN_A5DDF: kills each of city c's List_City_Garrison units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
    roll, moving its slot's f_10 items into list[*count]; then queues FUN_3E6F2(c, 0, 15) counts like FUN_A48A2.
    FUN_A6061: plays a message animation naming p (up to 120 frames, 16 FUN_124D9 flashes first),
    then in each of p's cities kills unprotected units on a 15% roll and queues FUN_3E6F2(c, 0, 5).
@@ -230,7 +230,7 @@ int far FUN_A48A2(int c)
                 square_flags[city_list[c].plane][j][wx] = square_flags[city_list[c].plane][j][wx] | 0x20;
         }
     }
-    FUN_4533A(c, &count, list);
+    List_City_Garrison(c, &count, list);
     if (count > 0) FUN_A40CE(list[0], 0x77);
     for (i = 0; i < 36; i++) a[i] = 0;
     j = 0;
@@ -636,7 +636,7 @@ int far FUN_A5DDF(int c, int *count, int *list)
     ai_refresh_needed = 1;
     FUN_07CC2(screen_space);
     battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 8));
-    FUN_4533A(c, &n, units);
+    List_City_Garrison(c, &n, units);
     *count = 0;
     for (i = 0; i < n; i++) {
         FUN_8EAB9(units[i], battle_units);
@@ -727,7 +727,7 @@ void far FUN_A6061(int p)
     for (i = 0; i < city_count; i++) {
         n = 0;
         if (city_list[i].owner == p) {
-            FUN_4533A(i, &count, units);
+            List_City_Garrison(i, &count, units);
             for (k = 0; k < count; k++) {
                 FUN_8EAB9(units[k], battle_units);
                 if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;

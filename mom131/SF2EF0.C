@@ -128,7 +128,7 @@ int far FUN_F34EA(void)
             if (city_list[j].owner != 5 && square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == region) other = 1;
         if (other != 1) continue;
         if (FUN_F05E0(x, y, plane, &tx, &ty) != 1) continue;
-        FUN_45534(x, y, plane, &count, units);
+        List_First_9_Units_At(x, y, plane, &count, units);
         if (count <= 0) continue;
         strength = count * game_difficulty / 6;
         if (nearby == 1) strength = strength * 2 / 3;

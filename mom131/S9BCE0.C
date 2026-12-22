@@ -14,7 +14,7 @@
    g_C926, gold_looted and population_killed, and a two-column list of building_data names) and returns its bottom y.
    FUN_9DF98: for a city_list record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
    otherwise its f_14 share, among the city_count records of the same f_12, of wizard_records[f_12].f_356.
-   FUN_9E087: returns 0x29A on a 1 in 2 roll, no free lair_sites record or FUN_451E0 giving combat_target_idx;
+   FUN_9E087: returns 0x29A on a 1 in 2 roll, no free lair_sites record or Find_Fortress_City giving combat_target_idx;
    else sets f_34 4 on f_35 5 units and fills the record with their two top races (by unit_types f_0A).
  */
 #include "MOM.H"
@@ -757,7 +757,7 @@ int far FUN_9E087(void)
     count1 = 0;
     count2 = 0;
     if (FUN_0FFA8(2) == 1 || slot == -1 ||
-        FUN_451E0(city_list[combat_target_idx].owner) == combat_target_idx) {
+        Find_Fortress_City(city_list[combat_target_idx].owner) == combat_target_idx) {
         return 0x29A;
     } else {
         FUN_3E4F9(combat_target_idx, 5);

@@ -166,7 +166,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                 } else
                     flag = 1;
             } else if (attacker < 6 && defender < 6 && city_list[combat_target_idx].size != 0) {
-                if (FUN_451E0(defender) == combat_target_idx)
+                if (Find_Fortress_City(defender) == combat_target_idx)
                     FUN_65F71(-60, attacker, defender, 9, combat_target_idx, 0);
                 else
                     FUN_65F71(-20, attacker, defender, 9, combat_target_idx, 0);
@@ -225,7 +225,7 @@ int far FUN_736A0(register int lair, register int player)
     int count;
     int units[9];
 
-    FUN_453FB(lair_sites[lair].x, lair_sites[lair].y, lair_sites[lair].plane,
+    List_Owner_Units_At(lair_sites[lair].x, lair_sites[lair].y, lair_sites[lair].plane,
         player, &count, units);
     result = FUN_72D60(player, 5, count, units);
     return result;
@@ -245,7 +245,7 @@ int far FUN_73718(int attacker, int unit, int plane)
     attack_from_x = x;
     attack_from_y = y;
     combat_target_type = 0;
-    FUN_453FB(x, y, z, human_player, &count, units);
+    List_Owner_Units_At(x, y, z, human_player, &count, units);
     FUN_72D60(human_player, defender, count, units);
 }
 

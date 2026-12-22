@@ -421,7 +421,7 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
     *p5 = -1;
     *p6 = -1;
     if (prisoner > 0) {
-        FUN_453FB(combat_x, combat_y, combat_plane, player, &count, list);
+        List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &count, list);
         if (count >= 9) {
             prisoner = 0;
             *p6 = -1;

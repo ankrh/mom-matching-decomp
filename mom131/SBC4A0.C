@@ -156,7 +156,7 @@ void far FUN_BC4F0(int unit)
                               city_list[unit].x, city_list[unit].y,
                               city_list[unit].plane, unit);
                     FUN_979A2(unit_count - 1);
-                    FUN_4533A(unit, &b, a);
+                    List_City_Garrison(unit, &b, a);
                     if (city_list[unit].owner != 0 || grand_vizier == 1) {
                         city_list[unit].producing = -4;
                     }
@@ -1011,7 +1011,7 @@ void far FUN_BEAC2(void)
         unit_heal_divisors[i] = 20;
     }
     for (i = 0; i < city_count; i++) {
-        FUN_4533A(i, &n, list);
+        List_City_Garrison(i, &n, list);
         for (k = 0; k < n; k++) {
             if (unit_list[list[k]].owner != city_list[i].owner) {
                 FUN_96984(list[k], 2);
@@ -1276,7 +1276,7 @@ int far FUN_BF643(void)
             if (city_list[i].owner == 0) {
                 continue;
             }
-            FUN_4533A(i, &n, list);
+            List_City_Garrison(i, &n, list);
             for (k = 0; k < n; k++) {
                 marks[list[k]] = 1;
             }
@@ -1292,7 +1292,7 @@ int far FUN_BF643(void)
     } else {
         for (i = 0; i < city_count; i++) {
             if (city_list[i].owner != 5 && city_list[i].owner != 0) {
-                FUN_4533A(i, &n, list);
+                List_City_Garrison(i, &n, list);
                 for (k = 0; k < n; k++) {
                     marks[list[k]] = 1;
                 }

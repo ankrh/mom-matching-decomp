@@ -173,7 +173,7 @@ fail:
                 }
                 break;
             case 1:
-                FUN_453FB(combat_x, combat_y, combat_plane, player, &count, units);
+                List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &count, units);
                 break;
             case 99:
                 for (i = 0; i < count; i++) {
@@ -183,7 +183,7 @@ fail:
                 break;
             }
         } else if (FUN_72D60(player, found, count, units) == 1)
-            FUN_453FB(combat_x, combat_y, combat_plane, player, &count, units);
+            List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &count, units);
     }
     combat_x = -1;
     combat_y = -1;
@@ -533,11 +533,11 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
         } else if (unit_list[i].owner == player) {
             if (unit_list[i].x == x2 && unit_list[i].y == y2 && square_landmass[plane][y][x] == 0) {
                 sum = 0;
-                FUN_453FB(x, y, plane, player, &n1, list1);
+                List_Owner_Units_At(x, y, plane, player, &n1, list1);
                 for (j = 0; j < n1; j++)
                     sum += unit_types[unit_list[list1[j]].unit_type].transport_capacity;
                 if (sum > 0) {
-                    FUN_453FB(ux, uy, plane, player, &n2, list2);
+                    List_Owner_Units_At(ux, uy, plane, player, &n2, list2);
                     cnt = n2;
                     for (j = 0; j < n2; j++) {
                         if (unit_list[list2[j]].unit_type <= 0x22 || FUN_51E11(list2[j]) == 1
@@ -552,12 +552,12 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
                 if (ux == x2 && uy == y2)
                     n2 = 0;
                 else
-                    FUN_453FB(ux, uy, plane, player, &n2, list2);
+                    List_Owner_Units_At(ux, uy, plane, player, &n2, list2);
                 if (n2 + size > 9)
                     map[uy][ux] = -1;
                 else if (square_landmass[plane][y][x] == 0) {
                     sum = 0;
-                    FUN_453FB(x, y, plane, player, &n1, list1);
+                    List_Owner_Units_At(x, y, plane, player, &n1, list1);
                     for (j = 0; j < n1; j++)
                         sum += unit_types[unit_list[list1[j]].unit_type].transport_capacity;
                     if (sum > 0) {
@@ -583,7 +583,7 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
                 if (j > 2)
                     map[uy][ux] = -1;
                 else {
-                    FUN_453FB(ux, uy, plane, unit_list[i].owner, &n2, list2);
+                    List_Owner_Units_At(ux, uy, plane, unit_list[i].owner, &n2, list2);
                     if (n2 > size)
                         map[uy][ux] = -1;
                 }
@@ -648,7 +648,7 @@ int far FUN_72B0D(int n, int *units)
     }
     if (player == -1)
         return 0;
-    FUN_453FB(x, y, plane, player, &count, list);
+    List_Owner_Units_At(x, y, plane, player, &count, list);
     flag = 0;
     for (i = 0; i < count; i++) {
         if (unit_types[unit_list[list[i]].unit_type].transport_capacity > 0 && unit_list[list[i]].moves > 0)

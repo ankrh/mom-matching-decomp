@@ -1,7 +1,7 @@
 /*
  * FUN_77930: processes units belonging to an owner according to their f_0B, preserving map coordinates and plane.
  * FUN_77EB7: returns the available unit slots at a location if its owner and terrain permit them.
- * FUN_77A15: returns 0 if unit unit_list[p1] has f_07 == 1; otherwise lists via FUN_453FB the units on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed unit's f_0B.
+ * FUN_77A15: returns 0 if unit unit_list[p1] has f_07 == 1; otherwise lists via List_Owner_Units_At the units on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed unit's f_0B.
  * FUN_77ADB: lists units on the given unit's square and plane with the same owner, checks them with FUN_77BCA, and clears their f_0B; returns 0 if the given unit's f_07 is 1.
  * FUN_77BA1: lists the selected units and returns the result of checking them with FUN_77BCA.
  * FUN_77BCA: finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with FUN_5B320.
@@ -60,7 +60,7 @@ int far FUN_77A15(int unit)
     y = unit_list[unit].y;
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
-    FUN_453FB(x, y, plane, owner, &count, units);
+    List_Owner_Units_At(x, y, plane, owner, &count, units);
     FUN_47FF7(count, units);
     for (i = 0; i < count; i++)
         unit_list[units[i]].order = 0;
@@ -82,7 +82,7 @@ int far FUN_77ADB(int unit)
     y = unit_list[unit].y;
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
-    FUN_453FB(x, y, plane, owner, &count, units);
+    List_Owner_Units_At(x, y, plane, owner, &count, units);
     FUN_77BCA(count, units);
     for (i = 0; i < count; i++)
         unit_list[units[i]].order = 0;
@@ -185,7 +185,7 @@ int far FUN_77EB7(int x, int y, int plane, int owner)
     int count, result, found, units[9];
     int i, allowed;
 
-    FUN_45534(x, y, plane, &count, units);
+    List_First_9_Units_At(x, y, plane, &count, units);
     if (count > 0) {
         if (unit_list[units[0]].owner != owner)
             return 0;
@@ -264,7 +264,7 @@ int far FUN_7813D(int x, int y, int plane, int owner, int unit)
     int count, result, found, other, units[9];
     register int i, allowed;
 
-    FUN_45534(x, y, plane, &count, units);
+    List_First_9_Units_At(x, y, plane, &count, units);
     if (count > 0) {
         if (unit_list[units[0]].owner != owner) return 0;
         if (count >= 9) return 0;
@@ -315,7 +315,7 @@ int far FUN_782C4(int unit)
     y = unit_list[unit].y;
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
-    FUN_453FB(x, y, plane, owner, &count, units);
+    List_Owner_Units_At(x, y, plane, owner, &count, units);
     unit_list[unit].dest_x = unit_list[unit].dest_x - 1;
     if (unit_list[unit].dest_x < 1 || count > 1) {
         unit_list[unit].order = 0;
@@ -336,7 +336,7 @@ int far FUN_783B3(int unit)
     f9 = unit_list[unit].dest_x;
     fA = unit_list[unit].dest_y;
     owner = unit_list[unit].owner;
-    FUN_453FB(x, y, plane, owner, &count, units);
+    List_Owner_Units_At(x, y, plane, owner, &count, units);
     result = FUN_C5E36(x, y, f9, fA, plane, path_x, path_y);
     total = 0;
     for (i = 0; i < count; i++) {
@@ -373,7 +373,7 @@ int far FUN_785E8(int x, int y, int plane)
 
     if (FUN_4A4FB() == 1)
         return 0;
-    FUN_455C7(x, y, plane, &count, units);
+    List_Units_On_Plane_At(x, y, plane, &count, units);
     if (count < 1)
         return 0;
     owner = unit_list[units[0]].owner;
@@ -384,7 +384,7 @@ int far FUN_785E8(int x, int y, int plane)
             return 0;
     }
     other_plane = 1 - plane;
-    FUN_455C7(x, y, other_plane, &other_count, other_units);
+    List_Units_On_Plane_At(x, y, other_plane, &other_count, other_units);
     if (other_count > 0) {
         if (unit_list[other_units[0]].owner != owner)
             return 0;

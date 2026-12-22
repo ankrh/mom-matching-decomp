@@ -2,13 +2,13 @@
    FUN_AB9F0: gets a slot (FUN_97575) and hero_stats[a] entry (FUN_98369) for a, failing with a
    message_buffer message for a == 0 or past the unit_count limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
    FUN_ABC11: like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.
-   FUN_ABD91: runs FUN_A41C0 on up to 5 random records of city_list[arg]'s FUN_4533A list, passes
+   FUN_ABD91: runs FUN_A41C0 on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes
    the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110)
    and FUN_3E6F2's positive counts to destroyed_buildings.
    FUN_ABFDD: appends FUN_3E6F2's positive counts for the city_list entries passing FUN_A4AEA(0x71)
    with f_12 == 0 to destroyed_buildings, then the unit_list records no entry lists that FUN_7DAF0 leaves at 0
    and have f_03 == -1 to killed_units.
-   FUN_AC22E: clears f_11 of each unit_list record FUN_4533A lists for an entry, unless its f_05's
+   FUN_AC22E: clears f_11 of each unit_list record List_City_Garrison lists for an entry, unless its f_05's
    unit_types record has f_0D == 20 or its f_17 has bit 0x20 set.
    FUN_AC2B6: sets up the last unit_list record (made by FUN_97B30) as slot c of wizard_records[a], links
    it there, and fills its name, f_0C and f_0E from player_heroes[b] or hero_stats[a][b]; returns 1.
@@ -168,7 +168,7 @@ void far FUN_ABD91(int arg)
     int i;
     int k;
 
-    FUN_4533A(arg, &n, list);
+    List_City_Garrison(arg, &n, list);
     old_n = n;
     FUN_100A4(old_list, list, 18);
     cnt = 0;
@@ -177,7 +177,7 @@ void far FUN_ABD91(int arg)
         if (list[idx] > -1) {
             FUN_A41C0(list[idx], 0x5B, &cnt, buf, 8);
         }
-        FUN_4533A(arg, &n, list);
+        List_City_Garrison(arg, &n, list);
     }
     found_items_at_square = 1;
     found_items_x = city_list[arg].x;
@@ -229,7 +229,7 @@ void far FUN_ABFDD(int arg)
     for (i = 0; i < unit_count; i++)
         flags[i] = 0;
     for (i = 0; i < city_count; i++) {
-        FUN_4533A(i, &count, items);
+        List_City_Garrison(i, &count, items);
         for (j = 0; j < count; j++)
             flags[items[j]] = 1;
         if (FUN_A4AEA(0x71, i, 0, 0) == 0)
@@ -274,7 +274,7 @@ void far FUN_AC22E(int arg)
     int items[9];
     register int j;
 
-    FUN_4533A(arg, &count, items);
+    List_City_Garrison(arg, &count, items);
     for (j = 0; j < count; j++) {
         if (unit_types[unit_list[items[j]].unit_type].race != 20
             && (unit_list[items[j]].mutations & 0x20) == 0)

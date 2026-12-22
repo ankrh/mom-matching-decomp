@@ -61,7 +61,7 @@ int far FUN_A6741(int player)
     for (i = 0; i < city_count; i++) {
         r = FUN_A4AEA(0xC7, i, player, 0);
         if (r == 0) {
-            FUN_4533A(i, &count, list);
+            List_City_Garrison(i, &count, list);
             for (j = 0; j < count; j++) {
                 flags[list[j]] = 0;
             }
@@ -113,7 +113,7 @@ int far FUN_A697D(int player)
     for (i = 0; i < city_count; i++) {
         r = FUN_A4AEA(0x4B, i, player, 0);
         if (r == 0) {
-            FUN_4533A(i, &count, list);
+            List_City_Garrison(i, &count, list);
             for (j = 0; j < count; j++) {
                 flags[list[j]] = 0;
             }

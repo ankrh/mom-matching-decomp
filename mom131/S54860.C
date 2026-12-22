@@ -102,7 +102,7 @@ void far FUN_54860(void)
     FUN_56155();
     show_more = 0;
     if (num_active_enchantments > 18) show_more = 1;
-    summoning_circle_city = FUN_452A0(human_player);
+    summoning_circle_city = Find_Summoning_Circle_City(human_player);
     FUN_1FC82(1);
     quit = 0;
     hk_ok = FUN_1D577("RVL");

@@ -65,7 +65,7 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                     combat_target_type = 1;
                     r1A = 0;
                 } else {
-                    FUN_453FB(p2[i], p3[i], p4, p1, &count, units);
+                    List_Owner_Units_At(p2[i], p3[i], p4, p1, &count, units);
                     if (p12 + count > 9) {
                         r8 = 1;
                         r6 = i;
@@ -73,7 +73,7 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                     }
                 }
             } else {
-                FUN_4548C(p2[i], p3[i], p4, p1, &count, units);
+                List_Enemy_Units_At(p2[i], p3[i], p4, p1, &count, units);
                 if (count > 0) {
                     r8 = 1;
                     r10 = 1;
@@ -85,7 +85,7 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                     r2 = units[0];
                     combat_target_type = 0;
                 } else {
-                    FUN_453FB(p2[i], p3[i], p4, p1, &count, units);
+                    List_Owner_Units_At(p2[i], p3[i], p4, p1, &count, units);
                     if (p12 + count > 9) {
                         r8 = 1;
                         r6 = i;

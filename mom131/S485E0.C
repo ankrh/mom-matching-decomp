@@ -312,7 +312,7 @@ int far FUN_49009(int p1, int p2, int p3)
     city1 = FUN_4A496(p1, p2, p3);
     if (city1 == -1)
         return 0;
-    FUN_453FB(p1, p2, p3, human_player, &cnt, buf);
+    List_Owner_Units_At(p1, p2, p3, human_player, &cnt, buf);
     if (cnt >= 9)
         return 0;
     count = 0;

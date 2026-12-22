@@ -511,7 +511,7 @@ int far FUN_58E29(int slot, int item)
     unused = 0;
     flag = FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
     if (flag == 1) {
-        FUN_453FB(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
+        List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
                   &count, units);
         for (i = 0; i < count; i++)
             if (units[i] != unit && unit_types[unit_list[units[i]].unit_type].transport_capacity > 0)
@@ -533,7 +533,7 @@ int far FUN_58E29(int slot, int item)
             flag = 0;
     }
     if (flag == 1) {
-        FUN_453FB(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
+        List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
                   &count, units);
         self = 0;
         if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1)

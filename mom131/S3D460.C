@@ -1,5 +1,5 @@
 /*
- * FUN_3D460: runs the screen of city city_list[cur_city] at (0x3C, 0): fills the city_view_units list via FUN_453FB (dropping entries FUN_51E69 rejects), then loops until input hits the full-screen area (via abs) or a city_view_unit_controls/city_view_area_controls area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via FUN_3EA00 a clicked list name owned by human_player once FUN_CF300 confirms, scrolls the list by 6 on city_spells_up_control/city_spells_down_control and otherwise redraws via FUN_3D97D; finally sets screen_transition to 3.
+ * FUN_3D460: runs the screen of city city_list[cur_city] at (0x3C, 0): fills the city_view_units list via List_Owner_Units_At (dropping entries FUN_51E69 rejects), then loops until input hits the full-screen area (via abs) or a city_view_unit_controls/city_view_area_controls area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via FUN_3EA00 a clicked list name owned by human_player once FUN_CF300 confirms, scrolls the list by 6 on city_spells_up_control/city_spells_down_control and otherwise redraws via FUN_3D97D; finally sets screen_transition to 3.
  * FUN_3D97D: sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the city_view_areas label of hovered_city_control, 5.. from FUN_40560 of the listed names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in text_buf, FUN_08211 text, race_types race name, FUN_3FFED icons, the city_view_units entries of hovered_city_control via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
  * FUN_3DD5A: allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the num_city_view_area_controls entries i with city_view_area_controls[i] equal to a, draws label city_view_areas[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name city_size_names[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via FUN_0C88F, with "Destroyed" beside it when city_list[cur_city].f_1F[f_00] is 2.
@@ -80,7 +80,7 @@ void far FUN_3D460(void)
     FUN_1A147();
     FUN_7B4D1();
     FUN_3DD5A();
-    FUN_453FB(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane,
+    List_Owner_Units_At(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane,
               city_list[cur_city].owner, &num_city_view_units, (int *)city_view_units);
     i = 0;
     while (i < num_city_view_units) {
@@ -422,8 +422,8 @@ void far FUN_3E4F9(int a, int b)
             p[i] = 0;
         }
     }
-    x = FUN_451E0(old);
-    y = FUN_452A0(old);
+    x = Find_Fortress_City(old);
+    y = Find_Summoning_Circle_City(old);
     n = 0;
     for (i = 0; i < city_count && n < 2; i++) {
         if (city_list[i].owner == old) {

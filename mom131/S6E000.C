@@ -84,7 +84,7 @@ void far FUN_6E000(int loser, int winner, int city)
             }
         }
         if (city_list[i].owner == loser) {
-            FUN_4533A(i, &n, units);
+            List_City_Garrison(i, &n, units);
             for (k = 0; k < n; k++) {
                 if (unit_list[units[k]].owner == loser) {
                     if (unit_types[unit_list[units[k]].unit_type].abilities & 1) {

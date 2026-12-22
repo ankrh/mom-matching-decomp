@@ -68,7 +68,7 @@ void far FUN_418B0(void)
     FUN_7B451();
     FUN_41D4C();
     FUN_424B4(cur_city, &num_build_choices, &num_supported_choices, &num_unit_choices, build_choices);
-    FUN_4533A(cur_city, &count, list);
+    List_City_Garrison(cur_city, &count, list);
     city_garrison_full = 0;
     if (count == 9)
         city_garrison_full = 1;

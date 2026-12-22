@@ -208,7 +208,7 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
             ok = 0;
         if (ok == 1) {
-            FUN_453FB(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &count, list);
+            List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &count, list);
             for (i = 0; i < count; i++) {
                 if (list[i] != unit) {
                     if (unit_types[unit_list[list[i]].unit_type].transport_capacity > 0)
@@ -290,7 +290,7 @@ void far FUN_6ABAE(int unit)
     ok = FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) ok = 0;
     if (ok == 1) {
-        FUN_453FB(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &count, units);
+        List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &count, units);
         total = 0;
         for (i = 0; i < count; i++) {
             if (units[i] != unit && unit_types[unit_list[units[i]].unit_type].transport_capacity > 0) {

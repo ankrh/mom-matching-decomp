@@ -1,15 +1,15 @@
-/* FUN_451E0: finds the first record matching an active entry's coordinates and plane.
-   FUN_452A0: finds the first record matching a player's coordinates and plane.
-   FUN_4533A: lists in p3 (up to 9) the unit_list records at city city_list[p1]'s coordinates and plane owned by its owner f_12, storing the count in *p2.
-   FUN_453FB: lists in p6 the unit_list records at (p1, p2) owned by p4 on plane p3 (or with f_14 == 1), storing the count in *p5.
-   FUN_4548C: lists in p6 the unit_list records at (p1, p2) on plane p3 (or with f_14 == 1), excluding owner p4 and unowned records, storing the count in *p5.
-   FUN_45534: lists up to 9 owned unit_list records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
-   FUN_455C7: lists owned unit_list records at (p1, p2) on plane p3 in p5, storing the count in *p4.
-   FUN_45642: lists owned unit_list records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
+/* Find_Fortress_City: the city where a wizard's fortress stands, or -1.
+   Find_Summoning_Circle_City: the city where a wizard's summoning circle stands, or -1.
+   List_City_Garrison: lists a city's garrison, the units of its owner on its square (at most 9).
+   List_Owner_Units_At: lists one wizard's units on a square of a plane (or in a tower there).
+   List_Enemy_Units_At: lists the units of every other owner on a square of a plane (or in a tower there).
+   List_First_9_Units_At: lists the first 9 units on a square of a plane (or in a tower there).
+   List_Units_On_Plane_At: lists the units on a square of a plane, not counting those in a tower.
+   List_Units_At: lists the units on a square of a plane (or in a tower there).
    FUN_456D0: checks the listed units for a type flag and sets special_action when their location passes FUN_5BEBE.
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
-   FUN_457A2: finds the first magic_nodes record matching coordinates and plane.
+   Find_Node_At: the node on a square of a plane, or -1.
    FUN_45805: if the first of p1 units in p2 stands on one of the six tower_sites records (and FUN_4A4FB() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via FUN_4E9B0 for human_player; otherwise moves flagged units to plane p3 and clears their flag.
    FUN_459C4: updates unit plane flags for coordinates matching the six tower_sites records.
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
@@ -20,138 +20,154 @@
    FUN_45E34: checks whether unit p1's stack can travel to plane p2 at its location, returning -1 if it can and -2 if it is blocked (by an enemy city or units there, an own city's rules, or more than 9 units).
  */
 #include "MOM.H"
-int far FUN_451E0(register int p1)
+/* The city_list index of the city where wizard player's fortress stands; -1 if it has fallen,
+   or for the neutral player (5). */
+int far Find_Fortress_City(register int player)
 {
-    int found;
+    int city;
     register int i;
-    if (p1 == 5) return -1;
-    found = -1;
-    for (i = 0; i < city_count && found == -1; i++) {
-        if (wizard_fortresses[p1].active == 1 &&
-            wizard_fortresses[p1].plane == city_list[i].plane &&
-            wizard_fortresses[p1].x == city_list[i].x &&
-            wizard_fortresses[p1].y == city_list[i].y)
-            found = i;
+    if (player == 5) return -1;
+    city = -1;
+    for (i = 0; i < city_count && city == -1; i++) {
+        if (wizard_fortresses[player].active == 1 &&
+            wizard_fortresses[player].plane == city_list[i].plane &&
+            wizard_fortresses[player].x == city_list[i].x &&
+            wizard_fortresses[player].y == city_list[i].y)
+            city = i;
     }
-    return found;
+    return city;
 }
 
-int far FUN_452A0(register int p1)
+/* The city_list index of the city where wizard player's summoning circle stands; -1 if none,
+   or for the neutral player (5). */
+int far Find_Summoning_Circle_City(register int player)
 {
-    int found;
+    int city;
     register int i;
-    if (p1 == 5) return -1;
-    found = -1;
-    for (i = 0; i < city_count && found == -1; i++) {
-        if (city_list[i].plane == wizard_records[p1].summoning_circle_plane &&
-            city_list[i].x == wizard_records[p1].summoning_circle_x &&
-            city_list[i].y == wizard_records[p1].summoning_circle_y)
-            found = i;
+    if (player == 5) return -1;
+    city = -1;
+    for (i = 0; i < city_count && city == -1; i++) {
+        if (city_list[i].plane == wizard_records[player].summoning_circle_plane &&
+            city_list[i].x == wizard_records[player].summoning_circle_x &&
+            city_list[i].y == wizard_records[player].summoning_circle_y)
+            city = i;
     }
-    return found;
+    return city;
 }
 
-void far FUN_4533A(int p1, int * p2, int * p3)
+/* Lists in units[] the unit_list indices of the garrison of city_list[city], its owner's
+   units on its square (at most 9), and stores their number in *count. */
+void far List_City_Garrison(int city, int *count, int *units)
 {
     register int i;
     register int n;
     n = 0;
     for (i = 0; i < unit_count && n < 9; i++) {
-        if (city_list[p1].plane == unit_list[i].plane &&
-            city_list[p1].x == unit_list[i].x &&
-            city_list[p1].y == unit_list[i].y &&
-            unit_list[i].owner == city_list[p1].owner) {
-            p3[n] = i;
+        if (city_list[city].plane == unit_list[i].plane &&
+            city_list[city].x == unit_list[i].x &&
+            city_list[city].y == unit_list[i].y &&
+            unit_list[i].owner == city_list[city].owner) {
+            units[n] = i;
             n++;
         }
     }
-    *p2 = n;
+    *count = n;
 }
 
-void far FUN_453FB(int p1, int p2, int p3, int p4, register int * p5, int * p6)
+/* Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a
+   tower on that square, and stores their number in *count. */
+void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)
 {
     register int n;
     register int i;
     n = 0;
     for (i = 0; i < unit_count; i++) {
-        if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
-            unit_list[i].x == p1 &&
-            unit_list[i].y == p2 &&
-            unit_list[i].owner == p4) {
-            p6[n] = i;
+        if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
+            unit_list[i].x == x &&
+            unit_list[i].y == y &&
+            unit_list[i].owner == owner) {
+            units[n] = i;
             n++;
         }
     }
-    *p5 = n;
+    *count = n;
 }
 
-void far FUN_4548C(int p1, int p2, int p3, int p4, register int *p5, int *p6)
+/* Lists in units[] the unit_list indices of the units of any owner but owner on square (x, y)
+   of plane, or in a tower there, skipping removed units (owner -1); *count gets their number. */
+void far List_Enemy_Units_At(int x, int y, int plane, int owner, register int *count, int *units)
 {
     register int n;
     register int i;
     n = 0;
     for (i = 0; i < unit_count; i++) {
-        if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
-            unit_list[i].x == p1 &&
-            unit_list[i].y == p2 &&
-            unit_list[i].owner != p4 &&
+        if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
+            unit_list[i].x == x &&
+            unit_list[i].y == y &&
+            unit_list[i].owner != owner &&
             unit_list[i].owner != -1) {
-            p6[n] = i;
+            units[n] = i;
             n++;
         }
     }
-    *p5 = n;
+    *count = n;
 }
 
-void far FUN_45534(int p1, int p2, int p3, register int * p4, int * p5)
+/* Lists in units[] the unit_list indices of the first 9 units on square (x, y) of plane, or in
+   a tower there, skipping removed units (owner -1), and stores their number in *count. */
+void far List_First_9_Units_At(int x, int y, int plane, register int *count, int *units)
 {
     register int n;
     register int i;
     n = 0;
     for (i = 0; i < unit_count && n < 9; i++) {
-        if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
-            unit_list[i].x == p1 &&
-            unit_list[i].y == p2 &&
+        if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
+            unit_list[i].x == x &&
+            unit_list[i].y == y &&
             unit_list[i].owner != -1) {
-            p5[n] = i;
+            units[n] = i;
             n++;
         }
     }
-    *p4 = n;
+    *count = n;
 }
 
-void far FUN_455C7(int p1, int p2, int p3, register int *p4, int *p5)
+/* Lists in units[] the unit_list indices of the units on square (x, y) of plane itself, not
+   those in a tower there, skipping removed units (owner -1); *count gets their number. */
+void far List_Units_On_Plane_At(int x, int y, int plane, register int *count, int *units)
 {
     register int n;
     register int i;
     n = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].plane == p3 &&
-            unit_list[i].x == p1 &&
-            unit_list[i].y == p2 &&
+        if (unit_list[i].plane == plane &&
+            unit_list[i].x == x &&
+            unit_list[i].y == y &&
             unit_list[i].owner != -1) {
-            p5[n] = i;
+            units[n] = i;
             n++;
         }
     }
-    *p4 = n;
+    *count = n;
 }
 
-void far FUN_45642(int p1, int p2, int p3, register int *p4, int *p5)
+/* Lists in units[] the unit_list indices of the units on square (x, y) of plane, or in a tower
+   there, skipping removed units (owner -1), and stores their number in *count. */
+void far List_Units_At(int x, int y, int plane, register int *count, int *units)
 {
     register int n;
     register int i;
     n = 0;
     for (i = 0; i < unit_count; i++) {
-        if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
-            unit_list[i].x == p1 &&
-            unit_list[i].y == p2 &&
+        if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
+            unit_list[i].x == x &&
+            unit_list[i].y == y &&
             unit_list[i].owner != -1) {
-            p5[n] = i;
+            units[n] = i;
             n++;
         }
     }
-    *p4 = n;
+    *count = n;
 }
 
 int far FUN_456D0(int count, int *units)
@@ -173,25 +189,28 @@ int far FUN_456D0(int count, int *units)
     return 0;
 }
 
+/* Empty; the overland turn code calls it in two places (S46070.C, S46890.C). */
 void far FUN_45798(void)
 {
 }
 
+/* Empty, and never called. */
 void far FUN_4579D(void)
 {
 }
 
-int far FUN_457A2(int p1, int p2, int p3)
+/* The magic_nodes index of the node on square (x, y) of plane, or -1 if there is none. */
+int far Find_Node_At(int x, int y, int plane)
 {
-    register int found, i;
-    found = -1;
-    for (i = 0; i < 30 && found == -1; i++) {
-        if (magic_nodes[i].plane == p3 &&
-            magic_nodes[i].x == p1 &&
-            magic_nodes[i].y == p2)
-            found = i;
+    register int node, i;
+    node = -1;
+    for (i = 0; i < 30 && node == -1; i++) {
+        if (magic_nodes[i].plane == plane &&
+            magic_nodes[i].x == x &&
+            magic_nodes[i].y == y)
+            node = i;
     }
-    return found;
+    return node;
 }
 
 int far FUN_45805(int count, int *units, int plane)
@@ -274,6 +293,7 @@ void far FUN_45A86(void)
     FUN_D24E0();
 }
 
+/* Empty, and never called. */
 void far FUN_45B1A(void)
 {
 }
@@ -402,18 +422,18 @@ int far FUN_45E34(int p1, int plane)
                 } else if (city_list[idx].owner != unit_list[unit].owner) {
                     result = -2;
                 } else {
-                    FUN_453FB(x, y, plane, unit_list[unit].owner, &count, list);
+                    List_Owner_Units_At(x, y, plane, unit_list[unit].owner, &count, list);
                     if (num_cur_group_units + count > 9)
                         result = -2;
                 }
             } else {
                 count = 0;
-                FUN_4548C(x, y, plane, unit_list[unit].owner, &count, list);
+                List_Enemy_Units_At(x, y, plane, unit_list[unit].owner, &count, list);
                 if (count > 0) {
                     result = -2;
                 } else {
                     count = 0;
-                    FUN_453FB(unit_list[unit].x, unit_list[unit].y, plane, unit_list[unit].owner, &count, list);
+                    List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, plane, unit_list[unit].owner, &count, list);
                     if (num_cur_group_units + count > 9)
                         result = -2;
                 }

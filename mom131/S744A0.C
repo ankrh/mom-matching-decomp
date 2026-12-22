@@ -8,7 +8,7 @@
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with
    FUN_7518B unless the other side is combat_attacker, and lists their unit types with FUN_7651F.
    FUN_7510F(a, b, c, d): index of the first of city_count city_list records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
-   FUN_7518B(a, b, c, player): 0 if the units FUN_45534 lists at (a, b, c) are not player's or are 9, or a tower_sites entry is at (a, b);
+   FUN_7518B(a, b, c, player): 0 if the units List_First_9_Units_At lists at (a, b, c) are not player's or are 9, or a tower_sites entry is at (a, b);
    else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and unit_types f_14 counts), returns 1.
    FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets unit_list[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
    FUN_755BB(): sets the combat mouse cursor combat_mouse_region->f_00 for the tile under the pointer (combat_grid grid: 3, 7, or by
@@ -328,7 +328,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
     int units[9];
     int i, unit;
 
-    FUN_45534(a, b, c, &count, units);
+    List_First_9_Units_At(a, b, c, &count, units);
     if (count > 0) {
         if (unit_list[units[0]].owner != player_idx)
             return 0;
