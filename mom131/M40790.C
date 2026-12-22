@@ -80,7 +80,7 @@ char notice_text_colors[4][5] = {{25, -78, -77, -76, -76}, {25, -78, -77, -76, -
 int notice_realm_picture_x[5] = {-2, 0, -22, 8, 2}; /* by notice_realm, pixels from the box's left */
 int notice_realm_picture_y[5] = {2, -20, -4, -12, -3}; /* by notice_realm, pixels from the box's top */
 int notice_realm_text_x[5] = {70, 73, 62, 68, 70}; /* by notice_realm, pixels from the box's left */
-int picture_grow_step = 1; /* the next step, from 1, of FUN_D1F53's growth */
+int picture_grow_step = 1; /* the next step, from 1, of Step_Picture_Grow's growth */
 
 /*
  * Shows the given message in a box with two buttons (confirm_yes_button gives 1, confirm_no_button
@@ -100,7 +100,7 @@ int far FUN_CF300(char *msg)
 
     Save_Text_Background_Colors();
     Set_Font_Colors(0, message_text_colors);
-    FUN_D20A6();
+    Save_Screen_Space_To_EMM();
     confirm_box_picture = FUN_08266("RESOURCE", 0, screen_space);
     confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
     confirm_yes_button = FUN_08283("RESOURCE", 3, screen_space);
@@ -136,7 +136,7 @@ int far FUN_CF300(char *msg)
     Clear_Controls();
     Restore_Text_Background_Colors();
     Reset_Window();
-    FUN_D20F0();
+    Restore_Screen_Space_From_EMM();
     return result;
 }
 /*
@@ -177,9 +177,9 @@ void far FUN_CF636(char *msg)
     FUN_CF64A(msg);
 }
 /*
- * After FUN_D20A6, loads the two FUN_CF752 box pictures
+ * After Save_Screen_Space_To_EMM, loads the two FUN_CF752 box pictures
  * (warning_box_picture/warning_bottom_picture, warning_alt_box_picture/warning_alt_bottom_picture)
- * and places the given message at (0x44, centred), then tears down via FUN_D20F0.
+ * and places the given message at (0x44, centred), then tears down via Restore_Screen_Space_From_EMM.
  */
 void far FUN_CF64A(char *msg)
 {
@@ -187,7 +187,7 @@ void far FUN_CF64A(char *msg)
     int height;
     int done;
 
-    FUN_D20A6();
+    Save_Screen_Space_To_EMM();
     warning_box_picture = FUN_08266("RESOURCE", 0x26, screen_space);
     warning_bottom_picture = FUN_08283("RESOURCE", 0x27, screen_space);
     warning_alt_box_picture = FUN_08283("RESOURCE", 0x31, screen_space);
@@ -209,7 +209,7 @@ void far FUN_CF64A(char *msg)
     Restore_Text_Background_Colors();
     Reset_Window();
     Restore_Redraw_Routine();
-    FUN_D20F0();
+    Restore_Screen_Space_From_EMM();
 }
 /*
  * Like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked by whether
@@ -260,7 +260,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     Save_Text_Background_Colors();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    FUN_D20A6();
+    Save_Screen_Space_To_EMM();
     list_box_left_picture = FUN_08266("RESOURCE", 5, screen_space);
     list_box_bottom_left_picture = FUN_08283("RESOURCE", 6, screen_space);
     list_box_top_picture = FUN_08283("RESOURCE", 7, screen_space);
@@ -288,7 +288,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     list_box_title = title;
     list_box_first_item = 0;
     list_box_highlighted_row = 0;
-    FUN_D04A1(rows, list_box_items, title);
+    Center_List_Box(rows, list_box_items, title);
     Set_Redraw_Routine(FUN_CFD81, 1);
     done = 0;
     up = -1000;
@@ -348,7 +348,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     }
     Disable_Redraw_Routine();
     Restore_Text_Background_Colors();
-    FUN_D20F0();
+    Restore_Screen_Space_From_EMM();
     return result;
 }
 /*
@@ -436,32 +436,32 @@ void far FUN_CFD81(void)
 }
 
 /*
- * Counts the items of a list (into list_box_num_items) and centres on screen a list box sized to
- * its widest item or title and the given rows, setting list_box_left..list_box_bottom.
+ * Counts a list box's items (into list_box_num_items; the list ends with an empty string) and
+ * centres on screen a box sized to its widest item or title and the given rows (list_box_left..list_box_bottom).
  */
-void far FUN_D04A1(int rows, char **items, char *title)
+void far Center_List_Box(int rows, char **items, char *title)
 {
     int width;
     int height;
-    int titleWidth;
-    int maxWidth;
+    int title_width;
+    int inner_width;
     int i;
 
     for (list_box_num_items = 0; *items[list_box_num_items] != 0; list_box_num_items++)
         ;
     ((void (far *)(int, int))Set_Font)(4, 0);
-    maxWidth = 0;
+    inner_width = 0;
     for (i = 0; i < list_box_num_items; i++) {
-        if (Get_String_Width(items[i]) > maxWidth)
-            maxWidth = Get_String_Width(items[i]);
+        if (Get_String_Width(items[i]) > inner_width)
+            inner_width = Get_String_Width(items[i]);
     }
     if (list_box_scrolling != 0)
-        maxWidth += Get_Bitmap_Width(list_box_scroll_bar_picture);
-    titleWidth = Get_String_Width(title);
-    if (titleWidth > maxWidth)
-        maxWidth = titleWidth;
-    maxWidth += 8;
-    width = maxWidth + Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_right_picture);
+        inner_width += Get_Bitmap_Width(list_box_scroll_bar_picture);
+    title_width = Get_String_Width(title);
+    if (title_width > inner_width)
+        inner_width = title_width;
+    inner_width += 8;
+    width = inner_width +Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_right_picture);
     height = Get_Bitmap_Height(list_box_row_pictures[0]) * rows + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_bottom_picture);
     list_box_left = (320 - width) / 2;
     list_box_top = (200 - height) / 2;
@@ -470,7 +470,7 @@ void far FUN_D04A1(int rows, char **items, char *title)
 }
 
 /*
- * After FUN_D20A6, loads from the "RESOURCE" file the three box pictures of the given style (into
+ * After Save_Screen_Space_To_EMM, loads from the "RESOURCE" file the three box pictures of the given style (into
  * notice_box_pictures, notice_side_pictures, notice_alt_side_pictures) and the 5 portraits of
  * notice_realm_pictures.
  */
@@ -478,7 +478,7 @@ void far FUN_D05B4(int style, unsigned need)
 {
     int i;
 
-    FUN_D20A6();
+    Save_Screen_Space_To_EMM();
     Far_Poke_Word(screen_space, 10, screen_space + 0x5DC < need ? 1 : 0x5DC);
     switch (style) {
     case 0:
@@ -586,7 +586,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     Disable_Redraw_Routine();
     Restore_Text_Background_Colors();
     Reset_Window();
-    FUN_D20F0();
+    Restore_Screen_Space_From_EMM();
 }
 /*
  * Draws the message_box_text string in a style notice_style box with up to two icons
@@ -660,7 +660,7 @@ void far FUN_D0967(void)
 /*
  * Loads a style's box pictures, picks the notice_realm portrait from the largest wizard_records
  * f_5A entry, stores the message, icons and animation in message_box_text..notice_picture2_x and
- * shows it at the given y with FUN_D0967 (or FUN_1BF7E), then tears down via FUN_D20F0.
+ * shows it at the given y with FUN_D0967 (or FUN_1BF7E), then tears down via Restore_Screen_Space_From_EMM.
  */
 void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
                    int pic2, int x2, int y2, int anim, int fade)
@@ -743,7 +743,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     Disable_Redraw_Routine();
     Restore_Text_Background_Colors();
     Reset_Window();
-    FUN_D20F0();
+    Restore_Screen_Space_From_EMM();
 }
 
 /*
@@ -1038,90 +1038,91 @@ void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
 }
 
 /*
- * Places a picture centred above a point, kept inside the screen, and steps its picture_grow_step-
- * of-steps growth from that point, scaling the picture to match.
+ * Steps a bitmap's growth out of a point (step picture_grow_step of steps): scales it to match and
+ * gives in draw_x, draw_y where to draw it, moving towards its place centred above the point, kept on screen.
  */
-void far FUN_D1F53(int x, int y, int pic, int steps, int *outX, int *outY)
+void far Step_Picture_Grow(int x, int y, unsigned bitmap, int steps, int *draw_x, int *draw_y)
 {
     int left;
-    int h;
-    int w;
+    int height;
+    int width;
     int top;
     int right;
     int bottom;
-    int pct;
+    int percent;
 
-    w = Far_Peek_Word(pic, 0);
-    h = Far_Peek_Word(pic, 2);
-    left = x - w / 2;
-    top = y - h;
-    right = left + w - 1;
-    bottom = top + h - 1;
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
+    left = x - width / 2;
+    top = y - height;
+    right = left + width - 1;
+    bottom = top + height - 1;
     if (left < 5) {
         left = 5;
-        right = w / 2 + 4;
+        right = width / 2 + 4;
     }
     if (top < 5) {
         top = 5;
-        bottom = h / 2 + 4;
+        bottom = height / 2 + 4;
     }
-    if (right > 0x13B) {
-        right = 0x13B;
-        left = 0x13B - w + 1;
+    if (right > 315) {
+        right = 315;
+        left = 315 - width + 1;
     }
-    if (bottom > 0x13B) {
-        bottom = 0x13B;
-        top = 0x13B - h + 1;
+    /* The original checks the bottom against 315 too, the right edge, so on the 200-line screen this never applies. */
+    if (bottom > 315) {
+        bottom = 315;
+        top = 315 - height + 1;
     }
     if (picture_grow_step > steps)
         picture_grow_step = steps;
     if (picture_grow_step == steps) {
-        *outX = left;
-        *outY = top;
+        *draw_x = left;
+        *draw_y = top;
     } else {
-        *outX = (long)picture_grow_step * (left - x) / steps + x;
-        *outY = (long)picture_grow_step * (top - y) / steps + y;
-        pct = picture_grow_step * 100 / steps;
-        Scale_Bitmap(pic, pct, pct);
+        *draw_x = (long)picture_grow_step * (left - x) / steps + x;
+        *draw_y = (long)picture_grow_step * (top - y) / steps + y;
+        percent = picture_grow_step * 100 / steps;
+        Scale_Bitmap(bitmap, percent, percent);
     }
     picture_grow_step++;
 }
 
-/* Restarts FUN_D1F53's growth of a picture from its point: the next call draws step 1. */
+/* Restarts Step_Picture_Grow's growth of a picture from its point: the next call draws step 1. */
 void far Reset_Picture_Grow(void)
 {
     picture_grow_step = 1;
 }
 
 /*
- * Runs Far_Copy on 64K between the segment Map_VGA_File_Pages returns and screen_space, in two
- * 0x8000-byte halves.
+ * Saves the 64K of screen_space to the VGA file's EMM pages, in two 32K halves, so a box can load
+ * its pictures there; Restore_Screen_Space_From_EMM puts it back.
  */
-void far FUN_D20A6(void)
+void far Save_Screen_Space_To_EMM(void)
 {
-    register int seg;
+    register int page_frame;
 
-    seg = Map_VGA_File_Pages();
+    page_frame = Map_VGA_File_Pages();
+    /* The count goes on the stack as a long, hence the cast. */
     ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)seg + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
+        (void _seg *)page_frame + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)(seg + 0x800) + (void near *)0,
+        (void _seg *)(page_frame + 0x800) + (void near *)0,
         (void _seg *)(screen_space + 0x800) + (void near *)0, 0x8000L);
 }
 
-/*
- * The reverse of FUN_D20A6, running Far_Copy from screen_space to the Map_VGA_File_Pages segment.
- */
-void far FUN_D20F0(void)
+/* Restores the 64K of screen_space that Save_Screen_Space_To_EMM saved to the VGA file's EMM pages. */
+void far Restore_Screen_Space_From_EMM(void)
 {
-    register int seg;
+    register int page_frame;
 
-    seg = Map_VGA_File_Pages();
+    page_frame = Map_VGA_File_Pages();
+    /* The count goes on the stack as a long, hence the cast. */
     ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)screen_space + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);
+        (void _seg *)screen_space + (void near *)0, (void _seg *)page_frame + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)(screen_space + 0x800) + (void near *)0,
-        (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
+        (void _seg *)(page_frame + 0x800) + (void near *)0, 0x8000L);
 }
 
 

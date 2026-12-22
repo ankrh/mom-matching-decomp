@@ -54,7 +54,7 @@ void far FUN_6179D(void)
     Restore_Back_Page_From_Page_3();
     FUN_617FC(item_popup_item, item_popup_picture, hero_items_picture_buf);
     Advance_Item_Glow();
-    FUN_D1F53(item_popup_x, item_popup_y, item_popup_picture, 5, &x, &y);
+    Step_Picture_Grow(item_popup_x, item_popup_y, item_popup_picture, 5, &x, &y);
     Draw_Bitmap(x, y, item_popup_picture);
 }
 

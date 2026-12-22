@@ -735,7 +735,7 @@ int far FUN_9FACE(char *msg)
 
     Save_Text_Background_Colors();
     Set_Font_Colors(0, message_text_colors);
-    FUN_D20A6();
+    Save_Screen_Space_To_EMM();
     confirm_box_picture = FUN_08266("RESOURCE", 0, screen_space);
     confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
     confirm_yes_button = FUN_08283("compix", 0x51, screen_space);
@@ -771,7 +771,7 @@ int far FUN_9FACE(char *msg)
     Clear_Controls();
     Restore_Text_Background_Colors();
     Reset_Window();
-    FUN_D20F0();
+    Restore_Screen_Space_From_EMM();
     return result;
 }
 /*

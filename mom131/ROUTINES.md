@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1239 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1243 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -141,7 +141,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
 - [`SCE470.C`](#sce470c): 8 routines, 6 named
-- [`SCF300.C`](#scf300c): 22 routines, 1 named
+- [`SCF300.C`](#scf300c): 22 routines, 5 named
 - [`SD24E0.C`](#sd24e0c): 18 routines, 5 named
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
 - [`SD5540.C`](#sd5540c): 1 routines, 0 named
@@ -162,7 +162,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M303A0.C`](#m303a0c): 38 routines, 5 named
 - [`M364B0.C`](#m364b0c): 54 routines, 23 named
 - [`M40720.C`](#m40720c): 1 routines, 0 named
-- [`M40790.C`](#m40790c): 22 routines, 1 named
+- [`M40790.C`](#m40790c): 22 routines, 5 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
 - [`M45880.C`](#m45880c): 17 routines, 9 named
 - [`M48E70.C`](#m48e70c): 6 routines, 5 named
@@ -1333,7 +1333,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="set_font"></a>**`Set_Font`**: Makes font (0-7) the current one, with its colour blocks 0-2 from colour sets color_set_0-2 (0-15; any other value, or a missing argument's garbage, becomes 0).  
   `void far Set_Font(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xDE88, MAGIC.EXE 0xD364, ITEMMAKE.EXE 0x131B2  
-  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Text_Entry`](#draw_text_entry), [`Edit_Text_Entry`](#edit_text_entry), [`FUN_0F19E`](#fun_0f19e), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3C94E`](#fun_3c94e) and 62 more.
+  Called by [`Center_List_Box`](#center_list_box), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Text_Entry`](#draw_text_entry), [`Edit_Text_Entry`](#edit_text_entry), [`FUN_0F19E`](#fun_0f19e), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202) and 62 more.
 - <a id="draw_char"></a>**`Draw_Char`**: Draws character c of the current font on the page that draw_page_seg points at, its top left at (x, y), opaque: the glyph's colour index 0 is drawn too, in current colour 0.  
   `int far Draw_Char(int x, int y, int c)`  
   WIZARDS.EXE 0xDFCE, MAGIC.EXE 0xD4AA, ITEMMAKE.EXE 0x132F8  
@@ -1359,7 +1359,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="get_string_width"></a>**`Get_String_Width`**: Returns in AX the width in pixels of text in the current font: the widths of its characters 20h-7Dh plus the font's gap between each two.  
   `int far Get_String_Width(char *text)`  
   WIZARDS.EXE 0xE26A, MAGIC.EXE 0xD746, ITEMMAKE.EXE 0x13594  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right`](#draw_string_right), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap) and 12 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Center_List_Box`](#center_list_box), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right`](#draw_string_right) and 12 more.
 - <a id="draw_clipped_glyph"></a>**`Draw_Clipped_Glyph`**: Draws part of a glyph of the current font on the page that draw_page_seg points at, for a character that the clip window cuts: of glyph [bp+0Ah] (the character less 20h), columns [bp+0Ch] to [bp+0Ch] + [bp+0Eh] - 1 and rows [bp+10h] to [bp+12h] - 1, with the first of them at (x [bp+6], y [bp+8]).  
   `void far Draw_Clipped_Glyph(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)`  
   WIZARDS.EXE 0xE2BF, MAGIC.EXE 0xD79B, ITEMMAKE.EXE 0x135E9  
@@ -2039,12 +2039,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Get_Bitmap_Width(unsigned bitmap)`  
   WIZARDS.EXE 0x13DD3, MAGIC.EXE 0x12315, ITEMMAKE.EXE 0x188FB  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Picture_Area`](#add_picture_area), [`FUN_CF89D`](#fun_cf89d), [`FUN_CFD81`](#fun_cfd81), [`FUN_D04A1`](#fun_d04a1), [`FUN_D66B0`](#fun_d66b0), [`FUN_D690F`](#fun_d690f), [`FUN_D6F42`](#fun_d6f42), [`FUN_D73F6`](#fun_d73f6), [`Init_Button_Control`](#init_button_control).
+  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Picture_Area`](#add_picture_area), [`Center_List_Box`](#center_list_box), [`FUN_CF89D`](#fun_cf89d), [`FUN_CFD81`](#fun_cfd81), [`FUN_D66B0`](#fun_d66b0), [`FUN_D690F`](#fun_d690f), [`FUN_D6F42`](#fun_d6f42), [`FUN_D73F6`](#fun_d73f6), [`Init_Button_Control`](#init_button_control).
 - <a id="get_bitmap_height"></a>**`Get_Bitmap_Height`**: returns the height of bitmap, or of a picture's frames.  
   `int far Get_Bitmap_Height(unsigned bitmap)`  
   WIZARDS.EXE 0x13DE7, MAGIC.EXE 0x12329, ITEMMAKE.EXE 0x1890F  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Picture_Area`](#add_picture_area), [`FUN_CF89D`](#fun_cf89d), [`FUN_CFD81`](#fun_cfd81), [`FUN_D04A1`](#fun_d04a1), [`FUN_D66B0`](#fun_d66b0), [`Init_Button_Control`](#init_button_control).
+  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Picture_Area`](#add_picture_area), [`Center_List_Box`](#center_list_box), [`FUN_CF89D`](#fun_cf89d), [`FUN_CFD81`](#fun_cfd81), [`FUN_D66B0`](#fun_d66b0), [`Init_Button_Control`](#init_button_control).
 - <a id="draw_rotated_bitmap"></a>**`Draw_Rotated_Bitmap`**: draws bitmap at screen column x, row y, turned by angle degrees about its centre.  
   `void far Draw_Rotated_Bitmap(int x, int y, int angle, unsigned bitmap)`  
   WIZARDS.EXE 0x13DFC, MAGIC.EXE 0x1233E, ITEMMAKE.EXE 0x18924  
@@ -2115,7 +2115,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Scale_Bitmap(unsigned bitmap, register int x_percent, register int y_percent)`  
   WIZARDS.EXE 0x15AE7, MAGIC.EXE 0x14029, ITEMMAKE.EXE 0x1A60F  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Enlarge_Bitmap`](#enlarge_bitmap), [`Far_Peek_Word`](#far_peek_word), [`Shrink_Bitmap`](#shrink_bitmap).  
-  Called by [`FUN_10731`](#fun_10731), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_B6276`](#fun_b6276), [`FUN_B8AF2`](#fun_b8af2), [`FUN_D119D`](#fun_d119d), [`FUN_D1F53`](#fun_d1f53).
+  Called by [`FUN_10731`](#fun_10731), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_B6276`](#fun_b6276), [`FUN_B8AF2`](#fun_b8af2), [`FUN_D119D`](#fun_d119d), [`Step_Picture_Grow`](#step_picture_grow).
 - <a id="fun_15bc0"></a>**`FUN_15BC0`**: Opens an animation held in EMS: keeps the LBX file name p1 ([bp+6], near) in emm_animation_lbx_name and the entry p2 ([bp+8]) in emm_animation_entry, loads the entry's first 3FACh bytes into EMS handle vga_file_handle from page 0 (FUN_15DA3), copies their 16-byte header to the picture header at segment emm_animation_seg (EMM_Read), and points that header at the data: handle vga_file_handle at 0Ah,  
   `void far FUN_15BC0(char * p1, int p2)`  
   WIZARDS.EXE 0x15BC0, MAGIC.EXE 0x14102, ITEMMAKE.EXE 0x1A6E8  
@@ -5128,7 +5128,7 @@ FUN_616D0 displays the selected record's panel until the escape key is pressed. 
 - <a id="fun_6179d"></a>**`FUN_6179D`**: (no description yet)  
   `void far FUN_6179D(void)`  
   WIZARDS.EXE 0x6179D  
-  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`FUN_617FC`](#fun_617fc), [`FUN_D1F53`](#fun_d1f53), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`FUN_617FC`](#fun_617fc), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Step_Picture_Grow`](#step_picture_grow).  
   Called by [`FUN_616D0`](#fun_616d0).
 - <a id="fun_617fc"></a>**`FUN_617FC`**: (no description yet)  
   `void far FUN_617FC(int p1, int p2, int p3)`  
@@ -5179,7 +5179,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_623ee"></a>**`FUN_623EE`**: (no description yet)  
   `int far FUN_623EE(int p1)`  
   WIZARDS.EXE 0x623EE  
-  Calls [`FUN_07AD2`](#fun_07ad2), [`FUN_07B09`](#fun_07b09), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_62F3C`](#fun_62f3c), [`FUN_D20A6`](#fun_d20a6), [`FUN_D20F0`](#fun_d20f0), [`Indefinite_Article`](#indefinite_article), [`Set_Mouse_Regions`](#set_mouse_regions).  
+  Calls [`FUN_07AD2`](#fun_07ad2), [`FUN_07B09`](#fun_07b09), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_62F3C`](#fun_62f3c), [`Indefinite_Article`](#indefinite_article), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_62084`](#fun_62084).
 - <a id="fun_62617"></a>**`FUN_62617`**: (no description yet)  
   `void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6, int count, int *ids)`  
@@ -7392,7 +7392,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_9face"></a>**`FUN_9FACE`**: Shows a yes/no box with the message (message_box_text), loading its "RESOURCE"/"compix" images, and loops FUN_9FCBF until a key: returns 1 for the confirm_yes_button button, 0 for the other or escape.  
   `int far FUN_9FACE(char *msg)`  
   WIZARDS.EXE 0x9FACE  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_9FCBF`](#fun_9fcbf), [`FUN_D20A6`](#fun_d20a6), [`FUN_D20F0`](#fun_d20f0) and 7 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_9FCBF`](#fun_9fcbf), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window) and 7 more.  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9D71C`](#fun_9d71c), [`FUN_9F3E7`](#fun_9f3e7).
 - <a id="fun_9fcbf"></a>**`FUN_9FCBF`**: With Set_Window limited to rows message_box_y + Get_Wrapped_Text_Height(0xA6, message_box_text) + 12, draws confirm_box_picture/confirm_box_bottom_picture at (message_box_x, message_box_y), then draws message_box_text three times with Draw_Wrapped_Text at offsets 9-10 from (message_box_x, message_box_y), with message_shadow_colors/message_text_colors colours.  
   `void far FUN_9FCBF(void)`  
@@ -8941,7 +8941,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_cf300"></a>**`FUN_CF300`**: Shows the given message in a box with two buttons (confirm_yes_button gives 1, confirm_no_button or a click elsewhere gives 0), redrawing it with FUN_CF4F1 until one is picked.  
   `int far FUN_CF300(char *msg)`  
   WIZARDS.EXE 0xCF300, MAGIC.EXE 0x40790, ITEMMAKE.EXE 0x933B; also in `M40790.C`  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_CF4F1`](#fun_cf4f1), [`FUN_D20A6`](#fun_d20a6), [`FUN_D20F0`](#fun_d20f0) and 7 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_CF4F1`](#fun_cf4f1), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window) and 7 more.  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B0A0`](#fun_5b0a0), [`FUN_5B593`](#fun_5b593), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a) and 4 more.
 - <a id="fun_cf4f1"></a>**`FUN_CF4F1`**: Draws the message_box_text string at (message_box_x, message_box_y) with a box sized to its width, then the text in shadow and face colours.  
   `void far FUN_CF4F1(void)`  
@@ -8958,10 +8958,10 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
   Calls [`FUN_CF64A`](#fun_cf64a).  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_7433F`](#fun_7433f), [`FUN_7DAF0`](#fun_7daf0), [`FUN_8C445`](#fun_8c445), [`FUN_97B30`](#fun_97b30), [`FUN_A0A45`](#fun_a0a45) and 23 more.
-- <a id="fun_cf64a"></a>**`FUN_CF64A`**: After FUN_D20A6, loads the two FUN_CF752 box pictures (warning_box_picture/warning_bottom_picture, warning_alt_box_picture/warning_alt_bottom_picture) and places the given message at (0x44, centred), then tears down via FUN_D20F0.  
+- <a id="fun_cf64a"></a>**`FUN_CF64A`**: After Save_Screen_Space_To_EMM, loads the two FUN_CF752 box pictures (warning_box_picture/warning_bottom_picture, warning_alt_box_picture/warning_alt_bottom_picture) and places the given message at (0x44, centred), then tears down via Restore_Screen_Space_From_EMM.  
   `void far FUN_CF64A(char *msg)`  
   WIZARDS.EXE 0xCF64A, MAGIC.EXE 0x40ADA, ITEMMAKE.EXE 0x9685; also in `M40790.C`  
-  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_07215`](#fun_07215), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_CF752`](#fun_cf752), [`FUN_D20A6`](#fun_d20a6), [`FUN_D20F0`](#fun_d20f0), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Restore_Redraw_Routine`](#restore_redraw_routine), [`Restore_Text_Background_Colors`](#restore_text_background_colors) and 5 more.  
+  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_07215`](#fun_07215), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_CF752`](#fun_cf752), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Restore_Redraw_Routine`](#restore_redraw_routine), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Restore_Text_Background_Colors`](#restore_text_background_colors), [`Save_Redraw_Routine`](#save_redraw_routine) and 5 more.  
   Called by [`FUN_CF622`](#fun_cf622), [`FUN_CF636`](#fun_cf636).
 - <a id="fun_cf752"></a>**`FUN_CF752`**: Like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked by whether warning_alt_style is set.  
   `void far FUN_CF752(void)`  
@@ -8971,37 +8971,37 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_cf89d"></a>**`FUN_CF89D`**: Loads the list box pictures and shows a FUN_CFD81 list of the given items and title, scrolled by up/down arrows (list_box_up_button, list_box_down_button) if the mode is 1, until a row (returning its item index) or Escape/a click elsewhere (returning -1) is picked.  
   `int far FUN_CF89D(int rows, char **items, int mode, char *title)`  
   WIZARDS.EXE 0xCF89D, MAGIC.EXE 0x40D2D, ITEMMAKE.EXE 0x98D8; also in `M40790.C`  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_CFD81`](#fun_cfd81), [`FUN_D04A1`](#fun_d04a1), [`FUN_D20A6`](#fun_d20a6) and 8 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Center_List_Box`](#center_list_box), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_CFD81`](#fun_cfd81), [`Get_Bitmap_Height`](#get_bitmap_height) and 8 more.  
   Called by [`FUN_59350`](#fun_59350), [`FUN_596A8`](#fun_596a8), [`FUN_7AFEE`](#fun_7afee), [`FUN_A889C`](#fun_a889c), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_B4B90`](#fun_b4b90).
 - <a id="fun_cfd81"></a>**`FUN_CFD81`**: Draws the list_box_rows-row list box framed by list_box_left..list_box_bottom, the row list_box_highlighted_row highlighted (picked from Get_Hovered_Control), and its list_box_items item texts from list_box_first_item on.  
   `void far FUN_CFD81(void)`  
   WIZARDS.EXE 0xCFD81, MAGIC.EXE 0x41211, ITEMMAKE.EXE 0x9DBC; also in `M40790.C`  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width), [`Get_Hovered_Control`](#get_hovered_control), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Text_Background_Color`](#set_text_background_color) and 2 more.  
   Called by [`FUN_CF89D`](#fun_cf89d).
-- <a id="fun_d04a1"></a>**`FUN_D04A1`**: Counts the items of a list (into list_box_num_items) and centres on screen a list box sized to its widest item or title and the given rows, setting list_box_left..list_box_bottom.  
-  `void far FUN_D04A1(int rows, char **items, char *title)`  
+- <a id="center_list_box"></a>**`Center_List_Box`**: Counts a list box's items (into list_box_num_items; the list ends with an empty string) and centres on screen a box sized to its widest item or title and the given rows (list_box_left..list_box_bottom).  
+  `void far Center_List_Box(int rows, char **items, char *title)`  
   WIZARDS.EXE 0xD04A1, MAGIC.EXE 0x41931, ITEMMAKE.EXE 0xA4DC; also in `M40790.C`  
   Calls [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width), [`Get_String_Width`](#get_string_width), [`Set_Font`](#set_font).  
   Called by [`FUN_CF89D`](#fun_cf89d).
-- <a id="fun_d05b4"></a>**`FUN_D05B4`**: After FUN_D20A6, loads from the "RESOURCE" file the three box pictures of the given style (into notice_box_pictures, notice_side_pictures, notice_alt_side_pictures) and the 5 portraits of notice_realm_pictures.  
+- <a id="fun_d05b4"></a>**`FUN_D05B4`**: After Save_Screen_Space_To_EMM, loads from the "RESOURCE" file the three box pictures of the given style (into notice_box_pictures, notice_side_pictures, notice_alt_side_pictures) and the 5 portraits of notice_realm_pictures.  
   `void far FUN_D05B4(int style, unsigned need)`  
   WIZARDS.EXE 0xD05B4, MAGIC.EXE 0x41A44, ITEMMAKE.EXE 0xA5EF; also in `M40790.C`  
-  Calls [`Far_Poke_Word`](#far_poke_word), [`FUN_08283`](#fun_08283), [`FUN_D20A6`](#fun_d20a6).  
+  Calls [`Far_Poke_Word`](#far_poke_word), [`FUN_08283`](#fun_08283), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm).  
   Called by [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4).
 - <a id="fun_d0744"></a>**`FUN_D0744`**: Like FUN_D0CC4 with the box centred on the given x (less half the text width) and the fade honoured, then shows it with FUN_D0967 (or FUN_1BF7E) and tears down.  
   `void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int x1, int y1,`  
   WIZARDS.EXE 0xD0744, MAGIC.EXE 0x41BD4, ITEMMAKE.EXE 0xA77F; also in `M40790.C`  
-  Calls [`Apply_Palette`](#apply_palette), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_D05B4`](#fun_d05b4), [`FUN_D0967`](#fun_d0967), [`FUN_D20F0`](#fun_d20f0), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Load_Picture_Base_Palette`](#load_picture_base_palette) and 8 more.  
+  Calls [`Apply_Palette`](#apply_palette), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_D05B4`](#fun_d05b4), [`FUN_D0967`](#fun_d0967), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Reset_Window`](#reset_window) and 8 more.  
   Called by [`FUN_62617`](#fun_62617).
 - <a id="fun_d0967"></a>**`FUN_D0967`**: Draws the message_box_text string in a style notice_style box with up to two icons (notice_picture1, notice_picture2), stepping the notice_color_cycle animation frame notice_color_cycle_step before and after.  
   `void far FUN_D0967(void)`  
   WIZARDS.EXE 0xD0967, MAGIC.EXE 0x41DF7, ITEMMAKE.EXE 0xA9A2; also in `M40790.C`  
   Calls [`Apply_Rotated_Palette`](#apply_rotated_palette), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors) and 3 more.  
   Called by [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4).
-- <a id="fun_d0cc4"></a>**`FUN_D0CC4`**: Loads a style's box pictures, picks the notice_realm portrait from the largest wizard_records f_5A entry, stores the message, icons and animation in message_box_text..notice_picture2_x and shows it at the given y with FUN_D0967 (or FUN_1BF7E), then tears down via FUN_D20F0.  
+- <a id="fun_d0cc4"></a>**`FUN_D0CC4`**: Loads a style's box pictures, picks the notice_realm portrait from the largest wizard_records f_5A entry, stores the message, icons and animation in message_box_text..notice_picture2_x and shows it at the given y with FUN_D0967 (or FUN_1BF7E), then tears down via Restore_Screen_Space_From_EMM.  
   `void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1, int x1, int y1,`  
   WIZARDS.EXE 0xD0CC4, MAGIC.EXE 0x42154, ITEMMAKE.EXE 0xACFF; also in `M40790.C`  
-  Calls [`Apply_Palette`](#apply_palette), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_D05B4`](#fun_d05b4), [`FUN_D0967`](#fun_d0967), [`FUN_D0EFB`](#fun_d0efb), [`FUN_D20F0`](#fun_d20f0), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width) and 9 more.  
+  Calls [`Apply_Palette`](#apply_palette), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_D05B4`](#fun_d05b4), [`FUN_D0967`](#fun_d0967), [`FUN_D0EFB`](#fun_d0efb), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Load_Picture_Base_Palette`](#load_picture_base_palette) and 9 more.  
   Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_61010`](#fun_61010), [`FUN_93B00`](#fun_93b00), [`FUN_A3D26`](#fun_a3d26), [`FUN_A90F0`](#fun_a90f0), [`FUN_A9746`](#fun_a9746), [`FUN_B16E5`](#fun_b16e5), [`FUN_B20F4`](#fun_b20f4).
 - <a id="fun_d0efb"></a>**`FUN_D0EFB`**: Like FUN_D0967 with the notice_realm portrait placed and the text offset by the notice_realm_picture_x/notice_realm_picture_y/notice_realm_text_x tables, stepping only the notice_color_cycle == 1 animation.  
   `void far FUN_D0EFB(void)`  
@@ -9028,22 +9028,22 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   WIZARDS.EXE 0xD1558, MAGIC.EXE 0x429E8, ITEMMAKE.EXE 0xB593; also in `M40790.C`  
   Calls [`FUN_0FFA8`](#fun_0ffa8), [`Get_Random_Seed`](#get_random_seed), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Random_Seed`](#set_random_seed), [`Swap_Ints`](#swap_ints), [`VGA_Draw_Pattern_Line`](#vga_draw_pattern_line).  
   Called by [`FUN_D119D`](#fun_d119d), [`FUN_D1503`](#fun_d1503).
-- <a id="fun_d1f53"></a>**`FUN_D1F53`**: Places a picture centred above a point, kept inside the screen, and steps its picture_grow_step- of-steps growth from that point, scaling the picture to match.  
-  `void far FUN_D1F53(int x, int y, int pic, int steps, int *outX, int *outY)`  
+- <a id="step_picture_grow"></a>**`Step_Picture_Grow`**: Steps a bitmap's growth out of a point (step picture_grow_step of steps): scales it to match and gives in draw_x, draw_y where to draw it, moving towards its place centred above the point, kept on screen.  
+  `void far Step_Picture_Grow(int x, int y, unsigned bitmap, int steps, int *draw_x, int *draw_y)`  
   WIZARDS.EXE 0xD1F53, MAGIC.EXE 0x433E3, ITEMMAKE.EXE 0xBF8E; also in `M40790.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Scale_Bitmap`](#scale_bitmap).  
   Called by [`FUN_6179D`](#fun_6179d).
-- <a id="reset_picture_grow"></a>**`Reset_Picture_Grow`**: Restarts FUN_D1F53's growth of a picture from its point: the next call draws step 1.  
+- <a id="reset_picture_grow"></a>**`Reset_Picture_Grow`**: Restarts Step_Picture_Grow's growth of a picture from its point: the next call draws step 1.  
   `void far Reset_Picture_Grow(void)`  
   WIZARDS.EXE 0xD209B, MAGIC.EXE 0x4352B, ITEMMAKE.EXE 0xC0D6; also in `M40790.C`  
   Called by [`FUN_616D0`](#fun_616d0).
-- <a id="fun_d20a6"></a>**`FUN_D20A6`**: Runs Far_Copy on 64K between the segment Map_VGA_File_Pages returns and screen_space, in two 0x8000-byte halves.  
-  `void far FUN_D20A6(void)`  
+- <a id="save_screen_space_to_emm"></a>**`Save_Screen_Space_To_EMM`**: Saves the 64K of screen_space to the VGA file's EMM pages, in two 32K halves, so a box can load its pictures there; Restore_Screen_Space_From_EMM puts it back.  
+  `void far Save_Screen_Space_To_EMM(void)`  
   WIZARDS.EXE 0xD20A6, MAGIC.EXE 0x43536, ITEMMAKE.EXE 0xC0E1; also in `M40790.C`  
   Calls [`Far_Copy`](#far_copy), [`Map_VGA_File_Pages`](#map_vga_file_pages).  
   Called by [`FUN_623EE`](#fun_623ee), [`FUN_9FACE`](#fun_9face), [`FUN_AFE51`](#fun_afe51), [`FUN_CF300`](#fun_cf300), [`FUN_CF64A`](#fun_cf64a), [`FUN_CF89D`](#fun_cf89d), [`FUN_D05B4`](#fun_d05b4).
-- <a id="fun_d20f0"></a>**`FUN_D20F0`**: The reverse of FUN_D20A6, running Far_Copy from screen_space to the Map_VGA_File_Pages segment.  
-  `void far FUN_D20F0(void)`  
+- <a id="restore_screen_space_from_emm"></a>**`Restore_Screen_Space_From_EMM`**: Restores the 64K of screen_space that Save_Screen_Space_To_EMM saved to the VGA file's EMM pages.  
+  `void far Restore_Screen_Space_From_EMM(void)`  
   WIZARDS.EXE 0xD20F0, MAGIC.EXE 0x43580, ITEMMAKE.EXE 0xC12B; also in `M40790.C`  
   Calls [`Far_Copy`](#far_copy), [`Map_VGA_File_Pages`](#map_vga_file_pages).  
   Called by [`FUN_623EE`](#fun_623ee), [`FUN_9FACE`](#fun_9face), [`FUN_AFE51`](#fun_afe51), [`FUN_CF300`](#fun_cf300), [`FUN_CF64A`](#fun_cf64a), [`FUN_CF89D`](#fun_cf89d), [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4).
@@ -9877,11 +9877,11 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `void far Help_Redraw_Nothing(void)`  
   WIZARDS.EXE 0xEBE7B, MAGIC.EXE 0x4992B, ITEMMAKE.EXE 0xC6F0  
   Called by [`FUN_EB900`](#fun_eb900).
-- <a id="map_vga_file_pages"></a>**`Map_VGA_File_Pages`**: Maps pages 1 to 4 of the VGAFILEH EMS handle into the page frame and returns the frame's segment: the 64K where FUN_EB900, FUN_D20A6 and FUN_D20F0 save and restore screen_space.  
+- <a id="map_vga_file_pages"></a>**`Map_VGA_File_Pages`**: Maps pages 1 to 4 of the VGAFILEH EMS handle into the page frame and returns the frame's segment: the 64K where FUN_EB900, Save_Screen_Space_To_EMM and Restore_Screen_Space_From_EMM save and restore screen_space.  
   `int far Map_VGA_File_Pages(void)`  
   WIZARDS.EXE 0xEBE80, MAGIC.EXE 0x49930, ITEMMAKE.EXE 0xC6F5  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple).  
-  Called by [`FUN_D20A6`](#fun_d20a6), [`FUN_D20F0`](#fun_d20f0), [`FUN_EB900`](#fun_eb900).
+  Called by [`FUN_EB900`](#fun_eb900), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm).
 
 ## SEBF00.C
 
@@ -10785,7 +10785,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - [`FUN_CF752`](#fun_cf752): compiled here too, from the same code as in `SCF300.C`.
 - [`FUN_CF89D`](#fun_cf89d): compiled here too, from the same code as in `SCF300.C`.
 - [`FUN_CFD81`](#fun_cfd81): compiled here too, from the same code as in `SCF300.C`.
-- [`FUN_D04A1`](#fun_d04a1): compiled here too, from the same code as in `SCF300.C`.
+- [`Center_List_Box`](#center_list_box): compiled here too, from the same code as in `SCF300.C`.
 - [`FUN_D05B4`](#fun_d05b4): compiled here too, from the same code as in `SCF300.C`.
 - [`FUN_D0744`](#fun_d0744): compiled here too, from the same code as in `SCF300.C`.
 - [`FUN_D0967`](#fun_d0967): compiled here too, from the same code as in `SCF300.C`.
@@ -10795,10 +10795,10 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - [`FUN_D119D`](#fun_d119d): compiled here too, from the same code as in `SCF300.C`.
 - [`FUN_D1503`](#fun_d1503): compiled here too, from the same code as in `SCF300.C`.
 - [`FUN_D1558`](#fun_d1558): compiled here too, from the same code as in `SCF300.C`.
-- [`FUN_D1F53`](#fun_d1f53): compiled here too, from the same code as in `SCF300.C`.
+- [`Step_Picture_Grow`](#step_picture_grow): compiled here too, from the same code as in `SCF300.C`.
 - [`Reset_Picture_Grow`](#reset_picture_grow): compiled here too, from the same code as in `SCF300.C`.
-- [`FUN_D20A6`](#fun_d20a6): compiled here too, from the same code as in `SCF300.C`.
-- [`FUN_D20F0`](#fun_d20f0): compiled here too, from the same code as in `SCF300.C`.
+- [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm): compiled here too, from the same code as in `SCF300.C`.
+- [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm): compiled here too, from the same code as in `SCF300.C`.
 
 ## M44E70.C
 

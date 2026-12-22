@@ -138,7 +138,7 @@ void far Help_Redraw_Nothing(void)
 }
 
 /* Maps pages 1 to 4 of the VGAFILEH EMS handle into the page frame and returns the frame's segment:
-   the 64K where FUN_EB900, FUN_D20A6 and FUN_D20F0 save and restore screen_space. */
+   the 64K where FUN_EB900, Save_Screen_Space_To_EMM and Restore_Screen_Space_From_EMM save and restore screen_space. */
 int far Map_VGA_File_Pages(void)
 {
     EMM_Map_Four_Pages_Multiple(1, vga_file_handle);

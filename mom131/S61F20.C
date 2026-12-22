@@ -200,12 +200,12 @@ int far FUN_623EE(int p1)
     anim = 0;
     if (kind > 0 && kind < 4)
         anim = 1;
-    FUN_D20A6();
+    Save_Screen_Space_To_EMM();
     h = FUN_08266("RELOAD", kind + 9, screen_space);
     confirm_yes_button = FUN_08283("RESOURCE", 3, screen_space);
     confirm_no_button = FUN_08283("RESOURCE", 4, screen_space);
     result = FUN_62F3C(0xA0, 0x3C, treasure_text, h, 0, 0, guarded, anim);
-    FUN_D20F0();
+    Restore_Screen_Space_From_EMM();
     if (guarded == 0)
         result = 1;
     return result;

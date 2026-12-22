@@ -989,7 +989,7 @@ int far FUN_AFE51(int unit, int animate)
     FUN_06DC3();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    FUN_D20A6();
+    Save_Screen_Space_To_EMM();
     pics[0] = FUN_08266("monster", 0x2F, screen_space);
     pics[1] = FUN_08283("specfx", 3, screen_space);
     pics[2] = FUN_08283("specfx", 2, screen_space);
@@ -1015,13 +1015,13 @@ int far FUN_AFE51(int unit, int animate)
         Mark_Time();
         Set_Draw_To_Back_Page();
         if ((longest + 4) / 2 == frame) {
-            FUN_D20F0();
+            Restore_Screen_Space_From_EMM();
             FUN_B02BC(player, actions);
             Set_Draw_To_Back_Page();
             FUN_767A0();
             Draw_Spell_Cast_Message(unit, 0x73);
             Save_Back_Page_To_Page_2();
-            FUN_D20A6();
+            Save_Screen_Space_To_EMM();
             pics[0] = FUN_08266("monster", 0x2F, screen_space);
             pics[1] = FUN_08283("specfx", 3, screen_space);
             pics[2] = FUN_08283("specfx", 2, screen_space);
@@ -1052,7 +1052,7 @@ int far FUN_AFE51(int unit, int animate)
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
     }
-    FUN_D20F0();
+    Restore_Screen_Space_From_EMM();
     FUN_F2840();
 }
 /*
