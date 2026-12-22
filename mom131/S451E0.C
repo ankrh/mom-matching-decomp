@@ -414,9 +414,9 @@ int far FUN_45E34(int p1, int plane)
         if (idx != -1) {
             result = -2;
         } else {
-            idx = FUN_73F83(x, y, plane);
+            idx = Find_City_On_Square(x, y, plane);
             if (idx != -1) {
-                res = FUN_74096(idx, &count, list);
+                res = Spell_Ward_Bars_Group(idx, &count, list);
                 if (res == 1) {
                     result = -2;
                 } else if (city_list[idx].owner != unit_list[unit].owner) {

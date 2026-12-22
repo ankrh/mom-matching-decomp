@@ -358,7 +358,7 @@ void far FUN_4747F(int *count, int *list)
             n++;
         }
         n = m;
-        if (FUN_73F83(unit_list[cur_group_units[0].unit].x, unit_list[cur_group_units[0].unit].y, unit_list[cur_group_units[0].unit].plane) == -1) {
+        if (Find_City_On_Square(unit_list[cur_group_units[0].unit].x, unit_list[cur_group_units[0].unit].y, unit_list[cur_group_units[0].unit].plane) == -1) {
             for (i = 0; i < 9; i++)
                 out[i] = -1;
             r = FUN_72A63(num_cur_group_units, all, out);
@@ -459,7 +459,7 @@ void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
             n++;
         }
         n = m;
-        if (FUN_73F83(wx, wy, wp) == -1) {
+        if (Find_City_On_Square(wx, wy, wp) == -1) {
             for (i = 0; i < 9; i++) {
                 order[i] = -1;
             }

@@ -1,9 +1,9 @@
 /* FUN_73940 walks a stack's move path, stopping at movement cost, lairs, cities, encounters or full stacks.
-   FUN_73F07 finds the first record matching three fields and excluding a fourth value.
-   FUN_73F83 finds the first record matching three fields.
+   Find_Enemy_City_At finds the city at a square that a given player does not own.
+   Find_City_On_Square finds the city at a square.
    FUN_73FE8 finds the minimum field among listed units, with an early override for special units.
-   FUN_74096 calls FUN_740F9 with unit data and sets a flag when it succeeds.
-   FUN_740F9 flags each of five city defences (city_list f_4C..f_50) that a listed unit's type triggers, dropping some units, and returns whether any did.
+   Spell_Ward_Bars_Group returns whether a city's Spell Ward bars a group, setting spell_ward_blocked if so.
+   Find_Barring_Spell_Wards marks each of a city's five Spell Wards that bars one of the listed units and returns whether any does.
    FUN_7433F displays the reasons troops cannot enter the city.
    FUN_743C3 formats a half-unit value and draws it at the given coordinates.
  */
@@ -45,9 +45,9 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
             r2 = 5;
             r1A = 0;
         } else {
-            city = FUN_73F83(p2[i], p3[i], p4);
+            city = Find_City_On_Square(p2[i], p3[i], p4);
             if (city != -1) {
-                r20 = FUN_74096(city, &p12, p11);
+                r20 = Spell_Ward_Bars_Group(city, &p12, p11);
                 if (r20 == 1) {
                     r8 = 1;
                     r6 = i;
@@ -166,28 +166,31 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
     *p10 = r1A;
 }
 
-int far FUN_73F07(int p1, int p2, int p3, int p4)
+/* Returns the index in city_list of the city at x, y on plane that player does not own, or -1. */
+int far Find_Enemy_City_At(int x, int y, int plane, int player)
 {
-    int found = -1;
+    int city = -1;
     int i;
-    for (i = 0; i < city_count && found == -1; i++) {
-        if (city_list[i].owner != p4 && city_list[i].plane == p3 &&
-            city_list[i].x == p1 && city_list[i].y == p2)
-            found = i;
+    for (i = 0; i < city_count && city == -1; i++) {
+        if (city_list[i].owner != player && city_list[i].plane == plane &&
+            city_list[i].x == x && city_list[i].y == y)
+            city = i;
     }
-    return found;
+    return city;
 }
 
-int far FUN_73F83(int p1, int p2, int p3)
+/* Returns the index in city_list of the city at x, y on plane, or -1 if there is none
+   (the movement code's own copy of Find_City_At). */
+int far Find_City_On_Square(int x, int y, int plane)
 {
-    int found = -1;
+    int city = -1;
     int i;
-    for (i = 0; i < city_count && found == -1; i++) {
-        if (city_list[i].plane == p3 && city_list[i].x == p1 &&
-            city_list[i].y == p2)
-            found = i;
+    for (i = 0; i < city_count && city == -1; i++) {
+        if (city_list[i].plane == plane && city_list[i].x == x &&
+            city_list[i].y == y)
+            city = i;
     }
-    return found;
+    return city;
 }
 
 int far FUN_73FE8(int * p1, int p2)
@@ -214,94 +217,95 @@ int far FUN_73FE8(int * p1, int p2)
     return group_moves;
 }
 
-int far FUN_74096(int p1, int *p2, int *p3)
+/* Returns 1, and sets spell_ward_blocked, if a Spell Ward of city bars any of the *num_units
+   units from entering it, else 0. */
+int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)
 {
-    int a, b, c, result, status, values[9];
-    result = 0;
-    a = unit_list[*p3].owner;
-    b = *p2;
-    status = FUN_740F9(p1, &b, p3, &c, values);
-    if (status == 1) {
+    int owner, count, unused, barred, ward_bars, unused_list[9];
+    barred = 0;
+    owner = unit_list[*units].owner;
+    count = *num_units;
+    ward_bars = Find_Barring_Spell_Wards(city, &count, units, &unused, unused_list);
+    if (ward_bars == 1) {
         spell_ward_blocked = 1;
-        result = 1;
+        barred = 1;
     }
-    return result;
+    return barred;
 }
 
-int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
+/* Marks, in path_x[0xB4..0xB8] (which FUN_7433F lists), each of city's Nature, Sorcery, Chaos,
+   Life and Death Wards that bars one of units: a fantastic unit of its realm, and for the Chaos
+   and Death Wards also a Chaos Channels or undead unit, those two setting the realm's fantastic
+   units to -1 in units. Returns 1 if any ward bars a unit, else 0. The last two parameters go unused. */
+int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, int *unused, int *unused_list)
 {
-    int count, found, flags;
+    int count, barred, mutations;
     register int i;
-    register int *units = p3;
     for (i = 0; i < 5; i++)
         path_x[0xB4 + i] = 0;
-    count = *p2;
-    found = 0;
-    if ((signed char)city_list[p1].city_spells[0x4C - 0x43] > 0) {
+    count = *num_units;
+    barred = 0;
+    /* city spells 9..13 are the Nature, Sorcery, Chaos, Life and Death Wards; races 16..20 the
+       fantastic units of those realms */
+    if ((signed char)city_list[city].city_spells[9] > 0) {
         for (i = 0; i < count; i++) {
-            if (units[i] != -1) {
-                if (unit_types[unit_list[units[i]].unit_type].race == 0x10) {
-                    path_x[0xB4] = 1;
-                    found = 1;
-                }
+            if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == 16) {
+                path_x[0xB4] = 1;
+                barred = 1;
             }
         }
     }
-    if ((signed char)city_list[p1].city_spells[0x4D - 0x43] > 0) {
+    if ((signed char)city_list[city].city_spells[10] > 0) {
         for (i = 0; i < count; i++) {
-            if (units[i] != -1) {
-                if (unit_types[unit_list[units[i]].unit_type].race == 0x11) {
-                    path_x[0xB5] = 1;
-                    found = 1;
-                }
+            if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == 17) {
+                path_x[0xB5] = 1;
+                barred = 1;
             }
         }
     }
-    if ((signed char)city_list[p1].city_spells[0x4E - 0x43] > 0) {
+    if ((signed char)city_list[city].city_spells[11] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
-                if (unit_types[unit_list[units[i]].unit_type].race == 0x12) {
+                if (unit_types[unit_list[units[i]].unit_type].race == 18) {
                     units[i] = -1;
                     path_x[0xB6] = 1;
-                    found = 1;
+                    barred = 1;
                 } else {
-                    flags = unit_list[units[i]].mutations;
-                    if (flags & 0x1C) {
+                    mutations = unit_list[units[i]].mutations;
+                    if (mutations & 0x1C) {     /* Chaos Channels */
                         path_x[0xB6] = 1;
-                        found = 1;
+                        barred = 1;
                     }
                 }
             }
         }
     }
-    if ((signed char)city_list[p1].city_spells[0x4F - 0x43] > 0) {
+    if ((signed char)city_list[city].city_spells[12] > 0) {
         for (i = 0; i < count; i++) {
-            if (units[i] != -1) {
-                if (unit_types[unit_list[units[i]].unit_type].race == 0x13) {
-                    path_x[0xB7] = 1;
-                    found = 1;
-                }
+            if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == 19) {
+                path_x[0xB7] = 1;
+                barred = 1;
             }
         }
     }
-    if ((signed char)city_list[p1].city_spells[0x50 - 0x43] > 0) {
+    if ((signed char)city_list[city].city_spells[13] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
-                if (unit_types[unit_list[units[i]].unit_type].race == 0x14) {
+                if (unit_types[unit_list[units[i]].unit_type].race == 20) {
                     units[i] = -1;
                     path_x[0xB8] = 1;
-                    found = 1;
+                    barred = 1;
                 } else {
-                    flags = unit_list[units[i]].mutations;
-                    if (flags & 0x20) {
+                    mutations = unit_list[units[i]].mutations;
+                    if (mutations & 0x20) {     /* undead */
                         path_x[0xB8] = 1;
-                        found = 1;
+                        barred = 1;
                     }
                 }
             }
         }
     }
-    return found;
+    return barred;
 }
 
 void far FUN_7433F(void)
