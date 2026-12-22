@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1846 of 2221 routines are named, 2153 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1847 of 2221 routines are named, 2153 described.
 
 ## Files
 
@@ -95,7 +95,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S77930.C`](#s77930c): 13 routines, 8 named
 - [`S788C0.C`](#s788c0c): 1 routines, 0 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
-- [`S799B0.C`](#s799b0c): 14 routines, 9 named
+- [`S799B0.C`](#s799b0c): 14 routines, 10 named
 - [`S7B220.C`](#s7b220c): 24 routines, 24 named
 - [`S7B750.C`](#s7b750c): 13 routines, 13 named
 - [`S7C8F0.C`](#s7c8f0c): 2 routines, 1 named
@@ -469,12 +469,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Mark_Space(register unsigned space)`  
   WIZARDS.EXE 0x7CC2, MAGIC.EXE 0x719E, ITEMMAKE.EXE 0xD18A; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0) and 53 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5) and 53 more.
 - <a id="undo_space_to_mark"></a>**`Undo_Space_To_Mark`**: Frees the blocks allocated from the space since Mark_Space marked it.  
   `void far Undo_Space_To_Mark(register unsigned space)`  
   WIZARDS.EXE 0x7CF0, MAGIC.EXE 0x71CC, ITEMMAKE.EXE 0xD1B8; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5) and 63 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f) and 63 more.
 - <a id="allocate_first_space_block"></a>**`Allocate_First_Space_Block`**: Frees every block of the space and allocates its first, of num_blocks blocks after a header of its own, quitting if the space is corrupted or too small; returns the block's segment.  
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
@@ -489,7 +489,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)`  
   WIZARDS.EXE 0x7E1C, MAGIC.EXE 0x72F8, ITEMMAKE.EXE 0xD2E4; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Space_Free_Blocks`](#space_free_blocks).  
-  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture) and 29 more.
+  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book) and 29 more.
 - <a id="space_free_blocks"></a>**`Space_Free_Blocks`**: Returns how many blocks (paragraphs) of the space are still free: its size less those used.  
   `unsigned far Space_Free_Blocks(register unsigned space)`  
   WIZARDS.EXE 0x7EED, MAGIC.EXE 0x73C9, ITEMMAKE.EXE 0xD3B5; also in `I0CF70.C`  
@@ -498,7 +498,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Apply_Earthquake`](#apply_earthquake), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps) and 33 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Apply_Earthquake`](#apply_earthquake), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_The_Worlds`](#build_the_worlds) and 33 more.
 - <a id="make_far_address"></a>**`Make_Far_Address`**: Returns the far address segment:offset as a long.  
   `unsigned long far Make_Far_Address(unsigned segment, unsigned offset)`  
   WIZARDS.EXE 0x7F43, MAGIC.EXE 0x741F, ITEMMAKE.EXE 0xD40B; also in `I0CF70.C`
@@ -561,7 +561,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_623EE`](#fun_623ee), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6F66A`](#fun_6f66a) and 83 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_623EE`](#fun_623ee), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -5570,7 +5570,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
 - <a id="fun_6b110"></a>**`FUN_6B110`**: Runs a battle: sets up the combat screen, loops on the player's input (map clicks, buttons, unit info) until a side wins or flees, then reports the outcome; returns 1 if the side in combat_attacker won.  
   `int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12, int p14,`  
   WIZARDS.EXE 0x6B110  
-  Calls [`Activate_Next_Battle_Unit`](#activate_next_battle_unit), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Combat_Enchantment_Controls`](#add_combat_enchantment_controls), [`Add_Grid_Control`](#add_grid_control), [`Add_Hotkey`](#add_hotkey), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Battle_Unit_Can_Cast_Spells`](#battle_unit_can_cast_spells), [`Build_Remap_Tables`](#build_remap_tables) and 67 more.  
+  Calls [`Activate_Next_Battle_Unit`](#activate_next_battle_unit), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Combat_Enchantment_Controls`](#add_combat_enchantment_controls), [`Add_Grid_Control`](#add_grid_control), [`Add_Hotkey`](#add_hotkey), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Battle_Unit_Can_Cast_Spells`](#battle_unit_can_cast_spells) and 67 more.  
   Called by [`FUN_72D60`](#fun_72d60).
 
 ## S6C580.C
@@ -6200,8 +6200,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7AAD8  
   Calls [`FUN_6CC78`](#fun_6cc78), [`Roll_Die`](#roll_die).  
   Called by [`FUN_6B110`](#fun_6b110).
-- <a id="fun_7ab77"></a>**`FUN_7AB77`**: Loads screen_space's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments) and pictures into combat_enchantment_icons, g_C42x, active_unit_attack_icons, movement_icons, combat_stat_icons and figure_pictures, then allocates buffers with Allocate_Combat_Near_Buffers.  
-  `void far FUN_7AB77(void)`  
+- <a id="allocate_combat_tables_and_icons"></a>**`Allocate_Combat_Tables_And_Icons`**: Allocates a battle's tables in screen_space (battle_units, the bonus tables, a cleared combat_wide_enchantments), loads COMPIX's buttons and icons, and gives figure_pictures work blocks past a mark that it then undoes.  
+  `void far Allocate_Combat_Tables_And_Icons(void)`  
   WIZARDS.EXE 0x7AB77  
   Calls [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6B110`](#fun_6b110).
@@ -6209,7 +6209,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Allocate_Combat_Near_Buffers(void)`  
   WIZARDS.EXE 0x7AF70  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_7AB77`](#fun_7ab77).
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`FUN_6B110`](#fun_6b110).
 - <a id="fun_7afee"></a>**`FUN_7AFEE`**: If wizard_can_cast is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it for the unit; reports a 0 result with FUN_7AAAE(2), then calls Draw_Combat_Background.  
   `void far FUN_7AFEE(int unit)`  
   WIZARDS.EXE 0x7AFEE  

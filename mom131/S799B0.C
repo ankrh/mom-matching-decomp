@@ -713,26 +713,23 @@ void far FUN_7AAD8(int unitArg)
     battle_units[unit].moves = 0;
 }
 
-/*
- * Loads screen_space's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments)
- * and pictures into combat_enchantment_icons, g_C42x, active_unit_attack_icons, movement_icons,
- * combat_stat_icons and figure_pictures, then allocates buffers with Allocate_Combat_Near_Buffers.
- */
-void far FUN_7AB77(void)
+/* Allocates a battle's tables in screen_space (battle_units, the bonus tables, a cleared combat_wide_enchantments),
+   loads COMPIX's buttons and icons, and gives figure_pictures work blocks past a mark that it then undoes. */
+void far Allocate_Combat_Tables_And_Icons(void)
 {
     register int i;
 
-    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0xF9));
-    holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 6));
-    resistance_to_all_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 6));
-    leadership_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 6));
+    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0xF9));
+    holy_bonus = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 6));
+    resistance_to_all_bonus = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 6));
+    leadership_bonus = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 6));
     combat_spell_button = Append_LBX_Entry_To_Space(compix_lbx, 1, screen_space);
     combat_wait_button = Append_LBX_Entry_To_Space(compix_lbx, 2, screen_space);
     combat_done_button = Append_LBX_Entry_To_Space(compix_lbx, 3, screen_space);
     combat_auto_button = Append_LBX_Entry_To_Space(compix_lbx, 4, screen_space);
     combat_info_button = Append_LBX_Entry_To_Space(compix_lbx, 0x14, screen_space);
     combat_flee_button = Append_LBX_Entry_To_Space(compix_lbx, 0x15, screen_space);
-    combat_wide_enchantments = (signed char far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 3));
+    combat_wide_enchantments = (signed char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
     }
@@ -770,7 +767,7 @@ void far FUN_7AB77(void)
     damage_bar_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x12, screen_space);
     Mark_Space(screen_space);
     for (i = 0; i < 18; i++) {
-        figure_pictures[i] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x37);
+        figure_pictures[i] = Allocate_Next_Space_Block(screen_space, 0x37);
     }
     Undo_Space_To_Mark(screen_space);
     Allocate_Combat_Near_Buffers();

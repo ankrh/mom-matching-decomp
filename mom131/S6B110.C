@@ -104,7 +104,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
         Far_String_Copy(combat_city_name, 0, &city_list[combat_target_idx]);
     }
     Allocate_Combat_Buffers();
-    FUN_7AB77();
+    Allocate_Combat_Tables_And_Icons();
     combat_x = p0E;
     combat_y = p10;
     combat_plane = p12;
