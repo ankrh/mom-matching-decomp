@@ -1,17 +1,16 @@
-/*
- * FUN_CE470: returns 2.
- * FUN_CE47A: prepares the map, finds a path if the destination is reachable, and copies its tile values to the output array.
- * FUN_CE51E: returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from Find_Cheapest_Paths into p12/p13/p14, first confined to the FUN_CEA78 box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).
- * FUN_CEA78: widens the span between (x1, y1) and (x2, y2) into a box: top/bottom extend the y range by a quarter of its size (top clamped to 0..39); left/right extend the x range by a quarter of its size, or by 5 when it spans over 30, wrapping on a 60-wide world.
- * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls Get_Wrapped_Line_Path and marks its entries with 2.
- * FUN_CEC7F: after FUN_0AD61, builds the path_map movement map of plane p7: with p6, fills it with 2 and clears tiles whose square_flags bits 0x18 are both set; with p5, copies square_movement_costs layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via Far_Min_Bytes.
- * FUN_CF036: marks the selected path_cache record with -1 when its index is between 1 and 139.
- * FUN_CF05D: when p1 is set, finds (p2, p3) and a later (p4, p5) among the first 35 entries of the path p7/p8, picks a free path_cache record into path_cache_idx and, unless a record already holds that start and end, stores them, plane p6, the length and the path steps after the start (p7, p8, p9) there; returns 0 on failure.
- */
+/* * FUN_CE47A: prepares the map, finds a path if the destination is reachable, and copies its tile values to the output array.
+   * FUN_CE51E: returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from Find_Cheapest_Paths into p12/p13/p14, first confined to the Get_Path_Search_Box box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).
+   * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls Get_Wrapped_Line_Path and marks its entries with 2.
+   * FUN_CEC7F: after FUN_0AD61, builds the path_map movement map of plane p7: with p6, fills it with 2 and clears tiles whose square_flags bits 0x18 are both set; with p5, copies square_movement_costs layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via Far_Min_Bytes.
+   * FUN_CF05D: when p1 is set, finds (p2, p3) and a later (p4, p5) among the first 35 entries of the path p7/p8, picks a free path_cache record into path_cache_idx and, unless a record already holds that start and end, stores them, plane p6, the length and the path steps after the start (p7, p8, p9) there; returns 0 on failure.
+   * FUN_CE470: returns 2; uncalled.
+   * Get_Path_Search_Box: gives the box a path from start to destination is first searched in: the span widened by a quarter each way (top clamped to 0..39), or, over 30 columns apart, the short way round the 60-wide world by 5.
+   * Free_Cached_Path: frees the path_cache record path_cache_idx (start_x -1) when it is between 1 and 139. */
 #include "MOM.H"
 int path_cache_hits;
 int path_cache_misses;
 int path_cache_idx = -1; /* path_cache record found or being filled; -1 none */
+/* Returns 2; nothing in the three executables calls it. */
 int far FUN_CE470(void)
 {
     return 2;
@@ -70,7 +69,7 @@ retry:
     FUN_723F5(path_map->move_cost, p17, p18, p11, p19, p9, p10, p7, p8);
     if (path_map->move_cost[p10][p9] == -1) return 0;
     if (p15 == 1) {
-        FUN_CEA78(p7, p8, p9, p10, &left, &top, &right, &bottom);
+        Get_Path_Search_Box(p7, p8, p9, p10, &left, &top, &right, &bottom);
         for (y = 0; y < top; y++)
             for (x = 0; x < 60; x++)
                 path_map->move_cost[y][x] = -1;
@@ -129,40 +128,42 @@ retry:
     return n;
 }
 
-void far FUN_CEA78(int x1, int y1, int x2, int y2, int *left, int *top, int *right, int *bottom)
+/* Gives the box of squares a path from (start_x, start_y) to (dest_x, dest_y) is first searched in: the span widened by a quarter
+   each way, or, over 30 columns apart, the short way round the wrapping world by 5; left > right when it wraps. */
+void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, int *left, int *top, int *right, int *bottom)
 {
-    int mx;
-    int my;
-    int dist;
+    int x_margin;
+    int y_margin;
+    int x_span;
 
-    my = abs(y1 - y2) / 4;
-    if (y1 <= y2) {
-        *top = y1 - my;
-        *bottom = y2 + my;
+    y_margin = abs(start_y - dest_y) / 4;
+    if (start_y <= dest_y) {
+        *top = start_y - y_margin;
+        *bottom = dest_y + y_margin;
     } else {
-        *top = y2 - my;
-        *bottom = y1 + my;
+        *top = dest_y - y_margin;
+        *bottom = start_y + y_margin;
     }
     if (*top < 0) *top = 0;
     if (*top >= 40) *top = 39;
-    dist = abs(x1 - x2);
-    if (dist > 30) {
-        mx = 5;
-        if (x1 <= x2) {
-            *left = x2 - mx;
-            *right = x1 + mx;
+    x_span = abs(start_x - dest_x);
+    if (x_span > 30) {
+        x_margin = 5;
+        if (start_x <= dest_x) {
+            *left = dest_x - x_margin;
+            *right = start_x + x_margin;
         } else {
-            *left = x1 - mx;
-            *right = x2 + mx;
+            *left = start_x - x_margin;
+            *right = dest_x + x_margin;
         }
     } else {
-        mx = dist / 4;
-        if (x1 <= x2) {
-            *left = x1 - mx;
-            *right = x2 + mx;
+        x_margin = x_span / 4;
+        if (start_x <= dest_x) {
+            *left = start_x - x_margin;
+            *right = dest_x + x_margin;
         } else {
-            *left = x2 - mx;
-            *right = x1 + mx;
+            *left = dest_x - x_margin;
+            *right = start_x + x_margin;
         }
     }
     if (*left < 0) *left += 60;
@@ -255,10 +256,11 @@ void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     }
 }
 
-void far FUN_CF036(void)
+/* Frees the path_cache record path_cache_idx (called once a moved group has no orders left); record 0 is never freed here. */
+void far Free_Cached_Path(void)
 {
-    if (city_view_area_boxes[5][2][3] > 0 && city_view_area_boxes[5][2][3] < 140)
-        path_cache[city_view_area_boxes[5][2][3]].start_x = -1;
+    if (path_cache_idx > 0 && path_cache_idx < 140)
+        path_cache[path_cache_idx].start_x = -1;
 }
 
 int far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * p7, signed char * p8, signed char * p9)
