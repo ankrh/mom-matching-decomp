@@ -1423,25 +1423,17 @@ void far Append_Possessive(char *name)
     }
 }
 
-/*
- * Runs the Draw_Resource_Breakdown screen for page breakdown_page (0..6): allocates
- * text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the
- * breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from
- * "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city cur_city via
- * City_Food_Breakdown/City_Production_Breakdown/City_Gold_Breakdown/City_Power_Breakdown/City_Research_Breakdown, counting nonzero ones in num_breakdown_rows;
- * page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling
- * breakdown_first_row between 0 and 0x11 when over 0x11; redraws until the full-screen area is
- * clicked.
- */
-void far FUN_4065A(int page)
+/* Shows the window that breaks down the city's food, production, building maintenance, gold, power
+   or research (page, a city_resource_controls index) until the player clicks anywhere. */
+void far Run_Resource_Breakdown(int page)
 {
     int done;
     int input;
-    int cancel;
-    int toggle;
-    int full;
+    int close_control;
+    int more_control;
+    int has_more;  /* 1 when the building maintenance list is longer than the window */
     register int i;
-    register int base;
+    register int first_label;  /* the page's first LISTDAT record */
 
     breakdown_page = page;
     text_buf = Near_Allocate_First(80);
@@ -1455,18 +1447,23 @@ void far FUN_4065A(int page)
     Clear_Controls();
     Clear_Help_Regions();
     Disable_Redraw_Routine();
+    /* BUG: the ticks per frame are left out (the code pushes only the routine), so a frame of the
+       window lasts as many ticks as the word left on the stack says (2 unless it is 1 to 9) */
     ((void (far *)(void (far *)(void)))Set_Redraw_Routine)(Draw_Resource_Breakdown);
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    full = 0;
+    has_more = 0;
     breakdown_first_row = 0;
     num_breakdown_rows = 0;
+    /* LATENT BUG: each 200-byte LISTDAT record is read into the 80-byte text_buf, running over
+       text_part_buf and the first 20 breakdown_amounts; harmless only because the breakdown
+       routine called next rewrites those amounts and nothing reads text_part_buf before it */
     switch (breakdown_page) {
-    case 0:
-    case 1:
-        base = 0;
+    case 0:  /* food eaten */
+    case 1:  /* food surplus */
+        first_label = 0;
         for (i = 0; i < 0xF; i++) {
-            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Food_Breakdown(cur_city, breakdown_amounts);
@@ -1476,10 +1473,10 @@ void far FUN_4065A(int page)
             }
         }
         break;
-    case 2:
-        base = 0xF;
+    case 2:  /* production */
+        first_label = 0xF;
         for (i = 0; i < 0xF; i++) {
-            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Production_Breakdown(cur_city, breakdown_amounts);
@@ -1489,10 +1486,10 @@ void far FUN_4065A(int page)
             }
         }
         break;
-    case 4:
-        base = 0x1E;
+    case 4:  /* gold */
+        first_label = 0x1E;
         for (i = 0; i < 0xF; i++) {
-            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Gold_Breakdown(cur_city, breakdown_amounts);
@@ -1502,10 +1499,10 @@ void far FUN_4065A(int page)
             }
         }
         break;
-    case 5:
-        base = 0x2D;
+    case 5:  /* power */
+        first_label = 0x2D;
         for (i = 0; i < 0xF; i++) {
-            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Power_Breakdown(cur_city, breakdown_amounts);
@@ -1515,10 +1512,10 @@ void far FUN_4065A(int page)
             }
         }
         break;
-    case 6:
-        base = 0x3C;
+    case 6:  /* research */
+        first_label = 0x3C;
         for (i = 0; i < 0xF; i++) {
-            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Research_Breakdown(cur_city, breakdown_amounts);
@@ -1529,7 +1526,7 @@ void far FUN_4065A(int page)
         }
         break;
     }
-    if (breakdown_page == 3) {
+    if (breakdown_page == 3) {  /* building maintenance: breakdown_amounts lists the buildings */
         num_breakdown_rows = 0;
         for (i = 1; i < 0x24; i++) {
             if (city_list[cur_city].buildings[i] == 1 || city_list[cur_city].buildings[i] == 0) {
@@ -1538,23 +1535,23 @@ void far FUN_4065A(int page)
             }
         }
         if (num_breakdown_rows > 0x11) {
-            full = 1;
+            has_more = 1;
         }
     }
     done = 0;
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        toggle = -1000;
-        if (full == 1) {
-            toggle = Add_Click_Area(0xD9, 0xA6, 0xF0, 0xAF, "M", -1);
+        more_control = -1000;
+        if (has_more == 1) {
+            more_control = Add_Click_Area(0xD9, 0xA6, 0xF0, 0xAF, "M", -1);
         }
-        cancel = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        close_control = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         input = Get_Input();
-        if (input == cancel) {
+        if (input == close_control) {
             done = 1;
         }
-        if (input == toggle) {
+        if (input == more_control) {  /* "More" flips between the first 17 buildings and the rest */
             if (breakdown_first_row == 0) {
                 breakdown_first_row = 0x11;
             } else {

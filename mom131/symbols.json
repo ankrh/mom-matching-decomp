@@ -784,7 +784,7 @@
   "Add_Mana": {"WIZARDS.EXE": "0x404EC"},
   "Get_City_Spell_Help_Entry": {"WIZARDS.EXE": "0x40560"},
   "Append_Possessive": {"WIZARDS.EXE": "0x40624"},
-  "FUN_4065A": {"WIZARDS.EXE": "0x4065A"},
+  "Run_Resource_Breakdown": {"WIZARDS.EXE": "0x4065A"},
   "Draw_Resource_Breakdown": {"WIZARDS.EXE": "0x40A89"},
   "Draw_Breakdown_Icons": {"WIZARDS.EXE": "0x41577"},
   "Run_Build_Screen": {"WIZARDS.EXE": "0x418B0"},

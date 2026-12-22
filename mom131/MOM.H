@@ -132,7 +132,7 @@ void far Add_Gold(int, int);
 void far Add_Mana(int, int);
 int far Get_City_Spell_Help_Entry(int);
 void far Append_Possessive(char *);
-void far FUN_4065A(int);
+void far Run_Resource_Breakdown(int);
 void far Draw_Resource_Breakdown(void);
 int far Draw_Breakdown_Icons(int, int, int, int, int);
 void far FUN_3A900(void);

@@ -257,7 +257,7 @@ void far FUN_3A900(void)
         hovered_city_control = Get_Hovered_Control();
         for (i = 0; i < 7; i++) {
             if (city_resource_controls[i] == input) {
-                FUN_4065A(i);
+                Run_Resource_Breakdown(i);
                 redraw = 1;
                 Allocate_City_Screen_Buffers();
                 Clear_Help_Regions();

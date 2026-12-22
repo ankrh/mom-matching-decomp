@@ -135,7 +135,7 @@
       "Can_Sell_Building", "Building_Unneeded_By_Producing", "Check_Producing_Buildings", "Stop_Producing", "Get_Building_Sell_Price", "Can_Afford_Production_Left", "Buy_Production",
       "Get_Buy_Price", "Add_City_Resource_Controls", "Draw_City_Resources", "Draw_Resource_Icons", "Draw_Production_Progress", "List_City_Spells", "Fill_City_Spell_List",
       "Draw_City_Spell_List", "Add_City_Spell_List_Controls", "Draw_Townsfolk", "Add_Townsfolk_Controls", "Get_City_Unit_Box", "Clear_Sold_Buildings", "Add_Gold",
-      "Add_Mana", "Get_City_Spell_Help_Entry", "Append_Possessive", "FUN_4065A", "Draw_Resource_Breakdown", "Draw_Breakdown_Icons"],
+      "Add_Mana", "Get_City_Spell_Help_Entry", "Append_Possessive", "Run_Resource_Breakdown", "Draw_Resource_Breakdown", "Draw_Breakdown_Icons"],
     "S418B0.C": ["Run_Build_Screen", "Allocate_Build_Screen_Buffers", "Load_Build_Choice_Figure", "Add_Build_Screen_Controls", "Draw_Build_Screen", "Draw_Build_Screen_Contents",
       "List_Building_Allows", "List_Build_Choices", "City_Has_Building_Terrain", "City_Production_Left", "City_Production_Turns", "Race_May_Build"],
     "S42F20.C": ["FUN_42F20", "Add_Main_Screen_Controls", "Add_Group_Order_Buttons", "Draw_Group_Order_Buttons", "Add_Menu_Bar_Buttons", "Draw_Menu_Bar_Buttons",
