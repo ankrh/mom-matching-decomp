@@ -1,21 +1,19 @@
-/*
- * FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when group_newly_selected is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via FUN_4D9ED), then refreshes with Selected_Units_Moves and FUN_473EA.
- * FUN_46AAC moves the selected units (FUN_4747F) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws.
- * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (Free_Cached_Path/FUN_CF05D) and redraws the map for human_player.
- * FUN_46F75 repeatedly picks the player's next unit with FUN_4716D and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position.
- * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
- * FUN_473EA resets special_action and runs four checks on the collected unit list.
- * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
- * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (Unit_Is_Flying..FUN_51E11) or type, and stores the count.
- * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by FUN_72A63's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
- * FUN_47D06 checks a list of units for a qualifying type and clears special_action when found.
- * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
- * FUN_47E7A checks for a qualifying spirit and node, setting special_action when the node can be claimed or guarded.
- * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
- * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then FUN_96984(unit, 1) removes the spirit (0 if nothing qualifies).
- * FUN_481ED marks units in state 8 as 0x6F (or clears them, by unit_types f_1E bit 0x4000), sums f_09 over each marked unit's stack via List_Owner_Units_At, calls Remove_Corruption and resets the stack when the sum reaches 4, then restores remaining 0x6F marks to 8.
- * Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify.
- */
+/* * FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when group_newly_selected is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via FUN_4D9ED), then refreshes with Selected_Units_Moves and FUN_473EA.
+   * FUN_46AAC moves the selected units (FUN_4747F) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws.
+   * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (Free_Cached_Path/FUN_CF05D) and redraws the map for human_player.
+   * FUN_46F75 repeatedly picks the player's next unit with Select_Next_Unit and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position.
+   * FUN_473EA resets special_action and runs four checks on the collected unit list.
+   * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
+   * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (Unit_Is_Flying..FUN_51E11) or type, and stores the count.
+   * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by FUN_72A63's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
+   * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
+   * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
+   * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then FUN_96984(unit, 1) removes the spirit (0 if nothing qualifies).
+   * Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify.
+   * Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left.
+   * Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square.
+   * Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit.
+   * Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done. */
 #include "MOM.H"
 int far FUN_46890(int index)
 {
@@ -187,7 +185,7 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
     FUN_485E0(player);
     while (done == 0) {
         g_C064 = 0;
-        r = FUN_4716D(player, plane);
+        r = Select_Next_Unit(player, plane);
         if (r == 1) {
             all_units_moved = 1;
             path_shown = 0;
@@ -231,71 +229,75 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
     g_C042 = 1;
 }
 
-int far FUN_4716D(int p1, int *p2)
+/* Makes cur_unit the player's unfinished unit nearest map_focus_x/y on *plane, skipping those
+   purifying (8) or with order 100 and taking a waiting one (5) only when no other is left, which
+   wakes them all; then tries the other plane. Sets *plane to the unit's; returns 1 if none is left. */
+int far Select_Next_Unit(int player, int *plane_ptr)
 {
-    int done, result, distance, i, best5, index5, best, index, j, retry, unused;
-    register int current;
+    int done, none_left, distance, i, wait_distance, wait_unit, best_distance, best_unit, j,
+        other_plane_tried, unused;
+    register int unit;
     register int plane;
-    best5 = 1000;
-    index5 = -1;
-    best = 1000;
-    index = -1;
-    retry = 0;
-    plane = *p2;
+    wait_distance = 1000;
+    wait_unit = -1;
+    best_distance = 1000;
+    best_unit = -1;
+    other_plane_tried = 0;
+    plane = *plane_ptr;
     unused = -1;
-    result = 0;
+    none_left = 0;
     done = 0;
     i = 0;
     while (done == 0) {
-        current = i;
-        if (unit_list[current].owner == p1 &&
-            (unit_list[current].plane == plane || unit_list[current].in_tower == 1) &&
-            unit_list[current].owner != -1 && unit_list[current].finished == 0) {
-            distance = Wrapped_Distance(map_focus_x, map_focus_y, unit_list[current].x, unit_list[current].y, 60);
-            switch (unit_list[current].order) {
-            case 8: break;
+        unit = i;
+        if (unit_list[unit].owner == player &&
+            (unit_list[unit].plane == plane || unit_list[unit].in_tower == 1) &&
+            unit_list[unit].owner != -1 && unit_list[unit].finished == 0) {
+            distance = Wrapped_Distance(map_focus_x, map_focus_y, unit_list[unit].x, unit_list[unit].y, 60);
+            switch (unit_list[unit].order) {
+            case 8: break;   /* a break of its own, not shared with case 100: the bytes need both */
             case 5:
-                if (best5 > distance) { best5 = distance; index5 = current; }
+                if (wait_distance > distance) { wait_distance = distance; wait_unit = unit; }
                 break;
             case 100: break;
             default:
-                if (best > distance) { best = distance; index = current; }
+                if (best_distance > distance) { best_distance = distance; best_unit = unit; }
                 break;
             }
         }
         i++;
         if (i == unit_count) {
-            if (index == -1) {
-                if (index5 == -1) {
-                    if (retry == 1) { done = 1; result = 1; }
+            if (best_unit == -1) {
+                if (wait_unit == -1) {
+                    if (other_plane_tried == 1) { done = 1; none_left = 1; }
                     else {
-                        retry = 1;
+                        other_plane_tried = 1;
                         plane = (plane + 1) % 2;
-                        best5 = 1000; index5 = -1; best = 1000; index = -1;
+                        wait_distance = 1000; wait_unit = -1; best_distance = 1000; best_unit = -1;
                         unused = -1; i = 0;
                     }
                 } else {
                     if (plane == 2) plane = 0;
-                    *p2 = plane;
-                    cur_unit = index5;
+                    *plane_ptr = plane;
+                    cur_unit = wait_unit;
                     done = 1;
                     map_focus_x = unit_list[cur_unit].x;
                     map_focus_y = unit_list[cur_unit].y;
                     for (j = 0; j < unit_count; j++)
-                        if (unit_list[j].owner == p1 && unit_list[j].order == 5)
+                        if (unit_list[j].owner == player && unit_list[j].order == 5)
                             unit_list[j].order = 0;
                 }
             } else {
                 done = 1;
                 if (plane == 2) plane = 0;
-                *p2 = plane;
-                cur_unit = index;
+                *plane_ptr = plane;
+                cur_unit = best_unit;
                 map_focus_x = unit_list[cur_unit].x;
                 map_focus_y = unit_list[cur_unit].y;
             }
         }
     }
-    return result;
+    return none_left;
 }
 
 void far FUN_473EA(void)
@@ -305,10 +307,10 @@ void far FUN_473EA(void)
 
     special_action = -1;
     List_Selected_Group_Units(&count, list);
-    FUN_47D06(count, list);
+    Check_Build_Road_Action(count, list);
     FUN_456D0(count, list);
     Check_Purify_Action(count, list);
-    FUN_47E7A(count, list);
+    Check_Meld_Action(count, list);
 }
 
 /* Lists the unit_list index of each selected unit of the group in units[] and stores how many in *count. */
@@ -512,22 +514,24 @@ void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
     *countOut = n;
 }
 
-int far FUN_47D06(int count, int *list)
+/* Offers Build Road (special_action 0) when one of the count units has Construction and the first
+   does not stand on a sailable square; returns 1 if so. */
+int far Check_Build_Road_Action(int count, int *group_units)
 {
-    int unit, type, found;
-    register int *p = list;
+    int unit, type, has_construction;
+    register int *units = group_units;
     register int i;
 
-    if (Square_Is_Sailable(unit_list[*p].x, unit_list[*p].y, unit_list[*p].plane) == 1)
+    if (Square_Is_Sailable(unit_list[units[0]].x, unit_list[units[0]].y, unit_list[units[0]].plane) == 1)
         return 0;
-    found = 0;
-    for (i = 0; i < count && found == 0; i++) {
-        unit = p[i];
+    has_construction = 0;
+    for (i = 0; i < count && has_construction == 0; i++) {
+        unit = units[i];
         type = unit_list[unit].unit_type;
         if (unit_types[type].construction > 0)
-            found = 1;
+            has_construction = 1;
     }
-    if (found == 1) {
+    if (has_construction == 1) {
         special_action = 0;
         return 1;
     }
@@ -560,42 +564,45 @@ int far Check_Purify_Action(int count, int *group_units)
     return 0;
 }
 
-int far FUN_47E7A(int count, int *list)
+/* Offers Meld (special_action 9) when one of the count units has Meld With Node (0x400) and the
+   first stands on a node: one not its wizard's unless its f_2E bit 0 is set, its wizard's own only for
+   a Guardian Spirit (spell_data[129]'s unit) and while it has none (f_2E bit 1); returns 1 if so. */
+int far Check_Meld_Action(int count, int *group_units)
 {
-    int unit, type, owner, found, node, special;
+    int unit, type, owner, has_meld, node, has_guardian_spirit;
     register int *units;
     register int i;
 
-    units = list;
+    units = group_units;
     node = Find_Node_At(unit_list[units[0]].x, unit_list[units[0]].y, unit_list[units[0]].plane);
     owner = unit_list[units[0]].owner;
-    found = 0;
-    special = 0;
+    has_meld = 0;
+    has_guardian_spirit = 0;
     if (node != -1) {
         for (i = 0; i < count; i++) {
             unit = units[i];
             type = unit_list[unit].unit_type;
             if (unit_types[type].abilities & 0x400) {
                 if (unit_list[unit].unit_type == spell_data[129].f_20.w) {
-                    special = 1;
-                    found = 1;
+                    has_guardian_spirit = 1;
+                    has_meld = 1;
                     break;
                 } else {
-                    found = 1;
+                    has_meld = 1;
                 }
             }
         }
-        if (found == 1) {
+        if (has_meld == 1) {
             if (magic_nodes[node].owner != owner) {
                 if (magic_nodes[node].f_2E & 1)
                     return 0;
-                else
+                else    /* the else, needless after a return, is needed for the bytes */
                     special_action = 9;
                 return 1;
             } else {
                 if (magic_nodes[node].f_2E & 2)
                     return 0;
-                else if (special == 1) {
+                else if (has_guardian_spirit == 1) {
                     special_action = 9;
                     return 1;
                 } else
@@ -670,22 +677,26 @@ int far FUN_47FF7(int count, int *list)
     FUN_96984(chosen, 1);
 }
 
-void far FUN_481ED(void)
+/* At a turn's end advances the Purify orders (8): a unit without Purify (0x4000) loses its order;
+   each group's purifiers add up their turns so far (dest_x) and count one more, and when the sum
+   reaches 4 the square's Corruption ends and they are done. Under Time Stop only its caster's. */
+void far Advance_Purify_Orders(void)
 {
     int x;
     int y;
     int plane;
-    int count;
-    int sum;
+    int num_units;
+    int purify_turns;
     int owner;
-    int list[9];
+    int units[9];
     register int i;
     register int j;
 
+    /* mark this turn's purifiers 0x6F, so that each group is counted once */
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == -1)
             continue;
-        j = 0;
+        j = 0;  /* here 1 when Time Stop holds the unit's wizard */
         if (time_stop_player > 0 && unit_list[i].owner + 1 != time_stop_player)
             j = 1;
         if (j == 0 && unit_list[i].order == 8) {
@@ -704,23 +715,23 @@ void far FUN_481ED(void)
         y = unit_list[i].y;
         plane = unit_list[i].plane;
         owner = unit_list[i].owner;
-        List_Owner_Units_At(x, y, plane, owner, &count, list);
-        sum = 0;
-        for (j = 0; j < count; j++) {
-            if (unit_list[list[j]].order == 0x6F) {
-                sum += unit_list[list[j]].dest_x;
-                unit_list[list[j]].dest_x = unit_list[list[j]].dest_x + 1;
-                unit_list[list[j]].order = 8;
+        List_Owner_Units_At(x, y, plane, owner, &num_units, units);
+        purify_turns = 0;
+        for (j = 0; j < num_units; j++) {
+            if (unit_list[units[j]].order == 0x6F) {
+                purify_turns += unit_list[units[j]].dest_x;
+                unit_list[units[j]].dest_x = unit_list[units[j]].dest_x + 1;  /* not ++: the bytes */
+                unit_list[units[j]].order = 8;
             }
         }
-        if (sum < 4)
+        if (purify_turns < 4)
             continue;
-        Remove_Corruption(unit_list[list[0]].x, unit_list[list[0]].y, unit_list[list[0]].plane);
-        for (j = 0; j < count; j++) {
-            if (unit_list[list[j]].order == 8) {
-                unit_list[list[j]].dest_x = 0;
-                unit_list[list[j]].order = 0;
-                unit_list[list[j]].finished = 1;
+        Remove_Corruption(unit_list[units[0]].x, unit_list[units[0]].y, unit_list[units[0]].plane);
+        for (j = 0; j < num_units; j++) {
+            if (unit_list[units[j]].order == 8) {
+                unit_list[units[j]].dest_x = 0;
+                unit_list[units[j]].order = 0;
+                unit_list[units[j]].finished = 1;
             }
         }
     }

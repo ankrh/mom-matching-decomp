@@ -15,7 +15,7 @@ void far FUN_957C0(void)
     FUN_BC4A0();
     FUN_BF643();
     FUN_CAB1F();
-    FUN_481ED();
+    Advance_Purify_Orders();
     Clear_End_Of_Turn_Summary();
     if (time_stop_player == 0) {
         Count_Down_Peace_Turns();
