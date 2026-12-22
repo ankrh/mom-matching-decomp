@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2146 of 2221 routines are named, 2210 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2147 of 2221 routines are named, 2211 described.
 
 ## Files
 
@@ -72,7 +72,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S5B320.C`](#s5b320c): 9 routines, 9 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
 - [`S5EC80.C`](#s5ec80c): 3 routines, 3 named
-- [`S5F7A0.C`](#s5f7a0c): 3 routines, 2 named
+- [`S5F7A0.C`](#s5f7a0c): 3 routines, 3 named
 - [`S61010.C`](#s61010c): 4 routines, 4 named
 - [`S616D0.C`](#s616d0c): 7 routines, 7 named
 - [`S61F20.C`](#s61f20c): 14 routines, 14 named
@@ -916,7 +916,7 @@ The start-up of the screen, fonts, palette tables, sound and input; the clip win
   `void far Draw_Rectangle_Effect(register int x1, register int y1, int x2, int y2, int mode, int arg1, int arg2, int arg3, int arg4)`  
   WIZARDS.EXE 0xB89D, MAGIC.EXE 0xAD79, ITEMMAKE.EXE 0x10BC7  
   Calls [`Fill_Diagonal_Color_Cycle`](#fill_diagonal_color_cycle), [`Fill_Two_Color_Noise`](#fill_two_color_noise), [`Fill_Vertical_Color_Bands`](#fill_vertical_color_bands), [`Greyscale_Rectangle`](#greyscale_rectangle), [`Remap_Rect_Colors`](#remap_rect_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Map_Overlays`](#draw_city_map_overlays), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Hit_Points_Icons`](#draw_hit_points_icons), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message) and 7 more.
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Army_List_Draw`](#army_list_draw), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Map_Overlays`](#draw_city_map_overlays), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Hit_Points_Icons`](#draw_hit_points_icons) and 7 more.
 - <a id="dos_print_string"></a>**`DOS_Print_String`**: Prints a '$'-terminated message to the DOS console (INT 21h, function 9).  
   `void far DOS_Print_String(char *message)`  
   WIZARDS.EXE 0xB977, MAGIC.EXE 0xAE53, ITEMMAKE.EXE 0x10CA1  
@@ -1451,7 +1451,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
   Calls [`Build_Remap_Table`](#build_remap_table).  
-  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Lair`](#enter_lair), [`FUN_600E7`](#fun_600e7), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Show_Notice`](#show_notice), [`Show_Pending_Item_Popup`](#show_pending_item_popup) and 2 more.
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Lair`](#enter_lair), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Show_Notice`](#show_notice), [`Show_Pending_Item_Popup`](#show_pending_item_popup) and 2 more.
 - <a id="build_remap_tables"></a>**`Build_Remap_Tables`**: Builds all 24 colour-remap tables for the loaded palette: table 0 the shade (50% black), tables 1-23 tinted by their specification in remap_specs_seg, 4 bytes each: red, green, blue, percent.  
   `void far Build_Remap_Tables(void)`  
   WIZARDS.EXE 0xF29D, MAGIC.EXE 0xE779, ITEMMAKE.EXE 0x145C7  
@@ -1466,12 +1466,12 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Flag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3BB, MAGIC.EXE 0xE897, ITEMMAKE.EXE 0x146E5  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Animate_Combat_Spell`](#animate_combat_spell), [`Enter_Lair`](#enter_lair), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Fill_Palette_Gradient`](#fill_palette_gradient), [`FUN_600E7`](#fun_600e7), [`FUN_6B110`](#fun_6b110) and 20 more.
+  Called by [`Animate_Combat_Spell`](#animate_combat_spell), [`Apply_Random_Events`](#apply_random_events), [`Enter_Lair`](#enter_lair), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Fill_Palette_Gradient`](#fill_palette_gradient), [`FUN_6B110`](#fun_6b110) and 20 more.
 - <a id="unflag_palette_range"></a>**`Unflag_Palette_Range`**: Clears the changed flags of shadow palette entries first..last, so that Apply_Palette leaves those DAC entries as they are.  
   `void far Unflag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3DE, MAGIC.EXE 0xE8BA, ITEMMAKE.EXE 0x14708  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Enter_Lair`](#enter_lair), [`FUN_600E7`](#fun_600e7), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Notice`](#show_notice) and 3 more.
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Enter_Lair`](#enter_lair), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Notice`](#show_notice) and 3 more.
 - <a id="blacken_palette_range"></a>**`Blacken_Palette_Range`**: Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC.  
   `void far Blacken_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF400, MAGIC.EXE 0xE8DC, ITEMMAKE.EXE 0x1472A
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Raise_Dead`](#apply_raise_dead), [`Ask_Raze_City`](#ask_raze_city), [`Banish_Wizard`](#banish_wizard), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Combat_Spell`](#cast_combat_spell), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells) and 57 more.
+  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Raise_Dead`](#apply_raise_dead), [`Apply_Random_Events`](#apply_random_events), [`Ask_Raze_City`](#ask_raze_city), [`Banish_Wizard`](#banish_wizard), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Combat_Spell`](#cast_combat_spell), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -3612,7 +3612,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Change_City_Owner(int city, int new_owner)`  
   WIZARDS.EXE 0x3E4F9  
   Calls [`Defeat_Wizard`](#defeat_wizard), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_BFDD7`](#fun_bfdd7), [`Update_City_Areas`](#update_city_areas), [`Update_City_Economy`](#update_city_economy), [`Update_Road_Connections`](#update_road_connections).  
-  Called by [`FUN_600E7`](#fun_600e7), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087).
 - <a id="damage_city"></a>**`Damage_City`**: Damages a city: destroys each of its buildings on a destroy_chance percent roll, listing them in destroyed (which the caller zeroes), kills population_lost of its people, resizes it, and removes it if none are left.  
   `void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)`  
   WIZARDS.EXE 0x3E6F2  
@@ -3874,7 +3874,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Redraw_Main_Screen(void)`  
   WIZARDS.EXE 0x44927  
   Calls [`Draw_Main_Screen`](#draw_main_screen), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Resurrection`](#cast_resurrection), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`Enter_Lair`](#enter_lair), [`FUN_600E7`](#fun_600e7) and 18 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Random_Events`](#apply_random_events), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Resurrection`](#cast_resurrection), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`Enter_Lair`](#enter_lair) and 18 more.
 - <a id="restore_main_screen"></a>**`Restore_Main_Screen`**: Sets the overland main screen up again after an advisor, a plane change or a group's orders or move: its minimap, controls, the group's blinking, the map view, the redraw routine and the help.  
   `void far Restore_Main_Screen(void)`  
   WIZARDS.EXE 0x44956  
@@ -3943,7 +3943,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_city_garrison"></a>**`List_City_Garrison`**: Lists in units[] the unit_list indices of the garrison of city_list[city], its owner's units on its square (at most 9), and stores their number in *count.  
   `void far List_City_Garrison(int city, int *count, int *units)`  
   WIZARDS.EXE 0x4533A  
-  Called by [`Advance_City_Production`](#advance_city_production), [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`Defeat_Wizard`](#defeat_wizard), [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_600E7`](#fun_600e7), [`Heal_All_Units`](#heal_all_units), [`Meteor_Storm_Strike`](#meteor_storm_strike) and 7 more.
+  Called by [`Advance_City_Production`](#advance_city_production), [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Random_Events`](#apply_random_events), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`Defeat_Wizard`](#defeat_wizard), [`Disband_Cheap_Units`](#disband_cheap_units), [`Heal_All_Units`](#heal_all_units), [`Meteor_Storm_Strike`](#meteor_storm_strike) and 7 more.
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
@@ -3955,7 +3955,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_first_9_units_at"></a>**`List_First_9_Units_At`**: Lists in units[] the unit_list indices of the first 9 units on square (x, y) of plane, or in a tower there, skipping removed units (owner -1), and stores their number in *count.  
   `void far List_First_9_Units_At(int x, int y, int plane, register int *count, int *units)`  
   WIZARDS.EXE 0x45534  
-  Called by [`AI_Spawn_Raiders`](#ai_spawn_raiders), [`FUN_600E7`](#fun_600e7), [`Land_Square_Room`](#land_square_room), [`Move_Fleeing_Units_To_Square`](#move_fleeing_units_to_square), [`Square_Room_For_Unit`](#square_room_for_unit).
+  Called by [`AI_Spawn_Raiders`](#ai_spawn_raiders), [`Apply_Random_Events`](#apply_random_events), [`Land_Square_Room`](#land_square_room), [`Move_Fleeing_Units_To_Square`](#move_fleeing_units_to_square), [`Square_Room_For_Unit`](#square_room_for_unit).
 - <a id="list_units_on_plane_at"></a>**`List_Units_On_Plane_At`**: Lists in units[] the unit_list indices of the units on square (x, y) of plane itself, not those in a tower there, skipping removed units (owner -1); *count gets their number.  
   `void far List_Units_On_Plane_At(int x, int y, int plane, register int *count, int *units)`  
   WIZARDS.EXE 0x455C7  
@@ -3993,7 +3993,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Disband_Unit(int unit)`  
   WIZARDS.EXE 0x45A73  
   Calls [`Remove_Unit`](#remove_unit).  
-  Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_600E7`](#fun_600e7), [`Run_Unit_View`](#run_unit_view).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Run_Unit_View`](#run_unit_view).
 - <a id="apply_nature_awareness"></a>**`Apply_Nature_Awareness`**: The human wizard's Nature Awareness, cast or given by the magic screen's RVL cheat: explores every square of both planes, has every wizard meet every other, and redraws the map.  
   `void far Apply_Nature_Awareness(void)`  
   WIZARDS.EXE 0x45A86  
@@ -4006,7 +4006,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `int far Explore_Scouting_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x45B1F  
   Calls [`Explore_Square`](#explore_square).  
-  Called by [`Advance_City_Production`](#advance_city_production), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Cast_Overland_Spell`](#cast_overland_spell), [`Change_City_Owner`](#change_city_owner), [`Change_Planes`](#change_planes), [`Found_Outpost`](#found_outpost), [`FUN_600E7`](#fun_600e7), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
+  Called by [`Advance_City_Production`](#advance_city_production), [`Apply_Random_Events`](#apply_random_events), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Cast_Overland_Spell`](#cast_overland_spell), [`Change_City_Owner`](#change_city_owner), [`Change_Planes`](#change_planes), [`Found_Outpost`](#found_outpost), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
 - <a id="change_planes"></a>**`Change_Planes`**: The Plane button: turns the map view to the other plane, *plane, taking player's selected units along if they can change planes; the view stays if they cannot cross at their square, or if Planar Seal is in effect and they could cross or stand on a Tower.  
   `void far Change_Planes(int player, int *view_x, int *view_y, int *plane)`  
   WIZARDS.EXE 0x45BD4  
@@ -4271,7 +4271,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Reset_Screen_Space(void)`  
   WIZARDS.EXE 0x4A5D0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Banish_Wizard`](#banish_wizard), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Floating_Island`](#cast_floating_island) and 43 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Random_Events`](#apply_random_events), [`Banish_Wizard`](#banish_wizard), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Enchant_Road`](#cast_enchant_road) and 43 more.
 - <a id="allocate_main_screen_minimap"></a>**`Allocate_Main_Screen_Minimap`**: The same as Reset_Screen_Space: the main screen calls it as it opens and as it comes back from a window or a move, to allocate its minimap_picture first in an emptied screen_space.  
   `void far Allocate_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5E7  
@@ -4925,7 +4925,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Hero_Items_Place_New_Items(int num_items, int *items)`  
   WIZARDS.EXE 0x58D6D  
   Calls [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Set_Mouse_Regions`](#set_mouse_regions).  
-  Called by [`Cast_Overland_Spell`](#cast_overland_spell), [`Enter_Lair`](#enter_lair), [`FUN_600E7`](#fun_600e7), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Show_Merchant_Offer`](#show_merchant_offer).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Cast_Overland_Spell`](#cast_overland_spell), [`Enter_Lair`](#enter_lair), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Show_Merchant_Offer`](#show_merchant_offer).
 - <a id="hero_items_hero_rect"></a>**`Hero_Items_Hero_Rect`**: Gives the 32 by 32 rectangle of one of the hero item screen's six hero portraits, two to a row.  
   `void far Hero_Items_Hero_Rect(int hero, int *x1, int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x58DD2  
@@ -5085,8 +5085,8 @@ Random events: rolling for a new one at the end of a turn, carrying out the new 
   WIZARDS.EXE 0x5F7A0  
   Calls [`Any_Enchantment_Active`](#any_enchantment_active), [`Create_Random_Item`](#create_random_item), [`Find_Depletion_Square`](#find_depletion_square), [`Find_Fortress_City`](#find_fortress_city), [`Find_New_Mine_Square`](#find_new_mine_square), [`List_City_Garrison`](#list_city_garrison), [`Pick_Event_City`](#pick_event_city), [`Pick_Event_Wizard`](#pick_event_wizard), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_600e7"></a>**`FUN_600E7`**: (no description yet)  
-  `void far FUN_600E7(void)`  
+- <a id="apply_random_events"></a>**`Apply_Random_Events`**: Carries out the random events at the end of a turn and shows them: a new one (status 1) strikes; Plague, Population Boom, the moons, conjunctions and Mana Short last, ending by chance.  
+  `void far Apply_Random_Events(void)`  
   WIZARDS.EXE 0x600E7  
   Calls [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Change_City_Owner`](#change_city_owner), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Depletion_Square`](#find_depletion_square), [`Find_New_Mine_Square`](#find_new_mine_square), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_BFDD7`](#fun_bfdd7) and 16 more.  
   Called by [`FUN_957C0`](#fun_957c0).
@@ -5101,7 +5101,7 @@ Random events: rolling for a new one at the end of a turn, carrying out the new 
   `int far Show_Random_Event(void)`  
   WIZARDS.EXE 0x61010  
   Calls [`Build_Event_Message`](#build_event_message), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Flag_Palette_Range`](#flag_palette_range), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Play_Background_Music`](#play_background_music) and 8 more.  
-  Called by [`FUN_600E7`](#fun_600e7).
+  Called by [`Apply_Random_Events`](#apply_random_events).
 - <a id="build_event_message"></a>**`Build_Event_Message`**: Builds the random event's message in event_message_text from its EVENTMSG text, filling in the codes 0x80-0x94 with city names and sizes, the wizard, item or mineral name, and numbers.  
   `void far Build_Event_Message(void)`  
   WIZARDS.EXE 0x6118C  
@@ -6452,7 +6452,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `void far Give_Slain_Hero_Items(register int player, register int num_items, int *items)`  
   WIZARDS.EXE 0x7DAF0  
   Calls [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning).  
-  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Cast_Overland_Spell`](#cast_overland_spell), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`FUN_600E7`](#fun_600e7), [`FUN_72D60`](#fun_72d60), [`Meteor_Storm_Strike`](#meteor_storm_strike), [`Strike_Group_With_Spell`](#strike_group_with_spell).
+  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Random_Events`](#apply_random_events), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Cast_Overland_Spell`](#cast_overland_spell), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`FUN_72D60`](#fun_72d60), [`Meteor_Storm_Strike`](#meteor_storm_strike), [`Strike_Group_With_Spell`](#strike_group_with_spell).
 - <a id="destroy_item"></a>**`Destroy_Item`**: Destroys an item: a cost of 0 marks its item_list record unused.  
   `void far Destroy_Item(int item_idx)`  
   WIZARDS.EXE 0x7DB64  
@@ -7003,7 +7003,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="fun_957c0"></a>**`FUN_957C0`**: long turn_random_seed = 0x2A57; random number state kept from one turn's end to the next  
   `void far FUN_957C0(void)`  
   WIZARDS.EXE 0x957C0  
-  Calls [`Advance_Cities`](#advance_cities), [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Check_Background_Music`](#check_background_music), [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power) and 32 more.  
+  Calls [`Advance_Cities`](#advance_cities), [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects), [`Apply_Random_Events`](#apply_random_events), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Check_Background_Music`](#check_background_music), [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill) and 32 more.  
   Called by [`FUN_46209`](#fun_46209).
 - <a id="update_all_cities"></a>**`Update_All_Cities`**: Recomputes every city's economy, raises its farmers to the fewest that feed it, then lowers them to leave room for its rebels (City_Rebels; its count is not kept).  
   `void far Update_All_Cities(void)`  
@@ -7021,7 +7021,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Update_City_Economy(int city)`  
   WIZARDS.EXE 0x95BA0  
   Calls [`City_Building_Maintenance`](#city_building_maintenance), [`City_Food`](#city_food), [`City_Gold`](#city_gold), [`City_Power`](#city_power), [`City_Production`](#city_production), [`City_Research`](#city_research), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Advance_Cities`](#advance_cities), [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`FUN_600E7`](#fun_600e7), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Update_All_Cities`](#update_all_cities), [`Update_All_City_Economies`](#update_all_city_economies), [`Update_Wizard_Cities`](#update_wizard_cities).
+  Called by [`Advance_Cities`](#advance_cities), [`Apply_Random_Events`](#apply_random_events), [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Update_All_Cities`](#update_all_cities), [`Update_All_City_Economies`](#update_all_city_economies), [`Update_Wizard_Cities`](#update_wizard_cities).
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
   WIZARDS.EXE 0x95E3B  
@@ -7588,7 +7588,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Apply_Call_The_Void(int city)`  
   WIZARDS.EXE 0xA48A2  
   Calls [`Damage_City`](#damage_city), [`List_City_Garrison`](#list_city_garrison), [`Roll_Die`](#roll_die), [`Square_Is_Sailable`](#square_is_sailable), [`Strike_Group_With_Spell`](#strike_group_with_spell).  
-  Called by [`Cast_Call_The_Void`](#cast_call_the_void), [`FUN_600E7`](#fun_600e7).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Cast_Call_The_Void`](#cast_call_the_void).
 - <a id="spell_passes_city_defenses"></a>**`Spell_Passes_City_Defenses`**: Whether caster's overland spell gets through city's defences: Consecration bars Death and Chaos, each Spell Ward its realm, and Nightshade (100 strength each) may dispel it.  
   `int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_message)`  
   WIZARDS.EXE 0xA4AEA  
@@ -7633,7 +7633,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Apply_Earthquake(int city, int *item_count, int *items)`  
   WIZARDS.EXE 0xA5DDF  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Damage_City`](#damage_city), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Mark_Space`](#mark_space), [`Remove_Unit`](#remove_unit), [`Roll_Die`](#roll_die), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
-  Called by [`Cast_Earthquake`](#cast_earthquake), [`FUN_600E7`](#fun_600e7).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Cast_Earthquake`](#cast_earthquake).
 - <a id="apply_natures_wrath"></a>**`Apply_Natures_Wrath`**: Nature's Wrath strikes caster, who cast a Chaos or Death spell: after a shaking "Nature's Wrath strikes" message, each garrison unit of its cities that neither flies nor is Non-Corporeal dies on a 15% roll, its hero's items going back to caster, and each building falls on a 5% roll.  
   `void far Apply_Natures_Wrath(int caster)`  
   WIZARDS.EXE 0xA6061  
@@ -8465,7 +8465,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far FUN_BFDD7(void)`  
   WIZARDS.EXE 0xBFDD7  
   Calls [`FUN_BFDD2`](#fun_bfdd2).  
-  Called by [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 - <a id="outpost_population"></a>**`Outpost_Population`**: Returns the city's population_tens, which the outpost screen draws as full houses.  
   `int far Outpost_Population(int city)`  
   WIZARDS.EXE 0xBFEC5  
@@ -8581,7 +8581,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Update_City_Areas(void)`  
   WIZARDS.EXE 0xC2D99  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Far_Test_Bit`](#far_test_bit), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
 - <a id="square_is_shared"></a>**`Square_Is_Shared`**: Returns 1 if the square lies in more than one city's area (shared_city_area_squares), so that the cities share its food and production; else 0.  
   `int far Square_Is_Shared(int x, int y, int plane)`  
   WIZARDS.EXE 0xC2F24  
@@ -8681,25 +8681,25 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `int far Find_Depletion_Square(int player, register int *x, register int *y, int *plane, int *special)`  
   WIZARDS.EXE 0xC5309  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_600E7`](#fun_600e7), [`Roll_Random_Event`](#roll_random_event).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Roll_Random_Event`](#roll_random_event).
 - <a id="find_new_mine_square"></a>**`Find_New_Mine_Square`**: Finds the square of the New Mine event as Find_Depletion_Square does: a Hills or Mountain square with no mineral, and rolls the new one into special: 2 Coal (1 in 4), else 4 Gold Ore to 7 Adamantium Ore.  
   `int far Find_New_Mine_Square(int player, register int *x, register int *y, int *plane, int *special)`  
   WIZARDS.EXE 0xC54B8  
   Calls [`Roll_Die`](#roll_die), [`Terrain_Class`](#terrain_class).  
-  Called by [`FUN_600E7`](#fun_600e7), [`Roll_Random_Event`](#roll_random_event).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Roll_Random_Event`](#roll_random_event).
 - <a id="set_terrain_special"></a>**`Set_Terrain_Special`**: Puts terrain special `special` on a square (New Mine), keeping the top four bits of its byte.  
   `void far Set_Terrain_Special(int x, int y, int plane, int special)`  
   WIZARDS.EXE 0xC565F  
-  Called by [`FUN_600E7`](#fun_600e7).
+  Called by [`Apply_Random_Events`](#apply_random_events).
 - <a id="remove_terrain_special"></a>**`Remove_Terrain_Special`**: Removes a square's terrain special (Depletion), keeping the top four bits of its byte.  
   `void far Remove_Terrain_Special(int x, int y, int plane)`  
   WIZARDS.EXE 0xC56AE  
-  Called by [`FUN_600E7`](#fun_600e7).
+  Called by [`Apply_Random_Events`](#apply_random_events).
 - <a id="update_road_connections"></a>**`Update_Road_Connections`**: Works out anew which cities are joined by road (road_connections): those on one landmass that a line of road squares links.  
   `void far Update_Road_Connections(void)`  
   WIZARDS.EXE 0xC56FA  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
 - <a id="update_landmass_road_connections"></a>**`Update_Landmass_Road_Connections`**: As Update_Road_Connections, but only for the cities on the landmass of square (x, y), where a road has just been built, and, as planes are not compared, on the other plane's landmass of the same number.  
   `void far Update_Landmass_Road_Connections(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5A51  

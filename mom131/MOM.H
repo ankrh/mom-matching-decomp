@@ -586,7 +586,7 @@ extern char merging_name[];
 
 extern char *mineral_names[];
 int far Roll_Random_Event(void);
-void far FUN_600E7(void);
+void far Apply_Random_Events(void);
 int far Any_Enchantment_Active(void);
 int far Show_Random_Event(void);
 void far Build_Event_Message(void);

@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (200)
+## Bugs (201)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -26,6 +26,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Can_Remove_Item_Without_Drowning`](ROUTINES.md#can_remove_item_without_drowning) in `S578B0.C`: Wraith Form, by spell or by another item, is not looked for, though it carries a hero over water: such a hero on water may give up none of its other items, "This unit will drown".
 - [`Run_Outpost_Screen`](ROUTINES.md#run_outpost_screen) in `S5B320.C`: with 12 city spells (any multiple of 6) scrolling up from the first page shows an empty page; the copy in S3A900.C steps back to the last full page
 - [`Show_Group_List`](ROUTINES.md#show_group_list) in `S5EC80.C`: skip_draw is read before it is ever set, so whether the first frame is redrawn depends on what the stack held; the zoom has already shown the window, so it hardly shows.
+- [`Apply_Random_Events`](ROUTINES.md#apply_random_events) in `S5F7A0.C`: only the human player places the item; a computer wizard's Gift goes to none of its heroes and stays in the item table, held by nobody
 - [`Show_Lair_Treasure`](ROUTINES.md#show_lair_treasure) in `S61F20.C`: > 1, where Roll_Lair_Treasure counts gold > 0: ruins holding just 1 gold of a city's loot leave it out of the list, which then reads "Inside you find ." (the gold is still given)
 - [`Roll_Lair_Treasure`](ROUTINES.md#roll_lair_treasure) in `S61F20.C`: the item's value goes in as Create_Random_Item's mode and the budget is 0, the two swapped (as the call below shows): a lair's items are of any cost, whatever their value
 - [`Roll_Lair_Treasure`](ROUTINES.md#roll_lair_treasure) in `S61F20.C`: a spell book or retort treasure (5 or 6) counts here as well as in its books and retorts or the item given instead, one entry too many: the list's last entry follows ", " instead of " and ", as in "Inside you find 1 Chaos spell book, 1 Death spell book."
@@ -205,7 +206,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (68)
+## Latent bugs (70)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -223,6 +224,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Cities_Screen`](ROUTINES.md#run_cities_screen) in `S4AFA0.C`: as above
 - [`Run_Road_Building_Screen`](ROUTINES.md#run_road_building_screen) in `S4F4F0.C`: this leaves cur_screen at 7, so FUN_06CCF would reopen the screen without end and the game would hang; Check_Build_Road_Action offers Build Road only off sailable squares.
 - [`Run_Unit_View`](ROUTINES.md#run_unit_view) in `S52040.C`: steps back a page of 8, though a hero's second page starts at 4: if the enchantment were all a hero listed past its first page, the list would start at -4, before its first entry; but every hero has an ability of its own listed there
+- [`Apply_Random_Events`](ROUTINES.md#apply_random_events) in `S5F7A0.C`: the finder may return -1 with no square found (it always does as written), and the mineral at an unset square is removed anyway; Depletion never strikes, so harmless
+- [`Apply_Random_Events`](ROUTINES.md#apply_random_events) in `S5F7A0.C`: as for Depletion, a mineral is set at an unset square if the finder returns -1
 - [`Enter_Lair`](ROUTINES.md#enter_lair) in `S61F20.C`: combat_target_idx, not lair_idx: entered through Enter_Lair_At, which leaves combat_target_idx as it is, a prisoner would be placed, and the units counted for it, on another lair's square; its one caller passes combat_target_idx
 - [`Show_Lair_Treasure`](ROUTINES.md#show_lair_treasure) in `S61F20.C`: > 1 as for gold; a lair's mana is a multiple of 10, so 1 mana, which would be given but not listed, never comes
 - [`Run_Diplomacy_Screen`](ROUTINES.md#run_diplomacy_screen) in `S63790.C`: the loop below has no case for diplomacy_mode 2, so with a proposal pending the screen could never be left; proposals are only queued and cleared at the end of a turn.

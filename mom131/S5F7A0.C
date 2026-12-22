@@ -229,14 +229,18 @@ int far Roll_Random_Event(void)
     }
 }
 
-void far FUN_600E7(void)
+/*
+ * Carries out the random events at the end of a turn and shows them: a new one (status 1)
+ * strikes; Plague, Population Boom, the moons, conjunctions and Mana Short last, ending by chance.
+ */
+void far Apply_Random_Events(void)
 {
-    register int p, i;
-    int n, player;
-    unsigned char *entries;
-    int count, q1, q2, q3, q4, old_size, before, amount;
-    int units[9];
-    int other[18];
+    register int city, i;  /* city: the Diplomatic Marriage's; i also the Depletion or New Mine city */
+    int enchantment, player;
+    unsigned char *enchantments; /* read unsigned: any nonzero entry counts */
+    int unit_count, x, y, plane, mineral, old_population, units_before, item_count;
+    int units[9];   /* a city's units; for The Gift, the item */
+    int items[18];  /* the items of heroes an Earthquake slays */
     g_C2EA = 0;
     if (random_events->meteor_status == 1 || random_events->meteor_status == 2) {
         if (city_list[random_events->meteor_city].owner == random_events->meteor_player) {
@@ -249,14 +253,14 @@ void far FUN_600E7(void)
             if (player == human_player) event_message_variant = 0;
             else event_message_variant = 4;
             random_events->meteor_status = 0;
-            List_City_Garrison(event_city, &before, units);
-            old_size = city_list[event_city].population;
+            List_City_Garrison(event_city, &units_before, units);
+            old_population = city_list[event_city].population;
             event_buildings_destroyed = Apply_Call_The_Void(event_city);
-            event_population_lost = old_size - city_list[event_city].population;
-            List_City_Garrison(event_city, &count, units);
-            event_units_lost = before - count;
+            event_population_lost = old_population - city_list[event_city].population;
+            List_City_Garrison(event_city, &unit_count, units);
+            event_units_lost = units_before - unit_count;
             Show_Random_Event();
-        } else random_events->meteor_status = 0;
+        } else random_events->meteor_status = 0;   /* the city has changed hands: no Meteor */
     }
     if (random_events->gift_status == 1 || random_events->gift_status == 2) {
         event_value = random_events->gift_item;
@@ -268,6 +272,8 @@ void far FUN_600E7(void)
         if (random_events->gift_player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         Show_Random_Event();
+        /* BUG: only the human player places the item; a computer wizard's Gift goes to none of
+           its heroes and stays in the item table, held by nobody */
         if (event_message_variant == 0) {
             Reset_Screen_Space();
             Unflag_Palette_Range(0, 255);
@@ -291,9 +297,9 @@ void far FUN_600E7(void)
         event_message_variant = 3;
         random_events->disjunction_status = 0;
         for (i = 0; i < 6; i++) {
-            entries = (unsigned char *)wizard_records[i].enchantments;
-            for (n = 0; n < 24; n++)
-                if ((int)entries[n] > 0) entries[n] = 0;
+            enchantments = (unsigned char *)wizard_records[i].enchantments;
+            for (enchantment = 0; enchantment < 24; enchantment++)
+                if ((int)enchantments[enchantment] > 0) enchantments[enchantment] = 0; /* the bytes need the (int) */
         }
         Show_Random_Event();
     }
@@ -305,20 +311,20 @@ void far FUN_600E7(void)
         event_player = random_events->marriage_player;
         if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
-        p = random_events->marriage_city;
-        List_First_9_Units_At(city_list[p].x, city_list[p].y, city_list[p].plane, &count, units);
-        for (i = 0; i < count; i++) {
+        city = random_events->marriage_city;
+        List_First_9_Units_At(city_list[city].x, city_list[city].y, city_list[city].plane, &unit_count, units);
+        for (i = 0; i < unit_count; i++) {
             if (unit_list[units[i]].owner != -1)
                 unit_list[units[i]].owner = player;
         }
-        city_list[p].owner = player;
-        city_list[p].producing = 1;
-        city_list[p].production_accumulated = 0;
-        city_list[p].sold_building = 0;
+        city_list[city].owner = player;
+        city_list[city].producing = 1;
+        city_list[city].production_accumulated = 0;
+        city_list[city].sold_building = 0;
         if (player == human_player)
-            Explore_Scouting_Range(city_list[p].x, city_list[p].y, city_list[p].plane, 3);
+            Explore_Scouting_Range(city_list[city].x, city_list[city].y, city_list[city].plane, 3);
         FUN_BFDD7();
-        Update_City_Economy(p);
+        Update_City_Economy(city);
         Update_City_Areas();
         Update_Road_Connections();
         Show_Random_Event();
@@ -333,16 +339,17 @@ void far FUN_600E7(void)
         random_events->earthquake_status = 0;
         if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
-        List_City_Garrison(event_city, &before, units);
-        old_size = city_list[event_city].population;
-        event_buildings_destroyed = Apply_Earthquake(event_city, &amount, other);
-        event_population_lost = old_size - city_list[event_city].population;
-        List_City_Garrison(event_city, &count, units);
-        event_units_lost = before - count;
+        List_City_Garrison(event_city, &units_before, units);
+        old_population = city_list[event_city].population;
+        event_buildings_destroyed = Apply_Earthquake(event_city, &item_count, items);
+        event_population_lost = old_population - city_list[event_city].population;
+        List_City_Garrison(event_city, &unit_count, units);
+        event_units_lost = units_before - unit_count;
+        /* an empty then-branch: the inverted test compiles otherwise */
         if (event_units_lost == 0 && event_population_lost == 0 && event_buildings_destroyed == 0) {
-        } else {
+        } else {   /* shown only if the Earthquake did harm */
             Show_Random_Event();
-            Give_Slain_Hero_Items(city_list[event_city].owner, amount, other);
+            Give_Slain_Hero_Items(city_list[event_city].owner, item_count, items);
         }
     }
     if (random_events->pirates_status == 1 || random_events->pirates_status == 2) {
@@ -393,8 +400,8 @@ void far FUN_600E7(void)
         random_events->rebellion_status = 0;
         if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
-        List_City_Garrison(event_city, &count, units);
-        for (i = 0; i < count; i++) {
+        List_City_Garrison(event_city, &unit_count, units);
+        for (i = 0; i < unit_count; i++) {   /* fantastic units leave; the rest go over to the rebels */
             if (unit_types[unit_list[units[i]].unit_type].race >= 15)
                 Disband_Unit(units[i]);
             else unit_list[units[i]].owner = 5;
@@ -417,11 +424,13 @@ void far FUN_600E7(void)
         player = random_events->depletion_player;
         event_type = 10;
         event_player = random_events->depletion_player;
-        i = Find_Depletion_Square(player, &q1, &q2, &q3, &q4);
+        /* LATENT BUG: the finder may return -1 with no square found (it always does as written),
+           and the mineral at an unset square is removed anyway; Depletion never strikes, so harmless */
+        i = Find_Depletion_Square(player, &x, &y, &plane, &mineral);
         random_events->depletion_city = i;
         event_city = random_events->depletion_city;
-        Remove_Terrain_Special(q1, q2, q3);
-        event_value = q4;
+        Remove_Terrain_Special(x, y, plane);
+        event_value = mineral;
         if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         random_events->depletion_status = 0;
@@ -431,11 +440,12 @@ void far FUN_600E7(void)
         player = random_events->new_mine_player;
         event_type = 11;
         event_player = random_events->new_mine_player;
-        i = Find_New_Mine_Square(player, &q1, &q2, &q3, &q4);
+        /* LATENT BUG: as for Depletion, a mineral is set at an unset square if the finder returns -1 */
+        i = Find_New_Mine_Square(player, &x, &y, &plane, &mineral);
         random_events->new_mine_city = i;
         event_city = i;
-        Set_Terrain_Special(q1, q2, q3, q4);
-        event_value = q4;
+        Set_Terrain_Special(x, y, plane, mineral);
+        event_value = mineral;
         if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         random_events->new_mine_status = 0;
@@ -518,6 +528,7 @@ void far FUN_600E7(void)
             random_events->blue_conjunction_duration++;
         }
     }
+    /* Mana Short's duration is the word after the record, random_events[1].last_event_turn */
     if (random_events->mana_short_status == 1 || random_events->mana_short_status == 2) {
         event_type = 18; event_player = 99; event_message_variant = 3;
         if (random_events->mana_short_status == 1) {

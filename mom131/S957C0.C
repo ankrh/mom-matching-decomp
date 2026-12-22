@@ -24,7 +24,7 @@ void far FUN_957C0(void)
         Stop_Shortage_Flash();
         if (debug_auto_end_turn == 0 && random_events_enabled == 1)
             Roll_Random_Event();
-        FUN_600E7();
+        Apply_Random_Events();
         Pay_Upkeep();
         Map_EMM_Data();
         Update_Outpost_Growth();

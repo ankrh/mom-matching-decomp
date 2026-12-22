@@ -1048,7 +1048,7 @@
   "Draw_Group_List": {"WIZARDS.EXE": "0x5EF82"},
   "Add_Group_List_Controls": {"WIZARDS.EXE": "0x5F637"},
   "Roll_Random_Event": {"WIZARDS.EXE": "0x5F7A0"},
-  "FUN_600E7": {"WIZARDS.EXE": "0x600E7"},
+  "Apply_Random_Events": {"WIZARDS.EXE": "0x600E7"},
   "Any_Enchantment_Active": {"WIZARDS.EXE": "0x60F20"},
   "Show_Random_Event": {"WIZARDS.EXE": "0x61010"},
   "Build_Event_Message": {"WIZARDS.EXE": "0x6118C"},
