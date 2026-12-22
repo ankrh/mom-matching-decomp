@@ -29,7 +29,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     FUN_06DC3();
     FUN_576CB();
     Clear_Help_Regions();
-    FUN_95E3B();
+    Compute_Wizards_Power();
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_56E4C, 1);
     FUN_7B352();
@@ -172,7 +172,7 @@ void far FUN_56E4C(void)
     for (i = 0; i < mirror_num_books; i++)
         FUN_13913(left + i * 8, mirror_top + 0x42, mirror_book_pictures[i]);
     help_regions[7].help_entry = -1;
-    fame = FUN_9744E(mirror_wizard);
+    fame = Wizard_Fame(mirror_wizard);
     if (fame > 0) {
         help_regions[7].help_entry = 0x2FD;
         FUN_0C54E(2, 15, 0, 0);

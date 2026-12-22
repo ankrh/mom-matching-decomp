@@ -14,7 +14,7 @@
  * FUN_E7F76: for player a, map region b and plane c, groups the player's unit_list units in the region into up to 80 stacks by tile (ai_group_x/ai_group_y/ai_group_plane, units in ai_group_units, count in ai_group_sizes, type in ai_group_types: 1 free tile, 3 occupied, 4 the player's wizard_fortresses home), counting units at the region's ai_landmass_target_x/ai_landmass_target_y point in ai_units_at_target and those with status 2, 3 or 8 headed there in ai_units_to_target; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
  * FUN_E83F5: finds the nearest tile in a region whose ai_square_threats value has owner bits set and neither 0x4000 nor 0x8000 set, returning its coordinates.
  * FUN_E8501: for each ai_own_groups entry with f_09 3 at (x, y, plane), looks for a city_list site of player a (f_12 not b) within one tile of it holding fewer than 4 unit_list units; if one exists, clears f_0B of every unit_list unit at the entry's location and sets the entry's f_09 to 0.
- * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
+ * FUN_E875E: while the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E8AAE: returns 0 if any of the num_players players has f_482[20] set; otherwise, for each ai_own_groups entry not on the plane opposite player's wizard_fortresses home that FUN_785E8 accepts, at a tower_sites location or at one of player's city_list sites with f_43[20] set, moves the entry and the unit_list units at its location to that opposite plane.
  * FUN_E8CD7: for each eligible ai_own_groups entry on a nonzero region, calls FUN_EF68C with the last neighbouring in-bounds tile accepted by FUN_EDDC7, if any.
  * FUN_E8E27: for each ai_group_types type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by FUN_EA19B.
@@ -1159,7 +1159,7 @@ void far FUN_E875E(int player)
     int unused;
     int i;
 
-    FUN_96496(player, &a, &b, &c);
+    Wizard_Net_Income(player, &a, &b, &c);
     needC = 0;
     needB = 0;
     needA = 0;

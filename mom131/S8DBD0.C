@@ -250,7 +250,7 @@ void far FUN_8EAB9(int n, struct Battle_Unit far *p)
     p->charges = 0;
     p->target_idx = -1;
     p->poison_strength = 0;
-    p->upkeep = FUN_961F3(n);
+    p->upkeep = Unit_Gold_Upkeep(n);
     if (p->attack_flags & 4) {
         p->poison_strength = p->ability_strength;
         if (p->ranged_attack_type != 0x68) p->ability_strength = 0;

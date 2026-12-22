@@ -59,7 +59,7 @@ void far FUN_4A662(void)
     help_regions[16].help_entry = 0xea;
     help_regions[24].help_entry = 0xeb;
     FUN_13913(0xf0, 0x4c, income_panel_picture);
-    FUN_96496(human_player, &gold, &food, &mana);
+    Wizard_Net_Income(human_player, &gold, &food, &mana);
     colors[0] = 0xc6;
     colors[1] = 0xc6;
     colors[2] = 0xc6;

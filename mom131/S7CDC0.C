@@ -196,7 +196,7 @@ void far FUN_7D1A1(void)
         FUN_13913(x, y, banished_wizard_portraits[i]);
         x += 35;
     }
-    value = FUN_9744E(human_player);
+    value = Wizard_Fame(human_player);
     itoa(value, text_part_buf, 10);
     strcpy(text_buf, text_part_buf);
     strcat(text_buf, space);

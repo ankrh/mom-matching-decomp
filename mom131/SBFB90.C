@@ -16,13 +16,13 @@
    FUN_C0EF0: returns 0 if city_list record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus race_types[f_0E].f_14, +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if random_events f_44 is set with f_46 = i, scales it by 100 percent (-25 if byte 0x45 is positive; if f_1C is 2, +50 for f_14 1 or else the free share of f_14 after FUN_C22BC and f_15, +10/+15 for bytes 0x2E/0x3F that are 0 or 1), halves it for owner 5 (0 once f_14 reaches 2 * (game_difficulty + 1)) or scales it by ai_difficulty_percent[game_difficulty][0] percent for owners other than 0, floors it at 0 and returns it.
    FUN_C1257: after FUN_0AD61, returns for city_list record i the f_2C of building_data[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
    FUN_C143B: returns 0 unless player's wizard_fortresses f_03 is set and a city_list city stands at its f_00/f_01; counts the unit_list units (of unit_count, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if unit_types[k] f_18 is 8, 4 or 2) and returns 0.
-   FUN_C173B: notes on which planes the player has units, cities or a tower_sites entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while game_turn >= 30) to pick a random spell 1..198 that passes the unit_types filters and the plane check (it compares game_turn/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's wizard_records f_356 or FUN_CAAF0 rejects it, halves cost if the player's f_74 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
+   FUN_C173B: notes on which planes the player has units, cities or a tower_sites entry, rolls a tier (1-3) from Wizard_Fame plus d100, then makes up to 20 tries (while game_turn >= 30) to pick a random spell 1..198 that passes the unit_types filters and the plane check (it compares game_turn/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's wizard_records f_356 or FUN_CAAF0 rejects it, halves cost if the player's f_74 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
    FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with square_flags bit 0x40, and their count in g_942C.
    FUN_C1A99: after FUN_0AD61, takes city_list record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
    FUN_C1C0B: after FUN_0AD61, for each city_list record i with f_14 zero, sums FUN_BFEDE(i), race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per FUN_C008C tile 5 or 10 by the low nibble of square_terrain_specials (it reads tile i, not k); scales that by ai_difficulty_percent[game_difficulty][1] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
    FUN_C1E32: for each of the num_players players stores FUN_C219F/C21C1/C2229/C2273 in wizard_records f_35A/f_35E/f_35C/f_360, scales the first three to at most 200 by their maxima, sums the four (before scaling) over 7, scales the sums to at most 160 by their maximum, and records each in f_362[game_turn] (or appends it after shifting f_362 left once game_turn reaches 0x120).
    FUN_C219F: returns wizard_records[player].f_26 minus 10, floored at 0.
-   FUN_C21C1: sums FUN_961F3(u) plus twice FUN_96718(u) over the player's unit_list units (of unit_count, f_03 the player) as a long, and returns a fifth of it.
+   FUN_C21C1: sums Unit_Gold_Upkeep(u) plus twice Unit_Mana_Upkeep(u) over the player's unit_list units (of unit_count, f_03 the player) as a long, and returns a fifth of it.
    FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of wizard_records record player's f_264 that are 2, and returns an eighth of it.
    FUN_C2273: sums f_14 over the city_list records (of city_count) whose f_12 is the player, and returns a tenth of it.
    FUN_C22BC: for city_list record i takes f_14 times (tax_rate_unrest[owner's wizard_records f_58] + 10 * racial_unrest[owner's wizard_records f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_69 or f_6A is set, unless byte 0x46 is set without the owner's f_5A[4]; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_482[12] or f_482[14]; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_482[18], +2 for byte 0x54; plus half the owner's unit_list units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
@@ -746,7 +746,7 @@ int far FUN_C173B(int player, int a, int b, int c, int *pok, int *pspell, int *p
             myrror = 1;
         }
     }
-    base = FUN_9744E(player);
+    base = Wizard_Fame(player);
     roll = FUN_0FFA8(100) + base;
     if (roll > 90) {
         tier = 3;
@@ -1035,7 +1035,7 @@ int far FUN_C21C1(int player)
     sum = 0;
     for (u = 0; u < unit_count; u++) {
         if (unit_list[u].owner == player) {
-            sum += FUN_961F3(u) + FUN_96718(u) * 2;
+            sum += Unit_Gold_Upkeep(u) + Unit_Mana_Upkeep(u) * 2;
         }
     }
     return sum / 5;

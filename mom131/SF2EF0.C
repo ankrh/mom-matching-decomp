@@ -4,7 +4,7 @@
  * FUN_F34EA: selects a type-5 city_list location sharing a region with another type and creates units drawn from its existing units.
  * FUN_F3877: for each ai_own_groups entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
  * FUN_F3E70: allocates buffers and initializes the ai_landmass_surplus pointers from ai_landmass_enemy_strength.
- * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by FUN_9632E + 2 * FUN_966A2, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
+ * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by Army_Gold_Upkeep + 2 * Total_Mana_Upkeep, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
  * FUN_F419C: from turn 100 (game_turn), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the personality_relation_bonus entry for f_18 and that 0xD5 research.
  * FUN_F4477: rebuilds the ai_own_groups list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a city_list record, setting f_03 to 8 if Unit_Is_Flying or Unit_Can_Cross_Water holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
  */
@@ -171,7 +171,7 @@ void far FUN_F3877(void)
                 abs(x - city_list[j].x) < 2 && abs(y - city_list[j].y) < 2) city = j;
         }
         if (city > -1 && ai_own_groups[i].group_order == 3) {
-            FUN_96E87(x, y, plane, &n, units);
+            List_Square_Units(x, y, plane, &n, units);
             ex = unit_list[units[0]].dest_x;
             ey = unit_list[units[0]].dest_y;
             best = -1;
@@ -179,11 +179,11 @@ void far FUN_F3877(void)
                 if (city_list[j].x == ex && city_list[j].y == ey && city_list[j].plane == plane) best = j;
             }
             if (best != city) {
-                FUN_96E87(city_list[city].x, city_list[city].y, city_list[city].plane, &n, units);
+                List_Square_Units(city_list[city].x, city_list[city].y, city_list[city].plane, &n, units);
                 score = 10 - n - Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, 60);
                 if (game_difficulty > 2 && city_list[city].owner == 0) score += 5;
                 if (game_difficulty > 3 && city_list[city].owner == 0) score += 5;
-                FUN_96E87(ex, ey, plane, &n, units);
+                List_Square_Units(ex, ey, plane, &n, units);
                 score2 = 10 - n - Wrapped_Distance(ex, ey, x, y, 60);
                 if (game_difficulty > 2 && city_list[best].owner == 0) score2 += 5;
                 if (game_difficulty > 3 && city_list[best].owner == 0) score2 += 5;
@@ -203,7 +203,7 @@ void far FUN_F3877(void)
             if (city_list[k].plane != plane) continue;
             if ((ai_own_groups[i].flags & 8) ||
                 square_landmass[city_list[k].plane][city_list[k].y][city_list[k].x] == region) {
-                FUN_96E87(city_list[k].x, city_list[k].y, city_list[k].plane, &n, units);
+                List_Square_Units(city_list[k].x, city_list[k].y, city_list[k].plane, &n, units);
                 score2 = 10 - n - Wrapped_Distance(city_list[k].x, city_list[k].y, x, y, 60);
                 if (game_difficulty > 2 && city_list[k].owner == 0) score2 += 5;
                 if (game_difficulty > 3 && city_list[k].owner == 0) score2 += 5;
@@ -264,7 +264,7 @@ int far FUN_F3F51(register int p)
     for (i = 0; i < num_players; i++) {
         if (wizard_records[p].hostility[i] >= 3) war = 1;
     }
-    if (FUN_9632E(p) + FUN_966A2(p) * 2 < FUN_9632E(0) + FUN_966A2(0) * 2) {
+    if (Army_Gold_Upkeep(p) + Total_Mana_Upkeep(p) * 2 < Army_Gold_Upkeep(0) + Total_Mana_Upkeep(0) * 2) {
         weaker = 1;
     } else {
         weaker = 0;
@@ -283,7 +283,7 @@ int far FUN_F3F51(register int p)
     if (cities < 4) unused = 4;
     if (cities < 10) unused = 3;
     if (weaker == 1) unused = 1;
-    if (FUN_9632E(p) * 2 > wizard_records[p].gold) unused = 2;
+    if (Army_Gold_Upkeep(p) * 2 > wizard_records[p].gold) unused = 2;
     mode = 0;
     if (weaker == 1) mode = 3;
     if (FUN_9801A(p) < FUN_9801A(0) * 3 / 2 || FUN_9801A(p) < 20) mode = 2;

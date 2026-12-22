@@ -95,7 +95,7 @@ void far FUN_54860(void)
     prev_skill_slider = skill_slider;
     prev_research_slider = research_slider;
     prev_mana_slider = mana_slider;
-    FUN_95E3B();
+    Compute_Wizards_Power();
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_54EF3, 1);
     first_shown_enchantment = 0;
@@ -395,7 +395,7 @@ void far FUN_54EF3(void)
     wizard_records[0].mana_percent = mana_slider * 2;
     wizard_records[0].research_percent = research_slider * 2;
     wizard_records[0].skill_percent = skill_slider * 2;
-    FUN_971E3(&a, &c, &b, 0);
+    Mana_Research_Skill_Income(&a, &c, &b, 0);
     FUN_0C54E(2, 3, 0, 0);
     FUN_0C62F(0x13);
     FUN_0C701(0xb9);

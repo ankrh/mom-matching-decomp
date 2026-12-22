@@ -10,7 +10,7 @@
  * FUN_CCACF: finds the plane and area with nonzero ai_landmass_own_value and the lowest ai_landmass_surplus below 10000.
  * FUN_CCB59: counts unit_list entries whose first three fields match the arguments.
  * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once game_turn reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
- * FUN_CD083: adjusts wizard p's f_58 based on FUN_96496, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.
+ * FUN_CD083: adjusts wizard p's f_58 based on Wizard_Net_Income, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.
  * FUN_CD1DD: for each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
  * FUN_CD376: for wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
@@ -629,10 +629,10 @@ void far FUN_CD083(int p1)
     a = 0;
     c = 0;
     b = 0;
-    FUN_96496(p, &value, &deficit, &other);
+    Wizard_Net_Income(p, &value, &deficit, &other);
     if (game_turn / 50 * 75 > value && wizard_records[p].tax_rate < 6)
         wizard_records[p].tax_rate++;
-    FUN_96496(p, &value, &deficit, &other);
+    Wizard_Net_Income(p, &value, &deficit, &other);
     if (value > 200 && wizard_records[p].tax_rate > 1)
         wizard_records[p].tax_rate--;
     if (wizard_records[p].tax_rate > 4)

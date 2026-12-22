@@ -1,5 +1,5 @@
 /*
-   FUN_AB9F0: gets a slot (FUN_97575) and hero_stats[a] entry (FUN_98369) for a, failing with a
+   FUN_AB9F0: gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (FUN_98369) for a, failing with a
    message_buffer message for a == 0 or past the unit_count limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
    FUN_ABC11: like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.
    FUN_ABD91: runs FUN_A41C0 on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes
@@ -15,10 +15,10 @@
    FUN_AC5A0: picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last
    one, or FUN_B4B90's pick for a == 0, which also moves the new record to wizard_records[a]'s position),
    makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the unit_count limit.
-   FUN_AC84E: compares FUN_96E87's unit_list lists for side c and side 1 - c at (a, b): returns 2
+   FUN_AC84E: compares List_Square_Units's unit_list lists for side c and side 1 - c at (a, b): returns 2
    if their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
    FUN_ED6A5 passes and FUN_515F8's entries 3..5 are all <= 0, else 0.
-   FUN_AC91B: flips f_02 of the unit_list records FUN_96E87 lists at (a, b) for side c, redraws
+   FUN_AC91B: flips f_02 of the unit_list records List_Square_Units lists at (a, b) for side c, redraws
    (FUN_4DCE7, FUN_11317 at Square_To_Map_View_Position's screen position), then flips them back.
    FUN_ACA3D: fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
    the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
@@ -31,7 +31,7 @@
    FUN_ED6A5/FUN_EDAB1/FUN_ECC94, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not
    within 2 of a city_list entry of side a on that plane; then FUN_C4655.
    FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless
-   FUN_ED6A5 passes and its FUN_96E87 list is empty or side a's and under 9, else FUN_E25A2),
+   FUN_ED6A5 passes and its List_Square_Units list is empty or side a's and under 9, else FUN_E25A2),
    animates it if shown (spell_animations == 1), then makes a unit_list record there with FUN_97B30.
    FUN_AD71F: clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when
    FUN_0FFA8(250) <= f_5C * 25000 / (FUN_B207C of spell_data[FUN_B2010(i)] + f_5C * 100).
@@ -53,7 +53,7 @@ int far FUN_AB9F0(register int a, int b)
     int r;
     int j;
 
-    slot = FUN_97575(a);
+    slot = First_Empty_Hero_Slot(a);
     if (slot == -1) {
         if (a == 0) {
             FUN_B16B3();
@@ -109,7 +109,7 @@ int far FUN_ABC11(register int a)
     int r;
     int j;
 
-    slot = FUN_97575(a);
+    slot = First_Empty_Hero_Slot(a);
     if (slot == -1) {
         if (a == 0) {
             FUN_B16B3();
@@ -335,7 +335,7 @@ int far FUN_AC5A0(register int a)
             count++;
         }
     }
-    slot = FUN_97575(a);
+    slot = First_Empty_Hero_Slot(a);
     if (a == 0) {
         if (count == 0) {
             FUN_08C3F("message", 0, message_buffer, 0x34, 1, 0x96);
@@ -395,7 +395,7 @@ int far FUN_AC84E(register int a, int b, int c)
 
     r = 0;
     other = 1 - c;
-    FUN_96E87(a, b, c, &n1, list1);
+    List_Square_Units(a, b, c, &n1, list1);
     FUN_515F8(res, list1, n1);
     if (FUN_ED6A5(a, b, other)) {
         r = 1;
@@ -403,7 +403,7 @@ int far FUN_AC84E(register int a, int b, int c)
             r = 0;
     }
     n2 = 0;
-    FUN_96E87(a, b, other, &n2, list2);
+    List_Square_Units(a, b, other, &n2, list2);
     if (n2 > 0) {
         if (unit_list[list2[0]].owner == unit_list[list1[0]].owner) {
             if (n1 + n2 > 9)
@@ -425,7 +425,7 @@ void far FUN_AC91B(register int a, int b, int c)
     x = a;
     y = b;
     Square_To_Map_View_Position(map_view_x, map_view_y, &x, &y);
-    FUN_96E87(a, b, c, &n, list);
+    List_Square_Units(a, b, c, &n, list);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = 1 - unit_list[list[i]].plane;
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
@@ -480,7 +480,7 @@ int far FUN_ACA3D(register int a)
         r = FUN_E25A2(1, &x, &y, &z, 0x84, a);
     other = (z + 1) % 2;
     if (r == 1) {
-        FUN_96E87(x, y, z, &n, list);
+        List_Square_Units(x, y, z, &n, list);
         kind = FUN_AC84E(x, y, z);
         if (a == 0 || (kind == 0 && FUN_6D9A2(x, y, z) != 0)) {
             FUN_4A5D0();
@@ -744,7 +744,7 @@ void far FUN_AD52E(int arg)
                 FUN_08C3F("message", 0, message_buffer, 0x3A, 1, 0x96);
                 FUN_CF636(message_buffer);
             }
-            FUN_96E87(x, y, z, &n, list);
+            List_Square_Units(x, y, z, &n, list);
             if (n > 0) {
                 if (unit_list[list[0]].owner != a) {
                     ok = 0;

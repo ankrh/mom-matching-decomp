@@ -6,7 +6,7 @@
  *            (spell_book_ordering 1) or realm.
  * FUN_90E8B: sets up the unit list: fills spell_list with List_Wizard_Spells, the limit casting_limit, tallies kinds,
  *            allocates and clears spell_book_pages pages of per units, packs them (and for per 4 two extras).
- * FUN_91158: sets wizard_records[p].f_56 from FUN_9801A, clamps f_2B*f_26/100 - FUN_966A2 + f_25C
+ * FUN_91158: sets wizard_records[p].f_56 from FUN_9801A, clamps f_2B*f_26/100 - Total_Mana_Upkeep + f_25C
  *            to 0..f_28, and returns FUN_9807C(p, arg, 0) divided by it (999 if it is 0).
  * FUN_9122D: builds the unit list for column p into spell_book_pages pages of 6, with limit casting_limit, and
  *            returns 1 if some listed unit is within the limit and allowed (or p's f_41 > 0).
@@ -178,14 +178,14 @@ void far FUN_90E8B(int mode, int per)
     num_combat_spell_or_sorcery = 0;
     g_C926 = 0;
     num_spell_book_pages = 0;
-    FUN_95E3B();
-    FUN_96F84(&count, &count, &base, 0);
+    Compute_Wizards_Power();
+    Distribute_Power(&count, &count, &base, 0);
     for (i = 0; i < 6; i++) {
-        count = FUN_972A8(0, i * 40 + 1);
+        count = Spell_Research_Bonus(0, i * 40 + 1);
         research_per_realm[i] = base + (int)((long)base * count / 100L);
     }
     wizard_records[0].skill = FUN_9801A(0);
-    mana_income = wizard_records[0].mana_percent * wizard_records[0].power / 100 - FUN_966A2(0);
+    mana_income = wizard_records[0].mana_percent * wizard_records[0].power / 100 - Total_Mana_Upkeep(0);
     extra = FUN_BDED6(0);
     if (mana_income + wizard_records[0].mana > wizard_records[0].skill + extra)
         casting_limit = wizard_records[0].skill + extra;
@@ -238,7 +238,7 @@ int far FUN_91158(int p, int arg)
 
     i = p;
     wizard_records[i].skill = FUN_9801A(i);
-    net = wizard_records[i].mana_percent * wizard_records[i].power / 100 - FUN_966A2(i);
+    net = wizard_records[i].mana_percent * wizard_records[i].power / 100 - Total_Mana_Upkeep(i);
     if (net + wizard_records[i].mana > wizard_records[i].skill)
         d = wizard_records[i].skill;
     else if (net + wizard_records[i].mana > 0)

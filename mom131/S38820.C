@@ -49,7 +49,7 @@ void far FUN_389F2(void)
     map_plane = 0;
     for (i = 0; i < city_count; i++)
         FUN_95BA0(i);
-    FUN_95E3B();
+    Compute_Wizards_Power();
     casting_spell_book_page = 0;
     combat_spell_book_page = 0;
     research_spell_book_page = 0;

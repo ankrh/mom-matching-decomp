@@ -65,9 +65,9 @@ void far FUN_4C040(void)
     if (num_cur_group_units == 0)
         first = 1;
     FUN_4D060();
-    army_gold_upkeep = FUN_9632E(human_player);
-    army_mana_upkeep = FUN_966A2(human_player);
-    army_food_upkeep = FUN_96380(human_player);
+    army_gold_upkeep = Army_Gold_Upkeep(human_player);
+    army_mana_upkeep = Total_Mana_Upkeep(human_player);
+    army_food_upkeep = Army_Food_Upkeep(human_player);
     FUN_138DC(army_list_up_arrow_picture);
     Apply_Palette();
     FUN_0F3DE(0, 0xF3);
@@ -162,9 +162,9 @@ void far FUN_4C040(void)
                 Army_List_Fill_Rows();
                 FUN_4D060();
                 FUN_1FC82(1);
-                army_gold_upkeep = FUN_9632E(human_player);
-                army_mana_upkeep = FUN_966A2(human_player);
-                army_food_upkeep = FUN_96380(human_player);
+                army_gold_upkeep = Army_Gold_Upkeep(human_player);
+                army_mana_upkeep = Total_Mana_Upkeep(human_player);
+                army_food_upkeep = Army_Food_Upkeep(human_player);
                 Clear_Help_Regions();
                 FUN_7B253();
                 redraw = 1;
@@ -207,9 +207,9 @@ void far FUN_4C040(void)
                 Army_List_Find_Groups();
                 Army_List_Fill_Rows();
                 FUN_4D060();
-                army_gold_upkeep = FUN_9632E(human_player);
-                army_mana_upkeep = FUN_966A2(human_player);
-                army_food_upkeep = FUN_96380(human_player);
+                army_gold_upkeep = Army_Gold_Upkeep(human_player);
+                army_mana_upkeep = Total_Mana_Upkeep(human_player);
+                army_food_upkeep = Army_Food_Upkeep(human_player);
                 Clear_Help_Regions();
                 FUN_7B253();
                 Army_List_Set_Shown_Rows();

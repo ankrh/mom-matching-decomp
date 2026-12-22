@@ -3,37 +3,37 @@
    * FUN_BC4F0: adds a city_list record's f_5D to its progress f_5E and, once that reaches the
    *            FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.
    * FUN_BCA91: adds to each wizard_records record's f_356 (clamped to 0..32000) 10 per qualifying hero,
-   *            its city_list records' f_60 - f_61, and half of their f_64 - f_14 less FUN_963F8's.
-   * FUN_BCD27: for each wizard_records record not f_52 == 0xD6, takes FUN_971E3's three amounts and
+   *            its city_list records' f_60 - f_61, and half of their f_64 - f_14 less All_Armies_Food_Upkeep's.
+   * FUN_BCD27: for each wizard_records record not f_52 == 0xD6, takes Mana_Research_Skill_Income's three amounts and
    *            lowers f_25A (to 0) by one, raises f_25C (to 32000) by another, and adds the
    *            third, times 1.5 if f_6E > 0, to the long f_25E.
    * FUN_BCE47: for each player, runs FUN_BD06D if its city_list records' f_64 - f_14 fall short
-   *            of FUN_96380, and takes FUN_9632E from f_356 and FUN_966A2 from f_25C (to 0),
+   *            of Army_Food_Upkeep, and takes Army_Gold_Upkeep from f_356 and Total_Mana_Upkeep from f_25C (to 0),
    *            first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
    * FUN_BD06D: from the last unit_list record down, while count > limit, calls FUN_96984 on each of
    *            the player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on
    *            its FUN_6AEA4 list, counting them off and logging them in disbanded_units for player 0.
    * FUN_BD217: from the last unit_list record down, while the player's wizard_records f_356 < count, calls
-   *            FUN_96984 on each of its records without f_1E bit 0 or f_14 and FUN_961F3 > 0 and
-   *            on its FUN_6AEA4 list, subtracting their FUN_961F3 from count, which it returns.
+   *            FUN_96984 on each of its records without f_1E bit 0 or f_14 and Unit_Gold_Upkeep > 0 and
+   *            on its FUN_6AEA4 list, subtracting their Unit_Gold_Upkeep from count, which it returns.
    * FUN_BD3C4: up to four times while the player's wizard_records f_25C < count, picks at random one of
    *            FUN_BD793, FUN_BD63C, FUN_BD713, FUN_BD4A9 not yet run and runs it on count.
    * FUN_BD4A9: from unit_count down, while the player's wizard_records f_25C < count, calls FUN_96984 on
    *            each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their
-   *            FUN_96718 (halved if f_6C > 0) from count, which it returns.
+   *            Unit_Mana_Upkeep (halved if f_6C > 0) from count, which it returns.
    * FUN_BD63C: for each city_list record while the player's wizard_records f_25C < count, subtracts its
-   *            FUN_9687A (halved if f_6C > 0) from count when positive, clears the player's
+   *            City_Spells_Upkeep (halved if f_6C > 0) from count when positive, clears the player's
    *            marks in its f_43, logs it in city_spells_dissipated for player 0, and returns count.
-   * FUN_BD713: subtracts the player's FUN_968CA (halved if f_6C > 0) from count when positive,
+   * FUN_BD713: subtracts the player's Enchantments_Upkeep (halved if f_6C > 0) from count when positive,
    *            clears the positive bytes of its wizard_records f_482[24], sets global_spells_dissipated for player 0, and
    *            returns count.
    * FUN_BD793: for each of the player's unit_list records while its wizard_records f_25C < count, takes
-   *            FUN_96718 less unit_types's f_0C if f_1E bit 0 (both halved if f_6C > 0) and, when
+   *            Unit_Mana_Upkeep less unit_types's f_0C if f_1E bit 0 (both halved if f_6C > 0) and, when
    *            positive, subtracts it from count, clears the record's f_18, logs it in unit_spells_dissipated
    *            for player 0, and returns count.
-   * FUN_BD8DE: returns how far player 0's FUN_9632E exceeds wizard_records[0].f_356 plus the f_60 of its
+   * FUN_BD8DE: returns how far player 0's Army_Gold_Upkeep exceeds wizard_records[0].f_356 plus the f_60 of its
    *            city_list records, or 0.
-   * FUN_BD94A: after FUN_95E3B, returns how far player 0's FUN_966A2 exceeds wizard_records[0].f_25C plus its
+   * FUN_BD94A: after Compute_Wizards_Power, returns how far player 0's Total_Mana_Upkeep exceeds wizard_records[0].f_25C plus its
    *            wizard_records f_2B percent of f_26, or 0.
    * FUN_BD98D: grows each city_list record's f_18 by FUN_C0EF0, raising or lowering its size f_14
    *            (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs
@@ -43,8 +43,8 @@
    * FUN_BE001: for each player (or only time_stop_player - 1), adds FUN_BDED6 to wizard_records f_54, sets f_56
    *            from FUN_9801A, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
    *            carries the f_54 debt into the next turn plus f_56.
-   * FUN_BE267: for each live player with a wizard_fortresses f_03, rolls by FUN_9744E's value for a item_list
-   *            offer (player 0), for buying FUN_C173B's units with f_356, and for FUN_97575's event.
+   * FUN_BE267: for each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list
+   *            offer (player 0), for buying FUN_C173B's units with f_356, and for First_Empty_Hero_Slot's event.
    * FUN_BE657: for each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0,
    *            then if f_262 < 0 (or 0 with game_turn < 2) picks a new spell (FUN_95103 for player 0,
    *            FUN_DC440 for others) and sets f_25A to its cost (f_22 for 0xD5).
@@ -214,7 +214,7 @@ void far FUN_BCA91(void)
             cityGain[city_list[i].owner] = cityGain[city_list[i].owner] + extra;
         }
     }
-    FUN_963F8(upkeep);
+    All_Armies_Food_Upkeep(upkeep);
     for (i = 0; i < num_players; i++) {
         cityGain[i] = (cityGain[i] - upkeep[i]) / 2;
         if (cityGain[i] < 0) {
@@ -242,7 +242,7 @@ void far FUN_BCD27(void)
         if (wizard_records[i].casting_spell == 0xD6) {
             continue;
         }
-        FUN_971E3(&a, &b, &c, i);
+        Mana_Research_Skill_Income(&a, &b, &c, i);
         if (wizard_records[i].research_left > b) {
             wizard_records[i].research_left = wizard_records[i].research_left - b;
         } else {
@@ -275,11 +275,11 @@ void far FUN_BCE47(void)
         }
     }
     for (i = 0; i < num_players; i++) {
-        limit = FUN_96380(i);
+        limit = Army_Food_Upkeep(i);
         if (surplus[i] < limit && i == 0) {
             FUN_BD06D(i, surplus[i], limit);
         }
-        gold[i] = FUN_9632E(i);
+        gold[i] = Army_Gold_Upkeep(i);
         if (gold[i] > wizard_records[i].gold && i == 0) {
             gold[i] = FUN_BD217(i, gold[i]);
         }
@@ -287,7 +287,7 @@ void far FUN_BCE47(void)
         if (wizard_records[i].gold < 0) {
             wizard_records[i].gold = 0;
         }
-        mana[i] = FUN_966A2(i);
+        mana[i] = Total_Mana_Upkeep(i);
         if (mana[i] > wizard_records[i].mana && i == 0) {
             mana[i] = FUN_BD3C4(i, mana[i]);
         }
@@ -359,7 +359,7 @@ int far FUN_BD217(int player, int count)
         if (unit_types[unit_list[i].unit_type].transport_capacity != 0) {
             continue;
         }
-        value = FUN_961F3(i);
+        value = Unit_Gold_Upkeep(i);
         if (value <= 0) {
             continue;
         }
@@ -367,7 +367,7 @@ int far FUN_BD217(int player, int count)
         FUN_6AEA4(i, &n, list);
         if (n > 0) {
             for (k = 0; k < n; k++) {
-                count -= FUN_961F3(list[k]);
+                count -= Unit_Gold_Upkeep(list[k]);
                 if (num_disbanded_units < 20 && player == 0) {
                     disbanded_units[num_disbanded_units].unit_type = unit_list[list[k]].unit_type;
                     disbanded_units[num_disbanded_units].reason = 4;
@@ -443,11 +443,11 @@ int far FUN_BD4A9(int player, int count)
         if (!(unit_types[unit_list[i].unit_type].abilities & 1)) {
             continue;
         }
-        count -= FUN_96718(i) / div;
+        count -= Unit_Mana_Upkeep(i) / div;
         FUN_6AEA4(i, &n, list);
         if (n > 0) {
             for (k = 0; k < n; k++) {
-                count -= FUN_96718(list[k]) / div;
+                count -= Unit_Mana_Upkeep(list[k]) / div;
                 if (num_disbanded_units < 20 && player == 0) {
                     disbanded_units[num_disbanded_units].unit_type = unit_list[list[k]].unit_type;
                     disbanded_units[num_disbanded_units].reason = 4;
@@ -479,7 +479,7 @@ int far FUN_BD63C(int player, int count)
         div = 1;
     }
     for (j = 0; j < city_count && wizard_records[player].mana < count; j++) {
-        value = FUN_9687A(j, player) / div;
+        value = City_Spells_Upkeep(j, player) / div;
         if (value > 0) {
             count -= value;
             p = (char far *)city_list[j].city_spells;
@@ -509,7 +509,7 @@ int far FUN_BD713(int player, int count)
     } else {
         div = 1;
     }
-    value = FUN_968CA(player) / div;
+    value = Enchantments_Upkeep(player) / div;
     if (value > 0) {
         count -= value;
         p = wizard_records[player].enchantments;
@@ -543,7 +543,7 @@ int far FUN_BD793(int player, int count)
         if (unit_list[i].owner != player) {
             continue;
         }
-        value = FUN_96718(i) / div;
+        value = Unit_Mana_Upkeep(i) / div;
         if (unit_types[unit_list[i].unit_type].abilities & 1) {
             value -= unit_types[unit_list[i].unit_type].upkeep / div;
         }
@@ -574,7 +574,7 @@ int far FUN_BD8DE(void)
             sum += city_list[i].gold;
         }
     }
-    gold = FUN_9632E(0);
+    gold = Army_Gold_Upkeep(0);
     if (sum + wizard_records[0].gold < gold) {
         return gold - sum - wizard_records[0].gold;
     } else {
@@ -587,9 +587,9 @@ int far FUN_BD94A(void)
     int reserve;
     int mana;
 
-    FUN_95E3B();
+    Compute_Wizards_Power();
     reserve = wizard_records[0].mana_percent * wizard_records[0].power / 100;
-    mana = FUN_966A2(0);
+    mana = Total_Mana_Upkeep(0);
     if (reserve + wizard_records[0].mana < mana) {
         return mana - reserve - wizard_records[0].mana;
     } else {
@@ -796,7 +796,7 @@ void far FUN_BE267(void)
             continue;
         }
         if (i == 0) {
-            r = FUN_9744E(i);
+            r = Wizard_Fame(i);
             chance = r / 25 + 2;
             if (wizard_records[i].famous > 0) {
                 chance *= 2;
@@ -876,7 +876,7 @@ void far FUN_BE267(void)
         }
         chance = chance / ((FUN_982E9(i) + 1) / 2 + 1);
         if (FUN_0FFA8(100) <= chance && unit_count + 1 < 1000) {
-            b = FUN_97575(i);
+            b = First_Empty_Hero_Slot(i);
             a = FUN_98369(i, 0, 0);
             if (b > -1 && a > -1) {
                 if (i == 0) {
@@ -1036,7 +1036,7 @@ void far FUN_BEAC2(void)
         if (!(unit_types[unit_list[i].unit_type].abilities & 0x10)) {
             continue;
         }
-        FUN_96E87(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &n, list);
+        List_Square_Units(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &n, list);
         if (n > 9) {
             flag = 0;
             for (k = 0; k < n; k++) {
@@ -1054,7 +1054,7 @@ void far FUN_BEAC2(void)
                     }
                 }
             }
-            FUN_96E87(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &n, list);
+            List_Square_Units(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &n, list);
         }
         for (k = 0; k < n; k++) {
             if (unit_types[unit_list[list[k]].unit_type].race != 20 &&
@@ -1202,7 +1202,7 @@ void far FUN_BF11F(void)
             }
             hero = wizard_records[i].heroes[j].unit_idx;
             best = 0;
-            FUN_96E87(unit_list[hero].x, unit_list[hero].y, unit_list[hero].plane, &n, list);
+            List_Square_Units(unit_list[hero].x, unit_list[hero].y, unit_list[hero].plane, &n, list);
             done[j] = 1;
             for (k = 0; k < n; k++) {
                 value = 0;

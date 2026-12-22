@@ -2,7 +2,7 @@
    type and picks one by weighted chance into wizard_records[p].f_262; with none, clears it and returns 0.
    FUN_DCD26: lists player p's unit types (FUN_DDCC8), picks a unit type by the choice FUN_DCE25
    returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 .. FUN_DFD3D), drops it to 0 if its spell_data f_1A/50
-   exceeds f_25C/10 plus FUN_96496's third value, and passes it to FUN_B0F84(p, type, unset local).
+   exceeds f_25C/10 plus Wizard_Net_Income's third value, and passes it to FUN_B0F84(p, type, unset local).
    FUN_DCE25: weighs 11 choices for player p (index 1 by FUN_982E9, enemy nodes and FUN_E3CA0; 4 and
    5 by own/other players' cities, nodes, units and f_482[0..21] flags; 7 by wizard_records[p].f_4BA, the
    wizard FUN_06F96 picks from wizard_records f_152/f_1A0/f_158; 2, 3, 8, 9, 6, 10 by ai_known_spell_groups kinds and spells
@@ -159,13 +159,13 @@ int far FUN_DC440(int p)
     wizard_records[p].researching_spell = 1;
     wizard_records[p].power_distribution_timer = 0;
     FUN_CB353(p);
-    FUN_971E3(&v12, &v10, &v14, p);
+    Mana_Research_Skill_Income(&v12, &v10, &v14, p);
     for (i = 0; i < n; i++) {
         if (units[i] == 0xD5)
             cost[i] = wizard_records[p].spell_of_mastery_research;
         else
             cost[i] = spell_data[units[i]].research_cost;
-        t = FUN_972A8(p, spell_data[units[i]].realm);
+        t = Spell_Research_Bonus(p, spell_data[units[i]].realm);
         cost[i] = cost[i] * 100L / (t + 100L);
     }
     for (i = 0; i <= 90; i++)
@@ -290,7 +290,7 @@ void far FUN_DCD26(int p)
         type = 0xD5;
         break;
     }
-    FUN_96496(p, &a, &b, &c);
+    Wizard_Net_Income(p, &a, &b, &c);
     lim = wizard_records[p].mana / 10 + c;
     if (spell_data[type].cost / 50 > lim)
         type = 0;

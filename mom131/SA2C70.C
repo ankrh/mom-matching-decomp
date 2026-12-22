@@ -6,7 +6,7 @@
  * FUN_A312E: returns the spell cost adjusted for the player's realm level and spell status, or -1 if unavailable.
  * FUN_A3252: picks up to ten random spells known by player p2 but not player p1, subject to realm availability and a minimum cost.
  * FUN_A33CE: applies a spell-specific adjustment through FUN_65F71 for the owner of unit p3.
- * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (spell_data f_1C divided by a per-realm value b + b*FUN_972A8/100 from FUN_96F84, undivided where that is 0).
+ * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (spell_data f_1C divided by a per-realm value b + b*Spell_Research_Bonus/100 from Distribute_Power, undivided where that is 0).
  * FUN_A3B11: raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2] entries 1 in each group of ten, as many per group as a per-level quota gives; then calls FUN_A2C70.
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
  * FUN_A3D26: returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from FUN_A3252(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in the ruins." message (or "You find no new spells") with FUN_D0CC4; spell names go through an uninitialized char local, as in the original.
@@ -341,10 +341,10 @@ void far FUN_A3846(int p1, int p2)
     int arr[6];
     int j;
 
-    FUN_95E3B();
-    FUN_96F84(&a, &a, &b, p1);
+    Compute_Wizards_Power();
+    Distribute_Power(&a, &a, &b, p1);
     for (i = 0; i < 6; i++) {
-        a = FUN_972A8(p1, i * 40 + 1);
+        a = Spell_Research_Bonus(p1, i * 40 + 1);
         arr[i] = b + (long)b * a / 100;
     }
     for (k = 1; k < p2; k++) {

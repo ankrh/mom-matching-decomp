@@ -1,48 +1,38 @@
 /* FUN_95BA0: recomputes city's city_list f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner
    other than 0 or 5 scales each by its ai_difficulty_percent[game_difficulty] percent.
-   FUN_95E3B: totals each player's f_26 income from the magic_nodes sites (halved or doubled by the
-   random_events conditions and owner bonuses), scales it by ai_difficulty_percent[game_difficulty] percent, adds city_list
-   f_62 and f_28, clamping at 0.
-   FUN_961F3: battle unit idx's unit_types f_0C (gated by f_1E, hero_stats flags, f_17), scaled by game_difficulty.
-   FUN_9632E: player's FUN_961F3 total over its unit_count battle units less FUN_9744E's bonus, at least 0.
-   FUN_96380: counts owner's unit_count battle units of type > 0x22 without unit_types f_1E bit 0 or f_17 0x20.
-   FUN_963F8: the same count for every owner up to num_players at once, into counts[0..5] (zeroed first).
-   FUN_96496: player's net food, mana and gold: FUN_971E3's gold less FUN_966A2, city f_60-f_61
-   (+10 per hero_stats f_02 0x20000000 hero, + half the mana) less FUN_9632E, f_64-f_14 less
-   FUN_96380, the costs scaled by ai_difficulty_percent[game_difficulty][7]% if player != 0; 0, 0, -200 for time_stop_player - 1.
-   FUN_966A2: player's total of FUN_96718 over its battle units, FUN_9687A over the cities and
-   FUN_968CA, halved if wizard_records f_6C > 0.
-   FUN_96718: battle unit idx's unit_types f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
-   cut to 3/4 (rounded up) if its owner's wizard_records f_73 > 0, plus unit_enchantment_upkeep[n] for each f_18 bit n.
-   FUN_9687A: sums city_spell_upkeep[i] over the first 26 city_list[city] f_43 entries that equal value + 1.
-   FUN_968CA: sums enchantment_upkeep[i] over the first 24 wizard_records[player] f_482 entries that are nonzero.
-   FUN_96906: 1 if battle units a and b have the same unit_list f_00, f_01 and f_02, else 0.
    FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to Calc_Unit_Base_Level's level and
    f_07; a hero (f_06 > -1) frees its wizard_records f_76 slot and items (Destroy_Item if mode 1 or type
    0x22), stores its level in hero_stats f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
    owner 0, its f_0E into player_heroes and saves the slot with Far_String_Copy.
-   FUN_96E07: insertion-sorts the n signed bytes of arr into descending order.
-   FUN_96E87: lists the unit_count battle units at x, y, plane with f_03 != -1 into list, their count
-   into *count.
-   FUN_96F0A: sums f_1F[j] * building_data[j].f_28 over the 36 f_1F entries >= 1 of player's city_list cities.
-   FUN_96F84: splits player's wizard_records f_26 into f_2B and f_2C percent shares (rounded) and the rest,
-   plus the player's cities' f_63 and bonuses for heroes whose hero_stats f_02 has bit 0x200000 or 0x400000.
-   FUN_971E3: player's FUN_96F84 shares clamped at 0, the second raised by FUN_972A8's percent for
-   the type at wizard_records f_262; all 0 if the player's f_52 is 0xd6.
-   FUN_972A8: player's percent bonus for spell_data[type] (f_6B, f_73 if f_15 is 0, then by f_17 the
-   wizard_records flag f_66/f_67/f_68/f_72 and 10 per point of f_5A[2]/f_5A[0]/f_5A[1]/f_5A[3]/f_5A[4] above 7).
-   FUN_9744E: player's hero bonuses ((f_0C + 1) * 3 for hero_stats f_02 bit 8, * 9 / 2 for bit 0x10),
-   plus 10 if wizard_records f_482[18] > 0, plus f_24.
-   FUN_97575: player's first of 6 wizard_records f_76 hero slots whose unit is -1 (empty), else -1.
-   FUN_975AB: sums abs(building_data[j].f_20) over the 36 f_1F entries of city that are 0 or 1
-   where that f_20 is negative.
    Calc_Unit_Level: unit's experience level from its experience (0..3, or 0..8 for a hero), capping the
    experience there, raised by Heroism, Warlord and Crusade; at most 8.
    Calc_Unit_Base_Level: the same level and experience cap, without Heroism, Warlord and Crusade.
    FUN_97921: runs FUN_77F8D on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends
    its f_05 with 3 to disbanded_units (up to 20 entries, counted in num_disbanded_units).
    FUN_979A2: if more than 9 battle units share idx's tile, removes the one with the lowest
-   FUN_961F3 + FUN_96718 + f_0C (FUN_96984 mode 1 if owner 5, else FUN_97921). */
+   Unit_Gold_Upkeep + Unit_Mana_Upkeep + f_0C (FUN_96984 mode 1 if owner 5, else FUN_97921).
+   Compute_Wizards_Power: sets every wizard's power: its nodes' (Warp Node, magic setting, conjunctions,
+   masteries, Node Mastery), scaled by difficulty for the computer, plus its cities' and volcanoes'.
+   Unit_Gold_Upkeep: a unit's gold upkeep: normal units and heroes but Noble ones and the Chosen; none undead.
+   Army_Gold_Upkeep: a wizard's units' gold upkeep less its fame, at least 0.
+   Army_Food_Upkeep: a wizard's food upkeep: its normal units that are not undead.
+   All_Armies_Food_Upkeep: the same food upkeep for every wizard at once.
+   Wizard_Net_Income: a wizard's net gold, food and mana per turn; -200 mana for the wizard casting Time Stop.
+   Total_Mana_Upkeep: a wizard's mana upkeep: units, city spells and global enchantments, halved by Channeler.
+   Unit_Mana_Upkeep: a unit's mana upkeep: a fantastic unit's or the Chosen's, Conjurer's cut, enchantments.
+   City_Spells_Upkeep: the upkeep of the city spells a wizard cast on a city.
+   Enchantments_Upkeep: the upkeep of a wizard's global enchantments.
+   Units_On_Same_Square: 1 if two units stand on the same square, else 0.
+   Sort_Bytes_Descending: insertion-sorts count signed bytes, largest first.
+   List_Square_Units: lists the units on a square of a plane.
+   FUN_96F0A: sums each building of a wizard's cities times its building_data f_28.
+   Distribute_Power: splits a wizard's power into mana, skill and research, adding its cities' research
+   and its Sage heroes'.
+   Mana_Research_Skill_Income: a wizard's mana, research (with Spell_Research_Bonus's bonus) and skill; none while banished.
+   Spell_Research_Bonus: a wizard's research bonus percent for a spell, by retorts and spell books.
+   Wizard_Fame: a wizard's fame, with its Legendary heroes' and Just Cause's.
+   First_Empty_Hero_Slot: a wizard's first empty hero slot, or -1.
+   City_Building_Maintenance: the gold maintenance of a city's buildings. */
 #include "MOM.H"
 
 void far FUN_95BA0(int city)
@@ -53,7 +43,7 @@ void far FUN_95BA0(int city)
     city_list[city].food = FUN_C0162(city);
     city_list[city].production = FUN_C039E(city);
     city_list[city].gold = FUN_C066D(city);
-    city_list[city].maintenance = FUN_975AB(city);
+    city_list[city].maintenance = City_Building_Maintenance(city);
     city_list[city].research = FUN_C0985(city);
     city_list[city].power = FUN_C0A7B(city);
     if (city_list[city].owner != 0 && city_list[city].owner != 5) {
@@ -66,59 +56,63 @@ void far FUN_95BA0(int city)
         city_list[city].maintenance = (long)city_list[city].maintenance * ai_difficulty_percent[level][7] / 100;
     }
 }
-void far FUN_95E3B(void)
+/* Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic
+   setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer
+   wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished. */
+void far Compute_Wizards_Power(void)
 {
     int owner;
-    int counts[6];
+    int unused[6];  /* zeroed and never read */
     int i;
-    int amount;
+    int node_power;
 
     for (i = 0; i < num_players; i++) {
         wizard_records[i].power = 0;
-        counts[i] = 0;
+        unused[i] = 0;
     }
     if (random_events->mana_short_status == 2)
         return;
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].owner > -1) {
             owner = magic_nodes[i].owner;
-            if ((magic_nodes[i].f_2E & 1) > 0) {
+            if ((magic_nodes[i].f_2E & 1) > 0) {  /* bit 0: under Warp Node */
                 wizard_records[owner].power -= 5;
             } else {
-                amount = magic_nodes[i].power * (game_magic + 1) / 2;
+                node_power = magic_nodes[i].power * (game_magic + 1) / 2;
+                /* node type 0 sorcery, 1 nature, 2 chaos */
                 if (random_events->red_conjunction_status == 2) {
                     if (magic_nodes[i].type == 0)
-                        amount /= 2;
+                        node_power /= 2;
                     if (magic_nodes[i].type == 1)
-                        amount /= 2;
+                        node_power /= 2;
                     if (magic_nodes[i].type == 2)
-                        amount *= 2;
+                        node_power *= 2;
                 }
                 if (random_events->blue_conjunction_status == 2) {
                     if (magic_nodes[i].type == 0)
-                        amount *= 2;
+                        node_power *= 2;
                     if (magic_nodes[i].type == 1)
-                        amount /= 2;
+                        node_power /= 2;
                     if (magic_nodes[i].type == 2)
-                        amount /= 2;
+                        node_power /= 2;
                 }
                 if (random_events->green_conjunction_status == 2) {
                     if (magic_nodes[i].type == 0)
-                        amount /= 2;
+                        node_power /= 2;
                     if (magic_nodes[i].type == 1)
-                        amount *= 2;
+                        node_power *= 2;
                     if (magic_nodes[i].type == 2)
-                        amount /= 2;
+                        node_power /= 2;
                 }
                 if (magic_nodes[i].type == 0 && wizard_records[owner].sorcery_mastery > 0)
-                    amount *= 2;
+                    node_power *= 2;
                 if (magic_nodes[i].type == 2 && wizard_records[owner].chaos_mastery > 0)
-                    amount *= 2;
+                    node_power *= 2;
                 if (magic_nodes[i].type == 1 && wizard_records[owner].nature_mastery > 0)
-                    amount *= 2;
+                    node_power *= 2;
                 if (wizard_records[owner].node_mastery > 0)
-                    amount *= 2;
-                wizard_records[owner].power += amount;
+                    node_power *= 2;
+                wizard_records[owner].power += node_power;
             }
         }
     }
@@ -129,7 +123,7 @@ void far FUN_95E3B(void)
             wizard_records[city_list[i].owner].power += city_list[i].power;
     }
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].casting_spell == 0xd6) {
+        if (wizard_records[i].casting_spell == 0xd6) {  /* banished, casting Spell of Return */
             wizard_records[i].power = 0;
         } else {
             wizard_records[i].power += wizard_records[i].volcanoes;
@@ -138,196 +132,214 @@ void far FUN_95E3B(void)
         }
     }
 }
-int far FUN_961F3(int idx)
+/* A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to 0x22)
+   other than a Noble one or the Chosen (0x22); none for a fantastic or undead unit. The computer
+   wizards' is halved on Impossible and cut to 3/4 on Hard. */
+int far Unit_Gold_Upkeep(int unit)
 {
     int owner;
-    int value;
+    int upkeep;
 
-    owner = unit_list[idx].owner;
-    value = 0;
-    if (!(unit_types[unit_list[idx].unit_type].abilities & 1)) {
-        if (unit_list[idx].unit_type > 0x22) {
-            value += unit_types[unit_list[idx].unit_type].upkeep;
-        } else if (!(hero_stats[owner][unit_list[idx].unit_type].abilities & 0x20000000L) && unit_list[idx].unit_type != 0x22) {
-            value += unit_types[unit_list[idx].unit_type].upkeep;
+    owner = unit_list[unit].owner;
+    upkeep = 0;
+    if (!(unit_types[unit_list[unit].unit_type].abilities & 1)) {  /* bit 0: fantastic */
+        if (unit_list[unit].unit_type > 0x22) {
+            upkeep += unit_types[unit_list[unit].unit_type].upkeep;
+        } else if (!(hero_stats[owner][unit_list[unit].unit_type].abilities & 0x20000000L) && unit_list[unit].unit_type != 0x22) {  /* Noble */
+            upkeep += unit_types[unit_list[unit].unit_type].upkeep;
         }
     }
-    if (unit_list[idx].mutations & 0x20)
-        value = 0;
-    if (unit_list[idx].owner != 0) {
+    if (unit_list[unit].mutations & 0x20)  /* undead */
+        upkeep = 0;
+    if (unit_list[unit].owner != 0) {
         if (game_difficulty == 4)
-            value /= 2;
+            upkeep /= 2;
         if (game_difficulty == 3)
-            value = value * 3 / 4;
+            upkeep = upkeep * 3 / 4;
     }
-    return value;
+    return upkeep;
 }
-int far FUN_9632E(int player)
+/* A wizard's gold upkeep for its units, less its fame (Wizard_Fame), at least 0. */
+int far Army_Gold_Upkeep(int player)
 {
-    int bonus;
+    int fame;
     int i;
-    int total;
+    int upkeep;
 
-    total = 0;
-    bonus = FUN_9744E(player);
+    upkeep = 0;
+    fame = Wizard_Fame(player);
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player)
-            total += FUN_961F3(i);
+            upkeep += Unit_Gold_Upkeep(i);
     }
-    total -= bonus;
-    if (total < 0)
-        total = 0;
-    return total;
+    upkeep -= fame;
+    if (upkeep < 0)
+        upkeep = 0;
+    return upkeep;
 }
-int far FUN_96380(int owner)
+/* A wizard's food upkeep: one per normal unit (type over 0x22, not fantastic) that is not undead. */
+int far Army_Food_Upkeep(int player)
 {
     int i;
-    int count;
+    int upkeep;
 
-    count = 0;
+    upkeep = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == owner && !(unit_types[unit_list[i].unit_type].abilities & 1) &&
+        if (unit_list[i].owner == player && !(unit_types[unit_list[i].unit_type].abilities & 1) &&
             unit_list[i].unit_type > 0x22 && (unit_list[i].mutations & 0x20) == 0)
-            count++;
+            upkeep++;
     }
-    return count;
+    return upkeep;
 }
-void far FUN_963F8(int *counts)
+/* Army_Food_Upkeep's food upkeep for every wizard at once, into upkeep[0..5] by owner. */
+void far All_Armies_Food_Upkeep(int *upkeep)
 {
     int i;
 
     for (i = 0; i < 6; i++)
-        counts[i] = 0;
+        upkeep[i] = 0;
     for (i = 0; i < unit_count; i++) {
         if (!(unit_types[unit_list[i].unit_type].abilities & 1) && unit_list[i].unit_type > 0x22 &&
             unit_list[i].owner <= num_players && (unit_list[i].mutations & 0x20) == 0)
-            counts[unit_list[i].owner]++;
+            upkeep[unit_list[i].owner]++;
     }
 }
-void far FUN_96496(int player, int *food, int *mana, int *gold)
+/* A wizard's net gold, food and mana per turn: its cities' gold less maintenance, Noble heroes'
+   10 each and half the surplus food, less the units' gold upkeep; its cities' food surplus less
+   the units' food; Mana_Research_Skill_Income's mana less mana upkeep. The upkeeps of computer wizards are
+   scaled by difficulty. The wizard casting Time Stop gets 0 gold and food and -200 mana. */
+void far Wizard_Net_Income(int player, int *gold, int *food, int *mana)
 {
-    int units;
-    int count;
-    int upkeep;
+    int gold_upkeep;
+    int food_upkeep;
+    int mana_upkeep;
+    int gold_total;
     int food_total;
     int mana_total;
-    int gold_total;
     int i;
 
-    FUN_971E3(&gold_total, &mana_total, &food_total, player);
-    units = 0;
+    /* also fills food_total and gold_total with research and skill, cleared at once */
+    Mana_Research_Skill_Income(&mana_total, &food_total, &gold_total, player);
+    gold_upkeep = 0;
+    gold_total = 0;
+    food_upkeep = 0;
     food_total = 0;
-    count = 0;
-    mana_total = 0;
-    upkeep = 0;
+    mana_upkeep = 0;
     if (time_stop_player - 1 == player) {
-        *mana = 0;
         *food = 0;
-        *gold = -200;
+        *gold = 0;
+        *mana = -200;
         return;
     }
-    upkeep = FUN_966A2(player);
-    units = FUN_9632E(player);
-    count = FUN_96380(player);
+    mana_upkeep = Total_Mana_Upkeep(player);
+    gold_upkeep = Army_Gold_Upkeep(player);
+    food_upkeep = Army_Food_Upkeep(player);
     if (player != 0) {
-        upkeep = ai_difficulty_percent[game_difficulty][7] * upkeep / 100;
-        units = ai_difficulty_percent[game_difficulty][7] * units / 100;
-        count = ai_difficulty_percent[game_difficulty][7] * count / 100;
+        mana_upkeep = ai_difficulty_percent[game_difficulty][7] * mana_upkeep / 100;
+        gold_upkeep = ai_difficulty_percent[game_difficulty][7] * gold_upkeep / 100;
+        food_upkeep = ai_difficulty_percent[game_difficulty][7] * food_upkeep / 100;
     }
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
-            food_total += city_list[i].gold - city_list[i].maintenance;
+            gold_total += city_list[i].gold - city_list[i].maintenance;
             if (city_list[i].population < city_list[i].food)
-                mana_total += city_list[i].food - city_list[i].population;
+                food_total += city_list[i].food - city_list[i].population;
         }
     }
     for (i = 0; i < 6; i++) {
         if (wizard_records[player].heroes[i].unit_idx > -1) {
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x20000000L)
-                food_total += 10;
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x20000000L)  /* Noble */
+                gold_total += 10;
         }
     }
-    *mana = mana_total - count;
-    food_total += *mana / 2;
-    *food = food_total - units;
-    *gold = gold_total - upkeep;
+    *food = food_total - food_upkeep;
+    gold_total += *food / 2;
+    *gold = gold_total - gold_upkeep;
+    *mana = mana_total - mana_upkeep;
 }
-int far FUN_966A2(int player)
+/* A wizard's mana upkeep: its units' (Unit_Mana_Upkeep), its city spells' and its global
+   enchantments', halved by Channeler. */
+int far Total_Mana_Upkeep(int player)
 {
     int i;
-    int total;
+    int upkeep;
 
-    total = 0;
+    upkeep = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player)
-            total += FUN_96718(i);
+            upkeep += Unit_Mana_Upkeep(i);
     }
     for (i = 0; i < city_count; i++)
-        total += FUN_9687A(i, player);
-    total += FUN_968CA(player);
+        upkeep += City_Spells_Upkeep(i, player);
+    upkeep += Enchantments_Upkeep(player);
     if (wizard_records[player].channeler > 0)
-        total /= 2;
-    return total;
+        upkeep /= 2;
+    return upkeep;
 }
-int far FUN_96718(int idx)
+/* A unit's mana upkeep per turn: its unit type's for a fantastic unit (half again if undead) or
+   the Chosen (0x22), cut to 3/4 (rounded up) by Conjurer, plus each of its enchantments'. */
+int far Unit_Mana_Upkeep(int unit)
 {
     int i;
-    long flags;
+    long enchantments;
     int bit;
-    int value;
+    int upkeep;
 
-    value = 0;
-    flags = unit_list[idx].enchantments;
-    if (unit_types[unit_list[idx].unit_type].abilities & 1) {
-        if (unit_list[idx].mutations & 0x20)
-            value += unit_types[unit_list[idx].unit_type].upkeep * 3 / 2;
+    upkeep = 0;
+    enchantments = unit_list[unit].enchantments;
+    if (unit_types[unit_list[unit].unit_type].abilities & 1) {  /* bit 0: fantastic */
+        if (unit_list[unit].mutations & 0x20)  /* undead */
+            upkeep += unit_types[unit_list[unit].unit_type].upkeep * 3 / 2;
         else
-            value += unit_types[unit_list[idx].unit_type].upkeep;
+            upkeep += unit_types[unit_list[unit].unit_type].upkeep;
     }
-    if (unit_list[idx].unit_type == 0x22)
-        value += unit_types[unit_list[idx].unit_type].upkeep;
-    if (unit_list[idx].owner < num_players && wizard_records[unit_list[idx].owner].conjurer > 0)
-        value = (value * 3 + 3) / 4;
+    if (unit_list[unit].unit_type == 0x22)
+        upkeep += unit_types[unit_list[unit].unit_type].upkeep;
+    if (unit_list[unit].owner < num_players && wizard_records[unit_list[unit].owner].conjurer > 0)
+        upkeep = (upkeep * 3 + 3) / 4;
     for (i = 0; i < 32; i++) {
-        bit = (int)flags & 1;
+        bit = (int)enchantments & 1;
         if (bit == 1)
-            value += unit_enchantment_upkeep[i];
-        flags >>= 1;
+            upkeep += unit_enchantment_upkeep[i];
+        enchantments >>= 1;
     }
-    return value;
+    return upkeep;
 }
-int far FUN_9687A(int city, int value)
+/* The mana upkeep of the city spells that player cast on city. */
+int far City_Spells_Upkeep(int city, int player)
 {
-    int total;
-    unsigned char far *p;
+    int upkeep;
+    unsigned char far *spells;
     int i;
 
-    total = 0;
-    p = city_list[city].city_spells;
+    upkeep = 0;
+    spells = city_list[city].city_spells;
     for (i = 0; i < 26; i++) {
-        if ((signed char)p[i] == value + 1)
-            total += city_spell_upkeep[i];
+        if ((signed char)spells[i] == player + 1)
+            upkeep += city_spell_upkeep[i];
     }
-    return total;
+    return upkeep;
 }
-int far FUN_968CA(int player)
+/* The mana upkeep of a wizard's global enchantments. */
+int far Enchantments_Upkeep(int player)
 {
-    int total;
-    unsigned char *p;
+    int upkeep;
+    unsigned char *enchantments;  /* compared unsigned, as the original did */
     int i;
 
-    total = 0;
-    p = (unsigned char *)wizard_records[player].enchantments;
+    upkeep = 0;
+    enchantments = (unsigned char *)wizard_records[player].enchantments;
     for (i = 0; i < 24; i++) {
-        if (p[i] > 0)
-            total += enchantment_upkeep[i];
+        if (enchantments[i] > 0)
+            upkeep += enchantment_upkeep[i];
     }
-    return total;
+    return upkeep;
 }
-int far FUN_96906(int a, int b)
+/* 1 if two units stand on the same square of the same plane, else 0. */
+int far Units_On_Same_Square(int unit_a, int unit_b)
 {
-    if (unit_list[a].x == unit_list[b].x && unit_list[a].y == unit_list[b].y &&
-        unit_list[a].plane == unit_list[b].plane)
+    if (unit_list[unit_a].x == unit_list[unit_b].x && unit_list[unit_a].y == unit_list[unit_b].y &&
+        unit_list[unit_a].plane == unit_list[unit_b].plane)
         return 1;
     else
         return 0;
@@ -376,29 +388,32 @@ void far FUN_96984(int idx, int mode)
     unit_list[idx].owner = -1;
     unit_list[idx].plane = -1;
 }
-void far FUN_96E07(signed char *arr, int n)
+/* Sorts count signed bytes by insertion, largest first. */
+void far Sort_Bytes_Descending(signed char *bytes, int count)
 {
     signed char key;
     int i;
     signed char cur;
-    signed char key2;
+    signed char key_copy;  /* a second copy of key, as the original compares it */
     signed char j;
 
-    for (i = 1; i < n; i++) {
-        key = arr[i];
+    for (i = 1; i < count; i++) {
+        key = bytes[i];
         j = i - 1;
-        cur = arr[j];
-        key2 = key;
-        while (j > -1 && cur < key2) {
-            arr[j + 1] = arr[j];
+        cur = bytes[j];
+        key_copy = key;
+        while (j > -1 && cur < key_copy) {
+            bytes[j + 1] = bytes[j];
             j--;
             if (j > -1)
-                cur = arr[j];
+                cur = bytes[j];
         }
-        arr[j + 1] = key;
+        bytes[j + 1] = key;
     }
 }
-void far FUN_96E87(int x, int y, int plane, int *count, int *list)
+/* Lists in units[] the unit_list indices of the units on square (x, y) of plane, skipping
+   removed units (owner -1), and stores their number in *count; as List_Units_On_Plane_At. */
+void far List_Square_Units(int x, int y, int plane, int *count, int *units)
 {
     int i;
     int n;
@@ -408,134 +423,144 @@ void far FUN_96E87(int x, int y, int plane, int *count, int *list)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].owner != -1 &&
             unit_list[i].plane == plane) {
-            list[n] = i;
-            n = n + 1;
+            units[n] = i;
+            n = n + 1;  /* not n++, which compiles differently here */
         }
     }
     *count = n;
 }
+/* Sums, over a wizard's cities, each building's state (1 built, 2 sold this turn) times its
+   building_data f_28, whose meaning is unknown; nothing calls it. */
 int far FUN_96F0A(int player)
 {
     int total;
-    int i;
-    int j;
+    int city;
+    int building;
 
     total = 0;
-    for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == player) {
-            for (j = 0; j < 36; j++) {
-                if (city_list[i].buildings[j] >= 1)
-                    total += city_list[i].buildings[j] * building_data[j].f_28;
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].owner == player) {
+            for (building = 0; building < 36; building++) {
+                if (city_list[city].buildings[building] >= 1)
+                    total += city_list[city].buildings[building] * building_data[building].f_28;
             }
         }
     }
     return total;
 }
-void far FUN_96F84(int *first, int *second, int *rest, int player)
+/* Splits a wizard's power into mana, skill and research by its power distribution (rounded;
+   with no research share the rest goes to skill, or to mana if skill has none), adds Mana
+   Focusing's quarter to mana, and its cities' research and Sage heroes' to research. */
+void far Distribute_Power(int *mana, int *skill, int *research, int player)
 {
-    int total;
-    int a;
-    int b;
-    int c;
-    int sum;
+    int power;
+    int mana_share;
+    int skill_share;
+    int research_share;
+    int city_research;
     int i;
 
-    total = wizard_records[player].power;
-    a = ((long)wizard_records[player].mana_percent * total + 50) / 100;
-    b = ((long)wizard_records[player].skill_percent * total + 50) / 100;
-    c = total - a - b;
-    if (wizard_records[player].research_percent == 0 && c > 0) {
+    power = wizard_records[player].power;
+    mana_share = ((long)wizard_records[player].mana_percent * power + 50) / 100;
+    skill_share = ((long)wizard_records[player].skill_percent * power + 50) / 100;
+    research_share = power - mana_share - skill_share;
+    if (wizard_records[player].research_percent == 0 && research_share > 0) {
         if (wizard_records[player].skill_percent != 0)
-            b += c;
+            skill_share += research_share;
         else
-            a += c;
-        c = 0;
+            mana_share += research_share;
+        research_share = 0;
     }
     if (wizard_records[player].mana_focusing > 0)
-        a += a / 4;
-    sum = 0;
+        mana_share += mana_share / 4;
+    city_research = 0;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player)
-            sum += city_list[i].research;
+            city_research += city_list[i].research;
     }
-    c += sum;
+    research_share += city_research;
     for (i = 0; i < 6; i++) {
         if (wizard_records[player].heroes[i].unit_idx > -1) {
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x200000L)
-                c += (unit_list[wizard_records[player].heroes[i].unit_idx].level + 1) * 3;
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x400000L)
-                c += (unit_list[wizard_records[player].heroes[i].unit_idx].level + 1) * 9 / 2;
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x200000L)  /* Sage */
+                research_share += (unit_list[wizard_records[player].heroes[i].unit_idx].level + 1) * 3;
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x400000L)  /* super Sage */
+                research_share += (unit_list[wizard_records[player].heroes[i].unit_idx].level + 1) * 9 / 2;
         }
     }
-    *first = a;
-    *second = b;
-    *rest = c;
+    *mana = mana_share;
+    *skill = skill_share;
+    *research = research_share;
 }
-void far FUN_971E3(int *first, int *second, int *rest, int player)
+/* A wizard's mana, research and skill per turn: Distribute_Power's shares at least 0, research raised by
+   Spell_Research_Bonus's bonus for the spell being researched; all 0 while banished, casting Spell of Return. */
+void far Mana_Research_Skill_Income(int *mana, int *research, int *skill, int player)
 {
     int bonus;
-    int a;
-    int b;
-    int c;
+    int mana_share;
+    int research_share;
+    int skill_share;
 
     if (wizard_records[player].casting_spell != 0xd6) {
-        FUN_96F84(&a, &c, &b, player);
-        bonus = FUN_972A8(player, wizard_records[player].researching_spell);
-        if (b < 0)
-            b = 0;
-        if (a < 0)
-            a = 0;
-        if (c < 0)
-            c = 0;
-        b += (long)b * bonus / 100;
-        *first = a;
-        *second = b;
-        *rest = c;
+        Distribute_Power(&mana_share, &skill_share, &research_share, player);
+        bonus = Spell_Research_Bonus(player, wizard_records[player].researching_spell);
+        if (research_share < 0)
+            research_share = 0;
+        if (mana_share < 0)
+            mana_share = 0;
+        if (skill_share < 0)
+            skill_share = 0;
+        research_share += (long)research_share * bonus / 100;
+        *mana = mana_share;
+        *research = research_share;
+        *skill = skill_share;
     } else {
-        *first = 0;
-        *second = 0;
-        *rest = 0;
+        *mana = 0;
+        *research = 0;
+        *skill = 0;
     }
 }
-int far FUN_972A8(int player, int type)
+/* A wizard's research bonus, in percent, for a spell: Sage Master 25, Conjurer 25 for a
+   summoning, its realm's Mastery 15 and 10 per spell book of the realm over 7, Runemaster 25
+   for an Arcane spell. */
+int far Spell_Research_Bonus(int player, int spell)
 {
-    int kind;
+    int realm;
     int bonus;
 
     bonus = 0;
-    kind = spell_data[type].realm;
+    realm = spell_data[spell].realm;
     if (wizard_records[player].sage_master > 0)
         bonus += 25;
-    if (wizard_records[player].conjurer > 0 && spell_data[type].type == 0)
+    if (wizard_records[player].conjurer > 0 && spell_data[spell].type == 0)  /* summoning */
         bonus += 25;
-    switch (kind) {
-    case 2:
+    switch (realm) {
+    case 2:  /* Chaos */
         if (wizard_records[player].chaos_mastery > 0)
             bonus += 15;
         if (wizard_records[player].spell_books[2] > 7)
             bonus += (wizard_records[player].spell_books[2] - 7) * 10;
         break;
-    case 0:
+    case 0:  /* Nature */
         if (wizard_records[player].nature_mastery > 0)
             bonus += 15;
         if (wizard_records[player].spell_books[0] > 7)
             bonus += (wizard_records[player].spell_books[0] - 7) * 10;
         break;
-    case 1:
+    case 1:  /* Sorcery */
         if (wizard_records[player].sorcery_mastery > 0)
             bonus += 15;
         if (wizard_records[player].spell_books[1] > 7)
             bonus += (wizard_records[player].spell_books[1] - 7) * 10;
         break;
-    case 3:
+    case 3:  /* Life */
         if (wizard_records[player].spell_books[3] > 7)
             bonus += (wizard_records[player].spell_books[3] - 7) * 10;
         break;
-    case 4:
+    case 4:  /* Death */
         if (wizard_records[player].spell_books[4] > 7)
             bonus += (wizard_records[player].spell_books[4] - 7) * 10;
         break;
-    case 5:
+    case 5:  /* Arcane */
         if (wizard_records[player].runemaster > 0)
             bonus += 25;
         break;
@@ -544,28 +569,31 @@ int far FUN_972A8(int player, int type)
     }
     return bonus;
 }
-int far FUN_9744E(int player)
+/* A wizard's fame: its own, plus its Legendary heroes' (3 or 4.5 per level) and 10 for Just
+   Cause (global enchantment 18). */
+int far Wizard_Fame(int player)
 {
     int i;
-    int hero;
-    int total;
+    int unit;
+    int fame;
 
-    total = 0;
+    fame = 0;
     for (i = 0; i < 6; i++) {
         if (wizard_records[player].heroes[i].unit_idx > -1) {
-            hero = wizard_records[player].heroes[i].unit_idx;
-            if (hero_stats[player][unit_list[hero].unit_type].abilities & 8)
-                total += (unit_list[hero].level + 1) * 3;
-            if (hero_stats[player][unit_list[hero].unit_type].abilities & 0x10)
-                total += (unit_list[hero].level + 1) * 9 / 2;
+            unit = wizard_records[player].heroes[i].unit_idx;
+            if (hero_stats[player][unit_list[unit].unit_type].abilities & 8)  /* Legendary */
+                fame += (unit_list[unit].level + 1) * 3;
+            if (hero_stats[player][unit_list[unit].unit_type].abilities & 0x10)  /* super Legendary */
+                fame += (unit_list[unit].level + 1) * 9 / 2;
         }
     }
     if (wizard_records[player].enchantments[18] > 0)
-        total += 10;
-    total += wizard_records[player].fame;
-    return total;
+        fame += 10;
+    fame += wizard_records[player].fame;
+    return fame;
 }
-int far FUN_97575(int player)
+/* The first of a wizard's six hero slots with no unit, or -1 if all are taken. */
+int far First_Empty_Hero_Slot(int player)
 {
     int slot;
     int i;
@@ -579,19 +607,20 @@ int far FUN_97575(int player)
     }
     return slot;
 }
-int far FUN_975AB(int city)
+/* The gold maintenance per turn of a city's buildings, built (1) or replaced (0). */
+int far City_Building_Maintenance(int city)
 {
-    int i;
-    int total;
+    int building;
+    int maintenance;
 
-    total = 0;
-    for (i = 0; i < 36; i++) {
-        if (city_list[city].buildings[i] == 1 || city_list[city].buildings[i] == 0) {
-            if (building_data[i].maintenance < 0)
-                total += abs(building_data[i].maintenance);
+    maintenance = 0;
+    for (building = 0; building < 36; building++) {
+        if (city_list[city].buildings[building] == 1 || city_list[city].buildings[building] == 0) {
+            if (building_data[building].maintenance < 0)
+                maintenance += abs(building_data[building].maintenance);
         }
     }
-    return total;
+    return maintenance;
 }
 /* Unit's experience level from its experience (capping that at Elite's, or Demi-God's for a hero),
    raised to level 3 (Elite) by Heroism (which ends there) and by one each for Warlord and Crusade;
@@ -696,10 +725,10 @@ void far FUN_979A2(int idx)
     x = unit_list[idx].x;
     y = unit_list[idx].y;
     plane = unit_list[idx].plane;
-    FUN_96E87(unit_list[idx].x, unit_list[idx].y, unit_list[idx].plane, &count, list);
+    List_Square_Units(unit_list[idx].x, unit_list[idx].y, unit_list[idx].plane, &count, list);
     if (count > 9) {
         for (i = 0; i < count; i++) {
-            value = FUN_961F3(list[i]) + FUN_96718(list[i]);
+            value = Unit_Gold_Upkeep(list[i]) + Unit_Mana_Upkeep(list[i]);
             value += unit_list[list[i]].level;
             if (value <= min) {
                 min = value;

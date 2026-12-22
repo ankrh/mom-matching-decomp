@@ -456,7 +456,7 @@ void far FUN_42F20(void)
         if (input == next_turn_control || (time_stop_player > 0 && human_player + 1 != time_stop_player) ||
             (all_units_moved == 1 && asked == 0 && end_of_turn_wait == 0 && Any_Unit_Without_Standing_Order() == 1)) {
             FUN_071FF();
-            FUN_96496(human_player, &b38, &b36, &b3A);
+            Wizard_Net_Income(human_player, &b38, &b36, &b3A);
             redraw = 1;
             if (b36 < 0) {
                 if (input == next_turn_control || asked == 0) {

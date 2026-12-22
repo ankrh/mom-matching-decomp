@@ -557,8 +557,8 @@ void far FUN_538A9(int x, int y, int unit)
     register int i = unit;
     register int bonus;
     if (i > -1) {
-        base = FUN_961F3(i);
-        extra = FUN_96718(i);
+        base = Unit_Gold_Upkeep(i);
+        extra = Unit_Mana_Upkeep(i);
         bonus = 0;
         if (!(unit_types[unit_list[i].unit_type].abilities & 1) && unit_list[i].unit_type > 0x23)
             bonus = 1;

@@ -350,7 +350,7 @@ void far FUN_B1427(int spell, int *result)
         }
     }
     if (spell == 0x8E || spell == 0xD0 || spell == 0xD4) {
-        found = FUN_97575(0);
+        found = First_Empty_Hero_Slot(0);
         if (found == -1) {
             FUN_08C3F("message", 0, message_buffer, 13, 1, 150);
             value = FUN_CF300(message_buffer);

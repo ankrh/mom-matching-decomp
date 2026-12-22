@@ -20,7 +20,7 @@ void far FUN_957C0(void)
     if (time_stop_player == 0) {
         Count_Down_Peace_Turns();
         FUN_BCA91();
-        FUN_95E3B();
+        Compute_Wizards_Power();
         FUN_BCD27();
         FUN_BE657();
         Stop_Shortage_Flash();
