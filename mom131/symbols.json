@@ -1349,7 +1349,7 @@
   "FUN_85BF7": {"WIZARDS.EXE": "0x85BF7"},
   "FUN_86989": {"WIZARDS.EXE": "0x86989"},
   "FUN_86E69": {"WIZARDS.EXE": "0x86E69"},
-  "FUN_87036": {"WIZARDS.EXE": "0x87036"},
+  "Roll_Spell_Damage": {"WIZARDS.EXE": "0x87036"},
   "Apply_Battle_Unit_Damage": {"WIZARDS.EXE": "0x87389"},
   "Target_Hidden_From_Attacker": {"WIZARDS.EXE": "0x876C0"},
   "Deploy_Battle_Units": {"WIZARDS.EXE": "0x87823"},

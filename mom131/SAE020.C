@@ -115,7 +115,7 @@ void far FUN_AE126(int player)
 
 /*
  * For Roll_Die(3) + 2 hits, in at most 30 tries each, picks a random unit of another player that
- * is not hidden or flagged 0x20 and, on a coin flip, strikes it via FUN_87036(3, ...), FUN_AF5D2
+ * is not hidden or flagged 0x20 and, on a coin flip, strikes it via Roll_Spell_Damage(3, ...), FUN_AF5D2
  * at its tile and Apply_Battle_Unit_Damage, then waits Roll_Die(10) + 3 ticks.
  */
 void far FUN_AE3E9(int player)
@@ -143,7 +143,7 @@ void far FUN_AE3E9(int player)
         if (!(flags & 0x20)) {
             if (Roll_Die(2) == 1) {
                 Mark_Time();
-                FUN_87036(3, unit, out, 0);
+                Roll_Spell_Damage(3, unit, out, 0);
                 FUN_AF5D2(battle_units[unit].x, battle_units[unit].y, -1);
                 Apply_Battle_Unit_Damage(unit, out);
                 Wait_Ticks_After_Mark(Roll_Die(10) + 3);
@@ -899,7 +899,7 @@ void far FUN_AFA31(void)
 /*
  * Animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to collateral_damage inside
  * (5-8, 10-13), then hits each unit on (x, y) with Apply_Battle_Unit_Damage and, on a 1 in 3, each
- * unit next to it via FUN_87036(0x5B).
+ * unit next to it via Roll_Spell_Damage(0x5B).
  */
 void far FUN_AFBDC(int index, int x, int y)
 {
@@ -945,7 +945,7 @@ void far FUN_AFBDC(int index, int x, int y)
         dist_x = abs(battle_units[i].x - x);
         dist_y = abs(battle_units[i].y - y);
         if (dist_x <= 1 && dist_y <= 1 && dist_x + dist_y != 0 && Roll_Die(3) == 1) {
-            FUN_87036(0x5B, i, out, 0);
+            Roll_Spell_Damage(0x5B, i, out, 0);
             Apply_Battle_Unit_Damage(i, out);
         }
     }
@@ -1061,7 +1061,7 @@ int far FUN_AFE51(int unit, int animate)
 }
 /*
  * For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit,
- * Apply_Chaos_Channels, Apply_Warp_Creature, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then
+ * Apply_Chaos_Channels, Apply_Warp_Creature, or Roll_Spell_Damage 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then
  * Apply_Battle_Unit_Damage).
  */
 void far FUN_B02BC(int player, int *actions)
@@ -1093,15 +1093,15 @@ void far FUN_B02BC(int player, int *actions)
             }
             break;
         case 4:
-            FUN_87036(0x53, i, out, 15);
+            Roll_Spell_Damage(0x53, i, out, 15);
             Apply_Battle_Unit_Damage(i, out);
             break;
         case 5:
-            FUN_87036(0x65, i, out, 0);
+            Roll_Spell_Damage(0x65, i, out, 0);
             Apply_Battle_Unit_Damage(i, out);
             break;
         case 6:
-            FUN_87036(0x68, i, out, 0);
+            Roll_Spell_Damage(0x68, i, out, 0);
             Apply_Battle_Unit_Damage(i, out);
             break;
         case 7:

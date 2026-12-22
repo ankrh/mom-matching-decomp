@@ -40,7 +40,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
                     damage[1] = 0;
                 }
             } else {
-                FUN_87036(spell, i, damage, 0x19);
+                Roll_Spell_Damage(spell, i, damage, 0x19);
             }
             score = damage[0] + damage[1] + damage[2];
             if (score > 0) {
@@ -538,7 +538,7 @@ void far FUN_81DBE(register int spell, register int unit, int caster, int x, int
     switch (spell_data[spell].type) {
     case 4:
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
-        FUN_87036(spell, unit, damage, 0);
+        Roll_Spell_Damage(spell, unit, damage, 0);
 apply:
         Apply_Battle_Unit_Damage(unit, damage);
         Set_Draw_To_Back_Page();
@@ -555,21 +555,21 @@ apply:
             if (strength > 0) {
                 value += strength - spell_data[spell].cost;
             }
-            FUN_87036(spell, unit, damage, value);
+            Roll_Spell_Damage(spell, unit, damage, value);
         }
         if (spell == 0x32) {
             value = spell_data[spell].f_20.b;
             if (strength > 0) {
                 value += (strength - spell_data[spell].cost) / 2;
             }
-            FUN_87036(spell, unit, damage, value);
+            Roll_Spell_Damage(spell, unit, damage, value);
         }
         if (spell == 0x60) {
             value = spell_data[spell].f_20.b;
             if (strength > 0) {
                 value += (strength - spell_data[spell].cost) / 3;
             }
-            FUN_87036(spell, unit, damage, value);
+            Roll_Spell_Damage(spell, unit, damage, value);
         }
         goto apply;
     case 12:

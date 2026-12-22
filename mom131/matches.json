@@ -249,7 +249,7 @@
       "Pick_Dispel_Magic_Target", "FUN_81DBE", "Pick_Holy_Word_Target"],
     "S83180.C": ["FUN_83180", "Draw_Combat_Spell_Book_Screen", "FUN_831CB", "FUN_83F12", "FUN_846C8", "Spell_Resistance_Modifier",
       "Combat_Cost_Multiplier", "Pick_Earth_To_Mud_Target", "Pick_Disrupt_Target", "Pick_Cracks_Call_Target", "FUN_854F9", "Pick_Recall_Hero_Target"],
-    "S858B0.C": ["Set_Spell_Target_Cursor", "FUN_85B59", "FUN_85BF7", "FUN_86989", "FUN_86E69", "FUN_87036",
+    "S858B0.C": ["Set_Spell_Target_Cursor", "FUN_85B59", "FUN_85BF7", "FUN_86989", "FUN_86E69", "Roll_Spell_Damage",
       "Apply_Battle_Unit_Damage", "Target_Hidden_From_Attacker", "Deploy_Battle_Units", "FUN_87BAA", "City_Walls_Allow_Melee", "Apply_Mana_Leak", "Draw_Combat_Message",
       "Draw_Spell_Cast_Message", "Get_Free_Figure_Pictures_Idx", "Get_Combat_Winner"],
     "S886A0.C": ["AI_Set_Battle_Unit_Orders", "FUN_889E4", "Sort_Battle_Units_By_Moves", "Find_Battle_Unit_Destination", "FUN_8972C", "FUN_89AED",

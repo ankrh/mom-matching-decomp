@@ -519,7 +519,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
 }
 /*
  * For each unit not of the side given and with f_34 0, whose combined flags (unit_list f_18 | f_3A
- * | f_2C) lack 0x20 and 0x40000000, gets FUN_87036 0x6D args and FUN_87389s them.
+ * | f_2C) lack 0x20 and 0x40000000, gets Roll_Spell_Damage 0x6D args and FUN_87389s them.
  */
 void far FUN_AAA4A(int side)
 {
@@ -531,7 +531,7 @@ void far FUN_AAA4A(int side)
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner != side && battle_units[i].status == 0 && !(flags & 0x20) &&
             !(flags & 0x40000000L)) {
-            FUN_87036(0x6D, i, args, 0);
+            Roll_Spell_Damage(0x6D, i, args, 0);
             Apply_Battle_Unit_Damage(i, args);
         }
     }

@@ -64,7 +64,7 @@ void far FUN_A40CE(int unit, int e)
     FUN_7DAF0(owner, count, list);
 }
 /*
- * Applies FUN_87036's three damage values to unit's record in battle_units (the first ignored
+ * Applies Roll_Spell_Damage's three damage values to unit's record in battle_units (the first ignored
  * under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into
  * list[*count] and calls Remove_Unit, else stores its remaining total in unit_list f_11.
  */
@@ -82,7 +82,7 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
     holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 3));
     for (i = 0; i < num_players; i++) holy_bonus[i] = 0;
     Load_Battle_Unit(unit, battle_units);
-    FUN_87036(a, 0, dmg, e);
+    Roll_Spell_Damage(a, 0, dmg, e);
     flags = battle_units->combat_enchantments | unit_list[unit].enchantments | battle_units->item_enchantments;
     if ((flags & 0x40) || (battle_units->abilities & 0x2000)) dmg[0] = 0;
     total = 0;

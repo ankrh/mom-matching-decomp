@@ -289,7 +289,7 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
         return;
     if (!(battle_units[b].immunities & 0x20)) {
         if (battle_units[a].spell_abilities & 8)
-            FUN_87036(0x60, b, arr, 4);
+            Roll_Spell_Damage(0x60, b, arr, 4);
         if ((atype == 0x67 || atype == 0x68) && !(battle_units[b].immunities & 2)) {
             for (i = 0; i < battle_units[b].figures; i++) {
                 if (Roll_Resist(battle_units[b], -abs(battle_units[a].ability_strength), 0) > 0)
@@ -782,7 +782,7 @@ int far FUN_9B590(int a, int b, int f)
   if ((ai_wall_flags & 2) && f == 0 && battle_units[a].owner == combat_attacker && (battle_units[a].movement_flags & 8) == 0
       && (battle_units[a].movement_flags & 0x10) == 0 && (battle_units[a].movement_flags & 0x80) == 0
       && Battle_Unit_Within_City_Walls(b) == 1 && Battle_Unit_Within_City_Walls(a) == 0) {
-    FUN_87036(0x60, a, loc, 0);
+    Roll_Spell_Damage(0x60, a, loc, 0);
     if (loc[0] > 1)
       r = -20;
   }

@@ -315,7 +315,7 @@ void far FUN_9ED16(int wizard)
 }
 /*
  * If combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
- * Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60)
+ * Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls Roll_Spell_Damage(0x60)
  * and Apply_Battle_Unit_Damage.
  */
 void far FUN_9EDAA(int unit)
@@ -327,7 +327,7 @@ void far FUN_9EDAA(int unit)
         && !Battle_Unit_Within_City_Walls(unit)
         && battle_units[unit].facing_x >= 5 && battle_units[unit].facing_x <= 8
         && battle_units[unit].facing_y >= 10 && battle_units[unit].facing_y <= 13) {
-        FUN_87036(0x60, unit, buf, 0);
+        Roll_Spell_Damage(0x60, unit, buf, 0);
         Apply_Battle_Unit_Damage(unit, buf);
     }
 }

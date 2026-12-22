@@ -590,106 +590,108 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
         Undo_Space_To_Mark(world_data_space);
 }
 
-/*
- * Works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune,
- * otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and
- * resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the
- * total in out[0].
- */
-int far FUN_87036(int spell, int unit, int *out, int strength)
+/* Rolls a damage spell's hits on battle unit unit, as Fire Bolt, Fireball or Warp Lightning deal
+   them, into new_damage[0] (the other kinds 0); strength, when above 0, replaces the spell's own.
+   Magic Immunity, or Righteousness against Chaos or Death, leaves it 0 and returns 0. */
+int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)
 {
     int i;
-    int shield;
-    int flags;
-    int attr;
+    int front_damage;
+    int attack_flags;
+    int immunities;
     int defense;
-    int count;
-    int n;
-    int resist;
-    int hits;
-    int total;
-    long mask;
-    int dmg;
+    int attack_strength;
+    int num_hits;
+    int to_block;
+    int figures_killed;
+    int total_damage;
+    long enchantments;
+    int damage;
 
-    hits = 0;
-    dmg = 0;
-    mask = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
-    total = 0;
+    figures_killed = 0;
+    damage = 0;
+    enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
+    total_damage = 0;
     for (i = 0; i < 3; i++)
-        out[i] = 0;
-    if (((mask & 0x40000000L) && (spell_data[spell].realm == 2 || spell_data[spell].realm == 4))
-        || (battle_units[unit].immunities & 0x20))
+        new_damage[i] = 0;
+    if (((enchantments & 0x40000000L) && (spell_data[spell].realm == 2 || spell_data[spell].realm == 4))  /* Righteousness against Chaos or Death */
+        || (battle_units[unit].immunities & 0x20))  /* Magic Immunity */
         return 0;
-    shield = battle_units[unit].front_figure_damage;
-    flags = spell_data[spell].f_20.s.attack_flags;
-    resist = battle_units[unit].to_block;
-    if (flags & 0x4000)
-        resist--;
-    attr = spell_data[spell].f_20.s.immunity_flags;
-    count = strength > 0 ? strength : spell_data[spell].f_20.b;
-    defense = Battle_Unit_Defense(unit, 0x26, attr, flags, spell_data[spell].realm);
-    if (flags & 0x1000) {
-        n = battle_units[unit].figures;
-        flags = flags | 0x2000;
-    } else if (flags & 0x8000) {
-        n = count;
+    front_damage = battle_units[unit].front_figure_damage;
+    attack_flags = spell_data[spell].f_20.s.attack_flags;
+    to_block = battle_units[unit].to_block;
+    if (attack_flags & 0x4000)
+        to_block--;
+    immunities = spell_data[spell].f_20.s.immunity_flags;
+    attack_strength = strength > 0 ? strength : spell_data[spell].f_20.b;
+    defense = Battle_Unit_Defense(unit, 0x26, immunities, attack_flags, spell_data[spell].realm);
+    if (attack_flags & 0x1000) {  /* one hit on each figure, none carrying past it, as Fireball */
+        num_hits = battle_units[unit].figures;
+        attack_flags = attack_flags | 0x2000;
+    } else if (attack_flags & 0x8000) {  /* one hit per point of strength, each a point weaker, as Warp Lightning */
+        num_hits = attack_strength;
     } else {
-        n = 1;
+        num_hits = 1;
     }
-    if (battle_units[unit].combat_spells & 0x40)
-        flags = flags | 0x10;
-    for (i = 0; i < n; i++) {
-        if (flags & 0x10) {
-            dmg = count;
+    if (battle_units[unit].combat_spells & 0x40)  /* Black Sleep: every point hits, unblocked */
+        attack_flags = attack_flags | 0x10;
+    for (i = 0; i < num_hits; i++) {
+        if (attack_flags & 0x10) {
+            damage = attack_strength;
         } else {
-            dmg += Roll_Attack_Hits(count, 0);
-            dmg -= Roll_Defense_Blocks(defense, resist);
-            if (mask & 0x80000000L)
-                dmg -= 2;
-            if (dmg < 0)
-                dmg = 0;
+            damage += Roll_Attack_Hits(attack_strength, 0);
+            damage -= Roll_Defense_Blocks(defense, to_block);
+            if (enchantments & 0x80000000L)  /* Invulnerability */
+                damage -= 2;
+            if (damage < 0)
+                damage = 0;
         }
-        if (i == 0 && shield >= 0) {
-            dmg += shield;
-            shield = 0;
+        /* the first hit lands on the wounded front figure: its damage so far counts toward
+           killing it, and comes off the total at the end */
+        if (i == 0 && front_damage >= 0) {
+            damage += front_damage;
+            front_damage = 0;
         }
-        if (shield < 0) {
-            shield += dmg;
-            if (shield > 0) {
-                dmg = shield;
-                shield = 0;
+        if (front_damage < 0) {  /* never so: front figure damage is never below 0 */
+            front_damage += damage;
+            if (front_damage > 0) {
+                damage = front_damage;
+                front_damage = 0;
             } else {
-                dmg = 0;
+                damage = 0;
             }
         }
-        if (flags & 0x2000) {
-            if (battle_units[unit].hit_points < dmg) {
-                hits++;
-                dmg = 0;
+        if (attack_flags & 0x2000) {
+            if (battle_units[unit].hit_points < damage) {
+                figures_killed++;
+                damage = 0;
             }
         } else {
-            while (battle_units[unit].hit_points < dmg) {
-                hits++;
-                dmg -= battle_units[unit].hit_points;
-                if (!(flags & 0x10)) {
-                    dmg -= Roll_Defense_Blocks(defense, resist);
-                    if (mask & 0x80000000L)
-                        dmg -= 2;
+            /* what kills a figure carries on to the next, which blocks afresh */
+            while (battle_units[unit].hit_points < damage) {
+                figures_killed++;
+                damage -= battle_units[unit].hit_points;
+                if (!(attack_flags & 0x10)) {
+                    damage -= Roll_Defense_Blocks(defense, to_block);
+                    if (enchantments & 0x80000000L)  /* Invulnerability */
+                        damage -= 2;
                 }
             }
-            if (dmg < 0)
-                dmg = 0;
+            if (damage < 0)
+                damage = 0;
         }
-        total += dmg + battle_units[unit].hit_points * hits;
-        dmg = 0;
-        hits = 0;
-        if (flags & 0x8000)
-            count--;
+        total_damage += damage + battle_units[unit].hit_points * figures_killed;
+        damage = 0;
+        figures_killed = 0;
+        if (attack_flags & 0x8000)
+            attack_strength--;
     }
-    total = total - battle_units[unit].front_figure_damage;
-    if (total < 0)
-        total = 0;
-    *out = total;
+    total_damage = total_damage - battle_units[unit].front_figure_damage;
+    if (total_damage < 0)
+        total_damage = 0;
+    new_damage[0] = total_damage;
+    /* LATENT BUG: falls off the end with no return value, though it returns 0 above; no caller
+       reads it, but one that did would get whatever the last calculation left */
 }
 
 /* Deals damage to a battle unit in play: new_damage[3] by kind (0 normal, 1 raising undead, 2

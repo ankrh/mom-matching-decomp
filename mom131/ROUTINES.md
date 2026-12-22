@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1753 of 2221 routines are named, 2119 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1754 of 2221 routines are named, 2119 described.
 
 ## Files
 
@@ -105,7 +105,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7E920.C`](#s7e920c): 6 routines, 5 named
 - [`S80330.C`](#s80330c): 9 routines, 7 named
 - [`S83180.C`](#s83180c): 12 routines, 7 named
-- [`S858B0.C`](#s858b0c): 16 routines, 10 named
+- [`S858B0.C`](#s858b0c): 16 routines, 11 named
 - [`S886A0.C`](#s886a0c): 9 routines, 3 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 13 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
@@ -6506,7 +6506,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="fun_80330"></a>**`FUN_80330`**: Picks a target for a combat spell by its kind (spell_data f_15): the index of the best scoring battle_units record (or a spot in *x, *y for summons), 0x63 if no target is needed, else -1.  
   `int far FUN_80330(int spell, int arg, int *x, int *y)`  
   WIZARDS.EXE 0x80330  
-  Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_87036`](#fun_87036), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Disrupt_Target`](#pick_disrupt_target), [`Pick_Earth_To_Mud_Target`](#pick_earth_to_mud_target), [`Pick_Healing_Target`](#pick_healing_target), [`Pick_Holy_Word_Target`](#pick_holy_word_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target) and 5 more.  
+  Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Disrupt_Target`](#pick_disrupt_target), [`Pick_Earth_To_Mud_Target`](#pick_earth_to_mud_target), [`Pick_Healing_Target`](#pick_healing_target), [`Pick_Holy_Word_Target`](#pick_holy_word_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Pick_True_Light_Darkness_Target`](#pick_true_light_darkness_target) and 5 more.  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_89ED6`](#fun_89ed6), [`FUN_B9C1D`](#fun_b9c1d).
 - <a id="pick_true_light_darkness_target"></a>**`Pick_True_Light_Darkness_Target`**: The computer's target for True Light (spell 0x80) or Darkness: 0x63, cast with no unit target, if any live battle unit is a Life (race 19) or Death (race 20) creature, else -1.  
   `int far Pick_True_Light_Darkness_Target(int spell)`  
@@ -6538,7 +6538,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="fun_81dbe"></a>**`FUN_81DBE`**: Applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.  
   `void far FUN_81DBE(register int spell, register int unit, int caster, int x, int y,`  
   WIZARDS.EXE 0x81DBE  
-  Calls [`Add_Vortex`](#add_vortex), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Apply_Warp_Creature`](#apply_warp_creature), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_75BE4`](#fun_75be4), [`FUN_767A0`](#fun_767a0), [`FUN_87036`](#fun_87036) and 14 more.  
+  Calls [`Add_Vortex`](#add_vortex), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Apply_Warp_Creature`](#apply_warp_creature), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_75BE4`](#fun_75be4), [`FUN_767A0`](#fun_767a0), [`FUN_97B30`](#fun_97b30) and 14 more.  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_889E4`](#fun_889e4).
 - <a id="pick_holy_word_target"></a>**`Pick_Holy_Word_Target`**: The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without the 0x4000 enchantment.  
   `int far Pick_Holy_Word_Target(int owner)`  
@@ -6632,8 +6632,8 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
   WIZARDS.EXE 0x86E69  
   Calls [`Clear_Figures_Hit`](#clear_figures_hit), [`FUN_767A0`](#fun_767a0), [`FUN_9ECB2`](#fun_9ecb2), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page), [`Start_Battle_Unit_Hit_Animation`](#start_battle_unit_hit_animation), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_9AD04`](#fun_9ad04).
-- <a id="fun_87036"></a>**`FUN_87036`**: Works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].  
-  `int far FUN_87036(int spell, int unit, int *out, int strength)`  
+- <a id="roll_spell_damage"></a>**`Roll_Spell_Damage`**: Rolls a damage spell's hits on battle unit unit, as Fire Bolt, Fireball or Warp Lightning deal them, into new_damage[0] (the other kinds 0); strength, when above 0, replaces the spell's own.  
+  `int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)`  
   WIZARDS.EXE 0x87036  
   Calls [`Battle_Unit_Defense`](#battle_unit_defense), [`Roll_Attack_Hits`](#roll_attack_hits), [`Roll_Defense_Blocks`](#roll_defense_blocks).  
   Called by [`FUN_80330`](#fun_80330), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590), [`FUN_9EDAA`](#fun_9edaa), [`FUN_A41C0`](#fun_a41c0), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc), [`FUN_B02BC`](#fun_b02bc).
@@ -7196,12 +7196,12 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Roll_Attack_Hits(int strength, int to_hit)`  
   WIZARDS.EXE 0x98F60  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_87036`](#fun_87036), [`FUN_999C9`](#fun_999c9).
+  Called by [`FUN_999C9`](#fun_999c9), [`Roll_Spell_Damage`](#roll_spell_damage).
 - <a id="roll_defense_blocks"></a>**`Roll_Defense_Blocks`**: Rolls one d10 per point of defense and returns the hits blocked: a roll of 8 or more, less the To Block bonus to_block (each point +10%).  
   `int far Roll_Defense_Blocks(int defense, int to_block)`  
   WIZARDS.EXE 0x98F9D  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_87036`](#fun_87036), [`FUN_999C9`](#fun_999c9).
+  Called by [`FUN_999C9`](#fun_999c9), [`Roll_Spell_Damage`](#roll_spell_damage).
 - <a id="roll_resist"></a>**`Roll_Resist`**: Battle unit battle_unit's Resist roll against an effect of realm realm (-1 none), its resistance changed by modifier: a d10 above the resistance fails, and the return is by how much, else 0.  
   `int far Roll_Resist(struct Battle_Unit battle_unit, int modifier, int realm)`  
   WIZARDS.EXE 0x98FCB  
@@ -7223,12 +7223,12 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_999c9"></a>**`FUN_999C9`**: Resolves n attacks of battle unit a on unit b (mode 0 melee, > 0 ranged), rolling hits against defense plus the attack's special effects, and adds the damage to out[0..2].  
   `int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)`  
   WIZARDS.EXE 0x999C9  
-  Calls [`Attack_Immunity_Flags`](#attack_immunity_flags), [`Attack_Realm`](#attack_realm), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`FUN_87036`](#fun_87036), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Attack_Hits`](#roll_attack_hits), [`Roll_Defense_Blocks`](#roll_defense_blocks), [`Roll_Die`](#roll_die), [`Roll_Resist`](#roll_resist) and 1 more.  
+  Calls [`Attack_Immunity_Flags`](#attack_immunity_flags), [`Attack_Realm`](#attack_realm), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Attack_Hits`](#roll_attack_hits), [`Roll_Defense_Blocks`](#roll_defense_blocks), [`Roll_Die`](#roll_die), [`Roll_Resist`](#roll_resist), [`Roll_Spell_Damage`](#roll_spell_damage) and 1 more.  
   Called by [`FUN_99292`](#fun_99292).
 - <a id="battle_unit_defense"></a>**`Battle_Unit_Defense`**: Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee), subject to Attack_Immunity_Flags's immunities, with attack flags attack_flags and of realm realm: 0 against an illusion, at least 10 with Weapon Immunity, 50 when immune.  
   `int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attack_flags, int realm)`  
   WIZARDS.EXE 0x9A587  
-  Called by [`FUN_87036`](#fun_87036), [`FUN_89ED6`](#fun_89ed6), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590).
+  Called by [`FUN_89ED6`](#fun_89ed6), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590), [`Roll_Spell_Damage`](#roll_spell_damage).
 - <a id="attack_realm"></a>**`Attack_Realm`**: The realm (0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death, 5 Arcane, -1 none) of an attack of ranged attack type attack_type by battle unit unit; a melee attack (0) has its race's realm.  
   `int far Attack_Realm(int attack_type, int unit)`  
   WIZARDS.EXE 0x9A79E  
@@ -7249,7 +7249,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_9b590"></a>**`FUN_9B590`**: Scores unit b as a melee (f 0) or ranged (f 1) target for unit a.  
   `int far FUN_9B590(int a, int b, int f)`  
   WIZARDS.EXE 0x9B590  
-  Calls [`Attack_Immunity_Flags`](#attack_immunity_flags), [`Attack_Realm`](#attack_realm), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`FUN_87036`](#fun_87036), [`Square_Has_Standing_City_Wall`](#square_has_standing_city_wall).  
+  Calls [`Attack_Immunity_Flags`](#attack_immunity_flags), [`Attack_Realm`](#attack_realm), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Roll_Spell_Damage`](#roll_spell_damage), [`Square_Has_Standing_City_Wall`](#square_has_standing_city_wall).  
   Called by [`FUN_89ED6`](#fun_89ed6).
 - <a id="battle_unit_has_ranged_attack"></a>**`Battle_Unit_Has_Ranged_Attack`**: 1 when battle unit unit has a missile or magical ranged attack (type 1 to 99; Thrown, breath and gaze are 100 and up), else 0.  
   `int far Battle_Unit_Has_Ranged_Attack(int unit)`  
@@ -7344,10 +7344,10 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   WIZARDS.EXE 0x9ED16  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AAE11`](#fun_aae11), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFE51`](#fun_afe51).
-- <a id="fun_9edaa"></a>**`FUN_9EDAA`**: If combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear, Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and Apply_Battle_Unit_Damage.  
+- <a id="fun_9edaa"></a>**`FUN_9EDAA`**: If combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear, Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls Roll_Spell_Damage(0x60) and Apply_Battle_Unit_Damage.  
   `void far FUN_9EDAA(int unit)`  
   WIZARDS.EXE 0x9EDAA  
-  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`FUN_87036`](#fun_87036).  
+  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Roll_Spell_Damage`](#roll_spell_damage).  
   Called by [`FUN_6CC78`](#fun_6cc78), [`FUN_99292`](#fun_99292).
 - <a id="start_battle_unit_hit_animation"></a>**`Start_Battle_Unit_Hit_Animation`**: Starts a battle unit's hit animation for the damage it takes: its figures hit are the damage in Hit Points per figure rounded up (at most its figures), its hit severity half the damage per figure (1-5 if hit).  
   `void far Start_Battle_Unit_Hit_Animation(int unit, int damage)`  
@@ -7567,10 +7567,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA40CE  
   Calls [`FUN_7DAF0`](#fun_7daf0), [`FUN_A41C0`](#fun_a41c0).  
   Called by [`FUN_A48A2`](#fun_a48a2), [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a41c0"></a>**`FUN_A41C0`**: Applies FUN_87036's three damage values to unit's record in battle_units (the first ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into list[*count] and calls Remove_Unit, else stores its remaining total in unit_list f_11.  
+- <a id="fun_a41c0"></a>**`FUN_A41C0`**: Applies Roll_Spell_Damage's three damage values to unit's record in battle_units (the first ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into list[*count] and calls Remove_Unit, else stores its remaining total in unit_list f_11.  
   `void far FUN_A41C0(int unit, int a, int *count, int *list, int e)`  
   WIZARDS.EXE 0xA41C0  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_87036`](#fun_87036), [`Load_Battle_Unit`](#load_battle_unit), [`Remove_Unit`](#remove_unit), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Load_Battle_Unit`](#load_battle_unit), [`Remove_Unit`](#remove_unit), [`Roll_Spell_Damage`](#roll_spell_damage), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_A40CE`](#fun_a40ce), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd).
 - <a id="fun_a44a0"></a>**`FUN_A44A0`**: For each unit of unit_list at (x, y, plane), adds f_10 to f_11 per Roll_Resist hit on its figures (flag -1 when e is 0xBB); if its f_34 > 0, moves its slot's f_10 items into a list and calls Remove_Unit; then calls FUN_7DAF0 on the list.  
   `void far FUN_A44A0(int x, int y, int plane, int e)`  
@@ -7750,10 +7750,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAA6DD  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_767A0`](#fun_767a0), [`FUN_9ED16`](#fun_9ed16), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AAB2B`](#fun_aab2b), [`FUN_AACBE`](#fun_aacbe), [`FUN_AFE51`](#fun_afe51), [`FUN_B1A03`](#fun_b1a03), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Heal_Battle_Unit`](#heal_battle_unit) and 9 more.  
   Called by [`FUN_AAE11`](#fun_aae11).
-- <a id="fun_aaa4a"></a>**`FUN_AAA4A`**: For each unit not of the side given and with f_34 0, whose combined flags (unit_list f_18 | f_3A | f_2C) lack 0x20 and 0x40000000, gets FUN_87036 0x6D args and FUN_87389s them.  
+- <a id="fun_aaa4a"></a>**`FUN_AAA4A`**: For each unit not of the side given and with f_34 0, whose combined flags (unit_list f_18 | f_3A | f_2C) lack 0x20 and 0x40000000, gets Roll_Spell_Damage 0x6D args and FUN_87389s them.  
   `void far FUN_AAA4A(int side)`  
   WIZARDS.EXE 0xAAA4A  
-  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`FUN_87036`](#fun_87036).  
+  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Roll_Spell_Damage`](#roll_spell_damage).  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
 - <a id="fun_aab2b"></a>**`FUN_AAB2B`**: For each unit not of the side given, with f_34 0, flags lacking 0x20 and 0x4000 and f_0B >= 15, makes f_0D rolls of Roll_Resist at -2 (-7 if unit_list f_17 has 0x20), each success FUN_87389ing f_10 to it.  
   `void far FUN_AAB2B(int side)`  
@@ -7886,10 +7886,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAE126  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_767A0`](#fun_767a0), [`FUN_B1A03`](#fun_b1a03), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Space`](#mark_space), [`Roll_Resist`](#roll_resist), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`Show_Back_Page`](#show_back_page), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6C5C7`](#fun_6c5c7).
-- <a id="fun_ae3e9"></a>**`FUN_AE3E9`**: For Roll_Die(3) + 2 hits, in at most 30 tries each, picks a random unit of another player that is not hidden or flagged 0x20 and, on a coin flip, strikes it via FUN_87036(3, ...), FUN_AF5D2 at its tile and Apply_Battle_Unit_Damage, then waits Roll_Die(10) + 3 ticks.  
+- <a id="fun_ae3e9"></a>**`FUN_AE3E9`**: For Roll_Die(3) + 2 hits, in at most 30 tries each, picks a random unit of another player that is not hidden or flagged 0x20 and, on a coin flip, strikes it via Roll_Spell_Damage(3, ...), FUN_AF5D2 at its tile and Apply_Battle_Unit_Damage, then waits Roll_Die(10) + 3 ticks.  
   `void far FUN_AE3E9(int player)`  
   WIZARDS.EXE 0xAE3E9  
-  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`FUN_87036`](#fun_87036), [`FUN_9ED16`](#fun_9ed16), [`FUN_AF5D2`](#fun_af5d2), [`FUN_B1A03`](#fun_b1a03), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
+  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`FUN_9ED16`](#fun_9ed16), [`FUN_AF5D2`](#fun_af5d2), [`FUN_B1A03`](#fun_b1a03), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die), [`Roll_Spell_Damage`](#roll_spell_damage), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_6C5C7`](#fun_6c5c7).
 - <a id="fun_ae597"></a>**`FUN_AE597`**: Clears out[0..2], calls Roll_Resist(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4) and stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for player >= 20 or passing it to Heal_Battle_Unit(player, result, 1) otherwise.  
   `void far FUN_AE597(int unit, int *out, int player, int value)`  
@@ -7965,20 +7965,20 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAFA31  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_AF8BF`](#fun_af8bf), [`FUN_AFBDC`](#fun_afbdc), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Roll_Die`](#roll_die), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6C5C7`](#fun_6c5c7).
-- <a id="fun_afbdc"></a>**`FUN_AFBDC`**: Animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to collateral_damage inside (5-8, 10-13), then hits each unit on (x, y) with Apply_Battle_Unit_Damage and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).  
+- <a id="fun_afbdc"></a>**`FUN_AFBDC`**: Animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to collateral_damage inside (5-8, 10-13), then hits each unit on (x, y) with Apply_Battle_Unit_Damage and, on a 1 in 3, each unit next to it via Roll_Spell_Damage(0x5B).  
   `void far FUN_AFBDC(int index, int x, int y)`  
   WIZARDS.EXE 0xAFBDC  
-  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`FUN_767A0`](#fun_767a0), [`FUN_87036`](#fun_87036), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Roll_Die`](#roll_die), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
+  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`FUN_767A0`](#fun_767a0), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Roll_Die`](#roll_die), [`Roll_Spell_Damage`](#roll_spell_damage), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
   Called by [`FUN_AF8BF`](#fun_af8bf), [`FUN_AFA31`](#fun_afa31).
 - <a id="fun_afe51"></a>**`FUN_AFE51`**: Picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0, plays its picture over each unit with random delays, applying them via FUN_B02BC halfway through.  
   `int far FUN_AFE51(int unit, int animate)`  
   WIZARDS.EXE 0xAFE51  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_767A0`](#fun_767a0), [`FUN_9ED16`](#fun_9ed16), [`FUN_B02BC`](#fun_b02bc), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Time`](#mark_time) and 10 more.  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
-- <a id="fun_b02bc"></a>**`FUN_B02BC`**: For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit, Apply_Chaos_Channels, Apply_Warp_Creature, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).  
+- <a id="fun_b02bc"></a>**`FUN_B02BC`**: For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit, Apply_Chaos_Channels, Apply_Warp_Creature, or Roll_Spell_Damage 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).  
   `void far FUN_B02BC(int player, int *actions)`  
   WIZARDS.EXE 0xB02BC  
-  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Warp_Creature`](#apply_warp_creature), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_87036`](#fun_87036), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Resist`](#roll_resist), [`Unit_Not_Fantastic_Or_Undead`](#unit_not_fantastic_or_undead).  
+  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Warp_Creature`](#apply_warp_creature), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Resist`](#roll_resist), [`Roll_Spell_Damage`](#roll_spell_damage), [`Unit_Not_Fantastic_Or_Undead`](#unit_not_fantastic_or_undead).  
   Called by [`FUN_AFE51`](#fun_afe51).
 
 ## SB06C0.C
