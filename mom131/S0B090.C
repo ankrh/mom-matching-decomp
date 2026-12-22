@@ -33,7 +33,7 @@ int clip_right = 0x13F;
 int clip_bottom = 199;
 void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)
 {
-    FUN_0797C();
+    Startup_Hook();
     FUN_0975B();
     FUN_0B988();
     if (p1 == -1) {
@@ -51,7 +51,7 @@ void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int
 
 void far FUN_0B12E(int p1, int p2, int p3, char *p4)
 {
-    FUN_0797C();
+    Startup_Hook();
     FUN_0975B();
     if (p1 == -1) {
         FUN_0B188("FONTS.LBX");

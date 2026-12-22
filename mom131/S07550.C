@@ -1,5 +1,5 @@
 /* FUN_07552: builds a "Data Free / Memory Free / Worst Free / EMM" memory report (coreleft,
-   FUN_0795E, worst_free_kb, reserved_emm_left) and exits with it through FUN_07689.
+   Dos_Free_KB, worst_free_kb, reserved_emm_left) and exits with it through FUN_07689.
    FUN_07689: calls cleanup routines, switches to text mode, prints a message and exits.
    FUN_076B5: converts an integer to decimal, cleans up, and exits with the resulting text.
    FUN_076FA: cleans up, attempts to run a game program, and reports a missing file on failure.
@@ -16,7 +16,7 @@ int worst_free_kb = 64000; /* lowest DOS largest free block seen, in KB */
 /*
  * FUN_07552: game logic. The memory report, the game's debug exit: builds "Data Free: n bytes
  * Memory Free: nk Worst Free: nk EMM: n blocks" from the near heap's free bytes (coreleft), DOS's
- * largest free block now (FUN_0795E) and at its lowest (worst_free_kb, kept by FUN_07795), and reserved_emm_left,
+ * largest free block now (Dos_Free_KB) and at its lowest (worst_free_kb, kept by FUN_07795), and reserved_emm_left,
  * and leaves the game with it through FUN_07689. Does not return.
  */
 void far FUN_07552(void)
@@ -27,7 +27,7 @@ void far FUN_07552(void)
     char msg[120];
     char num[20];
 
-    dos_free = FUN_0795E();
+    dos_free = Dos_Free_KB();
     worst = worst_free_kb;
     free = coreleft();
     strcpy(msg, "Data");
@@ -51,9 +51,9 @@ void far FUN_07552(void)
 
 /*
  * FUN_07689: game logic. Leaves the game with a message (p1, near pointer, with five bytes of
- * room after its NUL for FUN_07908): stops the sound (FUN_24AEF, FUN_24B6C), shuts the mouse
+ * room after its NUL for Exit_With_Message): stops the sound (FUN_24AEF, FUN_24B6C), shuts the mouse
  * driver down (FUN_1839A), releases the EMS handles (FUN_0A92A), puts the screen back in text
- * mode (FUN_07985, FUN_07902), prints the message and ends the program (FUN_07908). Does not
+ * mode (Shutdown_Hook, Set_Text_Mode), prints the message and ends the program (Exit_With_Message). Does not
  * return.
  */
 void far FUN_07689(char * p1)
@@ -62,9 +62,9 @@ void far FUN_07689(char * p1)
     FUN_1839A();
     FUN_24B6C();
     FUN_0A92A();
-    FUN_07985();
-    FUN_07902();
-    FUN_07908(p1);
+    Shutdown_Hook();
+    Set_Text_Mode();
+    Exit_With_Message(p1);
 }
 
 /*
@@ -80,9 +80,9 @@ void far FUN_076B5(int value)
     FUN_1839A();
     FUN_24B6C();
     FUN_0A92A();
-    FUN_07985();
-    FUN_07902();
-    FUN_07908(num);
+    Shutdown_Hook();
+    Set_Text_Mode();
+    Exit_With_Message(num);
 }
 
 /*
@@ -132,11 +132,11 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
 
 /*
  * FUN_07795: game logic. Keeps the low-water mark of DOS's largest free block: worst_free_kb, in KB, is
- * lowered to FUN_0795E's value when that is smaller.
+ * lowered to Dos_Free_KB's value when that is smaller.
  */
 void far FUN_07795(void)
 {
-    unsigned free = FUN_0795E();
+    unsigned free = Dos_Free_KB();
 
     if (free < (unsigned)worst_free_kb)
         worst_free_kb = free;
@@ -145,7 +145,7 @@ void far FUN_07795(void)
 /*
  * FUN_077AD: game logic. Leaves the game, as FUN_07689 does, with a text screen read from file
  * name: shows the file's 82-byte records on the 80x25 text screen through FUN_078A9, then moves
- * the DOS cursor below them with 20 line breaks (FUN_07908, which also writes its CR LF CR LF '$'
+ * the DOS cursor below them with 20 line breaks (Exit_With_Message, which also writes its CR LF CR LF '$'
  * past the end of that string literal) and ends the program. Each record is a word, the column,
  * and 80 bytes of text: a first byte below 16 sets the foreground colour to it and the background
  * colour to the second byte; 16 goes back to the top row; 17 is a blank row; any other is text
@@ -162,8 +162,8 @@ void far FUN_077AD(char *name)
     FUN_1839A();
     FUN_24B6C();
     FUN_0A92A();
-    FUN_07985();
-    FUN_07902();
+    Shutdown_Hook();
+    Set_Text_Mode();
     length = FUN_07396(name);
     count = length / 82L;
     file = fopen(name, "rb");
@@ -190,7 +190,7 @@ void far FUN_077AD(char *name)
         line++;
     }
     fclose(file);
-    FUN_07908("\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012");
+    Exit_With_Message("\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012");
 }
 
 /*
