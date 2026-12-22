@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1375 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1378 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -109,7 +109,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S886A0.C`](#s886a0c): 9 routines, 2 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 8 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
-- [`S90C20.C`](#s90c20c): 13 routines, 6 named
+- [`S90C20.C`](#s90c20c): 13 routines, 9 named
 - [`S932C0.C`](#s932c0c): 12 routines, 4 named
 - [`S957C0.C`](#s957c0c): 3 routines, 0 named
 - [`S95BA0.C`](#s95ba0c): 26 routines, 24 named
@@ -543,7 +543,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="far_string_copy"></a>**`Far_String_Copy`**: Copies a NUL-terminated string, the NUL included, between two far pointers: mostly a city, building, spell, item or hero name between a far table and a buffer in DS.  
   `void far Far_String_Copy(char far *dst, char far *src)`  
   WIZARDS.EXE 0x8211, MAGIC.EXE 0x76ED, ITEMMAKE.EXE 0xD683  
-  Called by [`Append_Incentive_Text`](#append_incentive_text), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_Str_Centered_To_Bitmap`](#draw_far_str_centered_to_bitmap), [`Draw_Far_Str_Justified_To_Bitmap`](#draw_far_str_justified_to_bitmap), [`Draw_Far_String`](#draw_far_string), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Far_String_Right_Clipped`](#draw_far_string_right_clipped) and 67 more.
+  Called by [`Append_Incentive_Text`](#append_incentive_text), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_Str_Centered_To_Bitmap`](#draw_far_str_centered_to_bitmap), [`Draw_Far_Str_Justified_To_Bitmap`](#draw_far_str_justified_to_bitmap), [`Draw_Far_String`](#draw_far_string), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Far_String_Right`](#draw_far_string_right) and 67 more.
 
 ## S08240.C
 
@@ -1113,7 +1113,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel) and 50 more.
+  Called by [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label) and 50 more.
 - <a id="draw_number_right"></a>**`Draw_Number_Right`**: The right-aligned Draw_Number: draws value in decimal ending at x; returns the end x.  
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
@@ -1278,7 +1278,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Draw_String_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD8F9, MAGIC.EXE 0xCDD5, ITEMMAKE.EXE 0x12C23  
   Calls [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap).  
-  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00), [`FUN_B6276`](#fun_b6276).
+  Called by [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`FUN_93B00`](#fun_93b00), [`FUN_B6276`](#fun_b6276).
 - <a id="draw_styled_string_to_bitmap"></a>**`Draw_Styled_String_To_Bitmap`**: Draw_Styled_String into the bitmap at segment bitmap_seg: draws the style's copies of text in text_shadow_color and then the text at (x, y), justified to width unless 0, with Draw_Unstyled_String_To_Bitmap.  
   `void far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD915, MAGIC.EXE 0xCDF1, ITEMMAKE.EXE 0x12C3F  
@@ -1293,7 +1293,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Right_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDCCC, MAGIC.EXE 0xD1A8, ITEMMAKE.EXE 0x12FF6  
   Calls [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Far_String_Right_To_Bitmap`](#draw_far_string_right_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00).
+  Called by [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Far_String_Right_To_Bitmap`](#draw_far_string_right_to_bitmap), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`FUN_93B00`](#fun_93b00).
 - <a id="draw_string_centered_to_bitmap"></a>**`Draw_String_Centered_To_Bitmap`**: Draw_String_Centered into a bitmap: draws text into the bitmap at segment bitmap_seg centred on x (Draw_String_To_Bitmap).  
   `int far Draw_String_Centered_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD03, MAGIC.EXE 0xD1DF, ITEMMAKE.EXE 0x1302D  
@@ -1359,7 +1359,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="get_string_width"></a>**`Get_String_Width`**: Returns in AX the width in pixels of text in the current font: the widths of its characters 20h-7Dh plus the font's gap between each two.  
   `int far Get_String_Width(char *text)`  
   WIZARDS.EXE 0xE26A, MAGIC.EXE 0xD746, ITEMMAKE.EXE 0x13594  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Center_List_Box`](#center_list_box), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap) and 12 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Center_List_Box`](#center_list_box), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message) and 12 more.
 - <a id="draw_clipped_glyph"></a>**`Draw_Clipped_Glyph`**: Draws part of a glyph of the current font on the page that draw_page_seg points at, for a character that the clip window cuts: of glyph [bp+0Ah] (the character less 20h), columns [bp+0Ch] to [bp+0Ch] + [bp+0Eh] - 1 and rows [bp+10h] to [bp+12h] - 1, with the first of them at (x [bp+6], y [bp+8]).  
   `void far Draw_Clipped_Glyph(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)`  
   WIZARDS.EXE 0xE2BF, MAGIC.EXE 0xD79B, ITEMMAKE.EXE 0x135E9  
@@ -2004,7 +2004,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Controls`](#draw_controls) and 134 more.
+  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conquest_Effect`](#draw_conquest_effect) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
@@ -2014,7 +2014,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
   Calls [`Decode_EMM_Frame_To_Bitmap`](#decode_emm_frame_to_bitmap), [`Decode_Frame_To_Bitmap`](#decode_frame_to_bitmap), [`Far_Copy`](#far_copy), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette), [`Prepare_Frame_Bitmap`](#prepare_frame_bitmap).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_76D57`](#fun_76d57), [`FUN_7A50E`](#fun_7a50e) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3C6F1`](#fun_3c6f1) and 23 more.
 - <a id="set_picture_frame"></a>**`Set_Picture_Frame`**: sets the frame picture draws next (bit 15 of frame ignored); a frame past the last wraps round into the loop from the loop frame to the last.  
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
@@ -2068,7 +2068,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Bitmap(int x, int y, register unsigned bitmap)`  
   WIZARDS.EXE 0x152D2, MAGIC.EXE 0x13814, ITEMMAKE.EXE 0x19DFA  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9), [`FUN_57E31`](#fun_57e31) and 22 more.
+  Called by [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9) and 22 more.
 - <a id="draw_bitmap_clipped"></a>**`Draw_Bitmap_Clipped`**: draws bitmap with its top left at screen column x, row y of the page at draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom (Draw_Bitmap_Part).  
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
@@ -2078,7 +2078,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)`  
   WIZARDS.EXE 0x15438, MAGIC.EXE 0x1397A, ITEMMAKE.EXE 0x19F60  
   Calls [`Copy_Bitmap_Part`](#copy_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`FUN_7A50E`](#fun_7a50e), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_92548`](#fun_92548).
+  Called by [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`FUN_7A50E`](#fun_7a50e), [`FUN_92548`](#fun_92548).
 - <a id="mask_bitmap"></a>**`Mask_Bitmap`**: masks bitmap dst by bitmap mask placed at column x, row y of dst, clipped as Draw_Bitmap_To_Bitmap clips: clears (to 0) each pixel of dst under a transparent pixel of mask (Mask_Bitmap_Columns).  
   `int far Mask_Bitmap(int x, int y, unsigned dst, unsigned mask)`  
   WIZARDS.EXE 0x155A0, MAGIC.EXE 0x13AE2, ITEMMAKE.EXE 0x1A0C8  
@@ -2097,7 +2097,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Clear_Bitmap_Rectangle(int left, int top, int right, int bottom, unsigned bitmap)`  
   WIZARDS.EXE 0x15896, MAGIC.EXE 0x13DD8, ITEMMAKE.EXE 0x1A3BE  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Zero_Bytes`](#far_zero_bytes).  
-  Called by [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6).
+  Called by [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page).
 - <a id="recolor_bitmap_by_brightness"></a>**`Recolor_Bitmap_By_Brightness`**: recolours bitmap by brightness into all num_steps colours of the table colors, darkest to brightest (Recolor_Bitmap_Brightness_Steps with every step).  
   `void far Recolor_Bitmap_By_Brightness(unsigned bitmap, unsigned char *colors, register int num_steps)`  
   WIZARDS.EXE 0x1597C, MAGIC.EXE 0x13EBE, ITEMMAKE.EXE 0x1A4A4  
@@ -6547,7 +6547,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 
 ## S83180.C
 
-FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2. FUN_831AD(): runs Restore_Back_Page_From_Page_2, then calls FUN_923B5(16, 10, combat_caster). FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell. FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
+FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2. FUN_831AD(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster). FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell. FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
 
 - <a id="fun_83180"></a>**`FUN_83180`**: (no description yet)  
   `void far FUN_83180(void)`  
@@ -6557,7 +6557,7 @@ FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Pic
 - <a id="fun_831ad"></a>**`FUN_831AD`**: (no description yet)  
   `void far FUN_831AD(void)`  
   WIZARDS.EXE 0x831AD  
-  Calls [`FUN_923B5`](#fun_923b5), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2).  
+  Calls [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2).  
   Called by [`FUN_83F12`](#fun_83f12), [`FUN_92548`](#fun_92548).
 - <a id="fun_831cb"></a>**`FUN_831CB`**: (no description yet)  
   `int far FUN_831CB(int unit)`  
@@ -6581,7 +6581,7 @@ FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Pic
 - <a id="combat_cost_multiplier"></a>**`Combat_Cost_Multiplier`**: Returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress: 5 there, 10 to 30 farther (30 on the other plane; Channeler counts as near), 1 for the neutral player 5.  
   `int far Combat_Cost_Multiplier(int player)`  
   WIZARDS.EXE 0x84EAD  
-  Called by [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_831CB`](#fun_831cb), [`FUN_9122D`](#fun_9122d), [`FUN_91CB6`](#fun_91cb6), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9B60`](#fun_b9b60).
+  Called by [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_831CB`](#fun_831cb), [`FUN_9122D`](#fun_9122d), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9B60`](#fun_b9b60).
 - <a id="pick_earth_to_mud_target"></a>**`Pick_Earth_To_Mud_Target`**: Picks the combat square for player's Earth to Mud: the one with the most enemy and fewest own units (of those without movement flags 8, 0x10, 0x80 or ability 0x800) within 2 squares, nearer counting more.  
   `int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x84F81  
@@ -6896,30 +6896,30 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   WIZARDS.EXE 0x9122D  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Spell_Book_Pages`](#build_spell_book_pages), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Count_Spell_Book_Groups`](#count_spell_book_groups), [`List_Realm_Combat_Spells`](#list_realm_combat_spells), [`List_Wizard_Spells`](#list_wizard_spells), [`Mark_Space`](#mark_space), [`Near_Allocate_Mark`](#near_allocate_mark), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_831CB`](#fun_831cb).
-- <a id="fun_917e0"></a>**`FUN_917E0`**: Draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/casting_limit segments, the unit's name and its value; blanks the unused rows.  
-  `void far FUN_917E0(struct Spell_Book_Page rec, int color)`  
+- <a id="draw_overland_spell_book_page"></a>**`Draw_Overland_Spell_Book_Page`**: Draws a page of the overland spell book into bitmap: for each of its spells the name, the casting cost in MP (left to pay for the spell being cast) and a bar of the turns it takes, "Instant" (or "Special") if castable now.  
+  `void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)`  
   WIZARDS.EXE 0x917E0  
   Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Bitmap_Rectangle`](#clear_bitmap_rectangle), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy), [`Get_String_Width`](#get_string_width), [`Set_Font_Colors`](#set_font_colors).  
   Called by [`FUN_921A7`](#fun_921a7), [`FUN_92548`](#fun_92548).
-- <a id="fun_91cb6"></a>**`FUN_91CB6`**: Like FUN_917E0 for column p: a bar of f_1A (p < 19) or Calculate_Spell_Cost value against casting_limit (p <= 19) or a Combat_Cost_Multiplier/wizard_records[0].f_25C limit (p > 19), none for some unit kinds.  
-  `void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)`  
+- <a id="draw_combat_spell_book_page"></a>**`Draw_Combat_Spell_Book_Page`**: Draws a page of the combat spell book of caster (a battle unit below 20, else player caster - 20) into bitmap: for each spell its name, its cost in MP ("Item" for an item's charges) and a bar of how often it may be cast now, none (and a greyed name) where it cannot.  
+  `void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, int caster)`  
   WIZARDS.EXE 0x91CB6  
   Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Bitmap_Rectangle`](#clear_bitmap_rectangle), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy), [`Get_String_Width`](#get_string_width), [`Set_Font_Colors`](#set_font_colors).  
-  Called by [`FUN_923B5`](#fun_923b5), [`FUN_92548`](#fun_92548).
-- <a id="fun_921a7"></a>**`FUN_921A7`**: Draws at (x, y) the spell_book_picture picture, realm_bar_segment_pictures[11]/[10] if more records lie before or after cur_spell_book_page, then records spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with FUN_917E0.  
+  Called by [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`FUN_92548`](#fun_92548).
+- <a id="fun_921a7"></a>**`FUN_921A7`**: Draws at (x, y) the spell_book_picture picture, realm_bar_segment_pictures[11]/[10] if more records lie before or after cur_spell_book_page, then records spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with Draw_Overland_Spell_Book_Page.  
   `void far FUN_921A7(int px, int y)`  
   WIZARDS.EXE 0x921A7  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`FUN_917E0`](#fun_917e0), [`Mark_Space`](#mark_space), [`Set_Font_Colors`](#set_font_colors), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Mark_Space`](#mark_space), [`Set_Font_Colors`](#set_font_colors), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B072F`](#fun_b072f), [`FUN_B4D64`](#fun_b4d64).
-- <a id="fun_923b5"></a>**`FUN_923B5`**: Like FUN_921A7 but draws the two records with FUN_91CB6 for column p in work_picture_buf1.  
-  `void far FUN_923B5(int px, int y, int p)`  
+- <a id="draw_combat_spell_book"></a>**`Draw_Combat_Spell_Book`**: Draws at (x, y) the open combat spell book of caster (a battle unit below 20, else player caster - 20): its page-turn corners and its two current pages, drawn by Draw_Combat_Spell_Book_Page in work_picture_buf1, with their titles.  
+  `void far Draw_Combat_Spell_Book(register int x, int y, int caster)`  
   WIZARDS.EXE 0x923B5  
-  Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`FUN_91CB6`](#fun_91cb6), [`Set_Font_Colors`](#set_font_colors).  
+  Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Set_Font_Colors`](#set_font_colors).  
   Called by [`FUN_831AD`](#fun_831ad), [`FUN_B525C`](#fun_b525c).
-- <a id="fun_92548"></a>**`FUN_92548`**: Animates in four frames the spell_book_pages record pages turning forward (dir 1) or back, drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.  
+- <a id="fun_92548"></a>**`FUN_92548`**: Animates in four frames the spell_book_pages record pages turning forward (dir 1) or back, drawing records with Draw_Overland_Spell_Book_Page (mode 0) or Draw_Combat_Spell_Book_Page for column p and a page edge.  
   `void far FUN_92548(int dir, int mode, int p)`  
   WIZARDS.EXE 0x92548  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`FUN_06DC3`](#fun_06dc3) and 16 more.  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered) and 16 more.  
   Called by [`FUN_83F12`](#fun_83f12), [`FUN_B0748`](#fun_b0748).
 - <a id="add_spell_book_pages"></a>**`Add_Spell_Book_Pages`**: Adds spell book pages holding the count spells of spell_list in group, a section (spell_book_ordering 1) or realm, or any (-1), spells_per_page to a page; the first page and each later left-hand page get title.  
   `void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_page)`  
@@ -7140,7 +7140,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
   Calls [`Spell_Cost_Reduction`](#spell_cost_reduction).  
-  Called by [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_6F48A`](#fun_6f48a), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_9122D`](#fun_9122d), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`FUN_B54BD`](#fun_b54bd), [`FUN_B8101`](#fun_b8101) and 2 more.
+  Called by [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_6F48A`](#fun_6f48a), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_9122D`](#fun_9122d), [`FUN_93B00`](#fun_93b00), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`FUN_B54BD`](#fun_b54bd), [`FUN_B8101`](#fun_b8101) and 2 more.
 - <a id="spell_cost_reduction"></a>**`Spell_Cost_Reduction`**: Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost.  
   `int far Spell_Cost_Reduction(int player, int spell)`  
   WIZARDS.EXE 0x98189  
@@ -8102,10 +8102,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB518E  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_08283`](#fun_08283), [`Mark_Space`](#mark_space), [`Reset_Color_Cycle`](#reset_color_cycle).  
   Called by [`FUN_B54BD`](#fun_b54bd).
-- <a id="fun_b525c"></a>**`FUN_B525C`**: Draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from additional_power_slider and max_additional_power, and wizard_records[0].f_4E reduced by Spell_Cost_Reduction only when g_CA28 is over 0x13.  
+- <a id="fun_b525c"></a>**`FUN_B525C`**: Draws the FUN_B4D64 panel with Draw_Combat_Spell_Book(g_CA28), g_CA12 from additional_power_slider and max_additional_power, and wizard_records[0].f_4E reduced by Spell_Cost_Reduction only when g_CA28 is over 0x13.  
   `void far FUN_B525C(void)`  
   WIZARDS.EXE 0xB525C  
-  Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right), [`FUN_923B5`](#fun_923b5), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 2 more.  
+  Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 2 more.  
   Called by [`FUN_B54BD`](#fun_b54bd).
 - <a id="fun_b54bd"></a>**`FUN_B54BD`**: Caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C and Calculate_Spell_Cost past unit 0x13, else by battle_units[unit].f_40), runs the FUN_B525C panel until its button is picked, and returns g_CA12.  
   `int far FUN_B54BD(int spell, int slot, int unit)`  

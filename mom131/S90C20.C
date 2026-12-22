@@ -349,198 +349,199 @@ int far FUN_9122D(int p)
         combat_spell_book_page = num_spell_book_pages - 2;
     return result;
 }
-/*
- * Draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/casting_limit
- * segments, the unit's name and its value; blanks the unused rows.
- */
-void far FUN_917E0(struct Spell_Book_Page rec, int color)
+/* Draws a page of the overland spell book into bitmap: for each of its spells the name, the casting cost
+   in MP (left to pay for the spell being cast) and a bar of the turns it takes, "Instant" (or "Special") if castable now. */
+void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
 {
-    register int i;
+    register int row;
     register int j;
-    char marks[5];
-    int unit;
-    int val;
-    int limit;
-    int bars;
-    int w;
-    char num[10];
+    char colors[5];
+    int spell;      /* negative: not yet known */
+    int cost;
+    int mana_left;  /* mana the wizard may still spend this turn */
+    int turns;      /* turns to cast, one bar segment each */
+    int width;
+    char cost_text[10];
     char name[20];
 
-    Draw_Picture_To_Bitmap(spell_book_page_picture, color);
-    for (i = 0; i < 6; i++) {
-        if (rec.num_spells > i) {
-            marks[0] = 0xB8;
+    Draw_Picture_To_Bitmap(spell_book_page_picture, bitmap);
+    for (row = 0; row < 6; row++) {
+        if (page.num_spells > row) {
+            colors[0] = 0xB8;
             for (j = 1; j < 5; j++)
-                marks[j] = 0xBB;
-            Set_Font_Colors(1, marks);
-            unit = rec.spells[i];
-            val = abs(unit) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(unit), 0);
+                colors[j] = 0xBB;
+            Set_Font_Colors(1, colors);
+            spell = page.spells[row];
+            cost = abs(spell) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(spell), 0);
             if (casting_limit == 0)
-                bars = 40;
+                turns = 40;
             else
-                bars = val / casting_limit;
-            if (bars > 40)
-                bars = 40;
-            if (bars < 1) {
-                bars = 1;
-                limit = wizard_records[0].skill_left > wizard_records[0].mana ? wizard_records[0].mana : wizard_records[0].skill_left;
-                if (limit >= val) {
-                    if (spell_data[abs(unit)].type == 11) {
-                        w = Get_String_Width("Special");
-                        Clear_Bitmap_Rectangle(9, i * 22 + 7, w + 12, i * 22 + 12, color);
-                        Draw_String_To_Bitmap(9, i * 22 + 7, "Special", color);
+                turns = cost / casting_limit;
+            if (turns > 40)
+                turns = 40;
+            if (turns < 1) {
+                turns = 1;
+                mana_left = wizard_records[0].skill_left > wizard_records[0].mana ? wizard_records[0].mana : wizard_records[0].skill_left;
+                if (mana_left >= cost) {
+                    if (spell_data[abs(spell)].type == 11) {
+                        width = Get_String_Width("Special");
+                        Clear_Bitmap_Rectangle(9, row * 22 + 7, width + 12, row * 22 + 12, bitmap);
+                        Draw_String_To_Bitmap(9, row * 22 + 7, "Special", bitmap);
                     } else {
-                        w = Get_String_Width("Instant");
-                        Clear_Bitmap_Rectangle(9, i * 22 + 7, w + 12, i * 22 + 12, color);
-                        Draw_String_To_Bitmap(9, i * 22 + 7, "Instant", color);
+                        width = Get_String_Width("Instant");
+                        Clear_Bitmap_Rectangle(9, row * 22 + 7, width + 12, row * 22 + 12, bitmap);
+                        Draw_String_To_Bitmap(9, row * 22 + 7, "Instant", bitmap);
                     }
                 }
-                Clear_Bitmap_Rectangle(0, i * 22 + 7, 8, i * 22 + 12, color);
-                Draw_Bitmap_To_Bitmap(1, i * 22 + 7, color, realm_bar_pictures[spell_data[abs(unit)].realm]);
+                Clear_Bitmap_Rectangle(0, row * 22 + 7, 8, row * 22 + 12, bitmap);
+                Draw_Bitmap_To_Bitmap(1, row * 22 + 7, bitmap, realm_bar_pictures[spell_data[abs(spell)].realm]);
             } else {
-                if (bars < 20) {
-                    Clear_Bitmap_Rectangle(0, i * 22 + 7, bars * 6 + 3, i * 22 + 12, color);
+                /* twenty segments to a line, on two lines */
+                if (turns < 20) {
+                    Clear_Bitmap_Rectangle(0, row * 22 + 7, turns * 6 + 3, row * 22 + 12, bitmap);
                 } else {
-                    Clear_Bitmap_Rectangle(0, i * 22 + 7, 0x79, i * 22 + 12, color);
-                    Clear_Bitmap_Rectangle(0, i * 22 + 13, (bars - 20) * 6 + 3, i * 22 + 19, color);
+                    Clear_Bitmap_Rectangle(0, row * 22 + 7, 0x79, row * 22 + 12, bitmap);
+                    Clear_Bitmap_Rectangle(0, row * 22 + 13, (turns - 20) * 6 + 3, row * 22 + 19, bitmap);
                 }
-                for (j = 0; j < bars; j++) {
+                for (j = 0; j < turns; j++) {
                     if (j < 20)
-                        Draw_Bitmap_To_Bitmap(j * 6 + 1, i * 22 + 7, color,
-                                  realm_bar_pictures[spell_data[abs(unit)].realm]);
+                        Draw_Bitmap_To_Bitmap(j * 6 + 1, row * 22 + 7, bitmap,
+                                  realm_bar_pictures[spell_data[abs(spell)].realm]);
                     else
-                        Draw_Bitmap_To_Bitmap(j % 20 * 6 + 1, i * 22 + 13, color,
-                                  realm_bar_pictures[spell_data[abs(unit)].realm]);
+                        Draw_Bitmap_To_Bitmap(j % 20 * 6 + 1, row * 22 + 13, bitmap,
+                                  realm_bar_pictures[spell_data[abs(spell)].realm]);
                 }
             }
-            if (abs(unit) == wizard_records[0].casting_spell) {
+            /* the spell being cast is named in another colour */
+            if (abs(spell) == wizard_records[0].casting_spell) {
                 for (j = 0; j < 5; j++)
-                    marks[j] = 0xC6;
+                    colors[j] = 0xC6;
             } else {
-                marks[0] = 0xB8;
+                colors[0] = 0xB8;
                 for (j = 1; j < 5; j++)
-                    marks[j] = 0xBB;
+                    colors[j] = 0xBB;
             }
-            Set_Font_Colors(1, marks);
-            Far_String_Copy(name, 0, &spell_data[abs(unit)]);
-            w = Get_String_Width(name);
-            Clear_Bitmap_Rectangle(0, i * 22, w + 3, i * 22 + 5, color);
-            Draw_String_To_Bitmap(0, i * 22, name, color);
-            val = abs(unit) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(unit), 0);
-            if (val < 0)
-                val = 0;
-            if (val == 0 && spell_data[abs(unit)].type == 11)
-                strcpy(num, "?");
+            Set_Font_Colors(1, colors);
+            Far_String_Copy(name, 0, &spell_data[abs(spell)]);
+            width = Get_String_Width(name);
+            Clear_Bitmap_Rectangle(0, row * 22, width + 3, row * 22 + 5, bitmap);
+            Draw_String_To_Bitmap(0, row * 22, name, bitmap);
+            cost = abs(spell) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(spell), 0);
+            if (cost < 0)
+                cost = 0;
+            if (cost == 0 && spell_data[abs(spell)].type == 11)
+                strcpy(cost_text, "?");
             else
-                itoa(val, num, 10);
-            strcat(num, " MP");
-            w = Get_String_Width(num);
-            Clear_Bitmap_Rectangle(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
-            Draw_String_Right_To_Bitmap(0x79, i * 22, num, color);
+                itoa(cost, cost_text, 10);
+            strcat(cost_text, " MP");
+            width = Get_String_Width(cost_text);
+            Clear_Bitmap_Rectangle(0x76 - width, row * 22, 0x79, row * 22 + 5, bitmap);
+            Draw_String_Right_To_Bitmap(0x79, row * 22, cost_text, bitmap);
         } else {
-            Clear_Bitmap_Rectangle(0, i * 22, 0x79, i * 22 + 17, color);
+            Clear_Bitmap_Rectangle(0, row * 22, 0x79, row * 22 + 17, bitmap);
         }
     }
 }
 
-/*
- * Like FUN_917E0 for column p: a bar of f_1A (p < 19) or Calculate_Spell_Cost value against
- * casting_limit (p <= 19) or a Combat_Cost_Multiplier/wizard_records[0].f_25C limit (p > 19), none
- * for some unit kinds.
- */
-void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
+/* Draws a page of the combat spell book of caster (a battle unit below 20, else player caster - 20) into bitmap:
+   for each spell its name, its cost in MP ("Item" for an item's charges) and a bar of how often it may be cast now,
+   none (and a greyed name) where it cannot. */
+void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, int caster)
 {
-    register int i;
+    register int row;
     register int j;
-    char marks[5];
-    int unit;
-    int val;
-    int bars;
-    int w;
-    char num[10];
+    char colors[5];
+    int spell;      /* negative: not yet known */
+    int cost;       /* 0x56CE: cast from the hero's item */
+    int casts;      /* casts the mana allows, one bar segment each */
+    int width;      /* also the mana a wizard may spend */
+    char cost_text[10];
     char name[20];
 
-    Draw_Picture_To_Bitmap(spell_book_page_picture, color);
-    for (i = 0; i < 6; i++) {
-        if (rec.num_spells > i) {
-            unit = rec.spells[i];
-            val = p < 0x13 ? spell_data[abs(unit)].cost : Calculate_Spell_Cost(0, abs(unit), 1);
-            if (val == 0) {
-                bars = 40;
+    Draw_Picture_To_Bitmap(spell_book_page_picture, bitmap);
+    for (row = 0; row < 6; row++) {
+        if (page.num_spells > row) {
+            spell = page.spells[row];
+            /* battle unit 19 is costed as the human wizard: a quirk of the original */
+            cost = caster < 0x13 ? spell_data[abs(spell)].cost : Calculate_Spell_Cost(0, abs(spell), 1);
+            if (cost == 0) {
+                casts = 40;
             } else {
-                if (p > 0x13) {
-                    bars = Combat_Cost_Multiplier(0);
-                    w = wizard_records[0].combat_skill_left;
-                    if ((int)(wizard_records[0].mana * 10L / bars) < w)
-                        w = (int)(wizard_records[0].mana * 10L / bars);
-                    if (val > w)
-                        bars = 0;
+                if (caster > 0x13) {
+                    casts = Combat_Cost_Multiplier(0);
+                    width = wizard_records[0].combat_skill_left;
+                    if ((int)(wizard_records[0].mana * 10L / casts) < width)
+                        width = (int)(wizard_records[0].mana * 10L / casts);
+                    if (cost > width)
+                        casts = 0;
                     else
-                        bars = w / val;
+                        casts = width / cost;
                 } else {
-                    if (val > casting_limit)
-                        bars = 0;
+                    if (cost > casting_limit)
+                        casts = 0;
                     else
-                        bars = casting_limit / val;
-                    if (battle_units[p].charges > 0 &&
-                        item_list[wizard_records[0].heroes[unit_list[battle_units[p].unit_idx].hero_idx].items[0]].spell == unit) {
-                        bars = battle_units[p].charges;
-                        val = 0x56CE;
+                        casts = casting_limit / cost;
+                    if (battle_units[caster].charges > 0 &&
+                        item_list[wizard_records[0].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell) {
+                        casts = battle_units[caster].charges;
+                        cost = 0x56CE;
                     }
                 }
-                if (spell_data[abs(unit)].type == 2 || abs(unit) == 3) {
+                /* spells that cannot be cast in this combat get no bar */
+                if (spell_data[abs(spell)].type == 2 || abs(spell) == 3) {
                     if (combat_attacker == 0 || combat_target_type != 1)
-                        bars = 0;
+                        casts = 0;
                 }
-                if (spell_data[abs(unit)].type == 0 && combat_terrain == 6 &&
-                    (unit_types[spell_data[abs(unit)].f_20.w].movement_flags & 8) == 0 &&
-                    !(unit_types[spell_data[abs(unit)].f_20.w].abilities & 0x800))
-                    bars = 0;
-                if (unit == 11 && combat_terrain == 6)
-                    bars = 0;
+                if (spell_data[abs(spell)].type == 0 && combat_terrain == 6 &&
+                    (unit_types[spell_data[abs(spell)].f_20.w].movement_flags & 8) == 0 &&
+                    !(unit_types[spell_data[abs(spell)].f_20.w].abilities & 0x800))
+                    casts = 0;
+                if (spell == 11 && combat_terrain == 6)
+                    casts = 0;
             }
-            if (bars > 40)
-                bars = 40;
-            if (bars < 1) {
+            if (casts > 40)
+                casts = 40;
+            if (casts < 1) {
                 for (j = 0; j < 5; j++)
-                    marks[j] = 0x1A;
+                    colors[j] = 0x1A;
             } else {
-                if (bars < 20) {
-                    Clear_Bitmap_Rectangle(0, i * 22 + 7, bars * 6 + 3, i * 22 + 12, color);
+                /* twenty segments to a line, on two lines */
+                if (casts < 20) {
+                    Clear_Bitmap_Rectangle(0, row * 22 + 7, casts * 6 + 3, row * 22 + 12, bitmap);
                 } else {
-                    Clear_Bitmap_Rectangle(0, i * 22 + 7, 0x79, i * 22 + 12, color);
-                    Clear_Bitmap_Rectangle(0, i * 22 + 13, (bars - 20) * 6 + 3, i * 22 + 19, color);
+                    Clear_Bitmap_Rectangle(0, row * 22 + 7, 0x79, row * 22 + 12, bitmap);
+                    Clear_Bitmap_Rectangle(0, row * 22 + 13, (casts - 20) * 6 + 3, row * 22 + 19, bitmap);
                 }
-                for (j = 0; j < bars; j++) {
+                for (j = 0; j < casts; j++) {
                     if (j < 20)
-                        Draw_Bitmap_To_Bitmap(j * 6 + 1, i * 22 + 7, color,
-                                  realm_bar_pictures[spell_data[abs(unit)].realm]);
+                        Draw_Bitmap_To_Bitmap(j * 6 + 1, row * 22 + 7, bitmap,
+                                  realm_bar_pictures[spell_data[abs(spell)].realm]);
                     else
-                        Draw_Bitmap_To_Bitmap(j % 20 * 6 + 1, i * 22 + 13, color,
-                                  realm_bar_pictures[spell_data[abs(unit)].realm]);
+                        Draw_Bitmap_To_Bitmap(j % 20 * 6 + 1, row * 22 + 13, bitmap,
+                                  realm_bar_pictures[spell_data[abs(spell)].realm]);
                 }
-                marks[0] = 0xB8;
+                colors[0] = 0xB8;
                 for (j = 1; j < 5; j++)
-                    marks[j] = 0xBB;
+                    colors[j] = 0xBB;
             }
-            Set_Font_Colors(1, marks);
-            Far_String_Copy(name, 0, &spell_data[abs(unit)]);
-            w = Get_String_Width(name);
-            Clear_Bitmap_Rectangle(0, i * 22, w + 3, i * 22 + 5, color);
-            Draw_String_To_Bitmap(0, i * 22, name, color);
-            if (val == 0) {
-                strcpy(num, "?");
-            } else if (val == 0x56CE) {
-                strcpy(num, "Item");
+            Set_Font_Colors(1, colors);
+            Far_String_Copy(name, 0, &spell_data[abs(spell)]);
+            width = Get_String_Width(name);
+            Clear_Bitmap_Rectangle(0, row * 22, width + 3, row * 22 + 5, bitmap);
+            Draw_String_To_Bitmap(0, row * 22, name, bitmap);
+            if (cost == 0) {
+                strcpy(cost_text, "?");
+            } else if (cost == 0x56CE) {
+                strcpy(cost_text, "Item");
             } else {
-                itoa(val, num, 10);
-                strcat(num, " MP");
+                itoa(cost, cost_text, 10);
+                strcat(cost_text, " MP");
             }
-            w = Get_String_Width(num);
-            Clear_Bitmap_Rectangle(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
-            Draw_String_Right_To_Bitmap(0x78, i * 22, num, color);
+            width = Get_String_Width(cost_text);
+            Clear_Bitmap_Rectangle(0x76 - width, row * 22, 0x79, row * 22 + 5, bitmap);
+            Draw_String_Right_To_Bitmap(0x78, row * 22, cost_text, bitmap);
         } else {
-            Clear_Bitmap_Rectangle(0, i * 22, 0x79, i * 22 + 17, color);
+            Clear_Bitmap_Rectangle(0, row * 22, 0x79, row * 22 + 17, bitmap);
         }
     }
 }
@@ -548,7 +549,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
 /*
  * Draws at (x, y) the spell_book_picture picture, realm_bar_segment_pictures[11]/[10] if more
  * records lie before or after cur_spell_book_page, then records
- * spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with FUN_917E0.
+ * spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with Draw_Overland_Spell_Book_Page.
  */
 void far FUN_921A7(int px, int y)
 {
@@ -572,7 +573,7 @@ void far FUN_921A7(int px, int y)
         if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
             Draw_Picture(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
     }
-    FUN_917E0(spell_book_pages[cur_spell_book_page], color);
+    Draw_Overland_Spell_Book_Page(spell_book_pages[cur_spell_book_page], color);
     Draw_Bitmap(x + 0x10, y + 0x15, color);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
@@ -580,7 +581,7 @@ void far FUN_921A7(int px, int y)
     Set_Font_Colors(4, marks);
     Draw_String_Centered(x + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
     Draw_Picture_To_Bitmap(spell_book_page_picture, color);
-    FUN_917E0(spell_book_pages[cur_spell_book_page + 1], color);
+    Draw_Overland_Spell_Book_Page(spell_book_pages[cur_spell_book_page + 1], color);
     Draw_Bitmap(x + 0x94, y + 0x15, color);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
@@ -590,14 +591,13 @@ void far FUN_921A7(int px, int y)
     Undo_Space_To_Mark(screen_space);
 }
 
-/* Like FUN_921A7 but draws the two records with FUN_91CB6 for column p in work_picture_buf1. */
-void far FUN_923B5(int px, int y, int p)
+/* Draws at (x, y) the open combat spell book of caster (a battle unit below 20, else player caster - 20):
+   its page-turn corners and its two current pages, drawn by Draw_Combat_Spell_Book_Page in work_picture_buf1, with their titles. */
+void far Draw_Combat_Spell_Book(register int x, int y, int caster)
 {
     register int i;
-    register int x;
-    char marks[5];
+    char colors[5];
 
-    x = px;
     Draw_Picture(x, y, spell_book_picture);
     if (spell_book_mode == 1) {
         if (cur_spell_book_page != 0)
@@ -605,26 +605,26 @@ void far FUN_923B5(int px, int y, int p)
         if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
             Draw_Picture(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
     }
-    FUN_91CB6(spell_book_pages[cur_spell_book_page], work_picture_buf1, p);
+    Draw_Combat_Spell_Book_Page(spell_book_pages[cur_spell_book_page], work_picture_buf1, caster);
     Draw_Bitmap(x + 0x10, y + 0x15, work_picture_buf1);
-    marks[0] = 0x35;
+    colors[0] = 0x35;
     for (i = 1; i < 5; i++)
-        marks[i] = 0x2E;
-    Set_Font_Colors(4, marks);
+        colors[i] = 0x2E;
+    Set_Font_Colors(4, colors);
     Draw_String_Centered(x + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
     Draw_Picture_To_Bitmap(spell_book_page_picture, work_picture_buf1);
-    FUN_91CB6(spell_book_pages[cur_spell_book_page + 1], work_picture_buf1, p);
+    Draw_Combat_Spell_Book_Page(spell_book_pages[cur_spell_book_page + 1], work_picture_buf1, caster);
     Draw_Bitmap(x + 0x94, y + 0x15, work_picture_buf1);
-    marks[0] = 0x35;
+    colors[0] = 0x35;
     for (i = 1; i < 5; i++)
-        marks[i] = 0x2E;
-    Set_Font_Colors(4, marks);
+        colors[i] = 0x2E;
+    Set_Font_Colors(4, colors);
     Draw_String_Centered(x + 0xD0, y + 6, spell_book_pages[cur_spell_book_page + 1].title);
 }
 
 /*
  * Animates in four frames the spell_book_pages record pages turning forward (dir 1) or back,
- * drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.
+ * drawing records with Draw_Overland_Spell_Book_Page (mode 0) or Draw_Combat_Spell_Book_Page for column p and a page edge.
  */
 void far FUN_92548(int dir, int mode, int p)
 {
@@ -664,9 +664,9 @@ void far FUN_92548(int dir, int mode, int p)
         if (n != 0 && spell_book_mode == 1)
             Draw_Picture(x + 0xD, y + 4, realm_bar_segment_pictures[11]);
         if (mode == 0)
-            FUN_917E0(spell_book_pages[n], color);
+            Draw_Overland_Spell_Book_Page(spell_book_pages[n], color);
         else
-            FUN_91CB6(spell_book_pages[n], color, p);
+            Draw_Combat_Spell_Book_Page(spell_book_pages[n], color, p);
         Draw_Bitmap(x + 0x10, y + 0x15, color);
         marks[0] = 0x35;
         for (j = 1; j < 5; j++)
@@ -677,9 +677,9 @@ void far FUN_92548(int dir, int mode, int p)
         if (n < num_spell_book_pages && spell_book_mode == 1)
             Draw_Picture(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
         if (mode == 0)
-            FUN_917E0(spell_book_pages[n], color);
+            Draw_Overland_Spell_Book_Page(spell_book_pages[n], color);
         else
-            FUN_91CB6(spell_book_pages[n], color, p);
+            Draw_Combat_Spell_Book_Page(spell_book_pages[n], color, p);
         Draw_Bitmap(x + 0x94, y + 0x15, color);
         marks[0] = 0x35;
         for (j = 1; j < 5; j++)
@@ -699,9 +699,9 @@ void far FUN_92548(int dir, int mode, int p)
             n = dir == 1 ? cur_spell_book_page + 2 : cur_spell_book_page - 1;
         }
         if (mode == 0)
-            FUN_917E0(spell_book_pages[n], color);
+            Draw_Overland_Spell_Book_Page(spell_book_pages[n], color);
         else
-            FUN_91CB6(spell_book_pages[n], color, p);
+            Draw_Combat_Spell_Book_Page(spell_book_pages[n], color, p);
         Create_Blank_Bitmap(0x7A, 0xAF, color2);
         Draw_Bitmap_To_Bitmap(0, 0x30, color2, color);
         marks[0] = 0x35;

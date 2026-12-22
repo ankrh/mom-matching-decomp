@@ -1,5 +1,5 @@
 /* FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2.
-   FUN_831AD(): runs Restore_Back_Page_From_Page_2, then calls FUN_923B5(16, 10, combat_caster).
+   FUN_831AD(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
    FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a
@@ -31,7 +31,7 @@ void far FUN_83180(void)
 void far FUN_831AD(void)
 {
     Restore_Back_Page_From_Page_2();
-    FUN_923B5(16, 10, combat_caster);
+    Draw_Combat_Spell_Book(16, 10, combat_caster);
 }
 int far FUN_831CB(int unit)
 {

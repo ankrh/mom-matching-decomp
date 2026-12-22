@@ -221,7 +221,7 @@ void far FUN_B518E(void)
 }
 
 /*
- * Draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from additional_power_slider and
+ * Draws the FUN_B4D64 panel with Draw_Combat_Spell_Book(g_CA28), g_CA12 from additional_power_slider and
  * max_additional_power, and wizard_records[0].f_4E reduced by Spell_Cost_Reduction only when
  * g_CA28 is over 0x13.
  */
@@ -240,7 +240,7 @@ void far FUN_B525C(void)
     y = g_CA50 % 6 * 0x16 + 0x15;
     animation_frame = (animation_frame + 1) % 8;
     Restore_Back_Page_From_Page_2();
-    FUN_923B5(0x10, 0xA, g_CA28);
+    Draw_Combat_Spell_Book(0x10, 0xA, g_CA28);
     Draw_Picture(x - 4, y + 1, background_picture);
     g_CA12 = (additional_power_slider - 3L) * max_additional_power / 100;
     strcpy(text, plus_text);
