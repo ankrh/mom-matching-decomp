@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1869 of 2221 routines are named, 2157 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1871 of 2221 routines are named, 2157 described.
 
 ## Files
 
@@ -114,7 +114,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S957C0.C`](#s957c0c): 3 routines, 2 named
 - [`S95BA0.C`](#s95ba0c): 26 routines, 25 named
 - [`S97B30.C`](#s97b30c): 14 routines, 13 named
-- [`S98F60.C`](#s98f60c): 15 routines, 11 named
+- [`S98F60.C`](#s98f60c): 15 routines, 13 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 4 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 19 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 4 named
@@ -6489,7 +6489,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `void far Heal_Battle_Unit(int unit, int amount, int life_steal)`  
   WIZARDS.EXE 0x7FCBA  
   Calls [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats).  
-  Called by [`Apply_Life_Drain`](#apply_life_drain), [`FUN_6C5C7`](#fun_6c5c7), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_B02BC`](#fun_b02bc).
+  Called by [`Apply_Life_Drain`](#apply_life_drain), [`FUN_6C5C7`](#fun_6c5c7), [`FUN_81DBE`](#fun_81dbe), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_B02BC`](#fun_b02bc), [`Roll_Attack_Damage`](#roll_attack_damage).
 - <a id="defense_rating"></a>**`Defense_Rating`**: A unit's defensive worth for Strategic Combat and the AI's ratings: its hit points * 3, scaled by its defense (x1/2 to x4/5 for 0-3, x(defense-2)^2/2 above).  
   `int far Defense_Rating(int hit_points, int defense)`  
   WIZARDS.EXE 0x7FF43  
@@ -6638,7 +6638,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)`  
   WIZARDS.EXE 0x87036  
   Calls [`Battle_Unit_Defense`](#battle_unit_defense), [`Roll_Attack_Hits`](#roll_attack_hits), [`Roll_Defense_Blocks`](#roll_defense_blocks).  
-  Called by [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc), [`FUN_B02BC`](#fun_b02bc), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`FUN_81DBE`](#fun_81dbe), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc), [`FUN_B02BC`](#fun_b02bc), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Attack_Damage`](#roll_attack_damage), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).
 - <a id="apply_battle_unit_damage"></a>**`Apply_Battle_Unit_Damage`**: Deals damage to a battle unit in play: new_damage[3] by kind (0 normal, 1 raising undead, 2 irreversible) is added to its tallies and kills whole figures.  
   `void far Apply_Battle_Unit_Damage(int unit, int *new_damage)`  
   WIZARDS.EXE 0x87389  
@@ -6718,10 +6718,10 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   WIZARDS.EXE 0x89AED  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`FUN_89ED6`](#fun_89ed6).  
   Called by [`FUN_889E4`](#fun_889e4), [`FUN_8972C`](#fun_8972c).
-- <a id="fun_89ed6"></a>**`FUN_89ED6`**: Picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities via Pick_Combat_Spell_Target, else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).  
+- <a id="fun_89ed6"></a>**`FUN_89ED6`**: Picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities via Pick_Combat_Spell_Target, else the opposing unit with the best AI_Rate_Attack_Target score (ties by f_0D*f_10-f_39).  
   `int far FUN_89ED6(int unit, int *order, int mode)`  
   WIZARDS.EXE 0x89ED6  
-  Calls [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`FUN_9B590`](#fun_9b590), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die).  
+  Calls [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die).  
   Called by [`FUN_89AED`](#fun_89aed).
 - <a id="fun_8a6f6"></a>**`FUN_8A6F6`**: Moves a unit via FUN_8A90D, first (for player combat_attacker, if the destination is blocked or there is no target) to the nearest reachable square of x 5-8, y 10-13 by Find_Combat_Path path.  
   `void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)`  
@@ -7198,17 +7198,17 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Roll_Attack_Hits(int strength, int to_hit)`  
   WIZARDS.EXE 0x98F60  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_999C9`](#fun_999c9), [`Roll_Spell_Damage`](#roll_spell_damage).
+  Called by [`Roll_Attack_Damage`](#roll_attack_damage), [`Roll_Spell_Damage`](#roll_spell_damage).
 - <a id="roll_defense_blocks"></a>**`Roll_Defense_Blocks`**: Rolls one d10 per point of defense and returns the hits blocked: a roll of 8 or more, less the To Block bonus to_block (each point +10%).  
   `int far Roll_Defense_Blocks(int defense, int to_block)`  
   WIZARDS.EXE 0x98F9D  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_999C9`](#fun_999c9), [`Roll_Spell_Damage`](#roll_spell_damage).
+  Called by [`Roll_Attack_Damage`](#roll_attack_damage), [`Roll_Spell_Damage`](#roll_spell_damage).
 - <a id="roll_resist"></a>**`Roll_Resist`**: Battle unit battle_unit's Resist roll against an effect of realm realm (-1 none), its resistance changed by modifier: a d10 above the resistance fails, and the return is by how much, else 0.  
   `int far Roll_Resist(struct Battle_Unit battle_unit, int modifier, int realm)`  
   WIZARDS.EXE 0x98FCB  
   Calls [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Roll_Die`](#roll_die).  
-  Called by [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Life_Drain`](#apply_life_drain), [`Count_Feared_Figures`](#count_feared_figures), [`FUN_6C5C7`](#fun_6c5c7), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_A44A0`](#fun_a44a0), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_AE126`](#fun_ae126), [`FUN_B02BC`](#fun_b02bc) and 1 more.
+  Called by [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Life_Drain`](#apply_life_drain), [`Count_Feared_Figures`](#count_feared_figures), [`FUN_6C5C7`](#fun_6c5c7), [`FUN_81DBE`](#fun_81dbe), [`FUN_A44A0`](#fun_a44a0), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_AE126`](#fun_ae126), [`FUN_B02BC`](#fun_b02bc), [`FUN_BF11F`](#fun_bf11f) and 1 more.
 - <a id="battle_unit_resistance"></a>**`Battle_Unit_Resistance`**: Battle unit u's resistance against a spell or effect of realm realm (-1 for one of no realm, such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist Elements, Bless and Resist Magic added.  
   `int far Battle_Unit_Resistance(struct Battle_Unit u, int realm)`  
   WIZARDS.EXE 0x9900D  
@@ -7216,25 +7216,25 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="attack_immunity_flags"></a>**`Attack_Immunity_Flags`**: The immunities (immunity_table bits) that battle unit unit's ranged (ranged > 0) or melee attack is subject to: 8 Illusions, 4 Missiles, 1 Fire, 0x20 Magic, 0x100 Weapon.  
   `int far Attack_Immunity_Flags(int unit, int ranged)`  
   WIZARDS.EXE 0x99150  
-  Called by [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590).
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Roll_Attack_Damage`](#roll_attack_damage).
 - <a id="fun_99292"></a>**`FUN_99292`**: Resolves an exchange between battle units a and b (e 1 ranged, else melee with b's first strike and counterattack), summing damage dealt to b in c[0..2] and to a in d[0..2].  
   `void far FUN_99292(int a, int b, int *c, int *d, int e, int f)`  
   WIZARDS.EXE 0x99292  
-  Calls [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Count_Feared_Figures`](#count_feared_figures), [`FUN_999C9`](#fun_999c9), [`Target_Hidden_From_Attacker`](#target_hidden_from_attacker).  
+  Calls [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Count_Feared_Figures`](#count_feared_figures), [`Roll_Attack_Damage`](#roll_attack_damage), [`Target_Hidden_From_Attacker`](#target_hidden_from_attacker).  
   Called by [`FUN_9AD04`](#fun_9ad04).
-- <a id="fun_999c9"></a>**`FUN_999C9`**: Resolves n attacks of battle unit a on unit b (mode 0 melee, > 0 ranged), rolling hits against defense plus the attack's special effects, and adds the damage to out[0..2].  
-  `int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)`  
+- <a id="roll_attack_damage"></a>**`Roll_Attack_Damage`**: Rolls the damage that figures figures of battle unit attacker deal battle unit defender in one attack, with its touch, gaze and Immolation effects, into new_damage[3] by kind (0 normal, 1 raising undead, 2 irreversible). attack_mode is 0 melee, 1 Thrown, Breath or Gaze, 2 a ranged attack; counter_attack is 1 for the defender's counter attack; heal_attacker lets Life Steal heal.  
+  `int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_mode, int *new_damage, int counter_attack, int heal_attacker)`  
   WIZARDS.EXE 0x999C9  
   Calls [`Attack_Immunity_Flags`](#attack_immunity_flags), [`Attack_Realm`](#attack_realm), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Attack_Hits`](#roll_attack_hits), [`Roll_Defense_Blocks`](#roll_defense_blocks), [`Roll_Die`](#roll_die), [`Roll_Resist`](#roll_resist), [`Roll_Spell_Damage`](#roll_spell_damage) and 1 more.  
   Called by [`FUN_99292`](#fun_99292).
 - <a id="battle_unit_defense"></a>**`Battle_Unit_Defense`**: Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee), subject to Attack_Immunity_Flags's immunities, with attack flags attack_flags and of realm realm: 0 against an illusion, at least 10 with Weapon Immunity, 50 when immune.  
   `int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attack_flags, int realm)`  
   WIZARDS.EXE 0x9A587  
-  Called by [`FUN_89ED6`](#fun_89ed6), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590), [`Roll_Spell_Damage`](#roll_spell_damage).
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`FUN_89ED6`](#fun_89ed6), [`Roll_Attack_Damage`](#roll_attack_damage), [`Roll_Spell_Damage`](#roll_spell_damage).
 - <a id="attack_realm"></a>**`Attack_Realm`**: The realm (0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death, 5 Arcane, -1 none) of an attack of ranged attack type attack_type by battle unit unit; a melee attack (0) has its race's realm.  
   `int far Attack_Realm(int attack_type, int unit)`  
   WIZARDS.EXE 0x9A79E  
-  Called by [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590).
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Roll_Attack_Damage`](#roll_attack_damage).
 - <a id="calc_combat_bonuses"></a>**`Calc_Combat_Bonuses`**: Sets the combat's Darkness and True Light (combat_wide_enchantments 0-3) from Cloud of Shadow, Heavenly Light and Eternal Night, and each player's best Holy Bonus, Resistance To All (with Prayermaster, then plus Holy Bonus) and Leadership bonus among its battle units. terrain is Get_Combat_Terrain's code: at 1, a city in strategic combat, the defender's units get +3 defense.  
   `void far Calc_Combat_Bonuses(int terrain)`  
   WIZARDS.EXE 0x9A8AB  
@@ -7247,16 +7247,16 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_distance"></a>**`Battle_Unit_Distance`**: The distance in squares between battle units unit and other: the larger of |dx| and |dy|.  
   `int far Battle_Unit_Distance(int unit, int other)`  
   WIZARDS.EXE 0x9B50C  
-  Called by [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`FUN_889E4`](#fun_889e4), [`FUN_89AED`](#fun_89aed), [`FUN_89ED6`](#fun_89ed6), [`FUN_999C9`](#fun_999c9), [`FUN_9AD04`](#fun_9ad04), [`FUN_9B590`](#fun_9b590), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Set_Invisibility_Effect`](#set_invisibility_effect).
-- <a id="fun_9b590"></a>**`FUN_9B590`**: Scores unit b as a melee (f 0) or ranged (f 1) target for unit a.  
-  `int far FUN_9B590(int a, int b, int f)`  
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`FUN_889E4`](#fun_889e4), [`FUN_89AED`](#fun_89aed), [`FUN_89ED6`](#fun_89ed6), [`FUN_9AD04`](#fun_9ad04), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Attack_Damage`](#roll_attack_damage), [`Set_Invisibility_Effect`](#set_invisibility_effect).
+- <a id="ai_rate_attack_target"></a>**`AI_Rate_Attack_Target`**: The computer's rating of battle unit target as the target of a melee (ranged 0) or ranged (ranged 1) attack by battle unit unit: its strength less the target's defense, adjusted by the target's threat and state and by the walls; -200 for a flier it cannot reach, -20 to avoid.  
+  `int far AI_Rate_Attack_Target(int unit, int target, int ranged)`  
   WIZARDS.EXE 0x9B590  
   Calls [`Attack_Immunity_Flags`](#attack_immunity_flags), [`Attack_Realm`](#attack_realm), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Roll_Spell_Damage`](#roll_spell_damage), [`Square_Has_Standing_City_Wall`](#square_has_standing_city_wall).  
   Called by [`FUN_89ED6`](#fun_89ed6).
 - <a id="battle_unit_has_ranged_attack"></a>**`Battle_Unit_Has_Ranged_Attack`**: 1 when battle unit unit has a missile or magical ranged attack (type 1 to 99; Thrown, breath and gaze are 100 and up), else 0.  
   `int far Battle_Unit_Has_Ranged_Attack(int unit)`  
   WIZARDS.EXE 0x9BB03  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_89AED`](#fun_89aed), [`FUN_999C9`](#fun_999c9), [`FUN_9AD04`](#fun_9ad04), [`FUN_9B590`](#fun_9b590), [`FUN_B9C1D`](#fun_b9c1d), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range).
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_89AED`](#fun_89aed), [`FUN_9AD04`](#fun_9ad04), [`FUN_B9C1D`](#fun_b9c1d), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Roll_Attack_Damage`](#roll_attack_damage).
 - <a id="count_feared_figures"></a>**`Count_Feared_Figures`**: The figures of battle unit target that Fear stops from attacking: when battle unit unit causes fear (Cause Fear Spell or Cloak of Fear) and target lacks Death Immunity, each figure that fails a Resist roll against Death.  
   `int far Count_Feared_Figures(int unit, int target)`  
   WIZARDS.EXE 0x9BB3E  
@@ -7363,11 +7363,11 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_within_city_walls"></a>**`Battle_Unit_Within_City_Walls`**: Returns 1 if a battle unit stands within the city walls' block (columns 5-8, rows 10-13), else 0.  
   `int far Battle_Unit_Within_City_Walls(int unit)`  
   WIZARDS.EXE 0x9EFE3  
-  Called by [`Add_Collateral_Damage`](#add_collateral_damage), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`FUN_8972C`](#fun_8972c), [`FUN_89ED6`](#fun_89ed6), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590), [`Target_Hidden_From_Attacker`](#target_hidden_from_attacker).
+  Called by [`Add_Collateral_Damage`](#add_collateral_damage), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`FUN_8972C`](#fun_8972c), [`FUN_89ED6`](#fun_89ed6), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d), [`Roll_Attack_Damage`](#roll_attack_damage), [`Target_Hidden_From_Attacker`](#target_hidden_from_attacker).
 - <a id="square_has_standing_city_wall"></a>**`Square_Has_Standing_City_Wall`**: Returns 1 if the city walls stand and combat square (x, y) is one of their sections, still standing (the block's ring, not its inner 2x2), else 0.  
   `int far Square_Has_Standing_City_Wall(int x, int y)`  
   WIZARDS.EXE 0x9F046  
-  Called by [`Apply_Cracks_Call`](#apply_cracks_call), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`Fill_Combat_Grid`](#fill_combat_grid), [`FUN_85BF7`](#fun_85bf7), [`FUN_999C9`](#fun_999c9), [`FUN_9AD04`](#fun_9ad04), [`FUN_9B590`](#fun_9b590), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor).
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Cracks_Call`](#apply_cracks_call), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`Fill_Combat_Grid`](#fill_combat_grid), [`FUN_85BF7`](#fun_85bf7), [`FUN_9AD04`](#fun_9ad04), [`Roll_Attack_Damage`](#roll_attack_damage), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor).
 - <a id="battle_unit_is_combat_summon"></a>**`Battle_Unit_Is_Combat_Summon`**: Returns 1 if a battle unit is a combat summon, gone when killed: the unit of Fire Elemental, Earth Elemental, Phantom Beast, Phantom Warriors or Air Elemental, or a Demon (0xA9); else 0.  
   `int far Battle_Unit_Is_Combat_Summon(int unit)`  
   WIZARDS.EXE 0x9F0B2  

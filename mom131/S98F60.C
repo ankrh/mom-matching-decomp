@@ -121,7 +121,7 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
     r1 = Target_Hidden_From_Attacker(a, b);
     if (e == 1) {
         if (battle_units[a].range > 0 && r1 == 0) {
-            FUN_999C9(a, battle_units[a].figures, b, 2, arr, 0, f);
+            Roll_Attack_Damage(a, battle_units[a].figures, b, 2, arr, 0, f);
             for (i = 0; i < 3; i++)
                 c[i] += arr[i];
             if (battle_units[a].combat_spells & 0x800) {
@@ -136,7 +136,7 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
                     battle_units[a].ammo = battle_units[a].ammo - 1;
                 }
                 if (flag == 1) {
-                    FUN_999C9(a, battle_units[a].figures, b, 2, arr, 0, f);
+                    Roll_Attack_Damage(a, battle_units[a].figures, b, 2, arr, 0, f);
                     for (i = 0; i < 3; i++)
                         c[i] += arr[i];
                 }
@@ -147,11 +147,11 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
         }
     } else {
         if (battle_units[a].ranged_attack_type >= 100) {
-            FUN_999C9(a, battle_units[a].figures, b, 1, arr, 0, f);
+            Roll_Attack_Damage(a, battle_units[a].figures, b, 1, arr, 0, f);
             for (i = 0; i < 3; i++)
                 c[i] += arr[i];
             if ((battle_units[a].combat_spells & 0x800) && battle_units[a].ranged_attack_type < 0x67) {
-                FUN_999C9(a, battle_units[a].figures, b, 1, arr, 0, f);
+                Roll_Attack_Damage(a, battle_units[a].figures, b, 1, arr, 0, f);
                 for (i = 0; i < 3; i++)
                     c[i] += arr[i];
             }
@@ -165,7 +165,7 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
                 n = battle_units[b].figures - total / battle_units[b].hit_points;
             else
                 n = battle_units[b].figures;
-            FUN_999C9(b, n, a, 1, arr, 1, f);
+            Roll_Attack_Damage(b, n, a, 1, arr, 1, f);
             for (i = 0; i < 3; i++) {
                 d[i] += arr[i];
                 sum += arr[i];
@@ -180,7 +180,7 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
                 v = Count_Feared_Figures(a, b);
             for (i = 0; i < 3; i++)
                 v += d[i] / battle_units[a].hit_points;
-            FUN_999C9(a, battle_units[a].figures - v, b, 0, arr, 0, f);
+            Roll_Attack_Damage(a, battle_units[a].figures - v, b, 0, arr, 0, f);
             for (i = 0; i < 3; i++)
                 c[i] += arr[i];
         }
@@ -196,11 +196,11 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
             if (f == 1)
                 n -= Count_Feared_Figures(a, b);
             if (n > 0) {
-                FUN_999C9(b, n, a, 0, arr, 1, f);
+                Roll_Attack_Damage(b, n, a, 0, arr, 1, f);
                 for (i = 0; i < 3; i++)
                     d[i] += arr[i];
                 if (battle_units[b].combat_spells & 0x800) {
-                    FUN_999C9(b, n, a, 0, arr, 1, f);
+                    Roll_Attack_Damage(b, n, a, 0, arr, 1, f);
                     for (i = 0; i < 3; i++)
                         d[i] += arr[i];
                 }
@@ -211,12 +211,12 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
                 v = Count_Feared_Figures(a, b);
             sum += battle_units[a].front_figure_damage;
             v += sum / battle_units[a].hit_points;
-            FUN_999C9(a, battle_units[a].figures - v, b, 0, arr, 0, f);
+            Roll_Attack_Damage(a, battle_units[a].figures - v, b, 0, arr, 0, f);
             for (i = 0; i < 3; i++)
                 c[i] += arr[i];
         }
         if (battle_units[a].combat_spells & 0x800) {
-            FUN_999C9(a, battle_units[a].figures - v, b, 0, arr, 0, f);
+            Roll_Attack_Damage(a, battle_units[a].figures - v, b, 0, arr, 0, f);
             for (i = 0; i < 3; i++)
                 c[i] += arr[i];
         }
@@ -224,199 +224,220 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
 }
 
 /*
- * Resolves n attacks of battle unit a on unit b (mode 0 melee, > 0 ranged), rolling hits against
- * defense plus the attack's special effects, and adds the damage to out[0..2].
+ * Rolls the damage that figures figures of battle unit attacker deal battle unit defender in one
+ * attack, with its touch, gaze and Immolation effects, into new_damage[3] by kind (0 normal, 1
+ * raising undead, 2 irreversible). attack_mode is 0 melee, 1 Thrown, Breath or Gaze, 2 a ranged
+ * attack; counter_attack is 1 for the defender's counter attack; heal_attacker lets Life Steal heal.
  */
-int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
+int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_mode, int *new_damage, int counter_attack, int heal_attacker)
 {
-    int i, j, k, dmg, va, def, atype, kind, str, aflags, aflags2, aflags3, tohit, v1c;
-    int tohitdef, total, carry;
-    int arr[3];
-    long flags;
-    int t;
+    int i, j, k, damage, distance_penalty, defense, attack_type, realm, strength, attack_flags, item_attack_flags, immunities, to_hit, unused;
+    int to_block, pending_damage, front_damage;
+    int effect_damage[3];
+    long enchantments;
+    int modifier;
 
-    carry = battle_units[b].front_figure_damage;
-    flags = unit_list[battle_units[b].unit_idx].enchantments | battle_units[b].combat_enchantments | battle_units[b].item_enchantments;
-    v1c = 0;
-    str = 0;
-    dmg = 0;
-    tohit = battle_units[a].to_hit;
+    front_damage = battle_units[defender].front_figure_damage;
+    enchantments = unit_list[battle_units[defender].unit_idx].enchantments | battle_units[defender].combat_enchantments | battle_units[defender].item_enchantments;
+    unused = 0;  /* set here and per figure, never read */
+    strength = 0;
+    damage = 0;
+    to_hit = battle_units[attacker].to_hit;
     for (i = 0; i < 3; i++)
-        out[i] = 0;
-    if (n <= 0)
+        new_damage[i] = 0;
+    if (figures <= 0)
         return 0;
-    aflags = battle_units[a].attack_flags;
-    tohitdef = battle_units[b].to_block;
-    aflags3 = Attack_Immunity_Flags(a, mode);
-    if (mode > 0) {
-        aflags = aflags | battle_units[a].ranged_attack_flags;
-        aflags2 = battle_units[a].ranged_attack_flags;
-        str = battle_units[a].range;
-        kind = Attack_Realm(battle_units[a].ranged_attack_type, a);
-        atype = battle_units[a].ranged_attack_type;
-        if (atype == 0x66)
-            aflags = aflags | 1;
-        if (atype == 0x68)
-            aflags = aflags | 0x10;
-        if (mode == 2) {
-            if (Battle_Unit_Has_Ranged_Attack(a)) {
-                tohit += battle_units[a].ranged_to_hit;
-                if (battle_units[a].ranged_attack_type / 10 != 3) {
-                    va = Battle_Unit_Distance(a, b) / 3;
-                    if ((battle_units[a].abilities & 0x100) && va > 0)
-                        va = 1;
-                    tohit -= va;
+    attack_flags = battle_units[attacker].attack_flags;
+    to_block = battle_units[defender].to_block;
+    immunities = Attack_Immunity_Flags(attacker, attack_mode);
+    if (attack_mode > 0) {
+        /* "x = x | y" and "to_hit = to_hit + (...)" here, not |= and +=: those compile shorter */
+        attack_flags = attack_flags | battle_units[attacker].ranged_attack_flags;
+        item_attack_flags = battle_units[attacker].ranged_attack_flags;
+        strength = battle_units[attacker].range;
+        realm = Attack_Realm(battle_units[attacker].ranged_attack_type, attacker);
+        attack_type = battle_units[attacker].ranged_attack_type;
+        if (attack_type == 102)  /* Lightning Breath */
+            attack_flags = attack_flags | 1;  /* Armor Piercing */
+        if (attack_type == 104)  /* Doom Gaze */
+            attack_flags = attack_flags | 0x10;  /* Automatic Damage */
+        if (attack_mode == 2) {
+            if (Battle_Unit_Has_Ranged_Attack(attacker)) {
+                to_hit += battle_units[attacker].ranged_to_hit;
+                if (battle_units[attacker].ranged_attack_type / 10 != 3) {  /* not a magical attack */
+                    distance_penalty = Battle_Unit_Distance(attacker, defender) / 3;
+                    if ((battle_units[attacker].abilities & 0x100) && distance_penalty > 0)  /* Long Range */
+                        distance_penalty = 1;
+                    to_hit -= distance_penalty;
                 }
             } else
-                str = 0;
+                strength = 0;
         }
     } else {
-        aflags = aflags | battle_units[a].melee_attack_flags;
-        aflags2 = battle_units[a].melee_attack_flags;
-        tohit = tohit + (battle_units[a].melee_to_hit - battle_units[b].to_block);
-        str = battle_units[a].melee;
-        kind = Attack_Realm(0, a);
-        atype = 0;
+        attack_flags = attack_flags | battle_units[attacker].melee_attack_flags;
+        item_attack_flags = battle_units[attacker].melee_attack_flags;
+        to_hit = to_hit + (battle_units[attacker].melee_to_hit - battle_units[defender].to_block);
+        strength = battle_units[attacker].melee;
+        realm = Attack_Realm(0, attacker);
+        attack_type = 0;
     }
     for (i = 0; i < 3; i++)
-        arr[i] = 0;
-    if (((flags & 0x8000L) || (battle_units[b].abilities & 0x40)) && !(battle_units[a].immunities & 8))
-        tohit--;
-    if (f == 1)
-        tohit -= battle_units[a].times_attacked / 2;
-    if ((battle_units[b].movement_flags & 8) && mode == 0 && (battle_units[a].movement_flags & 8) == 0 && f != 1 &&
-        battle_units[a].ranged_attack_type < 100)
+        effect_damage[i] = 0;
+    /* Invisibility, unless the attacker has Illusions Immunity */
+    if (((enchantments & 0x8000L) || (battle_units[defender].abilities & 0x40)) && !(battle_units[attacker].immunities & 8))
+        to_hit--;
+    if (counter_attack == 1)  /* -1 To Hit for every two attacks the unit has taken this turn */
+        to_hit -= battle_units[attacker].times_attacked / 2;
+    /* only a flier, a counter attack or a unit with Thrown, Breath or Gaze reaches a Flying
+       defender in melee */
+    if ((battle_units[defender].movement_flags & 8) && attack_mode == 0 && (battle_units[attacker].movement_flags & 8) == 0 && counter_attack != 1 &&
+        battle_units[attacker].ranged_attack_type < 100)
         return;
-    if (!(battle_units[b].immunities & 0x20)) {
-        if (battle_units[a].spell_abilities & 8)
-            Roll_Spell_Damage(0x60, b, arr, 4);
-        if ((atype == 0x67 || atype == 0x68) && !(battle_units[b].immunities & 2)) {
-            for (i = 0; i < battle_units[b].figures; i++) {
-                if (Roll_Resist(battle_units[b], -abs(battle_units[a].ability_strength), 0) > 0)
-                    arr[2] += battle_units[b].hit_points;
+    if (!(battle_units[defender].immunities & 0x20)) {  /* Magic Immunity */
+        if (battle_units[attacker].spell_abilities & 8)  /* Immolation: a strength 4 Fireball */
+            Roll_Spell_Damage(0x60, defender, effect_damage, 4);
+        /* Stoning Gaze (103); Doom Gaze (104, the Chaos Spawn's) also stones, and kills as Death
+           Gaze (105) does */
+        if ((attack_type == 103 || attack_type == 104) && !(battle_units[defender].immunities & 2)) {  /* Stoning Immunity */
+            for (i = 0; i < battle_units[defender].figures; i++) {
+                if (Roll_Resist(battle_units[defender], -abs(battle_units[attacker].ability_strength), 0) > 0)
+                    effect_damage[2] += battle_units[defender].hit_points;
             }
         }
-        if ((atype == 0x68 || atype == 0x69) && !(battle_units[b].immunities & 0x40)) {
-            for (i = 0; i < battle_units[b].figures; i++) {
-                if (Roll_Resist(battle_units[b], -abs(battle_units[a].ability_strength), 4) > 0)
-                    arr[0] += battle_units[b].hit_points;
+        if ((attack_type == 104 || attack_type == 105) && !(battle_units[defender].immunities & 0x40)) {  /* Death Gaze; Death Immunity */
+            for (i = 0; i < battle_units[defender].figures; i++) {
+                if (Roll_Resist(battle_units[defender], -abs(battle_units[attacker].ability_strength), 4) > 0)
+                    effect_damage[0] += battle_units[defender].hit_points;
             }
         }
     }
-    if (battle_units[b].combat_spells & 0x40)
-        aflags = aflags | 0x10;
-    if (str <= 0)
+    if (battle_units[defender].combat_spells & 0x40)  /* Black Sleep: every point hits, unblocked */
+        attack_flags = attack_flags | 0x10;
+    if (strength <= 0)
         return;
-    def = Battle_Unit_Defense(b, atype, aflags3, aflags, kind);
-    if (aflags & 0x4000)
-        tohitdef--;
-    if (Battle_Unit_Within_City_Walls(b) == 1 && Battle_Unit_Within_City_Walls(a) == 0 && combat_map->city_walls != 0) {
-        if (Square_Has_Standing_City_Wall(battle_units[b].x, battle_units[b].y))
-            def += 3;
+    defense = Battle_Unit_Defense(defender, attack_type, immunities, attack_flags, realm);
+    if (attack_flags & 0x4000)  /* Eldritch Weapon */
+        to_block--;
+    if (Battle_Unit_Within_City_Walls(defender) == 1 && Battle_Unit_Within_City_Walls(attacker) == 0 && combat_map->city_walls != 0) {
+        if (Square_Has_Standing_City_Wall(battle_units[defender].x, battle_units[defender].y))
+            defense += 3;
         else
-            def++;
+            defense++;
     }
-    for (i = 0; i < n; i++) {
-        if (!(battle_units[b].immunities & 0x20)) {
-            if ((aflags & 0x800) && (battle_units[b].race == 0x12 || battle_units[b].race == 0x14)) {
-                t = -4;
-                if (unit_list[battle_units[b].unit_idx].mutations & 0x20)
-                    t -= 5;
-                if (Roll_Resist(battle_units[b], t, 3) > 0)
-                    arr[2] += battle_units[b].hit_points;
+    for (i = 0; i < figures; i++) {
+        if (!(battle_units[defender].immunities & 0x20)) {  /* Magic Immunity */
+            /* Dispel Evil, on Chaos and Death units, the more so on undead */
+            if ((attack_flags & 0x800) && (battle_units[defender].race == 0x12 || battle_units[defender].race == 0x14)) {
+                modifier = -4;
+                if (unit_list[battle_units[defender].unit_idx].mutations & 0x20)
+                    modifier -= 5;
+                if (Roll_Resist(battle_units[defender], modifier, 3) > 0)
+                    effect_damage[2] += battle_units[defender].hit_points;
             }
-            if ((aflags & 0x80) && !(battle_units[b].immunities & 2)) {
-                t = -abs(battle_units[a].ability_strength);
-                if (aflags2 & 0x80)
-                    t--;
-                if (Roll_Resist(battle_units[b], t, 0) > 0)
-                    arr[2] += battle_units[b].hit_points;
+            /* Stoning Touch, a point harder to resist from a Stoning item */
+            if ((attack_flags & 0x80) && !(battle_units[defender].immunities & 2)) {
+                modifier = -abs(battle_units[attacker].ability_strength);
+                if (item_attack_flags & 0x80)
+                    modifier--;
+                if (Roll_Resist(battle_units[defender], modifier, 0) > 0)
+                    effect_damage[2] += battle_units[defender].hit_points;
             }
-            if ((aflags & 0x200) && !(battle_units[b].immunities & 0x40)) {
-                t = -abs(battle_units[a].ability_strength);
-                if (aflags2 & 0x200)
-                    t -= 3;
-                if (Roll_Resist(battle_units[b], t, 4) > 0)
-                    arr[0] += battle_units[b].hit_points;
+            /* Death Touch, 3 points harder to resist from a Death item */
+            if ((attack_flags & 0x200) && !(battle_units[defender].immunities & 0x40)) {
+                modifier = -abs(battle_units[attacker].ability_strength);
+                if (item_attack_flags & 0x200)
+                    modifier -= 3;
+                if (Roll_Resist(battle_units[defender], modifier, 4) > 0)
+                    effect_damage[0] += battle_units[defender].hit_points;
             }
-            if ((aflags & 8) && !(battle_units[b].immunities & 0x40)) {
-                t = -abs(battle_units[a].ability_strength);
-                j = Roll_Resist(battle_units[b], t, 4);
-                arr[1] += j;
-                if (g)
-                    Heal_Battle_Unit(a, j, 1);
+            if ((attack_flags & 8) && !(battle_units[defender].immunities & 0x40)) {  /* Life Steal */
+                modifier = -abs(battle_units[attacker].ability_strength);
+                j = Roll_Resist(battle_units[defender], modifier, 4);
+                effect_damage[1] += j;
+                if (heal_attacker)
+                    Heal_Battle_Unit(attacker, j, 1);
             }
-            if (aflags & 0x20) {
-                if (Roll_Resist(battle_units[b], 0, 2) > 0)
-                    arr[2] += battle_units[b].hit_points;
+            if (attack_flags & 0x20) {  /* Destruction */
+                if (Roll_Resist(battle_units[defender], 0, 2) > 0)
+                    effect_damage[2] += battle_units[defender].hit_points;
             }
         }
-        if (aflags & 0x10) {
-            dmg = (aflags2 & 0x10) ? str / 2 : str;
+        if (attack_flags & 0x10) {  /* Automatic Damage: a Chaos item's is half the strength */
+            damage = (item_attack_flags & 0x10) ? strength / 2 : strength;
         } else {
-            dmg += Roll_Attack_Hits(str, tohit);
-            if ((battle_units[b].owner == combat_attacker && combat_wide_enchantments[0x1C] > 0 && !(battle_units[b].immunities & 8)) ||
-                (battle_units[b].owner == combat_defender && combat_wide_enchantments[0x1D] > 0 && !(battle_units[b].immunities & 8))) {
-                for (k = 0; k < dmg; k++) {
+            damage += Roll_Attack_Hits(strength, to_hit);
+            /* Blur, cast by the defender's side, stops each hit on a roll of 10.
+               BUG: it tests the defender's Illusions Immunity, not the attacker's, so Blur fails to
+               guard a unit with Illusions Immunity yet works against an attacker that has it. */
+            if ((battle_units[defender].owner == combat_attacker && combat_wide_enchantments[0x1C] > 0 && !(battle_units[defender].immunities & 8)) ||
+                (battle_units[defender].owner == combat_defender && combat_wide_enchantments[0x1D] > 0 && !(battle_units[defender].immunities & 8))) {
+                /* BUG: each hit stopped also shortens the loop, so the last hits go unrolled and
+                   Blur stops fewer hits than its one in ten */
+                for (k = 0; k < damage; k++) {
                     if (Roll_Die(10) == 10)
-                        dmg--;
+                        damage--;
                 }
             }
-            dmg -= Roll_Defense_Blocks(def, tohitdef);
-            if (flags & 0x80000000L)
-                dmg -= 2;
-            if (dmg < 0)
-                dmg = 0;
+            damage -= Roll_Defense_Blocks(defense, to_block);
+            if (enchantments & 0x80000000L)  /* Invulnerability */
+                damage -= 2;
+            if (damage < 0)
+                damage = 0;
         }
-        if ((battle_units[a].attack_flags & 4) && !(battle_units[b].immunities & 0x80)) {
-            for (j = 0; j < battle_units[a].poison_strength; j++) {
-                if (Roll_Resist(battle_units[b], 0, -1) > 0) {
-                    if ((battle_units[a].abilities & 0x80) && !(battle_units[b].immunities & 0x20))
-                        arr[1]++;
+        /* Poison: a point of damage for each point of poison strength not resisted */
+        if ((battle_units[attacker].attack_flags & 4) && !(battle_units[defender].immunities & 0x80)) {  /* Poison Immunity */
+            for (j = 0; j < battle_units[attacker].poison_strength; j++) {
+                if (Roll_Resist(battle_units[defender], 0, -1) > 0) {
+                    if ((battle_units[attacker].abilities & 0x80) && !(battle_units[defender].immunities & 0x20))  /* Create Undead */
+                        effect_damage[1]++;
                     else
-                        arr[0]++;
+                        effect_damage[0]++;
                 }
             }
         }
-        total = 0;
+        /* the damage of the effects and on the wounded front figure counts toward killing it;
+           what kills a figure carries on to the next, which blocks afresh */
+        pending_damage = 0;
         for (j = 0; j < 3; j++)
-            total += arr[j];
-        total += carry;
-        while (battle_units[b].hit_points <= dmg + total) {
-            dmg -= battle_units[b].hit_points;
-            if (dmg < 0) {
-                if ((battle_units[a].abilities & 0x80) && !(battle_units[b].immunities & 0x20))
-                    out[1] += battle_units[b].hit_points + dmg;
+            pending_damage += effect_damage[j];
+        pending_damage += front_damage;
+        while (battle_units[defender].hit_points <= damage + pending_damage) {
+            damage -= battle_units[defender].hit_points;
+            if (damage < 0) {
+                if ((battle_units[attacker].abilities & 0x80) && !(battle_units[defender].immunities & 0x20))  /* Create Undead */
+                    new_damage[1] += battle_units[defender].hit_points + damage;
                 else
-                    out[0] += battle_units[b].hit_points + dmg;
-                total += dmg;
-                dmg = 0;
+                    new_damage[0] += battle_units[defender].hit_points + damage;
+                pending_damage += damage;
+                damage = 0;
             } else {
-                if ((battle_units[a].abilities & 0x80) && !(battle_units[b].immunities & 0x20))
-                    out[1] += battle_units[b].hit_points;
+                if ((battle_units[attacker].abilities & 0x80) && !(battle_units[defender].immunities & 0x20))
+                    new_damage[1] += battle_units[defender].hit_points;
                 else
-                    out[0] += battle_units[b].hit_points;
-                if (!(aflags & 0x10)) {
-                    dmg -= Roll_Defense_Blocks(def, tohitdef);
-                    if (flags & 0x80000000L)
-                        dmg -= 2;
+                    new_damage[0] += battle_units[defender].hit_points;
+                if (!(attack_flags & 0x10)) {
+                    damage -= Roll_Defense_Blocks(defense, to_block);
+                    if (enchantments & 0x80000000L)  /* Invulnerability */
+                        damage -= 2;
                 }
-                if (dmg < 0)
-                    dmg = 0;
+                if (damage < 0)
+                    damage = 0;
             }
         }
-        if ((battle_units[a].abilities & 0x80) && !(battle_units[b].immunities & 0x20))
-            out[1] += dmg;
+        if ((battle_units[attacker].abilities & 0x80) && !(battle_units[defender].immunities & 0x20))
+            new_damage[1] += damage;
         else
-            out[0] += dmg;
-        carry = total + dmg;
-        dmg = 0;
-        v1c = 0;
+            new_damage[0] += damage;
+        front_damage = pending_damage + damage;
+        damage = 0;
+        unused = 0;
         for (j = 0; j < 3; j++) {
-            out[j] += arr[j];
-            arr[j] = 0;
+            new_damage[j] += effect_damage[j];
+            effect_damage[j] = 0;
         }
     }
+    /* LATENT BUG: returns no value here and at the returns above but the first; no caller
+       reads it, but one that did would get whatever the last calculation left */
 }
 /* Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee),
    subject to Attack_Immunity_Flags's immunities, with attack flags attack_flags and of realm realm:
@@ -711,92 +732,105 @@ int far Battle_Unit_Distance(int unit, int other)
     else
         return dy;
 }
-/* Placeholder. */
 
-/* Scores unit b as a melee (f 0) or ranged (f 1) target for unit a. */
-int far FUN_9B590(int a, int b, int f)
+/*
+ * The computer's rating of battle unit target as the target of a melee (ranged 0) or ranged
+ * (ranged 1) attack by battle unit unit: its strength less the target's defense, adjusted by the
+ * target's threat and state and by the walls; -200 for a flier it cannot reach, -20 to avoid.
+ */
+int far AI_Rate_Attack_Target(int unit, int target, int ranged)
 {
-  int v2, v4, r = -100, v8, v10, vc, ve, w28, v12, v14, v16;
-  int loc[3];
+    int strength, defense, score = -100, target_strength, distance_penalty, attack_type, realm, item_attack_flags, attack_flags, immunities, to_hit;
+    int wall_damage[3];
 
-  if ((battle_units[b].movement_flags & 8) && (battle_units[a].movement_flags & 8) == 0 && battle_units[a].ranged_attack_type == -1)
-    return -200;
+    /* a Flying target, out of reach of a unit that neither flies nor shoots */
+    if ((battle_units[target].movement_flags & 8) && (battle_units[unit].movement_flags & 8) == 0 && battle_units[unit].ranged_attack_type == -1)
+        return -200;
 
-  v8 = battle_units[b].range > battle_units[b].melee ? battle_units[b].range : battle_units[b].melee;
-  v12 = battle_units[a].attack_flags;
-  v16 = battle_units[a].to_hit;
+    target_strength = battle_units[target].range > battle_units[target].melee ? battle_units[target].range : battle_units[target].melee;
+    attack_flags = battle_units[unit].attack_flags;
+    /* to_hit, and the melee item_attack_flags, are worked out as for an attack but never used */
+    to_hit = battle_units[unit].to_hit;
 
-  if (f) {
-    v14 = Attack_Immunity_Flags(a, f);
-    v12 = v12 | battle_units[a].ranged_attack_flags;
-    v2 = battle_units[a].range;
-    ve = Attack_Realm(battle_units[a].ranged_attack_type, a);
-    vc = battle_units[a].ranged_attack_type;
-    v16 += battle_units[a].ranged_to_hit;
-    if (battle_units[a].ranged_attack_type / 10 != 3) {
-      v10 = Battle_Unit_Distance(a, b) / 3;
-      if ((battle_units[a].abilities & 0x100) && v10 > 0) v10 = 1;
-      v16 -= v10;
+    if (ranged) {
+        immunities = Attack_Immunity_Flags(unit, ranged);
+        attack_flags = attack_flags | battle_units[unit].ranged_attack_flags;
+        strength = battle_units[unit].range;
+        realm = Attack_Realm(battle_units[unit].ranged_attack_type, unit);
+        attack_type = battle_units[unit].ranged_attack_type;
+        to_hit += battle_units[unit].ranged_to_hit;
+        if (battle_units[unit].ranged_attack_type / 10 != 3) {  /* not a magical attack */
+            distance_penalty = Battle_Unit_Distance(unit, target) / 3;
+            if ((battle_units[unit].abilities & 0x100) && distance_penalty > 0)  /* Long Range */
+                distance_penalty = 1;
+            to_hit -= distance_penalty;
+        }
+    } else {
+        immunities = Attack_Immunity_Flags(unit, ranged);
+        attack_flags = attack_flags | battle_units[unit].melee_attack_flags;
+        item_attack_flags = battle_units[unit].melee_attack_flags;
+        to_hit += battle_units[unit].melee_to_hit - battle_units[target].to_block;
+        strength = battle_units[unit].melee;
+        realm = Attack_Realm(0, unit);
+        attack_type = 0;
     }
-  } else {
-    v14 = Attack_Immunity_Flags(a, f);
-    v12 = v12 | battle_units[a].melee_attack_flags;
-    w28 = battle_units[a].melee_attack_flags;
-    v16 += battle_units[a].melee_to_hit - battle_units[b].to_block;
-    v2 = battle_units[a].melee;
-    ve = Attack_Realm(0, a);
-    vc = 0;
-  }
 
-  v4 = Battle_Unit_Defense(b, vc, v14, v12, ve);
-  r = v2 - v4;
+    defense = Battle_Unit_Defense(target, attack_type, immunities, attack_flags, realm);
+    score = strength - defense;
 
-  if (Battle_Unit_Has_Ranged_Attack(b))
-    r += battle_units[b].range / 3 + 2;
+    if (Battle_Unit_Has_Ranged_Attack(target))
+        score += battle_units[target].range / 3 + 2;
 
-  if ((battle_units[b].combat_spells & 2) > 0)
-    r -= 10;
+    if ((battle_units[target].combat_spells & 2) > 0)  /* Confusion */
+        score -= 10;
 
-  if (combat_map->structure >= 9 && r > 0 && a < 40 && battle_units[a].owner == combat_defender && (battle_units[b].abilities & 0x400))
-    r += 3;
-  else if (r > 0 && a < 40 && battle_units[a].defense / 2 > v8)
-    r -= 10;
+    /* at a node (or fallen temple), a defender goes for units that can Meld With Node; else a unit
+       shuns targets too weak to hurt it. unit < 40 always holds: there are at most 36 battle units */
+    if (combat_map->structure >= 9 && score > 0 && unit < 40 && battle_units[unit].owner == combat_defender && (battle_units[target].abilities & 0x400))
+        score += 3;
+    else if (score > 0 && unit < 40 && battle_units[unit].defense / 2 > target_strength)
+        score -= 10;
 
-  if (battle_units[a].target_idx == b)
-    r += 10;
+    if (battle_units[unit].target_idx == target)  /* keeps to its target */
+        score += 10;
 
-  if ((ai_wall_flags & 1) && f == 0 && battle_units[a].owner == combat_attacker && (battle_units[a].movement_flags & 8) == 0
-      && (battle_units[a].abilities & 0x800) == 0 && (battle_units[a].movement_flags & 0x10) == 0 && (battle_units[a].movement_flags & 0x80) == 0) {
-    if (Square_Has_Standing_City_Wall(battle_units[b].x, battle_units[b].y) > 0) {
-      if (battle_units[b].x != 8 || battle_units[b].y != 12)
-        r = -20;
-      else
-        r += 5;
+    /* City Walls: in melee, an attacker that cannot fly or pass them shuns targets on a standing
+       wall, save one in the gate (8, 12) which it favours, and those at (6-7, 11-12) */
+    if ((ai_wall_flags & 1) && ranged == 0 && battle_units[unit].owner == combat_attacker && (battle_units[unit].movement_flags & 8) == 0  /* Flying */
+        && (battle_units[unit].abilities & 0x800) == 0 && (battle_units[unit].movement_flags & 0x10) == 0 && (battle_units[unit].movement_flags & 0x80) == 0) {  /* Non Corporeal, Teleporting, Merging */
+        if (Square_Has_Standing_City_Wall(battle_units[target].x, battle_units[target].y) > 0) {
+            if (battle_units[target].x != 8 || battle_units[target].y != 12)
+                score = -20;
+            else
+                score += 5;
+        }
+        if (battle_units[target].x == 6 || battle_units[target].x == 7) {
+            if (battle_units[target].y == 11 || battle_units[target].y == 12)
+                score = -20;
+        }
     }
-    if (battle_units[b].x == 6 || battle_units[b].x == 7) {
-      if (battle_units[b].y == 11 || battle_units[b].y == 12)
-        r = -20;
+
+    /* Wall of Fire: in melee, an attacker shuns a target inside it when a roll of the wall's fire
+       on itself does more than 1 damage */
+    if ((ai_wall_flags & 2) && ranged == 0 && battle_units[unit].owner == combat_attacker && (battle_units[unit].movement_flags & 8) == 0
+        && (battle_units[unit].movement_flags & 0x10) == 0 && (battle_units[unit].movement_flags & 0x80) == 0
+        && Battle_Unit_Within_City_Walls(target) == 1 && Battle_Unit_Within_City_Walls(unit) == 0) {
+        Roll_Spell_Damage(0x60, unit, wall_damage, 0);
+        if (wall_damage[0] > 1)
+            score = -20;
     }
-  }
 
-  if ((ai_wall_flags & 2) && f == 0 && battle_units[a].owner == combat_attacker && (battle_units[a].movement_flags & 8) == 0
-      && (battle_units[a].movement_flags & 0x10) == 0 && (battle_units[a].movement_flags & 0x80) == 0
-      && Battle_Unit_Within_City_Walls(b) == 1 && Battle_Unit_Within_City_Walls(a) == 0) {
-    Roll_Spell_Damage(0x60, a, loc, 0);
-    if (loc[0] > 1)
-      r = -20;
-  }
+    if (ranged == 1 && (battle_units[target].combat_spells & 0x40))  /* Black Sleep */
+        score += 20;
 
-  if (f == 1 && (battle_units[b].combat_spells & 0x40))
-    r += 20;
+    /* a target it can reach this turn, the more so asleep */
+    if (ranged == 0 && Battle_Unit_Distance(unit, target) * 2 <= battle_units[unit].moves) {
+        if (battle_units[target].combat_spells & 0x40)
+            score += 20;
+        score += 25;
+    }
 
-  if (f == 0 && Battle_Unit_Distance(a, b) * 2 <= battle_units[a].moves) {
-    if (battle_units[b].combat_spells & 0x40)
-      r += 20;
-    r += 25;
-  }
-
-  return r;
+    return score;
 }
 
 /* 1 when battle unit unit has a missile or magical ranged attack (type 1 to 99; Thrown, breath

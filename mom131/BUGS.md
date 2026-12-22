@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (67)
+## Bugs (68)
 
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: restores all three settings, though only the given ones were saved; the game gives the music drivers no DMA channel and most of them no IRQ, so after a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel but no I/O port, so the retry probes a stray port from the stack
@@ -19,6 +19,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: the right-hand page always exists, so this is always true: turning forward onto the last two pages shows the next-page corner until the turn ends
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: compares sections even when the book is ordered by realm (spell_book_ordering 0), so the title of a right-hand page starting a realm is missing while the leaf turns if its first spell is of the same section as the page before's
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: a left-hand page is always titled, but only the one turned to going forward (two pages on) is let through here: turning back, the lifting left-hand page loses its title in the first two frames unless its first spell is of another section than the page before's; a right-hand page on the leaf is tested by section as above
+- [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: each hit stopped also shortens the loop, so the last hits go unrolled and Blur stops fewer hits than its one in ten
 - [`Strike_Unit_With_Spell`](ROUTINES.md#strike_unit_with_spell) in `SA4010.C`: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
 - [`Gaias_Blessing_Restore_Land`](ROUTINES.md#gaias_blessing_restore_land) in `SAB9F0.C`: should be x >= 60: for a city at x 58 or 59, column 60 stays unwrapped, so the blessing skips the square at x 0 and acts on the next row's x 0 instead (or, on the bottom row, past the end of the plane's map)
 - [`Gaias_Blessing_Restore_Land`](ROUTINES.md#gaias_blessing_restore_land) in `SAB9F0.C`: Square_Is_Volcano also counts a Chaos Node, so a Chaos Node near the city can turn into Hills
@@ -72,7 +73,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (17)
+## Latent bugs (18)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -85,6 +86,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: as above, wizard_cost is never zeroed here
 - [`Roll_Spell_Damage`](ROUTINES.md#roll_spell_damage) in `S858B0.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last calculation left
+- [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: returns no value here and at the returns above but the first; no caller reads it, but one that did would get whatever the last calculation left
 - [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which FUN_D89F0 never sets, would set it off.
 - [`Set_Combat_Map_Tiles`](ROUTINES.md#set_combat_map_tiles) in `SD89F0.C`: a river square with river on one side only, such as the first one Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.
 - [`Debug_List_Known_Spells`](ROUTINES.md#debug_list_known_spells) in `SDC440.C`: stops before spell 0xD3, so Create Artifact, Summon Champion, Spell of Mastery and Spell of Return are never listed; only a debugging build calling this would show it.

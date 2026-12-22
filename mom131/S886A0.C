@@ -463,7 +463,7 @@ int far FUN_89AED(int unit, int mode)
 }
 /*
  * Picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities via Pick_Combat_Spell_Target,
- * else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).
+ * else the opposing unit with the best AI_Rate_Attack_Target score (ties by f_0D*f_10-f_39).
  */
 int far FUN_89ED6(int unit, int *order, int mode)
 {
@@ -569,7 +569,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
                 && ((battle_units[unit].x == 8 && battle_units[unit].y == 12 && (ai_wall_flags & 1))
                     || Battle_Unit_Within_City_Walls(i) == 0))
                 continue;
-            val = FUN_9B590(unit, i, mode);
+            val = AI_Rate_Attack_Target(unit, i, mode);
             if (mode == 1) {
                 if (best - 3 <= val && val - 3 <= best && target > -1) {
                     own_val = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
