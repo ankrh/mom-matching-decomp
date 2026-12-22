@@ -82,10 +82,10 @@ int attacker_melee_frame = 1; /* 1 or 3, flipped each frame */
 int defender_melee_frame = 3; /* 1 or 3, opposite attacker_melee_frame */
 int skip_combat_map_build = 0; /* nonzero: FUN_D89F0 skips building the combat map with FUN_D8FC8 */
 
-/* Calls FUN_F2B08, then passes its three arguments on to FUN_D89F0. */
+/* Calls Allocate_Combat_Buffers, then passes its three arguments on to FUN_D89F0. */
 void far FUN_D5A00(int a, int b, int c)
 {
-    FUN_F2B08();
+    Allocate_Combat_Buffers();
     FUN_D89F0(a, b, c);
 }
 

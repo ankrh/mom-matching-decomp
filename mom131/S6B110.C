@@ -103,7 +103,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     if (combat_target_type == 1) {
         Far_String_Copy(combat_city_name, 0, &city_list[combat_target_idx]);
     }
-    FUN_F2B08();
+    Allocate_Combat_Buffers();
     FUN_7AB77();
     combat_x = p0E;
     combat_y = p10;

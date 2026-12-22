@@ -2298,7 +2298,7 @@ int far Summoning_Circle_At_Fortress(int);
 int far FUN_F2710(int, int);
 void far Draw_Combat_Background(void);
 void far FUN_F2A2D(int);
-void far FUN_F2B08(void);
+void far Allocate_Combat_Buffers(void);
 void far Start_Ranged_Attack_Missiles(int, int, int, int, int, int, int);
 int far FUN_F2D72(int, int);
 void far Build_Shade_Remap_Table(void);

@@ -136,12 +136,9 @@ void far FUN_F2A2D(int kind)
     Undo_Space_To_Mark(screen_space);
 }
 
-/*
- * Allocates combat_map, combat_draw_entries, combat_missiles and vortexes from the screen_space
- * heap and the near buffers combat_move_costs, combat_path_costs, combat_path_from_cells,
- * combat_path_x and combat_path_y.
- */
-void far FUN_F2B08(void)
+/* Allocates a battle's combat map, draw list, missiles and vortexes at the start of screen_space, and
+   its movement and path tables at the start of the near heap (Allocate_Combat_Near_Buffers redoes these). */
+void far Allocate_Combat_Buffers(void)
 {
     combat_map = (struct Combat_Map far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0x15C));
     combat_draw_entries = (struct Combat_Draw_Entry far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0x1E2));
