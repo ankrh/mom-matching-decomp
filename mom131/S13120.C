@@ -21,7 +21,7 @@
    FUN_13DE7: reads the word at offset 2 in a picture header.
    FUN_13DFC: reads picture dimensions, prepares drawing coordinates, and draws the picture.
    FUN_13E7D: draws a picture mapped onto a four-corner quad, sorting the corners by x and
-     drawing it in up to three vertical strips with FUN_17E33 or FUN_17FAF; returns 0 if off-clip.
+     drawing it in up to three vertical strips with FUN_17E33 or Draw_Quad_Remap_Strip; returns 0 if off-clip.
    FUN_14F38: draws a picture along a line between two points using its height to form a quadrilateral.
    FUN_15073: computes the four corners of a p2 x p3 box at (*p4, *p5) rotated by angle p1 about its centre (FUN_17CFB/FUN_17D89).
    FUN_152D2: draws a picture at the given coordinates using its header dimensions.
@@ -804,7 +804,7 @@ void far FUN_13DFC(int p1, int p2, int p3, int p4)
  * width p11 ([bp+1Ah]), mapped onto the quadrilateral with corners (p1, p2), (p3, p4), (p5, p6),
  * (p7, p8) ([bp+6] to [bp+14h]; corner 1 takes the bitmap's top left, then clockwise): sorts the
  * corners by x and draws up to three vertical strips between them in 8.8 fixed-point steps,
- * clipped to columns clip_left to clip_right, with FUN_17E33, or FUN_17FAF if the bitmap has the remap
+ * clipped to columns clip_left to clip_right, with FUN_17E33, or Draw_Quad_Remap_Strip if the bitmap has the remap
  * flag (byte 8). Returns 0 if the quadrilateral lies wholly outside the window clip_left, clip_top to
  * clip_right, clip_bottom; otherwise AX is left from the last strip. Changes AX, BX, CX, DX, ES (C
  * convention).
@@ -928,7 +928,7 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
                 FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
                           u, sa, v0, v, sb, w, sa, skip, clip_left * 80, (clip_right + 1) * 80);
             else
-                FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
+                Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
                           u, sa, v0, v, sb, w, sa, skip, clip_left * 80, (clip_right + 1) * 80);
         }
     } else {
@@ -1046,7 +1046,7 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
                 FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
                           u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
             else
-                FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
                           u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
         }
         col = x[1];
@@ -1122,7 +1122,7 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
                 FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
                           u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
             else
-                FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
                           u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
         }
         col = x[2];
@@ -1197,7 +1197,7 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
                 FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
                           u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
             else
-                FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
                           u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
         }
     }

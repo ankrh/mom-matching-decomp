@@ -1,8 +1,8 @@
 ; Segment at file offset 0x17A00, written in assembly (ASSEMBLY.md: TASM segments).
 ; Whole-degree trigonometry by table (FUN_17BF5 the angle of a vector, FUN_17CFB and FUN_17D89
 ; a length times its cosine and sine), and the drawing of a bitmap mapped onto a four-sided shape
-; on the off-screen page of the unchained 256-colour screen (FUN_17E33, and FUN_17FAF, which
-; also draws colours E8h-FFh as remaps of the pixels beneath), for FUN_13E7D.
+; on the off-screen page of the unchained 256-colour screen (FUN_17E33, and Draw_Quad_Remap_Strip, which
+; also draws colours E8h-FFh as remaps of the pixels beneath, for remap pictures), for FUN_13E7D.
 
         INCLUDE HARDWARE.INC
 
@@ -18,7 +18,7 @@ _DATA   ENDS
 S17A00_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S17A00_TEXT, DS:DGROUP
         PUBLIC  _FUN_17BF5, _FUN_17C4E, _FUN_17CFB, _FUN_17D89, _FUN_17E33
-        PUBLIC  _FUN_17FAF
+        PUBLIC  _Draw_Quad_Remap_Strip
 
 ; Tables of the angle routines, which read them with DS = CS
 L17A06 LABEL BYTE                               ; tan 0-21 degrees * 256, bytes
@@ -376,7 +376,7 @@ _FUN_17CFB ENDP
 ; Game logic: length ([bp+8], signed) times the sine of angle ([bp+6], degrees 0-360), as
 ; FUN_17CFB does for the cosine, from the sine table; a folded angle of 90 gives length itself.
 ; Returns AX. Changes BX, CX, DX and the flags; saves SI, DI, ES and DS. The variables of
-; FUN_17E33 and FUN_17FAF follow its code.
+; FUN_17E33 and Draw_Quad_Remap_Strip follow its code.
 _FUN_17D89 PROC FAR
         push    bp
         mov     bp, sp
@@ -460,7 +460,7 @@ L17E07:
         pop     bp
         ret
 
-; Variables in the code segment, which FUN_17E33 and FUN_17FAF use while DS points at the
+; Variables in the code segment, which FUN_17E33 and Draw_Quad_Remap_Strip use while DS points at the
 ; bitmap. The fractions are in 1/256: a step adds its fraction to a byte and, when the byte
 ; carries, its whole amount
 L17E17 LABEL BYTE
@@ -502,7 +502,7 @@ cs_skip         EQU     <word ptr cs:L17E2D>
 cs_clip_lo      EQU     <word ptr cs:L17E2F>
 cs_clip_hi      EQU     <word ptr cs:L17E31>
 
-; Stack slots of FUN_17E33 and FUN_17FAF, after their push bp; mov bp, sp
+; Stack slots of FUN_17E33 and Draw_Quad_Remap_Strip, after their push bp; mov bp, sp
 ; (far call: [bp+2] return offset, [bp+4] return segment)
 dst_x           EQU     <word ptr [bp+6]>       ; screen column of the first column
 dst_y           EQU     <word ptr [bp+8]>       ; screen row of the first column's top
@@ -743,16 +743,22 @@ L17FA9:
         ret
 _FUN_17E33 ENDP
 
-; void far FUN_17FAF(same arguments as FUN_17E33)
+; void far Draw_Quad_Remap_Strip(int x, int y, int columns, int rows, int col_rows_step, int col_dst_step,
+;                    int col_dst_frac, int col_dst_extra, unsigned src_off, unsigned src_seg,
+;                    int col_src_step, int col_src_frac1, int col_src_extra1,
+;                    int col_src_frac2, int col_src_extra2, int row_src_step,
+;                    int row_src_frac1, int row_src_extra1, int row_src_frac2,
+;                    int row_src_extra2, int skip_columns, unsigned clip_lo, unsigned clip_hi)
 ;
-; Draws as FUN_17E33 does, except that a bitmap colour E8h-FFh replaces the pixel beneath by its
-; entry in colour-remap table (colour - E8h) at remap_tables_seg (shadows, tints): for that each column
-; also selects its plane for reading. Its arguments are FUN_17E33's, at the same stack slots.
+; Draws one strip of a picture mapped onto a four-sided shape as FUN_17E33 does, its arguments at
+; the same stack slots, but a colour E8h-FFh remaps the pixel beneath by colour-remap table
+; (colour - E8h) at remap_tables_seg (shadows, tints), so each column also selects its plane for
+; reading.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and columns ([bp+0Ah], to 0); saves SI,
 ; DI, ES and DS. Expects the direction flag clear. Leaves the graphics controller's index at
 ; GC_READ_MAP, the sequencer's at SC_MAP_MASK, and both at the last drawn column's plane.
-_FUN_17FAF PROC FAR
+_Draw_Quad_Remap_Strip PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -1003,7 +1009,7 @@ L1818E:
         pop     es
         pop     bp
         ret
-_FUN_17FAF ENDP
+_Draw_Quad_Remap_Strip ENDP
 
 S17A00_TEXT ENDS
         END

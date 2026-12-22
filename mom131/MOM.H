@@ -226,8 +226,8 @@ int far FUN_13E7D(int, int, int, int, int, int, int, int, int, unsigned, unsigne
 void far FUN_14F38(int, int, int, int, int);
 void far FUN_17E33(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
                    int, int, int, int, int, int, int);
-void far FUN_17FAF(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-                   int, int, int, int, int, int, int);
+void far Draw_Quad_Remap_Strip(int, int, int, int, int, int, int, int, unsigned, unsigned, int, int, int, int,
+                   int, int, int, int, int, int, int, unsigned, unsigned);
 void far FUN_15073(int, int, int, int *, int *, int *, int *, int *, int *, int *, int *);
 extern char empty_name[];
 void far FUN_06CCF(void);
