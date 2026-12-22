@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (146)
+## Bugs (147)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -16,6 +16,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Change_Planes`](ROUTINES.md#change_planes) in `S451E0.C`: *plane was turned above and nothing since has turned it back, so this is never true: when the units cannot change planes, the view turns but their group is not dropped and stays selected on the plane no longer shown.
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.
 - [`Pick_Spell_Target`](ROUTINES.md#pick_spell_target) in `S50200.C`: redraw is not set before the loop, so the first pass draws the screen only if the stack happens to hold 0 there; else the first frame is shown a pass late.
+- [`Run_Unit_View`](ROUTINES.md#run_unit_view) in `S52040.C`: skip_draw is first set at the end of the first pass, so that pass reads whatever the stack holds, and may skip its drawing: opened in combat, the view can show a frame late
 - [`Scroll_Unit_Abilities`](ROUTINES.md#scroll_unit_abilities) in `S52040.C`: a list of 16, 24, 32 or 40 abilities wraps from its first page to an empty page past its last; the hero's wrap above steps back for this case
 - [`Load_Magic_Screen`](ROUTINES.md#load_magic_screen) in `S54860.C`: room for only 96 active enchantments, though five wizards of 24 each can hold more; past 96, List_Active_Enchantments writes the spells over the owners and the owners over the controls.
 - [`Draw_Mirror_Page`](ROUTINES.md#draw_mirror_page) in `S56D20.C`: the page has help areas 8-13 for six retorts; a wizard with a 7th to 10th retort (found in treasure) has their help take over the Relations, Treaties, Personality and Objective lines' areas, and an 11th or later writes past the page's 18 help areas
@@ -151,7 +152,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (53)
+## Latent bugs (54)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -168,6 +169,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Cities_Screen`](ROUTINES.md#run_cities_screen) in `S4AFA0.C`: passes a row number as a city index, listing the garrison of whichever city has that index; the list is never used, so nothing shows.
 - [`Run_Cities_Screen`](ROUTINES.md#run_cities_screen) in `S4AFA0.C`: as above
 - [`Run_Road_Building_Screen`](ROUTINES.md#run_road_building_screen) in `S4F4F0.C`: this leaves cur_screen at 7, so FUN_06CCF would reopen the screen without end and the game would hang; Check_Build_Road_Action offers Build Road only off sailable squares.
+- [`Run_Unit_View`](ROUTINES.md#run_unit_view) in `S52040.C`: steps back a page of 8, though a hero's second page starts at 4: if the enchantment were all a hero listed past its first page, the list would start at -4, before its first entry; but every hero has an ability of its own listed there
 - [`Show_Lair_Treasure`](ROUTINES.md#show_lair_treasure) in `S61F20.C`: > 1 as for gold; a lair's mana is a multiple of 10, so 1 mana, which would be given but not listed, never comes
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: as above, wizard_cost is never zeroed here

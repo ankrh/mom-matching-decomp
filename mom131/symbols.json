@@ -981,7 +981,7 @@
   "Unit_Is_Non_Corporeal": {"WIZARDS.EXE": "0x51F8A"},
   "Run_Combat_Unit_View": {"WIZARDS.EXE": "0x52040"},
   "Run_Overland_Unit_View": {"WIZARDS.EXE": "0x520E4"},
-  "FUN_5219F": {"WIZARDS.EXE": "0x5219F"},
+  "Run_Unit_View": {"WIZARDS.EXE": "0x5219F"},
   "Draw_Unit_View_Screen": {"WIZARDS.EXE": "0x529D6"},
   "Draw_Unit_View": {"WIZARDS.EXE": "0x52AB9"},
   "Draw_Unit_Upkeep": {"WIZARDS.EXE": "0x538A9"},

@@ -874,7 +874,7 @@ int far Approximate_Distance(int, int, int, int);
 extern int ai_at_war_with_human;
 void far Run_Combat_Unit_View(int, int, int, int, int, int, int, int);
 void far Run_Overland_Unit_View(int, int, int, int, int, int, int, int);
-void far FUN_5219F(int, int, int, int, int, int, int, int);
+void far Run_Unit_View(int, int, int, int, int, int, int, int);
 void far Draw_Unit_View_Screen(void);
 void far Draw_Unit_View(int, int, int, int, struct Ability_List *, int, unsigned);
 void far Draw_Unit_Upkeep(int, int, int);

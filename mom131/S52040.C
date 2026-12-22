@@ -36,7 +36,7 @@ void far Run_Combat_Unit_View(int x, int y, int left, int top, int right, int bo
     else
         hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     unit_view_no_zoom = 1;
-    FUN_5219F(x, y, left, top, right, bottom, mode, unit);
+    Run_Unit_View(x, y, left, top, right, bottom, mode, unit);
     Undo_Space_To_Mark(screen_space);
     Load_Pictures_For_Combat();
 }
@@ -55,15 +55,16 @@ void far Run_Overland_Unit_View(int x, int y, int left, int top, int right, int 
         Load_Unit_Figure_Picture(unit, 0);
     else
         hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
-    FUN_5219F(x, y, left, top, right, bottom, mode, unit);
+    Run_Unit_View(x, y, left, top, right, bottom, mode, unit);
     Undo_Space_To_Mark(screen_space);
     Load_Pictures_For_Overland();
 }
 
-/* Displays a unit information screen and handles ability selection and unit dismissal. */
-void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
+/* Runs the unit view of a unit at screen x, y (mode as unit_view_mode), zooming out from the rectangle
+   left, top, right, bottom unless unit_view_no_zoom: its items' popups, turning off its enchantments, Dismiss/Disband. */
+void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, int mode, int unit)
 {
-    int done, result, input, secondary, flag, count, redraw, selected, key1, key2;
+    int done, unit_gone, input, hovered, enchantments_clickable, num_shown, skip_draw, item, escape_hotkey, debug_hotkey;
     register int i;
     unit_view_x = x;
     unit_view_y = y;
@@ -90,9 +91,9 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         abilities_scroll = 1;
     if (num_abilities > 8)
         abilities_scroll = 1;
-    flag = 1;
-    if (mode == 2)
-        flag = 0;
+    enchantments_clickable = 1;
+    if (mode == 2)  /* in combat its enchantments cannot be turned off */
+        enchantments_clickable = 0;
     Load_Picture_Base_Palette(unit_view_background_picture);
     Apply_Palette();
     Flag_Palette_Range(0xf4, 0xff);
@@ -107,7 +108,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     if (unit_view_no_zoom == 0)
         Zoom_Window_To(unit_view_x, unit_view_y, unit_view_x + 0xd9, unit_view_y + 0xb8,
                   unit_view_x, unit_view_y, unit_view_x + 0x11a, unit_view_y + 0xb8,
-                  a, b, c, d, 1);
+                  left, top, right, bottom, 1);
     unit_view_first_draw = 0;
     Set_Ability_Help(unit_abilities, num_abilities, 0);
     done = 0;
@@ -132,24 +133,25 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             unit_view_button_panel_control = Add_Click_Area(unit_view_x + 0xd5, unit_view_y + 0x85,
                                unit_view_x + 0x118, unit_view_y + 0xb7, "", -1);
         unit_view_screen_control = Add_Click_Area(0, 0, 0x13f, 0xc7, "", -1);
-        key1 = Add_Hotkey("\x1b");
-        key2 = Add_Hotkey("X");
+        escape_hotkey = Add_Hotkey("\x1b");
+        debug_hotkey = Add_Hotkey("X");
         Set_Ability_Help(unit_abilities, num_abilities, 0);
         input = Get_Input();
-        secondary = Get_Hovered_Control();
-        if (input == key2) {}
-        Scroll_Unit_Abilities(input, &count);
+        hovered = Get_Hovered_Control();  /* never read */
+        if (input == debug_hotkey) {}  /* the X debug hotkey does nothing here */
+        Scroll_Unit_Abilities(input, &num_shown);
+        /* a hero's item slot, right-clicked (Get_Input gives the control negated): its item's popup */
         for (i = 0; i < 3; i++) {
             if (-item_picture_controls[i] == input || -item_name_controls[i] == input) {
                 Play_Click_Sound();
-                selected = wizard_records[unit_list[unit_view_unit].owner].heroes[unit_list[unit_view_unit].hero_idx].items[i];
-                if (selected != -1) {
+                item = wizard_records[unit_list[unit_view_unit].owner].heroes[unit_list[unit_view_unit].hero_idx].items[i];
+                if (item != -1) {
                     Clear_Help_Regions();
-                    Show_Item_Popup(selected, unit_view_x + 0x10, unit_view_y + 0x74 + (i + 1) * 17);
+                    Show_Item_Popup(item, unit_view_x + 0x10, unit_view_y + 0x74 + (i + 1) * 17);
                     Disable_Redraw_Routine();
                     Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
                     Set_Input_Delay(2);
-                    redraw = 1;
+                    skip_draw = 1;
                     Undo_Space_To_Mark(screen_space);
                     Mark_Space(screen_space);
                     Allocate_Unit_View_Buffers();
@@ -171,39 +173,43 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 break;
             }
         }
-        for (i = 0; i < count && flag == 1; i++) {
+        /* an enchantment (not an experience level, ability or item slot) clicked: asks to turn it off */
+        for (i = 0; i < num_shown && enchantments_clickable == 1; i++) {
             if (ability_picture_controls[i] == input || ability_name_controls[i] == input) {
                 if (shown_ability_enchantments[i] != -1L && shown_ability_enchantments[i] != -99L) {
-                Play_Click_Sound();
-                Clear_Help_Regions();
-                result = Ask_Turn_Off_Unit_Enchantment(unit_view_unit, shown_ability_enchantments[i], text_buf);
-                if (result == 1) {
-                    done = -1;
-                    Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
-                } else {
-                    Disable_Redraw_Routine();
-                    Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
-                    redraw = 1;
-                    Undo_Space_To_Mark(screen_space);
-                    Mark_Space(screen_space);
-                    Allocate_Unit_View_Buffers();
-                    if (unit_list[unit_view_unit].unit_type > 0x22)
-                        Load_Unit_Figure_Picture(unit_view_unit, 0);
-                    else
-                        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
-                    Load_Battle_Unit(unit_view_unit, battle_unit);
-                    List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
-                    if (first_shown_ability >= num_abilities)
-                        first_shown_ability -= 8;
-                    abilities_scroll = 0;
-                    if (unit_view_is_hero == 1 && num_abilities > 4)
-                        abilities_scroll = 1;
-                    if (num_abilities > 8)
-                        abilities_scroll = 1;
-                    Set_Unit_View_Help(mode);
-                    Set_Ability_Help(unit_abilities, num_abilities, 0);
-                }
-                break;
+                    Play_Click_Sound();
+                    Clear_Help_Regions();
+                    unit_gone = Ask_Turn_Off_Unit_Enchantment(unit_view_unit, shown_ability_enchantments[i], text_buf);
+                    if (unit_gone == 1) {
+                        done = -1;
+                        Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
+                    } else {
+                        Disable_Redraw_Routine();
+                        Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
+                        skip_draw = 1;
+                        Undo_Space_To_Mark(screen_space);
+                        Mark_Space(screen_space);
+                        Allocate_Unit_View_Buffers();
+                        if (unit_list[unit_view_unit].unit_type > 0x22)
+                            Load_Unit_Figure_Picture(unit_view_unit, 0);
+                        else
+                            hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
+                        Load_Battle_Unit(unit_view_unit, battle_unit);
+                        List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
+                        /* LATENT BUG: steps back a page of 8, though a hero's second page starts at 4: if the
+                           enchantment were all a hero listed past its first page, the list would start at -4,
+                           before its first entry; but every hero has an ability of its own listed there */
+                        if (first_shown_ability >= num_abilities)
+                            first_shown_ability -= 8;
+                        abilities_scroll = 0;
+                        if (unit_view_is_hero == 1 && num_abilities > 4)
+                            abilities_scroll = 1;
+                        if (num_abilities > 8)
+                            abilities_scroll = 1;
+                        Set_Unit_View_Help(mode);
+                        Set_Ability_Help(unit_abilities, num_abilities, 0);
+                    }
+                    break;
                 }
             }
         }
@@ -232,19 +238,22 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
             Set_Unit_View_Help(mode);
             Set_Ability_Help(unit_abilities, num_abilities, 0);
-            redraw = 1;
+            skip_draw = 1;
         }
-        if (input == unit_view_screen_control || input == unit_view_ok_control || input == key1) {
+        /* a click anywhere else, Ok or Esc closes the view */
+        if (input == unit_view_screen_control || input == unit_view_ok_control || input == escape_hotkey) {
             Play_Click_Sound();
             done = -1;
         }
-        if (done == 0 && redraw == 0) {
+        /* BUG: skip_draw is first set at the end of the first pass, so that pass reads whatever the
+           stack holds, and may skip its drawing: opened in combat, the view can show a frame late */
+        if (done == 0 && skip_draw == 0) {
             Restore_Back_Page_From_Page_2();
             Draw_Unit_View_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
-        redraw = 0;
+        skip_draw = 0;
     }
     screen_transition = 3;
     Reset_Window();
@@ -253,7 +262,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     Clear_Help_Regions();
 }
 
-/* Draws the unit view screen of FUN_5219F, its redraw routine: the zoom beam when it zoomed out,
+/* Draws the unit view screen of Run_Unit_View, its redraw routine: the zoom beam when it zoomed out,
    the panel, the Ok and Dismiss buttons' backs (none in combat) and the ability arrows when they scroll. */
 void far Draw_Unit_View_Screen(void)
 {
