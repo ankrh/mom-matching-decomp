@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (115)
+## Bugs (116)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -46,6 +46,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Roll_Attack_Exchange_Damage`](ROUTINES.md#roll_attack_exchange_damage) in `S98F60.C`: the figures the Gaze killed leave out the front figure's earlier wounds and count each kind of damage apart, so dead figures may still strike
 - [`Roll_Attack_Exchange_Damage`](ROUTINES.md#roll_attack_exchange_damage) in `S98F60.C`: as above, the wrong way round
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: each hit stopped also shortens the loop, so the last hits go unrolled and Blur stops fewer hits than its one in ten
+- [`Ask_Raze_City`](ROUTINES.md#ask_raze_city) in `S9E4E0.C`: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the No button, so the test for -1 is never true: Esc spares the city instead of razing it as written
 - [`Strike_Unit_With_Spell`](ROUTINES.md#strike_unit_with_spell) in `SA4010.C`: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
 - [`Apply_Disenchant_Area`](ROUTINES.md#apply_disenchant_area) in `SA90F0.C`: for a unit caster (a hero) the side is read through i, not yet set, instead of caster: the side of whichever unit i happens to name, so a hero may dispel its own side's spells instead
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: for a unit caster (a hero) the side is read through unit, not yet set, instead of caster: the side of whichever unit it happens to name, so a hero may dispel its own side's spells

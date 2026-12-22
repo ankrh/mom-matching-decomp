@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1981 of 2221 routines are named, 2191 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1982 of 2221 routines are named, 2191 described.
 
 ## Files
 
@@ -116,7 +116,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S97B30.C`](#s97b30c): 14 routines, 14 named
 - [`S98F60.C`](#s98f60c): 15 routines, 14 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 4 named
-- [`S9E4E0.C`](#s9e4e0c): 21 routines, 19 named
+- [`S9E4E0.C`](#s9e4e0c): 21 routines, 20 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 4 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 3 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 4 named
@@ -187,7 +187,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Show_Back_Page(void)`  
   WIZARDS.EXE 0x6DC3, MAGIC.EXE 0x35EE2, ITEMMAKE.EXE 0x8D63; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Palette`](#apply_palette), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Left_To_Right_Wipe_To_Back_Page`](#left_to_right_wipe_to_back_page), [`Zoom_To_Back_Page`](#zoom_to_back_page).  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Wrack`](#apply_wrack), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Wall_Spell`](#cast_wall_spell) and 99 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Wrack`](#apply_wrack), [`Ask_Raze_City`](#ask_raze_city), [`Cast_Call_Chaos`](#cast_call_chaos) and 99 more.
 - <a id="fade_out_4_steps"></a>**`Fade_Out_4_Steps`**: Fades the whole screen to black in four steps of 25%, one tick each.  
   `void far Fade_Out_4_Steps(void)`  
   WIZARDS.EXE 0x6E38, MAGIC.EXE 0x35CB9, ITEMMAKE.EXE 0x8DEE; also in `M303A0.C`, `I060B0.C`  
@@ -556,12 +556,12 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Ask_Enter_Lair`](#ask_enter_lair), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084) and 49 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Ask_Enter_Lair`](#ask_enter_lair), [`Ask_Raze_City`](#ask_raze_city), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010) and 49 more.
 - <a id="append_lbx_entry_to_space"></a>**`Append_LBX_Entry_To_Space`**: Loads an LBX entry into the given space after the blocks it already uses; returns the entry's segment.  
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Ask_Enter_Lair`](#ask_enter_lair), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options) and 83 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Ask_Enter_Lair`](#ask_enter_lair), [`Ask_Raze_City`](#ask_raze_city), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -870,7 +870,7 @@ The start-up of the screen, fonts, palette tables, sound and input; the clip win
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
-  Called by [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_City_Screen`](#draw_city_screen), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Confirm_Box`](#draw_confirm_box) and 60 more.
+  Called by [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Ask_Raze_City`](#ask_raze_city), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_City_Screen`](#draw_city_screen), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Screen`](#draw_combat_screen) and 60 more.
 - <a id="fill_clipped_rectangle"></a>**`Fill_Clipped_Rectangle`**: Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.  
   `int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)`  
   WIZARDS.EXE 0xB2C4, MAGIC.EXE 0xA7A0, ITEMMAKE.EXE 0x105EE  
@@ -1052,7 +1052,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Colors(int font, char *colors)`  
   WIZARDS.EXE 0xC6BD, MAGIC.EXE 0xBB99, ITEMMAKE.EXE 0x119E7  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Cartographer_Screen`](#draw_cartographer_screen) and 69 more.
+  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Army_List_Draw`](#army_list_draw), [`Ask_Raze_City`](#ask_raze_city), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Cartographer_Map`](#draw_cartographer_map) and 69 more.
 - <a id="set_text_background_color"></a>**`Set_Text_Background_Color`**: Sets the text's background colour, colour index 0, to color: in all 16 colour sets, in the current colours and in colour blocks 0, 1 and 2.  
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
@@ -1062,12 +1062,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Save_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC778, MAGIC.EXE 0xBC54, ITEMMAKE.EXE 0x11AA2  
   Calls [`Far_Peek_Byte`](#far_peek_byte).  
-  Called by [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Treasure_Box`](#show_treasure_box), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Ask_Raze_City`](#ask_raze_city), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Treasure_Box`](#show_treasure_box), [`Show_Warning_Box`](#show_warning_box).
 - <a id="restore_text_background_colors"></a>**`Restore_Text_Background_Colors`**: Restores the background colours that Save_Text_Background_Colors saved.  
   `void far Restore_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC7E6, MAGIC.EXE 0xBCC2, ITEMMAKE.EXE 0x11B10  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Treasure_Box`](#show_treasure_box), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Ask_Raze_City`](#ask_raze_city), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Treasure_Box`](#show_treasure_box), [`Show_Warning_Box`](#show_warning_box).
 - <a id="draw_far_string"></a>**`Draw_Far_String`**: Draws the far string text at (x, y) (Draw_String), copied first into near_buffer; callers pass a record whose name comes first (a spell, building or city).  
   `int far Draw_Far_String(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC863, MAGIC.EXE 0xBD3F, ITEMMAKE.EXE 0x11B8D  
@@ -1333,7 +1333,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="set_font"></a>**`Set_Font`**: Makes font (0-7) the current one, with its colour blocks 0-2 from colour sets color_set_0-2 (0-15; any other value, or a missing argument's garbage, becomes 0).  
   `void far Set_Font(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xDE88, MAGIC.EXE 0xD364, ITEMMAKE.EXE 0x131B2  
-  Called by [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Center_List_Box`](#center_list_box), [`Choose_Diplomacy_Target_Wizard`](#choose_diplomacy_target_wizard), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Confirm_Box`](#draw_confirm_box) and 62 more.
+  Called by [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Center_List_Box`](#center_list_box), [`Choose_Diplomacy_Target_Wizard`](#choose_diplomacy_target_wizard), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box) and 62 more.
 - <a id="draw_char"></a>**`Draw_Char`**: Draws character c of the current font on the page that draw_page_seg points at, its top left at (x, y), opaque: the glyph's colour index 0 is drawn too, in current colour 0.  
   `int far Draw_Char(int x, int y, int c)`  
   WIZARDS.EXE 0xDFCE, MAGIC.EXE 0xD4AA, ITEMMAKE.EXE 0x132F8  
@@ -1394,7 +1394,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Wrapped_Text_Height(int width, char *text, int unused)`  
   WIZARDS.EXE 0xECA8, MAGIC.EXE 0xE184, ITEMMAKE.EXE 0x13FD2  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_643DB`](#fun_643db), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300) and 4 more.
+  Called by [`Ask_Raze_City`](#ask_raze_city), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_643DB`](#fun_643db), [`FUN_CF300`](#fun_cf300) and 4 more.
 - <a id="get_wrapped_text_width"></a>**`Get_Wrapped_Text_Width`**: Returns the width in pixels that text wrapped within width spans when its lines are aligned left (0), right (1), centred (2) or justified (3).  
   `int far Get_Wrapped_Text_Width(int width, char *text, int align)`  
   WIZARDS.EXE 0xED06, MAGIC.EXE 0xE1E2, ITEMMAKE.EXE 0x14030  
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_5219F`](#fun_5219f) and 57 more.
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -2771,7 +2771,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_controls"></a>**`Clear_Controls`**: Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls and the active text field.  
   `void far Clear_Controls(void)`  
   WIZARDS.EXE 0x1E9D3, MAGIC.EXE 0x1CF15, ITEMMAKE.EXE 0x23429; also in `I1DB90.C`  
-  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Edit_Text`](#edit_text), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900) and 92 more.
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Edit_Text`](#edit_text), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf) and 92 more.
 - <a id="set_list_color_set_2"></a>**`Set_List_Color_Set_2`**: Sets list_color_set_2, the third argument the list entries' text is drawn with (Set_Font), to color_set if it is 1 to 14, else to 0.  
   `void far Set_List_Color_Set_2(int color_set)`  
   WIZARDS.EXE 0x1E9F6, MAGIC.EXE 0x1CF38, ITEMMAKE.EXE 0x2344C; also in `I1DB90.C`
@@ -2809,7 +2809,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Get_Input(void)`  
   WIZARDS.EXE 0x1FC38, MAGIC.EXE 0x1E17A, ITEMMAKE.EXE 0x2468E; also in `I1DB90.C`  
   Calls [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_578B0`](#fun_578b0) and 72 more.
+  Called by [`Ask_Raze_City`](#ask_raze_city), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860) and 72 more.
 - <a id="set_input_delay"></a>**`Set_Input_Delay`**: Makes Get_Input skip input for its next `delay` calls and drops any pending click, so a click that opened a screen does not act on it too.  
   `void far Set_Input_Delay(int delay)`  
   WIZARDS.EXE 0x1FC82, MAGIC.EXE 0x1E1C4, ITEMMAKE.EXE 0x246D8; also in `I1DB90.C`  
@@ -2848,7 +2848,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_redraw_routine"></a>**`Set_Redraw_Routine`**: Makes draw the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each frame, and turns it on; a frame then lasts ticks timer ticks (1 to 9, else 2).  
   `void far Set_Redraw_Routine(void (far *draw)(void), int ticks)`  
   WIZARDS.EXE 0x224B9, MAGIC.EXE 0x209FB, ITEMMAKE.EXE 0x26F0F; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200) and 78 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Ask_Raze_City`](#ask_raze_city), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0) and 78 more.
 - <a id="save_redraw_routine"></a>**`Save_Redraw_Routine`**: Remembers the redraw routine, so a pop-up can set its own and Restore_Redraw_Routine bring it back.  
   `void far Save_Redraw_Routine(void)`  
   WIZARDS.EXE 0x224E9, MAGIC.EXE 0x20A2B, ITEMMAKE.EXE 0x26F3F; also in `I1DB90.C`  
@@ -2860,7 +2860,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_redraw_routine"></a>**`Disable_Redraw_Routine`**: Stops the redraw routine being called.  
   `void far Disable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22515, MAGIC.EXE 0x20A57, ITEMMAKE.EXE 0x26F6B; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200) and 64 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0) and 64 more.
 - <a id="enable_redraw_routine"></a>**`Enable_Redraw_Routine`**: Has the redraw routine called again.  
   `void far Enable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22520, MAGIC.EXE 0x20A62, ITEMMAKE.EXE 0x26F76; also in `I1DB90.C`
@@ -7268,7 +7268,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="fun_9bce0"></a>**`FUN_9BCE0`**: Settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5 units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city, removes the dead (their heroes go to the count/list arrays or Destroy_Item), recomputes survivors' f_11, adds experience to f_0E, then shows FUN_9D71C and the message_buffer report texts.  
   `void far FUN_9BCE0(int player, int count, int list, int heading)`  
   WIZARDS.EXE 0x9BCE0  
-  Calls [`Add_Gold`](#add_gold), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Change_Relations`](#change_relations), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_9D71C`](#fun_9d71c), [`FUN_9E087`](#fun_9e087), [`FUN_9FACE`](#fun_9face), [`FUN_B990D`](#fun_b990d), [`Get_City_Loot_Gold`](#get_city_loot_gold) and 5 more.  
+  Calls [`Add_Gold`](#add_gold), [`Ask_Raze_City`](#ask_raze_city), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Change_Relations`](#change_relations), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_9D71C`](#fun_9d71c), [`FUN_9E087`](#fun_9e087), [`FUN_B990D`](#fun_b990d), [`Get_City_Loot_Gold`](#get_city_loot_gold) and 5 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9).
 - <a id="find_undead_creator"></a>**`Find_Undead_Creator`**: Returns the unit type whose picture shows with "units rise from the dead": player's highest-upkeep non-hero unit with Life Steal or Create Undead, else 10 (with or without a hero's Vampiric item).  
   `int far Find_Undead_Creator(int player)`  
@@ -7282,7 +7282,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="fun_9d71c"></a>**`FUN_9D71C`**: Loads the report_scroll_pic picture chosen by combat_report_heading, combat_target_type and combat_attacker, shows the panel for up to 400 input polls or until clicked, and on a confirmed "r"/"R" key (picture 9 only) pays city_list[combat_target_idx].f_13 + 1 from wizard_records[0].f_24 and g_C926, adding building_data f_2C / 10 to gold_looted.  
   `void far FUN_9D71C(void)`  
   WIZARDS.EXE 0x9D71C  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`FUN_9FACE`](#fun_9face), [`Get_Input`](#get_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 3 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Ask_Raze_City`](#ask_raze_city), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Get_Input`](#get_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 3 more.  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7).
 - <a id="draw_combat_report_text"></a>**`Draw_Combat_Report_Text`**: Draws the combat report's text on the scroll: its heading, the city's fate, the fame gained or lost, the gold looted, the inhabitants killed and the destroyed buildings; returns its bottom y.  
   `int far Draw_Combat_Report_Text(void)`  
@@ -7379,7 +7379,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="fun_9f3e7"></a>**`FUN_9F3E7`**: Settles city combat_target_idx's capture by the units' owner: the old owner loses the city's f_13 from wizard_records f_24 and Get_City_Loot_Gold from f_356; unless city_razed (city f_14 0, "Do you wish to completely destroy this city?" refused or Computer_Should_Raze_City) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10 via Add_Gold; loads battle_units with owner   
   `void far FUN_9F3E7(int count, int *units)`  
   WIZARDS.EXE 0x9F3E7  
-  Calls [`Add_Gold`](#add_gold), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`FUN_9D71C`](#fun_9d71c), [`FUN_9E087`](#fun_9e087), [`FUN_9FACE`](#fun_9face), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Redraw_Main_Screen`](#redraw_main_screen), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 1 more.  
+  Calls [`Add_Gold`](#add_gold), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Ask_Raze_City`](#ask_raze_city), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`FUN_9D71C`](#fun_9d71c), [`FUN_9E087`](#fun_9e087), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Redraw_Main_Screen`](#redraw_main_screen), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 1 more.  
   Called by [`FUN_72D60`](#fun_72d60).
 - <a id="computer_should_flee_combat"></a>**`Computer_Should_Flee_Combat`**: Returns 1 if the computer player should flee the combat: its side is far the weaker (Rate_Combat_Odds 0) and it has a hero there, or all its units there (aboard ship too) are Settlers or Engineers; else 0.  
   `int far Computer_Should_Flee_Combat(int player)`  
@@ -7391,16 +7391,16 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0x9F89B  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7).
-- <a id="fun_9face"></a>**`FUN_9FACE`**: Shows a yes/no box with the message (message_box_text), loading its "RESOURCE"/"compix" images, and loops Draw_Combat_Confirm_Box until a key: returns 1 for the confirm_yes_button button, 0 for the other or escape.  
-  `int far FUN_9FACE(char *msg)`  
+- <a id="ask_raze_city"></a>**`Ask_Raze_City`**: Asks the player whether to raze the city just conquered, showing the question in a box with Raze and No buttons; returns 0 for Raze, 1 for No (or Esc).  
+  `int far Ask_Raze_City(char *question)`  
   WIZARDS.EXE 0x9FACE  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9D71C`](#fun_9d71c), [`FUN_9F3E7`](#fun_9f3e7).
-- <a id="draw_combat_confirm_box"></a>**`Draw_Combat_Confirm_Box`**: Draws FUN_9FACE's combat confirmation box on the back page: its frame cut to the message's height, its bottom edge, and message_box_text in shadow and face colours.  
+- <a id="draw_combat_confirm_box"></a>**`Draw_Combat_Confirm_Box`**: Draws Ask_Raze_City's combat confirmation box on the back page: its frame cut to the message's height, its bottom edge, and message_box_text in shadow and face colours.  
   `void far Draw_Combat_Confirm_Box(void)`  
   WIZARDS.EXE 0x9FCBF  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Window`](#set_window).  
-  Called by [`FUN_9FACE`](#fun_9face).
+  Called by [`Ask_Raze_City`](#ask_raze_city).
 
 ## S9FE90.C
 
@@ -9043,12 +9043,12 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Save_Screen_Space_To_EMM(void)`  
   WIZARDS.EXE 0xD20A6, MAGIC.EXE 0x43536, ITEMMAKE.EXE 0xC0E1; also in `M40790.C`  
   Calls [`Far_Copy`](#far_copy), [`Map_VGA_File_Pages`](#map_vga_file_pages).  
-  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Load_Notice_Pictures`](#load_notice_pictures), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Ask_Raze_City`](#ask_raze_city), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Load_Notice_Pictures`](#load_notice_pictures), [`Show_Warning_Box`](#show_warning_box).
 - <a id="restore_screen_space_from_emm"></a>**`Restore_Screen_Space_From_EMM`**: Restores the 64K of screen_space that Save_Screen_Space_To_EMM saved to the VGA file's EMM pages.  
   `void far Restore_Screen_Space_From_EMM(void)`  
   WIZARDS.EXE 0xD20F0, MAGIC.EXE 0x43580, ITEMMAKE.EXE 0xC12B; also in `M40790.C`  
   Calls [`Far_Copy`](#far_copy), [`Map_VGA_File_Pages`](#map_vga_file_pages).  
-  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Ask_Raze_City`](#ask_raze_city), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box).
 
 ## SD24E0.C
 

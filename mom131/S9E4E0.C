@@ -510,7 +510,7 @@ void far FUN_9F3E7(int count, int *units)
         city_razed = 0;
         if (attacker == 0) {
             if (raze_city == 1) {
-                i = FUN_9FACE("Do you wish to completely destroy this city?");
+                i = Ask_Raze_City("Do you wish to completely destroy this city?");
                 if (i == 0) {
                     city_razed = 1;
                 }
@@ -703,20 +703,19 @@ int far Computer_Should_Raze_City(int wizard, int city)
     }
 }
 /*
- * Shows a yes/no box with the message (message_box_text), loading its "RESOURCE"/"compix" images,
- * and loops Draw_Combat_Confirm_Box until a key: returns 1 for the confirm_yes_button button, 0 for the other or
- * escape.
+ * Asks the player whether to raze the city just conquered, showing the question in a box with
+ * Raze and No buttons; returns 0 for Raze, 1 for No (or Esc).
  */
-int far FUN_9FACE(char *msg)
+int far Ask_Raze_City(char *question)
 {
-    int height;
-    int key;
-    int yes;
-    int no;
-    int background;
-    int box;
-    int result;
-    register int width;
+    int box_height;
+    int picked;
+    int no_button;
+    int raze_button;
+    int anywhere;
+    int box_area;
+    int keep_city;
+    register int text_height;
     register int done;
 
     Save_Text_Background_Colors();
@@ -727,28 +726,31 @@ int far FUN_9FACE(char *msg)
     confirm_yes_button = Append_LBX_Entry_To_Space("compix", 0x51, screen_space);
     confirm_no_button = Append_LBX_Entry_To_Space("compix", 0x52, screen_space);
     Copy_Shown_Page_To_Back_Page();
-    message_box_text = msg;
+    message_box_text = question;
     Set_Font(4, 4, 15);
-    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, msg);
-    height = width + 0x22;
+    text_height = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, question);
+    box_height = text_height + 0x22;
     message_box_x = confirm_box_x_offset + 0x44;
-    message_box_y = (200 - height) / 2 + confirm_box_y_offset;
+    message_box_y = (200 - box_height) / 2 + confirm_box_y_offset;
     Clear_Controls();
-    yes = Add_Button(message_box_x + 0x65, message_box_y + width + 15, "", confirm_yes_button, "N", -1);
-    no = Add_Button(message_box_x + 0x12, message_box_y + width + 15, "", confirm_no_button, "R", -1);
-    box = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
-    background = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+    /* the right button (compix 0x51, key N) is No, the left (compix 0x52, key R) is Raze */
+    no_button = Add_Button(message_box_x + 0x65, message_box_y + text_height + 15, "", confirm_yes_button, "N", -1);
+    raze_button = Add_Button(message_box_x + 0x12, message_box_y + text_height + 15, "", confirm_no_button, "R", -1);
+    box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
+    anywhere = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     Set_Redraw_Routine(Draw_Combat_Confirm_Box, 1);
     done = 0;
     while (done == 0) {
-        key = abs(Get_Input());
-        if (key == -1 || key == no) {
+        picked = abs(Get_Input());
+        /* BUG: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the No button,
+           so the test for -1 is never true: Esc spares the city instead of razing it as written */
+        if (picked == -1 || picked == raze_button) {
             done = 1;
-            result = 0;
+            keep_city = 0;
         }
-        if (key == yes) {
+        if (picked == no_button) {
             done = 1;
-            result = 1;
+            keep_city = 1;
         }
         Draw_Combat_Confirm_Box();
         Show_Back_Page();
@@ -758,10 +760,10 @@ int far FUN_9FACE(char *msg)
     Restore_Text_Background_Colors();
     Reset_Window();
     Restore_Screen_Space_From_EMM();
-    return result;
+    return keep_city;
 }
 /*
- * Draws FUN_9FACE's combat confirmation box on the back page: its frame cut to the message's
+ * Draws Ask_Raze_City's combat confirmation box on the back page: its frame cut to the message's
  * height, its bottom edge, and message_box_text in shadow and face colours.
  */
 void far Draw_Combat_Confirm_Box(void)

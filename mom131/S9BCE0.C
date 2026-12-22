@@ -163,7 +163,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 city_razed = 1;
             } else if (player == 0) {
                 if (raze_city == 1) {
-                    i = FUN_9FACE("Do you wish to completely destroy this city?");
+                    i = Ask_Raze_City("Do you wish to completely destroy this city?");
                     if (i == 0) {
                         city_razed = 1;
                     }
@@ -546,7 +546,7 @@ void far FUN_9D71C(void)
             done = 1;
         }
         if ((input == key1 || input == key2) && city_razed == 0 && flag == 1) {
-            result = FUN_9FACE("Do you wish to completely destroy this city?");
+            result = Ask_Raze_City("Do you wish to completely destroy this city?");
             if (result == 0) {
                 city_razed = 1;
                 wizard_records[0].fame -= city_list[combat_target_idx].size + 1;

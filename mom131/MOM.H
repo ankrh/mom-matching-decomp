@@ -1755,7 +1755,7 @@ int far Last_Ranged_Battle_Unit_Range(int);
 void far Block_Moves_Through_City_Walls(int);
 void far Draw_Combat_Confirm_Box(void);
 void far Block_Ring_Around_City_Walls(void);
-int far FUN_9FACE(char *);
+int far Ask_Raze_City(char *);
 int far Computer_Should_Raze_City(int, int);
 int far Computer_Should_Flee_Combat(int);
 void far Set_Up_Combat_Map(int, int, int);
