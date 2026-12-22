@@ -1,85 +1,93 @@
-/* FUN_7458C(idx): 1 if battle unit idx's f_1A has bit 1, 2, 4 or 0x10, or its f_18 has 0x1800 or 0x4000; else 0.
-   FUN_74621(): combat_attacker if its leadership_bonus entry is greater than combat_defender's, else combat_defender.
+/* Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell,
+   Summon Demons or Caster); else 0.
+   Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender.
    FUN_7464F(idx): unless idx is human_side, calls FUN_831CB(idx + 20, combat_x, combat_y, combat_plane); then if
-   FUN_7B750() is -1, calls FUN_744A0 and FUN_8972C(idx).
+   FUN_7B750() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx).
    FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if
    computer_side_moved is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with
    FUN_7518B unless the other side is combat_attacker, and lists their unit types with FUN_7651F.
-   FUN_7510F(a, b, c, d): index of the first of city_count city_list records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
+   Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1.
    FUN_7518B(a, b, c, player): 0 if the units List_First_9_Units_At lists at (a, b, c) are not player's or are 9, or a tower_sites entry is at (a, b);
-   else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and unit_types f_14 counts), returns 1.
-   FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets unit_list[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
+   else moves player's battle units (f_34 2) there with Move_Unit_If_Room (filtered by FUN_51xxx checks and unit_types f_14 counts), returns 1.
+   Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room
+   (under 9); else 0.
    FUN_755BB(): sets the combat mouse cursor combat_mouse_region->f_00 for the tile under the pointer (combat_grid grid: 3, 7, or by
-   distance, FUN_7645F, FUN_87D2D and FUN_7592D against the unit there), records the tile, calls Set_Mouse_Regions(1, combat_mouse_region).
-   FUN_7592D(a, d): 3 unless a's f_02 / 10 is 1-3; then 4 if a's f_3A | f_2C | type f_18 has 0x400000, else if d's has
-   0x8000 or d's f_1C has 0x40, 4 if attacker_sees_invisible is 1 else 3; otherwise 4.
+   distance, Attacker_Can_Reach_Target, FUN_87D2D and Get_Ranged_Attack_Cursor against the unit there), records the tile, calls Set_Mouse_Regions(1, combat_mouse_region).
+   Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile
+   or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3.
    FUN_75A81(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores FUN_1D6C7(x + i * 17, 0xB3, pair[0],
    "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8).
-   FUN_75B58(idx): by battle unit idx's f_16: 2 if bit 8, else 5 if 4, else 1 if 0x20 or 0x40, else 4 if 2; else 1.
+   Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester
+   or Mountaineer), else 1 walking.
    FUN_75BE4(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with FUN_75C69 and increments num_battle_units;
    else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9.
    FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with FUN_8EAB9, sets its f_0E to
    FUN_F2D72(unit's f_05, FUN_883E4()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54.
    FUN_75D93(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane),
    sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls FUN_87823 for both sides; returns combat_defender's unit count.
-   FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
-   FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
-   0x20000, or its type's unit_types f_18 or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
-   FUN_7645F(a, d): 1 if FUN_76350(a, 1) is 1, else if FUN_76350(d, 1) is 1 then a's f_02 > 0, else 1.
+   Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it.
+   Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags)
+   and neither Web nor Black Sleep holds it.
+   Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack.
    FUN_764C5(arg): calls FUN_2467B(silent_sound) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
    FUN_07CC2(world_data_space) and FUN_07CF0(world_data_space).
    FUN_76505(): zeroes auto_combat, calls FUN_7A80A(human_player), then FUN_6D3EE().
    FUN_7651F(count, ids): builds in message_buffer a list of the up to 9 distinct ids with their counts ("<n> <unit_types[id]
    name>", separators by Add_List_Separator, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); "" if count < 1.
    (BCC stores its " " in the tail of "While fleeing you lost: ".)
-   FUN_744A0(): for each of 30 combat_wide_enchantments entries that is 1 (entries 20 and 21: > 0), appends the pair
-   (combat_enchantment_icons[combat_enchantment_icon_table[i/2][0]], combat_enchantment_icon_table[i/2][1]) to attacker_enchantment_icons (even i, count num_attacker_enchantment_icons) or defender_enchantment_icons (odd i, num_defender_enchantment_icons). */
+   List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in
+   attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts. */
 #include "MOM.H"
 int combat_turn_started; /* 1 once the new combat turn has started, 0 while the turn passes to the other side */
 
-void far FUN_744A0(void)
+/* Lists the combat enchantments in effect as icon and help-entry pairs: the attacker's (even
+   combat_wide_enchantments entries) and the defender's (odd ones), for the combat screen. */
+void far List_Combat_Enchantment_Icons(void)
 {
-    int i, j, present;
+    int i, kind, in_effect;
 
     num_attacker_enchantment_icons = 0;
     num_defender_enchantment_icons = 0;
     for (i = 0; i < 30; i++) {
-        present = 0;
-        if (combat_wide_enchantments[i] == 1) present = 1;
-        if (i == 20 || i == 21) {
+        in_effect = 0;
+        if (combat_wide_enchantments[i] == 1) in_effect = 1;
+        if (i == 20 || i == 21) {  /* Counter Magic: the entry holds its strength */
             if (combat_wide_enchantments[i] > 0)
-                present = 1;
+                in_effect = 1;
             else
-                present = 0;
+                in_effect = 0;
         }
-        if (present == 1) {
-            j = i / 2;
+        if (in_effect == 1) {
+            kind = i / 2;
             if (i % 2 == 0) {
-                attacker_enchantment_icons[num_attacker_enchantment_icons][0] = combat_enchantment_icons[combat_enchantment_icon_table[j][0]];
-                attacker_enchantment_icons[num_attacker_enchantment_icons][1] = combat_enchantment_icon_table[j][1];
+                attacker_enchantment_icons[num_attacker_enchantment_icons][0] = combat_enchantment_icons[combat_enchantment_icon_table[kind][0]];
+                attacker_enchantment_icons[num_attacker_enchantment_icons][1] = combat_enchantment_icon_table[kind][1];
                 num_attacker_enchantment_icons++;
             } else {
-                defender_enchantment_icons[num_defender_enchantment_icons][0] = combat_enchantment_icons[combat_enchantment_icon_table[j][0]];
-                defender_enchantment_icons[num_defender_enchantment_icons][1] = combat_enchantment_icon_table[j][1];
+                defender_enchantment_icons[num_defender_enchantment_icons][0] = combat_enchantment_icons[combat_enchantment_icon_table[kind][0]];
+                defender_enchantment_icons[num_defender_enchantment_icons][1] = combat_enchantment_icon_table[kind][1];
                 num_defender_enchantment_icons++;
             }
         }
     }
 }
-int far FUN_7458C(int battle_unit_idx)
+/* 1 if the battle unit can cast spells of its own in combat: Healing, Fire Ball, Doombolt or
+   Web Spell, Summon Demons (immunities 0x1800) or Caster (0x4000, one of its two bits); else 0. */
+int far Battle_Unit_Can_Cast_Spells(int battle_unit_idx)
 {
-    if (battle_units[battle_unit_idx].spell_abilities & 1) return 1;
-    if (battle_units[battle_unit_idx].spell_abilities & 2) return 1;
-    if (battle_units[battle_unit_idx].spell_abilities & 4) return 1;
-    if (battle_units[battle_unit_idx].spell_abilities & 0x10) return 1;
+    if (battle_units[battle_unit_idx].spell_abilities & 1) return 1;     /* Healing Spell */
+    if (battle_units[battle_unit_idx].spell_abilities & 2) return 1;     /* Fire Ball Spell */
+    if (battle_units[battle_unit_idx].spell_abilities & 4) return 1;     /* Doombolt Spell */
+    if (battle_units[battle_unit_idx].spell_abilities & 0x10) return 1;  /* Web Spell */
     if (battle_units[battle_unit_idx].immunities & 0x1800) return 1;
     if (battle_units[battle_unit_idx].immunities & 0x4000) return 1;
     return 0;
 }
 
-int far FUN_74621(void)
+/* The side whose Leadership bonus is greater: combat_attacker, else (also on a tie) combat_defender. */
+int far Side_With_Greater_Leadership(void)
 {
     if (leadership_bonus[combat_attacker] > leadership_bonus[combat_defender])
         return combat_attacker;
@@ -95,7 +103,7 @@ void far FUN_7464F(int player_idx)
         ((int (far *)(int, int, int, int))FUN_831CB)(player_idx + 20, combat_x, combat_y, combat_plane);
     r = FUN_7B750();
     if (r == -1) {
-        FUN_744A0();
+        List_Combat_Enchantment_Icons();
         FUN_8972C(player_idx);
     }
 }
@@ -296,7 +304,7 @@ int far FUN_74727(int player_idx)
                     x = i;
                 if (x == combat_x && y == combat_y)
                     continue;
-                if (Find_Lair_At(x, y, combat_plane) == -1 && FUN_7510F(x, y, combat_plane, other) == -1)
+                if (Find_Lair_At(x, y, combat_plane) == -1 && Find_Owned_City_At(x, y, combat_plane, other) == -1)
                     FUN_7518B(x, y, combat_plane, other);
             }
         }
@@ -310,14 +318,15 @@ int far FUN_74727(int player_idx)
     }
     FUN_7651F(n, ids);
 }
-int far FUN_7510F(int a, int b, int c, int d)
+/* The city_list index of owner's city at square (x, y) of plane, or -1 if it has none there. */
+int far Find_Owned_City_At(int x, int y, int plane, int owner)
 {
     int found = -1;
     int i;
 
     for (i = 0; i < city_count && found == -1; i++) {
-        if (city_list[i].plane == c && city_list[i].owner == d && city_list[i].y == b
-            && city_list[i].x == a)
+        if (city_list[i].plane == plane && city_list[i].owner == owner && city_list[i].y == y
+            && city_list[i].x == x)
             found = i;
     }
     return found;
@@ -378,14 +387,14 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
                     unit = battle_units[i].unit_idx;
                     if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || FUN_51E11(unit) == 1
                         || FUN_51DB8(unit) == 1) {
-                        if (FUN_7555E(a, b, c, unit, count) == 1) {
+                        if (Move_Unit_If_Room(a, b, c, unit, count) == 1) {
                             count++;
                             battle_units[i].status = 0;
                         }
                     } else {
                         extra++;
                         if (extra <= total) {
-                            if (FUN_7555E(a, b, c, unit, count) == 1) {
+                            if (Move_Unit_If_Room(a, b, c, unit, count) == 1) {
                                 count++;
                                 battle_units[i].status = 0;
                             }
@@ -408,7 +417,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                 unit = battle_units[i].unit_idx;
-                if (FUN_7555E(a, b, c, unit, count) == 1) {
+                if (Move_Unit_If_Room(a, b, c, unit, count) == 1) {
                     count++;
                     battle_units[i].status = 0;
                 }
@@ -418,16 +427,18 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
     return 1;
 }
 
-int far FUN_7555E(int a, int b, int c, int idx, int n)
+/* Moves unit unit_idx to square (x, y) of plane if the num_units already there are fewer than
+   the 9 a square holds; 1 if moved, else 0. */
+int far Move_Unit_If_Room(int x, int y, int plane, int unit_idx, int num_units)
 {
     int room;
 
-    room = 9 - n;
+    room = 9 - num_units;
     if (room < 1)
         return 0;
-    unit_list[idx].x = a;
-    unit_list[idx].y = b;
-    unit_list[idx].plane = c;
+    unit_list[unit_idx].x = x;
+    unit_list[unit_idx].y = y;
+    unit_list[unit_idx].plane = plane;
     return 1;
 }
 void far FUN_755BB(void)
@@ -496,14 +507,14 @@ void far FUN_755BB(void)
                 dist_x = abs(battle_units[target].x - battle_units[active_battle_unit].x);
                 dist_y = abs(battle_units[target].y - battle_units[active_battle_unit].y);
                 combat_mouse_region->cursor = 3;
-                if (battle_units[active_battle_unit].moves > 0 && FUN_7645F(active_battle_unit, target) == 1) {
+                if (battle_units[active_battle_unit].moves > 0 && Attacker_Can_Reach_Target(active_battle_unit, target) == 1) {
                     if (dist_x <= 1 && dist_y <= 1) {
                         if (FUN_87D2D(active_battle_unit, target) == 1)
                             combat_mouse_region->cursor = 5;
                         else
-                            combat_mouse_region->cursor = FUN_7592D(active_battle_unit, target);
+                            combat_mouse_region->cursor = Get_Ranged_Attack_Cursor(active_battle_unit, target);
                     } else
-                        combat_mouse_region->cursor = FUN_7592D(active_battle_unit, target);
+                        combat_mouse_region->cursor = Get_Ranged_Attack_Cursor(active_battle_unit, target);
                 }
             }
             break;
@@ -520,31 +531,34 @@ void far FUN_755BB(void)
     combat_mouse_region->y2 = 0xC7;
     Set_Mouse_Regions(1, combat_mouse_region);
 }
-int far FUN_7592D(int attacker_idx, int defender_idx)
+/* The mouse cursor for battle unit attacker_idx aiming at target_idx: 4 (ranged attack) if it
+   has a rock, missile or magical ranged attack and can see the target, else 3. An
+   invisible target is seen with True Sight or when attacker_sees_invisible is set. */
+int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
 {
-    int r;
-    int tier;
-    unsigned long attacker_flags, defender_flags;
+    int cursor;
+    int ranged_kind;
+    unsigned long attacker_enchantments, target_enchantments;
 
-    r = 3;
-    tier = battle_units[attacker_idx].ranged_attack_type / 10;
-    if (tier == 1 || tier == 2 || tier == 3) {
-        r = 4;
-        defender_flags = battle_units[defender_idx].combat_enchantments | battle_units[defender_idx].item_enchantments
-            | unit_list[battle_units[defender_idx].unit_idx].enchantments;
-        attacker_flags = battle_units[attacker_idx].combat_enchantments | battle_units[attacker_idx].item_enchantments
+    cursor = 3;
+    ranged_kind = battle_units[attacker_idx].ranged_attack_type / 10;
+    if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3) {
+        cursor = 4;
+        target_enchantments = battle_units[target_idx].combat_enchantments | battle_units[target_idx].item_enchantments
+            | unit_list[battle_units[target_idx].unit_idx].enchantments;
+        attacker_enchantments = battle_units[attacker_idx].combat_enchantments | battle_units[attacker_idx].item_enchantments
             | unit_list[battle_units[attacker_idx].unit_idx].enchantments;
-        if (attacker_flags & 0x400000L)
-            r = 4;
-        else if ((defender_flags & 0x8000L) || (battle_units[defender_idx].abilities & 0x40)) {
+        if (attacker_enchantments & 0x400000L)  /* True Sight */
+            cursor = 4;
+        else if ((target_enchantments & 0x8000L) || (battle_units[target_idx].abilities & 0x40)) {  /* Invisibility */
             if (attacker_sees_invisible == 1)
-                r = 4;
+                cursor = 4;
             else
-                r = 3;
+                cursor = 3;
         }
     } else
-        r = 3;
-    return r;
+        cursor = 3;
+    return cursor;
 }
 void far FUN_75A81(void)
 {
@@ -565,19 +579,21 @@ void far FUN_75A81(void)
         defender_enchantment_controls[i] = FUN_1D6C7(x + i * 17, 0xB3, defender_enchantment_icons[i + first_defender_enchantment_icon][0], "",
                               defender_enchantment_icons[i + first_defender_enchantment_icon][1]);
 }
-int far FUN_75B58(int battle_unit_idx)
+/* How the battle unit moves on the combat map, by its movement flags: 2 flying, 5 swimming
+   (by land or water), 4 sailing, else 1 walking; a sailing unit with Forester or Mountaineer walks. */
+int far Get_Move_Kind(int battle_unit_idx)
 {
     if (battle_units[battle_unit_idx].movement_flags & 8)
         return 2;
     else if (battle_units[battle_unit_idx].movement_flags & 4)
         return 5;
-    else if (battle_units[battle_unit_idx].movement_flags & 0x20)
-        goto done;
-    else if (battle_units[battle_unit_idx].movement_flags & 0x40)
-        goto done;
+    else if (battle_units[battle_unit_idx].movement_flags & 0x20)  /* Forester */
+        goto walking;  /* the gotos give the original's jumps; an empty branch or || does not */
+    else if (battle_units[battle_unit_idx].movement_flags & 0x40)  /* Mountaineer */
+        goto walking;
     else if (battle_units[battle_unit_idx].movement_flags & 2)
         return 4;
-done:
+walking:
     return 1;
 }
 
@@ -707,40 +723,45 @@ int far FUN_75D93(int count, int *units)
         wizard_records[combat_defender].combat_skill_left = 0;
     return n;
 }
-int far FUN_762FB(int battle_unit_idx)
+/* 1 if the battle unit's movement flags say it flies and neither Web nor Black Sleep holds it; else 0. */
+int far Battle_Unit_Has_Flying_Movement(int battle_unit_idx)
 {
-    int r = 0;
+    int flying = 0;
 
-    if (battle_units[battle_unit_idx].movement_flags & 8) r = 1;
-    if (battle_units[battle_unit_idx].combat_spells & 0x1000) r = 0;
-    if (battle_units[battle_unit_idx].combat_spells & 0x40) r = 0;
-    return r;
+    if (battle_units[battle_unit_idx].movement_flags & 8) flying = 1;
+    if (battle_units[battle_unit_idx].combat_spells & 0x1000) flying = 0;  /* Web */
+    if (battle_units[battle_unit_idx].combat_spells & 0x40) flying = 0;    /* Black Sleep */
+    return flying;
 }
-int far FUN_76350(int battle_unit_idx, int unused_arg)
+/* 1 if the battle unit flies (Wind Walking, Flight, its unit type's or its own movement flags)
+   and neither Web nor Black Sleep holds it; else 0. The second parameter is not used. */
+int far Battle_Unit_Is_Flying(int battle_unit_idx, int unused)
 {
-    unsigned long f;
-    int r = 0;
+    unsigned long enchantments;
+    int flying = 0;
 
-    f = battle_units[battle_unit_idx].combat_enchantments | unit_list[battle_units[battle_unit_idx].unit_idx].enchantments
+    enchantments = battle_units[battle_unit_idx].combat_enchantments | unit_list[battle_units[battle_unit_idx].unit_idx].enchantments
         | battle_units[battle_unit_idx].item_enchantments;
-    if (f & 0x10000L) r = 1;
-    if (f & 0x20000L) r = 1;
-    if (unit_types[unit_list[battle_units[battle_unit_idx].unit_idx].unit_type].movement_flags & 8) r = 1;
-    if (battle_units[battle_unit_idx].movement_flags & 8) r = 1;
-    if (battle_units[battle_unit_idx].combat_spells & 0x1000) r = 0;
-    if (battle_units[battle_unit_idx].combat_spells & 0x40) r = 0;
-    return r;
+    if (enchantments & 0x10000L) flying = 1;  /* Wind Walking */
+    if (enchantments & 0x20000L) flying = 1;  /* Flight */
+    if (unit_types[unit_list[battle_units[battle_unit_idx].unit_idx].unit_type].movement_flags & 8) flying = 1;
+    if (battle_units[battle_unit_idx].movement_flags & 8) flying = 1;
+    if (battle_units[battle_unit_idx].combat_spells & 0x1000) flying = 0;  /* Web */
+    if (battle_units[battle_unit_idx].combat_spells & 0x40) flying = 0;    /* Black Sleep */
+    return flying;
 }
-int far FUN_7645F(int attacker_idx, int defender_idx)
+/* 1 if battle unit attacker_idx can reach target_idx: always, unless the target flies and the
+   attacker neither flies nor has a ranged attack of any kind; else 0. */
+int far Attacker_Can_Reach_Target(int attacker_idx, int target_idx)
 {
-    int attacker_flying, defender_flying;
+    int attacker_flying, target_flying;
     int result = 0;
 
-    attacker_flying = FUN_76350(attacker_idx, 1);
-    defender_flying = FUN_76350(defender_idx, 1);
+    attacker_flying = Battle_Unit_Is_Flying(attacker_idx, 1);
+    target_flying = Battle_Unit_Is_Flying(target_idx, 1);
     if (attacker_flying == 1)
         result = 1;
-    else if (defender_flying == 1) {
+    else if (target_flying == 1) {
         if (battle_units[attacker_idx].ranged_attack_type > 0)
             result = 1;
         else

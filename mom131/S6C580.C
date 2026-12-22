@@ -2,7 +2,7 @@
    FUN_6C5C7: starts a combat turn: sets turn globals, runs per-side spell effects, then for
    each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner
    swap on FUN_0FFA8(4) == 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
-   FUN_6CB64: picks a kind from FUN_75B58(unit), or Get_Teleporting_Or_Merging(unit) if positive, and fills
+   FUN_6CB64: picks a kind from Get_Move_Kind(unit), or Get_Teleporting_Or_Merging(unit) if positive, and fills
    combat_move_costs with combat_map's 22x21 byte map f_738/f_906/f_AD4/f_CA2 for it (kind 5: their minimum).
    FUN_6CC78: moves a unit to (x, y): blocks occupied squares in combat_move_costs, walks the combat_path_x/combat_path_y
    path from FUN_DBC80 (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.
@@ -122,7 +122,7 @@ void far FUN_6CB64(int unit)
     int i;
     int j;
 
-    kind = FUN_75B58(unit);
+    kind = Get_Move_Kind(unit);
     i = Get_Teleporting_Or_Merging(unit);
     if (i > 0)
         kind = i;
@@ -297,7 +297,7 @@ void far FUN_6D1AB(int unit, int x, int y)
                     if (kind == 1 || kind == 2 || kind == 3)
                         FUN_9AD04(unit, other, tx, ty);
                 }
-            } else if (FUN_7645F(unit, other) == 1) {
+            } else if (Attacker_Can_Reach_Target(unit, other) == 1) {
                 if (dx <= 1 && dy <= 1) {
                     if (FUN_87D2D(unit, other) == 1) {
                         FUN_9AD04(unit, other, tx, ty);

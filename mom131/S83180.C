@@ -199,7 +199,7 @@ int far FUN_831CB(int unit)
                 combat_wide_enchantments[vc] = combat_wide_enchantments[vc] - 5;
                 if (combat_wide_enchantments[vc] < 0) {
                     combat_wide_enchantments[vc] = 0;
-                    FUN_744A0();
+                    List_Combat_Enchantment_Icons();
                 }
             }
 

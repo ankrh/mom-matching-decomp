@@ -8,10 +8,10 @@
    FUN_7BDA0: sets attacker_sees_invisible if any unit still in play on the combat_attacker side has bit 8 of its f_18 flags set, and defender_sees_invisible if one on the combat_defender side does.
    FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its unit_list type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is combat_defender with attacker_sees_invisible set, combat_attacker with defender_sees_invisible set, or human_side, or when FUN_9B50C gives under 2 for some enemy unit still in play; otherwise to 5.
    FUN_7BFC0: sets the unit's field at 0x60 to 1 if bit 0x40 of its word at 0x22 is set and to 3 if bit 0x80, 0x100 or 0x200 is, then returns 0-6 for the first of bits 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x400 set, 7 for bit 0x1000 with a positive byte at 0x33, or -1.
-   FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to FUN_762FB(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its unit_list type equals the f_20 word of spell_data record 39 or 90.
+   FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to Battle_Unit_Has_Flying_Movement(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its unit_list type equals the f_20 word of spell_data record 39 or 90.
    FUN_7C1EE: returns -1 unless the unit's byte at 0x00 is positive; then maps its byte at 0x27 to 3 for 2, 2 for 3, 4 for 4, and 0 for anything else.
    FUN_7C256: returns -1 unless the unit's byte at 0x02 is in the tens 10-39; then maps it to 6 for 10, 11, 21 and 22, to 1 for 30-38, and to 5 for anything else (its switch also maps 100 to 8 and 101-103 to 7, which the tens test never lets through).
-   FUN_7C326: unless mouse_battle_unit is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the combat_stat_icons icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for FUN_75B58's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
+   FUN_7C326: unless mouse_battle_unit is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the combat_stat_icons icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for Get_Move_Kind's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
  */
 #include "MOM.H"
 
@@ -306,7 +306,7 @@ void far FUN_7C12F(int unit)
     value = 0;
     if ((battle_units[unit].immunities & 0x200) != 0) {
         flag = 1;
-        value = ((int (far *)(int, int))FUN_762FB)(unit, 0);
+        value = ((int (far *)(int, int))Battle_Unit_Has_Flying_Movement)(unit, 0);
     }
     if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[39].f_20.w ||
         unit_list[battle_units[unit].unit_idx].unit_type == spell_data[90].f_20.w) {
@@ -456,7 +456,7 @@ void far FUN_7C326(void)
     } else {
         FUN_0CA4C(x1 + 9, y1 + 24, battle_units[mouse_battle_unit].moves);
     }
-    r = FUN_75B58(mouse_battle_unit);
+    r = Get_Move_Kind(mouse_battle_unit);
     n = 11;
     if (r == 2) {
         n = 12;

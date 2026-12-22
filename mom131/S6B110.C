@@ -119,7 +119,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     first_attacker_enchantment_icon = 0;
     first_defender_enchantment_icon = 0;
     combat_terrain = FUN_9E8C0(p0E, p10, p12, 0);
-    FUN_744A0();
+    List_Combat_Enchantment_Icons();
     FUN_7A46B();
     no_unit_can_move = 0;
     combat_turn = 0;
@@ -180,7 +180,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_06DC3();
     FUN_6D3EE();
     FUN_1FC82(3);
-    FUN_744A0();
+    List_Combat_Enchantment_Icons();
     Clear_Help_Regions();
     FUN_7B617();
     g_C79C = 1;
@@ -210,7 +210,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             }
         } else {
             if ((battle_units[active_battle_unit].moves > 0 && (battle_units[active_battle_unit].mana >= 3
-                    || FUN_7458C(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) || wizard_can_cast == 1) {
+                    || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) || wizard_can_cast == 1) {
                 h14 = FUN_1DB79(0x90, 0xA8, "", combat_spell_button, "S", -1);
             } else {
                 h14 = -1000;
@@ -356,7 +356,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             FUN_7AF70();
                             FUN_6D3EE();
                             Set_Redraw_Routine(FUN_767A0, 1);
-                            FUN_744A0();
+                            List_Combat_Enchantment_Icons();
                             FUN_F2840();
                             Clear_Help_Regions();
                             FUN_7B617();
@@ -382,7 +382,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         FUN_7AF70();
                         FUN_6D3EE();
                         Set_Redraw_Routine(FUN_767A0, 1);
-                        FUN_744A0();
+                        List_Combat_Enchantment_Icons();
                         FUN_F2840();
                         Clear_Help_Regions();
                         FUN_7B617();
@@ -395,7 +395,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 redraw = 1;
                 Clear_Help_Regions();
                 if (battle_units[active_battle_unit].moves > 0 && (battle_units[active_battle_unit].mana >= 3
-                        || FUN_7458C(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) {
+                        || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) {
                     FUN_7AFEE(active_battle_unit);
                 } else if (wizard_can_cast == 1) {
                     sel = ((int (far *)(int, int, int, int))FUN_831CB)(human_player + 20, combat_x,
@@ -417,7 +417,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 redraw = 1;
                 Set_Redraw_Routine(FUN_767A0, 1);
                 FUN_6D3EE();
-                FUN_744A0();
+                List_Combat_Enchantment_Icons();
                 FUN_F2840();
                 Clear_Help_Regions();
                 FUN_7B617();
@@ -444,7 +444,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_7AF70();
                 Set_Redraw_Routine(FUN_767A0, 1);
                 FUN_6D3EE();
-                FUN_744A0();
+                List_Combat_Enchantment_Icons();
                 FUN_F2840();
                 Clear_Help_Regions();
                 FUN_7B617();
@@ -481,7 +481,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_6D3EE();
                 Set_Redraw_Routine(FUN_767A0, 1);
                 FUN_F2840();
-                FUN_744A0();
+                List_Combat_Enchantment_Icons();
                 Clear_Help_Regions();
                 FUN_7B617();
                 g_C79C = 1;

@@ -11,7 +11,7 @@
    FUN_7724C: prints wizard human_player's f_4C and f_25C with three labels, then FUN_84EAD(human_player)
               in tenths as "N.Nx", labeled "Skill:", "Mana:" and "Range:".
    FUN_77379: prints unit active_battle_unit's f_00, f_01 and f_07 with icons picked from active_unit_attack_icons by
-              FUN_7C1EE/FUN_7C256, and a movement_icons icon picked by FUN_75B58's state.
+              FUN_7C1EE/FUN_7C256, and a movement_icons icon picked by Get_Move_Kind's state.
    FUN_774FB: for each of the num_battle_units units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
               FUN_7C12F/FUN_7BFC0/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
               times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to FUN_D7D7F.
@@ -265,7 +265,7 @@ void far FUN_77093(void)
         FUN_13913(0x90, 0xBC, combat_flee_button_disabled);
     } else {
         if ((battle_units[active_battle_unit].moves > 0
-             && (battle_units[active_battle_unit].mana >= 3 || FUN_7458C(active_battle_unit) == 1
+             && (battle_units[active_battle_unit].mana >= 3 || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1
                  || battle_units[active_battle_unit].charges > 0))
             || wizard_can_cast == 1) {
             FUN_13D2C(combat_spell_button, 0);
@@ -358,7 +358,7 @@ void far FUN_77379(void)
     } else {
         FUN_0CA4C(0x7E, 0xBC, battle_units[active_battle_unit].moves);
     }
-    state = FUN_75B58(active_battle_unit);
+    state = Get_Move_Kind(active_battle_unit);
     kind = 0;
     if (state == 2) {
         kind = 1;
