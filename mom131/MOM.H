@@ -415,7 +415,7 @@ int far City_Site_Problem(int, int, int);
 void far FUN_5C048(int);
 int far FUN_63790(void);
 void far FUN_6395A(void);
-int far FUN_639F9(int, int);
+int far Append_Incentive_Text(int, int);
 void far FUN_63A7D(void);
 void far FUN_63B23(void);
 void far FUN_63CC5(void);

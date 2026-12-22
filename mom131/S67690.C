@@ -302,7 +302,7 @@ int far FUN_67DB6(void)
                     strcpy(message_text, "What if we were to also offer ");
                 else
                     strcpy(message_text, "Perhaps you would reconsider if we also provided ");
-                FUN_639F9(wizard_records[0].incentive_spell[diplomacy_wizard], wizard_records[0].incentive_gold[diplomacy_wizard]);
+                Append_Incentive_Text(wizard_records[0].incentive_spell[diplomacy_wizard], wizard_records[0].incentive_gold[diplomacy_wizard]);
                 if (roll == 1)
                     strcat(message_text, " as an incentive");
                 strcat(message_text, "?");

@@ -1,7 +1,7 @@
 /*
  * FUN_63790: runs the diplomacy session with the wizard diplomacy_wizard: returns 0 at once for messages 54 and 1; otherwise opens the screen, shows the pending message or the main menu until done, then restores the game screen.
  * FUN_6395A: draws the diplomacy screen and displays the current message for modes 0 through 2.
- * FUN_639F9: appends a unit's name and " spell", or an amount and " gold", to the text at message_text.
+ * Append_Incentive_Text: appends a diplomacy incentive, a spell's name and " spell" or an amount and " gold", to message_text.
  * FUN_63A7D: draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall.
  * FUN_63B23: runs the diplomacy main menu loop, greying out options by relations, ending with a reply if the wizard is too hostile, and dispatching to the proposal, threat and other submenus until the player leaves.
  * FUN_63CC5: shows a six-option diplomacy menu, greying out options by the wizards' relations, resolves the chosen proposal, and shows the reply.
@@ -133,20 +133,22 @@ void far FUN_6395A(void)
     }
 }
 
-int far FUN_639F9(int unit, int amount)
+/* Appends a diplomacy incentive to message_text: "<spell name> spell" if spell (a spell_data
+   index) is not 0, else "<gold> gold"; appends nothing when gold is 0, even for a spell. */
+int far Append_Incentive_Text(int spell, int gold)
 {
-    char buf[30];
+    char text[30];
 
-    if (amount == 0) {
+    if (gold == 0) {
         return 0;
     }
-    if (unit != 0) {
-        Far_String_Copy(buf, 0, &spell_data[unit]);
-        strcat(message_text, buf);
+    if (spell != 0) {
+        Far_String_Copy(text, 0, &spell_data[spell]);  /* the name opens the record */
+        strcat(message_text, text);
         strcat(message_text, " spell");
     } else {
-        itoa(amount, buf, 10);
-        strcat(message_text, buf);
+        itoa(gold, text, 10);
+        strcat(message_text, text);
         strcat(message_text, " gold");
     }
 }
