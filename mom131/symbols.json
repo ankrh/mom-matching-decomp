@@ -1114,7 +1114,7 @@
   "Remove_City_Spells_Between": {"WIZARDS.EXE": "0x674E3"},
   "FUN_67690": {"WIZARDS.EXE": "0x67690"},
   "FUN_67A20": {"WIZARDS.EXE": "0x67A20"},
-  "FUN_67DB6": {"WIZARDS.EXE": "0x67DB6"},
+  "Get_Proposal_Reply": {"WIZARDS.EXE": "0x67DB6"},
   "Draw_Diplomacy_Proposal_Screen": {"WIZARDS.EXE": "0x6823F"},
   "Build_Diplomacy_Message": {"WIZARDS.EXE": "0x682D9"},
   "Queue_New_Contact_Greetings": {"WIZARDS.EXE": "0x687F0"},

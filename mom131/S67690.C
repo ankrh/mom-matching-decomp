@@ -27,7 +27,7 @@ int message_mood;
 int num_message_variants;
 /*
  * Runs the diplomacy screen with player diplomacy_wizard for its pending message wizard_records
- * f_16A (none for 54 or 1), redirecting treaty/exchange proposals to FUN_67DB6 and applying the
+ * f_16A (none for 54 or 1), redirecting treaty/exchange proposals to Get_Proposal_Reply and applying the
  * reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.
  */
 int far FUN_67690(void)
@@ -74,7 +74,7 @@ int far FUN_67690(void)
                 if (ok) {
                     cur_message = proposal_message;
                     message_variant = -1;
-                    input = FUN_67DB6();
+                    input = Get_Proposal_Reply();
                     if (input == 0) {
                         if (cur_message == 45)
                             Set_Treaty(0, diplomacy_wizard, 1);
@@ -227,23 +227,25 @@ int far FUN_67A20(void)
 }
 
 /*
- * Shows the diplomacy message cur_message for player diplomacy_wizard with its reply choices
- * (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer,
- * and returns the chosen reply or -1 for cancel.
+ * Shows diplomacy_wizard's proposal cur_message to the human player (a treaty, peace, a war on
+ * another wizard or a spell exchange) and asks for the reply, offering the wizard's incentive
+ * once if the player refuses. Returns 0 for Accept or Agree, 1 for a refusal, and for a spell
+ * exchange the index of the spell taken or -1 for Forget It. Message 2 just stays up until a
+ * click and returns 1.
  */
-int far FUN_67DB6(void)
+int far Get_Proposal_Reply(void)
 {
-    int sel;
-    int def;
-    int unused;
-    int cancel;
-    int roll;
-    char buf[80];
+    int reply;
+    int default_reply;
+    int screen_field;     /* set but never read */
+    int forget_it_reply;     /* the Forget It line of a spell exchange; -1000 for the others */
+    int wording;
+    char spell_name[80];
     int i;
-    int height;
+    int text_height;
 
     Build_Diplomacy_Message(cur_message, diplomacy_wizard);
-    cancel = -1000;
+    forget_it_reply = -1000;
     for (i = 0; i < 7; i++)
         strcpy(menu_options[i], "[ ");
     switch (cur_message) {
@@ -253,96 +255,97 @@ int far FUN_67DB6(void)
         strcat(menu_options[0], "Accept");
         strcat(menu_options[1], "Reject");
         menu_options[2][0] = 0;
-        def = 1;
+        default_reply = 1;
         break;
     case 47:
         strcat(menu_options[0], "Agree");
         strcat(menu_options[1], "Forget It");
         menu_options[2][0] = 0;
-        def = 1;
+        default_reply = 1;
         break;
     case 48:
-        i = 0;
+        i = 0;     /* a dead store the game has */
         for (i = 0; i < wizard_records[0].num_exchange_spells[diplomacy_wizard] && i < 4; i++) {
-            Far_String_Copy(buf, 0, spell_data + wizard_records[0].exchange_spells[diplomacy_wizard][i]);
-            strcat(menu_options[i], buf);
+            Far_String_Copy(spell_name, 0, spell_data + wizard_records[0].exchange_spells[diplomacy_wizard][i]);
+            strcat(menu_options[i], spell_name);
         }
-        cancel = i;
-        strcat(menu_options[cancel], "Forget It");
-        menu_options[cancel + 1][0] = 0;
-        def = cancel;
+        forget_it_reply = i;
+        strcat(menu_options[forget_it_reply], "Forget It");
+        menu_options[forget_it_reply + 1][0] = 0;
+        default_reply = forget_it_reply;
         Build_Diplomacy_Message(cur_message, diplomacy_wizard);
         break;
     }
     Set_Redraw_Routine(Draw_Diplomacy_Proposal_Screen, 3);
     Set_Input_Delay(1);
-    sel = def;
+    reply = default_reply;
     Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(187);
     Set_Font_Line_Spacing(1);
-    height = Get_Wrapped_Text_Height(245, message_text);
-    if (height > 39) {
+    text_height = Get_Wrapped_Text_Height(245, message_text);
+    if (text_height > 39) {
         Set_Font_Line_Spacing(0);
-        height = Get_Wrapped_Text_Height(245, message_text);
+        text_height = Get_Wrapped_Text_Height(245, message_text);
     }
     if (cur_message == 2 || cur_message == 48) {
+        /* the message stays up until a click or key */
         Clear_Controls();
-        unused = Add_Click_Area(0, 0, 319, 199, "", -1);
+        screen_field = Add_Click_Area(0, 0, 319, 199, "", -1);
         while (!Get_Input()) {
             Mark_Time();
             Draw_Diplomacy_Proposal_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(3);
         }
-        sel = 1;
+        reply = 1;
         if (cur_message == 48) {
             strcpy(message_text, "In exchange you will receive:");
             Set_Font(1, 4, 3);
             Set_Text_Background_Color(187);
-            sel = Run_List_Menu(38, 147, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
+            reply = Run_List_Menu(38, 147, 245, "", menu_options[0], 100, &reply, 0, 15, 11, 0, 0, 0, -1);
         }
     } else {
         Set_Font(1, 4, 3);
         Set_Text_Background_Color(187);
-        sel = Run_List_Menu(38, height + 133, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
-        if (sel == 1 || sel == -1) {
+        reply = Run_List_Menu(38, text_height + 133, 245, "", menu_options[0], 100, &reply, 0, 15, 11, 0, 0, 0, -1);
+        if (reply == 1 || reply == -1) {
             if (wizard_records[0].incentive_spell[diplomacy_wizard] != 0 || wizard_records[0].incentive_gold[diplomacy_wizard] != 0) {
-                roll = Roll_Die(2);
-                if (roll == 1)
+                wording = Roll_Die(2);
+                if (wording == 1)
                     strcpy(message_text, "What if we were to also offer ");
                 else
                     strcpy(message_text, "Perhaps you would reconsider if we also provided ");
                 Append_Incentive_Text(wizard_records[0].incentive_spell[diplomacy_wizard], wizard_records[0].incentive_gold[diplomacy_wizard]);
-                if (roll == 1)
+                if (wording == 1)
                     strcat(message_text, " as an incentive");
                 strcat(message_text, "?");
                 Set_Font_Style_Shadow_Down(4, 4);
                 Set_Text_Shadow_Color(0);
                 Set_Text_Background_Color(187);
                 Set_Font_Line_Spacing(1);
-                height = Get_Wrapped_Text_Height(245, message_text);
-                if (height > 39) {
+                text_height = Get_Wrapped_Text_Height(245, message_text);
+                if (text_height > 39) {
                     Set_Font_Line_Spacing(0);
-                    height = Get_Wrapped_Text_Height(245, message_text);
+                    text_height = Get_Wrapped_Text_Height(245, message_text);
                 }
                 Set_Font(1, 4, 3);
                 Set_Text_Background_Color(187);
                 if (cur_message == 47)
-                    sel = 0;
+                    reply = 0;
                 else
-                    sel = 1;
-                sel = Run_List_Menu(38, height + 133, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
+                    reply = 1;
+                reply = Run_List_Menu(38, text_height + 133, 245, "", menu_options[0], 100, &reply, 0, 15, 11, 0, 0, 0, -1);
             }
         }
     }
-    if (sel == -1)
-        sel = def;
-    if (sel == cancel)
-        sel = -1;
+    if (reply == -1)
+        reply = default_reply;
+    if (reply == forget_it_reply)
+        reply = -1;
     Set_Redraw_Routine(Draw_Diplomacy_Screen, 3);
     Set_Input_Delay(1);
-    return sel;
+    return reply;
 }
 
 /* Redraws the diplomacy screen under a wizard's proposal: the portrait, its frame, the Relations

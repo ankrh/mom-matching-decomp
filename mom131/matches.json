@@ -201,7 +201,7 @@
     "S65490.C": ["Choose_Diplomacy_Opening", "Update_Relations", "FUN_6593A", "Roll_Proposal_Acceptance", "Lowest_Diplomacy_Interest", "Clamp_Treaty_Interest",
       "FUN_65CBF", "Break_Conflicting_Alliances", "Set_Treaty", "Make_Peace_Treaty", "Lower_Diplomacy_Interest", "Change_Relations", "Declare_War",
       "Break_Treaty", "List_Exchange_Spells_And_Costs", "FUN_66AB0", "FUN_67051", "Remove_City_Spells_Between"],
-    "S67690.C": ["FUN_67690", "FUN_67A20", "FUN_67DB6", "Draw_Diplomacy_Proposal_Screen", "Build_Diplomacy_Message"],
+    "S67690.C": ["FUN_67690", "FUN_67A20", "Get_Proposal_Reply", "Draw_Diplomacy_Proposal_Screen", "Build_Diplomacy_Message"],
     "S687F0.C": ["Queue_New_Contact_Greetings", "Choose_Diplomacy_Messages", "Consider_Treaty_Break_Or_War", "Break_Treaty_Or_Declare_War", "Choose_War_Request_Target", "FUN_690DF",
       "React_To_Units_Near_Cities", "Count_Down_Peace_Turns", "Raise_Diplomacy_Interests"],
     "S695A0.C": ["Propose_Treaty_Or_Exchange", "Consider_War_Or_Propose_Peace", "Recover_Interests_Clear_Messages", "FUN_69FAF", "Roll_Army_Strength_Advantage", "Roll_Population_Advantage"],

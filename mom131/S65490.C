@@ -125,7 +125,7 @@ void far Update_Relations(void)
  * Picks the last i (1..num_players-1, not diplomacy_wizard) with wizard_records f_158 of
  * diplomacy_wizard/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets
  * cur_message to 0x2F, wizard_records f_1A6 of diplomacy_wizard to i and message_variant to -1; if
- * FUN_67DB6 succeeds lowers wizard_records f_152 of diplomacy_wizard by 6..11, sets it both ways
+ * Get_Proposal_Reply succeeds lowers wizard_records f_152 of diplomacy_wizard by 6..11, sets it both ways
  * to -100 and returns 0, else calls Break_Treaty(0, i) and returns 1.
  */
 int far FUN_6593A(void)
@@ -144,7 +144,7 @@ int far FUN_6593A(void)
     cur_message = 0x2F;
     wizard_records[0].break_alliance_target[diplomacy_wizard] = t;
     message_variant = -1;
-    r = FUN_67DB6();
+    r = Get_Proposal_Reply();
     if (r != 0) {
         i = Roll_Die(6) + 6;
         wizard_records[0].relations[diplomacy_wizard] -= i;

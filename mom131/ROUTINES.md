@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1967 of 2221 routines are named, 2186 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1968 of 2221 routines are named, 2186 described.
 
 ## Files
 
@@ -78,7 +78,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S61F20.C`](#s61f20c): 14 routines, 10 named
 - [`S63790.C`](#s63790c): 19 routines, 13 named
 - [`S65490.C`](#s65490c): 18 routines, 14 named
-- [`S67690.C`](#s67690c): 5 routines, 2 named
+- [`S67690.C`](#s67690c): 5 routines, 3 named
 - [`S687F0.C`](#s687f0c): 9 routines, 8 named
 - [`S695A0.C`](#s695a0c): 6 routines, 5 named
 - [`S6A210.C`](#s6a210c): 10 routines, 9 named
@@ -1394,7 +1394,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Wrapped_Text_Height(int width, char *text, int unused)`  
   WIZARDS.EXE 0xECA8, MAGIC.EXE 0xE184, ITEMMAKE.EXE 0x13FD2  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_643DB`](#fun_643db), [`FUN_67DB6`](#fun_67db6), [`FUN_9FACE`](#fun_9face) and 4 more.
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_643DB`](#fun_643db), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300) and 4 more.
 - <a id="get_wrapped_text_width"></a>**`Get_Wrapped_Text_Width`**: Returns the width in pixels that text wrapped within width spans when its lines are aligned left (0), right (1), centred (2) or justified (3).  
   `int far Get_Wrapped_Text_Width(int width, char *text, int align)`  
   WIZARDS.EXE 0xED06, MAGIC.EXE 0xE1E2, ITEMMAKE.EXE 0x14030  
@@ -2783,7 +2783,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Run_List_Menu(int x, int y, int width, char *title, char *list, int stride, int *selection,`  
   WIZARDS.EXE 0x1F4B7, MAGIC.EXE 0x1D9F9, ITEMMAKE.EXE 0x23F0D; also in `I1DB90.C`  
   Calls [`Add_List_Entry`](#add_list_entry), [`Apply_Palette`](#apply_palette), [`Call_Redraw_Routine`](#call_redraw_routine), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Get_Current_Font`](#get_current_font), [`Get_Font_Color_Set_0`](#get_font_color_set_0), [`Get_Font_Color_Set_2`](#get_font_color_set_2), [`Get_Font_Height`](#get_font_height), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Get_Hovered_Control`](#get_hovered_control) and 8 more.  
-  Called by [`Choose_Diplomacy_Target_Wizard`](#choose_diplomacy_target_wizard), [`FUN_63B23`](#fun_63b23), [`FUN_63CC5`](#fun_63cc5), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`FUN_67DB6`](#fun_67db6).
+  Called by [`Choose_Diplomacy_Target_Wizard`](#choose_diplomacy_target_wizard), [`FUN_63B23`](#fun_63b23), [`FUN_63CC5`](#fun_63cc5), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`Get_Proposal_Reply`](#get_proposal_reply).
 - <a id="disable_list_hover_select"></a>**`Disable_List_Hover_Select`**: Clears list_hover_selects for the next list.  
   `void far Disable_List_Hover_Select(void)`  
   WIZARDS.EXE 0x1F723, MAGIC.EXE 0x1DC65, ITEMMAKE.EXE 0x24179; also in `I1DB90.C`
@@ -5238,12 +5238,12 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   `void far Draw_Diplomacy_Screen(void)`  
   WIZARDS.EXE 0x6395A  
   Calls [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_63790`](#fun_63790), [`FUN_63B23`](#fun_63b23), [`FUN_67690`](#fun_67690), [`FUN_67DB6`](#fun_67db6).
+  Called by [`FUN_63790`](#fun_63790), [`FUN_63B23`](#fun_63b23), [`FUN_67690`](#fun_67690), [`Get_Proposal_Reply`](#get_proposal_reply).
 - <a id="append_incentive_text"></a>**`Append_Incentive_Text`**: Appends a diplomacy incentive to message_text: "<spell name> spell" if spell (a spell_data index) is not 0, else "<gold> gold"; appends nothing when gold is 0, even for a spell.  
   `int far Append_Incentive_Text(int spell, int gold)`  
   WIZARDS.EXE 0x639F9  
   Calls [`Far_String_Copy`](#far_string_copy).  
-  Called by [`FUN_67DB6`](#fun_67db6).
+  Called by [`Get_Proposal_Reply`](#get_proposal_reply).
 - <a id="draw_diplomacy_menu_screen"></a>**`Draw_Diplomacy_Menu_Screen`**: Redraws the diplomacy screen under a menu: the portrait, its frame, the Relations images and the prompt in message_text at (38, 138), closer spaced if it is over 39 pixels tall.  
   `void far Draw_Diplomacy_Menu_Screen(void)`  
   WIZARDS.EXE 0x63A7D  
@@ -5334,10 +5334,10 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   WIZARDS.EXE 0x6551B  
   Calls [`Change_Relations`](#change_relations), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_6593a"></a>**`FUN_6593A`**: Picks the last i (1..num_players-1, not diplomacy_wizard) with wizard_records f_158 of diplomacy_wizard/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets cur_message to 0x2F, wizard_records f_1A6 of diplomacy_wizard to i and message_variant to -1; if FUN_67DB6 succeeds lowers wizard_records f_152 of diplomacy_wizard by 6..11, sets it both ways to -100 and returns 0, else ca  
+- <a id="fun_6593a"></a>**`FUN_6593A`**: Picks the last i (1..num_players-1, not diplomacy_wizard) with wizard_records f_158 of diplomacy_wizard/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets cur_message to 0x2F, wizard_records f_1A6 of diplomacy_wizard to i and message_variant to -1; if Get_Proposal_Reply succeeds lowers wizard_records f_152 of diplomacy_wizard by 6..11, sets it both ways to -100 and returns 0  
   `int far FUN_6593A(void)`  
   WIZARDS.EXE 0x6593A  
-  Calls [`Break_Treaty`](#break_treaty), [`FUN_67DB6`](#fun_67db6), [`Roll_Die`](#roll_die).  
+  Calls [`Break_Treaty`](#break_treaty), [`Get_Proposal_Reply`](#get_proposal_reply), [`Roll_Die`](#roll_die).  
   Called by [`FUN_67690`](#fun_67690).
 - <a id="roll_proposal_acceptance"></a>**`Roll_Proposal_Acceptance`**: Rolls diplomacy_wizard's answer to the player's proposal: difficulty is what the proposal asks, interest_kind the interest it uses up (0 treaty, 2 peace, 3 exchange); returns 0..3, 3 accepted.  
   `int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)`  
@@ -5413,7 +5413,7 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
 
 ## S67690.C
 
-- <a id="fun_67690"></a>**`FUN_67690`**: Runs the diplomacy screen with player diplomacy_wizard for its pending message wizard_records f_16A (none for 54 or 1), redirecting treaty/exchange proposals to FUN_67DB6 and applying the reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.  
+- <a id="fun_67690"></a>**`FUN_67690`**: Runs the diplomacy screen with player diplomacy_wizard for its pending message wizard_records f_16A (none for 54 or 1), redirecting treaty/exchange proposals to Get_Proposal_Reply and applying the reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.  
   `int far FUN_67690(void)`  
   WIZARDS.EXE 0x67690  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_63B23`](#fun_63b23) and 18 more.  
@@ -5423,8 +5423,8 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   WIZARDS.EXE 0x67A20  
   Calls [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Change_Relations`](#change_relations), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Declare_War`](#declare_war), [`FUN_65CBF`](#fun_65cbf), [`List_Exchange_Spells`](#list_exchange_spells), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Make_Peace_Treaty`](#make_peace_treaty), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_67db6"></a>**`FUN_67DB6`**: Shows the diplomacy message cur_message for player diplomacy_wizard with its reply choices (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer, and returns the chosen reply or -1 for cancel.  
-  `int far FUN_67DB6(void)`  
+- <a id="get_proposal_reply"></a>**`Get_Proposal_Reply`**: Shows diplomacy_wizard's proposal cur_message to the human player (a treaty, peace, a war on another wizard or a spell exchange) and asks for the reply, offering the wizard's incentive once if the player refuses.  
+  `int far Get_Proposal_Reply(void)`  
   WIZARDS.EXE 0x67DB6  
   Calls [`Add_Click_Area`](#add_click_area), [`Append_Incentive_Text`](#append_incentive_text), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Clear_Controls`](#clear_controls), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Far_String_Copy`](#far_string_copy), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die), [`Run_List_Menu`](#run_list_menu) and 9 more.  
   Called by [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690).
@@ -5432,12 +5432,12 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   `void far Draw_Diplomacy_Proposal_Screen(void)`  
   WIZARDS.EXE 0x6823F  
   Calls [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_67DB6`](#fun_67db6).
+  Called by [`Get_Proposal_Reply`](#get_proposal_reply).
 - <a id="build_diplomacy_message"></a>**`Build_Diplomacy_Message`**: Puts diplomacy message `message` from wizard `player` into message_text.  
   `void far Build_Diplomacy_Message(int message, int player)`  
   WIZARDS.EXE 0x682D9  
   Calls [`Far_String_Copy`](#far_string_copy), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Play_Diplomacy_Music`](#play_diplomacy_music), [`Roll_Die`](#roll_die).  
-  Called by [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`FUN_67DB6`](#fun_67db6), [`Show_Diplomacy_Reply`](#show_diplomacy_reply).
+  Called by [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Get_Proposal_Reply`](#get_proposal_reply), [`Show_Diplomacy_Reply`](#show_diplomacy_reply).
 
 ## S687F0.C
 
