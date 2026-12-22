@@ -610,35 +610,32 @@ void far Release_Reserved_EMM(void)
         }
     }
 }
-/*
- * Looks name a up with Find_EMM_Handle; if found and Find_File(a".LBX", a) is nonzero, adds
- * EMM_Get_Handle_Pages(h) to reserved_emm_left when found_emm_reserved is 1, passes h to
- * EMM_Release_Handle, and shifts the emm_handles records down from index h (the handle, as the
- * code has it), dropping one from num_emm_handles.
- */
-void far FUN_0A995(char *name)
+/* Takes LBX file name out of EMM, if it is loaded there and is on disk, giving a reserved handle's
+   pages back to the reserved EMM. The table is closed up from index handle, as the code has it. */
+void far Unload_LBX_From_EMM(char *name)
 {
-    char lbx_name[20];
-    char base[30];
+    char file_name[20];
+    char base_name[30];
     int i;
-    int idx;
+    int handle;
 
-    strcpy(base, name);
-    Normalize_LBX_Name(base);
-    idx = Find_EMM_Handle((int)base);
-    strcpy(lbx_name, base);
-    strcat(lbx_name, ".LBX");
-    if (idx == 0) {
+    strcpy(base_name, name);
+    Normalize_LBX_Name(base_name);
+    handle = Find_EMM_Handle((int)base_name);
+    strcpy(file_name, base_name);
+    strcat(file_name, ".LBX");
+    /* Two separate returns, for the bytes. */
+    if (handle == 0) {
         return;
     }
-    if (Find_File(lbx_name, base) == 0) {
+    if (Find_File(file_name, base_name) == 0) {
         return;
     }
     if (found_emm_reserved == 1) {
-        reserved_emm_left += EMM_Get_Handle_Pages(idx);
+        reserved_emm_left += EMM_Get_Handle_Pages(handle);
     }
-    EMM_Release_Handle(idx);
-    for (i = idx; i < num_emm_handles - 1; i++) {
+    EMM_Release_Handle(handle);
+    for (i = handle; i < num_emm_handles - 1; i++) {
         strcpy(emm_handles[i].name, emm_handles[i + 1].name);
         emm_handles[i].handle = emm_handles[i + 1].handle;
         emm_handles[i].reserved = emm_handles[i + 1].reserved;

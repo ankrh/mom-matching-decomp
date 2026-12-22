@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1136 of 2221 routines are named, 1996 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1137 of 2221 routines are named, 1996 described.
 
 ## Files
 
@@ -16,7 +16,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S08240.C`](#s08240c): 17 routines, 3 named
 - [`S093A0.C`](#s093a0c): 5 routines, 5 named
 - [`S09490.ASM`](#s09490asm): 12 routines, 12 named
-- [`S09750.C`](#s09750c): 32 routines, 15 named
+- [`S09750.C`](#s09750c): 32 routines, 16 named
 - [`S0B090.C`](#s0b090c): 16 routines, 13 named
 - [`S0B980.ASM`](#s0b980asm): 1 routines, 1 named
 - [`S0B9C0.ASM`](#s0b9c0asm): 11 routines, 11 named
@@ -312,7 +312,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Find_File(char *pattern, char *found)`  
   WIZARDS.EXE 0x74B0, MAGIC.EXE 0x698C, ITEMMAKE.EXE 0xC978  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`FUN_0A995`](#fun_0a995), [`FUN_10E7B`](#fun_10e7b), [`FUN_9FE90`](#fun_9fe90), [`FUN_A06B7`](#fun_a06b7), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game_Settings`](#load_game_settings), [`main`](#main).
+  Called by [`FUN_10E7B`](#fun_10e7b), [`FUN_9FE90`](#fun_9fe90), [`FUN_A06B7`](#fun_a06b7), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game_Settings`](#load_game_settings), [`main`](#main), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="get_free_disk_space"></a>**`Get_Free_Disk_Space`**: Returns in DX:AX the free disk space, in bytes, on the current drive, or -1 (0FFFFFFFFh) if DOS reports the drive invalid.  
   `long far Get_Free_Disk_Space(void)`  
   WIZARDS.EXE 0x7530, MAGIC.EXE 0x6A0C, ITEMMAKE.EXE 0xC9F8
@@ -618,7 +618,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="normalize_lbx_name"></a>**`Normalize_LBX_Name`**: Puts an LBX file name into the form the loaders use: upper case (every byte above 0x60, 'a' and up, loses 0x20) and ending before its extension (each '.' becomes a 0).  
   `void far Normalize_LBX_Name(char *name)`  
   WIZARDS.EXE 0x9359, MAGIC.EXE 0x8835, ITEMMAKE.EXE 0xE683; also in `I0D6B0.C`  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_08C3F`](#fun_08c3f), [`FUN_08F6E`](#fun_08f6e), [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`FUN_0A995`](#fun_0a995).
+  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_08C3F`](#fun_08c3f), [`FUN_08F6E`](#fun_08f6e), [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="set_required_free_memory"></a>**`Set_Required_Free_Memory`**: Sets the free memory, in K, that the "Insufficient memory" LBX error asks for.  
   `void far Set_Required_Free_Memory(int kilobytes)`  
   WIZARDS.EXE 0x9396, MAGIC.EXE 0x8872, ITEMMAKE.EXE 0xE6C0; also in `I0D6B0.C`  
@@ -668,7 +668,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="emm_get_handle_pages"></a>**`EMM_Get_Handle_Pages`**: Gives the number of EMS pages (16K each) allocated to a handle.  
   `int far EMM_Get_Handle_Pages(int handle)`  
   WIZARDS.EXE 0x952C, MAGIC.EXE 0x8A08, ITEMMAKE.EXE 0xE856  
-  Called by [`FUN_0A995`](#fun_0a995), [`FUN_0AA8A`](#fun_0aa8a).
+  Called by [`FUN_0AA8A`](#fun_0aa8a), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="emm_allocate_named_handle"></a>**`EMM_Allocate_Named_Handle`**: Allocates EMS pages under a new handle and names it, so that a later run of the game (or the other executable) finds the data there by name: "YO MOMA", "VGAFILEH", an LBX file's name.  
   `int far EMM_Allocate_Named_Handle(int pages, char *name)`  
   WIZARDS.EXE 0x9550, MAGIC.EXE 0x8A2C, ITEMMAKE.EXE 0xE87A  
@@ -680,7 +680,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="emm_release_handle"></a>**`EMM_Release_Handle`**: Frees an EMS handle and its pages.  
   `void far EMM_Release_Handle(int handle)`  
   WIZARDS.EXE 0x95C2, MAGIC.EXE 0x8A9E, ITEMMAKE.EXE 0xE8EC  
-  Called by [`FUN_0A995`](#fun_0a995), [`main`](#main), [`Release_EMM_Handles`](#release_emm_handles), [`Release_Reserved_EMM`](#release_reserved_emm).
+  Called by [`main`](#main), [`Release_EMM_Handles`](#release_emm_handles), [`Release_Reserved_EMM`](#release_reserved_emm), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="emm_read"></a>**`EMM_Read`**: Copies bytes out of an EMS handle into conventional memory: LBX headers and entries cached in EMM, and the screen saved there.  
   `void far EMM_Read(unsigned dst_off, unsigned dst_seg, long position, unsigned count, int handle)`  
   WIZARDS.EXE 0x95DC, MAGIC.EXE 0x8AB8, ITEMMAKE.EXE 0xE906  
@@ -772,7 +772,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="find_emm_handle"></a>**`Find_EMM_Handle`**: Returns the EMM handle that name is loaded under, or 0; sets found_emm_reserved to its reserved flag. name is the string's near address as an int, as the callers pass it.  
   `int far Find_EMM_Handle(int name)`  
   WIZARDS.EXE 0xA8D5, MAGIC.EXE 0x9DB1, ITEMMAKE.EXE 0xFBFF  
-  Called by [`FUN_09FCB`](#fun_09fcb), [`FUN_0A46A`](#fun_0a46a), [`FUN_0A995`](#fun_0a995), [`Read_EMM_LBX_Records`](#read_emm_lbx_records).
+  Called by [`FUN_09FCB`](#fun_09fcb), [`FUN_0A46A`](#fun_0a46a), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="release_emm_handles"></a>**`Release_EMM_Handles`**: Releases every EMM handle the game holds, and the overlay's, as the game exits.  
   `void far Release_EMM_Handles(void)`  
   WIZARDS.EXE 0xA92A, MAGIC.EXE 0x9E06, ITEMMAKE.EXE 0xFC54  
@@ -783,8 +783,8 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   WIZARDS.EXE 0xA960, MAGIC.EXE 0x9E3C, ITEMMAKE.EXE 0xFC8A  
   Calls [`EMM_Release_Handle`](#emm_release_handle).  
   Called by [`FUN_076FA`](#fun_076fa).
-- <a id="fun_0a995"></a>**`FUN_0A995`**: Looks name a up with Find_EMM_Handle; if found and Find_File(a".LBX", a) is nonzero, adds EMM_Get_Handle_Pages(h) to reserved_emm_left when found_emm_reserved is 1, passes h to EMM_Release_Handle, and shifts the emm_handles records down from index h (the handle, as the code has it), dropping one from num_emm_handles.  
-  `void far FUN_0A995(char *name)`  
+- <a id="unload_lbx_from_emm"></a>**`Unload_LBX_From_EMM`**: Takes LBX file name out of EMM, if it is loaded there and is on disk, giving a reserved handle's pages back to the reserved EMM.  
+  `void far Unload_LBX_From_EMM(char *name)`  
   WIZARDS.EXE 0xA995, MAGIC.EXE 0x9E71, ITEMMAKE.EXE 0xFCBF  
   Calls [`EMM_Get_Handle_Pages`](#emm_get_handle_pages), [`EMM_Release_Handle`](#emm_release_handle), [`Find_EMM_Handle`](#find_emm_handle), [`Find_File`](#find_file), [`Normalize_LBX_Name`](#normalize_lbx_name).
 - <a id="is_emm_ready"></a>**`Is_EMM_Ready`**: Returns nonzero once FUN_0975B has set EMM up.  
