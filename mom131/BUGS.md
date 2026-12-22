@@ -68,8 +68,10 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (15)
+## Latent bugs (17)
 
+- [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
+- [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
 - [`Run_Scrolling_List`](ROUTINES.md#run_scrolling_list) in `S19060.C`: this selects the top entry shown, selectable or not, where Run_List_Menu selects the first selectable one; and none when that is entry 0, since picked starts at 0, not -1.
 - [`Run_Scrolling_List`](ROUTINES.md#run_scrolling_list) in `S19060.C`: with no selectable flags (selectable 0) the "|| selectable == 0" keeps this loop going for ever, hanging the list at the first line scrolled down.
 - [`Run_Scrolling_List`](ROUTINES.md#run_scrolling_list) in `S19060.C`: with no selectable flags (selectable 0) this loop never ends, hanging the list at the first line scrolled up.

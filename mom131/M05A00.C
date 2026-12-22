@@ -200,7 +200,7 @@ void far main(int argc, char **argv)
     Set_Required_Free_Memory(0x247);
     input_mode = 1;
     sound_mode = 2;
-    FUN_0B091(input_mode, sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
+    Init_Graphics_Sound_And_Input(input_mode, sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
     Disable_Debug();
     Allocate_Game_Data(0x17d4);
     Disable_Cancel();

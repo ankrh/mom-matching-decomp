@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1840 of 2221 routines are named, 2150 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1842 of 2221 routines are named, 2152 described.
 
 ## Files
 
@@ -17,7 +17,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S093A0.C`](#s093a0c): 5 routines, 5 named
 - [`S09490.ASM`](#s09490asm): 12 routines, 12 named
 - [`S09750.C`](#s09750c): 32 routines, 32 named
-- [`S0B090.C`](#s0b090c): 16 routines, 14 named
+- [`S0B090.C`](#s0b090c): 16 routines, 16 named
 - [`S0B980.ASM`](#s0b980asm): 1 routines, 1 named
 - [`S0B9C0.ASM`](#s0b9c0asm): 11 routines, 11 named
 - [`S0C540.C`](#s0c540c): 69 routines, 69 named
@@ -371,10 +371,10 @@ Segment at file offset 0x7900, written in assembly (ASSEMBLY.md: TASM segments).
   `unsigned far Dos_Free_KB(void)`  
   WIZARDS.EXE 0x795E, MAGIC.EXE 0x6E3A, ITEMMAKE.EXE 0xCE26  
   Called by [`Quit_With_Memory_Report`](#quit_with_memory_report), [`Update_Worst_Free`](#update_worst_free).
-- <a id="startup_hook"></a>**`Startup_Hook`**: An empty start-up hook, called first when the graphics start up (FUN_0B091, FUN_0B12E): it saves and restores ES, DS, SI and DI and does nothing between.  
+- <a id="startup_hook"></a>**`Startup_Hook`**: An empty start-up hook, called first when the graphics start up (Init_Graphics_Sound_And_Input, Init_Sound_And_Input): it saves and restores ES, DS, SI and DI and does nothing between.  
   `void far Startup_Hook(void)`  
   WIZARDS.EXE 0x797C, MAGIC.EXE 0x6E58, ITEMMAKE.EXE 0xCE44  
-  Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
+  Called by [`Init_Graphics_Sound_And_Input`](#init_graphics_sound_and_input), [`Init_Sound_And_Input`](#init_sound_and_input).
 - <a id="shutdown_hook"></a>**`Shutdown_Hook`**: An empty shut-down hook, called on the way out of the game just before Set_Text_Mode restores text mode (Quit_With_Message, Quit_With_Number, Quit_With_Text_Screen): it saves and restores ES, DS, SI and DI and does nothing between.  
   `void far Shutdown_Hook(void)`  
   WIZARDS.EXE 0x7985, MAGIC.EXE 0x6E61, ITEMMAKE.EXE 0xCE4D  
@@ -708,7 +708,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Init_EMM(void)`  
   WIZARDS.EXE 0x975B, MAGIC.EXE 0x8C37, ITEMMAKE.EXE 0xEA85  
   Calls [`Allocate_EMM_Handle`](#allocate_emm_handle), [`EMM_Detect`](#emm_detect), [`EMM_Get_Free_Pages`](#emm_get_free_pages), [`EMM_Get_Handle_Count`](#emm_get_handle_count), [`EMM_Get_Handle_Name`](#emm_get_handle_name), [`Quit_With_Message`](#quit_with_message), [`Required_EMM_Message`](#required_emm_message).  
-  Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
+  Called by [`Init_Graphics_Sound_And_Input`](#init_graphics_sound_and_input), [`Init_Sound_And_Input`](#init_sound_and_input).
 - <a id="load_lbx_to_emm"></a>**`Load_LBX_To_EMM`**: Loads LBX file name into EMM under a handle that is not reserved (kind 0), via Load_LBX_File_To_EMM.  
   `void far Load_LBX_To_EMM(char *name)`  
   WIZARDS.EXE 0x990A, MAGIC.EXE 0x8DE6, ITEMMAKE.EXE 0xEC34  
@@ -847,22 +847,22 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 
 ## S0B090.C
 
-FUN_0B091 initializes resources and sound, then starts the selected music and display setup. FUN_0B12E initializes resources and display settings, then starts the selected music. Load_Font_File loads two resources, allocates graphics buffers, and initializes palette tables. Set_Window sets the clip window, kept on the screen and put in order. Reset_Window resets the clip window to the whole screen, (0, 0) through (319, 199). Fill_Clipped_Rectangle fills a rectangle in one colour, clipped to the clip window. Draw_Clipped_Pixel draws a pixel if it lies in the clip window. Draw_Clipped_Line draws a line in one colour, clipped to the clip window. Draw_Clipped_Pattern_Line draws a line in a repeating pattern of colours, clipped to the clip window. Clip_And_Draw_Line clips a line to the clip window, then draws it in one colour or in a pattern. Draw_Two_Color_Outline draws a rectangle's outline, its top and left edges in one colour, bottom and right in another. Draw_Sized_Outline draws a rectangle's outline in one colour, from its corner and size. Draw_Clipped_Sized_Outline draws a rectangle's outline in one colour, from its corner and size, clipped to the clip window. Draw_Double_Outline draws a two-pixel outline: two nested outlines, each two-coloured as Draw_Two_Color_Outline draws one. Draw_Rectangle_Effect fills, darkens, recolours or greys a rectangle, by mode. DOS_Print_String prints a '$'-terminated message to the DOS console.
+The start-up of the screen, fonts, palette tables, sound and input; the clip window and the drawing of pixels, lines, outlines and rectangles clipped to it or not; and printing a message to the DOS console.
 
-- <a id="fun_0b091"></a>**`FUN_0B091`**: (no description yet)  
-  `void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)`  
+- <a id="init_graphics_sound_and_input"></a>**`Init_Graphics_Sound_And_Input`**: At start-up, sets up EMM, the unchained 256-colour screen, the fonts from font_file, the sound drivers (as Init_Sound_Drivers takes them) and the mouse or keyboard input, then seeds the random numbers; input_mode -1 asks for defaults.  
+  `void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *font_file, int music_drv, int music_io, int music_irq,`  
   WIZARDS.EXE 0xB091, MAGIC.EXE 0xA56D, ITEMMAKE.EXE 0x103BB  
   Calls [`Init_EMM`](#init_emm), [`Init_Input`](#init_input), [`Init_Sound_Drivers`](#init_sound_drivers), [`Load_Font_File`](#load_font_file), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Graphics_Mode`](#set_graphics_mode), [`Startup_Hook`](#startup_hook).  
   Called by [`main`](#main).
-- <a id="fun_0b12e"></a>**`FUN_0B12E`**: (no description yet)  
-  `void far FUN_0B12E(int p1, int p2, int p3, char *p4)`  
+- <a id="init_sound_and_input"></a>**`Init_Sound_And_Input`**: Init_Graphics_Sound_And_Input without setting the screen mode: sets up EMM, the fonts from font_file, the music driver music_drv in sound_mode and the input, then seeds the random numbers; input_mode -1 asks for defaults.  
+  `void far Init_Sound_And_Input(int input_mode, int music_drv, int sound_mode, char *font_file)`  
   WIZARDS.EXE 0xB12E, MAGIC.EXE 0xA60A, ITEMMAKE.EXE 0x10458  
   Calls [`Init_EMM`](#init_emm), [`Init_Input`](#init_input), [`Init_Sound_Drivers`](#init_sound_drivers), [`Load_Font_File`](#load_font_file), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Startup_Hook`](#startup_hook).
 - <a id="load_font_file"></a>**`Load_Font_File`**: Loads the fonts from font_file (FONTS.LBX), keeping its name for the palettes later loaded from it, allocates the palette, remap and text-line tables, and sets the shadow palette all black with every colour flagged as changed.  
   `void far Load_Font_File(char *font_file)`  
   WIZARDS.EXE 0xB188, MAGIC.EXE 0xA664, ITEMMAKE.EXE 0x104B2  
   Calls [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Far_Poke_Byte`](#far_poke_byte), [`Load_LBX_Entry`](#load_lbx_entry).  
-  Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
+  Called by [`Init_Graphics_Sound_And_Input`](#init_graphics_sound_and_input), [`Init_Sound_And_Input`](#init_sound_and_input).
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
@@ -929,7 +929,7 @@ Segment at file offset 0xB980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="set_graphics_mode"></a>**`Set_Graphics_Mode`**: Sets BIOS mode 13h and then unchains it: the 256 KB of video memory become four planes of 64 KB, each byte of segment A000h addressing one byte in every plane (planar, "mode X" addressing), so the game can draw to an off-screen page and write up to four pixels at once.  
   `void far Set_Graphics_Mode(void)`  
   WIZARDS.EXE 0xB988, MAGIC.EXE 0xAE64, ITEMMAKE.EXE 0x10CB2  
-  Called by [`FUN_0B091`](#fun_0b091).
+  Called by [`Init_Graphics_Sound_And_Input`](#init_graphics_sound_and_input).
 
 ## S0B9C0.ASM
 
@@ -1573,7 +1573,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="seed_random_from_timer"></a>**`Seed_Random_From_Timer`**: Seeds the random number generator: random_seed = the BIOS timer's tick count (ticks since midnight, 18.2 a second), read from the BIOS data area.  
   `void far Seed_Random_From_Timer(void)`  
   WIZARDS.EXE 0xFF7D, MAGIC.EXE 0xF459, ITEMMAKE.EXE 0x152A7  
-  Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e), [`FUN_389F2`](#fun_389f2).
+  Called by [`FUN_389F2`](#fun_389f2), [`Init_Graphics_Sound_And_Input`](#init_graphics_sound_and_input), [`Init_Sound_And_Input`](#init_sound_and_input).
 - <a id="roll_die"></a>**`Roll_Die`**: Rolls a die of faces sides: returns a random number from 1 to faces, and stops the game with "RND no 0's" if faces is 0.  
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
@@ -2804,7 +2804,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Init_Input(int input_mode)`  
   WIZARDS.EXE 0x1FB6F, MAGIC.EXE 0x1E0B1, ITEMMAKE.EXE 0x245C5; also in `I1DB90.C`  
   Calls [`Allocate_Far_Space`](#allocate_far_space), [`Assume_Mouse`](#assume_mouse), [`Clear_Controls`](#clear_controls), [`Init_Mouse`](#init_mouse), [`Save_Under_Cursor_Always`](#save_under_cursor_always), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Pointer_Position`](#set_pointer_position).  
-  Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
+  Called by [`Init_Graphics_Sound_And_Input`](#init_graphics_sound_and_input), [`Init_Sound_And_Input`](#init_sound_and_input).
 - <a id="get_input"></a>**`Get_Input`**: Reads one input on the screen's controls, the mouse's (FUN_1906C) or else the keyboard's (Get_Keyboard_Input), and draws on the back page again.  
   `int far Get_Input(void)`  
   WIZARDS.EXE 0x1FC38, MAGIC.EXE 0x1E17A, ITEMMAKE.EXE 0x2468E; also in `I1DB90.C`  
@@ -3246,7 +3246,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq, int music_dma,`  
   WIZARDS.EXE 0x23FD3, MAGIC.EXE 0x22515, ITEMMAKE.EXE 0x28A29  
   Calls [`AIL_Define_Timbre_Cache`](#ail_define_timbre_cache), [`AIL_Describe_Driver`](#ail_describe_driver), [`AIL_Detect_Device`](#ail_detect_device), [`AIL_Init_Driver`](#ail_init_driver), [`AIL_Register_Driver`](#ail_register_driver), [`AIL_Shutdown`](#ail_shutdown), [`AIL_Startup`](#ail_startup), [`AIL_State_Table_Size`](#ail_state_table_size), [`AIL_Timbre_Cache_Size`](#ail_timbre_cache_size), [`Allocate_Far_Space`](#allocate_far_space), [`Far_String_Copy`](#far_string_copy), [`Get_Music_Status`](#get_music_status) and 5 more.  
-  Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
+  Called by [`Init_Graphics_Sound_And_Input`](#init_graphics_sound_and_input), [`Init_Sound_And_Input`](#init_sound_and_input).
 - <a id="play_music_or_sound"></a>**`Play_Music_Or_Sound`**: Plays the loaded LBX entry at segment entry_seg: music (type 1, XMIDI, with its timbres from the FAT. file) only in playback mode 2, a sound (type 2, VOC) in modes 1 and 2.  
   `int far Play_Music_Or_Sound(int entry_seg)`  
   WIZARDS.EXE 0x2467B, MAGIC.EXE 0x22BBD, ITEMMAKE.EXE 0x290D1  

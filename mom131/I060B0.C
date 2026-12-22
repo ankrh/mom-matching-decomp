@@ -197,7 +197,7 @@ void far main(void)
     }
     itemmake_input_mode = 1;
     itemmake_sound_mode = 2;
-    FUN_0B091(itemmake_input_mode, itemmake_sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
+    Init_Graphics_Sound_And_Input(itemmake_input_mode, itemmake_sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
     Disable_Cancel();
     Load_LBX_To_Reserved_EMM("RESOURCE.LBX");
     Load_LBX_To_Reserved_EMM("SPEcial2.LBX");

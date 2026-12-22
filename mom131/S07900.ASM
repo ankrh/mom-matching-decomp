@@ -160,7 +160,7 @@ _Dos_Free_KB ENDP
 
 ; void far Startup_Hook(void)
 ;
-; An empty start-up hook, called first when the graphics start up (FUN_0B091, FUN_0B12E): it
+; An empty start-up hook, called first when the graphics start up (Init_Graphics_Sound_And_Input, Init_Sound_And_Input): it
 ; saves and restores ES, DS, SI and DI and does nothing between. Not hardware or DOS code as it
 ; stands.
 ;

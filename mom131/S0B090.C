@@ -1,20 +1,6 @@
 /*
- * FUN_0B091 initializes resources and sound, then starts the selected music and display setup.
- * FUN_0B12E initializes resources and display settings, then starts the selected music.
- * Load_Font_File loads two resources, allocates graphics buffers, and initializes palette tables.
- * Set_Window sets the clip window, kept on the screen and put in order.
- * Reset_Window resets the clip window to the whole screen, (0, 0) through (319, 199).
- * Fill_Clipped_Rectangle fills a rectangle in one colour, clipped to the clip window.
- * Draw_Clipped_Pixel draws a pixel if it lies in the clip window.
- * Draw_Clipped_Line draws a line in one colour, clipped to the clip window.
- * Draw_Clipped_Pattern_Line draws a line in a repeating pattern of colours, clipped to the clip window.
- * Clip_And_Draw_Line clips a line to the clip window, then draws it in one colour or in a pattern.
- * Draw_Two_Color_Outline draws a rectangle's outline, its top and left edges in one colour, bottom and right in another.
- * Draw_Sized_Outline draws a rectangle's outline in one colour, from its corner and size.
- * Draw_Clipped_Sized_Outline draws a rectangle's outline in one colour, from its corner and size, clipped to the clip window.
- * Draw_Double_Outline draws a two-pixel outline: two nested outlines, each two-coloured as Draw_Two_Color_Outline draws one.
- * Draw_Rectangle_Effect fills, darkens, recolours or greys a rectangle, by mode.
- * DOS_Print_String prints a '$'-terminated message to the DOS console.
+ * The start-up of the screen, fonts, palette tables, sound and input; the clip window and the drawing of pixels,
+ * lines, outlines and rectangles clipped to it or not; and printing a message to the DOS console.
  */
 #include "MOM.H"
 int emm_required_kb;
@@ -32,36 +18,45 @@ int clip_left = 0;
 int clip_top = 0;
 int clip_right = 0x13F;
 int clip_bottom = 199;
-void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)
+/* At start-up, sets up EMM, the unchained 256-colour screen, the fonts from font_file, the sound drivers (as
+   Init_Sound_Drivers takes them) and the mouse or keyboard input, then seeds the random numbers; input_mode -1 asks for defaults. */
+void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *font_file, int music_drv, int music_io, int music_irq,
+    int music_dma, int digi_drv, int digi_io, int digi_irq, int digi_dma)
 {
     Startup_Hook();
     Init_EMM();
     Set_Graphics_Mode();
-    if (p1 == -1) {
+    if (input_mode == -1) {
         Load_Font_File("FONTS.LBX");
+        /* LATENT BUG: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no
+           driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1. */
         ((int (far *)())Init_Sound_Drivers)(0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1);
         Init_Input(1);
     } else {
-        Load_Font_File(p3);
-        Init_Sound_Drivers(p4, p2, p5, p6, p7, p8, p9, p10, p11);
-        Init_Input(p1);
+        Load_Font_File(font_file);
+        Init_Sound_Drivers(music_drv, sound_mode, music_io, music_irq, music_dma, digi_drv, digi_io, digi_irq, digi_dma);
+        Init_Input(input_mode);
     }
     Seed_Random_From_Timer();
     Set_Draw_To_Back_Page();
 }
 
-void far FUN_0B12E(int p1, int p2, int p3, char *p4)
+/* Init_Graphics_Sound_And_Input without setting the screen mode: sets up EMM, the fonts from font_file, the music driver music_drv
+   in sound_mode and the input, then seeds the random numbers; input_mode -1 asks for defaults. Nothing calls it. */
+void far Init_Sound_And_Input(int input_mode, int music_drv, int sound_mode, char *font_file)
 {
     Startup_Hook();
     Init_EMM();
-    if (p1 == -1) {
+    if (input_mode == -1) {
         Load_Font_File("FONTS.LBX");
+        /* LATENT BUG: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the
+           digi driver are whatever lies on the stack. Nothing calls this routine. */
         ((int (far *)(int, int))Init_Sound_Drivers)(2, 2);
         Init_Input(1);
     } else {
-        Load_Font_File(p4);
-        ((int (far *)(int, int))Init_Sound_Drivers)(p2, p3);
-        Init_Input(p1);
+        Load_Font_File(font_file);
+        ((int (far *)(int, int))Init_Sound_Drivers)(music_drv, sound_mode);
+        Init_Input(input_mode);
     }
     Seed_Random_From_Timer();
 }
