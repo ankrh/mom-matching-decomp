@@ -163,7 +163,7 @@ void far FUN_077AD(char *name)
     FUN_0A92A();
     Shutdown_Hook();
     Set_Text_Mode();
-    length = FUN_07396(name);
+    length = Get_File_Size(name);
     count = length / 82L;
     file = fopen(name, "rb");
     line = 0;

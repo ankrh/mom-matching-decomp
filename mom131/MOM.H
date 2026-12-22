@@ -2416,7 +2416,7 @@ int far EMM_Get_Handle_Pages(int);
 int far EMM_Allocate_Named_Handle(int, char *);
 int far FUN_0AA8A(int, char *, int);
 void far FUN_0A995(char *);
-long far FUN_07396(char *);
+long far Get_File_Size(char *);
 unsigned far EMM_Get_Free_Pages(void);
 unsigned far EMM_Get_Page_Frame(void);
 int far LBX_Open(char *);

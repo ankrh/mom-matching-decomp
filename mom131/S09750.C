@@ -159,7 +159,7 @@ int far FUN_0992F(char *name, int kind)
     if (emm_ready != 0 && num_emm_handles < 40) {
         strcpy(lbx_name, base);
         strcat(lbx_name, ".LBX");
-        size = FUN_07396(lbx_name);
+        size = Get_File_Size(lbx_name);
         if (size != 0) {
             pages = size / 0x4000L;
             if (size % 0x4000L)
@@ -824,7 +824,7 @@ void far FUN_0AEDC(char *name, int handle)
             lbx_name[i] = 0;
     }
     strcat(lbx_name, ".LBX");
-    size = FUN_07396(lbx_name);
+    size = Get_File_Size(lbx_name);
     if (size == 0)
         FUN_0919A((int)name, 15, 0);
     pages = size / 0x4000L;

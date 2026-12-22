@@ -175,7 +175,7 @@ void far FUN_38388(int p1)
     strcat(name, number);
     strcat(name, ".GAM");
     bad = 0;
-    if (FUN_07396(name) != 123300L)
+    if (Get_File_Size(name) != 123300L)
         bad = 1;
     handle = DOS_Open_File(name, "rb");
     DOS_Read_File(hero_stats[0], 12, 35, handle);

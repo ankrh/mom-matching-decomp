@@ -4,7 +4,7 @@
 ;
 ; Every routine is far, takes its arguments on the stack in C's order (near pointers into
 ; DGROUP) and saves ES, DS, SI and DI around its body, though only Check_Floppy_Disk (DS) and
-; FUN_07396 and FUN_073FE (ES, DI) change any of them.
+; Get_File_Size and Get_File_Time_Stamp (ES, DI) change any of them.
 
         INCLUDE HARDWARE.INC
 
@@ -20,7 +20,7 @@ _DATA   ENDS
 
 S07310_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S07310_TEXT, DS:DGROUP
-        PUBLIC  _Check_Floppy_Disk, _Get_Current_Drive, _Delete_File, _FUN_07396, _FUN_073FE
+        PUBLIC  _Check_Floppy_Disk, _Get_Current_Drive, _Delete_File, _Get_File_Size, _Get_File_Time_Stamp
         PUBLIC  _Drive_Exists, _Get_Current_Directory
 
 ; Critical-error handler that Check_Floppy_Disk installs on INT_CRITICAL_ERROR while it asks DOS about a
@@ -157,14 +157,15 @@ _Delete_File PROC FAR
         ret
 _Delete_File ENDP
 
-; Stack slots of FUN_07396, after its push bp; mov bp, sp; sub sp, 4
+; Stack slots of Get_File_Size, after its push bp; mov bp, sp; sub sp, 4
 size_name       EQU     <word ptr [bp+6]>       ; near pointer (DS) to the path or pattern
 size_dta_off    EQU     <word ptr [bp-4]>       ; far address of the size in the DTA: offset
 size_dta_seg    EQU     <word ptr [bp-2]>       ; ... and segment
 
-; long far FUN_07396(char *path)
+; long far Get_File_Size(char *path)
 ;
-; Returns the size in bytes of a file, found with DOS's find first.
+; Returns the size in bytes of a file, found with DOS's find first: the game checks LBX
+; files', MAGIC.SET's and the SAVEn.GAM saves' sizes with it.
 ;
 ; path, at [bp+6]: a near pointer (DS) to the NUL-terminated path; with wildcards, the first
 ; plain file that matches it.
@@ -173,7 +174,7 @@ size_dta_seg    EQU     <word ptr [bp-2]>       ; ... and segment
 ; is not found). Changes BX, CX and the flags; saves ES, DS, SI and DI. Uses DOS's current
 ; disk transfer area, so it ends any search of FUN_074B0's in progress. The mouse handler's
 ; cursor redraw is held off around the DOS calls (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
-_FUN_07396 PROC FAR
+_Get_File_Size PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -243,16 +244,17 @@ L073E6:
         mov     sp, bp
         pop     bp
         ret
-_FUN_07396 ENDP
+_Get_File_Size ENDP
 
-; Stack slots of FUN_073FE, after its push bp; mov bp, sp; sub sp, 4
+; Stack slots of Get_File_Time_Stamp, after its push bp; mov bp, sp; sub sp, 4
 stamp_name      EQU     <word ptr [bp+6]>       ; near pointer (DS) to the path or pattern
 stamp_dta_off   EQU     <word ptr [bp-4]>       ; far address of the time stamp in the DTA: offset
 stamp_dta_seg   EQU     <word ptr [bp-2]>       ; ... and segment
 
-; long far FUN_073FE(char *path)
+; long far Get_File_Time_Stamp(char *path)
 ;
-; Returns the time a file was last written, found with DOS's find first.
+; Returns the time a file was last written, found with DOS's find first. Has no caller in this
+; version.
 ;
 ; path, at [bp+6]: a near pointer (DS) to the NUL-terminated path; with wildcards, the first
 ; plain file that matches it.
@@ -262,7 +264,7 @@ stamp_dta_seg   EQU     <word ptr [bp-2]>       ; ... and segment
 ; saves ES, DS, SI and DI. Uses DOS's current disk transfer area, so it ends any search of
 ; FUN_074B0's in progress. The mouse handler's cursor redraw is held off around the DOS calls
 ; (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
-_FUN_073FE PROC FAR
+_Get_File_Time_Stamp PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -313,7 +315,7 @@ _FUN_073FE PROC FAR
         mov     sp, bp
         pop     bp
         ret
-_FUN_073FE ENDP
+_Get_File_Time_Stamp ENDP
 
 ; Stack slot of Drive_Exists, after its push bp; mov bp, sp
 test_drive      EQU     <word ptr [bp+6]>       ; drive to test, 0 = A
