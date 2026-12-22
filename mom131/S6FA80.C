@@ -146,7 +146,7 @@ void far FUN_6FE21(void)
         gold = 0;
         if (square_explored[map_plane][y][x] != 0) {
             FUN_70E12();
-            kind = FUN_5BEBE(x, y, map_plane);
+            kind = City_Site_Problem(x, y, map_plane);
             if (kind == 5) {
                 special = Surveyor_City_At(x, y, map_plane);
                 if (special > 0)

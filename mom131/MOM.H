@@ -411,7 +411,7 @@ void far FUN_5BC07(void);
 void far Get_Outpost_Unit_Box(int, int *, int *, int *, int *);
 void far FUN_5BCC9();
 void far FUN_5BE73(void);
-int far FUN_5BEBE(int, int, int);
+int far City_Site_Problem(int, int, int);
 void far FUN_5C048(int);
 int far FUN_63790(void);
 void far FUN_6395A(void);

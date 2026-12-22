@@ -6,7 +6,7 @@
  * Get_Outpost_Unit_Box: gives the box of the idx-th unit in the outpost screen's grid of units.
  * FUN_5BCC9: lets the player type a name for record idx of city_list, keeping the old name if the new one is empty.
  * FUN_5BE73: draws the New Outpost label over its background.
- * FUN_5BEBE: checks a proposed outpost site for terrain, occupied locations, and nearby cities.
+ * City_Site_Problem: whether a city may be built on a square: 0, or why not (water, lair, tower, node, another city within 3 squares).
  * FUN_5C048: updates each record's visibility for the given player.
  */
 #include "MOM.H"
@@ -19,7 +19,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
     int result, music;
     int city, i;
 
-    result = FUN_5BEBE(x, y, plane);
+    result = City_Site_Problem(x, y, plane);
     if (result == 0) {
         if (Add_City() == 1) {
             FUN_96984(unit, 1);
@@ -326,20 +326,23 @@ void far FUN_5BE73(void)
     Draw_String(x + 10, y + 6, "New Outpost");
 }
 
-int far FUN_5BEBE(int p1, int p2, int p3)
+/* Whether a city may be built on square x, y of a plane: 0 if so, else why not, as the
+   Surveyor says it: 1 water, 2 a lair, 3 a tower (on either plane), 4 a node,
+   5 within 3 squares of another city. */
+int far City_Site_Problem(int x, int y, int plane)
 {
     int distance;
     int i;
-    if (Square_Is_Sailable(p1, p2, p3) == 1) return 1;
+    if (Square_Is_Sailable(x, y, plane) == 1) return 1;
     for (i = 0; i < 6; i++)
-        if (tower_sites[i].x == p1 && tower_sites[i].y == p2) return 3;
+        if (tower_sites[i].x == x && tower_sites[i].y == y) return 3;
     for (i = 0; i < 30; i++)
-        if (magic_nodes[i].plane == p3 && magic_nodes[i].y == p2 && magic_nodes[i].x == p1) return 4;
+        if (magic_nodes[i].plane == plane && magic_nodes[i].y == y && magic_nodes[i].x == x) return 4;
     for (i = 0; i < 102; i++)
-        if (lair_sites[i].plane == p3 && lair_sites[i].active == 1 && lair_sites[i].y == p2 && lair_sites[i].x == p1) return 2;
+        if (lair_sites[i].plane == plane && lair_sites[i].active == 1 && lair_sites[i].y == y && lair_sites[i].x == x) return 2;
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].plane == p3) {
-            distance = Wrapped_Distance(p1, p2, city_list[i].x, city_list[i].y, 60);
+        if (city_list[i].plane == plane) {
+            distance = Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60);
             if (distance <= 3) return 5;
         }
     }

@@ -21,7 +21,7 @@
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible ai_group_units entries according to their type and count.
  * FUN_E90C2: picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the ai_strongest_slots lists (and, for those Unit_Is_Flying or Unit_Can_Cross_Water accepts, in the ai_water_crosser_slots lists), each sorted by cost.
  * FUN_E956F: for each ai_group_units unit whose type has unit_types f_1E & 0x400, finds the nearest (by Wrapped_Distance) of the first 30 magic_nodes sites on its plane not owned by player a, on a ai_square_threats 0x8000 tile, whose square_landmass region has a's ai_landmass_plans status 1 or 5+ or where a unit_list unit of a stands; at distance 0 calls AI_Order_Meld, else sends the unit there by AI_Order_Go_To.
- * FUN_E9831: returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over Approximate_Distance distance) in the landmass_square_heads/landmass_square_next list of region `region`, or hands it to FUN_EA86D if there is none.
+ * FUN_E9831: returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails City_Site_Problem and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over Approximate_Distance distance) in the landmass_square_heads/landmass_square_next list of region `region`, or hands it to FUN_EA86D if there is none.
  * AI_Send_Purifiers: finds a corrupted square of a landmass free of others' units with an unguarded city, lair or node within 2 squares (returning 0 if none), and sends the AI's units with Purify there, or has them purify the corrupted square they stand on (AI_Order_Purify).
  * FUN_E9DF8: for each ai_group_units stack's units whose type has unit_types f_16 > 0, finds the nearest city_list site on the unit's plane (in square_landmass region `land` unless the stack's ai_own_groups f_03 has 0x08) by Wrapped_Distance; if it is more than 1 away sends the unit there by AI_Order_Go_To, else sends it by AI_Order_Build_Road to the nearest other site in that site's region that Far_Test_Bit rejects for the site's f_65.
  * AI_Order_Go_To: orders a unit to go to x, y (order 16 onto others' units in the open, else 3) and takes it out of its AI group slot.
@@ -1593,7 +1593,7 @@ int far FUN_E9831(int player, int region)
             y = unit_list[unit].y;
             plane = unit_list[unit].plane;
             if ((Other_Unit_Nearby(x, y, plane, 3, player) == 0 || game_turn < 100 || FUN_0FFA8(5) == 1) &&
-                FUN_5BEBE(x, y, plane) == 0 && FUN_0FFA8(5) <= chance) {
+                City_Site_Problem(x, y, plane) == 0 && FUN_0FFA8(5) <= chance) {
                 AI_Order_Settle(unit, i, j);
                 continue;
             }
@@ -1605,7 +1605,7 @@ int far FUN_E9831(int player, int region)
             for (k = landmass_square_heads[plane][region]; k != -1; k = landmass_square_next[plane][k]) {
                 tx = landmass_square_x[plane][k];
                 ty = landmass_square_y[plane][k];
-                if (FUN_5BEBE(tx, ty, plane) != 0)
+                if (City_Site_Problem(tx, ty, plane) != 0)
                     continue;
                 if (ai_square_threats[plane][ty * 60 + tx] & 0x3fff)
                     continue;

@@ -6,7 +6,7 @@
    List_First_9_Units_At: lists the first 9 units on a square of a plane (or in a tower there).
    List_Units_On_Plane_At: lists the units on a square of a plane, not counting those in a tower.
    List_Units_At: lists the units on a square of a plane (or in a tower there).
-   FUN_456D0: checks the listed units for a type flag and sets special_action when their location passes FUN_5BEBE.
+   FUN_456D0: checks the listed units for a type flag and sets special_action when their location passes City_Site_Problem.
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    Find_Node_At: the node on a square of a plane, or -1.
@@ -182,7 +182,7 @@ int far FUN_456D0(int count, int *units)
             found = 1;
     }
     unit = units[0];
-    if (found == 1 && FUN_5BEBE(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) == 0) {
+    if (found == 1 && City_Site_Problem(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) == 0) {
         special_action = 1;
         return 1;
     }
