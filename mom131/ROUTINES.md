@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2141 of 2221 routines are named, 2207 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2142 of 2221 routines are named, 2207 described.
 
 ## Files
 
@@ -78,7 +78,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S61F20.C`](#s61f20c): 14 routines, 14 named
 - [`S63790.C`](#s63790c): 19 routines, 18 named
 - [`S65490.C`](#s65490c): 18 routines, 18 named
-- [`S67690.C`](#s67690c): 5 routines, 4 named
+- [`S67690.C`](#s67690c): 5 routines, 5 named
 - [`S687F0.C`](#s687f0c): 9 routines, 8 named
 - [`S695A0.C`](#s695a0c): 6 routines, 5 named
 - [`S6A210.C`](#s6a210c): 10 routines, 10 named
@@ -1514,7 +1514,7 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
 - <a id="apply_palette"></a>**`Apply_Palette`**: Loads the shadow palette (palette_seg) into the DAC: writes each entry whose flag is set, at most PAL_RETRACE_ENTRIES of them after each start of a vertical retrace so that the change does not show as snow, then clears all 256 flags.  
   `void far Apply_Palette(void)`  
   WIZARDS.EXE 0xF818, MAGIC.EXE 0xECF4, ITEMMAKE.EXE 0x14B42  
-  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Cast_Plane_Shift`](#cast_plane_shift), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`Init_Item_Editor`](#init_item_editor), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Summoning_Screen`](#load_summoning_screen) and 28 more.
+  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Cast_Plane_Shift`](#cast_plane_shift), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`Init_Item_Editor`](#init_item_editor), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Summoning_Screen`](#load_summoning_screen), [`main`](#main) and 28 more.
 - <a id="apply_faded_palette"></a>**`Apply_Faded_Palette`**: Fades the DAC toward black: writes each flagged entry of the shadow palette (palette_seg) as its colour times (100 - percent) / 100, 128 entries per vertical retrace, and clears all the flags.  
   `void far Apply_Faded_Palette(int percent)`  
   WIZARDS.EXE 0xF878, MAGIC.EXE 0xED54, ITEMMAKE.EXE 0x14BA2  
@@ -2809,12 +2809,12 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Get_Input(void)`  
   WIZARDS.EXE 0x1FC38, MAGIC.EXE 0x1E17A, ITEMMAKE.EXE 0x2468E; also in `I1DB90.C`  
   Calls [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Apply_Disjunction`](#apply_disjunction), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Spell_Binding`](#apply_spell_binding), [`Ask_Raze_City`](#ask_raze_city), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110) and 72 more.
+  Called by [`Apply_Disjunction`](#apply_disjunction), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Spell_Binding`](#apply_spell_binding), [`Ask_Raze_City`](#ask_raze_city), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748) and 72 more.
 - <a id="set_input_delay"></a>**`Set_Input_Delay`**: Makes Get_Input skip input for its next `delay` calls and drops any pending click, so a click that opened a screen does not act on it too.  
   `void far Set_Input_Delay(int delay)`  
   WIZARDS.EXE 0x1FC82, MAGIC.EXE 0x1E1C4, ITEMMAKE.EXE 0x246D8; also in `I1DB90.C`  
   Calls [`Take_Click`](#take_click), [`Take_Click_Point`](#take_click_point).  
-  Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Edit_Text`](#edit_text), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`Get_Proposal_Reply`](#get_proposal_reply), [`Pick_Spell_Target`](#pick_spell_target), [`Reset_Controls`](#reset_controls), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen) and 25 more.
+  Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Edit_Text`](#edit_text), [`FUN_6B110`](#fun_6b110), [`Get_Proposal_Reply`](#get_proposal_reply), [`Pick_Spell_Target`](#pick_spell_target), [`Reset_Controls`](#reset_controls), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen) and 25 more.
 - <a id="get_input_delay"></a>**`Get_Input_Delay`**: Returns input_delay, the calls to Get_Input left before it reads input again.  
   `int far Get_Input_Delay(void)`  
   WIZARDS.EXE 0x1FC97, MAGIC.EXE 0x1E1D9, ITEMMAKE.EXE 0x246ED; also in `I1DB90.C`
@@ -2848,7 +2848,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_redraw_routine"></a>**`Set_Redraw_Routine`**: Makes draw the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each frame, and turns it on; a frame then lasts ticks timer ticks (1 to 9, else 2).  
   `void far Set_Redraw_Routine(void (far *draw)(void), int ticks)`  
   WIZARDS.EXE 0x224B9, MAGIC.EXE 0x209FB, ITEMMAKE.EXE 0x26F0F; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Ask_For_Incentive`](#ask_for_incentive), [`Ask_Raze_City`](#ask_raze_city), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Wizards_Name`](#enter_wizards_name), [`Exchange_Spells`](#exchange_spells), [`FUN_67690`](#fun_67690) and 78 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Ask_For_Incentive`](#ask_for_incentive), [`Ask_Raze_City`](#ask_raze_city), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Wizards_Name`](#enter_wizards_name), [`Exchange_Spells`](#exchange_spells), [`FUN_6B110`](#fun_6b110) and 78 more.
 - <a id="save_redraw_routine"></a>**`Save_Redraw_Routine`**: Remembers the redraw routine, so a pop-up can set its own and Restore_Redraw_Routine bring it back.  
   `void far Save_Redraw_Routine(void)`  
   WIZARDS.EXE 0x224E9, MAGIC.EXE 0x20A2B, ITEMMAKE.EXE 0x26F3F; also in `I1DB90.C`  
@@ -2860,7 +2860,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_redraw_routine"></a>**`Disable_Redraw_Routine`**: Stops the redraw routine being called.  
   `void far Disable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22515, MAGIC.EXE 0x20A57, ITEMMAKE.EXE 0x26F6B; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110) and 64 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748) and 64 more.
 - <a id="enable_redraw_routine"></a>**`Enable_Redraw_Routine`**: Has the redraw routine called again.  
   `void far Enable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22520, MAGIC.EXE 0x20A62, ITEMMAKE.EXE 0x26F76; also in `I1DB90.C`
@@ -3264,7 +3264,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Fade_Music_And_Stop_Sound(void)`  
   WIZARDS.EXE 0x24A57, MAGIC.EXE 0x22F99, ITEMMAKE.EXE 0x294AD  
   Calls [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Set_Relative_Volume`](#ail_set_relative_volume), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Found_Outpost`](#found_outpost), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Open_City_Spell_View`](#open_city_spell_view), [`Play_Background_Music`](#play_background_music) and 14 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Found_Outpost`](#found_outpost), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Open_City_Spell_View`](#open_city_spell_view), [`Play_Background_Music`](#play_background_music), [`Run_City_Spell_View`](#run_city_spell_view) and 14 more.
 - <a id="get_music_status"></a>**`Get_Music_Status`**: Returns the music's AIL sequence status (0 stopped, 1 playing, 2 done); 2 when the sound is not started or plays no music.  
   `int far Get_Music_Status(void)`  
   WIZARDS.EXE 0x24ABB, MAGIC.EXE 0x22FFD, ITEMMAKE.EXE 0x29511  
@@ -3461,7 +3461,7 @@ Loading the game's pictures, sounds and data tables out of their LBX files: at s
   `void far Load_Pictures_For_Overland(void)`  
   WIZARDS.EXE 0x3A631  
   Calls [`Clear_Picture_Space`](#clear_picture_space), [`Load_City_Screen_Pictures`](#load_city_screen_pictures), [`Load_City_View_Pictures`](#load_city_view_pictures), [`Load_Item_Pictures`](#load_item_pictures), [`Load_Spell_Book_Pictures`](#load_spell_book_pictures), [`Load_Unit_Pictures`](#load_unit_pictures).  
-  Called by [`FUN_46209`](#fun_46209), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Loaded_Game`](#init_loaded_game), [`Init_Resumed_Game`](#init_resumed_game), [`Run_Build_Screen`](#run_build_screen), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Overland_Unit_View`](#run_overland_unit_view), [`Show_Group_List`](#show_group_list), [`Show_Hero_Level_Up`](#show_hero_level_up), [`Show_Hero_Offer`](#show_hero_offer) and 1 more.
+  Called by [`FUN_46209`](#fun_46209), [`FUN_6B110`](#fun_6b110), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Loaded_Game`](#init_loaded_game), [`Init_Resumed_Game`](#init_resumed_game), [`Run_Build_Screen`](#run_build_screen), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Overland_Unit_View`](#run_overland_unit_view), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Show_Group_List`](#show_group_list), [`Show_Hero_Level_Up`](#show_hero_level_up), [`Show_Hero_Offer`](#show_hero_offer) and 1 more.
 - <a id="load_pictures_for_unit_view"></a>**`Load_Pictures_For_Unit_View`**: Empties picture_space and loads the unit view's pictures into it, with the items and the city view, for the unit view, the build screen, a hero's level-up and the hero and mercenary offers.  
   `void far Load_Pictures_For_Unit_View(void)`  
   WIZARDS.EXE 0x3A64E  
@@ -3740,7 +3740,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="add_gold"></a>**`Add_Gold`**: Adds amount (or takes away, when negative) to the player's gold, up to 30000.  
   `void far Add_Gold(int player, int amount)`  
   WIZARDS.EXE 0x40478  
-  Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Defeat_Wizard`](#defeat_wizard), [`FUN_67690`](#fun_67690), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`Offer_Tribute`](#offer_tribute), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Sell_Building`](#sell_building), [`Show_Combat_Report`](#show_combat_report), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
+  Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Defeat_Wizard`](#defeat_wizard), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`Offer_Tribute`](#offer_tribute), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Sell_Building`](#sell_building), [`Show_Combat_Report`](#show_combat_report), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
 - <a id="add_mana"></a>**`Add_Mana`**: Adds amount (or takes away, when negative) to the player's mana, up to 30000.  
   `void far Add_Mana(int player, int amount)`  
   WIZARDS.EXE 0x404EC  
@@ -3918,7 +3918,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Play_Background_Music(void)`  
   WIZARDS.EXE 0x45064  
   Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Lair`](#enter_lair), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Learn_Researched_Spells`](#learn_researched_spells) and 14 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Lair`](#enter_lair), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell) and 14 more.
 - <a id="select_group_of_unit"></a>**`Select_Group_Of_Unit`**: Selects the human player's group on the unit's square, brings it into the map view and starts it blinking.  
   `void far Select_Group_Of_Unit(int unit)`  
   WIZARDS.EXE 0x450AA  
@@ -5238,7 +5238,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `void far Draw_Diplomacy_Screen(void)`  
   WIZARDS.EXE 0x6395A  
   Calls [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_67690`](#fun_67690), [`Get_Proposal_Reply`](#get_proposal_reply), [`Run_Diplomacy_Menu`](#run_diplomacy_menu), [`Run_Diplomacy_Screen`](#run_diplomacy_screen).
+  Called by [`Get_Proposal_Reply`](#get_proposal_reply), [`Run_Diplomacy_Menu`](#run_diplomacy_menu), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).
 - <a id="append_incentive_text"></a>**`Append_Incentive_Text`**: Appends a diplomacy incentive to message_text: "<spell name> spell" if spell (a spell_data index) is not 0, else "<gold> gold"; appends nothing when gold is 0, even for a spell.  
   `int far Append_Incentive_Text(int spell, int gold)`  
   WIZARDS.EXE 0x639F9  
@@ -5253,7 +5253,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `void far Run_Diplomacy_Menu(void)`  
   WIZARDS.EXE 0x63B23  
   Calls [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Exchange_Spells`](#exchange_spells), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Offer_Tribute`](#offer_tribute), [`Propose_Treaty`](#propose_treaty), [`Run_List_Menu`](#run_list_menu), [`Set_Font`](#set_font), [`Set_Input_Delay`](#set_input_delay), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Text_Background_Color`](#set_text_background_color) and 2 more.  
-  Called by [`FUN_67690`](#fun_67690), [`Run_Diplomacy_Screen`](#run_diplomacy_screen).
+  Called by [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).
 - <a id="propose_treaty"></a>**`Propose_Treaty`**: The player proposes a treaty to diplomacy_wizard: a Wizard Pact, an Alliance, a Peace Treaty, a declaration of war on another wizard or the breaking of an alliance with one.  
   `void far Propose_Treaty(void)`  
   WIZARDS.EXE 0x63CC5  
@@ -5268,7 +5268,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `void far Show_Diplomacy_Reply(int message, int result)`  
   WIZARDS.EXE 0x6423A  
   Calls [`Add_Click_Area`](#add_click_area), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Clear_Controls`](#clear_controls), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Get_Input`](#get_input), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die), [`Set_Input_Delay`](#set_input_delay), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`Exchange_Spells`](#exchange_spells), [`FUN_67690`](#fun_67690), [`Offer_Tribute`](#offer_tribute), [`Propose_Treaty`](#propose_treaty), [`Run_Diplomacy_Menu`](#run_diplomacy_menu), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
+  Called by [`Exchange_Spells`](#exchange_spells), [`Offer_Tribute`](#offer_tribute), [`Propose_Treaty`](#propose_treaty), [`Run_Diplomacy_Menu`](#run_diplomacy_menu), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
 - <a id="ask_for_incentive"></a>**`Ask_For_Incentive`**: diplomacy_wizard, not quite won over by the player's proposal (acceptance 1 or 2, from Roll_Proposal_Acceptance), asks for a spell or gold as an incentive and takes it if the player agrees.  
   `int far Ask_For_Incentive(int acceptance)`  
   WIZARDS.EXE 0x643DB  
@@ -5298,7 +5298,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `void far Load_Diplomacy_Screen(void)`  
   WIZARDS.EXE 0x64C83  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_Diplomacy_Pictures`](#load_diplomacy_pictures), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 8 more.  
-  Called by [`FUN_67690`](#fun_67690), [`Run_Diplomacy_Screen`](#run_diplomacy_screen).
+  Called by [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).
 - <a id="load_diplomacy_pictures"></a>**`Load_Diplomacy_Pictures`**: Allocates the diplomacy screen's text buffers and loads the diplomacy wizard's MOODWIZ portrait, its frame, its DIPLOMAC appearing animation and the Relations images; again after a spell is learned.  
   `void far Load_Diplomacy_Pictures(void)`  
   WIZARDS.EXE 0x64E3C  
@@ -5328,7 +5328,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `void far Choose_Diplomacy_Opening(void)`  
   WIZARDS.EXE 0x65490  
   Calls [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest).  
-  Called by [`FUN_67690`](#fun_67690), [`Run_Diplomacy_Screen`](#run_diplomacy_screen).
+  Called by [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).
 - <a id="update_relations"></a>**`Update_Relations`**: Each turn's change of relations: pacts and alliances warm them, the human player's army outstripping a wizard's and (every other turn) the human player's too many cities sour them, and every mood drifts toward its base relations; then both sides of each pair are made equal.  
   `void far Update_Relations(void)`  
   WIZARDS.EXE 0x6551B  
@@ -5338,7 +5338,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Ask_Break_Alliance_With_Enemy(void)`  
   WIZARDS.EXE 0x6593A  
   Calls [`Break_Treaty`](#break_treaty), [`Get_Proposal_Reply`](#get_proposal_reply), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_67690`](#fun_67690).
+  Called by [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).
 - <a id="roll_proposal_acceptance"></a>**`Roll_Proposal_Acceptance`**: Rolls diplomacy_wizard's answer to the player's proposal: difficulty is what the proposal asks, interest_kind the interest it uses up (0 treaty, 2 peace, 3 exchange); returns 0..3, 3 accepted.  
   `int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)`  
   WIZARDS.EXE 0x65A1E  
@@ -5351,12 +5351,12 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
 - <a id="clamp_treaty_interest"></a>**`Clamp_Treaty_Interest`**: Keeps every wizard's treaty interest in every other within -200..120.  
   `void far Clamp_Treaty_Interest(void)`  
   WIZARDS.EXE 0x65C47  
-  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`FUN_67690`](#fun_67690), [`Run_Diplomacy_Screen`](#run_diplomacy_screen).
+  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).
 - <a id="learn_diplomacy_spell"></a>**`Learn_Diplomacy_Spell`**: wizard learns a spell given in diplomacy (traded, paid as tribute or incentive, or ceded to a threat); for the human player the diplomacy screen's buffers and pictures are then loaded again.  
   `void far Learn_Diplomacy_Spell(int wizard, int spell)`  
   WIZARDS.EXE 0x65CBF  
   Calls [`Learn_Spell`](#learn_spell), [`Load_Diplomacy_Pictures`](#load_diplomacy_pictures).  
-  Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Exchange_Spells`](#exchange_spells), [`FUN_67690`](#fun_67690), [`Offer_Tribute`](#offer_tribute), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
+  Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Exchange_Spells`](#exchange_spells), [`Offer_Tribute`](#offer_tribute), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
 - <a id="break_conflicting_alliances"></a>**`Break_Conflicting_Alliances`**: A computer wizard allied with two wizards at war with each other breaks both alliances (only for allies numbered above it).  
   `void far Break_Conflicting_Alliances(void)`  
   WIZARDS.EXE 0x65CE3  
@@ -5366,16 +5366,16 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `void far Set_Treaty(int wizard, int other_wizard, int treaty)`  
   WIZARDS.EXE 0x65D6B  
   Calls [`AI_Clear_Unit_Orders`](#ai_clear_unit_orders).  
-  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`FUN_67690`](#fun_67690), [`Make_Peace_Treaty`](#make_peace_treaty), [`Propose_Treaty`](#propose_treaty).
+  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Make_Peace_Treaty`](#make_peace_treaty), [`Propose_Treaty`](#propose_treaty), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).
 - <a id="make_peace_treaty"></a>**`Make_Peace_Treaty`**: Makes a peace treaty between two wizards: ends the war, improves their relations by 40, gives the player 8..13 turns of peace and ends their city spells on each other's cities.  
   `void far Make_Peace_Treaty(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x65DE2  
   Calls [`AI_Clear_Unit_Orders`](#ai_clear_unit_orders), [`Remove_City_Spells_Between`](#remove_city_spells_between), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
-  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`FUN_67690`](#fun_67690), [`Propose_Treaty`](#propose_treaty).
+  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Propose_Treaty`](#propose_treaty), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).
 - <a id="lower_diplomacy_interest"></a>**`Lower_Diplomacy_Interest`**: Lowers wizard's treaty, exchange and peace interest with other_wizard by 10 each, after a proposal, tribute or exchange.  
   `void far Lower_Diplomacy_Interest(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x65F28  
-  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Exchange_Spells`](#exchange_spells), [`FUN_67690`](#fun_67690), [`Propose_Treaty`](#propose_treaty), [`Roll_Proposal_Acceptance`](#roll_proposal_acceptance), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
+  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Exchange_Spells`](#exchange_spells), [`Propose_Treaty`](#propose_treaty), [`Roll_Proposal_Acceptance`](#roll_proposal_acceptance), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
 - <a id="change_relations"></a>**`Change_Relations`**: Changes other_wizard's relations with wizard by change, for something wizard did, scaled by the mood, personalities and treaty; for the player, the largest change queues the DIPLOMSG message (naming city and subject) the wizard opens with next. -10000 only queues it; early exits return 0.  
   `int far Change_Relations(int change, int wizard, int other_wizard, int message, int city, int subject)`  
   WIZARDS.EXE 0x65F71  
@@ -5385,12 +5385,12 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Declare_War(int wizard, int enemy)`  
   WIZARDS.EXE 0x6652C  
   Calls [`Break_Treaty`](#break_treaty), [`Roll_Die`](#roll_die).  
-  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Change_Relations`](#change_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`FUN_67690`](#fun_67690), [`FUN_72D60`](#fun_72d60), [`Propose_Treaty`](#propose_treaty), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
+  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Change_Relations`](#change_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`FUN_72D60`](#fun_72d60), [`Propose_Treaty`](#propose_treaty), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
 - <a id="break_treaty"></a>**`Break_Treaty`**: wizard breaks its wizard pact or alliance with other_wizard: the treaty ends both ways, is remembered as broken, and relations sour; returns 0 when the two are already at war.  
   `int far Break_Treaty(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x66736  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Declare_War`](#declare_war), [`FUN_67690`](#fun_67690), [`FUN_72D60`](#fun_72d60), [`Propose_Treaty`](#propose_treaty), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
+  Called by [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Declare_War`](#declare_war), [`FUN_72D60`](#fun_72d60), [`Propose_Treaty`](#propose_treaty), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
 - <a id="list_exchange_spells_and_costs"></a>**`List_Exchange_Spells_And_Costs`**: Lists in tradable_spells up to ten spells giver knows and receiver lacks, costing receiver at least min_cost to research, with each one's cost to receiver; returns 0 if none, else nothing.  
   `int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)`  
   WIZARDS.EXE 0x66A49  
@@ -5413,8 +5413,8 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
 
 ## S67690.C
 
-- <a id="fun_67690"></a>**`FUN_67690`**: Runs the diplomacy screen with player diplomacy_wizard for its pending message wizard_records f_16A (none for 54 or 1), redirecting treaty/exchange proposals to Get_Proposal_Reply and applying the reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.  
-  `int far FUN_67690(void)`  
+- <a id="run_wizard_initiated_diplomacy"></a>**`Run_Wizard_Initiated_Diplomacy`**: At a turn's end, runs the diplomacy screen that computer wizard diplomacy_wizard opens to give the human its pending message: for a proposal, asks the reply and carries it out (the treaty, peace, the war, the spells and the incentive), then lowers the wizard's interest in proposing it again.  
+  `int far Run_Wizard_Initiated_Diplomacy(void)`  
   WIZARDS.EXE 0x67690  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound) and 18 more.  
   Called by [`FUN_690DF`](#fun_690df).
@@ -5427,7 +5427,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Get_Proposal_Reply(void)`  
   WIZARDS.EXE 0x67DB6  
   Calls [`Add_Click_Area`](#add_click_area), [`Append_Incentive_Text`](#append_incentive_text), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Clear_Controls`](#clear_controls), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Far_String_Copy`](#far_string_copy), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die), [`Run_List_Menu`](#run_list_menu) and 9 more.  
-  Called by [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`FUN_67690`](#fun_67690).
+  Called by [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).
 - <a id="draw_diplomacy_proposal_screen"></a>**`Draw_Diplomacy_Proposal_Screen`**: Redraws the diplomacy screen under a wizard's proposal: the portrait, its frame, the Relations images and the proposal in message_text at (38, 140), closer spaced if over 39 pixels tall.  
   `void far Draw_Diplomacy_Proposal_Screen(void)`  
   WIZARDS.EXE 0x6823F  
@@ -5468,7 +5468,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
 - <a id="fun_690df"></a>**`FUN_690DF`**: Unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each other player.  
   `int far FUN_690DF(void)`  
   WIZARDS.EXE 0x690DF  
-  Calls [`FUN_67690`](#fun_67690).  
+  Calls [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="react_to_units_near_cities"></a>**`React_To_Units_Near_Cities`**: wizard reacts to intruder's units, other than settlers and engineers, within 2 squares of one of its cities, unless at war: under a treaty it warns (DIPLOMSG 73), and the third time running breaks the treaty (message 5); with none its mood falls a little 1 time in 20.  
   `int far React_To_Units_Near_Cities(int wizard, int intruder)`  
@@ -9375,7 +9375,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far Load_World_Data_Space(void)`  
   WIZARDS.EXE 0xDBAA0  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Read_File`](#dos_read_file).  
-  Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Show_Victory_Scene`](#show_victory_scene).
+  Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6B110`](#fun_6b110), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Show_Victory_Scene`](#show_victory_scene).
 - <a id="save_world_data_space"></a>**`Save_World_Data_Space`**: Saves the world data space (cities, map squares) to COMBAT.TMP, so that diplomacy, combat or the victory scene can load pictures there; Load_World_Data_Space loads it back.  
   `void far Save_World_Data_Space(void)`  
   WIZARDS.EXE 0xDBB1E  

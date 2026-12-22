@@ -201,7 +201,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (67)
+## Latent bugs (68)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -224,6 +224,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Diplomacy_Screen`](ROUTINES.md#run_diplomacy_screen) in `S63790.C`: the loop below has no case for diplomacy_mode 2, so with a proposal pending the screen could never be left; proposals are only queued and cleared at the end of a turn.
 - [`Ask_For_Incentive`](ROUTINES.md#ask_for_incentive) in `S63790.C`: has_spell is never set to true. With a spell to ask for, it keeps what the caller left in its register: from Propose_Treaty that is not 0, so the game asks as meant, but from a caller that left 0 there the wizard would never ask for a spell, only for gold.
 - [`Threaten_Or_Break_Treaty`](ROUTINES.md#threaten_or_break_treaty) in `S63790.C`: on this early exit message is shown unset; it cannot happen, as it needs the player or diplomacy_wizard to be the neutral player.
+- [`Run_Wizard_Initiated_Diplomacy`](ROUTINES.md#run_wizard_initiated_diplomacy) in `S67690.C`: the loop has no case for diplomacy_mode 1, so had the wizard refused to talk (Choose_Diplomacy_Opening, with no message pending) the screen could never be left; the turn's end opens this screen only for a wizard with a message pending.
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: as above, wizard_cost is never zeroed here
 - [`Move_Group_Toward`](ROUTINES.md#move_group_toward) in `S710D0.C`: any other path_mode leaves num_steps unset; no caller passes one

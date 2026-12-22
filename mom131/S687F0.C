@@ -227,7 +227,7 @@ int far FUN_690DF(void)
     for (i = 1; i < num_players; i++) {
         if (wizard_records[0].diplomacy_message[i]) {
             diplomacy_wizard = i;
-            FUN_67690();
+            Run_Wizard_Initiated_Diplomacy();
         }
         wizard_records[0].diplomacy_message[i] = 0;
     }

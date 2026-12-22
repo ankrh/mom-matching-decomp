@@ -26,15 +26,17 @@ int message_music;
 int message_mood;
 int num_message_variants;
 /*
- * Runs the diplomacy screen with player diplomacy_wizard for its pending message wizard_records
- * f_16A (none for 54 or 1), redirecting treaty/exchange proposals to Get_Proposal_Reply and applying the
- * reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.
+ * At a turn's end, runs the diplomacy screen that computer wizard diplomacy_wizard opens to give the
+ * human its pending message: for a proposal, asks the reply and carries it out (the treaty, peace, the
+ * war, the spells and the incentive), then lowers the wizard's interest in proposing it again. Then
+ * reloads the overland pictures and music. Returns 0 at once, without opening the screen, for a pending message
+ * 54 or 1; else nothing.
  */
-int far FUN_67690(void)
+int far Run_Wizard_Initiated_Diplomacy(void)
 {
-    int field;
-    int ok;
-    register int input;
+    int click_area;
+    int proceed;     /* 0 when the player refuses to break an alliance with the wizard's enemy */
+    register int input;     /* also holds the reply from Get_Proposal_Reply */
     register int done;
 
     Clamp_Treaty_Interest();
@@ -57,21 +59,26 @@ int far FUN_67690(void)
     }
     Load_Diplomacy_Screen();
     message_variant = -1;
+    /* a proposal: the screen opens on the wizard's greeting (42) and the proposal follows a click;
+       the test of 47, already in the range, is the game's own */
     if ((cur_message >= 45 && cur_message <= 50) || cur_message == 2 || cur_message == 47) {
         proposal_message = cur_message;
         cur_message = 42;
         diplomacy_mode = 2;
         requested_target = wizard_records[0].war_request_target[diplomacy_wizard];
     }
-    field = -1000;
+    click_area = -1000;
+    /* LATENT BUG: the loop has no case for diplomacy_mode 1, so had the wizard refused to talk
+       (Choose_Diplomacy_Opening, with no message pending) the screen could never be left; the
+       turn's end opens this screen only for a wizard with a message pending. */
     while (!done) {
         Mark_Time();
         input = Get_Input();
         switch (diplomacy_mode) {
         case 2:
-            if (input == -1 || input == field) {
-                ok = Ask_Break_Alliance_With_Enemy();
-                if (ok) {
+            if (input == -1 || input == click_area) {
+                proceed = Ask_Break_Alliance_With_Enemy();
+                if (proceed) {
                     cur_message = proposal_message;
                     message_variant = -1;
                     input = Get_Proposal_Reply();
@@ -119,19 +126,19 @@ int far FUN_67690(void)
         case 0:
             if (input == -1)
                 done = 1;
-            if (input == field) {
+            if (input == click_area) {
                 Run_Diplomacy_Menu();
                 done = 1;
             }
             break;
         }
         Clear_Controls();
-        field = -1000;
+        click_area = -1000;
         switch (diplomacy_mode) {
         case 0:
         case 1:
         case 2:
-            field = Add_Click_Area(0, 0, 319, 199, "", -1);
+            click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
             break;
         }
         if (!done) {
