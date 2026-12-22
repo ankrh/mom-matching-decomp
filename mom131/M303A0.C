@@ -135,7 +135,7 @@ int far FUN_M303A0(void)
             break;
         }
     }
-    FUN_M364B0();
+    Build_The_Worlds();
     Init_Random_Events();
     Init_New_Game();
     Save_Game(8);

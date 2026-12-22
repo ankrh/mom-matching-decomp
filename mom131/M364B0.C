@@ -1,5 +1,4 @@
 /*
- * FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts.
  * FUN_M40465 is empty and called from nowhere.
  * Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest.
  * Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares.
@@ -26,7 +25,10 @@ int scatter_direction_dx[5] = { 0, -1, 0, 1, 0 }; /* square x step of direction 
 int scatter_direction_dy[5] = { 1, 0, -1, 0, 0 }; /* square y step of the same directions */
 struct Mouse_Region building_worlds_mouse_region = { 6, 0, 0, 0, 319, 199 };
 
-void far FUN_M364B0(void)
+/* Makes the computer wizards and their spells, then builds Arcanus and Myrror for a new game behind
+   the "Building The Worlds..." progress bar: land, terrain, nodes, towers, lairs, fortresses,
+   cities, rivers and movement, and explores the human player's starting area. */
+void far Build_The_Worlds(void)
 {
     int pass, tries;
     magic_exe_building_data = (struct Building_Type far *)Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT", 0, 0, 36, 52));
@@ -82,6 +84,7 @@ void far FUN_M364B0(void)
     Draw_Building_Worlds_Progress(80);
     Fit_Shore_Mountain_Tundra_Hills();
     Draw_Building_Worlds_Progress(85);
+    /* up to 10 rivers on each plane, each given about 2000 tries */
     for (pass = 0; pass < 10; pass++) {
         for (tries = 0; Try_Lay_River(0) == 0 && tries < 2000; tries++)
             ;

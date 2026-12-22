@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1715 of 2221 routines are named, 2112 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1716 of 2221 routines are named, 2113 described.
 
 ## Files
 
@@ -160,7 +160,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M05A00.C`](#m05a00c): 9 routines, 5 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 26 named
-- [`M364B0.C`](#m364b0c): 54 routines, 49 named
+- [`M364B0.C`](#m364b0c): 54 routines, 50 named
 - [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 14 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
@@ -498,7 +498,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_City_View`](#draw_city_view), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap), [`Draw_Rectangle_To_Bitmap`](#draw_rectangle_to_bitmap) and 33 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_City_View`](#draw_city_view), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap) and 33 more.
 - <a id="make_far_address"></a>**`Make_Far_Address`**: Returns the far address segment:offset as a long.  
   `unsigned long far Make_Far_Address(unsigned segment, unsigned offset)`  
   WIZARDS.EXE 0x7F43, MAGIC.EXE 0x741F, ITEMMAKE.EXE 0xD40B; also in `I0CF70.C`
@@ -566,7 +566,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
   Calls [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).  
-  Called by [`FUN_38BEE`](#fun_38bee), [`FUN_M364B0`](#fun_m364b0), [`Load_Building_Data`](#load_building_data), [`Load_Spell_Data`](#load_spell_data), [`Load_Terrain_Move_Costs`](#load_terrain_move_costs).
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`FUN_38BEE`](#fun_38bee), [`Load_Building_Data`](#load_building_data), [`Load_Spell_Data`](#load_spell_data), [`Load_Terrain_Move_Costs`](#load_terrain_move_costs).
 - <a id="load_lbx_records_into_space"></a>**`Load_LBX_Records_Into_Space`**: Loads count records, from record first, of an LBX data entry into the start of the given space, replacing what it held; returns the records' segment.  
   `int far Load_LBX_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x82C2, MAGIC.EXE 0x779E, ITEMMAKE.EXE 0xD734; also in `I0D6B0.C`  
@@ -1164,7 +1164,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list) and 47 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
   `void far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
@@ -1333,7 +1333,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="set_font"></a>**`Set_Font`**: Makes font (0-7) the current one, with its colour blocks 0-2 from colour sets color_set_0-2 (0-15; any other value, or a missing argument's garbage, becomes 0).  
   `void far Set_Font(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xDE88, MAGIC.EXE 0xD364, ITEMMAKE.EXE 0x131B2  
-  Called by [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Center_List_Box`](#center_list_box), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box) and 62 more.
+  Called by [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Center_List_Box`](#center_list_box), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number) and 62 more.
 - <a id="draw_char"></a>**`Draw_Char`**: Draws character c of the current font on the page that draw_page_seg points at, its top left at (x, y), opaque: the glyph's colour index 0 is drawn too, in current colour 0.  
   `int far Draw_Char(int x, int y, int c)`  
   WIZARDS.EXE 0xDFCE, MAGIC.EXE 0xD4AA, ITEMMAKE.EXE 0x132F8  
@@ -1869,7 +1869,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="set_draw_to_back_page"></a>**`Set_Draw_To_Back_Page`**: Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.  
   `void far Set_Draw_To_Back_Page(void)`  
   WIZARDS.EXE 0x1278A, MAGIC.EXE 0x10CCC, ITEMMAKE.EXE 0x172B2  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Clear_Both_Pages`](#clear_both_pages), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Confirm_Box`](#draw_confirm_box) and 165 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Clear_Both_Pages`](#clear_both_pages), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map) and 165 more.
 - <a id="get_draw_page"></a>**`Get_Draw_Page`**: Returns in AX the screen page drawing goes to: 0 if draw_page_seg is page 0's segment, else 1.  
   `int far Get_Draw_Page(void)`  
   WIZARDS.EXE 0x127A0, MAGIC.EXE 0x10CE2, ITEMMAKE.EXE 0x172C8  
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_585CC`](#fun_585cc) and 57 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -2004,7 +2004,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power) and 134 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_City_View_Spells`](#draw_city_view_spells) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
@@ -2337,7 +2337,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_mouse_regions"></a>**`Set_Mouse_Regions`**: Sets the screen's cursor regions: count records at regions (mouse_region_count, cur_mouse_regions), each a shape, a hotspot and a rectangle; region 0 is the default.  
   `void far Set_Mouse_Regions(int count, struct Mouse_Region *regions)`  
   WIZARDS.EXE 0x181FC, MAGIC.EXE 0x1673E, ITEMMAKE.EXE 0x1CD24  
-  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_578B0`](#fun_578b0), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B593`](#fun_5b593), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_5EC80`](#fun_5ec80) and 44 more.
+  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_578B0`](#fun_578b0), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B593`](#fun_5b593), [`FUN_5BCC9`](#fun_5bcc9) and 44 more.
 - <a id="set_cursor_for_point"></a>**`Set_Cursor_For_Point`**: Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges included), or of region 0.  
   `void far Set_Cursor_For_Point(unsigned x, unsigned y)`  
   WIZARDS.EXE 0x18240, MAGIC.EXE 0x16782, ITEMMAKE.EXE 0x1CD68  
@@ -2771,7 +2771,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_controls"></a>**`Clear_Controls`**: Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls and the active text field.  
   `void far Clear_Controls(void)`  
   WIZARDS.EXE 0x1E9D3, MAGIC.EXE 0x1CF15, ITEMMAKE.EXE 0x23429; also in `I1DB90.C`  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Edit_Text`](#edit_text), [`FUN_06CCF`](#fun_06ccf), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3C421`](#fun_3c421), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a) and 92 more.
+  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Edit_Text`](#edit_text), [`FUN_06CCF`](#fun_06ccf), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3C421`](#fun_3c421), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D460`](#fun_3d460) and 92 more.
 - <a id="set_list_color_set_2"></a>**`Set_List_Color_Set_2`**: Sets list_color_set_2, the third argument the list entries' text is drawn with (Set_Font), to color_set if it is 1 to 14, else to 0.  
   `void far Set_List_Color_Set_2(int color_set)`  
   WIZARDS.EXE 0x1E9F6, MAGIC.EXE 0x1CF38, ITEMMAKE.EXE 0x2344C; also in `I1DB90.C`
@@ -2860,7 +2860,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_redraw_routine"></a>**`Disable_Redraw_Routine`**: Stops the redraw routine being called.  
   `void far Disable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22515, MAGIC.EXE 0x20A57, ITEMMAKE.EXE 0x26F6B; also in `I1DB90.C`  
-  Called by [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200) and 64 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0) and 64 more.
 - <a id="enable_redraw_routine"></a>**`Enable_Redraw_Routine`**: Has the redraw routine called again.  
   `void far Enable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22520, MAGIC.EXE 0x20A62, ITEMMAKE.EXE 0x26F76; also in `I1DB90.C`
@@ -2886,7 +2886,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Controls_And_Flip(void)`  
   WIZARDS.EXE 0x225C1, MAGIC.EXE 0x20B03, ITEMMAKE.EXE 0x27017; also in `I1DB90.C`  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Controls`](#draw_controls), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_64C83`](#fun_64c83), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0) and 25 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_64C83`](#fun_64c83), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0) and 25 more.
 
 ## S22610.ASM
 
@@ -10366,7 +10366,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="fun_m303a0"></a>**`FUN_M303A0`**: int retort_screen_order[18] = {0, 1, 8, 10, 17, 15, 7, 9, 6, 13, 14, 16, 2, 3, 4, 5, 11, 12}; retort at each place on the picks screen, three columns of six  
   `int far FUN_M303A0(void)`  
   MAGIC.EXE 0x303A0  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_M30B4E`](#fun_m30b4e), [`FUN_M31510`](#fun_m31510), [`FUN_M31D36`](#fun_m31d36), [`FUN_M31F20`](#fun_m31f20), [`FUN_M32148`](#fun_m32148), [`FUN_M32550`](#fun_m32550), [`FUN_M32FED`](#fun_m32fed), [`FUN_M343CF`](#fun_m343cf), [`FUN_M364B0`](#fun_m364b0), [`Init_New_Game`](#init_new_game), [`Init_Random_Events`](#init_random_events) and 2 more.  
+  Calls [`Build_The_Worlds`](#build_the_worlds), [`Clear_Help_Regions`](#clear_help_regions), [`FUN_M30B4E`](#fun_m30b4e), [`FUN_M31510`](#fun_m31510), [`FUN_M31D36`](#fun_m31d36), [`FUN_M31F20`](#fun_m31f20), [`FUN_M32148`](#fun_m32148), [`FUN_M32550`](#fun_m32550), [`FUN_M32FED`](#fun_m32fed), [`FUN_M343CF`](#fun_m343cf), [`Init_New_Game`](#init_new_game), [`Init_Random_Events`](#init_random_events) and 2 more.  
   Called by [`FUN_M05E3F`](#fun_m05e3f).
 - <a id="start_game_from_save"></a>**`Start_Game_From_Save`**: Starts the game saved in slot (as in Save_Game) by running WIZARDS.EXE with "JENNY": a slot other than 8 is first loaded and saved again as slot 8, the save that WIZARDS.EXE resumes.  
   `void far Start_Game_From_Save(register int slot)`  
@@ -10531,61 +10531,61 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 
 ## M364B0.C
 
-FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts. FUN_M40465 is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest. Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares. Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number. Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1). Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3). Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node. Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress. Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display. Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. Pick_City_Name selects a random city name, retrying names already in use.
+FUN_M40465 is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest. Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares. Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number. Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1). Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3). Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node. Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress. Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display. Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. Pick_City_Name selects a random city name, retrying names already in use.
 
-- <a id="fun_m364b0"></a>**`FUN_M364B0`**: (no description yet)  
-  `void far FUN_M364B0(void)`  
+- <a id="build_the_worlds"></a>**`Build_The_Worlds`**: Makes the computer wizards and their spells, then builds Arcanus and Myrror for a new game behind the "Building The Worlds..." progress bar: land, terrain, nodes, towers, lairs, fortresses, cities, rivers and movement, and explores the human player's starting area.  
+  `void far Build_The_Worlds(void)`  
   MAGIC.EXE 0x364B0  
   Calls [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Add_Tundra_Desert_And_Swamp`](#add_tundra_desert_and_swamp), [`Balance_Node_Realms`](#balance_node_realms), [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Clear_Controls`](#clear_controls), [`Clear_Landmasses`](#clear_landmasses), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture) and 24 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="set_lair_starting_guard_counts"></a>**`Set_Lair_Starting_Guard_Counts`**: Copies each lair's two guard counts (low 4 bits, the guards left) into their high 4 bits, the counts at the start.  
   `void far Set_Lair_Starting_Guard_Counts(void)`  
   MAGIC.EXE 0x36769  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="add_land_around_island_sites"></a>**`Add_Land_Around_Island_Sites`**: Gives a node or tower standing alone in the sea (Ocean or Shore on all four sides), two times in three, 2-9 tries at turning a random square beside it into Grasslands, so that it stands on land.  
   `void far Add_Land_Around_Island_Sites(int plane)`  
   MAGIC.EXE 0x367F4  
   Calls [`Node_At_Square`](#node_at_square), [`Roll_Die`](#roll_die), [`Set_Square_Landmass`](#set_square_landmass), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore), [`Tower_At_Square`](#tower_at_square).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="place_towers"></a>**`Place_Towers`**: Places the 6 towers on random squares, the same on both planes, mostly where either plane has land, at least 10 squares from each other (fewer after every 50 tries past 500) and 4 from every node; each tower's square becomes Grasslands on both planes.  
   `void far Place_Towers(void)`  
   MAGIC.EXE 0x36BC5  
   Calls [`Roll_Die`](#roll_die), [`Set_Square_Landmass`](#set_square_landmass), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="place_fortresses_and_capitals"></a>**`Place_Fortresses_And_Capitals`**: Places the wizards' fortresses on random land squares of each wizard's plane, with enough food round them and away from each other, nodes, towers and lairs (easing the distances after every 1000 tries); then founds each player's capital there, of a random race for computer wizards (the plane's races, fewer on Hard and Impossible), and gives it its starting garrison.  
   `void far Place_Fortresses_And_Capitals(void)`  
   MAGIC.EXE 0x36D7F  
   Calls [`Approximate_Distance`](#approximate_distance), [`Create_Unit`](#create_unit), [`Get_City_Area_Food`](#get_city_area_food), [`Is_Forest_Square`](#is_forest_square), [`Pick_City_Name`](#pick_city_name), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="clear_landmasses"></a>**`Clear_Landmasses`**: Clears the plane's square_landmass, no square yet on a landmass, and numbers the next one 1.  
   `void far Clear_Landmasses(int plane)`  
   MAGIC.EXE 0x37900  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="balance_node_realms"></a>**`Balance_Node_Realms`**: Where the plane has more than 9 (Arcanus) or 4 (Myrror) Sorcery nodes, turns random Sorcery nodes into Chaos and then Nature nodes, toward 6 (Arcanus) or 3 (Myrror) of each.  
   `void far Balance_Node_Realms(int plane)`  
   MAGIC.EXE 0x3793E  
   Calls [`Roll_Die`](#roll_die), [`Set_Square_Landmass`](#set_square_landmass).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="add_tundra_desert_and_swamp"></a>**`Add_Tundra_Desert_And_Swamp`**: Turns Grasslands and Forest near the north and south edges (rows 2-7 and 32-37) into Tundra, less often the further from the edge, then lays 8 patches of Desert over the land and 8 of Swamp over Forest, each by random walks from a random square away from the edges.  
   `void far Add_Tundra_Desert_And_Swamp(int plane)`  
   MAGIC.EXE 0x37BEB  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="set_terrain_by_land_height"></a>**`Set_Terrain_By_Land_Height`**: Turns the land Raise_Land raised into terrain by its height (the walks that crossed each square): 1 Grasslands (Forest 1 time in 4), 2-3 Forest, 4-5 Hills, more Mountain.  
   `void far Set_Terrain_By_Land_Height(int plane)`  
   MAGIC.EXE 0x38026  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="raise_land"></a>**`Raise_Land`**: Empties the plane to Ocean, then raises land until more squares than the Land Size allows (360, 480 or 720) are land: from each random seed square (the first 8 in different parts of the map), 3-5 random walks, longer for a larger Land Size, add one to the height of each square they cross and put it on a landmass.  
   `void far Raise_Land(int plane)`  
   MAGIC.EXE 0x382B9  
   Calls [`Roll_Die`](#roll_die), [`Set_Square_Landmass`](#set_square_landmass).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="place_nodes"></a>**`Place_Nodes`**: Places the 30 nodes, 16 on Arcanus of power 5-10 and 14 on Myrror of power 10-20, each on a random square near its own place in a grid over the map, mostly on land, off the edges, at least 3 squares from the plane's earlier nodes and with an aura clear of every earlier node's, of either plane; each gets its aura and realm.  
   `void far Place_Nodes(void)`  
   MAGIC.EXE 0x38575  
   Calls [`Choose_Node_Realm`](#choose_node_realm), [`Node_Aura_Overlaps`](#node_aura_overlaps), [`Place_Node_Aura`](#place_node_aura), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="place_node_aura"></a>**`Place_Node_Aura`**: Lays out a node's num_squares aura squares in aura_x/aura_y: the node's own square (x, y), then up to 8 distinct squares one step away and the rest up to two steps away, none on the map's edge rows or columns.  
   `void far Place_Node_Aura(int num_squares, signed char far *aura_x, signed char far *aura_y, int x, int y)`  
   MAGIC.EXE 0x38A72  
@@ -10608,7 +10608,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `void far Generate_Lairs(void)`  
   MAGIC.EXE 0x39336  
   Calls [`Far_Copy`](#far_copy), [`Generate_Lair`](#generate_lair), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="generate_lair"></a>**`Generate_Lair`**: Sets up lair_sites record lair_idx at the square: kind 0 tower, 1-3 Sorcery, Nature or Chaos node, 4 a random other lair; picks up to two monster guards worth the budget, then treasure worth about as much.  
   `void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, int kind, int budget)`  
   MAGIC.EXE 0x396D7  
@@ -10622,48 +10622,48 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `void far Fit_Desert_Tiles(void)`  
   MAGIC.EXE 0x3A1F7  
   Calls [`Is_Desert_Square`](#is_desert_square), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="fit_shore_mountain_tundra_hills"></a>**`Fit_Shore_Mountain_Tundra_Hills`**: On both planes gives Ocean squares their Shore tiles, then Mountain, Tundra and Hills squares their edge tiles, each by a mask of its eight neighbours and the TERRTYPE records.  
   `void far Fit_Shore_Mountain_Tundra_Hills(void)`  
   MAGIC.EXE 0x3A56F  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="vary_terrain_tiles"></a>**`Vary_Terrain_Tiles`**: On both planes gives plain Grasslands, Forest, Desert, Swamp and Tundra squares one of their tiles at random; the Tundra switch has a case 4 for a roll of 1-3, so its tile 0xB6 never comes up.  
   `void far Vary_Terrain_Tiles(void)`  
   MAGIC.EXE 0x3B751  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="try_lay_river"></a>**`Try_Lay_River`**: Tries to lay one river on the plane: from a random inland square it walks, mostly straight, to the sea or another river, then marks its squares 1000 on square_terrain for Set_River_And_Mouth_Tiles to tile.  
   `int far Try_Lay_River(int plane)`  
   MAGIC.EXE 0x3BB93  
   Calls [`FUN_M3F9DF`](#fun_m3f9df), [`Is_Desert_Square`](#is_desert_square), [`Is_Hills_Square`](#is_hills_square), [`Is_Mountain_Square`](#is_mountain_square), [`Is_River_Square`](#is_river_square), [`Node_At_Square`](#node_at_square), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="set_river_and_mouth_tiles"></a>**`Set_River_And_Mouth_Tiles`**: Gives every river square of the plane (and those Try_Lay_River marked 1000) a random one of its river_tiles by which neighbours are river or water, then turns lakes (0x12) and shore tiles (3-0x61) beside river squares into River Mouth tiles (a lake with none into 0x134).  
   `void far Set_River_And_Mouth_Tiles(int plane)`  
   MAGIC.EXE 0x3C03F  
   Calls [`Is_River_Square`](#is_river_square), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="place_neutral_cities"></a>**`Place_Neutral_Cities`**: Gives every landmass of the plane a random race of its plane, then founds 15 neutral cities on land squares clear of fortresses, cities, nodes, towers and lairs, each with a race (3 in 4 its landmass's), population and size, buildings by population that the race may build, a garrison and a name.  
   `int far Place_Neutral_Cities(int plane)`  
   MAGIC.EXE 0x3D872  
   Calls [`Approximate_Distance`](#approximate_distance), [`Create_Unit`](#create_unit), [`Is_Forest_Square`](#is_forest_square), [`Pick_City_Name`](#pick_city_name), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - [`Pick_City_Name`](#pick_city_name): compiled here too, from the same code as in `SC4570.C`.
 - <a id="build_neutral_city_roads"></a>**`Build_Neutral_City_Roads`**: Clears the plane's square_flags, then joins each two neutral cities of the plane on the same landmass and less than 11 apart with a road (enchanted on Myrror, plane 1) along the straight path between them, unless it crosses water or other blocking tiles; then gives every city a road.  
   `void far Build_Neutral_City_Roads(int plane)`  
   MAGIC.EXE 0x3E983  
   Calls [`Approximate_Distance`](#approximate_distance), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="build_plane_block_exits"></a>**`Build_Plane_Block_Exits`**: Builds the plane's two 12 x 8 block-exit maps for route finding: g_9CD8 from the walking costs (square_movement_costs layer 1), g_9CD4 from the sailing costs (layer 5), 96 bytes a plane.  
   `void far Build_Plane_Block_Exits(int plane)`  
   MAGIC.EXE 0x3EE54  
   Calls [`Build_Block_Exits`](#build_block_exits), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="place_terrain_specials"></a>**`Place_Terrain_Specials`**: Clears the plane's terrain specials and square_flags, then picks a random square near every 4th (Arcanus) or 3rd (Myrror) row and column; one holding no lair, tower or city, if Grasslands or (half the time) Forest, becomes Mountain, Hills or Swamp, and gets the terrain special of its terrain: Wild Game (0x40) in Forest, Nightshade (0x80) in Swamp, ores and crystals by Random_Mountain_Terrain_Speci  
   `void far Place_Terrain_Specials(int plane)`  
   MAGIC.EXE 0x3EEC3  
   Calls [`Is_Desert_Square`](#is_desert_square), [`Is_Forest_Square`](#is_forest_square), [`Is_Grasslands_Square`](#is_grasslands_square), [`Is_Hills_Square`](#is_hills_square), [`Is_Mountain_Square`](#is_mountain_square), [`Is_Swamp_Square`](#is_swamp_square), [`Random_Desert_Terrain_Special`](#random_desert_terrain_special), [`Random_Hills_Terrain_Special`](#random_hills_terrain_special), [`Random_Mountain_Terrain_Special`](#random_mountain_terrain_special), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="random_desert_terrain_special"></a>**`Random_Desert_Terrain_Special`**: Rolls the terrain special for a Desert square, Arcanus (plane 0) rolling 1-9, Myrror 6-10: 5 Gems, 8 Quork Crystals, 9 Crysx Crystals.  
   `int far Random_Desert_Terrain_Special(int plane)`  
   MAGIC.EXE 0x3F2AF  
@@ -10683,7 +10683,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `void far Explore_Starting_Area(void)`  
   MAGIC.EXE 0x3F42A  
   Calls [`Set_Square_Explored`](#set_square_explored).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="set_square_explored"></a>**`Set_Square_Explored`**: Sets square (x, y)'s square_explored value (0 unexplored, 15 explored, 1-14 in part) if the square is on the map.  
   `void far Set_Square_Explored(int plane, int x, int y, int explored)`  
   MAGIC.EXE 0x3F68E  
@@ -10692,7 +10692,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `void far Set_Square_Movement_Costs(int plane)`  
   MAGIC.EXE 0x3F6CC  
   Calls [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="fun_m3f9df"></a>**`FUN_M3F9DF`**: Returns 1 if the square is one of the shore tiles 0x62-0xA1, else 0; Try_Lay_River lays no river that ends beside one.  
   `int far FUN_M3F9DF(int x, int y, int plane)`  
   MAGIC.EXE 0x3F9DF  
@@ -10701,7 +10701,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `int far Draw_Building_Worlds_Progress(int percent)`  
   MAGIC.EXE 0x3FA23  
   Calls [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_M364B0`](#fun_m364b0), [`Init_New_Game`](#init_new_game).
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Init_New_Game`](#init_new_game).
 - <a id="create_unit"></a>**`Create_Unit`**: Adds a unit of unit_type at square (x, y) of the plane for the owner, with magic weapons if the owner has Alchemy.  
   `int far Create_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)`  
   MAGIC.EXE 0x3FA85  
@@ -10710,7 +10710,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `void far Vary_Ocean_Squares(void)`  
   MAGIC.EXE 0x3FD65  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore): compiled here too, from the same code as in `SD24E0.C`.
 - <a id="node_at_square"></a>**`Node_At_Square`**: Returns 1 if one of the 30 nodes stands on square (x, y) of the plane, else 0.  
   `int far Node_At_Square(int x, int y, int plane)`  
@@ -10814,7 +10814,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `void far Init_Wizards_And_Spells(void)`  
   MAGIC.EXE 0x45880  
   Calls [`Create_Computer_Wizards`](#create_computer_wizards), [`Init_Wizard_Spells`](#init_wizard_spells).  
-  Called by [`FUN_M364B0`](#fun_m364b0).
+  Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="init_new_game"></a>**`Init_New_Game`**: Sets up a new game once the worlds are built: items, heroes, each wizard's starting values, realms, personality, relations and capital race, and the starting gold by difficulty.  
   `void far Init_New_Game(void)`  
   MAGIC.EXE 0x45943  

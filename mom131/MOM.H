@@ -615,7 +615,7 @@ void far Update_Road_Connections(void);
 void far Update_Landmass_Road_Connections(int, int, int);
 int far Find_Road_Building_Path(int, int, int, int, int, signed char *, signed char *);
 /* M364B0.C: its routines (1 of 2), in the order of its stub's thunks */
-void far FUN_M364B0(void);
+void far Build_The_Worlds(void);
 void far Set_Lair_Starting_Guard_Counts(void);
 void far Add_Land_Around_Island_Sites(int);
 void far Place_Towers(void);
