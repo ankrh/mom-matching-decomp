@@ -90,7 +90,7 @@ void far FUN_9FE90(void)
     FUN_A08C3();
     while (done == 0) {
         key = FUN_1FC38();
-        FUN_07246();
+        Mark_Time();
         if (key == esc)
             done = 1;
         if (key == ok_control) {
@@ -121,7 +121,7 @@ void far FUN_9FE90(void)
                 FUN_127E3();
                 drawn = 1;
             }
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_22515();

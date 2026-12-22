@@ -186,7 +186,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     g_C79C = 1;
     while (done == 0) {
         FUN_224B9(FUN_767A0, 1);
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         if (auto_combat == 1) {
             h2C = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
@@ -508,7 +508,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_767A0();
                 FUN_755BB();
                 FUN_06DC3();
-                FUN_0726C(1);
+                Wait_Ticks_After_Mark(1);
             }
             redraw = 0;
         }
@@ -539,8 +539,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_24A57();
     FUN_DBAA0();
     FUN_3A631();
-    FUN_07246();
-    FUN_0726C(1);
+    Mark_Time();
+    Wait_Ticks_After_Mark(1);
     FUN_45064();
     FUN_9BCE0(winner, p14, p16, outcome);
     if (winner == combat_attacker) {

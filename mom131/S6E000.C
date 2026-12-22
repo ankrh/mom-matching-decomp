@@ -228,16 +228,16 @@ int far FUN_6E3DC(int winner, int loser)
     scene_frame = 0;
     done = 0;
     for (i = 0; i < 3; i++) {
-        FUN_07246();
+        Mark_Time();
         FUN_6E80F();
         scene_frame = 0;
         FUN_06DC3();
-        FUN_0726C(5);
+        Wait_Ticks_After_Mark(5);
     }
     scene_frame = 0;
     FUN_1FC82(3);
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         a = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
         b = FUN_1FC38();
@@ -250,7 +250,7 @@ int far FUN_6E3DC(int winner, int loser)
         if (done == 0) {
             FUN_6E80F();
             FUN_06DC3();
-            FUN_0726C(5);
+            Wait_Ticks_After_Mark(5);
         }
     }
     FUN_24A57();
@@ -526,7 +526,7 @@ void far FUN_6EE2F(int player)
     scene_frame = 0;
     FUN_1FC82(3);
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         a = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
         b = FUN_1FC38();
@@ -539,7 +539,7 @@ void far FUN_6EE2F(int player)
         if (done == 0) {
             FUN_6F0F9();
             FUN_06DC3();
-            FUN_0726C(4);
+            Wait_Ticks_After_Mark(4);
         }
     }
     FUN_24A57();
@@ -623,7 +623,7 @@ void far FUN_6F208(int player)
     scene_frame = 0;
     FUN_1FC82(3);
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         a = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
         b = FUN_1FC38();
@@ -636,7 +636,7 @@ void far FUN_6F208(int player)
         if (done == 0) {
             FUN_6F3F4();
             FUN_06DC3();
-            FUN_0726C(4);
+            Wait_Ticks_After_Mark(4);
         }
     }
     FUN_24A57();
@@ -740,7 +740,7 @@ void far FUN_6F66A(int player)
     scene_frame = 0;
     FUN_1FC82(3);
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         a = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
         b = FUN_1FC38();
@@ -749,7 +749,7 @@ void far FUN_6F66A(int player)
         if (done == 0) {
             FUN_6F78B();
             FUN_06DC3();
-            FUN_0726C(5);
+            Wait_Ticks_After_Mark(5);
         }
     }
     FUN_1E9D3();

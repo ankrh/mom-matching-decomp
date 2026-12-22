@@ -101,7 +101,7 @@ void far FUN_3D460(void)
     redraw = 0;
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         FUN_3FEF6(city_view_x + 0x8B, city_view_y + 0x33);
         FUN_3C507();
@@ -188,7 +188,7 @@ void far FUN_3D460(void)
             FUN_1295D();
             FUN_3D97D();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
     }
@@ -1457,7 +1457,7 @@ void far FUN_4065A(int page)
     }
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         toggle = -1000;
         if (full == 1) {
@@ -1478,7 +1478,7 @@ void far FUN_4065A(int page)
         if (done == 0) {
             FUN_40A89();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_1E9D3();

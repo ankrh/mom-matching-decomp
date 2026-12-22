@@ -68,7 +68,7 @@ void far FUN_578B0(void)
             FUN_58266();
             continue;
         }
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         FUN_58B3D();
         esc = FUN_1DF57("\033");
@@ -172,7 +172,7 @@ void far FUN_578B0(void)
         if (done == 0) {
             FUN_57E27();
             FUN_06DC3();
-            if (held_item == -1) FUN_0726C(1);
+            if (held_item == -1) Wait_Ticks_After_Mark(1);
         }
     }
     FUN_1E9D3();

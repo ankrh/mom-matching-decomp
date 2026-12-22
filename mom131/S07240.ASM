@@ -18,15 +18,16 @@ _DATA   ENDS
 
 S07240_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S07240_TEXT, DS:DGROUP
-        PUBLIC  _FUN_07246, _FUN_0725C, _FUN_0726C, _FUN_072A2, _FUN_07303
+        PUBLIC  _Mark_Time, _Ticks_Since_Mark, _Wait_Ticks_After_Mark, _FUN_072A2, _Wait_For_Vertical_Retrace
 
-; void far FUN_07246(void)
+; void far Mark_Time(void)
 ;
 ; Takes the mark: copies the BIOS timer's tick count (ticks since midnight, 18.2 a second)
-; into timer_mark_lo (low word) and timer_mark_hi (high word). The routines below measure from it.
+; into timer_mark_lo (low word) and timer_mark_hi (high word). The routines below measure from it;
+; screens take the mark as a frame begins and wait out the frame's ticks from it with Wait_Ticks_After_Mark.
 ;
 ; Takes no arguments, returns nothing. Changes AX; saves ES.
-_FUN_07246 PROC FAR
+_Mark_Time PROC FAR
         push    es
 
         ; Point ES at the BIOS data area
@@ -41,15 +42,15 @@ _FUN_07246 PROC FAR
 
         pop     es
         ret
-_FUN_07246 ENDP
+_Mark_Time ENDP
 
-; int far FUN_0725C(void)
+; int far Ticks_Since_Mark(void)
 ;
-; Returns in AX the timer ticks since the mark (FUN_07246), from the low words only, so modulo
+; Returns in AX the timer ticks since the mark (Mark_Time), from the low words only, so modulo
 ; 65536.
 ;
 ; Takes no arguments. Changes AX; saves ES.
-_FUN_0725C PROC FAR
+_Ticks_Since_Mark PROC FAR
         push    es
 
         ; Ticks now, from the BIOS data area, less the mark
@@ -60,14 +61,14 @@ _FUN_0725C PROC FAR
 
         pop     es
         ret
-_FUN_0725C ENDP
+_Ticks_Since_Mark ENDP
 
-; Stack slots of FUN_0726C (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Wait_Ticks_After_Mark (far call: [bp+2] return offset, [bp+4] return segment)
 delay_ticks     EQU     <word ptr [bp+6]>       ; ticks to wait after the mark
 
-; void far FUN_0726C(int delay_ticks)
+; void far Wait_Ticks_After_Mark(int delay_ticks)
 ;
-; Waits until delay_ticks ([bp+6]) timer ticks have passed since the mark (FUN_07246), so that
+; Waits until delay_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), so that
 ; a frame begun at the mark lasts that long. The wait never runs past 4 ticks after the mark,
 ; and returns at once if the low word of the tick count has fallen below the mark's (the count
 ; went back at midnight) or the mark lies 4 or more ticks back.
@@ -75,7 +76,7 @@ delay_ticks     EQU     <word ptr [bp+6]>       ; ticks to wait after the mark
 ; Returns AX: the ticks since the mark less delay_ticks once the wait is over, or the ticks
 ; since the mark when it gave up. Changes AX; saves ES, DS, SI and DI. Reserves a local word at
 ; [bp-2] that it never uses.
-_FUN_0726C PROC FAR
+_Wait_Ticks_After_Mark PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -119,14 +120,14 @@ L07281:
         mov     sp, bp
         pop     bp
         ret
-_FUN_0726C ENDP
+_Wait_Ticks_After_Mark ENDP
 
 ; Stack slots of FUN_072A2 (far call: [bp+2] return offset, [bp+4] return segment)
 pause_ticks     EQU     <word ptr [bp+6]>       ; ticks to wait after the mark
 
 ; int far FUN_072A2(int pause_ticks)
 ;
-; Pauses until pause_ticks ([bp+6]) timer ticks have passed since the mark (FUN_07246), or
+; Pauses until pause_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), or
 ; until the player presses a key, holds a mouse button or clicks. Does nothing while pauses_enabled is
 ; 0. Uses the 32-bit tick count, and gives up if it has fallen below the mark (midnight) or the
 ; mark lies 400 ticks (about 22 seconds) or more back.
@@ -197,14 +198,14 @@ L072D4:
         ret
 _FUN_072A2 ENDP
 
-; void far FUN_07303(void)
+; void far Wait_For_Vertical_Retrace(void)
 ;
 ; Waits for the start of the VGA's vertical retrace: first for any retrace under way to end,
 ; then for the next to begin, so that the caller has the whole retrace to change the palette
 ; or the displayed page without tearing.
 ;
 ; Takes no arguments, returns nothing. Changes AX and DX; saves ES, which it does not use.
-_FUN_07303 PROC FAR
+_Wait_For_Vertical_Retrace PROC FAR
         push    es
         mov     dx, INPUT_STATUS_1
 
@@ -222,7 +223,7 @@ L0730C:
 
         pop     es
         ret
-_FUN_07303 ENDP
+_Wait_For_Vertical_Retrace ENDP
 
 S07240_TEXT ENDS
         END

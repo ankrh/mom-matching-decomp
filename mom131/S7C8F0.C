@@ -30,7 +30,7 @@ void far FUN_7C8F0(void)
     FUN_224B9(FUN_7CA92, 2);
     done = 0;
     while (!done) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         exit_key = FUN_1DCC9(0, 0, 319, 199, "\033", -1);
         key = FUN_1FC38();
@@ -39,7 +39,7 @@ void far FUN_7C8F0(void)
         if (!done) {
             FUN_7CA92();
             FUN_06DC3();
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
     FUN_1E9D3();

@@ -221,7 +221,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_1FC82(2);
     while (!done) {
         FUN_541D9(unit_abilities, num_abilities, 0);
-        FUN_07246();
+        Mark_Time();
         input = FUN_1FC38();
         FUN_543D4(input, &i);
         if (input == reject) {
@@ -253,7 +253,7 @@ int far FUN_A2144(int p1, int p2, int p3)
             FUN_1278A();
             FUN_A1F6E();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     if (result == 1) {

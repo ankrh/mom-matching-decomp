@@ -129,7 +129,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     FUN_541D9(unit_abilities, num_abilities, 0);
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         FUN_54033(unit_view_x + 8, unit_view_y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
         ((void (far *)(int, int, int, int))FUN_0DE88)(4, 4, 0, 0);
@@ -259,7 +259,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             FUN_1295D();
             FUN_529D6();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
     }

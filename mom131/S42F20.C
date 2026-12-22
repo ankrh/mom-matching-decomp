@@ -175,7 +175,7 @@ void far FUN_42F20(void)
     FUN_06DC3();
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         FUN_44287();
         k_2E16 = FUN_1DF57(x_hotkey);
@@ -714,7 +714,7 @@ void far FUN_42F20(void)
             FUN_CDC3F();
             FUN_7DADA();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
     }

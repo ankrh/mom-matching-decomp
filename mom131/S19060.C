@@ -1917,7 +1917,7 @@ void far FUN_1CC21(int n, char *text)
     register int i;
     register int j;
 
-    FUN_07246();
+    Mark_Time();
     FUN_1278A();
     FUN_100A4(cur, control_table[n].f_22, FUN_0EF1D());
     strcpy(buf, text);
@@ -1979,7 +1979,7 @@ void far FUN_1CC21(int n, char *text)
     FUN_0CC63(control_table[n].x1, control_table[n].y1, buf);
     FUN_0F818();
     FUN_225C1();
-    FUN_0726C(redraw_ticks);
+    Wait_Ticks_After_Mark(redraw_ticks);
 }
 
 int far FUN_1D008(int x, int y, int w, char *a4, int a5, int a6, int a7, int a8, char *a9,
@@ -2578,7 +2578,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     r = 0;
     saved = *sel;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         r = FUN_1FC38();
         if (r < 0 || (r > 0 && r < up)) done = 1;
         if ((r > 0 && r < up && control_table[r].enabled == 0) || r == ctl) done = 0;
@@ -2741,7 +2741,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             FUN_127E3();
             flag = 1;
         }
-        FUN_0726C(redraw_ticks);
+        Wait_Ticks_After_Mark(redraw_ticks);
     }
     FUN_1E9D3();
     list_active = 0;
@@ -2817,7 +2817,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     flag = 0;
     r = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         r = FUN_1FC38();
         if (r != 0) done = 1;
         if ((r > 0 && flags[r - 1] == 0 && flags != 0) || r == ctl) done = 0;
@@ -2833,7 +2833,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
             FUN_127E3();
             flag = 1;
         }
-        FUN_0726C(redraw_ticks);
+        Wait_Ticks_After_Mark(redraw_ticks);
     }
     FUN_1E9D3();
     list_active = 0;
@@ -3581,12 +3581,12 @@ void far FUN_2252B(void)
 void far FUN_2253B(void)
 {
     if (redraw_on) {
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_2252B();
         FUN_0F818();
         FUN_225C1();
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     } else {
         FUN_0F818();
         FUN_225C1();
@@ -3596,12 +3596,12 @@ void far FUN_2253B(void)
 void far FUN_22575(void)
 {
     if (redraw_on) {
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_2252B();
         FUN_0F818();
         FUN_225C1();
-        FUN_0726C(redraw_ticks);
+        Wait_Ticks_After_Mark(redraw_ticks);
     } else {
         FUN_0F818();
         FUN_225C1();

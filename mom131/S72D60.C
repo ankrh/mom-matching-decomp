@@ -275,8 +275,8 @@ void far FUN_73838(void)
     FUN_06DC3();
     FUN_127E3();
     FUN_D24E0();
-    FUN_07246();
-    FUN_0726C(6);
+    Mark_Time();
+    Wait_Ticks_After_Mark(6);
     map_view_x = oldx;
     map_view_y = oldy;
 }

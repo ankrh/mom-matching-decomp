@@ -76,7 +76,7 @@ int far FUN_4F4F0(void)
     FUN_1FC82(1);
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         FUN_4F897();
         input = FUN_1FC38();
@@ -128,7 +128,7 @@ int far FUN_4F4F0(void)
         if (done == 0) {
             FUN_4F98D();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_1E9D3();

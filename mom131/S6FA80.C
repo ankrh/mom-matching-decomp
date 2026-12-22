@@ -45,7 +45,7 @@ void far FUN_6FA80(void)
     FUN_7B5E4();
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         FUN_6FCAF();
         cancel = FUN_1DF57("\033");
@@ -84,7 +84,7 @@ void far FUN_6FA80(void)
         if (done == 0) {
             FUN_6FD69();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_1E9D3();

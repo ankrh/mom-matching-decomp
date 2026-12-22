@@ -187,8 +187,8 @@ void far main(void)
     }
     if (drv >= 9) {
         FUN_0B977("Initializing Roland Drivers...$");
-        FUN_07246();
-        FUN_0726C(2);
+        Mark_Time();
+        Wait_Ticks_After_Mark(2);
     }
     midi_io = itemmake_config_midi_io;
     midi_irq = itemmake_config_midi_irq;
@@ -1025,17 +1025,17 @@ void far FUN_06DC3(void)
     case 4: FUN_10731(itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps, screen_space); break;
     }
     itemmake_screen_transition = 0;
-    if (show_frame_time) FUN_0D0F5(26, 0, FUN_0725C(), "Time:");
+    if (show_frame_time) FUN_0D0F5(26, 0, Ticks_Since_Mark(), "Time:");
 }
 
 void far FUN_06E38(void)
 {
     register int i;
     for (i = 25; i < 101; i += 25) {
-        FUN_07246();
+        Mark_Time();
         FUN_0F3BB(0, 255);
         FUN_0F878(i);
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
 }
 
@@ -1043,10 +1043,10 @@ void far FUN_06E70(void)
 {
     register int i;
     for (i = 75; i >= 0; i -= 25) {
-        FUN_07246();
+        Mark_Time();
         FUN_0F3BB(0, 255);
         FUN_0F878(i);
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
 }
 

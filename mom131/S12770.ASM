@@ -8,7 +8,7 @@
 
         INCLUDE HARDWARE.INC
 
-        EXTRN   _FUN_07303:FAR                  ; wait for the start of vertical retrace
+        EXTRN   _Wait_For_Vertical_Retrace:FAR                  ; wait for the start of vertical retrace
         EXTRN   _FUN_18240:FAR                  ; mouse: pick the cursor shape for (x, y)
         EXTRN   _FUN_1829A:FAR                  ; mouse: cursor shape, 0 if none is shown
         EXTRN   _FUN_1852C:FAR                  ; mouse: hold off the handler's cursor redraw
@@ -122,7 +122,7 @@ _FUN_127AF PROC FAR
         out     dx, al
 
         ; Wait until the new page is on screen, then draw to the old one
-        call    _FUN_07303
+        call    _Wait_For_Vertical_Retrace
         call    _FUN_1278A
 
         pop     di

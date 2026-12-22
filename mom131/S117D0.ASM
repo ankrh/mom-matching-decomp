@@ -12,8 +12,8 @@
 
         INCLUDE HARDWARE.INC
 
-        EXTRN   _FUN_07246:FAR                  ; timer: take the mark from the BIOS tick count
-        EXTRN   _FUN_0726C:FAR                  ; timer: wait until N ticks after the mark
+        EXTRN   _Mark_Time:FAR                  ; timer: take the mark from the BIOS tick count
+        EXTRN   _Wait_Ticks_After_Mark:FAR                  ; timer: wait until N ticks after the mark
         EXTRN   _FUN_127AF:FAR                  ; flip the screen pages, draw to the new back page
         EXTRN   _FUN_18240:FAR                  ; mouse: pick the cursor shape for (x, y)
         EXTRN   _FUN_1852C:FAR                  ; mouse: hold off the handler's cursor redraw
@@ -351,7 +351,7 @@ _FUN_11964 ENDP
 
 ; void far FUN_11AEB(void)
 ;
-; FUN_11964's dissolve, with a pause of about 3 timer ticks (FUN_07246, FUN_0726C) between its
+; FUN_11964's dissolve, with a pause of about 3 timer ticks (Mark_Time, Wait_Ticks_After_Mark) between its
 ; four passes, so that it shows in four visible steps. The timer routines run with DS still at
 ; the back page, so the mark goes to video memory at DS:timer_mark_lo rather than to DGROUP, in the
 ; plane last selected for both reading and writing; both use the same place, so the pause works.
@@ -551,10 +551,10 @@ L11C5B:
         push    es
         push    si
         push    di
-        call    _FUN_07246
+        call    _Mark_Time
         mov     ax, 3                           ; ticks
         push    ax
-        call    _FUN_0726C
+        call    _Wait_Ticks_After_Mark
         add     sp, 2
         pop     di
         pop     si

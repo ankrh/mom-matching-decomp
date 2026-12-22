@@ -56,7 +56,7 @@ void far FUN_7CDC0(void)
     FUN_7B6B0();
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         hotkey = FUN_1DCC9(0, 0, 319, 199, "\033", -1);
         key = FUN_1FC38();
@@ -64,7 +64,7 @@ void far FUN_7CDC0(void)
         if (done == 0) {
             FUN_7D1A1();
             FUN_06DC3();
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
     FUN_24A57();

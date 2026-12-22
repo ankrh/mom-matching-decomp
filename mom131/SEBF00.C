@@ -67,7 +67,7 @@ void far FUN_EBF00(void)
     FUN_EC64B();
     while (done == 0) {
         input = FUN_1FC38();
-        FUN_07246();
+        Mark_Time();
         for (i = 0; i < 8; i++) {
             if (fields[i] == input) {
                 selected_save_slot = i;
@@ -112,7 +112,7 @@ void far FUN_EBF00(void)
                 if (settings_screen_state != 3) FUN_06E70();
                 drawn = 1;
             }
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_1E9D3();

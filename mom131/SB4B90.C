@@ -193,7 +193,7 @@ void far FUN_B4FCD(int spell, int slot)
     wizard_records[0].casting_cost = g_CA12;
     wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, cur_spell) / 100;
     while (leave_screen == 0) {
-        FUN_07246();
+        Mark_Time();
         key = FUN_1FC38();
         if (key == done_key) {
             leave_screen = 1;
@@ -203,7 +203,7 @@ void far FUN_B4FCD(int spell, int slot)
             FUN_B4D64();
             FUN_06DC3();
         }
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     FUN_1E9D3();
     FUN_22515();
@@ -321,7 +321,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     FUN_224B9(FUN_B525C, 2);
     leave_screen = 0;
     while (leave_screen == 0) {
-        FUN_07246();
+        Mark_Time();
         key = FUN_1FC38();
         if (key == done_key) {
             leave_screen = 1;
@@ -331,7 +331,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
             FUN_B525C();
             FUN_06DC3();
         }
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     FUN_1E9D3();
     FUN_22515();
@@ -613,7 +613,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
     key = 0;
     for (i = 0; i < 0x36 && key == 0; i++) {
         key = FUN_1FC38();
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_B5AE5();
         if (i > 0x17) {
@@ -636,7 +636,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
             FUN_13A01(x3 - x3 / 12 * (i - 0x23), y2, spell_animation);
         }
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     if (flag == 1) {
         g_CA52 = 1;
@@ -678,7 +678,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
     key = 0;
     for (i = 0; i < 0x18 && key == 0; i++) {
         key = FUN_1FC38();
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_B5AE5();
         if (i > 10) {
@@ -693,7 +693,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
         }
         FUN_13913(x2 - 4, y2 - 0xC, spell_animation);
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     g_CA52 = 1;
     FUN_1BF7E();

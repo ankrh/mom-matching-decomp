@@ -43,7 +43,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     FUN_1FC82(1);
     done = 0;
     while (!done) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         done_key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1b", -1);
         key = FUN_1FC38();
@@ -55,7 +55,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
             FUN_1295D();
             FUN_56E4C();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_1A147();

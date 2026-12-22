@@ -111,7 +111,7 @@ void far FUN_418B0(void)
     FUN_1FC82(1);
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         FUN_41DEC();
         escape = FUN_1DF57("\033");
@@ -168,7 +168,7 @@ void far FUN_418B0(void)
             FUN_41F9F();
             FUN_06DC3();
             first = 0;
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
         redraw = 0;
     }

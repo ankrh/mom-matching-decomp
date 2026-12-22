@@ -267,7 +267,7 @@ void far FUN_M30516(void)
     FUN_M35D28();
     while (done == 0) {
         input = FUN_1FC38();
-        FUN_07246();
+        Mark_Time();
         for (i = 0; i < 8; i++) {
             if (fields[i] == input) {
                 for (j = 0; j < num_saved_games; j++) {
@@ -299,7 +299,7 @@ void far FUN_M30516(void)
                 FUN_06E70();
                 faded = 1;
             }
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
     FUN_22515();
@@ -416,7 +416,7 @@ int far FUN_M30B4E(void)
     FUN_M35D5B();
     while (done == 0) {
         input = FUN_1FC38();
-        FUN_07246();
+        Mark_Time();
         if (input == quit_control) {
             FUN_22515();
             FUN_1A147();
@@ -463,7 +463,7 @@ int far FUN_M30B4E(void)
                 FUN_06E70();
                 faded = 1;
             }
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
 }
@@ -595,7 +595,7 @@ int far FUN_M31510(void)
     FUN_1FC82(2);
     while (done == 0) {
         input = FUN_1FC38();
-        FUN_07246();
+        Mark_Time();
         if (input == esc)
             return 0;
         for (i = 0; i < 14; i++) {
@@ -619,7 +619,7 @@ int far FUN_M31510(void)
                 faded = 1;
                 FUN_127E3();
             }
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
 }
@@ -745,7 +745,7 @@ int far FUN_M31D36(void)
     FUN_1FC82(2);
     while (done == 0) {
         input = FUN_1FC38();
-        FUN_07246();
+        Mark_Time();
         if (input == esc)
             return 1;
         for (i = 0; i < 14; i++) {
@@ -765,7 +765,7 @@ int far FUN_M31D36(void)
                 faded = 1;
                 FUN_127E3();
             }
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
     return 3;
@@ -848,7 +848,7 @@ int far FUN_M32148(void)
     FUN_224B9(FUN_M3237C, 1);
     FUN_M35D8E();
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         input = FUN_1FC38();
         if (input == esc)
             return 6;
@@ -882,7 +882,7 @@ int far FUN_M32148(void)
                 faded = 1;
                 FUN_127E3();
             }
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
     FUN_22515();
@@ -966,7 +966,7 @@ int far FUN_M32550(void)
     FUN_224B9(FUN_M329A7, 1);
     FUN_M35E66();
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         input = FUN_1FC38();
         if (input == esc)
             return -1;
@@ -998,11 +998,11 @@ int far FUN_M32550(void)
                 faded = 1;
                 FUN_127E3();
             }
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
     for (i = 0; i < 4; i++) {
-        FUN_07246();
+        Mark_Time();
         for (j = 0; j < 9; j++) {
             if (arcanian[j] == starting_race) {
                 FUN_0C6BD(2, shadow);
@@ -1033,7 +1033,7 @@ int far FUN_M32550(void)
             faded = 1;
             FUN_127E3();
         }
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
     FUN_22515();
     FUN_1A147();
@@ -1267,7 +1267,7 @@ int far FUN_M32FED(void)
     FUN_M35E33();
     while (done == 0) {
         input = FUN_1FC38();
-        FUN_07246();
+        Mark_Time();
         if (input == esc)
             return 3;
         if (input == new_game_ok_control && all_picks_made != 0)
@@ -1391,7 +1391,7 @@ int far FUN_M32FED(void)
                 faded = 1;
                 FUN_127E3();
             }
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
     FUN_22515();
@@ -1762,7 +1762,7 @@ int far FUN_M343CF(void)
                 list[i + 12] = src[i + 12];
         }
         while (done == 0) {
-            FUN_07246();
+            Mark_Time();
             input = FUN_1FC38();
             if (input == quit_control)
                 return 4;
@@ -1877,7 +1877,7 @@ int far FUN_M343CF(void)
                     faded = 1;
                     FUN_127E3();
                 }
-                FUN_0726C(2);
+                Wait_Ticks_After_Mark(2);
             }
         }
     }
@@ -2294,10 +2294,10 @@ void far FUN_06E38(void)
 {
     register int i;
     for (i = 25; i < 101; i += 25) {
-        FUN_07246();
+        Mark_Time();
         FUN_0F3BB(0, 255);
         FUN_0F878(i);
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
 }
 
@@ -2305,10 +2305,10 @@ void far FUN_06E70(void)
 {
     register int i;
     for (i = 75; i >= 0; i -= 25) {
-        FUN_07246();
+        Mark_Time();
         FUN_0F3BB(0, 255);
         FUN_0F878(i);
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
 }
 

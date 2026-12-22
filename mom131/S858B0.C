@@ -196,7 +196,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
         FUN_08211(name, 0, &spell_data[spell]);
         strcat(message_buffer, name);
         strcat(message_buffer, " spell.");
-        FUN_07246();
+        Mark_Time();
         input = FUN_1FC38();
         if (input == click) {
             done = 1;
@@ -399,7 +399,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
             strcat(message_buffer, " spell.");
             FUN_85B59();
             FUN_06DC3();
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
     FUN_1E9D3();
@@ -565,11 +565,11 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
         FUN_2467B(width);
     }
     for (i = 0; i < count; i++) {
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_767A0();
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     FUN_9EFB5(unit);
     if (target != 99) {

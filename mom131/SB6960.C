@@ -182,7 +182,7 @@ void far FUN_B6C92(int a, int b, int c)
     }
     leave_screen = 0;
     for (animation_frame = 0; animation_frame < limit && leave_screen == 0; animation_frame++) {
-        FUN_07246();
+        Mark_Time();
         key = FUN_1FC38();
         if (key == done_key) {
             leave_screen = 1;
@@ -190,7 +190,7 @@ void far FUN_B6C92(int a, int b, int c)
         FUN_1278A();
         FUN_B6AFF();
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
         screen_transition = 0;
     }
     FUN_22515();
@@ -396,11 +396,11 @@ void far FUN_B73AF(int a, int b, int c)
     key = FUN_1DCC9(0, 0, 319, 199, no_hotkey, -1);
     for (i = 0; i < 250 && FUN_1FC38() == 0; i++) {
         g_CA2C = FUN_1BDB9();
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_B6F75();
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     Near_Allocate_Undo();
     FUN_07CF0(screen_space);
@@ -845,7 +845,7 @@ int far FUN_B8101(int a)
             break;
         }
         for (i = 0; i < 0x2d && FUN_1FC38() != done_key; i++) {
-            FUN_07246();
+            Mark_Time();
             FUN_1278A();
             if (i == 12) {
                 showing_prompt = 0;
@@ -858,7 +858,7 @@ int far FUN_B8101(int a)
                 FUN_13913(px, py, spell_animation);
             }
             FUN_06DC3();
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
     FUN_B16CC();

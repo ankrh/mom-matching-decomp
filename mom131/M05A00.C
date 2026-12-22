@@ -160,8 +160,8 @@ void far main(int argc, char **argv)
     }
     if (drv >= 9) {
         FUN_0B977("Initializing Roland Drivers...$");
-        FUN_07246();
-        FUN_0726C(2);
+        Mark_Time();
+        Wait_Ticks_After_Mark(2);
     }
     midi_io = config_midi_io;
     midi_irq = config_midi_irq;
@@ -413,7 +413,7 @@ int far FUN_M05FEA(void)
     FUN_1A130(help_regions, 5);
     FUN_1FC82(4);
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         hit = FUN_1FC38();
         if (hit != 0)
             done = 1;
@@ -448,7 +448,7 @@ int far FUN_M05FEA(void)
                 first = 1;
                 fade_in_pending = 0;
             }
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
     FUN_22515();

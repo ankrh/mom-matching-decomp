@@ -122,7 +122,7 @@ int far FUN_A0A45(int show_empty)
         if (key == up && report_scroll_y < 0) {
             FUN_0722B(); FUN_15BC0("Scroll", 3);
             for (i = 0; i < 5 && report_scroll_y < 0; i++) {
-                FUN_07246();
+                Mark_Time();
                 report_scroll_y = report_scroll_y + 5;
                 if (report_scroll_y > 0) report_scroll_y = 0;
                 FUN_1278A(); FUN_D24E0(); FUN_44927();
@@ -134,14 +134,14 @@ int far FUN_A0A45(int show_empty)
                 FUN_A1129(show_empty); FUN_0B2A7(); FUN_15C35();
                 if (report_scroll_y < 0) FUN_13913(156, 13, scroll_up_arrow_pic);
                 if (-report_text_height + 127 < report_scroll_y) FUN_13913(156, 172, scroll_down_arrow_pic);
-                FUN_06DC3(); FUN_0726C(2);
+                FUN_06DC3(); Wait_Ticks_After_Mark(2);
             }
             FUN_127E3();
         }
         if (key == down && -report_text_height + 127 < report_scroll_y) {
             FUN_0722B(); FUN_15BC0("Scroll", 4);
             for (i = 0; i < 5 && -report_text_height + 127 < report_scroll_y; i++) {
-                FUN_07246();
+                Mark_Time();
                 report_scroll_y = report_scroll_y - 6;
                 if (report_scroll_y < -report_text_height + 127) report_scroll_y = -report_text_height + 127;
                 else g_C9D2 = (g_C9D2 + 1) % 7;
@@ -154,7 +154,7 @@ int far FUN_A0A45(int show_empty)
                 FUN_A1129(show_empty); FUN_0B2A7(); FUN_15C35();
                 if (report_scroll_y < 0) FUN_13913(156, 13, scroll_up_arrow_pic);
                 if (-report_text_height + 127 < report_scroll_y) FUN_13913(156, 172, scroll_down_arrow_pic);
-                FUN_06DC3(); FUN_0726C(2);
+                FUN_06DC3(); Wait_Ticks_After_Mark(2);
             }
             FUN_127E3();
         }

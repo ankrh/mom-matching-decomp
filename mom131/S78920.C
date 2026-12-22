@@ -32,7 +32,7 @@ int far FUN_78920(int p1)
     FUN_1A147(); FUN_7B504();
     done = 0;
     while (!done) {
-        FUN_07246(); FUN_1E9D3();
+        Mark_Time(); FUN_1E9D3();
         x = level_up_x + 13; y = level_up_y + 48;
         for (i = 0; i < num_abilities; i++) {
             ability_picture_controls[i] = FUN_1D6C7(x, y, unit_abilities->pictures[i], "", unit_abilities->help_entries[i]);
@@ -48,7 +48,7 @@ int far FUN_78920(int p1)
             if (ability_picture_controls[i] == input || ability_name_controls[i] == input) { done = -1; break; }
         }
         if (input == cancel) done = -1;
-        if (!done) { FUN_1295D(); FUN_78C3C(); FUN_06DC3(); FUN_0726C(1); }
+        if (!done) { FUN_1295D(); FUN_78C3C(); FUN_06DC3(); Wait_Ticks_After_Mark(1); }
     }
     FUN_3A631(); FUN_1A147(); FUN_0B2A7(); FUN_1E9D3(); FUN_22515(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
 }

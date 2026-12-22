@@ -78,7 +78,7 @@ void far FUN_4C040(void)
     army_list_selected = 0;
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         FUN_4CDFE();
         info = FUN_1DB79(0x111, 0xA3, "", army_list_info_button_picture, "I", -1);
@@ -220,7 +220,7 @@ void far FUN_4C040(void)
         if (done == 0 && redraw == 0) {
             FUN_4C732();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
     }

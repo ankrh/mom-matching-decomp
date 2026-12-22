@@ -234,14 +234,14 @@ int far FUN_A6E16(int player)
             FUN_2467B(spell_sound);
         }
         for (i = 0; i < 22; i++) {
-            FUN_07246();
+            Mark_Time();
             FUN_1278A();
             FUN_0B9E0(0, 0x14, 0xF0, 0xC7, 0);
             FUN_D24E0();
             FUN_44927();
             FUN_15C35();
             FUN_06DC3();
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
         for (x = map_view_x; x <= map_view_x + 11; x++) {
             if (x >= 60) {
@@ -356,7 +356,7 @@ int far FUN_A70B8(int player)
             vy = y;
             FUN_50C2C(map_view_x, map_view_y, &vx, &vy);
             for (i = 0; i < frames; i++) {
-                FUN_07246();
+                Mark_Time();
                 if (i == 8) {
                     if (FUN_EDA5A(x, y, p)) {
                         FUN_C4786(x, y, p);
@@ -377,7 +377,7 @@ int far FUN_A70B8(int player)
                 FUN_13D2C(spell_animation, i);
                 FUN_13A01(vx - 20, vy - 18, spell_animation);
                 FUN_06DC3();
-                FUN_0726C(2);
+                Wait_Ticks_After_Mark(2);
             }
             FUN_B16B3();
             FUN_07CF0(screen_space);
@@ -675,7 +675,7 @@ int far FUN_A8017(int player)
             vy = y;
             FUN_50C2C(map_view_x, map_view_y, &vx, &vy);
             for (i = 0; i < frames; i++) {
-                FUN_07246();
+                Mark_Time();
                 if (i == 11) {
                     square_flags[p][y][x] = square_flags[p][y][x] | 0x20;
                 }
@@ -685,7 +685,7 @@ int far FUN_A8017(int player)
                 FUN_13D2C(spell_animation, i);
                 FUN_13A01(vx - 20, vy - 18, spell_animation);
                 FUN_06DC3();
-                FUN_0726C(2);
+                Wait_Ticks_After_Mark(2);
             }
         } else {
             square_flags[p][y][x] = square_flags[p][y][x] | 0x20;
@@ -769,20 +769,20 @@ int far FUN_A8690(int player)
         if (player == 0 || (enemy_spells == 1 && square_explored[p][y][x] != 0)) {
             FUN_4E4C0(&map_view_x, &map_view_y, x, y, p);
             map_plane = p;
-            FUN_07246();
-            FUN_0726C(3);
+            Mark_Time();
+            Wait_Ticks_After_Mark(3);
             FUN_B1D29(0x37);
             FUN_0F31B(1, 4);
             FUN_15BC0("specfx", 0x2E);
             for (i = 0; i < 22; i++) {
-                FUN_07246();
+                Mark_Time();
                 FUN_1278A();
                 FUN_0B9E0(0, 0x14, 0xF0, 0xC7, 0);
                 FUN_D24E0();
                 FUN_44927();
                 FUN_15C35();
                 FUN_06DC3();
-                FUN_0726C(2);
+                Wait_Ticks_After_Mark(2);
             }
             FUN_2467B(pic);
         }

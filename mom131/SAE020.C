@@ -173,18 +173,18 @@ void far FUN_AE3E9(int player)
         if (battle_units[unit].status != 0) continue;
         if (!(flags & 0x20)) {
             if (FUN_0FFA8(2) == 1) {
-                FUN_07246();
+                Mark_Time();
                 FUN_87036(3, unit, out, 0);
                 FUN_AF5D2(battle_units[unit].x, battle_units[unit].y, -1);
                 FUN_87389(unit, out);
-                FUN_0726C(FUN_0FFA8(10) + 3);
+                Wait_Ticks_After_Mark(FUN_0FFA8(10) + 3);
                 count--;
                 tries = 0;
             }
         }
     }
-    FUN_07246();
-    FUN_0726C(12);
+    Mark_Time();
+    Wait_Ticks_After_Mark(12);
     FUN_07CF0(screen_space);
     FUN_07CF0(world_data_space);
 }
@@ -335,12 +335,12 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     } else {
         FUN_07215();
         for (i = 0; i < 30; i++) {
-            FUN_07246();
+            Mark_Time();
             FUN_1278A();
             FUN_767A0();
             FUN_88041();
             FUN_06DC3();
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
 }
@@ -438,7 +438,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
         FUN_2467B(spell_sound);
     }
     for (i = 0; i < count; i++) {
-        FUN_07246();
+        Mark_Time();
         if (spell == 0x60) {
             FUN_13D2C(spell_animation, i);
         } else if (spell == 0x68) {
@@ -453,13 +453,13 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
         if (i > 10) {
             FUN_13A01(sx, sy, spell_animation);
             FUN_06DC3();
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         } else {
             FUN_13A01(x, y, spell_animation);
             x += dx;
             y += dy;
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_07CF0(screen_space);
@@ -487,12 +487,12 @@ void far FUN_AED48(int x, int y, int big, int a, int b)
     count = FUN_13DBE(spell_animation);
     FUN_13D92(spell_animation);
     for (i = 0; i < count; i++) {
-        FUN_07246();
+        Mark_Time();
         FUN_767A0();
         FUN_88174(a, b);
         FUN_13A01(sx, sy, spell_animation);
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
 }
 
@@ -531,7 +531,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     battle_units[unit].status = 4;
     FUN_07CF0(world_data_space);
     for (i = 150; i > 0; i -= step) {
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_767A0();
         if (i > 50) {
@@ -549,7 +549,7 @@ void far FUN_AEDF4(int unit, int x, int y)
             FUN_1530B(tx, ty, work_picture_buf);
         }
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     battle_units[unit].status = 0;
     battle_units[unit].x = x;
@@ -590,7 +590,7 @@ void far FUN_AF07F(int unit, int x, int y)
     FUN_07CF0(world_data_space);
     battle_units[unit].status = 4;
     for (i = 4; i > 0; i--) {
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_767A0();
         FUN_13176(45, 42, work_picture_buf);
@@ -601,13 +601,13 @@ void far FUN_AF07F(int unit, int x, int y)
         FUN_1530B(sx, sy + (5 - i) * 5, work_picture_buf);
         FUN_0B2A7();
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     FUN_1278A();
     FUN_767A0();
     FUN_06DC3();
     for (i = 0; i < 5; i++) {
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_767A0();
         FUN_13176(45, 42, work_picture_buf);
@@ -618,7 +618,7 @@ void far FUN_AF07F(int unit, int x, int y)
         FUN_1530B(tx, ty + 20 - i * 5, work_picture_buf);
         FUN_0B2A7();
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     battle_units[unit].status = 0;
     battle_units[unit].x = x;
@@ -669,7 +669,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     }
     for (i = 0; i < 16; i++) {
         tile_spell_frame = i;
-        FUN_07246();
+        Mark_Time();
         if (i == 14) {
             battle_units[unit].status = 0;
         }
@@ -686,7 +686,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
             FUN_0B2A7();
         }
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     FUN_1278A();
     FUN_767A0();
@@ -803,7 +803,7 @@ void far FUN_AF8BF(int index)
         done = 0;
         active_battle_unit = -1;
         while (done == 0) {
-            FUN_07246();
+            Mark_Time();
             key = FUN_1FC38();
             if (key == field) {
                 tx = FUN_DB9DC(mx + 4, my + 4);
@@ -823,7 +823,7 @@ void far FUN_AF8BF(int index)
                 FUN_767A0();
                 FUN_AF74B(index);
                 FUN_06DC3();
-                FUN_0726C(2);
+                Wait_Ticks_After_Mark(2);
             }
         }
     }
@@ -977,7 +977,7 @@ int far FUN_AFE51(int unit, int animate)
         }
     }
     for (frame = 0; frame < longest + 4; frame++) {
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         if ((longest + 4) / 2 == frame) {
             FUN_D20F0();
@@ -1015,7 +1015,7 @@ int far FUN_AFE51(int unit, int animate)
             }
         }
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     FUN_D20F0();
     FUN_F2840();

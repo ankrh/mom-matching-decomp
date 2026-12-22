@@ -67,7 +67,7 @@ int far FUN_63790(void)
     }
     key = -1000;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         input = FUN_1FC38();
         switch (diplomacy_mode) {
         case 6:
@@ -97,7 +97,7 @@ int far FUN_63790(void)
         if (done == 0) {
             FUN_6395A();
             FUN_06DC3();
-            FUN_0726C(3);
+            Wait_Ticks_After_Mark(3);
         }
     }
     FUN_24A57();
@@ -375,12 +375,12 @@ void far FUN_6423A(int msg, int result)
     FUN_1E9D3();
     handle = FUN_1DCC9(0, 0, 319, 199, "", -1);
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         if (FUN_1FC38()) done = 1;
         if (done == 0) {
             FUN_6462E();
             FUN_06DC3();
-            FUN_0726C(3);
+            Wait_Ticks_After_Mark(3);
         }
     }
     FUN_1E9D3();
@@ -682,15 +682,15 @@ void far FUN_65006(void)
     mood = wizard_records[diplomacy_wizard].portrait + 38;
     image = FUN_08266("DIPLOMAC", mood, screen_space);
     portrait_frame_picture = FUN_08283("BACKGRND", 18, screen_space);
-    FUN_07246();
-    FUN_0726C(6);
+    Mark_Time();
+    Wait_Ticks_After_Mark(6);
     for (i = 0; i < 5; i++) {
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_13913(107, 13, image);
         FUN_13913(95, 1, portrait_frame_picture);
         FUN_06DC3();
-        FUN_0726C(3);
+        Wait_Ticks_After_Mark(3);
     }
 }
 

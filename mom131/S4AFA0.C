@@ -60,7 +60,7 @@ void far FUN_4AFA0(void)
     redraw = 0;
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         FUN_4BE79();
         FUN_0DE88(0, 0, 6, 0xF);
@@ -171,7 +171,7 @@ void far FUN_4AFA0(void)
         if (done == 0 && redraw == 0) {
             FUN_4B622();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
     }

@@ -226,11 +226,11 @@ int far FUN_93B00(int spell, int mode)
         i = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
         FUN_224B9(FUN_939B3, 2);
         for (k = 0; k < 60 && FUN_1FC38() == 0; k++) {
-            FUN_07246();
+            Mark_Time();
             FUN_1278A();
             FUN_939B3();
             FUN_06DC3();
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
         FUN_1E9D3();
         FUN_224B9(FUN_93A17, 3);

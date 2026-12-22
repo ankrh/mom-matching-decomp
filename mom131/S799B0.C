@@ -115,7 +115,7 @@ void far FUN_799B0(void)
     FUN_1A130(help_regions, 20);
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         field = FUN_1DCC9(0, 0, 0x13F, 0xC7, escape_hotkey, -1);
         key = FUN_1FC38();
@@ -126,7 +126,7 @@ void far FUN_799B0(void)
             FUN_1295D();
             FUN_79C5B();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_07CF0(screen_space);

@@ -67,7 +67,7 @@ int far FUN_67690(void)
     }
     field = -1000;
     while (!done) {
-        FUN_07246();
+        Mark_Time();
         input = FUN_1FC38();
         switch (diplomacy_mode) {
         case 2:
@@ -139,7 +139,7 @@ int far FUN_67690(void)
         if (!done) {
             FUN_6395A();
             FUN_06DC3();
-            FUN_0726C(3);
+            Wait_Ticks_After_Mark(3);
         }
     }
     FUN_24A57();
@@ -279,10 +279,10 @@ int far FUN_67DB6(void)
         FUN_1E9D3();
         unused = FUN_1DCC9(0, 0, 319, 199, "", -1);
         while (!FUN_1FC38()) {
-            FUN_07246();
+            Mark_Time();
             FUN_6823F();
             FUN_06DC3();
-            FUN_0726C(3);
+            Wait_Ticks_After_Mark(3);
         }
         sel = 1;
         if (cur_message == 48) {

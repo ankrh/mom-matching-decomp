@@ -589,15 +589,15 @@ void far FUN_B1D9F(int x, int y, int z)
     if (spell_sound != -1)
         FUN_2467B(spell_sound);
     for (i = 0; i < frames + 3; i++) {
-        FUN_07246();
+        Mark_Time();
         FUN_44927();
         if (i >= 3)
             FUN_13A01(sx - 0x14, sy - 0x12, spell_animation);
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
-    FUN_07246();
-    FUN_0726C(5);
+    Mark_Time();
+    Wait_Ticks_After_Mark(5);
     FUN_2467B(pic);
     map_view_x = save_8a;
     map_view_y = save_88;

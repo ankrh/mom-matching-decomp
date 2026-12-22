@@ -64,7 +64,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     FUN_7B537();
     done = 0;
     while (!done) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         FUN_5F637(p2);
         key = FUN_1DF57("X");
@@ -81,7 +81,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
             FUN_1295D();
             FUN_5EF82();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
         flag = 0;
     }

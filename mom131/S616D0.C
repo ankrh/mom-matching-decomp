@@ -29,7 +29,7 @@ void far FUN_616D0(int p1, int p2, int p3)
     FUN_D209B();
     done = 0;
     while (!done) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
         input = FUN_1FC38();
@@ -40,7 +40,7 @@ void far FUN_616D0(int p1, int p2, int p3)
         if (!done) {
             FUN_6179D();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_22515();
@@ -115,7 +115,7 @@ void far FUN_619C5(void)
     FUN_181FC(1, &standard_mouse_regions[0]);
     done = 0;
     while (!done) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
         input = FUN_1FC38();
@@ -124,7 +124,7 @@ void far FUN_619C5(void)
         if (!done) {
             FUN_61A99();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_181FC(1, &standard_mouse_regions[1]);

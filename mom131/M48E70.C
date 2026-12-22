@@ -41,7 +41,7 @@ void far FUN_M48E70(void)
             if (scene == 2) FUN_M49247();
         }
         for (frame = 0; intro_scene_frame_counts[scene] > frame; frame++) {
-            FUN_07246();
+            Mark_Time();
             key = FUN_1FC38();
             if (key == esc_field || key == esc_hotkey) skip = 1;
             FUN_1278A();
@@ -90,7 +90,7 @@ void far FUN_M48E70(void)
                 FUN_M492EE();
             }
             FUN_127E3();
-            FUN_0726C(3);
+            Wait_Ticks_After_Mark(3);
             if (skip == 1) frame = intro_scene_frame_counts[scene];
         }
         if (skip == 1) scene = 13;
@@ -102,10 +102,10 @@ void far FUN_M4920F(void)
     int i;
 
     for (i = 50; i < 101; i += 50) {
-        FUN_07246();
+        Mark_Time();
         FUN_0F3BB(0, 255);
         FUN_0F878(i);
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
 }
 
@@ -114,10 +114,10 @@ void far FUN_M49247(void)
     int i;
 
     for (i = 10; i < 101; i += 10) {
-        FUN_07246();
+        Mark_Time();
         FUN_0F3BB(0, 255);
         FUN_0F878(i);
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
 }
 
@@ -126,10 +126,10 @@ void far FUN_M4927F(void)
     int i;
 
     for (i = 5; i < 101; i += 5) {
-        FUN_07246();
+        Mark_Time();
         FUN_0F3BB(0, 255);
         FUN_0F878(i);
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
 }
 
@@ -138,10 +138,10 @@ void far FUN_M492B7(void)
     int i;
 
     for (i = 100; i >= 0; i -= 50) {
-        FUN_07246();
+        Mark_Time();
         FUN_0F3BB(0, 255);
         FUN_0F878(i);
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
 }
 
@@ -150,10 +150,10 @@ void far FUN_M492EE(void)
     int i;
 
     for (i = 100; i >= 0; i -= 2) {
-        FUN_07246();
+        Mark_Time();
         FUN_0F3BB(0, 255);
         FUN_0F878(i);
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
 }
 

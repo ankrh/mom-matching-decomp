@@ -102,7 +102,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     FUN_1FC82(1);
     done = 0;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         for (i = 0; i < 9; i++) group_unit_controls[i] = -100;
         if (outpost_just_founded == 0) {
@@ -186,7 +186,7 @@ void far FUN_5B593(int p1, int p2, int p3)
             FUN_1295D();
             FUN_5B9BC();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
     }

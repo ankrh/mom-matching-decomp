@@ -6,7 +6,7 @@
  *
  * FUN_0FEDE(): sounds the BIOS teletype bell on page 0.
  * FUN_0FEEA(): waits for a BIOS keyboard keystroke and returns it.
- * FUN_0FEF3(): calls FUN_07246, then FUN_0726C with 30.
+ * FUN_0FEF3(): calls Mark_Time, then Wait_Ticks_After_Mark with 30.
  * FUN_0FF07(): calls FUN_12778 and FUN_1278A, after each filling the full 320x200 screen with FUN_0B9E0(0, 0, 0x13F, 0xC7, 0).
  * FUN_0FF48(seed): sets the random number generator state to seed.
  * FUN_0FF59(): returns the random number generator state.
@@ -66,14 +66,14 @@ int far FUN_0FEEA(void)
 }
 
 /*
- * FUN_0FEF3: game logic. Takes the timer mark (FUN_07246) and asks FUN_0726C to wait 30 ticks
- * from it; FUN_0726C gives up 4 ticks after the mark, so the pause is about 0.2 seconds.
+ * FUN_0FEF3: game logic. Takes the timer mark (Mark_Time) and asks Wait_Ticks_After_Mark to wait 30 ticks
+ * from it; Wait_Ticks_After_Mark gives up 4 ticks after the mark, so the pause is about 0.2 seconds.
  * No arguments. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
  */
 void far FUN_0FEF3(void)
 {
-    FUN_07246();
-    FUN_0726C(30);
+    Mark_Time();
+    Wait_Ticks_After_Mark(30);
 }
 
 /*
@@ -893,7 +893,7 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
  * 32000-byte halves through vga_file_handle (FUN_0965B). Then for each of steps frames it restores the
  * picture (FUN_095DC), scales it to (i + 1) * 100 / steps percent (FUN_15AE7), draws it on the
  * back page with its top left moved from (x, y) toward (0, 0) and kept on the screen, shows the
- * frame (FUN_225C1) and paces it to one timer tick (FUN_07246, FUN_0726C).
+ * frame (FUN_225C1) and paces it to one timer tick (Mark_Time, Wait_Ticks_After_Mark).
  * Arguments on the stack: x at [bp+6], y at [bp+8], steps at [bp+0Ah], page at [bp+0Ch] (the
  * segment before the picture's). Locals: a, b, the picture's top left; c, d, its bottom right;
  * scale, the percent; seg (SI), the picture's segment; i (DI), the frame. Returns nothing.
@@ -913,7 +913,7 @@ void far FUN_10731(int x, int y, int steps, int page)
     FUN_0965B(0, seg, 0L, 32000, vga_file_handle);
     FUN_0965B(0, seg + 2000, 32000L, 32000, vga_file_handle);
     for (i = 0; i < steps; i++) {
-        FUN_07246();
+        Mark_Time();
         FUN_095DC(0, seg, 0L, 32000, vga_file_handle);
         FUN_095DC(0, seg + 2000, 32000L, 32000, vga_file_handle);
         a = x - (i + 1) * x / steps;
@@ -928,7 +928,7 @@ void far FUN_10731(int x, int y, int steps, int page)
         FUN_1278A();
         FUN_152D2(a, b, seg);
         FUN_225C1();
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
 }
 

@@ -839,7 +839,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
     FUN_1291A();
     FUN_071FA();
     for (i = 0; i < 5; i++) {
-        FUN_07246();
+        Mark_Time();
         FUN_1295D();
         cx1 = (x1 - sx1) * i / 5 + sx1;
         cy1 = (y1 - sy1) * i / 5 + sy1;
@@ -873,7 +873,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
         if (i != 4)
             FUN_10336((void _seg *)pic + (void near *)0, (void _seg *)screenSeg + (void near *)0,
                       size);
-        FUN_0726C(1);
+        Wait_Ticks_After_Mark(1);
     }
     FUN_07CF0(screen_space);
 }

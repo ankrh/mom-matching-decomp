@@ -192,7 +192,7 @@ void far FUN_599B1(void)
     FUN_7B3B8();
     done = 0;
     while (!done) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         cancel = FUN_1DCC9(0, 0, 0x13f, 0xc7, "\033", -1);
         input = FUN_1FC38();
@@ -203,7 +203,7 @@ void far FUN_599B1(void)
         if (!done) {
             FUN_59AA4();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_1A147();
@@ -337,7 +337,7 @@ void far FUN_5A0F5(void)
     astrologer_screen_y = 11;
     done = 0;
     while (!done) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         cancel = FUN_1DCC9(0, 0, 0x13f, 0xc7, "\033", -1);
         input = FUN_1FC38();
@@ -348,7 +348,7 @@ void far FUN_5A0F5(void)
         if (!done) {
             FUN_5A213();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_22515();
@@ -444,7 +444,7 @@ void far FUN_5A539(void)
     FUN_5A906(1);
     done = 0;
     while (!done) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         plane = FUN_1DCC9(0x11d, 0xb4, 0x13a, 0xc7, "N", -1);
         cancel = FUN_1DCC9(0x109, 0x8f, 0x12b, 0xa9, "C", -1);
@@ -475,7 +475,7 @@ void far FUN_5A539(void)
         if (!done) {
             FUN_5A6F0();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
     }
     FUN_22515();

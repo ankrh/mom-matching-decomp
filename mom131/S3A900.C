@@ -264,7 +264,7 @@ void far FUN_3A900(void)
     done = 0;
     hovered_city_control = -1;
     while (done == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_3C421();
         esc = FUN_1DF57("X");
         input = FUN_1FC38();
@@ -576,7 +576,7 @@ void far FUN_3A900(void)
             FUN_3BAEF();
             FUN_CDC44();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
     }

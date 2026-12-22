@@ -109,7 +109,7 @@ void far FUN_54860(void)
     hk_alch = FUN_1D577("PWR");
     hk_dest = FUN_1D577("DESTIN");
     while (quit == 0) {
-        FUN_07246();
+        Mark_Time();
         FUN_1FB53(hk_dest);
         FUN_55E9C();
         hk_x = FUN_1DF57("X");
@@ -239,7 +239,7 @@ void far FUN_54860(void)
         if (quit == 0 && redraw == 0) {
             FUN_54EF3();
             FUN_06DC3();
-            FUN_0726C(1);
+            Wait_Ticks_After_Mark(1);
         }
         redraw = 0;
     }
@@ -675,7 +675,7 @@ void far FUN_56437(int x, int y)
     FUN_1FC82(1);
     done = 0;
     while (!done) {
-        FUN_07246();
+        Mark_Time();
         FUN_1E9D3();
         FUN_569CB();
         hk_esc = FUN_1DF57("\033");
@@ -703,7 +703,7 @@ void far FUN_56437(int x, int y)
             FUN_1295D();
             FUN_56668();
             FUN_06DC3();
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
     }
     FUN_1E9D3();

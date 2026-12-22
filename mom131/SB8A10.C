@@ -125,11 +125,11 @@ void far FUN_B8F98(void)
     FUN_B8AF2();
     FUN_06DC3();
     for (animation_frame = 0; animation_frame < 0x2B; animation_frame++) {
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_B8AF2();
         FUN_06DC3();
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     FUN_DBAA0();
     FUN_6F208(0);
@@ -190,11 +190,11 @@ void far FUN_B9123(int p1)
             FUN_15BC0("spellscr", 0x45);
         else if (combat_x == 0x31)
             FUN_15BC0("spellscr", 0x46);
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_B90A3();
         FUN_225C1();
-        FUN_0726C(3);
+        Wait_Ticks_After_Mark(3);
     }
     FUN_24A57();
     FUN_45064();
@@ -295,11 +295,11 @@ void far FUN_B94AC(int p1)
         }
         if (animation_frame == 7)
             g_C96C = FUN_08266("splmastr", 0x1E, screen_space);
-        FUN_07246();
+        Mark_Time();
         FUN_1278A();
         FUN_B93AB();
         FUN_225C1();
-        FUN_0726C(3);
+        Wait_Ticks_After_Mark(3);
     }
     FUN_24A57();
     FUN_45064();
@@ -372,7 +372,7 @@ void far FUN_B990D(int p1)
     key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
     done = 0;
     for (animation_frame = 0; animation_frame < 100 && !done; animation_frame++) {
-        FUN_07246();
+        Mark_Time();
         input = FUN_1FC38();
         if (input == key)
             done = 1;
@@ -381,7 +381,7 @@ void far FUN_B990D(int p1)
             FUN_B97C9();
             FUN_06DC3();
         }
-        FUN_0726C(2);
+        Wait_Ticks_After_Mark(2);
     }
     FUN_07CF0(screen_space);
 }

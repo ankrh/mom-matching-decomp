@@ -479,7 +479,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
             }
         }
         for (frame = 0; frame < frames + 4; frame++) {
-            FUN_07246();
+            Mark_Time();
             if ((frames + 4) / 2 == frame) {
                 if (spell == 0xC2) {
                     FUN_AACBE(side);
@@ -518,7 +518,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                 }
             }
             FUN_06DC3();
-            FUN_0726C(2);
+            Wait_Ticks_After_Mark(2);
         }
         FUN_07CF0(screen_space);
         FUN_1278A();
