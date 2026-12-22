@@ -3,7 +3,7 @@
    FUN_DCD26: lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice FUN_DCE25
    returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 .. AI_Pick_Disjunction), drops it to 0 if its spell_data f_1A/50
    exceeds f_25C/10 plus Wizard_Net_Income's third value, and passes it to FUN_B0F84(p, type, unset local).
-   FUN_DCE25: weighs 11 choices for player p (index 1 by Count_Wizard_Heroes, enemy nodes and FUN_E3CA0; 4 and
+   FUN_DCE25: weighs 11 choices for player p (index 1 by Count_Wizard_Heroes, enemy nodes and Summoning_Circle_At_Fortress; 4 and
    5 by own/other players' cities, nodes, units and f_482[0..21] flags; 7 by wizard_records[p].f_4BA, the
    wizard FUN_06F96 picks from wizard_records f_152/f_1A0/f_158; 2, 3, 8, 9, 6, 10 by ai_known_spell_groups kinds and spells
    p has) and returns the index FUN_06F96 picks, choice 0 weighted 1.
@@ -17,7 +17,7 @@
    FUN_DECC8: weighs 4 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10, damped when other
    players have certain settings, and returns the type FUN_06F96 picks (0 if none).
    FUN_DEE53: weighs 20 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10 (0x87 by cost/20
-   and only if FUN_E37D5(p)), most only while a flag f_482[0..23] is clear, damps them when other
+   and only if More_Myrror_Cities_Than_Human(p)), most only while a flag f_482[0..23] is clear, damps them when other
    players have certain settings, and returns the type FUN_06F96 picks (0 if none).
    FUN_DF35C: weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights by cost/2..10 (two also need
    f_25C >= 3000 or f_482[14] clear), zeroes ten of them unless FUN_E12F1(p), damps them when other
@@ -47,9 +47,9 @@
    AI_Find_Stream_Of_Life_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Stream of Life.
    AI_Find_Inspirations_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Inspirations.
    AI_Find_Prosperity_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Prosperity.
-   FUN_E0702: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_57 == 0.
-   FUN_E0783: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_45 == 0 and f_36 of 0 or 1.
-   FUN_E082C: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_49 == 0.
+   AI_Pick_Astral_Gate_City: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_57 == 0.
+   AI_Pick_Dark_Rituals_City: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_45 == 0 and f_36 of 0 or 1.
+   AI_Pick_Cloud_Of_Shadow_City: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_49 == 0.
    FUN_E08AD: of owner's records with ai_city_own_value[i] above the best so far, takes one whose flag
    (f_4C..f_50) for kind wizard_records[0].f_4C4, else for kind wizard_records[0].f_4C6, is clear, else one in 10 at random with a
    random kind 0-4; stores the last taken index in *out and its kind in *kind_out and returns 1, else 0.
@@ -60,34 +60,26 @@
    and FUN_1BF7E.
    FUN_E0C7A: unless Is_Debug_Disabled returns 1 (then returns 0), calls Far_String_Copy(near_buffer, 0, spell_data record
    type), strcat(near_buffer, " could not be found for CP." at ds:0x70F8) and FUN_07689(near_buffer).
-   FUN_E0CC8: clears player p's flag bytes f_482[0], f_482[1], f_482[10], f_482[15], f_482[16] unless f_4C4/f_4C6
-   allow them, then clears all of f_482 if f_25C is 0.
    FUN_E0F89: for kind 5 runs the target search (AI_Find_Wall_Of_Stone_City .. FUN_E38DE) for unit type `type`; for
    kind 6 takes the city_list record with the highest ai_city_enemy_value[i] that Far_Test_Bit accepts and whose flags
    for that type are clear, stores it in *out and returns 1 (0 if none); else calls FUN_E0C7A(type).
    FUN_E12F1: returns 1 if Far_Test_Bit(p, &f_1A) accepts any of the first city_count city_list records, else 0.
    FUN_E1330: for kind 0, maps 33 unit spell types to a 32-bit flag mask (one bit each, 0 for 0x5D
-   and 0xAD) and option flags and returns FUN_E1708(p, mask, out, ...); type 0x33 returns 0; else
+   and 0xAD) and option flags and returns AI_Pick_Unit_Enchantment_Target(p, mask, out, ...); type 0x33 returns 0; else
    calls FUN_E0C7A(type) and returns 0.
-   FUN_E1708: takes the ai_own_groups site with the highest f_04 that no city_list record stands on (else
-   player p's wizard_fortresses site), then of the unit_list units there that pass the a/b/c/mask filters and
-   unit_types type checks, stores the one with the highest f_0C (d: x20 / 0) in *out and returns 1; else 0.
    FUN_E1AEB: for spell 0xBA with ai_num_hostile_wizards set, picks owner 0 (1 in 2) or FUN_0FFA8(ai_num_hostile_wizards), stores in
    *out the magic_nodes node of that f_03 with f_2E bit 1 and the highest f_04 (> 0) and returns 1; else 0.
    FUN_E1BB3: for spell 0x4C or 0xD2/0x3D, weighs each other wizard's flags f_482[0..23] (some by the
    player's f_4C4/f_4C6), stores the wizard and flag with the highest weight in *target and *item and
    returns 1 (0 if none); for other spells calls FUN_E0C7A(type).
    FUN_E25A2: picks a target square for spell type by calling that type's search (AI_Find_Transmute_Square ..
-   FUN_E3652) with owner and the out pointers and returns its result; else calls FUN_E0C7A(type).
+   AI_Pick_Natures_Cures_Square) with owner and the out pointers and returns its result; else calls FUN_E0C7A(type).
    FUN_E26C4: of the enemy_groups sites, takes the one with the highest f_04 that Wrapped_Distance puts near an
    owner's city_list or unit_list record on its plane (indexed by the site's i, a quirk of the code), stores
    its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E2904: picks a random city_list record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r
-   around its square for r up to 9 until FUN_E3861 returns 1 there, stores that x, y and the plane in
+   around its square for r up to 9 until Square_Takes_Floating_Island returns 1 there, stores that x, y and the plane in
    *out_x, *out_y, *out_plane and returns 1; else 0.
-   FUN_E2AC4: of the first city_count city_list records, takes the one with the highest ai_city_own_strength[i] (> 0) whose
-   own square_flags square has flag 8 but not 0x10 (tested once per dx, dy, a quirk of the code), stores its
-   x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E2C5F: stores in *out_x, *out_y, *out_plane the square of a city_list record of owner 0 with f_4B (1 in 2
    each), else owner's best f_2E-bit-1 magic_nodes node, else owner's city_list record with f_44/46/47/4A and
    the highest ai_city_own_value[i], else (if an owner-0 unit stands on wizard_fortresses[owner]'s terrain) unit_list at that
@@ -101,24 +93,28 @@
    FUN_E34A0: of the plane-0 ai_own_groups sites with f_03 bit 0x80 and no city_list record on their x, y, takes
    the one with the highest f_04 that FUN_ED6A5 (f_03 bit 1) returns 1 for, else FUN_EDDC7 returns 0
    for, stores its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
-   FUN_E3652: of owner's unit_list units, stores the x, y and plane of the one with the highest f_11 (> 0)
-   in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E36FC: returns 0 if ai_num_hostile_wizards is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out ai_hostile_wizards[0]
    (1 in 2) or ai_hostile_wizards[FUN_0FFA8(ai_num_hostile_wizards) - 1] and returns 1 if that player's f_52 is set and
    spell_data[f_52].f_1A - f_4E <= player p's f_25C - 50, else 0; for other spells calls FUN_E0C7A(type).
    FUN_E37BE: returns FUN_E08AD(p, out, kind_out).
-   FUN_E37D5: counts the first city_count city_list records by plane (f_11 0 or not), those of owner 0 and
-   those of owner; returns 1 if owner has more off plane 0 than owner 0 (whose counts start unset).
-   FUN_E3861: takes square_terrain[plane][y][x] % 762 and returns 0 for 1, 18, 162..200, 233..451,
-   468..472 and 602 and up, else 1.
    FUN_E38DE: finds the city_list record on wizard_fortresses[owner]'s square (returns 0 if none); if it is not also
    on wizard_records[owner]'s f_2E/f_30/f_32 square, sets summoning_circle_countdown[owner] to 2d50 and stores it in *out; else
    sets summoning_circle_countdown[owner] to 20 + d30, picks owner's square_landmass region with the most other-owner minus own
    records, and stores in *out owner's record there with the highest f_14 (other than that record).
-   FUN_E3CA0: returns 1 if the last city_list record on wizard_fortresses[owner]'s square is also the last on
-   wizard_records[owner]'s f_2E/f_30/f_32 square, else 0 (0 if either has none).
    AI_Find_Move_Fortress_City: for Move Fortress, stores in *city the player's city with the strongest own units
-   (ai_city_own_strength), if stronger than the fortress city, and returns 1; returns 0 if there is none. */
+   (ai_city_own_strength), if stronger than the fortress city, and returns 1; returns 0 if there is none.
+   AI_Pick_Astral_Gate_City: the AI's Astral Gate target: owner's city without it with the highest ai_city_own_value.
+   AI_Pick_Dark_Rituals_City: the AI's Dark Rituals target: owner's city with a Temple and without it, highest ai_city_own_value.
+   AI_Pick_Cloud_Of_Shadow_City: the AI's Cloud of Shadow target: owner's city without it with the highest ai_city_own_value.
+   AI_Cancel_Harmful_Enchantments: cancels a computer wizard's Enchantments that work against its realms, and all of them at 0 mana.
+   AI_Pick_Unit_Enchantment_Target: the AI's unit enchantment target: the unit with the highest upkeep, lacking the enchantment, in
+   its strongest group outside its cities (else the group at its fortress).
+   AI_Pick_Enchant_Road_Square: the AI's Enchant Road target: the square of the city with the highest ai_city_own_strength
+   whose square has a road but no enchanted road.
+   AI_Pick_Natures_Cures_Square: the AI's Nature's Cures target: the square of owner's most damaged unit.
+   More_Myrror_Cities_Than_Human: whether owner has more cities on Myrror than the human player (whose counts start unset).
+   Square_Takes_Floating_Island: whether the AI may summon a Floating Island on a square: ocean or shore, save tiles 18 and 197-200.
+   Summoning_Circle_At_Fortress: whether owner's Summoning Circle stands in its fortress city. */
 #include "MOM.H"
 int ai_spell_weights[50]; /* chance weight of each candidate spell, by its slot in the picking routine */
 int ai_needs_melder; /* 1 if a node on the summoning circle's plane is not the AI's and it has no Meld With Node unit there, else 0 */
@@ -348,7 +344,7 @@ int far FUN_DCE25(int p)
         sum2 += enemy_groups[i].strength;
     if (wizard_records[p].conjurer != 0 || wizard_records[p].channeler != 0)
         w[1] = w[1] * 3 / 2;
-    if (FUN_E3CA0(p) == 0)
+    if (Summoning_Circle_At_Fortress(p) == 0)
         w[1] *= 5;
     if (has[0xCC] == 2 || has[0x34] == 2) {
         for (i = 0; i < city_count; i++) {
@@ -534,7 +530,7 @@ int far FUN_DCE25(int p)
         w[9] += 100;
     if (w[9] > 400)
         w[9] = 300;
-    if (has[0x87] == 2 && wizard_records[p].enchantments[20] == 0 && FUN_E37D5(p) == 1)
+    if (has[0x87] == 2 && wizard_records[p].enchantments[20] == 0 && More_Myrror_Cities_Than_Human(p) == 1)
         w[9] += 50;
     if (wizard_records[p].mana < 200) {
         w[9] = 0;
@@ -1063,7 +1059,7 @@ int far FUN_DEE53(int p)
         ai_spell_weights[11] = spell_data[0x78].cost / 10;
     if (has[0x7F] == 2 && wizard_records[p].enchantments[18] == 0)
         ai_spell_weights[12] = spell_data[0x7F].cost / 10;
-    if (has[0x87] == 2 && wizard_records[p].enchantments[20] == 0 && FUN_E37D5(p))
+    if (has[0x87] == 2 && wizard_records[p].enchantments[20] == 0 && More_Myrror_Cities_Than_Human(p))
         ai_spell_weights[13] = spell_data[0x87].cost / 20;
     if (has[0x9A] == 2 && wizard_records[p].enchantments[19] == 0)
         ai_spell_weights[14] = spell_data[0x9A].cost / 10;
@@ -1262,11 +1258,11 @@ int far FUN_DF758(int p)
         ai_spell_weights[12] = 300;
     if (has[0x91] == 2 && AI_Find_Prosperity_City(p, &idx) == 1)
         ai_spell_weights[13] = 300;
-    if (has[0x99] == 2 && FUN_E0702(p, &idx) == 1)
+    if (has[0x99] == 2 && AI_Pick_Astral_Gate_City(p, &idx) == 1)
         ai_spell_weights[14] = 0;
-    if (has[0xA3] == 2 && FUN_E0783(p, &idx) == 1)
+    if (has[0xA3] == 2 && AI_Pick_Dark_Rituals_City(p, &idx) == 1)
         ai_spell_weights[15] = 100;
-    if (has[0xB9] == 2 && FUN_E082C(p, &idx) == 1)
+    if (has[0xB9] == 2 && AI_Pick_Cloud_Of_Shadow_City(p, &idx) == 1)
         ai_spell_weights[16] = game_turn / 20;
     if (has[0x48] == 2 && FUN_E08AD(p, &idx, &kind) == 1)
         ai_spell_weights[17] = 100;
@@ -1429,6 +1425,8 @@ int far AI_Find_Wall_Of_Stone_City(int player, int *city)
     return 1;
 }
 
+/* The computer wizard's Astral Gate target: of owner's cities without Astral Gate, stores the one
+   with the highest ai_city_own_value in *city and returns 1; returns 0 if there is none. */
 /* Transmute's target: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal
    or Silver Ore by the most valuable city, stores its x, y and plane and returns 1; else 0. */
 int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_plane)
@@ -1445,6 +1443,8 @@ int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_pl
     int y;
     int x;
 
+/* The computer wizard's Dark Rituals target: of owner's cities with a Temple (built or replaced) and
+   without Dark Rituals, stores the one with the highest ai_city_own_value in *city and returns 1; else 0. */
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++) {
@@ -1484,6 +1484,8 @@ int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_pl
     return 1;
 }
 
+/* The computer wizard's Cloud of Shadow target: of owner's cities without Cloud of Shadow, stores the
+   one with the highest ai_city_own_value in *city and returns 1; returns 0 if there is none. */
 int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
 {
     int best;
@@ -1590,6 +1592,9 @@ int far AI_Find_Earth_Gate_City(int player, int *city)
     int best_value;
     int i;
 
+/* Each turn a computer wizard cancels its Enchantments that work against its own realms (Eternal Night
+   unless Death, Evil Omens if Life or Nature, Chaos Surge unless Chaos, Tranquility if Chaos, Life Force
+   if Death), and all of them once its mana runs out. */
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
@@ -1653,6 +1658,11 @@ int far AI_Find_Wall_Of_Darkness_City(int player, int *city)
     int best_value;
     int i;
 
+/* The computer wizard's unit enchantment target: in player's strongest group outside its cities (else
+   the group at its fortress), stores in *unit the unit with the highest upkeep that lacks
+   enchantment_bit and passes the filters, and returns 1; returns 0 if there is none. no_fantastic
+   leaves out fantastic units, fantastic_only all others, above_type_28 unit types up to 0x28;
+   movement_spell admits Floating Island and rates units whose type flies or swims at 0. */
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
@@ -1711,6 +1721,8 @@ int far AI_Find_Altar_Of_Battle_City(int player, int *city)
     return 1;
 }
 
+/* Whether owner's Summoning Circle stands in its fortress city: 1 if so, else 0 (0 too if either
+   square has no city). */
 /* Stream of Life's target: stores in *city the player's most valuable city without Stream of Life
    and returns 1; returns 0 if there is none. */
 int far AI_Find_Stream_Of_Life_City(int player, int *city)
@@ -1777,7 +1789,7 @@ int far AI_Find_Prosperity_City(int player, int *city)
     return 1;
 }
 
-int far FUN_E0702(int owner, int *out)
+int far AI_Pick_Astral_Gate_City(int owner, int *city)
 {
     int best;
     int max;
@@ -1786,38 +1798,18 @@ int far FUN_E0702(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x57 - 0x43] == 0 && ai_city_own_value[i] > max) {
-            best = i;
-            max = ai_city_own_value[i];
-        }
-    if (best == -1)
-        return 0;
-    *out = best;
-    return 1;
-}
-
-int far FUN_E0783(int owner, int *out)
-{
-    int best;
-    int max;
-    int i;
-
-    best = -1;
-    max = 0;
-    for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x45 - 0x43] == 0
-            && (city_list[i].buildings[0x36 - 0x1F] == 1 || city_list[i].buildings[0x36 - 0x1F] == 0)
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x57 - 0x43] == 0  /* Astral Gate */
             && ai_city_own_value[i] > max) {
             best = i;
             max = ai_city_own_value[i];
         }
     if (best == -1)
         return 0;
-    *out = best;
+    *city = best;
     return 1;
 }
 
-int far FUN_E082C(int owner, int *out)
+int far AI_Pick_Dark_Rituals_City(int owner, int *city)
 {
     int best;
     int max;
@@ -1826,13 +1818,35 @@ int far FUN_E082C(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x49 - 0x43] == 0 && ai_city_own_value[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x45 - 0x43] == 0  /* Dark Rituals */
+            && (city_list[i].buildings[0x36 - 0x1F] == 1 || city_list[i].buildings[0x36 - 0x1F] == 0)  /* Temple */
+            && ai_city_own_value[i] > max) {
             best = i;
             max = ai_city_own_value[i];
         }
     if (best == -1)
         return 0;
-    *out = best;
+    *city = best;
+    return 1;
+}
+
+int far AI_Pick_Cloud_Of_Shadow_City(int owner, int *city)
+{
+    int best;
+    int max;
+    int i;
+
+    best = -1;
+    max = 0;
+    for (i = 0; i < city_count; i++)
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x49 - 0x43] == 0  /* Cloud of Shadow */
+            && ai_city_own_value[i] > max) {
+            best = i;
+            max = ai_city_own_value[i];
+        }
+    if (best == -1)
+        return 0;
+    *city = best;
     return 1;
 }
 
@@ -1960,45 +1974,51 @@ int far FUN_E0C7A(int type)
     FUN_07689(near_buffer);
 }
 
-void far FUN_E0CC8(int p)
+void far AI_Cancel_Harmful_Enchantments(int player)
 {
-    if (wizard_records[p].enchantments[0] != 0 && wizard_records[p].primary_realm != 4 && wizard_records[p].secondary_realm != 4)
-        wizard_records[p].enchantments[0] = 0;
-    if (wizard_records[p].enchantments[1] != 0 &&
-        (wizard_records[p].primary_realm == 3 || wizard_records[p].secondary_realm == 3 ||
-         wizard_records[p].primary_realm == 0 || wizard_records[p].secondary_realm == 0))
-        wizard_records[p].enchantments[1] = 0;
-    if (wizard_records[p].enchantments[10] != 0 && wizard_records[p].primary_realm != 2 && wizard_records[p].secondary_realm != 2)
-        wizard_records[p].enchantments[10] = 0;
-    if (wizard_records[p].enchantments[15] != 0 && (wizard_records[p].primary_realm == 2 || wizard_records[p].secondary_realm == 2))
-        wizard_records[p].enchantments[15] = 0;
-    if (wizard_records[p].enchantments[16] != 0 && (wizard_records[p].primary_realm == 4 || wizard_records[p].secondary_realm == 4))
-        wizard_records[p].enchantments[16] = 0;
-    if (wizard_records[p].mana == 0) {
-        wizard_records[p].enchantments[0] = 0;
-        wizard_records[p].enchantments[1] = 0;
-        wizard_records[p].enchantments[2] = 0;
-        wizard_records[p].enchantments[3] = 0;
-        wizard_records[p].enchantments[4] = 0;
-        wizard_records[p].enchantments[5] = 0;
-        wizard_records[p].enchantments[6] = 0;
-        wizard_records[p].enchantments[7] = 0;
-        wizard_records[p].enchantments[8] = 0;
-        wizard_records[p].enchantments[9] = 0;
-        wizard_records[p].enchantments[10] = 0;
-        wizard_records[p].enchantments[11] = 0;
-        wizard_records[p].enchantments[12] = 0;
-        wizard_records[p].enchantments[13] = 0;
-        wizard_records[p].enchantments[14] = 0;
-        wizard_records[p].enchantments[15] = 0;
-        wizard_records[p].enchantments[16] = 0;
-        wizard_records[p].enchantments[17] = 0;
-        wizard_records[p].enchantments[18] = 0;
-        wizard_records[p].enchantments[19] = 0;
-        wizard_records[p].enchantments[20] = 0;
-        wizard_records[p].enchantments[21] = 0;
-        wizard_records[p].enchantments[22] = 0;
-        wizard_records[p].enchantments[23] = 0;
+    /* Eternal Night */
+    if (wizard_records[player].enchantments[0] != 0 && wizard_records[player].primary_realm != 4 && wizard_records[player].secondary_realm != 4)
+        wizard_records[player].enchantments[0] = 0;
+    /* Evil Omens */
+    if (wizard_records[player].enchantments[1] != 0 &&
+        (wizard_records[player].primary_realm == 3 || wizard_records[player].secondary_realm == 3 ||
+         wizard_records[player].primary_realm == 0 || wizard_records[player].secondary_realm == 0))
+        wizard_records[player].enchantments[1] = 0;
+    /* Chaos Surge */
+    if (wizard_records[player].enchantments[10] != 0 && wizard_records[player].primary_realm != 2 && wizard_records[player].secondary_realm != 2)
+        wizard_records[player].enchantments[10] = 0;
+    /* Tranquility */
+    if (wizard_records[player].enchantments[15] != 0 && (wizard_records[player].primary_realm == 2 || wizard_records[player].secondary_realm == 2))
+        wizard_records[player].enchantments[15] = 0;
+    /* Life Force */
+    if (wizard_records[player].enchantments[16] != 0 && (wizard_records[player].primary_realm == 4 || wizard_records[player].secondary_realm == 4))
+        wizard_records[player].enchantments[16] = 0;
+    if (wizard_records[player].mana == 0) {
+        /* one statement each, not a loop: the code clears the 24 one by one */
+        wizard_records[player].enchantments[0] = 0;
+        wizard_records[player].enchantments[1] = 0;
+        wizard_records[player].enchantments[2] = 0;
+        wizard_records[player].enchantments[3] = 0;
+        wizard_records[player].enchantments[4] = 0;
+        wizard_records[player].enchantments[5] = 0;
+        wizard_records[player].enchantments[6] = 0;
+        wizard_records[player].enchantments[7] = 0;
+        wizard_records[player].enchantments[8] = 0;
+        wizard_records[player].enchantments[9] = 0;
+        wizard_records[player].enchantments[10] = 0;
+        wizard_records[player].enchantments[11] = 0;
+        wizard_records[player].enchantments[12] = 0;
+        wizard_records[player].enchantments[13] = 0;
+        wizard_records[player].enchantments[14] = 0;
+        wizard_records[player].enchantments[15] = 0;
+        wizard_records[player].enchantments[16] = 0;
+        wizard_records[player].enchantments[17] = 0;
+        wizard_records[player].enchantments[18] = 0;
+        wizard_records[player].enchantments[19] = 0;
+        wizard_records[player].enchantments[20] = 0;
+        wizard_records[player].enchantments[21] = 0;
+        wizard_records[player].enchantments[22] = 0;
+        wizard_records[player].enchantments[23] = 0;
     }
 }
 
@@ -2022,12 +2042,12 @@ int far FUN_E0F89(int kind, int *out, int type, int p)
         case 0x92: return AI_Find_Altar_Of_Battle_City(p, out);
         case 0x98: return AI_Find_Inspirations_City(p, out);
         case 0x94: return AI_Find_Stream_Of_Life_City(p, out);
-        case 0x99: return FUN_E0702(p, out);
+        case 0x99: return AI_Pick_Astral_Gate_City(p, out);
         case 0x91: return AI_Find_Prosperity_City(p, out);
         case 0x9B: return FUN_E0B51(p, out);
-        case 0xB9: return FUN_E082C(p, out);
+        case 0xB9: return AI_Pick_Cloud_Of_Shadow_City(p, out);
         case 0xCB: return FUN_E38DE(p, out);
-        case 0xA3: return FUN_E0783(p, out);
+        case 0xA3: return AI_Pick_Dark_Rituals_City(p, out);
         case 0x1D: return AI_Find_Gaias_Blessing_City(p, out);
         default: FUN_E0C7A(type);
         }
@@ -2098,40 +2118,40 @@ int far FUN_E1330(int kind, int *out, int type, int p)
 {
     if (kind == 0) {
         switch (type) {
-        case 0x02: return FUN_E1708(p, 0x00000200L, out, 0, 0, 0, 0, 0);
-        case 0x07: return FUN_E1708(p, 0x00000800L, out, 0, 0, 0, 0, 0);
-        case 0x08: return FUN_E1708(p, 0x00000100L, out, 0, 0, 0, 1, 0);
-        case 0x10: return FUN_E1708(p, 0x00000080L, out, 0, 0, 0, 0, 0);
-        case 0x15: return FUN_E1708(p, 0x00000400L, out, 0, 0, 0, 0, 0);
-        case 0x18: return FUN_E1708(p, 0x00001000L, out, 0, 0, 0, 0, 0);
-        case 0x1F: return FUN_E1708(p, 0x00000040L, out, 0, 0, 0, 0, 0);
-        case 0x29: return FUN_E1708(p, 0x00040000L, out, 0, 0, 0, 0, 0);
+        case 0x02: return AI_Pick_Unit_Enchantment_Target(p, 0x00000200L, out, 0, 0, 0, 0, 0);
+        case 0x07: return AI_Pick_Unit_Enchantment_Target(p, 0x00000800L, out, 0, 0, 0, 0, 0);
+        case 0x08: return AI_Pick_Unit_Enchantment_Target(p, 0x00000100L, out, 0, 0, 0, 1, 0);
+        case 0x10: return AI_Pick_Unit_Enchantment_Target(p, 0x00000080L, out, 0, 0, 0, 0, 0);
+        case 0x15: return AI_Pick_Unit_Enchantment_Target(p, 0x00000400L, out, 0, 0, 0, 0, 0);
+        case 0x18: return AI_Pick_Unit_Enchantment_Target(p, 0x00001000L, out, 0, 0, 0, 0, 0);
+        case 0x1F: return AI_Pick_Unit_Enchantment_Target(p, 0x00000040L, out, 0, 0, 0, 0, 0);
+        case 0x29: return AI_Pick_Unit_Enchantment_Target(p, 0x00040000L, out, 0, 0, 0, 0, 0);
         case 0x33: return 0;
-        case 0x38: return FUN_E1708(p, 0x00020000L, out, 0, 0, 0, 1, 0);
-        case 0x36: return FUN_E1708(p, 0x00004000L, out, 0, 1, 0, 0, 0);
-        case 0x3F: return FUN_E1708(p, 0x00010000L, out, 0, 0, 0, 0, 0);
-        case 0x45: return FUN_E1708(p, 0x00080000L, out, 0, 0, 0, 0, 0);
-        case 0x3E: return FUN_E1708(p, 0x00008000L, out, 0, 0, 0, 0, 0);
-        case 0x5D: return FUN_E1708(p, 0x00000000L, out, 1, 0, 0, 0, 0);
-        case 0x56: return FUN_E1708(p, 0x00200000L, out, 1, 0, 0, 0, 0);
-        case 0x63: return FUN_E1708(p, 0x00000001L, out, 0, 0, 0, 0, 0);
-        case 0x7C: return FUN_E1708(p, 0x00800000L, out, 1, 0, 0, 0, 0);
-        case 0x04: return FUN_E1708(p, 0x08000000L, out, 1, 0, 0, 0, 0);
-        case 0x79: return FUN_E1708(p, 0x02000000L, out, 0, 0, 0, 0, 0);
-        case 0x7B: return FUN_E1708(p, 0x00002000L, out, 0, 0, 0, 0, 0);
-        case 0x7E: return FUN_E1708(p, 0x20000000L, out, 0, 0, 0, 0, 0);
-        case 0x82: return FUN_E1708(p, 0x01000000L, out, 0, 0, 0, 0, 0);
-        case 0x83: return FUN_E1708(p, 0x00400000L, out, 0, 0, 0, 0, 0);
-        case 0x8F: return FUN_E1708(p, 0x80000000L, out, 0, 0, 0, 0, 0);
-        case 0x8A: return FUN_E1708(p, 0x10000000L, out, 0, 0, 0, 1, 0);
-        case 0x8D: return FUN_E1708(p, 0x04000000L, out, 0, 0, 0, 0, 0);
-        case 0x90: return FUN_E1708(p, 0x40000000L, out, 0, 0, 0, 0, 0);
-        case 0xA4: return FUN_E1708(p, 0x00000008L, out, 0, 0, 0, 0, 0);
-        case 0xAD: return FUN_E1708(p, 0x00000000L, out, 1, 0, 1, 0, 0);
-        case 0xAF: return FUN_E1708(p, 0x00000010L, out, 0, 0, 0, 0, 0);
-        case 0xB5: return FUN_E1708(p, 0x00000020L, out, 0, 0, 0, 0, 0);
-        case 0x5E: return FUN_E1708(p, 0x00100000L, out, 1, 0, 0, 0, 0);
-        case 0x2C: return FUN_E1708(p, 0x00000002L, out, 0, 0, 0, 0, 0);
+        case 0x38: return AI_Pick_Unit_Enchantment_Target(p, 0x00020000L, out, 0, 0, 0, 1, 0);
+        case 0x36: return AI_Pick_Unit_Enchantment_Target(p, 0x00004000L, out, 0, 1, 0, 0, 0);
+        case 0x3F: return AI_Pick_Unit_Enchantment_Target(p, 0x00010000L, out, 0, 0, 0, 0, 0);
+        case 0x45: return AI_Pick_Unit_Enchantment_Target(p, 0x00080000L, out, 0, 0, 0, 0, 0);
+        case 0x3E: return AI_Pick_Unit_Enchantment_Target(p, 0x00008000L, out, 0, 0, 0, 0, 0);
+        case 0x5D: return AI_Pick_Unit_Enchantment_Target(p, 0x00000000L, out, 1, 0, 0, 0, 0);
+        case 0x56: return AI_Pick_Unit_Enchantment_Target(p, 0x00200000L, out, 1, 0, 0, 0, 0);
+        case 0x63: return AI_Pick_Unit_Enchantment_Target(p, 0x00000001L, out, 0, 0, 0, 0, 0);
+        case 0x7C: return AI_Pick_Unit_Enchantment_Target(p, 0x00800000L, out, 1, 0, 0, 0, 0);
+        case 0x04: return AI_Pick_Unit_Enchantment_Target(p, 0x08000000L, out, 1, 0, 0, 0, 0);
+        case 0x79: return AI_Pick_Unit_Enchantment_Target(p, 0x02000000L, out, 0, 0, 0, 0, 0);
+        case 0x7B: return AI_Pick_Unit_Enchantment_Target(p, 0x00002000L, out, 0, 0, 0, 0, 0);
+        case 0x7E: return AI_Pick_Unit_Enchantment_Target(p, 0x20000000L, out, 0, 0, 0, 0, 0);
+        case 0x82: return AI_Pick_Unit_Enchantment_Target(p, 0x01000000L, out, 0, 0, 0, 0, 0);
+        case 0x83: return AI_Pick_Unit_Enchantment_Target(p, 0x00400000L, out, 0, 0, 0, 0, 0);
+        case 0x8F: return AI_Pick_Unit_Enchantment_Target(p, 0x80000000L, out, 0, 0, 0, 0, 0);
+        case 0x8A: return AI_Pick_Unit_Enchantment_Target(p, 0x10000000L, out, 0, 0, 0, 1, 0);
+        case 0x8D: return AI_Pick_Unit_Enchantment_Target(p, 0x04000000L, out, 0, 0, 0, 0, 0);
+        case 0x90: return AI_Pick_Unit_Enchantment_Target(p, 0x40000000L, out, 0, 0, 0, 0, 0);
+        case 0xA4: return AI_Pick_Unit_Enchantment_Target(p, 0x00000008L, out, 0, 0, 0, 0, 0);
+        case 0xAD: return AI_Pick_Unit_Enchantment_Target(p, 0x00000000L, out, 1, 0, 1, 0, 0);
+        case 0xAF: return AI_Pick_Unit_Enchantment_Target(p, 0x00000010L, out, 0, 0, 0, 0, 0);
+        case 0xB5: return AI_Pick_Unit_Enchantment_Target(p, 0x00000020L, out, 0, 0, 0, 0, 0);
+        case 0x5E: return AI_Pick_Unit_Enchantment_Target(p, 0x00100000L, out, 1, 0, 0, 0, 0);
+        case 0x2C: return AI_Pick_Unit_Enchantment_Target(p, 0x00000002L, out, 0, 0, 0, 0, 0);
         default: FUN_E0C7A(type);
         }
     } else
@@ -2139,77 +2159,78 @@ int far FUN_E1330(int kind, int *out, int type, int p)
     return 0;
 }
 
-int far FUN_E1708(int p, long mask, int *out, int a, int b, int c, int d, int e)
+int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic, int fantastic_only,
+                  int above_type_28, int movement_spell, int unused)
 {
-    int val;
+    int value;
     int best;
     int plane;
     int max;
-    int found;
-    int site;
+    int in_city;
+    int group;
     register int i;
     register int j;
 
-    site = -1;
+    group = -1;
     max = 0;
     for (i = 0; i < ai_num_own_groups; i++) {
-        found = 0;
+        in_city = 0;
         /* The code compares these as ints (cwde on both sides), the unit_list ones below as bytes. */
-        for (j = 0; j < city_count && found == 0; j++)
+        for (j = 0; j < city_count && in_city == 0; j++)
             if (ai_own_groups[i].x == (int)city_list[j].x && ai_own_groups[i].y == (int)city_list[j].y
                 && ai_own_groups[i].plane == (int)city_list[j].plane)
-                found = 1;
-        if (found == 0 && ai_own_groups[i].strength > max) {
-            site = i;
+                in_city = 1;
+        if (in_city == 0 && ai_own_groups[i].strength > max) {
+            group = i;
             max = ai_own_groups[i].strength;
         }
     }
-    if (site == -1)
+    if (group == -1)
         for (i = 0; i < ai_num_own_groups; i++)
-            if (ai_own_groups[i].x == (int)wizard_fortresses[p].x && ai_own_groups[i].y == (int)wizard_fortresses[p].y
-                && ai_own_groups[i].plane == (int)wizard_fortresses[p].plane)
-                site = i;
+            if (ai_own_groups[i].x == (int)wizard_fortresses[player].x && ai_own_groups[i].y == (int)wizard_fortresses[player].y
+                && ai_own_groups[i].plane == (int)wizard_fortresses[player].plane)
+                group = i;
     best = -1;
     max = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].x != ai_own_groups[site].x)
+        if (unit_list[i].x != ai_own_groups[group].x)
             continue;
-        if (unit_list[i].y != ai_own_groups[site].y)
+        if (unit_list[i].y != ai_own_groups[group].y)
             continue;
-        if (unit_list[i].plane != ai_own_groups[site].plane)
+        if (unit_list[i].plane != ai_own_groups[group].plane)
             continue;
-        if (a != 0 && unit_list[i].unit_type >= 0x9A)
+        if (no_fantastic != 0 && unit_list[i].unit_type >= 0x9A)  /* 0x9A Magic Spirit, the first fantastic unit */
             continue;
-        if (b != 0 && unit_list[i].unit_type < 0x9A)
+        if (fantastic_only != 0 && unit_list[i].unit_type < 0x9A)
             continue;
         if (unit_types[unit_list[i].unit_type].transport_capacity != 0)
             continue;
-        if (unit_types[unit_list[i].unit_type].abilities & 0x20)
+        if (unit_types[unit_list[i].unit_type].abilities & 0x20)   /* Create Outpost */
             continue;
-        if (unit_types[unit_list[i].unit_type].abilities & 0x400)
+        if (unit_types[unit_list[i].unit_type].abilities & 0x400)  /* Meld With Node */
             continue;
-        if (c != 0 && unit_list[i].unit_type <= 0x28)
+        if (above_type_28 != 0 && unit_list[i].unit_type <= 0x28)
             continue;
-        if (unit_list[i].enchantments & mask)
+        if (unit_list[i].enchantments & enchantment_bit)
             continue;
-        if (d != 1 && unit_list[i].unit_type == 0xBE)
+        if (movement_spell != 1 && unit_list[i].unit_type == 0xBE)  /* Floating Island */
             continue;
-        val = unit_types[unit_list[i].unit_type].upkeep;
-        plane = unit_list[i].plane;
-        if (d == 1) {
+        value = unit_types[unit_list[i].unit_type].upkeep;
+        plane = unit_list[i].plane;  /* never used */
+        if (movement_spell == 1) {
             if (unit_types[unit_list[i].unit_type].abilities & 0x20)
-                val *= 20;
+                value *= 20;
             if (unit_types[unit_list[i].unit_type].movement_flags & 8 || unit_types[unit_list[i].unit_type].movement_flags & 4)
-                val = 0;
+                value = 0;
         }
-        if (val > max) {
+        if (value > max) {
             best = i;
-            max = val;
+            max = value;
         }
     }
     if (best == -1)
         return 0;
-    *out = best;
+    *unit = best;
     return 1;
 }
 int far FUN_E1AEB(int *out, int spell)
@@ -2446,7 +2467,7 @@ int far FUN_E25A2(int kind, int *out_x, int *out_y, int *out_plane, int type, in
     else if (type == 0x2B)
         return FUN_E2904(owner, out_x, out_y, out_plane);
     else if (type == 0x37)
-        return FUN_E2AC4(owner, out_x, out_y, out_plane);
+        return AI_Pick_Enchant_Road_Square(owner, out_x, out_y, out_plane);
     else if (type == 0x34 || type == 0xCC)
         return FUN_E2C5F(owner, out_x, out_y, out_plane);
     else if (type == 0x55 || type == 0x62)
@@ -2454,7 +2475,7 @@ int far FUN_E25A2(int kind, int *out_x, int *out_y, int *out_plane, int type, in
     else if (type == 0x84)
         return FUN_E34A0(owner, out_x, out_y, out_plane);
     else if (type == 0x13)
-        return FUN_E3652(owner, out_x, out_y, out_plane);
+        return AI_Pick_Natures_Cures_Square(owner, out_x, out_y, out_plane);
     else
         FUN_E0C7A(type);
     k = kind;
@@ -2556,14 +2577,14 @@ int far FUN_E2904(int owner, int *out_x, int *out_y, int *out_plane)
     while (found == 0 && r < 10) {
         if (dir == 0) {
             if (side == 0) {
-                if (FUN_E3861(x + r, y, plane) == 1) {
+                if (Square_Takes_Floating_Island(x + r, y, plane) == 1) {
                     found = 1;
                     found_x = x + r;
                     found_y = y;
                 }
                 side = 1;
             } else {
-                if (FUN_E3861(x, y + r, plane) == 1) {
+                if (Square_Takes_Floating_Island(x, y + r, plane) == 1) {
                     found = 1;
                     found_x = x;
                     found_y = y + r;
@@ -2573,14 +2594,14 @@ int far FUN_E2904(int owner, int *out_x, int *out_y, int *out_plane)
             }
         } else {
             if (side == 0) {
-                if (FUN_E3861(x - r, y, plane) == 1) {
+                if (Square_Takes_Floating_Island(x - r, y, plane) == 1) {
                     found = 1;
                     found_x = x - r;
                     found_y = y;
                 }
                 side = 1;
             } else {
-                if (FUN_E3861(x, y - r, plane) == 1) {
+                if (Square_Takes_Floating_Island(x, y - r, plane) == 1) {
                     found = 1;
                     found_x = x;
                     found_y = y - r;
@@ -2598,49 +2619,52 @@ int far FUN_E2904(int owner, int *out_x, int *out_y, int *out_plane)
     *out_plane = plane;
     return 1;
 }
-/* The square tests use the record's own square for every dx, dy, as the code does. */
-int far FUN_E2AC4(int owner, int *out_x, int *out_y, int *out_plane)
+/* The computer wizard's Enchant Road target: of all cities, the one with the highest
+   ai_city_own_strength whose square has a road but no enchanted road; stores its square and returns 1,
+   else 0. owner is copied but unused. The square tests use the city's own square for every dx, dy,
+   not the square dx, dy from it, as the code does. */
+int far AI_Pick_Enchant_Road_Square(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int dx;
     int dy;
-    int val;
-    int best;
-    int has_8;
-    int has_10;
-    int o;
+    int strength;
+    int max;
+    int has_road;
+    int has_enchanted_road;
+    int unused_owner;
     register int i;
-    register int best_i;
+    register int best;
 
-    o = owner;
-    best_i = -1;
-    best = 0;
+    unused_owner = owner;
+    best = -1;
+    max = 0;
     for (i = 0; i < city_count; i++) {
-        val = ai_city_own_strength[i];
-        if (val > best) {
-            has_8 = 0;
-            has_10 = 0;
+        strength = ai_city_own_strength[i];
+        if (strength > max) {
+            has_road = 0;
+            has_enchanted_road = 0;
             for (dy = -2; dy < 3; dy++) {
                 for (dx = -2; dx < 3; dx++) {
                     if (dx == 0 && dy == 0)
                         continue;
                     if (square_flags[city_list[i].plane][city_list[i].y][city_list[i].x] & 8) {
-                        has_8 = 1;
+                        has_road = 1;
                         if (square_flags[city_list[i].plane][city_list[i].y][city_list[i].x] & 0x10)
-                            has_10 = 1;
+                            has_enchanted_road = 1;
                     }
                 }
             }
-            if (has_8 == 1 && has_10 == 0) {
-                best_i = i;
-                best = val;
+            if (has_road == 1 && has_enchanted_road == 0) {
+                best = i;
+                max = strength;
             }
         }
     }
-    if (best_i == -1)
+    if (best == -1)
         return 0;
-    *out_x = city_list[best_i].x;
-    *out_y = city_list[best_i].y;
-    *out_plane = city_list[best_i].plane;
+    *out_x = city_list[best].x;
+    *out_y = city_list[best].y;
+    *out_plane = city_list[best].plane;
     return 1;
 }
 /* The unit result reads unit_list at best_stack, not best_unit, as the code does. */
@@ -2873,10 +2897,12 @@ int far FUN_E34A0(register int i, int *out_x, int *out_y, int *out_plane)
     *out_plane = ai_own_groups[best].plane;
     return 1;
 }
-int far FUN_E3652(int owner, int *out_x, int *out_y, int *out_plane)
+/* The computer wizard's Nature's Cures target: stores the square of owner's most damaged unit and
+   returns 1; returns 0 if none of its units is damaged. */
+int far AI_Pick_Natures_Cures_Square(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int max;
-    int val;
+    int damage;
     int best;
     int i;
 
@@ -2884,10 +2910,10 @@ int far FUN_E3652(int owner, int *out_x, int *out_y, int *out_plane)
     max = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == owner) {
-            val = unit_list[i].damage;
-            if (val > max) {
+            damage = unit_list[i].damage;
+            if (damage > max) {
                 best = i;
-                max = val;
+                max = damage;
             }
         }
     }
@@ -2916,55 +2942,59 @@ int far FUN_E37BE(int *out, int *kind_out, int p)
 {
     return FUN_E08AD(p, out, kind_out);
 }
-int far FUN_E37D5(int owner)
+/* Whether owner has more cities on Myrror than the human player (wizard 0): 1 if so, else 0. The
+   code never sets the human's counts to 0 before counting, a quirk of the original. */
+int far More_Myrror_Cities_Than_Human(int owner)
 {
     int i;
-    int own_1;
-    int own_0;
-    int other_0;
-    int other_1;
+    int own_myrror;
+    int own_arcanus;
+    int human_arcanus;
+    int human_myrror;
 
-    own_0 = 0;
-    own_1 = 0;
+    own_arcanus = 0;
+    own_myrror = 0;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == 0) {
             if (city_list[i].plane == 0)
-                other_0++;
+                human_arcanus++;
             else
-                other_1++;
+                human_myrror++;
         } else if (city_list[i].owner == owner) {
             if (city_list[i].plane == 0)
-                own_0++;
+                own_arcanus++;
             else
-                own_1++;
+                own_myrror++;
         }
     }
-    if (own_1 > other_1)
+    if (own_myrror > human_myrror)
         return 1;
     return 0;
 }
-int far FUN_E3861(int x, int y, int plane)
+/* Whether the computer may summon a Floating Island on square x, y of plane: 1 for ocean and shore
+   tiles (square_terrain mod 762, as Square_Is_Ocean_Or_Shore), save tiles 18 and 197-200; else 0. */
+int far Square_Takes_Floating_Island(int x, int y, int plane)
 {
-    int t;
+    int tile;
 
-    t = square_terrain[plane][y][x] % 762;
-    if (t >= 602)
+    tile = square_terrain[plane][y][x] % 762;
+    if (tile >= 602)
         return 0;
-    if (t > 472)
+    if (tile > 472)
         return 1;
-    if (t > 467)
+    if (tile > 467)
         return 0;
-    if (t > 451)
+    if (tile > 451)
         return 1;
-    if (t > 232)
+    if (tile > 232)
         return 0;
-    if (t > 200)
+    if (tile > 200)
         return 1;
-    if (t > 161)
+    if (tile > 161)
         return 0;
-    if (t == 1)
+    if (tile == 1)
         return 0;
-    if (t == 18)
+    if (tile == 18)
         return 0;
     return 1;
 }
@@ -3052,23 +3082,23 @@ int far FUN_E38DE(int owner, int *out)
     }
 }
 
-int far FUN_E3CA0(int owner)
+int far Summoning_Circle_At_Fortress(int owner)
 {
-    int at_site;
-    int at_home;
+    int fortress_city;
+    int circle_city;
     register int i;
 
-    at_site = -1;
-    at_home = -1;
+    fortress_city = -1;
+    circle_city = -1;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].x == wizard_fortresses[owner].x && city_list[i].y == wizard_fortresses[owner].y
             && city_list[i].plane == wizard_fortresses[owner].plane)
-            at_site = i;
+            fortress_city = i;
         if (city_list[i].x == wizard_records[owner].summoning_circle_x && city_list[i].y == wizard_records[owner].summoning_circle_y
             && city_list[i].plane == wizard_records[owner].summoning_circle_plane)
-            at_home = i;
+            circle_city = i;
     }
-    if (at_site == -1 || at_home == -1 || at_home != at_site)
+    if (fortress_city == -1 || circle_city == -1 || circle_city != fortress_city)
         return 0;
     else
         return 1;

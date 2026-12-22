@@ -75,7 +75,7 @@ void far FUN_CAB1F(void)
         if (wizard_records[p].casting_spell == 0) FUN_DCD26(p);
         FUN_0AD61();
         FUN_CB353(p);
-        FUN_E0CC8(p);
+        AI_Cancel_Harmful_Enchantments(p);
         FUN_CCBB3(p);
         FUN_CD083(p);
         g_8FC4 = 0;
