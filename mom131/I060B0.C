@@ -18,8 +18,8 @@
    * FUN_I08E5D: loads SOUNDFX.LBX entries 0 and 2 into globals.
    * Step_Item_Glow: advances the item picture's glow one frame every second call.
    * FUN_I08EAD: draws the item picture itemmake_item_pictures[shown_item_picture] into a 19x19 picture and, when a shown_item_powers power flag is set, outlines it in the colour category of the first flag found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).
-   * FUN_071F5: returns without doing anything.
-   * FUN_071FA: returns without doing anything.
+   * FUN_071F5: empty; not called here (the other executables call it from the help box's zoom).
+   * FUN_071FA: empty; not called here (the other executables call it from the help box's zoom).
    * FUN_I0676A: draws the item editor's three columns of powers (selected or not), its cost and item number.
    * FUN_I08635: draws the item editor's spell-choice screen: up to 26 spell names in two columns of 13 from first_spell_entry on, and the "Charges" label beside the selected entry chosen_spell_entry.
    * FUN_06DC3: performs the selected screen operation, resets it, and optionally displays elapsed time.
@@ -1190,10 +1190,14 @@ void far Default_Game_Settings(void)
         itemmake_save_slot_used[slot] = 0;
 }
 
+/* Empty: in WIZARDS.EXE and MAGIC.EXE called by the help box's zoom when expanding_help is off;
+   not called here. */
 void far FUN_071F5(void)
 {
 }
 
+/* Empty: in WIZARDS.EXE and MAGIC.EXE called by the help box's zoom before its steps; not
+   called here. */
 void far FUN_071FA(void)
 {
 }

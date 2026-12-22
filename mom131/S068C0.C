@@ -9,12 +9,12 @@
    FUN_0702B: selects an index by long weight, halving the weights until their sum is below 512.
    FUN_070F5: adds random values to nonzero entries and returns the index of the largest unsigned entry.
    FUN_07159: adds random values to nonzero long entries and returns the index of the largest entry.
-   FUN_071F5: returns without doing anything.
-   FUN_071FA: returns without doing anything.
+   FUN_071F5: empty; called by the help box's zoom when expanding_help is off.
+   FUN_071FA: empty; called by the help box's zoom before its steps.
    FUN_071FF: plays sound button_click_sound when sound_effects is 1.
    FUN_07215: plays sound g_941A when sound_effects is 1.
    FUN_0722B: plays sound button_click_sound when sound_effects is 1.
-   FUN_07241: returns without doing anything.
+   FUN_07241: empty; called each time WIZARDS.EXE is left.
  */
 #include <dos.h>
 #include "MOM.H"
@@ -471,10 +471,13 @@ int far FUN_07159(long *values, int count, int amount)
     return choice;
 }
 
+/* Empty: called by the help box's zoom (FUN_D119D) when expanding_help is off, in place of the
+   zoom. */
 void far FUN_071F5(void)
 {
 }
 
+/* Empty: called by the help box's zoom (FUN_D119D) just before the zoom's five steps. */
 void far FUN_071FA(void)
 {
 }
@@ -497,6 +500,8 @@ void far FUN_0722B(void)
         FUN_2467B(button_click_sound);
 }
 
+/* Empty: called each time WIZARDS.EXE is left, at the end of main and before running MAGIC.EXE
+   on quitting, winning or losing. */
 void far FUN_07241(void)
 {
 }

@@ -26,8 +26,8 @@
    comma-separated and ending in ".", and draws the list twice as a shadowed text block.
    FUN_M31741 draws the select-wizard/picture screen: background, button frames, the 14 preset names (the selected one pressed), the chosen wizard's portrait, special ability and name.
    Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and ").
-   FUN_071FA does nothing.
-   FUN_071F5 does nothing.
+   FUN_071FA is empty; called by the help box's zoom before its steps.
+   FUN_071F5 is empty; called by the help box's zoom when expanding_help is off.
    FUN_M30B4E runs the game-options screen: loads NEWGAME.LBX images and MAGIC.SET (or defaults),
    clamps the four settings, cycles them on clicks, and on OK saves MAGIC.SET and returns 1 (-1 on Esc).
    FUN_06DC3 calls FUN_225C1.
@@ -2382,10 +2382,13 @@ void far Add_List_Separator(int *listed_count, int total, char *list_text)
     }
 }
 
+/* Empty: called by the help box's zoom (FUN_D119D) just before the zoom's five steps. */
 void far FUN_071FA(void)
 {
 }
 
+/* Empty: called by the help box's zoom (FUN_D119D) when expanding_help is off, in place of the
+   zoom. */
 void far FUN_071F5(void)
 {
 }
