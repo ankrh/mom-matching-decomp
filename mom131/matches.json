@@ -292,7 +292,7 @@
     "SA66D0.C": ["Set_Hero_Item_Slots", "FUN_A6741", "FUN_A697D", "FUN_A6BD1", "Apply_Drain_Power", "FUN_A6E16",
       "FUN_A6F8F", "FUN_A70B8", "FUN_A7607", "FUN_A7AA2", "FUN_A8017", "FUN_A8518", "FUN_A8690",
       "FUN_A889C", "Remove_Holy_Weapon_Enchantments", "Apply_Consecration", "Apply_Subversion", "Cast_Nature_Awareness"],
-    "SA90F0.C": ["FUN_A90F0", "FUN_A9746", "Apply_Cracks_Call", "FUN_AA6DD", "Apply_Flame_Strike", "Apply_Holy_Word",
+    "SA90F0.C": ["Apply_Disenchant_Area", "Apply_Dispel_Magic", "Apply_Cracks_Call", "FUN_AA6DD", "Apply_Flame_Strike", "Apply_Holy_Word",
       "Apply_Death_Spell", "FUN_AAE11", "FUN_AB04D", "FUN_AB474"],
     "SAB9F0.C": ["FUN_AB9F0", "FUN_ABC11", "FUN_ABD91", "FUN_ABFDD", "Stream_Of_Life_Heal_Garrison", "FUN_AC2B6",
       "FUN_AC5A0", "Check_Plane_Shift", "FUN_AC91B", "FUN_ACA3D", "Great_Wasting_Corrupt_Land", "Gaias_Blessing_Restore_Land", "Armageddon_Raise_Volcanoes",

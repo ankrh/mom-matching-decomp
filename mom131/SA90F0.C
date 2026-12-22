@@ -6,71 +6,81 @@ char specfx_lbx[7] = "specfx";
 char select_unit_to_raise_text[23] = "Select a unit to Raise";
 
 /*
- * Combat-wide dispel: rolls to remove the other side's combat enchantments
- * (combat_wide_enchantments), the side's matching magic_nodes entries, vortexes entries and global
- * enchantments, then dispels at every unit's square through FUN_A9746.
+ * Disenchant Area in combat: rolls against strength to dispel the enemy's combat-wide enchantments, other
+ * wizards' Magic Vortexes and city spells here, and Warp Node on the caster's node here, then dispels at
+ * every unit's square.
+ * caster is a battle_units index, or 20 + the wizard's index.
  */
-void far FUN_A90F0(int c, int d)
+void far Apply_Disenchant_Area(int caster, int strength)
 {
-    int k;
-    int j;
+    int k;          /* 1 when the enemy defends (its combat_wide_enchantments are the odd ones);
+                       then the city spell */
+    int unit;
     int spell;
-    unsigned char far *p;
-    int count;
-    int pic;
+    unsigned char far *city_spells;
+    int notices;    /* spells announced so far */
+    int picture;
     int side;
-    int other;
-    int spells[15];
+    int enemy;
+    int wide_spells[15];    /* by pair of combat_wide_enchantments: the spell it comes from */
     int i;
     int chance;
 
-    spells[0] = 0x80;
-    spells[1] = 0xA9;
-    spells[2] = 0x6C;
-    spells[3] = 0xAE;
-    spells[4] = 0xB6;
-    spells[5] = 0x66;
-    spells[6] = 0x8C;
-    spells[7] = 0x97;
-    spells[8] = 0xA8;
-    spells[9] = 0x23;
-    spells[10] = 0x30;
-    spells[11] = 0x4A;
-    spells[12] = 0x21;
-    spells[13] = 0xAA;
-    spells[14] = 0x33;
-    side = c > 19 ? c - 20 : battle_units[i].owner;
-    count = 0;
+    wide_spells[0] = 0x80;
+    wide_spells[1] = 0xA9;
+    wide_spells[2] = 0x6C;
+    wide_spells[3] = 0xAE;
+    wide_spells[4] = 0xB6;
+    wide_spells[5] = 0x66;
+    wide_spells[6] = 0x8C;
+    wide_spells[7] = 0x97;
+    wide_spells[8] = 0xA8;
+    wide_spells[9] = 0x23;
+    wide_spells[10] = 0x30;
+    wide_spells[11] = 0x4A;     /* Mass Invisibility */
+    wide_spells[12] = 0x21;
+    wide_spells[13] = 0xAA;
+    wide_spells[14] = 0x33;
+    /* BUG: for a unit caster (a hero) the side is read through i, not yet set, instead of caster: the
+       side of whichever unit i happens to name, so a hero may dispel its own side's spells instead */
+    side = caster > 19 ? caster - 20 : battle_units[i].owner;
+    notices = 0;
     Copy_Shown_Page_To_Back_Page();
-    other = side == combat_attacker ? (k = 1, combat_defender) : (k = 0, combat_attacker);
+    if (side == combat_attacker) {
+        k = 1;
+        enemy = combat_defender;
+    } else {
+        k = 0;
+        enemy = combat_attacker;
+    }
 
-    if (other != 5) {
+    if (enemy != 5) {   /* the neutral player casts none */
         for (i = 0; i < 30; i += 2) {
             if (combat_wide_enchantments[i + k] > 0) {
-                spell = spells[i / 2];
-                chance = Cost_Against_Dispel(spell_data[spell].cost, other, spell_data[spell].realm) + d;
-                chance = 250L * d / chance;
+                spell = wide_spells[i / 2];
+                chance = Cost_Against_Dispel(spell_data[spell].cost, enemy, spell_data[spell].realm) + strength;
+                chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
-                    if (i == 22) {
-                        for (j = 0; j < num_battle_units; j++) {
-                            if (battle_units[j].owner == other) {
-                                battle_units[j].combat_enchantments = battle_units[j].combat_enchantments ^ 0x8000L;
+                    if (i == 22) {  /* Mass Invisibility: the enemy's units lose Invisibility */
+                        for (unit = 0; unit < num_battle_units; unit++) {
+                            if (battle_units[unit].owner == enemy) {
+                                battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments ^ 0x8000L;
                             }
                         }
                     }
                     combat_wide_enchantments[i + k] = 0;
                     Mark_Space(screen_space);
-                    pic = Append_LBX_Entry_To_Space(specfx_caps_lbx, 0x34, screen_space);
-                    if (count < 5) {
-                        if (count < 4) {
+                    picture = Append_LBX_Entry_To_Space(specfx_caps_lbx, 0x34, screen_space);
+                    if (notices < 5) {
+                        if (notices < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[spell]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
                             Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x2D, 1, 150);
                         }
-                        Show_Realm_Notice(160, count * 25 + 40, 3, message_buffer, 0, pic, 0, 8, 0, 0, 0, 1,
+                        Show_Realm_Notice(160, notices * 25 + 40, 3, message_buffer, 0, picture, 0, 8, 0, 0, 0, 1,
                                   0);
-                        count++;
+                        notices++;
                     }
                     Undo_Space_To_Mark(screen_space);
                 }
@@ -78,22 +88,24 @@ void far FUN_A90F0(int c, int d)
         }
     }
 
+    /* Warp Node (spell 186) on the caster's own node where the battle is */
     for (i = 0; i < 30; i++) {
         if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].owner == side &&
             magic_nodes[i].x == combat_x && magic_nodes[i].y == combat_y &&
             magic_nodes[i].plane == combat_plane) {
-            chance = Cost_Against_Dispel(spell_data[186].cost, -1, spell_data[186].realm) + d;
-            chance = 250L * d / chance;
+            chance = Cost_Against_Dispel(spell_data[186].cost, -1, spell_data[186].realm) + strength;
+            chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
                 magic_nodes[i].f_2E = magic_nodes[i].f_2E ^ 1;
             }
         }
     }
 
+    /* the Magic Vortexes (spell 105) of other wizards */
     for (i = 0; i < num_vortexes; i++) {
         if (vortexes[i].owner != side) {
-            chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
-            chance = 250L * d / chance;
+            chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + strength;
+            chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
                 Far_Delete_Record(i, vortexes, 12, num_vortexes);
                 i--;
@@ -102,49 +114,51 @@ void far FUN_A90F0(int c, int d)
         }
     }
 
-    p = (unsigned char far *)combat_map->city_enchantments;
+    /* the city's spells cast by another wizard */
+    city_spells = (unsigned char far *)combat_map->city_enchantments;
     for (k = 0; k < 26; k++) {
-        if (p[k] > 0 && p[k] != side + 1) {
+        if (city_spells[k] > 0 && city_spells[k] != side + 1) {
             spell = City_Spell_To_Spell(k);
-            chance = Cost_Against_Dispel(spell_data[spell].cost, p[k] - 1, spell_data[spell].realm) + d;
-            chance = 250L * d / chance;
+            chance = Cost_Against_Dispel(spell_data[spell].cost, city_spells[k] - 1, spell_data[spell].realm) + strength;
+            chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
-                p[k] = 0;
+                city_spells[k] = 0;
                 Mark_Space(screen_space);
-                pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x34, screen_space);
-                if (spell == 0x57) {
+                picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x34, screen_space);
+                if (spell == 0x57) {    /* Wall of Fire */
                     combat_map->wall_of_fire = 0;
                 }
-                if (spell == 0xB2) {
+                if (spell == 0xB2) {    /* Wall of Darkness */
                     combat_map->wall_of_darkness = 0;
                 }
-                if (count < 5) {
-                    if (count < 4) {
+                if (notices < 5) {
+                    if (notices < 4) {
                         Far_String_Copy(message_buffer, 0, &spell_data[spell]);
                         strcat(message_buffer, has_been_dispelled_text);
                     } else {
                         Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x2E, 1, 150);
                     }
-                    Show_Realm_Notice(160, count * 25 + 40, 3, message_buffer, 0, pic, 0, 8, 0, 0, 0, 1, 0);
-                    count++;
+                    Show_Realm_Notice(160, notices * 25 + 40, 3, message_buffer, 0, picture, 0, 8, 0, 0, 0, 1, 0);
+                    notices++;
                 }
                 Undo_Space_To_Mark(screen_space);
             }
         }
     }
 
-    count = 0;
+    notices = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
-            FUN_A9746(battle_units[i].x, battle_units[i].y, c, d, &count);
+            Apply_Dispel_Magic(battle_units[i].x, battle_units[i].y, caster, strength, &notices);
         }
     }
 }
 /*
- * Dispels at map square (x, y): rolls to remove the square's vortexes entries, the enchantments on
- * enemy units (and on own units of the side given), announcing up to five.
+ * Dispel Magic at combat square (x, y): rolls against strength to dispel the Magic Vortexes there, the
+ * enchantments, Haste and Confusion's change of sides on enemy units, and every curse on the caster's
+ * own. caster is a battle_units index, or 20 + the wizard's index; *notices counts the spells announced.
  */
-void far FUN_A9746(int x, int y, int c, int d, int *count)
+void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices)
 {
     int side;
     int i;
@@ -152,9 +166,9 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     long mask;
     int bit;
     int chance;
-    int other;
-    int pic;
-    int u;
+    int enemy;
+    int picture;
+    int unit;
 
     Near_Allocate_Mark();
     enchantment_spells = Near_Allocate_Next(0x40);
@@ -207,14 +221,17 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     enchantment_spells[31] = 0x8F;
     Copy_Shown_Page_To_Back_Page();
 
-    side = c > 19 ? c - 20 : battle_units[u].owner;
-    other = side == combat_attacker ? combat_defender : combat_attacker;
+    /* BUG: for a unit caster (a hero) the side is read through unit, not yet set, instead of caster:
+       the side of whichever unit it happens to name, so a hero may dispel its own side's spells */
+    side = caster > 19 ? caster - 20 : battle_units[unit].owner;
+    enemy = side == combat_attacker ? combat_defender : combat_attacker;
 
+    /* Magic Vortexes (spell 105) here, the caster's own too */
     for (i = 0; i < num_vortexes; i++) {
         if (vortexes[i].x != x) continue;
         if (vortexes[i].y != y) continue;
-        chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
-        chance = 250L * d / chance;
+        chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + strength;
+        chance = 250L * strength / chance;
         if (Roll_Die(250) <= chance) {
             Far_Delete_Record(i, vortexes, 12, num_vortexes);
             i--;
@@ -222,159 +239,173 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
         }
     }
 
-    for (u = 0; u < num_battle_units; u++) {
-        if (battle_units[u].x != x) continue;
-        if (battle_units[u].y != y) continue;
-        if (battle_units[u].owner != side) {
-            if (unit_list[battle_units[u].unit_idx].enchantments & 0x4000L) {
-                chance = Cost_Against_Dispel(150, battle_units[u].owner, spell_data[54].realm) + d;
-                chance = 250L * d / chance;
+    for (unit = 0; unit < num_battle_units; unit++) {
+        if (battle_units[unit].x != x) continue;
+        if (battle_units[unit].y != y) continue;
+        if (battle_units[unit].owner != side) {
+            /* an enemy unit: under Spell Lock (bit 14, spell 54) only the Spell Lock can go, unannounced */
+            if (unit_list[battle_units[unit].unit_idx].enchantments & 0x4000L) {
+                chance = Cost_Against_Dispel(150, battle_units[unit].owner, spell_data[54].realm) + strength;
+                chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
-                    unit_list[battle_units[u].unit_idx].enchantments = unit_list[battle_units[u].unit_idx].enchantments ^ 0x4000L;
+                    unit_list[battle_units[unit].unit_idx].enchantments = unit_list[battle_units[unit].unit_idx].enchantments ^ 0x4000L;
                 }
             } else {
+                /* the unit's lasting enchantments, at five times their cost */
+                /* BUG: j stops at 30, though enchantment_spells[31] holds Invulnerability's spell (and the
+                   signed "> 0" would fail its top bit anyway): Invulnerability is never dispelled, here or
+                   in the loop below */
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
-                    if ((unit_list[battle_units[u].unit_idx].enchantments & mask) > 0) {
-                        chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost * 5, battle_units[u].owner,
-                                           spell_data[enchantment_spells[j]].realm) + d;
-                        chance = 250L * d / chance;
+                    if ((unit_list[battle_units[unit].unit_idx].enchantments & mask) > 0) {
+                        chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost * 5, battle_units[unit].owner,
+                                           spell_data[enchantment_spells[j]].realm) + strength;
+                        chance = 250L * strength / chance;
                         if (Roll_Die(250) <= chance) {
-                            unit_list[battle_units[u].unit_idx].enchantments = unit_list[battle_units[u].unit_idx].enchantments ^ mask;
-                            if (j == 24) {
-                                unit_list[battle_units[u].unit_idx].level = Calc_Unit_Level(battle_units[u].unit_idx);
+                            unit_list[battle_units[unit].unit_idx].enchantments = unit_list[battle_units[unit].unit_idx].enchantments ^ mask;
+                            if (j == 24) {  /* Heroism */
+                                unit_list[battle_units[unit].unit_idx].level = Calc_Unit_Level(battle_units[unit].unit_idx);
                             }
-                            if (j == 17) {
-                                battle_units[u].movement_flags = battle_units[u].movement_flags ^ 8;
+                            if (j == 17) {  /* Flight: no longer flying */
+                                battle_units[unit].movement_flags = battle_units[unit].movement_flags ^ 8;
                             }
-                            if (*count < 5) {
+                            if (*notices < 5) {
                                 Mark_Space(screen_space);
-                                pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
-                                if (*count < 4) {
+                                picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
+                                if (*notices < 4) {
                                     Far_String_Copy(message_buffer, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(message_buffer, has_been_dispelled_text);
                                 } else {
                                     Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                                 }
-                                Show_Realm_Notice(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0,
-                                          pic, 0, 8, 0, 0, 0, 1, 0);
-                                *count = *count + 1;
+                                Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0,
+                                          picture, 0, 8, 0, 0, 0, 1, 0);
+                                *notices = *notices + 1;
                                 Undo_Space_To_Mark(screen_space);
                             }
                         }
                     }
                 }
+                /* the enchantments cast on it in this battle, but not the Invisibility the enemy's Mass
+                   Invisibility gives nor the Holy Weapon (bit 23) that Holy Arms gives */
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
-                    if (other == combat_attacker) {
+                    if (enemy == combat_attacker) {
                         if (combat_wide_enchantments[0x16] > 0 && mask == 0x8000L) continue;
                     } else {
                         if (combat_wide_enchantments[0x17] > 0 && mask == 0x8000L) continue;
                     }
+                    /* BUG: tests the caster's Holy Arms, not the unit owner's: while the caster has Holy Arms
+                       an enemy unit's Holy Weapon is never dispelled, and the one the enemy's Holy Arms
+                       gives may be */
                     if (mask == 0x800000L && wizard_records[side].enchantments[19] > 0) continue;
-                    if ((long)(battle_units[u].combat_enchantments & mask) > 0) {
-                        chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost, battle_units[u].owner,
-                                           spell_data[enchantment_spells[j]].realm) + d;
-                        chance = 250L * d / chance;
+                    if ((long)(battle_units[unit].combat_enchantments & mask) > 0) {
+                        chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost, battle_units[unit].owner,
+                                           spell_data[enchantment_spells[j]].realm) + strength;
+                        chance = 250L * strength / chance;
                         if (Roll_Die(250) <= chance) {
                             Mark_Space(screen_space);
-                            pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
-                            battle_units[u].combat_enchantments = battle_units[u].combat_enchantments ^ mask;
-                            if (j == 24) {
-                                unit_list[battle_units[u].unit_idx].level = Calc_Unit_Level(battle_units[u].unit_idx);
+                            picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
+                            battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments ^ mask;
+                            if (j == 24) {  /* Heroism */
+                                unit_list[battle_units[unit].unit_idx].level = Calc_Unit_Level(battle_units[unit].unit_idx);
                             }
-                            if (j == 17) {
-                                battle_units[u].movement_flags = battle_units[u].movement_flags ^ 8;
+                            if (j == 17) {  /* Flight */
+                                battle_units[unit].movement_flags = battle_units[unit].movement_flags ^ 8;
                             }
-                            if (*count < 5) {
-                                if (*count < 4) {
+                            if (*notices < 5) {
+                                if (*notices < 4) {
                                     Far_String_Copy(message_buffer, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(message_buffer, has_been_dispelled_text);
                                 } else {
                                     Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                                 }
-                                Show_Realm_Notice(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0,
-                                          pic, 0, 8, 0, 0, 0, 1, 0);
-                                *count = *count + 1;
+                                Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0,
+                                          picture, 0, 8, 0, 0, 0, 1, 0);
+                                *notices = *notices + 1;
                             }
                             Undo_Space_To_Mark(screen_space);
                         }
                     }
                 }
             }
-            if (battle_units[u].combat_spells & 0x800) {
-                chance = Cost_Against_Dispel(spell_data[70].cost, battle_units[u].owner, spell_data[70].realm) + d;
-                chance = 250L * d / chance;
+            /* Haste (spell 70) */
+            if (battle_units[unit].combat_spells & 0x800) {
+                chance = Cost_Against_Dispel(spell_data[70].cost, battle_units[unit].owner, spell_data[70].realm) + strength;
+                chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
-                    pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
-                    battle_units[u].combat_spells = battle_units[u].combat_spells ^ 0x800;
-                    if (*count < 5) {
-                        if (*count < 4) {
+                    picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
+                    battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ 0x800;
+                    if (*notices < 5) {
+                        if (*notices < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[70]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
                             Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                         }
-                        Show_Realm_Notice(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0, pic, 0,
+                        Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0, picture, 0,
                                   8, 0, 0, 0, 1, 0);
-                        *count = *count + 1;
+                        *notices = *notices + 1;
                     }
                     Undo_Space_To_Mark(screen_space);
                 }
             }
-            if ((battle_units[u].combat_spells & 2) && battle_units[u].confusion == 2) {
-                chance = Cost_Against_Dispel(spell_data[46].cost, battle_units[u].owner, spell_data[46].realm) + d;
-                chance = 250L * d / chance;
+            /* Confusion (spell 46) that has made the unit change sides: it changes back */
+            if ((battle_units[unit].combat_spells & 2) && battle_units[unit].confusion == 2) {
+                chance = Cost_Against_Dispel(spell_data[46].cost, battle_units[unit].owner, spell_data[46].realm) + strength;
+                chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
-                    if (battle_units[u].owner == combat_attacker) {
-                        battle_units[u].owner = combat_defender;
+                    if (battle_units[unit].owner == combat_attacker) {
+                        battle_units[unit].owner = combat_defender;
                     } else {
-                        battle_units[u].owner = combat_attacker;
+                        battle_units[unit].owner = combat_attacker;
                     }
-                    pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
-                    battle_units[u].combat_spells = battle_units[u].combat_spells ^ 2;
-                    if (*count < 5) {
-                        if (*count < 4) {
+                    picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
+                    battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ 2;
+                    if (*notices < 5) {
+                        if (*notices < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[46]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
                             Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                         }
-                        Show_Realm_Notice(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0, pic, 0,
+                        Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0, picture, 0,
                                   8, 0, 0, 0, 1, 0);
-                        *count = *count + 1;
+                        *notices = *notices + 1;
                     }
                     Undo_Space_To_Mark(screen_space);
                 }
             }
         } else {
+            /* the caster's own unit: every curse on it (Haste is kept), but not a Confusion that brought it
+               over from the enemy */
             for (j = 0; j < 14; j++) {
                 bit = 1 << j;
-                if ((battle_units[u].combat_spells & bit) > 0 && bit != 0x800 &&
-                    (bit != 2 || battle_units[u].confusion != 2)) {
-                    chance = Cost_Against_Dispel(spell_data[combat_spell_spells[j]].cost, other,
-                                       spell_data[combat_spell_spells[j]].realm) + d;
-                    chance = 250L * d / chance;
-                    if (Roll_Die(250) <= chance + 500) {
-                        if (bit == 0x1000) {
-                            battle_units[u].web_hit_points = 0;
+                if ((battle_units[unit].combat_spells & bit) > 0 && bit != 0x800 &&
+                    (bit != 2 || battle_units[unit].confusion != 2)) {
+                    chance = Cost_Against_Dispel(spell_data[combat_spell_spells[j]].cost, enemy,
+                                       spell_data[combat_spell_spells[j]].realm) + strength;
+                    chance = 250L * strength / chance;
+                    if (Roll_Die(250) <= chance + 500) {    /* + 500: the roll always succeeds */
+                        if (bit == 0x1000) {    /* Web */
+                            battle_units[unit].web_hit_points = 0;
                         }
                         Mark_Space(screen_space);
-                        pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
-                        battle_units[u].combat_spells = battle_units[u].combat_spells ^ bit;
-                        if (*count < 5) {
-                            if (*count < 4) {
+                        picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
+                        battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ bit;
+                        if (*notices < 5) {
+                            if (*notices < 4) {
                                 Far_String_Copy(message_buffer, 0, &spell_data[combat_spell_spells[j]]);
                                 strcat(message_buffer, has_been_dispelled_text);
                             } else {
                                 Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                             }
-                            chance = *count * 10 + 160;
-                            Show_Realm_Notice(chance, *count * 25 + 20, 3, message_buffer, 0, pic, 0, 8, 0, 0,
+                            chance = *notices * 10 + 160;   /* chance holds the x, as the original does */
+                            Show_Realm_Notice(chance, *notices * 25 + 20, 3, message_buffer, 0, picture, 0, 8, 0, 0,
                                       0, 1, 0);
-                            *count = *count + 1;
+                            *notices = *notices + 1;
                         }
                         Undo_Space_To_Mark(screen_space);
                     }

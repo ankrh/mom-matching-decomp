@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1926 of 2221 routines are named, 2172 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1928 of 2221 routines are named, 2172 described.
 
 ## Files
 
@@ -123,7 +123,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
 - [`SA4010.C`](#sa4010c): 16 routines, 4 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
-- [`SA90F0.C`](#sa90f0c): 10 routines, 4 named
+- [`SA90F0.C`](#sa90f0c): 10 routines, 6 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 6 named
 - [`SAE020.C`](#sae020c): 21 routines, 12 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 4 named
@@ -426,11 +426,11 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="near_allocate_mark"></a>**`Near_Allocate_Mark`**: Marks how far the near buffer is used, for Near_Allocate_Undo to return to.  
   `void far Near_Allocate_Mark(void)`  
   WIZARDS.EXE 0x7AAB, MAGIC.EXE 0x6F87, ITEMMAKE.EXE 0xCF73; also in `I0CF70.C`  
-  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`FUN_A9746`](#fun_a9746), [`FUN_B57C8`](#fun_b57c8), [`Load_City_Spell_View`](#load_city_spell_view), [`Show_Help`](#show_help).
+  Called by [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`FUN_B57C8`](#fun_b57c8), [`Load_City_Spell_View`](#load_city_spell_view), [`Show_Help`](#show_help).
 - <a id="near_allocate_undo"></a>**`Near_Allocate_Undo`**: Frees every near allocation made since the mark (set by Near_Allocate_Mark or Near_Allocate_First).  
   `void far Near_Allocate_Undo(void)`  
   WIZARDS.EXE 0x7AB6, MAGIC.EXE 0x6F92, ITEMMAKE.EXE 0xCF7E; also in `I0CF70.C`  
-  Called by [`FUN_83F12`](#fun_83f12), [`FUN_A27A1`](#fun_a27a1), [`FUN_A9746`](#fun_a9746), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`Show_Help`](#show_help).
+  Called by [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_83F12`](#fun_83f12), [`FUN_A27A1`](#fun_a27a1), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`Show_Help`](#show_help).
 - <a id="near_allocate_reset"></a>**`Near_Allocate_Reset`**: Frees every near allocation and the mark; the near buffer's first 0x100 bytes stay reserved.  
   `void far Near_Allocate_Reset(void)`  
   WIZARDS.EXE 0x7AC1, MAGIC.EXE 0x6F9D, ITEMMAKE.EXE 0xCF89; also in `I0CF70.C`  
@@ -444,7 +444,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_3C6F1`](#fun_3c6f1) and 26 more.
+  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Build_Overland_Spell_Book`](#build_overland_spell_book) and 26 more.
 - <a id="near_allocation_error"></a>**`Near_Allocation_Error`**: Quits with "Near Allocation too large by" the given number of bytes.  
   `void far Near_Allocation_Error(int excess_bytes)`  
   WIZARDS.EXE 0x7B45, MAGIC.EXE 0x7021, ITEMMAKE.EXE 0xD00D; also in `I0CF70.C`  
@@ -469,12 +469,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Mark_Space(register unsigned space)`  
   WIZARDS.EXE 0x7CC2, MAGIC.EXE 0x719E, ITEMMAKE.EXE 0xD18A; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen) and 53 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen) and 53 more.
 - <a id="undo_space_to_mark"></a>**`Undo_Space_To_Mark`**: Frees the blocks allocated from the space since Mark_Space marked it.  
   `void far Undo_Space_To_Mark(register unsigned space)`  
   WIZARDS.EXE 0x7CF0, MAGIC.EXE 0x71CC, ITEMMAKE.EXE 0xD1B8; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book) and 63 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view) and 63 more.
 - <a id="allocate_first_space_block"></a>**`Allocate_First_Space_Block`**: Frees every block of the space and allocates its first, of num_blocks blocks after a header of its own, quitting if the space is corrupted or too small; returns the block's segment.  
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
@@ -543,7 +543,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="far_string_copy"></a>**`Far_String_Copy`**: Copies a NUL-terminated string, the NUL included, between two far pointers: mostly a city, building, spell, item or hero name between a far table and a buffer in DS.  
   `void far Far_String_Copy(char far *dst, char far *src)`  
   WIZARDS.EXE 0x8211, MAGIC.EXE 0x76ED, ITEMMAKE.EXE 0xD683  
-  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Debug_Far_String`](#draw_debug_far_string) and 67 more.
+  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Draw_Combat_Report_Text`](#draw_combat_report_text) and 67 more.
 
 ## S08240.C
 
@@ -561,7 +561,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_623EE`](#fun_623ee) and 83 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_5219F`](#fun_5219f) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -601,7 +601,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)`  
   WIZARDS.EXE 0x8C3F, MAGIC.EXE 0x811B, ITEMMAKE.EXE 0xE00A; also in `I0D6B0.C`  
   Calls [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`Add_Premade_Item`](#add_premade_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Add_Unit`](#add_unit), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Build_Random_Item`](#build_random_item), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Create_Random_Item`](#create_random_item), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills) and 79 more.
+  Called by [`Add_Premade_Item`](#add_premade_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Add_Unit`](#add_unit), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Build_Random_Item`](#build_random_item), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Create_Random_Item`](#create_random_item), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen) and 79 more.
 - <a id="open_lbx_entry"></a>**`Open_LBX_Entry`**: Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when second_header is set and g_7392 is not 2), gives an entry's file offset and size, and returns the file handle.  
   `int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)`  
   WIZARDS.EXE 0x8F6E, MAGIC.EXE 0x844A, ITEMMAKE.EXE 0xE2F1; also in `I0D6B0.C`  
@@ -1606,7 +1606,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_delete_record"></a>**`Far_Delete_Record`**: Deletes record idx of the count records of record_size bytes in the far table (segment 0 means DS), moving the records after it up one; the last stays as it was.  
   `int far Far_Delete_Record(int idx, void far *table, int record_size, int count)`  
   WIZARDS.EXE 0x101C2, MAGIC.EXE 0xF69E, ITEMMAKE.EXE 0x154EC  
-  Called by [`Delete_Dead_Units`](#delete_dead_units), [`FUN_A90F0`](#fun_a90f0), [`FUN_A9746`](#fun_a9746), [`Remove_City`](#remove_city).
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Delete_Dead_Units`](#delete_dead_units), [`Remove_City`](#remove_city).
 - <a id="far_min_bytes"></a>**`Far_Min_Bytes`**: Near_Min_Bytes for far pointers: dst[i] = min(dst[i], src[i]), unsigned, for n bytes; a segment of 0 in either pointer means DS.  
   `int far Far_Min_Bytes(void far *dst, void far *src, int n)`  
   WIZARDS.EXE 0x10223, MAGIC.EXE 0xF6FF, ITEMMAKE.EXE 0x1554D  
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_585CC`](#fun_585cc) and 57 more.
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Build_The_Worlds`](#build_the_worlds), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -6540,7 +6540,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="fun_81dbe"></a>**`FUN_81DBE`**: Applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.  
   `void far FUN_81DBE(register int spell, register int unit, int caster, int x, int y,`  
   WIZARDS.EXE 0x81DBE  
-  Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`Add_Vortex`](#add_vortex), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Apply_Life_Drain`](#apply_life_drain), [`Apply_Warp_Creature`](#apply_warp_creature), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats) and 14 more.  
+  Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`Add_Vortex`](#add_vortex), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Apply_Life_Drain`](#apply_life_drain), [`Apply_Warp_Creature`](#apply_warp_creature), [`Battle_Unit_Resistance`](#battle_unit_resistance) and 14 more.  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_889E4`](#fun_889e4).
 - <a id="pick_holy_word_target"></a>**`Pick_Holy_Word_Target`**: The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without the 0x4000 enchantment.  
   `int far Pick_Holy_Word_Target(int owner)`  
@@ -7111,7 +7111,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="calc_unit_level"></a>**`Calc_Unit_Level`**: Unit's experience level from its experience (capping that at Elite's, or Demi-God's for a hero), raised to level 3 (Elite) by Heroism (which ends there) and by one each for Warlord and Crusade; at most 8.  
   `int far Calc_Unit_Level(int unit)`  
   WIZARDS.EXE 0x9761F  
-  Called by [`Add_Unit`](#add_unit), [`FUN_A9746`](#fun_a9746), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B29D4`](#fun_b29d4), [`FUN_BF11F`](#fun_bf11f).
+  Called by [`Add_Unit`](#add_unit), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B29D4`](#fun_b29d4), [`FUN_BF11F`](#fun_bf11f).
 - <a id="calc_unit_base_level"></a>**`Calc_Unit_Base_Level`**: Unit's experience level from its experience alone, as Calc_Unit_Level without Heroism, Warlord and Crusade (capping the experience the same way); at most 8.  
   `int far Calc_Unit_Base_Level(int unit)`  
   WIZARDS.EXE 0x97822  
@@ -7732,16 +7732,16 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 
 ## SA90F0.C
 
-- <a id="fun_a90f0"></a>**`FUN_A90F0`**: Combat-wide dispel: rolls to remove the other side's combat enchantments (combat_wide_enchantments), the side's matching magic_nodes entries, vortexes entries and global enchantments, then dispels at every unit's square through FUN_A9746.  
-  `void far FUN_A90F0(int c, int d)`  
+- <a id="apply_disenchant_area"></a>**`Apply_Disenchant_Area`**: Disenchant Area in combat: rolls against strength to dispel the enemy's combat-wide enchantments, other wizards' Magic Vortexes and city spells here, and Warp Node on the caster's node here, then dispels at every unit's square. caster is a battle_units index, or 20 + the wizard's index.  
+  `void far Apply_Disenchant_Area(int caster, int strength)`  
   WIZARDS.EXE 0xA90F0  
-  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`City_Spell_To_Spell`](#city_spell_to_spell), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cost_Against_Dispel`](#cost_against_dispel), [`Far_Delete_Record`](#far_delete_record), [`Far_String_Copy`](#far_string_copy), [`FUN_A9746`](#fun_a9746), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Roll_Die`](#roll_die), [`Show_Realm_Notice`](#show_realm_notice), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`City_Spell_To_Spell`](#city_spell_to_spell), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cost_Against_Dispel`](#cost_against_dispel), [`Far_Delete_Record`](#far_delete_record), [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Roll_Die`](#roll_die), [`Show_Realm_Notice`](#show_realm_notice), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_81DBE`](#fun_81dbe).
-- <a id="fun_a9746"></a>**`FUN_A9746`**: Dispels at map square (x, y): rolls to remove the square's vortexes entries, the enchantments on enemy units (and on own units of the side given), announcing up to five.  
-  `void far FUN_A9746(int x, int y, int c, int d, int *count)`  
+- <a id="apply_dispel_magic"></a>**`Apply_Dispel_Magic`**: Dispel Magic at combat square (x, y): rolls against strength to dispel the Magic Vortexes there, the enchantments, Haste and Confusion's change of sides on enemy units, and every curse on the caster's own. caster is a battle_units index, or 20 + the wizard's index; *notices counts the spells announced.  
+  `void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices)`  
   WIZARDS.EXE 0xA9746  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Calc_Unit_Level`](#calc_unit_level), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cost_Against_Dispel`](#cost_against_dispel), [`Draw_Combat_Background`](#draw_combat_background), [`Far_Delete_Record`](#far_delete_record), [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Near_Allocate_Mark`](#near_allocate_mark), [`Near_Allocate_Next`](#near_allocate_next), [`Near_Allocate_Undo`](#near_allocate_undo) and 3 more.  
-  Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_A90F0`](#fun_a90f0).
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`FUN_81DBE`](#fun_81dbe).
 - <a id="apply_cracks_call"></a>**`Apply_Cracks_Call`**: Cracks Call at combat square (x, y): each unit there that is neither Flying nor Non Corporeal has a 1-in-4 chance of being destroyed by 200 irreversible damage, and a standing city wall there breaks.  
   `void far Apply_Cracks_Call(int x, int y)`  
   WIZARDS.EXE 0xAA5F3  
@@ -8053,11 +8053,11 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="city_spell_to_spell"></a>**`City_Spell_To_Spell`**: Returns the spell (spell_data index) of a city spell slot of city_spells, 0 if none: the city enchantment or curse whose f_20 is that slot; slots 9..13, one per realm, are all Spell Ward.  
   `int far City_Spell_To_Spell(int slot)`  
   WIZARDS.EXE 0xB2010  
-  Called by [`FUN_A90F0`](#fun_a90f0), [`FUN_B20F4`](#fun_b20f4), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells).
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`FUN_B20F4`](#fun_b20f4), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells).
 - <a id="cost_against_dispel"></a>**`Cost_Against_Dispel`**: (no description yet)  
   `int far Cost_Against_Dispel(int cost, int wizard, int realm)`  
   WIZARDS.EXE 0xB207C  
-  Called by [`FUN_A4AEA`](#fun_a4aea), [`FUN_A6F8F`](#fun_a6f8f), [`FUN_A90F0`](#fun_a90f0), [`FUN_A9746`](#fun_a9746), [`FUN_B20F4`](#fun_b20f4), [`FUN_B29D4`](#fun_b29d4), [`FUN_B6276`](#fun_b6276), [`FUN_B6576`](#fun_b6576), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Roll_Spell_Fizzle`](#roll_spell_fizzle).
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_A4AEA`](#fun_a4aea), [`FUN_A6F8F`](#fun_a6f8f), [`FUN_B20F4`](#fun_b20f4), [`FUN_B29D4`](#fun_b29d4), [`FUN_B6276`](#fun_b6276), [`FUN_B6576`](#fun_b6576), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Roll_Spell_Fizzle`](#roll_spell_fizzle).
 - <a id="fun_b20f4"></a>**`FUN_B20F4`**: Returns a spell's cost as it counts against a dispel or counter: once, once more if its wizard (-1 none) has its realm's Mastery retort (Nature, Sorcery or Chaos), once more if Archmage.  
   `int far FUN_B20F4(int x, int y, int plane, int p, int power)`  
   WIZARDS.EXE 0xB20F4  
@@ -9004,7 +9004,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_side, int picture1, int picture1_x,`  
   WIZARDS.EXE 0xD0CC4, MAGIC.EXE 0x42154, ITEMMAKE.EXE 0xACFF; also in `M40790.C`  
   Calls [`Apply_Palette`](#apply_palette), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Flag_Palette_Range`](#flag_palette_range), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Load_Notice_Pictures`](#load_notice_pictures), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Reset_Window`](#reset_window) and 9 more.  
-  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_61010`](#fun_61010), [`FUN_93B00`](#fun_93b00), [`FUN_A3D26`](#fun_a3d26), [`FUN_A90F0`](#fun_a90f0), [`FUN_A9746`](#fun_a9746), [`FUN_B16E5`](#fun_b16e5), [`FUN_B20F4`](#fun_b20f4).
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_61010`](#fun_61010), [`FUN_93B00`](#fun_93b00), [`FUN_A3D26`](#fun_a3d26), [`FUN_B16E5`](#fun_b16e5), [`FUN_B20F4`](#fun_b20f4).
 - <a id="draw_realm_notice_box"></a>**`Draw_Realm_Notice_Box`**: Draws Show_Realm_Notice's notice box over the saved screen, as Draw_Notice_Box does, with the notice_realm picture and the text placed by notice_realm's entries of notice_realm_picture_x, _y and notice_realm_text_x.  
   `void far Draw_Realm_Notice_Box(void)`  
   WIZARDS.EXE 0xD0EFB, MAGIC.EXE 0x4238B, ITEMMAKE.EXE 0xAF36; also in `M40790.C`  
@@ -10257,7 +10257,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far Draw_Combat_Background(void)`  
   WIZARDS.EXE 0xF2840  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space), [`Reset_Window`](#reset_window), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_A9746`](#fun_a9746), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_AEB40`](#fun_aeb40), [`FUN_AFE51`](#fun_afe51), [`FUN_B54BD`](#fun_b54bd), [`FUN_D89F0`](#fun_d89f0), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen).
+  Called by [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_AEB40`](#fun_aeb40), [`FUN_AFE51`](#fun_afe51), [`FUN_B54BD`](#fun_b54bd), [`FUN_D89F0`](#fun_d89f0), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen).
 - <a id="load_wall_rise_pictures"></a>**`Load_Wall_Rise_Pictures`**: Loads into wall_rise_pictures the WALLRISE frames of the wall a combat spell raises, wall_kind (0 Wall of Stone, in the city walls' style, 1 Wall of Fire, 2 Wall of Darkness), past figure_pictures' 18 work bitmaps as Allocate_Combat_Tables_And_Icons places them, in space it then undoes to its mark.  
   `void far Load_Wall_Rise_Pictures(int wall_kind)`  
   WIZARDS.EXE 0xF2A2D  

@@ -760,7 +760,7 @@ apply:
         if (spell == 0x34) {
             strength *= 3;
         }
-        FUN_A90F0(caster, strength);
+        Apply_Disenchant_Area(caster, strength);
         for (i = 0; i < num_battle_units; i++) {
             same = 0;
             if (battle_units[i].status != 0) continue;
@@ -793,7 +793,7 @@ apply:
             strength *= 3;
         }
         modifier = 0;
-        FUN_A9746(x, y, caster, strength, &modifier);
+        Apply_Dispel_Magic(x, y, caster, strength, &modifier);
         value = Calculate_Battle_Unit_Movement(unit);
         same = 0;
         if (battle_units[unit].moves == value) {
