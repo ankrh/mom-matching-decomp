@@ -1,7 +1,6 @@
 /* FUN_0975B: sets up EMM: finds or reserves the "YO MOMA" handle, records the other named EMM
-   handles (1..49) in the emm_handles table, reports too little EMM via FUN_0B04A and FUN_07689, and
+   handles (1..49) in the emm_handles table, reports too little EMM via Required_EMM_Message and FUN_07689, and
    reserves the VGAFILEH (5 pages) and EMMDATAH (4 pages) handles.
-   FUN_0990A: loads LBX file a into EMM as kind 0 via FUN_0992F, discarding the handle.
    FUN_0991C: loads LBX file a into EMM as kind 1 via FUN_0992F, discarding the handle.
    FUN_0992F: loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate,
    reserves its 16K pages via FUN_0AA8A and reads the file in page by page; returns the handle.
@@ -22,15 +21,12 @@
    into memory allocated by mode d, in 32K chunks; returns the segment, or 0.
    FUN_0A72C: reads records d..d+e-1 (each f bytes long, as the header says) of entry b of file a
    into the buffer at c in one read; returns -1, or 0 on failure.
-   FUN_0A8D5: looks name a up among the num_emm_handles 12-byte emm_handles records; on a match sets found_emm_reserved
-   to the record's f_09 and returns its f_0A, else returns 0.
    FUN_0A92A: passes f_0A of each of the num_emm_handles 12-byte emm_handles records, then
    emm_overlay_handle if it is nonzero, to EMM_Release_Handle.
    FUN_0A960: calls EMM_Release_Handle with f_0A of each of the num_emm_handles emm_handles records whose f_09 is 1.
-   FUN_0A995: looks name a up with FUN_0A8D5; if found and FUN_074B0(a".LBX", a) is nonzero,
+   FUN_0A995: looks name a up with Find_EMM_Handle; if found and FUN_074B0(a".LBX", a) is nonzero,
    adds EMM_Get_Handle_Pages(h) to reserved_emm_left when found_emm_reserved is 1, passes h to EMM_Release_Handle, and shifts the emm_handles
    records down from index h (the handle, as the code has it), dropping one from num_emm_handles.
-   FUN_0AA80: returns the word at ds:0xE5FA.
    FUN_0AA8A: registers LBX name b of size a and kind c in the emm_handles table via EMM_Allocate_Named_Handle (or
    finds it there), reporting EMM overruns or a too-small reload through FUN_07689; returns the handle.
    FUN_0ACC7: calls EMM_Write(0, a, 0x10000L, 0x4000, vga_file_handle).
@@ -41,23 +37,27 @@
    advances emm_data_used by n+2; returns the segment after the header.
    FUN_0AE1E: like FUN_0AD74 but without resetting emm_data_used: appends a block of n+1 paragraphs
    with the same header at segment emm_page_frame + emm_data_used and returns the segment after the header.
-   FUN_0AEC6: saves the current allocation offset emm_data_used into saved_emm_data_used.
-   FUN_0AED1: restores the allocation offset emm_data_used from saved_emm_data_used, freeing what was added since.
+   Mark_EMM_Data: saves the current allocation offset emm_data_used into saved_emm_data_used.
+   Release_EMM_Data: restores the allocation offset emm_data_used from saved_emm_data_used, freeing what was added since.
    FUN_0AEDC: reloads LBX file a into existing EMM handle b page by page, after checking the
    handle's page count with EMS function 4Ch ("EMM 2long" if the file is bigger).
-   FUN_0B03F: stores a in emm_required_kb.
-   FUN_0B04A: writes "You must have at least <emm_required_kb>K of expanded memory." into buffer a.
    FUN_0AD0B: calls EMM_Write(a, DS, 0x10000L, b, vga_file_handle), passing ds:a as the far address.
-   FUN_0AD36: calls EMM_Read(buf, DS, 0x10000L, len, vga_file_handle), reading into the near buffer buf. */
+   FUN_0AD36: calls EMM_Read(buf, DS, 0x10000L, len, vga_file_handle), reading into the near buffer buf.
+   Load_LBX_To_EMM: loads LBX file name into EMM, not reserved (kind 0), via FUN_0992F, discarding the handle.
+   Find_EMM_Handle: looks name up among the num_emm_handles emm_handles records; on a match sets found_emm_reserved
+   to the record's reserved flag and returns its EMM handle, else returns 0.
+   Is_EMM_Ready: returns emm_ready, nonzero once FUN_0975B has set EMM up.
+   Set_Required_EMM: sets emm_required_kb, the expanded memory in K that the EMM error message asks for.
+   Required_EMM_Message: writes "You must have at least <emm_required_kb>K of expanded memory." into buf. */
 #include <dos.h>
 #include "MOM.H"
-int saved_emm_data_used;   /* emm_data_used as FUN_0AEC6 saved it */
+int saved_emm_data_used;   /* emm_data_used as Mark_EMM_Data saved it */
 int emm_overlay_handle;
 int emm_data_used;   /* paragraphs allocated from the page frame's start, under EMMDATAH */
 int emm_data_handle;
 char g_E5F2[2];
 int vga_file_handle;
-int found_emm_reserved;   /* the reserved flag of the handle FUN_0A8D5 last found */
+int found_emm_reserved;   /* the reserved flag of the handle Find_EMM_Handle last found */
 int yo_moma_handle;
 int emm_ready;   /* 1 once FUN_0975B has set EMM up */
 struct Emm_Handle emm_handles[40];
@@ -93,7 +93,7 @@ void far FUN_0975B(void)
             num_emm_handles = 1;
         }
         if (yo_moma_handle <= 0) {
-            FUN_0B04A(buf);
+            Required_EMM_Message(buf);
             FUN_07689(buf);
         }
         emm_ready = 1;
@@ -106,18 +106,19 @@ void far FUN_0975B(void)
             }
         }
         if ((int)EMM_Get_Free_Pages() < reserved_emm_left) {
-            FUN_0B04A(buf);
+            Required_EMM_Message(buf);
             FUN_07689(buf);
         }
         vga_file_handle = FUN_0AA8A(5, "VGAFILEH", 1);
         emm_data_handle = FUN_0AA8A(4, "EMMDATAH", 1);
         emm_data_used = 0;
     } else {
-        FUN_0B04A(buf);
+        Required_EMM_Message(buf);
         FUN_07689(buf);
     }
 }
-void far FUN_0990A(char *name)
+/* Loads LBX file name into EMM under a handle that is not reserved (kind 0), via FUN_0992F. */
+void far Load_LBX_To_EMM(char *name)
 {
     FUN_0992F(name, 0);
 }
@@ -348,7 +349,7 @@ int far FUN_09FCB(int a, int b, int c, int d, int e)
     register int s = c;
     register int result = 0;
 
-    h = FUN_0A8D5(a);
+    h = Find_EMM_Handle(a);
     if (h == 0)
         goto done;
     if (found_emm_reserved == 1) {
@@ -477,7 +478,7 @@ int far FUN_0A46A(int a, int b, int c, int d, int e, int f, int g)
     int h;
 
     result = 0;
-    h = FUN_0A8D5(a);
+    h = Find_EMM_Handle(a);
     if (h != 0) {
         EMM_Read(&n, 0, 0, 0, 2, h);
         if (b >= n) {
@@ -553,7 +554,7 @@ int far FUN_0A72C(int a, int b, int c, int d, int e, int f)
     long pos;
     register int h;
 
-    h = FUN_0A8D5(a);
+    h = Find_EMM_Handle(a);
     if (h != 0) {
         EMM_Read(&n, 0, 0, 0, 2, h);
         if (b >= n) {
@@ -585,19 +586,21 @@ int far FUN_0A72C(int a, int b, int c, int d, int e, int f)
     return -1;
 }
 
-int far FUN_0A8D5(int a)
+/* Returns the EMM handle that name is loaded under, or 0; sets found_emm_reserved to its reserved flag.
+   name is the string's near address as an int, as the callers pass it. */
+int far Find_EMM_Handle(int name)
 {
     int i;
-    int result;
+    int handle;
 
-    result = 0;
-    for (i = 0; i < num_emm_handles && result == 0; i++) {
-        if (stricmp(emm_handles[i].name, (char *)a) == 0) {
-            result = emm_handles[i].handle;
+    handle = 0;
+    for (i = 0; i < num_emm_handles && handle == 0; i++) {
+        if (stricmp(emm_handles[i].name, (char *)name) == 0) {
+            handle = emm_handles[i].handle;
             found_emm_reserved = emm_handles[i].reserved;
         }
     }
-    return result;
+    return handle;
 }
 void far FUN_0A92A(void)
 {
@@ -629,7 +632,7 @@ void far FUN_0A995(char *name)
 
     strcpy(base, name);
     Normalize_LBX_Name(base);
-    idx = FUN_0A8D5((int)base);
+    idx = Find_EMM_Handle((int)base);
     strcpy(lbx_name, base);
     strcat(lbx_name, ".LBX");
     if (idx == 0) {
@@ -650,7 +653,8 @@ void far FUN_0A995(char *name)
     num_emm_handles--;
 }
 
-int far FUN_0AA80(void)
+/* Returns nonzero once FUN_0975B has set EMM up. */
+int far Is_EMM_Ready(void)
 {
     return emm_ready;
 }
@@ -789,12 +793,14 @@ int far FUN_0AE1E(int n)
     return seg + 1;
 }
 
-void far FUN_0AEC6(void)
+/* Marks how far the EMMDATAH blocks reach, for Release_EMM_Data to free back to. */
+void far Mark_EMM_Data(void)
 {
     saved_emm_data_used = emm_data_used;
 }
 
-void far FUN_0AED1(void)
+/* Frees the EMMDATAH blocks allocated since Mark_EMM_Data marked them. */
+void far Release_EMM_Data(void)
 {
     emm_data_used = saved_emm_data_used;
 }
@@ -855,11 +861,13 @@ void far FUN_0AEDC(char *name, int handle)
     }
 }
 
-void far FUN_0B03F(int value)
+/* Sets the expanded memory, in K, that Required_EMM_Message's message asks for. */
+void far Set_Required_EMM(int kb)
 {
-    emm_required_kb = value;
+    emm_required_kb = kb;
 }
-void far FUN_0B04A(char *buf)
+/* Writes the "not enough expanded memory" message, with emm_required_kb, into buf. */
+void far Required_EMM_Message(char *buf)
 {
     char text[20];
 

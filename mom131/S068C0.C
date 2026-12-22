@@ -191,7 +191,7 @@ void far main(void)
             }
         }
     }
-    FUN_0B03F(0xa8c);
+    Set_Required_EMM(0xa8c);
     Set_Required_Free_Memory(0x247);
     input_mode = 1;
     sound_mode = 2;
