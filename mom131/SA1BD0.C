@@ -3,9 +3,7 @@
  * Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold.
  * FUN_A1D62 handles the purchase or rejection of the merchant's item.
  * FUN_A1EB4 loads hire screen resources and a hero's name.
- * FUN_A1F6E draws the hero-for-hire screen: the hero's portrait, the offer or summons text with its price, and once hired the Name Your Hero panel.
  * FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them.
- * FUN_A26A2 draws the mercenaries-for-hire offer and its price in gold.
  * FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired.
  * FUN_A2A35 checks funds and hires a unit, deducting its cost.
  */
@@ -119,12 +117,12 @@ void far FUN_A1EB4(int n)
         Load_LBX_Records_To_Buffer("NAMES", 0, hero_name, i, 1, 13);
 }
 
-void far FUN_A1F6E(void)
+/* Draws the hero offer: the hero's unit view on the HIRE panel and its title (for hire with the price
+ * in gold, summoned hero or champion, or prisoner), and once accepted the Name Your Hero panel. */
+void far Draw_Hero_Offer(void)
 {
-    char buf[10];
-    register int x, y;
-    x = 0x19;
-    y = 0x11;
+    char price[10];
+    register int x = 0x19, y = 0x11;
     Restore_Back_Page_From_Page_2();
     Draw_Unit_View(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     Draw_Picture(x - 0x19, 0, hire_background);
@@ -132,8 +130,8 @@ void far FUN_A1F6E(void)
     Set_Font(4, 4, 4, 4);
     if (hero_offer_type == 0) {
         strcpy(message_buffer, "Hero for Hire: ");
-        itoa(hire_price, buf, 10);
-        strcat(message_buffer, buf);
+        itoa(hire_price, price, 10);
+        strcat(message_buffer, price);
         strcat(message_buffer, " gold");
     } else if (hero_offer_type == 1) {
         strcpy(message_buffer, "Hero Summoned");
@@ -143,7 +141,7 @@ void far FUN_A1F6E(void)
         strcpy(message_buffer, "A prisoner asks to join your army");
     }
     Draw_String_Centered(x + 0x67, y - 0x0B, message_buffer);
-    if (merchant_item == 1) {
+    if (merchant_item == 1) { /* the offer is accepted */
         Set_Font(4, 4, 4, 4);
         Draw_Picture(x + 0x1D, y + 0x37, name_dialog_picture);
         Draw_String_Centered(x + 0x68, y + 0x3D, "Name Your Hero");
@@ -178,7 +176,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     Set_Draw_To_Shown_Page();
     FUN_3A64E();
     FUN_A1EB4(unit);
-    Set_Redraw_Routine(FUN_A1F6E, 2);
+    Set_Redraw_Routine(Draw_Hero_Offer, 2);
     Set_Pressed_Text_Offset(1, 1);
     screen_transition = 0;
     x = 0x19;
@@ -213,7 +211,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     Add_Ability_Controls(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
     Set_Font(0, 0, 2, 0);
     Set_Draw_To_Back_Page();
-    FUN_A1F6E();
+    Draw_Hero_Offer();
     Draw_Controls();
     Apply_Palette();
     Dissolve_To_Back_Page();
@@ -253,7 +251,7 @@ int far FUN_A2144(int p1, int p2, int p3)
         Add_Ability_Controls(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
         if (!done) {
             Set_Draw_To_Back_Page();
-            FUN_A1F6E();
+            Draw_Hero_Offer();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
@@ -272,9 +270,11 @@ int far FUN_A2144(int p1, int p2, int p3)
     return result;
 }
 
-void far FUN_A26A2(void)
+/* Draws the mercenary offer: the unit's view on the HIRE panel and the title giving how many
+ * mercenaries are for hire and their price in gold. */
+void far Draw_Mercenary_Offer(void)
 {
-    char buf[10];
+    char number[10]; /* the count, then the price */
     register int x = 25, y = 17;
     Restore_Back_Page_From_Page_2();
     Draw_Unit_View(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
@@ -284,12 +284,12 @@ void far FUN_A26A2(void)
     if (num_mercenaries == 1) {
         strcpy(message_buffer, "Mercenary for Hire: ");
     } else {
-        itoa(num_mercenaries, buf, 10);
-        strcpy(message_buffer, buf);
+        itoa(num_mercenaries, number, 10);
+        strcpy(message_buffer, number);
         strcat(message_buffer, " Mercenaries for Hire: ");
     }
-    itoa(hire_price, buf, 10);
-    strcat(message_buffer, buf);
+    itoa(hire_price, number, 10);
+    strcat(message_buffer, number);
     strcat(message_buffer, " gold");
     Draw_String_Centered(x + 0x67, y - 11, message_buffer);
 }
@@ -319,7 +319,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     Load_Battle_Unit(unit_count - 1, battle_unit);
     List_Unit_Abilities(unit_count - 1, unit_abilities, &num_abilities);
     FUN_5458B(unit_count - 1, num_abilities);
-    Set_Redraw_Routine(FUN_A26A2, 2);
+    Set_Redraw_Routine(Draw_Mercenary_Offer, 2);
     Clear_Controls();
     Set_Font(4, 4, 0, 0);
     hire = Add_Button(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "HIRE" + 4, -1);
@@ -327,7 +327,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     Set_Font(0, 0, 2, 0);
     screen_transition = 3;
     Set_Draw_To_Back_Page();
-    FUN_A26A2();
+    Draw_Mercenary_Offer();
     Draw_Controls();
     Show_Back_Page();
     screen_transition = 0;
@@ -352,7 +352,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
         }
         if (!done) {
             Set_Draw_To_Back_Page();
-            FUN_A26A2();
+            Draw_Mercenary_Offer();
             Show_Back_Page();
         }
     }

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1756 of 2221 routines are named, 2119 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1758 of 2221 routines are named, 2121 described.
 
 ## Files
 
@@ -119,7 +119,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 15 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 4 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 2 named
-- [`SA1BD0.C`](#sa1bd0c): 9 routines, 1 named
+- [`SA1BD0.C`](#sa1bd0c): 9 routines, 3 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 6 named
 - [`SA4010.C`](#sa4010c): 16 routines, 2 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 5 named
@@ -2024,7 +2024,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de) and 6 more.
+  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Hero_Offer`](#draw_hero_offer), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de) and 6 more.
 - <a id="get_picture_frame"></a>**`Get_Picture_Frame`**: returns the frame picture draws next, from 0.  
   `int far Get_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13DA9, MAGIC.EXE 0x122EB, ITEMMAKE.EXE 0x188D1  
@@ -4745,7 +4745,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_List *list, int count, unsigned item_picture_buf)`  
   WIZARDS.EXE 0x52AB9  
   Calls [`Add_List_Separator`](#add_list_separator), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`City_Production_Cost`](#city_production_cost), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Hit_Points_Icons`](#draw_hit_points_icons), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Stat_Icons`](#draw_stat_icons), [`Draw_String`](#draw_string), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`Draw_Unit_Figures`](#draw_unit_figures) and 20 more.  
-  Called by [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Unit_View_Screen`](#draw_unit_view_screen), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_A26A2`](#fun_a26a2).
+  Called by [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Hero_Offer`](#draw_hero_offer), [`Draw_Mercenary_Offer`](#draw_mercenary_offer), [`Draw_Unit_View_Screen`](#draw_unit_view_screen).
 - <a id="draw_unit_upkeep"></a>**`Draw_Unit_Upkeep`**: Draws the unit view's Upkeep as gold, mana and food icons in a row, for a unit, or for a unit type that a city can build when unit is the type negated.  
   `void far Draw_Unit_Upkeep(int x, int y, int unit)`  
   WIZARDS.EXE 0x538A9  
@@ -7452,7 +7452,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 
 ## SA1BD0.C
 
-FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold. FUN_A1D62 handles the purchase or rejection of the merchant's item. FUN_A1EB4 loads hire screen resources and a hero's name. FUN_A1F6E draws the hero-for-hire screen: the hero's portrait, the offer or summons text with its price, and once hired the Name Your Hero panel. FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them. FUN_A26A2 draws the mercenaries-for-hire offer and its price in gold. FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired. FUN_A2A35 checks funds and hires a unit, deducting its cost.
+FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold. FUN_A1D62 handles the purchase or rejection of the merchant's item. FUN_A1EB4 loads hire screen resources and a hero's name. FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them. FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired. FUN_A2A35 checks funds and hires a unit, deducting its cost.
 
 - <a id="fun_a1bd0"></a>**`FUN_A1BD0`**: int hire_price; in gold  
   `void far FUN_A1BD0(void)`  
@@ -7474,25 +7474,25 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA1EB4  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_6A2D5`](#fun_6a2d5), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_Next`](#near_allocate_next), [`Near_Allocate_Reset`](#near_allocate_reset), [`Reset_Space`](#reset_space), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1).
-- <a id="fun_a1f6e"></a>**`FUN_A1F6E`**: (no description yet)  
-  `void far FUN_A1F6E(void)`  
+- <a id="draw_hero_offer"></a>**`Draw_Hero_Offer`**: Draws the hero offer: the hero's unit view on the HIRE panel and its title (for hire with the price in gold, summoned hero or champion, or prisoner), and once accepted the Name Your Hero panel.  
+  `void far Draw_Hero_Offer(void)`  
   WIZARDS.EXE 0xA1F6E  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_View`](#draw_unit_view), [`Reset_Picture_Frame`](#reset_picture_frame), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_A2144`](#fun_a2144).
 - <a id="fun_a2144"></a>**`FUN_A2144`**: (no description yet)  
   `int far FUN_A2144(int p1, int p2, int p3)`  
   WIZARDS.EXE 0xA2144  
-  Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Controls`](#draw_controls), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`FUN_1FC38`](#fun_1fc38) and 32 more.  
+  Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Controls`](#draw_controls), [`Draw_Hero_Offer`](#draw_hero_offer), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy) and 32 more.  
   Called by [`FUN_62084`](#fun_62084), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_BE267`](#fun_be267).
-- <a id="fun_a26a2"></a>**`FUN_A26A2`**: (no description yet)  
-  `void far FUN_A26A2(void)`  
+- <a id="draw_mercenary_offer"></a>**`Draw_Mercenary_Offer`**: Draws the mercenary offer: the unit's view on the HIRE panel and the title giving how many mercenaries are for hire and their price in gold.  
+  `void far Draw_Mercenary_Offer(void)`  
   WIZARDS.EXE 0xA26A2  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_View`](#draw_unit_view), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_A27A1`](#fun_a27a1).
 - <a id="fun_a27a1"></a>**`FUN_A27A1`**: (no description yet)  
   `int far FUN_A27A1(int p1, int p2, int p3, int p4)`  
   WIZARDS.EXE 0xA27A1  
-  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls`](#draw_controls), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_44927`](#fun_44927), [`FUN_5458B`](#fun_5458b), [`FUN_97B30`](#fun_97b30), [`FUN_A1EB4`](#fun_a1eb4) and 23 more.  
+  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls`](#draw_controls), [`Draw_Mercenary_Offer`](#draw_mercenary_offer), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_44927`](#fun_44927), [`FUN_5458B`](#fun_5458b), [`FUN_97B30`](#fun_97b30) and 23 more.  
   Called by [`FUN_BE267`](#fun_be267).
 - <a id="fun_a2a35"></a>**`FUN_A2A35`**: (no description yet)  
   `int far FUN_A2A35(int p1, int p2, int p3)`  
