@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2046 of 2221 routines are named, 2193 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2048 of 2221 routines are named, 2193 described.
 
 ## Files
 
@@ -120,7 +120,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9FE90.C`](#s9fe90c): 5 routines, 5 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 4 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 5 named
-- [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
+- [`SA2C70.C`](#sa2c70c): 11 routines, 9 named
 - [`SA4010.C`](#sa4010c): 16 routines, 5 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 8 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Add_Tundra_Desert_And_Swamp`](#add_tundra_desert_and_swamp), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Consider_Buy_Production`](#ai_consider_buy_production), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square) and 173 more.
+  Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Add_Spell_Book`](#add_spell_book), [`Add_Tundra_Desert_And_Swamp`](#add_tundra_desert_and_swamp), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Consider_Buy_Production`](#ai_consider_buy_production), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -1602,7 +1602,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="near_delete_record"></a>**`Near_Delete_Record`**: Deletes record idx of the count records of record_size bytes in table (in DS): moves the records after it up one and clears the last.  
   `int far Near_Delete_Record(int idx, char *table, int record_size, int count)`  
   WIZARDS.EXE 0x1014C, MAGIC.EXE 0xF628, ITEMMAKE.EXE 0x15476  
-  Called by [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_A3B11`](#fun_a3b11), [`FUN_BE765`](#fun_be765), [`Make_Item_Name`](#make_item_name), [`Make_New_Item_Name`](#make_new_item_name), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Item_Editor`](#run_item_editor), [`Run_New_Item_Screen`](#run_new_item_screen).
+  Called by [`Add_Spell_Book`](#add_spell_book), [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_BE765`](#fun_be765), [`Make_Item_Name`](#make_item_name), [`Make_New_Item_Name`](#make_new_item_name), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Item_Editor`](#run_item_editor), [`Run_New_Item_Screen`](#run_new_item_screen).
 - <a id="far_delete_record"></a>**`Far_Delete_Record`**: Deletes record idx of the count records of record_size bytes in the far table (segment 0 means DS), moving the records after it up one; the last stays as it was.  
   `int far Far_Delete_Record(int idx, void far *table, int record_size, int count)`  
   WIZARDS.EXE 0x101C2, MAGIC.EXE 0xF69E, ITEMMAKE.EXE 0x154EC  
@@ -3321,7 +3321,7 @@ FUN_38820 initializes state, updates entries, and prepares the current position.
 - <a id="fun_389f2"></a>**`FUN_389F2`**: (no description yet)  
   `void far FUN_389F2(void)`  
   WIZARDS.EXE 0x389F2  
-  Calls [`Compute_Wizards_Power`](#compute_wizards_power), [`FUN_A2C70`](#fun_a2c70), [`Is_Debug_Disabled`](#is_debug_disabled), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Random_Seed`](#set_random_seed), [`Start_Group_Blink`](#start_group_blink), [`Update_City_Economy`](#update_city_economy).  
+  Calls [`Compute_Wizards_Power`](#compute_wizards_power), [`Is_Debug_Disabled`](#is_debug_disabled), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Random_Seed`](#set_random_seed), [`Start_Group_Blink`](#start_group_blink), [`Update_City_Economy`](#update_city_economy), [`Update_Research_Spells`](#update_research_spells).  
   Called by [`FUN_38820`](#fun_38820).
 
 ## S38AB0.C
@@ -5159,7 +5159,7 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
 
 ## S61F20.C
 
-FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via Random_Treasure_Spell, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
+FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via Random_Treasure_Spell, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via Add_Spell_Book (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
 
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
@@ -5219,7 +5219,7 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
 - <a id="fun_6334b"></a>**`FUN_6334B`**: (no description yet)  
   `void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)`  
   WIZARDS.EXE 0x6334B  
-  Calls [`FUN_A3B11`](#fun_a3b11), [`Lair_Spell_Book_Realm`](#lair_spell_book_realm), [`Roll_Die`](#roll_die).  
+  Calls [`Add_Spell_Book`](#add_spell_book), [`Lair_Spell_Book_Realm`](#lair_spell_book_realm), [`Roll_Die`](#roll_die).  
   Called by [`FUN_62BF2`](#fun_62bf2).
 - <a id="lair_spell_book_realm"></a>**`Lair_Spell_Book_Realm`**: Returns the realm of the spell book that lair_sites[lair] yields (0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death): a node's own, Life from temples, Death from dungeons, keeps and ancient ruins, else random.  
   `int far Lair_Spell_Book_Realm(int lair)`  
@@ -6989,7 +6989,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `int far Choose_Research_Spell(void)`  
   WIZARDS.EXE 0x95103  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Descriptions`](#load_spell_descriptions) and 8 more.  
-  Called by [`FUN_A2C70`](#fun_a2c70), [`FUN_BE657`](#fun_be657), [`Replace_Known_Research_Spell`](#replace_known_research_spell).
+  Called by [`FUN_BE657`](#fun_be657), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Update_Research_Spells`](#update_research_spells).
 - <a id="replace_known_research_spell"></a>**`Replace_Known_Research_Spell`**: Has the player choose new research when the spell being researched has become known (as treasure or in diplomacy), and sets its research cost. faded 1: called with the screen faded out, so it first fades in on a black screen and afterwards fades back out to black.  
   `void far Replace_Known_Research_Spell(int faded)`  
   WIZARDS.EXE 0x9545B  
@@ -7504,15 +7504,15 @@ Load_Merchant_Screen initializes resources for the HIRE screen. Draw_Merchant_Of
 
 ## SA2C70.C
 
-- <a id="fun_a2c70"></a>**`FUN_A2C70`**: Fills player p1's empty f_34 slots (8) with random entries from List_Research_Candidates's list (marking each 3 in f_264), else with 0xD5 when none is left and none was there; sorts them with Sort_Research_Spells, picks f_262 if unset and sets f_25A from it; returns the count of filled slots.  
-  `int far FUN_A2C70(int p1)`  
+- <a id="update_research_spells"></a>**`Update_Research_Spells`**: Fills the wizard's empty research choices with random spells it may research next (marking each status 3), or with Spell of Mastery once none is left; sorts them, and after the first turn has the wizard pick a spell to research if it has none.  
+  `int far Update_Research_Spells(int wizard)`  
   WIZARDS.EXE 0xA2C70  
   Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Choose_Research_Spell`](#choose_research_spell), [`List_Research_Candidates`](#list_research_candidates), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die), [`Sort_Research_Spells`](#sort_research_spells).  
-  Called by [`FUN_389F2`](#fun_389f2), [`FUN_A3B11`](#fun_a3b11), [`FUN_BE765`](#fun_be765).
+  Called by [`Add_Spell_Book`](#add_spell_book), [`FUN_389F2`](#fun_389f2), [`FUN_BE765`](#fun_be765).
 - <a id="list_research_candidates"></a>**`List_Research_Candidates`**: Lists into list, counting them in g_C926, the learnable spells (status 1) the wizard may next pick to research: in each colour realm those of its lowest rarity that has any, and of the Arcane spells before Spell of Mastery those of the first group (0-2, 3-7, 8-11) that has any.  
   `void far List_Research_Candidates(int wizard, int *list)`  
   WIZARDS.EXE 0xA2EBF  
-  Called by [`FUN_A2C70`](#fun_a2c70).
+  Called by [`Update_Research_Spells`](#update_research_spells).
 - <a id="random_treasure_spell"></a>**`Random_Treasure_Spell`**: Picks a lair's treasure spell of the rarity (1 Common .. 4 Very Rare) for the player: one not yet known, from a random realm of its spell books, trying the next rarities its books allow when none is left; returns the spell, or 0 if none is found.  
   `int far Random_Treasure_Spell(int player, int rarity)`  
   WIZARDS.EXE 0xA2F89  
@@ -7541,11 +7541,11 @@ Load_Merchant_Screen initializes resources for the HIRE screen. Draw_Merchant_Of
   `void far Sort_Research_Spells(int player, int count)`  
   WIZARDS.EXE 0xA3846  
   Calls [`Compute_Wizards_Power`](#compute_wizards_power), [`Distribute_Power`](#distribute_power), [`Spell_Research_Bonus`](#spell_research_bonus).  
-  Called by [`FUN_A2C70`](#fun_a2c70).
-- <a id="fun_a3b11"></a>**`FUN_A3B11`**: Raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2] entries 1 in each group of ten, as many per group as a per-level quota gives; then calls FUN_A2C70.  
-  `void far FUN_A3B11(int p1, int p2)`  
+  Called by [`Update_Research_Spells`](#update_research_spells).
+- <a id="add_spell_book"></a>**`Add_Spell_Book`**: Gives the wizard one more spell book of the realm: makes random unknown spells of the realm learnable, by the books it held before, as many of each rarity as the table below gives; then refills its research choices.  
+  `void far Add_Spell_Book(int wizard, int realm)`  
   WIZARDS.EXE 0xA3B11  
-  Calls [`FUN_A2C70`](#fun_a2c70), [`Near_Delete_Record`](#near_delete_record), [`Roll_Die`](#roll_die).  
+  Calls [`Near_Delete_Record`](#near_delete_record), [`Roll_Die`](#roll_die), [`Update_Research_Spells`](#update_research_spells).  
   Called by [`FUN_6334B`](#fun_6334b).
 - <a id="fun_a3cfc"></a>**`FUN_A3CFC`**: Applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.  
   `void far FUN_A3CFC(int p1)`  
@@ -8397,10 +8397,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBE657  
   Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Choose_Research_Spell`](#choose_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_BE765`](#fun_be765), [`Play_Background_Music`](#play_background_music), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_be765"></a>**`FUN_BE765`**: Takes half of spell_data's f_1C for a spell off the player's wizard_records f_22, marks it 2 in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via Show_Learned_Spell.  
+- <a id="fun_be765"></a>**`FUN_BE765`**: Takes half of spell_data's f_1C for a spell off the player's wizard_records f_22, marks it 2 in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets the cast (f_25A, f_262) via Update_Research_Spells, then reports to player 0 via Show_Learned_Spell.  
   `void far FUN_BE765(int player, int spell, int flag)`  
   WIZARDS.EXE 0xBE765  
-  Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_A2C70`](#fun_a2c70), [`Near_Delete_Record`](#near_delete_record), [`Play_Background_Music`](#play_background_music), [`Show_Learned_Spell`](#show_learned_spell).  
+  Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Near_Delete_Record`](#near_delete_record), [`Play_Background_Music`](#play_background_music), [`Show_Learned_Spell`](#show_learned_spell), [`Update_Research_Spells`](#update_research_spells).  
   Called by [`FUN_62084`](#fun_62084), [`FUN_65CBF`](#fun_65cbf), [`FUN_A3CFC`](#fun_a3cfc), [`FUN_A3D26`](#fun_a3d26), [`FUN_BE657`](#fun_be657).
 - <a id="heal_unit"></a>**`Heal_Unit`**: Heals a unit for the turn: a fifth of its figures' hit points when a Healer tends it (marking it healed in unit_heal_divisors), else 1/divisor of them, the fraction left over by chance.  
   `void far Heal_Unit(int unit, int divisor, int by_healer)`  
@@ -9399,7 +9399,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far AI_Pick_Research_Spell(int player)`  
   WIZARDS.EXE 0xDC440  
   Calls [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Pick_By_Long_Weight`](#pick_by_long_weight), [`Spell_Research_Bonus`](#spell_research_bonus).  
-  Called by [`FUN_A2C70`](#fun_a2c70), [`FUN_BE657`](#fun_be657), [`FUN_BE765`](#fun_be765).
+  Called by [`FUN_BE657`](#fun_be657), [`FUN_BE765`](#fun_be765), [`Update_Research_Spells`](#update_research_spells).
 - <a id="fun_dcd26"></a>**`FUN_DCD26`**: Lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice AI_Pick_Spell_Kind returns (0, 0xCB, 0xD5 or a picker AI_Pick_Summoning_Spell ..  
   `void far FUN_DCD26(int p)`  
   WIZARDS.EXE 0xDCD26  

@@ -54,6 +54,6 @@ void far FUN_389F2(void)
     combat_spell_book_page = 0;
     research_spell_book_page = 0;
     for (j = 0; j < num_players; j++)
-        FUN_A2C70(j);
+        Update_Research_Spells(j);
 }
 

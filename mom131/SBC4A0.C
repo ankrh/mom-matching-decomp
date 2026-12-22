@@ -919,7 +919,7 @@ void far FUN_BE657(void)
 /*
  * Takes half of spell_data's f_1C for a spell off the player's wizard_records f_22, marks it 2 in
  * f_264, drops it from the f_34 list, and if it was the f_262 being cast resets the cast (f_25A,
- * f_262) via FUN_A2C70, then reports to player 0 via Show_Learned_Spell.
+ * f_262) via Update_Research_Spells, then reports to player 0 via Show_Learned_Spell.
  */
 void far FUN_BE765(int player, int spell, int flag)
 {
@@ -946,7 +946,7 @@ void far FUN_BE765(int player, int spell, int flag)
                 wizard_records[player].research_spells[7] = 0;
             }
         }
-        result = FUN_A2C70(player);
+        result = Update_Research_Spells(player);
         wizard_records[player].research_left = 0;
         if (result == 0) {
             wizard_records[player].researching_spell = 0;
@@ -958,7 +958,7 @@ void far FUN_BE765(int player, int spell, int flag)
             if (wizard_records[player].research_spells[i] == spell) {
                 Near_Delete_Record(i, wizard_records[player].research_spells, 2, 8);
                 wizard_records[player].research_spells[7] = 0;
-                FUN_A2C70(player);
+                Update_Research_Spells(player);
             }
         }
     }

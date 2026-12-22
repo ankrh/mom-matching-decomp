@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (134)
+## Bugs (135)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -56,6 +56,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Show_Combat_Report`](ROUTINES.md#show_combat_report) in `S9BCE0.C`: reuses the poll counter i, so after razing the report's wait restarts at poll 37 of 400, whatever it had counted
 - [`Show_Combat_Report`](ROUTINES.md#show_combat_report) in `S9BCE0.C`: gold_looted still holds the city's loot that FUN_9BCE0 already paid, so razing here pays the human that loot a second time
 - [`Ask_Raze_City`](ROUTINES.md#ask_raze_city) in `S9E4E0.C`: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the No button, so the test for -1 is never true: Esc spares the city instead of razing it as written
+- [`Add_Spell_Book`](ROUTINES.md#add_spell_book) in `SA2C70.C`: only exactly 10 books is skipped. For a wizard with 11 or more books of the realm (11 picks at creation, then a book from a lair) the row read lies past the table's end, on other stack values, so it may make spells learnable at random and count down whatever lies there.
 - [`Strike_Unit_With_Spell`](ROUTINES.md#strike_unit_with_spell) in `SA4010.C`: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
 - [`Apply_Disenchant_Area`](ROUTINES.md#apply_disenchant_area) in `SA90F0.C`: for a unit caster (a hero) the side is read through i, not yet set, instead of caster: the side of whichever unit i happens to name, so a hero may dispel its own side's spells instead
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: for a unit caster (a hero) the side is read through unit, not yet set, instead of caster: the side of whichever unit it happens to name, so a hero may dispel its own side's spells

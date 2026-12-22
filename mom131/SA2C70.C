@@ -1,81 +1,79 @@
 #include "MOM.H"
-/*
- * Fills player p1's empty f_34 slots (8) with random entries from List_Research_Candidates's list
- * (marking each 3 in f_264), else with 0xD5 when none is left and none was there; sorts them with
- * Sort_Research_Spells, picks f_262 if unset and sets f_25A from it; returns the count of filled
- * slots.
- */
-int far FUN_A2C70(int p1)
+/* Fills the wizard's empty research choices with random spells it may research next (marking
+   each status 3), or with Spell of Mastery once none is left; sorts them, and after the first
+   turn has the wizard pick a spell to research if it has none. Returns the number of choices,
+   not counting a Spell of Mastery added here. */
+int far Update_Research_Spells(int wizard)
 {
-    int n;
-    int k;
-    int count;
-    int row;
-    int col;
-    int flag;
-    int *list;
+    int num_slots;
+    int pick;
+    int num_choices;
+    int realm;
+    int index;
+    int has_mastery;   /* Spell of Mastery known or among the choices */
+    int *candidates;
     int i;
 
-    n = 8;
+    num_slots = 8;
     g_C926 = 0;
-    count = 0;
-    flag = 0;
-    list = Near_Allocate_First(200);
-    List_Research_Candidates(p1, list);
-    if (wizard_records[p1].spell_status[5][12] == 2) {
-        flag = 1;
+    num_choices = 0;
+    has_mastery = 0;
+    candidates = Near_Allocate_First(200);
+    List_Research_Candidates(wizard, candidates);
+    if (wizard_records[wizard].spell_status[5][12] == 2) {   /* Spell of Mastery known */
+        has_mastery = 1;
     } else {
-        for (i = 0; i < n; i++) {
-            if (wizard_records[p1].research_spells[i] > 0) {
-                count++;
-                if (wizard_records[p1].research_spells[i] == 0xD5) {
-                    flag = 1;
+        for (i = 0; i < num_slots; i++) {
+            if (wizard_records[wizard].research_spells[i] > 0) {
+                num_choices++;
+                if (wizard_records[wizard].research_spells[i] == 0xD5) {   /* Spell of Mastery */
+                    has_mastery = 1;
                 }
             }
         }
     }
-    while (count < n && g_C926 > 0) {
-        k = Roll_Die(g_C926) - 1;
-        count++;
-        for (i = 0; i < n; i++) {
-            if (wizard_records[p1].research_spells[i] == 0) {
-                wizard_records[p1].research_spells[i] = list[k];
-                col = (list[k] - 1) % 40;
-                row = (list[k] - 1) / 40;
-                wizard_records[p1].spell_status[row][col] = 3;
-                List_Research_Candidates(p1, list);
+    while (num_choices < num_slots && g_C926 > 0) {
+        pick = Roll_Die(g_C926) - 1;
+        num_choices++;
+        for (i = 0; i < num_slots; i++) {
+            if (wizard_records[wizard].research_spells[i] == 0) {
+                wizard_records[wizard].research_spells[i] = candidates[pick];
+                index = (candidates[pick] - 1) % 40;
+                realm = (candidates[pick] - 1) / 40;
+                wizard_records[wizard].spell_status[realm][index] = 3;
+                List_Research_Candidates(wizard, candidates);
                 break;
             }
         }
     }
-    count = 0;
-    for (i = 0; i < n; i++) {
-        if (wizard_records[p1].research_spells[i] > 0) {
-            count++;
+    num_choices = 0;
+    for (i = 0; i < num_slots; i++) {
+        if (wizard_records[wizard].research_spells[i] > 0) {
+            num_choices++;
         }
     }
-    if (count < n && g_C926 == 0 && flag == 0) {
-        for (i = 0; i < n; i++) {
-            if (wizard_records[p1].research_spells[i] == 0) {
-                wizard_records[p1].research_spells[i] = 0xD5;
+    if (num_choices < num_slots && g_C926 == 0 && has_mastery == 0) {
+        for (i = 0; i < num_slots; i++) {
+            if (wizard_records[wizard].research_spells[i] == 0) {
+                wizard_records[wizard].research_spells[i] = 0xD5;   /* Spell of Mastery */
                 break;
             }
         }
     }
-    Sort_Research_Spells(p1, count);
-    if (wizard_records[p1].researching_spell == 0 && count > 0 && game_turn > 1) {
-        if (p1 == 0) {
+    Sort_Research_Spells(wizard, num_choices);
+    if (wizard_records[wizard].researching_spell == 0 && num_choices > 0 && game_turn > 1) {
+        if (wizard == 0) {
             Choose_Research_Spell();
         } else {
-            AI_Pick_Research_Spell(p1);
+            AI_Pick_Research_Spell(wizard);
         }
-        if (wizard_records[p1].researching_spell == 0xD5) {
-            wizard_records[p1].research_left = wizard_records[p1].spell_of_mastery_research;
+        if (wizard_records[wizard].researching_spell == 0xD5) {
+            wizard_records[wizard].research_left = wizard_records[wizard].spell_of_mastery_research;
         } else {
-            wizard_records[p1].research_left = spell_data[wizard_records[p1].researching_spell].research_cost;
+            wizard_records[wizard].research_left = spell_data[wizard_records[wizard].researching_spell].research_cost;
         }
     }
-    return count;
+    return num_choices;
 }
 
 /* Lists into list, counting them in g_C926, the learnable spells (status 1) the wizard may next
@@ -395,52 +393,54 @@ void far Sort_Research_Spells(int player, int count)
     }
 }
 
-/*
- * Raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2]
- * entries 1 in each group of ten, as many per group as a per-level quota gives; then calls
- * FUN_A2C70.
- */
-void far FUN_A3B11(int p1, int p2)
+/* Gives the wizard one more spell book of the realm: makes random unknown spells of the realm
+   learnable, by the books it held before, as many of each rarity as the table below gives;
+   then refills its research choices. */
+void far Add_Spell_Book(int wizard, int realm)
 {
-    int j;
-    int level;
+    int index;
+    int num_books;
     int pick;
-    int quota[10][4];
-    int list[10];
-    int i;
-    int n;
+    int new_spells[10][4];   /* by books held before, then rarity */
+    int unknown[10];
+    int rarity;
+    int num_unknown;
 
-    quota[0][0] = 3; quota[0][1] = 1; quota[0][2] = 0; quota[0][3] = 0;
-    quota[1][0] = 2; quota[1][1] = 1; quota[1][2] = 1; quota[1][3] = 1;
-    quota[2][0] = 1; quota[2][1] = 1; quota[2][2] = 1; quota[2][3] = 1;
-    quota[3][0] = 1; quota[3][1] = 1; quota[3][2] = 1; quota[3][3] = 1;
-    quota[4][0] = 1; quota[4][1] = 1; quota[4][2] = 1; quota[4][3] = 1;
-    quota[5][0] = 1; quota[5][1] = 1; quota[5][2] = 1; quota[5][3] = 1;
-    quota[6][0] = 1; quota[6][1] = 2; quota[6][2] = 1; quota[6][3] = 1;
-    quota[7][0] = 0; quota[7][1] = 2; quota[7][2] = 1; quota[7][3] = 1;
-    quota[8][0] = 0; quota[8][1] = 0; quota[8][2] = 2; quota[8][3] = 1;
-    quota[9][0] = 0; quota[9][1] = 0; quota[9][2] = 2; quota[9][3] = 1;
-    level = wizard_records[p1].spell_books[p2];
-    if (level != 10) {
-        for (i = 0; i < 4; i++) {
-            n = 0;
-            for (j = 0; j < 10; j++) {
-                if (wizard_records[p1].spell_status[p2][j + i * 10] == 0) {
-                    list[n] = j + i * 10;
-                    n++;
+    new_spells[0][0] = 3; new_spells[0][1] = 1; new_spells[0][2] = 0; new_spells[0][3] = 0;
+    new_spells[1][0] = 2; new_spells[1][1] = 1; new_spells[1][2] = 1; new_spells[1][3] = 1;
+    new_spells[2][0] = 1; new_spells[2][1] = 1; new_spells[2][2] = 1; new_spells[2][3] = 1;
+    new_spells[3][0] = 1; new_spells[3][1] = 1; new_spells[3][2] = 1; new_spells[3][3] = 1;
+    new_spells[4][0] = 1; new_spells[4][1] = 1; new_spells[4][2] = 1; new_spells[4][3] = 1;
+    new_spells[5][0] = 1; new_spells[5][1] = 1; new_spells[5][2] = 1; new_spells[5][3] = 1;
+    new_spells[6][0] = 1; new_spells[6][1] = 2; new_spells[6][2] = 1; new_spells[6][3] = 1;
+    new_spells[7][0] = 0; new_spells[7][1] = 2; new_spells[7][2] = 1; new_spells[7][3] = 1;
+    new_spells[8][0] = 0; new_spells[8][1] = 0; new_spells[8][2] = 2; new_spells[8][3] = 1;
+    new_spells[9][0] = 0; new_spells[9][1] = 0; new_spells[9][2] = 2; new_spells[9][3] = 1;
+    num_books = wizard_records[wizard].spell_books[realm];
+    /* BUG: only exactly 10 books is skipped. For a wizard with 11 or more books of the realm (11
+       picks at creation, then a book from a lair) the row read lies past the table's end, on
+       other stack values, so it may make spells learnable at random and count down whatever
+       lies there. */
+    if (num_books != 10) {
+        for (rarity = 0; rarity < 4; rarity++) {
+            num_unknown = 0;
+            for (index = 0; index < 10; index++) {
+                if (wizard_records[wizard].spell_status[realm][index + rarity * 10] == 0) {
+                    unknown[num_unknown] = index + rarity * 10;
+                    num_unknown++;
                 }
             }
-            while (n > 0 && quota[level][i] > 0) {
-                pick = Roll_Die(n) - 1;
-                wizard_records[p1].spell_status[p2][list[pick]] = 1;
-                Near_Delete_Record(pick, (char *)list, 2, n);
-                n--;
-                quota[level][i]--;
+            while (num_unknown > 0 && new_spells[num_books][rarity] > 0) {
+                pick = Roll_Die(num_unknown) - 1;
+                wizard_records[wizard].spell_status[realm][unknown[pick]] = 1;
+                Near_Delete_Record(pick, (char *)unknown, 2, num_unknown);
+                num_unknown--;
+                new_spells[num_books][rarity]--;
             }
         }
     }
-    wizard_records[p1].spell_books[p2]++;
-    FUN_A2C70(p1);
+    wizard_records[wizard].spell_books[realm]++;
+    Update_Research_Spells(wizard);
 }
 
 /* Applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0. */
