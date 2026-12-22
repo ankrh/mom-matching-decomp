@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1823 of 2221 routines are named, 2147 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1824 of 2221 routines are named, 2147 described.
 
 ## Files
 
@@ -57,7 +57,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S485E0.C`](#s485e0c): 10 routines, 7 named
 - [`S493B0.C`](#s493b0c): 15 routines, 15 named
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 11 named
-- [`S4AFA0.C`](#s4afa0c): 8 routines, 6 named
+- [`S4AFA0.C`](#s4afa0c): 8 routines, 7 named
 - [`S4C040.C`](#s4c040c): 12 routines, 10 named
 - [`S4D7A0.C`](#s4d7a0c): 15 routines, 14 named
 - [`S4E4C0.C`](#s4e4c0c): 9 routines, 9 named
@@ -561,7 +561,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_5458B`](#fun_5458b), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266) and 83 more.
+  Called by [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_4D351`](#fun_4d351), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_5458B`](#fun_5458b), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266), [`FUN_5A906`](#fun_5a906) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -4332,8 +4332,8 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   WIZARDS.EXE 0x4B4E3  
   Calls [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square).  
   Called by [`Draw_Cities_Screen`](#draw_cities_screen), [`FUN_4AFA0`](#fun_4afa0).
-- <a id="fun_4b56e"></a>**`FUN_4B56E`**: Allocates buffers and loads RELOAD and ARMYLIST resources.  
-  `void far FUN_4B56E(void)`  
+- <a id="load_cities_screen"></a>**`Load_Cities_Screen`**: Sets up the cities screen: allocates its city lists (100 cities, 9 shown rows), text and city spell buffers and minimap picture, and loads its background, OK button and scroll arrow pictures.  
+  `void far Load_Cities_Screen(void)`  
   WIZARDS.EXE 0x4B56E  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_4AFA0`](#fun_4afa0).

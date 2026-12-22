@@ -26,7 +26,7 @@ void far FUN_4AFA0(void)
     int i;
     int input;
 
-    FUN_4B56E();
+    Load_Cities_Screen();
     Load_Picture_Base_Palette(cities_screen_background_picture);
     Apply_Palette();
     Unflag_Palette_Range(0, 0xF3);
@@ -138,7 +138,7 @@ void far FUN_4AFA0(void)
                 if (city_list[cur_city].size == 0) {
                     FUN_5B593(0, -1, -1);
                     Set_Redraw_Routine(Draw_Cities_Screen, 1);
-                    FUN_4B56E();
+                    Load_Cities_Screen();
                     List_Player_Cities();
                     List_Shown_Cities();
                     List_City_Garrison(first_shown_row, &count, units);
@@ -188,8 +188,9 @@ void far Draw_City_List_Minimap(void)
     Draw_Minimap_Marking_Square(42, 162, 49, 33, plane, x, y);
 }
 
-/* Allocates buffers and loads RELOAD and ARMYLIST resources. */
-void far FUN_4B56E(void)
+/* Sets up the cities screen: allocates its city lists (100 cities, 9 shown rows), text and city
+   spell buffers and minimap picture, and loads its background, OK button and scroll arrow pictures. */
+void far Load_Cities_Screen(void)
 {
     cities_screen_cities = Near_Allocate_First(200);
     cities_screen_shown_cities = Near_Allocate_Next(18);

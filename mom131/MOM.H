@@ -1501,7 +1501,7 @@ void far Clear_Help_Regions(void);
 int far FUN_1A15E(void);
 void far FUN_4AFA0(void);
 void far Draw_City_List_Minimap(void);
-void far FUN_4B56E(void);
+void far Load_Cities_Screen(void);
 void far Draw_Cities_Screen(void);
 void far List_Player_Cities(void);
 void far List_Shown_Cities(void);

@@ -899,7 +899,7 @@
   "Draw_Path_Markers": {"WIZARDS.EXE": "0x4AEA5"},
   "FUN_4AFA0": {"WIZARDS.EXE": "0x4AFA0"},
   "Draw_City_List_Minimap": {"WIZARDS.EXE": "0x4B4E3"},
-  "FUN_4B56E": {"WIZARDS.EXE": "0x4B56E"},
+  "Load_Cities_Screen": {"WIZARDS.EXE": "0x4B56E"},
   "Draw_Cities_Screen": {"WIZARDS.EXE": "0x4B622"},
   "List_Player_Cities": {"WIZARDS.EXE": "0x4BDE0"},
   "List_Shown_Cities": {"WIZARDS.EXE": "0x4BE46"},
