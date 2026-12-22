@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1941 of 2221 routines are named, 2173 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1942 of 2221 routines are named, 2173 described.
 
 ## Files
 
@@ -157,7 +157,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEDF90.C`](#sedf90c): 38 routines, 38 named
 - [`SF2710.C`](#sf2710c): 6 routines, 6 named
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 6 named
-- [`M05A00.C`](#m05a00c): 9 routines, 6 named
+- [`M05A00.C`](#m05a00c): 9 routines, 7 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 28 named
 - [`M364B0.C`](#m364b0c): 54 routines, 50 named
@@ -197,7 +197,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Fade_In_4_Steps(void)`  
   WIZARDS.EXE 0x6E70, MAGIC.EXE 0x35CF1, ITEMMAKE.EXE 0x8E26; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`main`](#main), [`Show_Back_Page`](#show_back_page).
+  Called by [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`main`](#main), [`Run_Main_Menu`](#run_main_menu), [`Show_Back_Page`](#show_back_page).
 - <a id="fun_06ea7"></a>**`FUN_06EA7`**: Resets state, calls initialization routines, clears per-player and table entries, and records the last active player.  
   `void far FUN_06EA7(void)`  
   WIZARDS.EXE 0x6EA7  
@@ -312,7 +312,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Find_File(char *pattern, char *found)`  
   WIZARDS.EXE 0x74B0, MAGIC.EXE 0x698C, ITEMMAKE.EXE 0xC978  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`FUN_9FE90`](#fun_9fe90), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
+  Called by [`FUN_9FE90`](#fun_9fe90), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Run_Main_Menu`](#run_main_menu), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="get_free_disk_space"></a>**`Get_Free_Disk_Space`**: Returns in DX:AX the free disk space, in bytes, on the current drive, or -1 (0FFFFFFFFh) if DOS reports the drive invalid.  
   `long far Get_Free_Disk_Space(void)`  
   WIZARDS.EXE 0x7530, MAGIC.EXE 0x6A0C, ITEMMAKE.EXE 0xC9F8
@@ -1446,7 +1446,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Load_Palette(int palette, int first, int last)`  
   WIZARDS.EXE 0xF19E, MAGIC.EXE 0xE67A, ITEMMAKE.EXE 0x144C8  
   Calls [`Flag_Palette_Range`](#flag_palette_range), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Set_Font`](#set_font).  
-  Called by [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M30516`](#fun_m30516) and 2 more.
+  Called by [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e) and 2 more.
 - <a id="build_shade_remap_table"></a>**`Build_Shade_Remap_Table`**: Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens with: each colour maps to the palette entry nearest that colour shaded 50% toward black.  
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
@@ -2410,11 +2410,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_pointer_x"></a>**`Get_Pointer_X`**: Game logic: returns the pointer's x (pointer_x), 0-319, in AX.  
   `int far Get_Pointer_X(void)`  
   WIZARDS.EXE 0x187EA, MAGIC.EXE 0x16D2C, ITEMMAKE.EXE 0x1D312  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_M05FEA`](#fun_m05fea), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input) and 17 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input) and 17 more.
 - <a id="get_pointer_y"></a>**`Get_Pointer_Y`**: Game logic: returns the pointer's y (pointer_y), 0-199, in AX.  
   `int far Get_Pointer_Y(void)`  
   WIZARDS.EXE 0x187F5, MAGIC.EXE 0x16D37, ITEMMAKE.EXE 0x1D31D  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_M05FEA`](#fun_m05fea), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input) and 17 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input) and 17 more.
 - <a id="set_pointer_position"></a>**`Set_Pointer_Position`**: Moves the pointer: stores its position (pointer_x, pointer_y) and, with a mouse, moves the driver's pointer there too (Set_Mouse_Driver_Position).  
   `void far Set_Pointer_Position(int x, int y)`  
   WIZARDS.EXE 0x18800, MAGIC.EXE 0x16D42, ITEMMAKE.EXE 0x1D328  
@@ -2459,7 +2459,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="save_under_cursor"></a>**`Save_Under_Cursor`**: Saves the background of the shown page under a cursor at (x, y) into cursor_background: CURSOR_SAVE_WORDS words of each plane in each of CURSOR_SIZE rows, fewer at the right and bottom edges, after a header of the top-left byte's offset, the words per row and the rows (layout at cursor_background).  
   `void far Save_Under_Cursor(int x, int y)`  
   WIZARDS.EXE 0x18906, MAGIC.EXE 0x16E48, ITEMMAKE.EXE 0x1D42E  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_M05FEA`](#fun_m05fea), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control), [`Interlaced_Slide_To_Back_Page`](#interlaced_slide_to_back_page), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction) and 6 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control), [`Interlaced_Slide_To_Back_Page`](#interlaced_slide_to_back_page), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry) and 6 more.
 - <a id="save_back_page_under_cursor"></a>**`Save_Back_Page_Under_Cursor`**: As Save_Under_Cursor, but from the back page (1 - shown_page) into back_page_cursor_background, and with no cursor shape it saves only the first time if neither the shape (cursor_shape) nor the one before (prev_cursor_shape) is set.  
   `void far Save_Back_Page_Under_Cursor(int x, int y)`  
   WIZARDS.EXE 0x189D9, MAGIC.EXE 0x16F1B, ITEMMAKE.EXE 0x1D501  
@@ -2577,7 +2577,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer).  
   `void far Set_Help_Regions(struct Help_Region *regions, int count)`  
   WIZARDS.EXE 0x1A130, MAGIC.EXE 0x18672, ITEMMAKE.EXE 0x1EB87; also in `I1DB90.C`  
-  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`FUN_799B0`](#fun_799b0), [`FUN_83F12`](#fun_83f12), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M066EE`](#fun_m066ee), [`FUN_M32550`](#fun_m32550) and 34 more.
+  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`FUN_799B0`](#fun_799b0), [`FUN_83F12`](#fun_83f12), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_M066EE`](#fun_m066ee), [`FUN_M32550`](#fun_m32550), [`FUN_M32FED`](#fun_m32fed) and 34 more.
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
@@ -2624,7 +2624,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Move_Pointer_To_Control(int control)`  
   WIZARDS.EXE 0x1BBD1, MAGIC.EXE 0x1A113, ITEMMAKE.EXE 0x20627; also in `I1DB90.C`  
   Calls [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Restore_Under_Cursor`](#restore_under_cursor), [`Save_Under_Cursor`](#save_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point), [`Set_Pointer_Position`](#set_pointer_position).  
-  Called by [`FUN_M05FEA`](#fun_m05fea).
+  Called by [`Run_Main_Menu`](#run_main_menu).
 - <a id="find_control_at_pointer"></a>**`Find_Control_At_Pointer`**: Returns the first control whose rectangle holds the pointer's hot spot (setting the cursor shape for the point and cursor_hotspot), 0 for none.  
   `int far Find_Control_At_Pointer(void)`  
   WIZARDS.EXE 0x1BCE9, MAGIC.EXE 0x1A22B, ITEMMAKE.EXE 0x2073F; also in `I1DB90.C`  
@@ -7418,7 +7418,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Load_Settings_File(void)`  
   WIZARDS.EXE 0xA06B7, MAGIC.EXE 0x300A7  
   Calls [`Find_File`](#find_file), [`Get_File_Size`](#get_file_size), [`Reset_Settings_And_Hall_Of_Fame`](#reset_settings_and_hall_of_fame).  
-  Called by [`FUN_M05FEA`](#fun_m05fea), [`Load_Game_Resources`](#load_game_resources), [`main`](#main).
+  Called by [`Load_Game_Resources`](#load_game_resources), [`main`](#main), [`Run_Main_Menu`](#run_main_menu).
 - <a id="reset_settings_and_hall_of_fame"></a>**`Reset_Settings_And_Hall_Of_Fame`**: Sets MAGIC.SET's settings to their defaults (options on but Strategic Combat Only; Intro, 4 opponents, medium land, normal magic), marks every save slot empty and clears the Hall of Fame.  
   `void far Reset_Settings_And_Hall_Of_Fame(void)`  
   WIZARDS.EXE 0xA07DE, MAGIC.EXE 0x301CE  
@@ -10331,13 +10331,13 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
 - <a id="fun_m05e3f"></a>**`FUN_M05E3F`**: (no description yet)  
   `void far FUN_M05E3F(void)`  
   MAGIC.EXE 0x5E3F  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M30516`](#fun_m30516), [`Init_Credits`](#init_credits), [`Quit_With_Message`](#quit_with_message), [`Run_New_Game_Screens`](#run_new_game_screens), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Start_Game_From_Save`](#start_game_from_save), [`Stop_Music`](#stop_music).
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_M30516`](#fun_m30516), [`Init_Credits`](#init_credits), [`Quit_With_Message`](#quit_with_message), [`Run_Main_Menu`](#run_main_menu), [`Run_New_Game_Screens`](#run_new_game_screens), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Start_Game_From_Save`](#start_game_from_save), [`Stop_Music`](#stop_music).
 - <a id="load_main_menu_and_portraits"></a>**`Load_Main_Menu_And_Portraits`**: Loads the main menu's pictures (MAINSCRN's title animation and background, VORTEX's five buttons) and the fourteen wizard portraits, and puts MAINSCRN, WIZARDS and SPELLDAT in reserved EMM.  
   `void far Load_Main_Menu_And_Portraits(void)`  
   MAGIC.EXE 0x5F2A  
   Calls [`Load_LBX_Entry`](#load_lbx_entry), [`Load_LBX_To_Reserved_EMM`](#load_lbx_to_reserved_emm).
-- <a id="fun_m05fea"></a>**`FUN_M05FEA`**: The main menu: returns a pending pending_menu_choice choice if set; else scans SAVE1..9.GAM into save_slots (saved_games_exist when any of 1..8 exists, continue_save_exists when SAVE9 does), sets up the buttons, hotkeys and help entries, and loops redrawing with Draw_Main_Menu until a control is chosen, returning menu_selection (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).  
-  `int far FUN_M05FEA(void)`  
+- <a id="run_main_menu"></a>**`Run_Main_Menu`**: Shows the main menu, with Continue only when SAVE9.GAM exists and Load only when a saved game does, and returns the player's choice as menu_selection (0-4); a choice the load screen left in pending_menu_choice instead.  
+  `int far Run_Main_Menu(void)`  
   MAGIC.EXE 0x5FEA  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Main_Menu`](#draw_main_menu), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file), [`Get_Input`](#get_input) and 16 more.  
   Called by [`FUN_M05E3F`](#fun_m05e3f).
@@ -10345,7 +10345,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
   `void far Draw_Main_Menu(void)`  
   MAGIC.EXE 0x64BA  
   Calls [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Picture`](#draw_picture), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Picture_Frame`](#get_picture_frame), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_M05FEA`](#fun_m05fea).
+  Called by [`Run_Main_Menu`](#run_main_menu).
 - <a id="load_terrain_move_costs"></a>**`Load_Terrain_Move_Costs`**: Loads the movement costs of each of the 770 terrain pictures a square can show (TERRSTAT entry 0, 6 bytes each) into terrain_move_costs.  
   `void far Load_Terrain_Move_Costs(void)`  
   MAGIC.EXE 0x6694  

@@ -3975,7 +3975,7 @@
   "timbre_file": {"WIZARDS.EXE": "ds:0xE918", "MAGIC.EXE": "ds:0xA90E", "ITEMMAKE.EXE": "ds:0x5E66"},
   "FUN_M05E3F": {"MAGIC.EXE": "0x5E3F"},
   "Load_Main_Menu_And_Portraits": {"MAGIC.EXE": "0x5F2A"},
-  "FUN_M05FEA": {"MAGIC.EXE": "0x5FEA"},
+  "Run_Main_Menu": {"MAGIC.EXE": "0x5FEA"},
   "Draw_Main_Menu": {"MAGIC.EXE": "0x64BA"},
   "Load_Terrain_Move_Costs": {"MAGIC.EXE": "0x6694"},
   "FUN_M066EE": {"MAGIC.EXE": "0x66EE"},

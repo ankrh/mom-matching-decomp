@@ -254,7 +254,7 @@ void far FUN_M05E3F(void)
     while (!done) {
         Set_Text_Shadow_Color(0);
         Clear_Help_Regions();
-        choice = FUN_M05FEA();
+        choice = Run_Main_Menu();
         Clear_Help_Regions();
         fade_in_pending = 0;
         switch (choice) {
@@ -291,27 +291,25 @@ void far Load_Main_Menu_And_Portraits(void)
 }
 
 /*
- * The main menu: returns a pending pending_menu_choice choice if set; else scans SAVE1..9.GAM into
- * save_slots (saved_games_exist when any of 1..8 exists, continue_save_exists when SAVE9 does),
- * sets up the buttons, hotkeys and help entries, and loops redrawing with Draw_Main_Menu until a
- * control is chosen, returning menu_selection (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).
+ * Shows the main menu, with Continue only when SAVE9.GAM exists and Load only when a saved game does, and
+ * returns the player's choice as menu_selection (0-4); a choice the load screen left in pending_menu_choice instead.
  */
-int far FUN_M05FEA(void)
+int far Run_Main_Menu(void)
 {
-    register int hit;
+    register int input;
     register int done;
-    int i;
-    int row;
-    int cont;
-    int newg;
-    int quit;
-    int first;
-    int esc;
-    int hof;
-    int load;
-    char name[30];
-    char num[30];
-    char buf[30];
+    int i; /* the save slot, 1-9; first the pending choice */
+    int continue_row; /* 1 when Continue takes the place of a missing Load */
+    int continue_hotkey;
+    int new_game_hotkey;
+    int quit_hotkey;
+    int faded_in;
+    int escape_hotkey;
+    int hall_of_fame_hotkey;
+    int load_hotkey;
+    char file_name[30];
+    char slot_text[30];
+    char found[30];
 
     if (pending_menu_choice != -1) {
         i = pending_menu_choice;
@@ -319,14 +317,14 @@ int far FUN_M05FEA(void)
         return i;
     }
     settings_screen_state = -1;
-    first = 0;
+    faded_in = 0;
     continue_save_exists = 0;
     menu_selection = -1;
     saved_games_exist = 0;
     main_menu_frame = 0;
     done = 0;
     fade_in_pending = 1;
-    if (fade_in_pending != 0)
+    if (fade_in_pending != 0) /* always true: the flag was just set */
         Fade_Out_4_Steps();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Shown_Page();
@@ -341,11 +339,11 @@ int far FUN_M05FEA(void)
     help_regions[4].help_entry = -1;
     num_saved_games = 0;
     for (i = 1; i < 10; i++) {
-        strcpy(name, "SAVE");
-        itoa(i, num, 10);
-        strcat(name, num);
-        strcat(name, ".GAM");
-        if (Find_File(name, buf) != 0) {
+        strcpy(file_name, "SAVE");
+        itoa(i, slot_text, 10);
+        strcat(file_name, slot_text);
+        strcat(file_name, ".GAM");
+        if (Find_File(file_name, found)) {
             if (i < 9) {
                 save_slots[num_saved_games] = i - 1;
                 num_saved_games++;
@@ -353,13 +351,13 @@ int far FUN_M05FEA(void)
                 continue_save_exists = 1;
             }
         } else {
-            save_slots[num_saved_games] = -1;
+            save_slots[num_saved_games] = -1; /* ends the list, until a later slot is found */
         }
     }
     if (num_saved_games > 0)
         saved_games_exist = 1;
     Clear_Controls();
-    row = 0;
+    continue_row = 0;
     if (saved_games_exist != 0) {
         load_control = Add_Click_Area(0x6C, 0x96, 0xD3, 0xA1, magic_exe_empty_name, -1);
         help_regions[0].help_entry = 0x275;
@@ -369,15 +367,15 @@ int far FUN_M05FEA(void)
         help_regions[0].y2 = 0xA2;
     } else {
         load_control = -1000;
-        row = 1;
+        continue_row = 1;
     }
     if (continue_save_exists != 0) {
-        continue_control = Add_Click_Area(0x6C, row * 12 + 0x8A, 0xD3, row * 12 + 0x95, magic_exe_empty_name, -1);
+        continue_control = Add_Click_Area(0x6C, continue_row * 12 + 0x8A, 0xD3, continue_row * 12 + 0x95, magic_exe_empty_name, -1);
         help_regions[1].help_entry = 0x274;
         help_regions[1].x1 = 0x6C;
-        help_regions[1].y1 = row * 12 + 0x8A;
+        help_regions[1].y1 = continue_row * 12 + 0x8A;
         help_regions[1].x2 = 0xD3;
-        help_regions[1].y2 = row * 12 + 0x95;
+        help_regions[1].y2 = continue_row * 12 + 0x95;
     } else {
         continue_control = -1000;
     }
@@ -400,17 +398,17 @@ int far FUN_M05FEA(void)
     help_regions[4].x2 = 0xD3;
     help_regions[4].y2 = 0xC7;
     if (continue_save_exists != 0)
-        cont = Add_Hotkey("C", -1);
+        continue_hotkey = Add_Hotkey("C", -1);
     else
-        cont = -1000;
+        continue_hotkey = -1000;
     if (saved_games_exist != 0)
-        load = Add_Hotkey("L", -1);
+        load_hotkey = Add_Hotkey("L", -1);
     else
-        load = -1000;
-    newg = Add_Hotkey("N", -1);
-    hof = Add_Hotkey("H", -1);
-    quit = Add_Hotkey("Q", -1);
-    esc = Add_Hotkey("\x1b", -1);
+        load_hotkey = -1000;
+    new_game_hotkey = Add_Hotkey("N", -1);
+    hall_of_fame_hotkey = Add_Hotkey("H", -1);
+    quit_hotkey = Add_Hotkey("Q", -1);
+    escape_hotkey = Add_Hotkey("\x1b", -1);
     Set_Mouse_Regions(1, main_menu_mouse_region);
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
     Move_Pointer_To_Control(new_game_control);
@@ -421,26 +419,26 @@ int far FUN_M05FEA(void)
     Set_Input_Delay(4);
     while (done == 0) {
         Mark_Time();
-        hit = Get_Input();
-        if (hit != 0)
+        input = Get_Input();
+        if (input != 0)
             done = 1;
-        if (hit == cont || hit == continue_control) {
+        if (input == continue_hotkey || input == continue_control) {
             done = 1;
             menu_selection = 0;
         }
-        if (hit == load || hit == load_control) {
+        if (input == load_hotkey || input == load_control) {
             done = 1;
             menu_selection = 1;
         }
-        if (hit == newg || hit == new_game_control) {
+        if (input == new_game_hotkey || input == new_game_control) {
             done = 1;
             menu_selection = 2;
         }
-        if (hit == quit || hit == quit_control || hit == esc) {
+        if (input == quit_hotkey || input == quit_control || input == escape_hotkey) {
             done = 1;
             menu_selection = 3;
         }
-        if (hit == hof || hit == hall_of_fame_control) {
+        if (input == hall_of_fame_hotkey || input == hall_of_fame_control) {
             done = 1;
             menu_selection = 4;
         }
@@ -449,10 +447,10 @@ int far FUN_M05FEA(void)
         if (done == 0) {
             Draw_Main_Menu();
             Draw_Controls_And_Flip();
-            if (fade_in_pending != 0 && first == 0) {
+            if (fade_in_pending != 0 && faded_in == 0) {
                 Fade_In_4_Steps();
                 Copy_Shown_Page_To_Back_Page();
-                first = 1;
+                faded_in = 1;
                 fade_in_pending = 0;
             }
             Wait_Ticks_After_Mark(2);

@@ -1397,7 +1397,7 @@ void far Reset_Picture_Frame(unsigned);
 extern int main_menu_frame;
 extern struct Mouse_Region main_menu_mouse_region[];
 extern char magic_exe_empty_name[];
-int far FUN_M05FEA(void);
+int far Run_Main_Menu(void);
 void far Draw_Main_Menu(void);
 extern struct Starting_Spells default_starting_spells;
 extern int common_spell_picks[], uncommon_spell_picks[], rare_spell_picks[];
@@ -1541,7 +1541,7 @@ int far Add_Far_Slider_Control(int, int, int, int, int, int, int, int, int *, in
 void far Set_Slider_From_Pointer(int);
 int far Add_Click_Area(int, int, int, int, char *, int);
 int far Add_Clipped_Click_Area(int, int, int, int, char *, int);
-/* FUN_M05FEA passes a second word (-1) although Add_Hotkey reads only its key. */
+/* Run_Main_Menu passes a second word (-1) although Add_Hotkey reads only its key. */
 int far Add_Hotkey();
 int far Add_Set_Value_Area(int, int, int, int, int, int, int, char *, int);
 void far Clear_Controls(void);
