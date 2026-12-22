@@ -1028,7 +1028,7 @@ void far FUN_06DC3(void)
     case 4: FUN_10731(itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps, screen_space); break;
     }
     itemmake_screen_transition = 0;
-    if (show_frame_time) FUN_0D0F5(26, 0, Ticks_Since_Mark(), "Time:");
+    if (show_frame_time) Draw_Debug_Labeled_Number(26, 0, Ticks_Since_Mark(), "Time:");
 }
 
 /* Fades the whole screen to black in four steps of 25%, one tick each. */

@@ -679,7 +679,7 @@ void far FUN_42F20(void)
             } else {
                 idle++;
             }
-            FUN_0D0F5(0x19, 0, game_turn, "turn");
+            Draw_Debug_Labeled_Number(0x19, 0, game_turn, "turn");
         }
         if (done == 0 && redraw == 0) {
             FUN_44927();

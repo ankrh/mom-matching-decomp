@@ -1893,7 +1893,7 @@ int far FUN_E0B51(int owner, int *out)
 
 /*
  * For each unit type player p has (f_236 == 2), calls Far_String_Copy(near_buffer, 0, its
- * spell_data record) and FUN_0D192(0x14, n, near_buffer), n counting 0, 1, ...; then calls
+ * spell_data record) and Draw_Debug_String(0x14, n, near_buffer), n counting 0, 1, ...; then calls
  * Copy_Shown_Page_To_Back_Page, Disable_Redraw_Routine and FUN_1BF7E.
  */
 void far FUN_E0C05(int p)
@@ -1907,7 +1907,7 @@ void far FUN_E0C05(int p)
     for (i = 0; i < 0xD3; i++) {
         if (has[i] == 2) {
             Far_String_Copy(near_buffer, 0, &spell_data[i]);
-            FUN_0D192(0x14, row, near_buffer);
+            Draw_Debug_String(0x14, row, near_buffer);
             row++;
         }
     }

@@ -680,66 +680,65 @@ void far Select_Color_Block(int block)
 }
 
 /*
- * FUN_0D0F5: game logic, debug output. Unless the debug keys are disabled (Is_Debug_Disabled() == 1,
- * when it returns 0), draws text and then value in decimal in boxes (FUN_0D2B8) at (x, y) in
- * units of 10 pixels, the number just right of the text, in font 0 with colour set 0; then
- * restores the font and first colour set it found (cur_font, font_color_set_0). The text's length it
- * counts goes unused. Returns nothing useful otherwise.
+ * Draw_Debug_Labeled_Number: debug output: in debug mode, draws the label text and then value in decimal in
+ * boxes at (10x, 10y), the number just right of the label. Returns 0 when debug mode is off.
+ * The label's length it counts goes unused.
  */
-int far FUN_0D0F5(int x, int y, int value, char *text)
+int far Draw_Debug_Labeled_Number(int x, int y, int value, char *text)
 {
     char number[16];
-    int w;
-    int saved_E818;
-    int saved_E81A;
-    int i;
+    int label_cells;
+    int saved_color_set;
+    int saved_font;
+    int text_length;
 
     if (Is_Debug_Disabled() == 1) {
         return 0;
     }
-    for (i = 0; text[i] != 0; i++) {
+    for (text_length = 0; text[text_length] != 0; text_length++) {
     }
-    saved_E81A = cur_font;
-    saved_E818 = font_color_set_0;
+    saved_font = cur_font;
+    saved_color_set = font_color_set_0;
     /* the call pushes two words, MOM.H declares three */
     ((void (far *)(int, int))Set_Font)(0, 0);
-    FUN_0D2B8(x, y, text);
-    w = (Get_String_Width(text) + 2) / 10;
+    Draw_Debug_String_Box(x, y, text);
+    /* the label's width in 10-pixel cells */
+    label_cells = (Get_String_Width(text) + 2) / 10;
     itoa(value, number, 10);
-    FUN_0D2B8(x + w + 1, y, number);
-    ((void (far *)(int, int))Set_Font)(saved_E81A, saved_E818);
+    Draw_Debug_String_Box(x + label_cells + 1, y, number);
+    ((void (far *)(int, int))Set_Font)(saved_font, saved_color_set);
 }
 
 /*
- * FUN_0D192: game logic, debug output. Unless the debug keys are disabled (then returns 0),
- * draws text in a box at (10x, 10y) (FUN_0D2B8).
+ * Draw_Debug_String: debug output: in debug mode, draws text in a box at (10x, 10y) (Draw_Debug_String_Box).
+ * Returns 0 when debug mode is off.
  */
-int far FUN_0D192(int x, int y, char *text)
+int far Draw_Debug_String(int x, int y, char *text)
 {
     if (Is_Debug_Disabled() == 1) {
         return 0;
     }
-    FUN_0D2B8(x, y, text);
+    Draw_Debug_String_Box(x, y, text);
 }
 
 /*
- * FUN_0D1B6: game logic, debug output. Unless the debug keys are disabled (then returns 0),
- * copies the far string unit into near_buffer and draws it in a box at (10x, 10y).
+ * Draw_Debug_Far_String: debug output: in debug mode, draws the far string text, copied into near_buffer,
+ * in a box at (10x, 10y). Returns 0 when debug mode is off. Nothing calls it.
  */
-int far FUN_0D1B6(int x, int y, void far *unit)
+int far Draw_Debug_Far_String(int x, int y, void far *text)
 {
     if (Is_Debug_Disabled() == 1) {
         return 0;
     }
-    Far_String_Copy(near_buffer, 0, unit);
-    FUN_0D2B8(x, y, near_buffer);
+    Far_String_Copy(near_buffer, 0, text);
+    Draw_Debug_String_Box(x, y, near_buffer);
 }
 
 /*
- * FUN_0D1F0: game logic, debug output. Unless the debug keys are disabled (then returns 0),
- * draws value in decimal in a box at (10x, 10y).
+ * Draw_Debug_Number: debug output: in debug mode, draws value in decimal in a box at (10x, 10y).
+ * Returns 0 when debug mode is off.
  */
-int far FUN_0D1F0(int x, int y, int value)
+int far Draw_Debug_Number(int x, int y, int value)
 {
     char number[16];
 
@@ -747,14 +746,14 @@ int far FUN_0D1F0(int x, int y, int value)
         return 0;
     }
     itoa(value, number, 10);
-    FUN_0D2B8(x, y, number);
+    Draw_Debug_String_Box(x, y, number);
 }
 
 /*
- * FUN_0D22D: game logic, debug output. The long FUN_0D1F0: draws a long value in decimal in a
- * box at (10x, 10y).
+ * The long Draw_Debug_Number: in debug mode, draws a long value in decimal in a box at (10x, 10y).
+ * Returns 0 when debug mode is off. Nothing calls it.
  */
-int far FUN_0D22D(int x, int y, long value)
+int far Draw_Debug_Long_Number(int x, int y, long value)
 {
     char number[16];
 
@@ -762,53 +761,50 @@ int far FUN_0D22D(int x, int y, long value)
         return 0;
     }
     ltoa(value, number, 10);
-    FUN_0D2B8(x, y, number);
+    Draw_Debug_String_Box(x, y, number);
 }
 
 /*
- * FUN_0D26D: game logic, debug output. The unsigned FUN_0D1F0: draws an unsigned value in
- * decimal (ultoa) in a box at (10x, 10y).
+ * The unsigned Draw_Debug_Number: in debug mode, draws an unsigned value in decimal in a box at
+ * (10x, 10y). Returns 0 when debug mode is off. Nothing calls it.
  */
-int far FUN_0D26D(int x, int y, unsigned value)
+int far Draw_Debug_Unsigned_Number(int x, int y, unsigned value)
 {
-    unsigned long n;
+    unsigned long long_value;
     char number[16];
 
     if (Is_Debug_Disabled() == 1) {
         return 0;
     }
-    n = value;
-    ultoa(n, number, 10);
-    FUN_0D2B8(x, y, number);
+    long_value = value;
+    ultoa(long_value, number, 10);
+    Draw_Debug_String_Box(x, y, number);
 }
 
 /*
- * FUN_0D2B8: game logic, debug output. Draws text in a box at (10x, 10y) on both screen pages,
- * so that it shows at once and survives the next page flip: a rectangle of colour 0 three
- * pixels larger than the text (Fill_Clipped_Rectangle) and the text one pixel in from (10x, 10y), in font 0
- * with colour set 0, the clip window opened to the whole 320x200 screen. Restores the page
- * drawn to (draw_page_seg), the clip window, the font and its first colour set.
+ * Draw_Debug_String_Box: debug output: draws text in font 0 on a black box at (10x, 10y) on both screen
+ * pages, so that it shows at once and survives the next page flip, whatever the clip window.
  */
-void far FUN_0D2B8(int x, int y, char *text)
+void far Draw_Debug_String_Box(int x, int y, char *text)
 {
-    int saved_E818;
-    int saved_E81A;
-    int left;
-    int top;
-    int right;
-    int bottom;
-    int saved_76EC;
+    int saved_color_set;
+    int saved_font;
+    int saved_clip_left;
+    int saved_clip_top;
+    int saved_clip_right;
+    int saved_clip_bottom;
+    int saved_draw_page_seg;
 
-    saved_76EC = draw_page_seg;
+    saved_draw_page_seg = draw_page_seg;
     x = x * 10;
     y = y * 10;
-    left = clip_left;
-    top = clip_top;
-    right = clip_right;
-    bottom = clip_bottom;
-    Set_Window(0, 0, 0x13F, 0xC7);
-    saved_E81A = cur_font;
-    saved_E818 = font_color_set_0;
+    saved_clip_left = clip_left;
+    saved_clip_top = clip_top;
+    saved_clip_right = clip_right;
+    saved_clip_bottom = clip_bottom;
+    Set_Window(0, 0, 319, 199);
+    saved_font = cur_font;
+    saved_color_set = font_color_set_0;
     /* the call pushes two words, MOM.H declares three */
     ((void (far *)(int, int))Set_Font)(0, 0);
     /* draw on the page being shown ... */
@@ -819,9 +815,9 @@ void far FUN_0D2B8(int x, int y, char *text)
     Set_Draw_To_Back_Page();
     Fill_Clipped_Rectangle(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     Draw_Clipped_String(x + 1, y + 1, text);
-    Set_Window(left, top, right, bottom);
-    ((void (far *)(int, int))Set_Font)(saved_E81A, saved_E818);
-    draw_page_seg = saved_76EC;
+    Set_Window(saved_clip_left, saved_clip_top, saved_clip_right, saved_clip_bottom);
+    ((void (far *)(int, int))Set_Font)(saved_font, saved_color_set);
+    draw_page_seg = saved_draw_page_seg;
 }
 
 /*

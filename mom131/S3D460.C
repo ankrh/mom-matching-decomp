@@ -18,7 +18,7 @@ int city_view_x;
  * Runs the screen of city city_list[cur_city] at (0x3C, 0): fills the city_view_units list via
  * List_Owner_Units_At (dropping entries Unit_Has_Invisibility rejects), then loops until input
  * hits the full-screen area (via abs) or a city_view_unit_controls/city_view_area_controls area:
- * dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via Remove_City_Spell a clicked list
+ * dumps fields via Draw_Debug_Labeled_Number/Draw_Debug_Number on hotkey "X", clears via Remove_City_Spell a clicked list
  * name owned by human_player once FUN_CF300 confirms, scrolls the list by 6 on
  * city_spells_up_control/city_spells_down_control and otherwise redraws via FUN_3D97D; finally
  * sets screen_transition to 3.
@@ -82,15 +82,15 @@ void far FUN_3D460(void)
         input = FUN_1FC38();
         hovered_city_control = Get_Hovered_Control();
         if (input == key) {
-            FUN_0D0F5(0, 0, cur_city, "city");
-            FUN_0D0F5(0, 1, city_list[cur_city].x, "X");
-            FUN_0D0F5(0, 2, city_list[cur_city].y, "Y");
-            FUN_0D0F5(0, 3, city_list[cur_city].plane, "plane");
+            Draw_Debug_Labeled_Number(0, 0, cur_city, "city");
+            Draw_Debug_Labeled_Number(0, 1, city_list[cur_city].x, "X");
+            Draw_Debug_Labeled_Number(0, 2, city_list[cur_city].y, "Y");
+            Draw_Debug_Labeled_Number(0, 3, city_list[cur_city].plane, "plane");
             for (i = 0; i < 0x14; i++) {
-                FUN_0D1F0(i, 4, city_list[cur_city].buildings[i]);
+                Draw_Debug_Number(i, 4, city_list[cur_city].buildings[i]);
             }
             for (i = 0x14; i < 0x24; i++) {
-                FUN_0D1F0(i - 0x14, 5, city_list[cur_city].buildings[i]);
+                Draw_Debug_Number(i - 0x14, 5, city_list[cur_city].buildings[i]);
             }
         }
         if (abs(input) == cancel) {

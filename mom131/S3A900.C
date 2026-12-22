@@ -284,26 +284,26 @@ void far FUN_3A900(void)
             Clear_Both_Pages();
             row = 5;
             row++;
-            FUN_0D0F5(0, row, city_list[cur_city].population, "population");
+            Draw_Debug_Labeled_Number(0, row, city_list[cur_city].population, "population");
             row++;
-            FUN_0D0F5(0, row, city_list[cur_city].production, "production");
+            Draw_Debug_Labeled_Number(0, row, city_list[cur_city].production, "production");
             row++;
             for (i = 0; i < 20; i++)
-                FUN_0D1F0(i, row, city_list[cur_city].buildings[i]);
+                Draw_Debug_Number(i, row, city_list[cur_city].buildings[i]);
             row++;
             for (i = 20; i < 36; i++)
-                FUN_0D1F0(i - 20, row, city_list[cur_city].buildings[i]);
+                Draw_Debug_Number(i - 20, row, city_list[cur_city].buildings[i]);
             row++;
-            FUN_0D1F0(0, row, city_list[cur_city].x);
-            FUN_0D1F0(5, row, city_list[cur_city].y);
-            FUN_0D1F0(10, row, city_list[cur_city].plane);
+            Draw_Debug_Number(0, row, city_list[cur_city].x);
+            Draw_Debug_Number(5, row, city_list[cur_city].y);
+            Draw_Debug_Number(10, row, city_list[cur_city].plane);
             row++;
-            FUN_0D0F5(0, row, cur_city, "city");
+            Draw_Debug_Labeled_Number(0, row, cur_city, "city");
             row++;
-            FUN_0D0F5(0, row, city_list[cur_city].buildings[0x23], "walls");
+            Draw_Debug_Labeled_Number(0, row, city_list[cur_city].buildings[0x23], "walls");
             for (k = 0; k < 5; k++)
                 for (i = 0; i < 5; i++)
-                    FUN_0D1F0(i, k, map_view_squares[k][i]);
+                    Draw_Debug_Number(i, k, map_view_squares[k][i]);
             getch();
             Reset_Map_Draw();
         }
