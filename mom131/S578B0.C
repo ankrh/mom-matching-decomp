@@ -33,7 +33,7 @@ void far FUN_578B0(void)
     Apply_Palette();
     Save_Back_Page_To_Page_2();
     Clear_Help_Regions();
-    Set_Redraw_Routine(FUN_57E27, 1);
+    Set_Redraw_Routine(Hero_Items_Redraw, 1);
     FUN_7B286();
     done = 0;
     while (done == 0) {
@@ -41,12 +41,12 @@ void far FUN_578B0(void)
             pending_item = pending_items[next_pending_item];
             next_pending_item++;
             if (next_pending_item == num_pending_items) has_pending_items = 0;
-            FUN_57E27();
+            Hero_Items_Redraw();
             FUN_619C5();
             held_item = pending_item;
             held_item_source = 6;
             if (found_items_at_square == 1) held_item_source = 7;
-            Set_Redraw_Routine(FUN_57E27, 1);
+            Set_Redraw_Routine(Hero_Items_Redraw, 1);
             FUN_58266();
             continue;
         }
@@ -64,7 +64,7 @@ void far FUN_578B0(void)
         if (input == hero_items_alchemy_button) {
             Play_Click_Sound();
             FUN_56437(hero_items_x + 63, hero_items_y + 58);
-            Set_Redraw_Routine(FUN_57E27, 1);
+            Set_Redraw_Routine(Hero_Items_Redraw, 1);
             FUN_58266();
             Clear_Help_Regions();
             FUN_7B286();
@@ -78,7 +78,7 @@ void far FUN_578B0(void)
                 j = wizard_records[human_player].heroes[i].unit_idx;
                 Show_Overland_Unit_View(j, x1, y1, x2, y2);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-                Set_Redraw_Routine(FUN_57E27, 1);
+                Set_Redraw_Routine(Hero_Items_Redraw, 1);
                 FUN_58266();
                 Clear_Help_Regions();
                 FUN_7B286();
@@ -95,7 +95,7 @@ void far FUN_578B0(void)
                     pic = Allocate_First_Space_Block(screen_space, 1);
                     FUN_616D0(wizard_records[0].heroes[i].items[j], x + 8, y + 8);
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-                    Set_Redraw_Routine(FUN_57E27, 1);
+                    Set_Redraw_Routine(Hero_Items_Redraw, 1);
                     FUN_58266();
                     Clear_Help_Regions();
                     FUN_7B286();
@@ -111,7 +111,7 @@ void far FUN_578B0(void)
                 pic = Allocate_First_Space_Block(screen_space, 1);
                 FUN_616D0(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-                Set_Redraw_Routine(FUN_57E27, 1);
+                Set_Redraw_Routine(Hero_Items_Redraw, 1);
                 FUN_58266();
                 Clear_Help_Regions();
                 FUN_7B286();
@@ -124,7 +124,7 @@ void far FUN_578B0(void)
                     Play_Click_Sound();
                     Clear_Help_Regions();
                     FUN_58724(i, j);
-                    Set_Redraw_Routine(FUN_57E27, 1);
+                    Set_Redraw_Routine(Hero_Items_Redraw, 1);
                     Clear_Help_Regions();
                     FUN_7B286();
                     break;
@@ -136,7 +136,7 @@ void far FUN_578B0(void)
                 Play_Click_Sound();
                 Clear_Help_Regions();
                 FUN_58724(6, i);
-                Set_Redraw_Routine(FUN_57E27, 1);
+                Set_Redraw_Routine(Hero_Items_Redraw, 1);
                 Clear_Help_Regions();
                 FUN_7B286();
                 break;
@@ -149,10 +149,10 @@ void far FUN_578B0(void)
             FUN_585CC();
             Clear_Help_Regions();
             FUN_7B286();
-            Set_Redraw_Routine(FUN_57E27, 1);
+            Set_Redraw_Routine(Hero_Items_Redraw, 1);
         }
         if (done == 0) {
-            FUN_57E27();
+            Hero_Items_Redraw();
             Show_Back_Page();
             if (held_item == -1) Wait_Ticks_After_Mark(1);
         }
@@ -164,19 +164,20 @@ void far FUN_578B0(void)
     screen_transition = 3;
 }
 
-/* Draws the hero and item screen via FUN_57E31. */
-void far FUN_57E27(void)
+/* The hero item screen's redraw routine (Set_Redraw_Routine): draws the screen by Hero_Items_Draw. */
+void far Hero_Items_Redraw(void)
 {
-    FUN_57E31();
+    Hero_Items_Draw();
 }
 
-/* Draws the hero and item list, resources, and selected item. */
-void far FUN_57E31(void)
+/* Draws the hero item screen: each hero's portrait, name and item slots, with "Same Location" or
+   "Item Teleport" while an item is held, the vault, gold and mana, the buttons and the held item. */
+void far Hero_Items_Draw(void)
 {
     int x, y, x1, y1, x2, y2;
     struct Wizard_Hero *hero;
-    char colors[6];
-    int kind;
+    char font_colors[6];
+    int unit_type;   /* looked up and never used */
     int i, j;
     Set_Mouse_Regions(1, held_item > -1 ? &standard_mouse_regions[1] : &standard_mouse_regions[0]);
     Set_Draw_To_Back_Page();
@@ -185,12 +186,12 @@ void far FUN_57E31(void)
     for (i = 0; i < 6; i++) {
         hero = &wizard_records[human_player].heroes[i];
         if (hero->unit_idx > -1) {
-            kind = unit_list[hero->unit_idx].unit_type;
+            unit_type = unit_list[hero->unit_idx].unit_type;
             Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
             Draw_Picture(x1, y1, hero_items_row_picture);
             Draw_Picture(x1 + 1, y1 + 1, hero_portrait_pictures[i]);
-            colors[0] = 0xe1; colors[1] = 0xb3;
-            Set_Font_Colors(1, colors);
+            font_colors[0] = 0xe1; font_colors[1] = 0xb3;
+            Set_Font_Colors(1, font_colors);
             Set_Font_Style_Shadow_Down(1, 15, 0, 0);
             Set_Text_Shadow_Color(0);
             Draw_String(x1 + 37, y1, hero->name);
@@ -205,8 +206,8 @@ void far FUN_57E31(void)
             }
             if (held_item_source > -1) {
                 if (Same_Location_As_Item_Source(held_item_source, i) == 1) {
-                    colors[0] = 0xe1; colors[1] = 0x9d;
-                    Set_Font_Colors(1, colors);
+                    font_colors[0] = 0xe1; font_colors[1] = 0x9d;
+                    Set_Font_Colors(1, font_colors);
                     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
                     Set_Text_Shadow_Color(0);
                     Draw_String(x1 + 37, y1 + 7, "Same Location");
@@ -244,7 +245,7 @@ void far FUN_57E31(void)
     if (held_item > -1) {
         x = Get_Pointer_X() - 5;
         y = Get_Pointer_Y() - 5;
-        FUN_58567(x, y, held_item);
+        Hero_Items_Draw_Held_Item(x, y, held_item);
     }
     Advance_Item_Glow();
 }
@@ -300,11 +301,9 @@ int far Same_Location_As_Item_Source(int source, int destination)
     return same;   /* through a variable, unlike the returns above: the bytes need it */
 }
 
-/*
- * Draws item_list item n's picture (Draw_Glowing_Item into hero_items_picture_buf) at (x, y) and its name
- * centred below it at (x + 12, y + 19).
- */
-void far FUN_58567(int x, int y, int item)
+/* Draws the held item (an item_list index) glowing at (x, y) with its name centred below, clipped
+   to the screen, since at the mouse pointer it may run off its edge. */
+void far Hero_Items_Draw_Held_Item(int x, int y, int item)
 {
     Draw_Glowing_Item(item, hero_items_picture_buf);
     Draw_Bitmap_Clipped(x, y, hero_items_picture_buf);
@@ -321,11 +320,11 @@ void far FUN_585CC(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     saved = held_item;
     held_item = -1;
-    FUN_57E27();
+    Hero_Items_Redraw();
     held_item = saved;
     x = hero_items_x + 18;
     y = hero_items_y + 160;
-    FUN_58567(x, y, held_item);
+    Hero_Items_Draw_Held_Item(x, y, held_item);
     Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     amount = item_list[held_item].cost / 2;

@@ -180,7 +180,7 @@
     "S54860.C": ["FUN_54860", "Draw_Magic_Screen", "Add_Magic_Screen_Controls", "List_Active_Enchantments", "FUN_561EE", "FUN_56437",
       "Draw_Alchemy_Panel", "Add_Alchemy_Panel_Controls"],
     "S56D20.C": ["FUN_56D20", "FUN_56E4C", "FUN_576CB"],
-    "S578B0.C": ["FUN_578B0", "FUN_57E27", "FUN_57E31", "FUN_58266", "Same_Location_As_Item_Source", "FUN_58567",
+    "S578B0.C": ["FUN_578B0", "Hero_Items_Redraw", "Hero_Items_Draw", "FUN_58266", "Same_Location_As_Item_Source", "Hero_Items_Draw_Held_Item",
       "FUN_585CC", "FUN_58724", "Hero_Items_Add_Controls", "Hero_Items_Place_New_Items", "Hero_Items_Hero_Rect", "FUN_58E29"],
     "S59350.C": ["FUN_59350", "FUN_596A8", "FUN_599B1", "Draw_Historian_Screen", "Draw_Historian_Graph_Line", "FUN_5A0F5",
       "Draw_Astrologer_Screen", "FUN_5A539", "Draw_Cartographer_Screen", "FUN_5A906", "FUN_5B0A0"],
