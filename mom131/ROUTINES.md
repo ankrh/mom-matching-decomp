@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1404 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1409 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -136,7 +136,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 31 named
 - [`SC4570.C`](#sc4570c): 19 routines, 8 named
-- [`SC60E0.C`](#sc60e0c): 14 routines, 6 named
+- [`SC60E0.C`](#sc60e0c): 14 routines, 11 named
 - [`SCAAF0.C`](#scaaf0c): 18 routines, 12 named
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
@@ -866,11 +866,11 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Resource_Breakdown`](#draw_resource_breakdown) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Resource_Breakdown`](#draw_resource_breakdown) and 60 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame) and 60 more.
 - <a id="fill_clipped_rectangle"></a>**`Fill_Clipped_Rectangle`**: Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.  
   `int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)`  
   WIZARDS.EXE 0xB2C4, MAGIC.EXE 0xA7A0, ITEMMAKE.EXE 0x105EE  
@@ -950,7 +950,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_draw_line"></a>**`VGA_Draw_Line`**: Draws a line of colour [bp+0Eh] (low byte) from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both ends included, on the page that draw_page_seg points at.  
   `void far VGA_Draw_Line(int x1, int y1, int x2, int y2, int colour)`  
   WIZARDS.EXE 0xBB1E, MAGIC.EXE 0xAFFA, ITEMMAKE.EXE 0x10E48  
-  Called by [`Clip_And_Draw_Line`](#clip_and_draw_line), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Double_Outline`](#draw_double_outline), [`Draw_Historian_Graph_Line`](#draw_historian_graph_line), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Minimap`](#draw_minimap), [`Draw_Sized_Outline`](#draw_sized_outline), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Text_Entry`](#draw_text_entry), [`Draw_Two_Color_Outline`](#draw_two_color_outline) and 5 more.
+  Called by [`Clip_And_Draw_Line`](#clip_and_draw_line), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Double_Outline`](#draw_double_outline), [`Draw_Historian_Graph_Line`](#draw_historian_graph_line), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Minimap`](#draw_minimap), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Sized_Outline`](#draw_sized_outline), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Text_Entry`](#draw_text_entry) and 5 more.
 - <a id="vga_draw_pattern_line"></a>**`VGA_Draw_Pattern_Line`**: VGA_Draw_Line with a pattern: draws the line from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that draw_page_seg points at in the len [bp+10h] colours at DS:pattern [bp+0Eh], a colour a pixel, from colour phase [bp+12h] (below len) on, back to the first after the last.  
   `void far VGA_Draw_Pattern_Line(int x1, int y1, int x2, int y2, char *pattern, int len, int phase)`  
   WIZARDS.EXE 0xBC27, MAGIC.EXE 0xB103, ITEMMAKE.EXE 0x10F51  
@@ -1565,11 +1565,11 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="set_random_seed"></a>**`Set_Random_Seed`**: Sets the random number generator's state random_seed to seed, so that a run of rolls can be repeated.  
   `void far Set_Random_Seed(long seed)`  
   WIZARDS.EXE 0xFF48, MAGIC.EXE 0xF424, ITEMMAKE.EXE 0x15272  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_957C0`](#fun_957c0), [`FUN_C60EB`](#fun_c60eb), [`FUN_CA3D8`](#fun_ca3d8), [`FUN_D1558`](#fun_d1558), [`FUN_D2E21`](#fun_d2e21), [`FUN_D89F0`](#fun_d89f0), [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Draw_Outpost_View`](#draw_outpost_view), [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_957C0`](#fun_957c0), [`FUN_C60EB`](#fun_c60eb), [`FUN_D1558`](#fun_d1558), [`FUN_D2E21`](#fun_d2e21), [`FUN_D89F0`](#fun_d89f0), [`FUN_D8FC8`](#fun_d8fc8).
 - <a id="get_random_seed"></a>**`Get_Random_Seed`**: Returns the random number generator's state random_seed, to be restored later with Set_Random_Seed.  
   `long far Get_Random_Seed(void)`  
   WIZARDS.EXE 0xFF59, MAGIC.EXE 0xF435, ITEMMAKE.EXE 0x15283  
-  Called by [`FUN_957C0`](#fun_957c0), [`FUN_C60EB`](#fun_c60eb), [`FUN_CA3D8`](#fun_ca3d8), [`FUN_D1558`](#fun_d1558), [`FUN_D2E21`](#fun_d2e21), [`FUN_D89F0`](#fun_d89f0), [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Draw_Outpost_View`](#draw_outpost_view), [`FUN_957C0`](#fun_957c0), [`FUN_C60EB`](#fun_c60eb), [`FUN_D1558`](#fun_d1558), [`FUN_D2E21`](#fun_d2e21), [`FUN_D89F0`](#fun_d89f0), [`FUN_D8FC8`](#fun_d8fc8).
 - <a id="seed_random_from_timer"></a>**`Seed_Random_From_Timer`**: Seeds the random number generator: random_seed = the BIOS timer's tick count (ticks since midnight, 18.2 a second), read from the BIOS data area.  
   `void far Seed_Random_From_Timer(void)`  
   WIZARDS.EXE 0xFF7D, MAGIC.EXE 0xF459, ITEMMAKE.EXE 0x152A7  
@@ -2004,27 +2004,27 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching) and 134 more.
+  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
   Calls [`Draw_Clipped_EMM_Frame`](#draw_clipped_emm_frame), [`Draw_Clipped_Frame`](#draw_clipped_frame), [`Draw_Clipped_Remap_Frame`](#draw_clipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Summoning_Screen`](#draw_summoning_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Wizlab_Frame`](#draw_wizlab_frame) and 27 more.
+  Called by [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Summoning_Screen`](#draw_summoning_screen), [`Draw_Treasure_Box`](#draw_treasure_box) and 27 more.
 - <a id="draw_picture_to_bitmap"></a>**`Draw_Picture_To_Bitmap`**: draws picture's next frame into bitmap instead of onto the screen, decoding the frames before it too when each only draws its changes, and moves the picture on a frame.  
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
   Calls [`Decode_EMM_Frame_To_Bitmap`](#decode_emm_frame_to_bitmap), [`Decode_Frame_To_Bitmap`](#decode_frame_to_bitmap), [`Far_Copy`](#far_copy), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette), [`Prepare_Frame_Bitmap`](#prepare_frame_bitmap).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame) and 23 more.
 - <a id="set_picture_frame"></a>**`Set_Picture_Frame`**: sets the frame picture draws next (bit 15 of frame ignored); a frame past the last wraps round into the loop from the loop frame to the last.  
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_View_Cities`](#draw_map_view_cities) and 37 more.
+  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame) and 37 more.
 - <a id="reset_picture_frame"></a>**`Reset_Picture_Frame`**: rewinds picture to draw its frame 0 next.  
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de), [`FUN_B8101`](#fun_b8101), [`FUN_B93AB`](#fun_b93ab) and 6 more.
+  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de) and 6 more.
 - <a id="get_picture_frame"></a>**`Get_Picture_Frame`**: returns the frame picture draws next, from 0.  
   `int far Get_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13DA9, MAGIC.EXE 0x122EB, ITEMMAKE.EXE 0x188D1  
@@ -2068,7 +2068,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Bitmap(int x, int y, register unsigned bitmap)`  
   WIZARDS.EXE 0x152D2, MAGIC.EXE 0x13814, ITEMMAKE.EXE 0x19DFA  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3BE07`](#fun_3be07) and 22 more.
+  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Unit_Figures`](#draw_unit_figures) and 22 more.
 - <a id="draw_bitmap_clipped"></a>**`Draw_Bitmap_Clipped`**: draws bitmap with its top left at screen column x, row y of the page at draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom (Draw_Bitmap_Part).  
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
@@ -5007,7 +5007,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b9bc"></a>**`FUN_5B9BC`**: Draws the new outpost screen, including its units, population and name.  
   `void far FUN_5B9BC(void)`  
   WIZARDS.EXE 0x5B9BC  
-  Calls [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_Picture`](#draw_unit_picture), [`Far_String_Copy`](#far_string_copy), [`FUN_CA3D8`](#fun_ca3d8), [`Get_Outpost_Unit_Box`](#get_outpost_unit_box), [`Outpost_Population`](#outpost_population), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors) and 3 more.  
+  Calls [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_Picture`](#draw_unit_picture), [`Far_String_Copy`](#far_string_copy), [`Get_Outpost_Unit_Box`](#get_outpost_unit_box), [`Outpost_Population`](#outpost_population), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors) and 3 more.  
   Called by [`FUN_5B593`](#fun_5b593).
 - <a id="fun_5bc07"></a>**`FUN_5BC07`**: Allocates the segment's buffers (text_buf, text_part_buf, city_spell_list, city_spell_owners, city_spell_controls) and calls Allocate_First_Space_Block(screen_space, 1).  
   `void far FUN_5BC07(void)`  
@@ -8718,10 +8718,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_c60eb"></a>**`FUN_C60EB`**: Draws the scene of player's record of city_list at (x, y): picks city_ground_frame by flags f_43[], loads city_view_buf/city_view_areas/city_view_grid from screen_space, seeds the random generator by map cell, sets city_has_fortress/city_has_summoning_circle from matching wizard_fortresses/wizard_records records, lays out and draws the grid, steps the animation counters city_view_frame/2/4, frames  
   `void far FUN_C60EB(int player, int x, int y, int extra, int sel)`  
   WIZARDS.EXE 0xC60EB  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Remap_Table_Range`](#build_remap_table_range), [`FUN_C6462`](#fun_c6462), [`FUN_C8021`](#fun_c8021), [`FUN_C8765`](#fun_c8765), [`FUN_C9B02`](#fun_c9b02), [`FUN_C9D32`](#fun_c9d32), [`Get_Random_Seed`](#get_random_seed), [`Mark_Space`](#mark_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Random_Seed`](#set_random_seed), [`Undo_Space_To_Mark`](#undo_space_to_mark) and 1 more.  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`FUN_C8021`](#fun_c8021), [`FUN_C8765`](#fun_c8765), [`Get_Random_Seed`](#get_random_seed), [`Mark_Space`](#mark_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Random_Seed`](#set_random_seed), [`Undo_Space_To_Mark`](#undo_space_to_mark) and 1 more.  
   Called by [`FUN_3BAEF`](#fun_3baef), [`FUN_3D97D`](#fun_3d97d), [`FUN_B6F75`](#fun_b6f75).
-- <a id="fun_c6462"></a>**`FUN_C6462`**: Marks runs of cells -5 in fixed rows/columns of the grid city_view_grid beside occupied cells, joins marked crossing points road_columns[]/road_rows[], fills junctions with two or more marked neighbours, then redraws (Set_Picture_Frame/13BBB/13D92, Erase_Unused_City_Roads, Draw_Bitmap).  
-  `void far FUN_C6462(int x0, int y0)`  
+- <a id="draw_city_ground_and_roads"></a>**`Draw_City_Ground_And_Roads`**: Keeps the roads (grid cells -5) that run beside a taken cell (lot, house, building or feature), joins kept roads that meet at neighbouring crossings, then draws the city ground with every other road erased at (x, y).  
+  `void far Draw_City_Ground_And_Roads(int x, int y)`  
   WIZARDS.EXE 0xC6462  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Erase_Unused_City_Roads`](#erase_unused_city_roads), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_C60EB`](#fun_c60eb).
@@ -8729,7 +8729,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Erase_Unused_City_Roads(int bitmap)`  
   WIZARDS.EXE 0xC73C3  
   Calls [`Erase_Column_Road_Piece`](#erase_column_road_piece), [`Erase_Crossing_Road_Piece`](#erase_crossing_road_piece), [`Erase_Row_Road_Piece`](#erase_row_road_piece).  
-  Called by [`FUN_C6462`](#fun_c6462).
+  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads).
 - <a id="erase_row_road_piece"></a>**`Erase_Row_Road_Piece`**: Erases from bitmap one grid cell's piece of a road running along a grid row: a band 3 pixels high and 12 columns wide, slanting at its ends, from column x, row y.  
   `void far Erase_Row_Road_Piece(int x, int y, int bitmap)`  
   WIZARDS.EXE 0xC7D85  
@@ -8755,13 +8755,13 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xC8765  
   Calls [`Roll_Die`](#roll_die), [`Square_Is_Forest`](#square_is_forest), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain).  
   Called by [`FUN_C60EB`](#fun_c60eb).
-- <a id="fun_c9b02"></a>**`FUN_C9B02`**: For each flag byte set in player's record of city_list, draws its picture at (x, y): nine in a row via Draw_Picture, two (flags 0x5A, 0x43) composited with Draw_Bitmap.  
-  `void far FUN_C9B02(int player, int x, int y)`  
+- <a id="draw_city_view_spells"></a>**`Draw_City_View_Spells`**: Draws the city spells on city in the city view at (x, y): the Spell Wards, Nature's Eye, Inspirations, Prosperity and Consecration in a row along its foot, then Wall of Darkness and Wall of Fire.  
+  `void far Draw_City_View_Spells(int city, int x, int y)`  
   WIZARDS.EXE 0xC9B02  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_C60EB`](#fun_c60eb).
-- <a id="fun_c9d32"></a>**`FUN_C9D32`**: Draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes Square_Is_River or Wrapped_Square_Is_Ocean_Or_Shore, then one chosen by flags f_43[] or by Square_Is_Mountain/ED8B7 around the cell.  
-  `void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)`  
+- <a id="draw_city_backdrop"></a>**`Draw_City_Backdrop`**: Draws the backdrop of the city view of city at (x, y) for its plane and its square (map_x, map_y): a river or the ocean if one is near, then Cloud of Shadow, Heavenly Light, Chaos Rift, mountains, hills or plains, unless Flying Fortress lifts the city.  
+  `void far Draw_City_Backdrop(int city, int x, int y, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xC9D32  
   Calls [`Draw_Picture`](#draw_picture), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Picture_Frame`](#set_picture_frame), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_River`](#square_is_river), [`Wrapped_Square_Is_Ocean_Or_Shore`](#wrapped_square_is_ocean_or_shore).  
   Called by [`FUN_C60EB`](#fun_c60eb).
@@ -8769,16 +8769,16 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Add_City_View_Areas(int x, int y, int building, int shape)`  
   WIZARDS.EXE 0xCA247  
   Called by [`FUN_C8021`](#fun_c8021).
-- <a id="fun_ca3d8"></a>**`FUN_CA3D8`**: Draws the small view of player's record of city_list at (x, y) (FUN_CA4E5) with the random generator seeded by map cell, steps city_view_frame mod 10, and frames it with four lines.  
-  `void far FUN_CA3D8(int player, int x, int y)`  
+- <a id="draw_outpost_view"></a>**`Draw_Outpost_View`**: Draws the small view of the outpost city at (x, y) on the new outpost screen, framed in black, with the random numbers seeded by its square as in the city view, and steps its animation.  
+  `void far Draw_Outpost_View(int city, int x, int y)`  
   WIZARDS.EXE 0xCA3D8  
-  Calls [`FUN_CA4E5`](#fun_ca4e5), [`Get_Random_Seed`](#get_random_seed), [`Set_Random_Seed`](#set_random_seed), [`VGA_Draw_Line`](#vga_draw_line).  
+  Calls [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Get_Random_Seed`](#get_random_seed), [`Set_Random_Seed`](#set_random_seed), [`VGA_Draw_Line`](#vga_draw_line).  
   Called by [`FUN_5B9BC`](#fun_5b9bc).
-- <a id="fun_ca4e5"></a>**`FUN_CA4E5`**: Draws the small view of player's record of city_list at (x, y): a frame picture by flags f_43[], overlays by flags and Square_Is_Mountain/ED8B7 around its map cell, and the city_house_pictures picture of its race_types kind, between Set_Window and Reset_Window.  
-  `void far FUN_CA4E5(int player, int x, int y)`  
+- <a id="draw_outpost_view_scene"></a>**`Draw_Outpost_View_Scene`**: Draws the scene of the small outpost view of city at (x, y), clipped to it: a corner of the city backdrop, its city spells, mountains or hills nearby, and one house of its race's kind.  
+  `void far Draw_Outpost_View_Scene(int city, int x, int y)`  
   WIZARDS.EXE 0xCA4E5  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Reset_Window`](#reset_window), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Window`](#set_window), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain).  
-  Called by [`FUN_CA3D8`](#fun_ca3d8).
+  Called by [`Draw_Outpost_View`](#draw_outpost_view).
 
 ## SCAAF0.C
 
@@ -9939,7 +9939,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_river"></a>**`Square_Is_River`**: Returns 1 if the square is a river (tiles 0xB9-0xC4, 0xE9-0x102 and 0x1D4-0x1D8), else 0; x wraps, and a square off the top or bottom of the map is not.  
   `int far Square_Is_River(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xECC94  
-  Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395), [`FUN_C9D32`](#fun_c9d32), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`Square_Gold_Bonus`](#square_gold_bonus).
+  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`FUN_6FE21`](#fun_6fe21), [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`Square_Gold_Bonus`](#square_gold_bonus).
 - <a id="square_terrain_special_gold"></a>**`Square_Terrain_Special_Gold`**: The gold a square's terrain special gives a city each turn: doubled if the city is Dwarven, half more with a Miners Guild, halved if two cities share the square.  
   `int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECD1F  
@@ -10037,11 +10037,11 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_hills"></a>**`Square_Is_Hills`**: Returns 1 if the square is Hills (0xAB, 0x113-0x123), else 0.  
   `int far Square_Is_Hills(int x, int y, int plane)`  
   WIZARDS.EXE 0xED8B7  
-  Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_C8765`](#fun_c8765), [`FUN_C9D32`](#fun_c9d32), [`FUN_CA4E5`](#fun_ca4e5), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
+  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`FUN_6FE21`](#fun_6fe21), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_C8765`](#fun_c8765), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
 - <a id="square_is_mountain"></a>**`Square_Is_Mountain`**: Returns 1 if the square is Mountain (0xA4, 0x103-0x112), a Chaos node (0xAA) or a Volcano (0xB3), else 0.  
   `int far Square_Is_Mountain(int x, int y, int plane)`  
   WIZARDS.EXE 0xED904  
-  Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_C8765`](#fun_c8765), [`FUN_C9D32`](#fun_c9d32), [`FUN_CA4E5`](#fun_ca4e5), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
+  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`FUN_6FE21`](#fun_6fe21), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_C8765`](#fun_c8765), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
 - <a id="square_is_desert"></a>**`Square_Is_Desert`**: Returns 1 if the square is Desert (0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0.  
   `int far Square_Is_Desert(int x, int y, int plane)`  
   WIZARDS.EXE 0xED95D  
@@ -10081,7 +10081,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="wrapped_square_is_ocean_or_shore"></a>**`Wrapped_Square_Is_Ocean_Or_Shore`**: Returns 1 if square (x, y) of a plane is ocean or shore, x wrapping round the 60-square map and rows off the map giving 0; unlike Square_Is_Ocean_Or_Shore, tile 0x12 does not count.  
   `int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xEDDC7  
-  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`AI_Send_Transports_To_Sea`](#ai_send_transports_to_sea), [`City_Has_Building_Terrain`](#city_has_building_terrain), [`FUN_C9D32`](#fun_c9d32), [`Square_Next_To_Ocean_Or_Shore`](#square_next_to_ocean_or_shore).
+  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`AI_Send_Transports_To_Sea`](#ai_send_transports_to_sea), [`City_Has_Building_Terrain`](#city_has_building_terrain), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Square_Next_To_Ocean_Or_Shore`](#square_next_to_ocean_or_shore).
 - <a id="fun_ede68"></a>**`FUN_EDE68`**: A value by the square's terrain, halved if two cities share the square: meant as 10 for ocean and shore, 25 for rivers, 0 for other land, but every tile over 0xB8 gets 25 and tile 1, Grasslands, 10; no routine calls it.  
   `int far FUN_EDE68(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDE68  

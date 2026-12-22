@@ -199,7 +199,7 @@ void far FUN_5B9BC(void)
     help_regions[0].help_entry = race_types[city_list[cur_city].race].house_type + 0x1f8;
     Set_Draw_To_Back_Page();
     Draw_Picture(x, y, outpost_background_picture);
-    FUN_CA3D8(cur_city, x + 185, y + 30);
+    Draw_Outpost_View(cur_city, x + 185, y + 30);
     Reset_Window();
     if (num_outpost_units > 0) help_regions[1].help_entry = -1;
     else help_regions[1].help_entry = 0x1f6;

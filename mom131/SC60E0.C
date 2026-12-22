@@ -74,11 +74,11 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
             }
         }
     }
-    FUN_C9D32(player, x, y, wx, wy, plane);
+    Draw_City_Backdrop(player, x, y, wx, wy, plane);
     FUN_C8765(player, extra);
-    FUN_C6462(x, y);
+    Draw_City_Ground_And_Roads(x, y);
     FUN_C8021(player, x, y, extra);
-    FUN_C9B02(player, x, y);
+    Draw_City_View_Spells(player, x, y);
     city_view_frame = (city_view_frame + 1) % 9;
     city_backdrop_frame = (city_backdrop_frame + 1) % 12;
     city_wall_spell_frame = (city_wall_spell_frame + 1) % 4;
@@ -91,310 +91,318 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     Undo_Space_To_Mark(screen_space);
 }
 /*
- * Marks runs of cells -5 in fixed rows/columns of the grid city_view_grid beside occupied cells,
- * joins marked crossing points road_columns[]/road_rows[], fills junctions with two or more marked
- * neighbours, then redraws (Set_Picture_Frame/13BBB/13D92, Erase_Unused_City_Roads, Draw_Bitmap).
+ * Keeps the roads (grid cells -5) that run beside a taken cell (lot, house, building or feature),
+ * joins kept roads that meet at neighbouring crossings, then draws the city ground with every
+ * other road erased at (x, y).
  */
-void far FUN_C6462(int x0, int y0)
+void far Draw_City_Ground_And_Roads(int x, int y)
 {
-    int n;
-    int i;
-    int b;
-    int a;
-    int c;
-    int x;
-    int y;
-    int x2;
-    int y2;
+    int roads;   /* kept road cells beside a crossing */
+    int col;
+    int row;
+    int j;
+    int k;
+    int cross_col;
+    int cross_row;
+    int next_col;
+    int next_row;
 
-    for (i = 0; i < 4; i++) {
-        if (city_view_grid[1][i] > 0) {
-            for (a = 0; a < 4; a++) city_view_grid[0][a] = -5;
-            i = 1000;
+    /* Each stretch of a row road between two crossings is kept whole when a cell above or below
+       it is taken; setting the loop counter to 1000 ends the search (a break changes the bytes). */
+    for (col = 0; col < 4; col++) {
+        if (city_view_grid[1][col] > 0) {
+            for (j = 0; j < 4; j++) city_view_grid[0][j] = -5;
+            col = 1000;
         }
     }
-    for (i = 5; i < 9; i++) {
-        if (city_view_grid[1][i] > 0) {
-            for (a = 5; a < 9; a++) city_view_grid[0][a] = -5;
-            i = 1000;
+    for (col = 5; col < 9; col++) {
+        if (city_view_grid[1][col] > 0) {
+            for (j = 5; j < 9; j++) city_view_grid[0][j] = -5;
+            col = 1000;
         }
     }
-    for (i = 10; i < 13; i++) {
-        if (city_view_grid[1][i] > 0) {
-            for (a = 10; a < 13; a++) city_view_grid[0][a] = -5;
-            i = 1000;
+    for (col = 10; col < 13; col++) {
+        if (city_view_grid[1][col] > 0) {
+            for (j = 10; j < 13; j++) city_view_grid[0][j] = -5;
+            col = 1000;
         }
     }
-    for (i = 14; i < 18; i++) {
-        if (city_view_grid[1][i] > 0) {
-            for (a = 14; a < 18; a++) city_view_grid[5][a] = -5;
-            i = 1000;
-        }
-    }
-
-    for (i = 1; i < 4; i++) {
-        if (city_view_grid[4][i] > 0 || city_view_grid[6][i] > 0) {
-            for (a = 0; a < 4; a++) city_view_grid[5][a] = -5;
-            i = 1000;
-        }
-    }
-    for (i = 5; i < 9; i++) {
-        if (city_view_grid[4][i] > 0 || city_view_grid[6][i] > 0) {
-            for (a = 5; a < 9; a++) city_view_grid[5][a] = -5;
-            i = 1000;
-        }
-    }
-    for (i = 10; i < 13; i++) {
-        if (city_view_grid[4][i] > 0 || city_view_grid[6][i] > 0) {
-            for (a = 10; a < 13; a++) city_view_grid[5][a] = -5;
-            i = 1000;
-        }
-    }
-    for (i = 19; i < 23; i++) {
-        if (city_view_grid[4][i] > 0 || city_view_grid[6][i] > 0) {
-            for (a = 19; a < 23; a++) city_view_grid[5][a] = -5;
-            i = 1000;
+    for (col = 14; col < 18; col++) {
+        if (city_view_grid[1][col] > 0) {
+            /* row 5, not row 0: so in the original */
+            for (j = 14; j < 18; j++) city_view_grid[5][j] = -5;
+            col = 1000;
         }
     }
 
-    for (i = 2; i < 4; i++) {
-        if (city_view_grid[8][i] > 0 || city_view_grid[10][i] > 0) {
-            for (a = 2; a < 4; a++) city_view_grid[9][a] = -5;
-            i = 1000;
+    for (col = 1; col < 4; col++) {
+        if (city_view_grid[4][col] > 0 || city_view_grid[6][col] > 0) {
+            for (j = 0; j < 4; j++) city_view_grid[5][j] = -5;
+            col = 1000;
         }
     }
-    for (i = 5; i < 9; i++) {
-        if (city_view_grid[8][i] > 0 || city_view_grid[10][i] > 0) {
-            for (a = 5; a < 9; a++) city_view_grid[9][a] = -5;
-            i = 1000;
+    for (col = 5; col < 9; col++) {
+        if (city_view_grid[4][col] > 0 || city_view_grid[6][col] > 0) {
+            for (j = 5; j < 9; j++) city_view_grid[5][j] = -5;
+            col = 1000;
         }
     }
-    for (i = 10; i < 13; i++) {
-        if (city_view_grid[8][i] > 0 || city_view_grid[10][i] > 0) {
-            for (a = 10; a < 13; a++) city_view_grid[9][a] = -5;
-            i = 1000;
+    for (col = 10; col < 13; col++) {
+        if (city_view_grid[4][col] > 0 || city_view_grid[6][col] > 0) {
+            for (j = 10; j < 13; j++) city_view_grid[5][j] = -5;
+            col = 1000;
         }
     }
-    for (i = 14; i < 18; i++) {
-        if (city_view_grid[8][i] > 0 || city_view_grid[10][i] > 0) {
-            for (a = 14; a < 18; a++) city_view_grid[9][a] = -5;
-            i = 1000;
-        }
-    }
-    for (i = 19; i < 23; i++) {
-        if (city_view_grid[8][i] > 0 || city_view_grid[10][i] > 0) {
-            for (a = 19; a < 23; a++) city_view_grid[9][a] = -5;
-            i = 1000;
+    for (col = 19; col < 23; col++) {
+        if (city_view_grid[4][col] > 0 || city_view_grid[6][col] > 0) {
+            for (j = 19; j < 23; j++) city_view_grid[5][j] = -5;
+            col = 1000;
         }
     }
 
-    for (i = 5; i < 9; i++) {
-        if (city_view_grid[13][i] > 0) {
-            for (a = 5; a < 9; a++) city_view_grid[14][a] = -5;
-            i = 1000;
+    for (col = 2; col < 4; col++) {
+        if (city_view_grid[8][col] > 0 || city_view_grid[10][col] > 0) {
+            for (j = 2; j < 4; j++) city_view_grid[9][j] = -5;
+            col = 1000;
         }
     }
-    for (i = 10; i < 13; i++) {
-        if (city_view_grid[13][i] > 0) {
-            for (a = 10; a < 13; a++) city_view_grid[14][a] = -5;
-            i = 1000;
+    for (col = 5; col < 9; col++) {
+        if (city_view_grid[8][col] > 0 || city_view_grid[10][col] > 0) {
+            for (j = 5; j < 9; j++) city_view_grid[9][j] = -5;
+            col = 1000;
         }
     }
-    for (i = 14; i < 18; i++) {
-        if (city_view_grid[13][i] > 0) {
-            for (a = 14; a < 18; a++) city_view_grid[14][a] = -5;
-            i = 1000;
+    for (col = 10; col < 13; col++) {
+        if (city_view_grid[8][col] > 0 || city_view_grid[10][col] > 0) {
+            for (j = 10; j < 13; j++) city_view_grid[9][j] = -5;
+            col = 1000;
         }
     }
-    for (i = 19; i < 23; i++) {
-        if (city_view_grid[13][i] > 0) {
-            for (a = 19; a < 23; a++) city_view_grid[14][a] = -5;
-            i = 1000;
+    for (col = 14; col < 18; col++) {
+        if (city_view_grid[8][col] > 0 || city_view_grid[10][col] > 0) {
+            for (j = 14; j < 18; j++) city_view_grid[9][j] = -5;
+            col = 1000;
+        }
+    }
+    for (col = 19; col < 23; col++) {
+        if (city_view_grid[8][col] > 0 || city_view_grid[10][col] > 0) {
+            for (j = 19; j < 23; j++) city_view_grid[9][j] = -5;
+            col = 1000;
         }
     }
 
-    for (a = 0; a < 4; a++) {
-        switch (a) {
-        case 0: i = 4; break;
-        case 1: i = 9; break;
-        case 2: i = 13; break;
-        case 3: i = 18; break;
+    for (col = 5; col < 9; col++) {
+        if (city_view_grid[13][col] > 0) {
+            for (j = 5; j < 9; j++) city_view_grid[14][j] = -5;
+            col = 1000;
         }
-        for (b = 1; b < 5; b++) {
-            if (city_view_grid[b][i - 1] > 0 || city_view_grid[b][i + 1] > 0) {
-                for (c = 1; c < 5; c++) city_view_grid[c][i] = -5;
-                b = 1000;
+    }
+    for (col = 10; col < 13; col++) {
+        if (city_view_grid[13][col] > 0) {
+            for (j = 10; j < 13; j++) city_view_grid[14][j] = -5;
+            col = 1000;
+        }
+    }
+    for (col = 14; col < 18; col++) {
+        if (city_view_grid[13][col] > 0) {
+            for (j = 14; j < 18; j++) city_view_grid[14][j] = -5;
+            col = 1000;
+        }
+    }
+    for (col = 19; col < 23; col++) {
+        if (city_view_grid[13][col] > 0) {
+            for (j = 19; j < 23; j++) city_view_grid[14][j] = -5;
+            col = 1000;
+        }
+    }
+
+    /* Likewise each stretch of a column road (columns 4, 9, 13 and 18, as road_columns holds)
+       beside a taken cell to its left or right. */
+    for (j = 0; j < 4; j++) {
+        switch (j) {
+        case 0: col = 4; break;
+        case 1: col = 9; break;
+        case 2: col = 13; break;
+        case 3: col = 18; break;
+        }
+        for (row = 1; row < 5; row++) {
+            if (city_view_grid[row][col - 1] > 0 || city_view_grid[row][col + 1] > 0) {
+                for (k = 1; k < 5; k++) city_view_grid[k][col] = -5;
+                row = 1000;
             }
         }
-        for (b = 6; b < 9; b++) {
-            if (city_view_grid[b][i - 1] > 0 || city_view_grid[b][i + 1] > 0) {
-                for (c = 6; c < 9; c++) city_view_grid[c][i] = -5;
-                b = 1000;
+        for (row = 6; row < 9; row++) {
+            if (city_view_grid[row][col - 1] > 0 || city_view_grid[row][col + 1] > 0) {
+                for (k = 6; k < 9; k++) city_view_grid[k][col] = -5;
+                row = 1000;
             }
         }
-        for (b = 10; b < 14; b++) {
-            if (city_view_grid[b][i - 1] > 0 || city_view_grid[b][i + 1] > 0) {
-                for (c = 10; c < 14; c++) city_view_grid[c][i] = -5;
-                b = 1000;
-            }
-        }
-    }
-
-    for (c = 0; c < 4; c++) {
-        for (a = 0; a < 4; a++) {
-            x = road_columns[a];
-            y = road_rows[c];
-            n = 0;
-            if (city_view_grid[y - 1][x] == -5 && y > 0) n++;
-            if (city_view_grid[y + 1][x] == -5 && y < 14) n++;
-            if (city_view_grid[y][x - 1] == -5 && x > 0) n++;
-            if (city_view_grid[y][x + 1] == -5 && x < 22) n++;
-            if (n > 0) {
-                if (a > 0 && city_view_grid[y][x - 1] != -5) {
-                    x2 = road_columns[a - 1];
-                    y2 = y;
-                    n = 0;
-                    if (city_view_grid[y2 - 1][x2] == -5 && y2 > 0) n++;
-                    if (city_view_grid[y2 + 1][x2] == -5 && y2 < 14) n++;
-                    if (city_view_grid[y2][x2 - 1] == -5 && x2 > 0) n++;
-                    if (city_view_grid[y2][x2 + 1] == -5 && x2 < 22) n++;
-                    if (n > 0) {
-                        for (i = x2 + 1; i < x; i++) city_view_grid[y][i] = -5;
-                    }
-                }
-                if (a < 3 && city_view_grid[y][x + 1] != -5) {
-                    x2 = road_columns[a + 1];
-                    y2 = y;
-                    n = 0;
-                    if (city_view_grid[y2 - 1][x2] == -5 && y2 > 0) n++;
-                    if (city_view_grid[y2 + 1][x2] == -5 && y2 < 14) n++;
-                    if (city_view_grid[y2][x2 - 1] == -5 && x2 > 0) n++;
-                    if (city_view_grid[y2][x2 + 1] == -5 && x2 < 22) n++;
-                    if (n > 0) {
-                        for (i = x + 1; i < x2; i++) city_view_grid[y][i] = -5;
-                    }
-                }
-                if (c > 0 && city_view_grid[y - 1][x] != -5) {
-                    x2 = x;
-                    y2 = road_rows[c - 1];
-                    n = 0;
-                    if (city_view_grid[y2 - 1][x2] == -5 && y2 > 0) n++;
-                    if (city_view_grid[y2 + 1][x2] == -5 && y2 < 14) n++;
-                    if (city_view_grid[y2][x2 - 1] == -5 && x2 > 0) n++;
-                    if (city_view_grid[y2][x2 + 1] == -5 && x2 < 22) n++;
-                    if (n > 0) {
-                        for (b = y2 + 1; b < y; b++) city_view_grid[b][x] = -5;
-                    }
-                }
-                if (c < 3 && city_view_grid[y + 1][x] != -5) {
-                    x2 = x;
-                    y2 = road_rows[c + 1];
-                    n = 0;
-                    if (city_view_grid[y2 - 1][x2] == -5 && y2 > 0) n++;
-                    if (city_view_grid[y2 + 1][x2] == -5 && y2 < 14) n++;
-                    if (city_view_grid[y2][x2 - 1] == -5 && x2 > 0) n++;
-                    if (city_view_grid[y2][x2 + 1] == -5 && x2 < 22) n++;
-                    if (n > 0) {
-                        for (b = y + 1; b < y2; b++) city_view_grid[b][x] = -5;
-                    }
-                }
+        for (row = 10; row < 14; row++) {
+            if (city_view_grid[row][col - 1] > 0 || city_view_grid[row][col + 1] > 0) {
+                for (k = 10; k < 14; k++) city_view_grid[k][col] = -5;
+                row = 1000;
             }
         }
     }
 
-    n = 0;
-    if (city_view_grid[0][3] == -5) n++;
-    if (city_view_grid[0][5] == -5) n++;
-    if (city_view_grid[1][4] == -5) n++;
-    if (n > 1) city_view_grid[0][4] = -5;
-    n = 0;
-    if (city_view_grid[0][8] == -5) n++;
-    if (city_view_grid[0][10] == -5) n++;
-    if (city_view_grid[1][9] == -5) n++;
-    if (n > 1) city_view_grid[0][9] = -5;
-    n = 0;
-    if (city_view_grid[0][12] == -5) n++;
-    if (city_view_grid[0][14] == -5) n++;
-    if (city_view_grid[1][13] == -5) n++;
-    if (n > 1) city_view_grid[0][13] = -5;
+    /* A crossing with a kept road beside it is joined to each neighbouring crossing, along its
+       row or column, that also has one. */
+    for (k = 0; k < 4; k++) {
+        for (j = 0; j < 4; j++) {
+            cross_col = road_columns[j];
+            cross_row = road_rows[k];
+            roads = 0;
+            if (city_view_grid[cross_row - 1][cross_col] == -5 && cross_row > 0) roads++;
+            if (city_view_grid[cross_row + 1][cross_col] == -5 && cross_row < 14) roads++;
+            if (city_view_grid[cross_row][cross_col - 1] == -5 && cross_col > 0) roads++;
+            if (city_view_grid[cross_row][cross_col + 1] == -5 && cross_col < 22) roads++;
+            if (roads > 0) {
+                if (j > 0 && city_view_grid[cross_row][cross_col - 1] != -5) {
+                    next_col = road_columns[j - 1];
+                    next_row = cross_row;
+                    roads = 0;
+                    if (city_view_grid[next_row - 1][next_col] == -5 && next_row > 0) roads++;
+                    if (city_view_grid[next_row + 1][next_col] == -5 && next_row < 14) roads++;
+                    if (city_view_grid[next_row][next_col - 1] == -5 && next_col > 0) roads++;
+                    if (city_view_grid[next_row][next_col + 1] == -5 && next_col < 22) roads++;
+                    if (roads > 0) {
+                        for (col = next_col + 1; col < cross_col; col++) city_view_grid[cross_row][col] = -5;
+                    }
+                }
+                if (j < 3 && city_view_grid[cross_row][cross_col + 1] != -5) {
+                    next_col = road_columns[j + 1];
+                    next_row = cross_row;
+                    roads = 0;
+                    if (city_view_grid[next_row - 1][next_col] == -5 && next_row > 0) roads++;
+                    if (city_view_grid[next_row + 1][next_col] == -5 && next_row < 14) roads++;
+                    if (city_view_grid[next_row][next_col - 1] == -5 && next_col > 0) roads++;
+                    if (city_view_grid[next_row][next_col + 1] == -5 && next_col < 22) roads++;
+                    if (roads > 0) {
+                        for (col = cross_col + 1; col < next_col; col++) city_view_grid[cross_row][col] = -5;
+                    }
+                }
+                if (k > 0 && city_view_grid[cross_row - 1][cross_col] != -5) {
+                    next_col = cross_col;
+                    next_row = road_rows[k - 1];
+                    roads = 0;
+                    if (city_view_grid[next_row - 1][next_col] == -5 && next_row > 0) roads++;
+                    if (city_view_grid[next_row + 1][next_col] == -5 && next_row < 14) roads++;
+                    if (city_view_grid[next_row][next_col - 1] == -5 && next_col > 0) roads++;
+                    if (city_view_grid[next_row][next_col + 1] == -5 && next_col < 22) roads++;
+                    if (roads > 0) {
+                        for (row = next_row + 1; row < cross_row; row++) city_view_grid[row][cross_col] = -5;
+                    }
+                }
+                if (k < 3 && city_view_grid[cross_row + 1][cross_col] != -5) {
+                    next_col = cross_col;
+                    next_row = road_rows[k + 1];
+                    roads = 0;
+                    if (city_view_grid[next_row - 1][next_col] == -5 && next_row > 0) roads++;
+                    if (city_view_grid[next_row + 1][next_col] == -5 && next_row < 14) roads++;
+                    if (city_view_grid[next_row][next_col - 1] == -5 && next_col > 0) roads++;
+                    if (city_view_grid[next_row][next_col + 1] == -5 && next_col < 22) roads++;
+                    if (roads > 0) {
+                        for (row = cross_row + 1; row < next_row; row++) city_view_grid[row][cross_col] = -5;
+                    }
+                }
+            }
+        }
+    }
 
-    n = 0;
-    if (city_view_grid[5][3] == -5) n++;
-    if (city_view_grid[5][5] == -5) n++;
-    if (city_view_grid[6][4] == -5) n++;
-    if (city_view_grid[4][4] == -5) n++;
-    if (n > 1) city_view_grid[5][4] = -5;
-    n = 0;
-    if (city_view_grid[5][8] == -5) n++;
-    if (city_view_grid[5][10] == -5) n++;
-    if (city_view_grid[6][9] == -5) n++;
-    if (city_view_grid[4][9] == -5) n++;
-    if (n > 1) city_view_grid[5][9] = -5;
-    n = 0;
-    if (city_view_grid[5][12] == -5) n++;
-    if (city_view_grid[5][14] == -5) n++;
-    if (city_view_grid[6][13] == -5) n++;
-    if (city_view_grid[4][13] == -5) n++;
-    if (n > 1) city_view_grid[5][13] = -5;
-    n = 0;
-    if (city_view_grid[5][17] == -5) n++;
-    if (city_view_grid[5][19] == -5) n++;
-    if (city_view_grid[6][18] == -5) n++;
-    if (city_view_grid[4][18] == -5) n++;
-    if (n > 1) city_view_grid[5][18] = -5;
+    /* A crossing that two kept roads meet is kept too. */
+    roads = 0;
+    if (city_view_grid[0][3] == -5) roads++;
+    if (city_view_grid[0][5] == -5) roads++;
+    if (city_view_grid[1][4] == -5) roads++;
+    if (roads > 1) city_view_grid[0][4] = -5;
+    roads = 0;
+    if (city_view_grid[0][8] == -5) roads++;
+    if (city_view_grid[0][10] == -5) roads++;
+    if (city_view_grid[1][9] == -5) roads++;
+    if (roads > 1) city_view_grid[0][9] = -5;
+    roads = 0;
+    if (city_view_grid[0][12] == -5) roads++;
+    if (city_view_grid[0][14] == -5) roads++;
+    if (city_view_grid[1][13] == -5) roads++;
+    if (roads > 1) city_view_grid[0][13] = -5;
 
-    n = 0;
-    if (city_view_grid[9][3] == -5) n++;
-    if (city_view_grid[9][5] == -5) n++;
-    if (city_view_grid[10][4] == -5) n++;
-    if (city_view_grid[8][4] == -5) n++;
-    if (n > 1) city_view_grid[9][4] = -5;
-    n = 0;
-    if (city_view_grid[9][8] == -5) n++;
-    if (city_view_grid[9][10] == -5) n++;
-    if (city_view_grid[10][9] == -5) n++;
-    if (city_view_grid[8][9] == -5) n++;
-    if (n > 1) city_view_grid[9][9] = -5;
-    n = 0;
-    if (city_view_grid[9][12] == -5) n++;
-    if (city_view_grid[9][14] == -5) n++;
-    if (city_view_grid[10][13] == -5) n++;
-    if (city_view_grid[8][13] == -5) n++;
-    if (n > 1) city_view_grid[9][13] = -5;
-    n = 0;
-    if (city_view_grid[9][17] == -5) n++;
-    if (city_view_grid[9][19] == -5) n++;
-    if (city_view_grid[10][18] == -5) n++;
-    if (city_view_grid[8][18] == -5) n++;
-    if (n > 1) city_view_grid[9][18] = -5;
+    roads = 0;
+    if (city_view_grid[5][3] == -5) roads++;
+    if (city_view_grid[5][5] == -5) roads++;
+    if (city_view_grid[6][4] == -5) roads++;
+    if (city_view_grid[4][4] == -5) roads++;
+    if (roads > 1) city_view_grid[5][4] = -5;
+    roads = 0;
+    if (city_view_grid[5][8] == -5) roads++;
+    if (city_view_grid[5][10] == -5) roads++;
+    if (city_view_grid[6][9] == -5) roads++;
+    if (city_view_grid[4][9] == -5) roads++;
+    if (roads > 1) city_view_grid[5][9] = -5;
+    roads = 0;
+    if (city_view_grid[5][12] == -5) roads++;
+    if (city_view_grid[5][14] == -5) roads++;
+    if (city_view_grid[6][13] == -5) roads++;
+    if (city_view_grid[4][13] == -5) roads++;
+    if (roads > 1) city_view_grid[5][13] = -5;
+    roads = 0;
+    if (city_view_grid[5][17] == -5) roads++;
+    if (city_view_grid[5][19] == -5) roads++;
+    if (city_view_grid[6][18] == -5) roads++;
+    if (city_view_grid[4][18] == -5) roads++;
+    if (roads > 1) city_view_grid[5][18] = -5;
 
-    n = 0;
-    if (city_view_grid[14][3] == -5) n++;
-    if (city_view_grid[14][5] == -5) n++;
-    if (city_view_grid[13][4] == -5) n++;
-    if (n > 1) city_view_grid[14][4] = -5;
-    n = 0;
-    if (city_view_grid[14][8] == -5) n++;
-    if (city_view_grid[14][10] == -5) n++;
-    if (city_view_grid[13][9] == -5) n++;
-    if (n > 1) city_view_grid[14][9] = -5;
-    n = 0;
-    if (city_view_grid[14][12] == -5) n++;
-    if (city_view_grid[14][14] == -5) n++;
-    if (city_view_grid[13][13] == -5) n++;
-    if (n > 1) city_view_grid[14][13] = -5;
-    n = 0;
-    if (city_view_grid[14][17] == -5) n++;
-    if (city_view_grid[14][19] == -5) n++;
-    if (city_view_grid[13][18] == -5) n++;
-    if (n > 1) city_view_grid[14][18] = -5;
+    roads = 0;
+    if (city_view_grid[9][3] == -5) roads++;
+    if (city_view_grid[9][5] == -5) roads++;
+    if (city_view_grid[10][4] == -5) roads++;
+    if (city_view_grid[8][4] == -5) roads++;
+    if (roads > 1) city_view_grid[9][4] = -5;
+    roads = 0;
+    if (city_view_grid[9][8] == -5) roads++;
+    if (city_view_grid[9][10] == -5) roads++;
+    if (city_view_grid[10][9] == -5) roads++;
+    if (city_view_grid[8][9] == -5) roads++;
+    if (roads > 1) city_view_grid[9][9] = -5;
+    roads = 0;
+    if (city_view_grid[9][12] == -5) roads++;
+    if (city_view_grid[9][14] == -5) roads++;
+    if (city_view_grid[10][13] == -5) roads++;
+    if (city_view_grid[8][13] == -5) roads++;
+    if (roads > 1) city_view_grid[9][13] = -5;
+    roads = 0;
+    if (city_view_grid[9][17] == -5) roads++;
+    if (city_view_grid[9][19] == -5) roads++;
+    if (city_view_grid[10][18] == -5) roads++;
+    if (city_view_grid[8][18] == -5) roads++;
+    if (roads > 1) city_view_grid[9][18] = -5;
+
+    roads = 0;
+    if (city_view_grid[14][3] == -5) roads++;
+    if (city_view_grid[14][5] == -5) roads++;
+    if (city_view_grid[13][4] == -5) roads++;
+    if (roads > 1) city_view_grid[14][4] = -5;
+    roads = 0;
+    if (city_view_grid[14][8] == -5) roads++;
+    if (city_view_grid[14][10] == -5) roads++;
+    if (city_view_grid[13][9] == -5) roads++;
+    if (roads > 1) city_view_grid[14][9] = -5;
+    roads = 0;
+    if (city_view_grid[14][12] == -5) roads++;
+    if (city_view_grid[14][14] == -5) roads++;
+    if (city_view_grid[13][13] == -5) roads++;
+    if (roads > 1) city_view_grid[14][13] = -5;
+    roads = 0;
+    if (city_view_grid[14][17] == -5) roads++;
+    if (city_view_grid[14][19] == -5) roads++;
+    if (city_view_grid[13][18] == -5) roads++;
+    if (roads > 1) city_view_grid[14][18] = -5;
 
     Set_Picture_Frame(city_ground_picture, city_ground_frame);
     Draw_Picture_To_Bitmap(city_ground_picture, city_view_buf);
-    ((void (far *)(int, int))Reset_Picture_Frame)(g_CA80, 0);
+    ((void (far *)(int, int))Reset_Picture_Frame)(g_CA80, 0);   /* a stray 0, as in the original */
     Draw_Picture_To_Bitmap(g_CA80, work_picture_buf);
     Erase_Unused_City_Roads(city_view_buf);
-    Draw_Bitmap(x0 + 1, y0 + 0x11, city_view_buf);
+    Draw_Bitmap(x + 1, y + 0x11, city_view_buf);
 }
 /* Erases the roads the city does not use (grid cells still -2) from bitmap, the city ground
    frame, which shows every road: their pixels become transparent, so the backdrop shows. */
@@ -1206,26 +1214,26 @@ void far FUN_C8765(int player, int extra)
 }
 
 /*
- * For each flag byte set in player's record of city_list, draws its picture at (x, y): nine in a
- * row via Draw_Picture, two (flags 0x5A, 0x43) composited with Draw_Bitmap.
+ * Draws the city spells on city in the city view at (x, y): the Spell Wards, Nature's Eye,
+ * Inspirations, Prosperity and Consecration in a row along its foot, then Wall of Darkness and Wall of Fire.
  */
-void far FUN_C9B02(int player, int x, int y)
+void far Draw_City_View_Spells(int city, int x, int y)
 {
-    if (city_list[player].city_spells[0x50 - 0x43] != 0) Draw_Picture(x + 8, y + 0x53, death_ward_picture);
-    if (city_list[player].city_spells[0x4E - 0x43] != 0) Draw_Picture(x + 0x1D, y + 0x53, chaos_ward_picture);
-    if (city_list[player].city_spells[0x4C - 0x43] != 0) Draw_Picture(x + 0x32, y + 0x53, nature_ward_picture);
-    if (city_list[player].city_spells[0x4F - 0x43] != 0) Draw_Picture(x + 0x47, y + 0x53, life_ward_picture);
-    if (city_list[player].city_spells[0x4D - 0x43] != 0) Draw_Picture(x + 0x5C, y + 0x53, sorcery_ward_picture);
-    if (city_list[player].city_spells[0x51 - 0x43] != 0) Draw_Picture(x + 0x71, y + 0x53, natures_eye_picture);
-    if (city_list[player].city_spells[0x55 - 0x43] != 0) Draw_Picture(x + 0x86, y + 0x53, inspirations_picture);
-    if (city_list[player].city_spells[0x56 - 0x43] != 0) Draw_Picture(x + 0x9B, y + 0x53, prosperity_picture);
-    if (city_list[player].city_spells[0x59 - 0x43] != 0) Draw_Picture(x + 0xB0, y + 0x53, consecration_picture);
-    if (city_list[player].city_spells[0x5A - 0x43] != 0) {
+    if (city_list[city].city_spells[0x50 - 0x43] != 0) Draw_Picture(x + 8, y + 0x53, death_ward_picture);
+    if (city_list[city].city_spells[0x4E - 0x43] != 0) Draw_Picture(x + 0x1D, y + 0x53, chaos_ward_picture);
+    if (city_list[city].city_spells[0x4C - 0x43] != 0) Draw_Picture(x + 0x32, y + 0x53, nature_ward_picture);
+    if (city_list[city].city_spells[0x4F - 0x43] != 0) Draw_Picture(x + 0x47, y + 0x53, life_ward_picture);
+    if (city_list[city].city_spells[0x4D - 0x43] != 0) Draw_Picture(x + 0x5C, y + 0x53, sorcery_ward_picture);
+    if (city_list[city].city_spells[0x51 - 0x43] != 0) Draw_Picture(x + 0x71, y + 0x53, natures_eye_picture);
+    if (city_list[city].city_spells[0x55 - 0x43] != 0) Draw_Picture(x + 0x86, y + 0x53, inspirations_picture);
+    if (city_list[city].city_spells[0x56 - 0x43] != 0) Draw_Picture(x + 0x9B, y + 0x53, prosperity_picture);
+    if (city_list[city].city_spells[0x59 - 0x43] != 0) Draw_Picture(x + 0xB0, y + 0x53, consecration_picture);
+    if (city_list[city].city_spells[0x5A - 0x43] != 0) {
         Set_Picture_Frame(wall_of_darkness_picture, city_wall_spell_frame);
         Draw_Picture_To_Bitmap(wall_of_darkness_picture, city_view_buf);
         Draw_Bitmap(x, y + 0x54, city_view_buf);
     }
-    if (city_list[player].city_spells[0x43 - 0x43] != 0) {
+    if (city_list[city].city_spells[0x43 - 0x43] != 0) {
         Set_Picture_Frame(wall_of_fire_picture, city_wall_spell_frame);
         Draw_Picture_To_Bitmap(wall_of_fire_picture, city_view_buf);
         Draw_Bitmap(x, y + 0x54, city_view_buf);
@@ -1233,27 +1241,28 @@ void far FUN_C9B02(int player, int x, int y)
 }
 
 /*
- * Draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then overlays a
- * picture if any 3x3 neighbour of map cell (wx, wy) passes Square_Is_River or
- * Wrapped_Square_Is_Ocean_Or_Shore, then one chosen by flags f_43[] or by Square_Is_Mountain/ED8B7
- * around the cell.
+ * Draws the backdrop of the city view of city at (x, y) for its plane and its square (map_x, map_y):
+ * a river or the ocean if one is near, then Cloud of Shadow, Heavenly Light, Chaos Rift,
+ * mountains, hills or plains, unless Flying Fortress lifts the city.
  */
-void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
+void far Draw_City_Backdrop(int city, int x, int y, int map_x, int map_y, int plane)
 {
     int i;
 
-    if (city_list[player].plane == 0) {
+    if (city_list[city].plane == 0) {
         Set_Picture_Frame(arcanus_city_backdrop_picture, city_ground_frame);
         Draw_Picture(x, y, arcanus_city_backdrop_picture);
     } else {
         Set_Picture_Frame(myrror_city_backdrop_picture, city_ground_frame);
         Draw_Picture(x, y, myrror_city_backdrop_picture);
     }
-    if (Square_Is_River(wx - 1, wy - 1, plane) == 1 || Square_Is_River(wx - 1, wy, plane) == 1
-        || Square_Is_River(wx - 1, wy + 1, plane) == 1 || Square_Is_River(wx, wy - 1, plane) == 1
-        || Square_Is_River(wx, wy, plane) == 1 || Square_Is_River(wx, wy + 1, plane) == 1
-        || Square_Is_River(wx + 1, wy - 1, plane) == 1 || Square_Is_River(wx + 1, wy, plane) == 1
-        || Square_Is_River(wx + 1, wy + 1, plane) == 1) {
+    /* A river or the ocean on any of the nine squares round the city; its picture is drawn frame
+       by frame from 0 up to city_backdrop_frame / 2, so it animates. */
+    if (Square_Is_River(map_x - 1, map_y - 1, plane) == 1 || Square_Is_River(map_x - 1, map_y, plane) == 1
+        || Square_Is_River(map_x - 1, map_y + 1, plane) == 1 || Square_Is_River(map_x, map_y - 1, plane) == 1
+        || Square_Is_River(map_x, map_y, plane) == 1 || Square_Is_River(map_x, map_y + 1, plane) == 1
+        || Square_Is_River(map_x + 1, map_y - 1, plane) == 1 || Square_Is_River(map_x + 1, map_y, plane) == 1
+        || Square_Is_River(map_x + 1, map_y + 1, plane) == 1) {
         if (plane == 0) {
             Set_Picture_Frame(arcanus_city_river_picture, 0);
             for (i = 0; i <= city_backdrop_frame / 2; i++) Draw_Picture(x, y, arcanus_city_river_picture);
@@ -1261,41 +1270,42 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
             Set_Picture_Frame(myrror_city_river_picture, 0);
             for (i = 0; i <= city_backdrop_frame / 2; i++) Draw_Picture(x, y, myrror_city_river_picture);
         }
-    } else if (Wrapped_Square_Is_Ocean_Or_Shore(wx - 1, wy - 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(wx - 1, wy, plane) == 1
-        || Wrapped_Square_Is_Ocean_Or_Shore(wx - 1, wy + 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(wx, wy - 1, plane) == 1
-        || Wrapped_Square_Is_Ocean_Or_Shore(wx, wy, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(wx, wy + 1, plane) == 1
-        || Wrapped_Square_Is_Ocean_Or_Shore(wx + 1, wy - 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(wx + 1, wy, plane) == 1
-        || Wrapped_Square_Is_Ocean_Or_Shore(wx + 1, wy + 1, plane) == 1) {
+    } else if (Wrapped_Square_Is_Ocean_Or_Shore(map_x - 1, map_y - 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(map_x - 1, map_y, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(map_x - 1, map_y + 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(map_x, map_y - 1, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(map_x, map_y, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(map_x, map_y + 1, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(map_x + 1, map_y - 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(map_x + 1, map_y, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(map_x + 1, map_y + 1, plane) == 1) {
         if (plane == 0) {
             Reset_Picture_Frame(arcanus_city_ocean_picture);
             for (i = 0; i <= city_backdrop_frame / 2; i++) Draw_Picture(x, y, arcanus_city_ocean_picture);
         } else {
+            /* the original passes Reset_Picture_Frame a stray 0 here */
             ((void (far *)(int, int))Reset_Picture_Frame)(myrror_city_ocean_picture, 0);
             for (i = 0; i <= city_backdrop_frame / 2; i++) Draw_Picture(x, y, myrror_city_ocean_picture);
         }
     }
-    if (city_list[player].city_spells[0x4B - 0x43] == 0) {
-        if (city_list[player].city_spells[0x49 - 0x43] != 0) {
-            if (city_list[player].plane == 0) Draw_Picture(x, y, arcanus_cloud_of_shadow_picture);
+    if (city_list[city].city_spells[0x4B - 0x43] == 0) {
+        if (city_list[city].city_spells[0x49 - 0x43] != 0) {
+            if (city_list[city].plane == 0) Draw_Picture(x, y, arcanus_cloud_of_shadow_picture);
             else Draw_Picture(x, y, myrror_cloud_of_shadow_picture);
-        } else if (city_list[player].city_spells[0x58 - 0x43] != 0) {
-            if (city_list[player].plane == 0) Draw_Picture(x, y, arcanus_heavenly_light_picture);
+        } else if (city_list[city].city_spells[0x58 - 0x43] != 0) {
+            if (city_list[city].plane == 0) Draw_Picture(x, y, arcanus_heavenly_light_picture);
             else Draw_Picture(x, y, myrror_heavenly_light_picture);
-        } else if (city_list[player].city_spells[0x44 - 0x43] != 0) {
-            if (city_list[player].plane == 0) Draw_Picture(x, y, arcanus_chaos_rift_picture);
+        } else if (city_list[city].city_spells[0x44 - 0x43] != 0) {
+            if (city_list[city].plane == 0) Draw_Picture(x, y, arcanus_chaos_rift_picture);
             else Draw_Picture(x, y, myrror_chaos_rift_picture);
-        } else if (Square_Is_Mountain(wx - 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy - 1, plane) == 1
-            || Square_Is_Mountain(wx + 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy, plane) == 1) {
-            if (city_list[player].plane == 0) {
+        } else if (Square_Is_Mountain(map_x - 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y - 1, plane) == 1
+            || Square_Is_Mountain(map_x + 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y, plane) == 1) {
+            if (city_list[city].plane == 0) {
                 Reset_Picture_Frame(arcanus_city_mountain_picture);
                 Draw_Picture(x, y, arcanus_city_mountain_picture);
             } else {
                 Reset_Picture_Frame(myrror_city_mountain_picture);
                 Draw_Picture(x, y, myrror_city_mountain_picture);
             }
-        } else if (Square_Is_Hills(wx - 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy - 1, plane) == 1
-            || Square_Is_Hills(wx + 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy, plane) == 1) {
-            if (city_list[player].plane == 0) {
+        } else if (Square_Is_Hills(map_x - 1, map_y - 1, plane) == 1 || Square_Is_Hills(map_x, map_y - 1, plane) == 1
+            || Square_Is_Hills(map_x + 1, map_y - 1, plane) == 1 || Square_Is_Hills(map_x, map_y, plane) == 1) {
+            if (city_list[city].plane == 0) {
                 Reset_Picture_Frame(arcanus_city_hills_picture);
                 Draw_Picture(x, y, arcanus_city_hills_picture);
             } else {
@@ -1303,7 +1313,7 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
                 Draw_Picture(x, y, myrror_city_hills_picture);
             }
         } else {
-            if (city_list[player].plane == 0) Draw_Picture(x, y, arcanus_city_plains_picture);
+            if (city_list[city].plane == 0) Draw_Picture(x, y, arcanus_city_plains_picture);
             else Draw_Picture(x, y, myrror_city_plains_picture);
         }
     }
@@ -1334,22 +1344,22 @@ void far Add_City_View_Areas(int x, int y, int building, int shape)
     }
 }
 /*
- * Draws the small view of player's record of city_list at (x, y) (FUN_CA4E5) with the random
- * generator seeded by map cell, steps city_view_frame mod 10, and frames it with four lines.
+ * Draws the small view of the outpost city at (x, y) on the new outpost screen, framed in black,
+ * with the random numbers seeded by its square as in the city view, and steps its animation.
  */
-void far FUN_CA3D8(int player, int x, int y)
+void far Draw_Outpost_View(int city, int x, int y)
 {
-    int wx;
-    int wy;
-    int plane;
+    int map_x;
+    int map_y;
+    int plane;   /* read, never used */
     long seed;
 
     seed = Get_Random_Seed();
-    wx = city_list[player].x;
-    wy = city_list[player].y;
-    plane = city_list[player].plane;
-    Set_Random_Seed((long)wx * wy + 0x2895);
-    FUN_CA4E5(player, x, y);
+    map_x = city_list[city].x;
+    map_y = city_list[city].y;
+    plane = city_list[city].plane;
+    Set_Random_Seed((long)map_x * map_y + 0x2895);
+    Draw_Outpost_View_Scene(city, x, y);
     city_view_frame = (city_view_frame + 1) % 10;
     Set_Random_Seed(seed);
     VGA_Draw_Line(x, y, x + 0x47, y, 0);
@@ -1359,66 +1369,66 @@ void far FUN_CA3D8(int player, int x, int y)
 }
 
 /*
- * Draws the small view of player's record of city_list at (x, y): a frame picture by flags f_43[],
- * overlays by flags and Square_Is_Mountain/ED8B7 around its map cell, and the city_house_pictures
- * picture of its race_types kind, between Set_Window and Reset_Window.
+ * Draws the scene of the small outpost view of city at (x, y), clipped to it: a corner of the
+ * city backdrop, its city spells, mountains or hills nearby, and one house of its race's kind.
  */
-void far FUN_CA4E5(int player, int x, int y)
+void far Draw_Outpost_View_Scene(int city, int x, int y)
 {
-    int wx;
-    int wy;
+    int map_x;
+    int map_y;
     int plane;
     int i;
-    int k;
+    int house_type;
 
-    wx = city_list[player].x;
-    wy = city_list[player].y;
-    plane = city_list[player].plane;
+    map_x = city_list[city].x;
+    map_y = city_list[city].y;
+    plane = city_list[city].plane;
     Set_Window(x, y, x + 0x47, y + 0x41);
-    if (city_list[player].city_spells[0x54 - 0x43] != 0) {
+    if (city_list[city].city_spells[0x54 - 0x43] != 0) {
         Set_Picture_Frame(small_gaias_blessing_picture, 0);
         Draw_Clipped_Picture(x - 0x41, y, small_gaias_blessing_picture);
-    } else if (city_list[player].city_spells[0x4B - 0x43] != 0) {
+    } else if (city_list[city].city_spells[0x4B - 0x43] != 0) {
         Set_Picture_Frame(small_flying_fortress_picture, 0);
         Draw_Clipped_Picture(x - 0x41, y, small_flying_fortress_picture);
     } else {
         Set_Picture_Frame(arcanus_city_backdrop_picture, 0);
         Draw_Clipped_Picture(x - 0x41, y, arcanus_city_backdrop_picture);
     }
-    if (city_list[player].city_spells[0x4A - 0x43] != 0) {
+    /* a stray 0 to Draw_Clipped_Picture in these two, as in the original */
+    if (city_list[city].city_spells[0x4A - 0x43] != 0) {
         Set_Picture_Frame(small_famine_picture, 0);
         ((void (far *)(int, int, int, int))Draw_Clipped_Picture)(x - 0x41, y, small_famine_picture, 0);
     }
-    if (city_list[player].city_spells[0x47 - 0x43] != 0) {
+    if (city_list[city].city_spells[0x47 - 0x43] != 0) {
         Set_Picture_Frame(small_cursed_lands_picture, 0);
         ((void (far *)(int, int, int, int))Draw_Clipped_Picture)(x - 0x41, y, small_cursed_lands_picture, 0);
     }
-    if (city_list[player].city_spells[0x4B - 0x43] == 0) {
-        if (Square_Is_Mountain(wx - 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy - 1, plane) == 1
-            || Square_Is_Mountain(wx + 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy, plane) == 1) {
+    if (city_list[city].city_spells[0x4B - 0x43] == 0) {
+        if (Square_Is_Mountain(map_x - 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y - 1, plane) == 1
+            || Square_Is_Mountain(map_x + 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y, plane) == 1) {
             Set_Picture_Frame(arcanus_city_mountain_picture, 0);
             Draw_Clipped_Picture(x - 0x41, y, arcanus_city_mountain_picture);
-        } else if (Square_Is_Hills(wx - 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy - 1, plane) == 1
-            || Square_Is_Hills(wx + 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy, plane) == 1) {
-            Set_Picture_Frame(arcanus_city_mountain_picture, 0);
+        } else if (Square_Is_Hills(map_x - 1, map_y - 1, plane) == 1 || Square_Is_Hills(map_x, map_y - 1, plane) == 1
+            || Square_Is_Hills(map_x + 1, map_y - 1, plane) == 1 || Square_Is_Hills(map_x, map_y, plane) == 1) {
+            Set_Picture_Frame(arcanus_city_mountain_picture, 0);   /* the mountains, not the hills: so in the original */
             Draw_Clipped_Picture(x - 0x41, y, arcanus_city_hills_picture);
         }
     }
-    if (city_list[player].city_spells[0x49 - 0x43] != 0) {
+    if (city_list[city].city_spells[0x49 - 0x43] != 0) {
         Set_Picture_Frame(arcanus_cloud_of_shadow_picture, 0);
         for (i = 0; i <= city_view_frame; i++) Draw_Clipped_Picture(x - 0x41, y, arcanus_cloud_of_shadow_picture);
     }
-    if (city_list[player].city_spells[0x58 - 0x43] != 0) {
+    if (city_list[city].city_spells[0x58 - 0x43] != 0) {
         Set_Picture_Frame(arcanus_heavenly_light_picture, 0);
         for (i = 0; i <= city_view_frame; i++) Draw_Clipped_Picture(x - 0x41, y, arcanus_heavenly_light_picture);
     }
-    if (city_list[player].city_spells[0x44 - 0x43] != 0) {
+    if (city_list[city].city_spells[0x44 - 0x43] != 0) {
         Set_Picture_Frame(arcanus_chaos_rift_picture, 0);
         for (i = 0; i <= city_view_frame; i++) Draw_Clipped_Picture(x - 0x41, y, arcanus_chaos_rift_picture);
     }
-    k = race_types[city_list[player].race].house_type;
-    Set_Picture_Frame(city_house_pictures[k][1], 0);
-    Draw_Clipped_Picture(x + 0x1E, y + 0x1E, city_house_pictures[k][1]);
+    house_type = race_types[city_list[city].race].house_type;
+    Set_Picture_Frame(city_house_pictures[house_type][1], 0);
+    Draw_Clipped_Picture(x + 0x1E, y + 0x1E, city_house_pictures[house_type][1]);
     Reset_Window();
 }
 
