@@ -79,7 +79,7 @@ signed char warped_node_offsets[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 long warped_node_seed = 0xF9F9B;     /* kept apart from the game's own random seed */
 
 /*
- * Reset_Map_Draw: forgets the map window's last position, so that the next FUN_D2525 redraws every square.
+ * Reset_Map_Draw: forgets the map window's last position, so that the next Draw_Map_Window redraws every square.
  */
 void far Reset_Map_Draw(void)
 {
@@ -89,7 +89,7 @@ void far Reset_Map_Draw(void)
 
 /*
  * Save_Map_Draw_State: saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets
- * the last x, so that the next FUN_D2525 (of a small window drawn over the map) redraws every square.
+ * the last x, so that the next Draw_Map_Window (of a small window drawn over the map) redraws every square.
  */
 void far Save_Map_Draw_State(void)
 {
@@ -110,21 +110,15 @@ void far Restore_Map_Draw_State(void)
 }
 
 /*
- * FUN_D2525: game logic. Draws the map window, w x h squares of 20 x 18 pixels whose top left
- * square is (x0, y0) on plane, at screen position (scr_x, scr_y), one layer per routine: terrain
- * (Draw_Map_Terrain), terrain specials (Draw_Map_Minerals), the square flags of square_flags and square_terrain_specials (Draw_Map_Corruption_And_Specials),
- * roads (Draw_Map_Roads), cities (Draw_Map_Cities), fortresses (Draw_Map_Towers), lairs (Draw_Map_Lairs), units
- * (FUN_D3724), node auras (FUN_D2E21) and the edges of unexplored land (Draw_Map_Unexplored_Edges); then it
- * advances the animation counters (Advance_Map_Animation).
- * redraw_all_squares tells the terrain layers whether to redraw every square (1) or only animated ones (0):
- * every square in the call that moves the window and in the call after it, by the countdown
- * map_redraw_countdown.
- * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
- * plane [bp+18]. Returns nothing.
+ * Draws a window of the overland map, width x height squares from (map_x, map_y) on plane at
+ * (screen_x, screen_y), layer by layer: terrain, minerals, Corruption and specials, roads, cities,
+ * towers, lairs, units, node auras and unexplored edges; then it advances the animations.
+ * The terrain is redrawn whole in the call that moves the window and in the next; after that only
+ * its animated tiles are.
  */
-void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+void far Draw_Map_Window(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
-    if (x0 != last_map_x || y0 != last_map_y) {
+    if (map_x != last_map_x || map_y != last_map_y) {
         redraw_all_squares = 1;
         map_redraw_countdown = 1;
     } else {
@@ -134,18 +128,18 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
         else
             redraw_all_squares = 1;
     }
-    last_map_x = x0;
-    last_map_y = y0;
-    Draw_Map_Terrain(scr_x, scr_y, w, h, x0, y0, plane);
-    Draw_Map_Minerals(scr_x, scr_y, w, h, x0, y0, plane);
-    Draw_Map_Corruption_And_Specials(scr_x, scr_y, w, h, x0, y0, plane);
-    Draw_Map_Roads(scr_x, scr_y, w, h, x0, y0, plane);
-    Draw_Map_Cities(scr_x, scr_y, w, h, x0, y0, plane);
-    Draw_Map_Towers(scr_x, scr_y, w, h, x0, y0, plane);
-    Draw_Map_Lairs(scr_x, scr_y, w, h, x0, y0, plane);
-    FUN_D3724(scr_x, scr_y, w, h, x0, y0);
-    FUN_D2E21(scr_x, scr_y, w, h, x0, y0, plane);
-    Draw_Map_Unexplored_Edges(scr_x, scr_y, w, h, x0, y0, plane);
+    last_map_x = map_x;
+    last_map_y = map_y;
+    Draw_Map_Terrain(screen_x, screen_y, width, height, map_x, map_y, plane);
+    Draw_Map_Minerals(screen_x, screen_y, width, height, map_x, map_y, plane);
+    Draw_Map_Corruption_And_Specials(screen_x, screen_y, width, height, map_x, map_y, plane);
+    Draw_Map_Roads(screen_x, screen_y, width, height, map_x, map_y, plane);
+    Draw_Map_Cities(screen_x, screen_y, width, height, map_x, map_y, plane);
+    Draw_Map_Towers(screen_x, screen_y, width, height, map_x, map_y, plane);
+    Draw_Map_Lairs(screen_x, screen_y, width, height, map_x, map_y, plane);
+    Draw_Map_Units(screen_x, screen_y, width, height, map_x, map_y);
+    Draw_Map_Node_Auras(screen_x, screen_y, width, height, map_x, map_y, plane);
+    Draw_Map_Unexplored_Edges(screen_x, screen_y, width, height, map_x, map_y, plane);
     Advance_Map_Animation();
 }
 
@@ -418,95 +412,96 @@ void far Draw_Map_Lairs(int screen_x, int screen_y, int width, int height, int m
 }
 
 /*
- * FUN_D2E21: game logic. Draws the nodes (the 30 magic_nodes records) that have an owner, while show_node_owners
- * is 1: each of a node's f_04 aura squares (f_05[j], f_19[j]) that is explored and in the map
- * window as the owner's aura picture node_aura_pictures[wizard_records[owner].f_16] at frame (node_aura_frame + j) % 6. A
- * warped node (f_2E bit 0) also gets, on its first square, picture warped_node_picture distorted through
- * warped_node_buf by the 20 offsets of warped_node_offsets, which drift by -1..1 under the random seed warped_node_seed kept
- * apart from the game's own.
- * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
- * plane [bp+18]. Returns nothing.
+ * Draws the node auras in the map window while Show Node Owners is on: each explored aura square of
+ * an owned node in its owner's banner colour, and a warped node's own square shimmering (Warp Node).
  */
-void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
     int x;
     int y;
-    int i;
+    int node;
     int owner;
-    int j;
-    int n;
-    int pic;
+    int square;
+    int power;          /* set and never read */
+    int aura_picture;
     int k;
-    int sx;
-    int sy;
-    int v;
-    long saved;
+    int draw_x;
+    int draw_y;
+    int offset;
+    long saved_seed;
 
-    for (i = 0; i < 30; i++) {
-        if (magic_nodes[i].plane != plane)
+    for (node = 0; node < 30; node++) {
+        if (magic_nodes[node].plane != plane)
             continue;
-        owner = magic_nodes[i].owner;
+        owner = magic_nodes[node].owner;
         if (owner == -1)
             continue;
         if (show_node_owners != 1)
             continue;
-        pic = node_aura_pictures[wizard_records[owner].banner];
-        n = magic_nodes[i].power;
-        for (j = 0; j < magic_nodes[i].power; j++) {
-            x = magic_nodes[i].aura_x[j];
-            y = magic_nodes[i].aura_y[j];
+        aura_picture = node_aura_pictures[wizard_records[owner].banner];
+        power = magic_nodes[node].power;
+        for (square = 0; square < magic_nodes[node].power; square++) {
+            x = magic_nodes[node].aura_x[square];
+            y = magic_nodes[node].aura_y[square];
             if (square_explored[plane][y][x] != 0) {
-                x = x - x0;
+                x = x - map_x;
                 if (x < 0)
                     x += 60;
-                y = y - y0;
-                if (y >= 0 && y < h && x >= 0 && x < w) {
-                    sx = x * 20 + scr_x;
-                    sy = y * 18 + scr_y;
-                    Set_Picture_Frame(pic, (node_aura_frame + j) % 6);
-                    Draw_Picture(sx, sy, pic);
+                y = y - map_y;
+                if (y >= 0 && y < height && x >= 0 && x < width) {
+                    draw_x = x * 20 + screen_x;
+                    draw_y = y * 18 + screen_y;
+                    /* Each square runs its 6 frames a step ahead of the one before. */
+                    Set_Picture_Frame(aura_picture, (node_aura_frame + square) % 6);
+                    Draw_Picture(draw_x, draw_y, aura_picture);
                 }
             }
         }
-        if ((magic_nodes[i].f_2E & 1) > 0) {
-            x = magic_nodes[i].aura_x[0];
-            y = magic_nodes[i].aura_y[0];
+        /* f_2E bit 0: the node is warped. */
+        if ((magic_nodes[node].f_2E & 1) > 0) {
+            x = magic_nodes[node].aura_x[0];
+            y = magic_nodes[node].aura_y[0];
             if (square_explored[plane][y][x] == 0)
                 continue;
-            x = x - x0;
+            x = x - map_x;
             if (x < 0)
                 x += 60;
-            y = y - y0;
-            if (y >= 0 && y < h && x >= 0 && x < w) {
-                sx = x * 20 + scr_x;
-                sy = y * 18 + scr_y;
+            y = y - map_y;
+            if (y >= 0 && y < height && x >= 0 && x < width) {
+                draw_x = x * 20 + screen_x;
+                draw_y = y * 18 + screen_y;
+                /* The warp picture, kept in scratch_picture as a mask; the square as drawn so far,
+                   copied into warped_node_buf, is dissolved and its rows and columns shifted. */
                 Set_Picture_Frame(warped_node_picture, 0);
                 Draw_Picture_To_Bitmap(warped_node_picture, scratch_picture);
                 Set_Picture_Frame(warped_node_picture, 0);
-                Copy_Screen_Rectangle_To_Bitmap(sx, sy, sx + 0x13, sy + 0x11, warped_node_buf);
+                Copy_Screen_Rectangle_To_Bitmap(draw_x, draw_y, draw_x + 19, draw_y + 17, warped_node_buf);
+                /* terrain_frame is 0-3, so this always holds: the offsets drift and the dissolve
+                   changes on every draw. */
                 if (terrain_frame >= 0) {
                     warped_node_seed = Get_Random_Seed();
                     for (k = 0; k < 20; k++) {
-                        v = warped_node_offsets[k];
+                        offset = warped_node_offsets[k];
                         if (Roll_Die(4) == 1)
-                            v++;
+                            offset++;
                         if (Roll_Die(4) == 1)
-                            v--;
-                        if (v < -1)
-                            v = -1;
-                        if (v > 1)
-                            v = 1;
-                        warped_node_offsets[k] = v;
+                            offset--;
+                        if (offset < -1)
+                            offset = -1;
+                        if (offset > 1)
+                            offset = 1;
+                        warped_node_offsets[k] = offset;
                     }
                 }
-                saved = Get_Random_Seed();
+                /* The dissolve uses warped_node_seed, sparing the game's own random sequence. */
+                saved_seed = Get_Random_Seed();
                 Set_Random_Seed(warped_node_seed);
-                Dissolve_Bitmap(warped_node_buf, 0x32);
-                Set_Random_Seed(saved);
+                Dissolve_Bitmap(warped_node_buf, 50);
+                Set_Random_Seed(saved_seed);
                 Shift_Bitmap_Rows(warped_node_offsets, warped_node_buf);
                 Shift_Bitmap_Columns(warped_node_offsets, warped_node_buf);
                 Mask_Bitmap(0, 0, warped_node_buf, scratch_picture);
-                Draw_Bitmap(sx, sy, warped_node_buf);
+                Draw_Bitmap(draw_x, draw_y, warped_node_buf);
             }
         }
     }
@@ -700,45 +695,44 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
 
 
 /*
- * FUN_D3724: game logic. Draws the units of the w x h map window from the map_view_squares grid of unit
- * indices, offset (when w is 3, a small window) by x0 - map_view_x, wrapped at 60, and y0 - map_view_y:
- * Draw_Unit_With_Banner(sx, sy, index, 2) for each index other than -1 and below 1000.
- * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16].
- * Returns nothing.
+ * Draws the unit shown on each square of the map window, as Fill_Map_View_Squares chose it in
+ * map_view_squares; cities' and nodes' entries there (1000 up) are skipped. A 3-wide window reads
+ * the grid from where (map_x, map_y) lies in the map view; any other from the grid's top left.
  */
-void far FUN_D3724(int scr_x, int scr_y, int w, int h, int x0, int y0)
+void far Draw_Map_Units(int screen_x, int screen_y, int width, int height, int map_x, int map_y)
 {
     int row;
-    int sx;
-    int sy;
-    int v;
-    int dy;
-    register int dx;
+    int draw_x;
+    int draw_y;
+    int unit;
+    int row_offset;
+    register int col_offset;
     register int col;
 
-    if (w == 3) {
-        dx = x0 - map_view_x;
-        if (dx < 0)
-            dx += 60;
-        if (dx >= 60)
-            dx -= 60;
-        dy = y0 - map_view_y;
+    if (width == 3) {
+        col_offset = map_x - map_view_x;
+        if (col_offset < 0)
+            col_offset += 60;
+        if (col_offset >= 60)
+            col_offset -= 60;
+        row_offset = map_y - map_view_y;
     } else {
-        dx = 0;
-        dy = 0;
+        col_offset = 0;
+        row_offset = 0;
     }
-    sy = scr_y;
-    for (row = 0; row < h; row++) {
-        sx = scr_x;
-        for (col = 0; col < w; col++) {
-            v = map_view_squares[row + dy][col + dx];
-            if (v != -1 && v < 1000) {
-                Draw_Unit_With_Banner(sx, sy, v, 2);
+    draw_y = screen_y;
+    for (row = 0; row < height; row++) {
+        draw_x = screen_x;
+        for (col = 0; col < width; col++) {
+            unit = map_view_squares[row + row_offset][col + col_offset];
+            if (unit != -1 && unit < 1000) {
+                Draw_Unit_With_Banner(draw_x, draw_y, unit, 2);
             } else {
+                /* empty, as the original's: the bytes need its jump */
             }
-            sx += 20;
+            draw_x += 20;
         }
-        sy += 18;
+        draw_y += 18;
     }
 }
 

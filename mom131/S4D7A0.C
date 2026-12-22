@@ -86,7 +86,7 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
     }
     Get_Minimap_Origin(&minimap_x, &minimap_y, (x + 6) % 60, y + 5, minimap_width, minimap_height);
     Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height, 0, 0, 0);
-    FUN_D2525(p1, p2, p3, p4, x, y, plane);
+    Draw_Map_Window(p1, p2, p3, p4, x, y, plane);
     if (moved == 0)
         Draw_Group_Blink(x, y, plane);
     Draw_Unexplored_Squares(p1, p2, p3, p4, x, y, plane);
@@ -359,7 +359,7 @@ void far FUN_4E247(int p1, int p2, int p3, int p4, int p5)
         mapy++;
         y += 18;
     }
-    FUN_D2525(x, y, width, height, mapx, mapy, p3);
+    Draw_Map_Window(x, y, width, height, mapx, mapy, p3);
     Restore_Map_Draw_State();
 }
 

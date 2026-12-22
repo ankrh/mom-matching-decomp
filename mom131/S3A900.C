@@ -1149,6 +1149,6 @@ void far FUN_3D00C(void)
         worldy++;
     }
     Draw_Unexplored_Squares(0xD7, 4, 5, 5, city_map_x, city_map_y, map_plane);
-    FUN_D3724(0xD7, 4, 5, 5, city_map_x, city_map_y);
+    Draw_Map_Units(0xD7, 4, 5, 5, city_map_x, city_map_y);
 }
 
