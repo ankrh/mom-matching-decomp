@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1826 of 2221 routines are named, 2148 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1827 of 2221 routines are named, 2149 described.
 
 ## Files
 
@@ -62,7 +62,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S4D7A0.C`](#s4d7a0c): 15 routines, 14 named
 - [`S4E4C0.C`](#s4e4c0c): 9 routines, 9 named
 - [`S4F4F0.C`](#s4f4f0c): 9 routines, 8 named
-- [`S50200.C`](#s50200c): 15 routines, 13 named
+- [`S50200.C`](#s50200c): 15 routines, 14 named
 - [`S51540.C`](#s51540c): 14 routines, 14 named
 - [`S52040.C`](#s52040c): 19 routines, 15 named
 - [`S54860.C`](#s54860c): 8 routines, 5 named
@@ -3864,7 +3864,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `void far Draw_Menu_Bar_Buttons(void)`  
   WIZARDS.EXE 0x447D4  
   Calls [`Draw_Picture`](#draw_picture), [`Set_Picture_Frame`](#set_picture_frame).  
-  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69).
+  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`FUN_6FD69`](#fun_6fd69).
 - <a id="add_group_unit_controls"></a>**`Add_Group_Unit_Controls`**: Adds a click area over each unit of the selected group, into group_unit_controls; FUN_42F20 handles a left click (the control) and a right click (its negative) on them.  
   `void far Add_Group_Unit_Controls(void)`  
   WIZARDS.EXE 0x448C7  
@@ -4196,7 +4196,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Draw_Gold_And_Mana(void)`  
   WIZARDS.EXE 0x493B0  
   Calls [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69).
+  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`FUN_6FD69`](#fun_6fd69).
 - <a id="draw_main_screen"></a>**`Draw_Main_Screen`**: Draws the whole overland main screen: the map view of plane, scrolled as Scroll_And_Draw_Map_View does, the minimap, the group's units and orders or else the income and Next Turn panels, the gold and mana, the shown path, the menu bar and the Moves.  
   `void far Draw_Main_Screen(int *view_x, int *view_y, int plane, int target_x, int target_y, int player)`  
   WIZARDS.EXE 0x4948F  
@@ -4304,7 +4304,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Draw_Disabled_Order_Buttons(void)`  
   WIZARDS.EXE 0x4AB9F  
   Calls [`Draw_Picture`](#draw_picture), [`Set_Picture_Frame`](#set_picture_frame).  
-  Called by [`Draw_Main_Screen`](#draw_main_screen), [`FUN_50B84`](#fun_50b84).
+  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen).
 - <a id="get_group_unit_box"></a>**`Get_Group_Unit_Box`**: Gives the box of the idx-th unit in the main screen's group window, three to a row.  
   `void far Get_Group_Unit_Box(register int idx, register int *x1, register int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x4AC47  
@@ -4429,7 +4429,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int *view_x, int *view_y, int plane, int target_x, int target_y, int player)`  
   WIZARDS.EXE 0x4D7A0  
   Calls [`Build_Minimap`](#build_minimap), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Map_Window`](#draw_map_window), [`Draw_Unexplored_Squares`](#draw_unexplored_squares), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
-  Called by [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69), [`FUN_719EF`](#fun_719ef).
+  Called by [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`FUN_6FD69`](#fun_6fd69), [`FUN_719EF`](#fun_719ef).
 - <a id="clamp_map_view_target"></a>**`Clamp_Map_View_Target`**: Keeps the map view's scroll target on the map: rows 0..30, columns wrapped to 0..59; a view at column 0 bound for the far east starts from column 60 instead.  
   `void far Clamp_Map_View_Target(void)`  
   WIZARDS.EXE 0x4D970  
@@ -4463,7 +4463,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Draw_Minimap(int left, int top, int width, int height)`  
   WIZARDS.EXE 0x4DB9D  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Reset_Window`](#reset_window), [`VGA_Draw_Line`](#vga_draw_line).  
-  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69).
+  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`FUN_6FD69`](#fun_6fd69).
 - <a id="fill_map_view_squares"></a>**`Fill_Map_View_Squares`**: Fills map_view_squares for the 12x10 map view at (view_x, view_y) on the plane: in each square an explored city (1000 + its index), else the visible unit of highest draw priority, else -1; x wraps round the 60 columns.  
   `void far Fill_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DCE7  
@@ -4586,20 +4586,20 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
 
 ## S50200.C
 
-FUN_50200 runs the map view's spell target picker for one selection kind (unit, group, space, city or node), returning the chosen target and its screen position. Add_Spell_Target_Controls adds the spell target screen's controls. FUN_50B84 draws the current view and its interface. Square_To_Map_View_Position turns a map square into its screen position in the map view, if it is in view. Allocate_Spell_Target_Buffers allocates the spell target screen's buffers. Build_Spell_Target_Prompt writes the casting prompt naming the target kind and the spell. Clamp_Spell_Target_Cell sets a map view cell, moved in off the view's edge (uncalled). Clear_Spell_Target clears the spell target. Set_Spell_Target_Friendly_Group targets a friendly group. Set_Spell_Target_City targets a city. Set_Spell_Target_Enemy_Group targets an enemy group. Set_Spell_Target_Node targets a magic node. Set_Spell_Target_Square targets the map square under a map view cell, if it is explored or the spell is Earth Lore. Set_Spell_Target_Mouse_Regions builds the 12 by 10 map view's click regions, marking which cells are valid targets for the current selection kind. Draw_Casting_Panel draws the casting prompt and advances its animation counters.
+FUN_50200 runs the map view's spell target picker for one selection kind (unit, group, space, city or node), returning the chosen target and its screen position. Add_Spell_Target_Controls adds the spell target screen's controls. Draw_Spell_Target_Screen draws the spell target screen: map view, main screen frame and casting panel. Square_To_Map_View_Position turns a map square into its screen position in the map view, if it is in view. Allocate_Spell_Target_Buffers allocates the spell target screen's buffers. Build_Spell_Target_Prompt writes the casting prompt naming the target kind and the spell. Clamp_Spell_Target_Cell sets a map view cell, moved in off the view's edge (uncalled). Clear_Spell_Target clears the spell target. Set_Spell_Target_Friendly_Group targets a friendly group. Set_Spell_Target_City targets a city. Set_Spell_Target_Enemy_Group targets an enemy group. Set_Spell_Target_Node targets a magic node. Set_Spell_Target_Square targets the map square under a map view cell, if it is explored or the spell is Earth Lore. Set_Spell_Target_Mouse_Regions builds the 12 by 10 map view's click regions, marking which cells are valid targets for the current selection kind. Draw_Casting_Panel draws the casting prompt and advances its animation counters.
 
 - <a id="fun_50200"></a>**`FUN_50200`**: int spell_target_cursor_frame = 0; 0..4, added to the first target cursor  
   `int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *spell)`  
   WIZARDS.EXE 0x50200  
-  Calls [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Build_Spell_Target_Prompt`](#build_spell_target_prompt), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Clear_Spell_Target`](#clear_spell_target), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Node_At`](#find_node_at) and 27 more.  
+  Calls [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Build_Spell_Target_Prompt`](#build_spell_target_prompt), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Clear_Spell_Target`](#clear_spell_target), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares) and 27 more.  
   Called by [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A57CE`](#fun_a57ce), [`FUN_A5B60`](#fun_a5b60), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2) and 10 more.
 - <a id="add_spell_target_controls"></a>**`Add_Spell_Target_Controls`**: Adds the spell target screen's controls: the menu bar buttons, the map and minimap click grids while the view is not scrolling, and the Cancel (C) button; the other main-screen controls are cleared.  
   `void far Add_Spell_Target_Controls(void)`  
   WIZARDS.EXE 0x50AB2  
   Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons).  
   Called by [`FUN_50200`](#fun_50200).
-- <a id="fun_50b84"></a>**`FUN_50B84`**: (no description yet)  
-  `void far FUN_50B84(void)`  
+- <a id="draw_spell_target_screen"></a>**`Draw_Spell_Target_Screen`**: Draws the spell target screen to the back page: the scrolled map view, the main screen's frame, minimap, buttons, gold and mana, and the casting panel with Cancel; also rebuilds the map view's target regions.  
+  `void far Draw_Spell_Target_Screen(void)`  
   WIZARDS.EXE 0x50B84  
   Calls [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Scroll_And_Draw_Map_View`](#scroll_and_draw_map_view), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Spell_Target_Mouse_Regions`](#set_spell_target_mouse_regions).  
   Called by [`FUN_50200`](#fun_50200).
@@ -4648,12 +4648,12 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far Set_Spell_Target_Mouse_Regions(void)`  
   WIZARDS.EXE 0x50F0A  
   Calls [`Add_Nodes_To_Map_View_Squares`](#add_nodes_to_map_view_squares), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`List_City_Garrison`](#list_city_garrison), [`Set_Mouse_Regions`](#set_mouse_regions).  
-  Called by [`FUN_50200`](#fun_50200), [`FUN_50B84`](#fun_50b84).
+  Called by [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`FUN_50200`](#fun_50200).
 - <a id="draw_casting_panel"></a>**`Draw_Casting_Panel`**: Draws the casting panel at the right of the map view: "Casting" over the casting prompt, with the Cancel panel below; steps casting_cycle_down and casting_cycle_up on through 0..3.  
   `void far Draw_Casting_Panel(void)`  
   WIZARDS.EXE 0x512D5  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_50B84`](#fun_50b84).
+  Called by [`Draw_Spell_Target_Screen`](#draw_spell_target_screen).
 
 ## S51540.C
 
@@ -9059,7 +9059,7 @@ The far routines take their arguments in C order on the stack: after push bp; mo
 - <a id="reset_map_draw"></a>**`Reset_Map_Draw`**: forgets the map window's last position, so that the next Draw_Map_Window redraws every square.  
   `void far Reset_Map_Draw(void)`  
   WIZARDS.EXE 0xD24E0  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200) and 23 more.
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_4F4F0`](#fun_4f4f0) and 23 more.
 - <a id="save_map_draw_state"></a>**`Save_Map_Draw_State`**: saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets the last x, so that the next Draw_Map_Window (of a small window drawn over the map) redraws every square.  
   `void far Save_Map_Draw_State(void)`  
   WIZARDS.EXE 0xD24F1  

@@ -168,7 +168,7 @@
       "Explore_Block_Corner", "Smooth_Explored_Edges", "Draw_Minimap_Marking_Square"],
     "S4F4F0.C": ["FUN_4F4F0", "Add_Road_Building_Controls", "Draw_Road_Building_Screen", "Draw_Road_Building_Panel", "Draw_Road_Path", "Plot_Road_Path",
       "Lowest_Group_Movement", "List_Group_Road_Builders", "Order_Road_Building"],
-    "S50200.C": ["FUN_50200", "Add_Spell_Target_Controls", "FUN_50B84", "Square_To_Map_View_Position", "Allocate_Spell_Target_Buffers", "Build_Spell_Target_Prompt",
+    "S50200.C": ["FUN_50200", "Add_Spell_Target_Controls", "Draw_Spell_Target_Screen", "Square_To_Map_View_Position", "Allocate_Spell_Target_Buffers", "Build_Spell_Target_Prompt",
       "Clamp_Spell_Target_Cell", "Clear_Spell_Target", "Set_Spell_Target_Friendly_Group", "Set_Spell_Target_City", "Set_Spell_Target_Enemy_Group", "Set_Spell_Target_Node", "Set_Spell_Target_Square",
       "Set_Spell_Target_Mouse_Regions", "Draw_Casting_Panel"],
     "S51540.C": ["Get_Selected_Move_Types", "Get_Group_Move_Types", "Unit_Is_Flying", "Unit_Has_Wind_Walking", "Unit_Can_Cross_Water", "Unit_Is_Sailing",

@@ -952,7 +952,7 @@
   "Order_Road_Building": {"WIZARDS.EXE": "0x4FF70"},
   "FUN_50200": {"WIZARDS.EXE": "0x50200"},
   "Add_Spell_Target_Controls": {"WIZARDS.EXE": "0x50AB2"},
-  "FUN_50B84": {"WIZARDS.EXE": "0x50B84"},
+  "Draw_Spell_Target_Screen": {"WIZARDS.EXE": "0x50B84"},
   "Square_To_Map_View_Position": {"WIZARDS.EXE": "0x50C2C"},
   "Allocate_Spell_Target_Buffers": {"WIZARDS.EXE": "0x50CC9"},
   "Build_Spell_Target_Prompt": {"WIZARDS.EXE": "0x50CFA"},

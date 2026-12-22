@@ -1583,7 +1583,7 @@ void far AI_Equip_Hero_Best_Items(int, int, int *, int *);
 void far AI_Fill_Empty_Hero_Slots(int, int, int *, int *);
 int far FUN_50200(int, int *, int *, int *, int *, int *, char *);
 void far Add_Spell_Target_Controls(void);
-void far FUN_50B84(void);
+void far Draw_Spell_Target_Screen(void);
 int far Square_To_Map_View_Position(int, int, int *, int *);
 void far Allocate_Spell_Target_Buffers(void);
 void far Build_Spell_Target_Prompt(int, char *);

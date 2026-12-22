@@ -1,6 +1,6 @@
 /* FUN_50200 runs the map view's spell target picker for one selection kind (unit, group, space, city or node), returning the chosen target and its screen position.
    Add_Spell_Target_Controls adds the spell target screen's controls.
-   FUN_50B84 draws the current view and its interface.
+   Draw_Spell_Target_Screen draws the spell target screen: map view, main screen frame and casting panel.
    Square_To_Map_View_Position turns a map square into its screen position in the map view, if it is in view.
    Allocate_Spell_Target_Buffers allocates the spell target screen's buffers.
    Build_Spell_Target_Prompt writes the casting prompt naming the target kind and the spell.
@@ -63,7 +63,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     Stop_Group_Blink();
     Set_Text_Shadow_Color(0);
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_50B84, 1);
+    Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
     Allocate_Spell_Target_Buffers();
     Build_Spell_Target_Prompt(spell_target_kind, spell);
     Set_Unit_Draw_Priorities();
@@ -95,7 +95,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             Reset_Map_Draw();
             Build_Main_Screen_Minimap();
             Disable_Redraw_Routine();
-            Set_Redraw_Routine(FUN_50B84, 1);
+            Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
             Set_Spell_Target_Mouse_Regions();
         }
         if (input == map_grid_control) {
@@ -188,7 +188,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 Clear_Spell_Target();
                                 Allocate_Spell_Target_Buffers();
                                 Build_Spell_Target_Prompt(spell_target_kind, spell);
-                                Set_Redraw_Routine(FUN_50B84, 1);
+                                Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                                 Set_Spell_Target_Mouse_Regions();
                                 Clear_Help_Regions();
                                 Set_Spell_Target_Help();
@@ -212,7 +212,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 Clear_Spell_Target();
                                 Allocate_Spell_Target_Buffers();
                                 Build_Spell_Target_Prompt(spell_target_kind, spell);
-                                Set_Redraw_Routine(FUN_50B84, 1);
+                                Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                                 Set_Spell_Target_Mouse_Regions();
                                 Reset_Map_Draw();
                                 Build_Main_Screen_Minimap();
@@ -260,7 +260,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             sy = map_grid_row * 18 + 20;
                             Clear_Help_Regions();
                             FUN_5EC80(id, 0, sx, sy);
-                            Set_Redraw_Routine(FUN_50B84, 1);
+                            Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                             Allocate_Spell_Target_Buffers();
                             Build_Spell_Target_Prompt(spell_target_kind, spell);
                             Set_Spell_Target_Mouse_Regions();
@@ -276,7 +276,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             sy = map_grid_row * 18 + 20;
                             Clear_Help_Regions();
                             FUN_5EC80(id, 0, sx, sy);
-                            Set_Redraw_Routine(FUN_50B84, 1);
+                            Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                             Allocate_Spell_Target_Buffers();
                             Build_Spell_Target_Prompt(spell_target_kind, spell);
                             Set_Spell_Target_Mouse_Regions();
@@ -314,7 +314,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         cur_city = id;
                         Clear_Help_Regions();
                         FUN_3D460();
-                        Set_Redraw_Routine(FUN_50B84, 1);
+                        Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                         Allocate_Spell_Target_Buffers();
                         Build_Spell_Target_Prompt(spell_target_kind, spell);
                         Set_Spell_Target_Mouse_Regions();
@@ -332,7 +332,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             }
         }
         if (done == 0 && redraw == 0) {
-            FUN_50B84();
+            Draw_Spell_Target_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
@@ -371,7 +371,9 @@ void far Add_Spell_Target_Controls(void)
     spell_target_cancel_control = Add_Button(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 
-void far FUN_50B84(void)
+/* Draws the spell target screen to the back page: the scrolled map view, the main screen's frame, minimap,
+   buttons, gold and mana, and the casting panel with Cancel; also rebuilds the map view's target regions. */
+void far Draw_Spell_Target_Screen(void)
 {
     Reset_Window();
     Set_Draw_To_Back_Page();
