@@ -26,7 +26,7 @@ void far FUN_616D0(int p1, int p2, int p3)
     Save_Back_Page_To_Page_3();
     item_popup_picture = FUN_07E1C(screen_space, 0x4B0);
     hero_items_picture_buf = FUN_07E1C(screen_space, 0x32);
-    FUN_D209B();
+    Reset_Picture_Grow();
     done = 0;
     while (!done) {
         Mark_Time();

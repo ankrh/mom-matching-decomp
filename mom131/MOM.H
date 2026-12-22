@@ -1203,7 +1203,7 @@ int far FUN_D119D(int, int, int, int, int, int, int, int, int, int, int, int, in
 int far FUN_D1503(void);
 void far FUN_D1558(int, int, int, int, int, int, int, int, int, int, int, int, int, int);
 void far FUN_D1F53(int, int, int, int, int *, int *);
-void far FUN_D209B(void);
+void far Reset_Picture_Grow(void);
 void far FUN_D20A6(void);
 void far FUN_D20F0(void);
 void far FUN_D24E0(void);

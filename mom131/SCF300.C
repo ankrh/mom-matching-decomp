@@ -36,7 +36,7 @@
  *            pairs and hatches the shape between the given corners with them, every 2 pixels.
  * FUN_D1F53: places a picture centred above a point, kept inside the screen, and steps its
  *            picture_grow_step-of-steps growth from that point, scaling the picture to match.
- * FUN_D209B: restarts the FUN_D1F53 growth by setting its step counter picture_grow_step to 1.
+ * Reset_Picture_Grow: restarts the FUN_D1F53 growth by setting its step counter picture_grow_step to 1.
  * FUN_D20A6: runs Far_Copy on 64K between the segment FUN_EBE80 returns and screen_space, in two 0x8000-byte halves.
  * FUN_D20F0: the reverse of FUN_D20A6, running Far_Copy from screen_space to the FUN_EBE80 segment.
  */
@@ -1054,7 +1054,8 @@ void far FUN_D1F53(int x, int y, int pic, int steps, int *outX, int *outY)
     picture_grow_step++;
 }
 
-void far FUN_D209B(void)
+/* Restarts FUN_D1F53's growth of a picture from its point: the next call draws step 1. */
+void far Reset_Picture_Grow(void)
 {
     picture_grow_step = 1;
 }
