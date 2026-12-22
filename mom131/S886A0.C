@@ -822,9 +822,9 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
                 if (sound_effects == 1)
                     Play_Music_Or_Sound(silent_sound);
             } else if (battle_units[unit].movement_flags & 0x10)
-                FUN_AEDF4(unit, combat_path_x[n], combat_path_y[n]);
+                Move_By_Teleporting(unit, combat_path_x[n], combat_path_y[n]);
             else
-                FUN_AF07F(unit, combat_path_x[n], combat_path_y[n]);
+                Move_By_Merging(unit, combat_path_x[n], combat_path_y[n]);
         }
         battle_units[unit].move_step = 0;
         battle_units[unit].x = combat_path_x[n];

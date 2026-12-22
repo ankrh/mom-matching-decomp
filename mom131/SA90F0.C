@@ -628,15 +628,15 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
             FUN_AEB40(a, b, spell, d);
         } else if (spell == 0x5B) {
             Load_Spell_Animation(0x23);
-            FUN_AF5D2(a, b, d);
+            Animate_Lightning_Bolt(a, b, d);
         } else {
             Mark_Space(screen_space);
             big = Load_Spell_Animation(spell);
             Undo_Space_To_Mark(screen_space);
             if (spell == 0x0B) {
-                FUN_AEAD6(a, b, d);
+                Animate_Cracks_Call(a, b, d);
             } else {
-                FUN_AED48(a, b, big, d, spell);
+                Animate_Spell_On_Square(a, b, big, d, spell);
             }
         }
         Undo_Space_To_Mark(screen_space);

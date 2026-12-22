@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (68)
+## Bugs (69)
 
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: restores all three settings, though only the given ones were saved; the game gives the music drivers no DMA channel and most of them no IRQ, so after a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel but no I/O port, so the retry probes a stray port from the stack
@@ -23,6 +23,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Strike_Unit_With_Spell`](ROUTINES.md#strike_unit_with_spell) in `SA4010.C`: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
 - [`Gaias_Blessing_Restore_Land`](ROUTINES.md#gaias_blessing_restore_land) in `SAB9F0.C`: should be x >= 60: for a city at x 58 or 59, column 60 stays unwrapped, so the blessing skips the square at x 0 and acts on the next row's x 0 instead (or, on the bottom row, past the end of the plane's map)
 - [`Gaias_Blessing_Restore_Land`](ROUTINES.md#gaias_blessing_restore_land) in `SAB9F0.C`: Square_Is_Volcano also counts a Chaos Node, so a Chaos Node near the city can turn into Hills
+- [`Apply_Call_Chaos`](ROUTINES.md#apply_call_chaos) in `SAE020.C`: a unit that resists Disintegrate is still dealt damage[], left as it was: it takes again the hits an earlier unit took from this Call Chaos, or whatever the stack held
 - [`Draw_Spell_Of_Mastery_Frame`](ROUTINES.md#draw_spell_of_mastery_frame) in `SB8A10.C`: this counts banished wizards too, which FUN_B94AC skips. With any banished, the last 6 frames, over the final picture, still play the animation FUN_B94AC opened for the wizard record after the players', a stray portrait, with its flash.
 - [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (a road), not City Walls (35), so new City Walls never dissolve in
 - [`AI_Balance_Gold_And_Mana`](ROUTINES.md#ai_balance_gold_and_mana) in `SCAAF0.C`: sets mana to the gold instead of adding it, so the mana it had is lost

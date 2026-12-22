@@ -115,7 +115,7 @@ void far FUN_AE126(int player)
 
 /*
  * For Roll_Die(3) + 2 hits, in at most 30 tries each, picks a random unit of another player that
- * is not hidden or flagged 0x20 and, on a coin flip, strikes it via Roll_Spell_Damage(3, ...), FUN_AF5D2
+ * is not hidden or flagged 0x20 and, on a coin flip, strikes it via Roll_Spell_Damage(3, ...), Animate_Lightning_Bolt
  * at its tile and Apply_Battle_Unit_Damage, then waits Roll_Die(10) + 3 ticks.
  */
 void far FUN_AE3E9(int player)
@@ -144,7 +144,7 @@ void far FUN_AE3E9(int player)
             if (Roll_Die(2) == 1) {
                 Mark_Time();
                 Roll_Spell_Damage(3, unit, out, 0);
-                FUN_AF5D2(battle_units[unit].x, battle_units[unit].y, -1);
+                Animate_Lightning_Bolt(battle_units[unit].x, battle_units[unit].y, -1);
                 Apply_Battle_Unit_Damage(unit, out);
                 Wait_Ticks_After_Mark(Roll_Die(10) + 3);
                 count--;
@@ -348,26 +348,25 @@ int far Roll_Spell_Fizzle(int strength, int cost, int wizard, int realm)
 }
 
 /*
- * Calls Play_Music_Or_Sound(spell_sound) unless it is -1, stores a, b and spell_animation in
- * tile_spell_x/tile_spell_y/tile_spell_animation and, with tile_spell_animating set, plays one
- * frame of Draw_Spell_Cast_Message(arg, 11) per frame of spell_animation, counting in tile_spell_frame.
+ * Plays Cracks Call's animation in the ground of combat square (x, y), under the units, with the
+ * spell's sound and its cast message; caster is a battle unit or 20 + the casting wizard.
  */
-void far FUN_AEAD6(int a, int b, int arg)
+void far Animate_Cracks_Call(int x, int y, int caster)
 {
-    int i;
+    int frame;
 
     if (spell_sound != -1) {
         Play_Music_Or_Sound(spell_sound);
     }
-    tile_spell_x = a;
-    tile_spell_y = b;
+    tile_spell_x = x;
+    tile_spell_y = y;
     tile_spell_animation = spell_animation;
     tile_spell_animating = 1;
-    for (i = 0; i < Get_Picture_Frame_Count(spell_animation); i++) {
-        tile_spell_frame = i;
+    for (frame = 0; frame < Get_Picture_Frame_Count(spell_animation); frame++) {
+        tile_spell_frame = frame;
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
-        Draw_Spell_Cast_Message(arg, 11);
+        Draw_Spell_Cast_Message(caster, 11);    /* Cracks Call */
         Show_Back_Page();
     }
     tile_spell_animating = 0;
@@ -465,62 +464,61 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
 }
 
 /*
- * Offsets the tile's screen position by (14, 25), or (28, 30) when big, and draws each frame of
- * spell_animation there over Draw_Spell_Cast_Message(a, b).
+ * Plays a combat spell's animation (spell_animation, big as FUN_B1A03 returns it) over combat
+ * square (x, y), with its sound and the message that caster has cast spell.
  */
-void far FUN_AED48(int x, int y, int big, int a, int b)
+void far Animate_Spell_On_Square(int x, int y, int big, int caster, int spell)
 {
-    int count;
-    int sx;
-    int sy;
-    int i;
+    int num_frames;
+    int screen_x;
+    int screen_y;
+    int frame;
 
-    Combat_Square_To_Screen(x, y, 4, 4, &sx, &sy);
+    Combat_Square_To_Screen(x, y, 4, 4, &screen_x, &screen_y);
     if (big == 0) {
-        sx -= 14;
-        sy -= 25;
+        screen_x -= 14;
+        screen_y -= 25;
     } else {
-        sx -= 28;
-        sy -= 30;
+        screen_x -= 28;
+        screen_y -= 30;
     }
     if (spell_sound != -1) {
         Play_Music_Or_Sound(spell_sound);
     }
-    count = Get_Picture_Frame_Count(spell_animation);
+    num_frames = Get_Picture_Frame_Count(spell_animation);
     Reset_Picture_Frame(spell_animation);
-    for (i = 0; i < count; i++) {
+    for (frame = 0; frame < num_frames; frame++) {
         Mark_Time();
         Draw_Combat_Screen();
-        Draw_Spell_Cast_Message(a, b);
-        Draw_Clipped_Picture(sx, sy, spell_animation);
+        Draw_Spell_Cast_Message(caster, spell);
+        Draw_Clipped_Picture(screen_x, screen_y, spell_animation);
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
 }
 
 /*
- * Teleports the unit to (x, y): plays a sound when sound_effects is 1, fades work_picture_buf out
- * at its old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same
- * amount.
+ * Moves a battle unit to combat square (x, y) by Teleporting: with its sound, its figures fade out
+ * on the old square while they fade in on the new; its facing moves along with it.
  */
-void far FUN_AEDF4(int unit, int x, int y)
+void far Move_By_Teleporting(int unit, int x, int y)
 {
-    int sx;
-    int sy;
-    int tx;
-    int ty;
+    int from_x;
+    int from_y;
+    int to_x;
+    int to_y;
     int old_x;
     int old_y;
     int sound;
     int step;
-    int i;
+    int fade;
 
-    Combat_Square_To_Screen(battle_units[unit].x, battle_units[unit].y, 4, 4, &sx, &sy);
-    Combat_Square_To_Screen(x, y, 4, 4, &tx, &ty);
-    sx -= 13;
-    tx -= 13;
-    sy -= 27;
-    ty -= 27;
+    Combat_Square_To_Screen(battle_units[unit].x, battle_units[unit].y, 4, 4, &from_x, &from_y);
+    Combat_Square_To_Screen(x, y, 4, 4, &to_x, &to_y);
+    from_x -= 13;
+    to_x -= 13;
+    from_y -= 27;
+    to_y -= 27;
     if (movement_animations == 0) {
         step = 50;
     } else {
@@ -535,25 +533,26 @@ void far FUN_AEDF4(int unit, int x, int y)
         Play_Music_Or_Sound(sound);
     }
     Draw_Unit_Figures_Picture(unit);
-    battle_units[unit].status = 4;
+    battle_units[unit].status = 4;      /* not drawn by Draw_Combat_Screen meanwhile */
     Undo_Space_To_Mark(world_data_space);
-    for (i = 150; i > 0; i -= step) {
+    /* fade runs 150 to 0: 100-0 percent kept on the old square, 0-100 on the new */
+    for (fade = 150; fade > 0; fade -= step) {
         Mark_Time();
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
-        if (i > 50) {
+        if (fade > 50) {
             Create_Blank_Bitmap(45, 42, work_picture_buf);
             Copy_Bitmap(work_picture_buf, unit_figures_picture);
-            Dissolve_Bitmap(work_picture_buf, i - 50);
+            Dissolve_Bitmap(work_picture_buf, fade - 50);
             Set_Bitmap_Remap_Flag(work_picture_buf);
-            Draw_Bitmap_Clipped(sx, sy, work_picture_buf);
+            Draw_Bitmap_Clipped(from_x, from_y, work_picture_buf);
         }
-        if (i <= 100) {
+        if (fade <= 100) {
             Create_Blank_Bitmap(45, 42, work_picture_buf);
             Copy_Bitmap(work_picture_buf, unit_figures_picture);
-            Dissolve_Bitmap(work_picture_buf, 100 - i);
+            Dissolve_Bitmap(work_picture_buf, 100 - fade);
             Set_Bitmap_Remap_Flag(work_picture_buf);
-            Draw_Bitmap_Clipped(tx, ty, work_picture_buf);
+            Draw_Bitmap_Clipped(to_x, to_y, work_picture_buf);
         }
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
@@ -569,26 +568,26 @@ void far FUN_AEDF4(int unit, int x, int y)
 }
 
 /*
- * Like FUN_AEDF4, but draws work_picture_buf sliding down at the old tile for 4 frames, then up at
- * the new one for 5, each draw between Set_Window(0, 0, 319, tile y + 30) and Reset_Window.
+ * Moves a battle unit to combat square (x, y) by Merging: with its sound, its figures sink fading
+ * into the old square, then rise fading in out of the new; its facing moves along with it.
  */
-void far FUN_AF07F(int unit, int x, int y)
+void far Move_By_Merging(int unit, int x, int y)
 {
-    int sx;
-    int sy;
-    int tx;
-    int ty;
+    int from_x;
+    int from_y;
+    int to_x;
+    int to_y;
     int old_x;
     int old_y;
     int sound;
     int i;
 
-    Combat_Square_To_Screen(battle_units[unit].x, battle_units[unit].y, 4, 4, &sx, &sy);
-    Combat_Square_To_Screen(x, y, 4, 4, &tx, &ty);
-    sx -= 13;
-    tx -= 13;
-    sy -= 27;
-    ty -= 27;
+    Combat_Square_To_Screen(battle_units[unit].x, battle_units[unit].y, 4, 4, &from_x, &from_y);
+    Combat_Square_To_Screen(x, y, 4, 4, &to_x, &to_y);
+    from_x -= 13;
+    to_x -= 13;
+    from_y -= 27;
+    to_y -= 27;
     old_x = battle_units[unit].x;
     old_y = battle_units[unit].y;
     Mark_Space(world_data_space);
@@ -599,7 +598,8 @@ void far FUN_AF07F(int unit, int x, int y)
     }
     Draw_Unit_Figures_Picture(unit);
     Undo_Space_To_Mark(world_data_space);
-    battle_units[unit].status = 4;
+    battle_units[unit].status = 4;      /* not drawn by Draw_Combat_Screen meanwhile */
+    /* sinking: 80-20 percent kept, 5-20 pixels down, clipped at the square's foot */
     for (i = 4; i > 0; i--) {
         Mark_Time();
         Set_Draw_To_Back_Page();
@@ -607,9 +607,9 @@ void far FUN_AF07F(int unit, int x, int y)
         Create_Blank_Bitmap(45, 42, work_picture_buf);
         Copy_Bitmap(work_picture_buf, unit_figures_picture);
         Dissolve_Bitmap(work_picture_buf, i * 20);
-        Set_Window(0, 0, 0x13F, sy + 30);
+        Set_Window(0, 0, 0x13F, from_y + 30);
         Set_Bitmap_Remap_Flag(work_picture_buf);
-        Draw_Bitmap_Clipped(sx, sy + (5 - i) * 5, work_picture_buf);
+        Draw_Bitmap_Clipped(from_x, from_y + (5 - i) * 5, work_picture_buf);
         Reset_Window();
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
@@ -617,6 +617,7 @@ void far FUN_AF07F(int unit, int x, int y)
     Set_Draw_To_Back_Page();
     Draw_Combat_Screen();
     Show_Back_Page();
+    /* rising: 0-80 percent kept, 20-0 pixels down */
     for (i = 0; i < 5; i++) {
         Mark_Time();
         Set_Draw_To_Back_Page();
@@ -624,9 +625,9 @@ void far FUN_AF07F(int unit, int x, int y)
         Create_Blank_Bitmap(45, 42, work_picture_buf);
         Copy_Bitmap(work_picture_buf, unit_figures_picture);
         Dissolve_Bitmap(work_picture_buf, i * 20);
-        Set_Window(0, 0, 0x13F, ty + 30);
+        Set_Window(0, 0, 0x13F, to_y + 30);
         Set_Bitmap_Remap_Flag(work_picture_buf);
-        Draw_Bitmap_Clipped(tx, ty + 20 - i * 5, work_picture_buf);
+        Draw_Bitmap_Clipped(to_x, to_y + 20 - i * 5, work_picture_buf);
         Reset_Window();
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
@@ -713,41 +714,40 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
 }
 
 /*
- * Waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2
- * frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over
- * Draw_Spell_Cast_Message(arg, 0x5B) if arg > -1.
+ * Plays a lightning bolt striking combat square (x, y) from the top of the screen (Lightning Bolt,
+ * Call Lightning), with its sound; caster gets Lightning Bolt's cast message, none when -1.
  */
-void far FUN_AF5D2(int x, int y, int arg)
+void far Animate_Lightning_Bolt(int x, int y, int caster)
 {
-    int sx;
-    int sy;
+    int screen_x;
+    int screen_y;
     int i;
 
     for (i = 0; i < 5; i++) {
         Draw_Combat_Screen();
-        if (arg > -1) {
-            Draw_Spell_Cast_Message(arg, 0x5B);
+        if (caster > -1) {
+            Draw_Spell_Cast_Message(caster, 0x5B);    /* Lightning Bolt */
         }
         Show_Back_Page();
     }
     for (i = 0; i < 2; i++) {
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
-        if (arg > -1) {
-            Draw_Spell_Cast_Message(arg, 0x5B);
+        if (caster > -1) {
+            Draw_Spell_Cast_Message(caster, 0x5B);
         }
-        Combat_Square_To_Screen(x, y, 4, 4, &sx, &sy);
+        Combat_Square_To_Screen(x, y, 4, 4, &screen_x, &screen_y);
         if (i == 0 && sound_effects == 1) {
             Play_Music_Or_Sound(spell_sound);
         }
-        Set_Picture_Frame(spell_animation, Roll_Die(4) - 1);
-        Draw_Clipped_Picture(sx, sy - 0xC7, spell_animation);
+        Set_Picture_Frame(spell_animation, Roll_Die(4) - 1);    /* a random one of the 4 bolts */
+        Draw_Clipped_Picture(screen_x, screen_y - 0xC7, spell_animation);
         Show_Back_Page();
     }
     for (i = 0; i < 5; i++) {
         Draw_Combat_Screen();
-        if (arg > -1) {
-            Draw_Spell_Cast_Message(arg, 0x5B);
+        if (caster > -1) {
+            Draw_Spell_Cast_Message(caster, 0x5B);
         }
         Show_Back_Page();
     }
@@ -810,7 +810,7 @@ void far Set_Vortex_Move_Cursor(int vortex)
 /*
  * Unless vortexes[index].f_0A or auto_combat is set, adds a map click field and redraws via
  * Set_Vortex_Move_Cursor each frame until a click on a valid tile next to vortexes[index]'s moves
- * it there with FUN_AFBDC.
+ * it there with Move_Vortex.
  */
 void far FUN_AF8BF(int index)
 {
@@ -837,7 +837,7 @@ void far FUN_AF8BF(int index)
                     if (combat_map->flying_costs[ty][tx] != 0xFF) {
                         if (abs(tx - vortexes[index].x) <= 1) {
                             if (abs(ty - vortexes[index].y) <= 1) {
-                                FUN_AFBDC(index, tx, ty);
+                                Move_Vortex(index, tx, ty);
                                 done = 1;
                             }
                         }
@@ -855,7 +855,7 @@ void far FUN_AF8BF(int index)
 }
 /*
  * Loads sound 7 into spell_sound when sound_effects is 1, then moves each vortexes record 3 times
- * with FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries)
+ * with Move_Vortex to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries)
  * and calls FUN_AF8BF.
  */
 void far FUN_AFA31(void)
@@ -888,7 +888,7 @@ void far FUN_AFA31(void)
                 nx = x0 + Roll_Die(3) - 2;
                 ny = y0 + Roll_Die(3) - 2;
             }
-            FUN_AFBDC(i, nx, ny);
+            Move_Vortex(i, nx, ny);
         }
         vortexes[i].prev_x = vortexes[i].x;
         vortexes[i].prev_y = vortexes[i].y;
@@ -897,63 +897,64 @@ void far FUN_AFA31(void)
 }
 
 /*
- * Animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to collateral_damage inside
- * (5-8, 10-13), then hits each unit on (x, y) with Apply_Battle_Unit_Damage and, on a 1 in 3, each
- * unit next to it via Roll_Spell_Damage(0x5B).
+ * Moves Magic Vortex vortex one square to (x, y): 5 damage to each unit there without Magic
+ * Immunity or Righteousness, a Lightning Bolt on a 1 in 3 to each unit next to it, and 5 to
+ * collateral_damage inside the city.
  */
-void far FUN_AFBDC(int index, int x, int y)
+void far Move_Vortex(int vortex, int x, int y)
 {
     int dist_x;
     int dist_y;
-    int out[3];
-    unsigned long flags;
+    int damage[3];
+    unsigned long enchantments;
     int old_x;
     int old_y;
     int i;
 
-    old_x = vortexes[index].x;
-    old_y = vortexes[index].y;
+    old_x = vortexes[vortex].x;
+    old_y = vortexes[vortex].y;
     active_tile_shown = 0;
-    vortexes[index].prev_x = x;
-    vortexes[index].prev_y = y;
+    vortexes[vortex].prev_x = x;
+    vortexes[vortex].prev_y = y;
     if (sound_effects == 1) {
         Play_Music_Or_Sound(spell_sound);
     }
     for (i = 0; i < 8; i++) {
-        vortexes[index].move_frame = i;
+        vortexes[vortex].move_frame = i;
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
         Show_Back_Page();
     }
-    vortexes[index].x = x;
-    vortexes[index].y = y;
-    if (x >= 5 && x <= 8 && y >= 10 && y <= 13) {
+    vortexes[vortex].x = x;
+    vortexes[vortex].y = y;
+    if (x >= 5 && x <= 8 && y >= 10 && y <= 13) {    /* the city's squares */
         collateral_damage += 5;
     }
-    vortexes[index].prev_x = old_x;
-    vortexes[index].prev_y = old_y;
-    vortexes[index].move_frame = 0;
+    vortexes[vortex].prev_x = old_x;
+    vortexes[vortex].prev_y = old_y;
+    vortexes[vortex].move_frame = 0;
     for (i = 0; i < num_battle_units; i++) {
-        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-        if (battle_units[i].x == x && battle_units[i].y == y && !(battle_units[i].immunities & 0x20) &&
-            !(flags & 0x40000000L)) {
-            out[0] = 5;
-            out[1] = 0;
-            out[2] = 0;
-            Apply_Battle_Unit_Damage(i, out);
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        if (battle_units[i].x == x && battle_units[i].y == y &&
+            !(battle_units[i].immunities & 0x20) &&     /* Magic Immunity */
+            !(enchantments & 0x40000000L)) {            /* Righteousness */
+            damage[0] = 5;
+            damage[1] = 0;
+            damage[2] = 0;
+            Apply_Battle_Unit_Damage(i, damage);
         }
         dist_x = abs(battle_units[i].x - x);
         dist_y = abs(battle_units[i].y - y);
         if (dist_x <= 1 && dist_y <= 1 && dist_x + dist_y != 0 && Roll_Die(3) == 1) {
-            Roll_Spell_Damage(0x5B, i, out, 0);
-            Apply_Battle_Unit_Damage(i, out);
+            Roll_Spell_Damage(0x5B, i, damage, 0);     /* Lightning Bolt */
+            Apply_Battle_Unit_Damage(i, damage);
         }
     }
 }
 
 /*
  * Picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0, plays
- * its picture over each unit with random delays, applying them via FUN_B02BC halfway through.
+ * its picture over each unit with random delays, applying them via Apply_Call_Chaos halfway through.
  */
 int far FUN_AFE51(int unit, int animate)
 {
@@ -973,7 +974,7 @@ int far FUN_AFE51(int unit, int animate)
     player = unit > 19 ? unit - 20 : battle_units[unit].owner;
     longest = 0;
     if (animate == 0) {
-        FUN_B02BC(player, actions);
+        Apply_Call_Chaos(player, actions);
         return 0;
     }
     Copy_Shown_Page_To_Back_Page();
@@ -1020,7 +1021,7 @@ int far FUN_AFE51(int unit, int animate)
         Set_Draw_To_Back_Page();
         if ((longest + 4) / 2 == frame) {
             Restore_Screen_Space_From_EMM();
-            FUN_B02BC(player, actions);
+            Apply_Call_Chaos(player, actions);
             Set_Draw_To_Back_Page();
             Draw_Combat_Screen();
             Draw_Spell_Cast_Message(unit, 0x73);
@@ -1060,23 +1061,22 @@ int far FUN_AFE51(int unit, int animate)
     Draw_Combat_Background();
 }
 /*
- * For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit,
- * Apply_Chaos_Channels, Apply_Warp_Creature, or Roll_Spell_Damage 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then
- * Apply_Battle_Unit_Damage).
+ * Call Chaos's effects on each unit in play that player does not own: effects[unit] is 0 none, 1 Healing,
+ * 2 Chaos Channels, 3 Warp Creature, 4 Fire Bolt, 5 Warp Lightning, 6 Doom Bolt, 7 Disintegrate.
  */
-void far FUN_B02BC(int player, int *actions)
+void far Apply_Call_Chaos(int player, int *effects)
 {
-    int out[3];
+    int damage[3];
     int result;
     int i;
 
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status != 0) continue;
-        switch (actions[i]) {
+        switch (effects[i]) {
         case 0:
             break;
-        case 1:
+        case 1:     /* Healing, not of a Death creature */
             if (battle_units[i].race != 0x14) {
                 Heal_Battle_Unit(i, 5, 0);
             }
@@ -1086,31 +1086,34 @@ void far FUN_B02BC(int player, int *actions)
                 Apply_Chaos_Channels(battle_units[i].unit_idx);
             }
             break;
-        case 3:
+        case 3:     /* Warp Creature: resist against Chaos at -1 */
             result = Roll_Resist(battle_units[i], -1, 2);
             if (result > 0) {
                 Apply_Warp_Creature(i);
             }
             break;
         case 4:
-            Roll_Spell_Damage(0x53, i, out, 15);
-            Apply_Battle_Unit_Damage(i, out);
+            Roll_Spell_Damage(0x53, i, damage, 15);    /* Fire Bolt of strength 15 */
+            Apply_Battle_Unit_Damage(i, damage);
             break;
         case 5:
-            Roll_Spell_Damage(0x65, i, out, 0);
-            Apply_Battle_Unit_Damage(i, out);
+            Roll_Spell_Damage(0x65, i, damage, 0);     /* Warp Lightning */
+            Apply_Battle_Unit_Damage(i, damage);
             break;
         case 6:
-            Roll_Spell_Damage(0x68, i, out, 0);
-            Apply_Battle_Unit_Damage(i, out);
+            Roll_Spell_Damage(0x68, i, damage, 0);     /* Doom Bolt */
+            Apply_Battle_Unit_Damage(i, damage);
             break;
-        case 7:
+        case 7:     /* Disintegrate: Chaos resistance under 10 */
             if (Battle_Unit_Resistance(battle_units[i], 2) < 10) {
-                out[0] = 0;
-                out[1] = 0;
-                out[2] = 200;
+                damage[0] = 0;
+                damage[1] = 0;
+                damage[2] = 200;
             }
-            Apply_Battle_Unit_Damage(i, out);
+            /* BUG: a unit that resists Disintegrate is still dealt damage[], left as it was: it
+               takes again the hits an earlier unit took from this Call Chaos, or whatever the
+               stack held */
+            Apply_Battle_Unit_Damage(i, damage);
             break;
         }
     }

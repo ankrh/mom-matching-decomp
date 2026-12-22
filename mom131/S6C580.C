@@ -146,7 +146,7 @@ void far Load_Combat_Move_Costs(int unit)
 
 /*
  * Moves a unit to (x, y): blocks occupied squares in combat_move_costs, walks the
- * combat_path_x/combat_path_y path from Find_Combat_Path (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and
+ * combat_path_x/combat_path_y path from Find_Combat_Path (kinds 6/7 use Move_By_Teleporting/Move_By_Merging) and
  * deducts the cost from f_07.
  */
 int far FUN_6CC78(int unit, int x, int y)
@@ -220,9 +220,9 @@ int far FUN_6CC78(int unit, int x, int y)
             battle_units[unit].y = combat_path_y[step];
         }
     } else if (kind == 6) {
-        FUN_AEDF4(unit, x, y);
+        Move_By_Teleporting(unit, x, y);
     } else {
-        FUN_AF07F(unit, x, y);
+        Move_By_Merging(unit, x, y);
     }
     battle_units[unit].move_step = 0;
     battle_units[unit].moving = 0;
