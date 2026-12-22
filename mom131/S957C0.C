@@ -89,7 +89,7 @@ void far FUN_957C0(void)
             wizard_records[i].mana = 30000;
     }
     Start_Shortage_Flash();
-    FUN_BFB20();
+    Autosave_Every_Fourth_Turn();
     FUN_BC4A0();
     turn_random_seed = Get_Random_Seed();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);

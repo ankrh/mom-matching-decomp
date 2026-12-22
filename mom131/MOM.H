@@ -2046,7 +2046,7 @@ int far Make_Contacts_In_Scouting_Range(int, int, int, int, int);
 void far Block_Path_Map_Squares(char (far *)[60], int, int, int, int, int, int, int, int);
 int far List_Units_Needing_Transport(int, int *, int *);
 int far Patrol_Transported_Units(int, int *);
-int far FUN_BFB20(void);
+int far Autosave_Every_Fourth_Turn(void);
 extern long turn_random_seed;
 void far Find_Cheapest_Paths(int, int, struct Path_Map far *);
 int far Far_Test_Bit(int, char far *);

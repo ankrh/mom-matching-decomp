@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1386 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1387 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -133,7 +133,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB8A10.C`](#sb8a10c): 11 routines, 2 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 11 named
-- [`SBFB20.C`](#sbfb20c): 1 routines, 0 named
+- [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 17 named
 - [`SC4570.C`](#sc4570c): 19 routines, 8 named
 - [`SC60E0.C`](#sc60e0c): 14 routines, 6 named
@@ -161,7 +161,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 13 named
 - [`M364B0.C`](#m364b0c): 54 routines, 24 named
-- [`M40720.C`](#m40720c): 1 routines, 0 named
+- [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 5 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
 - [`M45880.C`](#m45880c): 17 routines, 9 named
@@ -2337,7 +2337,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_mouse_regions"></a>**`Set_Mouse_Regions`**: Sets the screen's cursor regions: count records at regions (mouse_region_count, cur_mouse_regions), each a shape, a hotspot and a rectangle; region 0 is the default.  
   `void far Set_Mouse_Regions(int count, struct Mouse_Region *regions)`  
   WIZARDS.EXE 0x181FC, MAGIC.EXE 0x1673E, ITEMMAKE.EXE 0x1CD24  
-  Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_578B0`](#fun_578b0), [`FUN_57E31`](#fun_57e31), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B593`](#fun_5b593), [`FUN_5BCC9`](#fun_5bcc9) and 44 more.
+  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`FUN_06CCF`](#fun_06ccf), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_578B0`](#fun_578b0), [`FUN_57E31`](#fun_57e31), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B593`](#fun_5b593) and 44 more.
 - <a id="set_cursor_for_point"></a>**`Set_Cursor_For_Point`**: Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges included), or of region 0.  
   `void far Set_Cursor_For_Point(unsigned x, unsigned y)`  
   WIZARDS.EXE 0x18240, MAGIC.EXE 0x16782, ITEMMAKE.EXE 0x1CD68  
@@ -3302,7 +3302,7 @@ Saved games: the SAVEn.GAM files, written and read whole, table by table in one 
   `void far Save_Game(int slot)`  
   WIZARDS.EXE 0x37F90, MAGIC.EXE 0x2EFF0; also in `M2EFF0.C`  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Write_File`](#dos_write_file), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_BFB20`](#fun_bfb20), [`FUN_EBF00`](#fun_ebf00), [`FUN_M303A0`](#fun_m303a0), [`FUN_M304CF`](#fun_m304cf).
+  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`FUN_42F20`](#fun_42f20), [`FUN_EBF00`](#fun_ebf00), [`FUN_M303A0`](#fun_m303a0), [`FUN_M304CF`](#fun_m304cf).
 - <a id="load_game"></a>**`Load_Game`**: Loads the game saved in SAVE<slot + 1>.GAM (slot as in Save_Game).  
   `void far Load_Game(int slot)`  
   WIZARDS.EXE 0x38388, MAGIC.EXE 0x2F3E8; also in `M2EFF0.C`  
@@ -7001,7 +7001,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_957c0"></a>**`FUN_957C0`**: long turn_random_seed = 0x2A57; random number state kept from one turn's end to the next  
   `void far FUN_957C0(void)`  
   WIZARDS.EXE 0x957C0  
-  Calls [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Down_Peace_Turns`](#count_down_peace_turns), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities), [`Delete_Dead_Units`](#delete_dead_units), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44F3E`](#fun_44f3e) and 32 more.  
+  Calls [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Down_Peace_Turns`](#count_down_peace_turns), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities), [`Delete_Dead_Units`](#delete_dead_units), [`Fill_Map_View_Squares`](#fill_map_view_squares) and 32 more.  
   Called by [`FUN_46209`](#fun_46209).
 - <a id="fun_95a5c"></a>**`FUN_95A5C`**: (no description yet)  
   `void far FUN_95A5C(void)`  
@@ -8437,8 +8437,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 
 ## SBFB20.C
 
-- <a id="fun_bfb20"></a>**`FUN_BFB20`**: On every fourth tick of game_turn, sets a full-screen (0,0)-(319,199) region via Set_Mouse_Regions, calls Save_Game(8), restores state 0xEE, and clears g_CA74; otherwise returns 0.  
-  `int far FUN_BFB20(void)`  
+- <a id="autosave_every_fourth_turn"></a>**`Autosave_Every_Fourth_Turn`**: Every fourth turn, autosaves the game to SAVE9.GAM, the game Continue resumes, under the wait cursor, and clears g_CA74.  
+  `int far Autosave_Every_Fourth_Turn(void)`  
   WIZARDS.EXE 0xBFB20, MAGIC.EXE 0x40720; also in `M40720.C`  
   Calls [`Save_Game`](#save_game), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_957C0`](#fun_957c0).
@@ -10773,7 +10773,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 
 ## M40720.C
 
-- [`FUN_BFB20`](#fun_bfb20): compiled here too, from the same code as in `SBFB20.C`.
+- [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn): compiled here too, from the same code as in `SBFB20.C`.
 
 ## M40790.C
 

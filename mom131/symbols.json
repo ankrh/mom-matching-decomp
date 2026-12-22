@@ -1708,7 +1708,7 @@
   "FUN_BF5BF": {"WIZARDS.EXE": "0xBF5BF"},
   "FUN_BF643": {"WIZARDS.EXE": "0xBF643"},
   "Compute_Average_Unit_Costs": {"WIZARDS.EXE": "0xBF8B1"},
-  "FUN_BFB20": {"WIZARDS.EXE": "0xBFB20", "MAGIC.EXE": "0x40720"},
+  "Autosave_Every_Fourth_Turn": {"WIZARDS.EXE": "0xBFB20", "MAGIC.EXE": "0x40720"},
   "Build_Road": {"WIZARDS.EXE": "0xBFB90"},
   "Enchant_Road_Square": {"WIZARDS.EXE": "0xBFCC7"},
   "FUN_BFDD2": {"WIZARDS.EXE": "0xBFDD2"},
