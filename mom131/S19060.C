@@ -44,11 +44,11 @@
    (up to maxlen chars), copies the result back to text and returns -1 if Esc ended it, else 0.
    FUN_1CC21: redraws text-entry field n of control_table with text: its background (f_1A), the text, and
    the cursor at char text_entry_cursor (f_1E 0: lines of the f_22 pattern by cursor_blink_count; 1: blinking by cursor_blink_count % 3).
-   FUN_1D008: appends a type 4 entry to control_table (rectangle x, y to x+w, y+FUN_0EF1D(), its
+   FUN_1D008: appends a type 4 entry to control_table (rectangle x, y to x+w, y+Get_Font_Height(), its
    arguments, upper-cased key char) and returns its index.
-   FUN_1D1D7: appends a type 11 entry with no key to control_table (rectangle x, y to x+w, y+FUN_0EF1D(),
+   FUN_1D1D7: appends a type 11 entry with no key to control_table (rectangle x, y to x+w, y+Get_Font_Height(),
    its arguments) and returns its index.
-   FUN_1D367: appends a type 10 entry to control_table (rectangle x, y-1 to x+w, y+FUN_0EF1D()+1, its
+   FUN_1D367: appends a type 10 entry to control_table (rectangle x, y-1 to x+w, y+Get_Font_Height()+1, its
    arguments, upper-cased key char) and returns its index.
    FUN_1D6C7: appends a type 5 picture entry to control_table (rectangle x, y sized by FUN_13DD3 and
    FUN_13DE7 of pic, f_0A and pic, upper-cased key char) and returns its index.
@@ -1639,7 +1639,7 @@ void far FUN_1C3FF(int n)
     text_entry_cursor = len;
     if (text_entry_cursor >= maxlen) text_entry_cursor = maxlen;
     strcpy((char *)control_table[n].f_16, buf);
-    h = FUN_0EF1D();
+    h = Get_Font_Height();
     FUN_1CC21(n, buf);
     done = 0;
     while (key != 12 && done == 0) {
@@ -1787,7 +1787,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
     edited = 0;
     len = 0;
     key = 0;
-    h = FUN_0EF1D();
+    h = Get_Font_Height();
     strcpy(buf, text);
     while (buf[len] != 0) len++;
     while (Get_String_Width(buf) > w && len > 0) {
@@ -1930,13 +1930,13 @@ void far FUN_1CC21(int n, char *text)
 
     Mark_Time();
     Set_Draw_To_Back_Page();
-    Near_Copy(cur, control_table[n].f_22, FUN_0EF1D());
+    Near_Copy(cur, control_table[n].f_22, Get_Font_Height());
     strcpy(buf, text);
     Call_Redraw_Routine();
     w = control_table[n].x2 - control_table[n].x1;
     i = n;
     Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
-    h = FUN_0EF1D() - 1;
+    h = Get_Font_Height() - 1;
     if (control_table[i].f_1A != 0) {
         VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
                   control_table[i].f_1A);
@@ -2004,7 +2004,7 @@ int far FUN_1D008(int x, int y, int w, char *a4, int a5, int a6, int a7, int a8,
     control_table[control_count].color_set = Get_Font_Color_Set_0();
     control_table[control_count].color_set_2 = Get_Font_Color_Set_1();
     control_table[control_count].x2 = x + w;
-    control_table[control_count].y2 = y + FUN_0EF1D();
+    control_table[control_count].y2 = y + Get_Font_Height();
     control_table[control_count].f_20 = a5;
     control_table[control_count].hotkey = *key;
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
@@ -2028,7 +2028,7 @@ int far FUN_1D1D7(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, c
     control_table[control_count].color_set = Get_Font_Color_Set_0();
     control_table[control_count].color_set_2 = Get_Font_Color_Set_1();
     control_table[control_count].x2 = x + w;
-    control_table[control_count].y2 = y + FUN_0EF1D();
+    control_table[control_count].y2 = y + Get_Font_Height();
     control_table[control_count].f_20 = a5;
     control_table[control_count].hotkey = 0;
     control_table[control_count].help_entry = a8;
@@ -2054,7 +2054,7 @@ int far FUN_1D367(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, i
     control_table[control_count].color_set = Get_Font_Color_Set_0();
     control_table[control_count].color_set_2 = Get_Font_Color_Set_1();
     control_table[control_count].x2 = x + w;
-    control_table[control_count].y2 = y + FUN_0EF1D() + 1;
+    control_table[control_count].y2 = y + Get_Font_Height() + 1;
     control_table[control_count].f_18 = a7;
     control_table[control_count].hotkey = *key;
     control_table[control_count].enabled = a5;
@@ -2559,7 +2559,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     FUN_1FC82(1);
     Clear_Controls();
     right = x + w;
-    fh = FUN_0EF1D();
+    fh = Get_Font_Height();
     lineh = fh + FUN_0D866();
     done = 0;
     i = 0;
@@ -2817,7 +2817,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     FUN_1FC82(1);
     Clear_Controls();
     right = x + w;
-    fh = FUN_0EF1D();
+    fh = Get_Font_Height();
     lineh = fh + FUN_0D866();
     done = 0;
     i = 0;
@@ -3112,7 +3112,7 @@ void far FUN_1FCFF(void)
                 FUN_13D92(control_table[i].f_20);
                 ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                 Set_Font(control_table[i].font, control_table[i].color_set);
-                h = (FUN_0EF1D() - 1) / 2;
+                h = (Get_Font_Height() - 1) / 2;
                 Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                           control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
                           (char *)control_table[i].f_16);
@@ -3122,7 +3122,7 @@ void far FUN_1FCFF(void)
                     FUN_13D92(control_table[i].f_20);
                     ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                     Set_Font(control_table[i].font, control_table[i].color_set);
-                    h = (FUN_0EF1D() - 1) / 2;
+                    h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
                               (char *)control_table[i].f_16);
@@ -3135,7 +3135,7 @@ void far FUN_1FCFF(void)
                     }
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
-                    h = (FUN_0EF1D() - 1) / 2;
+                    h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                               (char *)control_table[i].f_16);
@@ -3146,7 +3146,7 @@ void far FUN_1FCFF(void)
                     FUN_13D92(control_table[i].f_20);
                     ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                     Set_Font(control_table[i].font, control_table[i].color_set);
-                    h = (FUN_0EF1D() - 1) / 2;
+                    h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
                               (char *)control_table[i].f_16);
@@ -3159,7 +3159,7 @@ void far FUN_1FCFF(void)
                     }
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
-                    h = (FUN_0EF1D() - 1) / 2;
+                    h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                               (char *)control_table[i].f_16);
@@ -3170,7 +3170,7 @@ void far FUN_1FCFF(void)
                     FUN_13D92(control_table[i].f_20);
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
-                    h = (FUN_0EF1D() - 1) / 2;
+                    h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
                               (char *)control_table[i].f_16);
@@ -3183,7 +3183,7 @@ void far FUN_1FCFF(void)
                     }
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
-                    h = (FUN_0EF1D() - 1) / 2;
+                    h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                               (char *)control_table[i].f_16);
@@ -3195,7 +3195,7 @@ void far FUN_1FCFF(void)
                 if (w == 0) {
                     w = 1;
                 }
-                h = FUN_0EF1D();
+                h = Get_Font_Height();
                 if (*(int *)control_table[i].f_1A != control_table[i].f_18) {
                     if (control_table[i].enabled != 0) {
                         Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
@@ -3360,7 +3360,7 @@ void far FUN_21202(int n, int state)
             FUN_13D92(control_table[n].f_20);
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
-            h = (FUN_0EF1D() - 1) / 2;
+            h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
                       (char *)control_table[n].f_16);
@@ -3373,7 +3373,7 @@ void far FUN_21202(int n, int state)
             }
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
-            h = (FUN_0EF1D() - 1) / 2;
+            h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[n].f_16);
@@ -3384,7 +3384,7 @@ void far FUN_21202(int n, int state)
             FUN_13D92(control_table[n].f_20);
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
-            h = (FUN_0EF1D() - 1) / 2;
+            h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
                       (char *)control_table[n].f_16);
@@ -3397,7 +3397,7 @@ void far FUN_21202(int n, int state)
             }
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
-            h = (FUN_0EF1D() - 1) / 2;
+            h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[n].f_16);
@@ -3408,7 +3408,7 @@ void far FUN_21202(int n, int state)
             FUN_13D92(control_table[n].f_20);
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
-            h = (FUN_0EF1D() - 1) / 2;
+            h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
                       (char *)control_table[n].f_16);
@@ -3421,7 +3421,7 @@ void far FUN_21202(int n, int state)
             }
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
-            h = (FUN_0EF1D() - 1) / 2;
+            h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[n].f_16);
@@ -3438,7 +3438,7 @@ void far FUN_21202(int n, int state)
             FUN_13D92(control_table[i].f_20);
             FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
             Set_Font(control_table[i].font, control_table[i].color_set);
-            h = (FUN_0EF1D() - 1) / 2;
+            h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                       control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
                       (char *)control_table[i].f_16);
@@ -3451,7 +3451,7 @@ void far FUN_21202(int n, int state)
             }
             FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
             Set_Font(control_table[i].font, control_table[i].color_set);
-            h = (FUN_0EF1D() - 1) / 2;
+            h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                       control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[i].f_16);
@@ -3469,7 +3469,7 @@ void far FUN_21202(int n, int state)
         if (w == 0) {
             w = 1;
         }
-        h = FUN_0EF1D();
+        h = Get_Font_Height();
         if (*(int *)control_table[i].f_1A != control_table[i].f_18) {
             if (control_table[i].enabled != 0) {
                 Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);

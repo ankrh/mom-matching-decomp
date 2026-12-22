@@ -564,7 +564,7 @@ void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)
     int width, remaining;
     char buf[12];
     register int i, half;
-    width = FUN_0ED06(w, s, align);
+    width = Get_Wrapped_Text_Width(w, s, align);
     if (width < 1) {
         half = strlen(s) / 2;
         remaining = strlen(s) - half;

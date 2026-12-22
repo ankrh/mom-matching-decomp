@@ -145,7 +145,7 @@ int far FUN_CF300(char *msg)
     FUN_127E3();
     message_box_text = msg;
     Set_Font(4, 4, 15);
-    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
+    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, msg);
     height = width + 0x22;
     message_box_x = confirm_box_x_offset + 0x44;
     message_box_y = (200 - height) / 2 + confirm_box_y_offset;
@@ -181,7 +181,7 @@ void far FUN_CF4F1(void)
     int width;
 
     Set_Font(4, 4, 15);
-    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
+    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + width + 12);
     FUN_13A01(message_box_x, message_box_y, confirm_box_picture);
@@ -224,7 +224,7 @@ void far FUN_CF64A(char *msg)
     FUN_127E3();
     message_box_text = msg;
     Set_Font(4, 4, 4);
-    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
+    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, msg);
     height = width + 0x21;
     message_box_x = 0x44;
     message_box_y = (200 - height) / 2;
@@ -242,7 +242,7 @@ void far FUN_CF752(void)
     int width;
 
     Set_Font(4, 4, 4);
-    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
+    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + width + 12);
     if (warning_alt_style == 0)
@@ -562,7 +562,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     notice_picture2_y = y2;
     notice_color_cycle_step = 0;
     ((void (far *)(int, int))Set_Font)(4, 0);
-    width = FUN_0ED06(0xAF, msg, 0);
+    width = Get_Wrapped_Text_Width(0xAF, msg, 0);
     message_box_x = x - (width + 0x60) / 2;
     message_box_y = y;
     Set_Redraw_Routine(FUN_D0967, 1);
@@ -606,7 +606,7 @@ void far FUN_D0967(void)
     }
     Restore_Back_Page_From_Page_2();
     ((void (far *)(int, int))Set_Font)(4, 0);
-    width = FUN_0ED06(0xAF, message_box_text, 0);
+    width = Get_Wrapped_Text_Width(0xAF, message_box_text, 0);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, width + message_box_x + off + 12, 0xC7);
     FUN_13A01(message_box_x, message_box_y, notice_box_pictures[notice_style]);
@@ -706,7 +706,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     notice_picture2_y = y2;
     notice_color_cycle_step = 0;
     ((void (far *)(int, int))Set_Font)(4, 0);
-    width = FUN_0ED06(0xAF, msg, 0);
+    width = Get_Wrapped_Text_Width(0xAF, msg, 0);
     if (notice_realm_picture_x[notice_realm] < 0)
         message_box_x = 6 - notice_realm_picture_x[notice_realm];
     else
@@ -746,7 +746,7 @@ void far FUN_D0EFB(void)
     }
     Restore_Back_Page_From_Page_2();
     ((void (far *)(int, int))Set_Font)(4, 0);
-    width = FUN_0ED06(0xAF, message_box_text, 0);
+    width = Get_Wrapped_Text_Width(0xAF, message_box_text, 0);
     x = width + message_box_x + notice_realm_text_x[notice_realm];
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, x, 0xC7);

@@ -32,7 +32,7 @@
    records on the same square_landmass square type (-200 if theirs is 0), at least 10 if f_18 is 3.
    FUN_9FACE: shows a yes/no box with the message (message_box_text), loading its "RESOURCE"/"compix" images,
    and loops FUN_9FCBF until a key: returns 1 for the confirm_yes_button button, 0 for the other or escape.
-   FUN_9FCBF: with Set_Window limited to rows message_box_y + FUN_0ECA8(0xA6, message_box_text) + 12, draws
+   FUN_9FCBF: with Set_Window limited to rows message_box_y + Get_Wrapped_Text_Height(0xA6, message_box_text) + 12, draws
    confirm_box_picture/confirm_box_bottom_picture at (message_box_x, message_box_y), then draws message_box_text three times with FUN_0E3D1 at
    offsets 9-10 from (message_box_x, message_box_y), with message_shadow_colors/message_text_colors colours.
    Block_Moves_Through_City_Walls: makes the city walls impassable in combat_move_costs for a battle unit (the squares
@@ -733,7 +733,7 @@ int far FUN_9FACE(char *msg)
     FUN_127E3();
     message_box_text = msg;
     Set_Font(4, 4, 15);
-    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
+    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, msg);
     height = width + 0x22;
     message_box_x = confirm_box_x_offset + 0x44;
     message_box_y = (200 - height) / 2 + confirm_box_y_offset;
@@ -769,7 +769,7 @@ void far FUN_9FCBF(void)
     int width;
 
     Set_Font(4, 4, 15);
-    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
+    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + width + 12);
     FUN_13A01(message_box_x, message_box_y, confirm_box_picture);

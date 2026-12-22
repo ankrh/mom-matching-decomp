@@ -163,10 +163,10 @@ void far FUN_63A7D(void)
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(187);
     Set_Font_Line_Spacing(1);
-    height = FUN_0ECA8(245, message_text);
+    height = Get_Wrapped_Text_Height(245, message_text);
     if (height > 39) {
         Set_Font_Line_Spacing(0);
-        height = FUN_0ECA8(245, message_text);
+        height = Get_Wrapped_Text_Height(245, message_text);
     }
     FUN_0E3D1(38, 138, 245, message_text, 0);
 }
@@ -424,7 +424,7 @@ int far FUN_643DB(int mode)
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(187);
     Set_Font_Line_Spacing(1);
-    height = FUN_0ECA8(245, message_text, 0);
+    height = Get_Wrapped_Text_Height(245, message_text, 0);
     Set_Font(1, 4, 3);
     Set_Text_Background_Color(187);
     choice = FUN_1F4B7(38, height + 142, 245, "", "" - 0x46, 12, &choice, 0, 15, 11, 0, 0, 0, -1);

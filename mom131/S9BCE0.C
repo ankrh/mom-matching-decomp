@@ -613,7 +613,7 @@ int far FUN_9D9FC(void)
             Set_Font_Colors(1, color1);
             Set_Font_Space_Width(2);
             FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, message_buffer, 0);
-            y += FUN_0ECA8(0xAF, message_buffer, 0) + 2;
+            y += Get_Wrapped_Text_Height(0xAF, message_buffer, 0) + 2;
         }
         break;
     case 4:
@@ -642,20 +642,20 @@ int far FUN_9D9FC(void)
         Set_Font_Colors(1, color1);
         FUN_08C3F("message", 0, buf, 10, 1, 150);
         FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, buf, 2);
-        y += FUN_0ECA8(0xAF, buf, 2) + 2;
+        y += Get_Wrapped_Text_Height(0xAF, buf, 2) + 2;
     }
     if (active_battle_unit == 0x29C) {
         Set_Font_Colors(1, color1);
         Far_String_Copy(buf, 0, &city_list[combat_target_idx]);
         strcat(buf, " has been reduced to ruins");
         FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, buf, 2);
-        y += FUN_0ECA8(0xAF, buf, 2) + 2;
+        y += Get_Wrapped_Text_Height(0xAF, buf, 2) + 2;
     }
     if (active_battle_unit == 0x29B) {
         Far_String_Copy(buf, 0, &city_list[combat_target_idx]);
         strcat(buf, " has fallen to raiders");
         FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, buf, 2);
-        y += FUN_0ECA8(0xAF, buf, 2) + 2;
+        y += Get_Wrapped_Text_Height(0xAF, buf, 2) + 2;
     }
     if (g_C926 != 0) {
         Set_Font_Colors(1, color1);

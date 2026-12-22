@@ -270,10 +270,10 @@ int far FUN_67DB6(void)
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(187);
     Set_Font_Line_Spacing(1);
-    height = FUN_0ECA8(245, message_text);
+    height = Get_Wrapped_Text_Height(245, message_text);
     if (height > 39) {
         Set_Font_Line_Spacing(0);
-        height = FUN_0ECA8(245, message_text);
+        height = Get_Wrapped_Text_Height(245, message_text);
     }
     if (cur_message == 2 || cur_message == 48) {
         Clear_Controls();
@@ -310,10 +310,10 @@ int far FUN_67DB6(void)
                 Set_Text_Shadow_Color(0);
                 Set_Text_Background_Color(187);
                 Set_Font_Line_Spacing(1);
-                height = FUN_0ECA8(245, message_text);
+                height = Get_Wrapped_Text_Height(245, message_text);
                 if (height > 39) {
                     Set_Font_Line_Spacing(0);
-                    height = FUN_0ECA8(245, message_text);
+                    height = Get_Wrapped_Text_Height(245, message_text);
                 }
                 Set_Font(1, 4, 3);
                 Set_Text_Background_Color(187);
@@ -346,7 +346,7 @@ void far FUN_6823F(void)
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(187);
     Set_Font_Line_Spacing(1);
-    height = FUN_0ECA8(245, message_text);
+    height = Get_Wrapped_Text_Height(245, message_text);
     if (height > 39)
         Set_Font_Line_Spacing(0);
     FUN_0E3D1(38, 140, 245, message_text, 0);

@@ -757,20 +757,20 @@ void far FUN_3BE07(void)
     Set_Font_Line_Spacing(0);
     Set_Text_Background_Color(0x1A);
     Set_Font_Space_Width(1);
-    k = FUN_0ED06(0x2C, producing_name, 0);
+    k = Get_Wrapped_Text_Width(0x2C, producing_name, 0);
     if (k > 42 || k <= 0) {
         Set_Font_Style_Shadow_Up(0, 0, 0, 0);
         Set_Font_Line_Spacing(0);
         Set_Font_Space_Width(1);
     }
-    if (FUN_0ECA8(0x2C, producing_name) > 6) {
+    if (Get_Wrapped_Text_Height(0x2C, producing_name) > 6) {
         Set_Font_Style_Shadow_Up(0, 0, 0, 0);
         Set_Font_Line_Spacing(0);
         Set_Font_Space_Width(1);
     }
     Set_Text_Background_Color(0x1A);
     Set_Text_Shadow_Color(4);
-    k = FUN_0ECA8(0x2C, producing_name);
+    k = Get_Wrapped_Text_Height(0x2C, producing_name);
     if (k <= 0) {
         Draw_String(0xD8, 0xB3, producing_name);
     } else {
