@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1764 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1766 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -124,7 +124,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA4010.C`](#sa4010c): 16 routines, 3 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 1 named
-- [`SAB9F0.C`](#sab9f0c): 18 routines, 4 named
+- [`SAB9F0.C`](#sab9f0c): 18 routines, 6 named
 - [`SAE020.C`](#sae020c): 21 routines, 4 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 0 named
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
@@ -7838,13 +7838,13 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAD0C0  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Sailable`](#square_is_sailable), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_BEE1F`](#fun_bee1f).
-- <a id="fun_ad240"></a>**`FUN_AD240`**: For each place within 2 of city_list[a] (x wrapping at 60), calls Change_Square_To_Grasslands/Change_Square_To_Hills (10% chance) where Square_Is_Desert/Square_Is_Volcano pass and Remove_Corruption (20%) where Square_Has_Corruption passes.  
-  `void far FUN_AD240(int a)`  
+- <a id="gaias_blessing_restore_land"></a>**`Gaias_Blessing_Restore_Land`**: Gaia's Blessing's effect each turn on the squares within 2 of the city: each Desert turns to Grasslands and each Volcano to Hills with a 10% chance, and Corruption lifts with a 20% chance.  
+  `void far Gaias_Blessing_Restore_Land(int city)`  
   WIZARDS.EXE 0xAD240  
   Calls [`Change_Square_To_Grasslands`](#change_square_to_grasslands), [`Change_Square_To_Hills`](#change_square_to_hills), [`Remove_Corruption`](#remove_corruption), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Volcano`](#square_is_volcano).  
   Called by [`FUN_BD98D`](#fun_bd98d).
-- <a id="fun_ad395"></a>**`FUN_AD395`**: Calls Change_Square_To_Volcano at 3 + Roll_Die(3) random places (up to 50 tries each) that fail Square_Is_Sailable/Square_Is_Volcano/Square_Is_River, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not within 2 of a city_list entry of side a on that plane; then Count_Volcanoes.  
-  `void far FUN_AD395(int arg)`  
+- <a id="armageddon_raise_volcanoes"></a>**`Armageddon_Raise_Volcanoes`**: Armageddon's effect each turn: raises 4 to 6 Volcanoes owned by the casting wizard on random land squares (up to 50 tries each) that are no Volcano, river or node and not within 2 squares of one of the wizard's own cities; then recounts the wizards' volcanoes.  
+  `void far Armageddon_Raise_Volcanoes(int player)`  
   WIZARDS.EXE 0xAD395  
   Calls [`Change_Square_To_Volcano`](#change_square_to_volcano), [`Count_Volcanoes`](#count_volcanoes), [`Roll_Die`](#roll_die), [`Square_Is_River`](#square_is_river), [`Square_Is_Sailable`](#square_is_sailable), [`Square_Is_Volcano`](#square_is_volcano), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_BEE1F`](#fun_bee1f).
@@ -8373,7 +8373,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_bd98d"></a>**`FUN_BD98D`**: Grows each city_list record's f_18 by City_Population_Growth, raising or lowering its size f_14 (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.  
   `void far FUN_BD98D(void)`  
   WIZARDS.EXE 0xBD98D  
-  Calls [`Apply_Consecration`](#apply_consecration), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_ABD91`](#fun_abd91), [`FUN_AD240`](#fun_ad240), [`FUN_BC4F0`](#fun_bc4f0), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die), [`Stream_Of_Life_Heal_Garrison`](#stream_of_life_heal_garrison) and 1 more.  
+  Calls [`Apply_Consecration`](#apply_consecration), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_ABD91`](#fun_abd91), [`FUN_BC4F0`](#fun_bc4f0), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die), [`Stream_Of_Life_Heal_Garrison`](#stream_of_life_heal_garrison) and 1 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="hero_caster_skill_bonus"></a>**`Hero_Caster_Skill_Bonus`**: Returns the casting skill the player's heroes add this turn: half the Caster mana of each hero standing at the player's fortress.  
   `int far Hero_Caster_Skill_Bonus(int player)`  
@@ -8410,10 +8410,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBEAC2  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Heal_Unit`](#heal_unit), [`List_City_Garrison`](#list_city_garrison), [`List_Square_Units`](#list_square_units), [`Remove_Unit`](#remove_unit), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bee1f"></a>**`FUN_BEE1F`**: For each player, clears wizard_records f_50 if f_52 is 0, and calls Enchantment_Spell_Relations for f_52 0xD5 and for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/FUN_ABFDD/FUN_AD395 for f_482[12]/[13]/[14]).  
+- <a id="fun_bee1f"></a>**`FUN_BEE1F`**: For each player, clears wizard_records f_50 if f_52 is 0, and calls Enchantment_Spell_Relations for f_52 0xD5 and for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/FUN_ABFDD/Armageddon_Raise_Volcanoes for f_482[12]/[13]/[14]).  
   `void far FUN_BEE1F(void)`  
   WIZARDS.EXE 0xBEE1F  
-  Calls [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`FUN_ABFDD`](#fun_abfdd), [`FUN_AD395`](#fun_ad395), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).  
+  Calls [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`FUN_ABFDD`](#fun_abfdd), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_bf11f"></a>**`FUN_BF11F`**: Updates each unit_list record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its level f_0C via Calc_Unit_Level, then gives units stacked with no hero slot the best hero_stats 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E.  
   `void far FUN_BF11F(void)`  
@@ -8622,16 +8622,16 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Change_Square_To_Volcano(int x, int y, int plane, int player)`  
   WIZARDS.EXE 0xC4570  
   Calls [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Fit_Terrain_Around_Square`](#fit_terrain_around_square).  
-  Called by [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395).
+  Called by [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`FUN_A7607`](#fun_a7607).
 - <a id="count_volcanoes"></a>**`Count_Volcanoes`**: Recounts each wizard's volcanoes from the owners (player + 1) in square_flags' low three bits.  
   `void far Count_Volcanoes(void)`  
   WIZARDS.EXE 0xC4655  
-  Called by [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395), [`FUN_BD98D`](#fun_bd98d), [`FUN_BF5BF`](#fun_bf5bf).
+  Called by [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_BD98D`](#fun_bd98d), [`FUN_BF5BF`](#fun_bf5bf).
 - <a id="change_square_to_grasslands"></a>**`Change_Square_To_Grasslands`**: Turns a square into Grasslands (Change Terrain, Gaia's Blessing), a tile of grasslands_terrains at random, and clears the Volcano owner in the low three bits of its square_flags.  
   `void far Change_Square_To_Grasslands(int x, int y, int plane)`  
   WIZARDS.EXE 0xC46FA  
   Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240).
+  Called by [`FUN_A70B8`](#fun_a70b8), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
 - <a id="change_square_to_forest"></a>**`Change_Square_To_Forest`**: Turns a square into Forest (Change Terrain), a tile of forest_terrains at random, as Change_Square_To_Grasslands does.  
   `void far Change_Square_To_Forest(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4786  
@@ -8650,7 +8650,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Change_Square_To_Hills(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4918  
   Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square).  
-  Called by [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240).
+  Called by [`FUN_A70B8`](#fun_a70b8), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
 - <a id="fit_terrain_around_square"></a>**`Fit_Terrain_Around_Square`**: Re-fits the tiles of a changed square and its eight neighbours to their neighbours, first loading the "TERRTYPE" tables (terrain_type_tables) that Fit_Terrain_To_Neighbors reads.  
   `void far Fit_Terrain_Around_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4992  
@@ -9911,7 +9911,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="remove_corruption"></a>**`Remove_Corruption`**: Lifts Corruption from a square: clears its square_flags bit 0x20.  
   `void far Remove_Corruption(int x, int y, int plane)`  
   WIZARDS.EXE 0xEC810  
-  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Apply_Consecration`](#apply_consecration), [`FUN_AD240`](#fun_ad240).
+  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Apply_Consecration`](#apply_consecration), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
 - <a id="square_is_node"></a>**`Square_Is_Node`**: Returns 1 if the square is a Sorcery (0xA8), Nature (0xA9) or Chaos (0xAA) node, else 0.  
   `int far Square_Is_Node(int x, int y, int plane)`  
   WIZARDS.EXE 0xEC85C  
@@ -9939,7 +9939,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_river"></a>**`Square_Is_River`**: Returns 1 if the square is a river (tiles 0xB9-0xC4, 0xE9-0x102 and 0x1D4-0x1D8), else 0; x wraps, and a square off the top or bottom of the map is not.  
   `int far Square_Is_River(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xECC94  
-  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395), [`FUN_D89F0`](#fun_d89f0), [`Square_Gold_Bonus`](#square_gold_bonus).
+  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A7607`](#fun_a7607), [`FUN_D89F0`](#fun_d89f0), [`Square_Gold_Bonus`](#square_gold_bonus).
 - <a id="square_terrain_special_gold"></a>**`Square_Terrain_Special_Gold`**: The gold a square's terrain special gives a city each turn: doubled if the city is Dwarven, half more with a Miners Guild, halved if two cities share the square.  
   `int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECD1F  
@@ -10021,7 +10021,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_sailable"></a>**`Square_Is_Sailable`**: Returns 1 if the square is ocean or shore, water that units cross only by ship or by air, else 0; it takes the same tiles as Square_Is_Ocean_Or_Shore.  
   `int far Square_Is_Sailable(int x, int y, int plane)`  
   WIZARDS.EXE 0xED6A5  
-  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Planar_Travel`](#check_planar_travel), [`Check_Plane_Shift`](#check_plane_shift), [`City_Site_Problem`](#city_site_problem), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Draw_Unit_View`](#draw_unit_view), [`Find_Fortress_Unit_Square`](#find_fortress_unit_square), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0) and 17 more.
+  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Planar_Travel`](#check_planar_travel), [`Check_Plane_Shift`](#check_plane_shift), [`City_Site_Problem`](#city_site_problem), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Draw_Unit_View`](#draw_unit_view), [`Find_Fortress_Unit_Square`](#find_fortress_unit_square), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_58E29`](#fun_58e29) and 17 more.
 - <a id="square_is_ocean"></a>**`Square_Is_Ocean`**: Returns 1 if the square is open Ocean (tile 0 or 0x259), not shore, else 0.  
   `int far Square_Is_Ocean(int x, int y, int plane)`  
   WIZARDS.EXE 0xED71B  
@@ -10045,7 +10045,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_desert"></a>**`Square_Is_Desert`**: Returns 1 if the square is Desert (0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0.  
   `int far Square_Is_Desert(int x, int y, int plane)`  
   WIZARDS.EXE 0xED95D  
-  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_D89F0`](#fun_d89f0), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
 - <a id="square_is_tundra"></a>**`Square_Is_Tundra`**: Returns 1 if the square is Tundra (0xA7, 0xB5, 0xB6, 0x25B-0x2F9), else 0; the first Tundra tile of the 0x25A-0x2F9 run, 0x25A, is missed, as written.  
   `int far Square_Is_Tundra(int x, int y, int plane)`  
   WIZARDS.EXE 0xED9BC  
@@ -10061,11 +10061,11 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_volcano"></a>**`Square_Is_Volcano`**: Returns 1 if square (x, y) of a plane shows a volcano: a Volcano (tile 0xB3) or a Chaos Node (0xAA), which the Surveyor also calls "Volcano".  
   `int far Square_Is_Volcano(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAB1  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240), [`FUN_AD395`](#fun_ad395).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
 - <a id="square_has_corruption"></a>**`Square_Has_Corruption`**: Returns 1 if square (x, y) of a plane has Corruption (square_flags bit 0x20), else 0.  
   `int far Square_Has_Corruption(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAF6  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Apply_Consecration`](#apply_consecration), [`FUN_AD240`](#fun_ad240), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Apply_Consecration`](#apply_consecration), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).
 - <a id="fun_edb27"></a>**`FUN_EDB27`**: Returns 1 if square (x, y) of a plane has square_flags bit 0x40 set, else 0.  
   `int far FUN_EDB27(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDB27

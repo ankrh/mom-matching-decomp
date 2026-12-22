@@ -646,58 +646,61 @@ void far Great_Wasting_Corrupt_Land(int player)
 }
 
 /*
- * For each place within 2 of city_list[a] (x wrapping at 60), calls Change_Square_To_Grasslands/Change_Square_To_Hills (10%
- * chance) where Square_Is_Desert/Square_Is_Volcano pass and Remove_Corruption (20%) where
- * Square_Has_Corruption passes.
+ * Gaia's Blessing's effect each turn on the squares within 2 of the city: each Desert turns to
+ * Grasslands and each Volcano to Hills with a 10% chance, and Corruption lifts with a 20% chance.
  */
-void far FUN_AD240(int a)
+void far Gaias_Blessing_Restore_Land(int city)
 {
     int plane;
-    int wx;
+    int wrapped_x;
     register int y;
     register int x;
 
-    plane = city_list[a].plane;
-    for (x = city_list[a].x - 2; x <= city_list[a].x + 2; x++) {
+    plane = city_list[city].plane;
+    for (x = city_list[city].x - 2; x <= city_list[city].x + 2; x++) {
         if (x < 0)
-            wx = x + 60;
+            wrapped_x = x + 60;
+        /* BUG: should be x >= 60: for a city at x 58 or 59, column 60 stays unwrapped, so the
+           blessing skips the square at x 0 and acts on the next row's x 0 instead (or, on the
+           bottom row, past the end of the plane's map) */
         else if (x > 60)
-            wx = x - 60;
+            wrapped_x = x - 60;
         else
-            wx = x;
-        for (y = city_list[a].y - 2; y <= city_list[a].y + 2; y++) {
+            wrapped_x = x;
+        for (y = city_list[city].y - 2; y <= city_list[city].y + 2; y++) {
             if (y < 0 || y >= 40)
                 continue;
-            if (Square_Is_Desert(wx, y, plane) && Roll_Die(100) <= 10)
-                Change_Square_To_Grasslands(wx, y, plane);
-            if (Square_Is_Volcano(wx, y, plane) && Roll_Die(100) <= 10)
-                Change_Square_To_Hills(wx, y, plane);
-            if (Square_Has_Corruption(wx, y, plane) && Roll_Die(100) <= 20)
-                Remove_Corruption(wx, y, plane);
+            if (Square_Is_Desert(wrapped_x, y, plane) && Roll_Die(100) <= 10)
+                Change_Square_To_Grasslands(wrapped_x, y, plane);
+            /* BUG: Square_Is_Volcano also counts a Chaos Node, so a Chaos Node near the city can
+               turn into Hills */
+            if (Square_Is_Volcano(wrapped_x, y, plane) && Roll_Die(100) <= 10)
+                Change_Square_To_Hills(wrapped_x, y, plane);
+            if (Square_Has_Corruption(wrapped_x, y, plane) && Roll_Die(100) <= 20)
+                Remove_Corruption(wrapped_x, y, plane);
         }
     }
 }
 
 /*
- * Calls Change_Square_To_Volcano at 3 + Roll_Die(3) random places (up to 50 tries each) that fail
- * Square_Is_Sailable/Square_Is_Volcano/Square_Is_River, whose square_terrain value % 0x2FA is not
- * 0xA8..0xAA and that are not within 2 of a city_list entry of side a on that plane; then
- * Count_Volcanoes.
+ * Armageddon's effect each turn: raises 4 to 6 Volcanoes owned by the casting wizard on random
+ * land squares (up to 50 tries each) that are no Volcano, river or node and not within 2 squares
+ * of one of the wizard's own cities; then recounts the wizards' volcanoes.
  */
-void far FUN_AD395(int arg)
+void far Armageddon_Raise_Volcanoes(int player)
 {
-    int k;
-    int n;
+    int volcano;
+    int num_volcanoes;
     int tries;
     int x;
     int y;
     int plane;
-    int t;
-    register int i;
+    int tile;
+    register int city;
     register int ok;
 
-    n = Roll_Die(3) + 3;
-    for (k = 0; k < n; k++) {
+    num_volcanoes = Roll_Die(3) + 3;
+    for (volcano = 0; volcano < num_volcanoes; volcano++) {
         tries = 0;
         ok = 0;
         while (ok == 0 && tries < 50) {
@@ -712,16 +715,16 @@ void far FUN_AD395(int arg)
                 ok = 0;
             if (Square_Is_River(x, y, plane))
                 ok = 0;
-            t = square_terrain[plane][y][x] % 0x2FA;
-            if (t == 0xAA || t == 0xA8 || t == 0xA9)
+            tile = square_terrain[plane][y][x] % 0x2FA;
+            if (tile == 0xAA || tile == 0xA8 || tile == 0xA9)    /* Chaos, Sorcery, Nature Node */
                 ok = 0;
-            for (i = 0; i < city_count; i++) {
-                if (city_list[i].plane == plane && city_list[i].owner == arg
-                    && Wrapped_Distance(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
+            for (city = 0; city < city_count; city++) {
+                if (city_list[city].plane == plane && city_list[city].owner == player
+                    && Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, 60) <= 2)
                     ok = 0;
             }
             if (ok == 1)
-                Change_Square_To_Volcano(x, y, plane, arg);
+                Change_Square_To_Volcano(x, y, plane, player);
         }
     }
     Count_Volcanoes();
