@@ -3,10 +3,10 @@
  * FUN_4B4E3: calls FUN_4F428(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city city_list[cities_screen_shown_cities[cities_screen_cur_row]].
  * FUN_4B56E: allocates buffers and loads RELOAD and ARMYLIST resources.
  * FUN_4B622: draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per listed city (highlighting cities_screen_cur_row's) and the selected city's name and units.
- * FUN_4BDE0: collects indices of cities belonging to human_player and initializes their f_1C when zero.
- * FUN_4BE46: updates the count and copies entries from cities_screen_cities into cities_screen_shown_cities starting at first_shown_row.
+ * List_Player_Cities: lists the human player's cities in cities_screen_cities, setting any producing nothing to Housing.
+ * List_Shown_Cities: copies the page of cities from first_shown_row on into cities_screen_shown_cities.
  * FUN_4BE79: creates a click area for each displayed city row and stores its handle in cities_screen_row_controls.
- * FUN_4BEE6: sets num_shown_rows to first_shown_row plus 9, capped at 9 and cities_screen_num_cities.
+ * Count_Shown_City_Rows: sets num_shown_rows, the rows the city list shows: 9, or fewer if the player has fewer cities.
  */
 #include "MOM.H"
 int cities_screen_cur_row; /* shown row (0-8) under the mouse, drawn highlighted */
@@ -44,16 +44,16 @@ void far FUN_4AFA0(void)
     FUN_0F31B(0, 1);
     g_C0B4 = 16;
     g_C0B2 = 16;
-    FUN_4BDE0();
+    List_Player_Cities();
     first_shown_row = cities_screen_first_row;
-    FUN_4BE46();
+    List_Shown_Cities();
     List_City_Garrison(first_shown_row, &count, units);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_4B622, 1);
     FUN_1FC82(1);
     FUN_4B4E3();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_4BEE6();
+    Count_Shown_City_Rows();
     cities_screen_cur_row = 0;
     FUN_7B2B9();
     FUN_1FC82(2);
@@ -106,7 +106,7 @@ void far FUN_4AFA0(void)
                     first_shown_row -= 5;
                 else
                     first_shown_row = 0;
-                FUN_4BE46();
+                List_Shown_Cities();
                 redraw = 1;
             }
         }
@@ -117,7 +117,7 @@ void far FUN_4AFA0(void)
                     first_shown_row += 5;
                 else
                     first_shown_row++;
-                FUN_4BE46();
+                List_Shown_Cities();
                 redraw = 1;
             }
         }
@@ -149,8 +149,8 @@ void far FUN_4AFA0(void)
                     FUN_5B593(0, -1, -1);
                     Set_Redraw_Routine(FUN_4B622, 1);
                     FUN_4B56E();
-                    FUN_4BDE0();
-                    FUN_4BE46();
+                    List_Player_Cities();
+                    List_Shown_Cities();
                     List_City_Garrison(first_shown_row, &count, units);
                     FUN_4B4E3();
                     redraw = 1;
@@ -222,7 +222,7 @@ void far FUN_4B622(void)
     int i;
     int y;
 
-    FUN_4BEE6();
+    Count_Shown_City_Rows();
     Set_Draw_To_Back_Page();
     FUN_13913(0, 0, cities_screen_background_picture);
     if (first_shown_row == 0 && cities_screen_num_cities > 9) {
@@ -345,28 +345,31 @@ void far FUN_4B622(void)
     }
 }
 
-void far FUN_4BDE0(void)
+/* Lists the human player's cities for the city list screen; a city producing nothing (0)
+   is set to Housing (2). */
+void far List_Player_Cities(void)
 {
-    int i;
+    int city;
 
     cities_screen_num_cities = 0;
-    for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == human_player) {
-            cities_screen_cities[cities_screen_num_cities] = i;
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].owner == human_player) {
+            cities_screen_cities[cities_screen_num_cities] = city;
             cities_screen_num_cities++;
-            if (city_list[i].producing == 0)
-                city_list[i].producing = 2;
+            if (city_list[city].producing == 0)
+                city_list[city].producing = 2;
         }
     }
 }
 
-void far FUN_4BE46(void)
+/* Copies the cities of the shown page, from first_shown_row on, into the shown rows. */
+void far List_Shown_Cities(void)
 {
-    int i;
+    int row;
 
-    FUN_4BEE6();
-    for (i = 0; i < num_shown_rows; i++)
-        cities_screen_shown_cities[i] = cities_screen_cities[i + first_shown_row];
+    Count_Shown_City_Rows();
+    for (row = 0; row < num_shown_rows; row++)
+        cities_screen_shown_cities[row] = cities_screen_cities[row + first_shown_row];
 }
 
 void far FUN_4BE79(void)
@@ -375,7 +378,7 @@ void far FUN_4BE79(void)
     int y, x2, y2;
 
     num_cities_screen_row_controls = 0;
-    FUN_4BEE6();
+    Count_Shown_City_Rows();
     for (i = 0; i < num_shown_rows; i++) {
         x = 30;
         y = i * 14 + 26;
@@ -386,7 +389,9 @@ void far FUN_4BE79(void)
     }
 }
 
-void far FUN_4BEE6(void)
+/* Sets how many rows the city list shows: 9, or all the player's cities if fewer.
+   first_shown_row is never negative, so the first cap always leaves 9. */
+void far Count_Shown_City_Rows(void)
 {
     num_shown_rows = first_shown_row + 9;
     if (num_shown_rows > 9)
