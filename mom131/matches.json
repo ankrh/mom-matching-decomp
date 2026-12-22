@@ -145,7 +145,7 @@
     "S451E0.C": ["Find_Fortress_City", "Find_Summoning_Circle_City", "List_City_Garrison", "List_Owner_Units_At", "List_Enemy_Units_At", "List_First_9_Units_At",
       "List_Units_On_Plane_At", "List_Units_At", "FUN_456D0", "FUN_45798", "FUN_4579D", "Find_Node_At", "FUN_45805",
       "FUN_459C4", "FUN_45A73", "FUN_45A86", "FUN_45B1A", "FUN_45B1F", "FUN_45BD4", "FUN_45E34"],
-    "S46070.C": ["FUN_46070", "Group_Scouting_Range", "FUN_46204", "FUN_46209", "FUN_46509", "FUN_4663C",
+    "S46070.C": ["Delete_Dead_Units", "Group_Scouting_Range", "FUN_46204", "FUN_46209", "FUN_46509", "FUN_4663C",
       "FUN_46755"],
     "S46890.C": ["FUN_46890", "FUN_46AAC", "FUN_46C43", "FUN_46F75", "FUN_4716D", "FUN_473EA",
       "List_Selected_Group_Units", "FUN_4747F", "FUN_47856", "FUN_47D06", "Check_Purify_Action", "FUN_47E7A", "FUN_47FD1",

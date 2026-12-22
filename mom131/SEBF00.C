@@ -190,7 +190,7 @@ void far FUN_EC67E(void)
     FUN_45064();
     FUN_3A631();
     FUN_C56FA();
-    FUN_46070();
+    Delete_Dead_Units();
     FUN_46509();
     FUN_788C0();
     if (game_difficulty == 0) random_events_enabled = 0;

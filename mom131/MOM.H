@@ -155,7 +155,7 @@ void far FUN_3CF93(void);
 void far FUN_3D00C(void);
 void far FUN_38820(void);
 void far FUN_389F2(void);
-void far FUN_46070(void);
+void far Delete_Dead_Units(void);
 int far Group_Scouting_Range(int, int, int, int);
 void far FUN_46204(void);
 void far FUN_46209(void);

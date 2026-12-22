@@ -1,5 +1,5 @@
 /*
- * FUN_46070 removes every unit_list record whose f_03 is outside 0..5 (via Far_Delete_Record), decrementing unit_count and each wizard_records[p].f_76[j].f_00 index above the removed one (except -1).
+ * Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and moves the heroes' unit indexes down to match.
  * Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1.
  * FUN_46204 is empty and never called.
  * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for human_player.
@@ -9,26 +9,29 @@
  */
 #include "MOM.H"
 int completed_building;
-void far FUN_46070(void)
+/* Deletes from unit_list every dead unit (owner not a player 0..5; FUN_96984 sets -1),
+   lowering by one each wizard's hero unit index above it. */
+void far Delete_Dead_Units(void)
 {
-    register int i;
-    register int p;
-    int j;
-    int type;
-    i = 0;
-    while (i < unit_count) {
-        type = unit_list[i].unit_type;
-        if (unit_list[i].owner < 0 || unit_list[i].owner > 5) {
-            Far_Delete_Record(i, unit_list, 0x20, unit_count);
-            for (p = 0; p < num_players; p++) {
-                for (j = 0; j < 6; j++) {
-                    if (wizard_records[p].heroes[j].unit_idx != -1 && wizard_records[p].heroes[j].unit_idx > i)
-                        wizard_records[p].heroes[j].unit_idx--;
+    register int unit;
+    register int player;
+    int hero;
+    int unit_type;  /* read and never used; the original reads it */
+    unit = 0;
+    while (unit < unit_count) {
+        unit_type = unit_list[unit].unit_type;
+        if (unit_list[unit].owner < 0 || unit_list[unit].owner > 5) {
+            Far_Delete_Record(unit, unit_list, sizeof(struct Overland_Unit), unit_count);
+            for (player = 0; player < num_players; player++) {
+                for (hero = 0; hero < 6; hero++) {
+                    if (wizard_records[player].heroes[hero].unit_idx != -1 &&
+                        wizard_records[player].heroes[hero].unit_idx > unit)
+                        wizard_records[player].heroes[hero].unit_idx--;
                 }
             }
             unit_count--;
         } else {
-            i++;
+            unit++;
         }
     }
 }
@@ -60,14 +63,14 @@ void far FUN_46209(void)
     register int k;
     char name[20];
     int saved;
-    FUN_46070();
+    Delete_Dead_Units();
     FUN_459C4();
     FUN_4E310();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     Reset_Map_Draw();
     FUN_957C0();
     FUN_3A631();
-    FUN_46070();
+    Delete_Dead_Units();
     FUN_459C4();
     if (end_of_turn_summary == 1)
         FUN_A0A45(0);

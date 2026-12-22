@@ -358,7 +358,7 @@ void far FUN_06EA7(void)
     FUN_45064();
     FUN_3A631();
     FUN_C56FA();
-    FUN_46070();
+    Delete_Dead_Units();
     FUN_46509();
     for (i = 1; i < num_players; i++)
         wizard_records[i].average_unit_cost = 0;

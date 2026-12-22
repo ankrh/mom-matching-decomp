@@ -73,7 +73,7 @@ void far FUN_957C0(void)
         }
     }
     FUN_BE001();
-    FUN_46070();
+    Delete_Dead_Units();
     FUN_4E310();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     Clear_Sold_Buildings();
