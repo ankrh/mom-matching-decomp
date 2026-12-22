@@ -1,5 +1,5 @@
 /*
- * FUN_M44E70: builds the 12 x 8 block grid from the 60 x 40 map: for each 5 x 5 block sets bits 1/4/8/2 (north/south/west/east) where a passable cell borders the next block and FUN_D4040 finds a path across the edge (0x10/0x40/0x80/0x20 where the edge is open at all), then opens each set move from the neighbour's side too.
+ * FUN_M44E70: builds the 12 x 8 block grid from the 60 x 40 map: for each 5 x 5 block sets bits 1/4/8/2 (north/south/west/east) where a passable cell borders the next block and Find_Cheapest_Grid_Path finds a path across the edge (0x10/0x40/0x80/0x20 where the edge is open at all), then opens each set move from the neighbour's side too.
  */
 #include "MOM.H"
 int tilexxx_emm_handle;
@@ -57,7 +57,7 @@ void far FUN_M44E70(unsigned char far *map, unsigned char far *grid)
                     for (d = 0; d < 5; d++) ns[6][d] = 0xFF;
                 for (ni = 0; ni < 5 && found == 0; ni++)
                     for (nj = 0; nj < 5 && found == 0; nj++)
-                        found += FUN_D4040(ni, 4, nj, 0, 5, 7, (unsigned char *)ns, outx, outy);
+                        found += Find_Cheapest_Grid_Path(ni, 4, nj, 0, 5, 7, (unsigned char *)ns, outx, outy);
                 if (found == 0) flags = flags & ~1;
             }
             if (by != 7) {
@@ -85,7 +85,7 @@ void far FUN_M44E70(unsigned char far *map, unsigned char far *grid)
                     for (d = 0; d < 5; d++) ns[0][d] = 0xFF;
                 for (ni = 0; ni < 5 && found == 0; ni++)
                     for (nj = 0; nj < 5 && found == 0; nj++)
-                        found += FUN_D4040(ni, 2, nj, 6, 5, 7, (unsigned char *)ns, outx, outy);
+                        found += Find_Cheapest_Grid_Path(ni, 2, nj, 6, 5, 7, (unsigned char *)ns, outx, outy);
                 if (found == 0) flags = flags & ~4;
             }
             wc = x5 - 1;
@@ -115,7 +115,7 @@ void far FUN_M44E70(unsigned char far *map, unsigned char far *grid)
                     ew[r][0] = *(map + (y5 + r) * 60 + x5 + 59);
             for (ei = 0; ei < 5 && found == 0; ei++)
                 for (ej = 0; ej < 5 && found == 0; ej++)
-                    found += FUN_D4040(4, ei, 0, ej, 7, 5, (unsigned char *)ew, outx, outy);
+                    found += Find_Cheapest_Grid_Path(4, ei, 0, ej, 7, 5, (unsigned char *)ew, outx, outy);
             if (found == 0) flags = flags & ~8;
             wc = x5 + 1;
             if (wc >= 60) wc -= 60;
@@ -144,7 +144,7 @@ void far FUN_M44E70(unsigned char far *map, unsigned char far *grid)
                     ew[r][6] = *(map + (y5 + r) * 60);
             for (ei = 0; ei < 5 && found == 0; ei++)
                 for (ej = 0; ej < 5 && found == 0; ej++)
-                    found += FUN_D4040(2, ei, 6, ej, 7, 5, (unsigned char *)ew, outx, outy);
+                    found += Find_Cheapest_Grid_Path(2, ei, 6, ej, 7, 5, (unsigned char *)ew, outx, outy);
             if (found == 0) flags = flags & ~2;
             *(grid + by * 12 + bx) = flags;
         }
