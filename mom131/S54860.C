@@ -689,9 +689,9 @@ void far FUN_56437(int x, int y)
             done = 1;
             if (alchemy_gold_to_mana == 1) {
                 wizard_records[0].gold = wizard_records[0].gold - alchemy_amount;
-                FUN_404EC(human_player, alchemy_amount / alchemy_ratio);
+                Add_Mana(human_player, alchemy_amount / alchemy_ratio);
             } else {
-                FUN_40478(human_player, alchemy_amount / alchemy_ratio);
+                Add_Gold(human_player, alchemy_amount / alchemy_ratio);
                 wizard_records[0].mana = wizard_records[0].mana - alchemy_amount;
             }
         }

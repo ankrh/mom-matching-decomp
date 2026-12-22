@@ -93,7 +93,7 @@ int far FUN_67690(void)
                         if (cur_message == 47)
                             FUN_6652C(0, requested_target);
                         if (cur_message == 45 || cur_message == 46 || cur_message == 49) {
-                            FUN_40478(human_player, wizard_records[0].incentive_gold[diplomacy_wizard]);
+                            Add_Gold(human_player, wizard_records[0].incentive_gold[diplomacy_wizard]);
                             if (wizard_records[0].incentive_spell[diplomacy_wizard] != 0)
                                 FUN_65CBF(0, wizard_records[0].incentive_spell[diplomacy_wizard]);
                         }

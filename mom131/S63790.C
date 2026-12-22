@@ -432,7 +432,7 @@ int far FUN_643DB(int mode)
     if (kind == 0) FUN_65CBF(diplomacy_wizard, unit);
     else {
         wizard_records[0].gold -= amount;
-        FUN_40478(diplomacy_wizard, amount);
+        Add_Gold(diplomacy_wizard, amount);
     }
     return 3;
 }
@@ -516,7 +516,7 @@ void far FUN_646A2(void)
                 }
                 if (amount != 0) {
                     wizard_records[0].peace_turns[diplomacy_wizard] = FUN_0FFA8(15) + 5;
-                    FUN_40478(human_player, amount);
+                    Add_Gold(human_player, amount);
                     msg = 69;
                     reply_gold = amount;
                 }

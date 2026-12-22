@@ -346,7 +346,7 @@ void far FUN_585CC(void)
     strcat(text_buf, " mana crystals?");
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     if (FUN_CF300(text_buf) == 1) {
-        FUN_404EC(human_player, amount);
+        Add_Mana(human_player, amount);
         item_list[held_item].cost = -1;
         held_item_source = -1;
         held_item = -1;

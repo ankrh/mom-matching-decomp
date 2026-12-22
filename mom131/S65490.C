@@ -524,7 +524,7 @@ void far FUN_66AB0(void)
         i = FUN_0FFA8(3);
         v = (long)(choice + 1) * i * mult / 10;
         wizard_records[0].gold -= amounts[choice];
-        FUN_40478(diplomacy_wizard, amounts[choice]);
+        Add_Gold(diplomacy_wizard, amounts[choice]);
         if (v > 100) v = 100;
         if (wizard_records[0].relations[diplomacy_wizard] + v > 100) {
             wizard_records[0].relations[diplomacy_wizard] = 100;

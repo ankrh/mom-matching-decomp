@@ -21,7 +21,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
 
     result = FUN_5BEBE(x, y, plane);
     if (result == 0) {
-        if (FUN_3E165() == 1) {
+        if (Add_City() == 1) {
             FUN_96984(unit, 1);
             city = city_count - 1;
             cur_city = city;
@@ -126,7 +126,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                 strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
                 strcat(text_buf, "\001 spell?");
                 if (FUN_CF300(text_buf) == 1) {
-                    FUN_3EA00(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
+                    Remove_City_Spell(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
                     FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
                     if (num_city_spells > 6)

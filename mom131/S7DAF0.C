@@ -1,7 +1,7 @@
 /*
  * FUN_7DAF0: displays a message and processes a list for player zero, or delegates for another player.
  * FUN_7DB64: clears item_list[p1].f_22.
- * FUN_7DB7D: for player 5 clears the listed entries; otherwise pools them with every f_10 slot of wizard_records[p1].f_76, sorts the f_76 types by unit_list f_05 (descending), reassigns via FUN_7DDD5 and FUN_7E443, then credits half of each leftover's f_22 via FUN_404EC and clears it.
+ * FUN_7DB7D: for player 5 clears the listed entries; otherwise pools them with every f_10 slot of wizard_records[p1].f_76, sorts the f_76 types by unit_list f_05 (descending), reassigns via FUN_7DDD5 and FUN_7E443, then credits half of each leftover's f_22 via Add_Mana and clears it.
  * FUN_7DDD5: for each of wizard_records[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the item_list entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via Near_Delete_Record), updating *pcount.
  * FUN_7E443: for each of wizard_records[p1].f_76[p2]'s three slots still empty (f_10[k] < 0), picks by its f_16[k] kind (1-6) the item_list entry in list with the highest f_22 among that kind's allowed f_21 values, stores it in f_10[k] and removes it from list (via Near_Delete_Record), updating *pcount.
  */
@@ -76,7 +76,7 @@ void far FUN_7DB7D(int p1, int p2, int *p3)
     for (i = 0; i < n; i++)
         FUN_7E443(p1, unit_list[types[i]].hero_idx, list, &count);
     for (i = 0; i < count; i++) {
-        FUN_404EC(p1, item_list[list[i]].cost / 2);
+        Add_Mana(p1, item_list[list[i]].cost / 2);
         FUN_7DB64(list[i]);
     }
 }

@@ -76,7 +76,7 @@ void far FUN_957C0(void)
     FUN_46070();
     FUN_4E310();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
-    FUN_403C7();
+    Clear_Sold_Buildings();
     FUN_BF11F();
     FUN_BEAC2();
     FUN_C1E32();

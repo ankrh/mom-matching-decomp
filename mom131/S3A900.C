@@ -2,14 +2,14 @@
  * FUN_3A900: runs the city screen of city cur_city: sets it up, then loops on input (production, debug dump, spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until it is closed.
  * FUN_3BAEF: fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
  * FUN_3BE07: draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in producing_name.
- * FUN_3C421: clears the input areas, resets map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a FUN_40375 grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.
+ * FUN_3C421: clears the input areas, resets map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a Get_City_Unit_Box grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.
  * FUN_3C507: registers an input area for each city_view_areas rectangle and stores its handle in city_view_area_controls.
  * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
  * FUN_3C62E: draws the buttons city_buy_button_picture (city_buy_disabled_picture when city_buy_disabled), city_change_button_picture and city_ok_button_picture along row 0xBC, and the scroll arrows city_spells_up_arrow_picture/city_spells_down_arrow_picture at x 0xC9 when city_spells_scroll is 1 (FUN_13D2C, FUN_13913).
  * FUN_3C6F1: displays a city's completed construction message and illustration.
  * FUN_3C94E: generates and edits a city name, retaining the generated name if the edit is empty.
  * FUN_3CADB: draws the background and title for naming the starting city.
- * FUN_3CB30: sets buildings_sellable entries 1 through 0x23, clearing each whose positive city f_1F entry passes FUN_3EB4F.
+ * FUN_3CB30: sets buildings_sellable entries 1 through 0x23, clearing each whose positive city f_1F entry passes Can_Sell_Building.
  * FUN_3CB90: draws each unit in cur_group_units at its grid position and advances the animation counter when cur_unit is not -1.
  * FUN_3CBF2: allocates buffers for city interface data and text.
  * FUN_3CC78: loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100.
@@ -413,7 +413,7 @@ void far FUN_3A900(void)
                 strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
                 strcat(text_buf, "\001 spell?");
                 if (FUN_CF300(text_buf) == 1) {
-                    FUN_3EA00(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
+                    Remove_City_Spell(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
                     FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
                     if (num_city_spells > 6)
@@ -440,10 +440,10 @@ void far FUN_3A900(void)
                 if (bld <= 0x24) {
                     if (city_list[cur_city].sold_building == 1) {
                         FUN_CF636("You can only sell back one building each turn.");
-                    } else if (FUN_3EB4F(bld, cur_city, &k) == 1) {
+                    } else if (Can_Sell_Building(bld, cur_city, &k) == 1) {
                         Clear_Help_Regions();
                         k = 0;
-                        if (FUN_3EC1F(cur_city, bld) == 0) {
+                        if (Building_Unneeded_By_Producing(cur_city, bld) == 0) {
                             strcpy(text_buf, "Selling back your \002");
                             Far_String_Copy(text_part_buf, 0, &building_data[bld]);
                             strcat(text_buf, text_part_buf);
@@ -459,7 +459,7 @@ void far FUN_3A900(void)
                             k = 1;
                         }
                         Clear_Help_Regions();
-                        cost = ((int far (*)(int, int))FUN_3EF23)(bld, cur_city);
+                        cost = ((int far (*)(int, int))Get_Building_Sell_Price)(bld, cur_city);
                         strcpy(text_buf, "Do you wish to sell back the \002");
                         Far_String_Copy(text_part_buf, 0, &building_data[bld]);
                         strcat(text_buf, text_part_buf);
@@ -468,7 +468,7 @@ void far FUN_3A900(void)
                         strcat(text_buf, text_part_buf);
                         strcat(text_buf, " gold?");
                         if (FUN_CF300(text_buf) == 1) {
-                            FUN_3EB10(bld, cur_city, cost);
+                            Sell_Building(bld, cur_city, cost);
                             if (k == 1)
                                 city_list[cur_city].producing = 2;
                             FUN_3CB30(cur_city);
@@ -523,7 +523,7 @@ void far FUN_3A900(void)
         }
         for (i = 0; i < num_cur_group_units; i++) {
             if (-group_unit_controls[i] == input) {
-                FUN_40375(i, &x1, &y1, &x2, &y2);
+                Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
                 FUN_49323(cur_group_units[i].unit, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 Set_Redraw_Routine(FUN_3BAEF, 1);
                 FUN_3CBF2();
@@ -614,7 +614,7 @@ void far FUN_3BAEF(void)
     if (num_shown_city_spells > 0) {
         help_regions[7].help_entry = -1;
         for (i = 0; i < num_shown_city_spells; i++)
-            help_regions[i + 16].help_entry = FUN_40560(((int *)city_spell_list)[first_shown_city_spell + i]);
+            help_regions[i + 16].help_entry = Get_City_Spell_Help_Entry(((int *)city_spell_list)[first_shown_city_spell + i]);
     }
     help_regions[9].help_entry = 0x12F;
     for (i = 0; i < num_city_view_area_controls; i++) {
@@ -797,7 +797,7 @@ void far FUN_3C421(void)
     city_ok_control = -1000;
     g_BF88 = -1000;
     for (i = 0; i < num_cur_group_units; i++) {
-        FUN_40375(i, &x1, &y1, &x2, &y2);
+        Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
         group_unit_controls[i] = Add_Click_Area(x1 + 1, y1 + 1, x2 + 1, y2 + 1, "", -1);
     }
     FUN_3FEF6(0x8B, 0x33);
@@ -953,7 +953,7 @@ void far FUN_3CB30(int city)
 
     for (i = 1; i < 0x24; i++) {
         buildings_sellable[i] = 1;
-        if (city_list[city].buildings[i] >= 1 && FUN_3EB4F(i, city, &out) == 0)
+        if (city_list[city].buildings[i] >= 1 && Can_Sell_Building(i, city, &out) == 0)
             buildings_sellable[i] = 0;
     }
 }
@@ -967,7 +967,7 @@ int far FUN_3CB90(void)
         return 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
-        FUN_40375(i, &x1, &y1, &x2, &y2);
+        Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
         FUN_498CB(x1, y1, unit, 1);
     }
     FUN_49897();

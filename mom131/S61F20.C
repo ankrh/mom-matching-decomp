@@ -329,8 +329,8 @@ void far FUN_62B1B(int p1, int p2)
 {
     register int idx = p1;
     register int player = p2;
-    FUN_40478(player, lair_sites[idx].gold);
-    FUN_404EC(player, lair_sites[idx].mana);
+    Add_Gold(player, lair_sites[idx].gold);
+    Add_Mana(player, lair_sites[idx].mana);
 }
 
 void far FUN_62B5C(int * p1, int p2, char * p3)

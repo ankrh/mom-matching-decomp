@@ -195,7 +195,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 gold_looted = 0;
                 gold_looted = FUN_9DF98(combat_target_idx);
                 if (player < num_players) {
-                    FUN_40478(player, gold_looted);
+                    Add_Gold(player, gold_looted);
                 }
                 if (city_list[combat_target_idx].owner < num_players) {
                     wizard_records[combat_defender].gold -= gold_looted;
@@ -219,7 +219,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                     }
                 }
                 if (player < num_players) {
-                    FUN_40478(player, gold_looted);
+                    Add_Gold(player, gold_looted);
                 }
             }
         } else {
@@ -557,7 +557,7 @@ void far FUN_9D71C(void)
                         gold_looted += building_data[i].cost / 10;
                     }
                 }
-                FUN_40478(0, gold_looted);
+                Add_Gold(0, gold_looted);
                 report_view_height = FUN_9D9FC();
                 report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
             }

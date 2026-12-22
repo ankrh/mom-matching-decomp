@@ -38,7 +38,7 @@
    FUN_9F3E7: settles city combat_target_idx's capture by the units' owner: the old owner loses the city's
    f_13 from wizard_records f_24 and FUN_9DF98 from f_356; unless city_razed (city f_14 0, "Do you wish to completely destroy this city?" refused
    or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10
-   via FUN_40478; loads battle_units with owner 5's units if unit_types f_1E bit 1, then sets population_killed-combat_report_heading.
+   via Add_Gold; loads battle_units with owner 5's units if unit_types f_1E bit 1, then sets population_killed-combat_report_heading.
    FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's battle_units records with
    field 0x34 0 or 3 has unit_list f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
    FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a city_list record
@@ -535,7 +535,7 @@ void far FUN_9F3E7(int count, int *units)
         gold_looted = 0;
         gold_looted = FUN_9DF98(combat_target_idx);
         if (attacker < num_players) {
-            FUN_40478(attacker, gold_looted);
+            Add_Gold(attacker, gold_looted);
         }
         if (defender < num_players) {
             wizard_records[defender].gold -= gold_looted;
@@ -567,7 +567,7 @@ void far FUN_9F3E7(int count, int *units)
             }
         }
         if (attacker < num_players) {
-            FUN_40478(attacker, gold_looted);
+            Add_Gold(attacker, gold_looted);
         }
     }
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, 0x3F));

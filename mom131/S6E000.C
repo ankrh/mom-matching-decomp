@@ -13,7 +13,7 @@
  * FUN_6E000(loser, winner, city): eliminates wizard loser (unless they still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks, units, magic_nodes entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", "").
  * FUN_6EE2F(player): plays the victory scene: reloads city_list, draws the WIN background and the portrait picked by player's wizard, loads the WIN images into ending_wizard_picture/win_overlay_picture, calls FUN_15BC0("WIN", 2) and (if background_music is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a key or scene_frame passes 90, then restores the screen.
  * FUN_6F208(player): plays the defeat scene: loads the LOSE image picked by player's wizard into ending_wizard_picture, a screen_space buffer into defeat_scaled_picture, FUN_15BC0("LOSE", 0) and (if background_music is 1) MUSIC 0x6E, animates via FUN_6F3F4 until a key or scene_frame passes 45, then restores the screen.
- * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via FUN_9807C; a non-human player with FUN_9801A + FUN_BDED6 below 40 or f_25C below 1 returns 99; otherwise clears wizard_fortresses f_03, gives winner 5 f_24, halves player's f_25C and gives it via FUN_404EC, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then asks the human player whether to resign ("There are at least N turns remaining...") and returns the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26) and returns 0.
+ * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via FUN_9807C; a non-human player with FUN_9801A + FUN_BDED6 below 40 or f_25C below 1 returns 99; otherwise clears wizard_fortresses f_03, gives winner 5 f_24, halves player's f_25C and gives it via Add_Mana, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then asks the human player whether to resign ("There are at least N turns remaining...") and returns the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26) and returns 0.
  * FUN_6E90E: draws conquest_lab_picture at (0x45, 0x4B) via FUN_13913, then with Set_Window set to the full screen draws conquest_back_picture, conquest_conqueror_picture (unless conquest_conqueror is 5) and conquest_front_picture via FUN_13A01 at positions that shift with scene_frame.
  */
 #include "MOM.H"
@@ -107,8 +107,8 @@ void far FUN_6E000(int loser, int winner, int city)
             magic_nodes[i].f_2E = 0;
         }
     }
-    FUN_40478(winner, wizard_records[loser].gold / 2);
-    FUN_404EC(winner, wizard_records[loser].mana / 2);
+    Add_Gold(winner, wizard_records[loser].gold / 2);
+    Add_Mana(winner, wizard_records[loser].mana / 2);
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == loser) {
             FUN_96984(i, 1);
@@ -202,7 +202,7 @@ int far FUN_6E3DC(int winner, int loser)
         strcat(text_buf, buf);
         strcpy(text_part_buf, wizard_records[winner].name);
         if (count > 1) {
-            FUN_40624(text_part_buf);
+            Append_Possessive(text_part_buf);
             strcat(text_buf, text_part_buf);
             strcat(text_buf, buf);
             strcat(text_buf, "fortress");
@@ -696,7 +696,7 @@ int far FUN_6F48A(int player, int winner)
     wizard_fortresses[player].active = 0;
     wizard_records[winner].fame += 5;
     wizard_records[player].mana = wizard_records[player].mana / 2;
-    FUN_404EC(winner, wizard_records[player].mana);
+    Add_Mana(winner, wizard_records[player].mana);
     FUN_6E3DC(player, winner);
     for (i = 0; i < num_players; i++) {
         if (i != player && i != winner) {
