@@ -1,12 +1,11 @@
 /*
- * FUN_A2C70: fills player p1's empty f_34 slots (8) with random entries from List_Research_Candidates's list (marking each 3 in f_264), else with 0xD5 when none is left and none was there; sorts them with FUN_A3846, picks f_262 if unset and sets f_25A from it; returns the count of filled slots.
+ * FUN_A2C70: fills player p1's empty f_34 slots (8) with random entries from List_Research_Candidates's list (marking each 3 in f_264), else with 0xD5 when none is left and none was there; sorts them with Sort_Research_Spells, picks f_262 if unset and sets f_25A from it; returns the count of filled slots.
  * List_Research_Candidates: lists the learnable spells a wizard may next pick to research: each realm's lowest rarity that has any, and the first group of Arcane ones that has any.
  * FUN_A2F89: picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns row*40+index+1, or 0 if none is found.
  * FUN_A34FB: for spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).
  * Wizard_Research_Cost: a spell's research cost for a wizard, by its spell status; 0 if known, -1 if the wizard's spell books cannot hold it.
  * FUN_A3252: picks up to ten random spells known by player p2 but not player p1, subject to realm availability and a minimum cost.
  * City_Attack_Spell_Relations: lowers a city's owner's relations toward the wizard who cast a curse or destructive spell on or near the city.
- * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (spell_data f_1C divided by a per-realm value b + b*Spell_Research_Bonus/100 from Distribute_Power, undivided where that is 0).
  * FUN_A3B11: raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2] entries 1 in each group of ten, as many per group as a per-level quota gives; then calls FUN_A2C70.
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
  * FUN_A3D26: returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from FUN_A3252(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in the ruins." message (or "You find no new spells") with FUN_D0CC4; spell names go through an uninitialized char local, as in the original.
@@ -69,7 +68,7 @@ int far FUN_A2C70(int p1)
             }
         }
     }
-    FUN_A3846(p1, count);
+    Sort_Research_Spells(p1, count);
     if (wizard_records[p1].researching_spell == 0 && count > 0 && game_turn > 1) {
         if (p1 == 0) {
             FUN_95103();
@@ -336,37 +335,49 @@ void far FUN_A34FB(int p1, int p2, int p3)
     }
 }
 
-void far FUN_A3846(int p1, int p2)
+/* Insertion-sorts the wizard's first count research choices by the turns each takes to learn:
+   its research cost over the wizard's research per turn with the realm's bonus (the cost itself
+   where that is 0). */
+void far Sort_Research_Spells(int player, int count)
 {
-    int i;
-    int a;
-    int b;
-    int cur;
-    int k;
-    int v1;
-    int v2;
-    int arr[6];
-    int j;
+    int realm;
+    int bonus;
+    int research;
+    int spell;
+    int index;
+    int prev_turns;
+    int turns;
+    int realm_research[6];
+    int slot;
 
     Compute_Wizards_Power();
-    Distribute_Power(&a, &a, &b, p1);
-    for (i = 0; i < 6; i++) {
-        a = Spell_Research_Bonus(p1, i * 40 + 1);
-        arr[i] = b + (long)b * a / 100;
+    /* only the research share is wanted; bonus takes the mana and skill shares */
+    Distribute_Power(&bonus, &bonus, &research, player);
+    for (realm = 0; realm < 6; realm++) {
+        bonus = Spell_Research_Bonus(player, realm * 40 + 1);
+        realm_research[realm] = research + (long)research * bonus / 100;
     }
-    for (k = 1; k < p2; k++) {
-        cur = wizard_records[p1].research_spells[k];
-        j = k - 1;
-        v1 = (arr[spell_data[wizard_records[p1].research_spells[j]].realm] == 0) ? spell_data[wizard_records[p1].research_spells[j]].research_cost : spell_data[wizard_records[p1].research_spells[j]].research_cost / arr[spell_data[wizard_records[p1].research_spells[j]].realm];
-        v2 = (arr[spell_data[cur].realm] == 0) ? spell_data[cur].research_cost : spell_data[cur].research_cost / arr[spell_data[cur].realm];
-        while (j > -1 && v1 > v2) {
-            wizard_records[p1].research_spells[j + 1] = wizard_records[p1].research_spells[j];
-            j--;
-            if (j > -1) {
-                v1 = (arr[spell_data[wizard_records[p1].research_spells[j]].realm] == 0) ? spell_data[wizard_records[p1].research_spells[j]].research_cost : spell_data[wizard_records[p1].research_spells[j]].research_cost / arr[spell_data[wizard_records[p1].research_spells[j]].realm];
+    for (index = 1; index < count; index++) {
+        spell = wizard_records[player].research_spells[index];
+        slot = index - 1;
+        prev_turns = (realm_research[spell_data[wizard_records[player].research_spells[slot]].realm] == 0)
+            ? spell_data[wizard_records[player].research_spells[slot]].research_cost
+            : spell_data[wizard_records[player].research_spells[slot]].research_cost
+                / realm_research[spell_data[wizard_records[player].research_spells[slot]].realm];
+        turns = (realm_research[spell_data[spell].realm] == 0)
+            ? spell_data[spell].research_cost
+            : spell_data[spell].research_cost / realm_research[spell_data[spell].realm];
+        while (slot > -1 && prev_turns > turns) {   /* > -1, not >= 0, for the original's compare */
+            wizard_records[player].research_spells[slot + 1] = wizard_records[player].research_spells[slot];
+            slot--;
+            if (slot > -1) {
+                prev_turns = (realm_research[spell_data[wizard_records[player].research_spells[slot]].realm] == 0)
+                    ? spell_data[wizard_records[player].research_spells[slot]].research_cost
+                    : spell_data[wizard_records[player].research_spells[slot]].research_cost
+                        / realm_research[spell_data[wizard_records[player].research_spells[slot]].realm];
             }
         }
-        wizard_records[p1].research_spells[j + 1] = cur;
+        wizard_records[player].research_spells[slot + 1] = spell;
     }
 }
 
