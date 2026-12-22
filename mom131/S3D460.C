@@ -545,9 +545,9 @@ void far FUN_3E8CB(int a, int b, int *names, int *owners, int n)
         FUN_0C6BD(1, buf);
         /* the call pushes four words, MOM.H declares three */
         if (n > 4) {
-            ((void (far *)(int, int, int, int))FUN_0DE88)(0, 0xF, 0, 0);
+            ((void (far *)(int, int, int, int))Set_Font)(0, 0xF, 0, 0);
         } else {
-            ((void (far *)(int, int, int, int))FUN_0DE88)(1, 0xF, 0, 0);
+            ((void (far *)(int, int, int, int))Set_Font)(1, 0xF, 0, 0);
         }
         FUN_0C662(1);
         FUN_0C701(2);

@@ -3,7 +3,7 @@
 ; screen in unchained 320x200 mode or to a bitmap in memory.
 ;
 ; The fonts are FONTS.LBX entry 0, loaded at segment fonts_seg. Its first paragraphs hold the
-; current font, which FUN_0DE88 fills in from the tables of all eight fonts after it:
+; current font, which Set_Font fills in from the tables of all eight fonts after it:
 ;   00h-0Fh  the current colours: the DAC entry drawn for each of a glyph's 16 colour indices
 ;   10h      height in pixels
 ;   12h      style (shadow or outline, byte), 13h the colour block in use (byte)
@@ -28,33 +28,33 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _draw_page_seg:WORD                    ; segment the drawing routines write to
-        EXTRN   _font_color_set_2:WORD                    ; FUN_0DE88's colour set c
-        EXTRN   _font_color_set_1:WORD                    ; FUN_0DE88's colour set b
-        EXTRN   _font_color_set_0:WORD                    ; FUN_0DE88's colour set a
-        EXTRN   _cur_font:WORD                    ; FUN_0DE88's font
+        EXTRN   _font_color_set_2:WORD                    ; Set_Font's colour set 2
+        EXTRN   _font_color_set_1:WORD                    ; Set_Font's colour set 1
+        EXTRN   _font_color_set_0:WORD                    ; Set_Font's colour set 0
+        EXTRN   _cur_font:WORD                    ; Set_Font's font
         EXTRN   _fonts_seg:WORD                    ; segment of the fonts (FONTS.LBX entry 0)
         EXTRN   _color_sets_seg:WORD                    ; segment of the palette's 16 colour sets
 _DATA   ENDS
 
 S0DE20_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S0DE20_TEXT, DS:DGROUP
-        PUBLIC  _FUN_0DE88, _FUN_0DFCE, _FUN_0E042, _FUN_0E0B6, _FUN_0E165
-        PUBLIC  _FUN_0E1E3, _FUN_0E26A, _Draw_Clipped_Glyph, _VGA_Write_Clipped_Glyph
+        PUBLIC  _Set_Font, _Draw_Char, _Draw_Char_Transparent, _Draw_Char_To_Bitmap, _VGA_Write_Glyph
+        PUBLIC  _VGA_Write_Glyph_Transparent, _Get_String_Width, _Draw_Clipped_Glyph, _VGA_Write_Clipped_Glyph
 
 ; Variables in the code segment, reached through CS while DS and ES point elsewhere
-L0DE20 LABEL BYTE                               ; FUN_0DE88: colour set b
+L0DE20 LABEL BYTE                               ; Set_Font: colour set 1
         db      0, 0
-L0DE22 LABEL BYTE                               ; FUN_0DE88: colour set c
+L0DE22 LABEL BYTE                               ; Set_Font: colour set 2
         db      0, 0
-L0DE24 LABEL BYTE                               ; FUN_0DE88: font, 0-7
+L0DE24 LABEL BYTE                               ; Set_Font: font, 0-7
         db      0, 0
 L0DE26 LABEL BYTE                               ; x of the character being drawn
         db      0, 0
-L0DE28 LABEL BYTE                               ; FUN_0E0B6: the bitmap's height, bytes per column
+L0DE28 LABEL BYTE                               ; Draw_Char_To_Bitmap: the bitmap's height, bytes per column
         db      0, 0
 L0DE2A LABEL BYTE                               ; x after the character, the return value
         db      0, 0
-L0DE2C LABEL BYTE                               ; FUN_0E0B6: offset of the column being drawn
+L0DE2C LABEL BYTE                               ; Draw_Char_To_Bitmap: offset of the column being drawn
         db      0, 0
 L0DE2E LABEL BYTE                               ; glyph writers: columns left to draw
         db      0, 0
@@ -79,19 +79,29 @@ L0DE38 LABEL BYTE                               ; VGA_Write_Clipped_Glyph: a col
         db      0, 0, 0, 0, 0, 0, 0, 0
         db      0, 0
 
-; void far FUN_0DE88(int font, int a, int b, int c)
+; Stack slots of Set_Font (far call: [bp+2] return offset, [bp+4] return segment)
+sf_font         EQU     <word ptr [bp+6]>       ; the font, 0-7
+sf_color_set_0  EQU     <word ptr [bp+8]>       ; colour set of the current colours and block 0
+sf_color_set_1  EQU     <word ptr [bp+0Ah]>     ; colour set of colour block 1
+sf_color_set_2  EQU     <word ptr [bp+0Ch]>     ; colour set of colour block 2
+sf_set_0        EQU     <word ptr [bp-6]>       ; sf_color_set_0, 0 if out of range
+sf_set_1        EQU     <word ptr [bp-8]>       ; sf_color_set_1, 0 if out of range
+sf_set_2        EQU     <word ptr [bp-0Ah]>     ; sf_color_set_2, 0 if out of range
+
+; void far Set_Font(int font, int color_set_0, int color_set_1, int color_set_2)
 ;
-; Game logic. Makes font [bp+6] (0-7) the current one, with colour sets a [bp+8], b [bp+0Ah] and
-; c [bp+0Ch] (0-15; any other value, or a missing argument's garbage, becomes 0). Records the
-; four in cur_font, font_color_set_0, font_color_set_1 and font_color_set_2 and set b, c and the font in L0DE20, L0DE22 and
-; L0DE24. Into the current font at fonts_seg it copies colour set a of color_sets_seg to the current
-; colours and colour block 0, b to block 1 and c to block 2, the font's height, gaps, widths
-; and glyph offsets from its tables, and clears the style and the colour block in use. The
-; locals [bp-6], [bp-8] and [bp-0Ah] hold a, b and c checked; [bp-2] and [bp-4] are unused.
+; Makes font (0-7) the current one, with its colour blocks 0-2 from colour sets color_set_0-2
+; (0-15; any other value, or a missing argument's garbage, becomes 0). MOM.H declares it without
+; parameters, since callers pass two, three or four words. Records the font and sets in cur_font
+; and font_color_set_0-2, and set 1, set 2 and the font also in L0DE20, L0DE22 and L0DE24. Into
+; the current font at fonts_seg it copies colour set color_set_0 of color_sets_seg to the current
+; colours and colour block 0, color_set_1 to block 1 and color_set_2 to block 2, the font's
+; height, gaps, widths and glyph offsets from its tables, and clears the style and the colour
+; block in use. [bp-2] and [bp-4] are reserved but never used.
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves ES, DS, SI
 ; and DI.
-_FUN_0DE88 PROC FAR
+_Set_Font PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 0Ah
@@ -99,42 +109,49 @@ _FUN_0DE88 PROC FAR
         push    ds
         push    si
         push    di
-        mov     ax, word ptr [bp+8]
+
+        ; Colour sets 10h and up become 0
+        mov     ax, sf_color_set_0
         cmp     ax, 10h
         jb      L0DE9D
         mov     ax, 0
 L0DE9D:
-        mov     word ptr [bp-6], ax
-        mov     ax, word ptr [bp+0Ah]
+        mov     sf_set_0, ax
+        mov     ax, sf_color_set_1
         cmp     ax, 10h
         jb      L0DEAB
         mov     ax, 0
 L0DEAB:
-        mov     word ptr [bp-8], ax
-        mov     ax, word ptr [bp+0Ch]
+        mov     sf_set_1, ax
+        mov     ax, sf_color_set_2
         cmp     ax, 10h
         jb      L0DEB9
         mov     ax, 0
 L0DEB9:
-        mov     word ptr [bp-0Ah], ax
-        mov     ax, word ptr [bp-8]
-        mov     bx, word ptr [bp-0Ah]
-        mov     cx, word ptr [bp+6]
+        mov     sf_set_2, ax
+
+        ; Keep sets 1 and 2 and the font in the code segment, for when DS no longer is DGROUP
+        mov     ax, sf_set_1
+        mov     bx, sf_set_2
+        mov     cx, sf_font
         mov     word ptr cs:L0DE20, ax
         mov     word ptr cs:L0DE22, bx
         mov     word ptr cs:L0DE24, cx
-        mov     ax, word ptr [bp+6]
+        mov     ax, sf_font
         mov     word ptr _cur_font, ax
-        mov     ax, word ptr [bp-6]
+        mov     ax, sf_set_0
         mov     word ptr _font_color_set_0, ax
-        mov     ax, word ptr [bp-8]
+        mov     ax, sf_set_1
         mov     word ptr _font_color_set_1, ax
-        mov     ax, word ptr [bp-0Ah]
+        mov     ax, sf_set_2
         mov     word ptr _font_color_set_2, ax
+
+        ; Colour set 0 to the current colours (00h) and colour block 0 (14h), sets 1 and 2 to
+        ; blocks 1 and 2 after it; set n is the 16 bytes at n * 16 in color_sets_seg
         mov     ax, word ptr _fonts_seg
         mov     es, ax
         mov     di, 0
-        mov     si, word ptr [bp-6]
+        mov     si, sf_set_0
         mov     ax, word ptr _color_sets_seg
         mov     ds, ax
         and     si, 0Fh
@@ -165,6 +182,9 @@ L0DEB9:
         shl     si, 1
         mov     cx, 8
         rep movsw
+
+        ; From the font's tables (DS = ES = fonts_seg): height (10h), line gap (46h), line
+        ; advance (44h), gap between characters (48h); style (12h) 0 and colour block 0 in use
         mov     ax, es
         mov     ds, ax
         mov     di, 10h
@@ -189,6 +209,8 @@ L0DEB9:
         mov     di, 12h
         mov     ax, 0
         stosw
+
+        ; Its 96 widths (19Ah + font * 96) and 96 glyph offsets (49Ah + font * 192)
         mov     di, 4Ah
         mov     si, word ptr cs:L0DE24
         mov     ax, si
@@ -223,24 +245,24 @@ L0DEB9:
         mov     sp, bp
         pop     bp
         ret
-_FUN_0DE88 ENDP
+_Set_Font ENDP
 
-; Stack slots of FUN_0DFCE and FUN_0E042 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Draw_Char and Draw_Char_Transparent (far call: [bp+2] return offset, [bp+4] return segment)
 dc_x            EQU     <word ptr [bp+6]>       ; x of the character's left edge
 dc_y            EQU     <word ptr [bp+8]>       ; y of its top row
 dc_char         EQU     <word ptr [bp+0Ah]>     ; the character, its low byte
 
-; int far FUN_0DFCE(int x, int y, int c)
+; int far Draw_Char(int x, int y, int c)
 ;
 ; Draws character c of the current font on the page that draw_page_seg points at, its top left at
-; (x [bp+6], y [bp+8]), opaque: the glyph's colour index 0 is drawn too, in current colour 0.
-; Draws only characters 20h-7Dh, through FUN_0E165; the glyph must lie on the screen.
+; (x, y), opaque: the glyph's colour index 0 is drawn too, in current colour 0.
+; Draws only characters 20h-7Dh, through VGA_Write_Glyph; the glyph must lie on the screen.
 ;
 ; Returns in AX the x of the next character: x + the character's width + the font's gap
 ; between characters, or x itself for a character it does not draw. Assumes the direction flag
 ; clear. Changes BX, CX and DX; saves ES, DS, SI and DI. Leaves the sequencer's index at
 ; SC_MAP_MASK. The word at [bp-2] is reserved but never used.
-_FUN_0DFCE PROC FAR
+_Draw_Char PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -283,7 +305,7 @@ _FUN_0DFCE PROC FAR
         shl     bx, 1
         mov     si, word ptr [bx+0AAh]
         mov     bx, word ptr cs:L0DE26
-        call    far ptr _FUN_0E165
+        call    far ptr _VGA_Write_Glyph
 
         mov     ax, word ptr cs:L0DE2A
         pop     di
@@ -303,12 +325,12 @@ L0E036:
         mov     sp, bp
         pop     bp
         ret
-_FUN_0DFCE ENDP
+_Draw_Char ENDP
 
-; int far FUN_0E042(int x, int y, int c)
+; int far Draw_Char_Transparent(int x, int y, int c)
 ;
-; FUN_0DFCE with a transparent background: draws character c of the current font on the page
-; that draw_page_seg points at, its top left at (x [bp+6], y [bp+8]), through FUN_0E1E3, which leaves
+; Draw_Char with a transparent background: draws character c of the current font on the page
+; that draw_page_seg points at, its top left at (x, y), through VGA_Write_Glyph_Transparent, which leaves
 ; the pixels of the glyph's colour index 0 as they are. Draws only characters 20h-7Dh; the
 ; glyph must lie on the screen.
 ;
@@ -316,7 +338,7 @@ _FUN_0DFCE ENDP
 ; between characters, or x itself for a character it does not draw. Assumes the direction flag
 ; clear. Changes BX, CX and DX; saves ES, DS, SI and DI. Leaves the sequencer's index at
 ; SC_MAP_MASK. The word at [bp-2] is reserved but never used.
-_FUN_0E042 PROC FAR
+_Draw_Char_Transparent PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -359,7 +381,7 @@ _FUN_0E042 PROC FAR
         shl     bx, 1
         mov     si, word ptr [bx+0AAh]
         mov     bx, word ptr cs:L0DE26
-        call    far ptr _FUN_0E1E3
+        call    far ptr _VGA_Write_Glyph_Transparent
 
         mov     ax, word ptr cs:L0DE2A
         pop     di
@@ -379,21 +401,26 @@ L0E0AA:
         mov     sp, bp
         pop     bp
         ret
-_FUN_0E042 ENDP
+_Draw_Char_Transparent ENDP
 
-; int far FUN_0E0B6(int x, int y, int c, unsigned bitmap)
+; Stack slots of Draw_Char_To_Bitmap (far call: [bp+2] return offset, [bp+4] return segment)
+cb_x            EQU     <word ptr [bp+6]>       ; x of the character's left edge in the bitmap
+cb_y            EQU     <word ptr [bp+8]>       ; y of its top row
+cb_char         EQU     <word ptr [bp+0Ah]>     ; the character, its low byte
+cb_bitmap_seg   EQU     <word ptr [bp+0Ch]>     ; segment of the bitmap's header paragraph
+
+; int far Draw_Char_To_Bitmap(int x, int y, int c, unsigned bitmap_seg)
 ;
-; Game logic. Draws character c [bp+0Ah] of the current font into a bitmap in memory, not on
-; the screen, its top left at (x [bp+6], y [bp+8]). The bitmap is at segment [bp+0Ch] (its C
-; callers name the argument a colour): a header paragraph whose word 2 is its height, then its
-; pixels column by column from the next paragraph. Colour index 0 is drawn too, in current
-; colour 0. Draws only characters 20h-7Dh, without clipping. The words at [bp-2] to [bp-6] are
-; reserved but never used.
+; Draws character c of the current font into a bitmap in memory, not on the screen, its top
+; left at (x, y). The bitmap is at segment bitmap_seg (its C callers name the argument a
+; colour): a header paragraph whose word 2 is its height, then its pixels column by column from
+; the next paragraph. Colour index 0 is drawn too, in current colour 0. Draws only characters
+; 20h-7Dh, without clipping. The words at [bp-2] to [bp-6] are reserved but never used.
 ;
 ; Returns in AX the x of the next character: x + the character's width + the font's gap
 ; between characters, or x itself for a character it does not draw. Assumes the direction flag
 ; clear. Changes BX, CX and DX; saves ES, DS, SI and DI.
-_FUN_0E0B6 PROC FAR
+_Draw_Char_To_Bitmap PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 6
@@ -401,27 +428,35 @@ _FUN_0E0B6 PROC FAR
         push    ds
         push    si
         push    di
-        mov     ax, word ptr [bp+6]
+        mov     ax, cb_x
         mov     word ptr cs:L0DE2A, ax
-        mov     ax, word ptr [bp+0Ch]
+
+        ; The bitmap's height, from its header
+        mov     ax, cb_bitmap_seg
         mov     es, ax
         mov     ax, word ptr es:[2]
         mov     word ptr cs:L0DE28, ax
-        mov     bx, word ptr [bp+0Ah]
+
+        ; Characters outside 20h-7Dh are not drawn
+        mov     bx, cb_char
         xor     bh, bh
         cmp     bx, 20h
         js      L0E159
         cmp     bx, 7Eh
         jns     L0E159
-        mov     ax, word ptr [bp+6]
+
+        ; ES:DI = pixel (x, y): x * height + y past the header
+        mov     ax, cb_x
         mov     cx, word ptr cs:L0DE28
         mul     cx
-        add     ax, word ptr [bp+8]
+        add     ax, cb_y
         mov     di, ax
-        mov     ax, word ptr [bp+0Ch]
+        mov     ax, cb_bitmap_seg
         inc     ax
         mov     es, ax
-        mov     ax, word ptr [bp+6]
+
+        ; From the font (DS): DX = the glyph's width, the next character's x
+        mov     ax, cb_x
         mov     word ptr cs:L0DE26, ax
         mov     ax, word ptr _fonts_seg
         mov     ds, ax
@@ -435,8 +470,10 @@ _FUN_0E0B6 PROC FAR
         shl     bx, 1
         mov     si, word ptr [bx+0AAh]
 L0E120:
+        ; A column: keep its top
         mov     word ptr cs:L0DE2C, di
 L0E125:
+        ; Next byte of the column: 80h ends it, 81h-FFh skips byte & 7Fh pixels
         lodsb
         cmp     al, 0
         jns     L0E135
@@ -446,6 +483,7 @@ L0E125:
         add     di, ax
         jmp     short L0E125
 L0E135:
+        ; A run: byte >> 4 pixels in the current colour of index byte & 0Fh
         mov     cl, al
         xor     ch, ch
         shr     cx, 1
@@ -458,6 +496,7 @@ L0E135:
         rep stosb
         jmp     short L0E125
 L0E14C:
+        ; Next column: a height on from this one's top; until every column is drawn
         mov     di, word ptr cs:L0DE2C
         add     di, word ptr cs:L0DE28
         dec     dx
@@ -471,9 +510,9 @@ L0E159:
         mov     sp, bp
         pop     bp
         ret
-_FUN_0E0B6 ENDP
+_Draw_Char_To_Bitmap ENDP
 
-; FUN_0E165 (far, called from FUN_0DFCE with its inputs in registers)
+; VGA_Write_Glyph (far, called from Draw_Char with its inputs in registers)
 ;
 ; Writes a glyph to video memory in unchained mode, opaque: the pixels of colour index 0 are
 ; drawn in current colour 0 like the others. It goes column by column, each column into one
@@ -484,7 +523,7 @@ _FUN_0E0B6 ENDP
 ; of columns. Assumes the direction flag clear. Returns nothing, with SI past the glyph.
 ; Changes AX, BX, CX, DX and DI. Leaves the sequencer's index at SC_MAP_MASK and the map mask
 ; at the plane after the last column's.
-_FUN_0E165 PROC FAR
+_VGA_Write_Glyph PROC FAR
         mov     word ptr cs:L0DE2E, dx
 
         ; The sequencer's data port will set the planes written
@@ -565,11 +604,11 @@ L0E1D3:
         dec     word ptr cs:L0DE2E
         jne     L0E18B
         ret
-_FUN_0E165 ENDP
+_VGA_Write_Glyph ENDP
 
-; FUN_0E1E3 (far, called from FUN_0E042 with its inputs in registers)
+; VGA_Write_Glyph_Transparent (far, called from Draw_Char_Transparent with its inputs in registers)
 ;
-; FUN_0E165 with a transparent background: writes a glyph to video memory in unchained mode,
+; VGA_Write_Glyph with a transparent background: writes a glyph to video memory in unchained mode,
 ; leaving the pixels of colour index 0 as they are. Only a run's first pixel is skipped,
 ; though: the rest of a run of index 0 longer than one pixel is written in colour (run << 4),
 ; the run's own byte, so the fonts can mark transparent stretches with skips only.
@@ -579,7 +618,7 @@ _FUN_0E165 ENDP
 ; of columns. Assumes the direction flag clear. Returns nothing, with SI past the glyph.
 ; Changes AX, BX, CX, DX and DI. Leaves the sequencer's index at SC_MAP_MASK and the map mask
 ; at the plane after the last column's.
-_FUN_0E1E3 PROC FAR
+_VGA_Write_Glyph_Transparent PROC FAR
         mov     word ptr cs:L0DE2E, dx
 
         ; The sequencer's data port will set the planes written
@@ -666,24 +705,29 @@ L0E25A:
         dec     word ptr cs:L0DE2E
         jne     L0E209
         ret
-_FUN_0E1E3 ENDP
+_VGA_Write_Glyph_Transparent ENDP
 
-; int far FUN_0E26A(char *text)
+; Stack slot of Get_String_Width (far call: [bp+2] return offset, [bp+4] return segment)
+sw_text         EQU     <word ptr [bp+6]>       ; the string, near in DS
+
+; int far Get_String_Width(char *text)
 ;
-; Game logic. Returns in AX the width in pixels of the string at DS:[bp+6] in the current
-; font: the widths of its characters 20h-7Dh plus the font's gap between each two. It stops at
-; 0 and at the codes 0Dh, 14h, 15h, 19h and 1Dh (line break, end, x position) and passes over
-; every other character.
+; Returns in AX the width in pixels of text in the current font: the widths of its characters
+; 20h-7Dh plus the font's gap between each two. It stops at 0 and at the codes 0Dh, 14h, 15h,
+; 19h and 1Dh (line break, end, x position) and passes over every other character. An empty
+; string gives minus the gap.
 ;
 ; Changes BX, CX and DX; saves ES, DS, SI and DI.
-_FUN_0E26A PROC FAR
+_Get_String_Width PROC FAR
         push    bp
         mov     bp, sp
         push    es
         push    ds
         push    si
         push    di
-        mov     si, word ptr [bp+6]
+        mov     si, sw_text
+
+        ; CX = the gap between characters, DX = the width so far
         mov     ax, word ptr _fonts_seg
         mov     es, ax
         mov     bx, 48h
@@ -692,6 +736,7 @@ _FUN_0E26A PROC FAR
         mov     bh, 0
         mov     ah, 0
 L0E286:
+        ; Characters 20h-7Dh add their width and a gap; 7Eh and up are passed over
         lodsb
         sub     al, 20h
         js      L0E29B
@@ -703,6 +748,7 @@ L0E286:
         add     dx, cx
         jmp     short L0E286
 L0E29B:
+        ; Below 20h: stop at 0 and the codes that end the line, pass over the others
         add     al, 20h
         je      L0E2B5
         cmp     al, 0Dh
@@ -717,6 +763,7 @@ L0E29B:
         je      L0E2B5
         jmp     short L0E286
 L0E2B5:
+        ; Less the gap after the last character
         mov     ax, dx
         sub     ax, cx
         pop     di
@@ -725,7 +772,7 @@ L0E2B5:
         pop     es
         pop     bp
         ret
-_FUN_0E26A ENDP
+_Get_String_Width ENDP
 
 ; Stack slots of Draw_Clipped_Glyph (far call: [bp+2] return offset, [bp+4] return segment)
 cg_x            EQU     <word ptr [bp+6]>       ; x of the first column drawn

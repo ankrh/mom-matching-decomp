@@ -97,7 +97,7 @@ void far FUN_617FC(int p1, int p2, int p3)
     for (i = 0; i < count; i++) {
         FUN_15438(0xB, i * step + 0x22, p2, p3);
         FUN_0D8F9(0x14, y0 + i * step, names[i], p2);
-        width = FUN_0E26A(names[i]);
+        width = Get_String_Width(names[i]);
         FUN_0D8F9(width + 0x15, y0 + i * step, values[i], p2);
     }
 }

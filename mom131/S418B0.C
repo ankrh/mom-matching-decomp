@@ -241,7 +241,7 @@ void far FUN_41DEC(void)
         for (i = 0; i < num_abilities; i++)
             help_regions[i + 38].help_entry = build_abilities->help_entries[i];
     }
-    FUN_0DE88(4, 4, 0, 0);
+    Set_Font(4, 4, 0, 0);
     FUN_0C701(0xcb);
     build_cancel_control = FUN_1DB79(build_screen_x + 0x63, build_screen_y + 0xb5, "Cancel", blank_button_picture, "C", -1);
     build_ok_control = -1000;
@@ -265,7 +265,7 @@ void far FUN_41FAE(void)
     g_C004 = 0;
     x1 = x + g_C024;
     y1 = y + g_C022;
-    FUN_0DE88(2, 1, 0, 0);
+    Set_Font(2, 1, 0, 0);
     x2 = x + g_C020;
     y2 = y + g_C01E;
     value = ((int *)build_choices)[build_choice_idx];

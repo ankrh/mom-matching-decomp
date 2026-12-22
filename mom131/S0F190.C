@@ -102,7 +102,7 @@ same3:
     asm pop si
     /* Rebuild the font colours from the new tables, then flag the whole range for the DAC
        anyway. */
-    FUN_0DE88(0, 0);
+    Set_Font(0, 0);
     if (first == -1) FUN_0F3BB(0, 255);
     else FUN_0F3BB(first, last);
 }

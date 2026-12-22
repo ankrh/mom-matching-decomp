@@ -605,7 +605,7 @@ void far FUN_B7BA5(int a)
     Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_13913(x - 5, y - 10, wizard_target_background);
-    ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
+    ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
     FUN_0C701(0xf9);
     for (i = 0; i < 4; i++) {
         px = x + i % 2 * 0x4d + 0x13;
@@ -642,7 +642,7 @@ void far FUN_B7D85(void)
         colors[i] = i + 0xb1;
     }
     Restore_Back_Page_From_Page_2();
-    ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
+    ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
     FUN_0C701(0xf9);
     for (i = 0; i < 4; i++) {
         px = x + i % 2 * 0x4d + 0x13;
@@ -659,7 +659,7 @@ void far FUN_B7D85(void)
                     strcat(text, mp_text);
                     FUN_0CA11(x + 0x27, y + 0x95, text);
                 }
-                ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
+                ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
                 FUN_0C701(0xf9);
                 FUN_0C88F(px + 0x15, py + 0x31, &spell_data[wizard_records[i + 1].casting_spell]);
             }

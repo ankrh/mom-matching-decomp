@@ -241,9 +241,9 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             }
             if (debug_landmasses != 0) {
                 FUN_CD58D();
-                ((void (far *)(int, int))FUN_0DE88)(0, 0);
+                ((void (far *)(int, int))Set_Font)(0, 0);
                 FUN_0C96B(sx, sy + 0xC, square_landmass[map_plane][y][wx]);
-                ((void (far *)(int, int))FUN_0DE88)(0, 2);
+                ((void (far *)(int, int))Set_Font)(0, 2);
                 FUN_0C96B(sx, sy, wx);
             }
         }

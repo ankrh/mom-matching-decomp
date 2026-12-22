@@ -531,7 +531,7 @@ void far FUN_I07364(void)
     register int group, j;
     Clear_Controls();
     FUN_0C6BD(1, item_editor_text_colors);
-    FUN_0DE88(1, 15, 4, 4);
+    Set_Font(1, 15, 4, 4);
     FUN_0C701(17);
     name_field = FUN_1D008(30, 13, 118, item_name, 26, 0, 0, 0, item_name_cursor_colors, item_picture_ranges + 0x2F, -1);
     for (i = 0; i < 10; i++) {

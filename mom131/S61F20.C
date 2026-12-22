@@ -477,7 +477,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     notice_picture1_x = p5;
     notice_picture1_y = p6;
     notice_color_cycle = p8;
-    FUN_0DE88(4, 4, 15);
+    Set_Font(4, 4, 15);
     Add_Wrap_Box(0, 0, 0x39, 0x2D);
     w = FUN_0ECA8(0xA6, message_box_text);
     h = w + 0x22;
@@ -526,7 +526,7 @@ void far FUN_63138(void)
     int w;
     int h;
 
-    FUN_0DE88(4, 4, 15);
+    Set_Font(4, 4, 15);
     Add_Wrap_Box(0, 0, 0x39, 0x2D);
     w = FUN_0ECA8(0xA6, message_box_text);
     Clear_Wrap_Boxes();
@@ -544,7 +544,7 @@ void far FUN_63138(void)
     else
         FUN_13913(message_box_x, h, treasure_box_yes_no_picture);
     FUN_0C6BD(4, message_shadow_colors);
-    FUN_0DE88(4, 15, 15);
+    Set_Font(4, 15, 15);
     FUN_0C63A(2);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x3A, message_box_y + 0x37);
     FUN_0E3D1(message_box_x + 10, message_box_y + 11, 0xA6, message_box_text, 0);
@@ -552,7 +552,7 @@ void far FUN_63138(void)
     FUN_0E3D1(message_box_x + 9, message_box_y + 11, 0xA6, message_box_text, 0);
     FUN_0C701(0x12);
     FUN_0C6BD(4, message_text_colors);
-    FUN_0DE88(4, 4, 15);
+    Set_Font(4, 4, 15);
     FUN_0C63A(2);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
     FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);

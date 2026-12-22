@@ -125,7 +125,7 @@ void far FUN_0E665(int x, int y, int w, char *s, int align, int arg10, char *arg
     FUN_0E978(x, y, w, s);
     extra = 0;
     for (i = 0; i < num_text_lines; i++) {
-        textw = FUN_0E26A(s + text_line_starts[i]);
+        textw = Get_String_Width(s + text_line_starts[i]);
         if (num_text_lines - 1 == i && align == 3) {
             align = 0;
         }
@@ -353,7 +353,7 @@ int far FUN_0ED06(int w, char *s, int align)
     minleft = 1000;
     maxright = 0;
     for (i = 0; i < num_text_lines; i++) {
-        textw = FUN_0E26A(s + text_line_starts[i]) - 1;
+        textw = Get_String_Width(s + text_line_starts[i]) - 1;
         switch (align) {
         case 0:
             left = text_line_lefts[i];

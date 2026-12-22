@@ -422,7 +422,7 @@ void far FUN_8C1E5(void)
     Clear_Controls();
     FUN_0C6BD(1, item_text_colors);
     /* called with four arguments; MOM.H's prototype, which another file uses, has three */
-    ((void (far *)(int, int, int, int))FUN_0DE88)(1, 0xF, 4, 4);
+    ((void (far *)(int, int, int, int))Set_Font)(1, 0xF, 4, 4);
     FUN_0C701(0x11);
     item_name_field = FUN_1D008(0x1E, 0xD, 0x76, message_buffer, 0x1A, 0, 0, 0, item_name_field_colors, "", -1);
     for (i = 0; i < 10; i++) {

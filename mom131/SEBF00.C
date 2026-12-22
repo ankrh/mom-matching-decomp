@@ -58,7 +58,7 @@ void far FUN_EBF00(void)
     save_game_control = Add_Click_Area(0x7a, y, 0x9f, y + 0xd, "", -1);
     ok_control = Add_Click_Area(0xe7, y, 0x10e, y + 0xd, "", -1);
     settings_control = Add_Click_Area(0xac, y, 0xe5, y + 0xd, "", -1);
-    FUN_0DE88(3, 1, 3);
+    Set_Font(3, 1, 3);
     for (i = 0; i < 8; i++)
         fields[i] = FUN_1D1D7(x, i * 15 + 0x2f, 0x104, saved_game_names[i], 0x13, 0, save_slot_highlight, -1);
     selected_saved_game = -1;

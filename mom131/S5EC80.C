@@ -157,7 +157,7 @@ void far FUN_5EF82(void)
         colors[0] = 0xFA;
         colors[1] = 0xFC;
         FUN_0C6BD(1, colors);
-        FUN_0DE88(1, 15, 0, 0);
+        Set_Font(1, 15, 0, 0);
         Set_Text_Shadow_Color(252);
         px = group_list_left + 140;
         py = y + 7;

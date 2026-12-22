@@ -515,7 +515,7 @@ void far FUN_66AB0(void)
     strcpy(menu_options[i], "[ Spells");
     strcpy(menu_options[i + 1], "[ Forget It");
     *menu_options[i + 2] = 0;
-    FUN_0DE88(1, 4, 3);
+    Set_Font(1, 4, 3);
     FUN_0C701(0xBB);
     FUN_0C63A(2);
     choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, avail, 15, 11, 0, 0, 0, -1);
@@ -553,7 +553,7 @@ void far FUN_66AB0(void)
         strcpy(menu_options[i], "[ Forget It");
         *menu_options[i + 1] = 0;
         strcpy(message_text, tribute_prompt);
-        FUN_0DE88(1, 4, 3);
+        Set_Font(1, 4, 3);
         FUN_0C701(0xBB);
         choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
         if (choice != -1 && num_tradable_spells > choice && choice < 4) {
@@ -630,7 +630,7 @@ void far FUN_67051(void)
             }
             *menu_options[i] = 0;
             strcpy(message_text, exchange_spell_prompt);
-            FUN_0DE88(1, 4, 3);
+            Set_Font(1, 4, 3);
             FUN_0C701(0xBB);
             choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
             if (choice != -1) {
@@ -647,7 +647,7 @@ void far FUN_67051(void)
                 *menu_options[last + 1] = 0;
                 choice = 0;
                 strcpy(message_text, exchange_offer_prompt);
-                FUN_0DE88(1, 4, 3);
+                Set_Font(1, 4, 3);
                 FUN_0C701(0xBB);
                 choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
                 if (choice != -1 && choice != last) {

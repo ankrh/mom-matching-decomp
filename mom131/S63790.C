@@ -195,7 +195,7 @@ void far FUN_63B23(void)
         FUN_1FC82(1);
         strcpy(message_text, serve_prompt);
         for (i = 0; i < 7; i++) strcpy(menu_options[i], diplomacy_menu_options[i]);
-        FUN_0DE88(1, 4, 3);
+        Set_Font(1, 4, 3);
         FUN_0C701(187);
         choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
         switch (choice) {
@@ -251,7 +251,7 @@ void far FUN_63CC5(void)
     }
     if (num_allies == 0) active[4] = 0;
     for (i = 0; i < 6; i++) strcpy(menu_options[i], treaty_menu_options[i]);
-    FUN_0DE88(1, 4, 3);
+    Set_Font(1, 4, 3);
     FUN_0C701(187);
     FUN_0C63A(2);
     choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
@@ -326,7 +326,7 @@ int far FUN_64104(int mode)
     strcpy(menu_options[i], "[ Forget It");
     menu_options[i + 1][0] = 0;
     strcpy(message_text, mode == 0 ? "Who should I declare war on?" : "Who should I break my treaty with?");
-    FUN_0DE88(1, 4, 3);
+    Set_Font(1, 4, 3);
     FUN_0C701(187);
     choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return 0;
@@ -420,12 +420,12 @@ int far FUN_643DB(int mode)
     Set_Redraw_Routine(FUN_6462E, 3);
     FUN_1FC82(1);
     choice = 0;
-    ((void (far *)(int, int))FUN_0DE88)(4, 4);
+    ((void (far *)(int, int))Set_Font)(4, 4);
     Set_Text_Shadow_Color(0);
     FUN_0C701(187);
     FUN_0C63A(1);
     height = FUN_0ECA8(245, message_text, 0);
-    FUN_0DE88(1, 4, 3);
+    Set_Font(1, 4, 3);
     FUN_0C701(187);
     choice = FUN_1F4B7(38, height + 142, 245, "", "" - 0x46, 12, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1 || choice == 1) return 1;
@@ -465,7 +465,7 @@ void far FUN_646A2(void)
     if (wizard_records[0].treaty[diplomacy_wizard] != 2) active[1] = 0;
     for (i = 0; i < 5; i++) strcpy(menu_options[i], threaten_menu_options[i]);
     *menu_options[5] = 0;
-    FUN_0DE88(1, 4, 3);
+    Set_Font(1, 4, 3);
     FUN_0C701(187);
     choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
     result = 3;

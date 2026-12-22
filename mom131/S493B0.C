@@ -321,12 +321,12 @@ void far FUN_49E47(void)
     FUN_0C701(0);
     FUN_0CC63(0xf6, 0xa7, "Moves:");
     FUN_743C3(0x113, 0xa7, moves, 0);
-    FUN_0DE88(1, 1, 0, 0);
+    Set_Font(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);
     FUN_0C701(0);
     FUN_0CC63(0xf6, 0xa8, "Moves:");
     FUN_743C3(0x113, 0xa8, moves, 0);
-    FUN_0DE88(1, 0, 0, 0);
+    Set_Font(1, 0, 0, 0);
     FUN_0C701(0);
     FUN_0CC63(0xf6, 0xa7, "Moves:");
     FUN_743C3(0x113, 0xa7, moves, 0);

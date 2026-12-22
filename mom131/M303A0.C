@@ -487,7 +487,7 @@ void far FUN_M30F7E(void)
     VGA_Fill_Rectangle(0xAA, 0xB2, 0xEA, 0xC1, 0);
     FUN_13913(0xA5, 0, new_game_panel);
     menu_selection = Get_Pressed_Control();
-    FUN_0DE88(3, 15);
+    Set_Font(3, 15);
     if (menu_selection != difficulty_setting_control) {
         FUN_13913(0xFB, 0x27, new_game_pictures);
         FUN_0C6BD(3, on);
@@ -663,7 +663,7 @@ void far FUN_M31741(void)
         VGA_Fill_Rectangle(0xF4, 0xB4, 0x139, 0xC4, 0);
     if (shown_wizard < 14)
         FUN_13913(0x18, 0x0A, wizard_portraits[shown_wizard]);
-    FUN_0DE88(3, 15);
+    Set_Font(3, 15);
     for (i = 0; i < 7; i++) {
         if (new_game_controls[i] != sel) {
             FUN_13913(0xA9, i * 0x16 + 0x1B, (&new_game_pictures)[i]);
@@ -698,7 +698,7 @@ void far FUN_M31741(void)
         }
     }
     if (preset_wizards[shown_wizard].retort != -1 && wizard_screen_mode == 8 && shown_wizard < 14) {
-        FUN_0DE88(0, 15);
+        Set_Font(0, 15);
         FUN_0C6BD(0, lo);
         strcpy(name, magic_exe_retort_names[preset_wizards[shown_wizard].retort]);
         strcat(name, ".");
@@ -709,7 +709,7 @@ void far FUN_M31741(void)
     if (wizard_screen_mode == 8)
         FUN_M32EF4(shown_wizard);
     if (shown_wizard < 14) {
-        FUN_0DE88(4, 15);
+        Set_Font(4, 15);
         FUN_0C6BD(4, hi);
         FUN_0CA11(0x4E, 0x78, preset_wizards[shown_wizard].name);
         FUN_0CA11(0x4D, 0x78, preset_wizards[shown_wizard].name);
@@ -785,7 +785,7 @@ int far FUN_M31F20(void)
     FUN_M3202F();
     Apply_Palette();
     FUN_225C1();
-    FUN_0DE88(3, 8, 8);
+    Set_Font(3, 8, 8);
     strcpy(name, wizard_records[0].name);
     result = FUN_1C841(0xC3, 0x24, 0x50, name, 10, 0, 0, 1, name_cursor_colors, -1);
     Trim_String(name);
@@ -809,7 +809,7 @@ void far FUN_M3202F(void)
     FUN_0C54E(5, 5);
     FUN_0CA11(0xF2, 1, "Wizard's Name");
     FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
-    FUN_0DE88(4, 15);
+    Set_Font(4, 15);
     FUN_0C6BD(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
     FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
@@ -902,7 +902,7 @@ void far FUN_M3237C(void)
     FUN_0C54E(5, 5);
     FUN_0CA11(0xF2, 1, "Select Banner");
     FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
-    FUN_0DE88(4, 15);
+    Set_Font(4, 15);
     FUN_0C6BD(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
     FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
@@ -1063,7 +1063,7 @@ void far FUN_M329A7(void)
     FUN_0C54E(5, 5);
     FUN_0CA11(0xF2, 1, "Select Race");
     FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
-    FUN_0DE88(4, 15);
+    Set_Font(4, 15);
     FUN_0C6BD(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
     FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
@@ -1156,7 +1156,7 @@ void far FUN_M32DAA(void)
         y = 0xB2;
     else
         y = 0xB4;
-    FUN_0DE88(0, 15);
+    Set_Font(0, 15);
     FUN_0C6BD(0, colors);
     FUN_0C63A(1);
     FUN_0E3D1(13, y + 1, 0x8A, text, 0);
@@ -1589,7 +1589,7 @@ void far FUN_M33830(void)
         flags[7] = 0;
     if (wizard_records[0].spell_books[2] > 0 && wizard_records[0].spell_books[1] > 0 && wizard_records[0].spell_books[0] > 0)
         flags[17] = 1;
-    FUN_0DE88(0, 15);
+    Set_Font(0, 15);
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 6; i++) {
             if (abilities[retort_screen_order[i + j * 6]] == 1 && flags[i + j * 6] == 1 && picks_left >= 0) {
@@ -1658,12 +1658,12 @@ void far FUN_M33830(void)
         all_picks_made = 1;
     else
         all_picks_made = 0;
-    FUN_0DE88(3, 15);
+    Set_Font(3, 15);
     FUN_0C6BD(3, lo);
     FUN_0CA11(0xDE, 0xBA, text);
     FUN_0C6BD(3, hi);
     FUN_0CA11(0xDD, 0xB9, text);
-    FUN_0DE88(4, 15);
+    Set_Font(4, 15);
     FUN_0C6BD(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
     FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
@@ -1963,7 +1963,7 @@ void far FUN_M34E2B(void)
     FUN_13913(0xB5, 0x12, new_game_panel);
     FUN_13913(0xC4, 0xB4, magic_setting_button);
     VGA_Fill_Rectangle(0xFB, 0xB5, 0x11A, 0xC4, 0);
-    FUN_0DE88(4, 15);
+    Set_Font(4, 15);
     FUN_0C6BD(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
     FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
@@ -2006,7 +2006,7 @@ void far FUN_M34E2B(void)
         all_picks_made = 1;
     else
         all_picks_made = 0;
-    FUN_0DE88(3, 15);
+    Set_Font(3, 15);
     FUN_0C6BD(3, lo);
     FUN_0CA11(0xDE, 0xBA, text);
     FUN_0C6BD(3, hi);

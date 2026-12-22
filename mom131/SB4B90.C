@@ -439,7 +439,7 @@ void far FUN_B5AE5(void)
                 if (num_wizard_enchantments[i] <= j + enchantment_list_scroll[i - 1]) {
                     break;
                 }
-                ((void (far *)(int, int, int, int))FUN_0DE88)(2, 1, 0, 0);
+                ((void (far *)(int, int, int, int))Set_Font)(2, 1, 0, 0);
                 FUN_0C701(0xBA);
                 Far_String_Copy(name, 0, &spell_data[(&wizard1_enchantments)[i - 1][j + enchantment_list_scroll[i - 1]]]);
                 FUN_0CC63(x2, y2 + j * 0xD, name);
@@ -623,7 +623,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
             FUN_13176(0x7E, 0xC, work_picture_buf2);
             if (i > 0x17 && i < 0x24) {
                 g_CA52 = 1;
-                ((void (far *)(int, int, int, int))FUN_0DE88)(2, 1, 0, 0);
+                ((void (far *)(int, int, int, int))Set_Font)(2, 1, 0, 0);
                 FUN_0D8F9(3, 2, name, work_picture_buf2);
                 FUN_15AE7(work_picture_buf2, 100 - (i - 0x17) * 8, 100);
                 FUN_152D2(x2 + (i - 0x17) * n * 8 / 100, y2, work_picture_buf2);

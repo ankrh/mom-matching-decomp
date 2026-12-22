@@ -452,7 +452,7 @@ void far FUN_54EF3(void)
     x = 0x44;
     for (i = 0; i < opponent_wizards[4]; i++) {
         y = 2;
-        ((void (far *)())FUN_0DE88)(0, 3, 0, 0);
+        ((void (far *)())Set_Font)(0, 3, 0, 0);
         FUN_0C701(0xe4);
         switch (opponent_wizards[i]) {
         case -2:
@@ -538,7 +538,7 @@ next_column:
             }
         }
     }
-    ((void (far *)())FUN_0DE88)(0, 13, 0, 0);
+    ((void (far *)())Set_Font)(0, 13, 0, 0);
     FUN_0C701(0xb9);
     if (show_more == 1) FUN_0CC63(0x11e, 0xa3, "More...");
 }
@@ -742,7 +742,7 @@ void far FUN_56668(void)
             alchemy_slider = 3;
         }
     }
-    FUN_0DE88(1, 15, 0, 0);
+    Set_Font(1, 15, 0, 0);
     if (alchemy_gold_to_mana == 1) {
         scale = 50;
         if ((int)(wizard_records[0].gold * 50L / scale) > 999)

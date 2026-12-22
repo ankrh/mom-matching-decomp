@@ -145,7 +145,7 @@ int far FUN_CF300(char *msg)
     confirm_no_button = FUN_08283("RESOURCE", 4, screen_space);
     FUN_127E3();
     message_box_text = msg;
-    FUN_0DE88(4, 4, 15);
+    Set_Font(4, 4, 15);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
     height = width + 0x22;
     message_box_x = confirm_box_x_offset + 0x44;
@@ -181,7 +181,7 @@ void far FUN_CF4F1(void)
 {
     int width;
 
-    FUN_0DE88(4, 4, 15);
+    Set_Font(4, 4, 15);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + width + 12);
@@ -189,12 +189,12 @@ void far FUN_CF4F1(void)
     Reset_Window();
     FUN_13913(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
     FUN_0C6BD(4, message_shadow_colors);
-    FUN_0DE88(4, 15, 15);
+    Set_Font(4, 15, 15);
     FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
     FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
     FUN_0C701(18);
     FUN_0C6BD(4, message_text_colors);
-    FUN_0DE88(4, 4, 15);
+    Set_Font(4, 4, 15);
     FUN_0E3D1(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
 }
 
@@ -224,7 +224,7 @@ void far FUN_CF64A(char *msg)
     FUN_0C6BD(0, message_text_colors);
     FUN_127E3();
     message_box_text = msg;
-    FUN_0DE88(4, 4, 4);
+    Set_Font(4, 4, 4);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
     height = width + 0x21;
     message_box_x = 0x44;
@@ -242,7 +242,7 @@ void far FUN_CF752(void)
 {
     int width;
 
-    FUN_0DE88(4, 4, 4);
+    Set_Font(4, 4, 4);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + width + 12);
@@ -252,11 +252,11 @@ void far FUN_CF752(void)
         FUN_13A01(message_box_x, message_box_y, warning_alt_box_picture);
     Reset_Window();
     FUN_0C6BD(4, warning_alt_style == 0 ? warning_shadow_colors : warning_alt_shadow_colors);
-    FUN_0DE88(4, 15, 15);
+    Set_Font(4, 15, 15);
     FUN_0E3D1(message_box_x + 11, message_box_y + 11, 0xA6, message_box_text, 2);
     FUN_0E3D1(message_box_x + 10, message_box_y + 11, 0xA6, message_box_text, 2);
     FUN_0C701(0xB8);
-    FUN_0DE88(4, 4, 4);
+    Set_Font(4, 4, 4);
     FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 2);
     if (warning_alt_style == 0)
         FUN_13913(message_box_x, message_box_y + width + 10, warning_bottom_picture);
@@ -458,15 +458,15 @@ void far FUN_D04A1(int rows, char **items, char *title)
 
     for (list_box_num_items = 0; *items[list_box_num_items] != 0; list_box_num_items++)
         ;
-    ((void (far *)(int, int))FUN_0DE88)(4, 0);
+    ((void (far *)(int, int))Set_Font)(4, 0);
     maxWidth = 0;
     for (i = 0; i < list_box_num_items; i++) {
-        if (FUN_0E26A(items[i]) > maxWidth)
-            maxWidth = FUN_0E26A(items[i]);
+        if (Get_String_Width(items[i]) > maxWidth)
+            maxWidth = Get_String_Width(items[i]);
     }
     if (list_box_scrolling != 0)
         maxWidth += FUN_13DD3(list_box_scroll_bar_picture);
-    titleWidth = FUN_0E26A(title);
+    titleWidth = Get_String_Width(title);
     if (titleWidth > maxWidth)
         maxWidth = titleWidth;
     maxWidth += 8;
@@ -562,7 +562,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     notice_picture2_x = x2;
     notice_picture2_y = y2;
     notice_color_cycle_step = 0;
-    ((void (far *)(int, int))FUN_0DE88)(4, 0);
+    ((void (far *)(int, int))Set_Font)(4, 0);
     width = FUN_0ED06(0xAF, msg, 0);
     message_box_x = x - (width + 0x60) / 2;
     message_box_y = y;
@@ -606,7 +606,7 @@ void far FUN_D0967(void)
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
     Restore_Back_Page_From_Page_2();
-    ((void (far *)(int, int))FUN_0DE88)(4, 0);
+    ((void (far *)(int, int))Set_Font)(4, 0);
     width = FUN_0ED06(0xAF, message_box_text, 0);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, width + message_box_x + off + 12, 0xC7);
@@ -629,14 +629,14 @@ void far FUN_D0967(void)
     }
     if (notice_style == 3) {
         FUN_0C6BD(4, message_shadow_colors);
-        FUN_0DE88(4, 15, 15);
+        Set_Font(4, 15, 15);
         FUN_0E3D1(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
         FUN_0E3D1(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
-        FUN_0DE88(4, 4, 15);
+        Set_Font(4, 4, 15);
         FUN_0C701(0x15);
     } else {
         FUN_0C6BD(4, notice_shadow_colors[notice_style]);
-        FUN_0DE88(4, 15, 15);
+        Set_Font(4, 15, 15);
         FUN_0E3D1(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
         FUN_0E3D1(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
         FUN_0C6BD(4, notice_text_colors[notice_style]);
@@ -706,7 +706,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     notice_picture2_x = x2;
     notice_picture2_y = y2;
     notice_color_cycle_step = 0;
-    ((void (far *)(int, int))FUN_0DE88)(4, 0);
+    ((void (far *)(int, int))Set_Font)(4, 0);
     width = FUN_0ED06(0xAF, msg, 0);
     if (notice_realm_picture_x[notice_realm] < 0)
         message_box_x = 6 - notice_realm_picture_x[notice_realm];
@@ -746,7 +746,7 @@ void far FUN_D0EFB(void)
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
     Restore_Back_Page_From_Page_2();
-    ((void (far *)(int, int))FUN_0DE88)(4, 0);
+    ((void (far *)(int, int))Set_Font)(4, 0);
     width = FUN_0ED06(0xAF, message_box_text, 0);
     x = width + message_box_x + notice_realm_text_x[notice_realm];
     Set_Draw_To_Back_Page();
@@ -768,7 +768,7 @@ void far FUN_D0EFB(void)
         FUN_152D2(notice_picture2_x + x + 7, message_box_y + notice_picture2_y, work_picture_buf);
     }
     FUN_0C6BD(4, notice_shadow_colors[notice_style]);
-    FUN_0DE88(4, 15, 15);
+    Set_Font(4, 15, 15);
     FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm] + 1, message_box_y + 9, width + 1, message_box_text, 0);
     FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 9, width + 1, message_box_text, 0);
     FUN_0C6BD(4, notice_text_colors[notice_style]);

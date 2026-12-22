@@ -71,7 +71,7 @@ void far FUN_M364B0(void)
     FUN_127E3();
     Set_Draw_To_Back_Page();
     FUN_13913(75, 67, building_worlds_picture);
-    FUN_0DE88(3, 3);
+    Set_Font(3, 3);
     FUN_0CC63(88, 76, "Building The Worlds...");
     Clear_Controls();
     Disable_Redraw_Routine();

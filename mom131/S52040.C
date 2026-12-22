@@ -132,7 +132,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         Mark_Time();
         Clear_Controls();
         FUN_54033(unit_view_x + 8, unit_view_y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
-        ((void (far *)(int, int, int, int))FUN_0DE88)(4, 4, 0, 0);
+        ((void (far *)(int, int, int, int))Set_Font)(4, 4, 0, 0);
         FUN_0C701(0xcb);
         unit_view_ok_control = -1000;
         if (mode != 2)
@@ -381,10 +381,10 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
                 t = type;
                 if (race >= 15) {
                     FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0xb, city_spell_names[race - 21]);
-                    w = FUN_0E26A(city_spell_names[race - 21]);
+                    w = Get_String_Width(city_spell_names[race - 21]);
                 } else {
                     FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0xb, race_types[race].name);
-                    w = FUN_0E26A(race_types[race].name);
+                    w = Get_String_Width(race_types[race].name);
                 }
                 FUN_0CC63(xoff + unit_view_x + w + 0x38, unit_view_y + 0xb, unit_types[t].name);
             } else {
@@ -489,7 +489,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Text_Shadow_Color(0xfb);
         FUN_0C662(1);
         Far_String_Copy(message_buffer, 0, &building_data[u2]);
-        if (FUN_0E26A(message_buffer) > 100)
+        if (Get_String_Width(message_buffer) > 100)
             FUN_0E3D1(xoff + unit_view_x + 0x33, unit_view_y + 7, 100, message_buffer, 0);
         else
             FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0xb, message_buffer);

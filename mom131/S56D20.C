@@ -209,7 +209,7 @@ void far FUN_56E4C(void)
                 strcat(text_buf, i + 2 == count ? (strcat(text_buf, space), "and") : ",");
                 strcat(text_buf, space);
             }
-            width = FUN_0E26A(text_buf);
+            width = Get_String_Width(text_buf);
             if (x + width > x0 + 0x9B) {
                 x = x0;
                 y += 7;

@@ -63,7 +63,7 @@ void far FUN_4AFA0(void)
         Mark_Time();
         Clear_Controls();
         FUN_4BE79();
-        FUN_0DE88(0, 0, 6, 0xF);
+        Set_Font(0, 0, 6, 0xF);
         ok = FUN_1DB79(0xEF, 0xB6, "", cities_screen_ok_button_picture, "O", -1);
         esc = Add_Hotkey("\033");
         if (first_shown_row == 0) {

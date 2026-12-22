@@ -1629,10 +1629,10 @@ void far FUN_1C3FF(int n)
     Hold_Cursor_Drawing();
     len = 0;
     key = 0;
-    FUN_0DE88(control_table[n].font, control_table[n].color_set, control_table[n].color_set_2);
+    Set_Font(control_table[n].font, control_table[n].color_set, control_table[n].color_set_2);
     strcpy(buf, (char *)control_table[n].f_16);
     while (buf[len] != 0) len++;
-    while (FUN_0E26A(buf) > width && len > 0) {
+    while (Get_String_Width(buf) > width && len > 0) {
         len -= len;
         buf[len] = 0;
     }
@@ -1702,7 +1702,7 @@ void far FUN_1C3FF(int n)
                 if (text_entry_cursor >= len) {
                     buf[len] = ' ';
                     buf[len + 1] = 0;
-                    if (text_entry_cursor >= maxlen || FUN_0E26A(buf) > width) text_entry_cursor--;
+                    if (text_entry_cursor >= maxlen || Get_String_Width(buf) > width) text_entry_cursor--;
                     buf[len] = 0;
                 }
             }
@@ -1720,7 +1720,7 @@ void far FUN_1C3FF(int n)
                 edited = 1;
                 buf[len] = key;
                 buf[len + 1] = 0;
-                if (len < maxlen && FUN_0E26A(buf) <= width) {
+                if (len < maxlen && Get_String_Width(buf) <= width) {
                     buf[len] = 0;
                     if (text_entry_cursor < len) {
                         for (j = len; j > text_entry_cursor; j--) buf[j] = buf[j - 1];
@@ -1732,7 +1732,7 @@ void far FUN_1C3FF(int n)
                         len = len + 1;
                         buf[len] = ' ';
                         buf[len + 1] = 0;
-                        if (len < maxlen && FUN_0E26A(buf) <= width) text_entry_cursor++;
+                        if (len < maxlen && Get_String_Width(buf) <= width) text_entry_cursor++;
                     }
                     buf[len] = 0;
                     cursor_blink_count = 0;
@@ -1790,7 +1790,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
     h = FUN_0EF1D();
     strcpy(buf, text);
     while (buf[len] != 0) len++;
-    while (FUN_0E26A(buf) > w && len > 0) {
+    while (Get_String_Width(buf) > w && len > 0) {
         len -= len;
         buf[len] = 0;
     }
@@ -1858,7 +1858,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
                 if (text_entry_cursor == len) {
                     buf[len] = ' ';
                     buf[len + 1] = 0;
-                    if (FUN_0E26A(buf) > w) text_entry_cursor--;
+                    if (Get_String_Width(buf) > w) text_entry_cursor--;
                     buf[len] = 0;
                 }
             }
@@ -1876,7 +1876,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
                 edited = 1;
                 buf[len] = key;
                 buf[len + 1] = 0;
-                if (len < maxlen && FUN_0E26A(buf) <= w) {
+                if (len < maxlen && Get_String_Width(buf) <= w) {
                     buf[len] = 0;
                     if (text_entry_cursor < len) {
                         for (j = len; j > text_entry_cursor; j--) buf[j] = buf[j - 1];
@@ -1888,7 +1888,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
                         len = len + 1;
                         buf[len] = ' ';
                         buf[len + 1] = 0;
-                        if (len < maxlen && FUN_0E26A(buf) <= w) text_entry_cursor++;
+                        if (len < maxlen && Get_String_Width(buf) <= w) text_entry_cursor++;
                     }
                     buf[len] = 0;
                     cursor_blink_count = 0;
@@ -1935,7 +1935,7 @@ void far FUN_1CC21(int n, char *text)
     Call_Redraw_Routine();
     w = control_table[n].x2 - control_table[n].x1;
     i = n;
-    FUN_0DE88(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+    Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
     h = FUN_0EF1D() - 1;
     if (control_table[i].f_1A != 0) {
         VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
@@ -1946,10 +1946,10 @@ void far FUN_1CC21(int n, char *text)
     case 0:
         ch[0] = buf[text_entry_cursor];
         buf[text_entry_cursor] = 0;
-        x = control_table[i].x1 + FUN_0E26A(buf);
+        x = control_table[i].x1 + Get_String_Width(buf);
         buf[text_entry_cursor] = ch[0];
         if (ch[0] == 0) ch[0] = ' ';
-        cw = FUN_0E26A(ch);
+        cw = Get_String_Width(ch);
         if (cursor_blink_count > 0 && cursor_blink_count <= h) {
             j = cursor_blink_count;
             y = control_table[i].y1 + h;
@@ -1967,10 +1967,10 @@ void far FUN_1CC21(int n, char *text)
     case 1:
         ch[0] = buf[text_entry_cursor];
         buf[text_entry_cursor] = 0;
-        x = control_table[i].x1 + FUN_0E26A(buf);
+        x = control_table[i].x1 + Get_String_Width(buf);
         buf[text_entry_cursor] = ch[0];
         if (ch[0] == 0) ch[0] = ' ';
-        cw = FUN_0E26A(ch);
+        cw = Get_String_Width(ch);
         j = cursor_blink_count % 3;
         if (j == 0 && cursor_shown == 0) {
             cursor_shown = 1;
@@ -1985,7 +1985,7 @@ void far FUN_1CC21(int n, char *text)
     default:
         break;
     }
-    FUN_0DE88(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+    Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
     FUN_0D04E();
     FUN_0CC63(control_table[n].x1, control_table[n].y1, buf);
     Apply_Palette();
@@ -2511,7 +2511,7 @@ void far Clear_Controls(void)
     text_field_active = 0;
     text_field_control = -1;
 }
-/* Sets list_color_set_2, the third argument the list entries' text is drawn with (FUN_0DE88), to
+/* Sets list_color_set_2, the third argument the list entries' text is drawn with (Set_Font), to
    color_set if it is 1 to 14, else to 0. */
 void far Set_List_Color_Set_2(int color_set)
 {
@@ -2602,7 +2602,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
         if (r > 0 && r < cnt) *sel = top;
         else *sel = -1;
     }
-    FUN_0DE88(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
+    Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
     dummy = 0;
     ctl = FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
     if (top == 0) upf = 1;
@@ -2622,7 +2622,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
         if ((r > 0 && r < up && control_table[r].enabled == 0) || r == ctl) done = 0;
         if (r == up) {
             Clear_Controls();
-            FUN_0DE88(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
             i = top - vis;
             if (i < 0) i = 0;
             top = i;
@@ -2649,7 +2649,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
                 p += stride;
             }
             shown = j;
-            FUN_0DE88(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
             dummy = 0;
             FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
@@ -2660,7 +2660,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
         } else if (r == down) {
             Clear_Controls();
-            FUN_0DE88(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
             i = top + vis;
             if (i + vis > cnt) {
                 i = cnt - vis;
@@ -2691,7 +2691,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
                 p += stride;
             }
             shown = j;
-            FUN_0DE88(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
             dummy = 0;
             FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
@@ -2707,7 +2707,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
         }
         if (list_scroll == 1) {
             Clear_Controls();
-            FUN_0DE88(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
             i = top + 1;
             for (shown = top + vis; (flags[shown] == 0 && shown < cnt) || flags == 0; i++, shown++) {
             }
@@ -2731,7 +2731,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             if (flags[i - 1] != 0 || flags == 0) {
                 *(int *)control_table[shown].f_1A = control_table[shown].f_18;
             }
-            FUN_0DE88(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
             dummy = 0;
             FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
@@ -2743,7 +2743,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
         }
         if (list_scroll == -1) {
             Clear_Controls();
-            FUN_0DE88(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
             i = top - 1;
             if (i < 0) i = 0;
             for (; (flags[i] == 0 && i > 0) || flags == 0; i--) {
@@ -2761,7 +2761,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             }
             shown = j;
             *sel = control_table[1].f_18;
-            FUN_0DE88(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
             dummy = 0;
             FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
@@ -2844,7 +2844,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
         p += stride;
     }
     cnt = i;
-    FUN_0DE88(Get_Current_Font(), Get_Font_Color_Set_0(), Get_Font_Color_Set_2());
+    Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), Get_Font_Color_Set_2());
     dummy = 0;
     ctl = FUN_1D367(x, y, w, (int)a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
     if (*sel < 0 || *sel >= cnt || *sel < r) {
@@ -3111,7 +3111,7 @@ void far FUN_1FCFF(void)
             case 0:
                 FUN_13D92(control_table[i].f_20);
                 ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
-                FUN_0DE88(control_table[i].font, control_table[i].color_set);
+                Set_Font(control_table[i].font, control_table[i].color_set);
                 h = (FUN_0EF1D() - 1) / 2;
                 FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                           control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
@@ -3121,7 +3121,7 @@ void far FUN_1FCFF(void)
                 if (*(int *)control_table[i].f_1A == 0) {
                     FUN_13D92(control_table[i].f_20);
                     ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
-                    FUN_0DE88(control_table[i].font, control_table[i].color_set);
+                    Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
                     FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
@@ -3134,7 +3134,7 @@ void far FUN_1FCFF(void)
                         FUN_13D2C(control_table[i].f_20, 1);
                     }
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
-                    FUN_0DE88(control_table[i].font, control_table[i].color_set);
+                    Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
                     FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
@@ -3145,7 +3145,7 @@ void far FUN_1FCFF(void)
                 if (*(int *)control_table[i].f_1A == 0) {
                     FUN_13D92(control_table[i].f_20);
                     ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
-                    FUN_0DE88(control_table[i].font, control_table[i].color_set);
+                    Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
                     FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
@@ -3158,7 +3158,7 @@ void far FUN_1FCFF(void)
                         FUN_13D2C(control_table[i].f_20, 1);
                     }
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
-                    FUN_0DE88(control_table[i].font, control_table[i].color_set);
+                    Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
                     FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
@@ -3169,7 +3169,7 @@ void far FUN_1FCFF(void)
                 if (*(int *)control_table[i].f_1A != control_table[i].f_18) {
                     FUN_13D92(control_table[i].f_20);
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
-                    FUN_0DE88(control_table[i].font, control_table[i].color_set);
+                    Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
                     FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
@@ -3182,7 +3182,7 @@ void far FUN_1FCFF(void)
                         FUN_13D2C(control_table[i].f_20, 1);
                     }
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
-                    FUN_0DE88(control_table[i].font, control_table[i].color_set);
+                    Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
                     FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
@@ -3190,7 +3190,7 @@ void far FUN_1FCFF(void)
                 }
                 break;
             case 10:
-                FUN_0DE88(control_table[i].font, control_table[i].color_set, list_color_set_2);
+                Set_Font(control_table[i].font, control_table[i].color_set, list_color_set_2);
                 w = FUN_0D866() / 2;
                 if (w == 0) {
                     w = 1;
@@ -3200,7 +3200,7 @@ void far FUN_1FCFF(void)
                     if (control_table[i].enabled != 0) {
                         FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                     } else {
-                        FUN_0DE88(control_table[i].font, control_table[i].color_set_2, list_color_set_2);
+                        Set_Font(control_table[i].font, control_table[i].color_set_2, list_color_set_2);
                         FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                     }
                 } else {
@@ -3212,7 +3212,7 @@ void far FUN_1FCFF(void)
                 break;
             case 4:
                 if (highlighted_control != i) {
-                    FUN_0DE88(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                    Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                     if (control_table[i].f_1A != 0) {
                         VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
                                   control_table[i].f_1A);
@@ -3254,7 +3254,7 @@ void far FUN_1FCFF(void)
                     switch ((int)control_table[i].f_22) {
                     case 0:
                     plain:
-                        FUN_0DE88(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case 1:
                         ((void (far *)(int, int, int))FUN_0C57B)(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
@@ -3274,7 +3274,7 @@ void far FUN_1FCFF(void)
                     switch ((int)control_table[i].f_22) {
                     case 0:
                     focus:
-                        FUN_0DE88(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case 1:
                         ((void (far *)(int, int, int))FUN_0C57B)(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
@@ -3359,7 +3359,7 @@ void far FUN_21202(int n, int state)
         if (state == 0) {
             FUN_13D92(control_table[n].f_20);
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
-            FUN_0DE88(control_table[n].font, control_table[n].color_set);
+            Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
             FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
@@ -3372,7 +3372,7 @@ void far FUN_21202(int n, int state)
                 FUN_13D2C(control_table[n].f_20, 1);
             }
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
-            FUN_0DE88(control_table[n].font, control_table[n].color_set);
+            Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
             FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
@@ -3383,7 +3383,7 @@ void far FUN_21202(int n, int state)
         if (state == 0 || *(int *)control_table[n].f_1A == 1) {
             FUN_13D92(control_table[n].f_20);
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
-            FUN_0DE88(control_table[n].font, control_table[n].color_set);
+            Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
             FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
@@ -3396,7 +3396,7 @@ void far FUN_21202(int n, int state)
                 FUN_13D2C(control_table[n].f_20, 1);
             }
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
-            FUN_0DE88(control_table[n].font, control_table[n].color_set);
+            Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
             FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
@@ -3407,7 +3407,7 @@ void far FUN_21202(int n, int state)
         if (*(int *)control_table[n].f_1A == 0 && state != 1) {
             FUN_13D92(control_table[n].f_20);
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
-            FUN_0DE88(control_table[n].font, control_table[n].color_set);
+            Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
             FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
@@ -3420,7 +3420,7 @@ void far FUN_21202(int n, int state)
                 FUN_13D2C(control_table[n].f_20, 1);
             }
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
-            FUN_0DE88(control_table[n].font, control_table[n].color_set);
+            Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
             FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
@@ -3437,7 +3437,7 @@ void far FUN_21202(int n, int state)
         if (*(int *)control_table[i].f_1A != control_table[i].f_18) {
             FUN_13D92(control_table[i].f_20);
             FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
-            FUN_0DE88(control_table[i].font, control_table[i].color_set);
+            Set_Font(control_table[i].font, control_table[i].color_set);
             h = (FUN_0EF1D() - 1) / 2;
             FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                       control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
@@ -3450,7 +3450,7 @@ void far FUN_21202(int n, int state)
                 FUN_13D2C(control_table[i].f_20, 1);
             }
             FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
-            FUN_0DE88(control_table[i].font, control_table[i].color_set);
+            Set_Font(control_table[i].font, control_table[i].color_set);
             h = (FUN_0EF1D() - 1) / 2;
             FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                       control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
@@ -3464,7 +3464,7 @@ void far FUN_21202(int n, int state)
             *(int *)control_table[n].f_1A = control_table[n].f_18;
         }
         i = n;
-        FUN_0DE88(control_table[i].font, control_table[i].color_set, list_color_set_2);
+        Set_Font(control_table[i].font, control_table[i].color_set, list_color_set_2);
         w = FUN_0D866() / 2;
         if (w == 0) {
             w = 1;
@@ -3474,7 +3474,7 @@ void far FUN_21202(int n, int state)
             if (control_table[i].enabled != 0) {
                 FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
             } else {
-                FUN_0DE88(control_table[i].font, control_table[i].color_set_2, list_color_set_2);
+                Set_Font(control_table[i].font, control_table[i].color_set_2, list_color_set_2);
                 FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                 FUN_0D040();
             }

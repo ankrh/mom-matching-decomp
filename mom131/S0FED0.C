@@ -759,7 +759,7 @@ done:
 
 /*
  * FUN_104BC: game logic. Sets the look of FUN_104D9's dialog: dialog_box_color = a (the boxes' colour),
- * g_785C = b, dialog_font = c and dialog_color_set = d (the text colours given to FUN_0DE88). Arguments on the
+ * g_785C = b, dialog_font = c and dialog_color_set = d (the text colours given to Set_Font). Arguments on the
  * stack: a at [bp+6], b at [bp+8], c at [bp+0Ah], d at [bp+0Ch]. Returns nothing. Changes AX.
  */
 void far FUN_104BC(int a, int b, int c, int d)
@@ -813,7 +813,7 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
         VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
         FUN_0B7E2(5, 5, 0x13B, 0xC7, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
         FUN_0B7E2(0x64, 0x5A, 0xDC, 0x6E, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
-        FUN_0DE88(dialog_font, dialog_color_set);
+        Set_Font(dialog_font, dialog_color_set);
         FUN_0CA11(0xA0, 0x62, title);
         Clear_Controls();
         if (*s1 != 0) {

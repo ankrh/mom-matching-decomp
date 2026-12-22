@@ -1010,7 +1010,7 @@ void far FUN_88174(int unit, int spell)
     FUN_0C54E(1, 0xF, 0, 0);
     FUN_0C701(0xB6);
     Set_Text_Shadow_Color(2);
-    width = FUN_0E26A(message_buffer);
+    width = Get_String_Width(message_buffer);
     x1 = 0xA0 - width / 2 - 5;
     x2 = width / 2 + 0xA5;
     y1 = 5;

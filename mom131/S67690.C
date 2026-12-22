@@ -287,12 +287,12 @@ int far FUN_67DB6(void)
         sel = 1;
         if (cur_message == 48) {
             strcpy(message_text, "In exchange you will receive:");
-            FUN_0DE88(1, 4, 3);
+            Set_Font(1, 4, 3);
             FUN_0C701(187);
             sel = FUN_1F4B7(38, 147, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
         }
     } else {
-        FUN_0DE88(1, 4, 3);
+        Set_Font(1, 4, 3);
         FUN_0C701(187);
         sel = FUN_1F4B7(38, height + 133, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
         if (sel == 1 || sel == -1) {
@@ -315,7 +315,7 @@ int far FUN_67DB6(void)
                     FUN_0C63A(0);
                     height = FUN_0ECA8(245, message_text);
                 }
-                FUN_0DE88(1, 4, 3);
+                Set_Font(1, 4, 3);
                 FUN_0C701(187);
                 if (cur_message == 47)
                     sel = 0;

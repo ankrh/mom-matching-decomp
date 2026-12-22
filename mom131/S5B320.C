@@ -303,7 +303,7 @@ void far FUN_5BCC9(int idx)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_5BE73, 1);
     Clear_Controls();
-    FUN_0DE88(4, 4, 3, 3);
+    Set_Font(4, 4, 3, 3);
     FUN_0C662(1);
     FUN_0C701(0x67);
     result = FUN_1C841(x + 16, y + 21, 0x4b, name, 12, 0, 0, 0, colors, -1);
@@ -322,7 +322,7 @@ void far FUN_5BE73(void)
     x = 85;
     y = 100;
     FUN_13913(x, y, name_dialog_picture);
-    FUN_0DE88(4, 4, 0, 0);
+    Set_Font(4, 4, 0, 0);
     FUN_0CC63(x + 10, y + 6, "New Outpost");
 }
 

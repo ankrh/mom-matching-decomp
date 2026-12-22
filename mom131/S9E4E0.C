@@ -732,7 +732,7 @@ int far FUN_9FACE(char *msg)
     confirm_no_button = FUN_08283("compix", 0x52, screen_space);
     FUN_127E3();
     message_box_text = msg;
-    FUN_0DE88(4, 4, 15);
+    Set_Font(4, 4, 15);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
     height = width + 0x22;
     message_box_x = confirm_box_x_offset + 0x44;
@@ -768,7 +768,7 @@ void far FUN_9FCBF(void)
 {
     int width;
 
-    FUN_0DE88(4, 4, 15);
+    Set_Font(4, 4, 15);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + width + 12);
@@ -776,12 +776,12 @@ void far FUN_9FCBF(void)
     Reset_Window();
     FUN_13913(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
     FUN_0C6BD(4, message_shadow_colors);
-    FUN_0DE88(4, 15, 15);
+    Set_Font(4, 15, 15);
     FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
     FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
     FUN_0C701(0x12);
     FUN_0C6BD(4, message_text_colors);
-    FUN_0DE88(4, 4, 15);
+    Set_Font(4, 4, 15);
     FUN_0E3D1(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
 }
 

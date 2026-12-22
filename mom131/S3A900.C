@@ -924,7 +924,7 @@ void far FUN_3C94E(int p1)
     Far_String_Copy(name, 0, &city_list[city]);
     strcpy(oldname, name);
     Clear_Controls();
-    FUN_0DE88(4, 4, 3, 3);
+    Set_Font(4, 4, 3, 3);
     FUN_0C662(1);
     FUN_0C701(103);
     result = FUN_1C841(x + 16, y + 21, 75, name, 12, 0, 0, 0, colors, -1);
@@ -942,7 +942,7 @@ void far FUN_3CADB(void)
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
     FUN_13913(x, y, name_dialog_picture);
-    FUN_0DE88(4, 4, 0, 0);
+    Set_Font(4, 4, 0, 0);
     FUN_0CC63(x + 10, y + 6, "Name Starting City");
 }
 

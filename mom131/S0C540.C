@@ -4,7 +4,7 @@
  * width, clipped to the clip window, into a bitmap, and boxed debug text.
  *
  * Every routine here is game logic. None touches a port, an interrupt or video memory itself:
- * the characters are drawn by S0DE20.ASM's routines (FUN_0DFCE, FUN_0E042, FUN_0E0B6,
+ * the characters are drawn by S0DE20.ASM's routines (Draw_Char, Draw_Char_Transparent, Draw_Char_To_Bitmap,
  * Draw_Clipped_Glyph) on the screen page that draw_page_seg points at, and the font is read and written through
  * Far_Peek_Byte, Far_Peek_Word, Far_Poke_Byte and Far_Poke_Word (byte and word at segment:offset). The one
  * piece of inline assembly, in FUN_0D6D3, reads the font with DS switched to its segment.
@@ -49,17 +49,17 @@ char plane_masks[4] = {1, 2, 4, 8};          /* map-mask bit of plane n */
 char color_cycle[64] = {0};
 char random_table[256] = ")$?\005bmW/S\021Jrr<jl3'\\=\010\015?\032%_\016\035\0078H_3\023NID<\014' \004[~\0129& ]UL}\027vF<\024\016\012\013\035\\/3 \033QoAy7~\023J3w\037~J]-P\025sEAgQlE183<\"#v#\022\036b\014 [1K\032\003:s\036J,\001\177F\032Vj\0003kJMT@hW?\025W\177.]\017g\004pXJb\177j\020aNR\037\036\035\027ssg\036q\005PKx\002Xi:-TLJ\023\0374u\037\015uVT U%Z\1776P3#uMPT\021.HT\020vgZ\036+fAx,y\002\010E\016`Q\001Ub\016?|\006\026\010<4\003 \030q\023[eUO2\006?j\026yGk\005\026t\017Z\0270hiUxKKQXiw";
 int text_shadow_color = 0;         /* colour of the style's shadow and outline copies */
-int text_background_transparent = 0;         /* nonzero: FUN_0CE6D draws with FUN_0E042 (colour index 0 transparent) */
+int text_background_transparent = 0;         /* nonzero: FUN_0CE6D draws with Draw_Char_Transparent (colour index 0 transparent) */
 
 /*
- * FUN_0C54E: game logic. Makes font a current with colour sets b, c and d (FUN_0DE88), then
+ * FUN_0C54E: game logic. Makes font a current with colour sets b, c and d (Set_Font), then
  * sets its style to 1, a shadow one pixel down-right.
  * Arguments on the stack, C convention; returns nothing.
  */
 void far FUN_0C54E(int a, int b, int c, int d)
 {
     /* the call pushes four words, MOM.H declares three */
-    ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
+    ((void (far *)(int, int, int, int))Set_Font)(a, b, c, d);
     Far_Poke_Byte(fonts_seg, 0x12, 1);
 }
 
@@ -68,7 +68,7 @@ void far FUN_0C54E(int a, int b, int c, int d)
  */
 void far FUN_0C57B(int a, int b, int c, int d)
 {
-    ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
+    ((void (far *)(int, int, int, int))Set_Font)(a, b, c, d);
     Far_Poke_Byte(fonts_seg, 0x12, 2);
 }
 
@@ -77,7 +77,7 @@ void far FUN_0C57B(int a, int b, int c, int d)
  */
 void far FUN_0C5A8(int a, int b, int c, int d)
 {
-    ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
+    ((void (far *)(int, int, int, int))Set_Font)(a, b, c, d);
     Far_Poke_Byte(fonts_seg, 0x12, 3);
 }
 
@@ -86,7 +86,7 @@ void far FUN_0C5A8(int a, int b, int c, int d)
  */
 void far FUN_0C5D5(int a, int b, int c, int d)
 {
-    ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
+    ((void (far *)(int, int, int, int))Set_Font)(a, b, c, d);
     Far_Poke_Byte(fonts_seg, 0x12, 4);
 }
 
@@ -96,7 +96,7 @@ void far FUN_0C5D5(int a, int b, int c, int d)
  */
 void far FUN_0C602(int a, int b, int c, int d)
 {
-    ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
+    ((void (far *)(int, int, int, int))Set_Font)(a, b, c, d);
     Far_Poke_Byte(fonts_seg, 0x12, 5);
 }
 
@@ -149,7 +149,7 @@ void far FUN_0C692(char *values)
 
 /*
  * FUN_0C6BD: game logic. Fills colour set 15 of color_sets_seg with the sixteen bytes at values
- * (near, DS), then makes font a current with colour set 15 (FUN_0DE88; its other two colour
+ * (near, DS), then makes font a current with colour set 15 (Set_Font; its other two colour
  * sets come from whatever lies beyond the pushed words, 0 when out of range).
  */
 void far FUN_0C6BD(int a, char *values)
@@ -162,7 +162,7 @@ void far FUN_0C6BD(int a, char *values)
         Far_Poke_Byte(color_sets_seg, base + i, values[i]);
     }
     /* the call pushes two words, MOM.H declares three */
-    ((void (far *)(int, int))FUN_0DE88)(a, 0xF);
+    ((void (far *)(int, int))Set_Font)(a, 0xF);
 }
 
 /*
@@ -308,14 +308,14 @@ int far FUN_0C9A2(int x, int y, long value)
 
 /*
  * FUN_0C9DC: game logic. Draws text (near, DS) so that its last pixel column is x: starts it at
- * x - (width - 1), the width from FUN_0E26A. Returns the end x.
+ * x - (width - 1), the width from Get_String_Width. Returns the end x.
  */
 int far FUN_0C9DC(int x, int y, char *text)
 {
     int w;
     int end;
 
-    w = FUN_0E26A(text) - 1;
+    w = Get_String_Width(text) - 1;
     end = FUN_0CC63(x - w, y, text);
     return end;
 }
@@ -329,7 +329,7 @@ int far FUN_0CA11(int x, int y, char *text)
     int w;
     int end;
 
-    w = FUN_0E26A(text);
+    w = Get_String_Width(text);
     end = FUN_0CC63(x - w / 2, y, text);
     return end;
 }
@@ -415,7 +415,7 @@ int far FUN_0CB62(int x, int y, char *text)
     int w;
     int end;
 
-    w = FUN_0E26A(text) - 1;
+    w = Get_String_Width(text) - 1;
     /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
     end = ((int (far *)(int, int, char *))FUN_0D400)(x - w, y, text);
     return end;
@@ -430,7 +430,7 @@ int far FUN_0CB97(int x, int y, char *text)
     int w;
     int end;
 
-    w = FUN_0E26A(text);
+    w = Get_String_Width(text);
     /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
     end = ((int (far *)(int, int, char *))FUN_0D400)(x - w / 2, y, text);
     return end;
@@ -534,8 +534,8 @@ void far FUN_0CC7C(int x, int y, char *text, int width)
 }
 
 /*
- * FUN_0CE6D: game logic. Draws text (near, DS) at (x, y) a character at a time with FUN_0DFCE,
- * or with FUN_0E042 (colour index 0 transparent) while text_background_transparent is set; the glyphs must lie on
+ * FUN_0CE6D: game logic. Draws text (near, DS) at (x, y) a character at a time with Draw_Char,
+ * or with Draw_Char_Transparent (colour index 0 transparent) while text_background_transparent is set; the glyphs must lie on
  * the screen. Obeys the text codes, the colour codes only when flag is nonzero. A nonzero width
  * justifies the first line to width pixels, spreading the pixels left over among its spaces.
  * Returns the x after the last character, the pen's x (pen_x).
@@ -567,7 +567,7 @@ int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
         if (spaces == 0) {
             width = 0;
         }
-        width -= FUN_0E26A(text);
+        width -= Get_String_Width(text);
         if (width <= 0) {
             width = 0;
         } else {
@@ -611,9 +611,9 @@ int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
             return pen_x;
         default:
             if (text_background_transparent == 0) {
-                pen_x = FUN_0DFCE(pen_x, pen_y, c);
+                pen_x = Draw_Char(pen_x, pen_y, c);
             } else {
-                pen_x = FUN_0E042(pen_x, pen_y, c);
+                pen_x = Draw_Char_Transparent(pen_x, pen_y, c);
             }
             if (width != 0 && c == ' ') {
                 pen_x += extra;
@@ -630,7 +630,7 @@ int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
 
 /*
  * Set_Text_Background_Transparent: game logic. Sets text_background_transparent, so that FUN_0CE6D draws text with
- * colour index 0 transparent (FUN_0E042). Nothing in the game calls it.
+ * colour index 0 transparent (Draw_Char_Transparent). Nothing in the game calls it.
  */
 void far Set_Text_Background_Transparent(void)
 {
@@ -701,12 +701,12 @@ int far FUN_0D0F5(int x, int y, int value, char *text)
     saved_E81A = cur_font;
     saved_E818 = font_color_set_0;
     /* the call pushes two words, MOM.H declares three */
-    ((void (far *)(int, int))FUN_0DE88)(0, 0);
+    ((void (far *)(int, int))Set_Font)(0, 0);
     FUN_0D2B8(x, y, text);
-    w = (FUN_0E26A(text) + 2) / 10;
+    w = (Get_String_Width(text) + 2) / 10;
     itoa(value, number, 10);
     FUN_0D2B8(x + w + 1, y, number);
-    ((void (far *)(int, int))FUN_0DE88)(saved_E81A, saved_E818);
+    ((void (far *)(int, int))Set_Font)(saved_E81A, saved_E818);
 }
 
 /*
@@ -809,17 +809,17 @@ void far FUN_0D2B8(int x, int y, char *text)
     saved_E81A = cur_font;
     saved_E818 = font_color_set_0;
     /* the call pushes two words, MOM.H declares three */
-    ((void (far *)(int, int))FUN_0DE88)(0, 0);
+    ((void (far *)(int, int))Set_Font)(0, 0);
     /* draw on the page being shown ... */
     Set_Draw_To_Shown_Page();
-    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
+    FUN_0B2C4(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
     /* ... and on the back page */
     Set_Draw_To_Back_Page();
-    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
+    FUN_0B2C4(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
     Set_Window(left, top, right, bottom);
-    ((void (far *)(int, int))FUN_0DE88)(saved_E81A, saved_E818);
+    ((void (far *)(int, int))Set_Font)(saved_E81A, saved_E818);
     draw_page_seg = saved_76EC;
 }
 
@@ -893,7 +893,7 @@ int far FUN_0D5BA(int x, int y, char *text, int flag)
     if (x > clip_right) {
         return x;
     }
-    w = FUN_0E26A(text);
+    w = Get_String_Width(text);
     if (x + w < clip_left) {
         return x + w;
     }
@@ -936,7 +936,7 @@ done:
 
 /*
  * FUN_0D6D3: game logic. Draws character c (20h-7Eh) of the current font at (x, y), clipped to
- * the clip window: whole with FUN_0DFCE when it lies inside, else the part inside with
+ * the clip window: whole with Draw_Char when it lies inside, else the part inside with
  * Draw_Clipped_Glyph, or nothing when no column of it is inside. Returns the next character's x:
  * x + its width + the font's gap between characters, measured before clipping; x itself for a
  * character outside the font.
@@ -979,7 +979,7 @@ int far FUN_0D6D3(int x, int y, int c)
     }
     /* wholly inside the clip window: draw it whole */
     if (x >= clip_left && x + w <= clip_right && y >= clip_top && y + h <= clip_bottom) {
-        adv = FUN_0DFCE(x, y, c);
+        adv = Draw_Char(x, y, c);
     } else {
         adv = x + w + spacing;
         /* cut the columns left of the window */
@@ -1015,7 +1015,7 @@ done:
 }
 
 /*
- * Get_Current_Font: game logic. Returns the current font, 0-7, as FUN_0DE88 recorded it (cur_font).
+ * Get_Current_Font: game logic. Returns the current font, 0-7, as Set_Font recorded it (cur_font).
  */
 int far Get_Current_Font(void)
 {
@@ -1111,7 +1111,7 @@ void far Trim_String(char *str)
 
 /*
  * FUN_0D8F9: game logic. Draws text at (x, y) into the bitmap at segment colour, not justified
- * (FUN_0D915). The argument named colour is the bitmap's segment, which FUN_0E0B6 draws into.
+ * (FUN_0D915). The argument named colour is the bitmap's segment, which Draw_Char_To_Bitmap draws into.
  */
 void far FUN_0D8F9(int x, int y, char *text, int colour)
 {
@@ -1163,7 +1163,7 @@ void far FUN_0D915(int x, int y, char *text, int width, int colour)
 
 /*
  * FUN_0DB23: game logic. FUN_0CE6D into a bitmap: draws each character with
- * FUN_0E0B6(x, y, c, colour), colour being the bitmap's segment. Obeys the same codes except
+ * Draw_Char_To_Bitmap(x, y, c, colour), colour being the bitmap's segment. Obeys the same codes except
  * 19h, which it draws as a character. Returns the x after the last character.
  */
 int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
@@ -1193,7 +1193,7 @@ int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
         if (spaces == 0) {
             width = 0;
         }
-        width -= FUN_0E26A(text);
+        width -= Get_String_Width(text);
         if (width <= 0) {
             width = 0;
         } else {
@@ -1235,7 +1235,7 @@ int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
         case 0x15:
             return pen_x;
         default:
-            pen_x = FUN_0E0B6(pen_x, pen_y, c, colour);
+            pen_x = Draw_Char_To_Bitmap(pen_x, pen_y, c, colour);
             if (width != 0 && c == ' ') {
                 pen_x += extra;
                 if (k < rem) {
@@ -1258,7 +1258,7 @@ int far FUN_0DCCC(int x, int y, char *text, int colour)
     int w;
     int end;
 
-    w = FUN_0E26A(text) - 1;
+    w = Get_String_Width(text) - 1;
     /* FUN_0D8F9 is defined void, but this routine returns the AX it leaves */
     end = ((int (far *)(int, int, char *, int))FUN_0D8F9)(x - w, y, text, colour);
     return end;
@@ -1273,7 +1273,7 @@ int far FUN_0DD03(int x, int y, char *text, int colour)
     int w;
     int end;
 
-    w = FUN_0E26A(text);
+    w = Get_String_Width(text);
     /* FUN_0D8F9 is defined void, but this routine returns the AX it leaves */
     end = ((int (far *)(int, int, char *, int))FUN_0D8F9)(x - w / 2, y, text, colour);
     return end;

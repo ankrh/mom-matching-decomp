@@ -396,11 +396,11 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
                 limit = wizard_records[0].skill_left > wizard_records[0].mana ? wizard_records[0].mana : wizard_records[0].skill_left;
                 if (limit >= val) {
                     if (spell_data[abs(unit)].type == 11) {
-                        w = FUN_0E26A("Special");
+                        w = Get_String_Width("Special");
                         FUN_15896(9, i * 22 + 7, w + 12, i * 22 + 12, color);
                         FUN_0D8F9(9, i * 22 + 7, "Special", color);
                     } else {
-                        w = FUN_0E26A("Instant");
+                        w = Get_String_Width("Instant");
                         FUN_15896(9, i * 22 + 7, w + 12, i * 22 + 12, color);
                         FUN_0D8F9(9, i * 22 + 7, "Instant", color);
                     }
@@ -433,7 +433,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
             }
             FUN_0C6BD(1, marks);
             Far_String_Copy(name, 0, &spell_data[abs(unit)]);
-            w = FUN_0E26A(name);
+            w = Get_String_Width(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
             FUN_0D8F9(0, i * 22, name, color);
             val = abs(unit) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(unit), 0);
@@ -444,7 +444,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
             else
                 itoa(val, num, 10);
             strcat(num, " MP");
-            w = FUN_0E26A(num);
+            w = Get_String_Width(num);
             FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
             FUN_0DCCC(0x79, i * 22, num, color);
         } else {
@@ -530,7 +530,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
             }
             FUN_0C6BD(1, marks);
             Far_String_Copy(name, 0, &spell_data[abs(unit)]);
-            w = FUN_0E26A(name);
+            w = Get_String_Width(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
             FUN_0D8F9(0, i * 22, name, color);
             if (val == 0) {
@@ -541,7 +541,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
                 itoa(val, num, 10);
                 strcat(num, " MP");
             }
-            w = FUN_0E26A(num);
+            w = Get_String_Width(num);
             FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
             FUN_0DCCC(0x78, i * 22, num, color);
         } else {

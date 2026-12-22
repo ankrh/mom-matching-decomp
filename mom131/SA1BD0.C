@@ -69,7 +69,7 @@ void far FUN_A1D62(void)
     Clear_Controls();
     hire_price = item_list[merchant_item].cost;
     if (wizard_records[0].charismatic > 0) hire_price /= 2;
-    FUN_0DE88(4, 4, 0, 0);
+    Set_Font(4, 4, 0, 0);
     buy = FUN_1DB79(x + 0xfc, y + 0x79, "Buy", merchant_button, "HIRE" + 4, -1);
     reject = FUN_1DB79(x + 0xfc, y + 0x8c, "Reject", merchant_button, (char *)-1, -1);
     Set_Redraw_Routine(FUN_A1C40, 2);
@@ -127,7 +127,7 @@ void far FUN_A1F6E(void)
     FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     FUN_13913(x - 0x19, 0, hire_background);
     FUN_0C701(0xA3);
-    FUN_0DE88(4, 4, 4, 4);
+    Set_Font(4, 4, 4, 4);
     if (hero_offer_type == 0) {
         strcpy(message_buffer, "Hero for Hire: ");
         itoa(hire_price, buf, 10);
@@ -142,7 +142,7 @@ void far FUN_A1F6E(void)
     }
     FUN_0CA11(x + 0x67, y - 0x0B, message_buffer);
     if (merchant_item == 1) {
-        FUN_0DE88(4, 4, 4, 4);
+        Set_Font(4, 4, 4, 4);
         FUN_13913(x + 0x1D, y + 0x37, name_dialog_picture);
         FUN_0CA11(x + 0x68, y + 0x3D, "Name Your Hero");
         FUN_13D92(blank_button_picture);
@@ -202,14 +202,14 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_5C1E0(unit_count - 1, unit_abilities, &num_abilities);
     FUN_5458B(unit_count - 1, num_abilities);
     Clear_Controls();
-    FUN_0DE88(4, 4, 0, 0);
+    Set_Font(4, 4, 0, 0);
     if (hero_offer_type == 0)
         accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "H", -1);
     else
         accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Accept", blank_button_picture, "A", -1);
     reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
     FUN_54033(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
-    FUN_0DE88(0, 0, 2, 0);
+    Set_Font(0, 0, 2, 0);
     Set_Draw_To_Back_Page();
     FUN_A1F6E();
     FUN_1FCFF();
@@ -257,7 +257,7 @@ int far FUN_A2144(int p1, int p2, int p3)
         }
     }
     if (result == 1) {
-        FUN_0DE88(4, 4, 4, 4);
+        Set_Font(4, 4, 4, 4);
         FUN_1C841(x + 0x2d, y + 0x4b, 0x78, wizard_records[0].heroes[p1].name, 0xd, 0, 0, 0, buf, "HIRE" + 4, -1);
         Far_String_Copy(&player_heroes[unit], wizard_records[0].heroes[p1].name, 0);
     }
@@ -278,7 +278,7 @@ void far FUN_A26A2(void)
     FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     FUN_13913(x - 25, 0, hire_background);
     FUN_0C701(0xa3);
-    FUN_0DE88(4, 4, 0, 0);
+    Set_Font(4, 4, 0, 0);
     if (num_mercenaries == 1) {
         strcpy(message_buffer, "Mercenary for Hire: ");
     } else {
@@ -319,10 +319,10 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_5458B(unit_count - 1, num_abilities);
     Set_Redraw_Routine(FUN_A26A2, 2);
     Clear_Controls();
-    FUN_0DE88(4, 4, 0, 0);
+    Set_Font(4, 4, 0, 0);
     hire = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "HIRE" + 4, -1);
     reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
-    FUN_0DE88(0, 0, 2, 0);
+    Set_Font(0, 0, 2, 0);
     screen_transition = 3;
     Set_Draw_To_Back_Page();
     FUN_A26A2();
