@@ -39,11 +39,11 @@ void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int
     Set_Graphics_Mode();
     if (p1 == -1) {
         Load_Font_File("FONTS.LBX");
-        ((int (far *)())FUN_23FD3)(0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1);
+        ((int (far *)())Init_Sound_Drivers)(0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1);
         Init_Input(1);
     } else {
         Load_Font_File(p3);
-        FUN_23FD3(p4, p2, p5, p6, p7, p8, p9, p10, p11);
+        Init_Sound_Drivers(p4, p2, p5, p6, p7, p8, p9, p10, p11);
         Init_Input(p1);
     }
     Seed_Random_From_Timer();
@@ -56,11 +56,11 @@ void far FUN_0B12E(int p1, int p2, int p3, char *p4)
     Init_EMM();
     if (p1 == -1) {
         Load_Font_File("FONTS.LBX");
-        ((int (far *)(int, int))FUN_23FD3)(2, 2);
+        ((int (far *)(int, int))Init_Sound_Drivers)(2, 2);
         Init_Input(1);
     } else {
         Load_Font_File(p4);
-        ((int (far *)(int, int))FUN_23FD3)(p2, p3);
+        ((int (far *)(int, int))Init_Sound_Drivers)(p2, p3);
         Init_Input(p1);
     }
     Seed_Random_From_Timer();

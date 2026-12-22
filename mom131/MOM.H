@@ -2194,7 +2194,7 @@ void far AIL_Init_Driver(int, int, int, int, int);
 unsigned far AIL_State_Table_Size(int);
 unsigned far AIL_Timbre_Cache_Size(int);
 void far AIL_Define_Timbre_Cache(int, int far *, unsigned);
-int far FUN_23FD3(int, int, int, int, int, int, int, int, int);
+int far Init_Sound_Drivers(int, int, int, int, int, int, int, int, int);
 void far Startup_Hook(void);
 void far Set_Graphics_Mode(void);
 void far FUN_0B091(int, int, char *, int, int, int, int, int, int, int, int);

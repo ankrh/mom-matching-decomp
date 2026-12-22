@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1800 of 2221 routines are named, 2129 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1801 of 2221 routines are named, 2129 described.
 
 ## Files
 
@@ -41,7 +41,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S18190.ASM`](#s18190asm): 47 routines, 47 named
 - [`S19060.C`](#s19060c): 85 routines, 80 named
 - [`S22610.ASM`](#s22610asm): 73 routines, 70 named
-- [`S23F10.C`](#s23f10c): 12 routines, 11 named
+- [`S23F10.C`](#s23f10c): 12 routines, 12 named
 - [`S37F90.C`](#s37f90c): 2 routines, 2 named
 - [`S38820.C`](#s38820c): 2 routines, 0 named
 - [`S38AB0.C`](#s38ab0c): 34 routines, 6 named
@@ -454,7 +454,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Far_Space(register unsigned num_blocks)`  
   WIZARDS.EXE 0x7B8F, MAGIC.EXE 0x706B, ITEMMAKE.EXE 0xD057; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Far_Poke_Word`](#far_poke_word), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee), [`Init_Input`](#init_input), [`Init_Recorder`](#init_recorder), [`Load_Font_File`](#load_font_file).
+  Called by [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`FUN_38BEE`](#fun_38bee), [`Init_Input`](#init_input), [`Init_Recorder`](#init_recorder), [`Init_Sound_Drivers`](#init_sound_drivers), [`Load_Font_File`](#load_font_file).
 - <a id="allocate_space_no_header"></a>**`Allocate_Space_No_Header`**: Allocates a space of num_blocks paragraphs with no space header (the LBX loaders' header buffer); returns its segment, or 0 if there is not enough memory.  
   `int far Allocate_Space_No_Header(unsigned num_blocks)`  
   WIZARDS.EXE 0x7C2E, MAGIC.EXE 0x710A, ITEMMAKE.EXE 0xD0F6; also in `I0CF70.C`  
@@ -551,7 +551,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry(char *name, int entry)`  
   WIZARDS.EXE 0x824A, MAGIC.EXE 0x7726, ITEMMAKE.EXE 0xD6BC; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`FUN_23FD3`](#fun_23fd3), [`Load_Font_File`](#load_font_file), [`Load_Item_Editor_Sounds`](#load_item_editor_sounds), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits), [`Load_Spell_List_Pictures`](#load_spell_list_pictures), [`Set_Unit_Type_Upkeep`](#set_unit_type_upkeep).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers), [`Load_Font_File`](#load_font_file), [`Load_Item_Editor_Sounds`](#load_item_editor_sounds), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits), [`Load_Spell_List_Pictures`](#load_spell_list_pictures), [`Set_Unit_Type_Upkeep`](#set_unit_type_upkeep).
 - <a id="load_lbx_entry_into_space"></a>**`Load_LBX_Entry_Into_Space`**: Loads an LBX entry into the start of the given space, replacing what it held; returns the entry's segment.  
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
@@ -852,12 +852,12 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="fun_0b091"></a>**`FUN_0B091`**: (no description yet)  
   `void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)`  
   WIZARDS.EXE 0xB091, MAGIC.EXE 0xA56D, ITEMMAKE.EXE 0x103BB  
-  Calls [`FUN_23FD3`](#fun_23fd3), [`Init_EMM`](#init_emm), [`Init_Input`](#init_input), [`Load_Font_File`](#load_font_file), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Graphics_Mode`](#set_graphics_mode), [`Startup_Hook`](#startup_hook).  
+  Calls [`Init_EMM`](#init_emm), [`Init_Input`](#init_input), [`Init_Sound_Drivers`](#init_sound_drivers), [`Load_Font_File`](#load_font_file), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Graphics_Mode`](#set_graphics_mode), [`Startup_Hook`](#startup_hook).  
   Called by [`main`](#main).
 - <a id="fun_0b12e"></a>**`FUN_0B12E`**: (no description yet)  
   `void far FUN_0B12E(int p1, int p2, int p3, char *p4)`  
   WIZARDS.EXE 0xB12E, MAGIC.EXE 0xA60A, ITEMMAKE.EXE 0x10458  
-  Calls [`FUN_23FD3`](#fun_23fd3), [`Init_EMM`](#init_emm), [`Init_Input`](#init_input), [`Load_Font_File`](#load_font_file), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Startup_Hook`](#startup_hook).
+  Calls [`Init_EMM`](#init_emm), [`Init_Input`](#init_input), [`Init_Sound_Drivers`](#init_sound_drivers), [`Load_Font_File`](#load_font_file), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Startup_Hook`](#startup_hook).
 - <a id="load_font_file"></a>**`Load_Font_File`**: Loads the fonts from font_file (FONTS.LBX), keeping its name for the palettes later loaded from it, allocates the palette, remap and text-line tables, and sets the shadow palette all black with every colour flagged as changed.  
   `void far Load_Font_File(char *font_file)`  
   WIZARDS.EXE 0xB188, MAGIC.EXE 0xA664, ITEMMAKE.EXE 0x104B2  
@@ -2949,12 +2949,12 @@ The data lives in the code segment. Routines that change it disable interrupts w
 - <a id="ail_startup"></a>**`AIL_Startup`**: Starts the runtime: no timers, no drivers (every driver handle free, without a service timer and not initialized), no DIGPAK driver.  
   `void far AIL_Startup(void)`  
   WIZARDS.EXE 0x22CDD, MAGIC.EXE 0x2121F, ITEMMAKE.EXE 0x27733  
-  Called by [`FUN_23FD3`](#fun_23fd3).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers).
 - <a id="ail_shutdown"></a>**`AIL_Shutdown`**: Shuts the runtime down: for each driver handle in use, releases the driver's service timer and shuts the driver down (AIL_Shutdown_Driver) with the sign-off text at shut_msg ([bp+6]); then releases timers 0-15, which gives the PIT and INT_TIMER back to the BIOS.  
   `void far AIL_Shutdown(char far *shut_msg)`  
   WIZARDS.EXE 0x22D28, MAGIC.EXE 0x2126A, ITEMMAKE.EXE 0x2777E  
   Calls [`AIL_Release_All_Timers`](#ail_release_all_timers), [`AIL_Release_Timer_Handle`](#ail_release_timer_handle), [`AIL_Shutdown_Driver`](#ail_shutdown_driver).  
-  Called by [`FUN_23FD3`](#fun_23fd3), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers).
 - <a id="ail_register_timer"></a>**`AIL_Register_Timer`**: Registers a timer that is to call reg_callback ([bp+6]), with the caller's DS, once started (AIL_Start_Timer) and given a period (AIL_Set_Timer_Period).  
   `int far AIL_Register_Timer(void (far *reg_callback)(void))`  
   WIZARDS.EXE 0x22D8D, MAGIC.EXE 0x212CF, ITEMMAKE.EXE 0x277E3  
@@ -2998,7 +2998,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far AIL_Register_Driver(void far *drv_image)`  
   WIZARDS.EXE 0x23031, MAGIC.EXE 0x21573, ITEMMAKE.EXE 0x27A87  
   Calls [`AIL_Describe_Driver`](#ail_describe_driver).  
-  Called by [`FUN_23FD3`](#fun_23fd3).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers).
 - <a id="fun_23150"></a>**`FUN_23150`**: below reaches: popf without the 286's bug  
   (no declaration found)  
   WIZARDS.EXE 0x23150, MAGIC.EXE 0x21692, ITEMMAKE.EXE 0x27BA6
@@ -3006,17 +3006,17 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `struct Driver_Description far *far AIL_Describe_Driver(int desc_driver)`  
   WIZARDS.EXE 0x2315B, MAGIC.EXE 0x2169D, ITEMMAKE.EXE 0x27BB1  
   Calls [`AIL_Interrupt_Divisor`](#ail_interrupt_divisor), [`Call_Driver_Function`](#call_driver_function).  
-  Called by [`AIL_Init_Driver`](#ail_init_driver), [`AIL_Register_Driver`](#ail_register_driver), [`FUN_23FD3`](#fun_23fd3).
+  Called by [`AIL_Init_Driver`](#ail_init_driver), [`AIL_Register_Driver`](#ail_register_driver), [`Init_Sound_Drivers`](#init_sound_drivers).
 - <a id="ail_detect_device"></a>**`AIL_Detect_Device`**: AIL_DETECT_DEVICE: asks driver [sp+4] whether its card answers at the I/O port, IRQ, DMA channel and DRQ given, all on the stack.  
   `int far AIL_Detect_Device(int driver, int io, int irq, int dma, int drq)`  
   WIZARDS.EXE 0x23181, MAGIC.EXE 0x216C3, ITEMMAKE.EXE 0x27BD7  
   Calls [`Call_Driver_Function`](#call_driver_function).  
-  Called by [`FUN_23FD3`](#fun_23fd3).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers).
 - <a id="ail_init_driver"></a>**`AIL_Init_Driver`**: Initializes driver init_driver ([bp+6]) for the card at the port, IRQ, DMA channel and DRQ given (AIL_INIT_DRIVER), and marks it initialized.  
   `void far AIL_Init_Driver(int init_driver, int init_io, int init_irq, int init_dma, int init_drq)`  
   WIZARDS.EXE 0x23187, MAGIC.EXE 0x216C9, ITEMMAKE.EXE 0x27BDD  
   Calls [`AIL_Describe_Driver`](#ail_describe_driver), [`AIL_Register_Timer`](#ail_register_timer), [`AIL_Set_Timer_Frequency`](#ail_set_timer_frequency), [`AIL_Start_Timer`](#ail_start_timer), [`Call_Driver_Function`](#call_driver_function), [`Find_Driver_Function`](#find_driver_function).  
-  Called by [`FUN_23FD3`](#fun_23fd3).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers).
 - <a id="ail_shutdown_driver"></a>**`AIL_Shutdown_Driver`**: Shuts driver shut_driver (first argument) down, if it was initialized: releases its service timer and jumps to its AIL_SHUTDOWN_DRIVER with the far sign-off text that follows on the stack.  
   `void far AIL_Shutdown_Driver(int shut_driver, char far *msg)`  
   WIZARDS.EXE 0x23239, MAGIC.EXE 0x2177B, ITEMMAKE.EXE 0x27C8F  
@@ -3046,7 +3046,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `unsigned long far AIL_State_Table_Size(int driver)`  
   WIZARDS.EXE 0x232C6, MAGIC.EXE 0x21808, ITEMMAKE.EXE 0x27D1C  
   Calls [`Call_Driver_Function`](#call_driver_function).  
-  Called by [`FUN_23FD3`](#fun_23fd3).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers).
 - <a id="ail_register_sequence"></a>**`AIL_Register_Sequence`**: AIL_REGISTER_SEQUENCE: AX = a handle for sequence number `sequence` of the XMIDI file at xmidi, kept in the state table at state, or -1.  
   `int far AIL_Register_Sequence(int driver, void far *xmidi, int sequence, void far *state, void far *controllers)`  
   WIZARDS.EXE 0x232CC, MAGIC.EXE 0x2180E, ITEMMAKE.EXE 0x27D22  
@@ -3061,12 +3061,12 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `unsigned far AIL_Timbre_Cache_Size(int driver)`  
   WIZARDS.EXE 0x232D8, MAGIC.EXE 0x2181A, ITEMMAKE.EXE 0x27D2E  
   Calls [`Call_Driver_Function`](#call_driver_function).  
-  Called by [`FUN_23FD3`](#fun_23fd3).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers).
 - <a id="ail_define_timbre_cache"></a>**`AIL_Define_Timbre_Cache`**: AIL_DEFINE_TIMBRE_CACHE: gives the music driver its timbre cache.  
   `void far AIL_Define_Timbre_Cache(int driver, void far *cache, unsigned bytes)`  
   WIZARDS.EXE 0x232DE, MAGIC.EXE 0x21820, ITEMMAKE.EXE 0x27D34  
   Calls [`Call_Driver_Function`](#call_driver_function).  
-  Called by [`FUN_23FD3`](#fun_23fd3).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers).
 - <a id="ail_timbre_request"></a>**`AIL_Timbre_Request`**: AIL_TIMBRE_REQUEST: AX = bank * 256 + patch of a timbre the sequence still needs, 0FFFFh when it has them all.  
   `unsigned far AIL_Timbre_Request(int driver, int sequence)`  
   WIZARDS.EXE 0x232E4, MAGIC.EXE 0x21826, ITEMMAKE.EXE 0x27D3A  
@@ -3242,8 +3242,8 @@ The data lives in the code segment. Routines that change it disable interrupts w
   WIZARDS.EXE 0x23F14, MAGIC.EXE 0x22456, ITEMMAKE.EXE 0x2896A  
   Calls [`DOS_Read_File`](#dos_read_file), [`DOS_Seek_File`](#dos_seek_file).  
   Called by [`Play_Music_Or_Sound`](#play_music_or_sound).
-- <a id="fun_23fd3"></a>**`FUN_23FD3`**: Starts the sound drivers (digital drv, music drv2, from SNDDRV.LBX; BLASTER picks types 4/5), sets mode playback_mode, applies optional port/IRQ/DMA overrides, reports failures through Quit_With_Sound_Error(1..8), allocates the buffers, builds the FAT. file name in timbre_file_name and returns 1.  
-  `int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, int y2,`  
+- <a id="init_sound_drivers"></a>**`Init_Sound_Drivers`**: Loads and starts the music and digi drivers (SNDDRV.LBX driver numbers; -1 settings keep the driver's own I/O port, IRQ and DMA channel), sets playback_mode from mode, and quits the game through Quit_With_Sound_Error if a driver fails; returns 1, at once if already started.  
+  `int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq, int music_dma,`  
   WIZARDS.EXE 0x23FD3, MAGIC.EXE 0x22515, ITEMMAKE.EXE 0x28A29  
   Calls [`AIL_Define_Timbre_Cache`](#ail_define_timbre_cache), [`AIL_Describe_Driver`](#ail_describe_driver), [`AIL_Detect_Device`](#ail_detect_device), [`AIL_Init_Driver`](#ail_init_driver), [`AIL_Register_Driver`](#ail_register_driver), [`AIL_Shutdown`](#ail_shutdown), [`AIL_Startup`](#ail_startup), [`AIL_State_Table_Size`](#ail_state_table_size), [`AIL_Timbre_Cache_Size`](#ail_timbre_cache_size), [`Allocate_Far_Space`](#allocate_far_space), [`Far_String_Copy`](#far_string_copy), [`Get_Music_Status`](#get_music_status) and 5 more.  
   Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
@@ -3251,7 +3251,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Play_Music_Or_Sound(int entry_seg)`  
   WIZARDS.EXE 0x2467B, MAGIC.EXE 0x22BBD, ITEMMAKE.EXE 0x290D1  
   Calls [`AIL_Format_VOC_File`](#ail_format_voc_file), [`AIL_Install_Timbre`](#ail_install_timbre), [`AIL_Play_VOC_File`](#ail_play_voc_file), [`AIL_Register_Sequence`](#ail_register_sequence), [`AIL_Shutdown`](#ail_shutdown), [`AIL_Start_Digital_Playback`](#ail_start_digital_playback), [`AIL_Start_Sequence`](#ail_start_sequence), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback), [`AIL_Timbre_Request`](#ail_timbre_request), [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`Far_Peek_Word`](#far_peek_word) and 5 more.  
-  Called by [`FUN_23FD3`](#fun_23fd3), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_45064`](#fun_45064), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110), [`FUN_6CC78`](#fun_6cc78), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6E80F`](#fun_6e80f), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208) and 41 more.
+  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_45064`](#fun_45064), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110), [`FUN_6CC78`](#fun_6cc78), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6E80F`](#fun_6e80f), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_764C5`](#fun_764c5) and 41 more.
 - <a id="set_music_volume"></a>**`Set_Music_Volume`**: Sets the loaded music's volume, percent (clamped to 0..100), at once; returns 0 if the sound is not started (the original returns no value otherwise).  
   `int far Set_Music_Volume(int percent)`  
   WIZARDS.EXE 0x249D8, MAGIC.EXE 0x22F1A, ITEMMAKE.EXE 0x2942E  
@@ -3269,7 +3269,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Get_Music_Status(void)`  
   WIZARDS.EXE 0x24ABB, MAGIC.EXE 0x22FFD, ITEMMAKE.EXE 0x29511  
   Calls [`AIL_Sequence_Status`](#ail_sequence_status).  
-  Called by [`FUN_23FD3`](#fun_23fd3).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers).
 - <a id="stop_music"></a>**`Stop_Music`**: Stops the music and releases its sequence; returns 0 if there is no music to stop (the original returns no value otherwise).  
   `int far Stop_Music(void)`  
   WIZARDS.EXE 0x24AEF, MAGIC.EXE 0x23031, ITEMMAKE.EXE 0x29545  
@@ -3287,12 +3287,12 @@ The data lives in the code segment. Routines that change it disable interrupts w
 - <a id="read_blaster_settings"></a>**`Read_Blaster_Settings`**: Reads the BLASTER environment variable ("A220 I5 D1 T4"): stores its A (I/O port, hex), I (IRQ), D (DMA channel) and T (card type) settings; returns the card type capped at 4, or 0 if there is no variable or no T.  
   `int far Read_Blaster_Settings(void)`  
   WIZARDS.EXE 0x24C1B, MAGIC.EXE 0x2315D, ITEMMAKE.EXE 0x29671  
-  Called by [`FUN_23FD3`](#fun_23fd3).
-- <a id="quit_with_sound_error"></a>**`Quit_With_Sound_Error`**: Quits the game with the message for sound error error: 0..8 from FUN_23FD3 starting the drivers, 9..16 from Play_Music_Or_Sound playing an entry.  
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers).
+- <a id="quit_with_sound_error"></a>**`Quit_With_Sound_Error`**: Quits the game with the message for sound error error: 0..8 from Init_Sound_Drivers starting the drivers, 9..16 from Play_Music_Or_Sound playing an entry.  
   `void far Quit_With_Sound_Error(int error)`  
   WIZARDS.EXE 0x24D5D, MAGIC.EXE 0x2329F, ITEMMAKE.EXE 0x297B3  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`FUN_23FD3`](#fun_23fd3), [`Play_Music_Or_Sound`](#play_music_or_sound).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers), [`Play_Music_Or_Sound`](#play_music_or_sound).
 
 ## S37F90.C
 

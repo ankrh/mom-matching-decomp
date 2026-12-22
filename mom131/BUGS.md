@@ -2,8 +2,10 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (59)
+## Bugs (61)
 
+- [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: restores all three settings, though only the given ones were saved; the game gives the music drivers no DMA channel and most of them no IRQ, so after a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack
+- [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel but no I/O port, so the retry probes a stray port from the stack
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.
 - [`Scroll_Unit_Abilities`](ROUTINES.md#scroll_unit_abilities) in `S52040.C`: a list of 16, 24, 32 or 40 abilities wraps from its first page to an empty page past its last; the hero's wrap above steps back for this case
 - [`Draw_Mirror_Page`](ROUTINES.md#draw_mirror_page) in `S56D20.C`: the page has help areas 8-13 for six retorts; a wizard with a 7th to 10th retort (found in treasure) has their help take over the Relations, Treaties, Personality and Objective lines' areas, and an 11th or later writes past the page's 18 help areas
@@ -64,8 +66,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (10)
+## Latent bugs (11)
 
+- [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: the music's state table, timbre file name and timbre cache are set up even with no music driver, from handle -1 and the unset description pointer (the interrupt vectors at 0:0); harmless only because no music is then played
 - [`Draw_City_View_Screen`](ROUTINES.md#draw_city_view_screen) in `S3D460.C`: "Units" and the hovered unit's name are drawn at a fixed row, not below city_view_y like the rest; they would be misplaced if FUN_3D460 set city_view_y other than 0.
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: as above, wizard_cost is never zeroed here

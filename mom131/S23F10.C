@@ -54,107 +54,107 @@ int far *far Load_Timbre(int file, int bank, int patch)
     return timbre_buffer;
 }
 
-/*
- * Starts the sound drivers (digital drv, music drv2, from SNDDRV.LBX; BLASTER picks types 4/5),
- * sets mode playback_mode, applies optional port/IRQ/DMA overrides, reports failures through
- * Quit_With_Sound_Error(1..8), allocates the buffers, builds the FAT. file name in timbre_file_name and
- * returns 1.
- */
-int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, int y2,
-                  int z2)
+/* Loads and starts the music and digi drivers (SNDDRV.LBX driver numbers; -1 settings keep the
+   driver's own I/O port, IRQ and DMA channel), sets playback_mode from mode, and quits the game
+   through Quit_With_Sound_Error if a driver fails; returns 1, at once if already started. */
+int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq, int music_dma,
+                  int digi_drv, int digi_io, int digi_irq, int digi_dma)
 {
-    int blaster;
-    int pic1;
-    int pic2;
-    int set1;
-    int handle;
+    int card_type;
+    int roland_setup_9_seg;    /* SNDDRV.LBX entry 20, played to set up Roland driver 9 */
+    int roland_setup_10_seg;    /* SNDDRV.LBX entry 21, played to set up Roland driver 10 */
+    int music_settings_given;
+    int timbre_cache_seg;
     int unused;
-    int handle2;
-    int handle3;
-    int set2;
-    int far *buf;
-    unsigned long size;
-    int newX1;
-    int newY1;
-    int newZ1;
-    int oldX1;
-    int oldY1;
-    int oldZ1;
-    int oldX2;
-    int oldZ2;
-    int oldY2;
-    int newX2;
-    int newY2;
-    int newZ2;
-    unsigned len;
+    int state_table_seg;
+    int timbre_buffer_seg;
+    int digi_settings_given;
+    int far *timbre_cache;
+    unsigned long state_table_size;
+    /* the copies of the settings are the original's: the bytes keep them */
+    int music_io_setting;
+    int music_irq_setting;
+    int music_dma_setting;
+    int music_io_default;
+    int music_irq_default;
+    int music_dma_default;
+    int digi_io_default;
+    int digi_dma_default;
+    int digi_irq_default;
+    int digi_io_setting;
+    int digi_irq_setting;
+    int digi_dma_setting;
+    unsigned timbre_cache_size;
 
-    set1 = 0;
-    set2 = 0;
+    music_settings_given = 0;
+    digi_settings_given = 0;
     unused;     /* BCC drops a never-named local; the frame keeps this one's word at bp-0xC */
-    music_driver = drv;
-    digi_driver = drv2;
+    music_driver = music_drv;
+    digi_driver = digi_drv;
     if (sound_initialized != 0) {
         return 1;
     }
-    if (x1 != -1 || y1 != -1 || z1 != -1) {
-        set1 = 1;
-        newX1 = x1;
-        newY1 = y1;
-        newZ1 = z1;
+    if (music_io != -1 || music_irq != -1 || music_dma != -1) {
+        music_settings_given = 1;
+        music_io_setting = music_io;
+        music_irq_setting = music_irq;
+        music_dma_setting = music_dma;
     }
-    if (x2 != -1 || y2 != -1 || z2 != -1) {
-        set2 = 1;
-        newX2 = x2;
-        newY2 = y2;
-        newZ2 = z2;
+    if (digi_io != -1 || digi_irq != -1 || digi_dma != -1) {
+        digi_settings_given = 1;
+        digi_io_setting = digi_io;
+        digi_irq_setting = digi_irq;
+        digi_dma_setting = digi_dma;
     }
-    if (drv == 0 && drv2 == 0) {
+    if (music_drv == 0 && digi_drv == 0) {
         playback_mode = 0;
         return 1;
-    } else if (drv == 1) {
+    } else if (music_drv == 1) {    /* no music, digitised sound only */
         playback_mode = 1;
     } else {
-        if (mode == 1 && drv2 == 0) {
+        if (mode == 1 && digi_drv == 0) {
             playback_mode = 0;
             return 1;
-        } else {
+        } else {    /* the else is the original's: its jump is in the bytes */
             playback_mode = 1;
         }
         if (mode == 2 && music_driver > 1) {
             playback_mode = 2;
-        } else if (drv2 == 0) {
+        } else if (digi_drv == 0) {
             playback_mode = 0;
             return 1;
         } else {
             playback_mode = 1;
         }
     }
+    /* drivers 4 and 5 are Sound Blasters: the BLASTER T setting picks the one for the card */
     if (music_driver == 4 || music_driver == 5) {
-        blaster = Read_Blaster_Settings();
-        if (blaster == 0) {
+        card_type = Read_Blaster_Settings();
+        if (card_type == 0) {
             Quit_With_Sound_Error(0);
         }
-        switch (blaster) {
+        switch (card_type) {
         case 1:
             music_driver = 3;
-            drv = 3;
+            music_drv = 3;
             break;
         case 3:
             music_driver = 3;
-            drv = 3;
+            music_drv = 3;
             break;
         case 2:
             music_driver = 4;
-            drv = 4;
+            music_drv = 4;
             break;
         case 4:
             music_driver = 5;
-            drv = 5;
+            music_drv = 5;
             break;
         }
     }
+    /* SNDDRV.LBX holds each driver's music driver, then its digi driver */
     if (music_driver > 1) {
-        music_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", (drv - 1) * 2));
+        music_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", (music_drv - 1) * 2));
     }
     if (digi_driver > 0) {
         digi_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX",
@@ -183,50 +183,57 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     if (digi_driver > 0) {
         digi_driver_description = AIL_Describe_Driver(digi_driver_handle);
     }
-    if (music_driver_description->driver_type != 3 && music_driver > 1) {
+    /* the driver type is tested before whether there is a driver: with none, the test reads
+       through the unset description pointer, harmlessly, as the && then fails */
+    if (music_driver_description->driver_type != 3 && music_driver > 1) {    /* not XMIDI */
         AIL_Shutdown(0L);
         playback_mode = 0;
         Quit_With_Sound_Error(3);
     }
-    if (digi_driver_description->driver_type != 2 && digi_driver > 0) {
+    if (digi_driver_description->driver_type != 2 && digi_driver > 0) {      /* not DSP */
         AIL_Shutdown(0L);
         playback_mode = 0;
         Quit_With_Sound_Error(4);
     }
-    if (set1) {
-        if (z1 != -1) {
-            oldZ1 = music_driver_description->dma_channel;
-            music_driver_description->dma_channel = newZ1;
+    /* put the given settings in the drivers' descriptions, keeping the drivers' own */
+    if (music_settings_given) {
+        if (music_dma != -1) {
+            music_dma_default = music_driver_description->dma_channel;
+            music_driver_description->dma_channel = music_dma_setting;
         }
-        if (x1 != -1) {
-            oldX1 = music_driver_description->io_port;
-            music_driver_description->io_port = newX1;
+        if (music_io != -1) {
+            music_io_default = music_driver_description->io_port;
+            music_driver_description->io_port = music_io_setting;
         }
-        if (y1 != -1) {
-            oldY1 = music_driver_description->irq;
-            music_driver_description->irq = newY1;
-        }
-    }
-    if (set2) {
-        if (z2 != -1) {
-            oldZ2 = digi_driver_description->dma_channel;
-            digi_driver_description->dma_channel = newZ2;
-        }
-        if (x2 != -1) {
-            oldX2 = digi_driver_description->io_port;
-            digi_driver_description->io_port = newX2;
-        }
-        if (y2 != -1) {
-            oldY2 = digi_driver_description->irq;
-            digi_driver_description->irq = newY2;
+        if (music_irq != -1) {
+            music_irq_default = music_driver_description->irq;
+            music_driver_description->irq = music_irq_setting;
         }
     }
+    if (digi_settings_given) {
+        if (digi_dma != -1) {
+            digi_dma_default = digi_driver_description->dma_channel;
+            digi_driver_description->dma_channel = digi_dma_setting;
+        }
+        if (digi_io != -1) {
+            digi_io_default = digi_driver_description->io_port;
+            digi_driver_description->io_port = digi_io_setting;
+        }
+        if (digi_irq != -1) {
+            digi_irq_default = digi_driver_description->irq;
+            digi_driver_description->irq = digi_irq_setting;
+        }
+    }
+    /* if the card is not found with the given settings, try again with the driver's own */
     if (music_driver > 1) {
         if (AIL_Detect_Device(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq) == 0) {
-            if (set1) {
-                music_driver_description->dma_channel = oldZ1;
-                music_driver_description->io_port = oldX1;
-                music_driver_description->irq = oldY1;
+            if (music_settings_given) {
+                /* BUG: restores all three settings, though only the given ones were saved; the
+                   game gives the music drivers no DMA channel and most of them no IRQ, so after
+                   a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack */
+                music_driver_description->dma_channel = music_dma_default;
+                music_driver_description->io_port = music_io_default;
+                music_driver_description->irq = music_irq_default;
                 if (AIL_Detect_Device(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel,
                               music_driver_description->drq) == 0) {
                     AIL_Shutdown(0L);
@@ -242,10 +249,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     }
     if (digi_driver > 0) {
         if (AIL_Detect_Device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq) == 0) {
-            if (set2) {
-                digi_driver_description->dma_channel = oldZ2;
-                digi_driver_description->io_port = oldX2;
-                digi_driver_description->irq = oldY2;
+            if (digi_settings_given) {
+                /* BUG: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel
+                   but no I/O port, so the retry probes a stray port from the stack */
+                digi_driver_description->dma_channel = digi_dma_default;
+                digi_driver_description->io_port = digi_io_default;
+                digi_driver_description->irq = digi_irq_default;
                 if (AIL_Detect_Device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel,
                               digi_driver_description->drq) == 0) {
                     AIL_Shutdown(0L);
@@ -265,33 +274,37 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     if (music_driver > 1) {
         AIL_Init_Driver(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq);
     }
-    size = AIL_State_Table_Size(music_driver_handle);
-    handle2 = Allocate_Far_Space((size >> 4) + 1);
-    sequence_state_table = (long)Segment_To_Far_Pointer(handle2);
+    /* LATENT BUG: the music's state table, timbre file name and timbre cache are set up even
+       with no music driver, from handle -1 and the unset description pointer (the interrupt
+       vectors at 0:0); harmless only because no music is then played */
+    state_table_size = AIL_State_Table_Size(music_driver_handle);
+    state_table_seg = Allocate_Far_Space((state_table_size >> 4) + 1);
+    sequence_state_table = (long)Segment_To_Far_Pointer(state_table_seg);
     strcpy(timbre_file_name, "FAT.");
     Far_String_Copy(timbre_file_suffix, 0, music_driver_description->data_suffix);
     strcat(timbre_file_name, timbre_file_suffix);
-    len = AIL_Timbre_Cache_Size(music_driver_handle);
-    if (len > 2000) {
-        len = 2000;
+    timbre_cache_size = AIL_Timbre_Cache_Size(music_driver_handle);
+    if (timbre_cache_size > 2000) {
+        timbre_cache_size = 2000;
     }
-    if (len != 0) {
-        handle = Allocate_Far_Space(((unsigned long)len >> 4) + 1);
-        buf = Segment_To_Far_Pointer(handle);
-        AIL_Define_Timbre_Cache(music_driver_handle, buf, len);
+    if (timbre_cache_size != 0) {
+        timbre_cache_seg = Allocate_Far_Space(((unsigned long)timbre_cache_size >> 4) + 1);
+        timbre_cache = Segment_To_Far_Pointer(timbre_cache_seg);
+        AIL_Define_Timbre_Cache(music_driver_handle, timbre_cache, timbre_cache_size);
     }
     sound_initialized = 1;
-    handle3 = Allocate_Far_Space(20);
-    timbre_buffer = Segment_To_Far_Pointer(handle3);
+    timbre_buffer_seg = Allocate_Far_Space(20);    /* paragraphs */
+    timbre_buffer = Segment_To_Far_Pointer(timbre_buffer_seg);
+    /* the Roland drivers play a setup sequence and wait for it to end */
     if (music_driver == 9) {
-        pic1 = ((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", 20);
-        Play_Music_Or_Sound(pic1);
+        roland_setup_9_seg = ((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", 20);
+        Play_Music_Or_Sound(roland_setup_9_seg);
         while (Get_Music_Status() != 2) {
         }
     }
     if (music_driver == 10) {
-        pic2 = ((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", 21);
-        Play_Music_Or_Sound(pic2);
+        roland_setup_10_seg = ((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", 21);
+        Play_Music_Or_Sound(roland_setup_10_seg);
         while (Get_Music_Status() != 2) {
         }
     }
@@ -596,7 +609,7 @@ int far Read_Blaster_Settings(void)
 }
 
 #pragma option -a
-/* Quits the game with the message for sound error error: 0..8 from FUN_23FD3 starting the
+/* Quits the game with the message for sound error error: 0..8 from Init_Sound_Drivers starting the
    drivers, 9..16 from Play_Music_Or_Sound playing an entry. */
 void far Quit_With_Sound_Error(int error)
 {
