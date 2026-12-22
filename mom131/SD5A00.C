@@ -3,7 +3,7 @@
  * FUN_D5A1B: draws the 21x22 combat_map tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures,
  *   tile_spell_animation marker), then the mouse_tile_cursor_picture/active_tile_cursor_picture cursors, steps the animation counters, calls FUN_D612C.
  * FUN_D612C: draws the combat_draw_entries entries in combat_draw_order order by f_0C (1: figure_pictures shape, f_18/f_16 picture
- *   hit_pictures; 0: f_04 with f_06; 4: FUN_D858D), then 3 (missile_frame)/2, then Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset.
+ *   hit_pictures; 0: f_04 with f_06; 4: Reset_Combat_Tile_EMM_Space), then 3 (missile_frame)/2, then Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset.
  * FUN_D65A6: fills the 20 entries of figure_hit_frames with FUN_0FFA8(4) - 1 each.
  * FUN_D65CA: adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_E72/f_F3A/f_1002.
  * FUN_D663D: adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_10CC/f_1194, its
@@ -22,7 +22,7 @@
  * FUN_D7D7F: adds an FUN_D82A8 entry of picture combat_spell_pictures[pic] (frame combat_spell_frame), step/8 of the way
  *   from one tile to another.
  * Clear_Combat_Draw_List: empties the combat draw list, resetting combat_draw_order to 0..255.
- * FUN_D7E43: calls FUN_D84F1(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is odd), and
+ * FUN_D7E43: calls Reset_Figure_EMM_Space(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is odd), and
  *   draws its picture [frame] with FUN_13D2C(c) and FUN_13BBB into work_picture_buf, then Set_Banner_Colors/FUN_7BD5E.
  * FUN_D7ED5: adds an FUN_D82A8 entry of picture missile_pictures[f_08][f_0C] for each of the num_combat_missiles combat_missiles
  *   records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus |f_0A - 50| / 4 on y if f_08 is 1/4/5.
@@ -31,10 +31,6 @@
  *   Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset results, sorts it in with Sort_Combat_Draw_Entry and counts it (error past 256).
  * Sort_Combat_Draw_Entry: sorts the new combat draw entry into combat_draw_order by its sort_key, before the first entry
  *   whose key is not below its own; one that sorts last keeps its place.
- * FUN_D84F1: calls EMM_Map_Four_Pages_Multiple(n * 3 / 2, figurex_emm_handle), then Far_Poke_Word on emm_page_frame + n * 0x38 (+0x200 if
- *   n is odd) with 4/6/8/10 and 0x12FA/0x4ECF/0x637/1.
- * FUN_D858D: calls EMM_Map_Four_Pages_Multiple(0, tilexxx_emm_handle), then Far_Poke_Word on emm_page_frame with 4/6/8/10 and
- *   0x12FA/0x4ECF/0xBFF/1.
  * FUN_D85F0: does nothing (an empty routine nothing calls).
  * FUN_D85F5: for each battle_units unit with f_34 0, draws its emm_page_frame picture as FUN_D7E43 does, facing
  *   f_44/f_46 to f_48/f_4A, in a walk_frame..defender_melee_frame colour, work_picture_buf from figure_pictures[f_0E], restoring work_picture_buf.
@@ -351,7 +347,7 @@ void far FUN_D612C(void)
             FUN_13A01(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
                       combat_draw_entries[n].picture);
         } else if (combat_draw_entries[n].kind == 4) {
-            FUN_D858D();
+            Reset_Combat_Tile_EMM_Space();
             FUN_13A01(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
                       combat_draw_entries[n].picture);
         }
@@ -981,7 +977,7 @@ void far FUN_D7E43(int n, int frame, int a, int b, int c)
         offset = 0x200;
     }
     offset += n * 0x38;
-    FUN_D84F1(n);
+    Reset_Figure_EMM_Space(n);
     handle = FUN_07D1E(emm_page_frame + offset, 2);
     pictures = Segment_To_Far_Pointer(handle);
     FUN_13D2C(pictures[frame], c);
@@ -1205,25 +1201,29 @@ int far Sort_Combat_Draw_Entry(void)
     }
     combat_draw_order[insert_pos] = num_combat_draw_entries;
 }
-void far FUN_D84F1(int n)
+/* Maps the FIGUREX EMM pages of figure picture set figure_pictures_idx (0x638 paragraphs each, from
+   EMM page idx * 3 / 2) and makes its space there empty again, so that it can be loaded or reread. */
+void far Reset_Figure_EMM_Space(int figure_pictures_idx)
 {
-    int half;
-    register int offset;
+    int first_page;
+    register int offset; /* paragraphs into the mapped pages: idx * 0x38, + half a page if idx is odd */
 
-    half = n * 3 / 2;
-    if ((n & 1) == 0) {
+    first_page = figure_pictures_idx * 3 / 2;
+    if ((figure_pictures_idx & 1) == 0) {
         offset = 0;
     } else {
         offset = 0x200;
     }
-    offset += n * 0x38;
-    EMM_Map_Four_Pages_Multiple(half, figurex_emm_handle);
+    offset += figure_pictures_idx * 0x38;
+    EMM_Map_Four_Pages_Multiple(first_page, figurex_emm_handle);
     Far_Poke_Word(emm_page_frame + offset, 4, 0x12FA);
     Far_Poke_Word(emm_page_frame + offset, 6, 0x4ECF);
     Far_Poke_Word(emm_page_frame + offset, 8, 0x637);
     Far_Poke_Word(emm_page_frame + offset, 10, 1);
 }
-void far FUN_D858D(void)
+/* Maps the TILEXXX EMM pages, which hold the combat terrain tiles, and makes the 0xBFF-paragraph
+   space there empty again: its header gets the space signature and only itself used. */
+void far Reset_Combat_Tile_EMM_Space(void)
 {
     EMM_Map_Four_Pages_Multiple(0, tilexxx_emm_handle);
     Far_Poke_Word(emm_page_frame, 4, 0x12FA);
@@ -1301,7 +1301,7 @@ void far FUN_D85F5(void)
                 dir = 2;
             }
         }
-        FUN_D84F1(n);
+        Reset_Figure_EMM_Space(n);
         if ((n & 1) == 0) {
             offset = 0;
         } else {

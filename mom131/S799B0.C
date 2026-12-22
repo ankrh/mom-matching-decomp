@@ -534,7 +534,7 @@ void far FUN_7A50E(int unit)
             dir = 2;
         }
     }
-    FUN_D84F1(f0E);
+    Reset_Figure_EMM_Space(f0E);
     if ((f0E & 1) == 0) {
         offset = 0;
     } else {

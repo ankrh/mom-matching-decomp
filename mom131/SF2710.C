@@ -22,7 +22,7 @@ int far FUN_F2710(int kind, int alt)
     char name[30];
     int i;
 
-    FUN_D858D();
+    Reset_Combat_Tile_EMM_Space();
     if (kind == 0)
         return 0;
     if (kind == 1 || kind == 2 || kind == 6)
@@ -56,7 +56,7 @@ void far FUN_F2840(void)
 
     Set_Draw_To_Back_Page();
     Reset_Window();
-    FUN_D858D();
+    Reset_Combat_Tile_EMM_Space();
     for (i = 0; i < 0x16; i++) {
         half = i / 2;
         half2 = (i + 1) / 2 + 9;
@@ -219,7 +219,7 @@ int far FUN_F2D72(int type, int unit)
     char num[6];
     char name[20];
 
-    FUN_D84F1(unit);
+    Reset_Figure_EMM_Space(unit);
     if ((unit & 1) == 0)
         off = 0;
     else
