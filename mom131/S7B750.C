@@ -1,39 +1,39 @@
 #include "MOM.H"
 
 /*
- * Counts the units still in play on the combat_attacker and combat_defender sides and returns the
- * side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units
- * and marks them retreating), or -1 if the battle goes on.
+ * Decides whether the combat is over and returns its winner, or -1 while it goes on: the side with
+ * units left in play, the defender after turn 50, or the human side when the computer's side Flees.
  */
-int far FUN_7B750(void)
+int far Check_Combat_End(void)
 {
     int i;
-    int n1;
-    int n2;
+    int attacker_units;
+    int defender_units;
 
-    n1 = 0;
-    n2 = 0;
+    attacker_units = 0;
+    defender_units = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
+            /* a unit Confusion has turned to the enemy counts for the enemy */
             if (battle_units[i].owner == combat_attacker) {
                 if (battle_units[i].confusion == 2) {
-                    n2++;
+                    defender_units++;
                 } else {
-                    n1++;
+                    attacker_units++;
                 }
             } else if (battle_units[i].owner == combat_defender) {
                 if (battle_units[i].confusion == 2) {
-                    n1++;
+                    attacker_units++;
                 } else {
-                    n2++;
+                    defender_units++;
                 }
             }
         }
     }
-    if (n1 == 0) {
+    if (attacker_units == 0) {
         return combat_defender;
     }
-    if (n2 == 0) {
+    if (defender_units == 0) {
         return combat_attacker;
     }
     if (combat_turn > 50) {
@@ -412,118 +412,117 @@ int far Battle_Unit_Range_Icon(int unit)
 }
 
 /*
- * Unless mouse_battle_unit is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E,
- * 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the
- * f_00 and f_01 bytes with the combat_stat_icons icons that Battle_Unit_Melee_Icon and
- * Battle_Unit_Range_Icon pick, the f_07 byte, an icon for Get_Move_Kind's result,
- * Draw_Damage_Bar's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one
- * combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
+ * Draws the Auto Unit Information box for the battle unit under the mouse (none if it is -1 or not
+ * a unit): its name, Melee, Range, moves and how it moves, Hits, Defense, Resistance, mana or Ammo,
+ * and one experience icon per level past 0, 3 or 6.
  */
-void far FUN_7C326(void)
+void far Draw_Auto_Unit_Information(void)
 {
-    int x1;
-    int y1;
-    int n;
+    int left;
+    int top;
+    int idx;            /* the hero slot, then an icon, then the level the icons start from */
     int owner;
-    int kind;
-    int type;
-    int pic;
-    int r;
+    int unit_type;
+    int unit_idx;
+    int level_icon;
+    int move_kind;
     int i;
-    int x2;
-    int y2;
-    int j;
-    char buf[2];
-    int v1;
-    int v2;
+    int right;
+    int bottom;
+    int value;
+    char colors[2];
+    int defense;
+    int resistance;
 
+    /* two tests: joined with || they compile differently */
     if (mouse_battle_unit == -1) {
         return;
     }
     if (mouse_battle_unit >= 36) {
         return;
     }
-    x1 = 0xFA;
-    y1 = 4;
-    x2 = 0x13E;
-    y2 = 0x2B;
-    Draw_Rectangle_Effect(x1, y1, x2, y2, 0xF, 8);
-    VGA_Draw_Line(x1, y1, x1, y2, 0xE6);
-    VGA_Draw_Line(x1, y1, x2 - 1, y1, 0xE6);
-    VGA_Draw_Line(x2, y1, x2, y2, 0xED);
-    VGA_Draw_Line(x1 + 1, y2, x2, y2, 0xED);
-    buf[0] = 0xB6;
-    buf[1] = 0xB1;
-    Set_Font_Colors(0, buf);
+    left = 0xFA;
+    top = 4;
+    right = 0x13E;
+    bottom = 0x2B;
+    Draw_Rectangle_Effect(left, top, right, bottom, 0xF, 8);
+    VGA_Draw_Line(left, top, left, bottom, 0xE6);
+    VGA_Draw_Line(left, top, right - 1, top, 0xE6);
+    VGA_Draw_Line(right, top, right, bottom, 0xED);
+    VGA_Draw_Line(left + 1, bottom, right, bottom, 0xED);
+    colors[0] = 0xB6;
+    colors[1] = 0xB1;
+    Set_Font_Colors(0, colors);
     Set_Font_Style_Shadow_Down(0, 0xF, 0, 0);
     Set_Text_Background_Color(0xB6);
     Set_Text_Shadow_Color(2);
-    type = battle_units[mouse_battle_unit].unit_idx;
-    owner = unit_list[type].owner;
-    n = unit_list[type].hero_idx;
-    kind = unit_list[type].unit_type;
-    if (n != -1) {
-        strcpy(text_buf, wizard_records[owner].heroes[n].name);
+    unit_idx = battle_units[mouse_battle_unit].unit_idx;
+    owner = unit_list[unit_idx].owner;
+    idx = unit_list[unit_idx].hero_idx;
+    unit_type = unit_list[unit_idx].unit_type;
+    if (idx != -1) {
+        strcpy(text_buf, wizard_records[owner].heroes[idx].name);
     } else {
-        strcpy(text_buf, unit_types[kind].name);
+        strcpy(text_buf, unit_types[unit_type].name);
     }
-    Draw_String_Centered(x1 + (x2 - x1) / 2, y1 + 2, text_buf);
-    n = Battle_Unit_Melee_Icon(mouse_battle_unit);
-    if (n != -1) {
-        j = battle_units[mouse_battle_unit].melee;
-        Draw_Number_Right(x1 + 9, y1 + 10, j);
-        Draw_Picture(x1 + 11, y1 + 8, combat_stat_icons[n]);
+    Draw_String_Centered(left + (right - left) / 2, top + 2, text_buf);
+    idx = Battle_Unit_Melee_Icon(mouse_battle_unit);
+    if (idx != -1) {
+        value = battle_units[mouse_battle_unit].melee;
+        Draw_Number_Right(left + 9, top + 10, value);
+        Draw_Picture(left + 11, top + 8, combat_stat_icons[idx]);
     }
-    n = Battle_Unit_Range_Icon(mouse_battle_unit);
-    if (n != -1) {
-        j = battle_units[mouse_battle_unit].range;
-        Draw_Number_Right(x1 + 9, y1 + 17, j);
-        Draw_Picture(x1 + 11, y1 + 15, combat_stat_icons[n]);
+    idx = Battle_Unit_Range_Icon(mouse_battle_unit);
+    if (idx != -1) {
+        value = battle_units[mouse_battle_unit].range;
+        Draw_Number_Right(left + 9, top + 17, value);
+        Draw_Picture(left + 11, top + 15, combat_stat_icons[idx]);
     }
     if (battle_units[mouse_battle_unit].moves != 0) {
-        Draw_Half_Moves(x1 + 9, y1 + 24, battle_units[mouse_battle_unit].moves, 1);
+        Draw_Half_Moves(left + 9, top + 24, battle_units[mouse_battle_unit].moves, 1);
     } else {
-        Draw_Number_Right(x1 + 9, y1 + 24, battle_units[mouse_battle_unit].moves);
+        Draw_Number_Right(left + 9, top + 24, battle_units[mouse_battle_unit].moves);
     }
-    r = Get_Move_Kind(mouse_battle_unit);
-    n = 11;
-    if (r == 2) {
-        n = 12;
+    /* the walking, flying or sailing/swimming icon */
+    move_kind = Get_Move_Kind(mouse_battle_unit);
+    idx = 11;
+    if (move_kind == 2) {
+        idx = 12;
     }
-    if (r == 4 || r == 5) {
-        n = 13;
+    if (move_kind == 4 || move_kind == 5) {
+        idx = 13;
     }
-    Draw_Picture(x1 + 11, y1 + 22, combat_stat_icons[n]);
-    Draw_String(x1 + 3, y1 + 32, "Hits");
-    Draw_Rectangle_Effect(x1 + 19, y1 + 34, x1 + 38, y1 + 34, 3);
-    VGA_Draw_Line(x1 + 19, y1 + 35, x1 + 38, y1 + 35, 1);
-    Draw_Damage_Bar(mouse_battle_unit, x1 + 19, y1 + 34);
-    v1 = battle_units[mouse_battle_unit].defense;
-    Draw_Number_Right(x1 + 48, y1 + 10, v1);
-    Draw_Picture(x1 + 50, y1 + 8, combat_stat_icons[9]);
-    v2 = battle_units[mouse_battle_unit].resistance;
-    Draw_Number_Right(x1 + 48, y1 + 17, v2);
-    Draw_Picture(x1 + 50, y1 + 15, combat_stat_icons[14]);
+    Draw_Picture(left + 11, top + 22, combat_stat_icons[idx]);
+    Draw_String(left + 3, top + 32, "Hits");
+    Draw_Rectangle_Effect(left + 19, top + 34, left + 38, top + 34, 3);
+    VGA_Draw_Line(left + 19, top + 35, left + 38, top + 35, 1);
+    Draw_Damage_Bar(mouse_battle_unit, left + 19, top + 34);
+    defense = battle_units[mouse_battle_unit].defense;
+    Draw_Number_Right(left + 48, top + 10, defense);
+    Draw_Picture(left + 50, top + 8, combat_stat_icons[9]);
+    resistance = battle_units[mouse_battle_unit].resistance;
+    Draw_Number_Right(left + 48, top + 17, resistance);
+    Draw_Picture(left + 50, top + 15, combat_stat_icons[14]);
     if (battle_units[mouse_battle_unit].mana > 0) {
-        Draw_Number_Right(x1 + 48, y1 + 24, battle_units[mouse_battle_unit].mana);
-        Draw_String(x1 + 51, y1 + 24, "mp");
+        Draw_Number_Right(left + 48, top + 24, battle_units[mouse_battle_unit].mana);
+        Draw_String(left + 51, top + 24, "mp");
     } else if (battle_units[mouse_battle_unit].ammo > 0) {
-        Draw_Number_Right(x1 + 48, y1 + 24, battle_units[mouse_battle_unit].ammo);
-        Draw_String(x1 + 51, y1 + 24, "ammo");
+        Draw_Number_Right(left + 48, top + 24, battle_units[mouse_battle_unit].ammo);
+        Draw_String(left + 51, top + 24, "ammo");
     }
-    if (unit_list[type].level > 0) {
-        if (unit_list[type].level > 6) {
-            pic = combat_stat_icons[17];
-            n = 6;
-        } else if (unit_list[type].level > 3) {
-            pic = combat_stat_icons[16];
-            n = 3;
+    if (unit_list[unit_idx].level > 0) {
+        if (unit_list[unit_idx].level > 6) {
+            level_icon = combat_stat_icons[17];
+            idx = 6;
+        } else if (unit_list[unit_idx].level > 3) {
+            level_icon = combat_stat_icons[16];
+            idx = 3;
         } else {
-            pic = combat_stat_icons[15];
-            n = 0;
+            level_icon = combat_stat_icons[15];
+            idx = 0;
         }
-        for (i = 0, j = n; j < unit_list[type].level; i++, j++) {
-            Draw_Picture(x1 + i * 5 + 48, y1 + 33, pic);
+        for (i = 0, value = idx; value < unit_list[unit_idx].level; i++, value++) {
+            Draw_Picture(left + i * 5 + 48, top + 33, level_icon);
         }
     }
 }

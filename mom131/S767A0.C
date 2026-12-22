@@ -136,7 +136,7 @@ void far FUN_767A0(void)
     Draw_String_Centered(0x116, 0xA7, wizard_records[human_player].name);
     Draw_Combat_Casting_Stats();
     if (auto_unit_information == 1) {
-        FUN_7C326();
+        Draw_Auto_Unit_Information();
     }
     Cycle_Palette_Color(0xC6, 0, 0, 0, 0x37, 0, 0, 0x0B);
     if (units_immobilized == 1 && auto_combat == 0 && active_battle_unit != -1) {

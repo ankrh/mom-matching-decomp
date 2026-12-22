@@ -2,9 +2,9 @@
    Summon Demons or Caster); else 0.
    Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender.
    FUN_7464F(idx): unless idx is human_side, calls FUN_831CB(idx + 20, combat_x, combat_y, combat_plane); then if
-   FUN_7B750() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx).
+   Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx).
    FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if
-   computer_side_moved is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
+   computer_side_moved is 0; if Check_Combat_End() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then
    settles the other side's (Roll_Die rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with
    Move_Fleeing_Units_To_Square unless the other side is combat_attacker, and lists their unit types with Build_Flee_Losses_Message.
@@ -93,7 +93,7 @@ void far FUN_7464F(int player_idx)
     if (player_idx == human_side) {
     } else
         ((int (far *)(int, int, int, int))FUN_831CB)(player_idx + 20, combat_x, combat_y, combat_plane);
-    r = FUN_7B750();
+    r = Check_Combat_End();
     if (r == -1) {
         List_Combat_Enchantment_Icons();
         FUN_8972C(player_idx);
@@ -114,7 +114,7 @@ void far FUN_74699(void)
         mouse_tile_shown = 0;
         FUN_7464F(computer_side);
     }
-    r = FUN_7B750();
+    r = Check_Combat_End();
     if (r == -1) {
         FUN_6C5C7();
         if (combat_defender == computer_side) {

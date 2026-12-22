@@ -168,7 +168,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
         FUN_6C5C7();
         computer_side_moved = 1;
     }
-    winner = FUN_7B750();
+    winner = Check_Combat_End();
     if (winner != -1) done = -1;
     no_unit_can_move = 0;
     if (combat_attacker == human_player) {
@@ -203,7 +203,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             } else {
                 FUN_74699();
             }
-            winner = FUN_7B750();
+            winner = Check_Combat_End();
             if (winner != -1) {
                 done = -1;
                 key = -1;
@@ -240,7 +240,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Clear_Controls();
                 key = 0;
                 FUN_7464F(human_side);
-                winner = FUN_7B750();
+                winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
                     key = 0;
@@ -263,7 +263,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 key = -1;
                 redraw = 1;
                 g_C79C = 1;
-                winner = FUN_7B750();
+                winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
                     key = 0;
@@ -276,7 +276,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 key = -1;
                 redraw = 1;
                 g_C79C = 1;
-                winner = FUN_7B750();
+                winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
                     key = 0;
@@ -328,7 +328,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 for (i = 0; i < num_battle_units; i++) Set_Invisibility_Effect(i);
                 Fill_Combat_Grid();
                 g_C79C = 1;
-                winner = FUN_7B750();
+                winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
                     key = 0;
@@ -422,7 +422,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Clear_Help_Regions();
                 FUN_7B617();
                 g_C79C = 1;
-                winner = FUN_7B750();
+                winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
                     key = 0;
@@ -459,7 +459,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Fill_Combat_Grid();
                 if (no_unit_can_move == 1) redraw = 1;
                 g_C79C = 1;
-                winner = FUN_7B750();
+                winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
                     key = 0;
@@ -498,7 +498,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 key = -1;
                 redraw = 1;
                 g_C79C = 1;
-                winner = FUN_7B750();
+                winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
                     key = 0;
