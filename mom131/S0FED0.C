@@ -27,15 +27,15 @@
  * Near_Swap(a, b, n): swaps n bytes between a and b in DS.
  * Far_Copy(dst, src, n): copies n far bytes, by words when n is even.
  * Far_Test_Bit(bit, bits): tests the indexed bit in a far byte array.
- * FUN_103D1(bit, bits): sets the indexed bit in a far byte array.
- * FUN_103FE(bit, bits): clears the indexed bit in a far byte array.
- * FUN_10431(bit, bits): tests the indexed bit in a near byte array.
- * FUN_10468(bit, bits): sets the indexed bit in a near byte array.
- * FUN_10492(bit, bits): toggles the indexed bit in a near byte array.
- * FUN_104BC(a, b, c, d): stores four parameters in dialog_box_color through dialog_font.
+ * Far_Set_Bit(bit, bits): sets the indexed bit in a far byte array.
+ * Far_Clear_Bit(bit, bits): clears the indexed bit in a far byte array.
+ * Near_Test_Bit(bit, bits): tests the indexed bit in a near byte array.
+ * Near_Set_Bit(bit, bits): sets the indexed bit in a near byte array.
+ * Near_Toggle_Bit(bit, bits): toggles the indexed bit in a near byte array.
+ * Set_Dialog_Style(box_color, unused_setting, font, color_set): sets the colours and font of FUN_104D9's dialog.
  * FUN_104D9(title, s1, s2, s3, r0, r1, r2, r3): a dialog of up to three buttons under a title; returns r1..r3 for a button, r0 for a click elsewhere or escape.
  * FUN_10731(x, y, steps, page): animates a screen image expanding from position (x, y).
- * FUN_108B9(dst): copies the planar screen at draw_page_seg to dst as a picture, column by column.
+ * Copy_Screen_To_Bitmap(dest): copies the planar screen at draw_page_seg to dest as a bitmap's pixels, column by column.
  */
 #include "MOM.H"
 
@@ -648,36 +648,32 @@ int far Far_Test_Bit(int bit, char far *bits)
 }
 
 /*
- * FUN_103D1: game logic. Sets bit p1 of the far bit array p2. Arguments on the stack: p1 at
- * [bp+6], p2 at [bp+8] (offset) and [bp+0Ah] (segment). Local index: the byte. Returns nothing.
- * Changes AX, BX, CX, DX, ES (C convention).
+ * Sets bit number bit of the far bit array bits (mask bit_masks[bit & 7] of byte bit >> 3):
+ * a city known to a wizard, a road connection, a lair flag, a visible square.
  */
-void far FUN_103D1(int p1, char far * p2)
+void far Far_Set_Bit(int bit, char far *bits)
 {
-    int index = p1 >> 3;
-    p2[index] = p2[index] | bit_masks[p1 & 7];
+    int index = bit >> 3;
+    /* Written out, not |=: the compiler then reads the byte back for the bytes the game has. */
+    bits[index] = bits[index] | bit_masks[bit & 7];
 }
 
-/*
- * FUN_103FE: game logic. Clears bit p1 of the far bit array p2. Arguments on the stack: p1 at
- * [bp+6] (kept in SI as bit), p2 at [bp+8] (offset) and [bp+0Ah] (segment). Local index in DI:
- * the byte. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
- */
-void far FUN_103FE(int p1, char far *p2)
+/* Clears bit number bit of the far bit array bits: a square no longer visible. */
+void far Far_Clear_Bit(int bit_number, char far *bits)
 {
-    register int bit = p1;
+    /* A register copy, not a register parameter: the game has bit in SI and index in DI. */
+    register int bit = bit_number;
     register int index = bit >> 3;
-    p2[index] = p2[index] & (255 - bit_masks[bit & 7]);
+    bits[index] = bits[index] & (255 - bit_masks[bit & 7]);
 }
 
 /*
- * FUN_10431: game logic. Tests bit bit (bit bit & 7 of byte bit >> 3) of the near bit array
- * bits, in DS. Arguments on the stack: bit at [bp+6], bits at [bp+8]. Local value: the result.
- * Returns AX = 1 if the bit is set, else 0. Changes AX, CX; the assembly saves SI.
+ * Returns 1 if bit number bit of the near bit array bits is set (bit bit & 7 of byte bit >> 3),
+ * else 0.
  */
-int far FUN_10431(int bit, char *bits)
+int far Near_Test_Bit(unsigned bit, char *bits)
 {
-    int value;
+    int is_set;
     /* Assembly: a string move, here a bit read with lodsb (ASSEMBLY.md). */
     asm push si
     asm mov si, bits
@@ -696,17 +692,13 @@ shift:
     asm loop shift
 done:
     asm and ax, 1
-    asm mov value, ax
+    asm mov is_set, ax
     asm pop si
-    return value;
+    return is_set;
 }
 
-/*
- * FUN_10468: game logic. Sets bit bit (bit bit & 7 of byte bit >> 3) of the near bit array
- * bits, in DS. Arguments on the stack: bit at [bp+6], bits at [bp+8]. Returns nothing. Changes
- * AX, BX, CX.
- */
-void far FUN_10468(unsigned bit, char *bits)
+/* Sets bit number bit of the near bit array bits (bit bit & 7 of byte bit >> 3). */
+void far Near_Set_Bit(unsigned bit, char *bits)
 {
     /* Assembly: a string move, here setting a bit with loop (ASSEMBLY.md). */
     asm mov bx, bits
@@ -729,12 +721,8 @@ done:
     asm mov [bx], al
 }
 
-/*
- * FUN_10492: game logic. Toggles bit bit (bit bit & 7 of byte bit >> 3) of the near bit array
- * bits, in DS. Arguments on the stack: bit at [bp+6], bits at [bp+8]. Returns nothing. Changes
- * AX, BX, CX.
- */
-void far FUN_10492(unsigned bit, unsigned char *bits)
+/* Toggles bit number bit of the near bit array bits (bit bit & 7 of byte bit >> 3). */
+void far Near_Toggle_Bit(unsigned bit, unsigned char *bits)
 {
     /* Assembly: a string move, here toggling a bit with loop (ASSEMBLY.md). */
     asm mov bx, bits
@@ -758,16 +746,15 @@ done:
 }
 
 /*
- * FUN_104BC: game logic. Sets the look of FUN_104D9's dialog: dialog_box_color = a (the boxes' colour),
- * g_785C = b, dialog_font = c and dialog_color_set = d (the text colours given to Set_Font). Arguments on the
- * stack: a at [bp+6], b at [bp+8], c at [bp+0Ah], d at [bp+0Ch]. Returns nothing. Changes AX.
+ * Sets the look of FUN_104D9's dialog: the boxes' colour, its font and the colour set given to
+ * Set_Font. unused_setting goes to g_785C, which nothing reads.
  */
-void far FUN_104BC(int a, int b, int c, int d)
+void far Set_Dialog_Style(int box_color, int unused_setting, int font, int color_set)
 {
-    dialog_font = c;
-    dialog_box_color = a;
-    g_785C = b;
-    dialog_color_set = d;
+    dialog_font = font;
+    dialog_box_color = box_color;
+    g_785C = unused_setting;
+    dialog_color_set = color_set;
 }
 
 /*
@@ -838,7 +825,7 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
 
 /*
  * FUN_10731: game logic. Zooms the screen drawn on the back page in from (x, y): copies the back
- * page into a 320x200 picture (header FUN_13176 at segment page + 1, pixels by FUN_108B9 from
+ * page into a 320x200 picture (header FUN_13176 at segment page + 1, pixels by Copy_Screen_To_Bitmap from
  * page + 2), puts the shown page back on the back page (FUN_127E3) and saves the picture in two
  * 32000-byte halves through vga_file_handle (EMM_Write). Then for each of steps frames it restores the
  * picture (EMM_Read), scales it to (i + 1) * 100 / steps percent (FUN_15AE7), draws it on the
@@ -858,7 +845,7 @@ void far FUN_10731(int x, int y, int steps, int page)
     seg = page + 1;
     FUN_13176(320, 200, seg);
     Set_Draw_To_Back_Page();
-    FUN_108B9(seg + 1);
+    Copy_Screen_To_Bitmap(seg + 1);
     FUN_127E3();
     EMM_Write(0, seg, 0L, 32000, vga_file_handle);
     EMM_Write(0, seg + 2000, 32000L, 32000, vga_file_handle);
@@ -883,22 +870,20 @@ void far FUN_10731(int x, int y, int steps, int page)
 }
 
 /*
- * FUN_108B9: video. Copies the whole planar (unchained) 320x200 screen at segment draw_page_seg to
- * dst:0 as a picture's pixels, column by column: each column's 200 pixels from top to bottom,
- * then the next column to the right. Column x is in plane x mod 4 at byte x / 4 of each row.
- * Argument on the stack: dst at [bp+6] (segment, 64000 bytes). Returns nothing. Changes AX, BX,
- * CX, DX and the graphics controller's read map (left at plane 3); the assembly saves DS, ES, SI
- * and DI.
+ * Copies the whole planar (unchained) 320x200 screen being drawn, at draw_page_seg, to the
+ * segment dest as a bitmap's 64000 pixels, column by column: each column's 200 pixels from top
+ * to bottom, then the next column to the right. Column x is in plane x mod 4 at byte x / 4 of
+ * each row. Leaves the graphics controller's read map at plane 3.
  */
-void far FUN_108B9(unsigned dst)
+void far Copy_Screen_To_Bitmap(unsigned dest)
 {
     /* Assembly: a string move through the VGA read planes (ASSEMBLY.md). */
     asm push ds
     asm push es
     asm push si
     asm push di
-    /* ES:DI = dst:0; DS:SI = the screen at offset 0; BX = 320 columns; AH = plane 0. */
-    asm mov ax, dst
+    /* ES:DI = dest:0; DS:SI = the screen at offset 0; BX = 320 columns; AH = plane 0. */
+    asm mov ax, dest
     asm mov es, ax
     asm mov ax, word ptr draw_page_seg
     asm mov ds, ax

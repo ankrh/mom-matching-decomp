@@ -45,10 +45,10 @@ void far FUN_7CDC0(void)
     Set_Redraw_Routine(FUN_7D1A1, 2);
     if (spell_of_mastery_winner == human_player)
         for (i = 1; i < num_players; i++)
-            if (wizard_fortresses[i].active == 1) FUN_10468(i, wizard_records[human_player].pad354);
+            if (wizard_fortresses[i].active == 1) Near_Set_Bit(i, wizard_records[human_player].pad354);
     count = 0;
     for (i = 0; i < num_players; i++)
-        if (FUN_10431(i, wizard_records[human_player].pad354) == 1) {
+        if (Near_Test_Bit(i, wizard_records[human_player].pad354) == 1) {
             banished_wizard_portraits[count] = FUN_08283("HALOFAM", wizard_records[i].portrait + 1, screen_space);
             count++;
         }
@@ -173,7 +173,7 @@ void far FUN_7D1A1(void)
     value = 0;
     count = 0;
     for (i = 0; i < num_players; i++)
-        if (FUN_10431(i, wizard_records[human_player].pad354) == 1) count++;
+        if (Near_Test_Bit(i, wizard_records[human_player].pad354) == 1) count++;
     value = count;
     if (value == 0) strcpy(text_buf, "No");
     else {

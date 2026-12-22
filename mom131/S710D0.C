@@ -6,7 +6,7 @@
    on the map when it can be seen and calling FUN_7216E for contacts at each square.
    FUN_7216E: for a player at (x, y, plane), finds the other players' units (unit_list) and
    cities (city_list) within range, marks each pair of players as having met (wizard_records f_128), calls
-   FUN_103D1 on each city in range, and returns the index of the last unit found, or -1.
+   Far_Set_Bit on each city in range, and returns the index of the last unit found, or -1.
    FUN_723F5: marks squares of a 60-wide plane map as blocked (-1) where other players' units,
    too-large own stacks, lair_sites sites or other players' cities stand, and as 2 where an own
    stack may join.
@@ -489,7 +489,7 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
         dist = Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60);
         if (dist > lim && dist > 3)
             continue;
-        FUN_103D1(a, &city_list[i].known_to_wizards);
+        Far_Set_Bit(a, &city_list[i].known_to_wizards);
         if (a != human_player && city_list[i].owner != human_player) {
             wizard_records[a].contacted[city_list[i].owner] = 1;
             wizard_records[city_list[i].owner].contacted[a] = 1;

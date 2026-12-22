@@ -159,7 +159,7 @@ int far FUN_6E3DC(int winner, int loser)
         return 0;
     }
     if (loser == human_player) {
-        FUN_10468(winner, wizard_records[human_player].pad354);
+        Near_Set_Bit(winner, wizard_records[human_player].pad354);
     }
     conquest_defeated = winner;
     conquest_conqueror = loser;

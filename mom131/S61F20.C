@@ -90,7 +90,7 @@ int far FUN_62084(int p1, int p2)
             FUN_2467B(h);
         }
         result = FUN_623EE(idx);
-        FUN_103D1(1, &lair_sites[idx].flags);
+        Far_Set_Bit(1, &lair_sites[idx].flags);
         FUN_45064();
         if (result == 0)
             return 99;
@@ -104,7 +104,7 @@ int far FUN_62084(int p1, int p2)
         notice_draw_mode = 0;
         result = FUN_736A0(idx, player);
         if (player == human_player)
-            FUN_103D1(2, &lair_sites[idx].flags);
+            Far_Set_Bit(2, &lair_sites[idx].flags);
     }
     if (result == 1 && player == human_player) {
         delay = 60;

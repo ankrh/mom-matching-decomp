@@ -665,7 +665,7 @@ int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
     register int i;
 
     for (i = 0; i < 60; i++) {
-        if (FUN_10431(i, &g_8FB4[p][i]))
+        if (Near_Test_Bit(i, &g_8FB4[p][i]))
             used[i] = 1;
         else
             used[i] = 0;
@@ -842,7 +842,7 @@ int far FUN_F034B(int n, int unused, int x, int y, int p, int *outx, int *outy)
             for (dx = x - 1; dx < x + 2; dx++) {
                 if (dx >= 0 && dx < 60) {
                     type = square_landmass[p][dy][dx];
-                    if (seen[type] == 0 && (flag == 0 || FUN_10431(type, g_8FB4[p]) != 0) &&
+                    if (seen[type] == 0 && (flag == 0 || Near_Test_Bit(type, g_8FB4[p]) != 0) &&
                         ai_square_threats[p][dy * 60 + dx] == 0) {
                         *outx = dx;
                         *outy = dy;

@@ -49,7 +49,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
                     if (i == human_player)
                         FUN_45B1F(x, y, plane, 1);
                     else
-                        FUN_103D1(i, &city_list[city].known_to_wizards);
+                        Far_Set_Bit(i, &city_list[city].known_to_wizards);
                 }
             }
             city_list[city].x = x;
@@ -353,7 +353,7 @@ void far FUN_5C048(int p1)
         if (p1 == human_player)
             FUN_45B1F(city_list[i].x, city_list[i].y, city_list[i].plane, 1);
         else
-            FUN_103D1(p1, &city_list[i].known_to_wizards);
+            Far_Set_Bit(p1, &city_list[i].known_to_wizards);
     }
 }
 

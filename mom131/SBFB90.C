@@ -16,7 +16,7 @@
    FUN_C1E32: for each of the num_players players stores Magic_Power_Rating/C21C1/C2229/C2273 in wizard_records f_35A/f_35E/f_35C/f_360, scales the first three to at most 200 by their maxima, sums the four (before scaling) over 7, scales the sums to at most 160 by their maximum, and records each in f_362[game_turn] (or appends it after shifting f_362 left once game_turn reaches 0x120).
    FUN_C21C1: sums Unit_Gold_Upkeep(u) plus twice Unit_Mana_Upkeep(u) over the player's unit_list units (of unit_count, f_03 the player) as a long, and returns a fifth of it.
    FUN_C2746: after Map_EMM_Data, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to Square_Gold_Bonus(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with square_explored set sums FUN_EC8B1 (+2 for square_terrain_specials bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and Far_Test_Bit finds the tile set in plane p of city_area_squares), flags square_terrain_specials bit 0x80, Square_Has_Mithril_Ore and Square_Has_Adamantium_Ore (the latter clearing the former), and flags tiles with square_explored clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with square_explored set for which Square_Is_Sailable is nonzero.
-   FUN_C2D99: after Map_EMM_Data, clears the first 300 bytes of both planes of city_area_squares and shared_city_area_squares, then for each city_list record (of city_count) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in shared_city_area_squares via FUN_103D1 if Far_Test_Bit finds it already set in city_area_squares, then sets it in city_area_squares.
+   FUN_C2D99: after Map_EMM_Data, clears the first 300 bytes of both planes of city_area_squares and shared_city_area_squares, then for each city_list record (of city_count) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in shared_city_area_squares via Far_Set_Bit if Far_Test_Bit finds it already set in city_area_squares, then sets it in city_area_squares.
    FUN_C2F24: returns 1 if Far_Test_Bit finds tile (x, y) set in plane p of shared_city_area_squares, else 0.
    FUN_C2F67: after Map_EMM_Data, sets the five square_movement_costs layers of tile (x, y) of plane p to 2 and clears its square_flags bits 0x8 and 0x10.
    FUN_C308C: after Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3 if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte 0x54 share, out[7] half if byte 0x4A is positive, out[2] 2 and out[3] 3 for bytes 0x3C/0x3D that are 0 or 1, and out[5] FUN_BFF9C(i).
@@ -1384,9 +1384,9 @@ void far FUN_C2D99(void)
                     && (dy != 2 || (dx != -2 && dx != 2))) {
                     t = ty * 60 + tx;
                     if (Far_Test_Bit(t, city_area_squares + cp * 2400)) {
-                        FUN_103D1(t, shared_city_area_squares + cp * 2400);
+                        Far_Set_Bit(t, shared_city_area_squares + cp * 2400);
                     }
-                    FUN_103D1(t, city_area_squares + cp * 2400);
+                    Far_Set_Bit(t, city_area_squares + cp * 2400);
                 }
             }
         }

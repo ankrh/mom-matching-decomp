@@ -42,18 +42,18 @@ void far FUN_6DA0F(int p1, int p2, int p3)
 {
     register int index = p2 * 60 + p1;
     if (p3 == 0)
-        FUN_103D1(index, square_visible_arcanus);
+        Far_Set_Bit(index, square_visible_arcanus);
     else
-        FUN_103D1(index, square_visible_myrror);
+        Far_Set_Bit(index, square_visible_myrror);
 }
 
 void far FUN_6DA44(int p1, int p2, int p3)
 {
     register int index = p2 * 60 + p1;
     if (p3 == 0)
-        FUN_103FE(index, square_visible_arcanus);
+        Far_Clear_Bit(index, square_visible_arcanus);
     else
-        FUN_103FE(index, square_visible_myrror);
+        Far_Clear_Bit(index, square_visible_myrror);
 }
 
 void far FUN_6DA79(void)
