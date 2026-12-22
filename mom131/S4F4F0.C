@@ -123,7 +123,7 @@ int far FUN_4F4F0(void)
         if (-map_grid_control == input) {
             map_view_target_x += map_grid_col - 6;
             map_view_target_y += map_grid_row - 5;
-            FUN_4D970();
+            Clamp_Map_View_Target();
         }
         if (done == 0) {
             FUN_4F98D();

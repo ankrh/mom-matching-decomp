@@ -18,7 +18,7 @@ int far FUN_61010(void)
         return 0;
     FUN_24A57();
     FUN_4A5D0();
-    FUN_4D9D7();
+    Stop_Group_Blink();
     FUN_4E310();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_B16B3();

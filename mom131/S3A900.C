@@ -229,7 +229,7 @@ void far FUN_3A900(void)
     x = city_list[cur_city].x;
     y = city_list[cur_city].y;
     FUN_485E9(human_player, &city_map_x, &city_map_y, map_plane, x, y);
-    FUN_4D9D7();
+    Stop_Group_Blink();
     FUN_4DCE7(city_map_x, city_map_y, map_plane);
     FUN_D24E0();
     FUN_3CB30(cur_city);
@@ -630,7 +630,7 @@ void far FUN_3BAEF(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     FUN_D24E0();
-    FUN_4DB8C(0x3A, 0x1E);
+    Set_Minimap_Size(0x3A, 0x1E);
     FUN_4D7A0(0xD7, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     FUN_3D00C();
     Reset_Window();

@@ -243,7 +243,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane,
                           unit_list[unit_view_unit].x, unit_list[unit_view_unit].y);
                 FUN_4E310();
-                FUN_4E3F2();
+                Clear_Group_Draw_Priority();
             }
             Disable_Redraw_Routine();
             Set_Redraw_Routine(FUN_529D6, 1);

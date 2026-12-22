@@ -25,7 +25,7 @@ void far FUN_6FA80(void)
     register int ctl;
     register int done;
 
-    FUN_4D9D7();
+    Stop_Group_Blink();
     FUN_0C62F(0);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_6FD69, 1);
@@ -79,7 +79,7 @@ void far FUN_6FA80(void)
         if (-map_grid_control == ctl) {
             map_view_target_x += map_grid_col - 6;
             map_view_target_y += map_grid_row - 5;
-            FUN_4D970();
+            Clamp_Map_View_Target();
         }
         if (done == 0) {
             FUN_6FD69();

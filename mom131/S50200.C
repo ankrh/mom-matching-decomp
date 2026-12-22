@@ -60,7 +60,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     g_C144 = 0;
     g_C142 = 1;
     spell_target_start_plane = map_plane;
-    FUN_4D9D7();
+    Stop_Group_Blink();
     FUN_0C62F(0);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_50B84, 1);
@@ -241,7 +241,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             FUN_4E61C(&sx, &sy, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
             map_view_target_x = minimap_grid_col + sx;
             map_view_target_y = minimap_grid_row + sy;
-            FUN_4D970();
+            Clamp_Map_View_Target();
             FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             FUN_4A5FE();
             FUN_50F0A();
@@ -328,7 +328,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             } else {
                 map_view_target_x += map_grid_col - 6;
                 map_view_target_y += map_grid_row - 5;
-                FUN_4D970();
+                Clamp_Map_View_Target();
             }
         }
         if (done == 0 && redraw == 0) {
@@ -517,7 +517,7 @@ void far FUN_50F0A(void)
     register int i, id;
 
     if (spell_target_kind == 7)
-        FUN_4E10C(map_view_x, map_view_y, map_plane);
+        Add_Nodes_To_Map_View_Squares(map_view_x, map_view_y, map_plane);
     spell_target_mouse_regions[0].cursor = 1;
     spell_target_mouse_regions[0].hotspot = 0;
     spell_target_mouse_regions[0].x1 = 0;

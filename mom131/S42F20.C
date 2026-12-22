@@ -144,7 +144,7 @@ void far FUN_42F20(void)
     FUN_4D9ED();
     FUN_0C62F(0);
     FUN_4E310();
-    FUN_4E3F2();
+    Clear_Group_Draw_Priority();
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_44927, 1);
     group_grid_left = 0xF7;
@@ -290,9 +290,9 @@ void far FUN_42F20(void)
         }
         if (input == k_2E26 || input == k_2E28) {
             num_cur_group_units = 0;
-            FUN_4D9D7();
+            Stop_Group_Blink();
             FUN_4E310();
-            FUN_4E3F2();
+            Clear_Group_Draw_Priority();
             FUN_4DCE7(map_view_x, map_view_y, map_plane);
             FUN_D24E0();
             redraw = 1;
@@ -333,7 +333,7 @@ void far FUN_42F20(void)
                 FUN_CF636(message_buffer);
                 Set_Redraw_Routine(FUN_44927, 1);
             } else {
-                FUN_4D9D7();
+                Stop_Group_Blink();
                 FUN_4E310();
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);
                 done = 1;
@@ -431,7 +431,7 @@ void far FUN_42F20(void)
         }
         for (i = 0; i < num_cur_group_units; i++) {
             if (-group_unit_controls[i] == input) {
-                FUN_4D9D7();
+                Stop_Group_Blink();
                 FUN_4E310();
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);
                 FUN_44927();
@@ -443,7 +443,7 @@ void far FUN_42F20(void)
                 FUN_44F1A();
                 FUN_4D9ED();
                 FUN_4E310();
-                FUN_4E3F2();
+                Clear_Group_Draw_Priority();
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);
                 FUN_D24E0();
                 FUN_4A5FE();
@@ -607,7 +607,7 @@ void far FUN_42F20(void)
                         FUN_4D9ED();
                         group_blink_frame = 0;
                         FUN_4E310();
-                        FUN_4E3F2();
+                        Clear_Group_Draw_Priority();
                         FUN_4DCE7(map_view_x, map_view_y, map_plane);
                         FUN_44F1A();
                         FUN_D24E0();
@@ -673,7 +673,7 @@ void far FUN_42F20(void)
             } else {
                 map_view_target_x += map_grid_col - 6;
                 map_view_target_y += map_grid_row - 5;
-                FUN_4D970();
+                Clamp_Map_View_Target();
             }
         }
         if (abs(input) == minimap_control) {
@@ -901,7 +901,7 @@ void far FUN_44956(void)
     Clear_Controls();
     FUN_4D9ED();
     FUN_4E310();
-    FUN_4E3F2();
+    Clear_Group_Draw_Priority();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_44F1A();
     FUN_4A5FE();

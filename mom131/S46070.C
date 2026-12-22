@@ -107,7 +107,7 @@ void far FUN_46209(void)
                 }
                 cur_screen = 0;
                 FUN_3A900();
-                FUN_4D9D7();
+                Stop_Group_Blink();
                 map_plane = saved;
                 production_reports[i].city = -1;
             }

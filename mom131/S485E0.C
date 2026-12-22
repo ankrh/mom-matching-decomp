@@ -147,7 +147,7 @@ void far FUN_489B8(int * a, int * b, int p3, int p4, int p5)
         Scroll_Map_View_At_Edge(p1, p2, p3, p4, 12, 10);
     }
     FUN_4E310();
-    FUN_4E3F2();
+    Clear_Group_Draw_Priority();
     FUN_4DCE7(*p1, *p2, p5);
 }
 
@@ -293,7 +293,7 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
     }
     FUN_4D9ED();
     FUN_4E310();
-    FUN_4E3F2();
+    Clear_Group_Draw_Priority();
     FUN_4DCE7(*p2, *p3, *p4);
 }
 

@@ -1,5 +1,5 @@
 /*
- * FUN_4E4C0: wraps x to 0..59, sets *px/*py to the view origin around (x, y) (x - 6 wrapped, y - 5 clamped to 0..30), copies it to map_view_target_x/map_view_target_y (and *20/*18 to map_view_pixel_x/map_view_pixel_y), then redraws via FUN_4E310, FUN_4E3F2 and FUN_4DCE7.
+ * FUN_4E4C0: wraps x to 0..59, sets *px/*py to the view origin around (x, y) (x - 6 wrapped, y - 5 clamped to 0..30), copies it to map_view_target_x/map_view_target_y (and *20/*18 to map_view_pixel_x/map_view_pixel_y), then redraws via FUN_4E310, Clear_Group_Draw_Priority and FUN_4DCE7.
  * FUN_4E57D: like FUN_4E4C0 without the x wrap, for a smaller view: origin at x - 2 (wrapped) and y - 2 (clamped to 0..35), copied to map_view_target_x/map_view_target_y and map_view_pixel_x/map_view_pixel_y, then the same redraw.
  * FUN_4E61C: sets the origin around (x, y) using half the supplied width and height, wrapping nonpositive x origins.
  * FUN_4E66F: draws the map cells in a rectangle, wrapping x and filling cells with no tile.
@@ -38,7 +38,7 @@ void far FUN_4E4C0(int *px, int *py, int x, int y, int plane)
     map_view_pixel_x = map_view_target_x * 20;
     map_view_pixel_y = map_view_target_y * 18;
     FUN_4E310();
-    FUN_4E3F2();
+    Clear_Group_Draw_Priority();
     FUN_4DCE7(*px, *py, plane);
 }
 
@@ -65,7 +65,7 @@ void far FUN_4E57D(int *px, int *py, int x, int y, int plane)
     map_view_pixel_x = map_view_target_x * 20;
     map_view_pixel_y = map_view_target_y * 18;
     FUN_4E310();
-    FUN_4E3F2();
+    Clear_Group_Draw_Priority();
     FUN_4DCE7(*px, *py, plane);
 }
 

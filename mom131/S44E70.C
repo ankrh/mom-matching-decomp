@@ -111,7 +111,7 @@ void far FUN_450AA(int i)
     FUN_485E0(human_player);
     FUN_485E9(human_player, &map_view_x, &map_view_y, unit_list[i].plane, unit_list[i].x, unit_list[i].y);
     FUN_4E310();
-    FUN_4E3F2();
+    Clear_Group_Draw_Priority();
     all_units_moved = 0;
     FUN_4D9ED();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
@@ -122,7 +122,7 @@ void far FUN_45130(void)
     FUN_485E0(human_player);
     FUN_485E9(human_player, &map_view_x, &map_view_y, wizard_records[human_player].summoning_circle_plane, wizard_records[human_player].summoning_circle_x, wizard_records[human_player].summoning_circle_y);
     FUN_4E310();
-    FUN_4E3F2();
+    Clear_Group_Draw_Priority();
     all_units_moved = 0;
     FUN_4D9ED();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);

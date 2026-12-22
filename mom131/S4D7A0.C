@@ -1,18 +1,18 @@
 /*
  * FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wrapping x by 60 and adjusting map_view_pixel_x/map_view_pixel_y, refreshes the unit grid when it moved, then redraws the map view.
- * FUN_4D970 clamps map_view_target_y, wraps map_view_target_x, and conditionally sets map_view_x.
- * FUN_4D9C7 copies its argument to a local variable, leaving the value in AX.
- * FUN_4D9D7 sets group_blink_frame to -1.
- * FUN_4D9E2 sets group_blink_frame to -2.
+ * Clamp_Map_View_Target keeps the map view's scroll target on the map.
+ * FUN_4D9C7, uncalled, copies its argument to a local, leaving it in AX.
+ * Stop_Group_Blink stops the active group blinking: it is drawn steadily.
+ * Hide_Active_Group hides the active group.
  * FUN_4D9ED clears group_blink_frame when all_units_moved is zero and num_cur_group_units is positive, then calls FUN_D24E0.
  * FUN_4DA0B: unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
- * FUN_4DB8C stores its arguments in minimap_width and minimap_height.
+ * Set_Minimap_Size sets the minimap's size in map squares.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
  * FUN_4DCE7 fills the 12x10 map_view_squares view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list unit per cell (wrapping x by 60), then city_list entries with a square_explored flag as index + 1000.
- * FUN_4E10C adds visible magic_nodes entries on the given plane to the map_view_squares view grid as index + 1100, wrapping x by 60.
+ * Add_Nodes_To_Map_View_Squares marks the explored nodes of a plane in the map_view_squares view grid as 1100 + node index, wrapping x by 60.
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
  * FUN_4E310 sets each unit_list entry's f_12 from its type and ownership status.
- * FUN_4E3F2 clears f_12 of each unit_list entry indexed by the cur_group_units list.
+ * Clear_Group_Draw_Priority gives the active group's units draw priority 0, leaving them to the group blink.
  * FUN_4E426 finds a matching pair in tower_sites unless Planar_Seal_In_Effect returns 1.
  */
 #include "MOM.H"
@@ -86,7 +86,7 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
     }
     if (moved == 1) {
         FUN_4E310();
-        FUN_4E3F2();
+        Clear_Group_Draw_Priority();
         FUN_4DCE7(x, y, plane);
         if (player == human_player) {
             map_view_x = x;
@@ -104,7 +104,9 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
     *py = y;
 }
 
-void far FUN_4D970(void)
+/* Keeps the map view's scroll target on the map: rows 0..30, columns wrapped to 0..59; a view at
+   column 0 bound for the far east starts from column 60 instead. */
+void far Clamp_Map_View_Target(void)
 {
     if (map_view_target_y + 10 >= 40)
         map_view_target_y = 30;
@@ -118,18 +120,22 @@ void far FUN_4D970(void)
         map_view_x = 60;
 }
 
-int far FUN_4D9C7(int p1)
+/* Uncalled: stores its argument in a local and returns nothing, though declared int (AX holds the
+   argument on return). */
+int far FUN_4D9C7(int value)
 {
-    int value;
-    value = p1;
+    int copy;
+    copy = value;
 }
 
-void far FUN_4D9D7(void)
+/* Stops the active group blinking: it is drawn steadily on the map view (group_blink_frame -1). */
+void far Stop_Group_Blink(void)
 {
     group_blink_frame = -1;
 }
 
-void far FUN_4D9E2(void)
+/* Hides the active group: neither the blink nor the map view draws it (group_blink_frame -2). */
+void far Hide_Active_Group(void)
 {
     group_blink_frame = -2;
 }
@@ -181,10 +187,11 @@ void far FUN_4DA0B(int p1, int p2, int plane)
               unit_list[u].x, unit_list[u].y, 1);
 }
 
-void far FUN_4DB8C(int p1, int p2)
+/* Sets the minimap's size, in map squares. */
+void far Set_Minimap_Size(int width, int height)
 {
-    minimap_width = p1;
-    minimap_height = p2;
+    minimap_width = width;
+    minimap_height = height;
 }
 
 void far FUN_4DB9D(int p1, int p2, int p3, int p4)
@@ -291,33 +298,37 @@ void far FUN_4DCE7(int p1, int p2, int plane)
     }
 }
 
-void far FUN_4E10C(int p1, int p2, int p3)
+/* Marks each explored node on the plane within the 12x10 map view at (view_x, view_y) in
+   map_view_squares, as 1100 + its node index; x wraps round the 60 columns. */
+void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)
 {
-    int y, found;
-    register int i, x;
-    for (i = 0; i < 30; i++) {
-        if (magic_nodes[i].plane != p3)
+    int y, in_view;
+    register int node, x;
+    for (node = 0; node < 30; node++) {
+        if (magic_nodes[node].plane != plane)
             continue;
-        if (square_explored[magic_nodes[i].plane][magic_nodes[i].y][magic_nodes[i].x] == 0)
+        if (square_explored[magic_nodes[node].plane][magic_nodes[node].y][magic_nodes[node].x] == 0)
             continue;
-        y = magic_nodes[i].y;
-        if (y < p2) continue;
-        if (p2 + 10 <= y) continue;
-        found = 0;
-        y = magic_nodes[i].y - p2;
-        x = magic_nodes[i].x;
-        if (x >= p1 && p1 + 12 > x) {
-            x -= p1;
-            found = 1;
+        y = magic_nodes[node].y;
+        if (y < view_y)
+            continue;
+        if (view_y + 10 <= y)
+            continue;
+        in_view = 0;
+        y = magic_nodes[node].y - view_y;
+        x = magic_nodes[node].x;
+        if (x >= view_x && view_x + 12 > x) {
+            x -= view_x;
+            in_view = 1;
         } else {
             x += 60;
-            if (x >= p1 && p1 + 12 > x) {
-                x -= p1;
-                found = 1;
+            if (x >= view_x && view_x + 12 > x) {
+                x -= view_x;
+                in_view = 1;
             }
         }
-        if (found == 1)
-            map_view_squares[y][x] = i + 1100;
+        if (in_view == 1)
+            map_view_squares[y][x] = node + 1100;
     }
 }
 
@@ -360,13 +371,14 @@ void far FUN_4E310(void)
     }
 }
 
-void far FUN_4E3F2(void)
+/* Gives the active group's units draw priority 0, so the map view leaves them to the group blink. */
+void far Clear_Group_Draw_Priority(void)
 {
     register int i;
-    int u;
+    int unit;
     for (i = 0; i < num_cur_group_units; i++) {
-        u = cur_group_units[i].unit;
-        unit_list[u].draw_priority = 0;
+        unit = cur_group_units[i].unit;
+        unit_list[unit].draw_priority = 0;
     }
 }
 

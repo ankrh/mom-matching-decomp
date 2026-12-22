@@ -123,7 +123,7 @@ int far FUN_62084(int p1, int p2)
         FUN_62B1B(idx, player);
         notice_draw_mode = 0;
         if (prisoner != -1 && player == human_player) {
-            FUN_4D9D7();
+            Stop_Group_Blink();
             if (FUN_A2144(prisoner, slot, 2) == 1) {
                 unit_list[unit_count - 1].x = combat_x;
                 unit_list[unit_count - 1].y = combat_y;

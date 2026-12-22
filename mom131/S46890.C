@@ -113,7 +113,7 @@ int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plan
         FUN_46F75(player, px, py, plane);
     }
     FUN_4E310();
-    FUN_4E3F2();
+    Clear_Group_Draw_Priority();
     FUN_4DCE7(*px, *py, *plane);
     FUN_45798();
     FUN_4D9ED();
@@ -169,7 +169,7 @@ int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int pla
     if (player == human_player) {
         FUN_485E0(player);
         FUN_4E310();
-        FUN_4E3F2();
+        Clear_Group_Draw_Priority();
         FUN_4DCE7(*px, *py, plane);
         FUN_4D9ED();
     }
@@ -225,7 +225,7 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
         FUN_485E9(player, px, py, *plane, x, y);
     } else {
         num_cur_group_units = 0;
-        FUN_4D9D7();
+        Stop_Group_Blink();
         FUN_4DCE7(*px, *py, *plane);
     }
     g_C042 = 1;

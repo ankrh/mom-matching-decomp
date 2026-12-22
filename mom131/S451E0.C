@@ -387,7 +387,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
         }
     }
     FUN_4E310();
-    FUN_4E3F2();
+    Clear_Group_Draw_Priority();
     FUN_4DCE7(*p2, *p3, *p4);
 }
 

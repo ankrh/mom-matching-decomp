@@ -466,9 +466,9 @@ void far FUN_5A539(void)
             map_view_y = y;
             num_cur_group_units = 0;
             FUN_4E4C0(&map_view_x, &map_view_y, x, y, map_plane);
-            FUN_4D9D7();
+            Stop_Group_Blink();
             FUN_4E310();
-            FUN_4E3F2();
+            Clear_Group_Draw_Priority();
             FUN_4DCE7(map_view_x, map_view_y, map_plane);
             FUN_D24E0();
         }

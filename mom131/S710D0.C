@@ -57,7 +57,7 @@ int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plan
     uy = unit_list[unit].y;
     uplane = unit_list[unit].plane;
     forced = 0;
-    FUN_4D9D7();
+    Stop_Group_Blink();
     FUN_D24E0();
     cnt = FUN_73FE8(units, count);
     if (cnt < 1) {
@@ -334,7 +334,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
     Reset_Window();
     Set_Draw_To_Back_Page();
     if (visible == 1) {
-        FUN_4D9E2();
+        Hide_Active_Group();
         FUN_4DCE7(*px, *py, plane);
     }
     lx = cx;
