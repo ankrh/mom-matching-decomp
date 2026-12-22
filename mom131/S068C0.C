@@ -192,7 +192,7 @@ void far main(void)
         }
     }
     FUN_0B03F(0xa8c);
-    FUN_09396(0x247);
+    Set_Required_Free_Memory(0x247);
     input_mode = 1;
     sound_mode = 2;
     FUN_0B091(input_mode, sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);

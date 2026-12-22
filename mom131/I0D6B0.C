@@ -27,10 +27,9 @@
  * FUN_0919A: builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code
  *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
  *   Same text as WIZARDS.EXE's copy; ITEMMAKE.EXE has no lbx_fallback_path path buffer, so this file omits it.
- * FUN_09359: upper-cases a file name in place (bytes above 0x60 lose 0x20) and turns every '.'
- *   into a 0, so the string ends before the extension.
- * FUN_09396: sets required_free_memory, the free memory in K that FUN_0919A's "Insufficient memory" message
- *   asks for.
+ * Normalize_LBX_Name: upper-cases an LBX file name in place and ends it before its extension.
+ * Set_Required_Free_Memory: sets required_free_memory, the free memory in K that FUN_0919A's "Insufficient
+ *   memory" message asks for.
  */
 #include "MOM.H"
 int required_free_memory;  /* in K */
@@ -100,7 +99,7 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
         lbx_header_allocated = 1;
         lbx_header_seg = FUN_07C2E(32);
     }
-    FUN_09359(name);
+    Normalize_LBX_Name(name);
     if (flag == 0 || g_7392 == 2) {
         hdr = 0;
     } else {
@@ -217,7 +216,7 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
         lbx_header_allocated = 1;
         lbx_header_seg = FUN_07C2E(32);
     }
-    FUN_09359(name);
+    Normalize_LBX_Name(name);
     result = FUN_0A46A((int)name, entry, seg, mode, first, count, recsize);
     hdr = 0;
     if (result == 0) {
@@ -337,7 +336,7 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
         lbx_header_allocated = 1;
         lbx_header_seg = FUN_07C2E(32);
     }
-    FUN_09359(name);
+    Normalize_LBX_Name(name);
     result = FUN_0A72C((int)name, entry, (int)buf, first, count, recsize);
     hdr = 0;
     if (result == 0) {
@@ -410,7 +409,7 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
         lbx_header_allocated = 1;
         lbx_header_seg = FUN_07C2E(32);
     }
-    FUN_09359(name);
+    Normalize_LBX_Name(name);
     if (flag == 0 || g_7392 == 2) {
         hdr = 0;
     } else {
@@ -522,21 +521,24 @@ void far FUN_0919A(char *name, int code, int entry, int extra)
     FUN_07689(msg);
 }
 
-void far FUN_09359(char *s)
+/* Puts an LBX file name into the form the loaders use: upper case (every byte above 0x60,
+   'a' and up, loses 0x20) and ending before its extension (each '.' becomes a 0). */
+void far Normalize_LBX_Name(char *name)
 {
     int i;
 
-    for (i = 0; s[i] != 0; i++) {
-        if (s[i] > 0x60) {
-            s[i] -= 0x20;
+    for (i = 0; name[i] != 0; i++) {
+        if (name[i] > 0x60) {
+            name[i] -= 'a' - 'A';
         }
-        if (s[i] == '.') {
-            s[i] = 0;
+        if (name[i] == '.') {
+            name[i] = 0;
         }
     }
 }
 
-void far FUN_09396(int n)
+/* Sets the free memory, in K, that the "Insufficient memory" LBX error asks for. */
+void far Set_Required_Free_Memory(int kilobytes)
 {
-    required_free_memory = n;
+    required_free_memory = kilobytes;
 }

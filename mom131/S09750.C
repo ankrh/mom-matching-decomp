@@ -142,7 +142,7 @@ int far FUN_0992F(char *name, int kind)
     register int i;
     register int j;
 
-    FUN_09359(name);
+    Normalize_LBX_Name(name);
     strcpy(base, name);
     for (i = 0; base[i] != 0; i++)
         ;
@@ -221,7 +221,7 @@ void far FUN_09B76(char *name, int entry, int mode, char *base_name)
     register int i;
     register int j;
 
-    FUN_09359(name);
+    Normalize_LBX_Name(name);
     strcpy(lbx_name, name);
     strcpy(base, base_name);
     for (i = 0; base[i] != 0; i++)
@@ -287,7 +287,7 @@ void far FUN_09DA4(char *name, int entry, int mode, char *base_name, long skip, 
     register int i;
     register int j;
 
-    FUN_09359(name);
+    Normalize_LBX_Name(name);
     strcpy(lbx_name, name);
     strcpy(base, base_name);
     for (i = 0; base[i] != 0; i++)
@@ -628,7 +628,7 @@ void far FUN_0A995(char *name)
     int idx;
 
     strcpy(base, name);
-    FUN_09359(base);
+    Normalize_LBX_Name(base);
     idx = FUN_0A8D5((int)base);
     strcpy(lbx_name, base);
     strcat(lbx_name, ".LBX");
