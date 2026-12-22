@@ -77,15 +77,14 @@ void far Highlight_Mouse_Battle_Unit(int unit)
 }
 
 /*
- * Calls Set_Bitmap_Remap_Flag on work_picture_buf, then for modes 1-5 calls Clear_Bitmap_Color_Range on it with
- * (0xE8, 0xE8), followed by Greyscale_Bitmap(1), Tint_Bitmap(0x68), Tint_Bitmap(0x28) or
- * Silhouette_Bitmap(0xE9); mode 5 calls Clear_Bitmap_Color_Range with (1, 0xE4) before the (0xE8, 0xE8) call. Built with
- * -a, which word-aligns its jump table.
+ * Applies a battle unit's picture_effect to its figure picture in work_picture_buf: 1 greys it (Black
+ * Sleep), 2 and 3 tint it (3 for Warp Creature), 4 makes a silhouette of a seen invisible unit, 5 clears
+ * a hidden one's colours 1-0xE4; each but 0 also clears remap colour 0xE8. -a word-aligns the jump table.
  */
-void far FUN_7B90E(int mode)
+void far Apply_Picture_Effect(int effect)
 {
     Set_Bitmap_Remap_Flag(work_picture_buf);
-    switch (mode) {
+    switch (effect) {
     case 1:
         Clear_Bitmap_Color_Range(work_picture_buf, 0xE8, 0xE8);
         Greyscale_Bitmap(work_picture_buf, 1);
@@ -195,16 +194,13 @@ void far Set_Enchantment_Outline(int unit)
     battle_units[unit].enchantment_outline = outline;
 }
 
-/*
- * Unless the row it is given is -1, calls Outline_Bitmap_Skip_Remaps(work_picture_buf, 0xFF), then
- * passes Replace_Bitmap_Color_Scattered the 8-byte realm_glow_colors entry for that row and column
- * glow_step, with 0xFF.
- */
-void far FUN_7BD5E(int row)
+/* Outlines the figure picture in work_picture_buf in the shimmering glow of a realm's colours at
+   glow_step, as a battle unit's enchantment_outline gives it; none if realm is -1. */
+void far Add_Enchantment_Outline(int realm)
 {
-    if (row != -1) {
+    if (realm != -1) {
         Outline_Bitmap_Skip_Remaps(work_picture_buf, 0xFF);
-        Replace_Bitmap_Color_Scattered(work_picture_buf, 0xFF, realm_glow_colors[row][glow_step]);
+        Replace_Bitmap_Color_Scattered(work_picture_buf, 0xFF, realm_glow_colors[realm][glow_step]);
     }
 }
 

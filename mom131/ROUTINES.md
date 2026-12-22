@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1208 of 2221 routines are named, 2011 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1210 of 2221 routines are named, 2011 described.
 
 ## Files
 
@@ -97,7 +97,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S78920.C`](#s78920c): 3 routines, 1 named
 - [`S799B0.C`](#s799b0c): 14 routines, 6 named
 - [`S7B220.C`](#s7b220c): 24 routines, 1 named
-- [`S7B750.C`](#s7b750c): 13 routines, 9 named
+- [`S7B750.C`](#s7b750c): 13 routines, 11 named
 - [`S7C8F0.C`](#s7c8f0c): 2 routines, 0 named
 - [`S7CDC0.C`](#s7cdc0c): 2 routines, 0 named
 - [`S7DAD0.C`](#s7dad0c): 3 routines, 0 named
@@ -1994,7 +1994,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Silhouette_Bitmap(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x1387D, MAGIC.EXE 0x11DBF, ITEMMAKE.EXE 0x183A5  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`FUN_49959`](#fun_49959), [`FUN_6A454`](#fun_6a454), [`FUN_7B90E`](#fun_7b90e).
+  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`FUN_49959`](#fun_49959), [`FUN_6A454`](#fun_6a454).
 - <a id="load_picture_base_palette"></a>**`Load_Picture_Base_Palette`**: loads picture's own palette, the colours of its frame 0, if it carries one.  
   `void far Load_Picture_Base_Palette(register unsigned picture)`  
   WIZARDS.EXE 0x138DC, MAGIC.EXE 0x11E1E, ITEMMAKE.EXE 0x18404  
@@ -2088,7 +2088,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Clear_Bitmap_Color_Range(unsigned bitmap, int first_color, int last_color)`  
   WIZARDS.EXE 0x15708, MAGIC.EXE 0x13C4A, ITEMMAKE.EXE 0x1A230  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`FUN_7B90E`](#fun_7b90e).
+  Called by [`Apply_Picture_Effect`](#apply_picture_effect).
 - <a id="clear_bitmap_outside_rectangle"></a>**`Clear_Bitmap_Outside_Rectangle`**: clears (to 0) every pixel of bitmap outside the rectangle from (left, top) to (right, bottom) inclusive, clipped to the bitmap; the last clear starts at column right itself, so that column is cleared too.  
   `int far Clear_Bitmap_Outside_Rectangle(int left, int top, register int right, int bottom, unsigned bitmap)`  
   WIZARDS.EXE 0x1576E, MAGIC.EXE 0x13CB0, ITEMMAKE.EXE 0x1A296  
@@ -2150,7 +2150,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Bitmap_Remap_Flag(unsigned bitmap)`  
   WIZARDS.EXE 0x15FD4, MAGIC.EXE 0x14516, ITEMMAKE.EXE 0x1AAFC  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`FUN_3BE07`](#fun_3be07), [`FUN_49959`](#fun_49959), [`FUN_52AB9`](#fun_52ab9), [`FUN_6A454`](#fun_6a454), [`FUN_76D57`](#fun_76d57), [`FUN_7B90E`](#fun_7b90e), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_C8021`](#fun_c8021), [`FUN_EB900`](#fun_eb900).
+  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`FUN_3BE07`](#fun_3be07), [`FUN_49959`](#fun_49959), [`FUN_52AB9`](#fun_52ab9), [`FUN_6A454`](#fun_6a454), [`FUN_76D57`](#fun_76d57), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_C8021`](#fun_c8021), [`FUN_EB900`](#fun_eb900).
 - <a id="outline_bitmap"></a>**`Outline_Bitmap`**: outlines bitmap in color: every transparent (0) pixel next to a solid one, above or below it in its column and then left or right of it in its row, becomes color.  
   `void far Outline_Bitmap(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x15FEC, MAGIC.EXE 0x1452E, ITEMMAKE.EXE 0x1AB14  
@@ -2160,12 +2160,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Outline_Bitmap_Skip_Remaps(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x160C6, MAGIC.EXE 0x14608, ITEMMAKE.EXE 0x1ABEE  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`FUN_7BD5E`](#fun_7bd5e).
+  Called by [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Add_Unit_Spell_Glow`](#add_unit_spell_glow).
 - <a id="replace_bitmap_color_scattered"></a>**`Replace_Bitmap_Color_Scattered`**: recolours every pixel of color in bitmap with a colour of the 8-byte table colors, the index moving on by 0, 1, 2, ... 7, 0, ...  
   `void far Replace_Bitmap_Color_Scattered(unsigned bitmap, int color, unsigned char *colors)`  
   WIZARDS.EXE 0x161A8, MAGIC.EXE 0x146EA, ITEMMAKE.EXE 0x1ACD0  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`FUN_61AD4`](#fun_61ad4), [`FUN_7BD5E`](#fun_7bd5e), [`FUN_I08EAD`](#fun_i08ead).
+  Called by [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`FUN_61AD4`](#fun_61ad4), [`FUN_I08EAD`](#fun_i08ead).
 - <a id="draw_rectangle_to_bitmap"></a>**`Draw_Rectangle_To_Bitmap`**: draws the outline of a box_width by box_height rectangle with its top left at (left, top) in color into bitmap, skipping pixels outside it and on its row 0 and column 0.  
   `void far Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)`  
   WIZARDS.EXE 0x16217, MAGIC.EXE 0x14759, ITEMMAKE.EXE 0x1AD3F  
@@ -2285,11 +2285,11 @@ A bitmap is a header paragraph, then its pixels column by column from offset BMP
 - <a id="greyscale_bitmap"></a>**`Greyscale_Bitmap`**: void far Greyscale_Bitmap(unsigned bitmap, int base)  
   `Game logic (no hardware). As Greyscale_Bitmap (bitmap [bp+6], base [bp+8]), but each colour's byte`  
   WIZARDS.EXE 0x177E5, MAGIC.EXE 0x15D27, ITEMMAKE.EXE 0x1C30D  
-  Called by [`FUN_49959`](#fun_49959), [`FUN_7B90E`](#fun_7b90e).
+  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`FUN_49959`](#fun_49959).
 - <a id="tint_bitmap"></a>**`Tint_Bitmap`**: Tints a bitmap: a copy of Tint_Bitmap, the same instruction for instruction.  
   `void far Tint_Bitmap(unsigned bitmap, int base)`  
   WIZARDS.EXE 0x17867, MAGIC.EXE 0x15DA9, ITEMMAKE.EXE 0x1C38F  
-  Called by [`FUN_7B90E`](#fun_7b90e).
+  Called by [`Apply_Picture_Effect`](#apply_picture_effect).
 - <a id="tint_bitmap_copy"></a>**`Tint_Bitmap_Copy`**: Returns a random number from 0 to n - 1 (n, [bp+6], 0 taken as 1); Dissolve_Bitmap seeds its dissolve with it.  
   `void far Tint_Bitmap_Copy(unsigned bitmap, int base)`  
   WIZARDS.EXE 0x178ED, MAGIC.EXE 0x15E2F, ITEMMAKE.EXE 0x1C415
@@ -6024,7 +6024,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_76d57"></a>**`FUN_76D57`**: Draws the unit info box: for unit active_battle_unit its work_picture_buf figure centered, its stats, owner's hero name or its unit_types type name, and damage bar; with no unit, the empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").  
   `void far FUN_76D57(void)`  
   WIZARDS.EXE 0x76D57  
-  Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_77379`](#fun_77379), [`FUN_7B90E`](#fun_7b90e), [`FUN_D7E43`](#fun_d7e43), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds), [`Outline_Bitmap`](#outline_bitmap) and 6 more.  
+  Calls [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_77379`](#fun_77379), [`FUN_D7E43`](#fun_d7e43), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds), [`Outline_Bitmap`](#outline_bitmap) and 6 more.  
   Called by [`FUN_767A0`](#fun_767a0).
 - <a id="fun_77093"></a>**`FUN_77093`**: Draws six pictures at fixed screen spots, picked by auto_combat, the state of unit active_battle_unit and num_combat_effects, and calls Set_Picture_Frame(picture, 0) on some of them first.  
   `void far FUN_77093(void)`  
@@ -6176,7 +6176,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_7a50e"></a>**`FUN_7A50E`**: Unless battle_units[unit].f_34 is set, draws the unit's figure picture (from its f_0E table) and its f_0D figures at the Get_Combat_Figure_Position positions for its f_13.  
   `void far FUN_7A50E(int unit)`  
   WIZARDS.EXE 0x7A50E  
-  Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_07D1E`](#fun_07d1e), [`FUN_07E1C`](#fun_07e1c), [`FUN_7B90E`](#fun_7b90e), [`FUN_7BD5E`](#fun_7bd5e), [`Get_Combat_Figure_Position`](#get_combat_figure_position), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Battle_Unit_Animation`](#set_battle_unit_animation) and 3 more.  
+  Calls [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Apply_Picture_Effect`](#apply_picture_effect), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_07D1E`](#fun_07d1e), [`FUN_07E1C`](#fun_07e1c), [`Get_Combat_Figure_Position`](#get_combat_figure_position), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Battle_Unit_Animation`](#set_battle_unit_animation) and 3 more.  
   Called by [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380).
 - <a id="activate_next_battle_unit"></a>**`Activate_Next_Battle_Unit`**: Makes the owner's next unit with moves left the active one, setting no_unit_can_move if none has any; then, if the active unit is not human_side's, makes the attacker's first unit active.  
   `void far Activate_Next_Battle_Unit(int owner)`  
@@ -6354,8 +6354,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7B8ED  
   Calls [`Replace_Bitmap_Color`](#replace_bitmap_color).  
   Called by [`FUN_D85F5`](#fun_d85f5).
-- <a id="fun_7b90e"></a>**`FUN_7B90E`**: Calls Set_Bitmap_Remap_Flag on work_picture_buf, then for modes 1-5 calls Clear_Bitmap_Color_Range on it with (0xE8, 0xE8), followed by Greyscale_Bitmap(1), Tint_Bitmap(0x68), Tint_Bitmap(0x28) or Silhouette_Bitmap(0xE9); mode 5 calls Clear_Bitmap_Color_Range with (1, 0xE4) before the (0xE8, 0xE8) call.  
-  `void far FUN_7B90E(int mode)`  
+- <a id="apply_picture_effect"></a>**`Apply_Picture_Effect`**: Applies a battle unit's picture_effect to its figure picture in work_picture_buf: 1 greys it (Black Sleep), 2 and 3 tint it (3 for Warp Creature), 4 makes a silhouette of a seen invisible unit, 5 clears a hidden one's colours 1-0xE4; each but 0 also clears remap colour 0xE8. -a word-aligns the jump table.  
+  `void far Apply_Picture_Effect(int effect)`  
   WIZARDS.EXE 0x7B90E  
   Calls [`Clear_Bitmap_Color_Range`](#clear_bitmap_color_range), [`Greyscale_Bitmap`](#greyscale_bitmap), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Silhouette_Bitmap`](#silhouette_bitmap), [`Tint_Bitmap`](#tint_bitmap).  
   Called by [`FUN_76D57`](#fun_76d57), [`FUN_7A50E`](#fun_7a50e), [`FUN_D85F5`](#fun_d85f5).
@@ -6363,8 +6363,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Set_Enchantment_Outline(int unit)`  
   WIZARDS.EXE 0x7B9EA  
   Called by [`FUN_774FB`](#fun_774fb), [`FUN_7A50E`](#fun_7a50e).
-- <a id="fun_7bd5e"></a>**`FUN_7BD5E`**: Unless the row it is given is -1, calls Outline_Bitmap_Skip_Remaps(work_picture_buf, 0xFF), then passes Replace_Bitmap_Color_Scattered the 8-byte realm_glow_colors entry for that row and column glow_step, with 0xFF.  
-  `void far FUN_7BD5E(int row)`  
+- <a id="add_enchantment_outline"></a>**`Add_Enchantment_Outline`**: Outlines the figure picture in work_picture_buf in the shimmering glow of a realm's colours at glow_step, as a battle unit's enchantment_outline gives it; none if realm is -1.  
+  `void far Add_Enchantment_Outline(int realm)`  
   WIZARDS.EXE 0x7BD5E  
   Calls [`Outline_Bitmap_Skip_Remaps`](#outline_bitmap_skip_remaps), [`Replace_Bitmap_Color_Scattered`](#replace_bitmap_color_scattered).  
   Called by [`FUN_7A50E`](#fun_7a50e), [`FUN_D7E43`](#fun_d7e43), [`FUN_D85F5`](#fun_d85f5).
@@ -9243,10 +9243,10 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `void far Clear_Combat_Draw_List(void)`  
   WIZARDS.EXE 0xD7E27  
   Called by [`FUN_774FB`](#fun_774fb).
-- <a id="fun_d7e43"></a>**`FUN_D7E43`**: Calls Reset_Figure_EMM_Space(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is odd), and draws its picture [frame] with Set_Picture_Frame(c) and Draw_Picture_To_Bitmap into work_picture_buf, then Set_Banner_Colors/FUN_7BD5E.  
+- <a id="fun_d7e43"></a>**`FUN_D7E43`**: Calls Reset_Figure_EMM_Space(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is odd), and draws its picture [frame] with Set_Picture_Frame(c) and Draw_Picture_To_Bitmap into work_picture_buf, then Set_Banner_Colors/Add_Enchantment_Outline.  
   `void far FUN_D7E43(int n, int frame, int a, int b, int c)`  
   WIZARDS.EXE 0xD7E43  
-  Calls [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_07D1E`](#fun_07d1e), [`FUN_7BD5E`](#fun_7bd5e), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Picture_Frame`](#set_picture_frame).  
+  Calls [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_07D1E`](#fun_07d1e), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_76D57`](#fun_76d57), [`FUN_F2D72`](#fun_f2d72).
 - <a id="fun_d7ed5"></a>**`FUN_D7ED5`**: Adds an FUN_D82A8 entry of picture missile_pictures[f_08][f_0C] for each of the num_combat_missiles combat_missiles records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus |f_0A - 50| / 4 on y if f_08 is 1/4/5.  
   `void far FUN_D7ED5(void)`  
@@ -9282,7 +9282,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 - <a id="fun_d85f5"></a>**`FUN_D85F5`**: For each battle_units unit with f_34 0, draws its emm_page_frame picture as FUN_D7E43 does, facing f_44/f_46 to f_48/f_4A, in a walk_frame..defender_melee_frame colour, work_picture_buf from figure_pictures[f_0E], restoring work_picture_buf.  
   `void far FUN_D85F5(void)`  
   WIZARDS.EXE 0xD85F5  
-  Calls [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_07D1E`](#fun_07d1e), [`FUN_7B90E`](#fun_7b90e), [`FUN_7BD5E`](#fun_7bd5e), [`Highlight_Mouse_Battle_Unit`](#highlight_mouse_battle_unit), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Picture_Frame`](#set_picture_frame).  
+  Calls [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_07D1E`](#fun_07d1e), [`Highlight_Mouse_Battle_Unit`](#highlight_mouse_battle_unit), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_D5A1B`](#fun_d5a1b).
 - <a id="fun_d887c"></a>**`FUN_D887C`**: Does nothing: a stub, called once as a combat ends.  
   `void far FUN_D887C(void)`  

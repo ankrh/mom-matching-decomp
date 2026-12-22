@@ -537,8 +537,8 @@ void far FUN_7A50E(int unit)
     Set_Picture_Frame(table[dir], mode);
     Draw_Picture_To_Bitmap(table[dir], work_picture_buf);
     Set_Banner_Colors(f35);
-    FUN_7BD5E(f50);
-    FUN_7B90E(f60);
+    Add_Enchantment_Outline(f50);
+    Apply_Picture_Effect(f60);
     for (i = 0; i < count; i++) {
         Get_Combat_Figure_Position(frames, i, &x, &y);
         Draw_Bitmap_To_Bitmap(x, y - 4, unit_figures_picture, work_picture_buf);

@@ -969,7 +969,7 @@ void far Clear_Combat_Draw_List(void)
 /*
  * Calls Reset_Figure_EMM_Space(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is
  * odd), and draws its picture [frame] with Set_Picture_Frame(c) and Draw_Picture_To_Bitmap into work_picture_buf, then
- * Set_Banner_Colors/FUN_7BD5E.
+ * Set_Banner_Colors/Add_Enchantment_Outline.
  */
 void far FUN_D7E43(int n, int frame, int a, int b, int c)
 {
@@ -989,7 +989,7 @@ void far FUN_D7E43(int n, int frame, int a, int b, int c)
     Set_Picture_Frame(pictures[frame], c);
     Draw_Picture_To_Bitmap(pictures[frame], work_picture_buf);
     Set_Banner_Colors(a);
-    FUN_7BD5E(b);
+    Add_Enchantment_Outline(b);
 }
 /*
  * Adds an FUN_D82A8 entry of picture missile_pictures[f_08][f_0C] for each of the
@@ -1335,8 +1335,8 @@ void far FUN_D85F5(void)
         work_picture_buf = figure_pictures[battle_units[i].figure_pictures_idx];
         Draw_Picture_To_Bitmap(pictures[dir], work_picture_buf);
         Set_Banner_Colors(a);
-        FUN_7BD5E(b);
-        FUN_7B90E(c);
+        Add_Enchantment_Outline(b);
+        Apply_Picture_Effect(c);
         Highlight_Mouse_Battle_Unit(i);
     }
     work_picture_buf = saved;

@@ -192,7 +192,7 @@ void far FUN_76D57(void)
 
     if (active_battle_unit != -1) {
         FUN_D7E43(battle_units[active_battle_unit].figure_pictures_idx, 2, battle_units[active_battle_unit].owner, battle_units[active_battle_unit].enchantment_outline, 0);
-        FUN_7B90E(battle_units[active_battle_unit].picture_effect);
+        Apply_Picture_Effect(battle_units[active_battle_unit].picture_effect);
         if (unit_types[unit_list[battle_units[active_battle_unit].unit_idx].unit_type].abilities & 0x40) {
             Outline_Bitmap(work_picture_buf, 1);
         }
