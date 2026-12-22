@@ -50,8 +50,8 @@ void far FUN_A1C40(void)
     itoa(hire_price, buf, 10);
     strcat(message_buffer, buf);
     strcat(message_buffer, " gold pieces.");
-    FUN_0C701(0xA3);
-    FUN_0C54E(4, 4, 0, 0);
+    Set_Text_Background_Color(0xA3);
+    Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Shadow_Color(0xFD);
     FUN_0E3D1(x + 0x39, y + 9, 0xB6, message_buffer, 0);
     FUN_152D2(x + 0x0E, y + 0x41, item_picture_work_buf);
@@ -126,7 +126,7 @@ void far FUN_A1F6E(void)
     Restore_Back_Page_From_Page_2();
     FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     FUN_13913(x - 0x19, 0, hire_background);
-    FUN_0C701(0xA3);
+    Set_Text_Background_Color(0xA3);
     Set_Font(4, 4, 4, 4);
     if (hero_offer_type == 0) {
         strcpy(message_buffer, "Hero for Hire: ");
@@ -277,7 +277,7 @@ void far FUN_A26A2(void)
     Restore_Back_Page_From_Page_2();
     FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     FUN_13913(x - 25, 0, hire_background);
-    FUN_0C701(0xa3);
+    Set_Text_Background_Color(0xa3);
     Set_Font(4, 4, 0, 0);
     if (num_mercenaries == 1) {
         strcpy(message_buffer, "Mercenary for Hire: ");

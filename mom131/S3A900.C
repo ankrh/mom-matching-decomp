@@ -645,10 +645,10 @@ void far FUN_3BAEF(void)
     FUN_3DDE0(hovered_city_control, 1, city_list[cur_city].owner);
     if (city_list[cur_city].producing == 1 || city_list[cur_city].producing == 2) {
         FUN_13913(0x104, 0x95, production_note_backdrop_picture);
-        FUN_0C57B(0, 0, 0, 0);
+        Set_Font_Style_Shadow_Up(0, 0, 0, 0);
         Set_Text_Shadow_Color(4);
-        FUN_0C701(0x1A);
-        FUN_0C63A(0);
+        Set_Text_Background_Color(0x1A);
+        Set_Font_Line_Spacing(0);
         if (city_list[cur_city].producing == 1)
             FUN_0E3D1(0x106, 0x9F, 0x32, "Converts production to gold.", 2);
         else
@@ -669,15 +669,15 @@ void far FUN_3BE07(void)
     strcat(text_buf, " of ");
     Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
     strcat(text_buf, text_part_buf);
-    FUN_0C54E(5, 5, 0, 0);
-    FUN_0C701(0x1A);
+    Set_Font_Style_Shadow_Down(5, 5, 0, 0);
+    Set_Text_Background_Color(0x1A);
     Set_Text_Shadow_Color(0);
     FUN_0CA11(0x69, 3, text_buf);
     colors[0] = 0xBE;
     colors[1] = 0xB3;
-    FUN_0C6BD(0, colors);
+    Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(0x13);
-    FUN_0C54E(1, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     strcpy(text_buf, race_types[city_list[cur_city].race].name);
     if (random_events->plague_status == 2 && random_events->plague_city == cur_city) {
         help_region14_entry = 0x300;
@@ -712,7 +712,7 @@ void far FUN_3BE07(void)
         strcat(text_buf, "+");
     strcat(text_buf, text_part_buf);
     strcat(text_buf, ")");
-    FUN_0C662(1);
+    Set_Font_Space_Width(1);
     FUN_0C9DC(0xD0, 0x13, text_buf);
     FUN_3FFED(cur_city, 4, 0x1B);
     FUN_3F5E1(cur_city, 6, 0x34);
@@ -720,9 +720,9 @@ void far FUN_3BE07(void)
     FUN_3CB90(city_unit_grid_left, city_unit_grid_top);
     colors[0] = 0xBE;
     colors[1] = 0xB3;
-    FUN_0C6BD(0, colors);
+    Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(0x13);
-    FUN_0C54E(1, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     if (production_turns_left > 0 && city_list[cur_city].producing != 2 && city_list[cur_city].producing != 1) {
         FUN_0CA4C(0x11E, 0x8C, production_turns_left);
         if (production_turns_left > 1)
@@ -753,22 +753,22 @@ void far FUN_3BE07(void)
         FUN_15FD4(image);
         FUN_152D2(x, y, image);
     }
-    FUN_0C57B(1, 0, 0, 0);
-    FUN_0C63A(0);
-    FUN_0C701(0x1A);
-    FUN_0C662(1);
+    Set_Font_Style_Shadow_Up(1, 0, 0, 0);
+    Set_Font_Line_Spacing(0);
+    Set_Text_Background_Color(0x1A);
+    Set_Font_Space_Width(1);
     k = FUN_0ED06(0x2C, producing_name, 0);
     if (k > 42 || k <= 0) {
-        FUN_0C57B(0, 0, 0, 0);
-        FUN_0C63A(0);
-        FUN_0C662(1);
+        Set_Font_Style_Shadow_Up(0, 0, 0, 0);
+        Set_Font_Line_Spacing(0);
+        Set_Font_Space_Width(1);
     }
     if (FUN_0ECA8(0x2C, producing_name) > 6) {
-        FUN_0C57B(0, 0, 0, 0);
-        FUN_0C63A(0);
-        FUN_0C662(1);
+        Set_Font_Style_Shadow_Up(0, 0, 0, 0);
+        Set_Font_Line_Spacing(0);
+        Set_Font_Space_Width(1);
     }
-    FUN_0C701(0x1A);
+    Set_Text_Background_Color(0x1A);
     Set_Text_Shadow_Color(4);
     k = FUN_0ECA8(0x2C, producing_name);
     if (k <= 0) {
@@ -925,8 +925,8 @@ void far FUN_3C94E(int p1)
     strcpy(oldname, name);
     Clear_Controls();
     Set_Font(4, 4, 3, 3);
-    FUN_0C662(1);
-    FUN_0C701(103);
+    Set_Font_Space_Width(1);
+    Set_Text_Background_Color(103);
     result = FUN_1C841(x + 16, y + 21, 75, name, 12, 0, 0, 0, colors, -1);
     Trim_String(name);
     if (strlen(name) < 1)

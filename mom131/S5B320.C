@@ -224,8 +224,8 @@ void far FUN_5B9BC(void)
         if (i < count) FUN_13913(x1, y1, outpost_full_house_pictures[race]);
         else FUN_13913(x1, y1, outpost_empty_house_pictures[race]);
     }
-    FUN_0C54E(5, 5, 0, 0);
-    FUN_0C701(26);
+    Set_Font_Style_Shadow_Down(5, 5, 0, 0);
+    Set_Text_Background_Color(26);
     Set_Text_Shadow_Color(1);
     if (outpost_just_founded == 1) FUN_0CA11(x + 124, y + 6, "New Outpost Founded");
     else {
@@ -237,9 +237,9 @@ void far FUN_5B9BC(void)
     FUN_3FDDD(x + 114, y + 54);
     colors[0] = 0xbe;
     colors[1] = 0xb3;
-    FUN_0C6BD(0, colors);
+    Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(19);
-    FUN_0C54E(1, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
     FUN_0CC63(x + 6, y + 23, race_types[city_list[cur_city].race].name);
 }
 
@@ -304,8 +304,8 @@ void far FUN_5BCC9(int idx)
     Set_Redraw_Routine(FUN_5BE73, 1);
     Clear_Controls();
     Set_Font(4, 4, 3, 3);
-    FUN_0C662(1);
-    FUN_0C701(0x67);
+    Set_Font_Space_Width(1);
+    Set_Text_Background_Color(0x67);
     result = FUN_1C841(x + 16, y + 21, 0x4b, name, 12, 0, 0, 0, colors, -1);
     Trim_String(name);
     if (strlen(name) < 1) {

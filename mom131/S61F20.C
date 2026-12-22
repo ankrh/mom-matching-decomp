@@ -466,8 +466,8 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     int box;
     int result;
 
-    FUN_0C778();
-    FUN_0C6BD(0, message_text_colors);
+    Save_Text_Background_Colors();
+    Set_Font_Colors(0, message_text_colors);
     FUN_127E3();
     FUN_138DC(p4);
     Apply_Palette();
@@ -515,7 +515,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     }
     Disable_Redraw_Routine();
     Clear_Controls();
-    FUN_0C7E6();
+    Restore_Text_Background_Colors();
     Reset_Window();
     Clear_Wrap_Boxes();
     return result;
@@ -543,17 +543,17 @@ void far FUN_63138(void)
         FUN_13913(message_box_x, h, treasure_box_bottom_picture);
     else
         FUN_13913(message_box_x, h, treasure_box_yes_no_picture);
-    FUN_0C6BD(4, message_shadow_colors);
+    Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
-    FUN_0C63A(2);
+    Set_Font_Line_Spacing(2);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x3A, message_box_y + 0x37);
     FUN_0E3D1(message_box_x + 10, message_box_y + 11, 0xA6, message_box_text, 0);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
     FUN_0E3D1(message_box_x + 9, message_box_y + 11, 0xA6, message_box_text, 0);
-    FUN_0C701(0x12);
-    FUN_0C6BD(4, message_text_colors);
+    Set_Text_Background_Color(0x12);
+    Set_Font_Colors(4, message_text_colors);
     Set_Font(4, 4, 15);
-    FUN_0C63A(2);
+    Set_Font_Line_Spacing(2);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
     FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
     if (notice_color_cycle == 1) {

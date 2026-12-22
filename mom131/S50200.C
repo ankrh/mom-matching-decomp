@@ -635,11 +635,11 @@ void far FUN_512D5(void)
     font[0] = 8;
     font[1] = 0xa1;
     font[2] = 0xa1;
-    FUN_0C6BD(1, font);
-    FUN_0C54E(4, 0, 0, 0);
+    Set_Font_Colors(1, font);
+    Set_Font_Style_Shadow_Down(4, 0, 0, 0);
     Set_Text_Shadow_Color(0x94);
     FUN_0CA11(280, 80, "Casting");
-    FUN_0C54E(1, 0, 15, 15);
+    Set_Font_Style_Shadow_Down(1, 0, 15, 15);
     Set_Text_Shadow_Color(0x94);
     casting_cycle_down--;
     if (casting_cycle_down < 0) casting_cycle_down = count - 1;

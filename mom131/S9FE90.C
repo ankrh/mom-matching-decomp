@@ -141,7 +141,7 @@ void far FUN_A0248(void)
     cur = Get_Pressed_Control();
     FUN_13913(0, 0, load_screen_background);
     VGA_Fill_Rectangle(0x109, 0xAF, 0x132, 0xBD, 0);
-    ((void (far *)(int, int, int))FUN_0C54E)(2, 2, 0x2D);
+    ((void (far *)(int, int, int))Set_Font_Style_Shadow_Down)(2, 2, 0x2D);
     n = 0;
     for (i = 0; i < 3; i++) {
         if (settings_options[i] == 0)
@@ -208,8 +208,8 @@ void far FUN_A0248(void)
     FUN_0CC63(0xD0, 0x88, "Spell Animations");
     FUN_0CC63(0xD0, 0x93, "Show Node Owners");
     FUN_0CC63(0xD0, 0x9E, "Expanding Help");
-    FUN_0C6BD(3, colors);
-    ((void (far *)(int, int, int))FUN_0C54E)(3, 0xF, 0x2D);
+    Set_Font_Colors(3, colors);
+    ((void (far *)(int, int, int))Set_Font_Style_Shadow_Down)(3, 0xF, 0x2D);
     FUN_0CC63(0x1F, 0x2A, "Sound and Music");
     FUN_0CC63(0x1F, 0x5C, "Messages");
     FUN_0CC63(0xC0, 0x2A, "Combat");

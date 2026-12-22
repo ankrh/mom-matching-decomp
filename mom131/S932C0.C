@@ -153,7 +153,7 @@ void far FUN_93854(void)
     FUN_94AA1(cur_spell_book_page + 1, color, 0);
     FUN_1530B(0xAD, -20, color);
     if (spell_book_mode == 0) {
-        FUN_0C602(5, 9, 0, 0);
+        Set_Font_Style_Outline_Heavy(5, 9, 0, 0);
         Set_Text_Shadow_Color(1);
         FUN_0CC63(0x2B, 0xB7, "Choose a new spell to research");
     }
@@ -301,15 +301,15 @@ int far FUN_93B00(int spell, int mode)
         cost = Calculate_Spell_Cost(0, cur_spell, 0);
         for (k = 0; k < 16; k++)
             colors[k] = 0xC6;
-        FUN_0C6BD(7, colors);
+        Set_Font_Colors(7, colors);
         Far_String_Copy(name, 0, &spell_data[cur_spell]);
         FUN_0D8F9(0, 0, name, work_picture_buf1);
-        FUN_0C6BD(6, colors);
+        Set_Font_Colors(6, colors);
         FUN_0D8F9(0, 0xB, "SP Cost :", work_picture_buf1);
         itoa(cost, num, 10);
         FUN_0DCCC(0x2A, 0xB, num, work_picture_buf1);
-        FUN_0C63A(0);
-        FUN_0C67A(1);
+        Set_Font_Line_Spacing(0);
+        Set_Font_Char_Spacing(1);
         FUN_0EF89(0, 0x11, 0x80, text, 0, work_picture_buf1);
         Clear_Controls();
         anim_frame = 0;
@@ -570,28 +570,28 @@ void far FUN_94AA1(int n, int color, int mode)
         if (spell_book_pages[n].spells[i] == wizard_records[0].researching_spell) {
             for (j = 0; j < 16; j++)
                 colors[j] = 0xC6;
-            FUN_0C6BD(4, colors);
+            Set_Font_Colors(4, colors);
         } else {
             for (j = 0; j < 16; j++)
                 colors[j] = 0xBA;
             if (spell_book_pages[n].spells[i] < 0)
-                FUN_0C6BD(7, colors);
+                Set_Font_Colors(7, colors);
             else
-                FUN_0C6BD(4, colors);
+                Set_Font_Colors(4, colors);
         }
         Far_String_Copy(num, 0, &spell_data[abs(spell_book_pages[n].spells[i])]);
         FUN_0D8F9(0, i * 37 + 48, num, color);
         if (spell_book_pages[n].spells[i] == wizard_records[0].researching_spell) {
             for (j = 0; j < 16; j++)
                 colors[j] = 0xC6;
-            FUN_0C6BD(0, colors);
+            Set_Font_Colors(0, colors);
         } else {
             colors[0] = 0xB8;
             colors[1] = 0xB9;
             if (spell_book_pages[n].spells[i] < 0)
-                FUN_0C6BD(6, colors);
+                Set_Font_Colors(6, colors);
             else
-                FUN_0C6BD(0, colors);
+                Set_Font_Colors(0, colors);
         }
         if (n < research_spell_book_page) {
             cost = Calculate_Spell_Cost(0, abs(spell_book_pages[n].spells[i]), 0);
@@ -631,8 +631,8 @@ void far FUN_94AA1(int n, int color, int mode)
         }
         FUN_0D8F9(0, i * 37 + 59, text, color);
         if (abs(spell_book_pages[n].spells[i]) > 0) {
-            FUN_0C63A(0);
-            FUN_0C67A(1);
+            Set_Font_Line_Spacing(0);
+            Set_Font_Char_Spacing(1);
             Far_String_Copy(text, 0, spell_descriptions[row * 4 + i]);
             FUN_0EF89(0, i * 37 + 65, 0x80, text, 0, color);
         }
@@ -654,7 +654,7 @@ void far FUN_94AA1(int n, int color, int mode)
         colors[14] = 0x2E;
         colors[7] = 0x2E;
         colors[15] = 0x2E;
-        FUN_0C6BD(5, colors);
+        Set_Font_Colors(5, colors);
         if (abs(cur_spell_book_page - n) == 2 || n == cur_spell_book_page
             || spell_data[abs(spell_book_pages[n].spells[0])].section != spell_data[abs(spell_book_pages[n - 1].spells[0])].section
             || n >= research_spell_book_page) {

@@ -83,7 +83,7 @@ int far FUN_M499B0(void)
             colors[1] = 0xE0;
             if (y < 10) colors[1] = fade_in[10 - y];
             if (y > 0x58) colors[1] = fade_out[10 - (y - 0x58)];
-            FUN_0C6BD(2, colors);
+            Set_Font_Colors(2, colors);
             FUN_0D8F9(0, y, credits_lines[credits_top_line + i].role, credits_bitmap);
             w = Get_String_Width(credits_lines[credits_top_line + i].role);
             if (w > 1) {

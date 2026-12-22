@@ -60,9 +60,9 @@ void far FUN_B8AF2(void)
     FUN_16368(work_picture_buf1, &x, &y, &w, &h);
     text_x = x + w / 2 + 0x23;
     FUN_13D92(wizard_picture);
-    FUN_0C6BD(5, colors);
+    Set_Font_Colors(5, colors);
     Set_Text_Shadow_Color(0);
-    FUN_0C5D5(5, 0xF, 0, 0);
+    Set_Font_Style_Outline(5, 0xF, 0, 0);
     ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 5, message_buffer, 2);
     FUN_0CA11(0xA0, 0x19, "Spell of Mastery");
     if (animation_frame < 0xC) {
@@ -150,7 +150,7 @@ void far FUN_B90A3(void)
     for (i = 0; i < n; i++)
         FUN_15C35();
     Set_Text_Shadow_Color(0);
-    FUN_0C5D5(5, 5, 0, 0);
+    Set_Font_Style_Outline(5, 5, 0, 0);
     ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 0xA0, message_buffer, 2);
     FUN_0CA11(0xA0, 0xB4, "Spell of Mastery");
     combat_x++;
@@ -354,8 +354,8 @@ void far FUN_B97C9(void)
     }
     Reset_Window();
     Set_Text_Shadow_Color(0x10);
-    FUN_0C54E(4, 4, 0, 0);
-    FUN_0C701(0xBE);
+    Set_Font_Style_Shadow_Down(4, 4, 0, 0);
+    Set_Text_Background_Color(0xBE);
     FUN_0E3D1(x + 7, y + 0x72, 0xA5, message_buffer, 2);
 }
 

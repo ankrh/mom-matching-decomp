@@ -136,8 +136,8 @@ int far FUN_CF300(char *msg)
     register int width;
     register int done;
 
-    FUN_0C778();
-    FUN_0C6BD(0, message_text_colors);
+    Save_Text_Background_Colors();
+    Set_Font_Colors(0, message_text_colors);
     FUN_D20A6();
     confirm_box_picture = FUN_08266("RESOURCE", 0, screen_space);
     confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
@@ -172,7 +172,7 @@ int far FUN_CF300(char *msg)
     }
     Disable_Redraw_Routine();
     Clear_Controls();
-    FUN_0C7E6();
+    Restore_Text_Background_Colors();
     Reset_Window();
     FUN_D20F0();
     return result;
@@ -188,12 +188,12 @@ void far FUN_CF4F1(void)
     FUN_13A01(message_box_x, message_box_y, confirm_box_picture);
     Reset_Window();
     FUN_13913(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
-    FUN_0C6BD(4, message_shadow_colors);
+    Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
     FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
     FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
-    FUN_0C701(18);
-    FUN_0C6BD(4, message_text_colors);
+    Set_Text_Background_Color(18);
+    Set_Font_Colors(4, message_text_colors);
     Set_Font(4, 4, 15);
     FUN_0E3D1(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
 }
@@ -220,8 +220,8 @@ void far FUN_CF64A(char *msg)
     warning_alt_box_picture = FUN_08283("RESOURCE", 0x31, screen_space);
     warning_alt_bottom_picture = FUN_08283("RESOURCE", 0x32, screen_space);
     Save_Redraw_Routine();
-    FUN_0C778();
-    FUN_0C6BD(0, message_text_colors);
+    Save_Text_Background_Colors();
+    Set_Font_Colors(0, message_text_colors);
     FUN_127E3();
     message_box_text = msg;
     Set_Font(4, 4, 4);
@@ -233,7 +233,7 @@ void far FUN_CF64A(char *msg)
     done = 0;
     FUN_07215();
     FUN_1BF7E();
-    FUN_0C7E6();
+    Restore_Text_Background_Colors();
     Reset_Window();
     Restore_Redraw_Routine();
     FUN_D20F0();
@@ -251,11 +251,11 @@ void far FUN_CF752(void)
     else
         FUN_13A01(message_box_x, message_box_y, warning_alt_box_picture);
     Reset_Window();
-    FUN_0C6BD(4, warning_alt_style == 0 ? warning_shadow_colors : warning_alt_shadow_colors);
+    Set_Font_Colors(4, warning_alt_style == 0 ? warning_shadow_colors : warning_alt_shadow_colors);
     Set_Font(4, 15, 15);
     FUN_0E3D1(message_box_x + 11, message_box_y + 11, 0xA6, message_box_text, 2);
     FUN_0E3D1(message_box_x + 10, message_box_y + 11, 0xA6, message_box_text, 2);
-    FUN_0C701(0xB8);
+    Set_Text_Background_Color(0xB8);
     Set_Font(4, 4, 4);
     FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 2);
     if (warning_alt_style == 0)
@@ -275,7 +275,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     register int i;
     register int picked;
 
-    FUN_0C778();
+    Save_Text_Background_Colors();
     FUN_127E3();
     Save_Back_Page_To_Page_2();
     FUN_D20A6();
@@ -365,7 +365,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
         FUN_06DC3();
     }
     Disable_Redraw_Routine();
-    FUN_0C7E6();
+    Restore_Text_Background_Colors();
     FUN_D20F0();
     return result;
 }
@@ -427,16 +427,16 @@ void far FUN_CFD81(void)
     FUN_13A01(list_box_left, list_box_bottom - FUN_13DE7(list_box_bottom_left_picture) + 1, list_box_bottom_left_picture);
     FUN_13A01(list_box_right - FUN_13DD3(list_box_right_picture) + 1, list_box_top, list_box_right_picture);
     FUN_13A01(list_box_right - FUN_13DD3(list_box_bottom_right_picture) + 1, list_box_bottom - FUN_13DE7(list_box_bottom_right_picture) + 1, list_box_bottom_right_picture);
-    FUN_0C6BD(4, list_box_title_shadow_colors);
-    FUN_0C701(0xFB);
+    Set_Font_Colors(4, list_box_title_shadow_colors);
+    Set_Text_Background_Color(0xFB);
     FUN_0CA11((list_box_left + list_box_right) / 2 + 1, list_box_top + 5, list_box_title);
-    FUN_0C6BD(4, list_box_title_colors);
-    FUN_0C701(0x14);
+    Set_Font_Colors(4, list_box_title_colors);
+    Set_Text_Background_Color(0x14);
     FUN_0CA11((list_box_left + list_box_right) / 2, list_box_top + 4, list_box_title);
     Reset_Window();
-    ((void (far *)(int, int))FUN_0C54E)(4, 1);
+    ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(4, 1);
     for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
-        FUN_0C701(i == list_box_highlighted_row ? (Set_Text_Shadow_Color(0xB2), 0xB6) : (Set_Text_Shadow_Color(0xB6), 0x35));
+        Set_Text_Background_Color(i == list_box_highlighted_row ? (Set_Text_Shadow_Color(0xB2), 0xB6) : (Set_Text_Shadow_Color(0xB6), 0x35));
         if (list_box_scrolling == 1)
             FUN_0CC63(list_box_left + FUN_13DD3(list_box_left_picture) + FUN_13DD3(list_box_scroll_bar_picture) + 4,
                       list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i + 2,
@@ -544,7 +544,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     }
     notice_color_cycle = anim;
     notice_color_cycle_step = 0;
-    FUN_0C778();
+    Save_Text_Background_Colors();
     if (notice_draw_mode == 2)
         FUN_127E3();
     if (fade == 1) {
@@ -584,7 +584,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     FUN_0F3DE(0xC6, 0xC6);
     FUN_0F280();
     Disable_Redraw_Routine();
-    FUN_0C7E6();
+    Restore_Text_Background_Colors();
     Reset_Window();
     FUN_D20F0();
 }
@@ -628,18 +628,18 @@ void far FUN_D0967(void)
         FUN_152D2(message_box_x + width + notice_picture2_x + off + 16, message_box_y + notice_picture2_y, work_picture_buf);
     }
     if (notice_style == 3) {
-        FUN_0C6BD(4, message_shadow_colors);
+        Set_Font_Colors(4, message_shadow_colors);
         Set_Font(4, 15, 15);
         FUN_0E3D1(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
         FUN_0E3D1(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
         Set_Font(4, 4, 15);
-        FUN_0C701(0x15);
+        Set_Text_Background_Color(0x15);
     } else {
-        FUN_0C6BD(4, notice_shadow_colors[notice_style]);
+        Set_Font_Colors(4, notice_shadow_colors[notice_style]);
         Set_Font(4, 15, 15);
         FUN_0E3D1(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
         FUN_0E3D1(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
-        FUN_0C6BD(4, notice_text_colors[notice_style]);
+        Set_Font_Colors(4, notice_text_colors[notice_style]);
     }
     FUN_0E3D1(message_box_x + off + 10, message_box_y + 8, width + 1, message_box_text, 0);
     if (notice_color_cycle == 1) {
@@ -688,7 +688,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     }
     notice_color_cycle = anim;
     notice_color_cycle_step = 0;
-    FUN_0C778();
+    Save_Text_Background_Colors();
     if (notice_draw_mode == 2)
         FUN_127E3();
     if (fade == 1) {
@@ -731,7 +731,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     FUN_0F3DE(0xC6, 0xC6);
     FUN_0F280();
     Disable_Redraw_Routine();
-    FUN_0C7E6();
+    Restore_Text_Background_Colors();
     Reset_Window();
     FUN_D20F0();
 }
@@ -767,11 +767,11 @@ void far FUN_D0EFB(void)
         FUN_13BBB(notice_picture2, work_picture_buf);
         FUN_152D2(notice_picture2_x + x + 7, message_box_y + notice_picture2_y, work_picture_buf);
     }
-    FUN_0C6BD(4, notice_shadow_colors[notice_style]);
+    Set_Font_Colors(4, notice_shadow_colors[notice_style]);
     Set_Font(4, 15, 15);
     FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm] + 1, message_box_y + 9, width + 1, message_box_text, 0);
     FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 9, width + 1, message_box_text, 0);
-    FUN_0C6BD(4, notice_text_colors[notice_style]);
+    Set_Font_Colors(4, notice_text_colors[notice_style]);
     FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 8, width + 1, message_box_text, 0);
     if (notice_color_cycle == 1) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);

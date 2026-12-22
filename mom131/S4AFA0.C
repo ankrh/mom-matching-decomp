@@ -251,32 +251,32 @@ void far FUN_4B622(void)
     strcat(text_buf, wizard_records[human_player].name);
     for (i = 0; i < 5; i++)
         colors[i] = 0xED;
-    FUN_0C6BD(4, colors);
+    Set_Font_Colors(4, colors);
     FUN_0CA11(0xA2, 5, text_buf);
     FUN_0CA11(0xA1, 5, text_buf);
     FUN_0CA11(0xA2, 4, text_buf);
     for (i = 0; i < 5; i++)
         colors[i] = 0xEE;
-    FUN_0C6BD(4, colors);
+    Set_Font_Colors(4, colors);
     FUN_0CA11(0xA1, 3, text_buf);
     FUN_0CA11(0xA0, 4, text_buf);
     for (i = 0; i < 5; i++)
         colors[i] = 0xEF;
-    FUN_0C6BD(4, colors);
+    Set_Font_Colors(4, colors);
     FUN_0CA11(0xA1, 4, text_buf);
     colors2[0] = 0xEC;
     colors2[1] = 0xB1;
     colors2[2] = 0xB2;
     colors2[3] = 0xB1;
     colors2[4] = 0xB0;
-    FUN_0C6BD(4, colors2);
+    Set_Font_Colors(4, colors2);
     FUN_0CA11(0xA0, 3, text_buf);
     Set_Text_Shadow_Color(0xE7);
     colors[0] = 0xEC;
     colors[1] = 0x81;
     colors[2] = 0x81;
-    FUN_0C6BD(1, colors);
-    FUN_0C54E(1, 0xF, 0, 0);
+    Set_Font_Colors(1, colors);
+    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     FUN_0CC63(0x20, 0x11, "Name");
     FUN_0CC63(0x58, 0x11, "Race");
     FUN_0CC63(0x88, 0x11, "Pop");
@@ -290,7 +290,7 @@ void far FUN_4B622(void)
     itoa(wizard_records[human_player].mana, text_buf, 10);
     strcat(text_buf, "MP");
     FUN_0CA11(0x114, 0xAC, text_buf);
-    FUN_0C662(1);
+    Set_Font_Space_Width(1);
     for (i = 0; i < num_shown_rows; i++) {
         city = cities_screen_shown_cities[i];
         if (i == cities_screen_cur_row)
@@ -308,7 +308,7 @@ void far FUN_4B622(void)
             Draw_Rectangle_Effect(0xC3, y + 1, 0x10E, y + 9, 0xF, 1);
             Draw_Rectangle_Effect(0x113, y + 1, 0x121, y + 9, 0xF, 1);
         }
-        FUN_0C863(0x1F, i * 14 + 0x1B, &city_list[city]);
+        Draw_Far_String(0x1F, i * 14 + 0x1B, &city_list[city]);
         FUN_0CC63(0x57, i * 14 + 0x1B, race_types[city_list[city].race].name);
         FUN_0CA4C(0x94, i * 14 + 0x1B, city_list[city].population);
         FUN_0CA4C(0xA8, i * 14 + 0x1B, city_list[city].gold - city_list[city].maintenance);
@@ -331,8 +331,8 @@ void far FUN_4B622(void)
         colors[0] = 0xEC;
         colors[1] = 0x81;
         colors[2] = 0x81;
-        FUN_0C6BD(1, colors);
-        FUN_0C54E(1, 0xF, 0, 0);
+        Set_Font_Colors(1, colors);
+        Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
         Far_String_Copy(text_buf, 0, &city_list[city]);
         String_To_Upper(text_buf);
         FUN_0CC63(0x63, 0x9E, text_buf);

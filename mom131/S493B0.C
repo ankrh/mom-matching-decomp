@@ -26,13 +26,13 @@ void far FUN_493B0(void)
 {
     Set_Text_Shadow_Color(0);
     if (wizard_records[human_player].gold > 9999 || wizard_records[human_player].mana > 9999)
-        FUN_0C54E(0, 0, 0, 0);
+        Set_Font_Style_Shadow_Down(0, 0, 0, 0);
     else
-        FUN_0C54E(1, 0, 0, 0);
-    FUN_0C701(8);
+        Set_Font_Style_Shadow_Down(1, 0, 0, 0);
+    Set_Text_Background_Color(8);
     FUN_0CA4C(0x109, 0x44, wizard_records[human_player].gold);
     FUN_0CA4C(0x12f, 0x44, wizard_records[human_player].mana);
-    FUN_0C54E(0, 0, 0, 0);
+    Set_Font_Style_Shadow_Down(0, 0, 0, 0);
     FUN_0CC63(0x10c, 0x44, "GP");
     FUN_0CC63(0x132, 0x44, "MP");
     Set_Text_Shadow_Color(0);
@@ -230,9 +230,9 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
     if (player == human_player && (p4 == 1 || p4 == 0)) {
         colors[0] = 10;
         colors[1] = 15;
-        FUN_0C6BD(0, colors);
+        Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(4);
-        FUN_0C54E(0, 0xf, 0, 0);
+        Set_Font_Style_Shadow_Down(0, 0xf, 0, 0);
         switch (unit_list[p3].order) {
         case 2:
             FUN_0CC63(p1 + 2, p2 + 2, "B");
@@ -316,18 +316,18 @@ void far FUN_49E47(void)
     if (!moves)
         return;
     help_region17_entry = 0xec;
-    FUN_0C54E(1, 1, 0, 0);
+    Set_Font_Style_Shadow_Down(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);
-    FUN_0C701(0);
+    Set_Text_Background_Color(0);
     FUN_0CC63(0xf6, 0xa7, "Moves:");
     FUN_743C3(0x113, 0xa7, moves, 0);
     Set_Font(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);
-    FUN_0C701(0);
+    Set_Text_Background_Color(0);
     FUN_0CC63(0xf6, 0xa8, "Moves:");
     FUN_743C3(0x113, 0xa8, moves, 0);
     Set_Font(1, 0, 0, 0);
-    FUN_0C701(0);
+    Set_Text_Background_Color(0);
     FUN_0CC63(0xf6, 0xa7, "Moves:");
     FUN_743C3(0x113, 0xa7, moves, 0);
     FUN_49F6C(0x11e, 0xa7, -1);

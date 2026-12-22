@@ -174,17 +174,17 @@ void far FUN_4FA0E(void)
     FUN_13913(242, 173, bottom_panel_backdrop_picture);
     FUN_13913(240, 76, road_building_panel_picture);
     FUN_13913(240, 173, ok_cancel_panel_picture);
-    FUN_0C54E(1, 0, 0, 0);
+    Set_Font_Style_Shadow_Down(1, 0, 0, 0);
     Set_Text_Shadow_Color(166);
     colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;
-    FUN_0C6BD(1, colors);
-    FUN_0C54E(4, 0, 0, 0);
+    Set_Font_Colors(1, colors);
+    Set_Font_Style_Shadow_Down(4, 0, 0, 0);
     Set_Text_Shadow_Color(148);
     FUN_0CA11(280, 80, "Road");
     FUN_0CA11(280, 90, "Building");
     colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;
-    FUN_0C6BD(1, colors);
-    FUN_0C54E(1, 15, 0, 0);
+    Set_Font_Colors(1, colors);
+    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
     Set_Text_Shadow_Color(148);
     strcpy(text_buf, "");
     if (road_turns == -1)

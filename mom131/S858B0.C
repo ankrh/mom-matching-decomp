@@ -111,9 +111,9 @@ void far FUN_85B59(void)
     Undo_Space_To_Mark(screen_space);
     FUN_13913(0xEE, 0xA4, width);
     Set_Text_Shadow_Color(0xF0);
-    FUN_0C701(0xE3);
-    FUN_0C54E(0, 0, 0, 0);
-    FUN_0C662(1);
+    Set_Text_Background_Color(0xE3);
+    Set_Font_Style_Shadow_Down(0, 0, 0, 0);
+    Set_Font_Space_Width(1);
     FUN_0E3D1(0xF1, 0xA8, 0x4B, message_buffer, 0);
     FUN_858B0();
 }
@@ -960,9 +960,9 @@ void far FUN_88041(void)
 
     colors[0] = 0xB6;
     colors[1] = 0xB1;
-    FUN_0C6BD(0, colors);
-    FUN_0C54E(1, 0xF, 0, 0);
-    FUN_0C701(0xB6);
+    Set_Font_Colors(0, colors);
+    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+    Set_Text_Background_Color(0xB6);
     Set_Text_Shadow_Color(2);
     width = FUN_0ED06(0x96, message_buffer, 2);
     height = FUN_0ECA8(0x96, message_buffer, 2);
@@ -1006,9 +1006,9 @@ void far FUN_88174(int unit, int spell)
     strcat(message_buffer, spell != 0 ? (Far_String_Copy(name, 0, &spell_data[spell]), name) : "summon demon");
     colors[0] = 0xB6;
     colors[1] = 0xB1;
-    FUN_0C6BD(0, colors);
-    FUN_0C54E(1, 0xF, 0, 0);
-    FUN_0C701(0xB6);
+    Set_Font_Colors(0, colors);
+    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+    Set_Text_Background_Color(0xB6);
     Set_Text_Shadow_Color(2);
     width = Get_String_Width(message_buffer);
     x1 = 0xA0 - width / 2 - 5;

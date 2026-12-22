@@ -242,7 +242,7 @@ void far FUN_41DEC(void)
             help_regions[i + 38].help_entry = build_abilities->help_entries[i];
     }
     Set_Font(4, 4, 0, 0);
-    FUN_0C701(0xcb);
+    Set_Text_Background_Color(0xcb);
     build_cancel_control = FUN_1DB79(build_screen_x + 0x63, build_screen_y + 0xb5, "Cancel", blank_button_picture, "C", -1);
     build_ok_control = -1000;
     build_ok_control = FUN_1DB79(build_screen_x + 0xac, build_screen_y + 0xb5, "Ok", blank_button_picture, "O", -1);
@@ -338,14 +338,14 @@ void far FUN_41FAE(void)
             colors[1] = 5;
             Set_Text_Shadow_Color(0xf4);
         }
-        FUN_0C6BD(2, colors);
-        FUN_0C54E(2, 0xf, 0, 0);
-        FUN_0C662(1);
+        Set_Font_Colors(2, colors);
+        Set_Font_Style_Shadow_Down(2, 0xf, 0, 0);
+        Set_Font_Space_Width(1);
         if (((int *)build_choices)[i] >= 100) {
             n = ((int *)build_choices)[i] - 100;
             FUN_0CC63(x + 3, y + 1, unit_types[n].name);
         } else {
-            FUN_0C863(x + 2, y + 1, &building_data[((int *)build_choices)[i]]);
+            Draw_Far_String(x + 2, y + 1, &building_data[((int *)build_choices)[i]]);
         }
     }
 }

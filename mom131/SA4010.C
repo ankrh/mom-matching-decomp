@@ -703,7 +703,7 @@ void far FUN_A6061(int p)
     FUN_13913(0x3A, 0x21, portrait_frame_picture);
     FUN_13913(0x44, 0x29, spell_animation);
     Set_Text_Shadow_Color(0);
-    FUN_0C5D5(5, 0, 0, 0);
+    Set_Font_Style_Outline(5, 0, 0, 0);
     FUN_0E3D1(0x2D, 0xA6, 0x98, message_buffer, 2);
     Save_Back_Page_To_Page_2();
     FUN_06DC3();
@@ -719,7 +719,7 @@ void far FUN_A6061(int p)
             FUN_13913(0x3A, 0x21, portrait_frame_picture);
             FUN_13913(0x44, 0x29, spell_animation);
             Set_Text_Shadow_Color(0);
-            FUN_0C5D5(5, 0, 0, 0);
+            Set_Font_Style_Outline(5, 0, 0, 0);
             FUN_0E3D1(0x2D, 0xA6, 0x98, message_buffer, 2);
         }
         FUN_06DC3();

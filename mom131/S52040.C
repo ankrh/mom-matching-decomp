@@ -133,7 +133,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         Clear_Controls();
         FUN_54033(unit_view_x + 8, unit_view_y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
         ((void (far *)(int, int, int, int))Set_Font)(4, 4, 0, 0);
-        FUN_0C701(0xcb);
+        Set_Text_Background_Color(0xcb);
         unit_view_ok_control = -1000;
         if (mode != 2)
             unit_view_ok_control = FUN_1DB79(unit_view_x + 0xde, unit_view_y + 0xa2,
@@ -329,8 +329,8 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         unit_view_is_hero = 1;
     colors[0] = 0xc5;
     colors[1] = 0xff;
-    FUN_0C6BD(1, colors);
-    FUN_0C5D5(1, 0xf, 0, 0);
+    Set_Font_Colors(1, colors);
+    Set_Font_Style_Outline(1, 0xf, 0, 0);
     Set_Text_Shadow_Color(0xfb);
     xoff = 0;
     if (m == 0) {
@@ -357,8 +357,8 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[2] = 0xff;
         colors[3] = 0x50;
         colors[4] = 0xff;
-        FUN_0C6BD(4, colors);
-        FUN_0C5D5(4, 0xf, 0, 0);
+        Set_Font_Colors(4, colors);
+        Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
         if (m != 0 && unit_list[u].hero_idx != -1) {
             owner = unit_list[u].owner;
@@ -398,8 +398,8 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         }
         colors[0] = 0xc5;
         colors[1] = 0xff;
-        FUN_0C6BD(1, colors);
-        FUN_0C5D5(1, 0xf, 0, 0);
+        Set_Font_Colors(1, colors);
+        Set_Font_Style_Outline(1, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
         off = 0;
         if (m == 0)
@@ -440,8 +440,8 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[2] = 0xff;
         colors[3] = 0x50;
         colors[4] = 0xff;
-        FUN_0C6BD(4, colors);
-        FUN_0C5D5(4, 0xf, 0, 0);
+        Set_Font_Colors(4, colors);
+        Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
         FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Melee");
         Get_Melee_Icon(battle_unit->weapon_quality, &icon);
@@ -484,10 +484,10 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[2] = 0xff;
         colors[3] = 0x50;
         colors[4] = 0xff;
-        FUN_0C6BD(4, colors);
-        FUN_0C5D5(4, 0xf, 0, 0);
+        Set_Font_Colors(4, colors);
+        Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
-        FUN_0C662(1);
+        Set_Font_Space_Width(1);
         Far_String_Copy(message_buffer, 0, &building_data[u2]);
         if (Get_String_Width(message_buffer) > 100)
             FUN_0E3D1(xoff + unit_view_x + 0x33, unit_view_y + 7, 100, message_buffer, 0);
@@ -496,8 +496,8 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Maintenance");
         colors[0] = 0xc5;
         colors[1] = 0xff;
-        FUN_0C6BD(2, colors);
-        FUN_0C5D5(2, 0xf, 0, 0);
+        Set_Font_Colors(2, colors);
+        Set_Font_Style_Outline(2, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
         if (building_data[u2].maintenance == 0)
             FUN_0CA4C(xoff + unit_view_x + 0x5c, unit_view_y + 0x30, building_data[u2].maintenance);
@@ -512,18 +512,18 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[2] = 0xff;
         colors[3] = 0x50;
         colors[4] = 0xff;
-        FUN_0C6BD(4, colors);
-        FUN_0C5D5(4, 0xf, 0, 0);
+        Set_Font_Colors(4, colors);
+        Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
         FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x3a, "Allows");
         ax = xoff + unit_view_x + 0x3c;
         ay = unit_view_y + 0x3b;
         colors[0] = 0xc5;
         colors[1] = 0xff;
-        FUN_0C6BD(2, colors);
-        FUN_0C5D5(2, 0xf, 0, 0);
-        FUN_0C662(1);
-        FUN_0C63A(1);
+        Set_Font_Colors(2, colors);
+        Set_Font_Style_Outline(2, 0xf, 0, 0);
+        Set_Font_Space_Width(1);
+        Set_Font_Line_Spacing(1);
         strcpy(message_buffer, "");
         k = 0;
         for (i = 0; i < count; i++) {
@@ -542,10 +542,10 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[2] = 0xff;
         colors[3] = 0x50;
         colors[4] = 0xff;
-        FUN_0C6BD(4, colors);
-        FUN_0C5D5(4, 0xf, 0, 0);
+        Set_Font_Colors(4, colors);
+        Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
-        FUN_0C662(2);
+        Set_Font_Space_Width(2);
         FUN_0E3D1(xoff + unit_view_x + 9, unit_view_y + 0x6b, 0x93, building_description, 0);
         break;
     }
@@ -764,10 +764,10 @@ void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start
     colors[1] = 0xff;
     colors[2] = 0x50;
     colors[3] = 0xff;
-    FUN_0C6BD(2, colors);
-    FUN_0C5D5(2, 0xf, 0, 0);
+    Set_Font_Colors(2, colors);
+    Set_Font_Style_Outline(2, 0xf, 0, 0);
     Set_Text_Shadow_Color(0xfb);
-    FUN_0C662(1);
+    Set_Font_Space_Width(1);
     py = y;
     for (i = 0; i < n; i++) {
         px = x;

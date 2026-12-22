@@ -48,7 +48,7 @@ void far FUN_M48E70(void)
             if (frame == 0) VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             FUN_15C35();
             if (scene == 2 && frame > 6) {
-                FUN_0C6BD(0, colors);
+                Set_Font_Colors(0, colors);
                 FUN_0CA11(0xA0, 0xC0, "Copyright  Simtex Software, 1995   V1.31");
             }
             if (scene == 4 && frame == 0 && sound_effects == 1) FUN_2467B(sound_a);

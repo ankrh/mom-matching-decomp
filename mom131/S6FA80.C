@@ -135,7 +135,7 @@ void far FUN_6FE21(void)
 
     x = Get_Pointer_X();
     y = Get_Pointer_Y();
-    FUN_0C54E(4, 0, 0, 0);
+    Set_Font_Style_Shadow_Down(4, 0, 0, 0);
     Set_Text_Shadow_Color(0x94);
     FUN_0CA11(280, 80, "Surveyor");
     if (x < 240 && y > 20) {
@@ -520,19 +520,19 @@ void far FUN_70E12(void)
     colors[0] = 8;
     colors[1] = 0xa1;
     colors[2] = 0xa1;
-    FUN_0C6BD(1, colors);
-    FUN_0C54E(1, 15, 0, 0);
+    Set_Font_Colors(1, colors);
+    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
     Set_Text_Shadow_Color(0x94);
-    FUN_0C662(1);
-    FUN_0C63A(1);
+    Set_Font_Space_Width(1);
+    Set_Font_Line_Spacing(1);
 }
 
 void far FUN_70E6B(void)
 {
-    FUN_0C54E(1, 0, 0, 0);
+    Set_Font_Style_Shadow_Down(1, 0, 0, 0);
     Set_Text_Shadow_Color(0x94);
-    FUN_0C662(1);
-    FUN_0C63A(1);
+    Set_Font_Space_Width(1);
+    Set_Font_Line_Spacing(1);
 }
 
 int far FUN_70EA3(int x, int y, int plane)

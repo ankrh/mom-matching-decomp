@@ -89,8 +89,8 @@ void far FUN_7CA92(void)
     Set_Draw_To_Back_Page();
     Reset_Window();
     Restore_Back_Page_From_Page_2();
-    FUN_0C6BD(2, colors);
-    FUN_0C54E(5, 15, 0, 0);
+    Set_Font_Colors(2, colors);
+    Set_Font_Style_Shadow_Down(5, 15, 0, 0);
     Set_Text_Shadow_Color(250);
     strcpy(text_buf, "Hall");
     strcat(text_buf, space);
@@ -101,8 +101,8 @@ void far FUN_7CA92(void)
     for (i = 0; i < 16; i++)
         colors[i] = 0xB3;
     colors[0] = 0xF6;
-    FUN_0C6BD(2, colors);
-    FUN_0C54E(2, 15, 0, 0);
+    Set_Font_Colors(2, colors);
+    Set_Font_Style_Shadow_Down(2, 15, 0, 0);
     Set_Text_Shadow_Color(250);
     x = 72;
     y = 42;

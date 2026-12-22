@@ -2,7 +2,7 @@
  * FUN_3D460: runs the screen of city city_list[cur_city] at (0x3C, 0): fills the city_view_units list via List_Owner_Units_At (dropping entries FUN_51E69 rejects), then loops until input hits the full-screen area (via abs) or a city_view_unit_controls/city_view_area_controls area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via Remove_City_Spell a clicked list name owned by human_player once FUN_CF300 confirms, scrolls the list by 6 on city_spells_up_control/city_spells_down_control and otherwise redraws via FUN_3D97D; finally sets screen_transition to 3.
  * FUN_3D97D: sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the city_view_areas label of hovered_city_control, 5.. from Get_City_Spell_Help_Entry of the listed names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in text_buf, Far_String_Copy text, race_types race name, FUN_3FFED icons, the city_view_units entries of hovered_city_control via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
  * FUN_3DD5A: allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via FUN_07AD2/FUN_07B09.
- * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the num_city_view_area_controls entries i with city_view_area_controls[i] equal to a, draws label city_view_areas[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name city_size_names[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via FUN_0C88F, with "Destroyed" beside it when city_list[cur_city].f_1F[f_00] is 2.
+ * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the num_city_view_area_controls entries i with city_view_area_controls[i] equal to a, draws label city_view_areas[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name city_size_names[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via Draw_Far_String_Centered, with "Destroyed" beside it when city_list[cur_city].f_1F[f_00] is 2.
  * Add_City: adds a blank city at the end of city_list; returns 1, or 0 if there are already 99.
  * FUN_3E4F9: moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
  * FUN_3E6F2: if c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when Destroy_Building(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls Check_Producing_Buildings(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.
@@ -231,8 +231,8 @@ void far FUN_3D97D(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     FUN_13913(city_view_x - 1, city_view_y, city_view_background_picture);
-    FUN_0C54E(5, 5, 0, 0);
-    FUN_0C662(1);
+    Set_Font_Style_Shadow_Down(5, 5, 0, 0);
+    Set_Font_Space_Width(1);
     Set_Text_Shadow_Color(0);
     strcpy(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
@@ -241,14 +241,14 @@ void far FUN_3D97D(void)
     FUN_0CA11(city_view_x + 0x6A, city_view_y + 3, text_buf);
     buf[0] = 0xBE;
     buf[1] = 0xB3;
-    FUN_0C6BD(0, buf);
+    Set_Font_Colors(0, buf);
     Set_Text_Shadow_Color(0x13);
-    FUN_0C54E(1, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     FUN_0CC63(city_view_x + 6, city_view_y + 0x13, race_types[city_list[cur_city].race].name);
     FUN_0CC63(city_view_x + 6, 0x2B, "Units");
     FUN_3FFED(cur_city, city_view_x + 4, city_view_y + 0x1B);
     help_regions[4].help_entry = 0x1F6;
-    FUN_0C662(1);
+    Set_Font_Space_Width(1);
     if (FUN_6D9A2(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane) == 1) {
         for (i = 0; i < num_city_view_units; i++) {
             if (((int *)city_view_unit_controls)[i] == hovered_city_control) {
@@ -308,12 +308,12 @@ int far FUN_3DDE0(int a, int b, int c)
             continue;
         }
         if (city_view_areas[i].building >= 100) {
-            FUN_0C5D5(1, 0, 0, 0);
+            Set_Font_Style_Outline(1, 0, 0, 0);
             if (city_view_areas[i].label_x <= lo || city_view_areas[i].label_x > hi) {
-                FUN_0C5D5(0, 0, 0, 0);
-                FUN_0C662(1);
+                Set_Font_Style_Outline(0, 0, 0, 0);
+                Set_Font_Space_Width(1);
             }
-            FUN_0C701(8);
+            Set_Text_Background_Color(8);
             Set_Text_Shadow_Color(0);
             if (city_view_areas[i].building == 0x68) {
                 strcpy(buf, wizard_records[c].name);
@@ -325,25 +325,25 @@ int far FUN_3DDE0(int a, int b, int c)
             }
         } else if (city_list[cur_city].buildings[city_view_areas[i].building] == 2) {
             if (city_view_areas[i].label_x <= lo || city_view_areas[i].label_x > hi) {
-                FUN_0C5D5(0, 2, 0, 0);
-                FUN_0C662(1);
+                Set_Font_Style_Outline(0, 2, 0, 0);
+                Set_Font_Space_Width(1);
             } else {
-                FUN_0C5D5(1, 2, 0, 0);
+                Set_Font_Style_Outline(1, 2, 0, 0);
             }
-            FUN_0C701(0xA6);
+            Set_Text_Background_Color(0xA6);
             Set_Text_Shadow_Color(0);
             FUN_0CA11(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, "Destroyed");
-            FUN_0C88F(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 6, &building_data[city_view_areas[i].building]);
+            Draw_Far_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 6, &building_data[city_view_areas[i].building]);
         } else {
             if (city_view_areas[i].label_x <= lo || city_view_areas[i].label_x > hi) {
-                FUN_0C5D5(0, 0, 0, 0);
-                FUN_0C662(1);
+                Set_Font_Style_Outline(0, 0, 0, 0);
+                Set_Font_Space_Width(1);
             } else {
-                FUN_0C5D5(1, 0, 0, 0);
+                Set_Font_Style_Outline(1, 0, 0, 0);
             }
-            FUN_0C701(8);
+            Set_Text_Background_Color(8);
             Set_Text_Shadow_Color(0);
-            FUN_0C88F(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, &building_data[city_view_areas[i].building]);
+            Draw_Far_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, &building_data[city_view_areas[i].building]);
         }
     }
 }
@@ -542,15 +542,15 @@ void far FUN_3E8CB(int a, int b, int *names, int *owners, int n)
                 buf[j] = colors[c];
             }
         }
-        FUN_0C6BD(1, buf);
+        Set_Font_Colors(1, buf);
         /* the call pushes four words, MOM.H declares three */
         if (n > 4) {
             ((void (far *)(int, int, int, int))Set_Font)(0, 0xF, 0, 0);
         } else {
             ((void (far *)(int, int, int, int))Set_Font)(1, 0xF, 0, 0);
         }
-        FUN_0C662(1);
-        FUN_0C701(2);
+        Set_Font_Space_Width(1);
+        Set_Text_Background_Color(2);
         FUN_0CC63(x, y, city_spell_names[names[i]]);
     }
     Set_Text_Shadow_Color(0);
@@ -1101,11 +1101,11 @@ void far FUN_3FDDD(int a, int b)
                 buf[j] = colors[c];
             }
         }
-        FUN_0C6BD(0, buf);
-        FUN_0C57B(1, 0xF, 0, 0);
+        Set_Font_Colors(0, buf);
+        Set_Font_Style_Shadow_Up(1, 0xF, 0, 0);
         Set_Text_Shadow_Color(6);
-        FUN_0C701(7);
-        FUN_0C662(1);
+        Set_Text_Background_Color(7);
+        Set_Font_Space_Width(1);
         FUN_0CC63(a, b + i * 7, city_spell_names[((int *)city_spell_list)[i + first_shown_city_spell]]);
     }
 }
@@ -1545,13 +1545,13 @@ void far FUN_40A89(void)
     Reset_Window();
     FUN_13A01(x, y + h + 0x18, breakdown_bottom_picture);
     row = y + 0x1A;
-    FUN_0C6BD(4, help_title_colors);
+    Set_Font_Colors(4, help_title_colors);
     switch (breakdown_page) {
     case 0:
     case 1:
         FUN_0CA11(x + 0x67, row, "Food");
         row += 0xC;
-        FUN_0C6BD(1, help_text_colors);
+        Set_Font_Colors(1, help_text_colors);
         cur = 0;
         max = 0;
         save = row;
@@ -1595,7 +1595,7 @@ void far FUN_40A89(void)
     case 2:
         FUN_0CA11(x + 0x67, row, "Production");
         row += 0xC;
-        FUN_0C6BD(1, help_text_colors);
+        Set_Font_Colors(1, help_text_colors);
         cur = 0;
         max = 0;
         save = row;
@@ -1635,7 +1635,7 @@ void far FUN_40A89(void)
     case 3:
         FUN_0CA11(x + 0x67, row, "Building Maintenance");
         row += 0xC;
-        FUN_0C6BD(1, help_text_colors);
+        Set_Font_Colors(1, help_text_colors);
         n = num_breakdown_rows;
         if (n > 0x11) {
             FUN_0CC63(0xD9, 0xA7, "More");
@@ -1668,7 +1668,7 @@ void far FUN_40A89(void)
     case 4:
         FUN_0CA11(x + 0x67, row, "Gold");
         row += 0xC;
-        FUN_0C6BD(1, help_text_colors);
+        Set_Font_Colors(1, help_text_colors);
         cur = 0;
         max = 0;
         save = row;
@@ -1708,7 +1708,7 @@ void far FUN_40A89(void)
     case 5:
         FUN_0CA11(x + 0x67, row, "Magical Power");
         row += 0xC;
-        FUN_0C6BD(1, help_text_colors);
+        Set_Font_Colors(1, help_text_colors);
         cur = 0;
         max = 0;
         save = row;
@@ -1761,7 +1761,7 @@ void far FUN_40A89(void)
     case 6:
         FUN_0CA11(x + 0x67, row, "Spell Research");
         row += 0xC;
-        FUN_0C6BD(1, help_text_colors);
+        Set_Font_Colors(1, help_text_colors);
         cur = 0;
         max = 0;
         save = row;

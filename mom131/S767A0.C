@@ -87,8 +87,8 @@ void far FUN_767A0(void)
         for (i = 1; i < 5; i++) {
             colors[i] = banner_font_colors[wizard_records[combat_opponent].banner * 4 + i - 1];
         }
-        FUN_0C6BD(4, colors);
-        FUN_0C54E(4, 0x0F, 0, 0);
+        Set_Font_Colors(4, colors);
+        Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
         Set_Text_Shadow_Color(0xF1);
         if (combat_opponent != 5) {
             FUN_0CA11(0x28, 0xA8, wizard_records[combat_opponent].name);
@@ -103,8 +103,8 @@ void far FUN_767A0(void)
             for (i = 1; i < 5; i++) {
                 colors[i] = banner_font_colors[wizard_records[combat_opponent].banner * 4 + i - 1];
             }
-            FUN_0C6BD(4, colors);
-            FUN_0C54E(4, 0x0F, 0, 0);
+            Set_Font_Colors(4, colors);
+            Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
             Set_Text_Shadow_Color(0xF1);
             if (combat_opponent != 5) {
                 FUN_0CA11(0x28, 0xA8, wizard_records[combat_opponent].name);
@@ -134,8 +134,8 @@ void far FUN_767A0(void)
             for (i = 1; i < 5; i++) {
                 colors[i] = banner_font_colors[combat_opponent * 4 + i - 1];
             }
-            FUN_0C6BD(4, colors);
-            FUN_0C54E(4, 0x0F, 0, 0);
+            Set_Font_Colors(4, colors);
+            Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
             Set_Text_Shadow_Color(0xF1);
             FUN_0CA11(0x28, 0xA7, text_buf + pos);
             break;
@@ -144,8 +144,8 @@ void far FUN_767A0(void)
     for (i = 1; i < 5; i++) {
         colors[i] = banner_font_colors[wizard_records[human_player].banner * 4 + i - 1];
     }
-    FUN_0C6BD(4, colors);
-    FUN_0C54E(4, 0x0F, 0, 0);
+    Set_Font_Colors(4, colors);
+    Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
     Set_Text_Shadow_Color(0xF1);
     FUN_0CA11(0x116, 0xA7, wizard_records[human_player].name);
     FUN_7724C();
@@ -159,10 +159,10 @@ void far FUN_767A0(void)
         } else if (combat_turn_started == 1) {
             colors[0] = 0xE3;
             colors[1] = 0xF3;
-            FUN_0C6BD(0, colors);
+            Set_Font_Colors(0, colors);
             Set_Text_Shadow_Color(0xE3);
-            FUN_0C54E(0, 0x0F, 0, 0);
-            FUN_0C63A(1);
+            Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
+            Set_Font_Line_Spacing(1);
             FUN_0E3D1(0x54, 0xA7, 0x3A, "All units are immobilized. Select an action.", 0);
         }
     } else {
@@ -217,10 +217,10 @@ void far FUN_76D57(void)
         FUN_77379();
         colors[0] = 0xE3;
         colors[1] = 0xF3;
-        FUN_0C6BD(0, colors);
+        Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0xE3);
-        FUN_0C54E(0, 0x0F, 0, 0);
-        FUN_0C662(1);
+        Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
+        Set_Font_Space_Width(1);
         owner = unit_list[type].owner;
         hero = unit_list[type].hero_idx;
         if (hero != -1) {
@@ -243,10 +243,10 @@ void far FUN_76D57(void)
         FUN_1530B(x, y, work_picture_buf);
         colors[0] = 0xE3;
         colors[1] = 0xF3;
-        FUN_0C6BD(0, colors);
+        Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0xE3);
-        FUN_0C54E(0, 0x0F, 0, 0);
-        FUN_0C662(1);
+        Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
+        Set_Font_Space_Width(1);
         FUN_0CC63(0x73, 0xAC, "Move");
         FUN_0CC63(0x73, 0xB2, "Magic");
         FUN_0CC63(0x73, 0xB8, "Vortex");
@@ -299,9 +299,9 @@ void far FUN_7724C(void)
 
     colors[0] = 0xE3;
     colors[1] = 0xF3;
-    FUN_0C6BD(0, colors);
+    Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(0xE3);
-    FUN_0C54E(0, 0x0F, 0, 0);
+    Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
     FUN_0CA4C(0xEC, 0xAC, wizard_records[human_player].combat_skill_left);
     FUN_0CC63(0xC8, 0xAC, "Skill:");
     FUN_0CA4C(0xEC, 0xB5, wizard_records[human_player].mana);
@@ -338,9 +338,9 @@ void far FUN_77379(void)
 
     colors[0] = 0xE3;
     colors[1] = 0xF3;
-    FUN_0C6BD(0, colors);
+    Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(0xE3);
-    FUN_0C54E(0, 0x0F, 0, 0);
+    Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
     kind = Battle_Unit_Melee_Icon(active_battle_unit);
     if (kind != -1) {
         value = battle_units[active_battle_unit].melee;

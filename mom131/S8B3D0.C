@@ -147,12 +147,12 @@ void far FUN_8B5BD(void)
             }
             if (listed_power_chosen[j + base] == 1) {
                 Set_Text_Shadow_Color(0x12);
-                FUN_0C6BD(3, colors_on);
-                FUN_0C57B(3, 0xF, 0, 0);
+                Set_Font_Colors(3, colors_on);
+                Set_Font_Style_Shadow_Up(3, 0xF, 0, 0);
                 if (listed_item_powers[j + base] == 0x41) {
-                    k = FUN_0C863(x, y, &spell_data[item_list[0x89].spell]);
+                    k = Draw_Far_String(x, y, &spell_data[item_list[0x89].spell]);
                     k = FUN_0CC63(k, y, " x");
-                    FUN_0C96B(k, y, item_list[0x89].charges);
+                    Draw_Number(k, y, item_list[0x89].charges);
                 } else if (row != 2) {
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = 0;
                     FUN_0C9DC(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
@@ -162,12 +162,12 @@ void far FUN_8B5BD(void)
                     FUN_0CC63(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
                 }
                 Set_Text_Shadow_Color(0x10);
-                FUN_0C6BD(3, colors_on);
-                FUN_0C54E(3, 0xF, 0, 0);
+                Set_Font_Colors(3, colors_on);
+                Set_Font_Style_Shadow_Down(3, 0xF, 0, 0);
                 if (listed_item_powers[j + base] == 0x41) {
-                    k = FUN_0C863(x, y, &spell_data[item_list[0x89].spell]);
+                    k = Draw_Far_String(x, y, &spell_data[item_list[0x89].spell]);
                     k = FUN_0CC63(k, y, " x");
-                    FUN_0C96B(k, y, item_list[0x89].charges);
+                    Draw_Number(k, y, item_list[0x89].charges);
                 } else if (row != 2) {
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = 0;
                     FUN_0C9DC(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
@@ -178,8 +178,8 @@ void far FUN_8B5BD(void)
                 }
             } else {
                 Set_Text_Shadow_Color(0x12);
-                FUN_0C6BD(3, colors_off);
-                FUN_0C57B(3, 0xF, 0, 0);
+                Set_Font_Colors(3, colors_off);
+                Set_Font_Style_Shadow_Up(3, 0xF, 0, 0);
                 if (row != 2) {
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = 0;
                     FUN_0C9DC(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
@@ -189,8 +189,8 @@ void far FUN_8B5BD(void)
                     FUN_0CC63(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
                 }
                 Set_Text_Shadow_Color(0x10);
-                FUN_0C6BD(3, colors_off);
-                FUN_0C54E(3, 0xF, 0, 0);
+                Set_Font_Colors(3, colors_off);
+                Set_Font_Style_Shadow_Down(3, 0xF, 0, 0);
                 if (row != 2) {
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = 0;
                     FUN_0C9DC(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
@@ -203,14 +203,14 @@ void far FUN_8B5BD(void)
             y += 0xB;
         }
     }
-    FUN_0C6BD(3, item_text_colors);
-    FUN_0C54E(3, 0xF, 4, 4);
+    Set_Font_Colors(3, item_text_colors);
+    Set_Font_Style_Shadow_Down(3, 0xF, 4, 4);
     Set_Text_Shadow_Color(0x11);
     x = FUN_0CC63(0xC6, 0xB9, "Cost: ");
     percent = Spell_Cost_Reduction(0, 0xCF);
     total = new_item_cost;
     total -= (long)total * percent / 100;
-    x = FUN_0C96B(x - 1, 0xB9, total);
+    x = Draw_Number(x - 1, 0xB9, total);
     FUN_61AD4(0x89, item_picture_work_buf);
     FUN_152D2(5, 4, item_picture_work_buf);
     Advance_Item_Glow();
@@ -420,10 +420,10 @@ void far FUN_8C1E5(void)
     register int y;
 
     Clear_Controls();
-    FUN_0C6BD(1, item_text_colors);
+    Set_Font_Colors(1, item_text_colors);
     /* called with four arguments; MOM.H's prototype, which another file uses, has three */
     ((void (far *)(int, int, int, int))Set_Font)(1, 0xF, 4, 4);
-    FUN_0C701(0x11);
+    Set_Text_Background_Color(0x11);
     item_name_field = FUN_1D008(0x1E, 0xD, 0x76, message_buffer, 0x1A, 0, 0, 0, item_name_field_colors, "", -1);
     for (i = 0; i < 10; i++) {
         if ((1 << i) == item_type_bit) {
@@ -819,10 +819,10 @@ void far FUN_8D0D2(void)
     colors[3] = 0xB3;
     colors[4] = 0xB3;
     Set_Text_Shadow_Color(0);
-    FUN_0C701(0x13);
-    FUN_0C6BD(4, colors);
+    Set_Text_Background_Color(0x13);
+    Set_Font_Colors(4, colors);
     /* called with two arguments; MOM.H's prototype, which another file uses, has four */
-    ((void (far *)(int, int))FUN_0C5D5)(4, 0xF);
+    ((void (far *)(int, int))Set_Font_Style_Outline)(4, 0xF);
     FUN_08C3F("message", 0, message_buffer, 2, 1, 0x96);
     FUN_0CA11(0xA0, 2, message_buffer);
     for (i = 1; i < 5; i++) {
@@ -840,14 +840,14 @@ void far FUN_8D0D2(void)
     for (i = 0; i < 0x1C && i + first_shown_spell_entry < g_C926; i++) {
         if (chosen_spell_list_entry == i) {
             Set_Text_Shadow_Color(0xBA);
-            FUN_0C6BD(3, colors_sel);
+            Set_Font_Colors(3, colors_sel);
         } else {
             Set_Text_Shadow_Color(0xC0);
-            FUN_0C6BD(3, colors);
+            Set_Font_Colors(3, colors);
         }
         /* called with two arguments; MOM.H's prototype, which FUN_8B5BD uses, has four */
-        ((void (far *)(int, int))FUN_0C54E)(3, 0xF);
-        FUN_0C863(left + i / 14 * 0x82 + 0x1E, top + i % 14 * 10 + 7,
+        ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(3, 0xF);
+        Draw_Far_String(left + i / 14 * 0x82 + 0x1E, top + i % 14 * 10 + 7,
                   &spell_data[(unsigned char)known_embeddable_spells[i + first_shown_spell_entry]]);
     }
     if (chosen_spell_list_entry < 0) {
@@ -868,8 +868,8 @@ void far FUN_8D0D2(void)
     }
     FUN_13913(left + 0x9B - col * 0x8C, top + row * 10 - 4, charges_label_picture);
     Set_Text_Shadow_Color(0xC0);
-    FUN_0C6BD(3, colors);
-    ((void (far *)(int, int))FUN_0C54E)(3, 0xF);
+    Set_Font_Colors(3, colors);
+    ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(3, 0xF);
     FUN_0CA11(left + 0xCC - col * 0x8C, top + row * 10 + 1, "Charges");
 }
 
@@ -900,7 +900,7 @@ char far FUN_8D364(void)
     ok = Add_Click_Area(0xBB, 0xA8, 0xCD, 0xC7, (char *)-1, -1);
     up = Add_Click_Area(left + 0x103, top + 2, left + 0x110, top + 0xF, "F", -1);
     down = Add_Click_Area(left + 0xD, top + 2, left + 0x1A, top + 0xE, "B", -1);
-    ((void (far *)(int, int))FUN_0C54E)(3, 0xF);
+    ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(3, 0xF);
     for (i = 0; i < 0x1C; i++) {
         ctrls[i] = Add_Click_Area(left + i / 14 * 0x82 + 0x1C, top + i % 14 * 10 + 7,
                              left + i / 14 * 0x82 + 0x85, top + i % 14 * 10 + 0x10, "", -1);

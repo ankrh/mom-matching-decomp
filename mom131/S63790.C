@@ -123,10 +123,10 @@ void far FUN_6395A(void)
     case 0:
     case 1:
     case 2:
-        FUN_0C54E(4, 4);
+        Set_Font_Style_Shadow_Down(4, 4);
         Set_Text_Shadow_Color(0);
-        FUN_0C701(187);
-        FUN_0C63A(1);
+        Set_Text_Background_Color(187);
+        Set_Font_Line_Spacing(1);
         FUN_682D9(cur_message, diplomacy_wizard);
         FUN_0E3D1(38, 140, 245, message_text, 0);
         break;
@@ -159,13 +159,13 @@ void far FUN_63A7D(void)
     FUN_64AC1();
     FUN_13913(95, 1, portrait_frame_picture);
     FUN_64FAD();
-    FUN_0C54E(4, 4);
+    Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
-    FUN_0C701(187);
-    FUN_0C63A(1);
+    Set_Text_Background_Color(187);
+    Set_Font_Line_Spacing(1);
     height = FUN_0ECA8(245, message_text);
     if (height > 39) {
-        FUN_0C63A(0);
+        Set_Font_Line_Spacing(0);
         height = FUN_0ECA8(245, message_text);
     }
     FUN_0E3D1(38, 138, 245, message_text, 0);
@@ -196,7 +196,7 @@ void far FUN_63B23(void)
         strcpy(message_text, serve_prompt);
         for (i = 0; i < 7; i++) strcpy(menu_options[i], diplomacy_menu_options[i]);
         Set_Font(1, 4, 3);
-        FUN_0C701(187);
+        Set_Text_Background_Color(187);
         choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
         switch (choice) {
         case -1:
@@ -252,8 +252,8 @@ void far FUN_63CC5(void)
     if (num_allies == 0) active[4] = 0;
     for (i = 0; i < 6; i++) strcpy(menu_options[i], treaty_menu_options[i]);
     Set_Font(1, 4, 3);
-    FUN_0C701(187);
-    FUN_0C63A(2);
+    Set_Text_Background_Color(187);
+    Set_Font_Line_Spacing(2);
     choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
     switch (choice) {
     case 0:
@@ -327,7 +327,7 @@ int far FUN_64104(int mode)
     menu_options[i + 1][0] = 0;
     strcpy(message_text, mode == 0 ? "Who should I declare war on?" : "Who should I break my treaty with?");
     Set_Font(1, 4, 3);
-    FUN_0C701(187);
+    Set_Text_Background_Color(187);
     choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return 0;
     if (choice == count) return 0;
@@ -422,11 +422,11 @@ int far FUN_643DB(int mode)
     choice = 0;
     ((void (far *)(int, int))Set_Font)(4, 4);
     Set_Text_Shadow_Color(0);
-    FUN_0C701(187);
-    FUN_0C63A(1);
+    Set_Text_Background_Color(187);
+    Set_Font_Line_Spacing(1);
     height = FUN_0ECA8(245, message_text, 0);
     Set_Font(1, 4, 3);
-    FUN_0C701(187);
+    Set_Text_Background_Color(187);
     choice = FUN_1F4B7(38, height + 142, 245, "", "" - 0x46, 12, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1 || choice == 1) return 1;
     if (kind == 0) FUN_65CBF(diplomacy_wizard, unit);
@@ -444,10 +444,10 @@ void far FUN_6462E(void)
     FUN_64AC1();
     FUN_64FAD();
     FUN_13913(95, 1, portrait_frame_picture);
-    FUN_0C54E(4, 4);
+    Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
-    FUN_0C701(187);
-    FUN_0C63A(1);
+    Set_Text_Background_Color(187);
+    Set_Font_Line_Spacing(1);
     FUN_0E3D1(38, 140, 245, message_text, 0);
 }
 
@@ -466,7 +466,7 @@ void far FUN_646A2(void)
     for (i = 0; i < 5; i++) strcpy(menu_options[i], threaten_menu_options[i]);
     *menu_options[5] = 0;
     Set_Font(1, 4, 3);
-    FUN_0C701(187);
+    Set_Text_Background_Color(187);
     choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
     result = 3;
     switch (choice) {

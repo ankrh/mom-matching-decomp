@@ -329,12 +329,12 @@ void far FUN_M308FC(void)
     for (i = 0; i < num_saved_games; i++) {
         FUN_13913(x, saved_game_slots[i] * 15 + 0x2F, save_slot_box);
         if (saved_game_slots[i] == last_selection) {
-            FUN_0C6BD(3, on);
-            ((void (far *)(int, int))FUN_0C57B)(3, 15);
+            Set_Font_Colors(3, on);
+            ((void (far *)(int, int))Set_Font_Style_Shadow_Up)(3, 15);
             FUN_13913(x, saved_game_slots[i] * 15 + 0x2E, selection_mark);
         } else {
-            FUN_0C6BD(3, off);
-            ((void (far *)(int, int))FUN_0C57B)(3, 15);
+            Set_Font_Colors(3, off);
+            ((void (far *)(int, int))Set_Font_Style_Shadow_Up)(3, 15);
         }
         FUN_0CC63(x + 10, saved_game_slots[i] * 15 + 0x2F, save_game_names[saved_game_slots[i]]);
     }
@@ -356,7 +356,7 @@ void far FUN_M308FC(void)
     }
     FUN_13913(0xE7, 0xAB, ok_button_disabled);
     FUN_13913(0x7A, 0xAB, save_button_disabled);
-    FUN_0C6BD(0, colors);
+    Set_Font_Colors(0, colors);
     FUN_0CA11(0xA0, 0xC1, "Copyright  Simtex Software, 1995   V1.31");
 }
 
@@ -490,54 +490,54 @@ void far FUN_M30F7E(void)
     Set_Font(3, 15);
     if (menu_selection != difficulty_setting_control) {
         FUN_13913(0xFB, 0x27, new_game_pictures);
-        FUN_0C6BD(3, on);
+        Set_Font_Colors(3, on);
         FUN_0CA11(0x11B, 0x2B, difficulty[setup_difficulty]);
-        FUN_0C6BD(3, off);
+        Set_Font_Colors(3, off);
         FUN_0CA11(0x11A, 0x2A, difficulty[setup_difficulty]);
     } else {
         FUN_13913(0xFC, 0x28, new_game_pictures);
-        FUN_0C6BD(3, on);
+        Set_Font_Colors(3, on);
         FUN_0CA11(0x11C, 0x2C, difficulty[setup_difficulty]);
-        FUN_0C6BD(3, off);
+        Set_Font_Colors(3, off);
         FUN_0CA11(0x11B, 0x2B, difficulty[setup_difficulty]);
     }
     if (menu_selection != opponents_setting_control) {
         FUN_13913(0xFB, 0x42, opponents_setting_button);
-        FUN_0C6BD(3, on);
+        Set_Font_Colors(3, on);
         FUN_0CA11(0x11B, 0x47, opponents[setup_opponents - 1]);
-        FUN_0C6BD(3, off);
+        Set_Font_Colors(3, off);
         FUN_0CA11(0x11A, 0x46, opponents[setup_opponents - 1]);
     } else {
         FUN_13913(0xFC, 0x43, opponents_setting_button);
-        FUN_0C6BD(3, on);
+        Set_Font_Colors(3, on);
         FUN_0CA11(0x11C, 0x48, opponents[setup_opponents - 1]);
-        FUN_0C6BD(3, off);
+        Set_Font_Colors(3, off);
         FUN_0CA11(0x11B, 0x47, opponents[setup_opponents - 1]);
     }
     if (menu_selection != land_size_setting_control) {
         FUN_13913(0xFB, 0x5D, land_size_setting_button);
-        FUN_0C6BD(3, on);
+        Set_Font_Colors(3, on);
         FUN_0CA11(0x11B, 0x61, land[setup_land_size]);
-        FUN_0C6BD(3, off);
+        Set_Font_Colors(3, off);
         FUN_0CA11(0x11A, 0x60, land[setup_land_size]);
     } else {
         FUN_13913(0xFC, 0x5E, land_size_setting_button);
-        FUN_0C6BD(3, on);
+        Set_Font_Colors(3, on);
         FUN_0CA11(0x11C, 0x62, land[setup_land_size]);
-        FUN_0C6BD(3, off);
+        Set_Font_Colors(3, off);
         FUN_0CA11(0x11B, 0x61, land[setup_land_size]);
     }
     if (menu_selection != magic_setting_control) {
         FUN_13913(0xFB, 0x78, magic_setting_button);
-        FUN_0C6BD(3, on);
+        Set_Font_Colors(3, on);
         FUN_0CA11(0x11B, 0x7C, magic[setup_magic]);
-        FUN_0C6BD(3, off);
+        Set_Font_Colors(3, off);
         FUN_0CA11(0x11A, 0x7B, magic[setup_magic]);
     } else {
         FUN_13913(0xFC, 0x79, magic_setting_button);
-        FUN_0C6BD(3, on);
+        Set_Font_Colors(3, on);
         FUN_0CA11(0x11C, 0x7D, magic[setup_magic]);
-        FUN_0C6BD(3, off);
+        Set_Font_Colors(3, off);
         FUN_0CA11(0x11B, 0x7C, magic[setup_magic]);
     }
 }
@@ -640,7 +640,7 @@ void far FUN_M31741(void)
         shown_wizard = FUN_1BDB9() - 1;
     FUN_13913(0, 0, screen_background);
     FUN_13913(0xA5, 0x11, new_game_panel);
-    FUN_0C54E(5, 5);
+    Set_Font_Style_Shadow_Down(5, 5);
     if (wizard_screen_mode == 8)
         FUN_0CA11(0xF2, 1, "Select Wizard");
     else
@@ -667,15 +667,15 @@ void far FUN_M31741(void)
     for (i = 0; i < 7; i++) {
         if (new_game_controls[i] != sel) {
             FUN_13913(0xA9, i * 0x16 + 0x1B, (&new_game_pictures)[i]);
-            FUN_0C6BD(3, hi);
+            Set_Font_Colors(3, hi);
             FUN_0CA11(0xCB, i * 0x16 + 0x1F, preset_wizards[i].name);
-            FUN_0C6BD(3, lo);
+            Set_Font_Colors(3, lo);
             FUN_0CA11(0xCA, i * 0x16 + 0x1E, preset_wizards[i].name);
         } else {
             FUN_13913(0xAA, i * 0x16 + 0x1C, (&new_game_pictures)[i]);
-            FUN_0C6BD(3, hi);
+            Set_Font_Colors(3, hi);
             FUN_0CA11(0xCC, i * 0x16 + 0x20, preset_wizards[i].name);
-            FUN_0C6BD(3, lo);
+            Set_Font_Colors(3, lo);
             FUN_0CA11(0xCB, i * 0x16 + 0x1F, preset_wizards[i].name);
         }
     }
@@ -685,35 +685,35 @@ void far FUN_M31741(void)
     for (i = 0; i < n; i++) {
         if (new_game_controls[i + 7] != sel) {
             FUN_13913(0xF5, i * 0x16 + 0x1B, (&new_game_pictures)[i + 7]);
-            FUN_0C6BD(3, hi);
+            Set_Font_Colors(3, hi);
             FUN_0CA11(0x117, i * 0x16 + 0x1F, preset_wizards[i + 7].name);
-            FUN_0C6BD(3, lo);
+            Set_Font_Colors(3, lo);
             FUN_0CA11(0x116, i * 0x16 + 0x1E, preset_wizards[i + 7].name);
         } else {
             FUN_13913(0xF6, i * 0x16 + 0x1C, (&new_game_pictures)[i + 7]);
-            FUN_0C6BD(3, hi);
+            Set_Font_Colors(3, hi);
             FUN_0CA11(0x118, i * 0x16 + 0x20, preset_wizards[i + 7].name);
-            FUN_0C6BD(3, lo);
+            Set_Font_Colors(3, lo);
             FUN_0CA11(0x117, i * 0x16 + 0x1F, preset_wizards[i + 7].name);
         }
     }
     if (preset_wizards[shown_wizard].retort != -1 && wizard_screen_mode == 8 && shown_wizard < 14) {
         Set_Font(0, 15);
-        FUN_0C6BD(0, lo);
+        Set_Font_Colors(0, lo);
         strcpy(name, magic_exe_retort_names[preset_wizards[shown_wizard].retort]);
         strcat(name, ".");
         FUN_0CC63(0x0D, 0xB5, name);
-        FUN_0C6BD(0, name_col);
+        Set_Font_Colors(0, name_col);
         FUN_0CC63(0x0C, 0xB4, name);
     }
     if (wizard_screen_mode == 8)
         FUN_M32EF4(shown_wizard);
     if (shown_wizard < 14) {
         Set_Font(4, 15);
-        FUN_0C6BD(4, hi);
+        Set_Font_Colors(4, hi);
         FUN_0CA11(0x4E, 0x78, preset_wizards[shown_wizard].name);
         FUN_0CA11(0x4D, 0x78, preset_wizards[shown_wizard].name);
-        FUN_0C6BD(4, lo);
+        Set_Font_Colors(4, lo);
         FUN_0CA11(0x4D, 0x77, preset_wizards[shown_wizard].name);
     }
 }
@@ -806,14 +806,14 @@ void far FUN_M3202F(void)
 
     FUN_13913(0, 0, screen_background);
     FUN_13913(0xB5, 0x11, new_game_panel);
-    FUN_0C54E(5, 5);
+    Set_Font_Style_Shadow_Down(5, 5);
     FUN_0CA11(0xF2, 1, "Wizard's Name");
     FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
-    FUN_0C6BD(4, hi);
+    Set_Font_Colors(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
     FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
-    FUN_0C6BD(4, lo);
+    Set_Font_Colors(4, lo);
     FUN_0CA11(0x4D, 0x77, wizard_records[0].name);
     if (wizard_screen_mode != 7) {
         wizard_screen_mode = 0;
@@ -899,14 +899,14 @@ void far FUN_M3237C(void)
 
     FUN_13913(0, 0, screen_background);
     FUN_13913(0x9E, 0, new_game_panel);
-    FUN_0C54E(5, 5);
+    Set_Font_Style_Shadow_Down(5, 5);
     FUN_0CA11(0xF2, 1, "Select Banner");
     FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
-    FUN_0C6BD(4, hi);
+    Set_Font_Colors(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
     FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
-    FUN_0C6BD(4, lo);
+    Set_Font_Colors(4, lo);
     FUN_0CA11(0x4D, 0x77, wizard_records[0].name);
     x = 0x24;
     for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
@@ -1006,24 +1006,24 @@ int far FUN_M32550(void)
         Mark_Time();
         for (j = 0; j < 9; j++) {
             if (arcanian[j] == starting_race) {
-                FUN_0C6BD(2, shadow);
+                Set_Font_Colors(2, shadow);
                 FUN_0CC63(0xDD, j * 10 + 0x27, magic_exe_race_types[arcanian[j]].name);
                 if (i == 0 || i == 2)
-                    FUN_0C6BD(2, normal);
+                    Set_Font_Colors(2, normal);
                 else
-                    FUN_0C6BD(2, selected);
+                    Set_Font_Colors(2, selected);
                 FUN_0CC63(0xDC, j * 10 + 0x26, magic_exe_race_types[arcanian[j]].name);
                 j = 9;
             }
         }
         for (j = 9; j < 14; j++) {
             if (myrran[j - 9] == starting_race) {
-                FUN_0C6BD(2, shadow);
+                Set_Font_Colors(2, shadow);
                 FUN_0CC63(0xDD, (j - 9) * 10 + 0x94, magic_exe_race_types[myrran[j - 9]].name);
                 if (i == 0 || i == 2)
-                    FUN_0C6BD(2, selected);
+                    Set_Font_Colors(2, selected);
                 else
-                    FUN_0C6BD(2, normal);
+                    Set_Font_Colors(2, normal);
                 FUN_0CC63(0xDC, (j - 9) * 10 + 0x93, magic_exe_race_types[myrran[j - 9]].name);
                 j = 14;
             }
@@ -1060,14 +1060,14 @@ void far FUN_M329A7(void)
     FUN_13913(0, 0, screen_background);
     FUN_13913(0xA4, 0x12, new_game_panel);
     FUN_13913(0xD0, 0x22, new_game_pictures);
-    FUN_0C54E(5, 5);
+    Set_Font_Style_Shadow_Down(5, 5);
     FUN_0CA11(0xF2, 1, "Select Race");
     FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
-    FUN_0C6BD(4, hi);
+    Set_Font_Colors(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
     FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
-    FUN_0C6BD(4, lo);
+    Set_Font_Colors(4, lo);
     FUN_0CA11(0x4D, 0x77, wizard_records[0].name);
     sel = FUN_1BDB9();
     abilities = &wizard_records[0].alchemy;
@@ -1093,31 +1093,31 @@ void far FUN_M329A7(void)
         x += 8;
     }
     FUN_M32DAA();
-    FUN_0C6BD(3, title);
-    FUN_0C54E(3, 15);
+    Set_Font_Colors(3, title);
+    Set_Font_Style_Shadow_Down(3, 15);
     FUN_0CC63(0xC6, 0x19, "Arcanian Races:");
     for (j = 0; j < 9; j++) {
-        FUN_0C6BD(2, shadow);
+        Set_Font_Colors(2, shadow);
         FUN_0CC63(0xDD, j * 10 + 0x27, magic_exe_race_types[arcanian[j]].name);
         if (new_game_controls[j] == sel)
-            FUN_0C6BD(2, selected);
+            Set_Font_Colors(2, selected);
         else
-            FUN_0C6BD(2, normal);
+            Set_Font_Colors(2, normal);
         FUN_0CC63(0xDC, j * 10 + 0x26, magic_exe_race_types[arcanian[j]].name);
     }
-    FUN_0C6BD(3, title);
-    FUN_0C54E(3, 15);
+    Set_Font_Colors(3, title);
+    Set_Font_Style_Shadow_Down(3, 15);
     FUN_0CC63(0xCA, 0x86, "Myrran Races:");
     for (j = 0; j < 5; j++) {
-        FUN_0C6BD(2, shadow);
+        Set_Font_Colors(2, shadow);
         FUN_0CC63(0xDD, j * 10 + 0x94, magic_exe_race_types[myrran[j]].name);
         if (abilities[9] == 1) {
             if (new_game_controls[j + 9] == sel)
-                FUN_0C6BD(2, selected);
+                Set_Font_Colors(2, selected);
             else
-                FUN_0C6BD(2, normal);
+                Set_Font_Colors(2, normal);
         } else
-            FUN_0C6BD(2, disabled);
+            Set_Font_Colors(2, disabled);
         FUN_0CC63(0xDC, j * 10 + 0x93, magic_exe_race_types[myrran[j]].name);
     }
 }
@@ -1157,11 +1157,11 @@ void far FUN_M32DAA(void)
     else
         y = 0xB4;
     Set_Font(0, 15);
-    FUN_0C6BD(0, colors);
-    FUN_0C63A(1);
+    Set_Font_Colors(0, colors);
+    Set_Font_Line_Spacing(1);
     FUN_0E3D1(13, y + 1, 0x8A, text, 0);
-    FUN_0C6BD(0, shadow);
-    FUN_0C63A(1);
+    Set_Font_Colors(0, shadow);
+    Set_Font_Line_Spacing(1);
     FUN_0E3D1(12, y, 0x8A, text, 0);
 }
 
@@ -1593,9 +1593,9 @@ void far FUN_M33830(void)
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 6; i++) {
             if (abilities[retort_screen_order[i + j * 6]] == 1 && flags[i + j * 6] == 1 && picks_left >= 0) {
-                FUN_0C6BD(0, c4);
+                Set_Font_Colors(0, c4);
                 FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
-                FUN_0C6BD(0, c3);
+                Set_Font_Colors(0, c3);
                 FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 FUN_13913(j * 0x27 + 0xA5, i * 7 + 6, selection_mark);
             } else {
@@ -1607,16 +1607,16 @@ void far FUN_M33830(void)
                     abilities[retort_screen_order[i + j * 6]] = 0;
                 }
                 if (flags[i + j * 6] == 1 && count < 6 && picks_left > 0) {
-                    FUN_0C6BD(0, c4);
+                    Set_Font_Colors(0, c4);
                     FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
-                    FUN_0C6BD(0, c1);
+                    Set_Font_Colors(0, c1);
                     FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 } else {
                     if (flags[i + j * 6] == 1)
                         flags[i + j * 6] = 0;
-                    FUN_0C6BD(0, c4);
+                    Set_Font_Colors(0, c4);
                     FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
-                    FUN_0C6BD(0, c2);
+                    Set_Font_Colors(0, c2);
                     FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 }
             }
@@ -1624,9 +1624,9 @@ void far FUN_M33830(void)
     }
     for (i = 0; i < 6; i++) {
         if (abilities[retort_screen_order[12 + i]] == 1 && flags[12 + i] == 1 && picks_left >= 0) {
-            FUN_0C6BD(0, c4);
+            Set_Font_Colors(0, c4);
             FUN_0CC63(0x105, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
-            FUN_0C6BD(0, c3);
+            Set_Font_Colors(0, c3);
             FUN_0CC63(0x104, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
             FUN_13913(0xFE, i * 7 + 6, selection_mark);
         } else {
@@ -1638,16 +1638,16 @@ void far FUN_M33830(void)
                 abilities[retort_screen_order[12 + i]] = 0;
             }
             if (flags[12 + i] == 1 && count < 6 && picks_left > 0) {
-                FUN_0C6BD(0, c4);
+                Set_Font_Colors(0, c4);
                 FUN_0CC63(0x105, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
-                FUN_0C6BD(0, c1);
+                Set_Font_Colors(0, c1);
                 FUN_0CC63(0x104, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
             } else {
                 if (flags[12 + i] == 1)
                     flags[12 + i] = 0;
-                FUN_0C6BD(0, c4);
+                Set_Font_Colors(0, c4);
                 FUN_0CC63(0x105, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
-                FUN_0C6BD(0, c2);
+                Set_Font_Colors(0, c2);
                 FUN_0CC63(0x104, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
             }
         }
@@ -1659,15 +1659,15 @@ void far FUN_M33830(void)
     else
         all_picks_made = 0;
     Set_Font(3, 15);
-    FUN_0C6BD(3, lo);
+    Set_Font_Colors(3, lo);
     FUN_0CA11(0xDE, 0xBA, text);
-    FUN_0C6BD(3, hi);
+    Set_Font_Colors(3, hi);
     FUN_0CA11(0xDD, 0xB9, text);
     Set_Font(4, 15);
-    FUN_0C6BD(4, hi);
+    Set_Font_Colors(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
     FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
-    FUN_0C6BD(4, lo);
+    Set_Font_Colors(4, lo);
     FUN_0CA11(0x4D, 0x77, wizard_records[0].name);
     FUN_M32DAA();
 }
@@ -1964,10 +1964,10 @@ void far FUN_M34E2B(void)
     FUN_13913(0xC4, 0xB4, magic_setting_button);
     VGA_Fill_Rectangle(0xFB, 0xB5, 0x11A, 0xC4, 0);
     Set_Font(4, 15);
-    FUN_0C6BD(4, hi);
+    Set_Font_Colors(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
     FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
-    FUN_0C6BD(4, lo);
+    Set_Font_Colors(4, lo);
     FUN_0CA11(0x4D, 0x77, wizard_records[0].name);
     x = 0x24;
     for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
@@ -2007,9 +2007,9 @@ void far FUN_M34E2B(void)
     else
         all_picks_made = 0;
     Set_Font(3, 15);
-    FUN_0C6BD(3, lo);
+    Set_Font_Colors(3, lo);
     FUN_0CA11(0xDE, 0xBA, text);
-    FUN_0C6BD(3, hi);
+    Set_Font_Colors(3, hi);
     FUN_0CA11(0xDD, 0xB9, text);
     FUN_M32DAA();
     FUN_M350DF();
@@ -2072,8 +2072,8 @@ void far FUN_M350DF(void)
     strcpy(text, "Select ");
     strcat(text, realms[realm]);
     strcat(text, " Spells");
-    FUN_0C6BD(4, colors);
-    FUN_0C54E(4, 15);
+    Set_Font_Colors(4, colors);
+    Set_Font_Style_Shadow_Down(4, 15);
     FUN_0CA11(0xF1, 6, text);
     FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     count = wizard_records[0].spell_books[spell_pick_realm] - 1;
@@ -2095,16 +2095,16 @@ void far FUN_M350DF(void)
             strcat(text, ": ");
             itoa(common_spell_picks[n + 1], buf, 10);
             strcat(text, buf);
-            FUN_0C6BD(3, colors);
-            FUN_0C54E(3, 15);
+            Set_Font_Colors(3, colors);
+            Set_Font_Style_Shadow_Down(3, 15);
             FUN_0CC63(0xA7, xs[row], text);
             FUN_13913(0xA7, ys[row], (&new_game_pictures)[row]);
             shown = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
                     spell = realm * 40 + j + i * 5 + 1;
-                    FUN_0C6BD(0, nameColors);
-                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, &spell_data[spell]);
+                    Set_Font_Colors(0, nameColors);
+                    Draw_Far_String(i * 0x4A + 0xB0, y + j * 7 + 1, &spell_data[spell]);
                     found = -1;
                     for (k = 0; k < common_spell_picks[n + 1]; k++) {
                         if (list[k] == spell) {
@@ -2115,13 +2115,13 @@ void far FUN_M350DF(void)
                         }
                     }
                     if (found != -1) {
-                        FUN_0C6BD(0, knownColors);
+                        Set_Font_Colors(0, knownColors);
                         FUN_13913(i * 0x4A + 0xA9, y + j * 7 + 1, selection_mark);
                         picks_left--;
                     } else {
-                        FUN_0C6BD(0, unknownColors);
+                        Set_Font_Colors(0, unknownColors);
                     }
-                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, &spell_data[spell]);
+                    Draw_Far_String(i * 0x4A + 0xAF, y + j * 7, &spell_data[spell]);
                 }
             }
             row++;
@@ -2140,16 +2140,16 @@ void far FUN_M350DF(void)
             strcat(text, ": ");
             itoa(uncommon_spell_picks[n + 1], buf, 10);
             strcat(text, buf);
-            FUN_0C6BD(3, colors);
-            FUN_0C54E(3, 15);
+            Set_Font_Colors(3, colors);
+            Set_Font_Style_Shadow_Down(3, 15);
             FUN_0CC63(0xA7, xs[row], text);
             FUN_13913(0xA7, ys[row], (&new_game_pictures)[row]);
             shown = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
                     spell = realm * 40 + j + i * 5 + 11;
-                    FUN_0C6BD(0, nameColors);
-                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, &spell_data[spell]);
+                    Set_Font_Colors(0, nameColors);
+                    Draw_Far_String(i * 0x4A + 0xB0, y + j * 7 + 1, &spell_data[spell]);
                     found = -1;
                     for (k = 0; k < uncommon_spell_picks[n + 1]; k++) {
                         if (list[k] == spell) {
@@ -2160,13 +2160,13 @@ void far FUN_M350DF(void)
                         }
                     }
                     if (found != -1) {
-                        FUN_0C6BD(0, knownColors);
+                        Set_Font_Colors(0, knownColors);
                         FUN_13913(i * 0x4A + 0xA9, y + j * 7 + 1, selection_mark);
                         picks_left--;
                     } else {
-                        FUN_0C6BD(0, unknownColors);
+                        Set_Font_Colors(0, unknownColors);
                     }
-                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, &spell_data[spell]);
+                    Draw_Far_String(i * 0x4A + 0xAF, y + j * 7, &spell_data[spell]);
                 }
             }
             row++;
@@ -2185,16 +2185,16 @@ void far FUN_M350DF(void)
             strcat(text, ": ");
             itoa(rare_spell_picks[n + 1], buf, 10);
             strcat(text, buf);
-            FUN_0C6BD(3, colors);
-            FUN_0C54E(3, 15);
+            Set_Font_Colors(3, colors);
+            Set_Font_Style_Shadow_Down(3, 15);
             FUN_0CC63(0xA7, xs[row], text);
             FUN_13913(0xA7, ys[row], (&new_game_pictures)[row]);
             shown = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
                     spell = realm * 40 + j + i * 5 + 21;
-                    FUN_0C6BD(0, nameColors);
-                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, &spell_data[spell]);
+                    Set_Font_Colors(0, nameColors);
+                    Draw_Far_String(i * 0x4A + 0xB0, y + j * 7 + 1, &spell_data[spell]);
                     found = -1;
                     for (k = 0; k < rare_spell_picks[n + 1]; k++) {
                         if (list[k] == spell) {
@@ -2205,13 +2205,13 @@ void far FUN_M350DF(void)
                         }
                     }
                     if (found != -1) {
-                        FUN_0C6BD(0, knownColors);
+                        Set_Font_Colors(0, knownColors);
                         FUN_13913(i * 0x4A + 0xA9, y + j * 7 + 1, selection_mark);
                         picks_left--;
                     } else {
-                        FUN_0C6BD(0, unknownColors);
+                        Set_Font_Colors(0, unknownColors);
                     }
-                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, &spell_data[spell]);
+                    Draw_Far_String(i * 0x4A + 0xAF, y + j * 7, &spell_data[spell]);
                 }
             }
             row++;

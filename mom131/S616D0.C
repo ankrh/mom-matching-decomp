@@ -72,9 +72,9 @@ void far FUN_617FC(int p1, int p2, int p3)
     FUN_13BBB(item_popup_background_picture, p2);
     FUN_61AD4(p1, p3);
     FUN_15438(9, 6, p2, p3);
-    FUN_0C54E(4, 4, 0, 0);
-    FUN_0C701(0x2E);
-    FUN_0C662(1);
+    Set_Font_Style_Shadow_Down(4, 4, 0, 0);
+    Set_Text_Background_Color(0x2E);
+    Set_Font_Space_Width(1);
     Set_Text_Shadow_Color(0x2F);
     FUN_0DD64(0x1F, 0xC, &item_list[p1], p2);
     FUN_5E5CF(p1, names, values, &count);
@@ -82,17 +82,17 @@ void far FUN_617FC(int p1, int p2, int p3)
     colors[0] = 0x2E;
     colors[1] = 0xB1;
     if (count == 5) {
-        FUN_0C6BD(1, colors);
-        FUN_0C54E(1, 0xF, 0, 0);
+        Set_Font_Colors(1, colors);
+        Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
         step = 8;
         y0 = 0x22;
     } else {
-        FUN_0C6BD(2, colors);
-        FUN_0C54E(2, 0xF, 0, 0);
+        Set_Font_Colors(2, colors);
+        Set_Font_Style_Shadow_Down(2, 0xF, 0, 0);
         step = 0xB;
         y0 = 0x21;
     }
-    FUN_0C662(1);
+    Set_Font_Space_Width(1);
     Set_Text_Shadow_Color(0x2F);
     for (i = 0; i < count; i++) {
         FUN_15438(0xB, i * step + 0x22, p2, p3);

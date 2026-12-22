@@ -723,8 +723,8 @@ int far FUN_9FACE(char *msg)
     register int width;
     register int done;
 
-    FUN_0C778();
-    FUN_0C6BD(0, message_text_colors);
+    Save_Text_Background_Colors();
+    Set_Font_Colors(0, message_text_colors);
     FUN_D20A6();
     confirm_box_picture = FUN_08266("RESOURCE", 0, screen_space);
     confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
@@ -759,7 +759,7 @@ int far FUN_9FACE(char *msg)
     }
     Disable_Redraw_Routine();
     Clear_Controls();
-    FUN_0C7E6();
+    Restore_Text_Background_Colors();
     Reset_Window();
     FUN_D20F0();
     return result;
@@ -775,12 +775,12 @@ void far FUN_9FCBF(void)
     FUN_13A01(message_box_x, message_box_y, confirm_box_picture);
     Reset_Window();
     FUN_13913(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
-    FUN_0C6BD(4, message_shadow_colors);
+    Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
     FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
     FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
-    FUN_0C701(0x12);
-    FUN_0C6BD(4, message_text_colors);
+    Set_Text_Background_Color(0x12);
+    Set_Font_Colors(4, message_text_colors);
     Set_Font(4, 4, 15);
     FUN_0E3D1(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
 }

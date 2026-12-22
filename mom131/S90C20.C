@@ -382,7 +382,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
             marks[0] = 0xB8;
             for (j = 1; j < 5; j++)
                 marks[j] = 0xBB;
-            FUN_0C6BD(1, marks);
+            Set_Font_Colors(1, marks);
             unit = rec.spells[i];
             val = abs(unit) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(unit), 0);
             if (casting_limit == 0)
@@ -431,7 +431,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
                 for (j = 1; j < 5; j++)
                     marks[j] = 0xBB;
             }
-            FUN_0C6BD(1, marks);
+            Set_Font_Colors(1, marks);
             Far_String_Copy(name, 0, &spell_data[abs(unit)]);
             w = Get_String_Width(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
@@ -528,7 +528,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
                 for (j = 1; j < 5; j++)
                     marks[j] = 0xBB;
             }
-            FUN_0C6BD(1, marks);
+            Set_Font_Colors(1, marks);
             Far_String_Copy(name, 0, &spell_data[abs(unit)]);
             w = Get_String_Width(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
@@ -577,7 +577,7 @@ void far FUN_921A7(int px, int y)
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
-    FUN_0C6BD(4, marks);
+    Set_Font_Colors(4, marks);
     FUN_0CA11(x + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
     FUN_13BBB(spell_book_page_picture, color);
     FUN_917E0(spell_book_pages[cur_spell_book_page + 1], color);
@@ -585,7 +585,7 @@ void far FUN_921A7(int px, int y)
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
-    FUN_0C6BD(4, marks);
+    Set_Font_Colors(4, marks);
     FUN_0CA11(x + 0xD0, y + 6, spell_book_pages[cur_spell_book_page + 1].title);
     Undo_Space_To_Mark(screen_space);
 }
@@ -609,7 +609,7 @@ void far FUN_923B5(int px, int y, int p)
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
-    FUN_0C6BD(4, marks);
+    Set_Font_Colors(4, marks);
     FUN_0CA11(x + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
     FUN_13BBB(spell_book_page_picture, work_picture_buf1);
     FUN_91CB6(spell_book_pages[cur_spell_book_page + 1], work_picture_buf1, p);
@@ -617,7 +617,7 @@ void far FUN_923B5(int px, int y, int p)
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
-    FUN_0C6BD(4, marks);
+    Set_Font_Colors(4, marks);
     FUN_0CA11(x + 0xD0, y + 6, spell_book_pages[cur_spell_book_page + 1].title);
 }
 
@@ -666,7 +666,7 @@ void far FUN_92548(int dir, int mode, int p)
         marks[0] = 0x35;
         for (j = 1; j < 5; j++)
             marks[j] = 0x2E;
-        FUN_0C6BD(4, marks);
+        Set_Font_Colors(4, marks);
         FUN_0CA11(x + 0x46, y + 6, spell_book_pages[n].title);
         n = dir == 1 ? cur_spell_book_page + 3 : cur_spell_book_page + 1;
         if (n < num_spell_book_pages && spell_book_mode == 1)
@@ -679,7 +679,7 @@ void far FUN_92548(int dir, int mode, int p)
         marks[0] = 0x35;
         for (j = 1; j < 5; j++)
             marks[j] = 0x2E;
-        FUN_0C6BD(4, marks);
+        Set_Font_Colors(4, marks);
         if (spell_data[spell_book_pages[n - 1].spells[0]].section != spell_data[spell_book_pages[n].spells[0]].section)
             FUN_0CA11(x + 0xD0, y + 6, spell_book_pages[n].title);
         if (dir == 0)
@@ -702,7 +702,7 @@ void far FUN_92548(int dir, int mode, int p)
         marks[0] = 0x35;
         for (j = 1; j < 5; j++)
             marks[j] = 0x2E;
-        FUN_0C6BD(4, marks);
+        Set_Font_Colors(4, marks);
         if (abs(n - cur_spell_book_page) == 2 ||
             spell_data[spell_book_pages[n - 1].spells[0]].section != spell_data[spell_book_pages[n].spells[0]].section)
             FUN_0DD03(0x3E, 0x1E, spell_book_pages[n].title, color2);

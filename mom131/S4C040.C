@@ -245,32 +245,32 @@ void far FUN_4C732(void)
     strcat(text_buf, wizard_records[human_player].name);
     for (i = 0; i < 5; i++)
         c1[i] = 0xED;
-    FUN_0C6BD(4, c1);
+    Set_Font_Colors(4, c1);
     FUN_0CA11(0xA2, 9, text_buf);
     FUN_0CA11(0xA1, 9, text_buf);
     FUN_0CA11(0xA2, 8, text_buf);
     for (i = 0; i < 5; i++)
         c1[i] = 0xEE;
-    FUN_0C6BD(4, c1);
+    Set_Font_Colors(4, c1);
     FUN_0CA11(0xA1, 7, text_buf);
     FUN_0CA11(0xA0, 8, text_buf);
     for (i = 0; i < 5; i++)
         c1[i] = 0xEF;
-    FUN_0C6BD(4, c1);
+    Set_Font_Colors(4, c1);
     FUN_0CA11(0xA1, 8, text_buf);
     c2[0] = 0xEC;
     c2[1] = 0xB1;
     c2[2] = 0xB2;
     c2[3] = 0xB1;
     c2[4] = 0xB0;
-    FUN_0C6BD(4, c2);
+    Set_Font_Colors(4, c2);
     FUN_0CA11(0xA0, 7, text_buf);
     Set_Text_Shadow_Color(0xE7);
     c2[0] = 0xEC;
     c2[1] = 0x81;
     c2[2] = 0x81;
-    FUN_0C6BD(1, c2);
-    FUN_0C54E(1, 0xF, 0, 0);
+    Set_Font_Colors(1, c2);
+    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     FUN_0CA82(0x2D, 0xAD, army_gold_upkeep);
     FUN_0CA82(0x2D, 0xB7, army_mana_upkeep);
     FUN_0CA82(0x2D, 0xC0, army_food_upkeep);
@@ -301,10 +301,10 @@ void far FUN_4C732(void)
             c2[0] = 0xEC;
             c2[1] = 0x81;
             c2[2] = 0x81;
-            FUN_0C6BD(0, c2);
-            FUN_0C54E(0, 0xF, 0, 0);
-            FUN_0C63A(0);
-            FUN_0C662(1);
+            Set_Font_Colors(0, c2);
+            Set_Font_Style_Shadow_Down(0, 0xF, 0, 0);
+            Set_Font_Line_Spacing(0);
+            Set_Font_Space_Width(1);
             FUN_0CA11(x1 + 0xF, y1 + 0x25, wizard_records[human_player].heroes[i].name);
             help_regions[i + 6].help_entry = -1;
         } else {
@@ -344,13 +344,13 @@ void far FUN_4C732(void)
         c2[0] = 0xEC;
         c2[1] = 0x81;
         c2[2] = 0x81;
-        FUN_0C6BD(1, c2);
-        FUN_0C54E(1, 0xF, 0, 0);
+        Set_Font_Colors(1, c2);
+        Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
         String_To_Upper(text_buf);
         FUN_0CA11(0xBC, 0xA1, text_buf);
         Get_Unit_Enchantment_Names(unit, army_enchantment_names, &count);
         if (count > 0) {
-            FUN_0C54E(1, 0xF, 0, 0);
+            Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
             n = count;
             if (n > 4)
                 n = 4;

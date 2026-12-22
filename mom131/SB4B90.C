@@ -144,13 +144,13 @@ void far FUN_B4D64(void)
     itoa(g_CA12, num, 10);
     strcat(text, num);
     Set_Text_Shadow_Color(0xF6);
-    FUN_0C57B(4, 4, 4, 4);
-    FUN_0C701(6);
+    Set_Font_Style_Shadow_Up(4, 4, 4, 4);
+    Set_Text_Background_Color(6);
     FUN_0CC63(x + 4, y + 8, additional_power_text);
     FUN_0C9DC(x + 0x90, y + 8, text);
     Set_Text_Shadow_Color(0xFB);
-    FUN_0C54E(4, 4, 4, 4);
-    FUN_0C701(6);
+    Set_Font_Style_Shadow_Down(4, 4, 4, 4);
+    Set_Text_Background_Color(6);
     FUN_0CC63(x + 4, y + 8, additional_power_text);
     FUN_0C9DC(x + 0x90, y + 8, text);
     g_CA12 += spell_data[cur_spell].cost;
@@ -250,13 +250,13 @@ void far FUN_B525C(void)
     itoa(g_CA12, num, 10);
     strcat(text, num);
     Set_Text_Shadow_Color(0xF6);
-    FUN_0C57B(4, 4, 4, 4);
-    FUN_0C701(6);
+    Set_Font_Style_Shadow_Up(4, 4, 4, 4);
+    Set_Text_Background_Color(6);
     FUN_0CC63(x + 4, y + 8, additional_power_text);
     FUN_0C9DC(x + 0x90, y + 8, text);
     Set_Text_Shadow_Color(0xFB);
-    FUN_0C54E(4, 4, 4, 4);
-    FUN_0C701(6);
+    Set_Font_Style_Shadow_Down(4, 4, 4, 4);
+    Set_Text_Background_Color(6);
     FUN_0CC63(x + 4, y + 8, additional_power_text);
     FUN_0C9DC(x + 0x90, y + 8, text);
     g_CA12 += spell_data[cur_spell].cost;
@@ -440,13 +440,13 @@ void far FUN_B5AE5(void)
                     break;
                 }
                 ((void (far *)(int, int, int, int))Set_Font)(2, 1, 0, 0);
-                FUN_0C701(0xBA);
+                Set_Text_Background_Color(0xBA);
                 Far_String_Copy(name, 0, &spell_data[(&wizard1_enchantments)[i - 1][j + enchantment_list_scroll[i - 1]]]);
                 FUN_0CC63(x2, y2 + j * 0xD, name);
             }
         }
     }
-    FUN_0C6BD(4, colors);
+    Set_Font_Colors(4, colors);
     if (showing_prompt == 1) {
         strcpy(message_buffer, select_spell_to_text);
         strcat(message_buffer, cur_spell != 0x4C ? disjunct_text : bind_text);

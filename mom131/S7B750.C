@@ -436,9 +436,9 @@ void far FUN_7C326(void)
     VGA_Draw_Line(x1 + 1, y2, x2, y2, 0xED);
     buf[0] = 0xB6;
     buf[1] = 0xB1;
-    FUN_0C6BD(0, buf);
-    FUN_0C54E(0, 0xF, 0, 0);
-    FUN_0C701(0xB6);
+    Set_Font_Colors(0, buf);
+    Set_Font_Style_Shadow_Down(0, 0xF, 0, 0);
+    Set_Text_Background_Color(0xB6);
     Set_Text_Shadow_Color(2);
     type = battle_units[mouse_battle_unit].unit_idx;
     owner = unit_list[type].owner;

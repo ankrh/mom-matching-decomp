@@ -52,51 +52,48 @@ int text_shadow_color = 0;         /* colour of the style's shadow and outline c
 int text_background_transparent = 0;         /* nonzero: FUN_0CE6D draws with Draw_Char_Transparent (colour index 0 transparent) */
 
 /*
- * FUN_0C54E: game logic. Makes font a current with colour sets b, c and d (Set_Font), then
- * sets its style to 1, a shadow one pixel down-right.
- * Arguments on the stack, C convention; returns nothing.
+ * Makes font current with its three colour sets (Set_Font) and gives it style 1, a shadow one
+ * pixel down-right. Some callers pass only the first two or three arguments.
  */
-void far FUN_0C54E(int a, int b, int c, int d)
+void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)
 {
-    /* the call pushes four words, MOM.H declares three */
-    ((void (far *)(int, int, int, int))Set_Font)(a, b, c, d);
+    Set_Font(font, color_set_0, color_set_1, color_set_2);
     Far_Poke_Byte(fonts_seg, 0x12, 1);
 }
 
 /*
- * FUN_0C57B: game logic. FUN_0C54E with style 2, a shadow one pixel up-left.
+ * Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.
  */
-void far FUN_0C57B(int a, int b, int c, int d)
+void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)
 {
-    ((void (far *)(int, int, int, int))Set_Font)(a, b, c, d);
+    Set_Font(font, color_set_0, color_set_1, color_set_2);
     Far_Poke_Byte(fonts_seg, 0x12, 2);
 }
 
 /*
- * FUN_0C5A8: game logic. FUN_0C54E with style 3, a shadow two pixels down-right.
+ * Set_Font_Style_Shadow_Down with style 3, a shadow two pixels down-right.
  */
-void far FUN_0C5A8(int a, int b, int c, int d)
+void far Set_Font_Style_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)
 {
-    ((void (far *)(int, int, int, int))Set_Font)(a, b, c, d);
+    Set_Font(font, color_set_0, color_set_1, color_set_2);
     Far_Poke_Byte(fonts_seg, 0x12, 3);
 }
 
 /*
- * FUN_0C5D5: game logic. FUN_0C54E with style 4, a one-pixel outline all round.
+ * Set_Font_Style_Shadow_Down with style 4, a one-pixel outline all round.
  */
-void far FUN_0C5D5(int a, int b, int c, int d)
+void far Set_Font_Style_Outline(int font, int color_set_0, int color_set_1, int color_set_2)
 {
-    ((void (far *)(int, int, int, int))Set_Font)(a, b, c, d);
+    Set_Font(font, color_set_0, color_set_1, color_set_2);
     Far_Poke_Byte(fonts_seg, 0x12, 4);
 }
 
 /*
- * FUN_0C602: game logic. FUN_0C54E with style 5, the outline and a shadow two pixels
- * down-right.
+ * Set_Font_Style_Shadow_Down with style 5, the outline and a shadow two pixels down-right.
  */
-void far FUN_0C602(int a, int b, int c, int d)
+void far Set_Font_Style_Outline_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)
 {
-    ((void (far *)(int, int, int, int))Set_Font)(a, b, c, d);
+    Set_Font(font, color_set_0, color_set_1, color_set_2);
     Far_Poke_Byte(fonts_seg, 0x12, 5);
 }
 
@@ -110,90 +107,88 @@ void far Set_Text_Shadow_Color(int color)
 }
 
 /*
- * FUN_0C63A: game logic. Sets the current font's line advance (44h) to its height plus value.
+ * Sets the current font's line advance (44h) to its height plus gap.
  */
-void far FUN_0C63A(int value)
+void far Set_Font_Line_Spacing(int gap)
 {
-    Far_Poke_Word(fonts_seg, 0x44, Far_Peek_Word(fonts_seg, 0x10) + value);
+    Far_Poke_Word(fonts_seg, 0x44, Far_Peek_Word(fonts_seg, 0x10) + gap);
 }
 
 /*
- * FUN_0C662: game logic. Sets the width of the space, character 20h (byte 4Ah), in the current
- * font.
+ * Sets the width of the space, character 20h (byte 4Ah), in the current font.
  */
-void far FUN_0C662(int value)
+void far Set_Font_Space_Width(int width)
 {
-    Far_Poke_Byte(fonts_seg, 0x4A, value);
+    Far_Poke_Byte(fonts_seg, 0x4A, width);
 }
 
 /*
- * FUN_0C67A: game logic. Sets the current font's gap between characters (48h).
+ * Sets the current font's gap between characters (48h).
  */
-void far FUN_0C67A(int value)
+void far Set_Font_Char_Spacing(int gap)
 {
-    Far_Poke_Word(fonts_seg, 0x48, value);
+    Far_Poke_Word(fonts_seg, 0x48, gap);
 }
 
 /*
- * FUN_0C692: game logic. Writes the eight signed bytes at values (near, DS) into the current
- * colours as words: colour 2i gets values[i], colour 2i + 1 its sign (0 or FFh).
+ * Writes the eight signed bytes of colors into the current colours as words: colour 2i gets
+ * colors[i], colour 2i + 1 its sign (0 or FFh). Nothing calls it.
  */
-void far FUN_0C692(char *values)
+void far Set_Font_Color_Words(char *colors)
 {
     int i;
 
     for (i = 0; i < 8; i++) {
-        Far_Poke_Word(fonts_seg, i + i, values[i]);
+        Far_Poke_Word(fonts_seg, i + i, colors[i]);
     }
 }
 
 /*
- * FUN_0C6BD: game logic. Fills colour set 15 of color_sets_seg with the sixteen bytes at values
- * (near, DS), then makes font a current with colour set 15 (Set_Font; its other two colour
- * sets come from whatever lies beyond the pushed words, 0 when out of range).
+ * Fills colour set 15 with the sixteen DAC entries of colors and makes font current with
+ * colour set 15 (Set_Font; its other two colour sets come from whatever lies beyond the
+ * pushed words, 0 when out of range).
  */
-void far FUN_0C6BD(int a, char *values)
+void far Set_Font_Colors(int font, char *colors)
 {
-    int base;
+    int set_offset;
     int i;
 
-    base = 0xF0;
-    for (i = 0; i < 0x10; i++) {
-        Far_Poke_Byte(color_sets_seg, base + i, values[i]);
+    set_offset = 15 * 16;
+    for (i = 0; i < 16; i++) {
+        Far_Poke_Byte(color_sets_seg, set_offset + i, colors[i]);
     }
-    /* the call pushes two words, MOM.H declares three */
-    ((void (far *)(int, int))Set_Font)(a, 0xF);
+    Set_Font(font, 15);
 }
 
 /*
- * FUN_0C701: game logic. Sets the background colour, colour index 0, to value: in all 16
- * colour sets of color_sets_seg, in the current colours and in colour blocks 0, 1 and 2. The local
- * base, set to 0xF0 and unused, keeps the routine's 2-byte frame.
+ * Sets the text's background colour, colour index 0, to color: in all 16 colour sets, in the
+ * current colours and in colour blocks 0, 1 and 2. The local set_offset, set and unused (a
+ * leftover of Set_Font_Colors's code), keeps the routine's 2-byte frame.
  */
-void far FUN_0C701(int value)
+void far Set_Text_Background_Color(int color)
 {
-    int base;
+    int set_offset;
     int i;
 
-    base = 0xF0;
-    for (i = 0; i < 0x10; i++) {
-        Far_Poke_Byte(color_sets_seg, i * 16, value);
+    set_offset = 15 * 16;
+    for (i = 0; i < 16; i++) {
+        Far_Poke_Byte(color_sets_seg, i * 16, color);
     }
-    Far_Poke_Byte(fonts_seg, 0, value);
-    Far_Poke_Byte(fonts_seg, 0x14, value);
-    Far_Poke_Byte(fonts_seg, 0x24, value);
-    Far_Poke_Byte(fonts_seg, 0x34, value);
+    Far_Poke_Byte(fonts_seg, 0, color);
+    Far_Poke_Byte(fonts_seg, 0x14, color);
+    Far_Poke_Byte(fonts_seg, 0x24, color);
+    Far_Poke_Byte(fonts_seg, 0x34, color);
 }
 
 /*
- * FUN_0C778: game logic. Saves the background colours that FUN_0C701 sets: colour 0 of the 16
- * colour sets in saved_color_set_backgrounds[0..15], of the current colours and blocks 0-2 in saved_font_backgrounds[0..3].
+ * Saves the background colours that Set_Text_Background_Color sets: colour 0 of the 16 colour sets in
+ * saved_color_set_backgrounds, of the current colours and blocks 0-2 in saved_font_backgrounds.
  */
-void far FUN_0C778(void)
+void far Save_Text_Background_Colors(void)
 {
     int i;
 
-    for (i = 0; i < 0x10; i++) {
+    for (i = 0; i < 16; i++) {
         saved_color_set_backgrounds[i] = Far_Peek_Byte(color_sets_seg, i * 16);
     }
     saved_font_backgrounds[0] = Far_Peek_Byte(fonts_seg, 0);
@@ -203,13 +198,13 @@ void far FUN_0C778(void)
 }
 
 /*
- * FUN_0C7E6: game logic. Restores the background colours that FUN_0C778 saved.
+ * Restores the background colours that Save_Text_Background_Colors saved.
  */
-void far FUN_0C7E6(void)
+void far Restore_Text_Background_Colors(void)
 {
     int i;
 
-    for (i = 0; i < 0x10; i++) {
+    for (i = 0; i < 16; i++) {
         Far_Poke_Byte(color_sets_seg, i * 16, saved_color_set_backgrounds[i]);
     }
     Far_Poke_Byte(fonts_seg, 0, saved_font_backgrounds[0]);
@@ -219,81 +214,80 @@ void far FUN_0C7E6(void)
 }
 
 /*
- * FUN_0C863: game logic. Copies the far string unit (a name, Far_String_Copy) into near_buffer and draws
- * it at (x, y) with FUN_0CC63. Returns in AX the end x that FUN_0CC63 leaves there.
+ * Draws the far string text at (x, y) (FUN_0CC63), copied first into near_buffer; callers pass
+ * a record whose name comes first (a spell, building or city). Returns the end x.
  */
-int far FUN_0C863(int x, int y, void far *unit)
+int far Draw_Far_String(int x, int y, void far *text)
 {
-    Far_String_Copy(near_buffer, 0, unit);
-    /* no return statement: callers take FUN_0CC63's AX (the end x) as the result */
+    Far_String_Copy(near_buffer, 0, text);
+    /* no return statement (one adds a jump): callers take FUN_0CC63's AX, the end x */
     FUN_0CC63(x, y, near_buffer);
 }
 
 /*
- * FUN_0C88F: game logic. The centred FUN_0C863: draws the far string centred on x (FUN_0CA11).
+ * The centred Draw_Far_String: draws the far string text centred on x (FUN_0CA11).
  */
-void far FUN_0C88F(int x, int y, void far *unit)
+void far Draw_Far_String_Centered(int x, int y, void far *text)
 {
-    Far_String_Copy(near_buffer, 0, unit);
+    Far_String_Copy(near_buffer, 0, text);
     FUN_0CA11(x, y, near_buffer);
 }
 
 /*
- * FUN_0C8BB: game logic. The right-aligned FUN_0C863: draws the far string so that it ends at
- * x (FUN_0C9DC). Returns in AX the end x that FUN_0C9DC leaves there.
+ * The right-aligned Draw_Far_String: draws the far string text so that it ends at x (FUN_0C9DC).
  */
-int far FUN_0C8BB(int x, int y, void far *unit)
+int far Draw_Far_String_Right(int x, int y, void far *text)
 {
-    Far_String_Copy(near_buffer, 0, unit);
-    /* no return statement: callers take FUN_0C9DC's AX (the end x) as the result */
+    Far_String_Copy(near_buffer, 0, text);
+    /* no return statement (one adds a jump): callers take FUN_0C9DC's AX, the end x */
     FUN_0C9DC(x, y, near_buffer);
 }
 
 /*
- * FUN_0C8E7: game logic. The clipped FUN_0C863: draws the far string at (x, y) inside the clip
- * window (FUN_0D400).
+ * The clipped Draw_Far_String: draws the far string text at (x, y) inside the clip window
+ * (FUN_0D400).
  */
-void far FUN_0C8E7(int x, int y, void far *unit)
+void far Draw_Far_String_Clipped(int x, int y, void far *text)
 {
-    Far_String_Copy(near_buffer, 0, unit);
+    Far_String_Copy(near_buffer, 0, text);
     FUN_0D400(x, y, near_buffer);
 }
 
 /*
- * FUN_0C913: game logic. The clipped FUN_0C88F: draws the far string centred on x inside the
- * clip window (FUN_0CB97).
+ * The clipped Draw_Far_String_Centered: draws the far string text centred on x inside the clip window
+ * (FUN_0CB97).
  */
-void far FUN_0C913(int x, int y, void far *unit)
+void far Draw_Far_String_Centered_Clipped(int x, int y, void far *text)
 {
-    Far_String_Copy(near_buffer, 0, unit);
+    Far_String_Copy(near_buffer, 0, text);
     FUN_0CB97(x, y, near_buffer);
 }
 
 /*
- * FUN_0C93F: game logic. The clipped FUN_0C8BB: draws the far string ending at x inside the
- * clip window (FUN_0CB62).
+ * The clipped Draw_Far_String_Right: draws the far string text ending at x inside the clip window
+ * (FUN_0CB62).
  */
-void far FUN_0C93F(int x, int y, void far *unit)
+void far Draw_Far_String_Right_Clipped(int x, int y, void far *text)
 {
-    Far_String_Copy(near_buffer, 0, unit);
+    Far_String_Copy(near_buffer, 0, text);
     FUN_0CB62(x, y, near_buffer);
 }
 
 /*
- * FUN_0C96B: game logic. Draws value in decimal at (x, y); returns the end x.
+ * Draws value in decimal at (x, y); returns the end x.
  */
-int far FUN_0C96B(int x, int y, int value)
+int far Draw_Number(int x, int y, int value)
 {
     char number[10];
-    int end;
+    int end_x;
 
     itoa(value, number, 10);
-    end = FUN_0CC63(x, y, number);
-    return end;
+    end_x = FUN_0CC63(x, y, number);
+    return end_x;
 }
 
 /*
- * FUN_0C9A2: game logic. The long FUN_0C96B: draws a long value in decimal at (x, y); returns
+ * FUN_0C9A2: game logic. The long Draw_Number: draws a long value in decimal at (x, y); returns
  * the end x.
  */
 int far FUN_0C9A2(int x, int y, long value)
@@ -323,6 +317,7 @@ int far FUN_0C9DC(int x, int y, char *text)
 /*
  * FUN_0CA11: game logic. Draws text (near, DS) centred on x: starts it at x - width / 2.
  * Returns the end x.
+ * Returns the end x.
  */
 int far FUN_0CA11(int x, int y, char *text)
 {
@@ -335,7 +330,7 @@ int far FUN_0CA11(int x, int y, char *text)
 }
 
 /*
- * FUN_0CA4C: game logic. The right-aligned FUN_0C96B: draws value in decimal ending at x;
+ * FUN_0CA4C: game logic. The right-aligned Draw_Number: draws value in decimal ending at x;
  * returns the end x.
  */
 int far FUN_0CA4C(int x, int y, int value)
@@ -349,7 +344,7 @@ int far FUN_0CA4C(int x, int y, int value)
 }
 
 /*
- * FUN_0CA82: game logic. The centred FUN_0C96B: draws value in decimal centred on x; returns
+ * FUN_0CA82: game logic. The centred Draw_Number: draws value in decimal centred on x; returns
  * the end x.
  */
 int far FUN_0CA82(int x, int y, int value)
@@ -377,7 +372,7 @@ int far FUN_0CAB8(int x, int y, long value)
 }
 
 /*
- * FUN_0CAF1: game logic. The clipped FUN_0C96B: draws value in decimal at (x, y) inside the
+ * FUN_0CAF1: game logic. The clipped Draw_Number: draws value in decimal at (x, y) inside the
  * clip window (FUN_0D400); returns the end x.
  */
 int far FUN_0CAF1(int x, int y, int value)
@@ -1292,7 +1287,7 @@ void far FUN_0DD40(int x, int y, char *text, int width, int colour)
 }
 
 /*
- * FUN_0DD64: game logic. FUN_0C863 into a bitmap: copies the far string unit into near_buffer and
+ * FUN_0DD64: game logic. Draw_Far_String into a bitmap: copies the far string unit into near_buffer and
  * draws it at (x, y) into the bitmap colour (FUN_0D8F9).
  */
 void far FUN_0DD64(int x, int y, void far *unit, int colour)

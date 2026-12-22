@@ -266,13 +266,13 @@ int far FUN_67DB6(void)
     Set_Redraw_Routine(FUN_6823F, 3);
     FUN_1FC82(1);
     sel = def;
-    FUN_0C54E(4, 4);
+    Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
-    FUN_0C701(187);
-    FUN_0C63A(1);
+    Set_Text_Background_Color(187);
+    Set_Font_Line_Spacing(1);
     height = FUN_0ECA8(245, message_text);
     if (height > 39) {
-        FUN_0C63A(0);
+        Set_Font_Line_Spacing(0);
         height = FUN_0ECA8(245, message_text);
     }
     if (cur_message == 2 || cur_message == 48) {
@@ -288,12 +288,12 @@ int far FUN_67DB6(void)
         if (cur_message == 48) {
             strcpy(message_text, "In exchange you will receive:");
             Set_Font(1, 4, 3);
-            FUN_0C701(187);
+            Set_Text_Background_Color(187);
             sel = FUN_1F4B7(38, 147, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
         }
     } else {
         Set_Font(1, 4, 3);
-        FUN_0C701(187);
+        Set_Text_Background_Color(187);
         sel = FUN_1F4B7(38, height + 133, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
         if (sel == 1 || sel == -1) {
             if (wizard_records[0].incentive_spell[diplomacy_wizard] != 0 || wizard_records[0].incentive_gold[diplomacy_wizard] != 0) {
@@ -306,17 +306,17 @@ int far FUN_67DB6(void)
                 if (roll == 1)
                     strcat(message_text, " as an incentive");
                 strcat(message_text, "?");
-                FUN_0C54E(4, 4);
+                Set_Font_Style_Shadow_Down(4, 4);
                 Set_Text_Shadow_Color(0);
-                FUN_0C701(187);
-                FUN_0C63A(1);
+                Set_Text_Background_Color(187);
+                Set_Font_Line_Spacing(1);
                 height = FUN_0ECA8(245, message_text);
                 if (height > 39) {
-                    FUN_0C63A(0);
+                    Set_Font_Line_Spacing(0);
                     height = FUN_0ECA8(245, message_text);
                 }
                 Set_Font(1, 4, 3);
-                FUN_0C701(187);
+                Set_Text_Background_Color(187);
                 if (cur_message == 47)
                     sel = 0;
                 else
@@ -342,13 +342,13 @@ void far FUN_6823F(void)
     FUN_64AC1();
     FUN_13913(95, 1, portrait_frame_picture);
     FUN_64FAD();
-    FUN_0C54E(4, 4);
+    Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
-    FUN_0C701(187);
-    FUN_0C63A(1);
+    Set_Text_Background_Color(187);
+    Set_Font_Line_Spacing(1);
     height = FUN_0ECA8(245, message_text);
     if (height > 39)
-        FUN_0C63A(0);
+        Set_Font_Line_Spacing(0);
     FUN_0E3D1(38, 140, 245, message_text, 0);
 }
 

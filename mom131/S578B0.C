@@ -207,8 +207,8 @@ void far FUN_57E31(void)
             FUN_13913(x1, y1, hero_items_row_picture);
             FUN_13913(x1 + 1, y1 + 1, hero_portrait_pictures[i]);
             colors[0] = 0xe1; colors[1] = 0xb3;
-            FUN_0C6BD(1, colors);
-            FUN_0C54E(1, 15, 0, 0);
+            Set_Font_Colors(1, colors);
+            Set_Font_Style_Shadow_Down(1, 15, 0, 0);
             Set_Text_Shadow_Color(0);
             FUN_0CC63(x1 + 37, y1, hero->name);
             for (j = 0; j < 3; j++) {
@@ -223,13 +223,13 @@ void far FUN_57E31(void)
             if (held_item_source > -1) {
                 if (Same_Location_As_Item_Source(held_item_source, i) == 1) {
                     colors[0] = 0xe1; colors[1] = 0x9d;
-                    FUN_0C6BD(1, colors);
-                    FUN_0C54E(1, 15, 0, 0);
+                    Set_Font_Colors(1, colors);
+                    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
                     Set_Text_Shadow_Color(0);
                     FUN_0CC63(x1 + 37, y1 + 7, "Same Location");
                 } else {
-                    FUN_0C54E(1, 2, 0, 0);
-                    FUN_0C701(0xe1);
+                    Set_Font_Style_Shadow_Down(1, 2, 0, 0);
+                    Set_Text_Background_Color(0xe1);
                     FUN_0CC63(x1 + 37, y1 + 7, "Item Teleport");
                 }
             }
@@ -244,13 +244,13 @@ void far FUN_57E31(void)
         }
     }
     if (wizard_records[human_player].gold > 19999 || wizard_records[human_player].mana > 19999)
-        FUN_0C54E(0, 0, 0, 0);
-    else FUN_0C54E(1, 0, 0, 0);
+        Set_Font_Style_Shadow_Down(0, 0, 0, 0);
+    else Set_Font_Style_Shadow_Down(1, 0, 0, 0);
     Set_Text_Shadow_Color(0);
-    FUN_0C701(0xe1);
+    Set_Text_Background_Color(0xe1);
     FUN_0CA4C(hero_items_x + 166, hero_items_y + 164, wizard_records[0].gold);
     FUN_0CA4C(hero_items_x + 200, hero_items_y + 164, wizard_records[0].mana);
-    FUN_0C54E(0, 0, 0, 0);
+    Set_Font_Style_Shadow_Down(0, 0, 0, 0);
     Set_Text_Shadow_Color(0);
     FUN_0CC63(hero_items_x + 169, hero_items_y + 164, "GP");
     FUN_0CC63(hero_items_x + 203, hero_items_y + 164, "MP");

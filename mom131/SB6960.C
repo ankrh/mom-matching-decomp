@@ -139,8 +139,8 @@ void far FUN_B6AFF(void)
     }
     FUN_13913(x + 64, y + 80, summon_front_picture);
     Set_Text_Shadow_Color(16);
-    FUN_0C54E(4, 4, 0, 0);
-    FUN_0C701(190);
+    Set_Font_Style_Shadow_Down(4, 4, 0, 0);
+    Set_Text_Background_Color(190);
     if (g_CA2C > 0) {
         strcpy(message_buffer, unit_types[spell_data[wizard_records[g_CA50].casting_spell].f_20.w].name);
         strcat(message_buffer, summoned_text);
@@ -210,15 +210,15 @@ void far FUN_B6DD9(int a, int b)
     Set_Draw_To_Back_Page();
     FUN_13913(53, 38, city_spell_view_picture);
     Set_Text_Shadow_Color(17);
-    FUN_0C54E(5, 5, 0, 0);
+    Set_Font_Style_Shadow_Down(5, 5, 0, 0);
     strcpy(message_buffer, city_size_names[city_list[g_CA50].size]);
     strcat(message_buffer, of_text);
     Far_String_Copy(name, 0, &city_list[g_CA50]);
     strcat(message_buffer, name);
     FUN_0CA11(160, 44, message_buffer);
     Set_Text_Shadow_Color(17);
-    FUN_0C54E(4, 4, 0, 0);
-    FUN_0C701(24);
+    Set_Font_Style_Shadow_Down(4, 4, 0, 0);
+    Set_Text_Background_Color(24);
     if (b == 0) {
         strcpy(message_buffer, you_cast_text);
     } else {
@@ -245,17 +245,17 @@ void far FUN_B6F75(void)
     FUN_C60EB(g_CA50, x + 5, y + 27, g_CA52, g_CA52);
     for (i = 0; i < num_city_view_area_controls; i++) {
         if (((int *)city_view_area_controls)[i] == g_CA2C) {
-            FUN_0C5D5(1, 0, 0, 0);
-            FUN_0C701(8);
+            Set_Font_Style_Outline(1, 0, 0, 0);
+            Set_Text_Background_Color(8);
             if (city_view_areas[i].building >= 100) {
                 FUN_0CA11(city_view_areas[i].label_x, city_view_areas[i].label_y, city_size_names[city_view_areas[i].building - 94]);
             } else if (city_list[g_CA50].buildings[city_view_areas[i].building] == 2) {
-                FUN_0C5D5(1, 2, 0, 0);
-                FUN_0C701(166);
+                Set_Font_Style_Outline(1, 2, 0, 0);
+                Set_Text_Background_Color(166);
                 FUN_0CA11(city_view_areas[i].label_x, city_view_areas[i].label_y, destroyed_text);
-                FUN_0C88F(city_view_areas[i].label_x, city_view_areas[i].label_y + 6, &building_data[city_view_areas[i].building]);
+                Draw_Far_String_Centered(city_view_areas[i].label_x, city_view_areas[i].label_y + 6, &building_data[city_view_areas[i].building]);
             } else {
-                FUN_0C88F(city_view_areas[i].label_x, city_view_areas[i].label_y, &building_data[city_view_areas[i].building]);
+                Draw_Far_String_Centered(city_view_areas[i].label_x, city_view_areas[i].label_y, &building_data[city_view_areas[i].building]);
             }
         }
     }
@@ -461,7 +461,7 @@ void far FUN_B76DE(void)
     }
     FUN_44927();
     Set_Text_Shadow_Color(0);
-    FUN_0C5D5(5, 0, 0, 0);
+    Set_Font_Style_Outline(5, 0, 0, 0);
     if (spell_animations == 1) {
         if (g_CA12 < 34) {
             if (g_CA50 == 0) {
@@ -496,7 +496,7 @@ void far FUN_B76DE(void)
         } else {
             FUN_13913(x, y, portrait_frame_picture);
             FUN_13913(x + 10, y + 8, spell_animation);
-            FUN_0C88F(x + 62, y + 133, &spell_data[cur_spell]);
+            Draw_Far_String_Centered(x + 62, y + 133, &spell_data[cur_spell]);
         }
     } else {
         if (g_CA50 == 0) {
@@ -508,7 +508,7 @@ void far FUN_B76DE(void)
         FUN_0CA11(x + 62, y + 133, message_buffer);
         FUN_13913(x, y, portrait_frame_picture);
         FUN_13913(x + 10, y + 8, spell_animation);
-        FUN_0C88F(x + 62, y + 153, &spell_data[cur_spell]);
+        Draw_Far_String_Centered(x + 62, y + 153, &spell_data[cur_spell]);
     }
 }
 
@@ -606,7 +606,7 @@ void far FUN_B7BA5(int a)
     FUN_44927();
     FUN_13913(x - 5, y - 10, wizard_target_background);
     ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
-    FUN_0C701(0xf9);
+    Set_Text_Background_Color(0xf9);
     for (i = 0; i < 4; i++) {
         px = x + i % 2 * 0x4d + 0x13;
         py = y + i / 2 * 0x3d + 0x1b;
@@ -643,7 +643,7 @@ void far FUN_B7D85(void)
     }
     Restore_Back_Page_From_Page_2();
     ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
-    FUN_0C701(0xf9);
+    Set_Text_Background_Color(0xf9);
     for (i = 0; i < 4; i++) {
         px = x + i % 2 * 0x4d + 0x13;
         py = y + i / 2 * 0x3d + 0x1b;
@@ -654,21 +654,21 @@ void far FUN_B7D85(void)
             } else {
                 if (opponent_wizards[i] == g_CA2C) {
                     Set_Text_Shadow_Color(0xfe);
-                    FUN_0C6BD(4, colors);
+                    Set_Font_Colors(4, colors);
                     itoa(wizard_records[i + 1].casting_cost - wizard_records[i + 1].casting_cost_left, text, 10);
                     strcat(text, mp_text);
                     FUN_0CA11(x + 0x27, y + 0x95, text);
                 }
                 ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
-                FUN_0C701(0xf9);
-                FUN_0C88F(px + 0x15, py + 0x31, &spell_data[wizard_records[i + 1].casting_spell]);
+                Set_Text_Background_Color(0xf9);
+                Draw_Far_String_Centered(px + 0x15, py + 0x31, &spell_data[wizard_records[i + 1].casting_spell]);
             }
         }
     }
     Set_Text_Shadow_Color(0x97);
-    FUN_0C6BD(4, colors);
-    FUN_0C54E(4, 0xf, 0, 0);
-    FUN_0C63A(1);
+    Set_Font_Colors(4, colors);
+    Set_Font_Style_Shadow_Down(4, 0xf, 0, 0);
+    Set_Font_Line_Spacing(1);
     if (showing_prompt == 1) {
         strcpy(message_buffer, choose_target_text);
         Far_String_Copy(text, 0, &spell_data[cur_spell]);

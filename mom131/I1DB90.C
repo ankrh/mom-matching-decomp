@@ -3225,10 +3225,10 @@ void far FUN_1FCFF(void)
                         Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case 1:
-                        ((void (far *)(int, int, int))FUN_0C57B)(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        ((void (far *)(int, int, int))Set_Font_Style_Shadow_Up)(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case -1:
-                        FUN_0C54E(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        Set_Font_Style_Shadow_Down(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     default:
                         goto plain;
@@ -3245,10 +3245,10 @@ void far FUN_1FCFF(void)
                         Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case 1:
-                        ((void (far *)(int, int, int))FUN_0C57B)(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        ((void (far *)(int, int, int))Set_Font_Style_Shadow_Up)(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case -1:
-                        FUN_0C54E(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        Set_Font_Style_Shadow_Down(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     default:
                         goto focus;

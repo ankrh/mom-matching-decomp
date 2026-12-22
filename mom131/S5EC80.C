@@ -109,8 +109,8 @@ void far FUN_5EF82(void)
     colors[3] = banner_colors[6][wizard_records[group_list_owner].banner];
     colors[4] = banner_colors[6][wizard_records[group_list_owner].banner];
     colors[5] = banner_colors[6][wizard_records[group_list_owner].banner];
-    FUN_0C6BD(4, colors);
-    FUN_0C54E(4, 15, 0, 0);
+    Set_Font_Colors(4, colors);
+    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
     Set_Text_Shadow_Color(0);
     for (i = 0; i < 50; i++)
         help_regions[i].help_entry = -1;
@@ -129,7 +129,7 @@ void far FUN_5EF82(void)
         strcpy(text_buf, wizard_records[group_list_owner].name);
         strcat(text_buf, " Units");
     }
-    FUN_0C5D5(4, 15, 0, 0);
+    Set_Font_Style_Outline(4, 15, 0, 0);
     Set_Text_Shadow_Color(252);
     FUN_0CA11(group_list_left + 118, group_list_top + 7, text_buf);
     x = group_list_left + group_list_rows_left;
@@ -147,8 +147,8 @@ void far FUN_5EF82(void)
         colors[1] = -1;
         colors[2] = 0x50;
         colors[3] = -1;
-        FUN_0C6BD(2, colors);
-        FUN_0C5D5(2, 15, 0, 0);
+        Set_Font_Colors(2, colors);
+        Set_Font_Style_Outline(2, 15, 0, 0);
         Set_Text_Shadow_Color(251);
         FUN_0CC63(x + 24, y + 5, text_buf);
         saved = unit_list[group_list_units[i]].unit_type;
@@ -156,7 +156,7 @@ void far FUN_5EF82(void)
         unit_list[group_list_units[i]].unit_type = saved;
         colors[0] = 0xFA;
         colors[1] = 0xFC;
-        FUN_0C6BD(1, colors);
+        Set_Font_Colors(1, colors);
         Set_Font(1, 15, 0, 0);
         Set_Text_Shadow_Color(252);
         px = group_list_left + 140;

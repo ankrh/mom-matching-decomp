@@ -334,13 +334,13 @@ void far FUN_I0676A(void)
             }
             if (listed_power_selected[i + base] == 1) {
                 Set_Text_Shadow_Color(18);
-                FUN_0C6BD(3, on);
-                FUN_0C57B(3, 15, 0, 0);
+                Set_Font_Colors(3, on);
+                Set_Font_Style_Shadow_Up(3, 15, 0, 0);
                 if (listed_powers[i + base] == 0x41) {
                     Far_String_Copy(name, 0, &spelldat_records[item_data[cur_item].spell]);
                     n = FUN_0CC63(x, y, name);
                     n = FUN_0CC63(n, y, " x");
-                    FUN_0C96B(n, y, item_data[cur_item].charges);
+                    Draw_Number(n, y, item_data[cur_item].charges);
                 } else if (row != 2) {
                     item_power_records[listed_powers[i + base]].name[3] = 0;
                     FUN_0C9DC(x + 10, y, item_power_records[listed_powers[i + base]].name);
@@ -350,13 +350,13 @@ void far FUN_I0676A(void)
                     FUN_0CC63(x, y, item_power_records[listed_powers[i + base]].name);
                 }
                 Set_Text_Shadow_Color(16);
-                FUN_0C6BD(3, on);
-                FUN_0C54E(3, 15, 0, 0);
+                Set_Font_Colors(3, on);
+                Set_Font_Style_Shadow_Down(3, 15, 0, 0);
                 if (listed_powers[i + base] == 0x41) {
                     Far_String_Copy(name, 0, &spelldat_records[item_data[cur_item].spell]);
                     n = FUN_0CC63(x, y, name);
                     n = FUN_0CC63(n, y, " x");
-                    FUN_0C96B(n, y, item_data[cur_item].charges);
+                    Draw_Number(n, y, item_data[cur_item].charges);
                 } else if (row != 2) {
                     item_power_records[listed_powers[i + base]].name[3] = 0;
                     FUN_0C9DC(x + 10, y, item_power_records[listed_powers[i + base]].name);
@@ -367,8 +367,8 @@ void far FUN_I0676A(void)
                 }
             } else {
                 Set_Text_Shadow_Color(18);
-                FUN_0C6BD(3, off);
-                FUN_0C57B(3, 15, 0, 0);
+                Set_Font_Colors(3, off);
+                Set_Font_Style_Shadow_Up(3, 15, 0, 0);
                 if (row != 2) {
                     item_power_records[listed_powers[i + base]].name[3] = 0;
                     FUN_0C9DC(x + 10, y, item_power_records[listed_powers[i + base]].name);
@@ -378,8 +378,8 @@ void far FUN_I0676A(void)
                     FUN_0CC63(x, y, item_power_records[listed_powers[i + base]].name);
                 }
                 Set_Text_Shadow_Color(16);
-                FUN_0C6BD(3, off);
-                FUN_0C54E(3, 15, 0, 0);
+                Set_Font_Colors(3, off);
+                Set_Font_Style_Shadow_Down(3, 15, 0, 0);
                 if (row != 2) {
                     item_power_records[listed_powers[i + base]].name[3] = 0;
                     FUN_0C9DC(x + 10, y, item_power_records[listed_powers[i + base]].name);
@@ -392,11 +392,11 @@ void far FUN_I0676A(void)
             y += 11;
         }
     }
-    FUN_0C6BD(3, item_editor_text_colors);
-    FUN_0C54E(3, 15, 4, 4);
+    Set_Font_Colors(3, item_editor_text_colors);
+    Set_Font_Style_Shadow_Down(3, 15, 4, 4);
     Set_Text_Shadow_Color(17);
     x = FUN_0CC63(198, 185, "Cost: ");
-    x = FUN_0C96B(x - 1, 185, item_cost);
+    x = Draw_Number(x - 1, 185, item_cost);
     strcpy(text, "Item #");
     itoa(cur_item + 1, num, 10);
     strcat(text, num);
@@ -530,9 +530,9 @@ void far FUN_I07364(void)
     int i, base, x, y, width;
     register int group, j;
     Clear_Controls();
-    FUN_0C6BD(1, item_editor_text_colors);
+    Set_Font_Colors(1, item_editor_text_colors);
     Set_Font(1, 15, 4, 4);
-    FUN_0C701(17);
+    Set_Text_Background_Color(17);
     name_field = FUN_1D008(30, 13, 118, item_name, 26, 0, 0, 0, item_name_cursor_colors, item_picture_ranges + 0x2F, -1);
     for (i = 0; i < 10; i++) {
         if ((1 << i) == itemmake_item_type_bit)
@@ -871,15 +871,15 @@ void far FUN_I08635(void)
     colors[3] = 0xb3;
     colors[4] = 0xb3;
     Set_Text_Shadow_Color(19);
-    FUN_0C6BD(4, colors);
-    FUN_0C54E(4, 15);
-    FUN_0C701(19);
+    Set_Font_Colors(4, colors);
+    Set_Font_Style_Shadow_Down(4, 15);
+    Set_Text_Background_Color(19);
     FUN_0CA11(160, 2, "Choose a spell to embed in this item");
     for (i = 1; i < 5; i++)
         colors[i] = 0x27;
     Set_Text_Shadow_Color(192);
-    FUN_0C6BD(3, colors);
-    FUN_0C54E(3, 15);
+    Set_Font_Colors(3, colors);
+    Set_Font_Style_Shadow_Down(3, 15);
     for (i = first_spell_entry; first_spell_entry + 26 > i && i < num_embeddable_spells; i++) {
         Far_String_Copy(name, 0, &spelldat_records[((unsigned char *)embeddable_spells)[i]]);
         FUN_0CC63(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, name);
@@ -915,7 +915,7 @@ char far FUN_I08875(void)
     up = Add_Click_Area(42, 16, 57, 31, (char *)-1, -1);
     down = Add_Click_Area(286, 16, 301, 31, (char *)-1, -1);
     for (i = 0; i < 26; i++) fields[i] = -1000;
-    FUN_0C54E(3, 15);
+    Set_Font_Style_Shadow_Down(3, 15);
     for (i = 0; i + first_spell_entry < num_embeddable_spells && i < 26; i++)
         fields[i] = Add_Click_Area(x + i / 13 * 140 + 18, y + i % 13 * 10 + 17, x + i / 13 * 140 + 123, y + i % 13 * 10 + 26, item_picture_ranges + 0x2F, -1);
     done = 0;

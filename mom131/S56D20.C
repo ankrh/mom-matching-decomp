@@ -110,8 +110,8 @@ void far FUN_56E4C(void)
     colors[0] = 0x96;
     for (i = 1; i < 6; i++)
         colors[i] = i + 0xB1;
-    FUN_0C6BD(4, colors);
-    FUN_0C54E(4, 15, 0, 0);
+    Set_Font_Colors(4, colors);
+    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
     FUN_0CA11(mirror_left + 0x72, mirror_top + 11, wizard_records[mirror_wizard].name);
     help_regions[14].help_entry = -1;
     help_regions[15].help_entry = -1;
@@ -119,7 +119,7 @@ void far FUN_56E4C(void)
     help_regions[17].help_entry = -1;
     if (mirror_wizard != human_player) {
         relation = (wizard_records[mirror_wizard].relations[human_player] + 100) / 20;
-        FUN_0C54E(1, 15, 0, 0);
+        Set_Font_Style_Shadow_Down(1, 15, 0, 0);
         strcpy(text_buf, "Relations:");
         strcat(text_buf, space);
         strcat(text_buf, relation_treaty_names[relation]);
@@ -161,10 +161,10 @@ void far FUN_56E4C(void)
         help_regions[17].x2 = mirror_left + 0x9F;
         help_regions[17].y2 = mirror_top + 0x38;
     }
-    FUN_0C54E(1, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
     FUN_0CA4C(mirror_left + 0x1F, mirror_top + 0x4B, wizard_records[mirror_wizard].gold);
     FUN_0CA4C(mirror_left + 0x9F, mirror_top + 0x4B, wizard_records[mirror_wizard].mana);
-    FUN_0C54E(0, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(0, 15, 0, 0);
     FUN_0CC63(mirror_left + 0x22, mirror_top + 0x4B, "GP");
     FUN_0CC63(mirror_left + 0xA2, mirror_top + 0x4B, "MP");
     i = mirror_num_books * 8 / 2;
@@ -175,7 +175,7 @@ void far FUN_56E4C(void)
     fame = Wizard_Fame(mirror_wizard);
     if (fame > 0) {
         help_regions[7].help_entry = 0x2FD;
-        FUN_0C54E(2, 15, 0, 0);
+        Set_Font_Style_Shadow_Down(2, 15, 0, 0);
         FUN_0CA4C(mirror_left + 0x4F, mirror_top + 0x60, fame);
         FUN_0CC63(mirror_left + 0x55, mirror_top + 0x60, "Fame");
     }
@@ -194,8 +194,8 @@ void far FUN_56E4C(void)
     }
     if (count > 0) {
         Set_Text_Shadow_Color(0xEA);
-        FUN_0C54E(1, 15, 0, 0);
-        FUN_0C662(1);
+        Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+        Set_Font_Space_Width(1);
         strcpy(text_buf, "");
         x0 = mirror_left + 13;
         x = x0;
@@ -225,9 +225,9 @@ void far FUN_56E4C(void)
         }
         FUN_0CC63(x, y, ".");
     }
-    FUN_0C54E(2, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(2, 15, 0, 0);
     FUN_0CC63(mirror_left + 0x4A, mirror_top + 0x83, "Heroes");
-    FUN_0C54E(1, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
     count = 0;
     for (i = 0; i < 6; i++) {
         hero = wizard_records[mirror_wizard].heroes[i].unit_idx;

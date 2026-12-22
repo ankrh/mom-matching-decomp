@@ -176,9 +176,9 @@ void far FUN_79C5B(void)
     str[0] = 0xFA;
     str[1] = 0xB1;
     Set_Text_Shadow_Color(0xFE);
-    FUN_0C6BD(2, str);
-    FUN_0C54E(2, 0xF, 0, 0);
-    FUN_0C662(2);
+    Set_Font_Colors(2, str);
+    Set_Font_Style_Shadow_Down(2, 0xF, 0, 0);
+    Set_Font_Space_Width(2);
     if (num_enchantment_rows > 0) {
         if (num_common_effects > 0) {
             row = num_common_effects / 2 * 19 + 0xF;

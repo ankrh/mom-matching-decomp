@@ -516,8 +516,8 @@ void far FUN_66AB0(void)
     strcpy(menu_options[i + 1], "[ Forget It");
     *menu_options[i + 2] = 0;
     Set_Font(1, 4, 3);
-    FUN_0C701(0xBB);
-    FUN_0C63A(2);
+    Set_Text_Background_Color(0xBB);
+    Set_Font_Line_Spacing(2);
     choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, avail, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return;
     if (count + 1 == choice) return;
@@ -554,7 +554,7 @@ void far FUN_66AB0(void)
         *menu_options[i + 1] = 0;
         strcpy(message_text, tribute_prompt);
         Set_Font(1, 4, 3);
-        FUN_0C701(0xBB);
+        Set_Text_Background_Color(0xBB);
         choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
         if (choice != -1 && num_tradable_spells > choice && choice < 4) {
             FUN_65CBF(diplomacy_wizard, tradable_spells[choice]);
@@ -631,7 +631,7 @@ void far FUN_67051(void)
             *menu_options[i] = 0;
             strcpy(message_text, exchange_spell_prompt);
             Set_Font(1, 4, 3);
-            FUN_0C701(0xBB);
+            Set_Text_Background_Color(0xBB);
             choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
             if (choice != -1) {
                 theirs = exchange_choice_spells[choice];
@@ -648,7 +648,7 @@ void far FUN_67051(void)
                 choice = 0;
                 strcpy(message_text, exchange_offer_prompt);
                 Set_Font(1, 4, 3);
-                FUN_0C701(0xBB);
+                Set_Text_Background_Color(0xBB);
                 choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
                 if (choice != -1 && choice != last) {
                     mine = exchange_offers[sel][choice];

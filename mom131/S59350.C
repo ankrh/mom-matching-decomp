@@ -236,23 +236,23 @@ void far FUN_59AA4(void)
     Set_Draw_To_Back_Page();
     FUN_13913(0, 0, historian_background);
     for (i=1;i<6;i++) palette[i]=i+0xb1;
-    FUN_0C6BD(4,palette);
-    FUN_0C54E(4,15,0,0);
-    FUN_0C701(0xf6); Set_Text_Shadow_Color(0xfe);
+    Set_Font_Colors(4,palette);
+    Set_Font_Style_Shadow_Down(4,15,0,0);
+    Set_Text_Background_Color(0xf6); Set_Text_Shadow_Color(0xfe);
     FUN_0CA11(160,10,"History Of Wizards Power");
     year=game_turn/12; month=game_turn%12;
     strcpy(text_buf,months[month]);
     itoa(year+1400,text_part_buf,10);
     strcat(text_buf,space); strcat(text_buf,text_part_buf);
-    FUN_0C54E(2,15,0,0); Set_Text_Shadow_Color(0xfe);
+    Set_Font_Style_Shadow_Down(2,15,0,0); Set_Text_Shadow_Color(0xfe);
     FUN_0C9DC(309,11,text_buf);
     VGA_Draw_Line(16,183,303,183,180);
     Draw_Rectangle_Effect(16,184,303,184,3);
     first=0; start=0;
     if(year>23) { first=year-23; start=11-month; }
     if((first+1)%5==0) { first++; start=23-month; }
-    FUN_0C54E(1,0,0,0); Set_Text_Shadow_Color(0xfe);
-    FUN_0C96B(10,186,first+1400);
+    Set_Font_Style_Shadow_Down(1,0,0,0); Set_Text_Shadow_Color(0xfe);
+    Draw_Number(10,186,first+1400);
     turn=1;
     if(game_turn<288) limit=game_turn; else limit=287;
     for(i=0;i<limit;i++) {
@@ -260,7 +260,7 @@ void far FUN_59AA4(void)
             x=(turn/12)*12+16; y=182;
             VGA_Draw_Line(x,y,x,y+2,180);
             if((first+turn/12)%5==0)
-                FUN_0C96B((turn/12)*12+10,186,first+turn/12+1400);
+                Draw_Number((turn/12)*12+10,186,first+turn/12+1400);
         }
         turn++;
     }
@@ -271,13 +271,13 @@ void far FUN_59AA4(void)
     palette[0]=colors[wizard_records[0].banner]; palette[1]=colors[wizard_records[0].banner];
     palette[2]=colors[wizard_records[0].banner]; palette[3]=colors[wizard_records[0].banner];
     palette[4]=colors[wizard_records[0].banner]; palette[5]=colors[wizard_records[0].banner];
-    FUN_0C6BD(3,palette); FUN_0C54E(3,15,0,0); Set_Text_Shadow_Color(0xfe);
+    Set_Font_Colors(3,palette); Set_Font_Style_Shadow_Down(3,15,0,0); Set_Text_Shadow_Color(0xfe);
     FUN_0CC63(10,23,wizard_records[0].name);
     for(i=1;i<num_players;i++) if(wizard_records[human_player].contacted[i]==1) {
         palette[0]=colors[wizard_records[i].banner]; palette[1]=colors[wizard_records[i].banner];
         palette[2]=colors[wizard_records[i].banner]; palette[3]=colors[wizard_records[i].banner];
         palette[4]=colors[wizard_records[i].banner]; palette[5]=colors[wizard_records[i].banner];
-        FUN_0C6BD(3,palette); FUN_0C54E(3,15,0,0); Set_Text_Shadow_Color(0xfe);
+        Set_Font_Colors(3,palette); Set_Font_Style_Shadow_Down(3,15,0,0); Set_Text_Shadow_Color(0xfe);
         FUN_0CC63(10,i*9+23,wizard_records[i].name);
     }
 }
@@ -378,13 +378,13 @@ void far FUN_5A213(void)
     FUN_13913(astrologer_screen_x, astrologer_screen_y, astrologer_background);
     for (i = 1; i < 6; i++)
         palette[i] = i + 0xb1;
-    FUN_0C6BD(4, palette);
-    FUN_0C54E(4, 15, 0, 0);
-    FUN_0C701(0xf6);
+    Set_Font_Colors(4, palette);
+    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+    Set_Text_Background_Color(0xf6);
     Set_Text_Shadow_Color(0xfe);
     FUN_0CA11(astrologer_screen_x + 0x8a, astrologer_screen_y + 10, "Current Status Of Wizards");
-    FUN_0C54E(2, 3, 0, 0);
-    FUN_0C701(0xf6);
+    Set_Font_Style_Shadow_Down(2, 3, 0, 0);
+    Set_Text_Background_Color(0xf6);
     Set_Text_Shadow_Color(0xfe);
     strcpy(text_buf, "Army");
     strcat(text_buf, space);
@@ -398,8 +398,8 @@ void far FUN_5A213(void)
     strcat(text_buf, space);
     strcat(text_buf, "Research");
     FUN_0CA11(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x79, text_buf);
-    FUN_0C54E(0, 15, 0, 0);
-    FUN_0C701(0xf6);
+    Set_Font_Style_Shadow_Down(0, 15, 0, 0);
+    Set_Text_Background_Color(0xf6);
     Set_Text_Shadow_Color(0xfe);
     row = 0;
     for (i = 0; i < num_players; i++) {
@@ -529,10 +529,10 @@ int far FUN_5A6F0(void)
             sy = cartographer_map_y + y * 4;
             palette[0] = 1;
             palette[1] = colors[wizard_records[city_list[i].owner].banner];
-            FUN_0C6BD(0, palette);
+            Set_Font_Colors(0, palette);
             Set_Text_Shadow_Color(1);
-            FUN_0C5D5(0, 15, 0, 0);
-            FUN_0C88F(sx + 2, sy - 6, &city_list[i]);
+            Set_Font_Style_Outline(0, 15, 0, 0);
+            Draw_Far_String_Centered(sx + 2, sy - 6, &city_list[i]);
             break;
         }
     }
@@ -564,9 +564,9 @@ void far FUN_5A906(int plane)
     FUN_D3A4A(plane, cartographer_map_picture);
     FUN_152D2(cartographer_map_x, cartographer_map_y, cartographer_map_picture + 0x10);
     Set_Font(1, 1, 0, 0);
-    FUN_0C701(0xee);
+    Set_Text_Background_Color(0xee);
     Set_Text_Shadow_Color(0xfe);
-    FUN_0C662(1);
+    Set_Font_Space_Width(1);
     n = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[human_player].contacted[i] == 1) {
@@ -579,10 +579,10 @@ void far FUN_5A906(int plane)
     FUN_0CC63(0x10d, n * 9 + 0x52, "Neutral");
     for (i = 1; i < 13; i++)
         palette[i] = 1;
-    FUN_0C6BD(0, palette);
-    FUN_0C701(0x19);
-    FUN_0C5D5(5, 15, 0, 0);
-    FUN_0C701(0x19);
+    Set_Font_Colors(0, palette);
+    Set_Text_Background_Color(0x19);
+    Set_Font_Style_Outline(5, 15, 0, 0);
+    Set_Text_Background_Color(0x19);
     Set_Text_Shadow_Color(0xef);
     if (plane == 0)
         strcpy(text_buf, "Arcanus");
