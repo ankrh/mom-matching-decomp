@@ -120,7 +120,7 @@ int far FUN_1906C(void)
             if (field != 0) {
                 mx = control_table[field].x1 + (control_table[field].x2 - control_table[field].x1) / 2;
                 my = control_table[field].y1 + (control_table[field].y2 - control_table[field].y1) / 2;
-                FUN_222C8(field, mx, my);
+                Highlight_Control(field, mx, my);
                 Mouse_Moves_And_Clicks();
                 switch (control_table[field].type) {
                 case 2:
@@ -203,7 +203,7 @@ int far FUN_1906C(void)
                 }
                 if (i != 0) {
                     if (control_table[i].type != 6 && control_table[i].type != 11) {
-                        FUN_222C8(i, mx, my);
+                        Highlight_Control(i, mx, my);
                     }
                     Mouse_Moves_And_Clicks();
                     switch (control_table[i].type) {
@@ -335,7 +335,7 @@ int far FUN_1906C(void)
             }
             if (field != 0 && control_table[field].type != 11) {
                 pressed_control = field;
-                FUN_222C8(field, mx, my);
+                Highlight_Control(field, mx, my);
                 Redraw_Screen_Quick();
             }
             if (field != 0) {
@@ -427,7 +427,7 @@ int far FUN_1906C(void)
                         && control_table[highlighted_control].type != 11) {
                         Hold_Cursor_Drawing();
                         Restore_Under_Cursor();
-                        FUN_21202(highlighted_control, 0);
+                        Set_Control_Highlight(highlighted_control, 0);
                         Save_Under_Cursor(mx, my);
                         Draw_Cursor_Shown_Page(mx, my);
                         Set_Pointer_Position(mx, my);
@@ -444,7 +444,7 @@ int far FUN_1906C(void)
                 if (control_table[highlighted_control].type == 6) {
                     Call_Redraw_Routine();
                 }
-                FUN_222C8(field, mx, my);
+                Highlight_Control(field, mx, my);
             }
             if (control_table[field].type == 11) {
                 if (text_field_active == 0) {
@@ -522,7 +522,7 @@ int far FUN_1906C(void)
             }
             break;
         case 4:
-            FUN_222C8(field, mx, my);
+            Highlight_Control(field, mx, my);
             break;
         default:
             break;
@@ -743,7 +743,7 @@ int far FUN_1A2E4(void)
                 keyboard_pointer_y = control_table[field].y1 + (control_table[field].y2 - control_table[field].y1) / 2;
                 if (keyboard_pointer_x < 0 || keyboard_pointer_x > 319) keyboard_pointer_x = x;
                 if (keyboard_pointer_y < 0 || keyboard_pointer_y > 199) keyboard_pointer_y = y;
-                FUN_222C8(field, keyboard_pointer_x, keyboard_pointer_y);
+                Highlight_Control(field, keyboard_pointer_x, keyboard_pointer_y);
                 switch (control_table[field].type) {
                 case 2:
                     if (*(int *)control_table[field].f_1A == 0) *(int *)control_table[field].f_1A = 1;
@@ -781,7 +781,7 @@ int far FUN_1A2E4(void)
                     }
                 }
                 if (i != 0) {
-                    if (control_table[i].type != 6 && control_table[i].type != 11) FUN_222C8(i, keyboard_pointer_x, keyboard_pointer_y);
+                    if (control_table[i].type != 6 && control_table[i].type != 11) Highlight_Control(i, keyboard_pointer_x, keyboard_pointer_y);
                     switch (control_table[i].type) {
                     case 2:
                         if (*(int *)control_table[i].f_1A == 0) *(int *)control_table[i].f_1A = 1;
@@ -1904,7 +1904,7 @@ int far Add_Text_Entry(int x, int y, int width, char *text, int max_len, int bac
     control_table[control_count].help_entry = help_entry;
     control_table[control_count].f_16 = (int)text;
     control_table[control_count].f_1A = background;    /* fill colour behind the text, 0 for none */
-    control_table[control_count].f_1C = (int *)right_align;  /* nonzero: drawn right-aligned (FUN_1FCFF) */
+    control_table[control_count].f_1C = (int *)right_align;  /* nonzero: drawn right-aligned (Draw_Controls) */
     control_table[control_count].f_1E = (int *)cursor_style; /* Draw_Text_Entry: 0 rising block, 1 underline */
     control_table[control_count].f_22 = cursor_colors;  /* the cursor's colour on each line */
     control_table[control_count].type = 4;
@@ -2719,14 +2719,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
 
 /*
  * Draws every entry of a list (records of `stride` bytes) as controls under a title control, waits
- * for a click on an enabled entry and returns its index (-1 if cancelled). FUN_21202(n, state):
- * redraws control n of control_table by its type f_08 and the given state: picture and centred
- * text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls
- * Edit_Text_Entry/Set_Slider_From_Pointer. FUN_222C8(n, x, y): for an on-screen point, makes control n
- * of control_table the highlighted one (highlighted_control), redrawing the old one unhighlighted
- * and the new one highlighted, and redraws the pointer at (x, y) (the current point for type 4);
- * with mouse_input clear, draws n highlighted once between Set_Draw_To_Shown_Page and
- * Set_Draw_To_Back_Page.
+ * for a click on an enabled entry and returns its index (-1 if cancelled).
  */
 int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *sel, int *flags,
                   int a16, int a18, int a1A, int a1C, int a1E, int a20)
@@ -3032,36 +3025,33 @@ void far Enable_List_Entry(int n)
 {
     if (control_table[n].type == 10) control_table[n].enabled = 1;
 }
-/*
- * Redraws every entry of control_table by its type (the focused one via FUN_21202), clamping
- * slider values, blinking the text-entry cursor, outlining entries when show_control_outlines is
- * set and the cur_help_regions rectangles when show_help_outlines is set, then restores the clip
- * window.
- */
-void far FUN_1FCFF(void)
+/* Draws the screen's controls on the back page, each by its type (the highlighted one by Set_Control_Highlight),
+   keeping sliders' values in range and blinking the text field's cursor; the debug keys ` and ~
+   outline the controls and the help regions. */
+void far Draw_Controls(void)
 {
     int i;
     int j;
-    int h;
-    int w;
-    int val;
-    int vseg;
-    int voff;
-    int flag;
-    int x1;
-    int x2;
-    int y1;
-    int y2;
+    int h;           /* half the font's height; for list entries, the whole height */
+    int w;           /* list entries: half the line spacing, at least 1 */
+    int value;
+    int value_seg;
+    int value_off;
+    int blinked;     /* the cursor turned on or off this frame */
+    int old_left;
+    int old_right;
+    int old_top;
+    int old_bottom;
 
-    x1 = clip_left;
-    x2 = clip_right;
-    y1 = clip_top;
-    y2 = clip_bottom;
+    old_left = clip_left;
+    old_right = clip_right;
+    old_top = clip_top;
+    old_bottom = clip_bottom;
     Reset_Window();
     Set_Draw_To_Back_Page();
     for (i = 1; i < control_count; i++) {
         if (highlighted_control == i && control_table[i].type != 4 && control_table[i].type != 12) {
-            FUN_21202(i, 1);
+            Set_Control_Highlight(i, 1);
         } else {
             switch (control_table[i].type) {
             case 0:
@@ -3181,32 +3171,35 @@ void far FUN_1FCFF(void)
                 }
                 break;
             case 6:
-                vseg = control_table[i].f_1A;
-                voff = (int)control_table[i].f_22;
+                /* the slider's value is a far int: segment f_1A, offset f_22; f_16 to f_18 its range */
+                value_seg = control_table[i].f_1A;
+                value_off = (int)control_table[i].f_22;
                 /* Assembly: far accesses that save ES, this read and the write below (ASSEMBLY.md). */
                 asm push es
-                asm mov ax, vseg
-                asm mov bx, voff
+                asm mov ax, value_seg
+                asm mov bx, value_off
                 asm mov es, ax
                 asm mov ax, word ptr es:[bx]
-                asm mov val, ax
+                asm mov value, ax
                 asm pop es
-                if (control_table[i].f_16 > val) {
-                    val = control_table[i].f_16;
+                if (control_table[i].f_16 > value) {
+                    value = control_table[i].f_16;
                 }
-                if (control_table[i].f_18 < val) {
-                    val = control_table[i].f_18;
+                if (control_table[i].f_18 < value) {
+                    value = control_table[i].f_18;
                 }
                 asm push es
-                asm mov ax, val
-                asm mov cx, vseg
-                asm mov bx, voff
+                asm mov ax, value
+                asm mov cx, value_seg
+                asm mov bx, value_off
                 asm mov es, cx
                 asm mov word ptr es:[bx], ax
                 asm pop es
                 break;
             case 11:
                 if (text_field_control != i) {
+                    /* f_22: the text's style, 1 shadow up, -1 shadow down, else plain; the bytes need
+                       default's goto: "case 0: default:" compiles differently */
                     switch ((int)control_table[i].f_22) {
                     case 0:
                     plain:
@@ -3246,16 +3239,17 @@ void far FUN_1FCFF(void)
                         VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
                                   control_table[i].f_1A);
                     }
-                    flag = 0;
+                    /* the cursor, a '_' at the end of the text, shows for two frames of four */
+                    blinked = 0;
                     if (cursor_blink_count / 2 != cursor_shown) {
-                        flag = 1;
+                        blinked = 1;
                     }
                     cursor_shown = cursor_blink_count / 2;
                     cursor_blink_count++;
                     if (cursor_blink_count > 3) {
                         cursor_blink_count = 0;
                     }
-                    if (flag != 0) {
+                    if (blinked) {
                         if (cursor_shown == 0) {
                             for (j = 0; text_field_buffer[j] != '_' && control_table[i].f_20 > j; j++) {
                             }
@@ -3288,6 +3282,8 @@ void far FUN_1FCFF(void)
     }
     if (show_help_outlines != 0 && help_region_count != 0) {
         for (i = 0; i < help_region_count; i++) {
+            /* a Help_Region read as 5 ints (help_entry, x1, y1, x2, y2), as the original's
+               registers show; cur_help_regions[i].x1 compiles differently */
             j = i * 5;
             if (((int *)cur_help_regions)[j] != -1) {
                 Draw_Clipped_Line(((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 2],
@@ -3301,18 +3297,21 @@ void far FUN_1FCFF(void)
             }
         }
     }
-    Set_Window(x1, y1, x2, y2);
+    Set_Window(old_left, old_top, old_right, old_bottom);
 }
 
-void far FUN_21202(int n, int state)
+/* Draws control n highlighted (pressed) or not and does what highlighting it does: sets the variable
+   of a radio button, list entry or set value area, picks a grid cell or sets a slider from the
+   pointer, or edits a text entry. */
+void far Set_Control_Highlight(int n, int highlighted)
 {
-    int i;
+    int i;  /* = n, for the drawing copied from Draw_Controls, which draws control i */
     int h;
     int w;
 
     switch (control_table[n].type) {
     case 0:
-        if (state == 0) {
+        if (highlighted == 0) {
             Reset_Picture_Frame(control_table[n].f_20);
             ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
@@ -3336,7 +3335,7 @@ void far FUN_21202(int n, int state)
         }
         break;
     case 1:
-        if (state == 0 || *(int *)control_table[n].f_1A == 1) {
+        if (highlighted == 0 || *(int *)control_table[n].f_1A == 1) {
             Reset_Picture_Frame(control_table[n].f_20);
             ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
@@ -3360,7 +3359,7 @@ void far FUN_21202(int n, int state)
         }
         break;
     case 2:
-        if (*(int *)control_table[n].f_1A == 0 && state != 1) {
+        if (*(int *)control_table[n].f_1A == 0 && highlighted != 1) {
             Reset_Picture_Frame(control_table[n].f_20);
             ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
@@ -3384,7 +3383,7 @@ void far FUN_21202(int n, int state)
         }
         break;
     case 3:
-        if (state == 0) {
+        if (highlighted == 0) {
             *(int *)control_table[n].f_1A = -1000;
         } else {
             *(int *)control_table[n].f_1A = control_table[n].f_18;
@@ -3414,7 +3413,7 @@ void far FUN_21202(int n, int state)
         }
         break;
     case 10:
-        if (state == 0) {
+        if (highlighted == 0) {
             *(int *)control_table[n].f_1A = 0;
         } else if (control_table[n].enabled != 0) {
             *(int *)control_table[n].f_1A = control_table[n].f_18;
@@ -3442,7 +3441,8 @@ void far FUN_21202(int n, int state)
         }
         break;
     case 12:
-        if (state == 1) {
+        /* the grid's cell under the pointer, f_18 by f_1A pixels, into *f_1C and *f_1E */
+        if (highlighted == 1) {
             *control_table[n].f_1C = (Get_Pointer_X() - control_table[n].x1) / control_table[n].f_18;
             *control_table[n].f_1E = (Get_Pointer_Y() - control_table[n].y1) / control_table[n].f_1A;
             if ((control_table[n].x2 - control_table[n].x1) / control_table[n].f_18 < *control_table[n].f_1C) {
@@ -3460,12 +3460,12 @@ void far FUN_21202(int n, int state)
         }
         break;
     case 6:
-        if (state == 1) {
+        if (highlighted == 1) {
             Set_Slider_From_Pointer(n);
         }
         break;
     case 9:
-        if (state == 1) {
+        if (highlighted == 1) {
             *(int *)control_table[n].f_1A = control_table[n].f_18;
         }
         break;
@@ -3477,16 +3477,19 @@ void far FUN_21202(int n, int state)
     }
 }
 
-void far FUN_222C8(int n, int x, int y)
+/* Makes control n, which the pointer at (x, y) is over or a hotkey picked, the highlighted one:
+   unhighlights the old one and highlights n by Set_Control_Highlight, then redraws the pointer at (x, y).
+   Does nothing if (x, y) is off the screen. */
+void far Highlight_Control(int n, int x, int y)
 {
-    if (x >= 0 && x < 0x140 && y >= 0 && y < 0xC8) {
+    if (x >= 0 && x < 320 && y >= 0 && y < 200) {  /* an early return compiles shorter */
         if (mouse_input != 0) {
             Hold_Cursor_Drawing();
             if (n != highlighted_control) {
                 if (highlighted_control == -1) {
                     Restore_Under_Cursor();
                     highlighted_control = n;
-                    FUN_21202(n, 1);
+                    Set_Control_Highlight(n, 1);
                     if (control_table[n].type == 4) {
                         x = Get_Pointer_X();
                         y = Get_Pointer_Y();
@@ -3494,19 +3497,21 @@ void far FUN_222C8(int n, int x, int y)
                     Save_Under_Cursor(x, y);
                     Draw_Cursor_Shown_Page(x, y);
                     Set_Pointer_Position(x, y);
-                } else if (highlighted_control != n) {
+                } else if (highlighted_control != n) {  /* always so, but the original tests it again */
                     Restore_Under_Cursor();
+                    /* a radio button stays selected unless n is another radio button; a list
+                       entry stays selected unless n is another, selectable entry */
                     if (control_table[highlighted_control].type != 3 || control_table[n].type == 3) {
                         if (control_table[highlighted_control].type == 10) {
                             if (control_table[n].type == 10 && control_table[n].enabled != 0) {
-                                FUN_21202(highlighted_control, 0);
+                                Set_Control_Highlight(highlighted_control, 0);
                             }
                         } else {
-                            FUN_21202(highlighted_control, 0);
+                            Set_Control_Highlight(highlighted_control, 0);
                         }
                     }
                     highlighted_control = n;
-                    FUN_21202(n, 1);
+                    Set_Control_Highlight(n, 1);
                     if (control_table[n].type == 4) {
                         x = Get_Pointer_X();
                         y = Get_Pointer_Y();
@@ -3518,10 +3523,11 @@ void far FUN_222C8(int n, int x, int y)
             }
             Resume_Cursor_Drawing();
         } else {
+            /* keyboard only: n flashes highlighted on the shown page and stays unhighlighted */
             Restore_Under_Cursor();
             Set_Draw_To_Shown_Page();
             highlighted_control = n;
-            FUN_21202(n, 1);
+            Set_Control_Highlight(n, 1);
             highlighted_control = -1;
             Set_Draw_To_Back_Page();
             Save_Under_Cursor(x, y);
@@ -3627,7 +3633,7 @@ void far Reset_Controls(void)
     Set_Input_Delay(1);
 }
 
-/* Draws the controls (FUN_1FCFF) and the pointer on the back page and flips the pages to show it,
+/* Draws the controls (Draw_Controls) and the pointer on the back page and flips the pages to show it,
    then takes the pointer off the page now behind. */
 void far Draw_Controls_And_Flip(void)
 {
@@ -3635,7 +3641,7 @@ void far Draw_Controls_And_Flip(void)
     Hold_Cursor_Drawing();
     x = Get_Pointer_X();
     y = Get_Pointer_Y();
-    FUN_1FCFF();
+    Draw_Controls();
     Set_Cursor_For_Point(x, y);
     Save_Back_Page_Under_Cursor(x, y);
     Draw_Cursor_Back_Page(x, y);

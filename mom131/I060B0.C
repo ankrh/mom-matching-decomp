@@ -707,7 +707,7 @@ int far FUN_I0765C(void)
         if (done == 0) {
             Set_Draw_To_Back_Page();
             Draw_Item_Editor();
-            FUN_1FCFF();
+            Draw_Controls();
             FUN_06DC3();
             itemmake_screen_transition = 0;
         }

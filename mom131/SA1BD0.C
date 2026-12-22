@@ -212,7 +212,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     Set_Font(0, 0, 2, 0);
     Set_Draw_To_Back_Page();
     FUN_A1F6E();
-    FUN_1FCFF();
+    Draw_Controls();
     Apply_Palette();
     Dissolve_To_Back_Page();
     Load_LBX_Records_To_Buffer("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
@@ -326,7 +326,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     screen_transition = 3;
     Set_Draw_To_Back_Page();
     FUN_A26A2();
-    FUN_1FCFF();
+    Draw_Controls();
     FUN_06DC3();
     screen_transition = 0;
     done = 0;

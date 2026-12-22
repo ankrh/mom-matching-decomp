@@ -630,7 +630,7 @@ again:
         if (done == 0) {
             Set_Draw_To_Back_Page();
             FUN_8B5BD();
-            FUN_1FCFF();
+            Draw_Controls();
             FUN_06DC3();
             screen_transition = 0;
         }

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1285 of 2221 routines are named, 2023 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1288 of 2221 routines are named, 2025 described.
 
 ## Files
 
@@ -39,7 +39,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S16F90.ASM`](#s16f90asm): 19 routines, 19 named
 - [`S17A00.ASM`](#s17a00asm): 6 routines, 6 named
 - [`S18190.ASM`](#s18190asm): 47 routines, 47 named
-- [`S19060.C`](#s19060c): 85 routines, 73 named
+- [`S19060.C`](#s19060c): 85 routines, 76 named
 - [`S22610.ASM`](#s22610asm): 73 routines, 70 named
 - [`S23F10.C`](#s23f10c): 12 routines, 11 named
 - [`S37F90.C`](#s37f90c): 2 routines, 2 named
@@ -170,7 +170,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`I060B0.C`](#i060b0c): 34 routines, 18 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 19 named
 - [`I0D6B0.C`](#i0d6b0c): 16 routines, 5 named
-- [`I1DB90.C`](#i1db90c): 85 routines, 73 named
+- [`I1DB90.C`](#i1db90c): 85 routines, 76 named
 
 ## S068C0.C
 
@@ -866,11 +866,11 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Road_Path`](#draw_road_path), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89), [`FUN_4E759`](#fun_4e759), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_5EF82`](#fun_5ef82), [`FUN_63138`](#fun_63138), [`FUN_6E90E`](#fun_6e90e) and 23 more.
+  Called by [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Road_Path`](#draw_road_path), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89), [`FUN_4E759`](#fun_4e759), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_5EF82`](#fun_5ef82), [`FUN_63138`](#fun_63138), [`FUN_6E90E`](#fun_6e90e) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
-  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Minimap`](#draw_minimap), [`Draw_Road_Path`](#draw_road_path), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_3D97D`](#fun_3d97d), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89) and 60 more.
+  Called by [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Minimap`](#draw_minimap), [`Draw_Road_Path`](#draw_road_path), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_3D97D`](#fun_3d97d), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89) and 60 more.
 - <a id="fill_clipped_rectangle"></a>**`Fill_Clipped_Rectangle`**: Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.  
   `int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)`  
   WIZARDS.EXE 0xB2C4, MAGIC.EXE 0xA7A0, ITEMMAKE.EXE 0x105EE  
@@ -884,7 +884,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
   `void far Draw_Clipped_Line(int x1, int y1, int x2, int y2, int color)`  
   WIZARDS.EXE 0xB37E, MAGIC.EXE 0xA85A, ITEMMAKE.EXE 0x106A8  
   Calls [`Clip_And_Draw_Line`](#clip_and_draw_line).  
-  Called by [`Draw_Clipped_Sized_Outline`](#draw_clipped_sized_outline), [`FUN_1FCFF`](#fun_1fcff).
+  Called by [`Draw_Clipped_Sized_Outline`](#draw_clipped_sized_outline), [`Draw_Controls`](#draw_controls).
 - <a id="draw_clipped_pattern_line"></a>**`Draw_Clipped_Pattern_Line`**: Draws the line from (x1, y1) to (x2, y2) in the len colours at pattern, from colour phase on, clipped to the clip window. pattern is the colours' near address as an int, as the road path drawing passes it.  
   `void far Draw_Clipped_Pattern_Line(int x1, int y1, int x2, int y2, int pattern, int len, int phase)`  
   WIZARDS.EXE 0xB3A6, MAGIC.EXE 0xA882, ITEMMAKE.EXE 0x106D0  
@@ -916,7 +916,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
   `void far Draw_Rectangle_Effect(register int x1, register int y1, int x2, int y2, int mode, int arg1, int arg2, int arg3, int arg4)`  
   WIZARDS.EXE 0xB89D, MAGIC.EXE 0xAD79, ITEMMAKE.EXE 0x10BC7  
   Calls [`Fill_Diagonal_Color_Cycle`](#fill_diagonal_color_cycle), [`Fill_Two_Color_Noise`](#fill_two_color_noise), [`Fill_Vertical_Color_Bands`](#fill_vertical_color_bands), [`Greyscale_Rectangle`](#greyscale_rectangle), [`Remap_Rect_Colors`](#remap_rect_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3D00C`](#fun_3d00c), [`FUN_418B0`](#fun_418b0), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_539B1`](#fun_539b1), [`FUN_53B82`](#fun_53b82), [`FUN_59AA4`](#fun_59aa4), [`FUN_5A213`](#fun_5a213) and 7 more.
+  Called by [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_3D00C`](#fun_3d00c), [`FUN_418B0`](#fun_418b0), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_539B1`](#fun_539b1), [`FUN_53B82`](#fun_53b82), [`FUN_59AA4`](#fun_59aa4), [`FUN_5A213`](#fun_5a213), [`FUN_600E7`](#fun_600e7) and 7 more.
 - <a id="dos_print_string"></a>**`DOS_Print_String`**: Prints a '$'-terminated message to the DOS console (INT 21h, function 9).  
   `void far DOS_Print_String(char *message)`  
   WIZARDS.EXE 0xB977, MAGIC.EXE 0xAE53, ITEMMAKE.EXE 0x10CA1  
@@ -942,7 +942,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_fill_rectangle"></a>**`VGA_Fill_Rectangle`**: Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both included, on the page that draw_page_seg points at with colour [bp+0Eh] (low byte).  
   `void far VGA_Fill_Rectangle(int x1, int y1, int x2, int y2, int colour)`  
   WIZARDS.EXE 0xB9E0, MAGIC.EXE 0xAEBC, ITEMMAKE.EXE 0x10D0A  
-  Called by [`Blank_Screen`](#blank_screen), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Text_Entry`](#draw_text_entry), [`Fill_Clipped_Rectangle`](#fill_clipped_rectangle) and 30 more.
+  Called by [`Blank_Screen`](#blank_screen), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Controls`](#draw_controls), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Text_Entry`](#draw_text_entry) and 30 more.
 - <a id="vga_draw_pixel"></a>**`VGA_Draw_Pixel`**: Sets pixel (x [bp+6], y [bp+8]) of the page that draw_page_seg points at to colour [bp+0Ah] (low byte).  
   `void far VGA_Draw_Pixel(int x, int y, int colour)`  
   WIZARDS.EXE 0xBAE4, MAGIC.EXE 0xAFC0, ITEMMAKE.EXE 0x10E0E  
@@ -1005,12 +1005,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07) and 51 more.
+  Called by [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`FUN_3BE07`](#fun_3be07) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_B4D64`](#fun_b4d64), [`FUN_B525C`](#fun_b525c).
+  Called by [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_B4D64`](#fun_b4d64), [`FUN_B525C`](#fun_b525c).
 - <a id="set_font_style_shadow_heavy"></a>**`Set_Font_Style_Shadow_Heavy`**: Set_Font_Style_Shadow_Down with style 3, a shadow two pixels down-right.  
   `void far Set_Font_Style_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5A8, MAGIC.EXE 0xBA84, ITEMMAKE.EXE 0x118D2  
@@ -1108,12 +1108,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Right(int x, int y, char *text)`  
   WIZARDS.EXE 0xC9DC, MAGIC.EXE 0xBEB8, ITEMMAKE.EXE 0x11D06  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Number_Right`](#draw_number_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668) and 5 more.
+  Called by [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Number_Right`](#draw_number_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_3BE07`](#fun_3be07), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668) and 5 more.
 - <a id="draw_string_centered"></a>**`Draw_String_Centered`**: Draws text (near, DS) centred on x, starting it at x - width / 2; Returns the end x.  
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Number_Centered`](#draw_number_centered), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message) and 50 more.
+  Called by [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Number_Centered`](#draw_number_centered), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen) and 50 more.
 - <a id="draw_number_right"></a>**`Draw_Number_Right`**: The right-aligned Draw_Number: draws value in decimal ending at x; returns the end x.  
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
@@ -1164,7 +1164,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Long_Number`](#draw_long_number), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog) and 47 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Long_Number`](#draw_long_number) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
   `void far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
@@ -1182,12 +1182,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Select_Color_Block_0(void)`  
   WIZARDS.EXE 0xD040, MAGIC.EXE 0xC51C, ITEMMAKE.EXE 0x1236A  
   Calls [`Select_Color_Block`](#select_color_block).  
-  Called by [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202).
+  Called by [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Controls`](#draw_controls), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`Set_Control_Highlight`](#set_control_highlight).
 - <a id="toggle_color_block_1"></a>**`Toggle_Color_Block_1`**: Text codes 2 and 4: colour block 1, or back to block 0 if block 1 is in use.  
   `void far Toggle_Color_Block_1(void)`  
   WIZARDS.EXE 0xD04E, MAGIC.EXE 0xC52A, ITEMMAKE.EXE 0x12378  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Select_Color_Block`](#select_color_block).  
-  Called by [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Text_Entry`](#draw_text_entry), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`FUN_1FCFF`](#fun_1fcff).
+  Called by [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Controls`](#draw_controls), [`Draw_Text_Entry`](#draw_text_entry), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap).
 - <a id="toggle_color_block_2"></a>**`Toggle_Color_Block_2`**: Text code 3: colour block 2, or back to block 0 if block 2 is in use.  
   `void far Toggle_Color_Block_2(void)`  
   WIZARDS.EXE 0xD075, MAGIC.EXE 0xC551, ITEMMAKE.EXE 0x1239F  
@@ -1269,7 +1269,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Get_Font_Line_Spacing(void)`  
   WIZARDS.EXE 0xD866, MAGIC.EXE 0xCD42, ITEMMAKE.EXE 0x12B90  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202).
+  Called by [`Draw_Controls`](#draw_controls), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`Set_Control_Highlight`](#set_control_highlight).
 - <a id="trim_string"></a>**`Trim_String`**: Trims the string str (near, DS) in place: moves it left past its leading spaces and cuts off its trailing space (the last character, if a space).  
   `void far Trim_String(char *str)`  
   WIZARDS.EXE 0xD89A, MAGIC.EXE 0xCD76, ITEMMAKE.EXE 0x12BC4  
@@ -1333,7 +1333,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="set_font"></a>**`Set_Font`**: Makes font (0-7) the current one, with its colour blocks 0-2 from colour sets color_set_0-2 (0-15; any other value, or a missing argument's garbage, becomes 0).  
   `void far Set_Font(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xDE88, MAGIC.EXE 0xD364, ITEMMAKE.EXE 0x131B2  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Center_List_Box`](#center_list_box), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen) and 62 more.
+  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Center_List_Box`](#center_list_box), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Controls`](#draw_controls), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen) and 62 more.
 - <a id="draw_char"></a>**`Draw_Char`**: Draws character c of the current font on the page that draw_page_seg points at, its top left at (x, y), opaque: the glyph's colour index 0 is drawn too, in current colour 0.  
   `int far Draw_Char(int x, int y, int c)`  
   WIZARDS.EXE 0xDFCE, MAGIC.EXE 0xD4AA, ITEMMAKE.EXE 0x132F8  
@@ -1420,7 +1420,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Font_Height(void)`  
   WIZARDS.EXE 0xEF1D, MAGIC.EXE 0xE3F9, ITEMMAKE.EXE 0x14247  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_List_Entry`](#add_list_entry), [`Add_Text_Entry`](#add_text_entry), [`Add_Text_Field`](#add_text_field), [`Draw_Text_Entry`](#draw_text_entry), [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202).
+  Called by [`Add_List_Entry`](#add_list_entry), [`Add_Text_Entry`](#add_text_entry), [`Add_Text_Field`](#add_text_field), [`Draw_Controls`](#draw_controls), [`Draw_Text_Entry`](#draw_text_entry), [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`Set_Control_Highlight`](#set_control_highlight).
 - <a id="get_font_max_char_width"></a>**`Get_Font_Max_Char_Width`**: Returns the width of the current font's widest character (of its 0x60 characters from ' ' on) plus its character spacing.  
   `int far Get_Font_Max_Char_Width(void)`  
   WIZARDS.EXE 0xEF3E, MAGIC.EXE 0xE41A, ITEMMAKE.EXE 0x14268  
@@ -1865,11 +1865,11 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="set_draw_to_shown_page"></a>**`Set_Draw_To_Shown_Page`**: Points drawing at the page being shown: draw_page_seg = segment of page shown_page, so that what is drawn appears at once.  
   `void far Set_Draw_To_Shown_Page(void)`  
   WIZARDS.EXE 0x12778, MAGIC.EXE 0x10CBA, ITEMMAKE.EXE 0x172A0  
-  Called by [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_222C8`](#fun_222c8), [`FUN_8B3D0`](#fun_8b3d0), [`FUN_93A35`](#fun_93a35), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC91B`](#fun_ac91b), [`FUN_B06C0`](#fun_b06c0) and 10 more.
+  Called by [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_8B3D0`](#fun_8b3d0), [`FUN_93A35`](#fun_93a35), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC91B`](#fun_ac91b), [`FUN_B06C0`](#fun_b06c0), [`FUN_B57C8`](#fun_b57c8) and 10 more.
 - <a id="set_draw_to_back_page"></a>**`Set_Draw_To_Back_Page`**: Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.  
   `void far Set_Draw_To_Back_Page(void)`  
   WIZARDS.EXE 0x1278A, MAGIC.EXE 0x10CCC, ITEMMAKE.EXE 0x172B2  
-  Called by [`Clear_Both_Pages`](#clear_both_pages), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_Text_Entry`](#draw_text_entry), [`Flip_Screen_Pages`](#flip_screen_pages), [`FUN_0B091`](#fun_0b091) and 165 more.
+  Called by [`Clear_Both_Pages`](#clear_both_pages), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Controls`](#draw_controls), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_Text_Entry`](#draw_text_entry), [`Flip_Screen_Pages`](#flip_screen_pages) and 165 more.
 - <a id="get_draw_page"></a>**`Get_Draw_Page`**: Returns in AX the screen page drawing goes to: 0 if draw_page_seg is page 0's segment, else 1.  
   `int far Get_Draw_Page(void)`  
   WIZARDS.EXE 0x127A0, MAGIC.EXE 0x10CE2, ITEMMAKE.EXE 0x172C8  
@@ -2004,7 +2004,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`FUN_1FCFF`](#fun_1fcff) and 134 more.
+  Called by [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
@@ -2019,12 +2019,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Main_Menu`](#draw_main_menu), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07), [`FUN_444EF`](#fun_444ef), [`FUN_447D4`](#fun_447d4), [`FUN_49959`](#fun_49959), [`FUN_49C64`](#fun_49c64), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4B622`](#fun_4b622) and 37 more.
+  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Main_Menu`](#draw_main_menu), [`FUN_3BE07`](#fun_3be07), [`FUN_444EF`](#fun_444ef), [`FUN_447D4`](#fun_447d4), [`FUN_49959`](#fun_49959), [`FUN_49C64`](#fun_49c64), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732) and 37 more.
 - <a id="reset_picture_frame"></a>**`Reset_Picture_Frame`**: rewinds picture to draw its frame 0 next.  
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Main_Menu`](#draw_main_menu), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_939B3`](#fun_939b3), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de), [`FUN_B8101`](#fun_b8101), [`FUN_B8AF2`](#fun_b8af2) and 6 more.
+  Called by [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Main_Menu`](#draw_main_menu), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_939B3`](#fun_939b3), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de), [`FUN_B8101`](#fun_b8101), [`FUN_B8AF2`](#fun_b8af2), [`FUN_B93AB`](#fun_b93ab) and 6 more.
 - <a id="get_picture_frame"></a>**`Get_Picture_Frame`**: returns the frame picture draws next, from 0.  
   `int far Get_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13DA9, MAGIC.EXE 0x122EB, ITEMMAKE.EXE 0x188D1  
@@ -2390,11 +2390,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="hold_cursor_drawing"></a>**`Hold_Cursor_Drawing`**: Holds the mouse handler's cursor drawing off: keeps cursor_drawing_on in kept_cursor_drawing_on and clears it, until Resume_Cursor_Drawing.  
   `void far Hold_Cursor_Drawing(void)`  
   WIZARDS.EXE 0x1852C, MAGIC.EXE 0x16A6E, ITEMMAKE.EXE 0x1D054  
-  Called by [`Begin_Screen_Transition`](#begin_screen_transition), [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Edit_Text_Entry`](#edit_text_entry), [`Find_File`](#find_file), [`FUN_1906C`](#fun_1906c), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_222C8`](#fun_222c8), [`Get_File_Size`](#get_file_size), [`Get_File_Time_Stamp`](#get_file_time_stamp), [`Key_Waiting`](#key_waiting) and 4 more.
+  Called by [`Begin_Screen_Transition`](#begin_screen_transition), [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Edit_Text_Entry`](#edit_text_entry), [`Find_File`](#find_file), [`FUN_1906C`](#fun_1906c), [`FUN_1BF7E`](#fun_1bf7e), [`Get_File_Size`](#get_file_size), [`Get_File_Time_Stamp`](#get_file_time_stamp), [`Highlight_Control`](#highlight_control), [`Key_Waiting`](#key_waiting) and 4 more.
 - <a id="resume_cursor_drawing"></a>**`Resume_Cursor_Drawing`**: Gives the mouse handler's cursor drawing back the state Hold_Cursor_Drawing kept (kept_cursor_drawing_on to cursor_drawing_on).  
   `void far Resume_Cursor_Drawing(void)`  
   WIZARDS.EXE 0x18544, MAGIC.EXE 0x16A86, ITEMMAKE.EXE 0x1D06C  
-  Called by [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Edit_Text_Entry`](#edit_text_entry), [`End_Screen_Transition`](#end_screen_transition), [`Find_File`](#find_file), [`FUN_1906C`](#fun_1906c), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_222C8`](#fun_222c8), [`Get_File_Size`](#get_file_size), [`Get_File_Time_Stamp`](#get_file_time_stamp), [`Key_Waiting`](#key_waiting) and 4 more.
+  Called by [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Edit_Text_Entry`](#edit_text_entry), [`End_Screen_Transition`](#end_screen_transition), [`Find_File`](#find_file), [`FUN_1906C`](#fun_1906c), [`FUN_1BF7E`](#fun_1bf7e), [`Get_File_Size`](#get_file_size), [`Get_File_Time_Stamp`](#get_file_time_stamp), [`Highlight_Control`](#highlight_control), [`Key_Waiting`](#key_waiting) and 4 more.
 - <a id="mouse_present"></a>**`Mouse_Present`**: Returns in AX whether there is a mouse: mouse_installed if set, else mouse_assumed (Assume_Mouse).  
   `int far Mouse_Present(void)`  
   WIZARDS.EXE 0x18556, MAGIC.EXE 0x16A98, ITEMMAKE.EXE 0x1D07E
@@ -2410,16 +2410,16 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_pointer_x"></a>**`Get_Pointer_X`**: Game logic: returns the pointer's x (pointer_x), 0-319, in AX.  
   `int far Get_Pointer_X(void)`  
   WIZARDS.EXE 0x187EA, MAGIC.EXE 0x16D2C, ITEMMAKE.EXE 0x1D312  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_21202`](#fun_21202) and 17 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_57E31`](#fun_57e31) and 17 more.
 - <a id="get_pointer_y"></a>**`Get_Pointer_Y`**: Game logic: returns the pointer's y (pointer_y), 0-199, in AX.  
   `int far Get_Pointer_Y(void)`  
   WIZARDS.EXE 0x187F5, MAGIC.EXE 0x16D37, ITEMMAKE.EXE 0x1D31D  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_21202`](#fun_21202) and 17 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_57E31`](#fun_57e31) and 17 more.
 - <a id="set_pointer_position"></a>**`Set_Pointer_Position`**: Moves the pointer: stores its position (pointer_x, pointer_y) and, with a mouse, moves the driver's pointer there too (Set_Mouse_Driver_Position).  
   `void far Set_Pointer_Position(int x, int y)`  
   WIZARDS.EXE 0x18800, MAGIC.EXE 0x16D42, ITEMMAKE.EXE 0x1D328  
   Calls [`Set_Mouse_Driver_Position`](#set_mouse_driver_position).  
-  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_1906C`](#fun_1906c), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_222C8`](#fun_222c8), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key).
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_1906C`](#fun_1906c), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_1FB6F`](#fun_1fb6f), [`Highlight_Control`](#highlight_control), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key).
 - <a id="set_mouse_driver_position"></a>**`Set_Mouse_Driver_Position`**: Moves the mouse driver's pointer to a point of the screen.  
   `void far Set_Mouse_Driver_Position(int x, int y)`  
   WIZARDS.EXE 0x1882B, MAGIC.EXE 0x16D6D, ITEMMAKE.EXE 0x1D353  
@@ -2459,7 +2459,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="save_under_cursor"></a>**`Save_Under_Cursor`**: Saves the background of the shown page under a cursor at (x, y) into cursor_background: CURSOR_SAVE_WORDS words of each plane in each of CURSOR_SIZE rows, fewer at the right and bottom edges, after a header of the top-left byte's offset, the words per row and the rows (layout at cursor_background).  
   `void far Save_Under_Cursor(int x, int y)`  
   WIZARDS.EXE 0x18906, MAGIC.EXE 0x16E48, ITEMMAKE.EXE 0x1D42E  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_1906C`](#fun_1906c), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_222C8`](#fun_222c8), [`FUN_M05FEA`](#fun_m05fea), [`Interlaced_Slide_To_Back_Page`](#interlaced_slide_to_back_page), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry) and 6 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_1906C`](#fun_1906c), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_M05FEA`](#fun_m05fea), [`Highlight_Control`](#highlight_control), [`Interlaced_Slide_To_Back_Page`](#interlaced_slide_to_back_page), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry) and 6 more.
 - <a id="save_back_page_under_cursor"></a>**`Save_Back_Page_Under_Cursor`**: As Save_Under_Cursor, but from the back page (1 - shown_page) into back_page_cursor_background, and with no cursor shape it saves only the first time if neither the shape (cursor_shape) nor the one before (prev_cursor_shape) is set.  
   `void far Save_Back_Page_Under_Cursor(int x, int y)`  
   WIZARDS.EXE 0x189D9, MAGIC.EXE 0x16F1B, ITEMMAKE.EXE 0x1D501  
@@ -2475,7 +2475,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="restore_under_cursor"></a>**`Restore_Under_Cursor`**: Takes no arguments, returns nothing.  
   `void far Restore_Under_Cursor(void)`  
   WIZARDS.EXE 0x18B89, MAGIC.EXE 0x170CB, ITEMMAKE.EXE 0x1D6B1  
-  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Edit_Text_Entry`](#edit_text_entry), [`FUN_1906C`](#fun_1906c), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_222C8`](#fun_222c8), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key).
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Edit_Text_Entry`](#edit_text_entry), [`FUN_1906C`](#fun_1906c), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`Highlight_Control`](#highlight_control), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key).
 - <a id="restore_back_page_under_cursor"></a>**`Restore_Back_Page_Under_Cursor`**: As Restore_Under_Cursor, but puts the background saved in cursor_background back on the back page (1 - shown_page): the page that was shown when it was saved, after a page flip.  
   `void far Restore_Back_Page_Under_Cursor(void)`  
   WIZARDS.EXE 0x18C19, MAGIC.EXE 0x1715B, ITEMMAKE.EXE 0x1D741  
@@ -2487,7 +2487,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Cursor_Shown_Page(int x, int y)`  
   WIZARDS.EXE 0x18D32, MAGIC.EXE 0x17274, ITEMMAKE.EXE 0x1D85A  
   Calls [`Draw_Cursor_Shape_Shown_Page`](#draw_cursor_shape_shown_page).  
-  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_1906C`](#fun_1906c), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_222C8`](#fun_222c8), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key).
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_1906C`](#fun_1906c), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`Highlight_Control`](#highlight_control), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key).
 - <a id="draw_cursor_back_page"></a>**`Draw_Cursor_Back_Page`**: Draws the cursor shape (cursor_shape), if there is one, on the back page at (x, y) (Draw_Cursor_Shape_Back_Page).  
   `void far Draw_Cursor_Back_Page(int x, int y)`  
   WIZARDS.EXE 0x18D58, MAGIC.EXE 0x1729A, ITEMMAKE.EXE 0x1D880  
@@ -2535,7 +2535,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="fun_1906c"></a>**`FUN_1906C`**: (no description yet)  
   `int far FUN_1906C(void)`  
   WIZARDS.EXE 0x1906C, MAGIC.EXE 0x175AE, ITEMMAKE.EXE 0x1DB94; also in `I1DB90.C`  
-  Calls [`Call_Redraw_Routine`](#call_redraw_routine), [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1A15E`](#fun_1a15e), [`FUN_21202`](#fun_21202), [`FUN_222C8`](#fun_222c8), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Last_Click_Buttons`](#get_last_click_buttons), [`Get_Last_Click_X`](#get_last_click_x), [`Get_Last_Click_Y`](#get_last_click_y), [`Get_Pointer_X`](#get_pointer_x) and 21 more.  
+  Calls [`Call_Redraw_Routine`](#call_redraw_routine), [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1A15E`](#fun_1a15e), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Last_Click_Buttons`](#get_last_click_buttons), [`Get_Last_Click_X`](#get_last_click_x), [`Get_Last_Click_Y`](#get_last_click_y), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Highlight_Control`](#highlight_control) and 21 more.  
   Called by [`FUN_1FC38`](#fun_1fc38).
 - <a id="start_recording"></a>**`Start_Recording`**: Starts recording the pointer and mouse buttons into an emptied recorder buffer, if FUN_1A038 set one up.  
   `void far Start_Recording(void)`  
@@ -2609,7 +2609,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="fun_1a2e4"></a>**`FUN_1A2E4`**: Handles control keys and text entry, returning the selected control or its value.  
   `int far FUN_1A2E4(void)`  
   WIZARDS.EXE 0x1A2E4, MAGIC.EXE 0x18826, ITEMMAKE.EXE 0x1ED3B; also in `I1DB90.C`  
-  Calls [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_222C8`](#fun_222c8), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Cursor_Shape`](#get_cursor_shape), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Key_Waiting`](#key_waiting), [`Lower_Slider_Value`](#lower_slider_value), [`Raise_Slider_Value`](#raise_slider_value), [`Read_Control_Key`](#read_control_key) and 5 more.  
+  Calls [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Cursor_Shape`](#get_cursor_shape), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Highlight_Control`](#highlight_control), [`Key_Waiting`](#key_waiting), [`Lower_Slider_Value`](#lower_slider_value), [`Raise_Slider_Value`](#raise_slider_value), [`Read_Control_Key`](#read_control_key) and 5 more.  
   Called by [`FUN_1FC38`](#fun_1fc38).
 - <a id="read_control_key"></a>**`Read_Control_Key`**: Reads a key and finds the control it picks: the next with that hotkey after the one it last picked (moving the keyboard pointer to it), the next key of a key string typed with Alt (whose keys are the Alt+letter codes less 0x5F), or, for a direction key, the control Move_To_Control_In_Direction moves to.  
   `int far Read_Control_Key(int *control)`  
@@ -2658,7 +2658,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Edit_Text_Entry(int control)`  
   WIZARDS.EXE 0x1C3FF, MAGIC.EXE 0x1A941, ITEMMAKE.EXE 0x20E55; also in `I1DB90.C`  
   Calls [`Call_Redraw_Routine`](#call_redraw_routine), [`Draw_Text_Entry`](#draw_text_entry), [`Get_Font_Height`](#get_font_height), [`Get_String_Width`](#get_string_width), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Key_Waiting`](#key_waiting), [`Mouse_Buttons`](#mouse_buttons), [`Read_Game_Key`](#read_game_key), [`Restore_Under_Cursor`](#restore_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Set_Font`](#set_font), [`Take_Click`](#take_click).  
-  Called by [`FUN_21202`](#fun_21202).
+  Called by [`Set_Control_Highlight`](#set_control_highlight).
 - <a id="edit_text"></a>**`Edit_Text`**: Lets the player type or edit `text` in a text entry box at x, y, the only control (as Edit_Text_Entry, the box added by Add_Text_Entry with these arguments).  
   `int far Edit_Text(int x, int y, int width, char *text, int max_len, int background, int right_align,`  
   WIZARDS.EXE 0x1C841, MAGIC.EXE 0x1AD83, ITEMMAKE.EXE 0x21297; also in `I1DB90.C`  
@@ -2759,7 +2759,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Set_Slider_From_Pointer(int control)`  
   WIZARDS.EXE 0x1E4F3, MAGIC.EXE 0x1CA35, ITEMMAKE.EXE 0x22F49; also in `I1DB90.C`  
   Calls [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y).  
-  Called by [`FUN_21202`](#fun_21202).
+  Called by [`Set_Control_Highlight`](#set_control_highlight).
 - <a id="raise_slider_value"></a>**`Raise_Slider_Value`**: The '+' key on slider control n: raises its value by 5 percent of the slider's range, not above its maximum (f_18).  
   `void far Raise_Slider_Value(int n)`  
   WIZARDS.EXE 0x1E770, MAGIC.EXE 0x1CCB2, ITEMMAKE.EXE 0x231C6; also in `I1DB90.C`  
@@ -2824,20 +2824,20 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="enable_list_entry"></a>**`Enable_List_Entry`**: Makes list entry control n selectable again; other kinds of control are left alone.  
   `void far Enable_List_Entry(int n)`  
   WIZARDS.EXE 0x1FCD0, MAGIC.EXE 0x1E212, ITEMMAKE.EXE 0x24726; also in `I1DB90.C`
-- <a id="fun_1fcff"></a>**`FUN_1FCFF`**: Redraws every entry of control_table by its type (the focused one via FUN_21202), clamping slider values, blinking the text-entry cursor, outlining entries when show_control_outlines is set and the cur_help_regions rectangles when show_help_outlines is set, then restores the clip window.  
-  `void far FUN_1FCFF(void)`  
+- <a id="draw_controls"></a>**`Draw_Controls`**: Draws the screen's controls on the back page, each by its type (the highlighted one by Set_Control_Highlight), keeping sliders' values in range and blinking the text field's cursor; the debug keys ` and ~ outline the controls and the help regions.  
+  `void far Draw_Controls(void)`  
   WIZARDS.EXE 0x1FCFF, MAGIC.EXE 0x1E241, ITEMMAKE.EXE 0x24755; also in `I1DB90.C`  
-  Calls [`Draw_Clipped_Line`](#draw_clipped_line), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`FUN_21202`](#fun_21202), [`Get_Font_Height`](#get_font_height), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Reset_Picture_Frame`](#reset_picture_frame), [`Reset_Window`](#reset_window), [`Select_Color_Block_0`](#select_color_block_0) and 8 more.  
+  Calls [`Draw_Clipped_Line`](#draw_clipped_line), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Get_Font_Height`](#get_font_height), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Reset_Picture_Frame`](#reset_picture_frame), [`Reset_Window`](#reset_window), [`Select_Color_Block_0`](#select_color_block_0), [`Set_Control_Highlight`](#set_control_highlight) and 8 more.  
   Called by [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`FUN_8C445`](#fun_8c445), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_I0765C`](#fun_i0765c).
-- <a id="fun_21202"></a>**`FUN_21202`**: (no description yet)  
-  `void far FUN_21202(int n, int state)`  
+- <a id="set_control_highlight"></a>**`Set_Control_Highlight`**: Draws control n highlighted (pressed) or not and does what highlighting it does: sets the variable of a radio button, list entry or set value area, picks a grid cell or sets a slider from the pointer, or edits a text entry.  
+  `void far Set_Control_Highlight(int n, int highlighted)`  
   WIZARDS.EXE 0x21202, MAGIC.EXE 0x1F744, ITEMMAKE.EXE 0x25C58; also in `I1DB90.C`  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Edit_Text_Entry`](#edit_text_entry), [`Get_Font_Height`](#get_font_height), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Reset_Picture_Frame`](#reset_picture_frame), [`Select_Color_Block_0`](#select_color_block_0), [`Set_Font`](#set_font) and 2 more.  
-  Called by [`FUN_1906C`](#fun_1906c), [`FUN_1FCFF`](#fun_1fcff), [`FUN_222C8`](#fun_222c8).
-- <a id="fun_222c8"></a>**`FUN_222C8`**: (no description yet)  
-  `void far FUN_222C8(int n, int x, int y)`  
+  Called by [`Draw_Controls`](#draw_controls), [`FUN_1906C`](#fun_1906c), [`Highlight_Control`](#highlight_control).
+- <a id="highlight_control"></a>**`Highlight_Control`**: Makes control n, which the pointer at (x, y) is over or a hotkey picked, the highlighted one: unhighlights the old one and highlights n by Set_Control_Highlight, then redraws the pointer at (x, y).  
+  `void far Highlight_Control(int n, int x, int y)`  
   WIZARDS.EXE 0x222C8, MAGIC.EXE 0x2080A, ITEMMAKE.EXE 0x26D1E; also in `I1DB90.C`  
-  Calls [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`FUN_21202`](#fun_21202), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Under_Cursor`](#restore_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Under_Cursor`](#save_under_cursor), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Set_Pointer_Position`](#set_pointer_position).  
+  Calls [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Under_Cursor`](#restore_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Under_Cursor`](#save_under_cursor), [`Set_Control_Highlight`](#set_control_highlight), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Set_Pointer_Position`](#set_pointer_position).  
   Called by [`FUN_1906C`](#fun_1906c), [`FUN_1A2E4`](#fun_1a2e4).
 - <a id="set_list_title_help"></a>**`Set_List_Title_Help`**: Gives the title control of the lists (FUN_1F4B7, FUN_1EA13) the HELP.LBX record help_entry.  
   `void far Set_List_Title_Help(int help_entry)`  
@@ -2882,10 +2882,10 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Reset_Controls(void)`  
   WIZARDS.EXE 0x225AF, MAGIC.EXE 0x20AF1, ITEMMAKE.EXE 0x27005; also in `I1DB90.C`  
   Calls [`Clear_Controls`](#clear_controls), [`Set_Input_Delay`](#set_input_delay).
-- <a id="draw_controls_and_flip"></a>**`Draw_Controls_And_Flip`**: Draws the controls (FUN_1FCFF) and the pointer on the back page and flips the pages to show it, then takes the pointer off the page now behind.  
+- <a id="draw_controls_and_flip"></a>**`Draw_Controls_And_Flip`**: Draws the controls (Draw_Controls) and the pointer on the back page and flips the pages to show it, then takes the pointer off the page now behind.  
   `void far Draw_Controls_And_Flip(void)`  
   WIZARDS.EXE 0x225C1, MAGIC.EXE 0x20B03, ITEMMAKE.EXE 0x27017; also in `I1DB90.C`  
-  Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`FUN_1FCFF`](#fun_1fcff), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
+  Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Controls`](#draw_controls), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
   Called by [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`FUN_06DC3`](#fun_06dc3), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_64C83`](#fun_64c83), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0) and 25 more.
 
 ## S22610.ASM
@@ -6769,7 +6769,7 @@ FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Pic
 - <a id="fun_8c445"></a>**`FUN_8C445`**: Runs the screen that builds item_list[0x89] (kind buttons, level arrows, up to four entries of distinct groups, entry 0x41 picking a city with FUN_8D364) until done, confirming an empty choice; returns its total less a percentage.  
   `int far FUN_8C445(int player, int full)`  
   WIZARDS.EXE 0x8C445  
-  Calls [`Calc_Item_Cost`](#calc_item_cost), [`Clear_Controls`](#clear_controls), [`Far_Clear`](#far_clear), [`FUN_06DC3`](#fun_06dc3), [`FUN_1FC38`](#fun_1fc38), [`FUN_1FCFF`](#fun_1fcff), [`FUN_8B3D0`](#fun_8b3d0), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_8C1E5`](#fun_8c1e5), [`FUN_8D364`](#fun_8d364), [`FUN_CF300`](#fun_cf300), [`FUN_CF636`](#fun_cf636) and 9 more.  
+  Calls [`Calc_Item_Cost`](#calc_item_cost), [`Clear_Controls`](#clear_controls), [`Draw_Controls`](#draw_controls), [`Far_Clear`](#far_clear), [`FUN_06DC3`](#fun_06dc3), [`FUN_1FC38`](#fun_1fc38), [`FUN_8B3D0`](#fun_8b3d0), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_8C1E5`](#fun_8c1e5), [`FUN_8D364`](#fun_8d364), [`FUN_CF300`](#fun_cf300), [`FUN_CF636`](#fun_cf636) and 9 more.  
   Called by [`FUN_B0F84`](#fun_b0f84).
 - <a id="store_new_item"></a>**`Store_New_Item`**: Writes the item being made into item_list[item_idx]: its name from message_buffer, picture, type and slot, cost, the bonuses and other chosen item powers; its embedded spell and charges are kept.  
   `void far Store_New_Item(register int item_idx)`  
@@ -7482,7 +7482,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a2144"></a>**`FUN_A2144`**: (no description yet)  
   `int far FUN_A2144(int p1, int p2, int p3)`  
   WIZARDS.EXE 0xA2144  
-  Calls [`Add_Button`](#add_button), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_0722B`](#fun_0722b) and 32 more.  
+  Calls [`Add_Button`](#add_button), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Controls`](#draw_controls), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff) and 32 more.  
   Called by [`FUN_62084`](#fun_62084), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_BE267`](#fun_be267).
 - <a id="fun_a26a2"></a>**`FUN_A26A2`**: (no description yet)  
   `void far FUN_A26A2(void)`  
@@ -7492,7 +7492,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a27a1"></a>**`FUN_A27A1`**: (no description yet)  
   `int far FUN_A27A1(int p1, int p2, int p3, int p4)`  
   WIZARDS.EXE 0xA27A1  
-  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_0722B`](#fun_0722b), [`FUN_1FC38`](#fun_1fc38), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_44927`](#fun_44927) and 23 more.  
+  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls`](#draw_controls), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_0722B`](#fun_0722b), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_44927`](#fun_44927) and 23 more.  
   Called by [`FUN_BE267`](#fun_be267).
 - <a id="fun_a2a35"></a>**`FUN_A2A35`**: (no description yet)  
   `int far FUN_A2A35(int p1, int p2, int p3)`  
@@ -10964,7 +10964,7 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - <a id="fun_i0765c"></a>**`FUN_I0765C`**: Runs the item editor: cycles item slots and pictures, switches item type, toggles powers (one per group, at most four, a spell via the spell-choice screen), keeps the name and cost current, and returns the cost.  
   `int far FUN_I0765C(void)`  
   ITEMMAKE.EXE 0x765C  
-  Calls [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Calculate_Item_Cost`](#calculate_item_cost), [`Draw_Item_Editor`](#draw_item_editor), [`FUN_06DC3`](#fun_06dc3), [`FUN_1FC38`](#fun_1fc38), [`FUN_1FCFF`](#fun_1fcff), [`FUN_CF636`](#fun_cf636), [`FUN_I08875`](#fun_i08875), [`List_Embeddable_Spells`](#list_embeddable_spells), [`List_Item_Powers`](#list_item_powers), [`Load_Edited_Item`](#load_edited_item), [`Make_Item_Name`](#make_item_name) and 4 more.
+  Calls [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Calculate_Item_Cost`](#calculate_item_cost), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`FUN_06DC3`](#fun_06dc3), [`FUN_1FC38`](#fun_1fc38), [`FUN_CF636`](#fun_cf636), [`FUN_I08875`](#fun_i08875), [`List_Embeddable_Spells`](#list_embeddable_spells), [`List_Item_Powers`](#list_item_powers), [`Load_Edited_Item`](#load_edited_item), [`Make_Item_Name`](#make_item_name) and 4 more.
 - <a id="store_edited_item"></a>**`Store_Edited_Item`**: Writes the editor's item back into its item_data record: name, picture, type and slot, cost, the bonuses and other chosen powers, spell books needed and whether it is an artifact.  
   `void far Store_Edited_Item(void)`  
   ITEMMAKE.EXE 0x7E0F  
@@ -11164,9 +11164,9 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - [`Get_Input_Delay`](#get_input_delay): compiled here too, from the same code as in `S19060.C`.
 - [`Disable_List_Entry`](#disable_list_entry): compiled here too, from the same code as in `S19060.C`.
 - [`Enable_List_Entry`](#enable_list_entry): compiled here too, from the same code as in `S19060.C`.
-- [`FUN_1FCFF`](#fun_1fcff): compiled here too, from the same code as in `S19060.C`.
-- [`FUN_21202`](#fun_21202): compiled here too, from the same code as in `S19060.C`.
-- [`FUN_222C8`](#fun_222c8): compiled here too, from the same code as in `S19060.C`.
+- [`Draw_Controls`](#draw_controls): compiled here too, from the same code as in `S19060.C`.
+- [`Set_Control_Highlight`](#set_control_highlight): compiled here too, from the same code as in `S19060.C`.
+- [`Highlight_Control`](#highlight_control): compiled here too, from the same code as in `S19060.C`.
 - [`Set_List_Title_Help`](#set_list_title_help): compiled here too, from the same code as in `S19060.C`.
 - [`Clear_List_Title_Help`](#clear_list_title_help): compiled here too, from the same code as in `S19060.C`.
 - [`Set_Redraw_Routine`](#set_redraw_routine): compiled here too, from the same code as in `S19060.C`.
