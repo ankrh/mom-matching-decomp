@@ -1,4 +1,4 @@
-/* FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2.
+/* FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and Draw_Combat_Screen, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2.
    Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
@@ -23,7 +23,7 @@ void far FUN_83180(void)
 {
     Draw_Combat_Background();
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Draw_Picture(16, 10, spell_book_picture);
     Save_Back_Page_To_Page_2();
 }
@@ -85,7 +85,7 @@ int far FUN_831CB(int unit)
             if (spell_data[spell].type < 0x11 || flag == 1) {
                 Draw_Combat_Background();
                 Set_Draw_To_Back_Page();
-                FUN_767A0();
+                Draw_Combat_Screen();
                 Show_Back_Page();
             }
         }
@@ -121,7 +121,7 @@ int far FUN_831CB(int unit)
                 wizard_records[0].casting_spell = v4;
                 Draw_Combat_Background();
                 Set_Draw_To_Back_Page();
-                FUN_767A0();
+                Draw_Combat_Screen();
                 Show_Back_Page();
             } else {
                 if (unit > 19) {
@@ -169,7 +169,7 @@ int far FUN_831CB(int unit)
             if (combat_wide_enchantments[vc] > 0) {
                 if (Roll_Spell_Fizzle(combat_wide_enchantments[vc], amt, pl, spell_data[spell].realm)) {
                     Set_Draw_To_Back_Page();
-                    FUN_767A0();
+                    Draw_Combat_Screen();
                     Show_Back_Page();
                     Copy_Shown_Page_To_Back_Page();
                     FUN_AE73A(unit, v16, spell, "Counter Magic");
@@ -217,7 +217,7 @@ int far FUN_831CB(int unit)
             if (vc > -1 && spell > -1 && spell_data[spell].realm != vc) {
                 if (Roll_Spell_Fizzle(0x32, amt, pl, spell_data[spell].realm)) {
                     Set_Draw_To_Back_Page();
-                    FUN_767A0();
+                    Draw_Combat_Screen();
                     Show_Back_Page();
                     Copy_Shown_Page_To_Back_Page();
                     FUN_AE73A(unit, 5, spell, "");

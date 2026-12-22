@@ -92,7 +92,7 @@ void far FUN_AE126(int player)
             }
         }
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         for (k = 0; k < n; k++) {
             if (k > i) continue;
             if (k + Get_Picture_Frame_Count(spell_animation) >= i) {
@@ -231,7 +231,7 @@ void far FUN_AE656(int spell, int arg)
     }
     for (wall_spell_frame = 0; wall_spell_frame < frames; wall_spell_frame++) {
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Draw_Spell_Cast_Message(arg, spell);
         Show_Back_Page();
     }
@@ -321,7 +321,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
         for (i = 0; i < 30; i++) {
             Mark_Time();
             Set_Draw_To_Back_Page();
-            FUN_767A0();
+            Draw_Combat_Screen();
             Draw_Combat_Message();
             Show_Back_Page();
             Wait_Ticks_After_Mark(2);
@@ -366,7 +366,7 @@ void far FUN_AEAD6(int a, int b, int arg)
     for (i = 0; i < Get_Picture_Frame_Count(spell_animation); i++) {
         tile_spell_frame = i;
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Draw_Spell_Cast_Message(arg, 11);
         Show_Back_Page();
     }
@@ -427,7 +427,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
         break;
     }
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Draw_Spell_Cast_Message(arg, spell);
     Save_Back_Page_To_Page_2();
     Mark_Space(screen_space);
@@ -490,7 +490,7 @@ void far FUN_AED48(int x, int y, int big, int a, int b)
     Reset_Picture_Frame(spell_animation);
     for (i = 0; i < count; i++) {
         Mark_Time();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Draw_Spell_Cast_Message(a, b);
         Draw_Clipped_Picture(sx, sy, spell_animation);
         Show_Back_Page();
@@ -540,7 +540,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     for (i = 150; i > 0; i -= step) {
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         if (i > 50) {
             Create_Blank_Bitmap(45, 42, work_picture_buf);
             Copy_Bitmap(work_picture_buf, unit_figures_picture);
@@ -564,7 +564,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     battle_units[unit].facing_x = battle_units[unit].facing_x - (old_x - x);
     battle_units[unit].facing_y = battle_units[unit].facing_y - (old_y - y);
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
 }
 
@@ -603,7 +603,7 @@ void far FUN_AF07F(int unit, int x, int y)
     for (i = 4; i > 0; i--) {
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Create_Blank_Bitmap(45, 42, work_picture_buf);
         Copy_Bitmap(work_picture_buf, unit_figures_picture);
         Dissolve_Bitmap(work_picture_buf, i * 20);
@@ -615,12 +615,12 @@ void far FUN_AF07F(int unit, int x, int y)
         Wait_Ticks_After_Mark(2);
     }
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
     for (i = 0; i < 5; i++) {
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Create_Blank_Bitmap(45, 42, work_picture_buf);
         Copy_Bitmap(work_picture_buf, unit_figures_picture);
         Dissolve_Bitmap(work_picture_buf, i * 20);
@@ -637,7 +637,7 @@ void far FUN_AF07F(int unit, int x, int y)
     battle_units[unit].facing_x = battle_units[unit].facing_x - (old_x - x);
     battle_units[unit].facing_y = battle_units[unit].facing_y - (old_y - y);
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
 }
 
@@ -690,7 +690,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
             battle_units[unit].status = 0;
         }
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Draw_Spell_Cast_Message(b, a);
         Create_Blank_Bitmap(45, 42, work_picture_buf);
         Copy_Bitmap(work_picture_buf, unit_figures_picture);
@@ -705,7 +705,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
         Wait_Ticks_After_Mark(2);
     }
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
     tile_spell_animating = 0;
     Undo_Space_To_Mark(screen_space);
@@ -724,7 +724,7 @@ void far FUN_AF5D2(int x, int y, int arg)
     int i;
 
     for (i = 0; i < 5; i++) {
-        FUN_767A0();
+        Draw_Combat_Screen();
         if (arg > -1) {
             Draw_Spell_Cast_Message(arg, 0x5B);
         }
@@ -732,7 +732,7 @@ void far FUN_AF5D2(int x, int y, int arg)
     }
     for (i = 0; i < 2; i++) {
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         if (arg > -1) {
             Draw_Spell_Cast_Message(arg, 0x5B);
         }
@@ -745,14 +745,14 @@ void far FUN_AF5D2(int x, int y, int arg)
         Show_Back_Page();
     }
     for (i = 0; i < 5; i++) {
-        FUN_767A0();
+        Draw_Combat_Screen();
         if (arg > -1) {
             Draw_Spell_Cast_Message(arg, 0x5B);
         }
         Show_Back_Page();
     }
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
 }
 
@@ -845,7 +845,7 @@ void far FUN_AF8BF(int index)
                 }
             }
             if (done == 0) {
-                FUN_767A0();
+                Draw_Combat_Screen();
                 Set_Vortex_Move_Cursor(index);
                 Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
@@ -922,7 +922,7 @@ void far FUN_AFBDC(int index, int x, int y)
     for (i = 0; i < 8; i++) {
         vortexes[index].move_frame = i;
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Show_Back_Page();
     }
     vortexes[index].x = x;
@@ -989,7 +989,7 @@ int far FUN_AFE51(int unit, int animate)
     }
     Draw_Combat_Background();
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
@@ -1022,7 +1022,7 @@ int far FUN_AFE51(int unit, int animate)
             Restore_Screen_Space_From_EMM();
             FUN_B02BC(player, actions);
             Set_Draw_To_Back_Page();
-            FUN_767A0();
+            Draw_Combat_Screen();
             Draw_Spell_Cast_Message(unit, 0x73);
             Save_Back_Page_To_Page_2();
             Save_Screen_Space_To_EMM();

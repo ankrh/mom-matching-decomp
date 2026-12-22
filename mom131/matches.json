@@ -225,7 +225,7 @@
       "Find_Owned_City_At", "Move_Fleeing_Units_To_Square", "Move_Unit_If_Room", "Set_Combat_Move_Cursor", "Get_Ranged_Attack_Cursor", "Add_Combat_Enchantment_Controls", "Get_Move_Kind",
       "FUN_75BE4", "FUN_75C69", "FUN_75D93", "Battle_Unit_Has_Flying_Movement", "Battle_Unit_Is_Flying", "Attacker_Can_Reach_Target", "FUN_764C5",
       "End_Auto_Combat", "Build_Flee_Losses_Message"],
-    "S767A0.C": ["FUN_767A0", "FUN_76D57", "Draw_Combat_Buttons", "Draw_Combat_Casting_Stats", "Draw_Active_Unit_Stats", "Build_Combat_Draw_List",
+    "S767A0.C": ["Draw_Combat_Screen", "Draw_Active_Unit_Panel", "Draw_Combat_Buttons", "Draw_Combat_Casting_Stats", "Draw_Active_Unit_Stats", "Build_Combat_Draw_List",
       "Draw_Damage_Bar"],
     "S77930.C": ["FUN_77930", "FUN_77A15", "FUN_77ADB", "FUN_77BA1", "FUN_77BCA", "Continue_Unit_Move",
       "Find_Land_Square_Near", "Land_Square_Room", "Move_Unit_Nearby_Or_Remove", "Square_Room_For_Unit", "Count_Down_AI_Wait", "Start_Road_Building", "Group_Can_Change_Planes_At"],

@@ -115,7 +115,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     n32 = FUN_75D93(p0C, p0A);
     Clear_Controls();
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_767A0, 1);
+    Set_Redraw_Routine(Draw_Combat_Screen, 1);
     first_attacker_enchantment_icon = 0;
     first_defender_enchantment_icon = 0;
     combat_terrain = Get_Combat_Terrain(p0E, p10, p12, 0);
@@ -148,7 +148,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     active_tile_shown = 0;
     mouse_tile_shown = 0;
     g_C79C = 1;
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
     collateral_damage = 0;
     done = 0;
@@ -160,7 +160,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     active_tile_shown = 0;
     mouse_tile_shown = 0;
     g_C79C = 1;
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
     computer_side_moved = 0;
     if (combat_defender == computer_side) {
@@ -176,7 +176,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     } else {
         Set_Active_Battle_Unit(num_battle_units - n32);
     }
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
     Fill_Combat_Grid();
     Set_Input_Delay(3);
@@ -185,7 +185,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Set_Combat_Help();
     g_C79C = 1;
     while (done == 0) {
-        Set_Redraw_Routine(FUN_767A0, 1);
+        Set_Redraw_Routine(Draw_Combat_Screen, 1);
         Mark_Time();
         Clear_Controls();
         if (auto_combat == 1) {
@@ -355,7 +355,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             unit_list[battle_units[unit].unit_idx].enchantments = savedL;
                             Allocate_Combat_Near_Buffers();
                             Fill_Combat_Grid();
-                            Set_Redraw_Routine(FUN_767A0, 1);
+                            Set_Redraw_Routine(Draw_Combat_Screen, 1);
                             List_Combat_Enchantment_Icons();
                             Draw_Combat_Background();
                             Clear_Help_Regions();
@@ -381,7 +381,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         unit_list[battle_units[unit].unit_idx].enchantments = savedL;
                         Allocate_Combat_Near_Buffers();
                         Fill_Combat_Grid();
-                        Set_Redraw_Routine(FUN_767A0, 1);
+                        Set_Redraw_Routine(Draw_Combat_Screen, 1);
                         List_Combat_Enchantment_Icons();
                         Draw_Combat_Background();
                         Clear_Help_Regions();
@@ -415,7 +415,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     FUN_7AAAE(1);
                 }
                 redraw = 1;
-                Set_Redraw_Routine(FUN_767A0, 1);
+                Set_Redraw_Routine(Draw_Combat_Screen, 1);
                 Fill_Combat_Grid();
                 List_Combat_Enchantment_Icons();
                 Draw_Combat_Background();
@@ -442,7 +442,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Clear_Help_Regions();
                 FUN_799B0();
                 Allocate_Combat_Near_Buffers();
-                Set_Redraw_Routine(FUN_767A0, 1);
+                Set_Redraw_Routine(Draw_Combat_Screen, 1);
                 Fill_Combat_Grid();
                 List_Combat_Enchantment_Icons();
                 Draw_Combat_Background();
@@ -479,7 +479,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 unit_list[battle_units[active_battle_unit].unit_idx].enchantments = savedL;
                 Allocate_Combat_Near_Buffers();
                 Fill_Combat_Grid();
-                Set_Redraw_Routine(FUN_767A0, 1);
+                Set_Redraw_Routine(Draw_Combat_Screen, 1);
                 Draw_Combat_Background();
                 List_Combat_Enchantment_Icons();
                 Clear_Help_Regions();
@@ -505,7 +505,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 }
             }
             if (done == 0 && redraw == 0) {
-                FUN_767A0();
+                Draw_Combat_Screen();
                 Set_Combat_Move_Cursor();
                 Show_Back_Page();
                 Wait_Ticks_After_Mark(1);

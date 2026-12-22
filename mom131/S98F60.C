@@ -695,7 +695,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
             combat_map->wall_sections[y - 10][x - 5] = 2;
     }
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
 }
 

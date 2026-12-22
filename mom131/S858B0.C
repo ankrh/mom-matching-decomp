@@ -97,7 +97,7 @@ void far FUN_85B59(void)
 {
     int width;
 
-    FUN_767A0();
+    Draw_Combat_Screen();
     Mark_Space(screen_space);
     width = Append_LBX_Entry_To_Space("cmbtfx",0x1C, screen_space);
     Undo_Space_To_Mark(screen_space);
@@ -400,7 +400,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
         }
     }
     Clear_Controls();
-    Set_Redraw_Routine(FUN_767A0, 2);
+    Set_Redraw_Routine(Draw_Combat_Screen, 2);
     return unit;
 }
 
@@ -523,7 +523,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
             missile_frame = (missile_frame + 1) % 3;
             g_7084 = (g_7084 + 1) % 3;
         }
-        FUN_767A0();
+        Draw_Combat_Screen();
         Show_Back_Page();
         for (j = 0; j < num_combat_missiles; j++) {
             combat_missiles[j].progress += step;
@@ -576,7 +576,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     for (i = 0; i < count; i++) {
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }

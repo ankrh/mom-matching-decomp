@@ -2,21 +2,20 @@
 char banner_font_colors[24] = "abcdBCDE!\"#$\311\312\313\246\240\241\242\243\034\033\032\031";  /* [banner * 4 + n]: font colours 1-4 for a name in the combat status bar; banner 5 neutral */
 
 /*
- * Redraws the combat status bar: the two sides'
- * attacker_enchantment_icons/defender_enchantment_icons pictures, the attacker's name (or
- * combat_target_idx's text, or "Monsters"/"Raiders") and wizard human_player's name in their
- * colors, then Draw_Combat_Casting_Stats and the unit box (or "All units are immobilized..."), and steps four
- * animation counters.
+ * Redraws the whole combat screen: the battlefield, the buttons, each side's combat enchantment
+ * icons (the human's on the right), the opponent's name ("Monsters", "Raiders", the city or the
+ * lair) and the human wizard's in their banner colours, the casting stats, the active unit's panel
+ * (or "All units are immobilized..."); then steps the vortex, tile spell, cursor and mud animations.
  */
-void far FUN_767A0(void)
+void far Draw_Combat_Screen(void)
 {
     char colors[6];
     int x;
-    int found;
-    int side;
-    int row;
+    int has_space;
+    int neutral_kind;       /* the neutral units: 1 Monsters (fantastic creatures), 2 Raiders */
+    int first_help_region;  /* the four icons' help regions: 9 on the right, 13 on the left */
     int i;
-    int pos;
+    int name_start;
 
     Set_Draw_To_Back_Page();
     Build_Combat_Draw_List();
@@ -25,11 +24,11 @@ void far FUN_767A0(void)
     num_combat_effects = Count_Combat_Effects();
     Draw_Combat_Buttons();
     if (combat_attacker == human_player) {
-        x = 0xF7;
-        row = 9;
+        x = 247;
+        first_help_region = 9;
     } else {
         x = 8;
-        row = 0x0D;
+        first_help_region = 13;
     }
     help_regions[9].help_entry = -1;
     help_regions[10].help_entry = -1;
@@ -40,90 +39,90 @@ void far FUN_767A0(void)
     help_regions[15].help_entry = -1;
     help_regions[16].help_entry = -1;
     for (i = 0; i + first_attacker_enchantment_icon < num_attacker_enchantment_icons && i < 4; i++) {
-        Draw_Picture(x + i * 0x11, 0xB3, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0]);
-        help_regions[row + i].help_entry = attacker_enchantment_icons[i + first_attacker_enchantment_icon][1];
+        Draw_Picture(x + i * 17, 179, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0]);
+        help_regions[first_help_region + i].help_entry = attacker_enchantment_icons[i + first_attacker_enchantment_icon][1];
     }
     if (combat_defender == human_player) {
-        x = 0xF7;
-        row = 9;
+        x = 247;
+        first_help_region = 9;
     } else {
         x = 8;
-        row = 0x0D;
+        first_help_region = 13;
     }
     for (i = 0; i + first_defender_enchantment_icon < num_defender_enchantment_icons && i < 4; i++) {
-        Draw_Picture(x + i * 0x11, 0xB3, defender_enchantment_icons[i + first_defender_enchantment_icon][0]);
-        help_regions[row + i].help_entry = defender_enchantment_icons[i + first_defender_enchantment_icon][1];
+        Draw_Picture(x + i * 17, 179, defender_enchantment_icons[i + first_defender_enchantment_icon][0]);
+        help_regions[first_help_region + i].help_entry = defender_enchantment_icons[i + first_defender_enchantment_icon][1];
     }
     colors[0] = 0xF1;
-    side = 0;
-    if (combat_opponent == 5) {
+    neutral_kind = 0;
+    if (combat_opponent == 5) {     /* the neutral player */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == combat_opponent) {
                 if (unit_types[unit_list[battle_units[i].unit_idx].unit_type].abilities & 1) {
-                    side = 1;
+                    neutral_kind = 1;
                     break;
                 } else {
-                    side = 2;
+                    neutral_kind = 2;
                     break;
                 }
             }
         }
     }
-    if (combat_target_type == 0) {
+    if (combat_target_type == 0) {         /* units in the open */
         for (i = 1; i < 5; i++) {
             colors[i] = banner_font_colors[wizard_records[combat_opponent].banner * 4 + i - 1];
         }
         Set_Font_Colors(4, colors);
-        Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
+        Set_Font_Style_Shadow_Down(4, 15, 0, 0);
         Set_Text_Shadow_Color(0xF1);
         if (combat_opponent != 5) {
-            Draw_String_Centered(0x28, 0xA8, wizard_records[combat_opponent].name);
+            Draw_String_Centered(40, 168, wizard_records[combat_opponent].name);
         } else {
-            do {
-                Draw_String_Centered(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
+            do {    /* the compiler needs this do-while(0) for the bytes */
+                Draw_String_Centered(40, 168, neutral_kind == 1 ? "Monsters" : "Raiders");
             } while (0);
         }
     } else {
         switch (combat_target_type) {
-        case 1:
+        case 1:         /* a city */
             for (i = 1; i < 5; i++) {
                 colors[i] = banner_font_colors[wizard_records[combat_opponent].banner * 4 + i - 1];
             }
             Set_Font_Colors(4, colors);
-            Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
+            Set_Font_Style_Shadow_Down(4, 15, 0, 0);
             Set_Text_Shadow_Color(0xF1);
             if (combat_opponent != 5) {
-                Draw_String_Centered(0x28, 0xA8, wizard_records[combat_opponent].name);
-            } else if (side != 0 && combat_attacker == 5) {
-                Draw_String_Centered(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
+                Draw_String_Centered(40, 168, wizard_records[combat_opponent].name);
+            } else if (neutral_kind != 0 && combat_attacker == 5) {
+                Draw_String_Centered(40, 168, neutral_kind == 1 ? "Monsters" : "Raiders");
             } else {
-                do {
-                    Draw_String_Centered(0x28, 0xA8, combat_city_name);
+                do {    /* the compiler needs this do-while(0) for the bytes */
+                    Draw_String_Centered(40, 168, combat_city_name);
                 } while (0);
             }
             break;
-        case 5:
+        case 5:         /* a lair: the last word of its name, capitalized ("mysterious cave" is "Cave") */
             strcpy(text_buf, lair_site_names[lair_sites[combat_target_idx].type]);
-            pos = 0;
-            found = 0;
-            for (i = 0; i < strlen(text_buf); pos++, i++) {
-                if (text_buf[pos] == ' ') {
-                    found = 1;
+            name_start = 0;
+            has_space = 0;
+            for (i = 0; i < strlen(text_buf); name_start++, i++) {
+                if (text_buf[name_start] == ' ') {
+                    has_space = 1;
                     break;
                 }
             }
-            pos++;
-            if (found == 0) {
-                pos = 0;
+            name_start++;
+            if (has_space == 0) {
+                name_start = 0;
             }
-            text_buf[pos] = text_buf[pos] - 0x20;
+            text_buf[name_start] = text_buf[name_start] - ('a' - 'A');
             for (i = 1; i < 5; i++) {
                 colors[i] = banner_font_colors[combat_opponent * 4 + i - 1];
             }
             Set_Font_Colors(4, colors);
-            Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
+            Set_Font_Style_Shadow_Down(4, 15, 0, 0);
             Set_Text_Shadow_Color(0xF1);
-            Draw_String_Centered(0x28, 0xA7, text_buf + pos);
+            Draw_String_Centered(40, 167, text_buf + name_start);
             break;
         }
     }
@@ -131,9 +130,9 @@ void far FUN_767A0(void)
         colors[i] = banner_font_colors[wizard_records[human_player].banner * 4 + i - 1];
     }
     Set_Font_Colors(4, colors);
-    Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
+    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
     Set_Text_Shadow_Color(0xF1);
-    Draw_String_Centered(0x116, 0xA7, wizard_records[human_player].name);
+    Draw_String_Centered(278, 167, wizard_records[human_player].name);
     Draw_Combat_Casting_Stats();
     if (auto_unit_information == 1) {
         Draw_Auto_Unit_Information();
@@ -141,19 +140,20 @@ void far FUN_767A0(void)
     Cycle_Palette_Color(0xC6, 0, 0, 0, 0x37, 0, 0, 0x0B);
     if (units_immobilized == 1 && auto_combat == 0 && active_battle_unit != -1) {
         if (battle_units[active_battle_unit].owner != human_side) {
-            FUN_76D57();
+            Draw_Active_Unit_Panel();
         } else if (combat_turn_started == 1) {
             colors[0] = 0xE3;
             colors[1] = 0xF3;
             Set_Font_Colors(0, colors);
             Set_Text_Shadow_Color(0xE3);
-            Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
+            Set_Font_Style_Shadow_Down(0, 15, 0, 0);
             Set_Font_Line_Spacing(1);
-            Draw_Wrapped_Text(0x54, 0xA7, 0x3A, "All units are immobilized. Select an action.", 0);
+            Draw_Wrapped_Text(84, 167, 58, "All units are immobilized. Select an action.", 0);
         }
     } else {
-        FUN_76D57();
+        Draw_Active_Unit_Panel();
     }
+    /* "x = x + 1" loads, adds and stores, as the bytes need; "x++" would be one increment */
     vortex_frame = vortex_frame + 1;
     if (vortex_frame > 5) {
         vortex_frame = 0;
@@ -172,19 +172,19 @@ void far FUN_767A0(void)
     }
 }
 /*
- * Draws the unit info box: for unit active_battle_unit its work_picture_buf figure centered, its
- * stats, owner's hero name or its unit_types type name, and damage bar; with no unit, the empty
- * figure and four labels ("Move", "Magic", "Vortex", "1 Space").
+ * Draws the active unit's panel in the combat status bar: its figure centred in a 32x25 box, its
+ * Melee, Range and Moves, its hero or unit type name and its damage bar; with no active unit (a
+ * Magic Vortex being moved) the vortex and "Move Magic Vortex 1 Space".
  */
-void far FUN_76D57(void)
+void far Draw_Active_Unit_Panel(void)
 {
-    int hero;
+    int hero_slot;
     int left;
     int top;
     int width;
     int height;
-    int type;
-    int kind;
+    int unit_idx;
+    int unit_type;
     int owner;
     char colors[4];
     int x;
@@ -196,13 +196,13 @@ void far FUN_76D57(void)
         if (unit_types[unit_list[battle_units[active_battle_unit].unit_idx].unit_type].abilities & 0x40) {
             Outline_Bitmap(work_picture_buf, 1);
         }
-        type = battle_units[active_battle_unit].unit_idx;
-        kind = unit_list[type].unit_type;
-        x = 0x54;
-        y = 0xAD;
+        unit_idx = battle_units[active_battle_unit].unit_idx;
+        unit_type = unit_list[unit_idx].unit_type;
+        x = 84;
+        y = 173;
         Get_Bitmap_Solid_Bounds(work_picture_buf, &left, &top, &width, &height);
-        x = x + ((0x20 - width) / 2 - left);
-        y = y + ((0x19 - height) / 2 - top);
+        x = x + ((32 - width) / 2 - left);
+        y = y + ((25 - height) / 2 - top);
         Set_Bitmap_Remap_Flag(work_picture_buf);
         Draw_Bitmap(x, y, work_picture_buf);
         Draw_Active_Unit_Stats();
@@ -210,38 +210,39 @@ void far FUN_76D57(void)
         colors[1] = 0xF3;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0xE3);
-        Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
+        Set_Font_Style_Shadow_Down(0, 15, 0, 0);
         Set_Font_Space_Width(1);
-        owner = unit_list[type].owner;
-        hero = unit_list[type].hero_idx;
-        if (hero != -1) {
-            strcpy(text_buf, wizard_records[owner].heroes[hero].name);
+        owner = unit_list[unit_idx].owner;
+        hero_slot = unit_list[unit_idx].hero_idx;
+        if (hero_slot != -1) {
+            strcpy(text_buf, wizard_records[owner].heroes[hero_slot].name);
         } else {
-            strcpy(text_buf, unit_types[kind].name);
+            strcpy(text_buf, unit_types[unit_type].name);
         }
-        Draw_String_Centered(0x70, 0xA7, text_buf);
-        Draw_Picture(0x75, 0xC2, damage_bar_picture);
-        Draw_Damage_Bar(active_battle_unit, 0x76, 0xC3);
+        Draw_String_Centered(112, 167, text_buf);
+        Draw_Picture(117, 194, damage_bar_picture);
+        Draw_Damage_Bar(active_battle_unit, 118, 195);
     } else {
+        /* the vortex's frame 1, then the frame its animation is at again */
         Set_Picture_Frame(vortex_picture, 1);
         Draw_Picture_To_Bitmap(vortex_picture, work_picture_buf);
         Set_Picture_Frame(vortex_picture, vortex_frame);
-        x = 0x52;
-        y = 0xAA;
+        x = 82;
+        y = 170;
         Get_Bitmap_Solid_Bounds(work_picture_buf, &left, &top, &width, &height);
-        x = x + ((0x20 - width) / 2 - left);
-        y = y + ((0x19 - height) / 2 - top);
+        x = x + ((32 - width) / 2 - left);
+        y = y + ((25 - height) / 2 - top);
         Draw_Bitmap_Clipped(x, y, work_picture_buf);
         colors[0] = 0xE3;
         colors[1] = 0xF3;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0xE3);
-        Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
+        Set_Font_Style_Shadow_Down(0, 15, 0, 0);
         Set_Font_Space_Width(1);
-        Draw_String(0x73, 0xAC, "Move");
-        Draw_String(0x73, 0xB2, "Magic");
-        Draw_String(0x73, 0xB8, "Vortex");
-        Draw_String(0x73, 0xBE, "1 Space");
+        Draw_String(115, 172, "Move");
+        Draw_String(115, 178, "Magic");
+        Draw_String(115, 184, "Vortex");
+        Draw_String(115, 190, "1 Space");
     }
 }
 /*

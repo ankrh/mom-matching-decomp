@@ -542,7 +542,7 @@ void far FUN_81DBE(register int spell, register int unit, int caster, int x, int
 apply:
         Apply_Battle_Unit_Damage(unit, damage);
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Show_Back_Page();
         break;
     case 22:
@@ -602,7 +602,7 @@ apply:
                 }
             }
             Set_Draw_To_Back_Page();
-            FUN_767A0();
+            Draw_Combat_Screen();
             Show_Back_Page();
         }
         break;
@@ -627,7 +627,7 @@ apply:
                 battle_units[unit].moves = 0;
             }
             Set_Draw_To_Back_Page();
-            FUN_767A0();
+            Draw_Combat_Screen();
             Show_Back_Page();
             value = Calculate_Battle_Unit_Movement(unit);
             same = 0;
@@ -645,7 +645,7 @@ apply:
             }
         } else {
             Set_Draw_To_Back_Page();
-            FUN_767A0();
+            Draw_Combat_Screen();
             Show_Back_Page();
         }
         break;
@@ -661,7 +661,7 @@ apply:
                 battle_units[unit].moves = 0;
             }
             Set_Draw_To_Back_Page();
-            FUN_767A0();
+            Draw_Combat_Screen();
             Show_Back_Page();
             value = Calculate_Battle_Unit_Movement(unit);
             same = 0;
@@ -679,7 +679,7 @@ apply:
             }
         } else {
             Set_Draw_To_Back_Page();
-            FUN_767A0();
+            Draw_Combat_Screen();
             Show_Back_Page();
         }
         break;
@@ -692,7 +692,7 @@ apply:
             battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments | spell_data[spell].f_20.l;
         }
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Show_Back_Page();
         value = Calculate_Battle_Unit_Movement(unit);
         same = 0;
@@ -746,7 +746,7 @@ apply:
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
         screen_transition = 3;
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Show_Back_Page();
         screen_transition = 0;
         if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
@@ -778,7 +778,7 @@ apply:
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
         screen_transition = 3;
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Show_Back_Page();
         screen_transition = 0;
         if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
@@ -897,7 +897,7 @@ apply:
         }
         break;
     }
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
 }
 

@@ -490,7 +490,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                     }
                 }
             }
-            FUN_767A0();
+            Draw_Combat_Screen();
             Draw_Spell_Cast_Message(d, spell);
             for (i = 0; i < num_battle_units; i++) {
                 if (delay[i] > -1) {
@@ -513,7 +513,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
         }
         Undo_Space_To_Mark(screen_space);
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Show_Back_Page();
     }
 }
@@ -677,7 +677,7 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
             break;
         }
         Set_Draw_To_Back_Page();
-        FUN_767A0();
+        Draw_Combat_Screen();
         Draw_Spell_Cast_Message(d, spell);
         Show_Back_Page();
         for (i = 0; i < 20; i++) {
@@ -706,7 +706,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
 
     Draw_Combat_Background();
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
@@ -732,7 +732,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
         }
     }
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
     if (choice != -1) {
         if (side != 0) {
@@ -772,7 +772,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
         FUN_AF380(u, x, y, 0x89, c);
     }
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
 }
 /*
@@ -794,7 +794,7 @@ void far FUN_AB474(int side, int c)
     count = 0;
     Draw_Combat_Background();
     Set_Draw_To_Back_Page();
-    FUN_767A0();
+    Draw_Combat_Screen();
     Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();

@@ -202,12 +202,12 @@ int far FUN_6CC78(int unit, int x, int y)
             if (movement_animations == 1) {
                 for (i = 0; i < 8; i++) {
                     battle_units[unit].move_step = battle_units[unit].move_step + 1;
-                    FUN_767A0();
+                    Draw_Combat_Screen();
                     Show_Back_Page();
                 }
             } else {
                 battle_units[unit].move_step = 7;
-                FUN_767A0();
+                Draw_Combat_Screen();
                 Show_Back_Page();
             }
             if (sound_effects == 1)
