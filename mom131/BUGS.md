@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (138)
+## Bugs (143)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -62,6 +62,11 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: for a unit caster (a hero) the side is read through unit, not yet set, instead of caster: the side of whichever unit it happens to name, so a hero may dispel its own side's spells
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: j stops at 30, though enchantment_spells[31] holds Invulnerability's spell (and the signed "> 0" would fail its top bit anyway): Invulnerability is never dispelled, here or in the loop below
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: tests the caster's Holy Arms, not the unit owner's: while the caster has Holy Arms an enemy unit's Holy Weapon is never dispelled, and the one the enemy's Holy Arms gives may be
+- [`Apply_Raise_Dead`](ROUTINES.md#apply_raise_dead) in `SA90F0.C`: room for 8, but a side can have 9 normal units fallen (with summoned ones still fighting), more after Animate Dead: the ninth's index is stored past the end of fallen, over the routine's other locals, and its name copied to where the word past the end of names points.
+- [`Apply_Raise_Dead`](ROUTINES.md#apply_raise_dead) in `SA90F0.C`: names[] is never pointed at any buffer, so each unit's name is copied to wherever the stack's leftover words point, overwriting the game's data there, and the list box, which also misses the empty string that should end its list, shows what they point at.
+- [`Apply_Raise_Dead`](ROUTINES.md#apply_raise_dead) in `SA90F0.C`: side 0 is taken to have picked (x, y), but when Auto casts Raise Dead for the player the square given is (0, 0), so the unit comes back there, in the battlefield's corner, whether or not that square is free.
+- [`Apply_Animate_Dead`](ROUTINES.md#apply_animate_dead) in `SA90F0.C`: room for 17, but both sides' full stacks can lie fallen (with summoned units still fighting): the eighteenth's index is stored past the end of fallen, over the routine's other locals, and its name copied to where the word past the end of names points.
+- [`Apply_Animate_Dead`](ROUTINES.md#apply_animate_dead) in `SA90F0.C`: names[] is never pointed at any buffer, so each unit's name is copied to wherever the stack's leftover words point, overwriting the game's data there, and the list box, which also misses the empty string that should end its list, shows what they point at.
 - [`Add_Hero`](ROUTINES.md#add_hero) in `SAB9F0.C`: Add_Unit's result goes unchecked, and the routine returns 1 all the same. Hero offers check only for 1000 units, so past Add_Unit's limit (over 950 units for a computer wizard, over 980 for the human) no unit is made: the last unit in unit_list, whoever's it is, becomes the hero instead. A computer wizard still pays for it; the human is offered it, and rejecting it removes that unit.
 - [`Gaias_Blessing_Restore_Land`](ROUTINES.md#gaias_blessing_restore_land) in `SAB9F0.C`: should be x >= 60: for a city at x 58 or 59, column 60 stays unwrapped, so the blessing skips the square at x 0 and acts on the next row's x 0 instead (or, on the bottom row, past the end of the plane's map)
 - [`Gaias_Blessing_Restore_Land`](ROUTINES.md#gaias_blessing_restore_land) in `SAB9F0.C`: Square_Is_Volcano also counts a Chaos Node, so a Chaos Node near the city can turn into Hills
@@ -143,7 +148,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (48)
+## Latent bugs (49)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -175,6 +180,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: returns no value here; no caller reads it, but one that did would get whatever the last call left
 - [`Show_Hero_Offer`](ROUTINES.md#show_hero_offer) in `SA1BD0.C`: Edit_Text takes no hotkey, as Add_Text_Entry does: the empty key string lands in its help entry, and the -1 meant for it is ignored. A click ends the name's entry before any help could show, so the wrong help entry is never seen.
 - [`Cast_Spell_On_All_Units`](ROUTINES.md#cast_spell_on_all_units) in `SA90F0.C`: frame and num_frames are read here before they are set, so unseen, the spell takes effect only if their leftover values happen to agree; every caller animates
+- [`Apply_Animate_Dead`](ROUTINES.md#apply_animate_dead) in `SA90F0.C`: unlike Apply_Raise_Dead this asks whatever side casts; the computer never casts Animate Dead (Pick_Combat_Spell_Target finds it no target), but if it did, the player would pick the unit the enemy gets, or waste the enemy's spell with Esc.
 - [`Move_Vortexes`](ROUTINES.md#move_vortexes) in `SAE020.C`: the bounds let x reach 21 and y 22, one past the map, and flying_costs is read before them; x 21 reads the next row's x 0, always off the map (0xFF), and no vortex reaches the off-map bottom row, so no step leaves the map
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: effects[] is not yet rolled here, so the units would get whatever effects the stack held; every caller animates
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last call left

@@ -731,18 +731,22 @@ int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int
     }
 }
 /*
- * Brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02 not 9),
- * picked through Show_List_Box for side 0 or the first one otherwise, at a random free square for side
- * != 0, resetting its state and placing it with Animate_Unit_Appearing spell 0x89.
+ * Raise Dead's effect: brings back a fallen normal unit of the side, picked by the player in a list
+ * box (the computer takes the first), at the target square (x, y), or for the computer a random free
+ * square of the 3 by 3 on its side, with half its figures, or half its hit points if it has one figure.
+ * caster is the casting battle unit or 20 + the wizard.
  */
-void far FUN_AB04D(int side, int c, int x, int y)
+void far Apply_Raise_Dead(int side, int caster, int x, int y)
 {
-    int count;
+    int num_fallen;
     int choice;
-    int units[8];
+    /* BUG: room for 8, but a side can have 9 normal units fallen (with summoned ones still fighting),
+       more after Animate Dead: the ninth's index is stored past the end of fallen, over the
+       routine's other locals, and its name copied to where the word past the end of names points. */
+    int fallen[8];
     char *names[8];
     int i;
-    int u;
+    int unit;
 
     Draw_Combat_Background();
     Set_Draw_To_Back_Page();
@@ -750,24 +754,28 @@ void far FUN_AB04D(int side, int c, int x, int y)
     Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    count = 0;
+    num_fallen = 0;
     for (i = 0; i < num_battle_units; i++) {
+        /* fallen but not destroyed (6), normal, not a combat summon (plane 9) */
         if (battle_units[i].status > 0 && battle_units[i].owner == side && battle_units[i].race < 15 &&
             battle_units[i].status != 6 && unit_list[battle_units[i].unit_idx].plane != 9) {
-            units[count] = i;
-            strcpy(names[count], unit_types[unit_list[battle_units[i].unit_idx].unit_type].name);
-            count++;
+            fallen[num_fallen] = i;
+            /* BUG: names[] is never pointed at any buffer, so each unit's name is copied to wherever
+               the stack's leftover words point, overwriting the game's data there, and the list box,
+               which also misses the empty string that should end its list, shows what they point at. */
+            strcpy(names[num_fallen], unit_types[unit_list[battle_units[i].unit_idx].unit_type].name);
+            num_fallen++;
         }
     }
     choice = -1;
-    if (count > 0) {
-        if (side != 0) {
+    if (num_fallen > 0) {
+        if (side != 0) {    /* the computer takes the first */
             choice = 0;
-        } else if (count == 1) {
+        } else if (num_fallen == 1) {   /* not joined to the test above: the bytes need two */
             choice = 0;
-        } else if (count < 7) {
-            choice = Show_List_Box(count, names, 0, select_unit_to_raise_text);
-        } else {
+        } else if (num_fallen < 7) {
+            choice = Show_List_Box(num_fallen, names, 0, select_unit_to_raise_text);
+        } else {    /* six rows, scrolling */
             choice = Show_List_Box(6, names, 1, select_unit_to_raise_text);
         }
     }
@@ -775,7 +783,11 @@ void far FUN_AB04D(int side, int c, int x, int y)
     Draw_Combat_Screen();
     Show_Back_Page();
     if (choice != -1) {
+        /* BUG: side 0 is taken to have picked (x, y), but when Auto casts Raise Dead for the player
+           the square given is (0, 0), so the unit comes back there, in the battlefield's corner,
+           whether or not that square is free. */
         if (side != 0) {
+            /* a free square in columns 11-13 for the attacker, 8-10 for the defender, rows 9-11 */
             do {
                 if (side == combat_attacker) {
                     x = 14 - Roll_Die(3);
@@ -785,53 +797,56 @@ void far FUN_AB04D(int side, int c, int x, int y)
                 y = Roll_Die(3) + 8;
             } while (combat_grid[y][x] >= 0);
         }
-        u = units[choice];
-        if (battle_units[u].max_figures > 1) {
-            battle_units[u].figures = battle_units[u].max_figures / 2;
-            battle_units[u].front_figure_damage = 0;
+        unit = fallen[choice];
+        if (battle_units[unit].max_figures > 1) {
+            battle_units[unit].figures = battle_units[unit].max_figures / 2;
+            battle_units[unit].front_figure_damage = 0;
         } else {
-            battle_units[u].figures = battle_units[u].max_figures;
-            battle_units[u].front_figure_damage = battle_units[u].hit_points / 2;
+            battle_units[unit].figures = battle_units[unit].max_figures;
+            battle_units[unit].front_figure_damage = battle_units[unit].hit_points / 2;
         }
-        battle_units[u].combat_spells = 0;
-        battle_units[u].combat_enchantments = 0;
-        unit_list[battle_units[u].unit_idx].enchantments = 0;
-        battle_units[u].x = x;
-        battle_units[u].y = y;
-        battle_units[u].facing_x = x;
-        battle_units[u].facing_y = y;
-        battle_units[u].move_step = 0;
-        battle_units[u].enchantment_outline = 0;
-        battle_units[u].figures_hit = 0;
-        battle_units[u].moving = 0;
-        battle_units[u].action = 0;
-        battle_units[u].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[u].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
-        battle_units[u].status = 0;
-        Calculate_Battle_Unit_Stats(&battle_units[u]);
-        Apply_Combat_Effects(&battle_units[u]);
-        Animate_Unit_Appearing(u, x, y, 0x89, c);
+        battle_units[unit].combat_spells = 0;
+        battle_units[unit].combat_enchantments = 0;
+        unit_list[battle_units[unit].unit_idx].enchantments = 0;
+        battle_units[unit].x = x;
+        battle_units[unit].y = y;
+        battle_units[unit].facing_x = x;
+        battle_units[unit].facing_y = y;
+        battle_units[unit].move_step = 0;
+        battle_units[unit].enchantment_outline = 0;
+        battle_units[unit].figures_hit = 0;
+        battle_units[unit].moving = 0;
+        battle_units[unit].action = 0;
+        battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
+        battle_units[unit].status = 0;
+        Calculate_Battle_Unit_Stats(&battle_units[unit]);
+        Apply_Combat_Effects(&battle_units[unit]);
+        Animate_Unit_Appearing(unit, x, y, 0x89, caster);    /* Raise Dead */
     }
     Set_Draw_To_Back_Page();
     Draw_Combat_Screen();
     Show_Back_Page();
 }
 /*
- * Raises a fallen unit (not 6, f_0B not 20, unit_list f_06 -1, f_02 not 9) for the side, picked
- * through Show_List_Box, at a random free square, resetting its state, flagging unit_list f_17 0x20
- * and placing it with Animate_Unit_Appearing spell 0xC3.
+ * Animate Dead's effect: raises a fallen unit of either side, picked in a list box, as an undead
+ * unit of the side at full strength on a random free square of the 3 by 3 on its side.
+ * caster is the casting battle unit or 20 + the wizard.
  */
-void far FUN_AB474(int side, int c)
+void far Apply_Animate_Dead(int side, int caster)
 {
-    int count;
+    int num_fallen;
     int choice;
     int x;
     int y;
-    int units[17];
+    /* BUG: room for 17, but both sides' full stacks can lie fallen (with summoned units still
+       fighting): the eighteenth's index is stored past the end of fallen, over the routine's other
+       locals, and its name copied to where the word past the end of names points. */
+    int fallen[17];
     char *names[17];
     int i;
-    int u;
+    int unit;
 
-    count = 0;
+    num_fallen = 0;
     Draw_Combat_Background();
     Set_Draw_To_Back_Page();
     Draw_Combat_Screen();
@@ -839,22 +854,31 @@ void far FUN_AB474(int side, int c)
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     for (i = 0; i < num_battle_units; i++) {
+        /* fallen but not destroyed (6), not a Death creature, an enemy with Magic Immunity (0x20),
+           a hero or a combat summon (plane 9) */
         if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 20 &&
             (!(battle_units[i].immunities & 0x20) || battle_units[i].owner == side) &&
             unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9) {
-            units[count] = i;
-            strcpy(names[count], unit_types[unit_list[battle_units[i].unit_idx].unit_type].name);
-            count++;
+            fallen[num_fallen] = i;
+            /* BUG: names[] is never pointed at any buffer, so each unit's name is copied to wherever
+               the stack's leftover words point, overwriting the game's data there, and the list box,
+               which also misses the empty string that should end its list, shows what they point at. */
+            strcpy(names[num_fallen], unit_types[unit_list[battle_units[i].unit_idx].unit_type].name);
+            num_fallen++;
         }
     }
-    if (count < 7) {
-        choice = Show_List_Box(count, names, 0, "Select a unit to Animate");
-    } else {
+    /* LATENT BUG: unlike Apply_Raise_Dead this asks whatever side casts; the computer never casts Animate
+       Dead (Pick_Combat_Spell_Target finds it no target), but if it did, the player would pick the
+       unit the enemy gets, or waste the enemy's spell with Esc. */
+    if (num_fallen < 7) {
+        choice = Show_List_Box(num_fallen, names, 0, "Select a unit to Animate");
+    } else {    /* six rows, scrolling */
         choice = Show_List_Box(6, names, 1, "Select a unit to Animate");
     }
     if (choice == -1) {
         return;
     }
+    /* a free square in columns 11-13 for the attacker, 8-10 for the defender, rows 9-11 */
     do {
         if (side == combat_attacker) {
             x = 14 - Roll_Die(3);
@@ -863,25 +887,26 @@ void far FUN_AB474(int side, int c)
         }
         y = Roll_Die(3) + 8;
     } while (combat_grid[y][x] >= 0);
-    u = units[choice];
-    battle_units[u].owner = side;
-    battle_units[u].figures = battle_units[u].max_figures;
-    battle_units[u].front_figure_damage = 0;
-    battle_units[u].combat_spells = 0;
-    battle_units[u].combat_enchantments = 0;
-    battle_units[u].move_step = 0;
-    battle_units[u].enchantment_outline = 0;
-    battle_units[u].figures_hit = 0;
-    battle_units[u].moving = 0;
-    battle_units[u].action = 0;
-    unit_list[battle_units[u].unit_idx].enchantments = 0;
-    unit_list[battle_units[u].unit_idx].mutations = unit_list[battle_units[u].unit_idx].mutations | 0x20;
-    battle_units[u].x = x;
-    battle_units[u].y = y;
-    battle_units[u].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[u].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
-    battle_units[u].status = 0;
-    Calculate_Battle_Unit_Stats(&battle_units[u]);
-    Apply_Combat_Effects(&battle_units[u]);
-    Animate_Unit_Appearing(u, x, y, 0xC3, c);
+    unit = fallen[choice];
+    battle_units[unit].owner = side;
+    battle_units[unit].figures = battle_units[unit].max_figures;
+    battle_units[unit].front_figure_damage = 0;
+    battle_units[unit].combat_spells = 0;
+    battle_units[unit].combat_enchantments = 0;
+    battle_units[unit].move_step = 0;
+    battle_units[unit].enchantment_outline = 0;
+    battle_units[unit].figures_hit = 0;
+    battle_units[unit].moving = 0;
+    battle_units[unit].action = 0;
+    unit_list[battle_units[unit].unit_idx].enchantments = 0;
+    /* undead; not |=, which compiles to other bytes */
+    unit_list[battle_units[unit].unit_idx].mutations = unit_list[battle_units[unit].unit_idx].mutations | 0x20;
+    battle_units[unit].x = x;
+    battle_units[unit].y = y;
+    battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
+    battle_units[unit].status = 0;
+    Calculate_Battle_Unit_Stats(&battle_units[unit]);
+    Apply_Combat_Effects(&battle_units[unit]);
+    Animate_Unit_Appearing(unit, x, y, 0xC3, caster);   /* Animate Dead */
 }
 

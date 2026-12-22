@@ -887,10 +887,10 @@ apply:
             combat_map->wall_sections[y - 10][x - 5] = 2;
         }
         if (spell == 0x89) {
-            FUN_AB04D(owner, caster, x, y);
+            Apply_Raise_Dead(owner, caster, x, y);
         }
         if (spell == 0xC3) {
-            FUN_AB474(owner, caster);
+            Apply_Animate_Dead(owner, caster);
         }
         break;
     case 0:
