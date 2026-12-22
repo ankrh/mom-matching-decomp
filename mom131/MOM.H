@@ -1566,7 +1566,7 @@ int far Scroll_Map_View_At_Edge(int *, int *, int, int, int, int);
 int far FUN_48B72(int, int *);
 void far FUN_48B83(int, int *, int *, int *, int, int, int);
 int far FUN_49009(int, int, int);
-void far FUN_49323(int, int, int, int, int);
+void far Show_Overland_Unit_View(int, int, int, int, int);
 void far FUN_4E4C0(int *, int *, int, int, int);
 void far FUN_4E57D(int *, int *, int, int, int);
 void far Get_Minimap_Origin(int *, int *, int, int, int, int);

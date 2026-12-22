@@ -76,7 +76,7 @@ void far FUN_578B0(void)
                 Clear_Help_Regions();
                 Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
                 j = wizard_records[human_player].heroes[i].unit_idx;
-                FUN_49323(j, x1, y1, x2, y2);
+                Show_Overland_Unit_View(j, x1, y1, x2, y2);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 Set_Redraw_Routine(FUN_57E27, 1);
                 FUN_58266();

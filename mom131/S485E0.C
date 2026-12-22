@@ -7,7 +7,7 @@
    FUN_48B72 does nothing with the list of the group's selected units and returns zero.
    FUN_48B83 sets the order f_0B (with f_07, f_08, f_09/f_0A, f_1C) of the selected cur_group_units units by action p5 (0 clear, 1/2 and 5 orders, 3 move to p6, p7, 4 and 8 special), then redraws the map at *p2, *p3, *p4.
    FUN_49009 moves the selected ready cur_group_units units from cur_group_units's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them.
-   FUN_49323 resets input, prepares a battle unit and displays its information screen.
+   Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
  */
 #include "MOM.H"
 /* Does nothing and returns 0; callers pass it a player, often just before choosing that player's group. */
@@ -360,11 +360,12 @@ int far FUN_49009(int p1, int p2, int p3)
     return result;
 }
 
-void far FUN_49323(int p1, int p2, int p3, int p4, int p5)
+/* Opens the overland unit view (Ok and Dismiss) of a unit at screen 31, 6, zooming out from
+   the rectangle left, top, right, bottom where the unit was clicked. */
+void far Show_Overland_Unit_View(register int unit, int left, int top, int right, int bottom)
 {
-    register int unit = p1;
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Load_Battle_Unit(unit, battle_unit);
-    FUN_520E4(31, 6, p2, p3, p4, p5, 1, unit);
+    FUN_520E4(31, 6, left, top, right, bottom, 1, unit);
 }
 

@@ -162,7 +162,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                 FUN_071FF();
                 Clear_Help_Regions();
                 Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
-                FUN_49323(outpost_units[i], x1 + 1, y1 + 1, x2 + 1, y2 + 1);
+                Show_Overland_Unit_View(outpost_units[i], x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 FUN_5BC07();
                 Disable_Redraw_Routine();
                 Set_Redraw_Routine(FUN_5B9BC, 1);

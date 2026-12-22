@@ -510,7 +510,7 @@ void far FUN_3A900(void)
         for (i = 0; i < num_cur_group_units; i++) {
             if (-group_unit_controls[i] == input) {
                 Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
-                FUN_49323(cur_group_units[i].unit, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
+                Show_Overland_Unit_View(cur_group_units[i].unit, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 Set_Redraw_Routine(FUN_3BAEF, 1);
                 FUN_3CBF2();
                 Set_Buildings_Sellable(cur_city);

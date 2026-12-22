@@ -418,7 +418,7 @@ void far FUN_42F20(void)
                 FUN_44927();
                 FUN_06DC3();
                 Get_Group_Unit_Box(i, &x, &y, &x2, &y2);
-                FUN_49323(cur_group_units[i].unit, x, y, x + 18, y + 18);
+                Show_Overland_Unit_View(cur_group_units[i].unit, x, y, x + 18, y + 18);
                 Set_Redraw_Routine(FUN_44927, 1);
                 FUN_4A5E7();
                 Set_Standard_Cursor();

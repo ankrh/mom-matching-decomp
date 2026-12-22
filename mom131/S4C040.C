@@ -155,7 +155,7 @@ void far FUN_4C040(void)
             if (-army_unit_controls[i] == input) {
                 Clear_Help_Regions();
                 Army_List_Unit_Rect(i, &x1, &y1, &x2, &y2);
-                FUN_49323(army_list_units[i], x1, y1, x2, y2);
+                Show_Overland_Unit_View(army_list_units[i], x1, y1, x2, y2);
                 Set_Redraw_Routine(FUN_4C732, 1);
                 FUN_4D351();
                 Army_List_Find_Groups();
@@ -201,7 +201,7 @@ void far FUN_4C040(void)
             if (-army_hero_controls[i] == input) {
                 Clear_Help_Regions();
                 Army_List_Hero_Rect(i, &x1, &y1, &x2, &y2);
-                FUN_49323(army_hero_units[i], x1, y1, x2, y2);
+                Show_Overland_Unit_View(army_hero_units[i], x1, y1, x2, y2);
                 Set_Redraw_Routine(FUN_4C732, 1);
                 FUN_4D351();
                 Army_List_Find_Groups();

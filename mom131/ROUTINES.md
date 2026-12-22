@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1169 of 2221 routines are named, 1996 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1170 of 2221 routines are named, 1997 described.
 
 ## Files
 
@@ -54,7 +54,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S451E0.C`](#s451e0c): 20 routines, 15 named
 - [`S46070.C`](#s46070c): 7 routines, 2 named
 - [`S46890.C`](#s46890c): 16 routines, 7 named
-- [`S485E0.C`](#s485e0c): 10 routines, 3 named
+- [`S485E0.C`](#s485e0c): 10 routines, 4 named
 - [`S493B0.C`](#s493b0c): 15 routines, 6 named
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 3 named
 - [`S4AFA0.C`](#s4afa0c): 8 routines, 4 named
@@ -2337,7 +2337,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_mouse_regions"></a>**`Set_Mouse_Regions`**: Sets the screen's cursor regions: count records at regions (mouse_region_count, cur_mouse_regions), each a shape, a hotspot and a rectangle; region 0 is the default.  
   `void far Set_Mouse_Regions(int count, struct Mouse_Region *regions)`  
   WIZARDS.EXE 0x181FC, MAGIC.EXE 0x1673E, ITEMMAKE.EXE 0x1CD24  
-  Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_49323`](#fun_49323), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_50F0A`](#fun_50f0a), [`FUN_578B0`](#fun_578b0), [`FUN_57E31`](#fun_57e31), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724) and 44 more.
+  Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_50F0A`](#fun_50f0a), [`FUN_578B0`](#fun_578b0), [`FUN_57E31`](#fun_57e31), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B593`](#fun_5b593) and 44 more.
 - <a id="set_cursor_for_point"></a>**`Set_Cursor_For_Point`**: Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges included), or of region 0.  
   `void far Set_Cursor_For_Point(unsigned x, unsigned y)`  
   WIZARDS.EXE 0x18240, MAGIC.EXE 0x16782, ITEMMAKE.EXE 0x1CD68  
@@ -4137,7 +4137,7 @@ FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses
 
 ## S485E0.C
 
-FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at a position, centers the map on the lead unit, and updates the selection. Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit. Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move. FUN_489B8 centers or adjusts the viewport around a position and redraws the map. Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge. FUN_48B72 does nothing with the list of the group's selected units and returns zero. FUN_48B83 sets the order f_0B (with f_07, f_08, f_09/f_0A, f_1C) of the selected cur_group_units units by action p5 (0 clear, 1/2 and 5 orders, 3 move to p6, p7, 4 and 8 special), then redraws the map at *p2, *p3, *p4. FUN_49009 moves the selected ready cur_group_units units from cur_group_units's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them. FUN_49323 resets input, prepares a battle unit and displays its information screen.
+FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at a position, centers the map on the lead unit, and updates the selection. Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit. Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move. FUN_489B8 centers or adjusts the viewport around a position and redraws the map. Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge. FUN_48B72 does nothing with the list of the group's selected units and returns zero. FUN_48B83 sets the order f_0B (with f_07, f_08, f_09/f_0A, f_1C) of the selected cur_group_units units by action p5 (0 clear, 1/2 and 5 orders, 3 move to p6, p7, 4 and 8 special), then redraws the map at *p2, *p3, *p4. FUN_49009 moves the selected ready cur_group_units units from cur_group_units's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them. Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
 
 - <a id="fun_485e0"></a>**`FUN_485E0`**: Does nothing and returns 0; callers pass it a player, often just before choosing that player's group.  
   `int far FUN_485E0(int player)`  
@@ -4180,8 +4180,8 @@ FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at
   WIZARDS.EXE 0x49009  
   Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_City_At`](#find_city_at), [`FUN_46F75`](#fun_46f75), [`FUN_6DA79`](#fun_6da79), [`Group_Scouting_Range`](#group_scouting_range), [`List_Owner_Units_At`](#list_owner_units_at), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range).  
   Called by [`FUN_42F20`](#fun_42f20).
-- <a id="fun_49323"></a>**`FUN_49323`**: (no description yet)  
-  `void far FUN_49323(int p1, int p2, int p3, int p4, int p5)`  
+- <a id="show_overland_unit_view"></a>**`Show_Overland_Unit_View`**: Opens the overland unit view (Ok and Dismiss) of a unit at screen 31, 6, zooming out from the rectangle left, top, right, bottom where the unit was clicked.  
+  `void far Show_Overland_Unit_View(register int unit, int left, int top, int right, int bottom)`  
   WIZARDS.EXE 0x49323  
   Calls [`FUN_520E4`](#fun_520e4), [`Load_Battle_Unit`](#load_battle_unit), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_4C040`](#fun_4c040), [`FUN_578B0`](#fun_578b0), [`FUN_5B593`](#fun_5b593).
@@ -4730,7 +4730,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x520E4  
   Calls [`FUN_07D1E`](#fun_07d1e), [`FUN_08283`](#fun_08283), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_5219F`](#fun_5219f), [`FUN_6A2A4`](#fun_6a2a4), [`FUN_6A2D5`](#fun_6a2d5), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
-  Called by [`FUN_49323`](#fun_49323).
+  Called by [`Show_Overland_Unit_View`](#show_overland_unit_view).
 - <a id="fun_5219f"></a>**`FUN_5219F`**: Displays a unit information screen and handles ability selection and unit dismissal.  
   `void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x5219F  
@@ -4878,7 +4878,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_578b0"></a>**`FUN_578B0`**: int held_item; item_list index, -1 none  
   `void far FUN_578B0(void)`  
   WIZARDS.EXE 0x578B0  
-  Calls [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_0722B`](#fun_0722b), [`FUN_07D1E`](#fun_07d1e), [`FUN_1FC38`](#fun_1fc38), [`FUN_49323`](#fun_49323), [`FUN_56437`](#fun_56437) and 17 more.  
+  Calls [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_0722B`](#fun_0722b), [`FUN_07D1E`](#fun_07d1e), [`FUN_1FC38`](#fun_1fc38), [`FUN_56437`](#fun_56437), [`FUN_57E27`](#fun_57e27) and 17 more.  
   Called by [`FUN_06CCF`](#fun_06ccf), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items).
 - <a id="fun_57e27"></a>**`FUN_57E27`**: Draws the hero and item screen via FUN_57E31.  
   `void far FUN_57E27(void)`  
@@ -5002,7 +5002,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b593"></a>**`FUN_5B593`**: Runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.  
   `void far FUN_5B593(int p1, int p2, int p3)`  
   WIZARDS.EXE 0x5B593  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_City_Spell_List`](#fill_city_spell_list), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_1FC38`](#fun_1fc38), [`FUN_3FEF6`](#fun_3fef6), [`FUN_485E9`](#fun_485e9), [`FUN_49323`](#fun_49323) and 17 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_City_Spell_List`](#fill_city_spell_list), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_1FC38`](#fun_1fc38), [`FUN_3FEF6`](#fun_3fef6), [`FUN_485E9`](#fun_485e9), [`FUN_5B9BC`](#fun_5b9bc) and 17 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5B320`](#fun_5b320).
 - <a id="fun_5b9bc"></a>**`FUN_5B9BC`**: Draws the new outpost screen, including its units, population and name.  
   `void far FUN_5B9BC(void)`  
@@ -6840,7 +6840,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EAB9  
   Calls [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Far_Copy`](#far_copy), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
-  Called by [`FUN_49323`](#fun_49323), [`FUN_5219F`](#fun_5219f), [`FUN_5EF82`](#fun_5ef82), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_78920`](#fun_78920), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_98918`](#fun_98918), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0) and 7 more.
+  Called by [`FUN_5219F`](#fun_5219f), [`FUN_5EF82`](#fun_5ef82), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_78920`](#fun_78920), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_98918`](#fun_98918), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0), [`FUN_A5DDF`](#fun_a5ddf) and 7 more.
 - <a id="calculate_battle_unit_stats"></a>**`Calculate_Battle_Unit_Stats`**: Calculates the battle unit's stats afresh from its unit type: Caster, level, Lucky, hero abilities and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points.  
   `void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EDFD  
