@@ -2,7 +2,6 @@
    * FUN_CE51E: returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from Find_Cheapest_Paths into p12/p13/p14, first confined to the Get_Path_Search_Box box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).
    * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls Get_Wrapped_Line_Path and marks its entries with 2.
    * FUN_CEC7F: after Map_EMM_Data, builds the path_map movement map of plane p7: with p6, fills it with 2 and clears tiles whose square_flags bits 0x18 are both set; with p5, copies square_movement_costs layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via Far_Min_Bytes.
-   * FUN_CF05D: when p1 is set, finds (p2, p3) and a later (p4, p5) among the first 35 entries of the path p7/p8, picks a free path_cache record into path_cache_idx and, unless a record already holds that start and end, stores them, plane p6, the length and the path steps after the start (p7, p8, p9) there; returns 0 on failure.
    * FUN_CE470: returns 2; uncalled.
    * Get_Path_Search_Box: gives the box a path from start to destination is first searched in: the span widened by a quarter each way (top clamped to 0..39), or, over 30 columns apart, the short way round the 60-wide world by 5.
    * Free_Cached_Path: frees the path_cache record path_cache_idx (start_x -1) when it is between 1 and 139. */
@@ -263,20 +262,22 @@ void far Free_Cached_Path(void)
         path_cache[path_cache_idx].start_x = -1;
 }
 
-int far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * p7, signed char * p8, signed char * p9)
+/* For a computer wizard (player not 0), stores the rest of a moved group's path, the steps of step_x/step_y/step_move_cost after
+   (start_x, start_y) up to (dest_x, dest_y), in path_cache record path_cache_idx, or the first free one; returns 0 when it stores nothing. */
+int far Cache_Group_Path(int player, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char * step_x, signed char * step_y, signed char * step_move_cost)
 {
-    int last, found, i, first;
-    if (p1 == 0)
+    int dest_step, found, i, start_step;
+    if (player == 0)
         return 0;
-    first = -1;
-    last = -1;
-    for (i = 0; i < 35 && (first == -1 || last == -1); i++) {
-        if (p7[i] == p2 && p8[i] == p3)
-            first = i;
-        if (p7[i] == p4 && p8[i] == p5)
-            last = i;
+    start_step = -1;
+    dest_step = -1;
+    for (i = 0; i < 35 && (start_step == -1 || dest_step == -1); i++) {
+        if (step_x[i] == start_x && step_y[i] == start_y)
+            start_step = i;
+        if (step_x[i] == dest_x && step_y[i] == dest_y)
+            dest_step = i;
     }
-    if (first == -1 || last == -1 || last <= first)
+    if (start_step == -1 || dest_step == -1 || dest_step <= start_step)
         return 0;
     for (i = 0; i < 140 && path_cache_idx == -1; i++) {
         if (path_cache[i].start_x == -1)
@@ -286,22 +287,23 @@ int far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * 
         return 0;
     found = 0;
     for (i = 0; i < 140 && found == 0; i++) {
-        if (path_cache[i].start_x == p2 &&
-            path_cache[i].start_y == p3 &&
-            path_cache[i].dest_x == p4 &&
-            path_cache[i].dest_y == p5)
+        if (path_cache[i].start_x == start_x &&
+            path_cache[i].start_y == start_y &&
+            path_cache[i].dest_x == dest_x &&
+            path_cache[i].dest_y == dest_y)
             found = 1;
     }
     if (found == 1)
         return 0;
-    path_cache[path_cache_idx].start_x = p2;
-    path_cache[path_cache_idx].start_y = p3;
-    path_cache[path_cache_idx].dest_x = p4;
-    path_cache[path_cache_idx].dest_y = p5;
-    path_cache[path_cache_idx].plane = p6;
-    path_cache[path_cache_idx].num_steps = last - first;
-    Far_Copy(path_cache[path_cache_idx].step_x, &p7[first + 1], path_cache[path_cache_idx].num_steps);
-    Far_Copy(path_cache[path_cache_idx].step_y, &p8[first + 1], path_cache[path_cache_idx].num_steps);
-    Far_Copy(path_cache[path_cache_idx].step_move_cost, &p9[first + 1], path_cache[path_cache_idx].num_steps);
+    path_cache[path_cache_idx].start_x = start_x;
+    path_cache[path_cache_idx].start_y = start_y;
+    path_cache[path_cache_idx].dest_x = dest_x;
+    path_cache[path_cache_idx].dest_y = dest_y;
+    path_cache[path_cache_idx].plane = plane;
+    path_cache[path_cache_idx].num_steps = dest_step - start_step;
+    Far_Copy(path_cache[path_cache_idx].step_x, &step_x[start_step + 1], path_cache[path_cache_idx].num_steps);
+    Far_Copy(path_cache[path_cache_idx].step_y, &step_y[start_step + 1], path_cache[path_cache_idx].num_steps);
+    Far_Copy(path_cache[path_cache_idx].step_move_cost, &step_move_cost[start_step + 1], path_cache[path_cache_idx].num_steps);
+    /* no return value here: the original falls off the end, and its one caller ignores the result */
 }
 

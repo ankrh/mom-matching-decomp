@@ -346,7 +346,7 @@ int far FUN_CEB6B(int, int, int, int, int, signed char *, signed char *, signed 
 void far FUN_CEC7F(int, int, int, int, int, int, int);
 int far FUN_CE470(void);
 void far Free_Cached_Path(void);
-int far FUN_CF05D(int, int, int, int, int, int, signed char *, signed char *, signed char *);
+int far Cache_Group_Path(int, int, int, int, int, int, signed char *, signed char *, signed char *);
 void far Draw_Clipped_Line(int, int, int, int, int);
 int far Draw_Clipped_Pixel(int, int, int);
 void far VGA_Draw_Pixel(int, int, int);

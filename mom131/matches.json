@@ -335,7 +335,7 @@
     "SCDC30.C": ["FUN_CDC30", "FUN_CDC35", "FUN_CDC3A", "FUN_CDC3F", "FUN_CDC44", "FUN_CDC49"],
     "SCDC60.ASM": ["Find_Cheapest_Paths"],
     "SCE470.C": ["FUN_CE470", "FUN_CE47A", "FUN_CE51E", "Get_Path_Search_Box", "FUN_CEB6B", "FUN_CEC7F",
-      "Free_Cached_Path", "FUN_CF05D"],
+      "Free_Cached_Path", "Cache_Group_Path"],
     "SCF300.C": ["FUN_CF300", "FUN_CF4F1", "FUN_CF622", "FUN_CF636", "FUN_CF64A", "FUN_CF752",
       "FUN_CF89D", "FUN_CFD81", "FUN_D04A1", "FUN_D05B4", "FUN_D0744", "FUN_D0967", "FUN_D0CC4",
       "FUN_D0EFB", "FUN_D1167", "FUN_D119D", "FUN_D1503", "FUN_D1558", "FUN_D1F53", "Reset_Picture_Grow",
