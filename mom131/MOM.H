@@ -19,7 +19,7 @@ int far Square_Next_To_Ocean_Or_Shore(int, int, int);
 extern struct Preset_Wizard preset_wizards[];
 extern int retort_screen_order[];
 void far Default_Game_Settings(void);
-void far FUN_I09218(void);
+void far Load_Game_Settings(void);
 void far FUN_I08E5D(void);
 void far FUN_I06559(void);
 void far FUN_I06594(void);

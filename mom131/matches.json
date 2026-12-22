@@ -538,7 +538,7 @@
       "List_Embeddable_Spells", "FUN_I07364", "FUN_I0765C", "Store_Edited_Item", "Load_Edited_Item", "List_Item_Powers",
       "FUN_I08635", "FUN_I08875", "FUN_I08BCC", "Add_Item", "FUN_I08C8D", "Delete_Item",
       "FUN_I08D36", "FUN_07215", "FUN_I08D54", "FUN_06DC3", "FUN_06E38", "FUN_06E70", "FUN_I08E5D",
-      "Step_Item_Glow", "FUN_I08EAD", "FUN_I09202", "FUN_I09207", "FUN_I0920C", "FUN_I09218",
+      "Step_Item_Glow", "FUN_I08EAD", "FUN_I09202", "FUN_I09207", "FUN_I0920C", "Load_Game_Settings",
       "Default_Game_Settings", "FUN_071F5", "FUN_071FA"],
     "I0CF70.C": ["Near_Allocate_Mark", "Near_Allocate_Undo", "Near_Allocate_Reset", "FUN_07AD2", "FUN_07B09", "FUN_07B45",
       "FUN_07B8F", "FUN_07C2E", "FUN_07C78", "Mark_Space", "Undo_Space_To_Mark", "FUN_07D1E", "Reset_Space",

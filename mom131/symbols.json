@@ -4297,7 +4297,7 @@
   "FUN_I09202": {"ITEMMAKE.EXE": "0x9202"},
   "FUN_I09207": {"ITEMMAKE.EXE": "0x9207"},
   "FUN_I0920C": {"ITEMMAKE.EXE": "0x920C"},
-  "FUN_I09218": {"ITEMMAKE.EXE": "0x9218"},
+  "Load_Game_Settings": {"ITEMMAKE.EXE": "0x9218"},
   "Default_Game_Settings": {"ITEMMAKE.EXE": "0x928E"},
   "itemmake_banner_colors": {"ITEMMAKE.EXE": "ds:0xAA"},
   "g_I0142": {"ITEMMAKE.EXE": "ds:0x142"},

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1121 of 2221 routines are named, 1993 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1122 of 2221 routines are named, 1993 described.
 
 ## Files
 
@@ -167,7 +167,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M45880.C`](#m45880c): 17 routines, 9 named
 - [`M48E70.C`](#m48e70c): 6 routines, 0 named
 - [`M499B0.C`](#m499b0c): 2 routines, 0 named
-- [`I060B0.C`](#i060b0c): 34 routines, 11 named
+- [`I060B0.C`](#i060b0c): 34 routines, 12 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 10 named
 - [`I0D6B0.C`](#i0d6b0c): 16 routines, 2 named
 - [`I1DB90.C`](#i1db90c): 85 routines, 56 named
@@ -312,7 +312,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Find_File(char *pattern, char *found)`  
   WIZARDS.EXE 0x74B0, MAGIC.EXE 0x698C, ITEMMAKE.EXE 0xC978  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`FUN_0A995`](#fun_0a995), [`FUN_10E7B`](#fun_10e7b), [`FUN_9FE90`](#fun_9fe90), [`FUN_A06B7`](#fun_a06b7), [`FUN_EBF00`](#fun_ebf00), [`FUN_I09218`](#fun_i09218), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`main`](#main).
+  Called by [`FUN_0A995`](#fun_0a995), [`FUN_10E7B`](#fun_10e7b), [`FUN_9FE90`](#fun_9fe90), [`FUN_A06B7`](#fun_a06b7), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game_Settings`](#load_game_settings), [`main`](#main).
 - <a id="get_free_disk_space"></a>**`Get_Free_Disk_Space`**: Returns in DX:AX the free disk space, in bytes, on the current drive, or -1 (0FFFFFFFFh) if DOS reports the drive invalid.  
   `long far Get_Free_Disk_Space(void)`  
   WIZARDS.EXE 0x7530, MAGIC.EXE 0x6A0C, ITEMMAKE.EXE 0xC9F8
@@ -11040,14 +11040,14 @@ FUN_M499B0 draws one frame of the scrolling credits, fading the lines in and out
   `void far FUN_I0920C(void)`  
   ITEMMAKE.EXE 0x920C  
   Calls [`FUN_1FC38`](#fun_1fc38).
-- <a id="fun_i09218"></a>**`FUN_I09218`**: Loads MAGIC.SET or initializes and writes it if absent.  
-  `void far FUN_I09218(void)`  
+- <a id="load_game_settings"></a>**`Load_Game_Settings`**: Loads the game settings and save slots from MAGIC.SET, or, if there is none, sets them to their defaults and writes a new MAGIC.SET.  
+  `void far Load_Game_Settings(void)`  
   ITEMMAKE.EXE 0x9218  
   Calls [`Default_Game_Settings`](#default_game_settings), [`Find_File`](#find_file).
 - <a id="default_game_settings"></a>**`Default_Game_Settings`**: Sets MAGIC.SET's settings to their defaults (options off; Intro, 4 opponents, medium land, normal magic) and marks every save slot empty.  
   `void far Default_Game_Settings(void)`  
   ITEMMAKE.EXE 0x928E  
-  Called by [`FUN_I09218`](#fun_i09218).
+  Called by [`Load_Game_Settings`](#load_game_settings).
 - [`FUN_071F5`](#fun_071f5): compiled here too, from the same code as in `S068C0.C`.
 - [`FUN_071FA`](#fun_071fa): compiled here too, from the same code as in `S068C0.C`.
 

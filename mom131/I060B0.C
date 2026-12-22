@@ -134,7 +134,7 @@ void far main(void)
     fp = fopen("CONFIG.MOM", "rb");
     fread(&itemmake_config_digi_io, 0x12, 1, fp);
     fclose(fp);
-    FUN_I09218();
+    Load_Game_Settings();
     io = itemmake_config_digi_io;
     irq = itemmake_config_digi_irq;
     dma = -1;
@@ -1141,21 +1141,23 @@ void far FUN_I0920C(void)
     return;
 }
 
-/* Loads MAGIC.SET or initializes and writes it if absent. */
-void far FUN_I09218(void)
+/* Loads the game settings and save slots from MAGIC.SET, or, if there is none, sets them to their
+   defaults and writes a new MAGIC.SET. Unlike WIZARDS.EXE, it does not check the file's size. */
+void far Load_Game_Settings(void)
 {
-    char name[30];
-    int file;
+    char found_name[30];
+    int settings_file;
 
-    if (!Find_File("MAGIC.SET", name)) {
+    /* MAGIC.SET is the 0x1D2 bytes from itemmake_sound_effects through the hall of fame. */
+    if (!Find_File("MAGIC.SET", found_name)) {
         Default_Game_Settings();
-        file = fopen("MAGIC.SET", "wb");
-        fwrite(&itemmake_sound_effects, 0x1d2, 1, file);
+        settings_file = fopen("MAGIC.SET", "wb");
+        fwrite(&itemmake_sound_effects, 0x1d2, 1, settings_file);
     } else {
-        file = fopen("MAGIC.SET", "rb");
-        fread(&itemmake_sound_effects, 0x1d2, 1, file);
+        settings_file = fopen("MAGIC.SET", "rb");
+        fread(&itemmake_sound_effects, 0x1d2, 1, settings_file);
     }
-    fclose(file);
+    fclose(settings_file);
 }
 
 /* Sets MAGIC.SET's settings to their defaults (options off; Intro, 4 opponents, medium land,
