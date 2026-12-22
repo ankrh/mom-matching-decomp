@@ -246,13 +246,19 @@ def build_bugs(d, parts=None):
     return '\n'.join(out) + '\n'
 
 
+def call_graph(parts):
+    """{routine: the other routines its body names}, from gather()'s parts."""
+    files, homes, routines, info, heads, marks, syms = parts
+    word = re.compile(r'\b_?(\w+)\b')
+    return {n: {m.group(1) for m in word.finditer(v[2]) if m.group(1) in routines and m.group(1) != n}
+            for n, v in info.items()}
+
+
 def build(d, parts=None):
     """The routine overview's text."""
-    files, homes, routines, info, heads, marks, syms = parts or gather(d)
-    word = re.compile(r'\b_?(\w+)\b')
-    calls = {n: sorted({m.group(1) for m in word.finditer(v[2])
-                        if m.group(1) in routines and m.group(1) != n}, key=str.lower)
-             for n, v in info.items()}
+    parts = parts or gather(d)
+    files, homes, routines, info, heads, marks, syms = parts
+    calls = {n: sorted(cs, key=str.lower) for n, cs in call_graph(parts).items()}
     callers = {n: [] for n in routines}
     for n, cs in calls.items():
         for c in cs:

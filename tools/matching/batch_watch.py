@@ -10,7 +10,10 @@ attempts.jsonl, its nudge rounds) and batch.jsonl (each finished run).
 Without plan.json it shows the runs of the last six hours. With --sweep it shows instead the
 subjects of the subjects files (batch_dos.py sweep), each with the newest run of each agent: its
 directory under --runs-dir/KIND and its row in KIND.jsonl, and each file's tally. The # column
-is the order the runs are launched in. Clicking a column's header sorts the rows by it, numbers as
+is the order the runs are launched in. Its second tab shows the subjects as a tree of who waits
+on whom: a subject waits on each subject of an earlier subjects file that holds a routine it
+calls, by the routines its note names; opening a subject shows the subjects it waits on, or with
+callees first, the subjects waiting on it. Clicking a column's header sorts the rows by it, numbers as
 numbers, states by how far along they are and empty cells last; clicking it again reverses the order.
 """
 import argparse
@@ -26,7 +29,7 @@ from tkinter import ttk
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from batch_dos import DEFAULT_RUNS, MODELS  # noqa: E402
-from version_dos import FILE_PREFIX  # noqa: E402
+from version_dos import EXES, FILE_PREFIX, fun_name  # noqa: E402
 
 REFRESH_MS = 3000
 WHEEL_ROWS = 4                              # rows one notch of the mouse wheel scrolls
@@ -202,7 +205,7 @@ def snapshot(runs_dir):
         heading += f"; {h.capitalize()} waits until {dt.datetime.fromtimestamp(v['until']):%a %H:%M} ({v['why']})"
     totals = (f"{tally['matched']} matched, {tally['failed']} failed, {tally['running']} running, "
               f"{tally['waiting']} waiting; spent ${spent:.2f} at list prices")
-    return heading, rows, totals
+    return heading, rows, totals, {}
 
 
 def sweep_rows(runs_dir, kind):
@@ -250,6 +253,7 @@ def sweep_snapshot(runs_dir, kind, files):
     done = sweep_rows(runs_dir, kind)
     rows, spent, per_file = [], 0.0, []
     tally = {'integrated': 0, 'failed': 0, 'running': 0, 'waiting': 0, 'judged': 0}
+    states = {}                             # subject: (its furthest run's state, its tag)
     place = 0
     for path in files:
         subjects = read_json(path, [])
@@ -258,34 +262,37 @@ def sweep_snapshot(runs_dir, kind, files):
             place += 1
             key = re.sub(r'\W+', '_', s['name'])
             runs = by_key.get(key, [])
-            got = set()                     # what the subject's runs have come to
+            got = {}                        # what the subject's runs have come to: their row
             if not runs:
                 rows.append(((place, s['name'], '', s.get('lines', ''), 'waiting', '', '', ''), 'waiting'))
                 tally['waiting'] += 1
+                states[s['name']] = ('waiting', 'waiting')
                 continue
             for agent, d in sorted(runs):
                 r = done.get(os.path.normcase(os.path.normpath(d)))
                 if r and r['outcome'] == 'agent_error':
                     rows.append(((place, s['name'], agent, s.get('lines', ''), 'waiting to run again', '', '',
                                   (r.get('detail') or '')[:200]), 'waiting'))
-                    got.add('waiting')
+                    got['waiting'] = rows[-1]
                 elif r:
                     ok = r['outcome'] in ('integrated', 'no_change')
-                    got.add('integrated' if ok else 'judged' if r['outcome'] == 'pass' else 'failed')
+                    outcome = 'integrated' if ok else 'judged' if r['outcome'] == 'pass' else 'failed'
                     cost = float(r.get('cost_usd') or 0)
                     spent += cost
                     rows.append(((place, s['name'], agent, s.get('lines', ''), r['outcome'].replace('_', ' '),
                                   f"{float(r.get('wall_s') or 0) / 60:.1f} min", f'${cost:.2f}',
                                   (r.get('detail') or '')[:200]),
                                  'matched' if ok else 'waiting' if r['outcome'] == 'pass' else 'failed'))
+                    got[outcome] = rows[-1]
                 else:
                     secs = (dt.datetime.now() - when(RUN.match(os.path.basename(d)).group(3))).total_seconds()
-                    got.add('running')
                     rows.append(((place, s['name'], agent, s.get('lines', ''), sweep_state(d),
                                   f'{secs / 60:.1f} min', '', ''), 'running'))
+                    got['running'] = rows[-1]
             # the subject counts once, by the furthest its runs got (a judge-only pass is not merged)
             best = next(x for x in ('integrated', 'running', 'waiting', 'failed', 'judged') if x in got)
             tally[best] += 1
+            states[s['name']] = (got[best][0][4], got[best][1])
             ft[best] = ft.get(best, 0) + 1
         if ft['integrated'] or ft['failed'] or ft['running']:
             name = os.path.splitext(os.path.basename(path))[0]
@@ -296,7 +303,35 @@ def sweep_snapshot(runs_dir, kind, files):
     totals = (f"{tally['integrated']} integrated, {tally['failed']} failed, {tally['running']} running, "
               f"{tally['waiting']} waiting" + (f", {tally['judged']} judged only" if tally['judged'] else '')
               + f"; spent ${spent:.2f} at list prices")
-    return heading, rows, totals
+    return heading, rows, totals, states
+
+
+def subject_graph(files):
+    """([(subject, its file's stem, its lines)] in launch order, {subject: the subjects it waits
+    on}): those of earlier subjects files holding a routine it calls. A routine is known by its
+    placeholder name, which a note names and symbols.json gives a named routine back."""
+    import overview_dos as o
+    parts = o.gather(o.VERSION)
+    syms = parts[-1]
+
+    def key(name):
+        if name.startswith('FUN_'):
+            return name
+        at = next(((e, syms.address(name, e)) for e in EXES if syms.address(name, e)), None)
+        return fun_name(at[0], at[1][1]) if at else name
+    calls = {key(n): {key(c) for c in cs} for n, cs in o.call_graph(parts).items()}
+    subjects, place, home, holds = [], {}, {}, {}
+    for i, path in enumerate(files):
+        stem = os.path.splitext(os.path.basename(path))[0]
+        for s in read_json(path, []):
+            subjects.append((s['name'], stem, s.get('lines', '')))
+            place[s['name']] = i
+            holds[s['name']] = [key(x) for x in re.findall(r'`(\w+)`', s.get('note', ''))]
+            for x in holds[s['name']]:
+                home.setdefault(x, s['name'])
+    waits = {n: {home[c] for x in holds[n] for c in calls.get(x, ())
+                 if c in home and home[c] != n and place[home[c]] < place[n]} for n, *_ in subjects}
+    return subjects, waits
 
 
 def main():
@@ -318,8 +353,37 @@ def main():
     root.title(f'Sweep: {a.sweep[0]}' if a.sweep else 'Matching batch')
     head = ttk.Label(root, font=('Segoe UI', 10, 'bold'))
     head.pack(anchor='w', padx=8, pady=(8, 4))
-    body = ttk.Frame(root)
-    tree = ttk.Treeview(body, columns=[c[0] for c in columns], show='headings', height=24)
+    tabs = ttk.Notebook(root) if a.sweep else None
+    turned = {'delta': 0}                   # wheel turn not yet scrolled: Windows counts 120 a notch
+
+    def wheel(event):
+        turned['delta'] += event.delta
+        n = int(turned['delta'] * WHEEL_ROWS / 120)
+        if n:
+            turned['delta'] -= n * 120 / WHEEL_ROWS
+            event.widget.yview_scroll(-n, 'units')
+        return 'break'
+
+    def scrolled(parent, cols, show):
+        """A tree of rows coloured by state, with its scroll bar, packed into parent."""
+        body = ttk.Frame(parent)
+        t = ttk.Treeview(body, columns=[c[0] for c in cols], show=show, height=24)
+        for key, title, width in cols:
+            t.heading(key, text=title)
+            t.column(key, width=width, anchor='w')
+        for tag, colour in (('matched', '#d7f5d7'), ('failed', '#f8d7d7'), ('running', '#fff3c4'),
+                            ('waiting', '#ffffff')):
+            t.tag_configure(tag, background=colour)
+        body.pack(fill='both', expand=True, padx=8 if tabs is None else 0)
+        bar = ttk.Scrollbar(body, orient='vertical', command=t.yview)
+        t.configure(yscrollcommand=bar.set)
+        bar.pack(side='right', fill='y')
+        t.pack(side='left', fill='both', expand=True)
+        t.bind('<MouseWheel>', wheel)
+        return t
+
+    runs = ttk.Frame(tabs) if tabs else root
+    tree = scrolled(runs, columns, 'headings')
     order = {'key': None, 'reverse': False}     # None: the plan's order
 
     def sort_by(key):
@@ -330,34 +394,21 @@ def main():
             tree.heading(k, text=title + arrow)
         refresh(again=False)
 
-    for key, title, width in columns:
-        tree.heading(key, text=title, command=lambda k=key: sort_by(k))
-        tree.column(key, width=width, anchor='w')
-    for tag, colour in (('matched', '#d7f5d7'), ('failed', '#f8d7d7'), ('running', '#fff3c4'),
-                        ('waiting', '#ffffff')):
-        tree.tag_configure(tag, background=colour)
-    body.pack(fill='both', expand=True, padx=8)
-    bar = ttk.Scrollbar(body, orient='vertical', command=tree.yview)
-    tree.configure(yscrollcommand=bar.set)
-    bar.pack(side='right', fill='y')
-    tree.pack(side='left', fill='both', expand=True)
-
-    turned = {'delta': 0}                   # wheel turn not yet scrolled: Windows counts 120 a notch
-
-    def wheel(event):
-        turned['delta'] += event.delta
-        n = int(turned['delta'] * WHEEL_ROWS / 120)
-        if n:
-            turned['delta'] -= n * 120 / WHEEL_ROWS
-            tree.yview_scroll(-n, 'units')
-        return 'break'
-    tree.bind('<MouseWheel>', wheel)
+    for key, title, _w in columns:
+        tree.heading(key, command=lambda k=key: sort_by(k))
+    graph = None
+    if tabs:
+        tabs.add(runs, text='Runs')
+        deps = ttk.Frame(tabs)
+        tabs.add(deps, text='Dependencies')
+        tabs.pack(fill='both', expand=True, padx=8)
+        graph = dependency_tab(deps, scrolled, a.sweep[1:])
     foot = ttk.Label(root)
     foot.pack(anchor='w', padx=8, pady=(4, 8))
 
     def refresh(again=True):
         try:
-            heading, rows, totals = snap()
+            heading, rows, totals, states = snap()
         except Exception as e:              # a file caught mid-write: try again next time
             foot.config(text=f'read error: {e!r}')
         else:
@@ -372,12 +423,120 @@ def main():
             for values, tag in rows:
                 tree.insert('', 'end', values=values, tags=(tag,))
             tree.yview_moveto(top)
+            if graph:
+                graph(states)
             foot.config(text=f'{totals}   (updated {dt.datetime.now():%H:%M:%S})')
         if again:
             root.after(REFRESH_MS, refresh)
 
     refresh()
     root.mainloop()
+
+
+TREE_COLUMNS = [('file', 'Subjects file', 100), ('lines', 'Lines', 55), ('state', 'State', 190),
+                ('waits', 'Still waits on', 100), ('waited', 'Waited on by', 90)]
+
+
+def dependency_tab(parent, scrolled, files):
+    """Fills parent with the subjects' tree of who waits on whom; returns the function that
+    shows the subjects' states, {subject: (state, tag)}, in it."""
+    top = ttk.Frame(parent)
+    top.pack(fill='x', pady=4)
+    mode, hide = tk.StringVar(value='callers'), tk.BooleanVar(value=False)
+    note = ttk.Label(parent)
+    tree = scrolled(parent, TREE_COLUMNS, 'tree headings')
+    tree.heading('#0', text='Subject')
+    tree.column('#0', width=330)
+    try:
+        subjects, waits = subject_graph(files)
+    except Exception as e:                  # the source caught mid-write: no tree this time
+        note.config(text=f'could not read the call graph: {e!r}')
+        note.pack(before=tree.master, anchor='w')
+        return None
+    place = {n: i for i, (n, *_r) in enumerate(subjects)}
+    info = {n: (stem, lines) for n, stem, lines in subjects}
+    waited = {n: set() for n in place}
+    for n, ws in waits.items():
+        for w in ws:
+            waited[w].add(n)
+    view = {'states': {}, 'built': None, 'open': set()}
+
+    def done(n):
+        return view['states'].get(n, ('', ''))[1] == 'matched'
+
+    def shown(n):
+        return not (hide.get() and done(n))
+
+    def below(n):                           # what opening n shows
+        return sorted((x for x in (waits if mode.get() == 'callers' else waited)[n] if shown(x)),
+                      key=place.get)
+
+    def values(n):
+        state, tag = view['states'].get(n, ('waiting', 'waiting'))
+        left = sum(not done(x) for x in waits[n])
+        return ((info[n][0], info[n][1], state,
+                 f'{left} of {len(waits[n])}' if waits[n] else '', len(waited[n]) or ''), tag)
+
+    def add(parent_id, n):
+        iid = f'{parent_id}|{n}' if parent_id else n
+        vals, tag = values(n)
+        tree.insert(parent_id, 'end', iid=iid, text=n, values=vals, tags=(tag,))
+        if below(n):
+            tree.insert(iid, 'end', iid=iid + '|', text='...')     # filled when opened
+
+    def fill(iid):
+        if tree.exists(iid + '|'):
+            tree.delete(iid + '|')
+            for x in below(iid.rsplit('|', 1)[-1]):
+                add(iid, x)
+
+    def opened(_event):
+        iid = tree.focus()
+        fill(iid)
+        view['open'].add(iid)
+
+    def closed(_event):
+        view['open'].discard(tree.focus())
+    tree.bind('<<TreeviewOpen>>', opened)
+    tree.bind('<<TreeviewClose>>', closed)
+
+    def build():
+        at = tree.yview()[0]
+        tree.delete(*tree.get_children())
+        above = waited if mode.get() == 'callers' else waits
+        for n in sorted(place, key=place.get):
+            if shown(n) and not any(shown(x) for x in above[n]):
+                add('', n)
+        for iid in sorted(view['open'], key=lambda i: i.count('|')):
+            if tree.exists(iid):
+                fill(iid)
+                tree.item(iid, open=True)
+        tree.yview_moveto(at)
+
+    def items(parent_id=''):
+        for iid in tree.get_children(parent_id):
+            yield iid
+            yield from items(iid)
+
+    def show(states):
+        view['states'] = states
+        key = (mode.get(), hide.get(), frozenset(n for n in place if shown(n)))
+        if key != view['built']:
+            view['built'] = key
+            build()
+            return
+        for iid in items():
+            if not iid.endswith('|'):
+                vals, tag = values(iid.rsplit('|', 1)[-1])
+                tree.item(iid, values=vals, tags=(tag,))
+
+    def again():
+        show(view['states'])
+    for value, text in (('callers', 'Callers first: open a subject to see what it waits on'),
+                        ('callees', 'Callees first: open a subject to see what waits on it')):
+        ttk.Radiobutton(top, text=text, value=value, variable=mode, command=again).pack(side='left', padx=(0, 12))
+    ttk.Checkbutton(top, text='Hide integrated subjects', variable=hide, command=again).pack(side='left')
+    return show
 
 
 if __name__ == '__main__':
