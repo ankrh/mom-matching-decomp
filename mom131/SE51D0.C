@@ -34,8 +34,8 @@ void far FUN_E51D0(int p)
     ai_target_group_size = game_turn / 30 + 2;
     if (ai_target_group_size > 9)
         ai_target_group_size = 9;
-    FUN_E875E(p);
-    FUN_E8AAE(p);
+    AI_Disband_Unaffordable_Units(p);
+    AI_Move_Groups_Off_Home_Plane(p);
     AI_Send_Transports_To_Sea();
     AI_Halt_Near_Weak_Cities(plane, p);
     for (plane = 0; plane < 2; plane++) {
@@ -45,7 +45,7 @@ void far FUN_E51D0(int p)
         for (i = 1; i < 60; i++) {
             AI_List_Landmass_Groups(p, i, plane);
             AI_Send_Noncombat_Units_Out(plane);
-            FUN_E9006();
+            AI_List_Strongest_Units();
             AI_Send_Melders(p);
             FUN_E9831(p, i);
             AI_Send_Purifiers(i, plane);
@@ -1190,143 +1190,139 @@ void far AI_Halt_Near_Weak_Cities(int plane, int player)
     }
 }
 
-/*
- * While the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each),
- * disbands the player's cheapest-to-lose unit (Unit_Rating / 10, doubled off ai_landmass_surplus
- * terrain) through Remove_Unit, first among units below type 0x9A, then among those of type 0x9A
- * on.
- */
-void far FUN_E875E(int player)
+/* Disbands the computer player's units its income cannot keep: while its food or gold per turn
+   (Wizard_Net_Income) falls short, its lowest-rated normal unit or hero on land, rated double on a
+   landmass without ai_landmass_surplus; then, while its mana falls short, likewise its fantastic units. */
+void far AI_Disband_Unaffordable_Units(int player)
 {
-    int a;
-    int b;
-    int c;
-    int count;
-    int best;
-    int cost;
-    int bestIdx;
-    int needB;
-    int needA;
-    int needC;
+    int gold;
+    int food;
+    int mana;
+    int pass;
+    int best_rating;
+    int rating;
+    int best_unit;
+    int food_short;
+    int gold_short;
+    int mana_short;
     int plane;
-    int terrain;
+    int landmass;
     int upkeep;
-    int unused;
+    int unused;  /* set to 0 and never read, but its slot is in the bytes */
     int i;
 
-    Wizard_Net_Income(player, &a, &b, &c);
-    needC = 0;
-    needB = 0;
-    needA = 0;
+    Wizard_Net_Income(player, &gold, &food, &mana);
+    mana_short = 0;
+    food_short = 0;
+    gold_short = 0;
     unused = 0;
-    if (b < 0) needB += -b;
-    if (a < 0) needA += -a;
-    if (c < 0) needC += -c;
-    for (count = 0; (needB > 0 || needA > 0) && count < 200; count++) {
-        best = 10000;
-        bestIdx = -1;
+    if (food < 0) food_short += -food;
+    if (gold < 0) gold_short += -gold;
+    if (mana < 0) mana_short += -mana;
+    for (pass = 0; (food_short > 0 || gold_short > 0) && pass < 200; pass++) {
+        best_rating = 10000;
+        best_unit = -1;
         for (i = 0; i < unit_count; i++) {
-            if (unit_list[i].unit_type >= 0x9A) continue;
+            if (unit_list[i].unit_type >= 0x9A) continue;   /* 0x9A Magic Spirit, the first fantastic unit */
             if (unit_list[i].owner != player) continue;
             plane = unit_list[i].plane;
-            terrain = square_landmass[plane][unit_list[i].y][unit_list[i].x];
-            if (terrain > 0) {
-                cost = Unit_Rating(i) / 10;
-                if (ai_landmass_surplus[plane][terrain] == 0) cost = cost * 2;
-                if (cost < best) {
-                    best = cost;
-                    bestIdx = i;
+            landmass = square_landmass[plane][unit_list[i].y][unit_list[i].x];
+            if (landmass > 0) {
+                rating = Unit_Rating(i) / 10;
+                if (ai_landmass_surplus[plane][landmass] == 0) rating = rating * 2;
+                if (rating < best_rating) {
+                    best_rating = rating;
+                    best_unit = i;
                 }
             }
         }
-        if (bestIdx != -1) {
-            needB--;
-            upkeep = unit_types[unit_list[bestIdx].unit_type].upkeep * ai_difficulty_percent[game_difficulty][7] / 100;
+        if (best_unit != -1) {
+            food_short--;
+            upkeep = unit_types[unit_list[best_unit].unit_type].upkeep * ai_difficulty_percent[game_difficulty][7] / 100;
             if (upkeep == 0) upkeep = 1;
-            needA -= upkeep;
-            Remove_Unit(bestIdx, 0);
-            unit_list[bestIdx].plane = 0;
+            gold_short -= upkeep;
+            Remove_Unit(best_unit, 0);
+            unit_list[best_unit].plane = 0;
         }
     }
-    for (count = 0; needC > 0 && count < 200; count++) {
-        best = 10000;
-        bestIdx = -1;
+    for (pass = 0; mana_short > 0 && pass < 200; pass++) {
+        best_rating = 10000;
+        best_unit = -1;
         for (i = 0; i < unit_count; i++) {
             if (unit_list[i].unit_type < 0x9A) continue;
             if (unit_list[i].owner != player) continue;
             plane = unit_list[i].plane;
-            terrain = square_landmass[plane][unit_list[i].y][unit_list[i].x];
-            if (terrain > 0) {
-                cost = Unit_Rating(unit_list[i].unit_type) / 10;
-                if (ai_landmass_surplus[plane][terrain] == 0) cost = cost * 2;
-                if (cost < best) {
-                    best = cost;
-                    bestIdx = i;
+            landmass = square_landmass[plane][unit_list[i].y][unit_list[i].x];
+            if (landmass > 0) {
+                /* the unit type, not the unit, as in the original */
+                rating = Unit_Rating(unit_list[i].unit_type) / 10;
+                if (ai_landmass_surplus[plane][landmass] == 0) rating = rating * 2;
+                if (rating < best_rating) {
+                    best_rating = rating;
+                    best_unit = i;
                 }
             }
         }
-        if (bestIdx != -1) {
-            upkeep = unit_types[unit_list[bestIdx].unit_type].upkeep * ai_difficulty_percent[game_difficulty][7] / 100;
+        if (best_unit != -1) {
+            upkeep = unit_types[unit_list[best_unit].unit_type].upkeep * ai_difficulty_percent[game_difficulty][7] / 100;
             if (upkeep <= 0) upkeep = 1;
-            needC -= upkeep;
-            Remove_Unit(bestIdx, 0);
-            unit_list[bestIdx].plane = 0;
+            mana_short -= upkeep;
+            Remove_Unit(best_unit, 0);
+            unit_list[best_unit].plane = 0;
         }
     }
 }
 
-/*
- * Returns 0 if any of the num_players players has f_482[20] set; otherwise, for each ai_own_groups
- * entry not on the plane opposite player's wizard_fortresses home that Group_Can_Change_Planes_At accepts, at a
- * tower_sites location or at one of player's city_list sites with f_43[20] set, moves the entry
- * and the unit_list units at its location to that opposite plane.
- */
-int far FUN_E8AAE(int player)
+/* Moves each of the computer player's groups (ai_own_groups) on its fortress's plane that stands
+   on a tower or in its own city under Astral Gate, and may change planes there, to the other
+   plane, with every unit on that square. Returns 0 at once under Planar Seal, else nothing. */
+int far AI_Move_Groups_Off_Home_Plane(int player)
 {
-    int i, j;
-    int k;
-    int plane;
+    int i, group;
+    int tower;
+    int other_plane;
     int x;
     int y;
-    int curPlane;
-    int c;
+    int group_plane;
+    int city;
 
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].enchantments[20] != 0)
+        if (wizard_records[i].enchantments[20] != 0)   /* Planar Seal */
             return 0;
     }
-    plane = 1 - wizard_fortresses[player].plane;
-    for (j = 0; j < ai_num_own_groups; j++) {
-        curPlane = ai_own_groups[j].plane;
-        if (curPlane == plane)
+    other_plane = 1 - wizard_fortresses[player].plane;
+    for (group = 0; group < ai_num_own_groups; group++) {
+        group_plane = ai_own_groups[group].plane;
+        if (group_plane == other_plane)
             continue;
-        x = ai_own_groups[j].x;
-        y = ai_own_groups[j].y;
-        if (Group_Can_Change_Planes_At(x, y, curPlane) != 1)
+        x = ai_own_groups[group].x;
+        y = ai_own_groups[group].y;
+        if (Group_Can_Change_Planes_At(x, y, group_plane) != 1)
             continue;
-        for (k = 0; k < 6; k++) {
-            if (tower_sites[k].x == x && tower_sites[k].y == y) {
+        for (tower = 0; tower < 6; tower++) {
+            if (tower_sites[tower].x == x && tower_sites[tower].y == y) {
                 for (i = 0; i < unit_count; i++) {
                     if (unit_list[i].x == x && unit_list[i].y == y)
-                        unit_list[i].plane = plane;
+                        unit_list[i].plane = other_plane;
                 }
-                ai_own_groups[j].plane = plane;
+                ai_own_groups[group].plane = other_plane;
             }
         }
-        for (c = 0; c < city_count; c++) {
-            if (city_list[c].owner != player)
+        for (city = 0; city < city_count; city++) {
+            if (city_list[city].owner != player)
                 continue;
-            if (city_list[c].city_spells[20] == 0)
+            if (city_list[city].city_spells[0x57 - 0x43] == 0)   /* Astral Gate */
                 continue;
-            if (city_list[c].x == x && city_list[c].y == y) {
+            if (city_list[city].x == x && city_list[city].y == y) {
                 for (i = 0; i < unit_count; i++) {
                     if (unit_list[i].x == x && unit_list[i].y == y)
-                        unit_list[i].plane = plane;
+                        unit_list[i].plane = other_plane;
                 }
-                ai_own_groups[j].plane = plane;
+                ai_own_groups[group].plane = other_plane;
             }
         }
     }
+    /* no return value here, as in the original */
 }
 
 /*
@@ -1399,138 +1395,138 @@ void far AI_Send_Noncombat_Units_Out(int plane)
     }
 }
 
-/*
- * Resets four counters and calls FUN_E90C2 for eligible ai_group_units entries according to their
- * type and count.
- */
-void far FUN_E9006(void)
+/* Lists the AI's nine strongest units free to send out (ai_strongest_units) and its nine strongest
+   that can fly or cross water (ai_water_crosser_units), from the AI groups on the current landmass:
+   all of a lone unit or a group in the open (unless its first unit is already on its way), and all
+   but five of a group on a city or other site, or at its fortress before turn 100. */
+void far AI_List_Strongest_Units(void)
 {
-    int i, count;
+    int group, group_size;
     ai_num_strongest = 0;
     ai_num_water_crossers = 0;
     ai_strongest_min_strength = 10000;
     ai_water_crosser_min_strength = 10000;
-    for (i = 0; i < ai_num_groups; i++) {
-        count = ai_group_sizes[i];
-        if (ai_group_types[i] == 4) {
-            if (game_turn < 100 && count > 5)
-                FUN_E90C2(i, count, count - 5);
-        } else if (ai_group_types[i] == 3) {
-            if (count > 5)
-                FUN_E90C2(i, count, count - 5);
-        } else if (ai_group_types[i] == 0 || (ai_group_types[i] == 1 && ai_group_units[i][0] != -1)) {
-            FUN_E90C2(i, count, count);
+    for (group = 0; group < ai_num_groups; group++) {
+        group_size = ai_group_sizes[group];
+        if (ai_group_types[group] == 4) {
+            if (game_turn < 100 && group_size > 5)
+                AI_Add_Strongest_Of_Group(group, group_size, group_size - 5);
+        } else if (ai_group_types[group] == 3) {
+            if (group_size > 5)
+                AI_Add_Strongest_Of_Group(group, group_size, group_size - 5);
+        } else if (ai_group_types[group] == 0 || (ai_group_types[group] == 1 && ai_group_units[group][0] != -1)) {
+            AI_Add_Strongest_Of_Group(group, group_size, group_size);
         }
     }
 }
 
-/*
- * Picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and
- * keeps the nine costliest in the ai_strongest_slots lists (and, for those Unit_Is_Flying or
- * Unit_Can_Cross_Water accepts, in the ai_water_crosser_slots lists), each sorted by cost.
- */
-void far FUN_E90C2(int a, int b, int max)
+/* Adds the up to `max_units` strongest combat units of AI group `group` (none with Construction,
+   Create Outpost, Meld With Node or a transport's room; rated Unit_Rating / 10) to the AI's nine
+   strongest units, and those that can fly or cross water to its nine strongest water crossers,
+   each list kept sorted strongest first. `group_size` is the group's ai_group_sizes. */
+void far AI_Add_Strongest_Of_Group(int group, int group_size, int max_units)
 {
-    int v, j, t, flag, slot, k, c, n;
-    int idx[10], cost[10], val[10];
-    register int si, di;
-    n = 0;
-    for (j = 0; j < b; j++) {
-        v = ai_group_units[a][j];
-        if (v == -1)
+    int unit, group_slot, type, crosses_water, entry, pick, strength, count;
+    int slots[10], strengths[10], units[10];
+    register int i, j;
+    count = 0;
+    for (group_slot = 0; group_slot < group_size; group_slot++) {
+        unit = ai_group_units[group][group_slot];
+        if (unit == -1)
             continue;
-        t = unit_list[v].unit_type;
-        if (unit_types[t].construction == 0 && !(unit_types[t].abilities & 0x20) && !(unit_types[t].abilities & 0x400) &&
-            unit_types[t].transport_capacity == 0) {
-            idx[n] = j;
-            val[n] = v;
-            cost[n] = Unit_Rating(t) / 10;
-            n++;
+        type = unit_list[unit].unit_type;
+        if (unit_types[type].construction == 0 && !(unit_types[type].abilities & 0x20) && !(unit_types[type].abilities & 0x400) &&
+            unit_types[type].transport_capacity == 0) {
+            slots[count] = group_slot;
+            units[count] = unit;
+            strengths[count] = Unit_Rating(type) / 10;   /* the unit type, not the unit, as in the original */
+            count++;
         }
     }
-    for (di = 0; di < n - 1; di++) {
-        for (si = 0; si < n - 1; si++) {
-            if (cost[si] < cost[si + 1]) {
-                Swap_Ints(&cost[si], &cost[si + 1]);
-                Swap_Ints(&idx[si], &idx[si + 1]);
-                Swap_Ints(&val[si], &val[si + 1]);
+    for (j = 0; j < count - 1; j++) {
+        for (i = 0; i < count - 1; i++) {
+            if (strengths[i] < strengths[i + 1]) {
+                Swap_Ints(&strengths[i], &strengths[i + 1]);
+                Swap_Ints(&slots[i], &slots[i + 1]);
+                Swap_Ints(&units[i], &units[i + 1]);
             }
         }
     }
-    if (max < n)
-        n = max;
-    for (k = 0; k < n; k++) {
-        j = idx[k];
-        v = val[k];
-        c = cost[k];
-        if (Unit_Is_Flying(v) || Unit_Can_Cross_Water(v))
-            flag = 1;
+    if (max_units < count)
+        count = max_units;
+    for (pick = 0; pick < count; pick++) {
+        group_slot = slots[pick];
+        unit = units[pick];
+        strength = strengths[pick];
+        if (Unit_Is_Flying(unit) || Unit_Can_Cross_Water(unit))
+            crosses_water = 1;
         else
-            flag = 0;
+            crosses_water = 0;
         if (ai_num_strongest < 9) {
-            ai_strongest_slots[ai_num_strongest] = j;
-            ai_strongest_groups[ai_num_strongest] = a;
-            ai_strongest_strengths[ai_num_strongest] = c;
-            ai_strongest_units[ai_num_strongest] = v;
+            ai_strongest_slots[ai_num_strongest] = group_slot;
+            ai_strongest_groups[ai_num_strongest] = group;
+            ai_strongest_strengths[ai_num_strongest] = strength;
+            ai_strongest_units[ai_num_strongest] = unit;
             ai_num_strongest++;
-            if (c < ai_strongest_min_strength)
-                ai_strongest_min_strength = c;
-        } else if (c > ai_strongest_min_strength) {
-            slot = 0;
-            for (di = 0; di < 9; di++)
-                if (ai_strongest_strengths[di] == ai_strongest_min_strength)
-                    slot = di;
-            ai_strongest_slots[slot] = j;
-            ai_strongest_groups[slot] = a;
-            ai_strongest_strengths[slot] = c;
-            ai_strongest_units[slot] = v;
+            if (strength < ai_strongest_min_strength)
+                ai_strongest_min_strength = strength;
+        } else if (strength > ai_strongest_min_strength) {
+            /* replaces the weakest */
+            entry = 0;
+            for (j = 0; j < 9; j++)
+                if (ai_strongest_strengths[j] == ai_strongest_min_strength)
+                    entry = j;
+            ai_strongest_slots[entry] = group_slot;
+            ai_strongest_groups[entry] = group;
+            ai_strongest_strengths[entry] = strength;
+            ai_strongest_units[entry] = unit;
             ai_strongest_min_strength = 10000;
-            for (di = 0; di < 9; di++)
-                if (ai_strongest_strengths[di] < ai_strongest_min_strength)
-                    ai_strongest_min_strength = ai_strongest_strengths[di];
+            for (j = 0; j < 9; j++)
+                if (ai_strongest_strengths[j] < ai_strongest_min_strength)
+                    ai_strongest_min_strength = ai_strongest_strengths[j];
         }
-        if (flag == 1) {
+        if (crosses_water == 1) {
             if (ai_num_water_crossers < 9) {
-                ai_water_crosser_slots[ai_num_water_crossers] = j;
-                ai_water_crosser_groups[ai_num_water_crossers] = a;
-                ai_water_crosser_strengths[ai_num_water_crossers] = c;
-                ai_water_crosser_units[ai_num_water_crossers] = v;
+                ai_water_crosser_slots[ai_num_water_crossers] = group_slot;
+                ai_water_crosser_groups[ai_num_water_crossers] = group;
+                ai_water_crosser_strengths[ai_num_water_crossers] = strength;
+                ai_water_crosser_units[ai_num_water_crossers] = unit;
                 ai_num_water_crossers++;
-                if (c < ai_water_crosser_min_strength)
-                    ai_water_crosser_min_strength = Unit_Rating(v) / 10;
-            } else if (c > ai_water_crosser_min_strength) {
-                slot = 0;
-                for (di = 0; di < 9; di++)
-                    if (ai_water_crosser_strengths[di] == ai_water_crosser_min_strength)
-                        slot = di;
-                ai_water_crosser_slots[slot] = j;
-                ai_water_crosser_groups[slot] = a;
-                ai_water_crosser_strengths[slot] = c;
-                ai_water_crosser_units[slot] = v;
+                if (strength < ai_water_crosser_min_strength)
+                    ai_water_crosser_min_strength = Unit_Rating(unit) / 10;   /* the unit's own rating here, as in the original */
+            } else if (strength > ai_water_crosser_min_strength) {
+                entry = 0;
+                for (j = 0; j < 9; j++)
+                    if (ai_water_crosser_strengths[j] == ai_water_crosser_min_strength)
+                        entry = j;
+                ai_water_crosser_slots[entry] = group_slot;
+                ai_water_crosser_groups[entry] = group;
+                ai_water_crosser_strengths[entry] = strength;
+                ai_water_crosser_units[entry] = unit;
                 ai_water_crosser_min_strength = 10000;
-                for (di = 0; di < 9; di++)
-                    if (ai_water_crosser_strengths[di] < ai_water_crosser_min_strength)
-                        ai_water_crosser_min_strength = ai_water_crosser_strengths[di];
+                for (j = 0; j < 9; j++)
+                    if (ai_water_crosser_strengths[j] < ai_water_crosser_min_strength)
+                        ai_water_crosser_min_strength = ai_water_crosser_strengths[j];
             }
         }
     }
-    for (di = 0; di < ai_num_strongest - 1; di++) {
-        for (si = 0; si < ai_num_strongest - 1; si++) {
-            if (ai_strongest_strengths[si] < ai_strongest_strengths[si + 1]) {
-                Swap_Ints(&ai_strongest_slots[si], &ai_strongest_slots[si + 1]);
-                Swap_Ints(&ai_strongest_groups[si], &ai_strongest_groups[si + 1]);
-                Swap_Ints(&ai_strongest_strengths[si], &ai_strongest_strengths[si + 1]);
-                Swap_Ints(&ai_strongest_units[si], &ai_strongest_units[si + 1]);
+    for (j = 0; j < ai_num_strongest - 1; j++) {
+        for (i = 0; i < ai_num_strongest - 1; i++) {
+            if (ai_strongest_strengths[i] < ai_strongest_strengths[i + 1]) {
+                Swap_Ints(&ai_strongest_slots[i], &ai_strongest_slots[i + 1]);
+                Swap_Ints(&ai_strongest_groups[i], &ai_strongest_groups[i + 1]);
+                Swap_Ints(&ai_strongest_strengths[i], &ai_strongest_strengths[i + 1]);
+                Swap_Ints(&ai_strongest_units[i], &ai_strongest_units[i + 1]);
             }
         }
     }
-    for (di = 0; di < ai_num_water_crossers - 1; di++) {
-        for (si = 0; si < ai_num_water_crossers - 1; si++) {
-            if (ai_water_crosser_strengths[si] < ai_water_crosser_strengths[si + 1]) {
-                Swap_Ints(&ai_water_crosser_slots[si], &ai_water_crosser_slots[si + 1]);
-                Swap_Ints(&ai_water_crosser_groups[si], &ai_water_crosser_groups[si + 1]);
-                Swap_Ints(&ai_water_crosser_strengths[si], &ai_water_crosser_strengths[si + 1]);
-                Swap_Ints(&ai_water_crosser_units[si], &ai_water_crosser_units[si + 1]);
+    for (j = 0; j < ai_num_water_crossers - 1; j++) {
+        for (i = 0; i < ai_num_water_crossers - 1; i++) {
+            if (ai_water_crosser_strengths[i] < ai_water_crosser_strengths[i + 1]) {
+                Swap_Ints(&ai_water_crosser_slots[i], &ai_water_crosser_slots[i + 1]);
+                Swap_Ints(&ai_water_crosser_groups[i], &ai_water_crosser_groups[i + 1]);
+                Swap_Ints(&ai_water_crosser_strengths[i], &ai_water_crosser_strengths[i + 1]);
+                Swap_Ints(&ai_water_crosser_units[i], &ai_water_crosser_units[i + 1]);
             }
         }
     }

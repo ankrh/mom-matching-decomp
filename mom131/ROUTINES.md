@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1440 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1444 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -150,7 +150,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
 - [`SDC440.C`](#sdc440c): 59 routines, 38 named
 - [`SE3F00.C`](#se3f00c): 5 routines, 0 named
-- [`SE51D0.C`](#se51d0c): 38 routines, 28 named
+- [`SE51D0.C`](#se51d0c): 38 routines, 32 named
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
 - [`SEBF00.C`](#sebf00c): 4 routines, 1 named
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
@@ -1622,7 +1622,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="swap_ints"></a>**`Swap_Ints`**: Swaps the integers *a and *b, as when ordering two corners of a rectangle.  
   `void far Swap_Ints(int *a, int *b)`  
   WIZARDS.EXE 0x102E1, MAGIC.EXE 0xF7BD, ITEMMAKE.EXE 0x1560B  
-  Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Draw_Bitmap_Quad`](#draw_bitmap_quad), [`FUN_58724`](#fun_58724), [`FUN_D119D`](#fun_d119d), [`FUN_D1558`](#fun_d1558), [`FUN_E90C2`](#fun_e90c2), [`List_City_Spells`](#list_city_spells), [`Shear_Bitmap_Columns`](#shear_bitmap_columns).
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Draw_Bitmap_Quad`](#draw_bitmap_quad), [`FUN_58724`](#fun_58724), [`FUN_D119D`](#fun_d119d), [`FUN_D1558`](#fun_d1558), [`List_City_Spells`](#list_city_spells), [`Shear_Bitmap_Columns`](#shear_bitmap_columns).
 - <a id="near_swap"></a>**`Near_Swap`**: Swaps n bytes (at least 1) between a and b in DS, as two neighbouring records of a list.  
   `int far Near_Swap(char *a, char *b, int n)`  
   WIZARDS.EXE 0x10303, MAGIC.EXE 0xF7DF, ITEMMAKE.EXE 0x1562D  
@@ -4668,7 +4668,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
-  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0) and 12 more.
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29) and 12 more.
 - <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0.  
   `int far Unit_Has_Wind_Walking(int unit_idx)`  
   WIZARDS.EXE 0x51C3C  
@@ -4676,7 +4676,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Cross_Water(register int unit)`  
   WIZARDS.EXE 0x51C9B  
-  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_74727`](#fun_74727), [`FUN_E6B00`](#fun_e6b00) and 5 more.
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_74727`](#fun_74727) and 5 more.
 - <a id="unit_is_sailing"></a>**`Unit_Is_Sailing`**: 1 if the unit's type sails (movement flag 2), as ships do; else 0.  
   `int far Unit_Is_Sailing(int unit)`  
   WIZARDS.EXE 0x51D11  
@@ -6117,7 +6117,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `int far Group_Can_Change_Planes_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x785E8  
   Calls [`Find_Lair_At`](#find_lair_at), [`Find_Owned_City_At`](#find_owned_city_at), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`List_Units_On_Plane_At`](#list_units_on_plane_at), [`Planar_Seal_In_Effect`](#planar_seal_in_effect), [`Square_Is_Sailable`](#square_is_sailable), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`FUN_E8AAE`](#fun_e8aae), [`FUN_EE3D2`](#fun_ee3d2).
+  Called by [`AI_Move_Groups_Off_Home_Plane`](#ai_move_groups_off_home_plane), [`FUN_EE3D2`](#fun_ee3d2).
 
 ## S788C0.C
 
@@ -7045,7 +7045,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `void far Wizard_Net_Income(int player, int *gold, int *food, int *mana)`  
   WIZARDS.EXE 0x96496  
   Calls [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Total_Mana_Upkeep`](#total_mana_upkeep).  
-  Called by [`Draw_Income_Panel`](#draw_income_panel), [`FUN_42F20`](#fun_42f20), [`FUN_CD083`](#fun_cd083), [`FUN_DCD26`](#fun_dcd26), [`FUN_E875E`](#fun_e875e).
+  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`Draw_Income_Panel`](#draw_income_panel), [`FUN_42F20`](#fun_42f20), [`FUN_CD083`](#fun_cd083), [`FUN_DCD26`](#fun_dcd26).
 - <a id="total_mana_upkeep"></a>**`Total_Mana_Upkeep`**: A wizard's mana upkeep: its units' (Unit_Mana_Upkeep), its city spells' and its global enchantments', halved by Channeler.  
   `int far Total_Mana_Upkeep(int player)`  
   WIZARDS.EXE 0x966A2  
@@ -7070,7 +7070,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `void far Remove_Unit(int unit, int mode)`  
   WIZARDS.EXE 0x96984  
   Calls [`Calc_Unit_Base_Level`](#calc_unit_base_level), [`Destroy_Item`](#destroy_item), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Unit`](#disband_unit), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_6E000`](#fun_6e000) and 15 more.
+  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Unit`](#disband_unit), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320) and 15 more.
 - <a id="sort_bytes_descending"></a>**`Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first.  
   `void far Sort_Bytes_Descending(signed char *bytes, int count)`  
   WIZARDS.EXE 0x96E07
@@ -7180,7 +7180,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Unit_Rating(int unit)`  
   WIZARDS.EXE 0x98918  
   Calls [`Defense_Rating`](#defense_rating), [`Load_Battle_Unit`](#load_battle_unit), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`FUN_E7D99`](#fun_e7d99), [`FUN_E875E`](#fun_e875e), [`FUN_E90C2`](#fun_e90c2), [`FUN_EFDBD`](#fun_efdbd), [`FUN_F1A3B`](#fun_f1a3b).
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`FUN_E7D99`](#fun_e7d99), [`FUN_EFDBD`](#fun_efdbd), [`FUN_F1A3B`](#fun_f1a3b).
 - <a id="set_unit_type_upkeep_and_sounds"></a>**`Set_Unit_Type_Upkeep_And_Sounds`**: Sets the gold upkeep of the heroes and normal unit types (all before the first fantastic one, 0x9A) to cost / 50 rounded up, none for each race's Spearmen, and every unit type's sounds.  
   `void far Set_Unit_Type_Upkeep_And_Sounds(void)`  
   WIZARDS.EXE 0x98A30  
@@ -9690,7 +9690,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_e51d0"></a>**`FUN_E51D0`**: int ai_at_war_with_human = 0; 1: treaty or hostility toward player 0 is war and no peace_turns left  
   `void far FUN_E51D0(int p)`  
   WIZARDS.EXE 0xE51D0  
-  Calls [`AI_Gather_Groups_At_Target`](#ai_gather_groups_at_target), [`AI_Halt_Near_Weak_Cities`](#ai_halt_near_weak_cities), [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_List_Landmass_Targets`](#ai_list_landmass_targets), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Melders`](#ai_send_melders), [`AI_Send_Noncombat_Units_Out`](#ai_send_noncombat_units_out), [`AI_Send_Purifiers`](#ai_send_purifiers), [`AI_Send_Transports_To_Sea`](#ai_send_transports_to_sea) and 9 more.  
+  Calls [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Gather_Groups_At_Target`](#ai_gather_groups_at_target), [`AI_Halt_Near_Weak_Cities`](#ai_halt_near_weak_cities), [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_List_Landmass_Targets`](#ai_list_landmass_targets), [`AI_List_Strongest_Units`](#ai_list_strongest_units), [`AI_Move_Groups_Off_Home_Plane`](#ai_move_groups_off_home_plane), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Melders`](#ai_send_melders) and 9 more.  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="fun_e53dd"></a>**`FUN_E53DD`**: Refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.  
   `int far FUN_E53DD(int region, int plane, int player)`  
@@ -9760,13 +9760,13 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `void far AI_Halt_Near_Weak_Cities(int plane, int player)`  
   WIZARDS.EXE 0xE8501  
   Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e875e"></a>**`FUN_E875E`**: While the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (Unit_Rating / 10, doubled off ai_landmass_surplus terrain) through Remove_Unit, first among units below type 0x9A, then among those of type 0x9A on.  
-  `void far FUN_E875E(int player)`  
+- <a id="ai_disband_unaffordable_units"></a>**`AI_Disband_Unaffordable_Units`**: Disbands the computer player's units its income cannot keep: while its food or gold per turn (Wizard_Net_Income) falls short, its lowest-rated normal unit or hero on land, rated double on a landmass without ai_landmass_surplus; then, while its mana falls short, likewise its fantastic units.  
+  `void far AI_Disband_Unaffordable_Units(int player)`  
   WIZARDS.EXE 0xE875E  
   Calls [`Remove_Unit`](#remove_unit), [`Unit_Rating`](#unit_rating), [`Wizard_Net_Income`](#wizard_net_income).  
   Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e8aae"></a>**`FUN_E8AAE`**: Returns 0 if any of the num_players players has f_482[20] set; otherwise, for each ai_own_groups entry not on the plane opposite player's wizard_fortresses home that Group_Can_Change_Planes_At accepts, at a tower_sites location or at one of player's city_list sites with f_43[20] set, moves the entry and the unit_list units at its location to that opposite plane.  
-  `int far FUN_E8AAE(int player)`  
+- <a id="ai_move_groups_off_home_plane"></a>**`AI_Move_Groups_Off_Home_Plane`**: Moves each of the computer player's groups (ai_own_groups) on its fortress's plane that stands on a tower or in its own city under Astral Gate, and may change planes there, to the other plane, with every unit on that square.  
+  `int far AI_Move_Groups_Off_Home_Plane(int player)`  
   WIZARDS.EXE 0xE8AAE  
   Calls [`Group_Can_Change_Planes_At`](#group_can_change_planes_at).  
   Called by [`FUN_E51D0`](#fun_e51d0).
@@ -9780,16 +9780,16 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   WIZARDS.EXE 0xE8E27  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square).  
   Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e9006"></a>**`FUN_E9006`**: Resets four counters and calls FUN_E90C2 for eligible ai_group_units entries according to their type and count.  
-  `void far FUN_E9006(void)`  
+- <a id="ai_list_strongest_units"></a>**`AI_List_Strongest_Units`**: Lists the AI's nine strongest units free to send out (ai_strongest_units) and its nine strongest that can fly or cross water (ai_water_crosser_units), from the AI groups on the current landmass: all of a lone unit or a group in the open (unless its first unit is already on its way), and all but five of a group on a city or other site, or at its fortress before turn 100.  
+  `void far AI_List_Strongest_Units(void)`  
   WIZARDS.EXE 0xE9006  
-  Calls [`FUN_E90C2`](#fun_e90c2).  
+  Calls [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group).  
   Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e90c2"></a>**`FUN_E90C2`**: Picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the ai_strongest_slots lists (and, for those Unit_Is_Flying or Unit_Can_Cross_Water accepts, in the ai_water_crosser_slots lists), each sorted by cost.  
-  `void far FUN_E90C2(int a, int b, int max)`  
+- <a id="ai_add_strongest_of_group"></a>**`AI_Add_Strongest_Of_Group`**: Adds the up to `max_units` strongest combat units of AI group `group` (none with Construction, Create Outpost, Meld With Node or a transport's room; rated Unit_Rating / 10) to the AI's nine strongest units, and those that can fly or cross water to its nine strongest water crossers, each list kept sorted strongest first.  
+  `void far AI_Add_Strongest_Of_Group(int group, int group_size, int max_units)`  
   WIZARDS.EXE 0xE90C2  
   Calls [`Swap_Ints`](#swap_ints), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying), [`Unit_Rating`](#unit_rating).  
-  Called by [`FUN_E9006`](#fun_e9006).
+  Called by [`AI_List_Strongest_Units`](#ai_list_strongest_units).
 - <a id="ai_send_melders"></a>**`AI_Send_Melders`**: Sends each of the AI's units with Meld With Node (0x400) to the nearest node on its plane not `player`'s, unguarded (ai_square_threats exactly 0x8000), on a landmass of plan status 1 (held) or 5 and up, or with one of player's units on it; a unit standing on it melds (AI_Order_Meld).  
   `void far AI_Send_Melders(int player)`  
   WIZARDS.EXE 0xE956F  
