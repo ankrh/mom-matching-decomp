@@ -2326,7 +2326,7 @@ void far FUN_59350(int);
 void far FUN_596A8(void);
 void far FUN_599B1(void);
 void far FUN_59AA4(void);
-void far FUN_5A027(int, int, int);
+void far Draw_Historian_Graph_Line(int, int, int);
 void far FUN_5A0F5(void);
 void far FUN_5A213(void);
 void far FUN_5A539(void);

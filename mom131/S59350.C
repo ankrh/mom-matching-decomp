@@ -3,7 +3,7 @@
    FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player human_player's current rate wizard_records f_58 (capped at 6) with "*", shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
    FUN_599B1: opens the wizard power history screen, redraws it until Escape is pressed, and restores the display.
    FUN_59AA4: draws the wizards' power history graph, date, and color-coded player names.
-   FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
+   Draw_Historian_Graph_Line: draws one wizard's line on the Historian graph, from turn first_turn to turn end - 1, in the wizard's banner colour, never higher than y 22.
    FUN_5A0F5: opens the wizard status screen, redraws it until Escape is pressed, and restores the display.
    FUN_5A213: draws the "Current Status Of Wizards" screen: for each wizard the player human_player has met (f_128), bars of Army Strength, Magic Power and Spell Research (f_35E, f_35A, f_35C, capped at 200) in the wizard's color.
    FUN_5A539: the Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips the shown plane cartographer_plane, "C" or Esc leaves, a click on the map moves the view (map_plane/map_view_x/map_view_y) there and leaves; between inputs it redraws via FUN_5A6F0.
@@ -266,8 +266,8 @@ void far FUN_59AA4(void)
     }
     for(i=1;i<num_players;i++)
         if(wizard_fortresses[i].active==1 && wizard_records[human_player].contacted[i]==1)
-            FUN_5A027(i,limit,start);
-    FUN_5A027(human_player,limit,start);
+            Draw_Historian_Graph_Line(i,limit,start);
+    Draw_Historian_Graph_Line(human_player,limit,start);
     palette[0]=colors[wizard_records[0].banner]; palette[1]=colors[wizard_records[0].banner];
     palette[2]=colors[wizard_records[0].banner]; palette[3]=colors[wizard_records[0].banner];
     palette[4]=colors[wizard_records[0].banner]; palette[5]=colors[wizard_records[0].banner];
@@ -282,33 +282,36 @@ void far FUN_59AA4(void)
     }
 }
 
-void far FUN_5A027(int player, int end, int start)
+/* Draws the wizard player's line on the Historian graph: one pixel to the right per turn,
+   from the score of turn first_turn up to that of turn end - 1, in the wizard's banner colour. */
+void far Draw_Historian_Graph_Line(int player, int end, int first_turn)
 {
-    int oldx, x, y, limit, n;
-    unsigned char colors[5];
-    register int i, oldy;
+    int prev_x, x, y, last, col;
+    unsigned char banner_colors[5];
+    register int turn, prev_y;
 
-    colors[0] = 0xac;
-    colors[1] = 0xd8;
-    colors[2] = 0x7c;
-    colors[3] = 0xc9;
-    colors[4] = 0xd3;
-    limit = end;
-    n = 0;
-    for (i = start; i < limit; i++) {
-        x = n + 16;
-        y = 181 - (unsigned char)wizard_records[player].historian[i];
+    banner_colors[0] = 0xac;
+    banner_colors[1] = 0xd8;
+    banner_colors[2] = 0x7c;
+    banner_colors[3] = 0xc9;
+    banner_colors[4] = 0xd3;
+    last = end;     /* a local copy of end: the compiler needs it for the bytes */
+    col = 0;
+    for (turn = first_turn; turn < last; turn++) {
+        x = col + 16;
+        y = 181 - (unsigned char)wizard_records[player].historian[turn];
         if (y < 22) y = 22;
-        if (i > start) {
-            VGA_Draw_Line(oldx, oldy, x, y, colors[wizard_records[player].banner]);
-            oldx = x;
-            oldy = y;
+        if (turn > first_turn) {
+            VGA_Draw_Line(prev_x, prev_y, x, y, banner_colors[wizard_records[player].banner]);
+            prev_x = x;
+            prev_y = y;
         } else {
-            oldx = 16;
-            oldy = 181 - (unsigned char)wizard_records[player].historian[0];
-            if (oldy < 22) oldy = 22;
+            /* the first point reads turn 0's score, not first_turn's: a quirk of the original */
+            prev_x = 16;
+            prev_y = 181 - (unsigned char)wizard_records[player].historian[0];
+            if (prev_y < 22) prev_y = 22;
         }
-        n++;
+        col++;
     }
 }
 
