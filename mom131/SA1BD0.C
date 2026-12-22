@@ -193,7 +193,7 @@ int far FUN_A2144(int p1, int p2, int p3)
             unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1;
             unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
         }
-        FUN_96984(unit_count - 1, 1);
+        Remove_Unit(unit_count - 1, 1);
         FUN_3A631();
         return 0;
     }
@@ -231,7 +231,7 @@ int far FUN_A2144(int p1, int p2, int p3)
                 unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1;
                 unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
             }
-            FUN_96984(unit_count - 1, 1);
+            Remove_Unit(unit_count - 1, 1);
         }
         if (input == accept) {
             FUN_071FF();

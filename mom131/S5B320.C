@@ -22,7 +22,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
     result = City_Site_Problem(x, y, plane);
     if (result == 0) {
         if (Add_City() == 1) {
-            FUN_96984(unit, 1);
+            Remove_Unit(unit, 1);
             city = city_count - 1;
             cur_city = city;
             city_list[city].population_tens = 3;

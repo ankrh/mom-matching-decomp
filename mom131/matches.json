@@ -265,7 +265,7 @@
       "FUN_94275", "FUN_944E5", "FUN_946DC", "FUN_94AA1", "FUN_95103", "FUN_9545B"],
     "S957C0.C": ["FUN_957C0", "FUN_95A5C", "FUN_95AB6"],
     "S95BA0.C": ["FUN_95BA0", "Compute_Wizards_Power", "Unit_Gold_Upkeep", "Army_Gold_Upkeep", "Army_Food_Upkeep", "All_Armies_Food_Upkeep",
-      "Wizard_Net_Income", "Total_Mana_Upkeep", "Unit_Mana_Upkeep", "City_Spells_Upkeep", "Enchantments_Upkeep", "Units_On_Same_Square", "FUN_96984",
+      "Wizard_Net_Income", "Total_Mana_Upkeep", "Unit_Mana_Upkeep", "City_Spells_Upkeep", "Enchantments_Upkeep", "Units_On_Same_Square", "Remove_Unit",
       "Sort_Bytes_Descending", "List_Square_Units", "FUN_96F0A", "Distribute_Power", "Mana_Research_Skill_Income", "Spell_Research_Bonus", "Wizard_Fame",
       "First_Empty_Hero_Slot", "City_Building_Maintenance", "Calc_Unit_Level", "Calc_Unit_Base_Level", "FUN_97921", "FUN_979A2"],
     "S97B30.C": ["FUN_97B30", "Calculate_Wizard_Skill", "Calculate_Spell_Cost", "Spell_Cost_Reduction", "Count_Wizard_Heroes", "Count_Dead_Heroes",

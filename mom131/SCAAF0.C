@@ -12,8 +12,8 @@
  * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once game_turn reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
  * FUN_CD083: adjusts wizard p's f_58 based on Wizard_Net_Income, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.
  * FUN_CD1DD: for each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus Count_Units_At of its f_0F/f_10/f_11, capped at f_14.
- * FUN_CD376: for wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
- * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
+ * FUN_CD376: for wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling Remove_Unit(i, 0) on each unit beyond the first in a cell (cell values 1..59).
+ * FUN_CD52A: calls Remove_Unit for active flagged entries whose type's f_08 is below 7.
  * FUN_CD58D: calls EMM_Map_Four_Pages_Multiple(0, contxxx_emm_handle), then points the AI work tables (landmass_square_x, landmass_square_y, landmass_square_next, landmass_square_heads, ai_group_x..ai_group_sizes, ai_square_threats, coastal_square_x, coastal_square_y, coastal_square_next, coastal_square_heads and the 80 ai_group_units rows) at Segment_To_Far_Pointer of fixed offsets from the base emm_page_frame.
  * FUN_CD798: calls FUN_CD58D, then for each plane links the square_landmass map squares of each nonzero type into lists: landmass_square_heads[plane][type] heads each list, landmass_square_next chains the entries (-1 ends a list), and landmass_square_x/landmass_square_y hold each entry's x/y; ends with Map_EMM_Data.
  * FUN_CD965: like FUN_CD798, but links only the square_landmass squares of each nonzero type for which Square_Is_Sea(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: coastal_square_heads heads each list, coastal_square_next chains the entries, coastal_square_x/coastal_square_y hold each entry's x/y; ends with Map_EMM_Data.
@@ -707,14 +707,14 @@ void far FUN_CD376(int p1)
                 v = square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
                 if (v != 0 && v < 60) {
                     a[v]++;
-                    if (a[v] > 1) FUN_96984(i, 0);
+                    if (a[v] > 1) Remove_Unit(i, 0);
                 }
             }
             if (unit_types[unit_list[i].unit_type].construction > 0 && game_turn > 200) {
                 v = square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
                 if (v != 0 && v < 60) {
                     b[v]++;
-                    if (b[v] > 1) FUN_96984(i, 0);
+                    if (b[v] > 1) Remove_Unit(i, 0);
                 }
             }
         }
@@ -727,7 +727,7 @@ void far FUN_CD52A(void)
     for (i = 0; i < unit_count; i++)
         if (unit_list[i].owner != 0 && (unit_list[i].mutations & 0xC0) &&
             unit_types[unit_list[i].unit_type].resistance < 7)
-            FUN_96984(i, 0);
+            Remove_Unit(i, 0);
 }
 
 void far FUN_CD58D(void)

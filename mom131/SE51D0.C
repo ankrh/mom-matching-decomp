@@ -3,7 +3,7 @@
  * FUN_E6EF1: sends eligible units in type-0 and type-1 stacks outside the player's target region toward its target tile.
  * FUN_E53DD: refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.
  * FUN_E54D2: for player a on plane b and map region c, lists the player's city_list sites and the plane's free magic_nodes sites (ai_square_threats tile 0x8000) in the region with their remaining capacity, then sends the units of each ai_group_types type 0 or 1 entry not at ai_landmass_target_x/ai_landmass_target_y[c] to the nearest site with room by AI_Order_Go_To, skipping unit types with unit_types f_16 set or f_1E & 0x420.
- * FUN_E5C84: if player a has a (&ai_target_landmass_arcanus)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by Wrapped_Distance), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that Unit_Is_Flying, Unit_Can_Cross_Water or Unit_Is_Non_Corporeal accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
+ * FUN_E5C84: if player a has a (&ai_target_landmass_arcanus)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by Wrapped_Distance), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that Unit_Is_Flying, Unit_Can_Cross_Water or Unit_Is_Non_Corporeal accepts, regroups the stacks with FUN_E7F76 and disbands by Remove_Unit the units of every full stack with none such; returns 0 if there is no target region.
  * FUN_E60B6: for player a on plane b, gives each ai_pickup_plane target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with unit_types f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&ai_target_landmass_arcanus)[b][a], (&ai_new_landmass_arcanus)[b][a] for f_1E 0x20 stacks, or one with no own or allied city_list site) and sends the units there by AI_Order_Go_To (f_14 units by AI_Order_Wait), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest ai_pickup_plane target on plane b with room.
  * FUN_E6B00: for each ai_group_types type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by AI_Order_Go_To; if none did and some stack has 8 or more units, finds the free (ai_square_threats 0) region-a tile on plane b nearest the centre of player c's (&ai_target_landmass_arcanus)[b][c] region and sets it as c's ai_landmass_plans region-a target with status 5.
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
@@ -14,7 +14,7 @@
  * FUN_E7F76: for player a, map region b and plane c, groups the player's unit_list units in the region into up to 80 stacks by tile (ai_group_x/ai_group_y/ai_group_plane, units in ai_group_units, count in ai_group_sizes, type in ai_group_types: 1 free tile, 3 occupied, 4 the player's wizard_fortresses home), counting units at the region's ai_landmass_target_x/ai_landmass_target_y point in ai_units_at_target and those with status 2, 3 or 8 headed there in ai_units_to_target; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by AI_Order_Go_To, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
  * FUN_E83F5: finds the nearest tile in a region whose ai_square_threats value has owner bits set and neither 0x4000 nor 0x8000 set, returning its coordinates.
  * AI_Halt_Near_Weak_Cities: halts each of the AI's own groups under a go to order that stands within a square of another's city on the plane holding fewer than 4 units, clearing its units' and the group's orders.
- * FUN_E875E: while the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
+ * FUN_E875E: while the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus terrain) through Remove_Unit, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E8AAE: returns 0 if any of the num_players players has f_482[20] set; otherwise, for each ai_own_groups entry not on the plane opposite player's wizard_fortresses home that FUN_785E8 accepts, at a tower_sites location or at one of player's city_list sites with f_43[20] set, moves the entry and the unit_list units at its location to that opposite plane.
  * FUN_E8CD7: for each eligible ai_own_groups entry on a nonzero region, calls AI_Group_Send_Transports with the last neighbouring in-bounds tile accepted by Wrapped_Square_Is_Ocean_Or_Shore, if any.
  * FUN_E8E27: for each ai_group_types type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by AI_Order_Go_To.
@@ -322,7 +322,7 @@ int far FUN_E5C84(int a, int b)
             for (i = 0; i < unit_count; i++) {
                 if (unit_list[i].x == sx && unit_list[i].y == sy && unit_list[i].plane == b &&
                     unit_list[i].owner == a)
-                    FUN_96984(i, 0);
+                    Remove_Unit(i, 0);
             }
         }
     }
@@ -1201,7 +1201,7 @@ void far FUN_E875E(int player)
             upkeep = unit_types[unit_list[bestIdx].unit_type].upkeep * ai_difficulty_percent[game_difficulty][7] / 100;
             if (upkeep == 0) upkeep = 1;
             needA -= upkeep;
-            FUN_96984(bestIdx, 0);
+            Remove_Unit(bestIdx, 0);
             unit_list[bestIdx].plane = 0;
         }
     }
@@ -1226,7 +1226,7 @@ void far FUN_E875E(int player)
             upkeep = unit_types[unit_list[bestIdx].unit_type].upkeep * ai_difficulty_percent[game_difficulty][7] / 100;
             if (upkeep <= 0) upkeep = 1;
             needC -= upkeep;
-            FUN_96984(bestIdx, 0);
+            Remove_Unit(bestIdx, 0);
             unit_list[bestIdx].plane = 0;
         }
     }

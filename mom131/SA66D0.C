@@ -1,5 +1,5 @@
 /* FUN_A6741: for each city (unit_list) not covered by player's 0xC7 checks and not the player's own, clears the three f_10 items of the owner's wizard_records f_76 slot f_06 and reports the cleared ones via FUN_7DAF0.
-   FUN_A697D: for each city (unit_list) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the three f_10 items of the owner's wizard_records f_76 slot f_06, reports any cleared via FUN_7DAF0 and calls FUN_96984.
+   FUN_A697D: for each city (unit_list) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the three f_10 items of the owner's wizard_records f_76 slot f_06, reports any cleared via FUN_7DAF0 and calls Remove_Unit.
    FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list coordinates, else FUN_E25A2), runs FUN_A4AEA on each city_list unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
    FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's wizard_records f_25C; returns the amount taken.
    FUN_A6E16: player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls Explore_Square and FUN_BFDD2 on each tile of the 12x10 view at map_view_x,map_view_y (x wrapping at 60, rows past 39 skipped); returns the pick result.
@@ -88,7 +88,7 @@ int far FUN_A6741(int player)
         found_items_x = unit_list[i].x;
         found_items_y = unit_list[i].y;
         found_items_plane = unit_list[i].plane;
-        FUN_96984(i, 0);
+        Remove_Unit(i, 0);
         FUN_7DAF0(owner, n, found);
     }
 }
@@ -143,7 +143,7 @@ int far FUN_A697D(int player)
                 FUN_7DAF0(owner, n, found);
             }
         }
-        FUN_96984(i, 0);
+        Remove_Unit(i, 0);
     }
 }
 

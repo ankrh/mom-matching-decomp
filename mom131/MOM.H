@@ -1153,7 +1153,7 @@ int far Unit_Mana_Upkeep(int);
 int far City_Spells_Upkeep(int, int);
 int far Enchantments_Upkeep(int);
 int far Units_On_Same_Square(int, int);
-void far FUN_96984(int, int);
+void far Remove_Unit(int, int);
 void far Sort_Bytes_Descending(signed char *, int);
 void far List_Square_Units(int, int, int, int *, int *);
 int far FUN_96F0A(int);

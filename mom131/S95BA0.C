@@ -1,16 +1,14 @@
 /* FUN_95BA0: recomputes city's city_list f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner
    other than 0 or 5 scales each by its ai_difficulty_percent[game_difficulty] percent.
-   FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to Calc_Unit_Base_Level's level and
-   f_07; a hero (f_06 > -1) frees its wizard_records f_76 slot and items (Destroy_Item if mode 1 or type
-   0x22), stores its level in hero_stats f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
-   owner 0, its f_0E into player_heroes and saves the slot with Far_String_Copy.
+   Remove_Unit: takes a unit out of the game; a hero leaves its slot, for hire again (mode 1, its
+   items destroyed), dead (mode 0) or gone for good (mode 2).
    Calc_Unit_Level: unit's experience level from its experience (0..3, or 0..8 for a hero), capping the
    experience there, raised by Heroism, Warlord and Crusade; at most 8.
    Calc_Unit_Base_Level: the same level and experience cap, without Heroism, Warlord and Crusade.
    FUN_97921: runs FUN_77F8D on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends
    its f_05 with 3 to disbanded_units (up to 20 entries, counted in num_disbanded_units).
    FUN_979A2: if more than 9 battle units share idx's tile, removes the one with the lowest
-   Unit_Gold_Upkeep + Unit_Mana_Upkeep + f_0C (FUN_96984 mode 1 if owner 5, else FUN_97921).
+   Unit_Gold_Upkeep + Unit_Mana_Upkeep + f_0C (Remove_Unit mode 1 if owner 5, else FUN_97921).
    Compute_Wizards_Power: sets every wizard's power: its nodes' (Warp Node, magic setting, conjunctions,
    masteries, Node Mastery), scaled by difficulty for the computer, plus its cities' and volcanoes'.
    Unit_Gold_Upkeep: a unit's gold upkeep: normal units and heroes but Noble ones and the Chosen; none undead.
@@ -344,49 +342,52 @@ int far Units_On_Same_Square(int unit_a, int unit_b)
     else
         return 0;
 }
-void far FUN_96984(int idx, int mode)
+/* Takes a unit out of the game (owner and plane -1). A hero leaves its slot: with mode 1 (or the
+   Chosen) its items are destroyed and it can be hired again at its level; with mode 0 it is dead
+   (its item slots only emptied), with mode 2 gone for good. */
+void far Remove_Unit(int unit, int mode)
 {
-    int owner;
+    int owner;  /* read and never used */
     int i;
 
-    owner = unit_list[idx].owner;
-    unit_list[idx].level = Calc_Unit_Base_Level(idx);
-    if (mode == 1 || unit_list[idx].unit_type == 0x22) {
-        unit_list[idx].finished = 1;
-        if (unit_list[idx].hero_idx > -1) {
+    owner = unit_list[unit].owner;
+    unit_list[unit].level = Calc_Unit_Base_Level(unit);
+    if (mode == 1 || unit_list[unit].unit_type == 0x22) {  /* the Chosen */
+        unit_list[unit].finished = 1;
+        if (unit_list[unit].hero_idx > -1) {
             for (i = 0; i < 3; i++) {
-                if (wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i] > -1)
-                    Destroy_Item(wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i]);
-                wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i] = -1;
+                if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[i] > -1)
+                    Destroy_Item(wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[i]);
+                wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[i] = -1;
             }
-            wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].unit_idx = -1;
-            hero_stats[unit_list[idx].owner][unit_list[idx].unit_type].level = unit_list[idx].level;
-            if (unit_list[idx].owner == 0) {
-                player_heroes[unit_list[idx].unit_type].experience = unit_list[idx].experience;
-                ((void (far *)(struct Player_Hero far *, char *, int))Far_String_Copy)(player_heroes + unit_list[idx].unit_type,
-                    wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].name, 0);
+            wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].unit_idx = -1;
+            hero_stats[unit_list[unit].owner][unit_list[unit].unit_type].level = unit_list[unit].level;
+            if (unit_list[unit].owner == 0) {
+                player_heroes[unit_list[unit].unit_type].experience = unit_list[unit].experience;
+                ((void (far *)(struct Player_Hero far *, char *, int))Far_String_Copy)(player_heroes + unit_list[unit].unit_type,
+                    wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].name, 0);
             }
         }
     } else {
-        unit_list[idx].finished = 1;
-        if (unit_list[idx].hero_idx > -1) {
+        unit_list[unit].finished = 1;
+        if (unit_list[unit].hero_idx > -1) {
             for (i = 0; i < 3; i++)
-                wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i] = -1;
-            wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].unit_idx = -1;
+                wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[i] = -1;
+            wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].unit_idx = -1;
             if (mode != 2) {
-                if (unit_list[idx].owner == 0) {
-                    player_heroes[unit_list[idx].unit_type].experience = unit_list[idx].experience;
-                    ((void (far *)(struct Player_Hero far *, char *, int))Far_String_Copy)(player_heroes + unit_list[idx].unit_type,
-                        wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].name, 0);
+                if (unit_list[unit].owner == 0) {
+                    player_heroes[unit_list[unit].unit_type].experience = unit_list[unit].experience;
+                    ((void (far *)(struct Player_Hero far *, char *, int))Far_String_Copy)(player_heroes + unit_list[unit].unit_type,
+                        wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].name, 0);
                 }
-                hero_stats[unit_list[idx].owner][unit_list[idx].unit_type].level = -(unit_list[idx].level + 1);
+                hero_stats[unit_list[unit].owner][unit_list[unit].unit_type].level = -(unit_list[unit].level + 1);  /* dead */
             } else {
-                hero_stats[unit_list[idx].owner][unit_list[idx].unit_type].level = -20;
+                hero_stats[unit_list[unit].owner][unit_list[unit].unit_type].level = -20;  /* gone for good */
             }
         }
     }
-    unit_list[idx].owner = -1;
-    unit_list[idx].plane = -1;
+    unit_list[unit].owner = -1;
+    unit_list[unit].plane = -1;
 }
 /* Sorts count signed bytes by insertion, largest first. */
 void far Sort_Bytes_Descending(signed char *bytes, int count)
@@ -736,7 +737,7 @@ void far FUN_979A2(int idx)
             }
         }
         if (unit_list[best].owner == 5)
-            FUN_96984(best, 1);
+            Remove_Unit(best, 1);
         else
             FUN_97921(best);
     }

@@ -593,7 +593,7 @@ void far FUN_9F3E7(int count, int *units)
         num_battle_units = count;
         active_battle_unit = FUN_9E087();
         for (i = 0; i < count; i++) {
-            FUN_96984(units[i], 0);
+            Remove_Unit(units[i], 0);
         }
     }
     population_killed = 0;

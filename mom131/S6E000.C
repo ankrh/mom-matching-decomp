@@ -88,9 +88,9 @@ void far FUN_6E000(int loser, int winner, int city)
             for (k = 0; k < n; k++) {
                 if (unit_list[units[k]].owner == loser) {
                     if (unit_types[unit_list[units[k]].unit_type].abilities & 1) {
-                        FUN_96984(units[k], 1);
+                        Remove_Unit(units[k], 1);
                     } else if (unit_list[units[k]].hero_idx != -1) {
-                        FUN_96984(units[k], 1);
+                        Remove_Unit(units[k], 1);
                     } else {
                         unit_list[units[k]].owner = 5;
                     }
@@ -111,7 +111,7 @@ void far FUN_6E000(int loser, int winner, int city)
     Add_Mana(winner, wizard_records[loser].mana / 2);
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == loser) {
-            FUN_96984(i, 1);
+            Remove_Unit(i, 1);
         }
     }
     q = wizard_records[loser].enchantments;

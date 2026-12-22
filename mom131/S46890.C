@@ -8,7 +8,7 @@
    * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by FUN_72A63's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
    * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
    * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
-   * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then FUN_96984(unit, 1) removes the spirit (0 if nothing qualifies).
+   * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then Remove_Unit(unit, 1) removes the spirit (0 if nothing qualifies).
    * Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify.
    * Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left.
    * Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square.
@@ -674,7 +674,7 @@ int far FUN_47FF7(int count, int *list)
         if (found == 1)
             magic_nodes[node].f_2E = magic_nodes[node].f_2E | 2;
     }
-    FUN_96984(chosen, 1);
+    Remove_Unit(chosen, 1);
 }
 
 /* At a turn's end advances the Purify orders (8): a unit without Purify (0x4000) loses its order;

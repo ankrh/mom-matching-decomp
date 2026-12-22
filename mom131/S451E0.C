@@ -12,7 +12,7 @@
    Find_Node_At: the node on a square of a plane, or -1.
    Enter_Or_Leave_Tower: puts a stack that moved onto a tower's square into the tower, or one that left a tower onto a plane.
    Update_Units_In_Towers: sets every unit's in_tower by whether it stands on a tower's square (none under Planar Seal).
-   FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
+   FUN_45A73: removes the specified battle unit via Remove_Unit with mode 1.
    FUN_45A86: fills both maps with 15, initializes player flags, and refreshes the display.
    FUN_45B1A: returns without doing anything.
    Explore_Scouting_Range: explores the squares within a scouting range of a square, wrapping east-west.
@@ -278,7 +278,7 @@ void far Update_Units_In_Towers(void)
 
 void far FUN_45A73(int p1)
 {
-    FUN_96984(p1, 1);
+    Remove_Unit(p1, 1);
 }
 
 void far FUN_45A86(void)

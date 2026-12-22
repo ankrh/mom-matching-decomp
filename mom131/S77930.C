@@ -5,7 +5,7 @@
  * FUN_77BA1: lists the selected units and returns the result of checking them with FUN_77BCA.
  * FUN_77BCA: finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with FUN_5B320.
  * FUN_77CDA: skips units with f_07 == 1; otherwise refreshes the map and calls FUN_46C43 with the unit's fields and map position.
- * FUN_77F8D: searches the 3x3 squares around a unit (wrapping x at 60, skipping y >= 40 and combat_x/combat_y) for a free square accepted by Square_Room_For_Unit and moves it there via Enter_Or_Leave_Tower, else calls FUN_96984(unit, 1).
+ * FUN_77F8D: searches the 3x3 squares around a unit (wrapping x at 60, skipping y >= 40 and combat_x/combat_y) for a free square accepted by Square_Room_For_Unit and moves it there via Enter_Or_Leave_Tower, else calls Remove_Unit(unit, 1).
  * FUN_783B3: returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner, totals unit_types[f_05].f_16 (+1 when Unit_Has_Endurance is 1) over those with f_0B == 2, then sets each such unit's f_0B to 3, f_1C to Road_Building_Turns(...) / total and f_1D, f_1E to the square's x, y.
  * FUN_785E8: returns 1 if the units on a square (one owner, under 9) can move to the other plane: the other plane's square must have room, Find_Lair_At and Find_Owned_City_At must return -1 for it, and if Square_Is_Sailable holds some unit must pass Unit_Has_Wind_Walking or every unit one of Unit_Is_Flying/51E11/51D4D/51DB8, else units with type flag f_18 & 2 must pass Unit_Is_Flying.
  */
@@ -256,7 +256,7 @@ void far FUN_77F8D(int unit)
         units[0] = unit;
         Enter_Or_Leave_Tower(1, units, unit_list[unit].plane);
     } else {
-        FUN_96984(unit, 1);
+        Remove_Unit(unit, 1);
     }
 }
 

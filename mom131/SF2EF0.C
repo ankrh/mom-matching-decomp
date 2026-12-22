@@ -1,8 +1,8 @@
 /*
- * FUN_F2EF0: for each city_list record i with f_12 == 5, counts the unit_list entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest unit_types[f_05].f_0A.
+ * FUN_F2EF0: for each city_list record i with f_12 == 5, counts the unit_list entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls Remove_Unit(j, 0) on the entry j there with the lowest unit_types[f_05].f_0A.
  * FUN_F3092: selects an eligible lair_sites location near a non-5 city_list record and creates a randomly sized group there when its timing and other conditions permit.
  * FUN_F34EA: selects a type-5 city_list location sharing a region with another type and creates units drawn from its existing units.
- * FUN_F3877: for each ai_own_groups entry, if f_09 is 3, re-targets it via AI_Group_Attack to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
+ * FUN_F3877: for each ai_own_groups entry, if f_09 is 3, re-targets it via AI_Group_Attack to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls Remove_Unit on each unit_list entry at its place.
  * FUN_F3E70: allocates buffers and initializes the ai_landmass_surplus pointers from ai_landmass_enemy_strength.
  * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by Army_Gold_Upkeep + 2 * Total_Mana_Upkeep, 2 if Calculate_Wizard_Skill(p) is below 20 or 1.5 times player 0's, 1 if Count_Known_Spells(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (Wizard_Knows_Spell) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
  * FUN_F419C: from turn 100 (game_turn), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the personality_relation_bonus entry for f_18 and that 0xD5 research.
@@ -42,7 +42,7 @@ void far FUN_F2EF0(void)
         if (city_list[i].buildings[0x1D] == 1 || city_list[i].buildings[0x1D] == 0) limit += 2;
         if (city_list[i].buildings[0x1E] == 1 || city_list[i].buildings[0x1E] == 0) limit += 2;
         if (count > limit && bestIdx != -1) {
-            FUN_96984(bestIdx, 0);
+            Remove_Unit(bestIdx, 0);
         }
     }
 }
@@ -146,7 +146,7 @@ int far FUN_F34EA(void)
                 spawned++;
             }
         }
-        for (j = 0; j < spawned / 3; j++) FUN_96984(units[j], 0);
+        for (j = 0; j < spawned / 3; j++) Remove_Unit(units[j], 0);
         done = 1;
     }
     if (done == 0) rampaging_monsters_counter += 15;
@@ -219,7 +219,7 @@ void far FUN_F3877(void)
             AI_Group_Attack(i, city_list[best].x, city_list[best].y, 5);
         } else {
             for (j = 0; j < unit_count; j++) {
-                if (unit_list[j].x == x && unit_list[j].y == y && unit_list[j].plane == plane) FUN_96984(j, 0);
+                if (unit_list[j].x == x && unit_list[j].y == y && unit_list[j].plane == plane) Remove_Unit(j, 0);
             }
         }
     }

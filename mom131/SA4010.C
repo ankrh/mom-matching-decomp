@@ -5,10 +5,10 @@
    FUN_A41C0 with e on every unit of unit_list at that same spot, then calls FUN_7DAF0 on the list.
    FUN_A41C0: applies FUN_87036's three damage values to unit's record in battle_units (the first
    ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into
-   list[*count] and calls FUN_96984, else stores its remaining total in unit_list f_11.
+   list[*count] and calls Remove_Unit, else stores its remaining total in unit_list f_11.
    FUN_A44A0: for each unit of unit_list at (x, y, plane), adds f_10 to f_11 per FUN_98FCB hit on
    its figures (flag -1 when e is 0xBB); if its f_34 > 0, moves its slot's f_10 items into a list and
-   calls FUN_96984; then calls FUN_7DAF0 on the list.
+   calls Remove_Unit; then calls FUN_7DAF0 on the list.
    FUN_A471B: picks a city (FUN_50200 for player 0, else FUN_E0F89) for spell 0x77; if
    FUN_A4AEA allows it, shows FUN_B1D9F at the city where seen, runs FUN_A48A2, City_Attack_Spell_Relations.
    FUN_A48A2: sets bit 0x20 in square_flags on a random half of the tiles within 2 of city c (x
@@ -122,7 +122,7 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
                 wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] = 0;
             }
         }
-        FUN_96984(unit, 0);
+        Remove_Unit(unit, 0);
     } else {
         if (battle_units->front_figure_damage < 0) battle_units->front_figure_damage = 0;
         unit_list[unit].damage = battle_units->front_figure_damage + (battle_units->max_figures - battle_units->figures) * battle_units->hit_points;
@@ -169,7 +169,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
         }
-        FUN_96984(i, 0);
+        Remove_Unit(i, 0);
     }
     Undo_Space_To_Mark(screen_space);
     found_items_at_square = 1;
@@ -652,7 +652,7 @@ int far FUN_A5DDF(int c, int *count, int *list)
                     wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] = -1;
                 }
             }
-            FUN_96984(units[i], 0);
+            Remove_Unit(units[i], 0);
         }
     }
     Undo_Space_To_Mark(screen_space);
@@ -741,7 +741,7 @@ void far FUN_A6061(int p)
                         wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].items[j] = 0;
                     }
                 }
-                FUN_96984(units[k], 0);
+                Remove_Unit(units[k], 0);
             }
             for (k = 0; k < 36; k++) a[k] = 0;
             FUN_3E6F2(i, 0, 5, a);

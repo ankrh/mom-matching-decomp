@@ -11,15 +11,15 @@
    * FUN_BCE47: for each player, runs FUN_BD06D if its city_list records' f_64 - f_14 fall short
    *            of Army_Food_Upkeep, and takes Army_Gold_Upkeep from f_356 and Total_Mana_Upkeep from f_25C (to 0),
    *            first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
-   * FUN_BD06D: from the last unit_list record down, while count > limit, calls FUN_96984 on each of
+   * FUN_BD06D: from the last unit_list record down, while count > limit, calls Remove_Unit on each of
    *            the player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on
    *            its FUN_6AEA4 list, counting them off and logging them in disbanded_units for player 0.
    * FUN_BD217: from the last unit_list record down, while the player's wizard_records f_356 < count, calls
-   *            FUN_96984 on each of its records without f_1E bit 0 or f_14 and Unit_Gold_Upkeep > 0 and
+   *            Remove_Unit on each of its records without f_1E bit 0 or f_14 and Unit_Gold_Upkeep > 0 and
    *            on its FUN_6AEA4 list, subtracting their Unit_Gold_Upkeep from count, which it returns.
    * FUN_BD3C4: up to four times while the player's wizard_records f_25C < count, picks at random one of
    *            FUN_BD793, FUN_BD63C, FUN_BD713, FUN_BD4A9 not yet run and runs it on count.
-   * FUN_BD4A9: from unit_count down, while the player's wizard_records f_25C < count, calls FUN_96984 on
+   * FUN_BD4A9: from unit_count down, while the player's wizard_records f_25C < count, calls Remove_Unit on
    *            each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their
    *            Unit_Mana_Upkeep (halved if f_6C > 0) from count, which it returns.
    * FUN_BD63C: for each city_list record while the player's wizard_records f_25C < count, subtracts its
@@ -55,8 +55,8 @@
    * FUN_BE9A3: takes Unit_Hit_Points times unit_types's f_15 from a unit_list record's f_11 (clamped at 0),
    *            a fifth of it and marking unit_heal_divisors 0x42 if flag, else one per amount plus a roll.
    * FUN_BEAC2: fills a new unit_heal_divisors per unit_list record (20, or 10/6 inside a city_list record, whose
-   *            other players' records go to FUN_96984), runs FUN_BE9A3 on each record, and with
-   *            flag on the stack (thinned past 9 via FUN_96984) of each unit_types f_1E 0x10 record.
+   *            other players' records go to Remove_Unit), runs FUN_BE9A3 on each record, and with
+   *            flag on the stack (thinned past 9 via Remove_Unit) of each unit_types f_1E 0x10 record.
    * FUN_BEE1F: for each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52
    *            0xD5 and for each positive f_482[0..19] (first FUN_AD0C0/FUN_ABFDD/FUN_AD395
    *            for f_482[12]/[13]/[14]).
@@ -331,7 +331,7 @@ void far FUN_BD06D(int player, int limit, int count)
                     disbanded_units[num_disbanded_units].reason = 4;
                     num_disbanded_units++;
                 }
-                FUN_96984(list[k], 0);
+                Remove_Unit(list[k], 0);
             }
         }
         if (num_disbanded_units < 20 && player == 0) {
@@ -339,7 +339,7 @@ void far FUN_BD06D(int player, int limit, int count)
             disbanded_units[num_disbanded_units].reason = 0;
             num_disbanded_units++;
         }
-        FUN_96984(i, 1);
+        Remove_Unit(i, 1);
     }
 }
 
@@ -375,7 +375,7 @@ int far FUN_BD217(int player, int count)
                     disbanded_units[num_disbanded_units].reason = 4;
                     num_disbanded_units++;
                 }
-                FUN_96984(list[k], 0);
+                Remove_Unit(list[k], 0);
             }
         }
         if (num_disbanded_units < 20 && unit_list[i].owner == 0) {
@@ -383,7 +383,7 @@ int far FUN_BD217(int player, int count)
             disbanded_units[num_disbanded_units].reason = 1;
             num_disbanded_units++;
         }
-        FUN_96984(i, 1);
+        Remove_Unit(i, 1);
     }
     return count;
 }
@@ -455,7 +455,7 @@ int far FUN_BD4A9(int player, int count)
                     disbanded_units[num_disbanded_units].reason = 4;
                     num_disbanded_units++;
                 }
-                FUN_96984(list[k], 0);
+                Remove_Unit(list[k], 0);
             }
         }
         if (num_disbanded_units < 20 && player == 0) {
@@ -463,7 +463,7 @@ int far FUN_BD4A9(int player, int count)
             disbanded_units[num_disbanded_units].reason = 2;
             num_disbanded_units++;
         }
-        FUN_96984(i, 1);
+        Remove_Unit(i, 1);
     }
     return count;
 }
@@ -1016,7 +1016,7 @@ void far FUN_BEAC2(void)
         List_City_Garrison(i, &n, list);
         for (k = 0; k < n; k++) {
             if (unit_list[list[k]].owner != city_list[i].owner) {
-                FUN_96984(list[k], 2);
+                Remove_Unit(list[k], 2);
             }
         }
         for (k = 0; k < n; k++) {
@@ -1043,7 +1043,7 @@ void far FUN_BEAC2(void)
             flag = 0;
             for (k = 0; k < n; k++) {
                 if (unit_list[list[k]].owner == 5) {
-                    FUN_96984(list[k], 2);
+                    Remove_Unit(list[k], 2);
                 }
                 if (unit_list[list[k]].owner == 0) {
                     flag = 1;
@@ -1052,7 +1052,7 @@ void far FUN_BEAC2(void)
             if (flag == 1) {
                 for (k = 0; k < n; k++) {
                     if (unit_list[list[k]].owner != 0) {
-                        FUN_96984(list[k], 2);
+                        Remove_Unit(list[k], 2);
                     }
                 }
             }
@@ -1286,7 +1286,7 @@ int far FUN_BF643(void)
             for (k = 0; k < n && flag == 0; k++) {
                 if (unit_types[unit_list[list[k]].unit_type].cost <
                     wizard_records[city_list[i].owner].average_unit_cost / 2) {
-                    FUN_96984(list[k], 0);
+                    Remove_Unit(list[k], 0);
                     flag = 1;
                 }
             }
@@ -1309,7 +1309,7 @@ int far FUN_BF643(void)
             !(unit_types[type].abilities & 0x400) && unit_types[type].construction == 0 &&
             unit_types[type].transport_capacity == 0 && type > 0x23 &&
             unit_types[type].cost < wizard_records[owner].average_unit_cost / 2 && marks[i] == 0) {
-            FUN_96984(i, 0);
+            Remove_Unit(i, 0);
             g_C926++;
         }
     }

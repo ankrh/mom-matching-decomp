@@ -353,7 +353,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                     wizard_records[battle_units[i].owner].fame -= (unit_list[battle_units[i].unit_idx].level + 1) / 2;
                 }
             }
-            FUN_96984(battle_units[i].unit_idx,
+            Remove_Unit(battle_units[i].unit_idx,
                       battle_units[i].status == 6 || (unit_list[battle_units[i].unit_idx].mutations & 0x20) ? 2 : 0);
         } else {
             if (battle_units[i].front_figure_damage < 0) {

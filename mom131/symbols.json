@@ -1437,7 +1437,7 @@
   "City_Spells_Upkeep": {"WIZARDS.EXE": "0x9687A"},
   "Enchantments_Upkeep": {"WIZARDS.EXE": "0x968CA"},
   "Units_On_Same_Square": {"WIZARDS.EXE": "0x96906"},
-  "FUN_96984": {"WIZARDS.EXE": "0x96984"},
+  "Remove_Unit": {"WIZARDS.EXE": "0x96984"},
   "Sort_Bytes_Descending": {"WIZARDS.EXE": "0x96E07"},
   "List_Square_Units": {"WIZARDS.EXE": "0x96E87"},
   "FUN_96F0A": {"WIZARDS.EXE": "0x96F0A"},
