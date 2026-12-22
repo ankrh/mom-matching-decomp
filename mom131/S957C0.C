@@ -23,7 +23,7 @@ void far FUN_957C0(void)
         FUN_95E3B();
         FUN_BCD27();
         FUN_BE657();
-        FUN_4AB89();
+        Stop_Shortage_Flash();
         if (debug_auto_end_turn == 0 && random_events_enabled == 1)
             FUN_5F7A0();
         FUN_600E7();
@@ -88,7 +88,7 @@ void far FUN_957C0(void)
         if (wizard_records[i].mana > 30000)
             wizard_records[i].mana = 30000;
     }
-    FUN_4AB94();
+    Start_Shortage_Flash();
     FUN_BFB20();
     FUN_BC4A0();
     turn_random_seed = Get_Random_Seed();

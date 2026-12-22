@@ -66,7 +66,7 @@ void far FUN_B0748(void)
     char buf[20];
 
     cast = 0;
-    FUN_4AB89();
+    Stop_Shortage_Flash();
     FUN_138DC(spell_book_picture);
     FUN_0F3BB(0, 0xDF);
     FUN_0F3DE(0xE0, 0xFF);
@@ -239,7 +239,7 @@ void far FUN_B0748(void)
     cur_screen = 5;
     casting_spell_book_page = cur_spell_book_page;
     Clear_Controls();
-    FUN_4AB94();
+    Start_Shortage_Flash();
     Clear_Help_Regions();
     if (cast == 1)
         FUN_B0F84(0, spell, slot);

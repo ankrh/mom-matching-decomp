@@ -61,7 +61,7 @@ void far FUN_A1D62(void)
 {
     int reject, buy, x, y;
     register int done, input;
-    FUN_4AB89();
+    Stop_Shortage_Flash();
     Set_Pressed_Text_Offset(1, 1);
     FUN_A1BD0();
     x = 5;
@@ -167,7 +167,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     result = 0;
     merchant_item = 0;
     hero_offer_type = p3;
-    FUN_4AB89();
+    Stop_Shortage_Flash();
     FUN_4A5D0();
     Set_Draw_To_Back_Page();
     FUN_D24E0();
@@ -265,7 +265,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     Disable_Redraw_Routine();
     FUN_3A631();
     FUN_B16B3();
-    FUN_4AB94();
+    Start_Shortage_Flash();
     Clear_Help_Regions();
     return result;
 }
@@ -298,7 +298,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     register int done, unit = p1;
     x = 0x19;
     y = 0x11;
-    FUN_4AB89();
+    Stop_Shortage_Flash();
     FUN_4A5D0();
     Set_Draw_To_Back_Page();
     FUN_D24E0();
@@ -360,7 +360,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     Disable_Redraw_Routine();
     FUN_07CF0(screen_space);
     ((void (far *)(int))Near_Allocate_Undo)(screen_space);
-    FUN_4AB94();
+    Start_Shortage_Flash();
     Clear_Help_Regions();
     return result;
 }

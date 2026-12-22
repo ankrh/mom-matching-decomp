@@ -10,7 +10,7 @@
  *   help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by special_action), else to -1.
  * FUN_446DA: sets game_control..plane_control from seven FUN_1DB79 calls along the row y = 4.
  * FUN_447D4: draws the seven images game_button_picture..plane_button_picture along the row y = 4 via FUN_13D2C and FUN_13913.
- * FUN_448C7: for each of the num_cur_group_units entries, gets a rectangle from FUN_4AC47 and sets group_unit_controls[i]
+ * FUN_448C7: for each of the num_cur_group_units entries, gets a rectangle from Get_Group_Unit_Box and sets group_unit_controls[i]
  *   from Add_Click_Area on it, shrunk by 1 at the top left and 2 at the bottom right.
  * FUN_44927: calls Reset_Window and Set_Draw_To_Back_Page, then FUN_4948F on &map_view_x, &map_view_y, map_plane,
  *   map_view_target_x, map_view_target_y and human_player.
@@ -436,7 +436,7 @@ void far FUN_42F20(void)
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);
                 FUN_44927();
                 FUN_06DC3();
-                FUN_4AC47(i, &x, &y, &x2, &y2);
+                Get_Group_Unit_Box(i, &x, &y, &x2, &y2);
                 FUN_49323(cur_group_units[i].unit, x, y, x + 18, y + 18);
                 Set_Redraw_Routine(FUN_44927, 1);
                 FUN_4A5E7();
@@ -882,7 +882,7 @@ void far FUN_448C7(void)
     int i;
 
     for (i = 0; i < num_cur_group_units; i++) {
-        FUN_4AC47(i, &x1, &y1, &x2, &y2);
+        Get_Group_Unit_Box(i, &x1, &y1, &x2, &y2);
         group_unit_controls[i] = Add_Click_Area(x1 - 1, y1 - 1, x2 - 2, y2 - 2, no_label, -1);
     }
 }
