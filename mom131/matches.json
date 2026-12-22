@@ -166,7 +166,7 @@
       "Clear_Group_Draw_Priority", "Unsealed_Tower_At_Square"],
     "S4E4C0.C": ["Center_Map_View", "Center_City_Map", "Get_Minimap_Origin", "Draw_Unexplored_Squares", "Draw_Map_View_Cities", "Explore_Square",
       "Explore_Block_Corner", "Smooth_Explored_Edges", "Draw_Minimap_Marking_Square"],
-    "S4F4F0.C": ["FUN_4F4F0", "Add_Road_Building_Controls", "Draw_Road_Building_Screen", "Draw_Road_Building_Panel", "Draw_Road_Path", "Plot_Road_Path",
+    "S4F4F0.C": ["Run_Road_Building_Screen", "Add_Road_Building_Controls", "Draw_Road_Building_Screen", "Draw_Road_Building_Panel", "Draw_Road_Path", "Plot_Road_Path",
       "Lowest_Group_Movement", "List_Group_Road_Builders", "Order_Road_Building"],
     "S50200.C": ["FUN_50200", "Add_Spell_Target_Controls", "Draw_Spell_Target_Screen", "Square_To_Map_View_Position", "Allocate_Spell_Target_Buffers", "Build_Spell_Target_Prompt",
       "Clamp_Spell_Target_Cell", "Clear_Spell_Target", "Set_Spell_Target_Friendly_Group", "Set_Spell_Target_City", "Set_Spell_Target_Enemy_Group", "Set_Spell_Target_Node", "Set_Spell_Target_Square",

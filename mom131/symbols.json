@@ -941,7 +941,7 @@
   "Explore_Block_Corner": {"WIZARDS.EXE": "0x4EC8E"},
   "Smooth_Explored_Edges": {"WIZARDS.EXE": "0x4EE31"},
   "Draw_Minimap_Marking_Square": {"WIZARDS.EXE": "0x4F428"},
-  "FUN_4F4F0": {"WIZARDS.EXE": "0x4F4F0"},
+  "Run_Road_Building_Screen": {"WIZARDS.EXE": "0x4F4F0"},
   "Add_Road_Building_Controls": {"WIZARDS.EXE": "0x4F897"},
   "Draw_Road_Building_Screen": {"WIZARDS.EXE": "0x4F98D"},
   "Draw_Road_Building_Panel": {"WIZARDS.EXE": "0x4FA0E"},

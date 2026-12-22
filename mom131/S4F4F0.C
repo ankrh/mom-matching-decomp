@@ -10,20 +10,18 @@ int road_dest_y;
 int road_dest_x;
 int road_start_y;
 int road_start_x;
-/*
- * Road-building screen: computes turns to build from the stack's builders, then runs the input
- * loop until OK or Cancel.
- */
-int far FUN_4F4F0(void)
+/* Runs the Road Building screen: sums the group's Construction, lets the player plot a road on the map
+   and on OK orders the group's builders to build it. Returns 0 at sea, else no value (unused). */
+int far Run_Road_Building_Screen(void)
 {
     int done;
-    int scroll;
+    int hovered; /* set but never read */
     int i;
     int x;
     int y;
-    int count;
+    int builder_count;
     int turns;
-    int units[9];
+    int builders[9];
     register int unit;
     register int input;
     road_path_length = 0;
@@ -33,12 +31,15 @@ int far FUN_4F4F0(void)
     unit = cur_group_units[0].unit;
     road_start_x = unit_list[unit].x;
     road_start_y = unit_list[unit].y;
+    /* LATENT BUG: this leaves cur_screen at 7, so FUN_06CCF would reopen the screen without end and
+       the game would hang; Check_Build_Road_Action offers Build Road only off sailable squares. */
     if (Square_Is_Sailable(road_start_x, road_start_y, unit_list[unit].plane) == 1)
         return 0;
     road_builder_unit = unit;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (unit_types[unit_list[unit].unit_type].construction > 0) {
+            /* not +=, which compiles shorter */
             road_construction_total = road_construction_total + unit_types[unit_list[unit].unit_type].construction;
             road_builder_unit = unit;
             if (Unit_Has_Endurance(unit) == 1) {
@@ -75,7 +76,7 @@ int far FUN_4F4F0(void)
         Clear_Controls();
         Add_Road_Building_Controls();
         input = Get_Input();
-        scroll = Get_Hovered_Control();
+        hovered = Get_Hovered_Control();
         if (input == map_cancel_control) {
             Play_Click_Sound();
             cur_screen = 5;
@@ -86,10 +87,10 @@ int far FUN_4F4F0(void)
             if (road_turns > 0) {
                 Clear_Controls();
                 Disable_Redraw_Routine();
-                List_Group_Road_Builders(&count, units);
-                if (count > 0) {
-                    Order_Road_Building(count, units, road_dest_x, road_dest_y);
-                    Continue_Group_Move(human_player, units[0], road_dest_x, road_dest_y, &map_view_x, &map_view_y, map_plane);
+                List_Group_Road_Builders(&builder_count, builders);
+                if (builder_count > 0) {
+                    Order_Road_Building(builder_count, builders, road_dest_x, road_dest_y);
+                    Continue_Group_Move(human_player, builders[0], road_dest_x, road_dest_y, &map_view_x, &map_view_y, map_plane);
                     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                 }
             }

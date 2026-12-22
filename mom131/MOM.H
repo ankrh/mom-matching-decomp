@@ -2345,7 +2345,7 @@ void far FUN_CDC3A(void);
 void far FUN_CDC3F(void);
 void far FUN_CDC44(void);
 void far FUN_CDC49(void);
-int far FUN_4F4F0(void);
+int far Run_Road_Building_Screen(void);
 void far Add_Road_Building_Controls(void);
 void far Draw_Road_Building_Screen(void);
 void far Draw_Road_Building_Panel(void);
