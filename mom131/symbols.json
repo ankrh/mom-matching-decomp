@@ -1375,7 +1375,7 @@
   "Make_New_Item_Name": {"WIZARDS.EXE": "0x8BD00"},
   "Calc_Item_Cost": {"WIZARDS.EXE": "0x8C045"},
   "List_Known_Embeddable_Spells": {"WIZARDS.EXE": "0x8C142"},
-  "FUN_8C1E5": {"WIZARDS.EXE": "0x8C1E5"},
+  "Add_New_Item_Controls": {"WIZARDS.EXE": "0x8C1E5"},
   "FUN_8C445": {"WIZARDS.EXE": "0x8C445"},
   "Store_New_Item": {"WIZARDS.EXE": "0x8CB9C"},
   "List_Available_Item_Powers": {"WIZARDS.EXE": "0x8CF0D"},

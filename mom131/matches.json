@@ -255,7 +255,7 @@
     "S886A0.C": ["FUN_886A0", "FUN_889E4", "Sort_Battle_Units_By_Moves", "Find_Battle_Unit_Destination", "FUN_8972C", "FUN_89AED",
       "FUN_89ED6", "FUN_8A6F6", "FUN_8A90D"],
     "S8B3D0.C": ["FUN_8B3D0", "FUN_8B5BD", "Get_Item_Type_Name", "Make_New_Item_Name", "Calc_Item_Cost", "List_Known_Embeddable_Spells",
-      "FUN_8C1E5", "FUN_8C445", "Store_New_Item", "List_Available_Item_Powers", "FUN_8D0D2", "FUN_8D364", "FUN_8D69B",
+      "Add_New_Item_Controls", "FUN_8C445", "Store_New_Item", "List_Available_Item_Powers", "FUN_8D0D2", "FUN_8D364", "FUN_8D69B",
       "Add_New_Item", "FUN_8D76F", "FUN_8D987"],
     "S8DBD0.C": ["Apply_Hero_Items", "Apply_Item_Enchantments", "Apply_Item_Attack_Powers", "Unit_Hit_Points", "Battle_Unit_Hit_Points", "Load_Battle_Unit",
       "Calculate_Battle_Unit_Stats", "Apply_Unit_Enchantments", "Apply_Level_Bonuses", "Apply_Hero_Abilities", "Apply_Combat_Effects", "Unit_Has_Spell_Enchantment"],

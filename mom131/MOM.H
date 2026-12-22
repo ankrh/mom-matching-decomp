@@ -1821,7 +1821,7 @@ char *far Get_Item_Type_Name(int);
 char *far Make_New_Item_Name(int);
 int far Calc_Item_Cost(int);
 void far List_Known_Embeddable_Spells(void);
-void far FUN_8C1E5(void);
+void far Add_New_Item_Controls(void);
 int far FUN_8C445(int, int);
 void far Store_New_Item(int);
 int far List_Available_Item_Powers(int, int);

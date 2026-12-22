@@ -382,63 +382,61 @@ void far List_Known_Embeddable_Spells(void)
 }
 
 
-/*
- * Creates the screen's controls: one from item_name_field_colors, ten picture buttons
- * (chosen_item_type_pictures's picture for the bit position of item_type_bit, else
- * item_type_pictures's) and three more, then one per used entry of the three columns into
- * item_power_fields (-1000 for an empty entry); "" is the tail of "ITEMPOW".
- */
-void far FUN_8C1E5(void)
+/* Sets up the new-item screen's controls: the name field, the ten item type buttons (the chosen
+   type's lit), Done, the picture arrows and a click area per listed item power. */
+void far Add_New_Item_Controls(void)
 {
     int i;
-    int k;
-    int base;
+    int j;
+    int first;   /* listed_item_powers index of the column's first entry */
     int x;
-    register int row;
+    register int column;
     register int y;
 
     Clear_Controls();
     Set_Font_Colors(1, item_text_colors);
     /* called with four arguments; MOM.H's prototype, which another file uses, has three */
-    ((void (far *)(int, int, int, int))Set_Font)(1, 0xF, 4, 4);
-    Set_Text_Background_Color(0x11);
-    item_name_field = Add_Text_Entry(0x1E, 0xD, 0x76, message_buffer, 0x1A, 0, 0, 0, item_name_field_colors, "", -1);
+    ((void (far *)(int, int, int, int))Set_Font)(1, 15, 4, 4);
+    Set_Text_Background_Color(17);
+    /* "" is the tail of "ITEMPOW" */
+    item_name_field = Add_Text_Entry(30, 13, 118, message_buffer, 26, 0, 0, 0, item_name_field_colors, "", -1);
     for (i = 0; i < 10; i++) {
         if ((1 << i) == item_type_bit) {
-            item_type_buttons[i] = Add_Button(i % 5 * 0x21 + 0x9C, i / 5 * 0xF + 3, "", chosen_item_type_pictures[i], "", -1);
+            item_type_buttons[i] = Add_Button(i % 5 * 33 + 156, i / 5 * 15 + 3, "", chosen_item_type_pictures[i], "", -1);
         } else {
-            item_type_buttons[i] = Add_Button(i % 5 * 0x21 + 0x9C, i / 5 * 0xF + 3, "", item_type_pictures[i], "", -1);
+            item_type_buttons[i] = Add_Button(i % 5 * 33 + 156, i / 5 * 15 + 3, "", item_type_pictures[i], "", -1);
         }
     }
-    item_screen_done_button = Add_Button(0x119, 0xB4, "", item_done_button_picture, "\x1B", -1);
-    prev_item_picture_button = Add_Button(4, 0x18, "", g_CA42, "", -1);
-    next_item_picture_button = Add_Button(0x11, 0x18, "", g_CA40, "", -1);
-    for (row = 0; row < 3; row++) {
-        base = 0;
-        for (k = 0; k < row; k++) {
-            base += power_column_lengths[k];
+    item_screen_done_button = Add_Button(281, 180, "", item_done_button_picture, "\x1B", -1);   /* hotkey Esc */
+    prev_item_picture_button = Add_Button(4, 24, "", g_CA42, "", -1);
+    next_item_picture_button = Add_Button(17, 24, "", g_CA40, "", -1);
+    /* laid out as FUN_8B5BD draws the columns; a gap (-1) gets no click area */
+    for (column = 0; column < 3; column++) {
+        first = 0;
+        for (j = 0; j < column; j++) {
+            first += power_column_lengths[j];
         }
-        if (listed_item_powers[base] == -1 && row != 2) {
-            y = 0x24;
+        if (listed_item_powers[first] == -1 && column != 2) {
+            y = 36;
         } else {
-            y = 0x29;
+            y = 41;
         }
-        x = row * 0x55 + 10;
-        if (row == 2) {
-            x += 0x11;
+        x = column * 85 + 10;
+        if (column == 2) {
+            x += 17;
         }
-        for (i = 0; i < power_column_lengths[row]; i++) {
-            if (listed_item_powers[i + base] == -1) {
-                item_power_fields[i + base] = -1000;
+        for (i = 0; i < power_column_lengths[column]; i++) {
+            if (listed_item_powers[i + first] == -1) {
+                item_power_fields[i + first] = -1000;
                 y += 3;
                 continue;
             }
-            if (row != 2) {
-                item_power_fields[i + base] = Add_Click_Area(x, y - 2, x + 0x4E, y + 7, "", -1);
+            if (column != 2) {
+                item_power_fields[i + first] = Add_Click_Area(x, y - 2, x + 78, y + 7, "", -1);
             } else {
-                item_power_fields[i + base] = Add_Click_Area(x, y - 2, x + 0x62, y + 7, "", -1);
+                item_power_fields[i + first] = Add_Click_Area(x, y - 2, x + 98, y + 7, "", -1);
             }
-            y += 0xB;
+            y += 11;
         }
     }
 }
@@ -491,7 +489,7 @@ int far FUN_8C445(int player, int full)
     /* called with three arguments; MOM.H's prototype, which Make_New_Item_Name uses, has two */
     ((void (far *)(char *, char *, int))strcpy)(message_buffer, Make_New_Item_Name(0x89), 0);
     Store_New_Item(0x89);
-    FUN_8C1E5();
+    Add_New_Item_Controls();
 again:
     while (done == 0) {
         input = FUN_1FC38();
@@ -622,7 +620,7 @@ again:
                 new_item_picture = levels[count][0];
             }
         }
-        FUN_8C1E5();
+        Add_New_Item_Controls();
         Store_New_Item(0x89);
         if (named == 0) {
             ((void (far *)(char *, char *, int))strcpy)(message_buffer, Make_New_Item_Name(0x89), 0);
