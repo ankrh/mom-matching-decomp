@@ -982,7 +982,7 @@ void far Advance_Purify_Orders(void);
 int far Any_Unit_Without_Standing_Order(void);
 int far Near_Test_Bit(unsigned, char *);
 void far Near_Set_Bit(unsigned, char *);
-void far FUN_7CA92(void);
+void far Draw_Hall_Of_Fame(void);
 void far FUN_7C8F0();
 void far FUN_0F19E();
 void far FUN_7D1A1(void);

@@ -24,7 +24,7 @@ void far FUN_7C8F0(void)
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
     Clear_Help_Regions();
-    Set_Redraw_Routine(FUN_7CA92, 2);
+    Set_Redraw_Routine(Draw_Hall_Of_Fame, 2);
     done = 0;
     while (!done) {
         Mark_Time();
@@ -34,7 +34,7 @@ void far FUN_7C8F0(void)
         if (key == exit_key)
             done = -1;
         if (!done) {
-            FUN_7CA92();
+            Draw_Hall_Of_Fame();
             FUN_06DC3();
             Wait_Ticks_After_Mark(2);
         }
@@ -58,14 +58,14 @@ void far FUN_7C8F0(void)
 }
 
 /*
- * Draws the Hall of Fame screen: title, then each ranked wizard's name, race, score and
- * percentage.
+ * Draws the Hall of Fame screen: its title, then for each entry with a score its rank, the
+ * wizard's name and race, the score, and the score as a percentage of 8000.
  */
-void far FUN_7CA92(void)
+void far Draw_Hall_Of_Fame(void)
 {
     int x;
     char space[2];
-    int pct;
+    int percent;
     char colors[16];
     int i;
     int y;
@@ -122,8 +122,8 @@ void far FUN_7CA92(void)
             strcat(text_buf, hall_of_fame_race_names[hall_of_fame_races[i]]);
             Draw_String(x + 9, y, text_buf);
             Draw_Number_Right(x + 170, y, hall_of_fame_scores[i]);
-            pct = (long)hall_of_fame_scores[i] * 100 / 8000;
-            itoa(pct, text_part_buf, 10);
+            percent = (long)hall_of_fame_scores[i] * 100 / 8000;
+            itoa(percent, text_part_buf, 10);
             strcpy(text_buf, "(");
             strcat(text_buf, text_part_buf);
             strcat(text_buf, "%)");
