@@ -9,11 +9,11 @@ struct Terrain_Move_Cost { char f_0, walking_cost, forester_cost, mountaineer_co
 struct Credits_Line { char *role; char *name; };
 /* A hero's starting stats, one per hero unit type, from which FUN_M47CED fills hero_stats. */
 struct Hero_Template {
-    int random_abilities;           /* how many random hero ability picks */
-    int random_ability_kind;           /* kind of those picks: 0 fighter, 1 mage, 2 any */
-    long abilities;          /* hero ability flags before the picks, bits as in Hero_Stats */
-    int caster;           /* Caster rank before the picks, 0 none */
-    int spell_1;           /* spell_data indices, 0 none */
+    int random_abilities;     /* how many random hero ability picks */
+    int random_ability_kind;  /* kind of those picks: 0 fighter, 1 mage, 2 any */
+    long abilities;           /* hero ability flags before the picks, bits as in Hero_Stats */
+    int caster;               /* Caster rank before the picks, 0 none */
+    int spell_1;              /* spell_data indices, 0 none */
     int spell_2;
     int spell_3;
     int spell_4;
@@ -30,57 +30,57 @@ struct Item_Power_Record {                /* an ITEMPOW.LBX record */
 };
 struct Item_Data {
     char name[30];
-    int picture;                /* ITEMS.LBX entry; also picks a Misc item's kind */
-    signed char slot;        /* 1 sword, 2 bow, 4 stave, 5 armor, 6 misc */
-    signed char type;        /* 0 sword ... 6 misc, 7 shield, 8 chain mail, 9 plate mail */
-    int cost;                /* <= 0: record unused */
+    int picture;                          /* ITEMS.LBX entry; also picks a Misc item's kind */
+    signed char slot;                     /* 1 sword, 2 bow, 4 stave, 5 armor, 6 misc */
+    signed char type;                     /* 0 sword ... 6 misc, 7 shield, 8 chain mail, 9 plate mail */
+    int cost;                             /* <= 0: record unused */
     signed char attack, to_hit, defense;
-    signed char movement;        /* in whole moves; doubled when copied to an Item_Record */
+    signed char movement;                 /* in whole moves; doubled when copied to an Item_Record */
     signed char resistance, spell_skill, spell_save;
-    unsigned char spell;      /* spell_data index, 0 none */
+    unsigned char spell;                  /* spell_data index, 0 none */
     signed char charges;
     char f_2D;
     long powers;
-    signed char required_spell_books[5];     /* by realm: Nature, Sorcery, Chaos, Life, Death */
-    signed char artifact;        /* 1 if a power costs over 200: Create Artifact's, not Enchant Item's */
+    signed char required_spell_books[5];  /* by realm: Nature, Sorcery, Chaos, Life, Death */
+    signed char artifact;                 /* 1 if a power costs over 200: Create Artifact's, not Enchant Item's */
 };
 /* A SPELLDAT.LBX record as the item maker reads it (Spell_Data's layout). */
 struct Spelldat_Record {
     char name[24];
-    signed char eligibility;   /* where it may be cast; below 1 it may be embedded in an item */
+    signed char eligibility;  /* where it may be cast; below 1 it may be embedded in an item */
     char f_19;
-    int cost;           /* mana */
+    int cost;                 /* mana */
     char f_1C[8];
 };
 /* A preset wizard: name, realm book counts, special ability (-1 for none). */
 struct Preset_Wizard {
     char name[10];
-    int spell_books[5];   /* by realm: Life, Sorcery, Nature, Death, Chaos */
-    int retort;      /* RETORT_ number; -1 none */
+    int spell_books[5];  /* by realm: Life, Sorcery, Nature, Death, Chaos */
+    int retort;          /* RETORT_ number; -1 none */
 };
 /* A mouse region: the cursor shown while the pointer is in a screen rectangle (FUN_181FC). */
 struct Mouse_Region {
-    int cursor;   /* shape number, from 1; 0 for none */
-    int hotspot;   /* pixels from the shape's top-left to the point it marks, in x and in y */
-    int x1, y1, x2, y2; /* the rectangle in screen pixels, edges included */
+    int cursor;          /* shape number, from 1; 0 for none */
+    int hotspot;         /* pixels from the shape's top-left to the point it marks, in x and in y */
+    int x1, y1, x2, y2;  /* the rectangle in screen pixels, edges included */
 };
 /* A unit type: its bytes from offset 2 on are copied whole into a Battle_Unit (FUN_8EAB9). */
 struct Unit_Type {
     char *name;
     signed char melee;
     signed char range;
-    signed char ranged_attack_type;   /* -1 none, 10 rock, 20s missiles, 30s magical, 100-105 Thrown, Fire Breath, Lightning, Stoning, Doom, Death Gaze */
+    signed char ranged_attack_type;        /* -1 none, 10 rock, 20s missiles, 30s magical, 100-105 Thrown, Fire Breath, Lightning, Stoning, Doom, Death Gaze */
     char pad5;
     signed char to_hit;
     signed char defense;
     signed char resistance;
-    char movement;          /* in half moves */
+    char movement;                         /* in half moves */
     int cost;
     signed char upkeep;
-    char race;          /* 0-13 the races, 14 none, 15 Arcane, 16 Nature, 17 Sorcery, 18 Chaos, 19 Life, 20 Death */
-    unsigned char building_1_or_portrait; /* first building needed (0 none); a hero's PORTRAIT.LBX entry */
-    unsigned char building_2_or_slots; /* second building needed (0 none); a hero's item slots, 0-3 (FUN_A66D0) */
-    int picture;           /* its UNITS1/UNITS2.LBX entry, loaded at start */
+    char race;                             /* 0-13 the races, 14 none, 15 Arcane, 16 Nature, 17 Sorcery, 18 Chaos, 19 Life, 20 Death */
+    unsigned char building_1_or_portrait;  /* first building needed (0 none); a hero's PORTRAIT.LBX entry */
+    unsigned char building_2_or_slots;     /* second building needed (0 none); a hero's item slots, 0-3 (FUN_A66D0) */
+    int picture;                           /* its UNITS1/UNITS2.LBX entry, loaded at start */
     signed char hit_points;
     char scouting;
     signed char transport_capacity;
@@ -89,69 +89,69 @@ struct Unit_Type {
     unsigned char ability_strength;
     unsigned char movement_flags;
     char pad19;
-    int immunities;           /* Lucky and each immunity (immunity_table), Summon Demons 0x1800, Caster 0x6000; 0x8000 prefixes the race_types adjective */
+    int immunities;                        /* Lucky and each immunity (immunity_table), Summon Demons 0x1800, Caster 0x6000; 0x8000 prefixes the race_types adjective */
     signed char spell_abilities;
     char pad1D;
     int abilities;
     int attack_flags;
-    unsigned char sounds; /* high nibble SOUNDFX move sound, low nibble CMBTSND attack sound */
+    unsigned char sounds;                  /* high nibble SOUNDFX move sound, low nibble CMBTSND attack sound */
     char pad23;
 };
 /* A table of named flags: name, flag bit, ability_icon_pictures index, value (FUN_5DDD5). */
 struct Unit_Ability {
     char *name;
-    int flag;           /* the ability's bit in the unit type's word its table is tested against */
-    unsigned char picture; /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
-    char pad5;
-    int help_entry;           /* HELP.LBX entry */
-};
-struct Hero_Ability {
-    long flag;           /* the ability's bit in hero_stats abilities */
+    int flag;               /* the ability's bit in the unit type's word its table is tested against */
     unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
     char pad5;
-    int help_entry;            /* HELP.LBX entry */
+    int help_entry;         /* HELP.LBX entry */
+};
+struct Hero_Ability {
+    long flag;              /* the ability's bit in hero_stats abilities */
+    unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
+    char pad5;
+    int help_entry;         /* HELP.LBX entry */
 };
 /* A Thrown, Breath or Gaze ability, listed when a battle unit's ranged_attack_type matches. */
 struct Ranged_Attack_Ability {
     char *name;
-    signed char ranged_attack_type;       /* 100-105: Thrown, Fire Breath, Lightning, Stoning, Doom, Death Gaze */
-    unsigned char picture;     /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
-    int help_entry;               /* HELP.LBX entry */
+    signed char ranged_attack_type;  /* 100-105: Thrown, Fire Breath, Lightning, Stoning, Doom, Death Gaze */
+    unsigned char picture;           /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
+    int help_entry;                  /* HELP.LBX entry */
 };
 /* A unit enchantment or curse the unit view lists: its spell's name, flag bit, picture, help entry. */
 /* One of the three Chaos Channels effects, listed when its bit is set in a unit's mutations. */
 struct Chaos_Channel_Ability {
     char *name;
-    unsigned char flag;    /* the effect's bit in unit_list mutations (4, 8 or 0x10) */
-    unsigned char picture;    /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
-    int help_entry;              /* HELP.LBX entry */
+    unsigned char flag;     /* the effect's bit in unit_list mutations (4, 8 or 0x10) */
+    unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
+    int help_entry;         /* HELP.LBX entry */
 };
 struct Unit_Spell {
     char *name;
-    long flag;           /* the spell's bit in unit_list enchantments, or the battle unit's combat_spells or item_enchantments */
+    long flag;              /* the spell's bit in unit_list enchantments, or the battle unit's combat_spells or item_enchantments */
     unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures; 69 more in the item enchantments' table */
     char pad7;
-    int help_entry;            /* HELP.LBX entry */
+    int help_entry;         /* HELP.LBX entry */
 };
 /* The list FUN_5DDD5 fills: names, then per entry a long, a ability_icon_pictures word and a value. */
 struct Ability_List {
     char names[40][30];
-    long enchantments[40];   /* the unit enchantment's bit (dispellable); -1 other, -99 item or slot */
+    long enchantments[40];  /* the unit enchantment's bit (dispellable); -1 other, -99 item or slot */
     int pictures[40];
-    int help_entries[40];    /* HELP.LBX entry; negated for an empty hero item slot */
+    int help_entries[40];   /* HELP.LBX entry; negated for an empty hero item slot */
 };
 /* A picture's header: width, height, current frame, frame count, loop frame, EMS handle (0 when
    in memory) and page, offset in that page, palette flag, then a byte and the drawing-mode byte
    that precede the frame offsets (FUN_138DC; the routines copy its first 16 bytes). */
 struct Picture_Header {
     int width, height;
-    int next_frame;           /* the frame drawn next, from 0 */
+    int next_frame;      /* the frame drawn next, from 0 */
     int num_frames;
-    int loop_frame;           /* the frame drawing goes back to after the last */
-    char emm_handle;          /* EMS handle holding the picture's data; 0 when in conventional memory */
-    char emm_page;          /* EMS logical page where the data starts */
-    int emm_offset;           /* the data's offset in that page */
-    int palette_offset;           /* offset of the palette record from the header; 0 if none */
+    int loop_frame;      /* the frame drawing goes back to after the last */
+    char emm_handle;     /* EMS handle holding the picture's data; 0 when in conventional memory */
+    char emm_page;       /* EMS logical page where the data starts */
+    int emm_offset;      /* the data's offset in that page */
+    int palette_offset;  /* offset of the palette record from the header; 0 if none */
     char f_10, f_11;
 };
 struct Enemy_Group {
@@ -163,24 +163,24 @@ struct Enemy_Group {
 struct Ai_Group {
     char x, y, plane;
     unsigned char flags;
-    int strength;               /* sum of its units' ratings (FUN_98918); -1 once given orders */
-    char transport_room;              /* transport capacity left after its units that cannot cross water; 8 if one passes FUN_51C3C */
+    int strength;         /* sum of its units' ratings (FUN_98918); -1 once given orders */
+    char transport_room;  /* transport capacity left after its units that cannot cross water; 8 if one passes FUN_51C3C */
     char num_units;
-    char landmass;              /* square_landmass land region of its square */
-    char group_order;              /* an Overland_Unit order: 2 build road, 3 go to, 11 AI wait */
+    char landmass;        /* square_landmass land region of its square */
+    char group_order;     /* an Overland_Unit order: 2 build road, 3 go to, 11 AI wait */
 };
 struct Spell_Data {
     char pad0[0x13];
-    char ai_group;                /* the AI's grouping of spells (0..90); 0 never chosen */
+    char ai_group;                         /* the AI's grouping of spells (0..90); 0 never chosen */
     char pad14;
-    char type;                /* how it acts: 0 summoning, 11 item creation, ... */
-    char section;                /* the spell book's grouping (0..5) */
-    char realm;                /* 0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death, 5 Arcane */
-    char eligibility;                /* where it may be cast: 1 not in combat, 5 neither list */
+    char type;                             /* how it acts: 0 summoning, 11 item creation, ... */
+    char section;                          /* the spell book's grouping (0..5) */
+    char realm;                            /* 0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death, 5 Arcane */
+    char eligibility;                      /* where it may be cast: 1 not in combat, 5 neither list */
     char pad19;
-    int cost;                 /* mana */
+    int cost;                              /* mana */
     unsigned research_cost;
-    char sound;                /* SOUNDFX.LBX entry; -n: NEWSOUND.LBX entry n */
+    char sound;                            /* SOUNDFX.LBX entry; -n: NEWSOUND.LBX entry n */
     char pad1F;
     union {
         long l;
@@ -188,25 +188,25 @@ struct Spell_Data {
         unsigned char b;
         struct {
             unsigned char f_20;
-            unsigned char immunity_flags;   /* the battle-unit immunities that resist its damage */
-            int attack_flags;             /* bits as for a battle unit's attacks */
+            unsigned char immunity_flags;  /* the battle-unit immunities that resist its damage */
+            int attack_flags;              /* bits as for a battle unit's attacks */
         } s;
     } f_20;
 };
 struct Item_Record {
     char pad0[0x1E];
-    int picture;                   /* image index; also picks a Misc item's kind */
-    signed char slot;           /* 1 sword, 2 bow, 4 stave, 5 armor, 6 misc */
-    signed char type;           /* 0 sword ... 6 misc, 7 shield, 8 chain mail, 9 plate mail */
-    int cost;                   /* <= 0: record unused */
+    int picture;           /* image index; also picks a Misc item's kind */
+    signed char slot;      /* 1 sword, 2 bow, 4 stave, 5 armor, 6 misc */
+    signed char type;      /* 0 sword ... 6 misc, 7 shield, 8 chain mail, 9 plate mail */
+    int cost;              /* <= 0: record unused */
     signed char attack;
     signed char to_hit;
     signed char defense;
-    signed char movement;           /* in half moves */
+    signed char movement;  /* in half moves */
     signed char resistance;
     signed char spell_skill;
     signed char spell_save;
-    unsigned char spell;         /* spell_data index, 0 none */
+    unsigned char spell;   /* spell_data index, 0 none */
     signed char charges;
     char pad2D;
     unsigned long powers;
@@ -291,36 +291,36 @@ struct Battle_Unit {
     char pad6D;
 };
 struct Combat_Map {
-    int tiles[22][21];                /* [y][x] tile picture: < 0x30 still, 0x38.. river */
-    unsigned char terrain[22][21];    /* [y][x] 0 open, 1 and 2 rough ground, 3 river, 4 ocean */
-    unsigned char roads[22][21];    /* [y][x] road connection bits; 0x80 Floating Island */
-    unsigned char walking_costs[22][21];    /* [y][x] walking cost, 0xFF impassable */
-    unsigned char flying_costs[22][21];    /* [y][x] flying cost, 0xFF off the map */
+    int tiles[22][21];                    /* [y][x] tile picture: < 0x30 still, 0x38.. river */
+    unsigned char terrain[22][21];        /* [y][x] 0 open, 1 and 2 rough ground, 3 river, 4 ocean */
+    unsigned char roads[22][21];          /* [y][x] road connection bits; 0x80 Floating Island */
+    unsigned char walking_costs[22][21];  /* [y][x] walking cost, 0xFF impassable */
+    unsigned char flying_costs[22][21];   /* [y][x] flying cost, 0xFF off the map */
     unsigned char f_AD4[22][21];
-    unsigned char sailing_costs[22][21];    /* [y][x] sailing cost, 0xFF impassable */
+    unsigned char sailing_costs[22][21];  /* [y][x] sailing cost, 0xFF impassable */
     int num_decorations;
-    int decoration_x[100];                 /* screen x */
-    int decoration_y[100];                 /* screen y */
-    int decoration_kinds[100];                /* 0-4: CMBGRASS-like file entries 48-52 */
+    int decoration_x[100];                /* screen x */
+    int decoration_y[100];                /* screen y */
+    int decoration_kinds[100];            /* 0-4: CMBGRASS-like file entries 48-52 */
     int num_features;
-    int feature_x[100];                /* screen x */
-    int feature_y[100];                /* screen y */
-    int feature_pictures[100];                /* CMBGRASS-like file entries 53-57 */
-    unsigned char mud[22][21];   /* [y][x] 1 where Earth to Mud was cast */
+    int feature_x[100];                   /* screen x */
+    int feature_y[100];                   /* screen y */
+    int feature_pictures[100];            /* CMBGRASS-like file entries 53-57 */
+    unsigned char mud[22][21];            /* [y][x] 1 where Earth to Mud was cast */
     int structure;                     /* 0 none, 1 outpost, 2 city, 3 city with fortress,
                                        4 dungeon or ruins, 5 tower, 6 cave or monster lair,
                                        7 ancient temple, 8 abandoned keep, 9 sorcery node,
                                        10 chaos node, 11 nature node, 12 fallen temple */
     int num_houses;
-    int house_x[16];                 /* square x */
-    int house_y[16];                 /* square y */
+    int house_x[16];                      /* square x */
+    int house_y[16];                      /* square y */
     int house_pictures[16];
-    int city_walls;                     /* 1 if City Walls or Wall of Stone stand */
-    int wall_sections[4][4];               /* [y - 10][x - 5] 0 none, 1 standing, 2 broken */
+    int city_walls;                       /* 1 if City Walls or Wall of Stone stand */
+    int wall_sections[4][4];              /* [y - 10][x - 5] 0 none, 1 standing, 2 broken */
     int wall_of_fire;
     int wall_of_darkness;
     int plane;
-    signed char city_enchantments[26];         /* the city's, owner + 1 or 0 */
+    signed char city_enchantments[26];    /* the city's, owner + 1 or 0 */
     char pad1598[0x15F8 - 0x1598];
 };
 struct Destroyed_Building {
@@ -330,64 +330,64 @@ struct Destroyed_Building {
 };
 struct Disbanded_Unit {
     int unit_type;
-    char reason;         /* 0 lack of food, 1 lack of gold, 2 lack of mana, 3 no room for new units, 4 drowned */
+    char reason;  /* 0 lack of food, 1 lack of gold, 2 lack of mana, 3 no room for new units, 4 drowned */
     char pad3;
 };
 struct Killed_Unit {
     int unit_type;
-    char city;           /* city_list index, -1 none */
+    char city;            /* city_list index, -1 none */
     unsigned char spell;  /* spell_data index */
 };
 struct Race_Type {
     char *name;
     int num_forbidden_buildings;
-    int forbidden_buildings[7];                /* building_data indices */
-    int outpost_growth;                   /* percent added to an outpost's chance to grow */
-    int population_growth;                   /* added to a city's growth points, -2 .. +2 */
-    int house_type;                   /* 0 normal houses, 1 tree houses, 2 mud huts */
+    int forbidden_buildings[7];  /* building_data indices */
+    int outpost_growth;          /* percent added to an outpost's chance to grow */
+    int population_growth;       /* added to a city's growth points, -2 .. +2 */
+    int house_type;              /* 0 normal houses, 1 tree houses, 2 mud huts */
 };
 struct City_Data {
     char pad0[0x0E];
     char race;
-    char x, y, plane, owner;    /* the last is a wizard index, 5 neutral */
-    char size;                      /* 0 outpost .. 5 capital */
-    signed char population;               /* in thousands; 0 for an outpost */
+    char x, y, plane, owner;                 /* the last is a wizard index, 5 neutral */
+    char size;                               /* 0 outpost .. 5 capital */
+    signed char population;                  /* in thousands; 0 for an outpost */
     signed char farmers;
     char sold_building;                      /* 1 once a building is sold this turn */
     char pad17;
-    int population_tens;                       /* tens of people beyond the thousands; 100 adds a thousand */
-    char known_to_wizards;                      /* one bit per wizard that knows of the city */
+    int population_tens;                     /* tens of people beyond the thousands; 100 adds a thousand */
+    char known_to_wizards;                   /* one bit per wizard that knows of the city */
     char pad1B;
-    int producing;                       /* building index, unit type + 100, or -4 for the computer to choose */
+    int producing;                           /* building index, unit type + 100, or -4 for the computer to choose */
     char num_buildings;
-    signed char buildings[0x43 - 0x1F]; /* per building: -1 none, 0 replaced, 1 built, 2 sold this turn */
-    unsigned char city_spells[0x5D - 0x43]; /* per city spell: 0 none, else its caster's wizard index + 1 */
-    unsigned char production;             /* per turn */
-    int production_accumulated;                       /* toward the building or unit under way */
-    unsigned char gold;             /* per turn */
-    unsigned char maintenance;             /* per turn, the upkeep of what is built */
-    unsigned char power;             /* per turn */
-    unsigned char research;             /* per turn */
-    unsigned char food;             /* per turn */
-    char road_connections[0x72 - 0x65];         /* one bit per city joined to this one by road */
+    signed char buildings[0x43 - 0x1F];      /* per building: -1 none, 0 replaced, 1 built, 2 sold this turn */
+    unsigned char city_spells[0x5D - 0x43];  /* per city spell: 0 none, else its caster's wizard index + 1 */
+    unsigned char production;                /* per turn */
+    int production_accumulated;              /* toward the building or unit under way */
+    unsigned char gold;                      /* per turn */
+    unsigned char maintenance;               /* per turn, the upkeep of what is built */
+    unsigned char power;                     /* per turn */
+    unsigned char research;                  /* per turn */
+    unsigned char food;                      /* per turn */
+    char road_connections[0x72 - 0x65];      /* one bit per city joined to this one by road */
 };
 struct Path_Map {
-    char move_cost[40][60];                    /* cost of entering each square; -1: cannot be entered */
+    char move_cost[40][60];  /* cost of entering each square; -1: cannot be entered */
     char pad960[0x12C0 - 0x960];
-    int prev_square[2400];                    /* y * 60 + x of the square before each on its cheapest path; its own when none */
+    int prev_square[2400];   /* y * 60 + x of the square before each on its cheapest path; its own when none */
 };
 struct Lair_Site {
     char x;
     char y;
-    char plane;                          /* 0 Arcanus, 1 Myrror */
-    char active;                          /* 1 standing, 0 cleared */
+    char plane;                  /* 0 Arcanus, 1 Myrror */
+    char active;                 /* 1 standing, 0 cleared */
     signed char type;                   /* 0 tower, 1-3 chaos/nature/sorcery node, 4 mysterious cave,
                                            5 dungeon, 6 ancient temple, 7 abandoned keep,
                                            8 monster lair, 9 ruins, 10 fallen temple */
     unsigned char guard1_unit_type;
-    unsigned char guard1_count;                 /* low 4 bits left, high 4 bits at the start */
+    unsigned char guard1_count;  /* low 4 bits left, high 4 bits at the start */
     unsigned char guard2_unit_type;
-    unsigned char guard2_count;                 /* low 4 bits left, high 4 bits at the start */
+    unsigned char guard2_count;  /* low 4 bits left, high 4 bits at the start */
     char pad9;
     int gold;
     int mana;
@@ -397,57 +397,57 @@ struct Lair_Site {
                                            scouted */
     char num_items;
     char pad11;
-    int item_value_1;                           /* the item values are indexed from here */
+    int item_value_1;            /* the item values are indexed from here */
     int item_value_2;
     int item_value_3;
 };
 struct Tower_Site {
     signed char x, y;
-    signed char owner;                   /* wizard who cleared it, -1 none */
+    signed char owner;  /* wizard who cleared it, -1 none */
     char pad3;
 };
 struct Fortress_Site {
     char x;
     char y;
-    char plane;                         /* 0 Arcanus, 1 Myrror */
-    char active;                         /* 1 standing, 0 fallen or none */
+    char plane;   /* 0 Arcanus, 1 Myrror */
+    char active;  /* 1 standing, 0 fallen or none */
 };
 struct Magic_Node {
     signed char x;
     signed char y;
     signed char plane;
-    signed char owner;                  /* -1 none */
-    signed char power;                  /* number of aura squares: 5-10 Arcanus, 10-20 Myrror */
-    signed char aura_x[0x19 - 0x05];     /* map column of each aura square, the first the node's own */
-    signed char aura_y[0x2D - 0x19];     /* map row of each aura square */
-    signed char type;                  /* 0 sorcery, 1 nature, 2 chaos */
+    signed char owner;                /* -1 none */
+    signed char power;                /* number of aura squares: 5-10 Arcanus, 10-20 Myrror */
+    signed char aura_x[0x19 - 0x05];  /* map column of each aura square, the first the node's own */
+    signed char aura_y[0x2D - 0x19];  /* map row of each aura square */
+    signed char type;                 /* 0 sorcery, 1 nature, 2 chaos */
     signed char f_2E;
     char pad2F;
 };
 /* A unit on the overland map (FUN_97B30 adds one). */
 struct Overland_Unit {
     char x, y, plane, owner;
-    char movement;          /* in halves of a move */
+    char movement;         /* in halves of a move */
     unsigned char unit_type;
-    signed char hero_idx;   /* index into its wizard's six heroes, -1 for none */
-    char finished;          /* 1 when the unit's turn is over */
-    char moves;          /* in halves of a move, left this turn */
-    char dest_x, dest_y;    /* AI orders 8 and 11 reuse the first as a turn count */
+    signed char hero_idx;  /* index into its wizard's six heroes, -1 for none */
+    char finished;         /* 1 when the unit's turn is over */
+    char moves;            /* in halves of a move, left this turn */
+    char dest_x, dest_y;   /* AI orders 8 and 11 reuse the first as a turn count */
     char order;          /* 0 none, 1 patrol, 2 build road, 3 go to, 4 done, 5 wait, 6/7 casting,
                            8 purify, 9 meld, 10 settle, 11 AI wait, 16 move, 0x6F purified */
     char level;
     char padD;
     int experience;
     char f_10;
-    char damage;          /* hit points lost, over all its figures */
-    char draw_priority;          /* unit shown on its square: melee + range, +50 transports, -1 hidden */
+    char damage;           /* hit points lost, over all its figures */
+    char draw_priority;    /* unit shown on its square: melee + range, +50 transports, -1 hidden */
     char pad13;
-    int in_tower;           /* 1 when it stands at a tower, on both planes */
+    int in_tower;          /* 1 when it stands at a tower, on both planes */
     char scouting;
     signed char mutations;   /* bits 0-1 weapon quality, 4/8/0x10 Chaos Channels, 0x20 undead,
                            0x40/0x80 stasis */
     long enchantments;
-    char road_turns_left;          /* turns left building a road, -1 none */
+    char road_turns_left;  /* turns left building a road, -1 none */
     char road_from_x;
     char road_from_y;
     char pad1F;
@@ -459,15 +459,15 @@ struct Player_Hero {
 struct Hero_Stats {
     int level;              /* >= 0 for hire at that value, -(value + 1) dead, -20 hired or gone */
     long abilities;
-    signed char caster;      /* Caster rank, 0 none */
-    signed char spells[4];   /* spell_data indices, 0 none */
+    signed char caster;     /* Caster rank, 0 none */
+    signed char spells[4];  /* spell_data indices, 0 none */
     char padB;
 };
 struct Wizard_Hero {
-    int unit_idx;               /* unit_list index, -1 for an empty place */
+    int unit_idx;       /* unit_list index, -1 for an empty place */
     char name[14];
-    int items[3];            /* item_list indices, -1 for an empty slot */
-    int item_slots[3];            /* per slot: 1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc */
+    int items[3];       /* item_list indices, -1 for an empty slot */
+    int item_slots[3];  /* per slot: 1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc */
 };
 struct Wizard_Record {
     signed char portrait;
@@ -475,32 +475,32 @@ struct Wizard_Record {
     char capital_race;
     signed char banner;
     char pad17;
-    int personality; /* 0 Maniacal, 1 Ruthless, 2 Aggressive, 3 Chaotic, 4 Lawful, 5 Peaceful */
-    int objective; /* 0 Pragmatist, 1 Militarist, 2 Theurgist, 3 Perfectionist, 4 Expansionist */
+    int personality;                  /* 0 Maniacal, 1 Ruthless, 2 Aggressive, 3 Chaotic, 4 Lawful, 5 Peaceful */
+    int objective;                    /* 0 Pragmatist, 1 Militarist, 2 Theurgist, 3 Perfectionist, 4 Expansionist */
     char pad1C[0x22 - 0x1C];
-    int spell_of_mastery_research; /* research points; lowered by half of each spell learned */
+    int spell_of_mastery_research;    /* research points; lowered by half of each spell learned */
     int fame;
     int power;
     int volcanoes;
-    char research_percent; /* percent of the magic income; the three shares add to 100 */
+    char research_percent;            /* percent of the magic income; the three shares add to 100 */
     signed char mana_percent;
     signed char skill_percent;
     char pad2D;
     int summoning_circle_x;
     int summoning_circle_y;
     int summoning_circle_plane;
-    int research_spells[8]; /* spell numbers, 0 for an empty choice */
+    int research_spells[8];           /* spell numbers, 0 for an empty choice */
     char pad44[0x48 - 0x44];
     int average_unit_cost;
     char pad4A[0x4C - 0x4A];
     int combat_skill_left;
     int casting_cost_left;
     int casting_cost;
-    int casting_spell; /* spell number; 0xD6 Spell of Return while banished */
+    int casting_spell;                /* spell number; 0xD6 Spell of Return while banished */
     int skill_left;
     int skill;
-    int tax_rate; /* 0..6: 0 to 3 GP per population in steps of .5 */
-    int spell_books[5]; /* by realm: Nature, Sorcery, Chaos, Life, Death */
+    int tax_rate;                     /* 0..6: 0 to 3 GP per population in steps of .5 */
+    int spell_books[5];               /* by realm: Nature, Sorcery, Chaos, Life, Death */
     signed char alchemy;
     char warlord;
     signed char chaos_mastery;
@@ -521,22 +521,22 @@ struct Wizard_Record {
     signed char artificer;
     struct Wizard_Hero heroes[6];
     char pad11E[2];
-    int vault_items[4]; /* item numbers, -1 for an empty slot */
-    char contacted[6]; /* per wizard: 1 once met */
-    int treaty_interest[6]; /* per wizard, -200..120 */
-    int peace_interest[6]; /* per wizard, -200..200 */
-    int exchange_interest[6]; /* per wizard */
-    signed char relations[6]; /* per wizard, -100 (Hate) to 100 (Harmony) */
-    signed char treaty[6]; /* per wizard: 0 none, 1 wizard pact, 2 alliance, 3 war, 4 final war */
-    int diplomacy_reaction[6]; /* per wizard: the change of mood behind the pending message */
-    char diplomacy_message[6]; /* per wizard: DIPLOMSG entry the wizard opens with, 0 none */
-    int diplomacy_subject[6]; /* per wizard: wizard, spell or unit type the message names */
-    char diplomacy_city[6]; /* per wizard: city the message names */
-    signed char base_relations[6]; /* per wizard: the mood (-100..100) drifts toward it */
-    signed char greeting_state[6]; /* per wizard: 0 not met, 1 met (greeting due), 2 greeted */
-    signed char broken_treaty[6]; /* per wizard: the pact (1) or alliance (2) last broken */
+    int vault_items[4];               /* item numbers, -1 for an empty slot */
+    char contacted[6];                /* per wizard: 1 once met */
+    int treaty_interest[6];           /* per wizard, -200..120 */
+    int peace_interest[6];            /* per wizard, -200..200 */
+    int exchange_interest[6];         /* per wizard */
+    signed char relations[6];         /* per wizard, -100 (Hate) to 100 (Harmony) */
+    signed char treaty[6];            /* per wizard: 0 none, 1 wizard pact, 2 alliance, 3 war, 4 final war */
+    int diplomacy_reaction[6];        /* per wizard: the change of mood behind the pending message */
+    char diplomacy_message[6];        /* per wizard: DIPLOMSG entry the wizard opens with, 0 none */
+    int diplomacy_subject[6];         /* per wizard: wizard, spell or unit type the message names */
+    char diplomacy_city[6];           /* per wizard: city the message names */
+    signed char base_relations[6];    /* per wizard: the mood (-100..100) drifts toward it */
+    signed char greeting_state[6];    /* per wizard: 0 not met, 1 met (greeting due), 2 greeted */
+    signed char broken_treaty[6];     /* per wizard: the pact (1) or alliance (2) last broken */
     int f_194[6];
-    signed char hidden_relations[6]; /* per wizard: added to the mood in every diplomacy roll */
+    signed char hidden_relations[6];  /* per wizard: added to the mood in every diplomacy roll */
     signed char break_alliance_target[6];
     signed char reply_message[6];
     int tribute_spell[6];
@@ -550,48 +550,48 @@ struct Wizard_Record {
     int f_23C[6];
     char f_248[6];
     signed char threats[6];
-    char border_warnings[6]; /* per wizard: 0, 1 warned, 2 warned twice; then the pact or alliance breaks */
-    unsigned research_left; /* research points left on the spell being researched */
+    char border_warnings[6];          /* per wizard: 0, 1 warned, 2 warned twice; then the pact or alliance breaks */
+    unsigned research_left;           /* research points left on the spell being researched */
     int mana;
     long skill_points;
-    int researching_spell; /* spell number; negative once learned until a new one is chosen */
-    char spell_status[6][40]; /* by realm and spell: 0 unknown, 1 or 3 learnable, 2 known */
+    int researching_spell;            /* spell number; negative once learned until a new one is chosen */
+    char spell_status[6][40];         /* by realm and spell: 0 unknown, 1 or 3 learnable, 2 known */
     char pad354[0x356 - 0x354];
     int gold;
     char pad358[0x35A - 0x358];
     int astrologer_magic_power;
     int astrologer_spell_research;
     int astrologer_army_strength;
-    int population_rating; /* population of the wizard's cities / 10 */
-    char historian[0x120]; /* one score per turn, 0..160, drawn as the Historian graph */
+    int population_rating;            /* population of the wizard's cities / 10 */
+    char historian[0x120];            /* one score per turn, 0..160, drawn as the Historian graph */
     signed char enchantments[24];
-    int ai_mode; /* 0..5, chosen again every 15..24 turns */
+    int ai_mode;                      /* 0..5, chosen again every 15..24 turns */
     char pad49C[0x49E - 0x49C];
-    int hostility[6]; /* per wizard: 0 none, 2 hostile, 3 war, 4 more so */
-    int hostility_timer; /* turns */
-    int ai_mode_timer; /* turns */
-    int power_distribution_timer; /* turns */
-    signed char peace_turns[6]; /* per wizard: turns left without declaring war */
+    int hostility[6];                 /* per wizard: 0 none, 2 hostile, 3 war, 4 more so */
+    int hostility_timer;              /* turns */
+    int ai_mode_timer;                /* turns */
+    int power_distribution_timer;     /* turns */
+    signed char peace_turns[6];       /* per wizard: turns left without declaring war */
     int f_4B6, f_4B8;
-    int target_wizard_idx; /* index into the list of hostile wizards, -1 none */
+    int target_wizard_idx;            /* index into the list of hostile wizards, -1 none */
     int f_4BC;
     char pad4BE[0x4C4 - 0x4BE];
-    int primary_realm; /* realm with the most spell books, 0 Nature .. 4 Death */
-    int secondary_realm; /* realm with the next most */
+    int primary_realm;                /* realm with the most spell books, 0 Nature .. 4 Death */
+    int secondary_realm;              /* realm with the next most */
 };
 struct Random_Events {
-    int last_event_turn;   /* turn of the last event; 50 in a new game */
-    int meteor_status;   /* 0 none, 1 new this turn, 2 lasting, 3 events off; each _status alike */
+    int last_event_turn;       /* turn of the last event; 50 in a new game */
+    int meteor_status;         /* 0 none, 1 new this turn, 2 lasting, 3 events off; each _status alike */
     int meteor_player;
-    int meteor_city;   /* city_list index */
+    int meteor_city;           /* city_list index */
     int gift_status;
     int gift_player;
-    int gift_item;   /* item index */
+    int gift_item;             /* item index */
     int disjunction_status;
     int marriage_status;
     int marriage_player;
-    int marriage_city;   /* the neutral city that joins */
-    int marriage_player_city;   /* a city of the event's player */
+    int marriage_city;         /* the neutral city that joins */
+    int marriage_player_city;  /* a city of the event's player */
     int earthquake_status;
     int earthquake_player;
     int earthquake_city;
@@ -601,7 +601,7 @@ struct Random_Events {
     int plague_status;
     int plague_player;
     int plague_city;
-    int plague_duration;   /* turns it has lasted; each _duration alike */
+    int plague_duration;       /* turns it has lasted; each _duration alike */
     int rebellion_status;
     int rebellion_player;
     int rebellion_city;
@@ -628,37 +628,37 @@ struct Random_Events {
     int green_conjunction_duration;
     int blue_conjunction_status;
     int blue_conjunction_duration;
-    int mana_short_status;   /* its duration is the word after the record, at offset 0x62 */
+    int mana_short_status;     /* its duration is the word after the record, at offset 0x62 */
 };
 struct Spell_Book_Page {
     char title[0x10];
-    int spells[6]; /* spell numbers; negative: not yet known */
+    int spells[6];  /* spell numbers; negative: not yet known */
     signed char num_spells;
     char pad1D;
 };
 struct Combat_Effect {
-    int picture;   /* COMPIX.LBX image; -1 for an empty slot */
-    int help_entry;   /* record of HELP.LBX entry 2 to show */
+    int picture;     /* COMPIX.LBX image; -1 for an empty slot */
+    int help_entry;  /* record of HELP.LBX entry 2 to show */
     char name[0x1A];
 };
 struct Building_Type {
     char pad0[0x14];
-    int building_1_or_terrain;   /* first building needed (0 none); over 100, a terrain the city must have near it */
-    int building_2;   /* second building needed (0 none) */
-    int replaces;   /* building it takes the place of, -1 none */
+    int building_1_or_terrain;  /* first building needed (0 none); over 100, a terrain the city must have near it */
+    int building_2;             /* second building needed (0 none) */
+    int replaces;               /* building it takes the place of, -1 none */
     char pad1A[0x20 - 0x1A];
-    int maintenance;   /* gold per turn, stored negative */
+    int maintenance;            /* gold per turn, stored negative */
     char pad22[0x28 - 0x22];
     int f_28;
     char pad2A[0x2C - 0x2A];
-    int cost;   /* production; sells for a third */
+    int cost;                   /* production; sells for a third */
     char pad2E[0x30 - 0x2E];
-    int shape;   /* lot in the city view: 0 2x2, 1 3 wide by 2, 2 2 wide by 3, 3 3x3 */
-    int category;   /* 0-9: the computer players' build weight (ai_building_category_weight) and objective bonus (ai_building_objective_bonus) */
+    int shape;                  /* lot in the city view: 0 2x2, 1 3 wide by 2, 2 2 wide by 3, 3 3x3 */
+    int category;               /* 0-9: the computer players' build weight (ai_building_category_weight) and objective bonus (ai_building_objective_bonus) */
 };
 /* A clickable area of a building in the city view, edges included. */
 struct City_View_Area {
-    int building;   /* building_data index, or 100 and up for a feature named by city_size_names[value - 94] */
+    int building;  /* building_data index, or 100 and up for a feature named by city_size_names[value - 94] */
     int x1;
     int y1;
     int x2;
@@ -669,14 +669,14 @@ struct City_View_Area {
 /* A city production report shown to the human player at turn's end: a completed building, or
    an item the city can no longer produce. */
 struct Production_Report {
-    signed char city;   /* city_list index; -1 once reported */
+    signed char city;  /* city_list index; -1 once reported */
     char pad1;
-    int producing;           /* the building completed, or minus the item no longer producible */
+    int producing;     /* the building completed, or minus the item no longer producible */
 };
 /* A help region: a screen rectangle, in pixels and edges included, whose help (FUN_EB900) is
    shown when it is clicked for help (FUN_1A15E); HLPENTRY.LBX holds lists of them. */
 struct Help_Region {
-    int help_entry;   /* record of HELP.LBX entry 2 to show; -1 for none */
+    int help_entry;  /* record of HELP.LBX entry 2 to show; -1 for none */
     int x1;
     int y1;
     int x2;
@@ -685,10 +685,10 @@ struct Help_Region {
 struct Combat_Vortex {
     int x;
     int y;
-    int prev_x;   /* the square it last left; while moving, the one it moves to */
+    int prev_x;      /* the square it last left; while moving, the one it moves to */
     int prev_y;
-    int move_frame;   /* 0-7, eighths of the way to the square it moves to */
-    int owner;   /* the casting wizard's index */
+    int move_frame;  /* 0-7, eighths of the way to the square it moves to */
+    int owner;       /* the casting wizard's index */
 };
 struct Combat_Missile {
     int start_x;
@@ -696,24 +696,24 @@ struct Combat_Missile {
     int target_x;
     int target_y;
     int picture;   /* row of CMBMAGIC pictures, by the shooter's ranged attack type */
-    int progress;   /* percent of the way from start to target, 10 to 100 */
-    int facing;   /* 0-7, the way it flies, from the start-to-target angle */
+    int progress;  /* percent of the way from start to target, 10 to 100 */
+    int facing;    /* 0-7, the way it flies, from the start-to-target angle */
 };
 struct Combat_Draw_Entry {
     int x;
     int y;
-    int picture;     /* for a unit figure, its figure_pictures index */
-    int frame;     /* for a unit figure, 1 while it walks, instead */
-    int anchor_y;     /* pixels up from the point to the image's top */
-    int anchor_x;     /* pixels left from the point to the image's left edge */
-    int kind;     /* 0 still, 1 unit figure, 2 cycling (combat_spell_frame), 3 missile (missile_frame), 4 recoloured decoration */
+    int picture;       /* for a unit figure, its figure_pictures index */
+    int frame;         /* for a unit figure, 1 while it walks, instead */
+    int anchor_y;      /* pixels up from the point to the image's top */
+    int anchor_x;      /* pixels left from the point to the image's left edge */
+    int kind;          /* 0 still, 1 unit figure, 2 cycling (combat_spell_frame), 3 missile (missile_frame), 4 recoloured decoration */
     int owner;
-    int facing;     /* 0-7, from the start to the target tile */
+    int facing;        /* 0-7, from the start to the target tile */
     int enchantment_outline;
     int moving;
     int hit_frame;     /* step of the hit_pictures hit animation: below 0 not begun, 3 figure gone */
-    int hit_severity;     /* hit_pictures index, 0 none */
-    long sort_key;    /* draw order, from the tile and in-tile position */
+    int hit_severity;  /* hit_pictures index, 0 none */
+    long sort_key;     /* draw order, from the tile and in-tile position */
 };
 /* A control of the current screen: a clickable or keyable area, edges included. f_16 to f_22
    hold what the control's type needs. */
@@ -725,12 +725,12 @@ struct Control {
     int type;   /* 0 button, 1 toggle, 2 latching button, 3 and 9 sets *f_1A to f_18, 4 text entry,
                    5 picture, 6 slider, 7 click area, 8 key string, 10 list entry, 11 text field,
                    12 grid */
-    int help_entry;   /* record of HELP.LBX entry 2 to show; -1 for none */
+    int help_entry;      /* record of HELP.LBX entry 2 to show; -1 for none */
     int font;
     int color_set;
-    int highlight_mode;   /* list entries: FUN_0B89D's mode for the selected entry's box */
-    int enabled;   /* list entries: nonzero if it can be selected; other types always can */
-    int color_set_2;   /* list entries: the colour set of one that cannot be selected */
+    int highlight_mode;  /* list entries: FUN_0B89D's mode for the selected entry's box */
+    int enabled;         /* list entries: nonzero if it can be selected; other types always can */
+    int color_set_2;     /* list entries: the colour set of one that cannot be selected */
     int f_16;
     int f_18;
     int f_1A;
@@ -738,23 +738,23 @@ struct Control {
     int *f_1E;
     int f_20;
     char *f_22;
-    char hotkey;   /* upper-cased key that picks it; 0 for none */
+    char hotkey;         /* upper-cased key that picks it; 0 for none */
     char pad25[0x26 - 0x25];
 };
 struct Emm_Handle {
     char name[9];
-    char reserved;   /* 0 an LBX file kept across programs; 1 counted against the EMM reserve, freed before exec */
+    char reserved;  /* 0 an LBX file kept across programs; 1 counted against the EMM reserve, freed before exec */
     int handle;
 };
 struct Magic_Exe_Race_Type {
     char *name;
     int num_forbidden_buildings;
-    int forbidden_buildings[10];                /* building indices; [7] .. [9] hold race_types' outpost_growth, population_growth, house_type */
+    int forbidden_buildings[10];  /* building indices; [7] .. [9] hold race_types' outpost_growth, population_growth, house_type */
 };
 struct Item_Power {
     char *name;
-    char *description;                  /* e.g. ", life draining" */
-    unsigned long power_bit;          /* the power's bit in an item's powers */
+    char *description;        /* e.g. ", life draining" */
+    unsigned long power_bit;  /* the power's bit in an item's powers */
 };
 struct Ai_Landmass_Plan {                 /* one per plane; each player's 180 bytes at player * 180: target x, y and AI state of 60 landmasses */
     signed char target_x[60];
@@ -762,35 +762,35 @@ struct Ai_Landmass_Plan {                 /* one per plane; each player's 180 by
     signed char status[780];      /* 1 own cities, held; 2 own cities, contested; 3 none, to settle; 4 avoid; 5 staging target; 6 no targets */
 };
 struct Path_Cache_Entry {
-    int start_x;                   /* -1: record free */
+    int start_x;                       /* -1: record free */
     int start_y, dest_x, dest_y, plane;
     int num_steps;
-    signed char step_x[0x23];     /* each step after the start, to the destination */
+    signed char step_x[0x23];          /* each step after the start, to the destination */
     signed char step_y[0x23];
-    signed char step_move_cost[0x23];     /* moves each step costs */
+    signed char step_move_cost[0x23];  /* moves each step costs */
 };
 struct Defeat_Frame {
-    int x;           /* screen column of the picture's top left */
-    int y;           /* screen row of the picture's top left */
-    int angle;           /* rotation, degrees */
-    signed char scale;   /* size, percent */
+    int x;              /* screen column of the picture's top left */
+    int y;              /* screen row of the picture's top left */
+    int angle;          /* rotation, degrees */
+    signed char scale;  /* size, percent */
     char f_07;
 };
 /* One unit of the group on the selected map square (FUN_48876). */
 struct Group_Unit {
-    int unit;    /* index into unit_list */
-    int selected;    /* 1 moves with the group, 0 stays */
+    int unit;      /* index into unit_list */
+    int selected;  /* 1 moves with the group, 0 stays */
 };
 struct Help_Record {
     char title[0x1E];
-    char picture_lbx[0x0E];     /* LBX file of its picture; "" none */
-    int picture_entry;            /* entry of the picture in that LBX */
-    int next_record;            /* record shown after it: -1 the following one, 0 none */
+    char picture_lbx[0x0E];  /* LBX file of its picture; "" none */
+    int picture_entry;       /* entry of the picture in that LBX */
+    int next_record;         /* record shown after it: -1 the following one, 0 none */
     char text[0x3E8];
 };
 struct Starting_Spells {
-    int nature_common_spells[10];                       /* spell numbers, 0 none */
-    int nature_uncommon_rare_spells[3];                        /* 2 uncommon, then 1 rare */
+    int nature_common_spells[10];        /* spell numbers, 0 none */
+    int nature_uncommon_rare_spells[3];  /* 2 uncommon, then 1 rare */
     int sorcery_common_spells[10];
     int sorcery_uncommon_rare_spells[3];
     int chaos_common_spells[10];
@@ -802,17 +802,17 @@ struct Starting_Spells {
 };
 struct Timbre_Entry {
     char patch;
-    char bank;  /* -1 ends the index */
+    char bank;    /* -1 ends the index */
     long offset;  /* file position of the timbre's data */
 };
 struct Driver_Description {
-    int api_version;   /* the AIL API version the driver needs, times 100: 210 is 2.10 */
-    int driver_type;   /* 2 digitised sound (DSP), 3 XMIDI music */
-    char data_suffix[0x0C - 4];    /* 4 bytes, ended by 0; then the far address of its device names */
-    int io_port;   /* -1 none */
-    int irq;   /* -1 none */
-    int dma_channel;   /* -1 none */
-    int drq;   /* -1 none */
+    int api_version;             /* the AIL API version the driver needs, times 100: 210 is 2.10 */
+    int driver_type;             /* 2 digitised sound (DSP), 3 XMIDI music */
+    char data_suffix[0x0C - 4];  /* 4 bytes, ended by 0; then the far address of its device names */
+    int io_port;                 /* -1 none */
+    int irq;                     /* -1 none */
+    int dma_channel;             /* -1 none */
+    int drq;                     /* -1 none */
 };
 
 #endif
