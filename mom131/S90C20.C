@@ -1,11 +1,10 @@
 /*
- * FUN_90C20: scans the 6x40 grid wizard_records f_264 and appends to out[g_C926++] each selected cell's
- *            record number (i*40+j+1), negated for kind 2, choosing cells by mode 0/1/2.
- * FUN_90D4E: appends to out[g_C926++] the record numbers row*40+j+1 (j = 0..39) whose
- *            spell_data f_18 is not 1.
- * FUN_90DA1: for each of the g_C926 entries of spell_list, tallies into num_combat_spell_or_sorcery..num_summoning_or_arcane the
- *            spell_data f_16 (if spell_book_ordering is 1) or f_17 value (0..5) of its abs record.
- * FUN_90E8B: sets up the unit list: fills spell_list with FUN_90C20, the limit casting_limit, tallies kinds,
+ * List_Wizard_Spells: appends to list[g_C926++] the human wizard's spells for a spell book: mode 0 known ones
+ *            castable overland, 1 known ones castable in combat, 2 all known and (negated) learnable ones.
+ * List_Realm_Combat_Spells: appends to list[g_C926++] the spells of one realm that may be cast in combat.
+ * Count_Spell_Book_Groups: counts the g_C926 spells of spell_list into num_summoning_or_arcane.. by their section
+ *            (spell_book_ordering 1) or realm.
+ * FUN_90E8B: sets up the unit list: fills spell_list with List_Wizard_Spells, the limit casting_limit, tallies kinds,
  *            allocates and clears spell_book_pages pages of per units, packs them (and for per 4 two extras).
  * FUN_91158: sets wizard_records[p].f_56 from FUN_9801A, clamps f_2B*f_26/100 - FUN_966A2 + f_25C
  *            to 0..f_28, and returns FUN_9807C(p, arg, 0) divided by it (999 if it is 0).
@@ -20,10 +19,10 @@
  * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in work_picture_buf1.
  * FUN_92548: animates in four frames the spell_book_pages record pages turning forward (dir 1) or back,
  *            drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.
- * FUN_92D88: packs the count spell_list units whose f_16 (spell_book_ordering 1) or f_17 is kind (-1: any) into
- *            spell_book_pages records of up to per units titled name, setting cur_spell_book_page to wizard_records[0].f_52's slot.
- * FUN_92F8D: packs each nonzero num_combat_spell_or_sorcery..num_summoning_or_arcane kind tally with FUN_92D88 in a spell_book_ordering-dependent
- *            order and title, then pads num_spell_book_pages to an even count with an empty record.
+ * Add_Spell_Book_Pages: adds spell book pages titled title holding the count spells of spell_list in one section or
+ *            realm (-1: any), spells_per_page to a page.
+ * Build_Spell_Book_Pages: adds the pages of each nonempty section (spell_book_ordering 1) or realm with Add_Spell_Book_Pages,
+ *            then pads num_spell_book_pages to an even count with an empty page.
  */
 #include "MOM.H"
 struct Spell_Book_Page *spell_book_pages;
@@ -41,65 +40,70 @@ int num_city_spell_or_death;             /* spells in City Spells (ordering 1) o
 int num_special_or_chaos;             /* spells in Special Spells (ordering 1) or Chaos */
 int num_summoning_or_arcane;             /* spells in Summoning (ordering 1) or Arcane */
 
-void far FUN_90C20(int mode, int far *out)
+/* Appends to list[g_C926++] the human wizard's spells for a spell book, by mode: 0 the known ones that may
+   be cast overland, 1 the known ones that may be cast in combat, 2 every known one and, negated, every learnable one. */
+void far List_Wizard_Spells(int mode, int far *list)
 {
-    register int i;
-    register int j;
-    register int kind;
-    int n;
+    register int realm;
+    register int slot;
+    register int listed;    /* 0 not listed, 1 known, 2 learnable */
+    int spell;
 
-    for (i = 0; i < 6; i++) {
-        for (j = 0; j < 40; j++) {
-            kind = 0;
-            n = i * 40 + j + 1;
+    for (realm = 0; realm < 6; realm++) {
+        for (slot = 0; slot < 40; slot++) {
+            listed = 0;
+            spell = realm * 40 + slot + 1;
             switch (mode) {
             case 0:
-                if (wizard_records[0].spell_status[i][j] == 2 && spell_data[n].eligibility > -1 && spell_data[n].eligibility != 5)
-                    kind = 1;
+                if (wizard_records[0].spell_status[realm][slot] == 2 && spell_data[spell].eligibility > -1 && spell_data[spell].eligibility != 5)
+                    listed = 1;
                 break;
             case 1:
-                if (wizard_records[0].spell_status[i][j] == 2 && spell_data[n].eligibility != 1 && spell_data[n].eligibility != 5)
-                    kind = 1;
+                if (wizard_records[0].spell_status[realm][slot] == 2 && spell_data[spell].eligibility != 1 && spell_data[spell].eligibility != 5)
+                    listed = 1;
                 break;
             case 2:
-                if (wizard_records[0].spell_status[i][j] > 0) {
-                    if (wizard_records[0].spell_status[i][j] == 2)
-                        kind = 1;
+                if (wizard_records[0].spell_status[realm][slot] > 0) {
+                    if (wizard_records[0].spell_status[realm][slot] == 2)
+                        listed = 1;
                     else
-                        kind = 2;
+                        listed = 2;
                 }
                 break;
             }
-            if (kind > 0) {
-                if (kind == 1)
-                    out[g_C926] = n;
+            if (listed > 0) {
+                if (listed == 1)
+                    list[g_C926] = spell;
                 else
-                    out[g_C926] = -n;
+                    list[g_C926] = -spell;
                 g_C926++;
             }
         }
     }
 }
 
-void far FUN_90D4E(int far *out, int row)
+/* Appends to list[g_C926++] every spell of the realm that may be cast in combat: a casting creature's spells. */
+void far List_Realm_Combat_Spells(int far *list, int realm)
 {
-    register int j;
-    register int n;
-    int i;
-    int kind;
+    register int slot;
+    register int spell;
+    int realm_copy;     /* this copy and the unused listed are needed for the bytes */
+    int listed;
 
-    i = row;
-    for (j = 0; j < 40; j++) {
-        kind = 0;
-        n = i * 40 + j + 1;
-        if (spell_data[n].eligibility != 1) {
-            out[g_C926] = n;
+    realm_copy = realm;
+    for (slot = 0; slot < 40; slot++) {
+        listed = 0;
+        spell = realm_copy * 40 + slot + 1;
+        if (spell_data[spell].eligibility != 1) {
+            list[g_C926] = spell;
             g_C926++;
         }
     }
 }
 
-void far FUN_90DA1(void)
+/* Counts the g_C926 spells of spell_list into num_summoning_or_arcane.. by their section when
+   spell_book_ordering is 1, else by their realm. */
+void far Count_Spell_Book_Groups(void)
 {
     register int i;
 
@@ -189,8 +193,8 @@ void far FUN_90E8B(int mode, int per)
         casting_limit = mana_income + wizard_records[0].mana;
     else
         casting_limit = 0;
-    FUN_90C20(mode, spell_list);
-    FUN_90DA1();
+    List_Wizard_Spells(mode, spell_list);
+    Count_Spell_Book_Groups();
     count = (num_city_spell_or_death + n - 1) / n;
     count += (num_special_or_chaos + n - 1) / n;
     count += (num_summoning_or_arcane + n - 1) / n;
@@ -204,7 +208,7 @@ void far FUN_90E8B(int mode, int per)
         for (j = 0; j < n; j++)
             spell_book_pages[i].spells[j] = 0;
     }
-    FUN_92F8D(n);
+    Build_Spell_Book_Pages(n);
     if (n == 4) {
         research_spell_book_page = num_spell_book_pages;
         j = 0;
@@ -214,7 +218,7 @@ void far FUN_90E8B(int mode, int per)
             else
                 j++;
         }
-        FUN_92D88(4 - j, -1, "Research", n);
+        Add_Spell_Book_Pages(4 - j, -1, "Research", n);
         j = 0;
         for (i = 0; i < 4; i++) {
             if (wizard_records[0].research_spells[i + 4] > 0)
@@ -222,7 +226,7 @@ void far FUN_90E8B(int mode, int per)
             else
                 j++;
         }
-        FUN_92D88(4 - j, -1, "Spells", n);
+        Add_Spell_Book_Pages(4 - j, -1, "Spells", n);
     }
 }
 int far FUN_91158(int p, int arg)
@@ -279,9 +283,9 @@ int far FUN_9122D(int p)
     }
     if (p < 0x14) {
         if (battle_units[p].immunities & 0x6000) {
-            FUN_90D4E(spell_list, battle_units[p].race - 16);
+            List_Realm_Combat_Spells(spell_list, battle_units[p].race - 16);
         } else {
-            FUN_90C20(1, spell_list);
+            List_Wizard_Spells(1, spell_list);
             n = unit_list[battle_units[p].unit_idx].unit_type;
             for (i = 0; i < 4; i++) {
                 found = 0;
@@ -315,7 +319,7 @@ int far FUN_9122D(int p)
             }
         }
     } else {
-        FUN_90C20(1, spell_list);
+        List_Wizard_Spells(1, spell_list);
     }
     result = 0;
     if (p > 0x13) {
@@ -339,7 +343,7 @@ int far FUN_9122D(int p)
                 result = 1;
         }
     }
-    FUN_90DA1();
+    Count_Spell_Book_Groups();
     n = (num_city_spell_or_death + 5) / 6;
     n += (num_special_or_chaos + 5) / 6;
     n += (num_summoning_or_arcane + 5) / 6;
@@ -353,7 +357,7 @@ int far FUN_9122D(int p)
         for (j = 0; j < 6; j++)
             spell_book_pages[i].spells[j] = 0;
     }
-    FUN_92F8D(6);
+    Build_Spell_Book_Pages(6);
     FUN_07CF0(screen_space);
     if (combat_spell_book_page > num_spell_book_pages)
         combat_spell_book_page = num_spell_book_pages - 2;
@@ -751,79 +755,86 @@ void far FUN_92548(int dir, int mode, int p)
         Set_Redraw_Routine(FUN_831AD, 2);
 }
 
-void far FUN_92D88(int count, int kind, char *name, int per)
+/* Adds spell book pages holding the count spells of spell_list in group, a section (spell_book_ordering 1)
+   or realm, or any (-1), spells_per_page to a page; the first page and each later left-hand page get title.
+   Outside the research book (4 to a page) it sets cur_spell_book_page to the slot of the spell being cast. */
+void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_page)
 {
-    int i;
-    int k;
-    int sel;
+    int entry;
+    int slot;       /* spells on the current page */
+    int in_group;
 
-    k = 0;
-    strcpy(spell_book_pages[num_spell_book_pages].title, name);
-    for (i = 0; count > 0; i++) {
-        sel = 0;
+    slot = 0;
+    strcpy(spell_book_pages[num_spell_book_pages].title, title);
+    for (entry = 0; count > 0; entry++) {
+        in_group = 0;
         if (spell_book_ordering == 1) {
-            if (spell_data[abs(spell_list[i])].section == kind || kind == -1)
-                sel = 1;
+            if (spell_data[abs(spell_list[entry])].section == group || group == -1)
+                in_group = 1;
         } else {
-            if (spell_data[abs(spell_list[i])].realm == kind || kind == -1)
-                sel = 1;
+            if (spell_data[abs(spell_list[entry])].realm == group || group == -1)
+                in_group = 1;
         }
-        if (sel == 1) {
-            k++;
-            if (per + 1 == k) {
-                spell_book_pages[num_spell_book_pages].num_spells = per;
-                k = 1;
+        if (in_group == 1) {
+            slot++;
+            if (spells_per_page + 1 == slot) {
+                /* the page is full: start the next one */
+                spell_book_pages[num_spell_book_pages].num_spells = spells_per_page;
+                slot = 1;
                 num_spell_book_pages++;
                 if (num_spell_book_pages % 2 == 1) {
+                    /* a right-hand page: titled only if the left-hand page holds another group */
                     if (spell_book_ordering == 1) {
-                        if (spell_data[spell_book_pages[num_spell_book_pages - 1].spells[0]].section != kind)
-                            strcpy(spell_book_pages[num_spell_book_pages].title, name);
+                        if (spell_data[spell_book_pages[num_spell_book_pages - 1].spells[0]].section != group)
+                            strcpy(spell_book_pages[num_spell_book_pages].title, title);
                     } else {
-                        if (spell_data[spell_book_pages[num_spell_book_pages - 1].spells[0]].realm != kind)
-                            strcpy(spell_book_pages[num_spell_book_pages].title, name);
+                        if (spell_data[spell_book_pages[num_spell_book_pages - 1].spells[0]].realm != group)
+                            strcpy(spell_book_pages[num_spell_book_pages].title, title);
                     }
                 } else {
-                    strcpy(spell_book_pages[num_spell_book_pages].title, name);
+                    strcpy(spell_book_pages[num_spell_book_pages].title, title);
                 }
             }
             count--;
-            if (per != 4 && abs(spell_list[i]) == wizard_records[0].casting_spell)
-                cur_spell_book_page = k;
-            spell_book_pages[num_spell_book_pages].spells[k - 1] = spell_list[i];
+            if (spells_per_page != 4 && abs(spell_list[entry]) == wizard_records[0].casting_spell)
+                cur_spell_book_page = slot;
+            spell_book_pages[num_spell_book_pages].spells[slot - 1] = spell_list[entry];
         }
     }
-    spell_book_pages[num_spell_book_pages].num_spells = k;
+    spell_book_pages[num_spell_book_pages].num_spells = slot;
     num_spell_book_pages++;
 }
 
-void far FUN_92F8D(register int per)
+/* Lays spell_list out into spell_book_pages, spells_per_page to a page: the pages of each nonempty section
+   (spell_book_ordering 1) or realm in the book's order, then an empty page if needed to make the count even. */
+void far Build_Spell_Book_Pages(register int spells_per_page)
 {
     if (spell_book_ordering == 1) {
         if (num_summoning_or_arcane > 0)
-            FUN_92D88(num_summoning_or_arcane, 1, "Summoning", per);
+            Add_Spell_Book_Pages(num_summoning_or_arcane, 1, "Summoning", spells_per_page);
         if (num_special_or_chaos > 0)
-            FUN_92D88(num_special_or_chaos, 0, "Special Spells", per);
+            Add_Spell_Book_Pages(num_special_or_chaos, 0, "Special Spells", spells_per_page);
         if (num_city_spell_or_death > 0)
-            FUN_92D88(num_city_spell_or_death, 3, "City Spells", per);
+            Add_Spell_Book_Pages(num_city_spell_or_death, 3, "City Spells", spells_per_page);
         if (num_enchantment_or_life > 0)
-            FUN_92D88(num_enchantment_or_life, 2, "Enchantment", per);
+            Add_Spell_Book_Pages(num_enchantment_or_life, 2, "Enchantment", spells_per_page);
         if (num_unit_spell_or_nature > 0)
-            FUN_92D88(num_unit_spell_or_nature, 4, "Unit Spells", per);
+            Add_Spell_Book_Pages(num_unit_spell_or_nature, 4, "Unit Spells", spells_per_page);
         if (num_combat_spell_or_sorcery > 0)
-            FUN_92D88(num_combat_spell_or_sorcery, 5, "Combat Spells", per);
+            Add_Spell_Book_Pages(num_combat_spell_or_sorcery, 5, "Combat Spells", spells_per_page);
     } else {
         if (num_summoning_or_arcane > 0)
-            FUN_92D88(num_summoning_or_arcane, 5, "Arcane", per);
+            Add_Spell_Book_Pages(num_summoning_or_arcane, 5, "Arcane", spells_per_page);
         if (num_special_or_chaos > 0)
-            FUN_92D88(num_special_or_chaos, 2, "Chaos", per);
+            Add_Spell_Book_Pages(num_special_or_chaos, 2, "Chaos", spells_per_page);
         if (num_city_spell_or_death > 0)
-            FUN_92D88(num_city_spell_or_death, 4, "Death", per);
+            Add_Spell_Book_Pages(num_city_spell_or_death, 4, "Death", spells_per_page);
         if (num_enchantment_or_life > 0)
-            FUN_92D88(num_enchantment_or_life, 3, "Life", per);
+            Add_Spell_Book_Pages(num_enchantment_or_life, 3, "Life", spells_per_page);
         if (num_unit_spell_or_nature > 0)
-            FUN_92D88(num_unit_spell_or_nature, 0, "Nature", per);
+            Add_Spell_Book_Pages(num_unit_spell_or_nature, 0, "Nature", spells_per_page);
         if (num_combat_spell_or_sorcery > 0)
-            FUN_92D88(num_combat_spell_or_sorcery, 1, "Sorcery", per);
+            Add_Spell_Book_Pages(num_combat_spell_or_sorcery, 1, "Sorcery", spells_per_page);
     }
     if (num_spell_book_pages % 2 == 1) {
         spell_book_pages[num_spell_book_pages].num_spells = 0;
