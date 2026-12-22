@@ -348,7 +348,7 @@ int far FUN_49009(int p1, int p2, int p3)
             }
             v8 = city_list[city2].owner;
             va = Group_Scouting_Range(v8, p1, p2, p3);
-            FUN_7216E(v8, p1, p2, p3, va);
+            Make_Contacts_In_Scouting_Range(v8, p1, p2, p3, va);
             Explore_Scouting_Range(p1, p2, p3, va);
             map_focus_x = city_list[city1].x;
             map_focus_y = city_list[city1].y;

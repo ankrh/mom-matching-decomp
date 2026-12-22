@@ -370,7 +370,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             FUN_485E9(p1, p2, p3, *p4, x, y);
             result = Group_Scouting_Range(p1, x, y, *p4);
             Explore_Scouting_Range(x, y, *p4, result);
-            FUN_7216E(p1, x, y, *p4, result);
+            Make_Contacts_In_Scouting_Range(p1, x, y, *p4, result);
             FUN_6DA79();
             Reset_Map_Draw();
             break;

@@ -515,7 +515,7 @@ int far FUN_ACA3D(register int a)
             if (a == 0) {
                 map_plane = (map_plane + 1) % 2;
                 t = Group_Scouting_Range(a, x, y, map_plane);
-                FUN_7216E(a, x, y, map_plane, t);
+                Make_Contacts_In_Scouting_Range(a, x, y, map_plane, t);
                 Explore_Square(x, y, map_plane);
                 FUN_6DA79();
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);

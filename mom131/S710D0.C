@@ -3,18 +3,12 @@
    FUN_719EF, settles any encounter at the destination, charges each unit the path's move costs
    (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.
    FUN_719EF: moves a player's stack of units along a path (path_x, path_y), animating each step
-   on the map when it can be seen and calling FUN_7216E for contacts at each square.
-   FUN_7216E: for a player at (x, y, plane), finds the other players' units (unit_list) and
-   cities (city_list) within range, marks each pair of players as having met (wizard_records f_128), calls
-   Far_Set_Bit on each city in range, and returns the index of the last unit found, or -1.
+   on the map when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.
    FUN_723F5: marks squares of a 60-wide plane map as blocked (-1) where other players' units,
    too-large own stacks, lair_sites sites or other players' cities stand, and as 2 where an own
    stack may join.
    FUN_72A63: copies the units of a list for which none of Unit_Is_Flying, Unit_Can_Cross_Water, Items_Give_Flight and
    Items_Give_Water_Walking is 1 into out and returns their count, or 0 at once if Unit_Has_Wind_Walking or Items_Give_Wind_Walking is 1.
-   FUN_72B0D: for the stack at the square of a list's first unit, if any of its units has a
-   unit_types f_14 above 0 and f_08 above 0, sets f_0B and f_07 to 1 on every unit whose f_14 is
-   below 1; returns 0 when no unit of the list has an owner.
  */
 #include "MOM.H"
 int spell_ward_blocked; /* 1 when a city's Spell Ward barred the stack from entering */
@@ -227,7 +221,7 @@ fail:
         if (unit_list[unit].order == 3)
             unit_list[unit].finished = 1;
     }
-    FUN_72B0D(count, units);
+    Patrol_Transported_Units(count, units);
     Start_Group_Blink();
     if (player == human_player)
         FUN_6DA79();
@@ -443,59 +437,63 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
                 FUN_06DC3();
             }
         }
-        FUN_7216E(player, cx, cy, plane, moves);
+        Make_Contacts_In_Scouting_Range(player, cx, cy, plane, moves);
         lx = path_x[i];
         ly = path_y[i];
     }
     Reset_Window();
     Reset_Map_Draw();
 }
-int far FUN_7216E(int a, int x, int y, int plane, int range)
+/* A player's units at (x, y, plane) see within scouting_range squares: each other wizard's unit
+   or city seen makes the two computer wizards contacted, and each city seen (or within 3 squares)
+   becomes known to the player. Returns the last other wizard's unit seen, or -1
+   (0 if scouting_range is 0). */
+int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int scouting_range)
 {
-    int lim;
-    int found;
+    int max_dist;
+    int unit_seen;
     int dist;
     int i;
 
-    lim = range;
-    if (lim == 0)
+    max_dist = scouting_range; /* the copy gives the original's bytes */
+    if (max_dist == 0)
         return 0;
-    found = -1;
+    unit_seen = -1;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == a)
+        if (unit_list[i].owner == player)
             continue;
         if (unit_list[i].owner == -1)
             continue;
-        if (unit_list[i].owner == 5)
+        if (unit_list[i].owner == 5) /* the neutral player */
             continue;
         if (unit_list[i].plane != plane && unit_list[i].in_tower != 1)
             continue;
         dist = Wrapped_Distance(x, y, unit_list[i].x, unit_list[i].y, 60);
-        if (dist <= lim) {
-            if (a != human_player && unit_list[i].owner != human_player) {
-                wizard_records[a].contacted[unit_list[i].owner] = 1;
-                wizard_records[unit_list[i].owner].contacted[a] = 1;
+        if (dist <= max_dist) {
+            if (player != human_player && unit_list[i].owner != human_player) {
+                wizard_records[player].contacted[unit_list[i].owner] = 1;
+                wizard_records[unit_list[i].owner].contacted[player] = 1;
             }
-            found = i;
+            unit_seen = i;
         }
     }
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == a)
+        if (city_list[i].owner == player)
             continue;
         if (city_list[i].owner == 5)
             continue;
         if (city_list[i].plane != plane && city_list[i].plane != 2)
             continue;
         dist = Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60);
-        if (dist > lim && dist > 3)
+        if (dist > max_dist && dist > 3)
             continue;
-        Far_Set_Bit(a, &city_list[i].known_to_wizards);
-        if (a != human_player && city_list[i].owner != human_player) {
-            wizard_records[a].contacted[city_list[i].owner] = 1;
-            wizard_records[city_list[i].owner].contacted[a] = 1;
+        Far_Set_Bit(player, &city_list[i].known_to_wizards);
+        if (player != human_player && city_list[i].owner != human_player) {
+            wizard_records[player].contacted[city_list[i].owner] = 1;
+            wizard_records[city_list[i].owner].contacted[player] = 1;
         }
     }
-    return found;
+    return unit_seen;
 }
 void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int player, int x,
                    int y, int x2, int y2)
@@ -626,44 +624,51 @@ int far FUN_72A63(int count, int *units, int *out)
     }
     return k;
 }
-int far FUN_72B0D(int n, int *units)
+/* After a stack moves: if a transport with moves left stands with it, every unit of the stack
+   that is no transport goes on patrol, its turn over. Returns 0 if no unit has an owner, else
+   nothing defined. */
+int far Patrol_Transported_Units(int num_units, int *units)
 {
-    int flag;
-    int count;
+    int has_transport;
+    int num_stack;
     int x;
     int y;
     int plane;
     int player;
-    int list[9];
+    int stack[9];
     int i;
 
     x = unit_list[units[0]].x;
     y = unit_list[units[0]].y;
     plane = unit_list[units[0]].plane;
     player = -1;
+    /* reads one unit past the list, as the original does; the break, not a second loop
+       condition, gives the original's bytes */
     for (i = 0; player == -1; i++) {
-        if (i > n)
+        if (i > num_units)
             break;
         player = unit_list[units[i]].owner;
     }
     if (player == -1)
         return 0;
-    List_Owner_Units_At(x, y, plane, player, &count, list);
-    flag = 0;
-    for (i = 0; i < count; i++) {
-        if (unit_types[unit_list[list[i]].unit_type].transport_capacity > 0 && unit_list[list[i]].moves > 0)
-            flag = 1;
+    List_Owner_Units_At(x, y, plane, player, &num_stack, stack);
+    has_transport = 0;
+    for (i = 0; i < num_stack; i++) {
+        if (unit_types[unit_list[stack[i]].unit_type].transport_capacity > 0
+            && unit_list[stack[i]].moves > 0)
+            has_transport = 1;
     }
-    if (flag == 1) {
-        for (i = 0; i < count; i++) {
-            if (unit_types[unit_list[list[i]].unit_type].transport_capacity < 1) {
-                unit_list[list[i]].order = 1;
-                unit_list[list[i]].finished = 1;
+    if (has_transport == 1) {
+        for (i = 0; i < num_stack; i++) {
+            if (unit_types[unit_list[stack[i]].unit_type].transport_capacity < 1) {
+                unit_list[stack[i]].order = 1; /* patrol */
+                unit_list[stack[i]].finished = 1;
             }
         }
     } else {
-        for (i = 0; i < count; i++) {
-            if (unit_list[list[i]].order == 1)
+        /* a loop that does nothing, as the original's code does */
+        for (i = 0; i < num_stack; i++) {
+            if (unit_list[stack[i]].order == 1)
                 ;
         }
     }
