@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1970 of 2221 routines are named, 2186 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1971 of 2221 routines are named, 2186 described.
 
 ## Files
 
@@ -92,7 +92,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S73940.C`](#s73940c): 8 routines, 8 named
 - [`S744A0.C`](#s744a0c): 22 routines, 20 named
 - [`S767A0.C`](#s767a0c): 7 routines, 7 named
-- [`S77930.C`](#s77930c): 13 routines, 8 named
+- [`S77930.C`](#s77930c): 13 routines, 9 named
 - [`S788C0.C`](#s788c0c): 1 routines, 1 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
 - [`S799B0.C`](#s799b0c): 14 routines, 11 named
@@ -3947,7 +3947,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
-  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Attack_Lair`](#attack_lair), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_3D460`](#fun_3d460), [`FUN_62BF2`](#fun_62bf2), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_710D0`](#fun_710d0) and 6 more.
+  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Attack_Lair`](#attack_lair), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_3D460`](#fun_3d460), [`FUN_62BF2`](#fun_62bf2), [`FUN_6A7C0`](#fun_6a7c0) and 6 more.
 - <a id="list_enemy_units_at"></a>**`List_Enemy_Units_At`**: Lists in units[] the unit_list indices of the units of any owner but owner on square (x, y) of plane, or in a tower there, skipping removed units (owner -1); *count gets their number.  
   `void far List_Enemy_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x4548C  
@@ -4126,7 +4126,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   `int far Meld_Spirit_Of_Group(int count, int *group_units)`  
   WIZARDS.EXE 0x47FF7  
   Calls [`Find_Node_At`](#find_node_at), [`Remove_Unit`](#remove_unit), [`Roll_Die`](#roll_die), [`Show_Warning`](#show_warning).  
-  Called by [`FUN_77A15`](#fun_77a15), [`Meld_Selected_Units`](#meld_selected_units).
+  Called by [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Meld_Selected_Units`](#meld_selected_units).
 - <a id="advance_purify_orders"></a>**`Advance_Purify_Orders`**: At a turn's end advances the Purify orders (8): a unit without Purify (0x4000) loses its order; each group's purifiers add up their turns so far (dest_x) and count one more, and when the sum reaches 4 the square's Corruption ends and they are done.  
   `void far Advance_Purify_Orders(void)`  
   WIZARDS.EXE 0x481ED  
@@ -6059,10 +6059,10 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_77930"></a>**`FUN_77930`**: Processes units belonging to an owner according to their f_0B, preserving map coordinates and plane.  
   `int far FUN_77930(int owner)`  
   WIZARDS.EXE 0x77930  
-  Calls [`Continue_Unit_Move`](#continue_unit_move), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`FUN_77A15`](#fun_77a15), [`FUN_77ADB`](#fun_77adb), [`Start_Road_Building`](#start_road_building).  
+  Calls [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Continue_Unit_Move`](#continue_unit_move), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`FUN_77ADB`](#fun_77adb), [`Start_Road_Building`](#start_road_building).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_77a15"></a>**`FUN_77A15`**: Returns 0 if unit unit_list[p1] has f_07 == 1; otherwise lists via List_Owner_Units_At the units on its square and plane owned by its owner, passes the list to Meld_Spirit_Of_Group and clears each listed unit's f_0B.  
-  `int far FUN_77A15(int unit)`  
+- <a id="carry_out_meld_order"></a>**`Carry_Out_Meld_Order`**: Order 9, meld: unless the unit's turn is over, has its owner's units on its square meld one of them with the node there, and clears their orders.  
+  `int far Carry_Out_Meld_Order(int unit)`  
   WIZARDS.EXE 0x77A15  
   Calls [`List_Owner_Units_At`](#list_owner_units_at), [`Meld_Spirit_Of_Group`](#meld_spirit_of_group).  
   Called by [`FUN_77930`](#fun_77930).

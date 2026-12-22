@@ -16,7 +16,7 @@ int far FUN_77930(int owner)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == owner) {
             switch (unit_list[i].order) {
-            case 9: FUN_77A15(i); break;
+            case 9: Carry_Out_Meld_Order(i); break;
             case 8: break;
             case 10: FUN_77ADB(i); break;
             case 2: Start_Road_Building(i); goto action;
@@ -33,12 +33,9 @@ int far FUN_77930(int owner)
     map_plane = plane;
 }
 
-/*
- * Returns 0 if unit unit_list[p1] has f_07 == 1; otherwise lists via List_Owner_Units_At the units
- * on its square and plane owned by its owner, passes the list to Meld_Spirit_Of_Group and clears each listed
- * unit's f_0B.
- */
-int far FUN_77A15(int unit)
+/* Order 9, meld: unless the unit's turn is over, has its owner's units on its square meld one
+   of them with the node there, and clears their orders. Falls off the end; no caller uses it. */
+int far Carry_Out_Meld_Order(int unit)
 {
     int count;
     int x;

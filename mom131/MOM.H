@@ -793,7 +793,7 @@ extern unsigned long random_seed;
 extern int return_on_press;
 extern int g_6F60;
 int far FUN_77930(int);
-int far FUN_77A15(int);
+int far Carry_Out_Meld_Order(int);
 int far FUN_77ADB(int);
 int far FUN_77BA1(void);
 int far FUN_77BCA(int, int *);
