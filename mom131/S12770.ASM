@@ -29,8 +29,8 @@ _DATA   ENDS
 
 S12770_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S12770_TEXT, DS:DGROUP
-        PUBLIC  _Set_Draw_To_Shown_Page, _Set_Draw_To_Back_Page, _Get_Draw_Page, _FUN_127AF, _FUN_127E3
-        PUBLIC  _FUN_12805, _FUN_128CB, _Save_Back_Page_To_Page_2, _Restore_Back_Page_From_Page_2, _Save_Back_Page_To_Page_3
+        PUBLIC  _Set_Draw_To_Shown_Page, _Set_Draw_To_Back_Page, _Get_Draw_Page, _Flip_Screen_Pages, _Copy_Shown_Page_To_Back_Page
+        PUBLIC  _Copy_Shown_Page_In_Slices, _Copy_Shown_Page_In_One_Move, _Save_Back_Page_To_Page_2, _Restore_Back_Page_From_Page_2, _Save_Back_Page_To_Page_3
         PUBLIC  _Restore_Back_Page_From_Page_3, _Copy_Planar_Image_To_Draw_Page
 
 ; void far Set_Draw_To_Shown_Page(void)
@@ -85,7 +85,7 @@ L127AC:
         ret
 _Get_Draw_Page ENDP
 
-; void far FUN_127AF(void)
+; void far Flip_Screen_Pages(void)
 ;
 ; Flips the screen pages: shows the back page (shown_page = 1 - shown_page), waits for the vertical
 ; retrace, at whose start the CRT controller takes up the new start address, and then points
@@ -93,7 +93,7 @@ _Get_Draw_Page ENDP
 ; the low byte must be 0.
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX and DX; saves ES, DS, SI and DI.
-_FUN_127AF PROC FAR
+_Flip_Screen_Pages PROC FAR
         push    es
         push    ds
         push    si
@@ -130,15 +130,15 @@ _FUN_127AF PROC FAR
         pop     ds
         pop     es
         ret
-_FUN_127AF ENDP
+_Flip_Screen_Pages ENDP
 
-; void far FUN_127E3(void)
+; void far Copy_Shown_Page_To_Back_Page(void)
 ;
 ; Copies the shown page to the back page: while a mouse cursor is shown, a slice at a time
-; that keeps the cursor moving and out of the copy (FUN_12805), else in one move (FUN_128CB).
+; that keeps the cursor moving and out of the copy (Copy_Shown_Page_In_Slices), else in one move (Copy_Shown_Page_In_One_Move).
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX and DX; saves DS, ES, SI and DI.
-_FUN_127E3 PROC FAR
+_Copy_Shown_Page_To_Back_Page PROC FAR
         push    ds
         push    es
         push    si
@@ -146,28 +146,28 @@ _FUN_127E3 PROC FAR
         call    _Get_Cursor_Shape
         cmp     ax, 0
         je      L127FB
-        call    far ptr _FUN_12805
+        call    far ptr _Copy_Shown_Page_In_Slices
         pop     di
         pop     si
         pop     es
         pop     ds
         ret
 L127FB:
-        call    far ptr _FUN_128CB
+        call    far ptr _Copy_Shown_Page_In_One_Move
         pop     di
         pop     si
         pop     es
         pop     ds
         ret
-_FUN_127E3 ENDP
+_Copy_Shown_Page_To_Back_Page ENDP
 
-; Stack slots of FUN_12805 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Copy_Shown_Page_In_Slices (far call: [bp+2] return offset, [bp+4] return segment)
 cc_shown_seg    EQU     <word ptr [bp-2]>       ; segment of the shown page, the copy's source
 cc_start_x      EQU     <word ptr [bp-4]>       ; pointer x when the copy began
 cc_start_y      EQU     <word ptr [bp-6]>       ; pointer y when the copy began
 cc_dgroup       EQU     <word ptr [bp-0Ah]>     ; DGROUP, for the mouse routines
 
-; void far FUN_12805(void)
+; void far Copy_Shown_Page_In_Slices(void)
 ;
 ; Copies the shown page to the back page through the latches, in four slices of 50 rows, while
 ; a mouse cursor is shown. The copy carries the cursor drawn on the shown page along, so after
@@ -180,7 +180,7 @@ cc_dgroup       EQU     <word ptr [bp-0Ah]>     ; DGROUP, for the mouse routines
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX
 ; and DX; saves DS, ES, SI and DI. Leaves the graphics controller's bit mask at GC_BM_CPU.
 ; The word at [bp-8] is reserved but never used.
-_FUN_12805 PROC FAR
+_Copy_Shown_Page_In_Slices PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 0Ah
@@ -288,9 +288,9 @@ L128AB:
         mov     sp, bp
         pop     bp
         ret
-_FUN_12805 ENDP
+_Copy_Shown_Page_In_Slices ENDP
 
-; void far FUN_128CB(void)
+; void far Copy_Shown_Page_In_One_Move(void)
 ;
 ; Copies the shown page to the back page in one move through the latches, four pixels per
 ; byte, with the mouse handler's cursor redraw held off, since it would change the VGA's
@@ -299,7 +299,7 @@ _FUN_12805 ENDP
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX
 ; and DX; saves DS, ES, SI and DI. Leaves the map mask at all planes and the graphics
 ; controller's bit mask at GC_BM_CPU.
-_FUN_128CB PROC FAR
+_Copy_Shown_Page_In_One_Move PROC FAR
         push    ds
         push    es
         push    si
@@ -351,7 +351,7 @@ _FUN_128CB PROC FAR
         pop     es
         pop     ds
         ret
-_FUN_128CB ENDP
+_Copy_Shown_Page_In_One_Move ENDP
 
 ; void far Save_Back_Page_To_Page_2(void)
 ;

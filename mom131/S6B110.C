@@ -521,7 +521,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Clear_Controls();
     Disable_Redraw_Routine();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_3();
     if (opponent_fled == 1) {
         outcome = 5;

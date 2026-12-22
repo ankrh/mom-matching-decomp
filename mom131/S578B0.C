@@ -338,7 +338,7 @@ void far FUN_585CC(void)
     y = hero_items_y + 160;
     FUN_58567(x, y, held_item);
     FUN_06DC3();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     amount = item_list[held_item].cost / 2;
     strcpy(text_buf, "Do you want to destroy your \002");
     Far_String_Copy(text_part_buf, 0, &item_list[held_item]);
@@ -423,7 +423,7 @@ void far FUN_58724(int slot, int idx)
                     wizard_records[human_player].mana = wizard_records[human_player].mana - 20;
             } else {
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                FUN_127E3();
+                Copy_Shown_Page_To_Back_Page();
                 FUN_06DC3();
                 FUN_CF622("You do not have enough mana crystals to transfer this item.");
                 Set_Mouse_Regions(1, &standard_mouse_regions[1]);

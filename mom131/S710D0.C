@@ -289,7 +289,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         FUN_4A5FE();
         FUN_4948F(px, py, plane, *px, *py, player);
         FUN_06DC3();
-        FUN_127E3();
+        Copy_Shown_Page_To_Back_Page();
         Reset_Map_Draw();
     }
     moves = 1;

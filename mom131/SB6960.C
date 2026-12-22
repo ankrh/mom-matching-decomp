@@ -205,7 +205,7 @@ void far FUN_B6DD9(int a, int b)
 {
     char name[26];
 
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     city_spell_view_picture = FUN_08266(spellscr_lower_lbx, 73, screen_space);
     Set_Draw_To_Back_Page();
     FUN_13913(53, 38, city_spell_view_picture);

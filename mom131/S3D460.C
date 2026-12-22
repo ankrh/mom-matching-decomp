@@ -69,7 +69,7 @@ void far FUN_3D460(void)
 
     Clear_Controls();
     Set_Draw_To_Back_Page();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     FUN_06DC3();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
@@ -1400,7 +1400,7 @@ void far FUN_4065A(int page)
     Clear_Help_Regions();
     Disable_Redraw_Routine();
     ((void (far *)(void (far *)(void)))Set_Redraw_Routine)(FUN_40A89);
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     full = 0;
     breakdown_first_row = 0;

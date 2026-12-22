@@ -672,7 +672,7 @@ void far FUN_56437(int x, int y)
     if (wizard_records[human_player].alchemy == 1) alchemy_ratio = 1;
     Clear_Controls();
     Set_Draw_To_Back_Page();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     FUN_06DC3();
     FUN_1FC82(1);

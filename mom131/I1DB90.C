@@ -2744,7 +2744,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
         Apply_Palette();
         FUN_225C1();
         if (flag == 0) {
-            FUN_127E3();
+            Copy_Shown_Page_To_Back_Page();
             flag = 1;
         }
         Wait_Ticks_After_Mark(redraw_ticks);
@@ -2836,7 +2836,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
         Apply_Palette();
         FUN_225C1();
         if (flag == 0) {
-            FUN_127E3();
+            Copy_Shown_Page_To_Back_Page();
             flag = 1;
         }
         Wait_Ticks_After_Mark(redraw_ticks);
@@ -3644,7 +3644,7 @@ void far FUN_225C1(void)
     Set_Cursor_For_Point(x, y);
     Save_Back_Page_Under_Cursor(x, y);
     Draw_Cursor_Back_Page(x, y);
-    FUN_127AF();
+    Flip_Screen_Pages();
     Restore_Back_Page_Under_Cursor();
     Copy_Back_Page_Under_Cursor();
     Resume_Cursor_Drawing();

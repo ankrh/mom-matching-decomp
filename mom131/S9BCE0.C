@@ -538,7 +538,7 @@ void far FUN_9D71C(void)
     screen_transition = 3;
     FUN_06DC3();
     screen_transition = 0;
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Set_Redraw_Routine(FUN_9D6C2, 1);
     done = 0;
     key1 = Add_Hotkey("r");

@@ -730,7 +730,7 @@ int far FUN_9FACE(char *msg)
     confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
     confirm_yes_button = FUN_08283("compix", 0x51, screen_space);
     confirm_no_button = FUN_08283("compix", 0x52, screen_space);
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     message_box_text = msg;
     Set_Font(4, 4, 15);
     width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, msg);

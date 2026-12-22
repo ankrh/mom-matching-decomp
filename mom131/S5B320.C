@@ -84,7 +84,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Clear_Controls();
     Set_Draw_To_Back_Page();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     FUN_06DC3();
     Save_Back_Page_To_Page_2();
     x = 30;
@@ -294,7 +294,7 @@ void far FUN_5BCC9(int idx)
     y = 100;
     Clear_Controls();
     Set_Draw_To_Back_Page();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     FUN_06DC3();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_C5229(city_list[idx].race, &city_list[idx]);

@@ -80,7 +80,7 @@ void far FUN_12658(void)
         VGA_Interlaced_Slide_Shift();
         VGA_Interlaced_Slide_Fill(i);
     }
-    FUN_127AF();
+    Flip_Screen_Pages();
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
@@ -105,7 +105,7 @@ void far FUN_1268D(void)
         VGA_Banded_Slide_Shift(j * 160, a);
         VGA_Banded_Slide_Fill(b, j * 160, a);
     }
-    FUN_127AF();
+    Flip_Screen_Pages();
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
@@ -116,7 +116,7 @@ void far FUN_12718(void)
     for (i = 0; i < 40; i++) {
         Scroll_Screen_Left_Step(i);
     }
-    FUN_127AF();
+    Flip_Screen_Pages();
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
@@ -127,6 +127,6 @@ void far FUN_12748(void)
     for (i = 0; i < 40; i++) {
         Scroll_Screen_Right_Step(i);
     }
-    FUN_127AF();
+    Flip_Screen_Pages();
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }

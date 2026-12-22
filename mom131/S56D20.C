@@ -24,7 +24,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     mirror_wizard = wizard;
     Clear_Controls();
     Set_Draw_To_Back_Page();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     FUN_06DC3();
     FUN_576CB();

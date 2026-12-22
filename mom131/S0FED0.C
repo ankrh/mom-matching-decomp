@@ -820,7 +820,7 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
 /*
  * FUN_10731: game logic. Zooms the screen drawn on the back page in from (x, y): copies the back
  * page into a 320x200 picture (header FUN_13176 at segment page + 1, pixels by Copy_Screen_To_Bitmap from
- * page + 2), puts the shown page back on the back page (FUN_127E3) and saves the picture in two
+ * page + 2), puts the shown page back on the back page (Copy_Shown_Page_To_Back_Page) and saves the picture in two
  * 32000-byte halves through vga_file_handle (EMM_Write). Then for each of steps frames it restores the
  * picture (EMM_Read), scales it to (i + 1) * 100 / steps percent (FUN_15AE7), draws it on the
  * back page with its top left moved from (x, y) toward (0, 0) and kept on the screen, shows the
@@ -840,7 +840,7 @@ void far FUN_10731(int x, int y, int steps, int page)
     FUN_13176(320, 200, seg);
     Set_Draw_To_Back_Page();
     Copy_Screen_To_Bitmap(seg + 1);
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     EMM_Write(0, seg, 0L, 32000, vga_file_handle);
     EMM_Write(0, seg + 2000, 32000L, 32000, vga_file_handle);
     for (i = 0; i < steps; i++) {

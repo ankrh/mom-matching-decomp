@@ -1,5 +1,5 @@
 /*
-   FUN_A09B0: calls FUN_127E3, then draws scroll_up_arrow_pic at (0x9C, 0x0D) when report_scroll_y is negative and
+   FUN_A09B0: calls Copy_Shown_Page_To_Back_Page, then draws scroll_up_arrow_pic at (0x9C, 0x0D) when report_scroll_y is negative and
    scroll_down_arrow_pic at (0x9C, 0xAC) when report_scroll_y exceeds 0x7F - report_text_height (FUN_13913).
    FUN_A09F7: calls FUN_4A5D0 and loads three Scroll resources into report_scroll_pic, scroll_up_arrow_pic and scroll_down_arrow_pic.
    FUN_A0A45: prepares and displays the month's event report in a scrollable window.
@@ -19,7 +19,7 @@ int report_text_height;
 int report_scroll_y;
 void far FUN_A09B0(void)
 {
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     if (report_scroll_y < 0) FUN_13913(0x9C, 0x0D, scroll_up_arrow_pic);
     if (-report_text_height + 0x7F < report_scroll_y) FUN_13913(0x9C, 0xAC, scroll_down_arrow_pic);
 }
@@ -45,7 +45,7 @@ int far FUN_A0A45(int show_empty)
     FUN_A09F7();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_B16B3();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     for (i = 0; i < num_deserted_outposts; i++) {
         strcpy(message_buffer, "The outpost of ");
         strcat(message_buffer, deserted_outpost_names[i]);
@@ -108,7 +108,7 @@ int far FUN_A0A45(int show_empty)
         if (i == 0) { Apply_Palette(); FUN_11964(); }
         else FUN_06DC3();
     }
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Set_Redraw_Routine(FUN_A09B0, 1);
     done = 0;
     if (report_text_height > 127) {
@@ -136,7 +136,7 @@ int far FUN_A0A45(int show_empty)
                 if (-report_text_height + 127 < report_scroll_y) FUN_13913(156, 172, scroll_down_arrow_pic);
                 FUN_06DC3(); Wait_Ticks_After_Mark(2);
             }
-            FUN_127E3();
+            Copy_Shown_Page_To_Back_Page();
         }
         if (key == down && -report_text_height + 127 < report_scroll_y) {
             FUN_0722B(); FUN_15BC0("Scroll", 4);
@@ -156,11 +156,11 @@ int far FUN_A0A45(int show_empty)
                 if (-report_text_height + 127 < report_scroll_y) FUN_13913(156, 172, scroll_down_arrow_pic);
                 FUN_06DC3(); Wait_Ticks_After_Mark(2);
             }
-            FUN_127E3();
+            Copy_Shown_Page_To_Back_Page();
         }
         if (!done) { Set_Draw_To_Back_Page(); FUN_A09B0(); FUN_06DC3(); }
     }
-    Disable_Redraw_Routine(); Undo_Space_To_Mark(screen_space); FUN_B16B3(); FUN_127E3();
+    Disable_Redraw_Routine(); Undo_Space_To_Mark(screen_space); FUN_B16B3(); Copy_Shown_Page_To_Back_Page();
 }
 
 /* FUN_0D400 and Draw_Far_String_Clipped are void but leave the end x in AX, which this routine uses */

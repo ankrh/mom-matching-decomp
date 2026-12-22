@@ -708,7 +708,7 @@ int far FUN_6F48A(int player, int winner)
     r = 0;
     FUN_4A5D0();
     FUN_B16B3();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     if (player == human_player) {
         itoa(turns, num, 10);
         strcpy(message_buffer, "There are at least ");

@@ -142,7 +142,7 @@ int far FUN_CF300(char *msg)
     confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
     confirm_yes_button = FUN_08283("RESOURCE", 3, screen_space);
     confirm_no_button = FUN_08283("RESOURCE", 4, screen_space);
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     message_box_text = msg;
     Set_Font(4, 4, 15);
     width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, msg);
@@ -221,7 +221,7 @@ void far FUN_CF64A(char *msg)
     Save_Redraw_Routine();
     Save_Text_Background_Colors();
     Set_Font_Colors(0, message_text_colors);
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     message_box_text = msg;
     Set_Font(4, 4, 4);
     width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, msg);
@@ -275,7 +275,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     register int picked;
 
     Save_Text_Background_Colors();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     FUN_D20A6();
     list_box_left_picture = FUN_08266("RESOURCE", 5, screen_space);
@@ -545,7 +545,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     notice_color_cycle_step = 0;
     Save_Text_Background_Colors();
     if (notice_draw_mode == 2)
-        FUN_127E3();
+        Copy_Shown_Page_To_Back_Page();
     if (fade == 1) {
         Set_Draw_To_Back_Page();
         Draw_Rectangle_Effect(0, 0, 0x13F, 0xC7, 3);
@@ -689,7 +689,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     notice_color_cycle_step = 0;
     Save_Text_Background_Colors();
     if (notice_draw_mode == 2)
-        FUN_127E3();
+        Copy_Shown_Page_To_Back_Page();
     if (fade == 1) {
         Set_Draw_To_Back_Page();
         Draw_Rectangle_Effect(0, 0, 0x13F, 0xC7, 3);
@@ -834,7 +834,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
     Set_Draw_To_Back_Page();
     Read_Screen_Rectangle(pic + 1, x1, y1, x2, y2);
     Far_Copy((void _seg *)screenSeg + (void near *)0, (void _seg *)pic + (void near *)0, size);
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     FUN_071FA();
     for (i = 0; i < 5; i++) {

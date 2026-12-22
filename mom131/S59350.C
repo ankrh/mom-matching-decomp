@@ -322,7 +322,7 @@ void far FUN_5A0F5(void)
     astrologer_background = FUN_08266("RELOAD", 1, screen_space);
     Clear_Controls();
     Set_Draw_To_Back_Page();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     FUN_06DC3();
     Set_Draw_To_Back_Page();

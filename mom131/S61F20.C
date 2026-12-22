@@ -116,7 +116,7 @@ int far FUN_62084(int p1, int p2)
         Set_Draw_To_Back_Page();
         FUN_44927();
         FUN_06DC3();
-        FUN_127E3();
+        Copy_Shown_Page_To_Back_Page();
     }
     if (result == 1) {
         count = 0;
@@ -144,7 +144,7 @@ int far FUN_62084(int p1, int p2)
             Set_Draw_To_Back_Page();
             FUN_44927();
             FUN_06DC3();
-            FUN_127E3();
+            Copy_Shown_Page_To_Back_Page();
             found_items_at_square = 1;
             found_items_x = lair_sites[idx].x;
             found_items_y = lair_sites[idx].y;
@@ -468,7 +468,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
 
     Save_Text_Background_Colors();
     Set_Font_Colors(0, message_text_colors);
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     FUN_138DC(p4);
     Apply_Palette();
     message_box_text = p3;

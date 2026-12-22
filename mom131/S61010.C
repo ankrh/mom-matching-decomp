@@ -22,7 +22,7 @@ int far FUN_61010(void)
     FUN_4E310();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_B16B3();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     event_message_text = FUN_07AD2(500);
     event_message_record = FUN_07B09(500);
     FUN_6118C();

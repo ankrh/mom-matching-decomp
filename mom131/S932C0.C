@@ -754,7 +754,7 @@ void far FUN_9545B(int mode)
             Set_Draw_To_Back_Page();
             VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             FUN_225C1();
-            FUN_127E3();
+            Copy_Shown_Page_To_Back_Page();
             FUN_06E70();
         }
         FUN_95103();
@@ -764,7 +764,7 @@ void far FUN_9545B(int mode)
             Set_Draw_To_Back_Page();
             VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             FUN_225C1();
-            FUN_127E3();
+            Copy_Shown_Page_To_Back_Page();
             FUN_0F19E(0, -1);
         }
     }

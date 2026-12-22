@@ -444,7 +444,7 @@ int far FUN_M05FEA(void)
             FUN_225C1();
             if (fade_in_pending != 0 && first == 0) {
                 FUN_06E70();
-                FUN_127E3();
+                Copy_Shown_Page_To_Back_Page();
                 first = 1;
                 fade_in_pending = 0;
             }

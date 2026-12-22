@@ -191,7 +191,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     if (attacker == human_player || defender == human_player) {
         FUN_4DCE7(map_view_x, map_view_y, map_plane);
         FUN_B16B3();
-        FUN_127E3();
+        Copy_Shown_Page_To_Back_Page();
     }
     return result;
 }
@@ -273,7 +273,7 @@ void far FUN_73838(void)
     FUN_4A5FE();
     FUN_4948F(&x, &y, combat_plane, x, y, human_player);
     FUN_06DC3();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Reset_Map_Draw();
     Mark_Time();
     Wait_Ticks_After_Mark(6);

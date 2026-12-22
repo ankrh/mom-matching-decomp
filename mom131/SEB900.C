@@ -16,7 +16,7 @@ void far FUN_EB900(int entry)
     register int y;
     register int e;
 
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     seg = FUN_EBE80();
     ((void (far *)(void far *, void far *, long))Far_Copy)(
@@ -115,7 +115,7 @@ void far FUN_EB900(int entry)
     }
     y -= 5;
     FUN_225C1();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Redraw_Routine();
     Set_Redraw_Routine(Help_Redraw_Nothing, 1);
     FUN_1BF7E();

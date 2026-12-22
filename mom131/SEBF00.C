@@ -108,7 +108,7 @@ void far FUN_EBF00(void)
             FUN_EC474();
             FUN_225C1();
             if (load_screen_fade_in != 0 && drawn == 0) {
-                FUN_127E3();
+                Copy_Shown_Page_To_Back_Page();
                 if (settings_screen_state != 3) FUN_06E70();
                 drawn = 1;
             }

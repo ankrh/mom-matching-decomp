@@ -14,7 +14,7 @@
 
         EXTRN   _Mark_Time:FAR                  ; timer: take the mark from the BIOS tick count
         EXTRN   _Wait_Ticks_After_Mark:FAR                  ; timer: wait until N ticks after the mark
-        EXTRN   _FUN_127AF:FAR                  ; flip the screen pages, draw to the new back page
+        EXTRN   _Flip_Screen_Pages:FAR                  ; flip the screen pages, draw to the new back page
         EXTRN   _Set_Cursor_For_Point:FAR                  ; mouse: pick the cursor shape for (x, y)
         EXTRN   _Hold_Cursor_Drawing:FAR                  ; mouse: hold off the handler's cursor redraw
         EXTRN   _Resume_Cursor_Drawing:FAR                  ; mouse: restore the handler's cursor redraw
@@ -1481,7 +1481,7 @@ _Begin_Screen_Transition ENDP
 ;
 ; Ends a transition begun with Begin_Screen_Transition, once the shown page holds the back page's picture:
 ; draws the mouse cursor on the back page at the pointer, flips the pages so that it is shown
-; (FUN_127AF), rubs the old cursor off the page now at the back, makes the background saved
+; (Flip_Screen_Pages), rubs the old cursor off the page now at the back, makes the background saved
 ; under the new cursor the shown page's, and restores the handler's cursor redraw.
 ;
 ; Takes no arguments, returns nothing. DS may be anything on entry. Changes AX, BX, CX and DX,
@@ -1506,7 +1506,7 @@ _FUN_1229E PROC FAR
         add     sp, 4
 
         ; Show the back page; rub the old cursor off the page now at the back
-        call    _FUN_127AF
+        call    _Flip_Screen_Pages
         call    _Restore_Back_Page_Under_Cursor
 
         ; The new cursor's saved background now belongs to the shown page

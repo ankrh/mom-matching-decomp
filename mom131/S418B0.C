@@ -100,7 +100,7 @@ void far FUN_418B0(void)
     first = 1;
     Clear_Controls();
     Set_Draw_To_Back_Page();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     FUN_138DC(build_view_background_picture);
     Apply_Palette();
     Unflag_Palette_Range(0, 0xff);

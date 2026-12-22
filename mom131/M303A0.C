@@ -296,7 +296,7 @@ void far FUN_M30516(void)
             FUN_M308FC();
             FUN_225C1();
             if (fade_in_pending != 0 && faded == 0) {
-                FUN_127E3();
+                Copy_Shown_Page_To_Back_Page();
                 FUN_06E70();
                 faded = 1;
             }
@@ -460,7 +460,7 @@ int far FUN_M30B4E(void)
             FUN_M30F7E();
             FUN_225C1();
             if (fade_in_pending != 0 && faded == 0) {
-                FUN_127E3();
+                Copy_Shown_Page_To_Back_Page();
                 FUN_06E70();
                 faded = 1;
             }
@@ -618,7 +618,7 @@ int far FUN_M31510(void)
             FUN_225C1();
             if (faded == 0) {
                 faded = 1;
-                FUN_127E3();
+                Copy_Shown_Page_To_Back_Page();
             }
             Wait_Ticks_After_Mark(2);
         }
@@ -764,7 +764,7 @@ int far FUN_M31D36(void)
             FUN_225C1();
             if (faded == 0) {
                 faded = 1;
-                FUN_127E3();
+                Copy_Shown_Page_To_Back_Page();
             }
             Wait_Ticks_After_Mark(2);
         }
@@ -881,7 +881,7 @@ int far FUN_M32148(void)
             FUN_225C1();
             if (faded == 0) {
                 faded = 1;
-                FUN_127E3();
+                Copy_Shown_Page_To_Back_Page();
             }
             Wait_Ticks_After_Mark(2);
         }
@@ -997,7 +997,7 @@ int far FUN_M32550(void)
             FUN_225C1();
             if (faded == 0) {
                 faded = 1;
-                FUN_127E3();
+                Copy_Shown_Page_To_Back_Page();
             }
             Wait_Ticks_After_Mark(2);
         }
@@ -1032,7 +1032,7 @@ int far FUN_M32550(void)
         FUN_225C1();
         if (faded == 0) {
             faded = 1;
-            FUN_127E3();
+            Copy_Shown_Page_To_Back_Page();
         }
         Wait_Ticks_After_Mark(1);
     }
@@ -1390,7 +1390,7 @@ int far FUN_M32FED(void)
             FUN_225C1();
             if (faded == 0) {
                 faded = 1;
-                FUN_127E3();
+                Copy_Shown_Page_To_Back_Page();
             }
             Wait_Ticks_After_Mark(2);
         }
@@ -1876,7 +1876,7 @@ int far FUN_M343CF(void)
                 FUN_225C1();
                 if (faded == 0) {
                     faded = 1;
-                    FUN_127E3();
+                    Copy_Shown_Page_To_Back_Page();
                 }
                 Wait_Ticks_After_Mark(2);
             }

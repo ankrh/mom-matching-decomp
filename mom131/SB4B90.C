@@ -283,7 +283,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     g_CA50 = slot;
     g_CA28 = unit;
     cur_spell = spell;
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     if (unit > 0x13) {
         x = Spell_Cost_Reduction(0, cur_spell);

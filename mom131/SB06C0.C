@@ -424,7 +424,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_06DC3();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     ai_refresh_needed = 1;
     FUN_24A57();
     Mark_Space(screen_space);
@@ -457,7 +457,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     Far_String_Copy(buf, 0, &spell_data[spell]);
     strcat(message_buffer, buf);
     strcat(message_buffer, " spell to fizzle.");
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     FUN_06DC3();
     FUN_D0CC4(0xA0, 0x50, 1, message_buffer, 0, pic, -1, 7, 0, 0, 0, 1, 0);
     FUN_4A5D0();

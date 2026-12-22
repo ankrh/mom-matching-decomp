@@ -494,7 +494,7 @@ void far FUN_3A900(void)
                             Far_String_Copy(text_part_buf, 0, &building_data[k]);
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, ".");
-                            FUN_127E3();
+                            Copy_Shown_Page_To_Back_Page();
                             Clear_Controls();
                             FUN_CF636(text_buf);
                         }
@@ -862,7 +862,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     FUN_4A5D0();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_B16B3();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
     image = FUN_07D1E(screen_space, 500);
@@ -894,7 +894,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     FUN_16368(image, &x1, &y1, &x2, &y2);
     x = x + ((41 - x2) / 2 - x1);
     y = y + ((43 - y2) / 2 - y1);
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     if (completed_building == 35)
         FUN_D0CC4(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, city_walls_build_picture, x, y, 0, 0);
     else

@@ -89,7 +89,7 @@ void far FUN_M48E70(void)
             } else if (frame == 0 && (scene == 2 || scene == 0 || scene == 1)) {
                 FUN_M492EE();
             }
-            FUN_127E3();
+            Copy_Shown_Page_To_Back_Page();
             Wait_Ticks_After_Mark(3);
             if (skip == 1) frame = intro_scene_frame_counts[scene];
         }

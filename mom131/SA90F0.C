@@ -63,7 +63,7 @@ void far FUN_A90F0(int c, int d)
     spells[14] = 0x33;
     side = c > 19 ? c - 20 : battle_units[i].owner;
     count = 0;
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     other = side == combat_attacker ? (k = 1, combat_defender) : (k = 0, combat_attacker);
 
     if (other != 5) {
@@ -223,7 +223,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     enchantment_spells[29] = 0x7E;
     enchantment_spells[30] = 0x90;
     enchantment_spells[31] = 0x8F;
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
 
     side = c > 19 ? c - 20 : battle_units[u].owner;
     other = side == combat_attacker ? combat_defender : combat_attacker;
@@ -694,7 +694,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
     Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     count = 0;
     for (i = 0; i < num_battle_units; i++) {
@@ -777,7 +777,7 @@ void far FUN_AB474(int side, int c)
     Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 20 &&

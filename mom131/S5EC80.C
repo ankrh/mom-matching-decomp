@@ -24,7 +24,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     FUN_138DC(group_list_top_picture);
     Apply_Palette();
     Set_Draw_To_Back_Page();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     result = -1;
     group_list_unit = p1;

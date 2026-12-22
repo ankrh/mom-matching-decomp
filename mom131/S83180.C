@@ -171,7 +171,7 @@ int far FUN_831CB(int unit)
                     Set_Draw_To_Back_Page();
                     FUN_767A0();
                     FUN_06DC3();
-                    FUN_127E3();
+                    Copy_Shown_Page_To_Back_Page();
                     FUN_AE73A(unit, v16, spell, "Counter Magic");
                     if (unit > 19) {
                         vc = Combat_Cost_Multiplier(unit - 20);
@@ -219,7 +219,7 @@ int far FUN_831CB(int unit)
                     Set_Draw_To_Back_Page();
                     FUN_767A0();
                     FUN_06DC3();
-                    FUN_127E3();
+                    Copy_Shown_Page_To_Back_Page();
                     FUN_AE73A(unit, 5, spell, "");
                     if (unit > 19) {
                         vc = Combat_Cost_Multiplier(unit - 20);

@@ -74,7 +74,7 @@ void far FUN_799B0(void)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_79C5B, 1);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     text_buf = FUN_07AD2(0x50);
     for (i = 0; i < 14; i++) {

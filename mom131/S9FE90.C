@@ -118,7 +118,7 @@ void far FUN_9FE90(void)
             FUN_A0248();
             FUN_225C1();
             if (drawn == 0) {
-                FUN_127E3();
+                Copy_Shown_Page_To_Back_Page();
                 drawn = 1;
             }
             Wait_Ticks_After_Mark(1);

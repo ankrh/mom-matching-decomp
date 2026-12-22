@@ -639,7 +639,7 @@ void far FUN_64C83(void)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_13913(0, 0, diplomacy_background);
     FUN_64FAD();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     if (diplomacy_mode != 1) FUN_65006();
     FUN_64E3C();

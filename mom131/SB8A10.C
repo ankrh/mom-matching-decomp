@@ -116,7 +116,7 @@ void far FUN_B8F98(void)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     FUN_B8A10(wizard_records[0].portrait);
     Set_Redraw_Routine(FUN_B8AF2, 2);
     animation_frame = 0;
@@ -171,7 +171,7 @@ void far FUN_B9123(int p1)
     FUN_06E38();
     Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     FUN_225C1();
     FUN_0F19E(4, -1);
     Set_Draw_To_Back_Page();
@@ -206,7 +206,7 @@ void far FUN_B9123(int p1)
     Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_225C1();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     FUN_06E70();
 }
 
@@ -267,7 +267,7 @@ void far FUN_B94AC(int p1)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Set_Draw_To_Back_Page();
     FUN_B93AB();
     FUN_225C1();
@@ -308,7 +308,7 @@ void far FUN_B94AC(int p1)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     FUN_06E70();
     FUN_DBAA0();
     FUN_6EE2F(0);

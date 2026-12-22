@@ -938,7 +938,7 @@ int far FUN_AFE51(int unit, int animate)
         FUN_B02BC(player, actions);
         return 0;
     }
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != player && battle_units[i].status == 0) {
@@ -953,7 +953,7 @@ int far FUN_AFE51(int unit, int animate)
     Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
-    FUN_127E3();
+    Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     FUN_D20A6();
     pics[0] = FUN_08266("monster", 0x2F, screen_space);
