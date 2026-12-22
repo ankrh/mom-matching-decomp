@@ -4,12 +4,12 @@
  * FUN_6FD69 sets up and draws the surveyor screen.
  * FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
  * FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus.
- * FUN_7090B finds a lair_sites site with f_03 == 1 and type 0 or > 3 at x, y, plane, copies its site name and its unit_types unit names (or "Unexplored") into surveyor_site_name/surveyor_guard1_text/surveyor_guard2_name, and returns its type + 100, or 0.
- * FUN_70B11 finds a magic_nodes magic node at x, y, plane, copies its realm name and its warped/guardian state, or its lair_sites site's unit names (or "Unexplored"), into surveyor_site_name/surveyor_guard1_text/surveyor_guard2_name, and returns its index + 200, or 0.
+ * Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0.
+ * Surveyor_Node_At finds the node at x, y, plane, puts its name and "Warped" or its spirit (if owned) or its lair's scouted guards' names in the surveyor's texts, and returns its index + 200, or 0.
  * Surveyor_City_At finds the city at x, y, plane and returns its city_list index + 300 (the surveyor's special code for a city), or 0.
  * FUN_70E12 sets color values and configures drawing with fixed arguments.
  * FUN_70E6B calls four setup routines with fixed arguments.
- * FUN_70EA3 checks the four neighboring coordinates for a matching tile.
+ * Square_Next_To_Ocean_Or_Shore returns 1 if a square beside x, y is ocean or shore: the surveyor's river mouth test.
  */
 #include "MOM.H"
 char *surveyor_guard2_name;   /* second guard unit type's name, or "" */
@@ -208,9 +208,9 @@ void far FUN_6FE21(void)
             if (special == 0)
                 special = square_terrain_specials[map_plane][y][x] & 0x80;
             if (special == 0)
-                special = FUN_7090B(x, y, map_plane);
+                special = Surveyor_Lair_At(x, y, map_plane);
             if (special == 0)
-                special = FUN_70B11(x, y, map_plane);
+                special = Surveyor_Node_At(x, y, map_plane);
             if (Square_Is_Forest(x, y, map_plane) == 1)
                 FUN_703E4(2, special);
             else if (Square_Is_Volcano(x, y, map_plane) == 1)
@@ -228,7 +228,7 @@ void far FUN_6FE21(void)
             else if (Square_Is_Tundra(x, y, map_plane) == 1)
                 FUN_703E4(6, special);
             else if (Square_Is_River(x, y, map_plane) == 1) {
-                if (FUN_70EA3(x, y, map_plane) == 1)
+                if (Square_Next_To_Ocean_Or_Shore(x, y, map_plane) == 1)
                     FUN_703E4(8, special);
                 else
                     FUN_703E4(12, special);
@@ -398,13 +398,15 @@ void far FUN_703E4(int terrain, int special)
     FUN_0E3D1(247, 121, 66, text_buf, 2);
 }
 
-int far FUN_7090B(int x, int y, int plane)
+/* Finds the standing tower or lair (not a node) at x, y on plane, puts its name and its scouted
+   guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0. */
+int far Surveyor_Lair_At(int x, int y, int plane)
 {
     register int i;
-    register int result;
+    register int special;
 
-    result = 0;
-    for (i = 0; i < 0x66 && result == 0; i++) {
+    special = 0;
+    for (i = 0; i < 0x66 && special == 0; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1 &&
             (lair_sites[i].type == 0 || lair_sites[i].type > 3) &&
             lair_sites[i].x == x && lair_sites[i].y == y) {
@@ -442,21 +444,23 @@ int far FUN_7090B(int x, int y, int plane)
             } else {
                 strcpy(surveyor_guard1_text, "Unexplored");
             }
-            result = lair_sites[i].type + 100;
+            special = lair_sites[i].type + 100;
         }
     }
-    return result;
+    return special;
 }
 
-int far FUN_70B11(int x, int y, int plane)
+/* Finds the node at x, y on plane, puts its name and, if owned, "Warped" or its spirit, else its
+   lair's scouted guards' names (or "Unexplored"), in the surveyor's texts; returns its index + 200, or 0. */
+int far Surveyor_Node_At(int x, int y, int plane)
 {
-    int result;
+    int special;
     int found;
     register int j;
     register int i;
 
-    result = 0;
-    for (i = 0; i < 30 && result == 0; i++) {
+    special = 0;
+    for (i = 0; i < 30 && special == 0; i++) {
         if (magic_nodes[i].plane == plane && magic_nodes[i].x == x && magic_nodes[i].y == y) {
             switch (magic_nodes[i].type) {
             case 0:
@@ -495,10 +499,10 @@ int far FUN_70B11(int x, int y, int plane)
                     }
                 }
             }
-            result = i + 200;
+            special = i + 200;
         }
     }
-    return result;
+    return special;
 }
 
 /* Returns the city_list index + 300 of the city at x, y on plane (the surveyor's special code for a city), or 0 if there is none. */
@@ -535,20 +539,23 @@ void far FUN_70E6B(void)
     Set_Font_Line_Spacing(1);
 }
 
-int far FUN_70EA3(int x, int y, int plane)
+/* Returns 1 if a square north, south, east or west of x, y (wrapping east-west) is ocean or shore,
+   else 0: the surveyor's test for a river mouth. Row 0 is never checked (y - 1 > 0, as the original). */
+int far Square_Next_To_Ocean_Or_Shore(int x, int y, int plane)
 {
-    int nx;
+    int neighbor_x;
+
     if (y - 1 > 0 && Wrapped_Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1)
         return 1;
     if (y + 1 < 40 && Wrapped_Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1)
         return 1;
-    nx = (x + 1) % 60;
-    if (Wrapped_Square_Is_Ocean_Or_Shore(nx, y, plane) == 1)
+    neighbor_x = (x + 1) % 60;
+    if (Wrapped_Square_Is_Ocean_Or_Shore(neighbor_x, y, plane) == 1)
         return 1;
-    nx = x - 1;
-    if (nx < 0)
-        nx = 59;
-    if (Wrapped_Square_Is_Ocean_Or_Shore(nx, y, plane) == 1)
+    neighbor_x = x - 1;
+    if (neighbor_x < 0)
+        neighbor_x = 59;
+    if (Wrapped_Square_Is_Ocean_Or_Shore(neighbor_x, y, plane) == 1)
         return 1;
     return 0;
 }
