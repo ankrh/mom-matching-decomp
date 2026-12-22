@@ -2,10 +2,10 @@
  * FUN_AE020: polls FUN_0FFA8(3) until it returns a choice 1-3 and sets bit 0x80/0x100/0x200 in
  *   the unit's f_22 flags for it, polling again if that bit was already set.
  * FUN_AE126: collects the figures of other players' units that FUN_98FCB(unit, 1, 4) affects and
- *   plays an animation over each, calling FUN_87389 on the units halfway through.
+ *   plays an animation over each, calling Apply_Battle_Unit_Damage on the units halfway through.
  * FUN_AE3E9: for FUN_0FFA8(3) + 2 hits, in at most 30 tries each, picks a random unit of another
  *   player that is not hidden or flagged 0x20 and, on a coin flip, strikes it via FUN_87036(3, ...),
- *   FUN_AF5D2 at its tile and FUN_87389, then waits FUN_0FFA8(10) + 3 ticks.
+ *   FUN_AF5D2 at its tile and Apply_Battle_Unit_Damage, then waits FUN_0FFA8(10) + 3 ticks.
  * FUN_AE597: clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4)
  *   and stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for
  *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
@@ -37,11 +37,11 @@
  * FUN_AFA31: loads sound 7 into spell_sound when sound_effects is 1, then moves each vortexes record 3 times with
  *   FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.
  * FUN_AFBDC: animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to collateral_damage inside (5-8, 10-13),
- *   then hits each unit on (x, y) with FUN_87389 and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
+ *   then hits each unit on (x, y) with Apply_Battle_Unit_Damage and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
  * FUN_AFE51: picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0,
  *   plays its picture over each unit with random delays, applying them via FUN_B02BC halfway through.
  * FUN_B02BC: for each active unit not owned by player, applies effect actions[unit] 1-7 to it
- *   (FUN_7FCBA, FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then FUN_87389).
+ *   (FUN_7FCBA, FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).
  */
 #include "MOM.H"
 
@@ -123,7 +123,7 @@ void far FUN_AE126(int player)
             for (j = 0; j < n; j++) {
                 if (counts[units[j]] > 0) {
                     count = counts[units[j]];
-                    FUN_87389(units[j], &count);
+                    Apply_Battle_Unit_Damage(units[j], &count);
                 }
             }
         }
@@ -176,7 +176,7 @@ void far FUN_AE3E9(int player)
                 Mark_Time();
                 FUN_87036(3, unit, out, 0);
                 FUN_AF5D2(battle_units[unit].x, battle_units[unit].y, -1);
-                FUN_87389(unit, out);
+                Apply_Battle_Unit_Damage(unit, out);
                 Wait_Ticks_After_Mark(FUN_0FFA8(10) + 3);
                 count--;
                 tries = 0;
@@ -906,13 +906,13 @@ void far FUN_AFBDC(int index, int x, int y)
             out[0] = 5;
             out[1] = 0;
             out[2] = 0;
-            FUN_87389(i, out);
+            Apply_Battle_Unit_Damage(i, out);
         }
         dist_x = abs(battle_units[i].x - x);
         dist_y = abs(battle_units[i].y - y);
         if (dist_x <= 1 && dist_y <= 1 && dist_x + dist_y != 0 && FUN_0FFA8(3) == 1) {
             FUN_87036(0x5B, i, out, 0);
-            FUN_87389(i, out);
+            Apply_Battle_Unit_Damage(i, out);
         }
     }
 }
@@ -1051,15 +1051,15 @@ void far FUN_B02BC(int player, int *actions)
             break;
         case 4:
             FUN_87036(0x53, i, out, 15);
-            FUN_87389(i, out);
+            Apply_Battle_Unit_Damage(i, out);
             break;
         case 5:
             FUN_87036(0x65, i, out, 0);
-            FUN_87389(i, out);
+            Apply_Battle_Unit_Damage(i, out);
             break;
         case 6:
             FUN_87036(0x68, i, out, 0);
-            FUN_87389(i, out);
+            Apply_Battle_Unit_Damage(i, out);
             break;
         case 7:
             if (Battle_Unit_Resistance(battle_units[i], 2) < 10) {
@@ -1067,7 +1067,7 @@ void far FUN_B02BC(int player, int *actions)
                 out[1] = 0;
                 out[2] = 200;
             }
-            FUN_87389(i, out);
+            Apply_Battle_Unit_Damage(i, out);
             break;
         }
     }

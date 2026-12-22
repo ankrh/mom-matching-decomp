@@ -14,7 +14,7 @@
    Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room
    (under 9); else 0.
    FUN_755BB(): sets the combat mouse cursor combat_mouse_region->f_00 for the tile under the pointer (combat_grid grid: 3, 7, or by
-   distance, Attacker_Can_Reach_Target, FUN_87D2D and Get_Ranged_Attack_Cursor against the unit there), records the tile, calls Set_Mouse_Regions(1, combat_mouse_region).
+   distance, Attacker_Can_Reach_Target, City_Walls_Allow_Melee and Get_Ranged_Attack_Cursor against the unit there), records the tile, calls Set_Mouse_Regions(1, combat_mouse_region).
    Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile
    or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3.
    FUN_75A81(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores FUN_1D6C7(x + i * 17, 0xB3, pair[0],
@@ -506,7 +506,7 @@ void far FUN_755BB(void)
                 combat_mouse_region->cursor = 3;
                 if (battle_units[active_battle_unit].moves > 0 && Attacker_Can_Reach_Target(active_battle_unit, target) == 1) {
                     if (dist_x <= 1 && dist_y <= 1) {
-                        if (FUN_87D2D(active_battle_unit, target) == 1)
+                        if (City_Walls_Allow_Melee(active_battle_unit, target) == 1)
                             combat_mouse_region->cursor = 5;
                         else
                             combat_mouse_region->cursor = Get_Ranged_Attack_Cursor(active_battle_unit, target);

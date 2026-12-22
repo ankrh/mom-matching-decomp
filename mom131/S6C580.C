@@ -301,7 +301,7 @@ void far FUN_6D1AB(int unit, int x, int y)
                 }
             } else if (Attacker_Can_Reach_Target(unit, other) == 1) {
                 if (dx <= 1 && dy <= 1) {
-                    if (FUN_87D2D(unit, other) == 1) {
+                    if (City_Walls_Allow_Melee(unit, other) == 1) {
                         FUN_9AD04(unit, other, tx, ty);
                     } else {
                         kind = battle_units[unit].ranged_attack_type / 10;

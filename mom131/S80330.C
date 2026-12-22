@@ -541,7 +541,7 @@ void far FUN_81DBE(register int spell, register int unit, int caster, int x, int
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
         FUN_87036(spell, unit, damage, 0);
 apply:
-        FUN_87389(unit, damage);
+        Apply_Battle_Unit_Damage(unit, damage);
         Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_06DC3();
@@ -581,7 +581,7 @@ apply:
             if (spell == 0x70) {
                 if (Battle_Unit_Resistance(battle_units[unit], 2) + modifier < 10) {
                     damage[2] = 200;
-                    FUN_87389(unit, damage);
+                    Apply_Battle_Unit_Damage(unit, damage);
                 }
             } else {
                 if (spell == 0x86 && (unit_list[battle_units[unit].unit_idx].mutations & 0x20)) {
@@ -597,7 +597,7 @@ apply:
                         resisted = FUN_98FCB(battle_units[unit], modifier, spell_data[spell].realm);
                         if (resisted > 0) {
                             damage[2] = battle_units[unit].hit_points;
-                            FUN_87389(unit, damage);
+                            Apply_Battle_Unit_Damage(unit, damage);
                         }
                     }
                 }

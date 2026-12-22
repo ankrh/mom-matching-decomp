@@ -5,7 +5,7 @@
    FUN_A9746: dispels at map square (x, y): rolls to remove the square's vortexes entries, the
    enchantments on enemy units (and on own units of the side given), announcing up to five.
    FUN_AA5F3: at map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in
-   f_1C) a 1-in-4 chance of FUN_87389 with 200, then marks the square 2 in combat_map if Square_Has_Standing_City_Wall.
+   f_1C) a 1-in-4 chance of Apply_Battle_Unit_Damage with 200, then marks the square 2 in combat_map if Square_Has_Standing_City_Wall.
    FUN_AA6DD: plays spell's combat animation over the target units (side's own for 0x95, else
    the others; 0x73 goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.
    FUN_AAA4A: for each unit not of the side given and with f_34 0, whose combined flags (unit_list
@@ -420,7 +420,7 @@ void far FUN_AA5F3(int x, int y)
             j = FUN_0FFA8(4);
             if (j == 1) {
                 args[2] = 200;
-                FUN_87389(i, args);
+                Apply_Battle_Unit_Damage(i, args);
             }
         }
     }
@@ -537,7 +537,7 @@ void far FUN_AAA4A(int side)
         if (battle_units[i].owner != side && battle_units[i].status == 0 && !(flags & 0x20) &&
             !(flags & 0x40000000L)) {
             FUN_87036(0x6D, i, args, 0);
-            FUN_87389(i, args);
+            Apply_Battle_Unit_Damage(i, args);
         }
     }
 }
@@ -566,7 +566,7 @@ void far FUN_AAB2B(int side)
                 args[2] = 0;
                 if (FUN_98FCB(battle_units[i], mod, 3) > 0) {
                     args[2] = battle_units[i].hit_points;
-                    FUN_87389(i, args);
+                    Apply_Battle_Unit_Damage(i, args);
                 }
             }
         }
@@ -592,7 +592,7 @@ void far FUN_AACBE(int side)
                 args[0] = 0;
                 if (FUN_98FCB(battle_units[i], -2, 4) > 0) {
                     args[0] = battle_units[i].hit_points;
-                    FUN_87389(i, args);
+                    Apply_Battle_Unit_Damage(i, args);
                 }
             }
         }

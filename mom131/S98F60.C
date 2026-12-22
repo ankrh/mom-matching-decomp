@@ -129,7 +129,7 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
         d[i] = 0;
     }
     sum = 0;
-    r1 = FUN_876C0(a, b);
+    r1 = Target_Hidden_From_Attacker(a, b);
     if (e == 1) {
         if (battle_units[a].range > 0 && r1 == 0) {
             FUN_999C9(a, battle_units[a].figures, b, 2, arr, 0, f);
@@ -585,7 +585,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
     if (b != 99) {
         x = battle_units[b].x;
         y = battle_units[b].y;
-        r1 = FUN_876C0(a, b);
+        r1 = Target_Hidden_From_Attacker(a, b);
         r2 = Battle_Unit_Distance(a, b);
         if (r2 > 1) {
             if (r1 != 0) {
@@ -655,8 +655,8 @@ int far FUN_9AD04(int a, int b, int x, int y)
             if (battle_units[a].moves < 0)
                 battle_units[a].moves = 0;
         }
-        FUN_87389(b, arrB);
-        FUN_87389(a, arrA);
+        Apply_Battle_Unit_Damage(b, arrB);
+        Apply_Battle_Unit_Damage(a, arrA);
     }
     flag = 0;
     if ((battle_units[a].abilities & 8) && battle_units[a].owner != combat_defender && Square_Has_Standing_City_Wall(x, y)) {

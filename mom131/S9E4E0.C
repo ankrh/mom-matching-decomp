@@ -16,7 +16,7 @@
    FUN_9ED16: if sound_effects is 1, sets spell_sound to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
    or "NEWSOUND" (abs of it) between Mark_Space/Undo_Space_To_Mark; else sets spell_sound to -1.
    FUN_9EDAA: if combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
-   Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
+   Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and Apply_Battle_Unit_Damage.
    FUN_9EE85: sets a battle_units record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D
    is 0, at most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most
    f_0D, 0 if value <= 0), filling figure_hit_frames[20] with FUN_0FFA8(4) - 1.
@@ -345,7 +345,7 @@ void far FUN_9EDAA(int unit)
         && battle_units[unit].facing_x >= 5 && battle_units[unit].facing_x <= 8
         && battle_units[unit].facing_y >= 10 && battle_units[unit].facing_y <= 13) {
         FUN_87036(0x60, unit, buf, 0);
-        FUN_87389(unit, buf);
+        Apply_Battle_Unit_Damage(unit, buf);
     }
 }
 void far FUN_9EE85(int unit, int value)

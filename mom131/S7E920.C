@@ -420,7 +420,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         for (last = -1; budget > limit; budget -= 3) {
             pick = last > -1 ? last : FUN_06F96(weights, num_battle_units);
             weights[pick] += 50;
-            FUN_87389(pick, args);
+            Apply_Battle_Unit_Damage(pick, args);
             if (battle_units[pick].status > 0) {
                 weights[pick] = 0;
                 last = -1;

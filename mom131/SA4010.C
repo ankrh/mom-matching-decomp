@@ -157,7 +157,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
             r = FUN_98FCB(*battle_units, flag, spell_data[e].realm);
             if (r > 0) dmg[0] += battle_units->hit_points;
         }
-        FUN_87389(0, dmg);
+        Apply_Battle_Unit_Damage(0, dmg);
         unit_list[i].damage = unit_list[i].damage + dmg[0];
         if (battle_units->status <= 0) continue;
         if (unit_list[i].hero_idx > -1) {
