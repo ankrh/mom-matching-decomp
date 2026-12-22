@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1316 of 2221 routines are named, 2040 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1317 of 2221 routines are named, 2041 described.
 
 ## Files
 
@@ -58,7 +58,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S493B0.C`](#s493b0c): 15 routines, 14 named
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 3 named
 - [`S4AFA0.C`](#s4afa0c): 8 routines, 4 named
-- [`S4C040.C`](#s4c040c): 12 routines, 7 named
+- [`S4C040.C`](#s4c040c): 12 routines, 8 named
 - [`S4D7A0.C`](#s4d7a0c): 15 routines, 11 named
 - [`S4E4C0.C`](#s4e4c0c): 9 routines, 4 named
 - [`S4F4F0.C`](#s4f4f0c): 9 routines, 5 named
@@ -1376,7 +1376,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Retort_List`](#draw_retort_list), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_4D509`](#fun_4d509), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_512D5`](#fun_512d5), [`FUN_52AB9`](#fun_52ab9), [`FUN_63138`](#fun_63138), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_6462E`](#fun_6462e), [`FUN_6823F`](#fun_6823f) and 17 more.
+  Called by [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Retort_List`](#draw_retort_list), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_512D5`](#fun_512d5), [`FUN_52AB9`](#fun_52ab9), [`FUN_63138`](#fun_63138), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_6462E`](#fun_6462e), [`FUN_6823F`](#fun_6823f) and 17 more.
 - <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
   `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
@@ -1399,7 +1399,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Wrapped_Text_Width(int width, char *text, int align)`  
   WIZARDS.EXE 0xED06, MAGIC.EXE 0xE1E2, ITEMMAKE.EXE 0x14030  
   Calls [`Get_String_Width`](#get_string_width), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`FUN_3BE07`](#fun_3be07), [`FUN_4D509`](#fun_4d509), [`FUN_88041`](#fun_88041), [`FUN_D0744`](#fun_d0744), [`FUN_D0967`](#fun_d0967), [`FUN_D0CC4`](#fun_d0cc4), [`FUN_D0EFB`](#fun_d0efb).
+  Called by [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`FUN_3BE07`](#fun_3be07), [`FUN_88041`](#fun_88041), [`FUN_D0744`](#fun_d0744), [`FUN_D0967`](#fun_d0967), [`FUN_D0CC4`](#fun_d0cc4), [`FUN_D0EFB`](#fun_d0efb).
 - <a id="clear_wrap_boxes"></a>**`Clear_Wrap_Boxes`**: Removes every box that Wrap_Text lays text out around.  
   `void far Clear_Wrap_Boxes(void)`  
   WIZARDS.EXE 0xEE34, MAGIC.EXE 0xE310, ITEMMAKE.EXE 0x1415E  
@@ -4361,7 +4361,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 
 ## S4C040.C
 
-FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loops on input to scroll the list, select or inspect a unit or hero, open the info screen, or leave. FUN_4C732 draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments. Army_List_Add_Controls adds the armies screen's click areas: one per unit in the grid, one per grid row, and one per hero slot whose hero is alive. Army_List_Unit_Rect gives the rectangle of the unit at a position in the unit grid. FUN_4D060 passes the selected record's first three fields to FUN_4F428 with a fixed rectangle. Army_List_Scroll_To_Unit returns a unit's position in the grid, first scrolling the list from its top until the unit is shown if it is not. Army_List_Find_Groups counts the human player's units and lists the map squares of their groups. Army_List_Fill_Rows fills the shown rows, one group each, with the human player's units there. Army_List_Set_Shown_Rows sets how many rows are shown: six at most, and no more than there are groups. FUN_4D351 allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets minimap_picture. FUN_4D509 draws text, splitting it into two lines with a hyphen if it does not fit. Army_List_Hero_Rect gives the 32 by 32 rectangle of one of the six hero portraits, three down each side.
+FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loops on input to scroll the list, select or inspect a unit or hero, open the info screen, or leave. FUN_4C732 draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments. Army_List_Add_Controls adds the armies screen's click areas: one per unit in the grid, one per grid row, and one per hero slot whose hero is alive. Army_List_Unit_Rect gives the rectangle of the unit at a position in the unit grid. FUN_4D060 passes the selected record's first three fields to FUN_4F428 with a fixed rectangle. Army_List_Scroll_To_Unit returns a unit's position in the grid, first scrolling the list from its top until the unit is shown if it is not. Army_List_Find_Groups counts the human player's units and lists the map squares of their groups. Army_List_Fill_Rows fills the shown rows, one group each, with the human player's units there. Army_List_Set_Shown_Rows sets how many rows are shown: six at most, and no more than there are groups. FUN_4D351 allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets minimap_picture. Army_List_Hero_Rect gives the 32 by 32 rectangle of one of the six hero portraits, three down each side.
 
 - <a id="fun_4c040"></a>**`FUN_4C040`**: (no description yet)  
   `void far FUN_4C040(void)`  
@@ -4410,8 +4410,8 @@ FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loo
   WIZARDS.EXE 0x4D351  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_4C040`](#fun_4c040).
-- <a id="fun_4d509"></a>**`FUN_4D509`**: (no description yet)  
-  `void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)`  
+- <a id="draw_hyphenated_text"></a>**`Draw_Hyphenated_Text`**: Draws text wrapped within width; if it cannot be wrapped there at all (a single word too wide), draws its first half with a hyphen and its second half line_height lower.  
+  `void far Draw_Hyphenated_Text(int x, int y, int width, int line_height, int align, char *text)`  
   WIZARDS.EXE 0x4D509  
   Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width).
 - <a id="army_list_hero_rect"></a>**`Army_List_Hero_Rect`**: Gives the rectangle of one of the Army List's six hero portraits, three down each side.  

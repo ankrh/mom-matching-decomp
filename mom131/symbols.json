@@ -915,7 +915,7 @@
   "Army_List_Fill_Rows": {"WIZARDS.EXE": "0x4D256"},
   "Army_List_Set_Shown_Rows": {"WIZARDS.EXE": "0x4D327"},
   "FUN_4D351": {"WIZARDS.EXE": "0x4D351"},
-  "FUN_4D509": {"WIZARDS.EXE": "0x4D509"},
+  "Draw_Hyphenated_Text": {"WIZARDS.EXE": "0x4D509"},
   "Army_List_Hero_Rect": {"WIZARDS.EXE": "0x4D5D0"},
   "FUN_4D7A0": {"WIZARDS.EXE": "0x4D7A0"},
   "Clamp_Map_View_Target": {"WIZARDS.EXE": "0x4D970"},

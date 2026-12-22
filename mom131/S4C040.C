@@ -9,7 +9,6 @@
  * Army_List_Fill_Rows fills the shown rows, one group each, with the human player's units there.
  * Army_List_Set_Shown_Rows sets how many rows are shown: six at most, and no more than there are groups.
  * FUN_4D351 allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets minimap_picture.
- * FUN_4D509 draws text, splitting it into two lines with a hyphen if it does not fit.
  * Army_List_Hero_Rect gives the 32 by 32 rectangle of one of the six hero portraits, three down each side.
  */
 #include "MOM.H"
@@ -561,26 +560,28 @@ void far FUN_4D351(void)
     minimap_picture = Allocate_Next_Space_Block(screen_space, 0x99);
 }
 
-void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)
+/* Draws text wrapped within width; if it cannot be wrapped there at all (a single word too wide),
+   draws its first half with a hyphen and its second half line_height lower. Not called. */
+void far Draw_Hyphenated_Text(int x, int y, int width, int line_height, int align, char *text)
 {
-    int width, remaining;
-    char buf[12];
-    register int i, half;
-    width = Get_Wrapped_Text_Width(w, s, align);
-    if (width < 1) {
-        half = strlen(s) / 2;
-        remaining = strlen(s) - half;
-        for (i = 0; i < half; i++)
-            buf[i] = s[i];
-        buf[half] = '-';
-        buf[half + 1] = 0;
-        Draw_Wrapped_Text(x, y, w, buf, align);
-        for (i = 0; i < remaining; i++)
-            buf[i] = s[half + i];
-        buf[remaining] = 0;
-        Draw_Wrapped_Text(x, y + dy, w, buf, align);
+    int text_width, second_len;
+    char part[12];
+    register int i, first_len;
+    text_width = Get_Wrapped_Text_Width(width, text, align);
+    if (text_width < 1) {
+        first_len = strlen(text) / 2;
+        second_len = strlen(text) - first_len;
+        for (i = 0; i < first_len; i++)
+            part[i] = text[i];
+        part[first_len] = '-';
+        part[first_len + 1] = 0;
+        Draw_Wrapped_Text(x, y, width, part, align);
+        for (i = 0; i < second_len; i++)
+            part[i] = text[first_len + i];
+        part[second_len] = 0;
+        Draw_Wrapped_Text(x, y + line_height, width, part, align);
     } else {
-        Draw_Wrapped_Text(x, y, w, s, align);
+        Draw_Wrapped_Text(x, y, width, text, align);
     }
 }
 

@@ -402,7 +402,7 @@ void far Army_List_Find_Groups(void);
 void far Army_List_Fill_Rows(void);
 void far Army_List_Set_Shown_Rows(void);
 void far FUN_4D351(void);
-void far FUN_4D509(int, int, int, int, int, char *);
+void far Draw_Hyphenated_Text(int, int, int, int, int, char *);
 void far Army_List_Hero_Rect(int, int *, int *, int *, int *);
 int far FUN_5B320(int, int, int, int, int, int);
 void far FUN_5B593(int, int, int);
