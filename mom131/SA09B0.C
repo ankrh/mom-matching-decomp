@@ -104,7 +104,7 @@ int far FUN_A0A45(int show_empty)
         Set_Draw_To_Back_Page(); Reset_Map_Draw(); FUN_44927();
         Set_Window(0, 88 - i * 4, 319, i * 4 + 108);
         Draw_Clipped_Picture(62, 29, report_scroll_pic);
-        FUN_A1129(show_empty);
+        Draw_Turn_Event_Report(show_empty);
         Reset_Window(); FUN_15C35();
         if (i == 0) { Apply_Palette(); Dissolve_To_Back_Page(); }
         else FUN_06DC3();
@@ -132,7 +132,7 @@ int far FUN_A0A45(int show_empty)
                 Set_Window(0, report_scroll_y + 156, 319, 177);
                 Draw_Clipped_Picture(62, report_scroll_y + 156, report_scroll_pic);
                 Set_Window(0, 22, 319, 176);
-                FUN_A1129(show_empty); Reset_Window(); FUN_15C35();
+                Draw_Turn_Event_Report(show_empty); Reset_Window(); FUN_15C35();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
                 if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
                 FUN_06DC3(); Wait_Ticks_After_Mark(2);
@@ -152,7 +152,7 @@ int far FUN_A0A45(int show_empty)
                 Set_Window(0, report_scroll_y + 156, 319, 177);
                 Draw_Clipped_Picture(62, report_scroll_y + 156, report_scroll_pic);
                 Set_Window(0, 22, 319, 176);
-                FUN_A1129(show_empty); Reset_Window(); FUN_15C35();
+                Draw_Turn_Event_Report(show_empty); Reset_Window(); FUN_15C35();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
                 if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
                 FUN_06DC3(); Wait_Ticks_After_Mark(2);
@@ -169,103 +169,103 @@ int far FUN_A0A45(int show_empty)
 #define DRAW_UNIT ((int (far *)(int, int, void far *))Draw_Far_String_Clipped)
 
 /*
- * Draws the month's event report at report_text_top + report_scroll_y, section by section (random
- * events from random_events, then the disbanded_units, killed_units, grown_cities, city_deaths,
- * destroyed_buildings, unit_spells_dissipated, city_spells_dissipated and global_spells_dissipated
- * logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then Reset_Window.
+ * Draws the text of the turn's event report on the scroll, scrolled by report_scroll_y: the
+ * random events (only if show_empty; plague and population boom only in the human player's
+ * cities), then the units disbanded and killed, city growth and deaths, destroyed buildings and
+ * dissipated spells; "NO EVENTS THIS MONTH" if none and show_empty is 1.
  */
-void far FUN_A1129(int show_empty)
+void far Draw_Turn_Event_Report(int show_empty)
 {
-    int x2;
-    char hdr[5];
-    char txt[5];
-    int x;
-    int n;
+    int end_x;
+    char heading_colors[5];
+    char text_colors[5];
+    int prefix_end_x;
+    int num_random_events;
     char name[20];
-    int y;
+    int y;  /* from report_text_top, before scrolling */
     int i;
 
-    n = 0;
+    num_random_events = 0;
     if (show_empty != 0) {
-        if (random_events->plague_status == 2 && random_events->plague_player == 0) n++;
-        if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) n++;
-        if (random_events->good_moon_status == 2) n++;
-        if (random_events->bad_moon_status == 2) n++;
-        if (random_events->red_conjunction_status == 2) n++;
-        if (random_events->green_conjunction_status == 2) n++;
-        if (random_events->blue_conjunction_status == 2) n++;
-        if (random_events->mana_short_status == 2) n++;
+        if (random_events->plague_status == 2 && random_events->plague_player == 0) num_random_events++;
+        if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) num_random_events++;
+        if (random_events->good_moon_status == 2) num_random_events++;
+        if (random_events->bad_moon_status == 2) num_random_events++;
+        if (random_events->red_conjunction_status == 2) num_random_events++;
+        if (random_events->green_conjunction_status == 2) num_random_events++;
+        if (random_events->blue_conjunction_status == 2) num_random_events++;
+        if (random_events->mana_short_status == 2) num_random_events++;
     }
-    for (i = 0; i < 5; i++) hdr[i] = 0x2F;
-    for (i = 0; i < 5; i++) txt[i] = 0x37;
-    txt[0] = 0xF7;
-    hdr[0] = 0xF0;
+    for (i = 0; i < 5; i++) heading_colors[i] = 0x2F;
+    for (i = 0; i < 5; i++) text_colors[i] = 0x37;
+    text_colors[0] = 0xF7;
+    heading_colors[0] = 0xF0;
     y = 0;
-    if (n > 0) {
-        Set_Font_Colors(4, hdr);
+    if (num_random_events > 0) {
+        Set_Font_Colors(4, heading_colors);
         Draw_Clipped_String_Centered(0xA5, report_text_top + report_scroll_y + y, "RANDOM EVENTS");
         y += 11;
-        Set_Font_Colors(1, txt);
+        Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
         if (random_events->plague_status == 2 && random_events->plague_player == 0) {
-            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Plague in ");
-            DRAW_UNIT(x, report_text_top + report_scroll_y + y, &city_list[random_events->plague_city]);
+            prefix_end_x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Plague in ");
+            DRAW_UNIT(prefix_end_x, report_text_top + report_scroll_y + y, &city_list[random_events->plague_city]);
             y += 7;
         }
         if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) {
-            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Population Boom in ");
-            DRAW_UNIT(x, report_text_top + report_scroll_y + y, &city_list[random_events->population_boom_city]);
+            prefix_end_x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Population Boom in ");
+            DRAW_UNIT(prefix_end_x, report_text_top + report_scroll_y + y, &city_list[random_events->population_boom_city]);
             y += 7;
         }
         if (random_events->good_moon_status == 2) {
-            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Good Moon");
+            prefix_end_x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Good Moon");
             y += 7;
         }
         if (random_events->bad_moon_status == 2) {
-            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Bad Moon");
+            prefix_end_x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Bad Moon");
             y += 7;
         }
         if (random_events->red_conjunction_status == 2) {
-            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Red Conjunction");
+            prefix_end_x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Red Conjunction");
             y += 7;
         }
         if (random_events->green_conjunction_status == 2) {
-            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Green Conjunction");
+            prefix_end_x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Green Conjunction");
             y += 7;
         }
         if (random_events->blue_conjunction_status == 2) {
-            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Blue Conjunction");
+            prefix_end_x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Blue Conjunction");
             y += 7;
         }
         if (random_events->mana_short_status == 2) {
-            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Mana Short");
+            prefix_end_x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Mana Short");
             y += 7;
         }
         y += 2;
     }
     if (num_disbanded_units > 0) {
-        Set_Font_Colors(4, hdr);
+        Set_Font_Colors(4, heading_colors);
         Draw_Clipped_String_Centered(0xA5, report_text_top + report_scroll_y + y, "UNITS DISBANDED");
         y += 11;
-        Set_Font_Colors(1, txt);
+        Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
         for (i = 0; i < num_disbanded_units; i++) {
-            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, unit_types[disbanded_units[i].unit_type].name);
+            prefix_end_x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, unit_types[disbanded_units[i].unit_type].name);
             switch (disbanded_units[i].reason) {
             case 0:
-                Draw_Clipped_String(x, report_text_top + report_scroll_y + y, " - deserted: lack of food.");
+                Draw_Clipped_String(prefix_end_x, report_text_top + report_scroll_y + y, " - deserted: lack of food.");
                 break;
             case 1:
-                Draw_Clipped_String(x, report_text_top + report_scroll_y + y, " - deserted: lack of gold.");
+                Draw_Clipped_String(prefix_end_x, report_text_top + report_scroll_y + y, " - deserted: lack of gold.");
                 break;
             case 2:
-                Draw_Clipped_String(x, report_text_top + report_scroll_y + y, " - dispelled: lack of mana.");
+                Draw_Clipped_String(prefix_end_x, report_text_top + report_scroll_y + y, " - dispelled: lack of mana.");
                 break;
             case 3:
-                Draw_Clipped_String(x, report_text_top + report_scroll_y + y, " deserted to make room for new units");
+                Draw_Clipped_String(prefix_end_x, report_text_top + report_scroll_y + y, " deserted to make room for new units");
                 break;
             case 4:
-                Draw_Clipped_String(x, report_text_top + report_scroll_y + y, " drowned because unit carrying it was destroyed.");
+                Draw_Clipped_String(prefix_end_x, report_text_top + report_scroll_y + y, " drowned because unit carrying it was destroyed.");
                 break;
             }
             y += 7;
@@ -273,13 +273,13 @@ void far FUN_A1129(int show_empty)
         y += 2;
     }
     if (num_killed_units > 0) {
-        Set_Font_Colors(4, hdr);
+        Set_Font_Colors(4, heading_colors);
         Draw_Clipped_String_Centered(0xA5, report_text_top + report_scroll_y + y, "UNITS KILLED");
         y += 11;
-        Set_Font_Colors(1, txt);
+        Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
         for (i = 0; i < num_killed_units; i++) {
-            if (killed_units[i].unit_type <= 0x22)
+            if (killed_units[i].unit_type <= 0x22)  /* a hero's unit type */
                 Far_String_Copy(message_buffer, 0, &player_heroes[killed_units[i].unit_type]);
             else
                 strcpy(message_buffer, unit_types[killed_units[i].unit_type].name);
@@ -287,7 +287,7 @@ void far FUN_A1129(int show_empty)
             Far_String_Copy(name, 0, &spell_data[killed_units[i].spell]);
             strcat(message_buffer, name);
             if (killed_units[i].city >= 0) {
-                strcat(message_buffer, "Plague in " + 6);
+                strcat(message_buffer, "Plague in " + 6);  /* " in ": the data holds no string of its own for it */
                 Far_String_Copy(name, 0, &city_list[killed_units[i].city]);
                 strcat(message_buffer, name);
             }
@@ -297,78 +297,78 @@ void far FUN_A1129(int show_empty)
         y += 2;
     }
     if (num_grown_cities > 0) {
-        Set_Font_Colors(4, hdr);
+        Set_Font_Colors(4, heading_colors);
         Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "CITY GROWTH");
         y += 11;
-        Set_Font_Colors(1, txt);
+        Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(1);
         for (i = 0; i < num_grown_cities; i++) {
-            x2 = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[grown_cities[i]]);
-            x2 = DRAW_TEXT(x2 + 1, report_text_top + report_scroll_y + y, " has grown to a population of ");
-            Draw_Clipped_Number(x2 + 1, report_text_top + report_scroll_y + y, city_list[grown_cities[i]].population);
+            end_x = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[grown_cities[i]]);
+            end_x = DRAW_TEXT(end_x + 1, report_text_top + report_scroll_y + y, " has grown to a population of ");
+            Draw_Clipped_Number(end_x + 1, report_text_top + report_scroll_y + y, city_list[grown_cities[i]].population);
             y += 7;
         }
         y += 2;
     }
     if (num_city_deaths > 0) {
-        Set_Font_Colors(4, hdr);
+        Set_Font_Colors(4, heading_colors);
         Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "CITY DEATHS");
         y += 11;
-        Set_Font_Colors(1, txt);
+        Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
         for (i = 0; i < num_city_deaths; i++) {
-            x2 = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[city_deaths[i]]);
-            x2 = DRAW_TEXT(x2 + 1, report_text_top + report_scroll_y + y, " now has a population of ");
-            Draw_Clipped_Number(x2 + 1, report_text_top + report_scroll_y + y, city_list[city_deaths[i]].population);
+            end_x = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[city_deaths[i]]);
+            end_x = DRAW_TEXT(end_x + 1, report_text_top + report_scroll_y + y, " now has a population of ");
+            Draw_Clipped_Number(end_x + 1, report_text_top + report_scroll_y + y, city_list[city_deaths[i]].population);
             y += 7;
         }
         y += 2;
     }
     if (destroyed_buildings_count > 0) {
-        Set_Font_Colors(4, hdr);
+        Set_Font_Colors(4, heading_colors);
         Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "Destroyed Buildings");
         y += 11;
-        Set_Font_Colors(1, txt);
+        Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
         for (i = 0; i < destroyed_buildings_count; i++) {
-            x2 = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[destroyed_buildings[i].city]);
-            x2 = DRAW_TEXT(x2 + 1, report_text_top + report_scroll_y + y, " has lost its ");
-            x2 = DRAW_UNIT(x2 + 1, report_text_top + report_scroll_y + y, &building_data[destroyed_buildings[i].building]);
+            end_x = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[destroyed_buildings[i].city]);
+            end_x = DRAW_TEXT(end_x + 1, report_text_top + report_scroll_y + y, " has lost its ");
+            end_x = DRAW_UNIT(end_x + 1, report_text_top + report_scroll_y + y, &building_data[destroyed_buildings[i].building]);
             y += 7;
         }
         y += 2;
     }
     if (num_unit_spells_dissipated > 0) {
-        Set_Font_Colors(4, hdr);
+        Set_Font_Colors(4, heading_colors);
         Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "UNIT SPELLS DISSIPATED");
         y += 11;
-        Set_Font_Colors(1, txt);
+        Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
         for (i = 0; i < num_unit_spells_dissipated; i++) {
-            x2 = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, unit_types[unit_spells_dissipated[i]].name);
+            end_x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, unit_types[unit_spells_dissipated[i]].name);
             y += 7;
         }
         y += 2;
     }
     if (num_city_spells_dissipated > 0) {
-        Set_Font_Colors(4, hdr);
+        Set_Font_Colors(4, heading_colors);
         Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "CITY SPELLS DISSIPATED");
         y += 11;
-        Set_Font_Colors(1, txt);
+        Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
         for (i = 0; i < num_city_spells_dissipated; i++) {
-            x2 = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[city_spells_dissipated[i]]);
+            end_x = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[city_spells_dissipated[i]]);
             y += 7;
         }
         y += 2;
     }
     if (global_spells_dissipated > 0) {
-        Set_Font_Colors(4, hdr);
+        Set_Font_Colors(4, heading_colors);
         Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "GLOBAL SPELLS DISSIPATED");
         y += 13;
     }
     if (y == 0 && show_empty == 1) {
-        Set_Font_Colors(4, hdr);
+        Set_Font_Colors(4, heading_colors);
         Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "NO EVENTS THIS MONTH");
         y += 11;
     }

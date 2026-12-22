@@ -2441,7 +2441,7 @@ void far Draw_Far_String_Clipped(int, int, void far *);
 void far FUN_A09B0(void);
 void far FUN_A09F7(void);
 int far FUN_A0A45(int);
-void far FUN_A1129(int);
+void far Draw_Turn_Event_Report(int);
 void far Draw_Far_String_Centered_Clipped(int, int, void far *);
 void far Draw_Far_String_Right_Clipped(int, int, void far *);
 void far Select_Color_Block(int);

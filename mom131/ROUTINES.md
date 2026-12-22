@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1224 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1225 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -118,7 +118,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 1 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 12 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 2 named
-- [`SA09B0.C`](#sa09b0c): 4 routines, 0 named
+- [`SA09B0.C`](#sa09b0c): 4 routines, 1 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 0 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 4 named
 - [`SA4010.C`](#sa4010c): 16 routines, 0 named
@@ -870,7 +870,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
-  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Minimap`](#draw_minimap), [`Draw_Road_Path`](#draw_road_path), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_3D97D`](#fun_3d97d), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89), [`FUN_418B0`](#fun_418b0) and 60 more.
+  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Minimap`](#draw_minimap), [`Draw_Road_Path`](#draw_road_path), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_3D97D`](#fun_3d97d), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89) and 60 more.
 - <a id="fill_clipped_rectangle"></a>**`Fill_Clipped_Rectangle`**: Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.  
   `int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)`  
   WIZARDS.EXE 0xB2C4, MAGIC.EXE 0xA7A0, ITEMMAKE.EXE 0x105EE  
@@ -1038,7 +1038,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Space_Width(int width)`  
   WIZARDS.EXE 0xC662, MAGIC.EXE 0xBB3E, ITEMMAKE.EXE 0x1198C  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_52AB9`](#fun_52ab9), [`FUN_53E75`](#fun_53e75) and 12 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_52AB9`](#fun_52ab9) and 12 more.
 - <a id="set_font_char_spacing"></a>**`Set_Font_Char_Spacing`**: Sets the current font's gap between characters (48h).  
   `void far Set_Font_Char_Spacing(int gap)`  
   WIZARDS.EXE 0xC67A, MAGIC.EXE 0xBB56, ITEMMAKE.EXE 0x119A4  
@@ -1052,7 +1052,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Colors(int font, char *colors)`  
   WIZARDS.EXE 0xC6BD, MAGIC.EXE 0xBB99, ITEMMAKE.EXE 0x119E7  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_40A89`](#fun_40a89), [`FUN_41FAE`](#fun_41fae), [`FUN_49959`](#fun_49959) and 69 more.
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_40A89`](#fun_40a89), [`FUN_41FAE`](#fun_41fae) and 69 more.
 - <a id="set_text_background_color"></a>**`Set_Text_Background_Color`**: Sets the text's background colour, colour index 0, to color: in all 16 colour sets, in the current colours and in colour blocks 0, 1 and 2.  
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
@@ -1132,7 +1132,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Clipped_Number(int x, int y, int value)`  
   WIZARDS.EXE 0xCAF1, MAGIC.EXE 0xBFCD, ITEMMAKE.EXE 0x11E1B  
   Calls [`Draw_Clipped_String`](#draw_clipped_string).  
-  Called by [`FUN_A1129`](#fun_a1129).
+  Called by [`Draw_Turn_Event_Report`](#draw_turn_event_report).
 - <a id="draw_clipped_long_number"></a>**`Draw_Clipped_Long_Number`**: The clipped Draw_Long_Number: draws a long value in decimal at (x, y) inside the clip window; returns the end x.  
   `int far Draw_Clipped_Long_Number(int x, int y, long value)`  
   WIZARDS.EXE 0xCB28, MAGIC.EXE 0xC004, ITEMMAKE.EXE 0x11E52  
@@ -1146,7 +1146,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Clipped_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCB97, MAGIC.EXE 0xC073, ITEMMAKE.EXE 0x11EC1  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped), [`FUN_58567`](#fun_58567), [`FUN_A1129`](#fun_a1129).
+  Called by [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_58567`](#fun_58567).
 - <a id="draw_clipped_number_right"></a>**`Draw_Clipped_Number_Right`**: The clipped Draw_Number_Right: draws value in decimal ending at x inside the clip window; returns the end x.  
   `int far Draw_Clipped_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCBD2, MAGIC.EXE 0xC0AE, ITEMMAKE.EXE 0x11EFC  
@@ -1234,7 +1234,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Draw_Clipped_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xD400, MAGIC.EXE 0xC8DC, ITEMMAKE.EXE 0x1272A  
   Calls [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`Select_Color_Block`](#select_color_block).  
-  Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`FUN_A0A45`](#fun_a0a45), [`FUN_A1129`](#fun_a1129).
+  Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_A0A45`](#fun_a0a45).
 - <a id="draw_clipped_unstyled_string"></a>**`Draw_Clipped_Unstyled_String`**: The clipped Draw_Unstyled_String, one line only: draws text (near, DS) at (x, y) a character at a time with Draw_Clipped_Char, obeying the colour codes when use_color_codes is nonzero and stopping at the end or at any other text code.  
   `int far Draw_Clipped_Unstyled_String(int x, int y, char *text, int use_color_codes)`  
   WIZARDS.EXE 0xD5BA, MAGIC.EXE 0xCA96, ITEMMAKE.EXE 0x128E4  
@@ -7442,10 +7442,10 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_a0a45"></a>**`FUN_A0A45`**: Prepares and displays the month's event report in a scrollable window.  
   `int far FUN_A0A45(int show_empty)`  
   WIZARDS.EXE 0xA0A45  
-  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Picture`](#draw_picture), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares) and 20 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Picture`](#draw_picture), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Far_String_Copy`](#far_string_copy) and 20 more.  
   Called by [`FUN_46209`](#fun_46209), [`FUN_59350`](#fun_59350).
-- <a id="fun_a1129"></a>**`FUN_A1129`**: Draws the month's event report at report_text_top + report_scroll_y, section by section (random events from random_events, then the disbanded_units, killed_units, grown_cities, city_deaths, destroyed_buildings, unit_spells_dissipated, city_spells_dissipated and global_spells_dissipated logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then Reset_Window.  
-  `void far FUN_A1129(int show_empty)`  
+- <a id="draw_turn_event_report"></a>**`Draw_Turn_Event_Report`**: Draws the text of the turn's event report on the scroll, scrolled by report_scroll_y: the random events (only if show_empty; plague and population boom only in the human player's cities), then the units disbanded and killed, city growth and deaths, destroyed buildings and dissipated spells; "NO EVENTS THIS MONTH" if none and show_empty is 1.  
+  `void far Draw_Turn_Event_Report(int show_empty)`  
   WIZARDS.EXE 0xA1129  
   Calls [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Far_String_Copy`](#far_string_copy), [`Reset_Window`](#reset_window), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width).  
   Called by [`FUN_A0A45`](#fun_a0a45).
