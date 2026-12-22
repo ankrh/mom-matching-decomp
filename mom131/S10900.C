@@ -1,5 +1,5 @@
 /*
- * FUN_10902: steps (*px, *py) toward (tx, ty) by speed along the FUN_17BF5 angle (halving deltas over 255), via FUN_17CFB/FUN_17D89, clamped so it never overshoots; returns 0 if speed <= 0 or already there.
+ * FUN_10902: steps (*px, *py) toward (tx, ty) by speed along the Vector_Angle angle (halving deltas over 255), via Scale_By_Cosine/Scale_By_Sine, clamped so it never overshoots; returns 0 if speed <= 0 or already there.
  * Approximate_Distance: approximate distance between (x1, y1) and (x2, y2): the longer axis distance plus half the shorter.
  * Wrapped_Distance: distance in squares, the longer axis distance, going the shorter way round a map that wraps east-west every width squares.
  * Get_Line_Path: writes into path_xs/path_ys the squares of a straight line from (x1, y1) to (x2, y2), without wrap, and returns their count.
@@ -17,24 +17,24 @@ int far FUN_10902(int *px, int *py, int tx, int ty, int speed)
     dx = tx - *px;
     dy = ty - *py;
     if (abs(dx) > 0xFF || abs(dy) > 0xFF)
-        angle = FUN_17BF5(dx / 2, dy / 2);
+        angle = Vector_Angle(dx / 2, dy / 2);
     else
-        angle = FUN_17BF5(dx, dy);
+        angle = Vector_Angle(dx, dy);
     if (*px < tx) {
-        *px += FUN_17CFB(angle, speed);
+        *px += Scale_By_Cosine(angle, speed);
         if (*px > tx)
             *px = tx;
     } else {
-        *px += FUN_17CFB(angle, speed);
+        *px += Scale_By_Cosine(angle, speed);
         if (*px < tx)
             *px = tx;
     }
     if (*py < ty) {
-        *py += FUN_17D89(angle, speed);
+        *py += Scale_By_Sine(angle, speed);
         if (*py > ty)
             *py = ty;
     } else {
-        *py += FUN_17D89(angle, speed);
+        *py += Scale_By_Sine(angle, speed);
         if (*py < ty)
             *py = ty;
     }

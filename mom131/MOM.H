@@ -224,8 +224,8 @@ void far FUN_13DFC(int, int, int, int);
 void far FUN_15DA3(long, long, int);
 int far FUN_13E7D(int, int, int, int, int, int, int, int, int, unsigned, unsigned);
 void far FUN_14F38(int, int, int, int, int);
-void far FUN_17E33(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-                   int, int, int, int, int, int, int);
+void far Draw_Quad_Strip(int, int, int, int, int, int, int, int, unsigned, unsigned, int, int, int, int,
+                   int, int, int, int, int, int, int, unsigned, unsigned);
 void far Draw_Quad_Remap_Strip(int, int, int, int, int, int, int, int, unsigned, unsigned, int, int, int, int,
                    int, int, int, int, int, int, int, unsigned, unsigned);
 void far FUN_15073(int, int, int, int *, int *, int *, int *, int *, int *, int *, int *);
@@ -1429,9 +1429,9 @@ void far FUN_17775(int, int);
 void far FUN_15708(int, int, int);
 void far Greyscale_Bitmap(unsigned, int);
 void far Tint_Bitmap(unsigned, int);
-int far FUN_17BF5(int, int);
-int far FUN_17CFB(int, int);
-int far FUN_17D89(int, int);
+int far Vector_Angle(int, int);
+int far Scale_By_Cosine(int, int);
+int far Scale_By_Sine(int, int);
 int far FUN_10902(int *, int *, int, int, int);
 void far Set_Mouse_Regions(int, struct Mouse_Region *);
 void far VGA_Copy_Back_Page_Line(int, int, int, int, int);

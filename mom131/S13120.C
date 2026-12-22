@@ -21,9 +21,9 @@
    FUN_13DE7: reads the word at offset 2 in a picture header.
    FUN_13DFC: reads picture dimensions, prepares drawing coordinates, and draws the picture.
    FUN_13E7D: draws a picture mapped onto a four-corner quad, sorting the corners by x and
-     drawing it in up to three vertical strips with FUN_17E33 or Draw_Quad_Remap_Strip; returns 0 if off-clip.
+     drawing it in up to three vertical strips with Draw_Quad_Strip or Draw_Quad_Remap_Strip; returns 0 if off-clip.
    FUN_14F38: draws a picture along a line between two points using its height to form a quadrilateral.
-   FUN_15073: computes the four corners of a p2 x p3 box at (*p4, *p5) rotated by angle p1 about its centre (FUN_17CFB/FUN_17D89).
+   FUN_15073: computes the four corners of a p2 x p3 box at (*p4, *p5) rotated by angle p1 about its centre (Scale_By_Cosine/Scale_By_Sine).
    FUN_152D2: draws a picture at the given coordinates using its header dimensions.
    FUN_1530B: draws a picture at the given coordinates, clipped to clip_left..clip_bottom.
    FUN_15438: copies nonzero pixels from a picture onto another, clipped to its bounds.
@@ -804,7 +804,7 @@ void far FUN_13DFC(int p1, int p2, int p3, int p4)
  * width p11 ([bp+1Ah]), mapped onto the quadrilateral with corners (p1, p2), (p3, p4), (p5, p6),
  * (p7, p8) ([bp+6] to [bp+14h]; corner 1 takes the bitmap's top left, then clockwise): sorts the
  * corners by x and draws up to three vertical strips between them in 8.8 fixed-point steps,
- * clipped to columns clip_left to clip_right, with FUN_17E33, or Draw_Quad_Remap_Strip if the bitmap has the remap
+ * clipped to columns clip_left to clip_right, with Draw_Quad_Strip, or Draw_Quad_Remap_Strip if the bitmap has the remap
  * flag (byte 8). Returns 0 if the quadrilateral lies wholly outside the window clip_left, clip_top to
  * clip_right, clip_bottom; otherwise AX is left from the last strip. Changes AX, BX, CX, DX, ES (C
  * convention).
@@ -925,7 +925,7 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
             skip = clip_left - x[0] - 1;
             if (clip_right < x[2]) width = clip_right - x[0] + 1;
             if (mono == 0)
-                FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
+                Draw_Quad_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
                           u, sa, v0, v, sb, w, sa, skip, clip_left * 80, (clip_right + 1) * 80);
             else
                 Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
@@ -1043,7 +1043,7 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
             skip = clip_left - x[0] - 1;
             if (clip_right < x[1]) width = clip_right - x[0] + 1;
             if (mono == 0)
-                FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                Draw_Quad_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
                           u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
             else
                 Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
@@ -1119,7 +1119,7 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
             skip = clip_left - x[1] - 1;
             if (clip_right < x[2]) width = clip_right - x[1] + 1;
             if (mono == 0)
-                FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                Draw_Quad_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
                           u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
             else
                 Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
@@ -1194,7 +1194,7 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
             skip = clip_left - x[2] - 1;
             if (clip_right < x[3]) width = clip_right - x[2] + 1;
             if (mono == 0)
-                FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                Draw_Quad_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
                           u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
             else
                 Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
@@ -1217,25 +1217,25 @@ void far FUN_14F38(register int p1, int p2, int p3, int p4, int p5)
     flag = Far_Peek_Word(p5, 8);
     dx = p3 - p1;
     dy = p4 - p2;
-    angle = FUN_17BF5(dx, dy);
+    angle = Vector_Angle(dx, dy);
     turn = 90 - angle;
     if (turn < 0) turn += 360;
-    ox = FUN_17CFB(turn, height) / 2;
-    oy = FUN_17D89(turn, height) / 2;
+    ox = Scale_By_Cosine(turn, height) / 2;
+    oy = Scale_By_Sine(turn, height) / 2;
     p1 += ox;
     p2 -= oy;
     p3 += ox;
     p4 -= oy;
-    a = p3 - FUN_17D89(angle, height * 12) / 10;
-    b = p4 + FUN_17CFB(angle, height);
-    c = p1 - FUN_17D89(angle, height * 12) / 10;
-    d = p2 + FUN_17CFB(angle, height);
+    a = p3 - Scale_By_Sine(angle, height * 12) / 10;
+    b = p4 + Scale_By_Cosine(angle, height);
+    c = p1 - Scale_By_Sine(angle, height * 12) / 10;
+    d = p2 + Scale_By_Cosine(angle, height);
     FUN_13E7D(p1, p2, p3, p4, a, b, c, d, p5, height, width);
 }
 
 /*
  * FUN_15073: game logic. Turns the four corners of a p2 ([bp+8]) by p3 ([bp+0Ah]) box with its
- * top left at (*p4, *p5) by angle p1 ([bp+6]) about the box's centre (FUN_17CFB and FUN_17D89,
+ * top left at (*p4, *p5) by angle p1 ([bp+6]) about the box's centre (Scale_By_Cosine and Scale_By_Sine,
  * with x scaled by 12/10 and y by 22/25 for the screen's aspect). The near pointers p4 to p11
  * ([bp+0Ch] to [bp+1Ah]) receive the corners: top left, top right, bottom right, bottom left, x
  * then y. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
@@ -1255,17 +1255,17 @@ void far FUN_15073(int p1, int p2, int p3, int *p4, int *p5, int *p6, int *p7, i
     *p10 = *p4;
     *p11 = *p5 + p3 - 1;
     t = *p4;
-    *p4 = cx + FUN_17CFB(p1, *p4 - cx) - FUN_17D89(p1, (*p5 - cy) * 12) / 10;
-    *p5 = cy + FUN_17CFB(p1, *p5 - cy) + FUN_17D89(p1, (t - cx) * 22) / 25;
+    *p4 = cx + Scale_By_Cosine(p1, *p4 - cx) - Scale_By_Sine(p1, (*p5 - cy) * 12) / 10;
+    *p5 = cy + Scale_By_Cosine(p1, *p5 - cy) + Scale_By_Sine(p1, (t - cx) * 22) / 25;
     t = *p6;
-    *p6 = cx + FUN_17CFB(p1, *p6 - cx) - FUN_17D89(p1, (*p7 - cy) * 12) / 10;
-    *p7 = cy + FUN_17CFB(p1, *p7 - cy) + FUN_17D89(p1, (t - cx) * 22) / 25;
+    *p6 = cx + Scale_By_Cosine(p1, *p6 - cx) - Scale_By_Sine(p1, (*p7 - cy) * 12) / 10;
+    *p7 = cy + Scale_By_Cosine(p1, *p7 - cy) + Scale_By_Sine(p1, (t - cx) * 22) / 25;
     t = *p8;
-    *p8 = cx + FUN_17CFB(p1, *p8 - cx) - FUN_17D89(p1, (*p9 - cy) * 12) / 10;
-    *p9 = cy + FUN_17CFB(p1, *p9 - cy) + FUN_17D89(p1, (t - cx) * 22) / 25;
+    *p8 = cx + Scale_By_Cosine(p1, *p8 - cx) - Scale_By_Sine(p1, (*p9 - cy) * 12) / 10;
+    *p9 = cy + Scale_By_Cosine(p1, *p9 - cy) + Scale_By_Sine(p1, (t - cx) * 22) / 25;
     t = *p10;
-    *p10 = cx + FUN_17CFB(p1, *p10 - cx) - FUN_17D89(p1, (*p11 - cy) * 12) / 10;
-    *p11 = cy + FUN_17CFB(p1, *p11 - cy) + FUN_17D89(p1, (t - cx) * 22) / 25;
+    *p10 = cx + Scale_By_Cosine(p1, *p10 - cx) - Scale_By_Sine(p1, (*p11 - cy) * 12) / 10;
+    *p11 = cy + Scale_By_Cosine(p1, *p11 - cy) + Scale_By_Sine(p1, (t - cx) * 22) / 25;
 }
 
 /*

@@ -1,7 +1,7 @@
 ; Segment at file offset 0x17A00, written in assembly (ASSEMBLY.md: TASM segments).
-; Whole-degree trigonometry by table (FUN_17BF5 the angle of a vector, FUN_17CFB and FUN_17D89
+; Whole-degree trigonometry by table (Vector_Angle the angle of a vector, Scale_By_Cosine and Scale_By_Sine
 ; a length times its cosine and sine), and the drawing of a bitmap mapped onto a four-sided shape
-; on the off-screen page of the unchained 256-colour screen (FUN_17E33, and Draw_Quad_Remap_Strip, which
+; on the off-screen page of the unchained 256-colour screen (Draw_Quad_Strip, and Draw_Quad_Remap_Strip, which
 ; also draws colours E8h-FFh as remaps of the pixels beneath, for remap pictures), for FUN_13E7D.
 
         INCLUDE HARDWARE.INC
@@ -17,7 +17,7 @@ _DATA   ENDS
 
 S17A00_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S17A00_TEXT, DS:DGROUP
-        PUBLIC  _FUN_17BF5, _FUN_17C4E, _FUN_17CFB, _FUN_17D89, _FUN_17E33
+        PUBLIC  _Vector_Angle, _Arctangent_Degrees, _Scale_By_Cosine, _Scale_By_Sine, _Draw_Quad_Strip
         PUBLIC  _Draw_Quad_Remap_Strip
 
 ; Tables of the angle routines, which read them with DS = CS
@@ -94,14 +94,14 @@ L17B41 LABEL BYTE                               ; cos 1-90 degrees * 65536, word
         db      0DBh, 11h, 65h, 0Dh, 0EEh, 8, 77h, 4
         db      0, 0
 
-; int far FUN_17BF5(int dx, int dy)
+; int far Vector_Angle(int dx, int dy)
 ;
 ; Game logic: the angle of the vector (dx [bp+6], dy [bp+8]) in whole degrees, 0 along +x and
-; 90 along +y, by FUN_17C4E on |dy| / |dx| and the quadrant's signs. Returns AX = 0-359, or 360
+; 90 along +y, by Arctangent_Degrees on |dy| / |dx| and the quadrant's signs. Returns AX = 0-359, or 360
 ; for a slightly negative dy (an angle that rounds down to 0 below the axis). |dy| must be below
-; 256 * |dx| unless dx is 0, or FUN_17C4E's divide overflows (callers halve large deltas).
+; 256 * |dx| unless dx is 0, or Arctangent_Degrees's divide overflows (callers halve large deltas).
 ; Changes BX, CX, DX and the flags; saves SI, DI, ES and DS.
-_FUN_17BF5 PROC FAR
+_Vector_Angle PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -115,7 +115,7 @@ _FUN_17BF5 PROC FAR
         cmp     ax, 0
         jns     L17C1E
         neg     ax
-        call    _FUN_17C4E
+        call    _Arctangent_Degrees
         mov     bx, 168h
         sub     bx, ax
         mov     ax, bx
@@ -126,7 +126,7 @@ _FUN_17BF5 PROC FAR
         pop     bp
         ret
 L17C1E:
-        call    _FUN_17C4E
+        call    _Arctangent_Degrees
         pop     di
         pop     si
         pop     ds
@@ -138,7 +138,7 @@ L17C27:
         jns     L17C3C
         neg     ax
         neg     bx
-        call    _FUN_17C4E
+        call    _Arctangent_Degrees
         add     ax, 0B4h
         pop     di
         pop     si
@@ -148,7 +148,7 @@ L17C27:
         ret
 L17C3C:
         neg     bx
-        call    _FUN_17C4E
+        call    _Arctangent_Degrees
         mov     bx, 0B4h
         sub     bx, ax
         mov     ax, bx
@@ -158,16 +158,16 @@ L17C3C:
         pop     es
         pop     bp
         ret
-_FUN_17BF5 ENDP
+_Vector_Angle ENDP
 
-; FUN_17C4E (near; AX = y, BX = x, both unsigned)
+; Arctangent_Degrees (near; AX = y, BX = x, both unsigned)
 ;
-; Game logic: the arctangent of y / x in whole degrees. Divides y * 256 by x for the tangent in
-; 8.8 fixed point and returns AX = the largest angle 0-90 whose tangent in the tables above does
-; not exceed it; x = 0 gives 90. A tangent of F7h-FFh gives 43 rather than 44. y must be below
+; Game logic: the arctangent of y / x in whole degrees, for Vector_Angle. Divides y * 256 by x for
+; the tangent in 8.8 fixed point and returns AX = the largest angle 0-90 whose tangent in the
+; tables above does not exceed it; x = 0 gives 90. A tangent of F7h-FFh gives 43 rather than 44. y must be below
 ; 256 * x, or the divide overflows (INT 0). Changes BX, CX, DX and the flags; saves SI, DI, ES
 ; and DS (it points DS at the code segment, ES at the caller's DS, while it searches).
-_FUN_17C4E PROC NEAR
+_Arctangent_Degrees PROC NEAR
         push    es
         push    ds
         push    si
@@ -278,15 +278,15 @@ L17CF0:
         pop     ds
         pop     es
         ret
-_FUN_17C4E ENDP
+_Arctangent_Degrees ENDP
 
-; int far FUN_17CFB(int angle, int length)
+; int far Scale_By_Cosine(int angle, int length)
 ;
 ; Game logic: length ([bp+8], signed) times the cosine of angle ([bp+6], degrees 0-360). Folds
 ; the angle into 0-90 and the sign of its quadrant, multiplies |length| by the cosine table's
 ; 0.16 fixed-point entry and keeps the high word, so the result rounds toward 0; angle 0 gives
 ; length itself. Returns AX. Changes BX, CX, DX and the flags; saves SI, DI, ES and DS.
-_FUN_17CFB PROC FAR
+_Scale_By_Cosine PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -369,15 +369,15 @@ L17D7A:
         pop     es
         pop     bp
         ret
-_FUN_17CFB ENDP
+_Scale_By_Cosine ENDP
 
-; int far FUN_17D89(int angle, int length)
+; int far Scale_By_Sine(int angle, int length)
 ;
 ; Game logic: length ([bp+8], signed) times the sine of angle ([bp+6], degrees 0-360), as
-; FUN_17CFB does for the cosine, from the sine table; a folded angle of 90 gives length itself.
+; Scale_By_Cosine does for the cosine, from the sine table; a folded angle of 90 gives length itself.
 ; Returns AX. Changes BX, CX, DX and the flags; saves SI, DI, ES and DS. The variables of
-; FUN_17E33 and Draw_Quad_Remap_Strip follow its code.
-_FUN_17D89 PROC FAR
+; Draw_Quad_Strip and Draw_Quad_Remap_Strip follow its code.
+_Scale_By_Sine PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -460,7 +460,7 @@ L17E07:
         pop     bp
         ret
 
-; Variables in the code segment, which FUN_17E33 and Draw_Quad_Remap_Strip use while DS points at the
+; Variables in the code segment, which Draw_Quad_Strip and Draw_Quad_Remap_Strip use while DS points at the
 ; bitmap. The fractions are in 1/256: a step adds its fraction to a byte and, when the byte
 ; carries, its whole amount
 L17E17 LABEL BYTE
@@ -487,7 +487,7 @@ L17E2F LABEL BYTE
         db      0, 0                            ; clip_lo
 L17E31 LABEL BYTE
         db      0, 0                            ; clip_hi
-_FUN_17D89 ENDP
+_Scale_By_Sine ENDP
 
 cs_dst_frac     EQU     <word ptr cs:L17E17>
 cs_rows         EQU     <word ptr cs:L17E19>
@@ -502,7 +502,7 @@ cs_skip         EQU     <word ptr cs:L17E2D>
 cs_clip_lo      EQU     <word ptr cs:L17E2F>
 cs_clip_hi      EQU     <word ptr cs:L17E31>
 
-; Stack slots of FUN_17E33 and Draw_Quad_Remap_Strip, after their push bp; mov bp, sp
+; Stack slots of Draw_Quad_Strip and Draw_Quad_Remap_Strip, after their push bp; mov bp, sp
 ; (far call: [bp+2] return offset, [bp+4] return segment)
 dst_x           EQU     <word ptr [bp+6]>       ; screen column of the first column
 dst_y           EQU     <word ptr [bp+8]>       ; screen row of the first column's top
@@ -525,23 +525,23 @@ row_src_extra1  EQU     <word ptr [bp+28h]>
 row_src_frac2   EQU     <word ptr [bp+2Ah]>     ; ... a fraction, which adds row_src_extra2
 row_src_extra2  EQU     <word ptr [bp+2Ch]>
 skip_columns    EQU     <word ptr [bp+2Eh]>     ; columns stepped through but not drawn
-clip_lo         EQU     <word ptr [bp+30h]>     ; page offset bounds, see FUN_17E33
+clip_lo         EQU     <word ptr [bp+30h]>     ; page offset bounds, see Draw_Quad_Strip
 clip_hi         EQU     <word ptr [bp+32h]>
 
-; void far FUN_17E33(int x, int y, int columns, int rows, int col_rows_step, int col_dst_step,
+; void far Draw_Quad_Strip(int x, int y, int columns, int rows, int col_rows_step, int col_dst_step,
 ;                    int col_dst_frac, int col_dst_extra, unsigned src_off, unsigned src_seg,
 ;                    int col_src_step, int col_src_frac1, int col_src_extra1,
 ;                    int col_src_frac2, int col_src_extra2, int row_src_step,
 ;                    int row_src_frac1, int row_src_extra1, int row_src_frac2,
 ;                    int row_src_extra2, int skip_columns, unsigned clip_lo, unsigned clip_hi)
 ;
-; Draws a bitmap mapped onto a four-sided shape (scaled, sheared or turned) on the page at
-; segment draw_page_seg, one screen column at a time from column x ([bp+6]) rightwards, for columns
-; ([bp+0Ah]) columns. The first column's top is at row y ([bp+8]) and it is rows ([bp+0Ch])
-; rows high. Each row down reads the bitmap at src_seg:SI ([bp+18h], from src_off [bp+16h]) and
-; moves SI by the row steps ([bp+24h]-[bp+2Ch]); each column right moves the column's top on
-; the page and its start in the bitmap by the column steps ([bp+10h]-[bp+14h], [bp+1Ah]-
-; [bp+22h]) and its height by col_rows_step / 256 ([bp+0Eh]). A step's fraction is in 1/256 and
+; Draws one strip of a picture mapped onto a four-sided shape (scaled, sheared or turned) on the
+; page at segment draw_page_seg, one screen column at a time from column x ([bp+6]) rightwards,
+; for columns ([bp+0Ah]) columns. The first column's top is at row y ([bp+8]) and it is rows
+; ([bp+0Ch]) rows high. Each row down reads the bitmap at src_seg:SI ([bp+18h], from src_off
+; [bp+16h]) and moves SI by the row steps ([bp+24h]-[bp+2Ch]); each column right moves the
+; column's top on the page and its start in the bitmap by the column steps ([bp+10h]-[bp+14h],
+; [bp+1Ah]-[bp+22h]) and its height by col_rows_step / 256 ([bp+0Eh]). A step's fraction is in 1/256 and
 ; adds its extra amount each time it carries; the column fractions start at one half. Colour 0
 ; is transparent. A pixel is written only where clip_lo ([bp+30h]) <= its page offset + 1 <
 ; clip_hi ([bp+32h]). The first skip_columns ([bp+2Eh]) columns are stepped through but not
@@ -550,7 +550,7 @@ clip_hi         EQU     <word ptr [bp+32h]>
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and columns ([bp+0Ah], to 0); saves SI,
 ; DI, ES and DS. Expects the direction flag clear. Leaves the sequencer's index at SC_MAP_MASK
 ; and the map mask at the last drawn column's plane.
-_FUN_17E33 PROC FAR
+_Draw_Quad_Strip PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -741,7 +741,7 @@ L17FA9:
         pop     es
         pop     bp
         ret
-_FUN_17E33 ENDP
+_Draw_Quad_Strip ENDP
 
 ; void far Draw_Quad_Remap_Strip(int x, int y, int columns, int rows, int col_rows_step, int col_dst_step,
 ;                    int col_dst_frac, int col_dst_extra, unsigned src_off, unsigned src_seg,
@@ -750,7 +750,7 @@ _FUN_17E33 ENDP
 ;                    int row_src_frac1, int row_src_extra1, int row_src_frac2,
 ;                    int row_src_extra2, int skip_columns, unsigned clip_lo, unsigned clip_hi)
 ;
-; Draws one strip of a picture mapped onto a four-sided shape as FUN_17E33 does, its arguments at
+; Draws one strip of a picture mapped onto a four-sided shape as Draw_Quad_Strip does, its arguments at
 ; the same stack slots, but a colour E8h-FFh remaps the pixel beneath by colour-remap table
 ; (colour - E8h) at remap_tables_seg (shadows, tints), so each column also selects its plane for
 ; reading.
@@ -865,7 +865,7 @@ L1805B:
         mov     cl, ch
         xor     ch, ch
 
-        ; The map mask again, as in FUN_17E33, now with the plane number in its unused bits 4-7
+        ; The map mask again, as in Draw_Quad_Strip, now with the plane number in its unused bits 4-7
         mov     dx, SC_DATA
         mov     al, ah
         out     dx, al

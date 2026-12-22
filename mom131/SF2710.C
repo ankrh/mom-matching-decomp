@@ -9,7 +9,7 @@
  *            buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x and combat_path_y.
  * FUN_F2BC2: fills combat_missiles[0..count-1] with a missile from each source figure's screen point to
  *            its target figure's (i % count2), its fig, 10 and one of 8 directions by the
- *            FUN_17BF5 angle, and sets num_combat_missiles to count.
+ *            Vector_Angle angle, and sets num_combat_missiles to count.
  * FUN_F2D72: allocates 2 from the heap emm_page_frame + (unit & 1) * 0x200 + unit * 0x38 and loads the
  *            type's 8 figure pictures (file type / 15 + 1, entries (type % 15) * 8 on) into it,
  *            then returns unit.
@@ -181,7 +181,7 @@ void far FUN_F2BC2(int count, int count2, int sx_cell, int sy_cell, int tx_cell,
         sy += y1;
         tx += x2;
         ty += y2;
-        angle = FUN_17BF5(tx - ox, ty - oy);
+        angle = Vector_Angle(tx - ox, ty - oy);
         if (angle < 0x16 || angle > 0x151)
             dir = 2;
         else if (angle < 0x45)
