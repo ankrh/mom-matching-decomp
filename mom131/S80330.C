@@ -593,7 +593,7 @@ apply:
                 } else {
                     count = battle_units[unit].figures;
                     for (i = 0; i < count; i++) {
-                        resisted = FUN_98FCB(battle_units[unit], modifier, spell_data[spell].realm);
+                        resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
                         if (resisted > 0) {
                             damage[2] = battle_units[unit].hit_points;
                             Apply_Battle_Unit_Damage(unit, damage);
@@ -609,7 +609,7 @@ apply:
     case 13:
     case 16:
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
-        resisted = FUN_98FCB(battle_units[unit], modifier, spell_data[spell].realm);
+        resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
         if (resisted > 0) {
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].f_20.w;
             if (spell == 0xAC || spell == 0x49) {
@@ -836,7 +836,7 @@ apply:
             Heal_Battle_Unit(unit, 5, 0);
         }
         if (spell == 0x49) {
-            resisted = FUN_98FCB(battle_units[unit], modifier, spell_data[spell].realm);
+            resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
             if (resisted > 0) {
                 battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x2000;
                 if (battle_units[unit].owner == combat_attacker) {
@@ -847,7 +847,7 @@ apply:
             }
         }
         if (spell == 0x59) {
-            resisted = FUN_98FCB(battle_units[unit], modifier, spell_data[spell].realm);
+            resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
             if (resisted > 0) {
                 FUN_AE020(unit);
             }

@@ -38,7 +38,7 @@ void far FUN_AE020(int unit)
 }
 
 /*
- * Collects the figures of other players' units that FUN_98FCB(unit, 1, 4) affects and plays an
+ * Collects the figures of other players' units that Roll_Resist(unit, 1, 4) affects and plays an
  * animation over each, calling Apply_Battle_Unit_Damage on the units halfway through.
  */
 void far FUN_AE126(int player)
@@ -73,7 +73,7 @@ void far FUN_AE126(int player)
         if (flags & 0x20) continue;
         if (!(battle_units[i].immunities & 0x40)) {
             for (j = 0; j < battle_units[i].figures; j++) {
-                if (FUN_98FCB(battle_units[i], 1, 4) > 0) {
+                if (Roll_Resist(battle_units[i], 1, 4) > 0) {
                     units[n] = i;
                     counts[i] = counts[i] + 1;
                     n++;
@@ -157,7 +157,7 @@ void far FUN_AE3E9(int player)
     Undo_Space_To_Mark(world_data_space);
 }
 /*
- * Clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4) and
+ * Clears out[0..2], calls Roll_Resist(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4) and
  * stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for
  * player >= 20 or passing it to Heal_Battle_Unit(player, result, 1) otherwise.
  */
@@ -176,7 +176,7 @@ void far FUN_AE597(int unit, int *out, int player, int value)
         value = 0;
     }
     modifier = -value;
-    result = FUN_98FCB(battle_units[unit], modifier, 4);
+    result = Roll_Resist(battle_units[unit], modifier, 4);
     if (result > 0) {
         out[1] = result;
         if (player >= 20) {
@@ -1083,7 +1083,7 @@ void far FUN_B02BC(int player, int *actions)
             }
             break;
         case 3:
-            result = FUN_98FCB(battle_units[i], -1, 2);
+            result = Roll_Resist(battle_units[i], -1, 2);
             if (result > 0) {
                 FUN_AE020(i);
             }

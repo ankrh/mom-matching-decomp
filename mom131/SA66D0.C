@@ -61,7 +61,7 @@ int far FUN_A6741(int player)
         if (battle_unit->abilities & 1) continue;
         n = 0;
         owner = unit_list[i].owner;
-        if (FUN_98FCB(*battle_unit, 0, 4) <= 0) continue;
+        if (Roll_Resist(*battle_unit, 0, 4) <= 0) continue;
         if (unit_list[i].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
                 if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {
@@ -118,7 +118,7 @@ int far FUN_A697D(int player)
         if (unit_list[i].enchantments & 0x4000L) continue;
         n = 0;
         owner = unit_list[i].owner;
-        if (FUN_98FCB(*battle_unit, -3, 1) <= 0) continue;
+        if (Roll_Resist(*battle_unit, -3, 1) <= 0) continue;
         if (unit_list[i].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
                 if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {

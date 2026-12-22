@@ -642,8 +642,8 @@ int far FUN_87036(int spell, int unit, int *out, int strength)
         if (flags & 0x10) {
             dmg = count;
         } else {
-            dmg += FUN_98F60(count, 0);
-            dmg -= FUN_98F9D(defense, resist);
+            dmg += Roll_Attack_Hits(count, 0);
+            dmg -= Roll_Defense_Blocks(defense, resist);
             if (mask & 0x80000000L)
                 dmg -= 2;
             if (dmg < 0)
@@ -672,7 +672,7 @@ int far FUN_87036(int spell, int unit, int *out, int strength)
                 hits++;
                 dmg -= battle_units[unit].hit_points;
                 if (!(flags & 0x10)) {
-                    dmg -= FUN_98F9D(defense, resist);
+                    dmg -= Roll_Defense_Blocks(defense, resist);
                     if (mask & 0x80000000L)
                         dmg -= 2;
                 }

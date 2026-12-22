@@ -107,7 +107,7 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
 }
 
 /*
- * For each unit of unit_list at (x, y, plane), adds f_10 to f_11 per FUN_98FCB hit on its figures
+ * For each unit of unit_list at (x, y, plane), adds f_10 to f_11 per Roll_Resist hit on its figures
  * (flag -1 when e is 0xBB); if its f_34 > 0, moves its slot's f_10 items into a list and calls
  * Remove_Unit; then calls FUN_7DAF0 on the list.
  */
@@ -136,7 +136,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
         for (j = 0; j < 3; j++) dmg[j] = 0;
         Load_Battle_Unit(i, battle_units);
         for (j = 0; j < battle_units->figures; j++) {
-            r = FUN_98FCB(*battle_units, flag, spell_data[e].realm);
+            r = Roll_Resist(*battle_units, flag, spell_data[e].realm);
             if (r > 0) dmg[0] += battle_units->hit_points;
         }
         Apply_Battle_Unit_Damage(0, dmg);

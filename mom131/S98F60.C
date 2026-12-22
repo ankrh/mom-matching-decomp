@@ -1,42 +1,44 @@
 #include "MOM.H"
 
-/* Rolls n d10 and counts the rolls that reach 8 - t or come up 10. */
-int far FUN_98F60(int n, int t)
+/* Rolls one d10 per point of attack strength and returns the hits: a roll of 8 or more, less the
+   To Hit bonus to_hit (each point +10%), hits, and a 10 always does. */
+int far Roll_Attack_Hits(int strength, int to_hit)
 {
-    int i, count, r;
+    int i, hits, roll;
 
-    count = 0;
-    for (i = 0; i < n; i++) {
-        r = Roll_Die(10);
-        if (8 - t <= r || r == 10)
-            count++;
+    hits = 0;
+    for (i = 0; i < strength; i++) {
+        roll = Roll_Die(10);
+        if (roll >= 8 - to_hit || roll == 10)
+            hits++;
     }
-    return count;
+    return hits;
 }
-/* Rolls n d10 and counts the rolls that reach 8 - t. */
-int far FUN_98F9D(int n, int t)
+/* Rolls one d10 per point of defense and returns the hits blocked: a roll of 8 or more, less the
+   To Block bonus to_block (each point +10%). */
+int far Roll_Defense_Blocks(int defense, int to_block)
 {
-    int i, count;
+    int i, blocks;
 
-    count = 0;
-    for (i = 0; i < n; i++) {
-        if (Roll_Die(10) >= 8 - t)
-            count++;
+    blocks = 0;
+    for (i = 0; i < defense; i++) {
+        if (Roll_Die(10) >= 8 - to_block)
+            blocks++;
     }
-    return count;
+    return blocks;
 }
 /*
- * Rolls a d10 against unit u's Battle_Unit_Resistance value for case b plus a; returns by how much
- * the roll exceeds it, else 0.
+ * Battle unit battle_unit's Resist roll against an effect of realm realm (-1 none), its resistance
+ * changed by modifier: a d10 above the resistance fails, and the return is by how much, else 0.
  */
-int far FUN_98FCB(struct Battle_Unit u, int a, int b)
+int far Roll_Resist(struct Battle_Unit battle_unit, int modifier, int realm)
 {
-    int r, v;
+    int roll, resistance;
 
-    v = Battle_Unit_Resistance(u, b) + a;
-    r = Roll_Die(10);
-    if (r > v)
-        return r - v;
+    resistance = Battle_Unit_Resistance(battle_unit, realm) + modifier;
+    roll = Roll_Die(10);
+    if (roll > resistance)
+        return roll - resistance;
     else
         return 0;
 }
@@ -175,7 +177,7 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
             return;
         if ((battle_units[a].attack_flags & 2) && !(battle_units[b].abilities & 0x8000)) {
             if (f == 1)
-                v = FUN_9BB3E(a, b);
+                v = Count_Feared_Figures(a, b);
             for (i = 0; i < 3; i++)
                 v += d[i] / battle_units[a].hit_points;
             FUN_999C9(a, battle_units[a].figures - v, b, 0, arr, 0, f);
@@ -192,7 +194,7 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
             else
                 n = battle_units[b].figures;
             if (f == 1)
-                n -= FUN_9BB3E(a, b);
+                n -= Count_Feared_Figures(a, b);
             if (n > 0) {
                 FUN_999C9(b, n, a, 0, arr, 1, f);
                 for (i = 0; i < 3; i++)
@@ -206,7 +208,7 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
         }
         if (!(battle_units[a].attack_flags & 2) || (battle_units[b].abilities & 0x8000)) {
             if (f == 1)
-                v = FUN_9BB3E(a, b);
+                v = Count_Feared_Figures(a, b);
             sum += battle_units[a].front_figure_damage;
             v += sum / battle_units[a].hit_points;
             FUN_999C9(a, battle_units[a].figures - v, b, 0, arr, 0, f);
@@ -290,13 +292,13 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
             FUN_87036(0x60, b, arr, 4);
         if ((atype == 0x67 || atype == 0x68) && !(battle_units[b].immunities & 2)) {
             for (i = 0; i < battle_units[b].figures; i++) {
-                if (FUN_98FCB(battle_units[b], -abs(battle_units[a].ability_strength), 0) > 0)
+                if (Roll_Resist(battle_units[b], -abs(battle_units[a].ability_strength), 0) > 0)
                     arr[2] += battle_units[b].hit_points;
             }
         }
         if ((atype == 0x68 || atype == 0x69) && !(battle_units[b].immunities & 0x40)) {
             for (i = 0; i < battle_units[b].figures; i++) {
-                if (FUN_98FCB(battle_units[b], -abs(battle_units[a].ability_strength), 4) > 0)
+                if (Roll_Resist(battle_units[b], -abs(battle_units[a].ability_strength), 4) > 0)
                     arr[0] += battle_units[b].hit_points;
             }
         }
@@ -320,39 +322,39 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
                 t = -4;
                 if (unit_list[battle_units[b].unit_idx].mutations & 0x20)
                     t -= 5;
-                if (FUN_98FCB(battle_units[b], t, 3) > 0)
+                if (Roll_Resist(battle_units[b], t, 3) > 0)
                     arr[2] += battle_units[b].hit_points;
             }
             if ((aflags & 0x80) && !(battle_units[b].immunities & 2)) {
                 t = -abs(battle_units[a].ability_strength);
                 if (aflags2 & 0x80)
                     t--;
-                if (FUN_98FCB(battle_units[b], t, 0) > 0)
+                if (Roll_Resist(battle_units[b], t, 0) > 0)
                     arr[2] += battle_units[b].hit_points;
             }
             if ((aflags & 0x200) && !(battle_units[b].immunities & 0x40)) {
                 t = -abs(battle_units[a].ability_strength);
                 if (aflags2 & 0x200)
                     t -= 3;
-                if (FUN_98FCB(battle_units[b], t, 4) > 0)
+                if (Roll_Resist(battle_units[b], t, 4) > 0)
                     arr[0] += battle_units[b].hit_points;
             }
             if ((aflags & 8) && !(battle_units[b].immunities & 0x40)) {
                 t = -abs(battle_units[a].ability_strength);
-                j = FUN_98FCB(battle_units[b], t, 4);
+                j = Roll_Resist(battle_units[b], t, 4);
                 arr[1] += j;
                 if (g)
                     Heal_Battle_Unit(a, j, 1);
             }
             if (aflags & 0x20) {
-                if (FUN_98FCB(battle_units[b], 0, 2) > 0)
+                if (Roll_Resist(battle_units[b], 0, 2) > 0)
                     arr[2] += battle_units[b].hit_points;
             }
         }
         if (aflags & 0x10) {
             dmg = (aflags2 & 0x10) ? str / 2 : str;
         } else {
-            dmg += FUN_98F60(str, tohit);
+            dmg += Roll_Attack_Hits(str, tohit);
             if ((battle_units[b].owner == combat_attacker && combat_wide_enchantments[0x1C] > 0 && !(battle_units[b].immunities & 8)) ||
                 (battle_units[b].owner == combat_defender && combat_wide_enchantments[0x1D] > 0 && !(battle_units[b].immunities & 8))) {
                 for (k = 0; k < dmg; k++) {
@@ -360,7 +362,7 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
                         dmg--;
                 }
             }
-            dmg -= FUN_98F9D(def, tohitdef);
+            dmg -= Roll_Defense_Blocks(def, tohitdef);
             if (flags & 0x80000000L)
                 dmg -= 2;
             if (dmg < 0)
@@ -368,7 +370,7 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
         }
         if ((battle_units[a].attack_flags & 4) && !(battle_units[b].immunities & 0x80)) {
             for (j = 0; j < battle_units[a].poison_strength; j++) {
-                if (FUN_98FCB(battle_units[b], 0, -1) > 0) {
+                if (Roll_Resist(battle_units[b], 0, -1) > 0) {
                     if ((battle_units[a].abilities & 0x80) && !(battle_units[b].immunities & 0x20))
                         arr[1]++;
                     else
@@ -395,7 +397,7 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
                 else
                     out[0] += battle_units[b].hit_points;
                 if (!(aflags & 0x10)) {
-                    dmg -= FUN_98F9D(def, tohitdef);
+                    dmg -= Roll_Defense_Blocks(def, tohitdef);
                     if (flags & 0x80000000L)
                         dmg -= 2;
                 }
@@ -810,22 +812,25 @@ int far Battle_Unit_Has_Ranged_Attack(int unit)
 }
 
 /*
- * When unit a has the 0x20 f_1A bit or the 8 ability flag and unit b lacks the 0x40 f_18 bit,
- * calls FUN_98FCB(b, 0, 4) f_0D times and counts the positive results, else 0.
+ * The figures of battle unit target that Fear stops from attacking: when battle unit unit causes
+ * fear (Cause Fear Spell or Cloak of Fear) and target lacks Death Immunity, each figure that fails
+ * a Resist roll against Death.
  */
-int far FUN_9BB3E(int a, int b)
+int far Count_Feared_Figures(int unit, int target)
 {
-    int r, i;
+    int feared, i;
 
-    r = 0;
-    if (((battle_units[a].spell_abilities & 0x20) || (battle_units[a].combat_enchantments & 8) || (battle_units[a].item_enchantments & 8) ||
-         (unit_list[battle_units[a].unit_idx].enchantments & 8)) && !(battle_units[b].immunities & 0x40)) {
-        for (i = 0; i < battle_units[b].figures; i++) {
-            if (FUN_98FCB(battle_units[b], 0, 4) > 0)
-                r++;
+    feared = 0;
+    if (((battle_units[unit].spell_abilities & 0x20) ||  /* Cause Fear Spell */
+         (battle_units[unit].combat_enchantments & 8) || (battle_units[unit].item_enchantments & 8) ||
+         (unit_list[battle_units[unit].unit_idx].enchantments & 8)) &&  /* Cloak of Fear */
+        !(battle_units[target].immunities & 0x40)) {  /* Death Immunity */
+        for (i = 0; i < battle_units[target].figures; i++) {
+            if (Roll_Resist(battle_units[target], 0, 4) > 0)
+                feared++;
         }
     }
-    return r;
+    return feared;
 }
 
 

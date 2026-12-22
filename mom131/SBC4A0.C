@@ -1180,7 +1180,7 @@ void far FUN_BF11F(void)
         }
         if (unit_list[i].mutations & 0x80) {
             Load_Battle_Unit(i, &stats);
-            if (FUN_98FCB(stats, -5, 1) == 0) {
+            if (Roll_Resist(stats, -5, 1) == 0) {
                 unit_list[i].mutations = unit_list[i].mutations ^ 0x80;
             }
         }

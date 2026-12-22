@@ -538,7 +538,7 @@ void far FUN_AAA4A(int side)
 }
 /*
  * For each unit not of the side given, with f_34 0, flags lacking 0x20 and 0x4000 and f_0B >= 15,
- * makes f_0D rolls of FUN_98FCB at -2 (-7 if unit_list f_17 has 0x20), each success FUN_87389ing
+ * makes f_0D rolls of Roll_Resist at -2 (-7 if unit_list f_17 has 0x20), each success FUN_87389ing
  * f_10 to it.
  */
 void far FUN_AAB2B(int side)
@@ -564,7 +564,7 @@ void far FUN_AAB2B(int side)
             n = battle_units[i].figures;
             for (j = 0; j < n; j++) {
                 args[2] = 0;
-                if (FUN_98FCB(battle_units[i], mod, 3) > 0) {
+                if (Roll_Resist(battle_units[i], mod, 3) > 0) {
                     args[2] = battle_units[i].hit_points;
                     Apply_Battle_Unit_Damage(i, args);
                 }
@@ -574,7 +574,7 @@ void far FUN_AAB2B(int side)
 }
 /*
  * For each unit not of the side given, with f_34 0, flags lacking 0x20 and f_18 lacking 0x40,
- * makes f_0D rolls of FUN_98FCB at -2 (arg 4), each success FUN_87389ing f_10 as args[0].
+ * makes f_0D rolls of Roll_Resist at -2 (arg 4), each success FUN_87389ing f_10 as args[0].
  */
 void far FUN_AACBE(int side)
 {
@@ -594,7 +594,7 @@ void far FUN_AACBE(int side)
             n = battle_units[i].figures;
             for (j = 0; j < n; j++) {
                 args[0] = 0;
-                if (FUN_98FCB(battle_units[i], -2, 4) > 0) {
+                if (Roll_Resist(battle_units[i], -2, 4) > 0) {
                     args[0] = battle_units[i].hit_points;
                     Apply_Battle_Unit_Damage(i, args);
                 }

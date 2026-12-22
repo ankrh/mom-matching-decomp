@@ -47,7 +47,7 @@ void far FUN_6C5C7(void)
         battle_units[i].action = 0;
         if ((combat_wide_enchantments[0x10] && battle_units[i].owner == combat_defender) ||
             (combat_wide_enchantments[0x11] && battle_units[i].owner == combat_attacker)) {
-            r = FUN_98FCB(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[168].realm);
+            r = Roll_Resist(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[168].realm);
             if (r > 0) {
                 battle_units[i].action = 4;
                 battle_units[i].moves = 0;
