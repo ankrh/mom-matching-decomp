@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1727 of 2221 routines are named, 2113 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1728 of 2221 routines are named, 2113 described.
 
 ## Files
 
@@ -49,7 +49,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S3A900.C`](#s3a900c): 17 routines, 12 named
 - [`S3D460.C`](#s3d460c): 40 routines, 33 named
 - [`S418B0.C`](#s418b0c): 12 routines, 8 named
-- [`S42F20.C`](#s42f20c): 10 routines, 6 named
+- [`S42F20.C`](#s42f20c): 10 routines, 7 named
 - [`S44E70.C`](#s44e70c): 9 routines, 3 named
 - [`S451E0.C`](#s451e0c): 20 routines, 16 named
 - [`S46070.C`](#s46070c): 7 routines, 5 named
@@ -2581,7 +2581,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860) and 35 more.
+  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437) and 35 more.
 - <a id="fun_1a15e"></a>**`FUN_1A15E`**: Finds the first of the help_region_count records at cur_help_regions whose rectangle holds the point (Get_Pointer_X, Get_Pointer_Y), calls FUN_EB900 with its id and returns 0; else returns 1.  
   `int far FUN_1A15E(void)`  
   WIZARDS.EXE 0x1A15E, MAGIC.EXE 0x186A0, ITEMMAKE.EXE 0x1EBB5; also in `I1DB90.C`  
@@ -2848,7 +2848,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_redraw_routine"></a>**`Set_Redraw_Routine`**: Makes draw the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each frame, and turns it on; a frame then lasts ticks timer ticks (1 to 9, else 2).  
   `void far Set_Redraw_Routine(void (far *draw)(void), int ticks)`  
   WIZARDS.EXE 0x224B9, MAGIC.EXE 0x209FB, ITEMMAKE.EXE 0x26F0F; also in `I1DB90.C`  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860) and 78 more.
+  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437) and 78 more.
 - <a id="save_redraw_routine"></a>**`Save_Redraw_Routine`**: Remembers the redraw routine, so a pop-up can set its own and Restore_Redraw_Routine bring it back.  
   `void far Save_Redraw_Routine(void)`  
   WIZARDS.EXE 0x224E9, MAGIC.EXE 0x20A2B, ITEMMAKE.EXE 0x26F3F; also in `I1DB90.C`  
@@ -2860,7 +2860,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_redraw_routine"></a>**`Disable_Redraw_Routine`**: Stops the redraw routine being called.  
   `void far Disable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22515, MAGIC.EXE 0x20A57, ITEMMAKE.EXE 0x26F6B; also in `I1DB90.C`  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200) and 64 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f) and 64 more.
 - <a id="enable_redraw_routine"></a>**`Enable_Redraw_Routine`**: Has the redraw routine called again.  
   `void far Enable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22520, MAGIC.EXE 0x20A62, ITEMMAKE.EXE 0x26F76; also in `I1DB90.C`
@@ -3872,16 +3872,16 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `void far FUN_44927(void)`  
   WIZARDS.EXE 0x44927  
   Calls [`FUN_4948F`](#fun_4948f), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_93B00`](#fun_93b00), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A0A45`](#fun_a0a45), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A6061`](#fun_a6061) and 18 more.
-- <a id="fun_44956"></a>**`FUN_44956`**: Calls a fixed sequence of routines (Fill_Map_View_Squares on map_view_x, map_view_y, map_plane and Set_Redraw_Routine on FUN_44927, 1 among them), then sets g_C088 to 1.  
-  `void far FUN_44956(void)`  
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_93B00`](#fun_93b00), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A0A45`](#fun_a0a45), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A6061`](#fun_a6061), [`FUN_A6E16`](#fun_a6e16) and 18 more.
+- <a id="restore_main_screen"></a>**`Restore_Main_Screen`**: Sets the overland main screen up again after an advisor, a plane change or a group's orders or move: its minimap, controls, the group's blinking, the map view, the redraw routine and the help.  
+  `void far Restore_Main_Screen(void)`  
   WIZARDS.EXE 0x44956  
   Calls [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44927`](#fun_44927), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Main_Screen_Help`](#set_main_screen_help), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Standard_Cursor`](#set_standard_cursor) and 2 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0).
 - <a id="fun_449c0"></a>**`FUN_449C0`**: Without word alignment: at its address, -a puts a pad byte before the switch table, which the executable does not have.  
   `void far FUN_449C0(int dir)`  
   WIZARDS.EXE 0x449C0  
-  Calls [`FUN_44956`](#fun_44956), [`FUN_46AAC`](#fun_46aac), [`FUN_CF636`](#fun_cf636), [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes), [`Selected_Units_Moves`](#selected_units_moves).  
+  Calls [`FUN_46AAC`](#fun_46aac), [`FUN_CF636`](#fun_cf636), [`Restore_Main_Screen`](#restore_main_screen), [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes), [`Selected_Units_Moves`](#selected_units_moves).  
   Called by [`FUN_42F20`](#fun_42f20).
 
 ## S44E70.C
@@ -3895,7 +3895,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `void far Set_Standard_Cursor(void)`  
   WIZARDS.EXE 0x44F1A  
   Calls [`Set_Mouse_Regions`](#set_mouse_regions).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_6FA80`](#fun_6fa80).
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_6FA80`](#fun_6fa80), [`Restore_Main_Screen`](#restore_main_screen).
 - <a id="fun_44f2e"></a>**`FUN_44F2E`**: Does nothing; FUN_46AAC calls it while g_C044 is 0.  
   `void far FUN_44F2E(void)`  
   WIZARDS.EXE 0x44F2E  
@@ -4274,12 +4274,12 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Allocate_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5E7  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_46F75`](#fun_46f75).
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_46F75`](#fun_46f75), [`Restore_Main_Screen`](#restore_main_screen).
 - <a id="build_main_screen_minimap"></a>**`Build_Main_Screen_Minimap`**: Builds minimap_picture, the main screen's 58 by 30 minimap, round the square at the center of the 12 by 10 map view.  
   `void far Build_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5FE  
   Calls [`Build_Minimap`](#build_minimap), [`Get_Minimap_Origin`](#get_minimap_origin), [`Set_Minimap_Size`](#set_minimap_size).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838), [`FUN_77CDA`](#fun_77cda).
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838), [`FUN_77CDA`](#fun_77cda), [`Restore_Main_Screen`](#restore_main_screen).
 - <a id="draw_income_panel"></a>**`Draw_Income_Panel`**: Draws the main screen's income panel when no group is selected: the human player's net Gold, Food and Mana a turn, a shortage flashing red, and the lasting conjunction, moon or Mana Short.  
   `void far Draw_Income_Panel(void)`  
   WIZARDS.EXE 0x4A662  
@@ -4447,7 +4447,7 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
   `void far Start_Group_Blink(void)`  
   WIZARDS.EXE 0x4D9ED  
   Calls [`Reset_Map_Draw`](#reset_map_draw).  
-  Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_62084`](#fun_62084), [`FUN_710D0`](#fun_710d0) and 2 more.
+  Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_62084`](#fun_62084), [`FUN_710D0`](#fun_710d0), [`Restore_Main_Screen`](#restore_main_screen) and 2 more.
 - <a id="draw_group_blink"></a>**`Draw_Group_Blink`**: Steps the active group's blink on the map view at (view_x, view_y) and, in its shown frames (4..7, or drawn steadily), draws its first selected unit on its square and rebuilds the minimap marking it.  
   `void far Draw_Group_Blink(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DA0B  
@@ -4466,7 +4466,7 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
   `void far Fill_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DCE7  
   Calls [`Square_Is_Visible`](#square_is_visible).  
-  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209) and 19 more.
+  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_42F20`](#fun_42f20), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac) and 19 more.
 - <a id="add_nodes_to_map_view_squares"></a>**`Add_Nodes_To_Map_View_Squares`**: Marks each explored node on the plane within the 12x10 map view at (view_x, view_y) in map_view_squares, as 1100 + its node index; x wraps round the 60 columns.  
   `void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4E10C  
@@ -4480,11 +4480,11 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
   `void far Set_Unit_Draw_Priorities(void)`  
   WIZARDS.EXE 0x4E310  
   Calls [`Unit_Has_Invisibility`](#unit_has_invisibility).  
-  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_4D7A0`](#fun_4d7a0) and 10 more.
+  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_50200`](#fun_50200) and 10 more.
 - <a id="clear_group_draw_priority"></a>**`Clear_Group_Draw_Priority`**: Gives the active group's units draw priority 0, so the map view leaves them to the group blink.  
   `void far Clear_Group_Draw_Priority(void)`  
   WIZARDS.EXE 0x4E3F2  
-  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46AAC`](#fun_46aac), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_5219F`](#fun_5219f) and 3 more.
+  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46AAC`](#fun_46aac), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_5219F`](#fun_5219f), [`FUN_5A539`](#fun_5a539) and 3 more.
 - <a id="unsealed_tower_at_square"></a>**`Unsealed_Tower_At_Square`**: Returns 1 if one of the 6 towers stands on square (x, y) and Planar Seal is not in effect, else 0; the plane is unused, as a tower stands on both.  
   `int far Unsealed_Tower_At_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0x4E426  
@@ -6220,7 +6220,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Set_Main_Screen_Help(void)`  
   WIZARDS.EXE 0x7B220  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956).
+  Called by [`FUN_42F20`](#fun_42f20), [`Restore_Main_Screen`](#restore_main_screen).
 - <a id="set_army_list_help"></a>**`Set_Army_List_Help`**: Sets the army list's help: the 16 records of "hlpentry" entry 2, into help_regions.  
   `void far Set_Army_List_Help(void)`  
   WIZARDS.EXE 0x7B253  
@@ -9057,7 +9057,7 @@ The far routines take their arguments in C order on the stack: after push bp; mo
 - <a id="reset_map_draw"></a>**`Reset_Map_Draw`**: forgets the map window's last position, so that the next Draw_Map_Window redraws every square.  
   `void far Reset_Map_Draw(void)`  
   WIZARDS.EXE 0xD24E0  
-  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_46F75`](#fun_46f75), [`FUN_4948F`](#fun_4948f), [`FUN_4E247`](#fun_4e247), [`FUN_4F4F0`](#fun_4f4f0) and 23 more.
+  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_46F75`](#fun_46f75), [`FUN_4948F`](#fun_4948f), [`FUN_4E247`](#fun_4e247), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_4F98D`](#fun_4f98d) and 23 more.
 - <a id="save_map_draw_state"></a>**`Save_Map_Draw_State`**: saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets the last x, so that the next Draw_Map_Window (of a small window drawn over the map) redraws every square.  
   `void far Save_Map_Draw_State(void)`  
   WIZARDS.EXE 0xD24F1  

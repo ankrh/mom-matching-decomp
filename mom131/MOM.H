@@ -949,7 +949,7 @@ void far Add_Menu_Bar_Buttons(void);
 void far Draw_Menu_Bar_Buttons(void);
 void far Add_Group_Unit_Controls(void);
 void far FUN_44927(void);
-void far FUN_44956(void);
+void far Restore_Main_Screen(void);
 void far FUN_449C0(int);
 void far Reset_Screen_Space(void);
 void far Allocate_Main_Screen_Minimap(void);

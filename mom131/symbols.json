@@ -807,7 +807,7 @@
   "Draw_Menu_Bar_Buttons": {"WIZARDS.EXE": "0x447D4"},
   "Add_Group_Unit_Controls": {"WIZARDS.EXE": "0x448C7"},
   "FUN_44927": {"WIZARDS.EXE": "0x44927"},
-  "FUN_44956": {"WIZARDS.EXE": "0x44956"},
+  "Restore_Main_Screen": {"WIZARDS.EXE": "0x44956"},
   "FUN_449C0": {"WIZARDS.EXE": "0x449C0"},
   "Draw_Group_Units": {"WIZARDS.EXE": "0x44E70"},
   "Set_Standard_Cursor": {"WIZARDS.EXE": "0x44F1A"},

@@ -194,47 +194,47 @@ void far FUN_42F20(void)
         if (input == k_2E3C) {
             FUN_59350(0);
             Set_Redraw_Routine(FUN_44927, 1);
-            FUN_44956();
+            Restore_Main_Screen();
         }
         if (input == k_2E3E) {
             FUN_59350(1);
             Set_Redraw_Routine(FUN_44927, 1);
-            FUN_44956();
+            Restore_Main_Screen();
         }
         if (input == k_2E40) {
             FUN_59350(2);
             Set_Redraw_Routine(FUN_44927, 1);
-            FUN_44956();
+            Restore_Main_Screen();
         }
         if (input == k_2E42) {
             FUN_59350(3);
             Set_Redraw_Routine(FUN_44927, 1);
-            FUN_44956();
+            Restore_Main_Screen();
         }
         if (input == k_2E44) {
             FUN_59350(4);
             Set_Redraw_Routine(FUN_44927, 1);
-            FUN_44956();
+            Restore_Main_Screen();
         }
         if (input == k_2E46) {
             FUN_59350(5);
             Set_Redraw_Routine(FUN_44927, 1);
-            FUN_44956();
+            Restore_Main_Screen();
         }
         if (input == k_2E48) {
             FUN_59350(6);
             Set_Redraw_Routine(FUN_44927, 1);
-            FUN_44956();
+            Restore_Main_Screen();
         }
         if (input == k_2E4A) {
             FUN_59350(7);
             Set_Redraw_Routine(FUN_44927, 1);
-            FUN_44956();
+            Restore_Main_Screen();
         }
         if (input == k_2E4C) {
             FUN_59350(8);
             Set_Redraw_Routine(FUN_44927, 1);
-            FUN_44956();
+            Restore_Main_Screen();
         }
         if (input == k_2E50 && Is_Debug_Disabled() == 0) {
             debug_auto_end_turn = 1 - debug_auto_end_turn;
@@ -326,7 +326,7 @@ void far FUN_42F20(void)
             Start_Group_Blink();
             Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 1, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
-            FUN_44956();
+            Restore_Main_Screen();
             if (all_units_moved == 1) {
                 Set_Unit_Draw_Priorities();
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
@@ -341,12 +341,12 @@ void far FUN_42F20(void)
                 FUN_485E0(human_player);
                 FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
                 FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
-                FUN_44956();
+                Restore_Main_Screen();
                 break;
             case 2:
                 Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 8, 0, 0);
                 FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
-                FUN_44956();
+                Restore_Main_Screen();
                 if (all_units_moved == 1) {
                     redraw = 1;
                 }
@@ -360,7 +360,7 @@ void far FUN_42F20(void)
                     FUN_485E0(human_player);
                     FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
                     FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
-                    FUN_44956();
+                    Restore_Main_Screen();
                     redraw = 1;
                 }
                 Set_Redraw_Routine(FUN_44927, 1);
@@ -372,7 +372,7 @@ void far FUN_42F20(void)
             Start_Group_Blink();
             Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 4, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
-            FUN_44956();
+            Restore_Main_Screen();
             if (all_units_moved == 1) {
                 redraw = 1;
                 Set_Unit_Draw_Priorities();
@@ -384,7 +384,7 @@ void far FUN_42F20(void)
             Start_Group_Blink();
             Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 5, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
-            FUN_44956();
+            Restore_Main_Screen();
             if (all_units_moved == 1) {
                 Set_Unit_Draw_Priorities();
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
@@ -394,7 +394,7 @@ void far FUN_42F20(void)
         if (input == plane_control) {
             Play_Click_Sound();
             FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
-            FUN_44956();
+            Restore_Main_Screen();
             Reset_Map_Draw();
             Build_Main_Screen_Minimap();
             Disable_Redraw_Routine();
@@ -563,7 +563,7 @@ void far FUN_42F20(void)
                             }
                         }
                     }
-                    FUN_44956();
+                    Restore_Main_Screen();
                     redraw = 1;
                 }
             }
@@ -899,10 +899,10 @@ void far FUN_44927(void)
 }
 
 /*
- * Calls a fixed sequence of routines (Fill_Map_View_Squares on map_view_x, map_view_y, map_plane and
- * Set_Redraw_Routine on FUN_44927, 1 among them), then sets g_C088 to 1.
+ * Sets the overland main screen up again after an advisor, a plane change or a group's orders or
+ * move: its minimap, controls, the group's blinking, the map view, the redraw routine and the help.
  */
-void far FUN_44956(void)
+void far Restore_Main_Screen(void)
 {
     Allocate_Main_Screen_Minimap();
     Disable_Redraw_Routine();
@@ -986,7 +986,7 @@ void far FUN_449C0(int dir)
     } else {
         FUN_CF636("The selected units cannot move on this plane.");
     }
-    FUN_44956();
+    Restore_Main_Screen();
 }
 
 
