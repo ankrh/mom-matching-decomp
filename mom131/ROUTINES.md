@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1216 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1218 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -105,7 +105,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7E920.C`](#s7e920c): 6 routines, 4 named
 - [`S80330.C`](#s80330c): 9 routines, 7 named
 - [`S83180.C`](#s83180c): 12 routines, 6 named
-- [`S858B0.C`](#s858b0c): 16 routines, 7 named
+- [`S858B0.C`](#s858b0c): 16 routines, 9 named
 - [`S886A0.C`](#s886a0c): 9 routines, 1 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 7 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
@@ -916,7 +916,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
   `void far Draw_Rectangle_Effect(register int x1, register int y1, int x2, int y2, int mode, int arg1, int arg2, int arg3, int arg4)`  
   WIZARDS.EXE 0xB89D, MAGIC.EXE 0xAD79, ITEMMAKE.EXE 0x10BC7  
   Calls [`Fill_Diagonal_Color_Cycle`](#fill_diagonal_color_cycle), [`Fill_Two_Color_Noise`](#fill_two_color_noise), [`Fill_Vertical_Color_Bands`](#fill_vertical_color_bands), [`Greyscale_Rectangle`](#greyscale_rectangle), [`Remap_Rect_Colors`](#remap_rect_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3D00C`](#fun_3d00c), [`FUN_418B0`](#fun_418b0), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_539B1`](#fun_539b1), [`FUN_53B82`](#fun_53b82), [`FUN_59AA4`](#fun_59aa4), [`FUN_5A213`](#fun_5a213), [`FUN_600E7`](#fun_600e7), [`FUN_7C326`](#fun_7c326) and 7 more.
+  Called by [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3D00C`](#fun_3d00c), [`FUN_418B0`](#fun_418b0), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_539B1`](#fun_539b1), [`FUN_53B82`](#fun_53b82), [`FUN_59AA4`](#fun_59aa4), [`FUN_5A213`](#fun_5a213), [`FUN_600E7`](#fun_600e7) and 7 more.
 - <a id="dos_print_string"></a>**`DOS_Print_String`**: Prints a '$'-terminated message to the DOS console (INT 21h, function 9).  
   `void far DOS_Print_String(char *message)`  
   WIZARDS.EXE 0xB977, MAGIC.EXE 0xAE53, ITEMMAKE.EXE 0x10CA1  
@@ -950,7 +950,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_draw_line"></a>**`VGA_Draw_Line`**: Draws a line of colour [bp+0Eh] (low byte) from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both ends included, on the page that draw_page_seg points at.  
   `void far VGA_Draw_Line(int x1, int y1, int x2, int y2, int colour)`  
   WIZARDS.EXE 0xBB1E, MAGIC.EXE 0xAFFA, ITEMMAKE.EXE 0x10E48  
-  Called by [`Clip_And_Draw_Line`](#clip_and_draw_line), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Double_Outline`](#draw_double_outline), [`Draw_Historian_Graph_Line`](#draw_historian_graph_line), [`Draw_Minimap`](#draw_minimap), [`Draw_Sized_Outline`](#draw_sized_outline), [`Draw_Text_Entry`](#draw_text_entry), [`Draw_Two_Color_Outline`](#draw_two_color_outline), [`FUN_49C64`](#fun_49c64), [`FUN_59AA4`](#fun_59aa4), [`FUN_5EF82`](#fun_5ef82), [`FUN_7C326`](#fun_7c326) and 5 more.
+  Called by [`Clip_And_Draw_Line`](#clip_and_draw_line), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Double_Outline`](#draw_double_outline), [`Draw_Historian_Graph_Line`](#draw_historian_graph_line), [`Draw_Minimap`](#draw_minimap), [`Draw_Sized_Outline`](#draw_sized_outline), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Text_Entry`](#draw_text_entry), [`Draw_Two_Color_Outline`](#draw_two_color_outline), [`FUN_49C64`](#fun_49c64), [`FUN_59AA4`](#fun_59aa4), [`FUN_5EF82`](#fun_5ef82) and 5 more.
 - <a id="vga_draw_pattern_line"></a>**`VGA_Draw_Pattern_Line`**: VGA_Draw_Line with a pattern: draws the line from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that draw_page_seg points at in the len [bp+10h] colours at DS:pattern [bp+0Eh], a colour a pixel, from colour phase [bp+12h] (below len) on, back to the first after the last.  
   `void far VGA_Draw_Pattern_Line(int x1, int y1, int x2, int y2, char *pattern, int len, int phase)`  
   WIZARDS.EXE 0xBC27, MAGIC.EXE 0xB103, ITEMMAKE.EXE 0x10F51  
@@ -1005,7 +1005,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_49959`](#fun_49959), [`FUN_49E47`](#fun_49e47), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_4FA0E`](#fun_4fa0e) and 51 more.
+  Called by [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_49959`](#fun_49959), [`FUN_49E47`](#fun_49e47), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
@@ -1028,7 +1028,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
 - <a id="set_text_shadow_color"></a>**`Set_Text_Shadow_Color`**: Sets the colour (a DAC entry) of the font style's shadow and outline copies (text_shadow_color).  
   `void far Set_Text_Shadow_Color(int color)`  
   WIZARDS.EXE 0xC62F, MAGIC.EXE 0xBB0B, ITEMMAKE.EXE 0x11959  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_42F20`](#fun_42f20) and 64 more.
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae) and 64 more.
 - <a id="set_font_line_spacing"></a>**`Set_Font_Line_Spacing`**: Sets the current font's line advance (44h) to its height plus gap.  
   `void far Set_Font_Line_Spacing(int gap)`  
   WIZARDS.EXE 0xC63A, MAGIC.EXE 0xBB16, ITEMMAKE.EXE 0x11964  
@@ -1052,12 +1052,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Colors(int font, char *colors)`  
   WIZARDS.EXE 0xC6BD, MAGIC.EXE 0xBB99, ITEMMAKE.EXE 0x119E7  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_40A89`](#fun_40a89), [`FUN_41FAE`](#fun_41fae), [`FUN_49959`](#fun_49959), [`FUN_4A662`](#fun_4a662) and 69 more.
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_40A89`](#fun_40a89), [`FUN_41FAE`](#fun_41fae), [`FUN_49959`](#fun_49959) and 69 more.
 - <a id="set_text_background_color"></a>**`Set_Text_Background_Color`**: Sets the text's background colour, colour index 0, to color: in all 16 colour sets, in the current colours and in colour blocks 0, 1 and 2.  
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_41DEC`](#fun_41dec), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662), [`FUN_5219F`](#fun_5219f), [`FUN_54EF3`](#fun_54ef3) and 47 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_41DEC`](#fun_41dec), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662), [`FUN_5219F`](#fun_5219f) and 47 more.
 - <a id="save_text_background_colors"></a>**`Save_Text_Background_Colors`**: Saves the background colours that Set_Text_Background_Color sets: colour 0 of the 16 colour sets in saved_color_set_backgrounds, of the current colours and blocks 0-2 in saved_font_backgrounds.  
   `void far Save_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC778, MAGIC.EXE 0xBC54, ITEMMAKE.EXE 0x11AA2  
@@ -1113,7 +1113,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Number_Centered`](#draw_number_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_104D9`](#fun_104d9), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_40A89`](#fun_40a89), [`FUN_4A662`](#fun_4a662) and 50 more.
+  Called by [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Number_Centered`](#draw_number_centered), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_104D9`](#fun_104d9), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_40A89`](#fun_40a89) and 50 more.
 - <a id="draw_number_right"></a>**`Draw_Number_Right`**: The right-aligned Draw_Number: draws value in decimal ending at x; returns the end x.  
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
@@ -1359,7 +1359,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="get_string_width"></a>**`Get_String_Width`**: Returns in AX the width in pixels of text in the current font: the widths of its characters 20h-7Dh plus the font's gap between each two.  
   `int far Get_String_Width(char *text)`  
   WIZARDS.EXE 0xE26A, MAGIC.EXE 0xD746, ITEMMAKE.EXE 0x13594  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right`](#draw_string_right), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_Text_Entry`](#draw_text_entry) and 12 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right`](#draw_string_right), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap) and 12 more.
 - <a id="draw_clipped_glyph"></a>**`Draw_Clipped_Glyph`**: Draws part of a glyph of the current font on the page that draw_page_seg points at, for a character that the clip window cuts: of glyph [bp+0Ah] (the character less 20h), columns [bp+0Ch] to [bp+0Ch] + [bp+0Eh] - 1 and rows [bp+10h] to [bp+12h] - 1, with the first of them at (x [bp+6], y [bp+8]).  
   `void far Draw_Clipped_Glyph(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)`  
   WIZARDS.EXE 0xE2BF, MAGIC.EXE 0xD79B, ITEMMAKE.EXE 0x135E9  
@@ -1602,7 +1602,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="near_delete_record"></a>**`Near_Delete_Record`**: Deletes record idx of the count records of record_size bytes in table (in DS): moves the records after it up one and clears the last.  
   `int far Near_Delete_Record(int idx, char *table, int record_size, int count)`  
   WIZARDS.EXE 0x1014C, MAGIC.EXE 0xF628, ITEMMAKE.EXE 0x15476  
-  Called by [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`FUN_3D460`](#fun_3d460), [`FUN_87823`](#fun_87823), [`FUN_8C445`](#fun_8c445), [`FUN_A0A45`](#fun_a0a45), [`FUN_A3B11`](#fun_a3b11), [`FUN_BE765`](#fun_be765), [`FUN_I0765C`](#fun_i0765c), [`Make_Item_Name`](#make_item_name), [`Make_New_Item_Name`](#make_new_item_name).
+  Called by [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_3D460`](#fun_3d460), [`FUN_8C445`](#fun_8c445), [`FUN_A0A45`](#fun_a0a45), [`FUN_A3B11`](#fun_a3b11), [`FUN_BE765`](#fun_be765), [`FUN_I0765C`](#fun_i0765c), [`Make_Item_Name`](#make_item_name), [`Make_New_Item_Name`](#make_new_item_name).
 - <a id="far_delete_record"></a>**`Far_Delete_Record`**: Deletes record idx of the count records of record_size bytes in the far table (segment 0 means DS), moving the records after it up one; the last stays as it was.  
   `int far Far_Delete_Record(int idx, void far *table, int record_size, int count)`  
   WIZARDS.EXE 0x101C2, MAGIC.EXE 0xF69E, ITEMMAKE.EXE 0x154EC  
@@ -5911,7 +5911,7 @@ Cut_Group_Path walks a group's move path, stopping where its moves run out, at l
 
 ## S744A0.C
 
-Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell, Summon Demons or Caster); else 0. Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender. FUN_7464F(idx): unless idx is human_side, calls FUN_831CB(idx + 20, combat_x, combat_y, combat_plane); then if FUN_7B750() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx). FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if computer_side_moved is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side. FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with Move_Fleeing_Units_To_Square unless the other side is combat_attacker, and lists their unit types with Build_Flee_Losses_Message. Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1. Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room (under 9); else 0. Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3. FUN_75A81(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0], "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8). Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester or Mountaineer), else 1 walking. FUN_75BE4(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with FUN_75C69 and increments num_battle_units; else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9. FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to FUN_F2D72(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54. FUN_75D93(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane), sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls FUN_87823 for both sides; returns combat_defender's unit count. Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it. Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags) and neither Web nor Black Sleep holds it. Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack. FUN_764C5(arg): calls FUN_2467B(silent_sound) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space). List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts.
+Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell, Summon Demons or Caster); else 0. Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender. FUN_7464F(idx): unless idx is human_side, calls FUN_831CB(idx + 20, combat_x, combat_y, combat_plane); then if FUN_7B750() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx). FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if computer_side_moved is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side. FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with Move_Fleeing_Units_To_Square unless the other side is combat_attacker, and lists their unit types with Build_Flee_Losses_Message. Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1. Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room (under 9); else 0. Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3. FUN_75A81(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0], "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8). Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester or Mountaineer), else 1 walking. FUN_75BE4(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with FUN_75C69 and increments num_battle_units; else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9. FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to FUN_F2D72(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54. FUN_75D93(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane), sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls Deploy_Battle_Units for both sides; returns combat_defender's unit count. Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it. Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags) and neither Web nor Black Sleep holds it. Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack. FUN_764C5(arg): calls FUN_2467B(silent_sound) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space). List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts.
 
 - <a id="list_combat_enchantment_icons"></a>**`List_Combat_Enchantment_Icons`**: Lists the combat enchantments in effect as icon and help-entry pairs: the attacker's (even combat_wide_enchantments entries) and the defender's (odd ones), for the combat screen.  
   `void far List_Combat_Enchantment_Icons(void)`  
@@ -5983,7 +5983,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_75d93"></a>**`FUN_75D93`**: (no description yet)  
   `int far FUN_75D93(int count, int *units)`  
   WIZARDS.EXE 0x75D93  
-  Calls [`FUN_87823`](#fun_87823), [`FUN_F2D72`](#fun_f2d72), [`Load_Battle_Unit`](#load_battle_unit).  
+  Calls [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_F2D72`](#fun_f2d72), [`Load_Battle_Unit`](#load_battle_unit).  
   Called by [`FUN_6B110`](#fun_6b110).
 - <a id="battle_unit_has_flying_movement"></a>**`Battle_Unit_Has_Flying_Movement`**: 1 if the battle unit's movement flags say it flies and neither Web nor Black Sleep holds it; else 0.  
   `int far Battle_Unit_Has_Flying_Movement(int battle_unit_idx)`  
@@ -6647,8 +6647,8 @@ FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Pic
   WIZARDS.EXE 0x876C0  
   Calls [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls).  
   Called by [`FUN_99292`](#fun_99292), [`FUN_9AD04`](#fun_9ad04).
-- <a id="fun_87823"></a>**`FUN_87823`**: Deploys a side's units on the combat grid: splits them by Battle_Unit_Has_Ranged_Attack, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).  
-  `void far FUN_87823(int side)`  
+- <a id="deploy_battle_units"></a>**`Deploy_Battle_Units`**: Sets out a side's battle units at the start of a combat, facing the enemy: those without a ranged attack first, in the columns nearest the enemy, then those with one behind them.  
+  `void far Deploy_Battle_Units(int side)`  
   WIZARDS.EXE 0x87823  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Keep_Units_Aboard_Ships`](#keep_units_aboard_ships), [`Near_Delete_Record`](#near_delete_record).  
   Called by [`FUN_75D93`](#fun_75d93).
@@ -6671,8 +6671,8 @@ FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Pic
   WIZARDS.EXE 0x88041  
   Calls [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`VGA_Draw_Line`](#vga_draw_line).  
   Called by [`FUN_AE73A`](#fun_ae73a).
-- <a id="fun_88174"></a>**`FUN_88174`**: Builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (Far_String_Copy), then draws it in a two-tone bordered box centred at the top of the screen (Draw_Rectangle_Effect, VGA_Draw_Line, Draw_String_Centered).  
-  `void far FUN_88174(int unit, int spell)`  
+- <a id="draw_spell_cast_message"></a>**`Draw_Spell_Cast_Message`**: Draws the "<caster> has cast <spell>" message in a box at the top of the combat screen, while a spell is shown; caster is a battle unit, or 20 + the casting wizard, and spell 0 is "summon demon".  
+  `void far Draw_Spell_Cast_Message(int caster, int spell)`  
   WIZARDS.EXE 0x88174  
   Calls [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`Get_String_Width`](#get_string_width), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`VGA_Draw_Line`](#vga_draw_line).  
   Called by [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AAE11`](#fun_aae11), [`FUN_AE656`](#fun_ae656), [`FUN_AEAD6`](#fun_aead6), [`FUN_AEB40`](#fun_aeb40), [`FUN_AED48`](#fun_aed48), [`FUN_AF380`](#fun_af380), [`FUN_AF5D2`](#fun_af5d2), [`FUN_AFE51`](#fun_afe51).
@@ -7254,7 +7254,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="battle_unit_has_ranged_attack"></a>**`Battle_Unit_Has_Ranged_Attack`**: 1 when battle unit unit has a missile or magical ranged attack (type 1 to 99; Thrown, breath and gaze are 100 and up), else 0.  
   `int far Battle_Unit_Has_Ranged_Attack(int unit)`  
   WIZARDS.EXE 0x9BB03  
-  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_87823`](#fun_87823), [`FUN_886A0`](#fun_886a0), [`FUN_89AED`](#fun_89aed), [`FUN_999C9`](#fun_999c9), [`FUN_9AD04`](#fun_9ad04), [`FUN_9B590`](#fun_9b590), [`FUN_B9C1D`](#fun_b9c1d), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range).
+  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_886A0`](#fun_886a0), [`FUN_89AED`](#fun_89aed), [`FUN_999C9`](#fun_999c9), [`FUN_9AD04`](#fun_9ad04), [`FUN_9B590`](#fun_9b590), [`FUN_B9C1D`](#fun_b9c1d), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range).
 - <a id="fun_9bb3e"></a>**`FUN_9BB3E`**: When unit a has the 0x20 f_1A bit or the 8 ability flag and unit b lacks the 0x40 f_18 bit, calls FUN_98FCB(b, 0, 4) f_0D times and counts the positive results, else 0.  
   `int far FUN_9BB3E(int a, int b)`  
   WIZARDS.EXE 0x9BB3E  
@@ -7323,7 +7323,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Keep_Units_Aboard_Ships(int player)`  
   WIZARDS.EXE 0x9E979  
   Calls [`Square_Is_Sailable`](#square_is_sailable).  
-  Called by [`FUN_7E9E9`](#fun_7e9e9), [`FUN_87823`](#fun_87823).
+  Called by [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9).
 - <a id="fun_9eaaf"></a>**`FUN_9EAAF`**: Rates the owner's Battle_Unit_Rating strength against everyone else's over active battle_units records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).  
   `int far FUN_9EAAF(int owner)`  
   WIZARDS.EXE 0x9EAAF  
@@ -7748,7 +7748,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_aa6dd"></a>**`FUN_AA6DD`**: Plays spell's combat animation over the target units (side's own for 0x95, else the others; 0x73 goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.  
   `int far FUN_AA6DD(int side, int spell, int c, int d)`  
   WIZARDS.EXE 0xAA6DD  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_88174`](#fun_88174), [`FUN_9ED16`](#fun_9ed16), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AAB2B`](#fun_aab2b), [`FUN_AACBE`](#fun_aacbe), [`FUN_AFE51`](#fun_afe51) and 9 more.  
+  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_06DC3`](#fun_06dc3), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_9ED16`](#fun_9ed16), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AAB2B`](#fun_aab2b), [`FUN_AACBE`](#fun_aacbe), [`FUN_AFE51`](#fun_afe51) and 9 more.  
   Called by [`FUN_AAE11`](#fun_aae11).
 - <a id="fun_aaa4a"></a>**`FUN_AAA4A`**: For each unit not of the side given and with f_34 0, whose combined flags (unit_list f_18 | f_3A | f_2C) lack 0x20 and 0x40000000, gets FUN_87036 0x6D args and FUN_87389s them.  
   `void far FUN_AAA4A(int side)`  
@@ -7768,7 +7768,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_aae11"></a>**`FUN_AAE11`**: Casts a combat spell's effect: by spell, FUN_AEB40/AF5D2/AEAD6/AED48 for ordinary ones, FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps Apply_Tinted_Palette from 0 to 38 and 40 to 0 in an RGB chosen by the spell's f_17.  
   `int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)`  
   WIZARDS.EXE 0xAAE11  
-  Calls [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_06DC3`](#fun_06dc3), [`FUN_767A0`](#fun_767a0), [`FUN_88174`](#fun_88174), [`FUN_9ED16`](#fun_9ed16), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AEAD6`](#fun_aead6), [`FUN_AEB40`](#fun_aeb40), [`FUN_AED48`](#fun_aed48), [`FUN_AF5D2`](#fun_af5d2), [`FUN_B1A03`](#fun_b1a03) and 3 more.  
+  Calls [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_06DC3`](#fun_06dc3), [`FUN_767A0`](#fun_767a0), [`FUN_9ED16`](#fun_9ed16), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AEAD6`](#fun_aead6), [`FUN_AEB40`](#fun_aeb40), [`FUN_AED48`](#fun_aed48), [`FUN_AF5D2`](#fun_af5d2), [`FUN_B1A03`](#fun_b1a03) and 3 more.  
   Called by [`FUN_81DBE`](#fun_81dbe).
 - <a id="fun_ab04d"></a>**`FUN_AB04D`**: Brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02 not 9), picked through FUN_CF89D for side 0 or the first one otherwise, at a random free square for side != 0, resetting its state and placing it with FUN_AF380 spell 0x89.  
   `void far FUN_AB04D(int side, int c, int x, int y)`  
@@ -7896,10 +7896,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xAE597  
   Calls [`FUN_98FCB`](#fun_98fcb), [`Heal_Battle_Unit`](#heal_battle_unit).  
   Called by [`FUN_81DBE`](#fun_81dbe).
-- <a id="fun_ae656"></a>**`FUN_AE656`**: Picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching combat_map flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in wall_spell_frame.  
+- <a id="fun_ae656"></a>**`FUN_AE656`**: Picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching combat_map flags and plays 10 frames (8 for kind 1) of Draw_Spell_Cast_Message(arg, spell), counting in wall_spell_frame.  
   `void far FUN_AE656(int spell, int arg)`  
   WIZARDS.EXE 0xAE656  
-  Calls [`FUN_06DC3`](#fun_06dc3), [`FUN_767A0`](#fun_767a0), [`FUN_88174`](#fun_88174), [`FUN_F2A2D`](#fun_f2a2d), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_06DC3`](#fun_06dc3), [`FUN_767A0`](#fun_767a0), [`FUN_F2A2D`](#fun_f2a2d), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_81DBE`](#fun_81dbe).
 - <a id="fun_ae73a"></a>**`FUN_AE73A`**: Builds in message_buffer a message naming the owner (player, or the node for player 5), what, the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622 or, when auto_combat is set, for 30 frames.  
   `void far FUN_AE73A(int unit, int player, int item, char *what)`  
@@ -7911,20 +7911,20 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xAEA76  
   Calls [`Cost_Against_Dispel`](#cost_against_dispel), [`FUN_0FFA8`](#fun_0ffa8).  
   Called by [`FUN_831CB`](#fun_831cb).
-- <a id="fun_aead6"></a>**`FUN_AEAD6`**: Calls FUN_2467B(spell_sound) unless it is -1, stores a, b and spell_animation in tile_spell_x/tile_spell_y/tile_spell_animation and, with tile_spell_animating set, plays one frame of FUN_88174(arg, 11) per frame of spell_animation, counting in tile_spell_frame.  
+- <a id="fun_aead6"></a>**`FUN_AEAD6`**: Calls FUN_2467B(spell_sound) unless it is -1, stores a, b and spell_animation in tile_spell_x/tile_spell_y/tile_spell_animation and, with tile_spell_animating set, plays one frame of Draw_Spell_Cast_Message(arg, 11) per frame of spell_animation, counting in tile_spell_frame.  
   `void far FUN_AEAD6(int a, int b, int arg)`  
   WIZARDS.EXE 0xAEAD6  
-  Calls [`FUN_06DC3`](#fun_06dc3), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_88174`](#fun_88174), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_06DC3`](#fun_06dc3), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_AAE11`](#fun_aae11).
-- <a id="fun_aeb40"></a>**`FUN_AEB40`**: For spell 0x60/0x53/0x0D/0x68 picks a start, step and frame count from the tile's screen position and draws spell_animation over FUN_88174(arg, spell), moving it each frame until frame 10.  
+- <a id="fun_aeb40"></a>**`FUN_AEB40`**: For spell 0x60/0x53/0x0D/0x68 picks a start, step and frame count from the tile's screen position and draws spell_animation over Draw_Spell_Cast_Message(arg, spell), moving it each frame until frame 10.  
   `void far FUN_AEB40(int x, int y, int spell, int arg)`  
   WIZARDS.EXE 0xAEB40  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_88174`](#fun_88174), [`FUN_B1A03`](#fun_b1a03), [`FUN_F2840`](#fun_f2840), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2) and 4 more.  
+  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_06DC3`](#fun_06dc3), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_B1A03`](#fun_b1a03), [`FUN_F2840`](#fun_f2840), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2) and 4 more.  
   Called by [`FUN_AAE11`](#fun_aae11).
-- <a id="fun_aed48"></a>**`FUN_AED48`**: Offsets the tile's screen position by (14, 25), or (28, 30) when big, and draws each frame of spell_animation there over FUN_88174(a, b).  
+- <a id="fun_aed48"></a>**`FUN_AED48`**: Offsets the tile's screen position by (14, 25), or (28, 30) when big, and draws each frame of spell_animation there over Draw_Spell_Cast_Message(a, b).  
   `void far FUN_AED48(int x, int y, int big, int a, int b)`  
   WIZARDS.EXE 0xAED48  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_88174`](#fun_88174), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Time`](#mark_time), [`Reset_Picture_Frame`](#reset_picture_frame), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
+  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_06DC3`](#fun_06dc3), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Time`](#mark_time), [`Reset_Picture_Frame`](#reset_picture_frame), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_AAE11`](#fun_aae11).
 - <a id="fun_aedf4"></a>**`FUN_AEDF4`**: Teleports the unit to (x, y): plays a sound when sound_effects is 1, fades work_picture_buf out at its old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same amount.  
   `void far FUN_AEDF4(int unit, int x, int y)`  
@@ -7936,15 +7936,15 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xAF07F  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`FUN_06DC3`](#fun_06dc3), [`FUN_08283`](#fun_08283), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_7A50E`](#fun_7a50e), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 6 more.  
   Called by [`FUN_6CC78`](#fun_6cc78), [`FUN_8A90D`](#fun_8a90d).
-- <a id="fun_af380"></a>**`FUN_AF380`**: Plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B when sound_effects is 1, drawing work_picture_buf rising into the tile in frames 7-13 and unhiding it at 14.  
+- <a id="fun_af380"></a>**`FUN_AF380`**: Plays the unit's arrival at (x, y) over 16 frames of Draw_Spell_Cast_Message(b, a), with sound 0x6B when sound_effects is 1, drawing work_picture_buf rising into the tile in frames 7-13 and unhiding it at 14.  
   `void far FUN_AF380(int unit, int x, int y, int a, int b)`  
   WIZARDS.EXE 0xAF380  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`FUN_06DC3`](#fun_06dc3), [`FUN_08283`](#fun_08283), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_7A50E`](#fun_7a50e), [`FUN_88174`](#fun_88174), [`FUN_B1A03`](#fun_b1a03) and 8 more.  
+  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_06DC3`](#fun_06dc3), [`FUN_08283`](#fun_08283), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_7A50E`](#fun_7a50e), [`FUN_B1A03`](#fun_b1a03) and 8 more.  
   Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_87BAA`](#fun_87baa), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474).
-- <a id="fun_af5d2"></a>**`FUN_AF5D2`**: Waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2 frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.  
+- <a id="fun_af5d2"></a>**`FUN_AF5D2`**: Waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2 frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over Draw_Spell_Cast_Message(arg, 0x5B) if arg > -1.  
   `void far FUN_AF5D2(int x, int y, int arg)`  
   WIZARDS.EXE 0xAF5D2  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_88174`](#fun_88174), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame).  
+  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_06DC3`](#fun_06dc3), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_AAE11`](#fun_aae11), [`FUN_AE3E9`](#fun_ae3e9).
 - <a id="add_vortex"></a>**`Add_Vortex`**: Magic Vortex: adds a vortex belonging to player owner at combat tile (x, y).  
   `void far Add_Vortex(int owner, int x, int y)`  
@@ -7973,7 +7973,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_afe51"></a>**`FUN_AFE51`**: Picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0, plays its picture over each unit with random delays, applying them via FUN_B02BC halfway through.  
   `int far FUN_AFE51(int unit, int animate)`  
   WIZARDS.EXE 0xAFE51  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_88174`](#fun_88174), [`FUN_9ED16`](#fun_9ed16), [`FUN_B02BC`](#fun_b02bc) and 10 more.  
+  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_9ED16`](#fun_9ed16), [`FUN_B02BC`](#fun_b02bc) and 10 more.  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
 - <a id="fun_b02bc"></a>**`FUN_B02BC`**: For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit, FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).  
   `void far FUN_B02BC(int player, int *actions)`  

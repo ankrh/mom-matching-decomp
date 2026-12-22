@@ -22,7 +22,7 @@
    FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to
    FUN_F2D72(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54.
    FUN_75D93(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane),
-   sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls FUN_87823 for both sides; returns combat_defender's unit count.
+   sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls Deploy_Battle_Units for both sides; returns combat_defender's unit count.
    Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it.
    Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags)
    and neither Web nor Black Sleep holds it.
@@ -707,8 +707,8 @@ int far FUN_75D93(int count, int *units)
             && (battle_units[i].movement_flags & 2) && (battle_units[i].movement_flags & 8) == 0)
             battle_units[i].status = 3;
     }
-    FUN_87823(combat_attacker);
-    FUN_87823(combat_defender);
+    Deploy_Battle_Units(combat_attacker);
+    Deploy_Battle_Units(combat_defender);
     if (wizard_records[combat_attacker].casting_spell == 0xD6)
         wizard_records[combat_attacker].combat_skill_left = 0;
     else

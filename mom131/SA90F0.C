@@ -491,7 +491,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                 }
             }
             FUN_767A0();
-            FUN_88174(d, spell);
+            Draw_Spell_Cast_Message(d, spell);
             for (i = 0; i < num_battle_units; i++) {
                 if (delay[i] > -1) {
                     Combat_Square_To_Screen(battle_units[i].x, battle_units[i].y, 4, 4, &x, &y);
@@ -678,7 +678,7 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
         }
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_88174(d, spell);
+        Draw_Spell_Cast_Message(d, spell);
         FUN_06DC3();
         for (i = 0; i < 20; i++) {
             Flag_Palette_Range(0, 0xFF);

@@ -189,7 +189,7 @@ void far FUN_AE597(int unit, int *out, int player, int value)
 
 /*
  * Picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
- * combat_map flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in
+ * combat_map flags and plays 10 frames (8 for kind 1) of Draw_Spell_Cast_Message(arg, spell), counting in
  * wall_spell_frame.
  */
 void far FUN_AE656(int spell, int arg)
@@ -231,7 +231,7 @@ void far FUN_AE656(int spell, int arg)
     for (wall_spell_frame = 0; wall_spell_frame < frames; wall_spell_frame++) {
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_88174(arg, spell);
+        Draw_Spell_Cast_Message(arg, spell);
         FUN_06DC3();
     }
     wall_spell_animating = 0;
@@ -346,7 +346,7 @@ int far FUN_AEA76(int value, int a, int b, int c)
 /*
  * Calls FUN_2467B(spell_sound) unless it is -1, stores a, b and spell_animation in
  * tile_spell_x/tile_spell_y/tile_spell_animation and, with tile_spell_animating set, plays one
- * frame of FUN_88174(arg, 11) per frame of spell_animation, counting in tile_spell_frame.
+ * frame of Draw_Spell_Cast_Message(arg, 11) per frame of spell_animation, counting in tile_spell_frame.
  */
 void far FUN_AEAD6(int a, int b, int arg)
 {
@@ -363,7 +363,7 @@ void far FUN_AEAD6(int a, int b, int arg)
         tile_spell_frame = i;
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_88174(arg, 11);
+        Draw_Spell_Cast_Message(arg, 11);
         FUN_06DC3();
     }
     tile_spell_animating = 0;
@@ -371,7 +371,7 @@ void far FUN_AEAD6(int a, int b, int arg)
 
 /*
  * For spell 0x60/0x53/0x0D/0x68 picks a start, step and frame count from the tile's screen
- * position and draws spell_animation over FUN_88174(arg, spell), moving it each frame until frame
+ * position and draws spell_animation over Draw_Spell_Cast_Message(arg, spell), moving it each frame until frame
  * 10.
  */
 void far FUN_AEB40(int x, int y, int spell, int arg)
@@ -424,7 +424,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
     }
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_88174(arg, spell);
+    Draw_Spell_Cast_Message(arg, spell);
     Save_Back_Page_To_Page_2();
     Mark_Space(screen_space);
     FUN_B1A03(spell);
@@ -462,7 +462,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
 
 /*
  * Offsets the tile's screen position by (14, 25), or (28, 30) when big, and draws each frame of
- * spell_animation there over FUN_88174(a, b).
+ * spell_animation there over Draw_Spell_Cast_Message(a, b).
  */
 void far FUN_AED48(int x, int y, int big, int a, int b)
 {
@@ -487,7 +487,7 @@ void far FUN_AED48(int x, int y, int big, int a, int b)
     for (i = 0; i < count; i++) {
         Mark_Time();
         FUN_767A0();
-        FUN_88174(a, b);
+        Draw_Spell_Cast_Message(a, b);
         Draw_Clipped_Picture(sx, sy, spell_animation);
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
@@ -638,7 +638,7 @@ void far FUN_AF07F(int unit, int x, int y)
 }
 
 /*
- * Plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B when
+ * Plays the unit's arrival at (x, y) over 16 frames of Draw_Spell_Cast_Message(b, a), with sound 0x6B when
  * sound_effects is 1, drawing work_picture_buf rising into the tile in frames 7-13 and unhiding it
  * at 14.
  */
@@ -687,7 +687,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
         }
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_88174(b, a);
+        Draw_Spell_Cast_Message(b, a);
         Create_Blank_Bitmap(45, 42, work_picture_buf);
         Copy_Bitmap(work_picture_buf, unit_figures_picture);
         if (i > 6 && i < 14) {
@@ -711,7 +711,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
 /*
  * Waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2
  * frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over
- * FUN_88174(arg, 0x5B) if arg > -1.
+ * Draw_Spell_Cast_Message(arg, 0x5B) if arg > -1.
  */
 void far FUN_AF5D2(int x, int y, int arg)
 {
@@ -722,7 +722,7 @@ void far FUN_AF5D2(int x, int y, int arg)
     for (i = 0; i < 5; i++) {
         FUN_767A0();
         if (arg > -1) {
-            FUN_88174(arg, 0x5B);
+            Draw_Spell_Cast_Message(arg, 0x5B);
         }
         FUN_06DC3();
     }
@@ -730,7 +730,7 @@ void far FUN_AF5D2(int x, int y, int arg)
         Set_Draw_To_Back_Page();
         FUN_767A0();
         if (arg > -1) {
-            FUN_88174(arg, 0x5B);
+            Draw_Spell_Cast_Message(arg, 0x5B);
         }
         Combat_Square_To_Screen(x, y, 4, 4, &sx, &sy);
         if (i == 0 && sound_effects == 1) {
@@ -743,7 +743,7 @@ void far FUN_AF5D2(int x, int y, int arg)
     for (i = 0; i < 5; i++) {
         FUN_767A0();
         if (arg > -1) {
-            FUN_88174(arg, 0x5B);
+            Draw_Spell_Cast_Message(arg, 0x5B);
         }
         FUN_06DC3();
     }
@@ -1019,7 +1019,7 @@ int far FUN_AFE51(int unit, int animate)
             FUN_B02BC(player, actions);
             Set_Draw_To_Back_Page();
             FUN_767A0();
-            FUN_88174(unit, 0x73);
+            Draw_Spell_Cast_Message(unit, 0x73);
             Save_Back_Page_To_Page_2();
             FUN_D20A6();
             pics[0] = FUN_08266("monster", 0x2F, screen_space);

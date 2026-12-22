@@ -766,118 +766,118 @@ int far Target_Hidden_From_Attacker(int attacker, int target)
     return hidden;
 }
 
-/*
- * Deploys a side's units on the combat grid: splits them by Battle_Unit_Has_Ranged_Attack, moves
- * the highest-f_00 of the second group into the first while the first has fewer than 4, places the
- * first then the second group at fixed start squares (by side, skipping some squares per
- * combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
- */
-void far FUN_87823(int side)
+/* Sets out a side's battle units at the start of a combat, facing the enemy: those without a
+   ranged attack first, in the columns nearest the enemy, then those with one behind them. */
+void far Deploy_Battle_Units(int side)
 {
-    int cnt1;
-    int cnt2;
+    int num_front;
+    int num_back;
     int j;
-    int best;
+    int best_melee;
     int best_idx;
-    int limit;
-    int list1[9];
-    int list2[9];
-    int xs[12];
-    int ys[12];
+    int num_to_move;
+    int front_units[9];
+    int back_units[9];
+    int square_x[12];  /* the start squares, filled in this order */
+    int square_y[12];
     int i;
-    int k;
+    int square;
 
     Keep_Units_Aboard_Ships(side);
     if (side == combat_defender) {
-        xs[0] = 8;
-        xs[1] = 8;
-        xs[2] = 8;
-        xs[3] = 8;
-        xs[4] = 7;
-        xs[5] = 7;
-        xs[6] = 7;
-        xs[7] = 7;
-        xs[8] = 6;
-        xs[9] = 6;
-        xs[10] = 6;
-        xs[11] = 6;
+        square_x[0] = 8;
+        square_x[1] = 8;
+        square_x[2] = 8;
+        square_x[3] = 8;
+        square_x[4] = 7;
+        square_x[5] = 7;
+        square_x[6] = 7;
+        square_x[7] = 7;
+        square_x[8] = 6;
+        square_x[9] = 6;
+        square_x[10] = 6;
+        square_x[11] = 6;
     } else {
-        xs[0] = 14;
-        xs[1] = 14;
-        xs[2] = 14;
-        xs[3] = 14;
-        xs[4] = 15;
-        xs[5] = 15;
-        xs[6] = 15;
-        xs[7] = 15;
-        xs[8] = 16;
-        xs[9] = 16;
-        xs[10] = 16;
-        xs[11] = 16;
+        square_x[0] = 14;
+        square_x[1] = 14;
+        square_x[2] = 14;
+        square_x[3] = 14;
+        square_x[4] = 15;
+        square_x[5] = 15;
+        square_x[6] = 15;
+        square_x[7] = 15;
+        square_x[8] = 16;
+        square_x[9] = 16;
+        square_x[10] = 16;
+        square_x[11] = 16;
     }
-    ys[0] = 12;
-    ys[1] = 11;
-    ys[2] = 13;
-    ys[3] = 10;
-    ys[4] = 12;
-    ys[5] = 11;
-    ys[6] = 13;
-    ys[7] = 10;
-    ys[8] = 12;
-    ys[9] = 11;
-    ys[10] = 13;
-    ys[11] = 10;
-    cnt1 = 0;
-    cnt2 = 0;
+    square_y[0] = 12;
+    square_y[1] = 11;
+    square_y[2] = 13;
+    square_y[3] = 10;
+    square_y[4] = 12;
+    square_y[5] = 11;
+    square_y[6] = 13;
+    square_y[7] = 10;
+    square_y[8] = 12;
+    square_y[9] = 11;
+    square_y[10] = 13;
+    square_y[11] = 10;
+    num_front = 0;
+    num_back = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == side) {
             if (Battle_Unit_Has_Ranged_Attack(i) != 0)
-                list2[cnt2++] = i;
+                back_units[num_back++] = i;
             else
-                list1[cnt1++] = i;
+                front_units[num_front++] = i;
         }
     }
-    if (cnt2 > 5) {
-        limit = cnt2 - 4;
-        for (i = 0; i < limit && cnt1 < 4; i++) {
-            best = -1;
+    /* with more than 5 ranged units, the strongest in melee go to the front, up to 4 there */
+    if (num_back > 5) {
+        num_to_move = num_back - 4;
+        for (i = 0; i < num_to_move && num_front < 4; i++) {
+            best_melee = -1;
             best_idx = -1;
-            for (j = 0; j < cnt2; j++) {
-                if (battle_units[j].melee > best) {
-                    best = battle_units[j].melee;
+            for (j = 0; j < num_back; j++) {
+                /* the original looks at battle unit j, not back_units[j] */
+                if (battle_units[j].melee > best_melee) {
+                    best_melee = battle_units[j].melee;
                     best_idx = j;
                 }
             }
-            if (cnt1 < 4) {
-                list1[cnt1] = list2[best_idx];
-                cnt1++;
-                Near_Delete_Record(best_idx, list2, 2, cnt2);
-                cnt2--;
+            if (num_front < 4) {  /* checked again in the original */
+                front_units[num_front] = back_units[best_idx];
+                num_front++;
+                Near_Delete_Record(best_idx, back_units, 2, num_back);
+                num_back--;
             }
         }
     }
-    k = 0;
-    for (i = 0; i < cnt1; i++) {
+    /* the defender leaves (8,13) and (8,10) free where City Walls stand, and (6,11) unless the
+       combat is in a city without a fortress (structure 2) */
+    square = 0;
+    for (i = 0; i < num_front; i++) {
         if (combat_defender == side) {
-            while (combat_map->city_walls == 1 && (k == 2 || k == 3))
-                k++;
-            if (combat_map->structure != 2 && k == 9)
-                k++;
+            while (combat_map->city_walls == 1 && (square == 2 || square == 3))
+                square++;
+            if (combat_map->structure != 2 && square == 9)
+                square++;
         }
-        battle_units[list1[i]].x = xs[k];
-        battle_units[list1[i]].y = ys[k];
-        k++;
+        battle_units[front_units[i]].x = square_x[square];
+        battle_units[front_units[i]].y = square_y[square];
+        square++;
     }
-    for (i = 0; i < cnt2; i++) {
+    for (i = 0; i < num_back; i++) {
         if (combat_defender == side) {
-            while (combat_map->city_walls == 1 && (k == 2 || k == 3))
-                k++;
-            if (combat_map->structure != 2 && k == 9)
-                k++;
+            while (combat_map->city_walls == 1 && (square == 2 || square == 3))
+                square++;
+            if (combat_map->structure != 2 && square == 9)
+                square++;
         }
-        battle_units[list2[i]].x = xs[k];
-        battle_units[list2[i]].y = ys[k];
-        k++;
+        battle_units[back_units[i]].x = square_x[square];
+        battle_units[back_units[i]].y = square_y[square];
+        square++;
     }
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == side) {
@@ -1023,13 +1023,9 @@ void far FUN_88041(void)
     Draw_Wrapped_Text(x1 + 6, 8, 0x96, message_buffer, 2);
 }
 
-/*
- * Builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20
- * and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and
- * the spell's name (Far_String_Copy), then draws it in a two-tone bordered box centred at the top
- * of the screen (Draw_Rectangle_Effect, VGA_Draw_Line, Draw_String_Centered).
- */
-void far FUN_88174(int unit, int spell)
+/* Draws the "<caster> has cast <spell>" message in a box at the top of the combat screen, while
+   a spell is shown; caster is a battle unit, or 20 + the casting wizard, and spell 0 is "summon demon". */
+void far Draw_Spell_Cast_Message(int caster, int spell)
 {
     int x1;
     int y1;
@@ -1037,24 +1033,24 @@ void far FUN_88174(int unit, int spell)
     int y2;
     char colors[2];
     int width;
-    char name[20];
+    char spell_name[20];
 
-    if (unit >= 20) {
-        strcpy(message_buffer, &wizard_records[unit - 20].name[0]);
+    if (caster >= 20) {
+        strcpy(message_buffer, &wizard_records[caster - 20].name[0]);
         strcat(message_buffer, " has cast ");
-    } else if (unit_list[battle_units[unit].unit_idx].hero_idx > -1) {
+    } else if (unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
         strcpy(message_buffer,
-                  wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].name);
+                  wizard_records[battle_units[caster].owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].name);
         strcat(message_buffer, " has cast ");
     } else {
         strcpy(message_buffer, "The ");
-        strcat(message_buffer, unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name);
-        if (battle_units[unit].max_figures > 1)
+        strcat(message_buffer, unit_types[unit_list[battle_units[caster].unit_idx].unit_type].name);
+        if (battle_units[caster].max_figures > 1)
             strcat(message_buffer, " have cast ");
         else
             strcat(message_buffer, " has cast ");
     }
-    strcat(message_buffer, spell != 0 ? (Far_String_Copy(name, 0, &spell_data[spell]), name) : "summon demon");
+    strcat(message_buffer, spell != 0 ? (Far_String_Copy(spell_name, 0, &spell_data[spell]), spell_name) : "summon demon");
     colors[0] = 0xB6;
     colors[1] = 0xB1;
     Set_Font_Colors(0, colors);
