@@ -24,7 +24,7 @@ void far FUN_38820(void)
     map_focus_x = wizard_fortresses->x; map_focus_y = wizard_fortresses->y;
     group_grid_left = 247; group_grid_top = 79;
     map_plane = wizard_fortresses->plane;
-    FUN_46755(); FUN_4A5D0();
+    Update_Wizard_Contacts(); FUN_4A5D0();
     FUN_4E4C0(&map_view_x, &map_view_y, wizard_fortresses->x, wizard_fortresses->y, map_plane);
     Set_Unit_Draw_Priorities(); Clear_Group_Draw_Priority();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);

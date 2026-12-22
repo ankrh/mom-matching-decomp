@@ -193,7 +193,7 @@ void far FUN_EC67E(void)
     FUN_3A631();
     Update_Road_Connections();
     Delete_Dead_Units();
-    FUN_46509();
+    Reset_Computer_Unit_Turns();
     FUN_788C0();
     if (game_difficulty == 0) random_events_enabled = 0;
     for (i = 0; i < 100; i++)

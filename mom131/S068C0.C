@@ -355,7 +355,7 @@ void far FUN_06EA7(void)
     FUN_3A631();
     Update_Road_Connections();
     Delete_Dead_Units();
-    FUN_46509();
+    Reset_Computer_Unit_Turns();
     for (i = 1; i < num_players; i++)
         wizard_records[i].average_unit_cost = 0;
     FUN_788C0();

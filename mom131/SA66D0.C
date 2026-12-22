@@ -1025,13 +1025,13 @@ void far Apply_Subversion(int target)
     }
 }
 
-/* For player 0, calls FUN_4A5D0, Apply_Nature_Awareness and FUN_46755, then Undo_Space_To_Mark(screen_space). */
+/* For player 0, calls FUN_4A5D0, Apply_Nature_Awareness and Update_Wizard_Contacts, then Undo_Space_To_Mark(screen_space). */
 void far FUN_A8ECE(int player)
 {
     if (player == 0) {
         FUN_4A5D0();
         Apply_Nature_Awareness();
-        FUN_46755();
+        Update_Wizard_Contacts();
         Undo_Space_To_Mark(screen_space);
     }
 }

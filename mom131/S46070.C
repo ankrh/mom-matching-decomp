@@ -3,9 +3,6 @@
  * Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1.
  * FUN_46204 is empty and never called.
  * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for human_player.
- * FUN_46509 resets movement and status fields for units outside the current player.
- * FUN_4663C resets movement and status fields for all units, then calls FUN_46755.
- * FUN_46755 marks player pairs associated with eligible units, then calls Update_Visible_Squares.
  */
 #include "MOM.H"
 int completed_building;
@@ -118,7 +115,7 @@ void far FUN_46209(void)
     }
     cur_screen = 5;
     num_production_reports = 0;
-    FUN_4663C();
+    Reset_Unit_Turns();
     FUN_485E0(human_player);
     FUN_45798();
     if (wizard_records[human_player].casting_cost_left <= 0 && wizard_records[human_player].casting_spell > 0)
@@ -128,57 +125,66 @@ void far FUN_46209(void)
     Start_Group_Blink();
 }
 
-void far FUN_46509(void)
+/* Starts the turn of every unit but the human player's (a loaded game keeps theirs as saved), as
+   Reset_Unit_Turns does for all, then runs Update_Wizard_Contacts. */
+void far Reset_Computer_Unit_Turns(void)
 {
-    int i;
-    for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner != human_player) {
-            unit_list[i].finished = 0;
-            if (unit_list[i].order == 1 || unit_list[i].order == 2 || unit_list[i].order == 6)
-                unit_list[i].finished = 1;
-            if (unit_list[i].order == 5 || unit_list[i].order == 4)
-                unit_list[i].order = 0;
-            unit_list[i].movement = Calculate_Unit_Movement(i);
-            unit_list[i].moves = unit_list[i].movement;
-            if (unit_list[i].mutations & 0xC0) {
-                unit_list[i].moves = 0;
-                unit_list[i].finished = 1;
+    int unit;
+    for (unit = 0; unit < unit_count; unit++) {
+        if (unit_list[unit].owner != human_player) {
+            unit_list[unit].finished = 0;
+            /* patrol, build road and casting go on: the unit stays finished */
+            if (unit_list[unit].order == 1 || unit_list[unit].order == 2 || unit_list[unit].order == 6)
+                unit_list[unit].finished = 1;
+            if (unit_list[unit].order == 5 || unit_list[unit].order == 4)    /* wait, done */
+                unit_list[unit].order = 0;
+            unit_list[unit].movement = Calculate_Unit_Movement(unit);
+            unit_list[unit].moves = unit_list[unit].movement;
+            if (unit_list[unit].mutations & 0xC0) {    /* Stasis */
+                unit_list[unit].moves = 0;
+                unit_list[unit].finished = 1;
             }
         }
     }
-    FUN_46755();
+    Update_Wizard_Contacts();
 }
 
-void far FUN_4663C(void)
+/* Starts every unit's turn: full moves, wait and done orders cleared, units on patrol, building
+   a road, casting or in Stasis finished; then runs Update_Wizard_Contacts. */
+void far Reset_Unit_Turns(void)
 {
-    register int i;
-    for (i = 0; i < unit_count; i++) {
-        unit_list[i].finished = 0;
-        if (unit_list[i].order == 1 || unit_list[i].order == 2 || unit_list[i].order == 6)
-            unit_list[i].finished = 1;
-        if (unit_list[i].order == 5 || unit_list[i].order == 4)
-            unit_list[i].order = 0;
-        unit_list[i].movement = Calculate_Unit_Movement(i);
-        unit_list[i].moves = unit_list[i].movement;
-        if (unit_list[i].mutations & 0xC0) {
-            unit_list[i].moves = 0;
-            unit_list[i].finished = 1;
+    register int unit;
+    for (unit = 0; unit < unit_count; unit++) {
+        unit_list[unit].finished = 0;
+        /* patrol, build road and casting go on: the unit stays finished */
+        if (unit_list[unit].order == 1 || unit_list[unit].order == 2 || unit_list[unit].order == 6)
+            unit_list[unit].finished = 1;
+        if (unit_list[unit].order == 5 || unit_list[unit].order == 4)    /* wait, done */
+            unit_list[unit].order = 0;
+        unit_list[unit].movement = Calculate_Unit_Movement(unit);
+        unit_list[unit].moves = unit_list[unit].movement;
+        if (unit_list[unit].mutations & 0xC0) {    /* Stasis */
+            unit_list[unit].moves = 0;
+            unit_list[unit].finished = 1;
         }
     }
-    FUN_46755();
+    Update_Wizard_Contacts();
 }
 
-void far FUN_46755(void)
+/* Each wizard has met itself, and a wizard with Nature Awareness has met (both ways) every wizard
+   with a unit that is not invisible; then the human player's sight is worked out anew. */
+void far Update_Wizard_Contacts(void)
 {
-    register int i, j;
-    for (i = 0; i < num_players; i++) {
-        wizard_records[i].contacted[i] = 1;
-        if (wizard_records[i].enchantments[7] != 0) {
-            for (j = 0; j < unit_count; j++) {
-                if (unit_list[j].owner != -1 && unit_list[j].owner != i &&
-                    unit_list[j].owner != 5 && !(unit_list[j].enchantments & 0x8000L)) {
-                    wizard_records[i].contacted[unit_list[j].owner] = 1;
-                    wizard_records[unit_list[j].owner].contacted[i] = 1;
+    register int player, unit;
+    for (player = 0; player < num_players; player++) {
+        wizard_records[player].contacted[player] = 1;
+        if (wizard_records[player].enchantments[7] != 0) {    /* Nature Awareness */
+            for (unit = 0; unit < unit_count; unit++) {
+                if (unit_list[unit].owner != -1 && unit_list[unit].owner != player &&
+                    unit_list[unit].owner != 5 &&    /* neutral */
+                    !(unit_list[unit].enchantments & 0x8000L)) {    /* Invisibility */
+                    wizard_records[player].contacted[unit_list[unit].owner] = 1;
+                    wizard_records[unit_list[unit].owner].contacted[player] = 1;
                 }
             }
         }

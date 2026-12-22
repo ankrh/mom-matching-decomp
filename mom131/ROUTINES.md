@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1301 of 2221 routines are named, 2025 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1304 of 2221 routines are named, 2028 described.
 
 ## Files
 
@@ -52,7 +52,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S42F20.C`](#s42f20c): 10 routines, 6 named
 - [`S44E70.C`](#s44e70c): 9 routines, 2 named
 - [`S451E0.C`](#s451e0c): 20 routines, 16 named
-- [`S46070.C`](#s46070c): 7 routines, 2 named
+- [`S46070.C`](#s46070c): 7 routines, 5 named
 - [`S46890.C`](#s46890c): 16 routines, 7 named
 - [`S485E0.C`](#s485e0c): 10 routines, 4 named
 - [`S493B0.C`](#s493b0c): 15 routines, 9 named
@@ -201,7 +201,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_06ea7"></a>**`FUN_06EA7`**: Resets state, calls initialization routines, clears per-player and table entries, and records the last active player.  
   `void far FUN_06EA7(void)`  
   WIZARDS.EXE 0x6EA7  
-  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_46509`](#fun_46509), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds) and 2 more.  
   Called by [`main`](#main).
 - <a id="fun_06f96"></a>**`FUN_06F96`**: Selects an index by weight, halving the weights until their sum is below 512.  
   `int far FUN_06F96(int * p1, int p2)`  
@@ -3316,7 +3316,7 @@ FUN_38820 initializes state, updates entries, and prepares the current position.
 - <a id="fun_38820"></a>**`FUN_38820`**: (no description yet)  
   `void far FUN_38820(void)`  
   WIZARDS.EXE 0x38820  
-  Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_389F2`](#fun_389f2), [`FUN_3A631`](#fun_3a631), [`FUN_46755`](#fun_46755), [`FUN_46F75`](#fun_46f75), [`FUN_485E0`](#fun_485e0), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_4E4C0`](#fun_4e4c0), [`FUN_7DAD5`](#fun_7dad5), [`FUN_BC4A0`](#fun_bc4a0) and 4 more.  
+  Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_389F2`](#fun_389f2), [`FUN_3A631`](#fun_3a631), [`FUN_46F75`](#fun_46f75), [`FUN_485E0`](#fun_485e0), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_4E4C0`](#fun_4e4c0), [`FUN_7DAD5`](#fun_7dad5), [`FUN_BC4A0`](#fun_bc4a0), [`Is_Debug_Disabled`](#is_debug_disabled) and 4 more.  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
 - <a id="fun_389f2"></a>**`FUN_389F2`**: (no description yet)  
   `void far FUN_389F2(void)`  
@@ -4018,7 +4018,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 
 ## S46070.C
 
-Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and moves the heroes' unit indexes down to match. Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1. FUN_46204 is empty and never called. FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for human_player. FUN_46509 resets movement and status fields for units outside the current player. FUN_4663C resets movement and status fields for all units, then calls FUN_46755. FUN_46755 marks player pairs associated with eligible units, then calls Update_Visible_Squares.
+Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and moves the heroes' unit indexes down to match. Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1. FUN_46204 is empty and never called. FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for human_player.
 
 - <a id="delete_dead_units"></a>**`Delete_Dead_Units`**: Deletes from unit_list every dead unit (owner not a player 0..5; Remove_Unit sets -1), lowering by one each wizard's hero unit index above it.  
   `void far Delete_Dead_Units(void)`  
@@ -4035,23 +4035,23 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 - <a id="fun_46209"></a>**`FUN_46209`**: (no description yet)  
   `void far FUN_46209(void)`  
   WIZARDS.EXE 0x46209  
-  Calls [`Delete_Dead_Units`](#delete_dead_units), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_3A631`](#fun_3a631), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_45798`](#fun_45798), [`FUN_4663C`](#fun_4663c), [`FUN_46F75`](#fun_46f75), [`FUN_485E0`](#fun_485e0), [`FUN_4E4C0`](#fun_4e4c0), [`FUN_957C0`](#fun_957c0) and 9 more.  
+  Calls [`Delete_Dead_Units`](#delete_dead_units), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_3A631`](#fun_3a631), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_45798`](#fun_45798), [`FUN_46F75`](#fun_46f75), [`FUN_485E0`](#fun_485e0), [`FUN_4E4C0`](#fun_4e4c0), [`FUN_957C0`](#fun_957c0), [`FUN_A0A45`](#fun_a0a45) and 9 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
-- <a id="fun_46509"></a>**`FUN_46509`**: (no description yet)  
-  `void far FUN_46509(void)`  
+- <a id="reset_computer_unit_turns"></a>**`Reset_Computer_Unit_Turns`**: Starts the turn of every unit but the human player's (a loaded game keeps theirs as saved), as Reset_Unit_Turns does for all, then runs Update_Wizard_Contacts.  
+  `void far Reset_Computer_Unit_Turns(void)`  
   WIZARDS.EXE 0x46509  
-  Calls [`Calculate_Unit_Movement`](#calculate_unit_movement), [`FUN_46755`](#fun_46755).  
+  Calls [`Calculate_Unit_Movement`](#calculate_unit_movement), [`Update_Wizard_Contacts`](#update_wizard_contacts).  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
-- <a id="fun_4663c"></a>**`FUN_4663C`**: (no description yet)  
-  `void far FUN_4663C(void)`  
+- <a id="reset_unit_turns"></a>**`Reset_Unit_Turns`**: Starts every unit's turn: full moves, wait and done orders cleared, units on patrol, building a road, casting or in Stasis finished; then runs Update_Wizard_Contacts.  
+  `void far Reset_Unit_Turns(void)`  
   WIZARDS.EXE 0x4663C  
-  Calls [`Calculate_Unit_Movement`](#calculate_unit_movement), [`FUN_46755`](#fun_46755).  
+  Calls [`Calculate_Unit_Movement`](#calculate_unit_movement), [`Update_Wizard_Contacts`](#update_wizard_contacts).  
   Called by [`FUN_46209`](#fun_46209).
-- <a id="fun_46755"></a>**`FUN_46755`**: (no description yet)  
-  `void far FUN_46755(void)`  
+- <a id="update_wizard_contacts"></a>**`Update_Wizard_Contacts`**: Each wizard has met itself, and a wizard with Nature Awareness has met (both ways) every wizard with a unit that is not invisible; then the human player's sight is worked out anew.  
+  `void far Update_Wizard_Contacts(void)`  
   WIZARDS.EXE 0x46755  
   Calls [`Update_Visible_Squares`](#update_visible_squares).  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_46509`](#fun_46509), [`FUN_4663C`](#fun_4663c), [`FUN_A8ECE`](#fun_a8ece).
+  Called by [`FUN_38820`](#fun_38820), [`FUN_A8ECE`](#fun_a8ece), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Unit_Turns`](#reset_unit_turns).
 
 ## S46890.C
 
@@ -5647,7 +5647,7 @@ The human player's sight on the overland map: which squares of each plane its un
   `void far Update_Visible_Squares(void)`  
   WIZARDS.EXE 0x6DA79  
   Calls [`Clear_Visible_Squares`](#clear_visible_squares), [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`Set_Square_Visible`](#set_square_visible), [`Set_Squares_Visible_In_Range`](#set_squares_visible_in_range), [`Square_Is_Explored`](#square_is_explored), [`Square_Is_Visible`](#square_is_visible), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`FUN_45BD4`](#fun_45bd4), [`FUN_46755`](#fun_46755), [`FUN_49009`](#fun_49009), [`FUN_54860`](#fun_54860), [`FUN_710D0`](#fun_710d0), [`FUN_788C0`](#fun_788c0), [`FUN_ACA3D`](#fun_aca3d).
+  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`FUN_45BD4`](#fun_45bd4), [`FUN_49009`](#fun_49009), [`FUN_54860`](#fun_54860), [`FUN_710D0`](#fun_710d0), [`FUN_788C0`](#fun_788c0), [`FUN_ACA3D`](#fun_aca3d), [`Update_Wizard_Contacts`](#update_wizard_contacts).
 - <a id="set_squares_visible_in_range"></a>**`Set_Squares_Visible_In_Range`**: Puts in the human player's sight the explored squares of a plane within range squares of (x, y), wrapping east-west; the map's edges cut it north and south.  
   `int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x6DDF3  
@@ -7161,7 +7161,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="calculate_unit_movement"></a>**`Calculate_Unit_Movement`**: Returns the unit's movement in half moves: its type's, at least 3 moves with Flight (0x20000) and 2 with Chaos Channels wings (mutation 8), a move more with Endurance (0x2000), plus its hero items' movement; a ship's is half again or halved as more wizards' Wind Mastery is its owner's or not.  
   `int far Calculate_Unit_Movement(int unit)`  
   WIZARDS.EXE 0x98494  
-  Called by [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Fill_Combat_Grid`](#fill_combat_grid), [`FUN_46509`](#fun_46509), [`FUN_4663C`](#fun_4663c).
+  Called by [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Fill_Combat_Grid`](#fill_combat_grid), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Unit_Turns`](#reset_unit_turns).
 - <a id="unit_not_fantastic_or_undead"></a>**`Unit_Not_Fantastic_Or_Undead`**: Returns 1 if the unit is neither fantastic (unit type ability 1) nor undead (mutation 0x20), as Chaos Channels and Call Chaos need (Black Channels takes undead too); else 0.  
   `int far Unit_Not_Fantastic_Or_Undead(int unit)`  
   WIZARDS.EXE 0x986BD  
@@ -7722,10 +7722,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   `void far Apply_Subversion(int target)`  
   WIZARDS.EXE 0xA8E11  
   Called by [`FUN_B29D4`](#fun_b29d4), [`FUN_B8101`](#fun_b8101).
-- <a id="fun_a8ece"></a>**`FUN_A8ECE`**: For player 0, calls FUN_4A5D0, Apply_Nature_Awareness and FUN_46755, then Undo_Space_To_Mark(screen_space).  
+- <a id="fun_a8ece"></a>**`FUN_A8ECE`**: For player 0, calls FUN_4A5D0, Apply_Nature_Awareness and Update_Wizard_Contacts, then Undo_Space_To_Mark(screen_space).  
   `void far FUN_A8ECE(int player)`  
   WIZARDS.EXE 0xA8ECE  
-  Calls [`Apply_Nature_Awareness`](#apply_nature_awareness), [`FUN_46755`](#fun_46755), [`FUN_4A5D0`](#fun_4a5d0), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Apply_Nature_Awareness`](#apply_nature_awareness), [`FUN_4A5D0`](#fun_4a5d0), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Update_Wizard_Contacts`](#update_wizard_contacts).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 
 ## SA90F0.C
@@ -9903,7 +9903,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_ec67e"></a>**`FUN_EC67E`**: Initializes game state and clears per-player and record entries.  
   `void far FUN_EC67E(void)`  
   WIZARDS.EXE 0xEC67E  
-  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_46509`](#fun_46509), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds) and 2 more.  
   Called by [`FUN_EBF00`](#fun_ebf00).
 
 ## SEC810.C
