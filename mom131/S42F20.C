@@ -548,7 +548,7 @@ void far FUN_42F20(void)
                 if (all_units_moved == 0) {
                     x = (map_view_x + map_grid_col) % 60;
                     y = map_view_y + map_grid_row;
-                    if (FUN_49009(x, y, map_plane) == 0) {
+                    if (Move_Group_Through_Earth_Gate(x, y, map_plane) == 0) {
                         if (Selected_Units_Can_Change_Planes() == 0) {
                             if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
                                 FUN_46AAC(x, y, human_player, &map_view_x, &map_view_y, &map_plane);

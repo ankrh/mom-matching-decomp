@@ -4,7 +4,7 @@
    Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move.
    Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge.
    FUN_48B72 does nothing with the list of the group's selected units and returns zero.
-   FUN_49009 moves the selected ready cur_group_units units from cur_group_units's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them.
+   Move_Group_Through_Earth_Gate moves the group's selected units through Earth Gate to another of the owner's cities on the same plane.
    Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
  */
 #include "MOM.H"
@@ -301,65 +301,68 @@ void far Set_Group_Order(int player, int * view_x, int * view_y, int * plane, in
     Fill_Map_View_Squares(*view_x, *view_y, *plane);
 }
 
-int far FUN_49009(int p1, int p2, int p3)
+/* Moves the group's selected units that can still move, at a cost of 1 move each, from their city to
+   the city at x, y, plane if both cities share plane and owner, both have the human player's (wizard 0's)
+   Earth Gate, and the 9 units a square holds have room for them. Returns 1 if they went, else 0. */
+int far Move_Group_Through_Earth_Gate(int x, int y, int plane)
 {
-    int city2;
-    int result;
-    int city1;
-    int v8;
-    int va;
-    int cnt;
-    int count;
-    int buf[9];
+    int from_city;
+    int moved;
+    int to_city;
+    int owner;
+    int scouting_range;
+    int num_units_there;
+    int num_moving;
+    int units_there[9];
     register int unit;
     register int i;
 
     if (num_cur_group_units < 1)
         return 0;
-    city1 = Find_City_At(p1, p2, p3);
-    if (city1 == -1)
+    to_city = Find_City_At(x, y, plane);
+    if (to_city == -1)
         return 0;
-    List_Owner_Units_At(p1, p2, p3, human_player, &cnt, buf);
-    if (cnt >= 9)
+    List_Owner_Units_At(x, y, plane, human_player, &num_units_there, units_there);
+    if (num_units_there >= 9)
         return 0;
-    count = 0;
-    result = 0;
+    num_moving = 0;
+    moved = 0;
     unit = cur_group_units[0].unit;
-    city2 = Find_City_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
-    if (city2 != -1 && city_list[city2].plane == city_list[city1].plane
-        && city_list[city2].owner == city_list[city1].owner
-        && city_list[city2].city_spells[0x52 - 0x43] == 1
-        && city_list[city1].city_spells[0x52 - 0x43] == 1) {
+    from_city = Find_City_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+    if (from_city != -1 && city_list[from_city].plane == city_list[to_city].plane
+        && city_list[from_city].owner == city_list[to_city].owner
+        && city_list[from_city].city_spells[0x52 - 0x43] == 1    /* Earth Gate cast by wizard 0 */
+        && city_list[to_city].city_spells[0x52 - 0x43] == 1) {
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (unit_list[unit].finished == 0 && cur_group_units[i].selected == 1
                 && unit_list[unit].moves > 0)
-                count++;
+                num_moving++;
         }
-        if (count + cnt <= 9) {
+        if (num_moving + num_units_there <= 9) {
             for (i = 0; i < num_cur_group_units; i++) {
                 unit = cur_group_units[i].unit;
                 if (unit_list[unit].finished == 0 && cur_group_units[i].selected == 1
                     && unit_list[unit].moves > 0) {
-                    unit_list[unit].x = city_list[city1].x;
-                    unit_list[unit].y = city_list[city1].y;
-                    unit_list[unit].moves = unit_list[unit].moves - 2;
+                    unit_list[unit].x = city_list[to_city].x;
+                    unit_list[unit].y = city_list[to_city].y;
+                    unit_list[unit].moves = unit_list[unit].moves - 2;  /* in half moves */
                     if (unit_list[unit].moves < 1)
                         unit_list[unit].finished = 1;
                 }
             }
-            v8 = city_list[city2].owner;
-            va = Group_Scouting_Range(v8, p1, p2, p3);
-            Make_Contacts_In_Scouting_Range(v8, p1, p2, p3, va);
-            Explore_Scouting_Range(p1, p2, p3, va);
-            map_focus_x = city_list[city1].x;
-            map_focus_y = city_list[city1].y;
-            Advance_To_Next_Unit(v8, &map_view_x, &map_view_y, &p3);
-            result = 1;
+            owner = city_list[from_city].owner;
+            scouting_range = Group_Scouting_Range(owner, x, y, plane);
+            Make_Contacts_In_Scouting_Range(owner, x, y, plane, scouting_range);
+            Explore_Scouting_Range(x, y, plane, scouting_range);
+            map_focus_x = city_list[to_city].x;
+            map_focus_y = city_list[to_city].y;
+            Advance_To_Next_Unit(owner, &map_view_x, &map_view_y, &plane);
+            moved = 1;
             Update_Visible_Squares();
         }
     }
-    return result;
+    return moved;
 }
 
 /* Opens the overland unit view (Ok and Dismiss) of a unit at screen 31, 6, zooming out from

@@ -151,7 +151,7 @@
       "List_Selected_Group_Units", "List_Group_Units_To_Move", "List_Units_Ordered_To", "Check_Build_Road_Action", "Check_Purify_Action", "Check_Meld_Action", "FUN_47FD1",
       "FUN_47FF7", "Advance_Purify_Orders", "Any_Unit_Without_Standing_Order"],
     "S485E0.C": ["FUN_485E0", "Select_Group_At_Square", "Sort_Group_Set_Cur_Unit", "Build_Group_At_Square", "Show_Square_In_Map_View", "Scroll_Map_View_At_Edge",
-      "FUN_48B72", "Set_Group_Order", "FUN_49009", "Show_Overland_Unit_View"],
+      "FUN_48B72", "Set_Group_Order", "Move_Group_Through_Earth_Gate", "Show_Overland_Unit_View"],
     "S493B0.C": ["Draw_Gold_And_Mana", "Draw_Main_Screen", "Add_Unit_Spell_Glow", "Step_Unit_Glow", "Draw_Unit_With_Banner", "Draw_Unit_Picture",
       "Draw_Unit_Damage_Level_Weapon", "Draw_Selected_Units_Moves", "Draw_Move_Type_Icons", "Selected_Units_Can_Change_Planes", "Group_At_Astral_Gate", "Selected_Units_Moves", "Update_Group_Moves",
       "Find_City_At", "Planar_Seal_In_Effect"],

@@ -1565,7 +1565,7 @@ void far Show_Square_In_Map_View(int *, int *, int, int, int);
 int far Scroll_Map_View_At_Edge(int *, int *, int, int, int, int);
 int far FUN_48B72(int, int *);
 void far Set_Group_Order(int, int *, int *, int *, int, int, int);
-int far FUN_49009(int, int, int);
+int far Move_Group_Through_Earth_Gate(int, int, int);
 void far Show_Overland_Unit_View(int, int, int, int, int);
 void far Center_Map_View(int *, int *, int, int, int);
 void far Center_City_Map(int *, int *, int, int, int);

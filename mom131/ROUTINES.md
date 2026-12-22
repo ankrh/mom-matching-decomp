@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1882 of 2221 routines are named, 2157 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1883 of 2221 routines are named, 2158 described.
 
 ## Files
 
@@ -54,7 +54,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S451E0.C`](#s451e0c): 20 routines, 16 named
 - [`S46070.C`](#s46070c): 7 routines, 5 named
 - [`S46890.C`](#s46890c): 16 routines, 13 named
-- [`S485E0.C`](#s485e0c): 10 routines, 7 named
+- [`S485E0.C`](#s485e0c): 10 routines, 8 named
 - [`S493B0.C`](#s493b0c): 15 routines, 15 named
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 11 named
 - [`S4AFA0.C`](#s4afa0c): 8 routines, 7 named
@@ -3947,7 +3947,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
-  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Attack_Lair`](#attack_lair), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_3D460`](#fun_3d460), [`FUN_49009`](#fun_49009), [`FUN_58E29`](#fun_58e29), [`FUN_62BF2`](#fun_62bf2), [`FUN_6A7C0`](#fun_6a7c0) and 6 more.
+  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Attack_Lair`](#attack_lair), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_3D460`](#fun_3d460), [`FUN_58E29`](#fun_58e29), [`FUN_62BF2`](#fun_62bf2), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_710D0`](#fun_710d0) and 6 more.
 - <a id="list_enemy_units_at"></a>**`List_Enemy_Units_At`**: Lists in units[] the unit_list indices of the units of any owner but owner on square (x, y) of plane, or in a tower there, skipping removed units (owner -1); *count gets their number.  
   `void far List_Enemy_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x4548C  
@@ -4006,7 +4006,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `int far Explore_Scouting_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x45B1F  
   Calls [`Explore_Square`](#explore_square).  
-  Called by [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_45BD4`](#fun_45bd4), [`FUN_49009`](#fun_49009), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_719EF`](#fun_719ef), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0).
+  Called by [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_45BD4`](#fun_45bd4), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_719EF`](#fun_719ef), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
 - <a id="fun_45bd4"></a>**`FUN_45BD4`**: Changes planes, handles selected units and planar seal restrictions, and refreshes the map.  
   `void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)`  
   WIZARDS.EXE 0x45BD4  
@@ -4030,7 +4030,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 - <a id="group_scouting_range"></a>**`Group_Scouting_Range`**: Returns the longest scouting range among the player's units on the square (x, y, plane), counting units in a tower on either plane; at least 1.  
   `int far Group_Scouting_Range(int player, int x, int y, int plane)`  
   WIZARDS.EXE 0x4614F  
-  Called by [`FUN_45BD4`](#fun_45bd4), [`FUN_49009`](#fun_49009), [`FUN_ACA3D`](#fun_aca3d).
+  Called by [`FUN_45BD4`](#fun_45bd4), [`FUN_ACA3D`](#fun_aca3d), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
 - <a id="fun_46204"></a>**`FUN_46204`**: An empty routine; nothing calls it.  
   `void far FUN_46204(void)`  
   WIZARDS.EXE 0x46204
@@ -4078,7 +4078,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   `void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)`  
   WIZARDS.EXE 0x46F75  
   Calls [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Continue_Group_Move`](#continue_group_move), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`Reset_Map_Draw`](#reset_map_draw), [`Select_Group_At_Square`](#select_group_at_square), [`Select_Next_Unit`](#select_next_unit), [`Stop_Group_Blink`](#stop_group_blink).  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_49009`](#fun_49009), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_5219F`](#fun_5219f), [`FUN_788C0`](#fun_788c0).
+  Called by [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_5219F`](#fun_5219f), [`FUN_788C0`](#fun_788c0), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
 - <a id="select_next_unit"></a>**`Select_Next_Unit`**: Makes cur_unit the player's unfinished unit nearest map_focus_x/y on *plane, skipping those purifying (8) or with order 100 and taking a waiting one (5) only when no other is left, which wakes them all; then tries the other plane.  
   `int far Select_Next_Unit(int player, int *plane_ptr)`  
   WIZARDS.EXE 0x4716D  
@@ -4139,7 +4139,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
 
 ## S485E0.C
 
-FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square selects units at a position, centers the map on the lead unit, and updates the selection. Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit. Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move. Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge. FUN_48B72 does nothing with the list of the group's selected units and returns zero. FUN_49009 moves the selected ready cur_group_units units from cur_group_units's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them. Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
+FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square selects units at a position, centers the map on the lead unit, and updates the selection. Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit. Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move. Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge. FUN_48B72 does nothing with the list of the group's selected units and returns zero. Move_Group_Through_Earth_Gate moves the group's selected units through Earth Gate to another of the owner's cities on the same plane. Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
 
 - <a id="fun_485e0"></a>**`FUN_485E0`**: Does nothing and returns 0; callers pass it a player, often just before choosing that player's group.  
   `int far FUN_485E0(int player)`  
@@ -4177,8 +4177,8 @@ FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square sel
   WIZARDS.EXE 0x48B83  
   Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink).  
   Called by [`FUN_42F20`](#fun_42f20).
-- <a id="fun_49009"></a>**`FUN_49009`**: (no description yet)  
-  `int far FUN_49009(int p1, int p2, int p3)`  
+- <a id="move_group_through_earth_gate"></a>**`Move_Group_Through_Earth_Gate`**: Moves the group's selected units that can still move, at a cost of 1 move each, from their city to the city at x, y, plane if both cities share plane and owner, both have the human player's (wizard 0's) Earth Gate, and the 9 units a square holds have room for them.  
+  `int far Move_Group_Through_Earth_Gate(int x, int y, int plane)`  
   WIZARDS.EXE 0x49009  
   Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_City_At`](#find_city_at), [`Group_Scouting_Range`](#group_scouting_range), [`List_Owner_Units_At`](#list_owner_units_at), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Update_Visible_Squares`](#update_visible_squares).  
   Called by [`FUN_42F20`](#fun_42f20).
@@ -4259,7 +4259,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="find_city_at"></a>**`Find_City_At`**: Returns the index in city_list of the city at x, y on plane, or -1 if there is none.  
   `int far Find_City_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x4A496  
-  Called by [`FUN_49009`](#fun_49009), [`Group_At_Astral_Gate`](#group_at_astral_gate).
+  Called by [`Group_At_Astral_Gate`](#group_at_astral_gate), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
 - <a id="planar_seal_in_effect"></a>**`Planar_Seal_In_Effect`**: Returns 1 if any wizard has Planar Seal (global enchantment 20) in effect, else 0.  
   `int far Planar_Seal_In_Effect(void)`  
   WIZARDS.EXE 0x4A4FB  
@@ -5649,7 +5649,7 @@ The human player's sight on the overland map: which squares of each plane its un
   `void far Update_Visible_Squares(void)`  
   WIZARDS.EXE 0x6DA79  
   Calls [`Clear_Visible_Squares`](#clear_visible_squares), [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`Set_Square_Visible`](#set_square_visible), [`Set_Squares_Visible_In_Range`](#set_squares_visible_in_range), [`Square_Is_Explored`](#square_is_explored), [`Square_Is_Visible`](#square_is_visible), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`FUN_45BD4`](#fun_45bd4), [`FUN_49009`](#fun_49009), [`FUN_54860`](#fun_54860), [`FUN_710D0`](#fun_710d0), [`FUN_788C0`](#fun_788c0), [`FUN_ACA3D`](#fun_aca3d), [`Update_Wizard_Contacts`](#update_wizard_contacts).
+  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`FUN_45BD4`](#fun_45bd4), [`FUN_54860`](#fun_54860), [`FUN_710D0`](#fun_710d0), [`FUN_788C0`](#fun_788c0), [`FUN_ACA3D`](#fun_aca3d), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate), [`Update_Wizard_Contacts`](#update_wizard_contacts).
 - <a id="set_squares_visible_in_range"></a>**`Set_Squares_Visible_In_Range`**: Puts in the human player's sight the explored squares of a plane within range squares of (x, y), wrapping east-west; the map's edges cut it north and south.  
   `int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x6DDF3  
@@ -5822,7 +5822,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
   `int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int scouting_range)`  
   WIZARDS.EXE 0x7216E  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_45BD4`](#fun_45bd4), [`FUN_49009`](#fun_49009), [`FUN_719EF`](#fun_719ef), [`FUN_ACA3D`](#fun_aca3d).
+  Called by [`FUN_45BD4`](#fun_45bd4), [`FUN_719EF`](#fun_719ef), [`FUN_ACA3D`](#fun_aca3d), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
 - <a id="block_path_map_squares"></a>**`Block_Path_Map_Squares`**: Marks on a path map's move costs the squares a player's group of group_size units moving from (from_x, from_y) to (dest_x, dest_y) cannot enter (-1): the neutral player's units, those of a wizard whose relations toward it are -40 or more or that outnumber it, own groups it would make larger than 9, standing lairs and other wizards' cities, all but the destination.  
   `void far Block_Path_Map_Squares(char (far *move_cost)[60], int num_to_carry, int group_size, int plane,`  
   WIZARDS.EXE 0x723F5  
