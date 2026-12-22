@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1714 of 2221 routines are named, 2111 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1715 of 2221 routines are named, 2112 described.
 
 ## Files
 
@@ -157,7 +157,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEDF90.C`](#sedf90c): 38 routines, 37 named
 - [`SF2710.C`](#sf2710c): 6 routines, 3 named
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 6 named
-- [`M05A00.C`](#m05a00c): 9 routines, 4 named
+- [`M05A00.C`](#m05a00c): 9 routines, 5 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 26 named
 - [`M364B0.C`](#m364b0c): 54 routines, 49 named
@@ -566,7 +566,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
   Calls [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).  
-  Called by [`FUN_38BEE`](#fun_38bee), [`FUN_M06694`](#fun_m06694), [`FUN_M364B0`](#fun_m364b0), [`Load_Building_Data`](#load_building_data), [`Load_Spell_Data`](#load_spell_data).
+  Called by [`FUN_38BEE`](#fun_38bee), [`FUN_M364B0`](#fun_m364b0), [`Load_Building_Data`](#load_building_data), [`Load_Spell_Data`](#load_spell_data), [`Load_Terrain_Move_Costs`](#load_terrain_move_costs).
 - <a id="load_lbx_records_into_space"></a>**`Load_LBX_Records_Into_Space`**: Loads count records, from record first, of an LBX data entry into the start of the given space, replacing what it held; returns the records' segment.  
   `int far Load_LBX_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x82C2, MAGIC.EXE 0x779E, ITEMMAKE.EXE 0xD734; also in `I0D6B0.C`  
@@ -10342,8 +10342,8 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
   MAGIC.EXE 0x64BA  
   Calls [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Picture`](#draw_picture), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Picture_Frame`](#get_picture_frame), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_M05FEA`](#fun_m05fea).
-- <a id="fun_m06694"></a>**`FUN_M06694`**: (no description yet)  
-  `void far FUN_M06694(void)`  
+- <a id="load_terrain_move_costs"></a>**`Load_Terrain_Move_Costs`**: Loads the movement costs of each of the 770 terrain pictures a square can show (TERRSTAT entry 0, 6 bytes each) into terrain_move_costs.  
+  `void far Load_Terrain_Move_Costs(void)`  
   MAGIC.EXE 0x6694  
   Calls [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).
 - [`Load_Spell_Data`](#load_spell_data): compiled here too, from the same code as in `S38AB0.C`.

@@ -212,7 +212,7 @@ void far main(int argc, char **argv)
         FUN_M48E70();
     }
     FUN_M05F2A();
-    FUN_M06694();
+    Load_Terrain_Move_Costs();
     Load_Spell_Data();
     Init_Credits();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -517,9 +517,11 @@ void far Draw_Main_Menu(void)
     main_menu_frame = (main_menu_frame + 1) % 20;
 }
 
-void far FUN_M06694(void)
+/* Loads the movement costs of each of the 770 terrain pictures a square can show (TERRSTAT
+   entry 0, 6 bytes each) into terrain_move_costs. */
+void far Load_Terrain_Move_Costs(void)
 {
-    terrain_move_costs = Segment_To_Far_Pointer(Load_LBX_Records("TERRSTAT", 0, 0, 0x302, 6));
+    terrain_move_costs = (struct Terrain_Move_Cost far *)Segment_To_Far_Pointer(Load_LBX_Records("TERRSTAT", 0, 0, 0x302, 6));
 }
 
 /* Loads the 215 spell records (36 bytes each) of SPELLDAT.LBX entry 0 into spell_data. */

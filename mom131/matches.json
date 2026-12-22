@@ -389,7 +389,7 @@
   },
   "MAGIC.EXE": {
     "M05A00.C": ["main", "Play_Warning_Sound", "FUN_M05E3F", "FUN_M05F2A", "FUN_M05FEA", "Draw_Main_Menu",
-      "FUN_M06694", "Load_Spell_Data", "FUN_M066EE"],
+      "Load_Terrain_Move_Costs", "Load_Spell_Data", "FUN_M066EE"],
     "M2EFF0.C": ["Save_Game", "Load_Game"],
     "M303A0.C": ["FUN_M303A0", "Start_Game_From_Save", "FUN_M30516", "Draw_Load_Screen", "FUN_M30B4E", "Draw_New_Game_Screen",
       "Randomize_Spell_Book_Pictures", "FUN_M31510", "Draw_Select_Wizard_Screen", "FUN_M31D36", "FUN_M31F20", "Draw_Wizards_Name_Screen",
