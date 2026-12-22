@@ -2,15 +2,15 @@
  * FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loops on input to scroll the list, select or inspect a unit or hero, open the info screen, or leave.
  * FUN_4C732 draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments.
  * FUN_4CDFE creates the armies screen's click regions: one per unit in the grid, one per grid row, and one per occupied hero slot.
- * FUN_4CFC9 maps an item index to a rectangle using row lengths and grid origins.
+ * Army_List_Unit_Rect gives the rectangle of the unit at a position in the unit grid.
  * FUN_4D060 passes the selected record's first three fields to FUN_4F428 with a fixed rectangle.
- * FUN_4D0E7 searches successive groups for a record index and returns its position.
- * FUN_4D14B counts the current player's units and collects their distinct positions into groups.
- * FUN_4D256 groups matching records into an index list and counts them per row.
- * FUN_4D327 sets num_shown_rows to first_shown_row plus six, capped at six and army_num_groups.
+ * Army_List_Scroll_To_Unit returns a unit's position in the grid, first scrolling the list from its top until the unit is shown if it is not.
+ * Army_List_Find_Groups counts the human player's units and lists the map squares of their groups.
+ * Army_List_Fill_Rows fills the shown rows, one group each, with the human player's units there.
+ * Army_List_Set_Shown_Rows sets how many rows are shown: six at most, and no more than there are groups.
  * FUN_4D351 allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets minimap_picture.
  * FUN_4D509 draws text, splitting it into two lines with a hyphen if it does not fit.
- * FUN_4D5D0 maps an index to a 32 by 32 rectangle in a two-column grid.
+ * Army_List_Hero_Rect gives the 32 by 32 rectangle of one of the six hero portraits, three down each side.
  */
 #include "MOM.H"
 int army_list_selected; /* position of the framed unit in the grid */
@@ -55,9 +55,9 @@ void far FUN_4C040(void)
     army_hero_slots_top = 5;
     g_C0D0 = 5;
     g_C0CE = 0xA8;
-    FUN_4D14B();
+    Army_List_Find_Groups();
     first_shown_row = 0;
-    FUN_4D256();
+    Army_List_Fill_Rows();
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_4C732, 1);
     FUN_1FC82(1);
@@ -124,7 +124,7 @@ void far FUN_4C040(void)
             FUN_071FF();
             if (first_shown_row != 0) {
                 first_shown_row--;
-                FUN_4D256();
+                Army_List_Fill_Rows();
                 redraw = 1;
             }
         }
@@ -132,7 +132,7 @@ void far FUN_4C040(void)
             FUN_071FF();
             if (first_shown_row + 6 < army_num_groups) {
                 first_shown_row++;
-                FUN_4D256();
+                Army_List_Fill_Rows();
                 redraw = 1;
             }
         }
@@ -154,12 +154,12 @@ void far FUN_4C040(void)
         for (i = 0; i < num_army_unit_controls; i++) {
             if (-army_unit_controls[i] == input) {
                 Clear_Help_Regions();
-                FUN_4CFC9(i, &x1, &y1, &x2, &y2);
+                Army_List_Unit_Rect(i, &x1, &y1, &x2, &y2);
                 FUN_49323(army_list_units[i], x1, y1, x2, y2);
                 Set_Redraw_Routine(FUN_4C732, 1);
                 FUN_4D351();
-                FUN_4D14B();
-                FUN_4D256();
+                Army_List_Find_Groups();
+                Army_List_Fill_Rows();
                 FUN_4D060();
                 FUN_1FC82(1);
                 army_gold_upkeep = FUN_9632E(human_player);
@@ -168,7 +168,7 @@ void far FUN_4C040(void)
                 Clear_Help_Regions();
                 FUN_7B253();
                 redraw = 1;
-                FUN_4D327();
+                Army_List_Set_Shown_Rows();
                 break;
             }
         }
@@ -180,7 +180,7 @@ void far FUN_4C040(void)
         }
         for (i = 0; i < num_army_hero_controls; i++) {
             if (army_hero_controls[i] == hover) {
-                army_list_selected = FUN_4D0E7(army_hero_units[i]);
+                army_list_selected = Army_List_Scroll_To_Unit(army_hero_units[i]);
                 break;
             }
         }
@@ -200,19 +200,19 @@ void far FUN_4C040(void)
         for (i = 0; i < num_army_hero_controls; i++) {
             if (-army_hero_controls[i] == input) {
                 Clear_Help_Regions();
-                FUN_4D5D0(i, &x1, &y1, &x2, &y2);
+                Army_List_Hero_Rect(i, &x1, &y1, &x2, &y2);
                 FUN_49323(army_hero_units[i], x1, y1, x2, y2);
                 Set_Redraw_Routine(FUN_4C732, 1);
                 FUN_4D351();
-                FUN_4D14B();
-                FUN_4D256();
+                Army_List_Find_Groups();
+                Army_List_Fill_Rows();
                 FUN_4D060();
                 army_gold_upkeep = FUN_9632E(human_player);
                 army_mana_upkeep = FUN_966A2(human_player);
                 army_food_upkeep = FUN_96380(human_player);
                 Clear_Help_Regions();
                 FUN_7B253();
-                FUN_4D327();
+                Army_List_Set_Shown_Rows();
                 redraw = 1;
                 break;
             }
@@ -238,7 +238,7 @@ void far FUN_4C732(void)
     int j, x1, y1, x2, y2, k, type, count, unit, slot, race;
     char c2[6], c1[6];
     register int i, n;
-    FUN_4D327();
+    Army_List_Set_Shown_Rows();
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
     strcpy(text_buf, "The Armies Of ");
@@ -296,7 +296,7 @@ void far FUN_4C732(void)
     for (i = 0; i < 6; i++) {
         slot = wizard_records[human_player].heroes[i].unit_idx;
         if (slot > -1 && unit_list[slot].owner != -1) {
-            FUN_4D5D0(i, &x1, &y1, &x2, &y2);
+            Army_List_Hero_Rect(i, &x1, &y1, &x2, &y2);
             FUN_13913(x1, y1, hero_portrait_pictures[i]);
             c2[0] = 0xEC;
             c2[1] = 0x81;
@@ -371,7 +371,7 @@ void far FUN_4CDFE(void)
     int x1, y1, x2, y2, slot;
     register int i, j;
     num_army_unit_controls = 0;
-    FUN_4D327();
+    Army_List_Set_Shown_Rows();
     for (i = 0; i < num_shown_rows; i++) {
         for (j = 0; j < army_row_unit_counts[i]; j++) {
             x1 = army_grid_left + j * 18 + 1;
@@ -395,7 +395,7 @@ void far FUN_4CDFE(void)
     for (i = 0; i < 6; i++) {
         slot = wizard_records[human_player].heroes[i].unit_idx;
         if (slot > -1 && unit_list[slot].owner != -1) {
-            FUN_4D5D0(i, &x1, &y1, &x2, &y2);
+            Army_List_Hero_Rect(i, &x1, &y1, &x2, &y2);
             army_hero_controls[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             army_hero_units[i] = wizard_records[human_player].heroes[i].unit_idx;
         } else {
@@ -405,7 +405,8 @@ void far FUN_4CDFE(void)
     }
 }
 
-void far FUN_4CFC9(int n, int *x1, int *y1, int *x2, int *y2)
+/* Gives the rectangle of the unit at a position in the Army List's grid of shown groups. */
+void far Army_List_Unit_Rect(int position, int *x1, int *y1, int *x2, int *y2)
 {
     int done, column;
     register int total, row;
@@ -413,9 +414,9 @@ void far FUN_4CFC9(int n, int *x1, int *y1, int *x2, int *y2)
     total = army_row_unit_counts[row];
     done = 0;
     while (!done) {
-        if (total > n) {
-            total = total - army_row_unit_counts[row];
-            column = n - total;
+        if (total > position) {
+            total = total - army_row_unit_counts[row]; /* not -=, for the bytes */
+            column = position - total;
             total = column;
             *x1 = army_grid_left + total * 18 - 1;
             *y1 = army_grid_top + row * 22 - 1;
@@ -438,16 +439,18 @@ void far FUN_4D060(void)
     FUN_4F428(0x56, 0xa4, 0x31, 0x21, c, a, b);
 }
 
-int far FUN_4D0E7(int value)
+/* Returns a unit's (unit_list index) position in the Army List's grid; if it is not shown,
+   first scrolls the list down from its top until it is. */
+int far Army_List_Scroll_To_Unit(int unit)
 {
-    int result, started;
+    int position, started;
     register int i, found;
     started = 0;
     found = 0;
     while (!found) {
         for (i = 0; i < num_army_unit_controls; i++) {
-            if (army_list_units[i] == value) {
-                result = i;
+            if (army_list_units[i] == unit) {
+                position = i;
                 found = 1;
                 break;
             }
@@ -459,60 +462,64 @@ int far FUN_4D0E7(int value)
             } else {
                 first_shown_row++;
             }
-            FUN_4D256();
+            Army_List_Fill_Rows();
         }
     }
-    return result;
+    return position;
 }
 
-void far FUN_4D14B(void)
+/* Counts the human player's units and lists the map squares of their groups for the Army List;
+   a unit in a Tower joins a group on the same square of either plane. */
+void far Army_List_Find_Groups(void)
 {
-    register int j, found, i;
+    register int group, found, unit;
     army_num_units = 0;
     army_num_groups = 0;
-    for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == human_player) {
+    for (unit = 0; unit < unit_count; unit++) {
+        if (unit_list[unit].owner == human_player) {
             army_num_units++;
             found = -1;
-            for (j = 0; j < army_num_groups; j++) {
-                if (unit_list[i].x == army_group_x[j] &&
-                    unit_list[i].y == army_group_y[j] &&
-                    (unit_list[i].plane == army_group_plane[j] || unit_list[i].in_tower == 1)) {
+            for (group = 0; group < army_num_groups; group++) {
+                if (unit_list[unit].x == army_group_x[group] &&
+                    unit_list[unit].y == army_group_y[group] &&
+                    (unit_list[unit].plane == army_group_plane[group] || unit_list[unit].in_tower == 1)) {
                     found = 1;
                     break;
                 }
             }
             if (found == -1) {
-                army_group_x[army_num_groups] = unit_list[i].x;
-                army_group_y[army_num_groups] = unit_list[i].y;
-                army_group_plane[army_num_groups] = unit_list[i].plane;
+                army_group_x[army_num_groups] = unit_list[unit].x;
+                army_group_y[army_num_groups] = unit_list[unit].y;
+                army_group_plane[army_num_groups] = unit_list[unit].plane;
                 army_num_groups++;
             }
         }
     }
 }
 
-void far FUN_4D256(void)
+/* Fills the Army List's shown rows, one group each from first_shown_row, with the human player's units there. */
+void far Army_List_Fill_Rows(void)
 {
-    int count;
-    register int i, j;
-    FUN_4D327();
-    count = 0;
-    for (i = 0; i < num_shown_rows; i++) {
-        army_row_unit_counts[i] = 0;
-        for (j = 0; j < unit_count; j++) {
-            if (unit_list[j].owner == human_player &&
-                unit_list[j].x == army_group_x[i + first_shown_row] &&
-                unit_list[j].y == army_group_y[i + first_shown_row] &&
-                unit_list[j].plane == army_group_plane[i + first_shown_row]) {
-                army_list_units[count++] = j;
-                army_row_unit_counts[i] = army_row_unit_counts[i] + 1;
+    int position;
+    register int row, unit;
+    Army_List_Set_Shown_Rows();
+    position = 0;
+    for (row = 0; row < num_shown_rows; row++) {
+        army_row_unit_counts[row] = 0;
+        for (unit = 0; unit < unit_count; unit++) {
+            if (unit_list[unit].owner == human_player &&
+                unit_list[unit].x == army_group_x[row + first_shown_row] &&
+                unit_list[unit].y == army_group_y[row + first_shown_row] &&
+                unit_list[unit].plane == army_group_plane[row + first_shown_row]) {
+                army_list_units[position++] = unit;
+                army_row_unit_counts[row] = army_row_unit_counts[row] + 1; /* not ++, for the bytes */
             }
         }
     }
 }
 
-void far FUN_4D327(void)
+/* Sets how many rows the Army List shows: six at most, and no more than there are groups. */
+void far Army_List_Set_Shown_Rows(void)
 {
     num_shown_rows = first_shown_row + 6;
     if (num_shown_rows > 6)
@@ -575,10 +582,11 @@ void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)
     }
 }
 
-void far FUN_4D5D0(int n, int *x1, int *y1, int *x2, int *y2)
+/* Gives the rectangle of one of the Army List's six hero portraits, three down each side. */
+void far Army_List_Hero_Rect(int slot, int *x1, int *y1, int *x2, int *y2)
 {
-    *x1 = army_hero_slots_left + (n % 2) * 265;
-    *y1 = army_hero_slots_top + (n / 2) * 51;
+    *x1 = army_hero_slots_left + (slot % 2) * 265;
+    *y1 = army_hero_slots_top + (slot / 2) * 51;
     *x2 = *x1 + 32;
     *y2 = *y1 + 32;
 }
