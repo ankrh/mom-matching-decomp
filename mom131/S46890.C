@@ -1,11 +1,8 @@
-/* * FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when group_newly_selected is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via Start_Group_Blink), then refreshes with Selected_Units_Moves and FUN_473EA.
-   * FUN_46AAC moves the selected units (FUN_4747F) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws.
-   * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (Free_Cached_Path/Cache_Group_Path) and redraws the map for human_player.
-   * FUN_46F75 repeatedly picks the player's next unit with Select_Next_Unit and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position.
-   * FUN_473EA resets special_action and runs four checks on the collected unit list.
+/* Moving groups on the overland map: selecting a group's units, sending them off or on along
+   their orders, picking the next unit to move, and the group's special actions.
+   * FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws.
+   * FUN_46F75 repeatedly picks the player's next unit with Select_Next_Unit and centres on it, moving it along its pending path (Continue_Group_Move) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position.
    * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
-   * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by List_Units_Needing_Transport's choice, ability checks (Unit_Is_Flying..Items_Give_Flight) or type, and stores the count.
-   * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by List_Units_Needing_Transport's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
    * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
    * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
    * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a Roll_Die(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then Remove_Unit(unit, 1) removes the spirit (0 if nothing qualifies).
@@ -15,23 +12,26 @@
    * Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit.
    * Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done. */
 #include "MOM.H"
-int far FUN_46890(int index)
+
+/* Selects or deselects group unit index (its button clicked in the group window). A unit done or
+   out of Moves cannot be; the first click on a new group deselects the rest; selecting drops its orders. */
+int far Toggle_Group_Unit(int index)
 {
-    int count;
+    int num_selected;
     int i;
-    int flag;
+    int can_select;
     register int unit;
 
     unit = cur_group_units[index].unit;
     if (unit_list[unit].order == 4 || unit_list[unit].moves < 1)
         return 0;
     if (group_newly_selected == 1 && num_cur_group_units > 1 && unit_list[unit].order != 6) {
-        count = 0;
+        num_selected = 0;
         for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1)
-                count++;
+                num_selected++;
         }
-        if (count > 1) {
+        if (num_selected > 1) {
             for (i = 0; i < num_cur_group_units; i++)
                 cur_group_units[i].selected = 0;
         }
@@ -41,8 +41,8 @@ int far FUN_46890(int index)
     if (cur_group_units[index].selected == 0) {
         if (unit_list[unit].order > 0) {
             if (unit_list[unit].moves > 0) {
-                flag = 1;
-                if (flag == 1) {
+                can_select = 1;
+                if (can_select == 1) {  /* always 1, but the bytes test it */
                     cur_group_units[index].selected = 1;
                     if (unit_list[unit].order == 3)
                         path_shown = 0;
@@ -71,7 +71,7 @@ int far FUN_46890(int index)
     if (unit_list[unit].finished == 1)
         cur_group_units[index].selected = 0;
     Selected_Units_Moves();
-    FUN_473EA();
+    Update_Special_Action();
 }
 
 int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plane)
@@ -83,7 +83,7 @@ int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plan
     mode = 0;
     if (y == 0 || y == 0x27)
         return 0;
-    FUN_4747F(&count, list);
+    List_Group_Units_To_Move(&count, list);
     cur_unit = list[0];
     if (g_C042 == 1) {
         g_C042 = 0;
@@ -117,48 +117,53 @@ int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plan
     Start_Group_Blink();
 }
 
-int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int plane)
+/* Moves the units of lead_unit's group that are ordered (go to or move) to (dest_x, dest_y) on
+   along their path, along the road when all build one; units left standing lose the order,
+   the path left is cached for a computer wizard. *view_x, *view_y: map view; returns 1 if moved. */
+int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, int *view_x, int *view_y, int plane)
 {
-    int unit, mode, count, result, sx, sy, n;
-    int list[9];
+    int unit, path_mode, num_units, moved, start_x, start_y, num_building_road;
+    int units[9];
     register int i;
 
-    FUN_47856(&count, list, x, y, player, stack);
-    if (count < 1)
+    List_Units_Ordered_To(&num_units, units, dest_x, dest_y, player, lead_unit);
+    if (num_units < 1)
         return 0;
-    n = 0;
-    mode = 0;
-    for (i = 0; i < count; i++) {
-        unit = list[i];
+    num_building_road = 0;
+    path_mode = 0;
+    for (i = 0; i < num_units; i++) {
+        unit = units[i];
         if (unit_list[unit].road_turns_left != -1)
-            n++;
+            num_building_road++;
     }
-    if (n == count)
-        mode = 2;
-    sx = unit_list[stack].x;
-    sy = unit_list[stack].y;
-    result = FUN_710D0(player, x, y, mode, px, py, plane, count, list);
-    for (i = 0; i < count; i++) {
-        if (unit_list[list[i]].x == sx && unit_list[list[i]].y == sy &&
-            unit_list[list[i]].road_turns_left == -1 &&
-            (unit_list[list[i]].order == 3 || unit_list[list[i]].order == 0x10) &&
-            unit_list[list[i]].finished == 0) {
-            unit_list[list[i]].f_10 = 1;
-            unit_list[list[i]].order = 0;
-            unit_list[list[i]].dest_x = 0;
-            unit_list[list[i]].dest_y = 0;
+    if (num_building_road == num_units)
+        path_mode = 2;  /* FUN_710D0: follow the road being built */
+    start_x = unit_list[lead_unit].x;
+    start_y = unit_list[lead_unit].y;
+    moved = FUN_710D0(player, dest_x, dest_y, path_mode, view_x, view_y, plane, num_units, units);
+    /* units that could not leave their square give up their orders */
+    for (i = 0; i < num_units; i++) {
+        if (unit_list[units[i]].x == start_x && unit_list[units[i]].y == start_y &&
+            unit_list[units[i]].road_turns_left == -1 &&
+            (unit_list[units[i]].order == 3 || unit_list[units[i]].order == 0x10) &&
+            unit_list[units[i]].finished == 0) {
+            unit_list[units[i]].f_10 = 1;
+            unit_list[units[i]].order = 0;
+            unit_list[units[i]].dest_x = 0;
+            unit_list[units[i]].dest_y = 0;
         }
     }
-    for (i = 0; i < count; i++) {
-        if (unit_list[list[i]].owner != -1 && unit_list[list[i]].road_turns_left == -1) {
-            if (unit_list[list[i]].order == 0) {
+    /* the first unit not building a road: free its cached path once it has arrived, else cache the rest */
+    for (i = 0; i < num_units; i++) {
+        if (unit_list[units[i]].owner != -1 && unit_list[units[i]].road_turns_left == -1) {
+            if (unit_list[units[i]].order == 0) {  /* each branch its own call and break: the bytes */
                 Map_EMM_Data();
                 Free_Cached_Path();
                 break;
             } else {
                 Map_EMM_Data();
-                Cache_Group_Path(player, unit_list[list[i]].x, unit_list[list[i]].y,
-                          unit_list[list[i]].dest_x, unit_list[list[i]].dest_y, plane,
+                Cache_Group_Path(player, unit_list[units[i]].x, unit_list[units[i]].y,
+                          unit_list[units[i]].dest_x, unit_list[units[i]].dest_y, plane,
                           path_x, path_y, path_move_costs);
                 break;
             }
@@ -168,10 +173,10 @@ int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int pla
         FUN_485E0(player);
         Set_Unit_Draw_Priorities();
         Clear_Group_Draw_Priority();
-        Fill_Map_View_Squares(*px, *py, plane);
+        Fill_Map_View_Squares(*view_x, *view_y, plane);
         Start_Group_Blink();
     }
-    return result;
+    return moved;
 }
 
 void far FUN_46F75(int player, int *px, int *py, int *plane)
@@ -208,7 +213,7 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
                     unit_list[cur_unit].order = 0;
                 } else {
                     FUN_4A5E7();
-                    FUN_46C43(player, cur_unit, tx, ty, px, py, *plane);
+                    Continue_Group_Move(player, cur_unit, tx, ty, px, py, *plane);
                     FUN_4A5E7();
                 }
                 done = 0;
@@ -300,17 +305,19 @@ int far Select_Next_Unit(int player, int *plane_ptr)
     return none_left;
 }
 
-void far FUN_473EA(void)
+/* Sets special_action to the one the group's selected units can take (Build Road, Create Outpost,
+   Purify or Meld, the last offered winning), -1 for none. */
+void far Update_Special_Action(void)
 {
-    int count;
-    int list[9];
+    int num_units;
+    int units[9];
 
     special_action = -1;
-    List_Selected_Group_Units(&count, list);
-    Check_Build_Road_Action(count, list);
-    Check_Create_Outpost_Action(count, list);
-    Check_Purify_Action(count, list);
-    Check_Meld_Action(count, list);
+    List_Selected_Group_Units(&num_units, units);
+    Check_Build_Road_Action(num_units, units);
+    Check_Create_Outpost_Action(num_units, units);
+    Check_Purify_Action(num_units, units);
+    Check_Meld_Action(num_units, units);
 }
 
 /* Lists the unit_list index of each selected unit of the group in units[] and stores how many in *count. */
@@ -329,54 +336,57 @@ void far List_Selected_Group_Units(int *count, int *units)
     *count = num_units;
 }
 
-void far FUN_4747F(int *count, int *list)
+/* Lists in units[] the group's units that move when it is sent off, and stores how many in
+   *num_units: the selected ones not under a go to order; but if any of them is a transport, those
+   transports, and, off a city, the units they carry (heroes ride free) and those that fly or swim
+   along, or, when none needs carrying, every non-transport without a go to order, selected or not. */
+void far List_Group_Units_To_Move(int *num_units, int *units)
 {
-    int n, m, found, r, total, k, c;
-    int out[9];
-    int all[9];
+    int count, num_transports, has_transport, num_need, capacity, need_idx, num_carried;
+    int need_transport[9];
+    int group_units[9];
     register int i;
 
-    found = 0;
-    total = 0;
+    has_transport = 0;
+    capacity = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         if (cur_group_units[i].selected == 1 &&
             unit_list[cur_group_units[i].unit].order != 3 &&
             unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity > 0) {
-            found = 1;
-            total += unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity;
+            has_transport = 1;
+            capacity += unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity;
         }
     }
-    if (found == 1) {
-        n = 0;
-        m = 0;
+    if (has_transport == 1) {
+        count = 0;
+        num_transports = 0;
         for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1 &&
                 unit_list[cur_group_units[i].unit].order != 3 &&
                 unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity > 0) {
-                list[m] = cur_group_units[i].unit;
-                m++;
+                units[num_transports] = cur_group_units[i].unit;
+                num_transports++;
             }
-            all[n] = cur_group_units[i].unit;
-            n++;
+            group_units[count] = cur_group_units[i].unit;
+            count++;
         }
-        n = m;
+        count = num_transports;
         if (Find_City_On_Square(unit_list[cur_group_units[0].unit].x, unit_list[cur_group_units[0].unit].y, unit_list[cur_group_units[0].unit].plane) == -1) {
             for (i = 0; i < 9; i++)
-                out[i] = -1;
-            r = List_Units_Needing_Transport(num_cur_group_units, all, out);
-            if (r > 0) {
-                n = m;
-                k = 0;
-                c = 0;
+                need_transport[i] = -1;
+            num_need = List_Units_Needing_Transport(num_cur_group_units, group_units, need_transport);
+            if (num_need > 0) {
+                count = num_transports;  /* again, as the bytes need */
+                need_idx = 0;
+                num_carried = 0;
                 for (i = 0; i < num_cur_group_units; i++) {
-                    if (out[k] == cur_group_units[i].unit) {
-                        if (c < total || unit_list[cur_group_units[i].unit].unit_type <= 0x22) {
-                            list[n] = cur_group_units[i].unit;
-                            n++;
-                            k++;
-                            if (unit_list[cur_group_units[i].unit].unit_type > 0x22)
-                                c++;
-                        }
+                    if (need_transport[need_idx] == cur_group_units[i].unit &&
+                        (num_carried < capacity || unit_list[cur_group_units[i].unit].unit_type <= 0x22)) {
+                        units[count] = cur_group_units[i].unit;
+                        count++;
+                        need_idx++;
+                        if (unit_list[cur_group_units[i].unit].unit_type > 0x22)  /* no hero */
+                            num_carried++;
                     }
                 }
                 for (i = 0; i < num_cur_group_units; i++) {
@@ -386,132 +396,139 @@ void far FUN_4747F(int *count, int *list)
                          Unit_Has_Wind_Walking(cur_group_units[i].unit) == 1 ||
                          Unit_Is_Flying(cur_group_units[i].unit) == 1) &&
                         unit_list[cur_group_units[i].unit].order != 3) {
-                        list[n] = cur_group_units[i].unit;
-                        n++;
+                        units[count] = cur_group_units[i].unit;
+                        count++;
                     }
                 }
-            } else if (n < num_cur_group_units) {
+            } else if (count < num_cur_group_units) {
                 for (i = 0; i < num_cur_group_units; i++) {
                     if (unit_list[cur_group_units[i].unit].order != 3 &&
                         unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity < 1) {
-                        list[n] = cur_group_units[i].unit;
-                        n++;
+                        units[count] = cur_group_units[i].unit;
+                        count++;
                     }
                 }
             }
         }
     } else {
-        n = 0;
+        count = 0;
         for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1 &&
                 unit_list[cur_group_units[i].unit].order != 3) {
-                list[n] = cur_group_units[i].unit;
-                n++;
+                units[count] = cur_group_units[i].unit;
+                count++;
             }
         }
     }
-    *count = n;
+    *num_units = count;
 }
 
-void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
+/* Lists in units[] the units of player's group with lead_unit that move on an order (go to or move)
+   to (dest_x, dest_y), and stores how many in *num_units: those with Moves left and the same
+   road_turns_left as lead_unit; but if a transport is so ordered, the ordered transports, and, off
+   a city, the units they carry and those that fly or swim along, or, when none needs carrying,
+   every non-transport of the group. */
+void far List_Units_Ordered_To(int *num_units, int *units, int dest_x, int dest_y, int player, int lead_unit)
 {
-    int n, m, cnt, wx, wy, wp, flag, r, total, k, j, unused, owner;
-    int units[9];
-    int order[9];
-    int all[9];
+    int count, num_transports, num_stack, x, y, plane, has_transport, num_need, capacity, need_idx,
+        num_carried, unused, road_turns_left;
+    int stack_units[9];
+    int need_transport[9];
+    int group_units[9];
     register int i;
     register int unit;
 
-    wx = unit_list[stack].x;
-    wy = unit_list[stack].y;
-    wp = unit_list[stack].plane;
-    owner = unit_list[stack].road_turns_left;
-    cnt = 0;
+    x = unit_list[lead_unit].x;
+    y = unit_list[lead_unit].y;
+    plane = unit_list[lead_unit].plane;
+    road_turns_left = unit_list[lead_unit].road_turns_left;
+    num_stack = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].plane == wp && unit_list[i].x == wx && unit_list[i].y == wy &&
-            unit_list[i].owner == plane) {
-            units[cnt] = i;
-            cnt++;
+        if (unit_list[i].plane == plane && unit_list[i].x == x && unit_list[i].y == y &&
+            unit_list[i].owner == player) {
+            stack_units[num_stack] = i;
+            num_stack++;
         }
     }
-    n = 0;
-    flag = 0;
-    total = 0;
-    for (i = 0; i < cnt; i++) {
-        unit = units[i];
+    count = 0;  /* this and the later repeated stores of count and unused: the bytes */
+    has_transport = 0;
+    capacity = 0;
+    for (i = 0; i < num_stack; i++) {
+        unit = stack_units[i];
         if ((unit_list[unit].order == 3 || unit_list[unit].order == 0x10) &&
-            unit_list[unit].dest_x == x && unit_list[unit].dest_y == y &&
+            unit_list[unit].dest_x == dest_x && unit_list[unit].dest_y == dest_y &&
             unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
-            flag = 1;
-            total += unit_types[unit_list[unit].unit_type].transport_capacity;
+            has_transport = 1;
+            capacity += unit_types[unit_list[unit].unit_type].transport_capacity;
         }
     }
-    if (flag == 1) {
-        n = 0;
-        m = 0;
-        for (i = 0; i < cnt; i++) {
-            unit = units[i];
+    if (has_transport == 1) {
+        count = 0;
+        num_transports = 0;
+        for (i = 0; i < num_stack; i++) {
+            unit = stack_units[i];
             if ((unit_list[unit].order == 3 || unit_list[unit].order == 0x10) &&
-                unit_list[unit].dest_x == x && unit_list[unit].dest_y == y &&
+                unit_list[unit].dest_x == dest_x && unit_list[unit].dest_y == dest_y &&
                 unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
-                list[m] = unit;
-                m++;
+                units[num_transports] = unit;
+                num_transports++;
             }
-            all[n] = unit;
-            n++;
+            group_units[count] = unit;
+            count++;
         }
-        n = m;
-        if (Find_City_On_Square(wx, wy, wp) == -1) {
+        count = num_transports;
+        if (Find_City_On_Square(x, y, plane) == -1) {
             for (i = 0; i < 9; i++) {
-                order[i] = -1;
+                need_transport[i] = -1;
             }
-            r = List_Units_Needing_Transport(cnt, all, order);
+            num_need = List_Units_Needing_Transport(num_stack, group_units, need_transport);
             unused = 0;
-            if (r > 0) {
-                n = m;
-                k = 0;
-                j = 0;
-                for (i = 0; i < cnt; i++) {
-                    unit = units[i];
-                    if (order[k] == unit && j <= total) {
-                        list[n] = unit;
-                        n++;
-                        k++;
-                        if (unit_list[unit].unit_type > 0x22) {
-                            j++;
+            if (num_need > 0) {
+                count = num_transports;
+                need_idx = 0;
+                num_carried = 0;
+                for (i = 0; i < num_stack; i++) {
+                    unit = stack_units[i];
+                    /* unlike List_Group_Units_To_Move, heroes too stop at a full load, and one unit more than capacity goes */
+                    if (need_transport[need_idx] == unit && num_carried <= capacity) {
+                        units[count] = unit;
+                        count++;
+                        need_idx++;
+                        if (unit_list[unit].unit_type > 0x22) {  /* no hero */
+                            num_carried++;
                         }
                     }
                 }
-                for (i = 0; i < cnt; i++) {
-                    if (Items_Give_Flight(units[i]) == 1 || Items_Give_Water_Walking(units[i]) == 1 ||
-                        Unit_Can_Swim(units[i]) == 1 || Unit_Has_Wind_Walking(units[i]) == 1 ||
-                        Unit_Is_Flying(units[i]) == 1) {
-                        list[n] = units[i];
-                        n++;
+                for (i = 0; i < num_stack; i++) {
+                    if (Items_Give_Flight(stack_units[i]) == 1 || Items_Give_Water_Walking(stack_units[i]) == 1 ||
+                        Unit_Can_Swim(stack_units[i]) == 1 || Unit_Has_Wind_Walking(stack_units[i]) == 1 ||
+                        Unit_Is_Flying(stack_units[i]) == 1) {
+                        units[count] = stack_units[i];
+                        count++;
                     }
                 }
-            } else if (n < cnt) {
-                for (i = 0; i < cnt; i++) {
-                    if (unit_types[unit_list[units[i]].unit_type].transport_capacity < 1) {
-                        list[n] = units[i];
-                        n++;
+            } else if (count < num_stack) {
+                for (i = 0; i < num_stack; i++) {
+                    if (unit_types[unit_list[stack_units[i]].unit_type].transport_capacity < 1) {
+                        units[count] = stack_units[i];
+                        count++;
                     }
                 }
             }
         }
     } else {
-        n = 0;
-        for (i = 0; i < cnt; i++) {
-            unit = units[i];
+        count = 0;
+        for (i = 0; i < num_stack; i++) {
+            unit = stack_units[i];
             if ((unit_list[unit].order == 3 || unit_list[unit].order == 0x10) &&
-                unit_list[unit].dest_x == x && unit_list[unit].dest_y == y &&
-                unit_list[unit].moves > 0 && unit_list[unit].road_turns_left == owner) {
-                list[n] = unit;
-                n++;
+                unit_list[unit].dest_x == dest_x && unit_list[unit].dest_y == dest_y &&
+                unit_list[unit].moves > 0 && unit_list[unit].road_turns_left == road_turns_left) {
+                units[count] = unit;
+                count++;
             }
         }
     }
-    *countOut = n;
+    *num_units = count;
 }
 
 /* Offers Build Road (special_action 0) when one of the count units has Construction and the first

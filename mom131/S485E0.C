@@ -39,7 +39,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     p5 = unit_list[cur_unit].x;
     p6 = unit_list[cur_unit].y;
     Show_Square_In_Map_View(p2, p3, p5, p6, p4);
-    FUN_473EA();
+    Update_Special_Action();
     List_Selected_Group_Units(&count, list);
     FUN_48B72(count, list);
     Enter_Or_Leave_Tower(count, list, p4);

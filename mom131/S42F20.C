@@ -138,7 +138,7 @@ void far FUN_42F20(void)
     FUN_4A5FE();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Set_Standard_Cursor();
-    FUN_473EA();
+    Update_Special_Action();
     if (g_C064 != 1) {
         g_C064 = 0;
     }
@@ -404,7 +404,7 @@ void far FUN_42F20(void)
         for (i = 0; i < num_cur_group_units; i++) {
             if (group_unit_controls[i] == input) {
                 FUN_0722B();
-                FUN_46890(i);
+                Toggle_Group_Unit(i);
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
                 g_C088 = 1;
                 break;

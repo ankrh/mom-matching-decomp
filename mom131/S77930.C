@@ -130,7 +130,7 @@ done:
 }
 
 /*
- * Skips units with f_07 == 1; otherwise refreshes the map and calls FUN_46C43 with the unit's
+ * Skips units with f_07 == 1; otherwise refreshes the map and calls Continue_Group_Move with the unit's
  * fields and map position.
  */
 int far FUN_77CDA(int unit)
@@ -151,7 +151,7 @@ int far FUN_77CDA(int unit)
     y = map_view_y;
     map_view_x = x;
     map_view_y = y;
-    result = FUN_46C43(owner, unit, a, b, &x, &y, plane);
+    result = Continue_Group_Move(owner, unit, a, b, &x, &y, plane);
 }
 
 /* Searches the 3x3 squares round (x, y) of plane, row by row, for one without a lair or owner's
