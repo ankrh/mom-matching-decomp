@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2145 of 2221 routines are named, 2210 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2146 of 2221 routines are named, 2210 described.
 
 ## Files
 
@@ -79,7 +79,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S63790.C`](#s63790c): 19 routines, 18 named
 - [`S65490.C`](#s65490c): 18 routines, 18 named
 - [`S67690.C`](#s67690c): 5 routines, 5 named
-- [`S687F0.C`](#s687f0c): 9 routines, 8 named
+- [`S687F0.C`](#s687f0c): 9 routines, 9 named
 - [`S695A0.C`](#s695a0c): 6 routines, 5 named
 - [`S6A210.C`](#s6a210c): 10 routines, 10 named
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
@@ -5417,7 +5417,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Run_Wizard_Initiated_Diplomacy(void)`  
   WIZARDS.EXE 0x67690  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound) and 18 more.  
-  Called by [`FUN_690DF`](#fun_690df).
+  Called by [`Deliver_Diplomacy_Messages`](#deliver_diplomacy_messages).
 - <a id="computer_wizard_diplomacy"></a>**`Computer_Wizard_Diplomacy`**: At each turn's end, the computer wizards' diplomacy among themselves: each pair that has met may, by chance and mood, make a wizard pact or alliance, exchange spells, warm relations, make peace or turn on each other; then each wizard joins its allies' wars.  
   `int far Computer_Wizard_Diplomacy(void)`  
   WIZARDS.EXE 0x67A20  
@@ -5465,8 +5465,8 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   WIZARDS.EXE 0x6903C  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages).
-- <a id="fun_690df"></a>**`FUN_690DF`**: Unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each other player.  
-  `int far FUN_690DF(void)`  
+- <a id="deliver_diplomacy_messages"></a>**`Deliver_Diplomacy_Messages`**: At each turn's end, each computer wizard with a pending diplomacy message opens the diplomacy screen to give it to the human, and the message is cleared.  
+  `int far Deliver_Diplomacy_Messages(void)`  
   WIZARDS.EXE 0x690DF  
   Calls [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).  
   Called by [`FUN_957C0`](#fun_957c0).

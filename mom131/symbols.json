@@ -1122,7 +1122,7 @@
   "Consider_Treaty_Break_Or_War": {"WIZARDS.EXE": "0x68A41"},
   "Break_Treaty_Or_Declare_War": {"WIZARDS.EXE": "0x68EE4"},
   "Choose_War_Request_Target": {"WIZARDS.EXE": "0x6903C"},
-  "FUN_690DF": {"WIZARDS.EXE": "0x690DF"},
+  "Deliver_Diplomacy_Messages": {"WIZARDS.EXE": "0x690DF"},
   "React_To_Units_Near_Cities": {"WIZARDS.EXE": "0x6911D"},
   "Count_Down_Peace_Turns": {"WIZARDS.EXE": "0x6942A"},
   "Raise_Diplomacy_Interests": {"WIZARDS.EXE": "0x6948F"},

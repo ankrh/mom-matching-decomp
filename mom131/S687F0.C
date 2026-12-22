@@ -217,19 +217,20 @@ void far Choose_War_Request_Target(register int wizard)
 }
 
 /*
- * Unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each
- * other player.
+ * At each turn's end, each computer wizard with a pending diplomacy message opens the diplomacy screen
+ * to give it to the human, and the message is cleared. Does nothing while the human is banished
+ * (casting the Spell of Return, spell 214). Returns 0 then, else nothing.
  */
-int far FUN_690DF(void)
+int far Deliver_Diplomacy_Messages(void)
 {
-    int i;
+    int wizard;
     if (wizard_records[human_player].casting_spell == 214) return 0;
-    for (i = 1; i < num_players; i++) {
-        if (wizard_records[0].diplomacy_message[i]) {
-            diplomacy_wizard = i;
+    for (wizard = 1; wizard < num_players; wizard++) {
+        if (wizard_records[0].diplomacy_message[wizard]) {
+            diplomacy_wizard = wizard;
             Run_Wizard_Initiated_Diplomacy();
         }
-        wizard_records[0].diplomacy_message[i] = 0;
+        wizard_records[0].diplomacy_message[wizard] = 0;
     }
 }
 

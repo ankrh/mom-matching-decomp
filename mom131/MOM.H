@@ -80,7 +80,7 @@ int far Choose_Diplomacy_Messages(void);
 int far Consider_Treaty_Break_Or_War(int, int);
 int far Break_Treaty_Or_Declare_War(int, int);
 void far Choose_War_Request_Target(int);
-int far FUN_690DF(void);
+int far Deliver_Diplomacy_Messages(void);
 int far React_To_Units_Near_Cities(int, int);
 void far Count_Down_Peace_Turns(void);
 void far Raise_Diplomacy_Interests(void);

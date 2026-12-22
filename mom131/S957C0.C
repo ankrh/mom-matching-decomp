@@ -54,7 +54,7 @@ void far FUN_957C0(void)
         Computer_Wizard_Diplomacy();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         Choose_Diplomacy_Messages();
-        FUN_690DF();
+        Deliver_Diplomacy_Messages();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         Raise_Diplomacy_Interests();
         Recover_Interests_Clear_Messages();
