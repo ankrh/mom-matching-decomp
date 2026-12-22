@@ -3,7 +3,7 @@
  *   and count of its own and the opposing units and the player's mode (FUN_9EAAF).
  * FUN_889E4: carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (FUN_9AD04) its
  *   f_43 target while f_07 lasts, retargeting (FUN_89AED) when the target dies, or casts a special.
- * FUN_89448: insertion-sorts a list of battle_units unit indices by their f_07 value, ascending.
+ * Sort_Battle_Units_By_Moves: insertion-sorts a list of battle unit indices by their moves left, fewest first.
  * FUN_89505: picks a unit's move destination: its own square if its f_54 order is 0x65/0x67,
  *   else the furthest step toward its f_43 target along the FUN_DBC80 path that f_07 reaches.
  * FUN_8972C: runs a player's turn: sets ai_wall_flags flags, orders units (FUN_886A0), then targets
@@ -245,26 +245,27 @@ void far FUN_889E4(int unit, int x, int y)
     if (battle_units[unit].moves < 0)
         battle_units[unit].moves = 0;
 }
-void far FUN_89448(int *list, int count)
+/* Insertion-sorts count battle unit indices in list by the units' moves left, fewest first. */
+void far Sort_Battle_Units_By_Moves(int *list, int count)
 {
-    char key;
+    char unit;                  /* char, not int: the code keeps the unit index in a byte */
     int i;
-    signed char cur;
-    signed char key_val;
+    signed char other_moves;
+    signed char unit_moves;
     signed char j;
 
     for (i = 1; i < count; i++) {
-        key = list[i];
+        unit = list[i];
         j = i - 1;
-        cur = battle_units[list[j]].moves;
-        key_val = battle_units[key].moves;
-        while (j > -1 && cur > key_val) {
+        other_moves = battle_units[list[j]].moves;
+        unit_moves = battle_units[unit].moves;
+        while (j > -1 && other_moves > unit_moves) {
             list[j + 1] = list[j];
             j--;
             if (j > -1)
-                cur = battle_units[list[j]].moves;
+                other_moves = battle_units[list[j]].moves;
         }
-        list[j + 1] = key;
+        list[j + 1] = unit;
     }
 }
 
@@ -355,7 +356,7 @@ void far FUN_8972C(int player)
                 count++;
             }
         }
-        FUN_89448(list, count);
+        Sort_Battle_Units_By_Moves(list, count);
         FUN_89505(list[(count - 1) / 2], &x, &y);
     } else {
         x = 0;

@@ -1808,7 +1808,7 @@ int far FUN_88470(void);
 void far FUN_88041(void);
 int far FUN_886A0(int);
 void far FUN_889E4(int, int, int);
-void far FUN_89448(int *, int);
+void far Sort_Battle_Units_By_Moves(int *, int);
 int far FUN_89505(int, int *, int *);
 void far FUN_8972C(int);
 int far FUN_89AED(int, int);
