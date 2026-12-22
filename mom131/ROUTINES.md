@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1202 of 2221 routines are named, 2008 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1204 of 2221 routines are named, 2008 described.
 
 ## Files
 
@@ -87,7 +87,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6D960.C`](#s6d960c): 8 routines, 8 named
 - [`S6E000.C`](#s6e000c): 16 routines, 1 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 6 named
-- [`S710D0.C`](#s710d0c): 6 routines, 2 named
+- [`S710D0.C`](#s710d0c): 6 routines, 4 named
 - [`S72D60.C`](#s72d60c): 6 routines, 1 named
 - [`S73940.C`](#s73940c): 8 routines, 7 named
 - [`S744A0.C`](#s744a0c): 22 routines, 11 named
@@ -3945,7 +3945,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
-  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Attack_Lair`](#attack_lair), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`FUN_3D460`](#fun_3d460), [`FUN_49009`](#fun_49009), [`FUN_58E29`](#fun_58e29), [`FUN_62BF2`](#fun_62bf2), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_710D0`](#fun_710d0) and 6 more.
+  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Attack_Lair`](#attack_lair), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`FUN_3D460`](#fun_3d460), [`FUN_49009`](#fun_49009), [`FUN_58E29`](#fun_58e29), [`FUN_62BF2`](#fun_62bf2), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae) and 6 more.
 - <a id="list_enemy_units_at"></a>**`List_Enemy_Units_At`**: Lists in units[] the unit_list indices of the units of any owner but owner on square (x, y) of plane, or in a tower there, skipping removed units (owner -1); *count gets their number.  
   `void far List_Enemy_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x4548C  
@@ -4055,7 +4055,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 
 ## S46890.C
 
-FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when group_newly_selected is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via Start_Group_Blink), then refreshes with Selected_Units_Moves and FUN_473EA. FUN_46AAC moves the selected units (FUN_4747F) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws. FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (Free_Cached_Path/Cache_Group_Path) and redraws the map for human_player. FUN_46F75 repeatedly picks the player's next unit with Select_Next_Unit and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position. FUN_473EA resets special_action and runs four checks on the collected unit list. List_Selected_Group_Units lists the selected units of the group and stores how many it found. FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (Unit_Is_Flying..Items_Give_Flight) or type, and stores the count. FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by FUN_72A63's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count. Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption. FUN_47FD1 collects that list and passes it and its count to FUN_47FF7. FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then Remove_Unit(unit, 1) removes the spirit (0 if nothing qualifies). Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify. Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left. Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square. Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit. Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done.
+FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when group_newly_selected is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via Start_Group_Blink), then refreshes with Selected_Units_Moves and FUN_473EA. FUN_46AAC moves the selected units (FUN_4747F) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws. FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (Free_Cached_Path/Cache_Group_Path) and redraws the map for human_player. FUN_46F75 repeatedly picks the player's next unit with Select_Next_Unit and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position. FUN_473EA resets special_action and runs four checks on the collected unit list. List_Selected_Group_Units lists the selected units of the group and stores how many it found. FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by List_Units_Needing_Transport's choice, ability checks (Unit_Is_Flying..Items_Give_Flight) or type, and stores the count. FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by List_Units_Needing_Transport's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count. Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption. FUN_47FD1 collects that list and passes it and its count to FUN_47FF7. FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then Remove_Unit(unit, 1) removes the spirit (0 if nothing qualifies). Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify. Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left. Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square. Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit. Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done.
 
 - <a id="fun_46890"></a>**`FUN_46890`**: (no description yet)  
   `int far FUN_46890(int index)`  
@@ -4094,12 +4094,12 @@ FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses
 - <a id="fun_4747f"></a>**`FUN_4747F`**: (no description yet)  
   `void far FUN_4747F(int *count, int *list)`  
   WIZARDS.EXE 0x4747F  
-  Calls [`Find_City_On_Square`](#find_city_on_square), [`FUN_72A63`](#fun_72a63), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
+  Calls [`Find_City_On_Square`](#find_city_on_square), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`FUN_46AAC`](#fun_46aac).
 - <a id="fun_47856"></a>**`FUN_47856`**: (no description yet)  
   `void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)`  
   WIZARDS.EXE 0x47856  
-  Calls [`Find_City_On_Square`](#find_city_on_square), [`FUN_72A63`](#fun_72a63), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
+  Calls [`Find_City_On_Square`](#find_city_on_square), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`FUN_46C43`](#fun_46c43).
 - <a id="check_build_road_action"></a>**`Check_Build_Road_Action`**: Offers Build Road (special_action 0) when one of the count units has Construction and the first does not stand on a sailable square; returns 1 if so.  
   `int far Check_Build_Road_Action(int count, int *group_units)`  
@@ -4310,7 +4310,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="fun_4ac99"></a>**`FUN_4AC99`**: If any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's stack into path_x/path_y (FUN_CE51E, or Get_Wrapped_Line_Path toward f_1D, f_1E), drops the steps up to the unit's own position, and sets path_shown when steps remain; returns 0 when there is none.  
   `int far FUN_4AC99(int unit)`  
   WIZARDS.EXE 0x4AC99  
-  Calls [`FUN_72A63`](#fun_72a63), [`FUN_CE51E`](#fun_ce51e), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path).  
+  Calls [`FUN_CE51E`](#fun_ce51e), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Units_Needing_Transport`](#list_units_needing_transport).  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_485E9`](#fun_485e9).
 - <a id="fun_4aea5"></a>**`FUN_4AEA5`**: Transforms coordinate pairs and draws path_marker_picture at each accepted position.  
   `void far FUN_4AEA5(int count, signed char *xs, signed char *ys)`  
@@ -4668,15 +4668,15 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
-  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Cut_Group_Path`](#cut_group_path), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae) and 12 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0) and 12 more.
 - <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0.  
   `int far Unit_Has_Wind_Walking(int unit_idx)`  
   WIZARDS.EXE 0x51C3C  
-  Called by [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8) and 7 more.
+  Called by [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8), [`FUN_CB7C7`](#fun_cb7c7) and 7 more.
 - <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Cross_Water(register int unit)`  
   WIZARDS.EXE 0x51C9B  
-  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_72A63`](#fun_72a63), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b) and 5 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_CB7C7`](#fun_cb7c7) and 5 more.
 - <a id="unit_is_sailing"></a>**`Unit_Is_Sailing`**: 1 if the unit's type sails (movement flag 2), as ships do; else 0.  
   `int far Unit_Is_Sailing(int unit)`  
   WIZARDS.EXE 0x51D11  
@@ -4684,21 +4684,21 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_can_swim"></a>**`Unit_Can_Swim`**: 1 if the unit swims: its type swims (movement flag 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Swim(register int unit)`  
   WIZARDS.EXE 0x51D4D  
-  Called by [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_723F5`](#fun_723f5), [`FUN_74727`](#fun_74727), [`FUN_785E8`](#fun_785e8).
+  Called by [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_74727`](#fun_74727), [`FUN_785E8`](#fun_785e8).
 - <a id="items_give_wind_walking"></a>**`Items_Give_Wind_Walking`**: Always 0: the hero-item check paired with Unit_Has_Wind_Walking, as Items_Give_Water_Walking is with Unit_Can_Cross_Water and Items_Give_Flight with Unit_Is_Flying; no item power gives Wind Walking.  
   `int far Items_Give_Wind_Walking(int unit)`  
   WIZARDS.EXE 0x51DAF  
-  Called by [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Update_Visible_Squares`](#update_visible_squares).
+  Called by [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Update_Visible_Squares`](#update_visible_squares).
 - <a id="items_give_water_walking"></a>**`Items_Give_Water_Walking`**: 1 if the unit is a hero whose items give it Water Walking (0x100); else 0.  
   `int far Items_Give_Water_Walking(register int unit)`  
   WIZARDS.EXE 0x51DB8  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers).
+  Called by [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers).
 - <a id="items_give_flight"></a>**`Items_Give_Flight`**: 1 if the unit is a hero whose items give it Flight or Wind Walking (0x20000, 0x10000); else 0.  
   `int far Items_Give_Flight(register int unit)`  
   WIZARDS.EXE 0x51E11  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8) and 2 more.
+  Called by [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8), [`List_Units_Needing_Transport`](#list_units_needing_transport) and 2 more.
 - <a id="unit_has_invisibility"></a>**`Unit_Has_Invisibility`**: 1 if the unit is invisible: its items or its enchantment give Invisibility (0x8000), or its type has the ability (0x40); else 0.  
   `int far Unit_Has_Invisibility(register int unit)`  
   WIZARDS.EXE 0x51E69  
@@ -5809,7 +5809,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_710d0"></a>**`FUN_710D0`**: Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with FUN_719EF, settles any encounter at the destination, charges each unit the path's move costs (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.  
   `int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,`  
   WIZARDS.EXE 0x710D0  
-  Calls [`Cut_Group_Path`](#cut_group_path), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63), [`FUN_72D60`](#fun_72d60), [`FUN_7433F`](#fun_7433f), [`FUN_BFB90`](#fun_bfb90), [`FUN_CE51E`](#fun_ce51e), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path) and 10 more.  
+  Calls [`Cut_Group_Path`](#cut_group_path), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_719EF`](#fun_719ef), [`FUN_72D60`](#fun_72d60), [`FUN_7433F`](#fun_7433f), [`FUN_BFB90`](#fun_bfb90), [`FUN_CE51E`](#fun_ce51e), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at) and 10 more.  
   Called by [`FUN_46AAC`](#fun_46aac), [`FUN_46C43`](#fun_46c43).
 - <a id="fun_719ef"></a>**`FUN_719EF`**: Moves a player's stack of units along a path (path_x, path_y), animating each step on the map when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.  
   `void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, int count)`  
@@ -5821,13 +5821,13 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
   WIZARDS.EXE 0x7216E  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_45BD4`](#fun_45bd4), [`FUN_49009`](#fun_49009), [`FUN_719EF`](#fun_719ef), [`FUN_ACA3D`](#fun_aca3d).
-- <a id="fun_723f5"></a>**`FUN_723F5`**: Marks squares of a 60-wide plane map as blocked (-1) where other players' units, too-large own stacks, lair_sites sites or other players' cities stand, and as 2 where an own stack may join.  
-  `void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int player, int x,`  
+- <a id="block_path_map_squares"></a>**`Block_Path_Map_Squares`**: Marks on a path map's move costs the squares a player's group of group_size units moving from (from_x, from_y) to (dest_x, dest_y) cannot enter (-1): the neutral player's units, those of a wizard whose relations toward it are -40 or more or that outnumber it, own groups it would make larger than 9, standing lairs and other wizards' cities, all but the destination.  
+  `void far Block_Path_Map_Squares(char (far *move_cost)[60], int num_to_carry, int group_size, int plane,`  
   WIZARDS.EXE 0x723F5  
   Calls [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`List_Owner_Units_At`](#list_owner_units_at), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`FUN_CE51E`](#fun_ce51e).
-- <a id="fun_72a63"></a>**`FUN_72A63`**: Copies the units of a list for which none of Unit_Is_Flying, Unit_Can_Cross_Water, Items_Give_Flight and Items_Give_Water_Walking is 1 into out and returns their count, or 0 at once if Unit_Has_Wind_Walking or Items_Give_Wind_Walking is 1.  
-  `int far FUN_72A63(int count, int *units, int *out)`  
+- <a id="list_units_needing_transport"></a>**`List_Units_Needing_Transport`**: Lists into need_transport the units of a group that cannot fly or cross water on their own and returns their count; 0 if any unit has Wind Walking, which carries the whole group.  
+  `int far List_Units_Needing_Transport(int num_units, int *units, int *need_transport)`  
   WIZARDS.EXE 0x72A63  
   Calls [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_4AC99`](#fun_4ac99), [`FUN_710D0`](#fun_710d0).
@@ -8911,7 +8911,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_ce51e"></a>**`FUN_CE51E`**: Returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from Find_Cheapest_Paths into p12/p13/p14, first confined to the Get_Path_Search_Box box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).  
   `int far FUN_CE51E(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, signed char * p12, signed char * p13, signed char * p14, int p15, int p16, int p17, int p18, int p19)`  
   WIZARDS.EXE 0xCE51E  
-  Calls [`Far_Copy`](#far_copy), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`FUN_723F5`](#fun_723f5), [`FUN_CEC7F`](#fun_cec7f), [`Get_Path_Search_Box`](#get_path_search_box), [`Map_EMM_Data`](#map_emm_data).  
+  Calls [`Block_Path_Map_Squares`](#block_path_map_squares), [`Far_Copy`](#far_copy), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`FUN_CEC7F`](#fun_cec7f), [`Get_Path_Search_Box`](#get_path_search_box), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_4AC99`](#fun_4ac99), [`FUN_710D0`](#fun_710d0), [`FUN_E7D99`](#fun_e7d99).
 - <a id="get_path_search_box"></a>**`Get_Path_Search_Box`**: Gives the box of squares a path from (start_x, start_y) to (dest_x, dest_y) is first searched in: the span widened by a quarter each way, or, over 30 columns apart, the short way round the wrapping world by 5; left > right when it wraps.  
   `void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, int *left, int *top, int *right, int *bottom)`  

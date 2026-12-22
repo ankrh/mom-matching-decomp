@@ -217,7 +217,7 @@
       "FUN_6F48A", "FUN_6F66A", "FUN_6F78B"],
     "S6FA80.C": ["FUN_6FA80", "FUN_6FCAF", "FUN_6FD69", "FUN_6FE21", "FUN_703E4", "Surveyor_Lair_At",
       "Surveyor_Node_At", "Surveyor_City_At", "Set_Surveyor_Title_Font", "Set_Surveyor_Detail_Font", "Square_Next_To_Ocean_Or_Shore"],
-    "S710D0.C": ["FUN_710D0", "FUN_719EF", "Make_Contacts_In_Scouting_Range", "FUN_723F5", "FUN_72A63", "Patrol_Transported_Units"],
+    "S710D0.C": ["FUN_710D0", "FUN_719EF", "Make_Contacts_In_Scouting_Range", "Block_Path_Map_Squares", "List_Units_Needing_Transport", "Patrol_Transported_Units"],
     "S72D60.C": ["FUN_72D60", "FUN_734F2", "Attack_Lair", "FUN_73718", "FUN_737AA", "FUN_73838"],
     "S73940.C": ["Cut_Group_Path", "Find_Enemy_City_At", "Find_City_On_Square", "Listed_Units_Moves", "Spell_Ward_Bars_Group", "Find_Barring_Spell_Wards",
       "FUN_7433F", "Draw_Half_Moves"],

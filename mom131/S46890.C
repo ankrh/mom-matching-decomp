@@ -4,8 +4,8 @@
    * FUN_46F75 repeatedly picks the player's next unit with Select_Next_Unit and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position.
    * FUN_473EA resets special_action and runs four checks on the collected unit list.
    * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
-   * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (Unit_Is_Flying..Items_Give_Flight) or type, and stores the count.
-   * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by FUN_72A63's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
+   * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by List_Units_Needing_Transport's choice, ability checks (Unit_Is_Flying..Items_Give_Flight) or type, and stores the count.
+   * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by List_Units_Needing_Transport's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
    * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
    * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
    * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then Remove_Unit(unit, 1) removes the spirit (0 if nothing qualifies).
@@ -363,7 +363,7 @@ void far FUN_4747F(int *count, int *list)
         if (Find_City_On_Square(unit_list[cur_group_units[0].unit].x, unit_list[cur_group_units[0].unit].y, unit_list[cur_group_units[0].unit].plane) == -1) {
             for (i = 0; i < 9; i++)
                 out[i] = -1;
-            r = FUN_72A63(num_cur_group_units, all, out);
+            r = List_Units_Needing_Transport(num_cur_group_units, all, out);
             if (r > 0) {
                 n = m;
                 k = 0;
@@ -465,7 +465,7 @@ void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
             for (i = 0; i < 9; i++) {
                 order[i] = -1;
             }
-            r = FUN_72A63(cnt, all, order);
+            r = List_Units_Needing_Transport(cnt, all, order);
             unused = 0;
             if (r > 0) {
                 n = m;

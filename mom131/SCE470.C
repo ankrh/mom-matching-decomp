@@ -68,7 +68,7 @@ retry:
                 if (path_map->move_cost[y][x] != -1 && (unsigned char)path_map->move_cost[y][x] > 2)
                     path_map->move_cost[y][x] = 2;
     }
-    FUN_723F5(path_map->move_cost, p17, p18, p11, p19, p9, p10, p7, p8);
+    Block_Path_Map_Squares(path_map->move_cost, p17, p18, p11, p19, p9, p10, p7, p8);
     if (path_map->move_cost[p10][p9] == -1) return 0;
     if (p15 == 1) {
         Get_Path_Search_Box(p7, p8, p9, p10, &left, &top, &right, &bottom);

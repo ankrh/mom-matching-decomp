@@ -55,7 +55,7 @@ fail:
     for (i = 0; i < 8; i++)
         stats[i] = 0;
     Get_Group_Move_Types(stats, units, count);
-    nmov = FUN_72A63(count, units, list);
+    nmov = List_Units_Needing_Transport(count, units, list);
     switch (mode) {
     case 0:
     case 3:
@@ -493,21 +493,26 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
     return unit_seen;
 }
 /*
- * Marks squares of a 60-wide plane map as blocked (-1) where other players' units, too-large own
- * stacks, lair_sites sites or other players' cities stand, and as 2 where an own stack may join.
+ * Marks on a path map's move costs the squares a player's group of group_size units moving from
+ * (from_x, from_y) to (dest_x, dest_y) cannot enter (-1): the neutral player's units, those of a
+ * wizard whose relations toward it are -40 or more or that outnumber it, own groups it would make
+ * larger than 9, standing
+ * lairs and other wizards' cities, all but the destination. An own group's square costs 2 when
+ * own transports at a sea destination have room for its units (heroes and units that fly or swim
+ * need none). num_to_carry, from List_Units_Needing_Transport, is unused.
  */
-void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int player, int x,
-                   int y, int x2, int y2)
+void far Block_Path_Map_Squares(char (far *move_cost)[60], int num_to_carry, int group_size, int plane,
+                   int player, int dest_x, int dest_y, int from_x, int from_y)
 {
     int j;
-    int sum;
+    int transport_room;
     int ux;
     int uy;
-    int n2;
-    int n1;
-    int cnt;
-    int list2[9];
-    int list1[9];
+    int num_group;
+    int num_at_dest;
+    int num_carried;
+    int group[9];
+    int at_dest[9];
     int i;
 
     for (i = 0; i < unit_count; i++) {
@@ -517,118 +522,122 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
             continue;
         ux = unit_list[i].x;
         uy = unit_list[i].y;
-        if (unit_list[i].owner == 5) {
+        if (unit_list[i].owner == 5) { /* the neutral player */
+            /* here and below, the empty branches, not a negated test, give the original's bytes */
             if (player == 5) {
-                if (unit_list[i].x == x2 && unit_list[i].y == y2)
+                if (unit_list[i].x == from_x && unit_list[i].y == from_y)
                     ;
                 else
-                    map[uy][ux] = -1;
+                    move_cost[uy][ux] = -1;
             } else {
-                if (ux == x && uy == y)
+                if (ux == dest_x && uy == dest_y)
                     ;
                 else
-                    map[uy][ux] = -1;
+                    move_cost[uy][ux] = -1;
             }
         } else if (unit_list[i].owner == player) {
-            if (unit_list[i].x == x2 && unit_list[i].y == y2 && square_landmass[plane][y][x] == 0) {
-                sum = 0;
-                List_Owner_Units_At(x, y, plane, player, &n1, list1);
-                for (j = 0; j < n1; j++)
-                    sum += unit_types[unit_list[list1[j]].unit_type].transport_capacity;
-                if (sum > 0) {
-                    List_Owner_Units_At(ux, uy, plane, player, &n2, list2);
-                    cnt = n2;
-                    for (j = 0; j < n2; j++) {
-                        if (unit_list[list2[j]].unit_type <= 0x22 || Items_Give_Flight(list2[j]) == 1
-                            || Items_Give_Water_Walking(list2[j]) == 1 || Unit_Can_Swim(list2[j]) == 1
-                            || Unit_Has_Wind_Walking(list2[j]) == 1 || Unit_Is_Flying(list2[j]) == 1)
-                            cnt--;
+            if (unit_list[i].x == from_x && unit_list[i].y == from_y
+                && square_landmass[plane][dest_y][dest_x] == 0) {
+                transport_room = 0;
+                List_Owner_Units_At(dest_x, dest_y, plane, player, &num_at_dest, at_dest);
+                for (j = 0; j < num_at_dest; j++)
+                    transport_room += unit_types[unit_list[at_dest[j]].unit_type].transport_capacity;
+                if (transport_room > 0) {
+                    List_Owner_Units_At(ux, uy, plane, player, &num_group, group);
+                    num_carried = num_group;
+                    for (j = 0; j < num_group; j++) {
+                        if (unit_list[group[j]].unit_type <= 0x22 /* a hero */
+                            || Items_Give_Flight(group[j]) == 1
+                            || Items_Give_Water_Walking(group[j]) == 1 || Unit_Can_Swim(group[j]) == 1
+                            || Unit_Has_Wind_Walking(group[j]) == 1 || Unit_Is_Flying(group[j]) == 1)
+                            num_carried--;
                     }
-                    if (cnt - 1 <= sum && cnt <= 9)
-                        map[uy][ux] = 2;
+                    if (num_carried - 1 <= transport_room && num_carried <= 9)
+                        move_cost[uy][ux] = 2;
                 }
             } else {
-                if (ux == x2 && uy == y2)
-                    n2 = 0;
+                if (ux == from_x && uy == from_y)
+                    num_group = 0;
                 else
-                    List_Owner_Units_At(ux, uy, plane, player, &n2, list2);
-                if (n2 + size > 9)
-                    map[uy][ux] = -1;
-                else if (square_landmass[plane][y][x] == 0) {
-                    sum = 0;
-                    List_Owner_Units_At(x, y, plane, player, &n1, list1);
-                    for (j = 0; j < n1; j++)
-                        sum += unit_types[unit_list[list1[j]].unit_type].transport_capacity;
-                    if (sum > 0) {
-                        cnt = n2;
-                        for (j = 0; j < n2; j++) {
-                            if (unit_list[list2[j]].unit_type <= 0x22 || Items_Give_Flight(list2[j]) == 1
-                                || Items_Give_Water_Walking(list2[j]) == 1 || Unit_Can_Swim(list2[j]) == 1
-                                || Unit_Has_Wind_Walking(list2[j]) == 1 || Unit_Is_Flying(list2[j]) == 1)
-                                cnt--;
+                    List_Owner_Units_At(ux, uy, plane, player, &num_group, group);
+                if (num_group + group_size > 9)
+                    move_cost[uy][ux] = -1;
+                else if (square_landmass[plane][dest_y][dest_x] == 0) {
+                    transport_room = 0;
+                    List_Owner_Units_At(dest_x, dest_y, plane, player, &num_at_dest, at_dest);
+                    for (j = 0; j < num_at_dest; j++)
+                        transport_room += unit_types[unit_list[at_dest[j]].unit_type].transport_capacity;
+                    if (transport_room > 0) {
+                        num_carried = num_group;
+                        for (j = 0; j < num_group; j++) {
+                            if (unit_list[group[j]].unit_type <= 0x22 /* a hero */
+                                || Items_Give_Flight(group[j]) == 1
+                                || Items_Give_Water_Walking(group[j]) == 1 || Unit_Can_Swim(group[j]) == 1
+                                || Unit_Has_Wind_Walking(group[j]) == 1 || Unit_Is_Flying(group[j]) == 1)
+                                num_carried--;
                         }
-                        if (cnt - 1 <= sum && cnt <= 9)
-                            map[uy][ux] = 2;
+                        if (num_carried - 1 <= transport_room && num_carried <= 9)
+                            move_cost[uy][ux] = 2;
                     }
                 }
             }
         } else {
-            if (ux == x && uy == y)
+            if (ux == dest_x && uy == dest_y)
                 ;
-            else if (map[uy][ux] == -1)
+            else if (move_cost[uy][ux] == -1)
                 ;
             else {
+                /* j > 2: the owner's relations toward the player are -40 or more */
                 j = (wizard_records[unit_list[i].owner].relations[player] + 100) / 20;
                 if (j > 2)
-                    map[uy][ux] = -1;
+                    move_cost[uy][ux] = -1;
                 else {
-                    List_Owner_Units_At(ux, uy, plane, unit_list[i].owner, &n2, list2);
-                    if (n2 > size)
-                        map[uy][ux] = -1;
+                    List_Owner_Units_At(ux, uy, plane, unit_list[i].owner, &num_group, group);
+                    if (num_group > group_size)
+                        move_cost[uy][ux] = -1;
                 }
             }
         }
     }
-    for (i = 0; i < 0x66; i++) {
+    for (i = 0; i < 102; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1) {
-            if (lair_sites[i].y == y && lair_sites[i].x == x)
+            if (lair_sites[i].y == dest_y && lair_sites[i].x == dest_x)
                 ;
             else
-                map[lair_sites[i].y][lair_sites[i].x] = -1;
+                move_cost[lair_sites[i].y][lair_sites[i].x] = -1;
         }
     }
     for (i = 0; i < city_count; i++) {
         if (city_list[i].plane == plane && city_list[i].owner != player) {
-            if (city_list[i].y == y && city_list[i].x == x)
+            if (city_list[i].y == dest_y && city_list[i].x == dest_x)
                 ;
             else
-                map[city_list[i].y][city_list[i].x] = -1;
+                move_cost[city_list[i].y][city_list[i].x] = -1;
         }
     }
 }
 /*
- * Copies the units of a list for which none of Unit_Is_Flying, Unit_Can_Cross_Water,
- * Items_Give_Flight and Items_Give_Water_Walking is 1 into out and returns their count, or 0 at
- * once if Unit_Has_Wind_Walking or Items_Give_Wind_Walking is 1.
+ * Lists into need_transport the units of a group that cannot fly or cross water on their own and
+ * returns their count; 0 if any unit has Wind Walking, which carries the whole group.
  */
-int far FUN_72A63(int count, int *units, int *out)
+int far List_Units_Needing_Transport(int num_units, int *units, int *need_transport)
 {
-    int k;
+    int num_need;
     int i;
 
-    k = 0;
-    for (i = 0; i < count; i++) {
+    num_need = 0;
+    for (i = 0; i < num_units; i++) {
         if (Unit_Has_Wind_Walking(units[i]) == 1 || Items_Give_Wind_Walking(units[i]) == 1)
             return 0;
         if (Unit_Is_Flying(units[i]) == 1 || Unit_Can_Cross_Water(units[i]) == 1
             || Items_Give_Flight(units[i]) == 1 || Items_Give_Water_Walking(units[i]) == 1)
             ;
         else {
-            out[k] = units[i];
-            k++;
+            need_transport[num_need] = units[i];
+            num_need++;
         }
     }
-    return k;
+    return num_need;
 }
 /* After a stack moves: if a transport with moves left stands with it, every unit of the stack
    that is no transport goes on patrol, its turn over. Returns 0 if no unit has an owner, else
