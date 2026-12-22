@@ -169,8 +169,8 @@ void far FUN_F2BC2(int count, int count2, int sx_cell, int sy_cell, int tx_cell,
     int oy;
 
     for (i = 0; i < count; i++) {
-        FUN_D808B(count, i, &x1, &y1);
-        FUN_D808B(count, i % count2, &x2, &y2);
+        Get_Combat_Figure_Position(count, i, &x1, &y1);
+        Get_Combat_Figure_Position(count, i % count2, &x2, &y2);
         FUN_DB8CE(sx_cell, sy_cell, 0, 0, &sx, &sy);
         FUN_DB8CE(tx_cell, ty_cell, 0, 0, &tx, &ty);
         y1 -= 8;

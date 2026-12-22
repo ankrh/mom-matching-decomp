@@ -10,7 +10,7 @@
    Find_Combat_Node_Aura: sets combat_node_aura to the type of the node on combat_plane whose aura holds the
    combat square, or to -1 if none does.
    FUN_7A50E: unless battle_units[unit].f_34 is set, draws the unit's figure picture (from its f_0E
-   table) and its f_0D figures at the FUN_D808B positions for its f_13.
+   table) and its f_0D figures at the Get_Combat_Figure_Position positions for its f_13.
    FUN_7A80A: picks the owner's next unit with FUN_7A8C7 (setting no_unit_can_move if none, else clearing
    units_immobilized), then makes active_battle_unit the first unit owned by combat_attacker if active_battle_unit is not human_side's.
    FUN_7A8C7: passes to Set_Active_Battle_Unit the owner's live unit nearest unit active_battle_unit by Wrapped_Distance, preferring
@@ -554,7 +554,7 @@ void far FUN_7A50E(int unit)
     FUN_7BD5E(f50);
     FUN_7B90E(f60);
     for (i = 0; i < count; i++) {
-        FUN_D808B(frames, i, &x, &y);
+        Get_Combat_Figure_Position(frames, i, &x, &y);
         FUN_15438(x, y - 4, unit_figures_picture, work_picture_buf);
     }
 }

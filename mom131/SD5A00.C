@@ -21,24 +21,24 @@
  *   tile to another, facing their direction (0..7), its frame stepped in figure_hit_frames (+10 for side 1).
  * FUN_D7D7F: adds an FUN_D82A8 entry of picture combat_spell_pictures[pic] (frame combat_spell_frame), step/8 of the way
  *   from one tile to another.
- * FUN_D7E27: clears num_combat_draw_entries and sets each of the 256 bytes of combat_draw_order to its own index.
+ * Clear_Combat_Draw_List: empties the combat draw list, resetting combat_draw_order to 0..255.
  * FUN_D7E43: calls FUN_D84F1(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is odd), and
  *   draws its picture [frame] with FUN_13D2C(c) and FUN_13BBB into work_picture_buf, then FUN_7B8A0/FUN_7BD5E.
  * FUN_D7ED5: adds an FUN_D82A8 entry of picture missile_pictures[f_08][f_0C] for each of the num_combat_missiles combat_missiles
  *   records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus |f_0A - 50| / 4 on y if f_08 is 1/4/5.
- * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures.
+ * Get_Combat_Figure_Position: stores in *x and *y where figure figure_idx of a unit of num_figures (1..8) figures stands on its square.
  * FUN_D82A8: fills entry num_combat_draw_entries of combat_draw_entries from its 13 arguments, sets its sort key f_1A from the
- *   FUN_DBA32/FUN_DBA68 results, sorts it in with FUN_D8466 and counts it (error past 256).
- * FUN_D8466: inserts entry num_combat_draw_entries into the order list combat_draw_order before the first entry whose combat_draw_entries
- *   long f_1A is not below its own, shifting the rest up; returns 0 if there is no such entry.
+ *   FUN_DBA32/FUN_DBA68 results, sorts it in with Sort_Combat_Draw_Entry and counts it (error past 256).
+ * Sort_Combat_Draw_Entry: sorts the new combat draw entry into combat_draw_order by its sort_key, before the first entry
+ *   whose key is not below its own; one that sorts last keeps its place.
  * FUN_D84F1: calls EMM_Map_Four_Pages_Multiple(n * 3 / 2, figurex_emm_handle), then Far_Poke_Word on emm_page_frame + n * 0x38 (+0x200 if
  *   n is odd) with 4/6/8/10 and 0x12FA/0x4ECF/0x637/1.
  * FUN_D858D: calls EMM_Map_Four_Pages_Multiple(0, tilexxx_emm_handle), then Far_Poke_Word on emm_page_frame with 4/6/8/10 and
  *   0x12FA/0x4ECF/0xBFF/1.
- * FUN_D85F0: does nothing (an empty routine).
+ * FUN_D85F0: does nothing (an empty routine nothing calls).
  * FUN_D85F5: for each battle_units unit with f_34 0, draws its emm_page_frame picture as FUN_D7E43 does, facing
  *   f_44/f_46 to f_48/f_4A, in a walk_frame..defender_melee_frame colour, work_picture_buf from figure_pictures[f_0E], restoring work_picture_buf.
- * FUN_D887C: does nothing (an empty routine).
+ * FUN_D887C: does nothing (an empty routine, called as a combat ends).
  */
 #include "MOM.H"
 int tilexxx_emm_handle;
@@ -564,7 +564,7 @@ void far FUN_D690F(int all)
         }
     }
 }
-/* placeholder: keeps FUN_D808B at an odd offset, as in the executable */
+/* placeholder: keeps Get_Combat_Figure_Position at an odd offset, as in the executable */
 void far FUN_D6F42(int all)
 {
     int x;
@@ -941,7 +941,7 @@ void far FUN_D79CA(int pic, int fx, int fy, int tx, int ty, int step, int index,
     }
     FUN_D82A8(x, y, pic, 13, 23, d, 1, h, dir, j, m, d, frame);
 }
-/* placeholder: its odd length keeps FUN_D808B at an odd offset after FUN_D690F's odd length */
+/* placeholder: its odd length keeps Get_Combat_Figure_Position at an odd offset after FUN_D690F's odd length */
 void far FUN_D7D7F(int fx, int fy, int tx, int ty, int step, int pic)
 {
     int x1;
@@ -959,7 +959,8 @@ void far FUN_D7D7F(int fx, int fy, int tx, int ty, int step, int pic)
     y = (y2 - y1) * s / 8 + y1;
     FUN_D82A8(x, y, combat_spell_pictures[pic], 13, 15, combat_spell_frame, 2, 0, 0, 0, 0, 0, 0);
 }
-void far FUN_D7E27(void)
+/* Empties the combat draw list before the combat scene is filled again, resetting its draw order. */
+void far Clear_Combat_Draw_List(void)
 {
     int i;
 
@@ -1010,15 +1011,17 @@ void far FUN_D7ED5(void)
                   0);
     }
 }
-void far FUN_D808B(int count, int index, int *x, int *y)
+/* Stores in *x and *y where figure figure_idx of a unit of num_figures (1..8) figures stands, in
+   pixels from its square's position. */
+void far Get_Combat_Figure_Position(int num_figures, int figure_idx, int *x, int *y)
 {
-    switch (count) {
+    switch (num_figures) {
     case 1:
         *x = 1;
         *y = 8;
         break;
     case 2:
-        if (index == 0) {
+        if (figure_idx == 0) {
             *x = -7;
         } else {
             *x = 7;
@@ -1026,11 +1029,11 @@ void far FUN_D808B(int count, int index, int *x, int *y)
         *y = 9;
         break;
     case 3:
-        if (index == 0) {
+        if (figure_idx == 0) {
             *x = 0;
             *y = 4;
         } else {
-            if (index == 1) {
+            if (figure_idx == 1) {
                 *x = -6;
             } else {
                 *x = 7;
@@ -1039,13 +1042,13 @@ void far FUN_D808B(int count, int index, int *x, int *y)
         }
         break;
     case 4:
-        if (index == 0) {
+        if (figure_idx == 0) {
             *x = 1;
             *y = 4;
-        } else if (index == 1) {
+        } else if (figure_idx == 1) {
             *x = 8;
             *y = 8;
-        } else if (index == 2) {
+        } else if (figure_idx == 2) {
             *x = 1;
             *y = 12;
         } else {
@@ -1054,17 +1057,17 @@ void far FUN_D808B(int count, int index, int *x, int *y)
         }
         break;
     case 5:
-        if (index == 0) {
+        if (figure_idx == 0) {
             *x = 1;
             *y = 4;
-        } else if (index == 1) {
+        } else if (figure_idx == 1) {
             *x = 8;
             *y = 8;
-        } else if (index == 2) {
+        } else if (figure_idx == 2) {
             *x = 1;
             *y = 12;
         } else {
-            if (index == 3) {
+            if (figure_idx == 3) {
                 *x = -7;
             } else {
                 *x = 1;
@@ -1073,19 +1076,19 @@ void far FUN_D808B(int count, int index, int *x, int *y)
         }
         break;
     case 6:
-        if (index == 0) {
+        if (figure_idx == 0) {
             *x = 1;
             *y = 4;
-        } else if (index == 1) {
+        } else if (figure_idx == 1) {
             *x = 9;
             *y = 8;
-        } else if (index == 2) {
+        } else if (figure_idx == 2) {
             *x = -8;
             *y = 8;
-        } else if (index == 3) {
+        } else if (figure_idx == 3) {
             *x = 1;
             *y = 12;
-        } else if (index == 4) {
+        } else if (figure_idx == 4) {
             *x = -3;
             *y = 9;
         } else {
@@ -1094,22 +1097,22 @@ void far FUN_D808B(int count, int index, int *x, int *y)
         }
         break;
     case 7:
-        if (index == 0) {
+        if (figure_idx == 0) {
             *x = 1;
             *y = 4;
-        } else if (index == 1) {
+        } else if (figure_idx == 1) {
             *x = 10;
             *y = 8;
-        } else if (index == 2) {
+        } else if (figure_idx == 2) {
             *x = -8;
             *y = 8;
-        } else if (index == 3) {
+        } else if (figure_idx == 3) {
             *x = 1;
             *y = 12;
-        } else if (index == 4) {
+        } else if (figure_idx == 4) {
             *x = 6;
             *y = 6;
-        } else if (index == 5) {
+        } else if (figure_idx == 5) {
             *x = -3;
             *y = 11;
         } else {
@@ -1118,25 +1121,25 @@ void far FUN_D808B(int count, int index, int *x, int *y)
         }
         break;
     case 8:
-        if (index == 0) {
+        if (figure_idx == 0) {
             *x = 1;
             *y = 4;
-        } else if (index == 1) {
+        } else if (figure_idx == 1) {
             *x = 10;
             *y = 8;
-        } else if (index == 2) {
+        } else if (figure_idx == 2) {
             *x = -8;
             *y = 8;
-        } else if (index == 3) {
+        } else if (figure_idx == 3) {
             *x = 2;
             *y = 12;
-        } else if (index == 4) {
+        } else if (figure_idx == 4) {
             *x = 6;
             *y = 6;
-        } else if (index == 5) {
+        } else if (figure_idx == 5) {
             *x = -3;
             *y = 12;
-        } else if (index == 6) {
+        } else if (figure_idx == 6) {
             *x = -2;
             *y = 7;
         } else {
@@ -1174,30 +1177,33 @@ void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i
     FUN_DBA32(a, b, &x0, &x1);
     FUN_DBA68(a, b, &y0, &y1);
     combat_draw_entries[num_combat_draw_entries].sort_key = (long)y0 * 8000 + (long)x0 * 320 + ((long)y1 << 4) + x1;
-    FUN_D8466();
+    Sort_Combat_Draw_Entry();
     num_combat_draw_entries++;
 }
-int far FUN_D8466(void)
+/* Sorts the new combat draw entry (num_combat_draw_entries) into combat_draw_order before the first
+   entry whose sort_key is not below its own; one that sorts last keeps its place. Returns 0 then;
+   the original falls off the end after an insert, returning nothing, and no caller uses it. */
+int far Sort_Combat_Draw_Entry(void)
 {
-    long value;
+    long sort_key;
+    int pos;
     int i;
-    int j;
-    int k;
+    int insert_pos;
 
     if (num_combat_draw_entries == 0) {
         return 0;
     }
-    value = combat_draw_entries[num_combat_draw_entries].sort_key;
-    for (i = 0; i < num_combat_draw_entries && combat_draw_entries[combat_draw_order[i]].sort_key < value; i++) {
+    sort_key = combat_draw_entries[num_combat_draw_entries].sort_key;
+    for (pos = 0; pos < num_combat_draw_entries && combat_draw_entries[combat_draw_order[pos]].sort_key < sort_key; pos++) {
     }
-    if (i == num_combat_draw_entries) {
+    if (pos == num_combat_draw_entries) {
         return 0;
     }
-    k = i;
-    for (j = num_combat_draw_entries; j >= k; j--) {
-        combat_draw_order[j] = combat_draw_order[j - 1];
+    insert_pos = pos; /* a copy of pos, which the compiled code keeps */
+    for (i = num_combat_draw_entries; i >= insert_pos; i--) {
+        combat_draw_order[i] = combat_draw_order[i - 1];
     }
-    combat_draw_order[k] = num_combat_draw_entries;
+    combat_draw_order[insert_pos] = num_combat_draw_entries;
 }
 void far FUN_D84F1(int n)
 {
@@ -1225,6 +1231,7 @@ void far FUN_D858D(void)
     Far_Poke_Word(emm_page_frame, 8, 0xBFF);
     Far_Poke_Word(emm_page_frame, 10, 1);
 }
+/* Does nothing, and nothing calls it: a stub. */
 void far FUN_D85F0(void)
 {
 }
@@ -1313,6 +1320,7 @@ void far FUN_D85F5(void)
     }
     work_picture_buf = saved;
 }
+/* Does nothing: a stub, called once as a combat ends. */
 void far FUN_D887C(void)
 {
 }

@@ -377,7 +377,7 @@ void far FUN_774FB(void)
     int unit;
     int n;
 
-    FUN_D7E27();
+    Clear_Combat_Draw_List();
     FUN_D65CA();
     FUN_D663D();
     Set_Sees_Invisible();
