@@ -71,7 +71,7 @@ void far FUN_CAB1F(void)
         for (i = 0; i < num_players; i++)
             if (wizard_records[p].peace_turns[i] != 0)
                 wizard_records[p].peace_turns[i] = wizard_records[p].peace_turns[i] - 1;
-        FUN_E3F00(p);
+        AI_Manage_City_Production(p);
         AI_Build_Square_Threats(p);
         AI_Update_Landmass_Plans(p);
         AI_Give_Unit_Orders(p);
@@ -86,7 +86,7 @@ void far FUN_CAB1F(void)
             if (wizard_fortresses[p].active == 1 || wizard_records[p].casting_spell == 0xD6)
                 FUN_77930(p);
     Map_EMM_Data();
-    FUN_E3F00(5);
+    AI_Manage_City_Production(5);
     AI_Set_Neutral_City_Farmers();
     AI_Send_Neutral_Groups();
     FUN_77930(5);

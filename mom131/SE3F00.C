@@ -1,28 +1,31 @@
 /*
-   FUN_E3F00 visits a player's units, choosing new orders or considering their costs based on their current orders.
-   FUN_E4A28 compares a randomized unit cost with a player's funds and calls Buy_Production when funds exceed it.
+   How the computer chooses what cities produce: a computer wizard's, a neutral city's, and the
+   human player's under the Grand Vizier; and when a computer wizard buys production.
  */
 #include "MOM.H"
-void far FUN_E3F00(int player)
+/* Each turn, for each city of computer `player` (5: the neutral player): chooses what it produces
+   when it has nothing set, or now and then when on Trade Goods or Housing; else a wizard may buy it. */
+void far AI_Manage_City_Production(int player)
 {
-    int choose;
+    int choose_anew;
     register int i;
     register int p = player;
 
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == p) {
-            choose = 0;
-            if (city_list[i].producing == -4)
-                choose = 1;
+            choose_anew = 0;
+            if (city_list[i].producing == -4)  /* the computer chooses */
+                choose_anew = 1;
+            /* Housing or Trade Goods, one turn in six */
             if ((city_list[i].producing == 2 || city_list[i].producing == 1) && Roll_Die(6) == 1)
-                choose = 1;
-            if (choose == 1) {
+                choose_anew = 1;
+            if (choose_anew == 1) {
                 if (p == 5)
                     AI_Choose_Neutral_Production(i);
                 else
                     AI_Choose_City_Production(p, i);
             } else if (city_list[i].producing != 2 && city_list[i].producing != 1 && p != 5)
-                FUN_E4A28(p, i);
+                AI_Consider_Buy_Production(p, i);  /* Housing and Trade Goods cannot be bought */
         }
     }
 }
@@ -238,20 +241,22 @@ void far AI_Choose_Neutral_Production(int city)
     }
 }
 
-void far FUN_E4A28(int player, int unit)
+/* Computer wizard `player` buys what its city `city` is producing if its gold exceeds the Buy
+   price times a random 1 to 4 for settlers (Create Outpost), 4 to 8 for other units, 2 to 5 for a building. */
+void far AI_Consider_Buy_Production(int player, int city)
 {
-    register int u = unit;
-    register int cost;
+    register int c = city;  /* a register copy, not a register parameter: that allocates otherwise */
+    register int threshold;
 
-    if (city_list[u].producing >= 100) {
-        if (unit_types[city_list[u].producing - 100].abilities & 0x20)
-            cost = Roll_Die(4) * Get_Buy_Price(u);
+    if (city_list[c].producing >= 100) {
+        if (unit_types[city_list[c].producing - 100].abilities & 0x20)  /* Create Outpost */
+            threshold = Roll_Die(4) * Get_Buy_Price(c);
         else
-            cost = (Roll_Die(5) + 3) * Get_Buy_Price(u);
+            threshold = (Roll_Die(5) + 3) * Get_Buy_Price(c);
     } else
-        cost = (Roll_Die(4) + 1) * Get_Buy_Price(u);
-    if (wizard_records[player].gold > cost)
-        Buy_Production(player, u);
+        threshold = (Roll_Die(4) + 1) * Get_Buy_Price(c);
+    if (wizard_records[player].gold > threshold)
+        Buy_Production(player, c);
 }
 
 /* Grand Vizier: chooses what the human player's city `city` produces, as AI_Choose_City_Production does for a

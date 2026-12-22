@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1886 of 2221 routines are named, 2158 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1888 of 2221 routines are named, 2160 described.
 
 ## Files
 
@@ -149,7 +149,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SD89F0.C`](#sd89f0c): 19 routines, 18 named
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
 - [`SDC440.C`](#sdc440c): 59 routines, 58 named
-- [`SE3F00.C`](#se3f00c): 5 routines, 3 named
+- [`SE3F00.C`](#se3f00c): 5 routines, 5 named
 - [`SE51D0.C`](#se51d0c): 38 routines, 38 named
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
 - [`SEBF00.C`](#sebf00c): 4 routines, 2 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Add_Tundra_Desert_And_Swamp`](#add_tundra_desert_and_swamp), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Pick_Floating_Island_Square`](#ai_pick_floating_island_square), [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind) and 173 more.
+  Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Add_Tundra_Desert_And_Swamp`](#add_tundra_desert_and_swamp), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Consider_Buy_Production`](#ai_consider_buy_production), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -3673,12 +3673,12 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Buy_Production(int player, int city)`  
   WIZARDS.EXE 0x3EFB1  
   Calls [`City_Production_Left`](#city_production_left), [`Get_Buy_Price`](#get_buy_price).  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_E4A28`](#fun_e4a28).
+  Called by [`AI_Consider_Buy_Production`](#ai_consider_buy_production), [`FUN_3A900`](#fun_3a900).
 - <a id="get_buy_price"></a>**`Get_Buy_Price`**: Returns the gold it costs to Buy what the city is producing: the production it still needs times 4 if it has none accumulated yet, times 2 if what it has is at least half what is left, else times 3.  
   `int far Get_Buy_Price(int city)`  
   WIZARDS.EXE 0x3F007  
   Calls [`City_Production_Left`](#city_production_left).  
-  Called by [`Buy_Production`](#buy_production), [`FUN_3A900`](#fun_3a900), [`FUN_E4A28`](#fun_e4a28), [`Set_City_Buy_Disabled`](#set_city_buy_disabled).
+  Called by [`AI_Consider_Buy_Production`](#ai_consider_buy_production), [`Buy_Production`](#buy_production), [`FUN_3A900`](#fun_3a900), [`Set_City_Buy_Disabled`](#set_city_buy_disabled).
 - <a id="add_city_resource_controls"></a>**`Add_City_Resource_Controls`**: Makes the city screen's rows of food, production, gold, power and research icons clickable, each row 8 below the last from (x, y): city_resource_controls 0 and 1 are the food eaten and the surplus or shortage, 3 and 4 the gold spent on maintenance and the surplus or shortage, 2, 5 and 6 the other rows.  
   `void far Add_City_Resource_Controls(int city, int x, int y)`  
   WIZARDS.EXE 0x3F079  
@@ -8791,7 +8791,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (AI_Set_Hostility ..  
   `void far FUN_CAB1F(void)`  
   WIZARDS.EXE 0xCAB1F  
-  Calls [`AI_Allocate_Tables`](#ai_allocate_tables), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Set_Hostility`](#ai_set_hostility), [`AI_Set_Mode`](#ai_set_mode) and 14 more.  
+  Calls [`AI_Allocate_Tables`](#ai_allocate_tables), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Set_Hostility`](#ai_set_hostility) and 14 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
@@ -9661,28 +9661,28 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 
 ## SE3F00.C
 
-FUN_E3F00 visits a player's units, choosing new orders or considering their costs based on their current orders. FUN_E4A28 compares a randomized unit cost with a player's funds and calls Buy_Production when funds exceed it.
+How the computer chooses what cities produce: a computer wizard's, a neutral city's, and the human player's under the Grand Vizier; and when a computer wizard buys production.
 
-- <a id="fun_e3f00"></a>**`FUN_E3F00`**: (no description yet)  
-  `void far FUN_E3F00(int player)`  
+- <a id="ai_manage_city_production"></a>**`AI_Manage_City_Production`**: Each turn, for each city of computer `player` (5: the neutral player): chooses what it produces when it has nothing set, or now and then when on Trade Goods or Housing; else a wizard may buy it.  
+  `void far AI_Manage_City_Production(int player)`  
   WIZARDS.EXE 0xE3F00  
-  Calls [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`FUN_E4A28`](#fun_e4a28), [`Roll_Die`](#roll_die).  
+  Calls [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Consider_Buy_Production`](#ai_consider_buy_production), [`Roll_Die`](#roll_die).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="ai_choose_city_production"></a>**`AI_Choose_City_Production`**: Chooses what computer wizard `player`'s city `city` produces: off the human player's landmass a building it lacks as its garrison grows, else Trade Goods by chance, else a weighted pick.  
   `int far AI_Choose_City_Production(int player, int city)`  
   WIZARDS.EXE 0xE3FE8  
   Calls [`Count_Units_At`](#count_units_at), [`List_Build_Choices`](#list_build_choices), [`Pick_By_Weight`](#pick_by_weight), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_E3F00`](#fun_e3f00).
+  Called by [`AI_Manage_City_Production`](#ai_manage_city_production).
 - <a id="ai_choose_neutral_production"></a>**`AI_Choose_Neutral_Production`**: Chooses what neutral city `city` produces: Barracks until it has them, else a weighted pick of its build choices, fighting units while its garrison is under a random 6 to 20, else buildings.  
   `void far AI_Choose_Neutral_Production(int city)`  
   WIZARDS.EXE 0xE475C  
   Calls [`Count_Units_At`](#count_units_at), [`List_Build_Choices`](#list_build_choices), [`Pick_By_Weight`](#pick_by_weight), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_E3F00`](#fun_e3f00).
-- <a id="fun_e4a28"></a>**`FUN_E4A28`**: (no description yet)  
-  `void far FUN_E4A28(int player, int unit)`  
+  Called by [`AI_Manage_City_Production`](#ai_manage_city_production).
+- <a id="ai_consider_buy_production"></a>**`AI_Consider_Buy_Production`**: Computer wizard `player` buys what its city `city` is producing if its gold exceeds the Buy price times a random 1 to 4 for settlers (Create Outpost), 4 to 8 for other units, 2 to 5 for a building.  
+  `void far AI_Consider_Buy_Production(int player, int city)`  
   WIZARDS.EXE 0xE4A28  
   Calls [`Buy_Production`](#buy_production), [`Get_Buy_Price`](#get_buy_price), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_E3F00`](#fun_e3f00).
+  Called by [`AI_Manage_City_Production`](#ai_manage_city_production).
 - <a id="grand_vizier_choose_production"></a>**`Grand_Vizier_Choose_Production`**: Grand Vizier: chooses what the human player's city `city` produces, as AI_Choose_City_Production does for a computer wizard's, but never Trade Goods; an outpost is left as it is.  
   `int far Grand_Vizier_Choose_Production(int city)`  
   WIZARDS.EXE 0xE4ACD  
