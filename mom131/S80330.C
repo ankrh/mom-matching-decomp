@@ -871,7 +871,7 @@ apply:
             battle_units[unit].status = 1;
         }
         if (spell == 0x69) {
-            FUN_AF6CA(owner, x, y);
+            Add_Vortex(owner, x, y);
         }
         if (spell == 1) {
             FUN_DB912(x, y);

@@ -29,7 +29,7 @@
  *   when sound_effects is 1, drawing work_picture_buf rising into the tile in frames 7-13 and unhiding it at 14.
  * FUN_AF5D2: waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2
  *   frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
- * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to vortexes at index num_vortexes and increments num_vortexes.
+ * Add_Vortex: Magic Vortex: adds a vortex belonging to player owner at combat tile (x, y).
  * FUN_AF74B: sets combat_mouse_region->f_00 to 3, or to 7 with mouse_tile_shown = 1 and the mouse tile in mouse_tile_x/mouse_tile_y when
  *   it is next to vortexes[index]'s and not 0xFF in combat_map->f_906, fills the rest of combat_mouse_region and calls Set_Mouse_Regions.
  * FUN_AF8BF: unless vortexes[index].f_0A or auto_combat is set, adds a map click field and redraws via FUN_AF74B
@@ -735,14 +735,15 @@ void far FUN_AF5D2(int x, int y, int arg)
     FUN_06DC3();
 }
 
-void far FUN_AF6CA(int a, int x, int y)
+/* Magic Vortex: adds a vortex belonging to player owner at combat tile (x, y). */
+void far Add_Vortex(int owner, int x, int y)
 {
     vortexes[num_vortexes].x = x;
     vortexes[num_vortexes].y = y;
     vortexes[num_vortexes].prev_x = x;
     vortexes[num_vortexes].prev_y = y;
     vortexes[num_vortexes].move_frame = 0;
-    vortexes[num_vortexes].owner = a;
+    vortexes[num_vortexes].owner = owner;
     num_vortexes++;
 }
 
