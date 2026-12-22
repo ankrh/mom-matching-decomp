@@ -112,7 +112,7 @@ void far FUN_6E000(int loser, int winner, int city)
             Change_Relations(-40, winner, i, 7, 0, 0);
         }
     }
-    FUN_A3D26(winner, loser);
+    Take_Fallen_Wizard_Spells(winner, loser);
     if (loser == human_player) {
         Show_Defeat_Scene(loser);
         Run_Final_Score_Screen();
@@ -752,7 +752,7 @@ int far FUN_6F48A(int player, int winner)
     } else if (player != 5) {
         Save_Back_Page_To_Page_2();
         Show_Spell_Of_Return_Scene(player);
-        FUN_A3D26(winner, player);
+        Take_Fallen_Wizard_Spells(winner, player);
     }
     return r;
 }

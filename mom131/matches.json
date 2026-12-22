@@ -285,7 +285,7 @@
     "SA1BD0.C": ["Load_Merchant_Screen", "Draw_Merchant_Offer", "Show_Merchant_Offer", "Load_Hire_Screen", "Draw_Hero_Offer", "Show_Hero_Offer",
       "Draw_Mercenary_Offer", "Show_Mercenary_Offer", "AI_Hire_Hero"],
     "SA2C70.C": ["Update_Research_Spells", "List_Research_Candidates", "Random_Treasure_Spell", "Wizard_Research_Cost", "List_Exchange_Spells", "City_Attack_Spell_Relations",
-      "Enchantment_Spell_Relations", "Sort_Research_Spells", "Add_Spell_Book", "FUN_A3CFC", "FUN_A3D26"],
+      "Enchantment_Spell_Relations", "Sort_Research_Spells", "Add_Spell_Book", "Learn_Item_Making_Spells", "Take_Fallen_Wizard_Spells"],
     "SA4010.C": ["Apply_Cruel_Unminding", "Strike_Group_With_Spell", "Strike_Unit_With_Spell", "Apply_Black_Wind", "Cast_Call_The_Void", "Apply_Call_The_Void",
       "Spell_Passes_City_Defenses", "Apply_Chaos_Channels", "Cast_Chaos_Channels", "Cast_Warp_Node", "Cast_Stasis", "Cast_Natures_Cures", "Cast_Move_Fortress",
       "Cast_Earthquake", "Apply_Earthquake", "Apply_Natures_Wrath"],

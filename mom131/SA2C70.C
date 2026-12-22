@@ -443,84 +443,89 @@ void far Add_Spell_Book(int wizard, int realm)
     Update_Research_Spells(wizard);
 }
 
-/* Applies Learn_Spell to player p1's spells 0xCF and 0xD3 with flag 0. */
-void far FUN_A3CFC(int p1)
+/* The wizard learns the two item-making spells, Enchant Item (0xCF) and Create Artifact (0xD3),
+   without notice. Nothing calls it. */
+void far Learn_Item_Making_Spells(int wizard)
 {
-    Learn_Spell(p1, 0xCF, 0);
-    Learn_Spell(p1, 0xD3, 0);
+    Learn_Spell(wizard, 0xCF, 0);
+    Learn_Spell(wizard, 0xD3, 0);
 }
 
 /*
- * Returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from
- * List_Exchange_Spells(p1, p2, 0, list) via Learn_Spell and, for player 0, shows a "You found a ... spell in
- * the ruins." message (or "You find no new spells") with Show_Realm_Notice; spell names go through an
- * uninitialized char local, as in the original.
+ * The wizard who took fallen_wizard's fortress learns up to two spells fallen_wizard knew and it
+ * did not; the human (player 0) is told what was found in the ruins. Nothing for the neutral player.
  */
-int far FUN_A3D26(int p1, int p2)
+int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)
 {
-    int count;
-    int val;
-    int found[4];
-    char name;
-    int msg;
-    int k;
-    unsigned char list[60];
-    int i;
+    int num_spells;
+    int spell;
+    int found_spells[4];
+    char spell_name;   /* one char, not a buffer: see the bug noted below */
+    int picture;
+    int pick;
+    unsigned char spells[60];
+    int num_found;
 
-    if (p1 == 5 || p2 == 5) {
+    if (wizard == 5 || fallen_wizard == 5) {
         return 0;
     }
-    count = List_Exchange_Spells(p1, p2, 0, list);
-    i = 0;
-    while (i < count && i < 2) {
-        k = Roll_Die(count) - 1;
-        val = list[k];
-        if (val != 0) {
-            Learn_Spell(p1, val, 0);
-            list[k] = 0;
-            found[i] = val;
-            i++;
+    num_spells = List_Exchange_Spells(wizard, fallen_wizard, 0, spells);
+    num_found = 0;
+    while (num_found < num_spells && num_found < 2) {
+        pick = Roll_Die(num_spells) - 1;
+        spell = spells[pick];
+        if (spell != 0) {
+            Learn_Spell(wizard, spell, 0);
+            spells[pick] = 0;
+            found_spells[num_found] = spell;
+            num_found++;
         }
     }
-    if (p1 == 0) {
+    if (wizard == 0) {
         Reset_Screen_Space();
         Redraw_And_Show_Main_Screen();
         Copy_Shown_Page_To_Back_Page();
         Save_Back_Page_To_Page_2();
-        switch (i) {
+        /* BUG: spell_name is a single uninitialized char, and its value, sign-extended, is taken as
+           the near address to copy each spell's name to: the name lands in the first or last 128
+           bytes of the data segment, wherever that stack byte points, overwriting what lies there
+           (possibly Borland's null-pointer check area, so "Null pointer assignment" on exit). The
+           message reads it back from there. */
+        switch (num_found) {
         case 0:
             strcpy(message_buffer, "You find no new spells in the ruins.");
             break;
         case 1:
             strcpy(message_buffer, "You found a ");
-            Far_String_Copy(name, 0, &spell_data[found[0]]);
-            strcat(message_buffer, (char *)name);
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[0]]);
+            strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell in the ruins.");
             break;
         case 2:
             strcpy(message_buffer, "You found a ");
-            Far_String_Copy(name, 0, &spell_data[found[0]]);
-            strcat(message_buffer, (char *)name);
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[0]]);
+            strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell and a ");
-            Far_String_Copy(name, 0, &spell_data[found[1]]);
-            strcat(message_buffer, (char *)name);
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[1]]);
+            strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell in the ruins.");
             break;
-        case 3:
+        case 3:   /* never: at most two spells are taken */
             strcpy(message_buffer, "You found a ");
-            Far_String_Copy(name, 0, &spell_data[found[0]]);
-            strcat(message_buffer, (char *)name);
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[0]]);
+            strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell, a ");
-            Far_String_Copy(name, 0, &spell_data[found[1]]);
-            strcat(message_buffer, (char *)name);
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[1]]);
+            strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell and a ");
-            Far_String_Copy(name, 0, &spell_data[found[2]]);
-            strcat(message_buffer, (char *)name);
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[2]]);
+            strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell in the ruins.");
             break;
         }
-        msg = Append_LBX_Entry_To_Space("Spellscr", 0x3C, screen_space);
-        Show_Realm_Notice(0, 0x28, 2, message_buffer, 0, msg, 0, 9, 0, 0, 0, 1, 0);
+        picture = Append_LBX_Entry_To_Space("Spellscr", 0x3C, screen_space);
+        Show_Realm_Notice(0, 0x28, 2, message_buffer, 0, picture, 0, 9, 0, 0, 0, 1, 0);
     }
+    /* falls off the end with no return value; both callers ignore it */
 }
 

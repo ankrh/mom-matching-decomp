@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2119 of 2221 routines are named, 2205 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2121 of 2221 routines are named, 2205 described.
 
 ## Files
 
@@ -120,7 +120,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9FE90.C`](#s9fe90c): 5 routines, 5 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 4 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 9 named
-- [`SA2C70.C`](#sa2c70c): 11 routines, 9 named
+- [`SA2C70.C`](#sa2c70c): 11 routines, 11 named
 - [`SA4010.C`](#sa4010c): 16 routines, 16 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 17 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 10 named
@@ -5670,7 +5670,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6e000"></a>**`FUN_6E000`**: (no description yet)  
   `void far FUN_6E000(int loser, int winner, int city)`  
   WIZARDS.EXE 0x6E000  
-  Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana), [`All_Opponents_Defeated`](#all_opponents_defeated), [`Change_Relations`](#change_relations), [`FUN_07241`](#fun_07241), [`FUN_6F48A`](#fun_6f48a), [`FUN_A3D26`](#fun_a3d26), [`List_City_Garrison`](#list_city_garrison), [`Remove_Unit`](#remove_unit), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Game_Program`](#run_game_program), [`Show_Conquest_Scene`](#show_conquest_scene) and 2 more.  
+  Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana), [`All_Opponents_Defeated`](#all_opponents_defeated), [`Change_Relations`](#change_relations), [`FUN_07241`](#fun_07241), [`FUN_6F48A`](#fun_6f48a), [`List_City_Garrison`](#list_city_garrison), [`Remove_Unit`](#remove_unit), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Game_Program`](#run_game_program), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene) and 2 more.  
   Called by [`FUN_3E4F9`](#fun_3e4f9).
 - <a id="show_conquest_scene"></a>**`Show_Conquest_Scene`**: Shows the conquest scene of conqueror (5: raiders) taking defeated's fortress: "X banishes Y" if defeated holds more than one city, else "X defeats Y"; a click, Esc or 31 frames end it.  
   `int far Show_Conquest_Scene(int defeated, int conqueror)`  
@@ -5734,7 +5734,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6f48a"></a>**`FUN_6F48A`**: (no description yet)  
   `int far FUN_6F48A(int player, int winner)`  
   WIZARDS.EXE 0x6F48A  
-  Calls [`Add_Mana`](#add_mana), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_A3D26`](#fun_a3d26), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Show_Confirm_Box`](#show_confirm_box), [`Show_Conquest_Scene`](#show_conquest_scene) and 1 more.  
+  Calls [`Add_Mana`](#add_mana), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Show_Confirm_Box`](#show_confirm_box), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Spell_Of_Return_Scene`](#show_spell_of_return_scene) and 1 more.  
   Called by [`FUN_6E000`](#fun_6e000).
 - <a id="show_spell_of_return_scene"></a>**`Show_Spell_Of_Return_Scene`**: Shows player, a banished computer wizard, beginning to cast the Spell of Return in a box over the saved screen; a click, Esc or 41 frames end it.  
   `void far Show_Spell_Of_Return_Scene(int player)`  
@@ -7526,7 +7526,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigned char *spells)`  
   WIZARDS.EXE 0xA3252  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Research_Cost`](#wizard_research_cost).  
-  Called by [`FUN_67A20`](#fun_67a20), [`FUN_A3D26`](#fun_a3d26), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs).
+  Called by [`FUN_67A20`](#fun_67a20), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Take_Fallen_Wizard_Spells`](#take_fallen_wizard_spells).
 - <a id="city_attack_spell_relations"></a>**`City_Attack_Spell_Relations`**: After the caster casts a spell on or near a city, lowers the city owner's relations toward the caster (diplomacy message 13) if it is a curse (Chaos Rift, Evil Presence, Cursed Lands, Pestilence, Famine) or a destructive spell (Earthquake, Call the Void, Corruption, Raise Volcano).  
   `void far City_Attack_Spell_Relations(int caster, register int spell, register int city)`  
   WIZARDS.EXE 0xA33CE  
@@ -7547,12 +7547,12 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA3B11  
   Calls [`Near_Delete_Record`](#near_delete_record), [`Roll_Die`](#roll_die), [`Update_Research_Spells`](#update_research_spells).  
   Called by [`Award_Lair_Books_And_Retorts`](#award_lair_books_and_retorts).
-- <a id="fun_a3cfc"></a>**`FUN_A3CFC`**: Applies Learn_Spell to player p1's spells 0xCF and 0xD3 with flag 0.  
-  `void far FUN_A3CFC(int p1)`  
+- <a id="learn_item_making_spells"></a>**`Learn_Item_Making_Spells`**: The wizard learns the two item-making spells, Enchant Item (0xCF) and Create Artifact (0xD3), without notice.  
+  `void far Learn_Item_Making_Spells(int wizard)`  
   WIZARDS.EXE 0xA3CFC  
   Calls [`Learn_Spell`](#learn_spell).
-- <a id="fun_a3d26"></a>**`FUN_A3D26`**: Returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from List_Exchange_Spells(p1, p2, 0, list) via Learn_Spell and, for player 0, shows a "You found a ... spell in the ruins." message (or "You find no new spells") with Show_Realm_Notice; spell names go through an uninitialized char local, as in the original.  
-  `int far FUN_A3D26(int p1, int p2)`  
+- <a id="take_fallen_wizard_spells"></a>**`Take_Fallen_Wizard_Spells`**: The wizard who took fallen_wizard's fortress learns up to two spells fallen_wizard knew and it did not; the human (player 0) is told what was found in the ruins.  
+  `int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)`  
   WIZARDS.EXE 0xA3D26  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_String_Copy`](#far_string_copy), [`Learn_Spell`](#learn_spell), [`List_Exchange_Spells`](#list_exchange_spells), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Show_Realm_Notice`](#show_realm_notice).  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a).
@@ -8401,7 +8401,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Learn_Spell(int player, int spell, int notify)`  
   WIZARDS.EXE 0xBE765  
   Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Near_Delete_Record`](#near_delete_record), [`Play_Background_Music`](#play_background_music), [`Show_Learned_Spell`](#show_learned_spell), [`Update_Research_Spells`](#update_research_spells).  
-  Called by [`Enter_Lair`](#enter_lair), [`FUN_65CBF`](#fun_65cbf), [`FUN_A3CFC`](#fun_a3cfc), [`FUN_A3D26`](#fun_a3d26), [`Learn_Researched_Spells`](#learn_researched_spells).
+  Called by [`Enter_Lair`](#enter_lair), [`FUN_65CBF`](#fun_65cbf), [`Learn_Item_Making_Spells`](#learn_item_making_spells), [`Learn_Researched_Spells`](#learn_researched_spells), [`Take_Fallen_Wizard_Spells`](#take_fallen_wizard_spells).
 - <a id="heal_unit"></a>**`Heal_Unit`**: Heals a unit for the turn: a fifth of its figures' hit points when a Healer tends it (marking it healed in unit_heal_divisors), else 1/divisor of them, the fraction left over by chance.  
   `void far Heal_Unit(int unit, int divisor, int by_healer)`  
   WIZARDS.EXE 0xBE9A3  
@@ -9004,7 +9004,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_side, int picture1, int picture1_x,`  
   WIZARDS.EXE 0xD0CC4, MAGIC.EXE 0x42154, ITEMMAKE.EXE 0xACFF; also in `M40790.C`  
   Calls [`Apply_Palette`](#apply_palette), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Flag_Palette_Range`](#flag_palette_range), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Load_Notice_Pictures`](#load_notice_pictures), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Reset_Window`](#reset_window) and 9 more.  
-  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`FUN_A3D26`](#fun_a3d26), [`Show_Building_Completed`](#show_building_completed), [`Show_Learned_Spell`](#show_learned_spell), [`Show_Overland_Fizzle_Message`](#show_overland_fizzle_message), [`Show_Random_Event`](#show_random_event).
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Show_Building_Completed`](#show_building_completed), [`Show_Learned_Spell`](#show_learned_spell), [`Show_Overland_Fizzle_Message`](#show_overland_fizzle_message), [`Show_Random_Event`](#show_random_event), [`Take_Fallen_Wizard_Spells`](#take_fallen_wizard_spells).
 - <a id="draw_realm_notice_box"></a>**`Draw_Realm_Notice_Box`**: Draws Show_Realm_Notice's notice box over the saved screen, as Draw_Notice_Box does, with the notice_realm picture and the text placed by notice_realm's entries of notice_realm_picture_x, _y and notice_realm_text_x.  
   `void far Draw_Realm_Notice_Box(void)`  
   WIZARDS.EXE 0xD0EFB, MAGIC.EXE 0x4238B, ITEMMAKE.EXE 0xAF36; also in `M40790.C`  
