@@ -567,7 +567,7 @@ int far FUN_B29D4(int p)
                         (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0))
                         FUN_B73AF(v1, id, p);
                 }
-                FUN_A33CE(p, id, v1);
+                City_Attack_Spell_Relations(p, id, v1);
                 break;
             case 9:
                 ai_refresh_needed = 1;

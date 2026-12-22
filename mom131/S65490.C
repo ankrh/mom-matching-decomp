@@ -8,7 +8,7 @@
    * FUN_65F71: unless wizard_records f_128 of a/b is 0, changes b's wizard_records f_152 opinion of a by v (scaled by that opinion, wizard_records f_18 of b, f_74 of a and game_turn/game_difficulty, clamped to -100..100), adds it to wizard_records f_12E/f_146 and f_13A of the pair, maybe calls FUN_6652C(a, b) when e is 10, records the largest change toward player 0 in wizard_records f_15E/f_16A/f_170/f_17C (v -10000 forces it; with g_4C44 3 only a random record for b 0), caps wizard_records f_152 by wizard_records f_158, sets wizard_records f_49E and f_4AA of b; returns 0 on the early exits.
    * FUN_6652C: sets wizard_records f_188 of a/b (b/a) to 1 when a (b) is 0; unless a or b is above 5 or wizard_records f_158 of a/b is 3 or more (returns 0), calls FUN_66736(a, b), then both ways lowers wizard_records f_182 by 5, sets wizard_records f_152 to -75 minus 0..24, wizard_records f_158 and f_49E to 3, wizard_records f_12E and f_146 to -200, wizard_records f_13A to -130, and wizard_records f_4AA of b and a to 15..24.
    * FUN_66736: unless a or b is above 5 or wizard_records f_158 of b/a is 3 or more (returns 0), lowers wizard_records f_1A0 of a/b by a wizard_records f_158-based penalty (doubled when wizard_records f_18 of a is 4) and of every other i/b by 5, saves wizard_records f_158 in wizard_records f_18E and clears wizard_records f_158 and f_194 both ways, floors wizard_records f_182/f_152 at -100, sets wizard_records f_12E, f_146 and f_13A of the pair to -200 and wizard_records f_4AA of a and b to 15..24.
-   * FUN_66A49: stores the count FUN_A3252(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns 0 when below 1), then sets each tradable_spell_costs[i] to FUN_A312E(b, tradable_spells[i]).
+   * FUN_66A49: stores the count FUN_A3252(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns 0 when below 1), then sets each tradable_spell_costs[i] to Wizard_Research_Cost(b, tradable_spells[i]).
    * FUN_66AB0: offers entry diplomacy_wizard up to four gold amounts (by wizard_records f_356, those above player human_player's greyed out) via FUN_1F4B7; a paid amount comes off wizard_records[0].f_356 and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold rows it lists FUN_66A49's items and a chosen one raises wizard_records f_152, f_13A and f_1A0 and is stored in wizard_records f_1B2; ends with FUN_6423A.
    * FUN_67051: groups FUN_66A49's items for entry diplomacy_wizard by each of their own FUN_66A49 lists (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player human_player pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower spell_data f_1C, lowers relations twice and calls FUN_65F71(5, 0, diplomacy_wizard); else FUN_6423A(0x48, 3); always lowers relations three times more and caps wizard_records f_146 of diplomacy_wizard at 50.
    * Choose_Diplomacy_Opening: picks diplomacy_wizard's opening message by its mood with the player: a warm or cool welcome, or a refusal to talk.
@@ -471,7 +471,7 @@ int far FUN_66A49(int a, int b, int c)
         return 0;
     }
     num_tradable_spells = n;
-    for (i = 0; i < num_tradable_spells; i++) tradable_spell_costs[i] = FUN_A312E(b, tradable_spells[i]);
+    for (i = 0; i < num_tradable_spells; i++) tradable_spell_costs[i] = Wizard_Research_Cost(b, tradable_spells[i]);
 }
 void far FUN_66AB0(void)
 {

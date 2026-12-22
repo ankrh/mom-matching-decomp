@@ -10,7 +10,7 @@
    its figures (flag -1 when e is 0xBB); if its f_34 > 0, moves its slot's f_10 items into a list and
    calls FUN_96984; then calls FUN_7DAF0 on the list.
    FUN_A471B: picks a city (FUN_50200 for player 0, else FUN_E0F89) for spell 0x77; if
-   FUN_A4AEA allows it, shows FUN_B1D9F at the city where seen, runs FUN_A48A2, FUN_A33CE.
+   FUN_A4AEA allows it, shows FUN_B1D9F at the city where seen, runs FUN_A48A2, City_Attack_Spell_Relations.
    FUN_A48A2: sets bit 0x20 in square_flags on a random half of the tiles within 2 of city c (x
    wrapping) that fail FUN_ED6A5, hits List_City_Garrison's first unit with FUN_A40CE(.., 0x77), fills 36
    counts via FUN_3E6F2, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12, returns how many.
@@ -205,7 +205,7 @@ int far FUN_A471B(int p)
         FUN_07CF0(screen_space);
         FUN_A48A2(c);
         FUN_B16B3();
-        FUN_A33CE(p, 0x77, c);
+        City_Attack_Spell_Relations(p, 0x77, c);
     }
     return r;
 }
@@ -606,7 +606,7 @@ int far FUN_A5B60(int p)
         FUN_A5DDF(c, &count, list);
         left = city_list[c].population;
         city_list[c].population = pop;
-        FUN_A33CE(p, 0x1A, c);
+        City_Attack_Spell_Relations(p, 0x1A, c);
         if (p == 0 || city_list[c].owner == 0 ||
             (enemy_spells == 1 &&
              square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&

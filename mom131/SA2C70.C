@@ -1,11 +1,11 @@
 /*
- * FUN_A2C70: fills player p1's empty f_34 slots (8) with random entries from FUN_A2EBF's list (marking each 3 in f_264), else with 0xD5 when none is left and none was there; sorts them with FUN_A3846, picks f_262 if unset and sets f_25A from it; returns the count of filled slots.
- * FUN_A2EBF: lists into p2 (count in g_C926) the 1-based indices of player p1's f_264 entries set to 1, rows 0-4 keeping only the first group of ten with any set, then row 5's first 12 up to its group break.
+ * FUN_A2C70: fills player p1's empty f_34 slots (8) with random entries from List_Research_Candidates's list (marking each 3 in f_264), else with 0xD5 when none is left and none was there; sorts them with FUN_A3846, picks f_262 if unset and sets f_25A from it; returns the count of filled slots.
+ * List_Research_Candidates: lists the learnable spells a wizard may next pick to research: each realm's lowest rarity that has any, and the first group of Arcane ones that has any.
  * FUN_A2F89: picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns row*40+index+1, or 0 if none is found.
  * FUN_A34FB: for spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).
- * FUN_A312E: returns the spell cost adjusted for the player's realm level and spell status, or -1 if unavailable.
+ * Wizard_Research_Cost: a spell's research cost for a wizard, by its spell status; 0 if known, -1 if the wizard's spell books cannot hold it.
  * FUN_A3252: picks up to ten random spells known by player p2 but not player p1, subject to realm availability and a minimum cost.
- * FUN_A33CE: applies a spell-specific adjustment through FUN_65F71 for the owner of unit p3.
+ * City_Attack_Spell_Relations: lowers a city's owner's relations toward the wizard who cast a curse or destructive spell on or near the city.
  * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (spell_data f_1C divided by a per-realm value b + b*Spell_Research_Bonus/100 from Distribute_Power, undivided where that is 0).
  * FUN_A3B11: raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2] entries 1 in each group of ten, as many per group as a per-level quota gives; then calls FUN_A2C70.
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
@@ -28,7 +28,7 @@ int far FUN_A2C70(int p1)
     count = 0;
     flag = 0;
     list = FUN_07AD2(200);
-    FUN_A2EBF(p1, list);
+    List_Research_Candidates(p1, list);
     if (wizard_records[p1].spell_status[5][12] == 2) {
         flag = 1;
     } else {
@@ -50,7 +50,7 @@ int far FUN_A2C70(int p1)
                 col = (list[k] - 1) % 40;
                 row = (list[k] - 1) / 40;
                 wizard_records[p1].spell_status[row][col] = 3;
-                FUN_A2EBF(p1, list);
+                List_Research_Candidates(p1, list);
                 break;
             }
         }
@@ -85,37 +85,40 @@ int far FUN_A2C70(int p1)
     return count;
 }
 
-void far FUN_A2EBF(int p1, int *p2)
+/* Lists into list, counting them in g_C926, the learnable spells (status 1) the wizard may next
+   pick to research: in each colour realm those of its lowest rarity that has any, and of the
+   Arcane spells before Spell of Mastery those of the first group (0-2, 3-7, 8-11) that has any. */
+void far List_Research_Candidates(int wizard, int *list)
 {
-    int row;
+    int realm;
     int found;
-    int col;
-    int first;
+    int index;
+    int rarity;
 
     g_C926 = 0;
-    for (row = 0; row <= 4; row++) {
+    for (realm = 0; realm <= 4; realm++) {
         found = 0;
-        for (col = 0; col < 40; col++) {
+        for (index = 0; index < 40; index++) {
             if (found == 0) {
-                first = col / 10;
+                rarity = index / 10;
             }
-            if (col / 10 > first) {
+            if (index / 10 > rarity) {
                 break;
             }
-            if (wizard_records[p1].spell_status[row][col] == 1) {
-                p2[g_C926] = row * 40 + col + 1;
+            if (wizard_records[wizard].spell_status[realm][index] == 1) {
+                list[g_C926] = realm * 40 + index + 1;
                 g_C926++;
                 found = 1;
             }
         }
     }
     found = 0;
-    for (col = 0; col < 12; col++) {
-        if (found == 1 && (col == 3 || col == 8)) {
+    for (index = 0; index < 12; index++) {
+        if (found == 1 && (index == 3 || index == 8)) {
             break;
         }
-        if (wizard_records[p1].spell_status[5][col] == 1) {
-            p2[g_C926] = col + 201;
+        if (wizard_records[wizard].spell_status[5][index] == 1) {
+            list[g_C926] = index + 201;
             g_C926++;
             found = 1;
         }
@@ -180,23 +183,26 @@ int far FUN_A2F89(int p1, int p2)
     return res;
 }
 
-int far FUN_A312E(int p1, int p2)
+/* The research cost of the spell for the wizard: -1 if the wizard's spell books in its realm
+   cannot hold it (one book only common and uncommon spells, two up to rare), 0 if already known,
+   10% less if it is among the research choices (status 3), half again more if unknown (status 0). */
+int far Wizard_Research_Cost(int wizard, int spell)
 {
-    register int cost = spell_data[p2].research_cost;
-    register int realm = spell_data[p2].realm;
-    int index = (p2 - 1) % 40;
+    register int cost = spell_data[spell].research_cost;
+    register int realm = spell_data[spell].realm;
+    int index = (spell - 1) % 40;
 
-    if (realm != 5 && wizard_records[p1].spell_books[realm] == 0)
+    if (realm != 5 && wizard_records[wizard].spell_books[realm] == 0)
         return -1;
-    if (realm != 5 && wizard_records[p1].spell_books[realm] == 1 && index > 19)
+    if (realm != 5 && wizard_records[wizard].spell_books[realm] == 1 && index > 19)
         return -1;
-    if (realm != 5 && wizard_records[p1].spell_books[realm] == 2 && index > 29)
+    if (realm != 5 && wizard_records[wizard].spell_books[realm] == 2 && index > 29)
         return -1;
-    if (wizard_records[p1].spell_status[realm][index] == 2)
+    if (wizard_records[wizard].spell_status[realm][index] == 2)
         return 0;
-    if (wizard_records[p1].spell_status[realm][index] == 3)
+    if (wizard_records[wizard].spell_status[realm][index] == 3)
         cost = cost - cost / 10;
-    if (wizard_records[p1].spell_status[realm][index] == 0)
+    if (wizard_records[wizard].spell_status[realm][index] == 0)
         cost = cost + cost / 2;
     return cost;
 }
@@ -228,7 +234,7 @@ int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
             val = list[pick];
             list[pick] = 0;
             if (val == 0) continue;
-            cost = FUN_A312E(p1, val);
+            cost = Wizard_Research_Cost(p1, val);
             if (cost < p3) continue;
             realm = spell_data[val].realm;
             index = (val - 1) % 40;
@@ -238,20 +244,21 @@ int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
     return count;
 }
 
-void far FUN_A33CE(int p1, int p2, int p3)
+/* After the caster casts a spell on or near a city, lowers the city owner's relations toward the
+   caster (diplomacy message 13) if it is a curse (Chaos Rift, Evil Presence, Cursed Lands,
+   Pestilence, Famine) or a destructive spell (Earthquake, Call the Void, Corruption, Raise Volcano). */
+void far City_Attack_Spell_Relations(int caster, register int spell, register int city)
 {
-    register int spell = p2;
-    register int unit = p3;
     switch (spell) {
-    case 0x6e: FUN_65F71(-5, p1, city_list[unit].owner, 13, unit, spell); break;
-    case 0xb7: FUN_65F71(-5, p1, city_list[unit].owner, 13, unit, spell); break;
-    case 0xbe: FUN_65F71(-5, p1, city_list[unit].owner, 13, unit, spell); break;
-    case 0xc4: FUN_65F71(-8, p1, city_list[unit].owner, 13, unit, spell); break;
-    case 0xbd: FUN_65F71(-5, p1, city_list[unit].owner, 13, unit, spell); break;
-    case 0x1a: FUN_65F71(-9, p1, city_list[unit].owner, 13, unit, spell); break;
-    case 0x77: FUN_65F71(-20, p1, city_list[unit].owner, 13, unit, spell); break;
-    case 0x55: FUN_65F71(-25, p1, city_list[unit].owner, 13, unit, spell); break;
-    case 0x62: FUN_65F71(-50, p1, city_list[unit].owner, 13, unit, spell); break;
+    case 0x6e: FUN_65F71(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Chaos Rift */
+    case 0xb7: FUN_65F71(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Evil Presence */
+    case 0xbe: FUN_65F71(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Cursed Lands */
+    case 0xc4: FUN_65F71(-8, caster, city_list[city].owner, 13, city, spell); break;   /* Pestilence */
+    case 0xbd: FUN_65F71(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Famine */
+    case 0x1a: FUN_65F71(-9, caster, city_list[city].owner, 13, city, spell); break;   /* Earthquake */
+    case 0x77: FUN_65F71(-20, caster, city_list[city].owner, 13, city, spell); break;  /* Call the Void */
+    case 0x55: FUN_65F71(-25, caster, city_list[city].owner, 13, city, spell); break;  /* Corruption */
+    case 0x62: FUN_65F71(-50, caster, city_list[city].owner, 13, city, spell); break;  /* Raise Volcano */
     }
 }
 
