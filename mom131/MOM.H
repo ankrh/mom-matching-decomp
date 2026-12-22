@@ -1855,7 +1855,7 @@ void far Init_Wizard_Starting_Values(void);
 void far FUN_M465BE(void);
 void far FUN_M46FA6(void);
 void far Init_Random_Events(void);
-void far FUN_M47CED(void);
+void far Init_Hero_Stats(void);
 void far Clear_End_Of_Turn_Summary(void);
 void far FUN_BC4A0(void);
 void far FUN_BC4F0(int);
@@ -1886,7 +1886,7 @@ int far FUN_BF643(void);
 void far Compute_Average_Unit_Costs(void);
 /* M45880.C: its routines (2 of 2), in the order of its stub's thunks */
 void far Get_Hero_Item_Slots(int, int *);
-void far FUN_M48411(int);
+void far Concentrate_Spell_Books(int);
 int far Calculate_Skill(int);
 void far Init_Wizard_Relations(void);
 int far FUN_06F96(int *, int);

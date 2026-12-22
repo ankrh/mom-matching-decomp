@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1480 of 2221 routines are named, 2081 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1482 of 2221 routines are named, 2081 described.
 
 ## Files
 
@@ -164,7 +164,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 10 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
-- [`M45880.C`](#m45880c): 17 routines, 9 named
+- [`M45880.C`](#m45880c): 17 routines, 11 named
 - [`M48E70.C`](#m48e70c): 6 routines, 5 named
 - [`M499B0.C`](#m499b0c): 2 routines, 1 named
 - [`I060B0.C`](#i060b0c): 34 routines, 22 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`FUN_06F96`](#fun_06f96), [`FUN_0702B`](#fun_0702b), [`FUN_070F5`](#fun_070f5), [`FUN_07159`](#fun_07159), [`FUN_3E6F2`](#fun_3e6f2), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_61475`](#fun_61475) and 173 more.
+  Called by [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`FUN_06F96`](#fun_06f96), [`FUN_0702B`](#fun_0702b), [`FUN_070F5`](#fun_070f5), [`FUN_07159`](#fun_07159), [`FUN_3E6F2`](#fun_3e6f2), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -10818,7 +10818,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="fun_m45943"></a>**`FUN_M45943`**: Initializes player data and relations, copies player attributes, and sets starting values by difficulty.  
   `void far FUN_M45943(void)`  
   MAGIC.EXE 0x45943  
-  Calls [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Item_List`](#clear_item_list), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`FUN_M45D32`](#fun_m45d32), [`FUN_M47CED`](#fun_m47ced), [`Init_Wizard_AI_State`](#init_wizard_ai_state), [`Init_Wizard_Relations`](#init_wizard_relations), [`Init_Wizard_Starting_Values`](#init_wizard_starting_values), [`Roll_Die`](#roll_die), [`Set_Summoning_Circle_And_Mastery`](#set_summoning_circle_and_mastery).  
+  Calls [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Item_List`](#clear_item_list), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`FUN_M45D32`](#fun_m45d32), [`Init_Hero_Stats`](#init_hero_stats), [`Init_Wizard_AI_State`](#init_wizard_ai_state), [`Init_Wizard_Relations`](#init_wizard_relations), [`Init_Wizard_Starting_Values`](#init_wizard_starting_values), [`Roll_Die`](#roll_die), [`Set_Summoning_Circle_And_Mastery`](#set_summoning_circle_and_mastery).  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="init_wizard_relations"></a>**`Init_Wizard_Relations`**: Sets the starting relations of each pair of wizards from their spell books (at least -90): Death and Chaos lower them; Life raises them, or lowers them if either has Death; the books of each realm but Death that both hold raise them.  
   `void far Init_Wizard_Relations(void)`  
@@ -10849,7 +10849,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="fun_m465be"></a>**`FUN_M465BE`**: Gives each AI player a distinct random wizard from the preset_wizards table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty game_difficulty, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.  
   `void far FUN_M465BE(void)`  
   MAGIC.EXE 0x465BE  
-  Calls [`FUN_06F96`](#fun_06f96), [`FUN_M48411`](#fun_m48411), [`Roll_Die`](#roll_die).  
+  Calls [`Concentrate_Spell_Books`](#concentrate_spell_books), [`FUN_06F96`](#fun_06f96), [`Roll_Die`](#roll_die).  
   Called by [`FUN_M45880`](#fun_m45880).
 - <a id="fun_m46fa6"></a>**`FUN_M46FA6`**: For each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the starting_spells picks plus Roll_Die draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.  
   `void far FUN_M46FA6(void)`  
@@ -10860,8 +10860,8 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `void far Init_Random_Events(void)`  
   MAGIC.EXE 0x47C2B  
   Called by [`FUN_M303A0`](#fun_m303a0).
-- <a id="fun_m47ced"></a>**`FUN_M47CED`**: For each of 5 players and 35 hero_templates entries fills hero_stats[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on Roll_Die(14) picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.  
-  `void far FUN_M47CED(void)`  
+- <a id="init_hero_stats"></a>**`Init_Hero_Stats`**: Rolls each wizard's heroes for a new game: from each hero type's template, its hero abilities, Caster rank and spells, with its random picks drawn; every hero for hire at level 0.  
+  `void far Init_Hero_Stats(void)`  
   MAGIC.EXE 0x47CED  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_M45943`](#fun_m45943).
@@ -10869,8 +10869,8 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="get_hero_item_slots"></a>**`Get_Hero_Item_Slots`**: Fills slots[3] with the item slots of hero unit type unit_type by its slot kind, as FUN_A66D0 does; a slot is 1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc.  
   `void far Get_Hero_Item_Slots(register int unit_type, register int *slots)`  
   MAGIC.EXE 0x483A0
-- <a id="fun_m48411"></a>**`FUN_M48411`**: For one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a Roll_Die(2) coin flip moves all of one count into the other.  
-  `void far FUN_M48411(int player)`  
+- <a id="concentrate_spell_books"></a>**`Concentrate_Spell_Books`**: Gathers a computer wizard's spell books into fewer realms: for each pair of realms in turn (Death or Life against Chaos, Nature, Sorcery; Sorcery against Chaos, Nature) that the wizard both holds, a coin flip moves all the books of one realm into the other.  
+  `void far Concentrate_Spell_Books(int player)`  
   MAGIC.EXE 0x48411  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_M465BE`](#fun_m465be).

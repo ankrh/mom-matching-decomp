@@ -34,7 +34,7 @@ void far FUN_M45943(void)
     register int i;
     Draw_Building_Worlds_Progress(100);
     Clear_Item_List();
-    FUN_M47CED();
+    Init_Hero_Stats();
     Init_Wizard_Starting_Values();
     Init_Wizard_AI_State();
     FUN_M45D32();
@@ -399,7 +399,7 @@ restart:
         wizard_records[i].spell_books[2] = preset_wizards[wizard_records[i].portrait].spell_books[4];
         wizard_records[i].spell_books[0] = preset_wizards[wizard_records[i].portrait].spell_books[2];
         wizard_records[i].spell_books[1] = preset_wizards[wizard_records[i].portrait].spell_books[1];
-        if (Roll_Die(5) == 1 && game_difficulty > 2) FUN_M48411(i);
+        if (Roll_Die(5) == 1 && game_difficulty > 2) Concentrate_Spell_Books(i);
         flags = &wizard_records[i].alchemy;
         for (j = 0; j < 18; j++) flags[j] = 0;
         if (preset_wizards[wizard_records[i].portrait].retort != -1)
@@ -799,186 +799,185 @@ void far Init_Random_Events(void)
     random_events->mana_short_status = 0;
 }
 
-/*
- * For each of 5 players and 35 hero_templates entries fills hero_stats[i][j]: starts from the
- * entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on Roll_Die(14)
- * picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the
- * flags, count and f_0A..f_10 bytes.
- */
-void far FUN_M47CED(void)
+/* Rolls each wizard's heroes for a new game: from each hero type's template, its hero
+   abilities, Caster rank and spells, with its random picks drawn; every hero for hire at level 0. */
+void far Init_Hero_Stats(void)
 {
-    int i;
-    int j;
-    int extra;
-    int b;
-    int c;
-    long flags;
-    register int a;
+    int player;
+    int hero_type;
+    int caster;
+    int mage_picks;
+    int any_picks;
+    long abilities;
+    register int fighter_picks;
 
-    for (i = 0; i < 5; i++) {
-        for (j = 0; j < 35; j++) {
-            hero_stats[i][j].level = 0;
-            a = 0;
-            b = 0;
-            c = 0;
-            switch (hero_templates[j].random_ability_kind) {
-            case 0: a = hero_templates[j].random_abilities; break;
-            case 1: b = hero_templates[j].random_abilities; break;
-            case 2: c = hero_templates[j].random_abilities; break;
+    for (player = 0; player < 5; player++) {
+        for (hero_type = 0; hero_type < 35; hero_type++) {
+            hero_stats[player][hero_type].level = 0;
+            fighter_picks = 0;
+            mage_picks = 0;
+            any_picks = 0;
+            switch (hero_templates[hero_type].random_ability_kind) {
+            case 0: fighter_picks = hero_templates[hero_type].random_abilities; break;
+            case 1: mage_picks = hero_templates[hero_type].random_abilities; break;
+            case 2: any_picks = hero_templates[hero_type].random_abilities; break;
             }
-            flags = hero_templates[j].abilities;
-            extra = hero_templates[j].caster;
-            if (c > 0) {
-                a = c;
-                b = c;
+            abilities = hero_templates[hero_type].abilities;
+            caster = hero_templates[hero_type].caster;
+            if (any_picks > 0) {
+                fighter_picks = any_picks;
+                mage_picks = any_picks;
             }
-            while (a > 0 || b > 0) {
+            /* each pick spends one of both counts; a fighter ability needs a fighter pick left, a
+               mage ability a mage pick; picking an ability the hero has upgrades it to its super form
+               ("abilities = abilities | ..." because ^= and |= compile differently) */
+            while (fighter_picks > 0 || mage_picks > 0) {
                 switch (Roll_Die(14)) {
-                case 1:
-                    if (!(flags & 2) && a > 0) {
-                        if (flags & 1) {
-                            flags = flags ^1;
-                            flags = flags |2;
+                case 1:  /* Leadership */
+                    if (!(abilities & 2) && fighter_picks > 0) {
+                        if (abilities & 1) {
+                            abilities = abilities ^ 1;
+                            abilities = abilities | 2;
                         } else
-                            flags = flags |1;
-                        a--;
-                        b--;
+                            abilities = abilities | 1;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 2:
-                    if (!(flags & 0x10) && a > 0) {
-                        if (flags & 8) {
-                            flags = flags ^8;
-                            flags = flags |0x10;
+                case 2:  /* Legendary */
+                    if (!(abilities & 0x10) && fighter_picks > 0) {
+                        if (abilities & 8) {
+                            abilities = abilities ^ 8;
+                            abilities = abilities | 0x10;
                         } else
-                            flags = flags |8;
-                        a--;
-                        b--;
+                            abilities = abilities | 8;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 3:
-                    if (!(flags & 0x400) && a > 0) {
-                        if (flags & 0x200) {
-                            flags = flags ^0x200;
-                            flags = flags |0x400;
+                case 3:  /* Armsmaster */
+                    if (!(abilities & 0x400) && fighter_picks > 0) {
+                        if (abilities & 0x200) {
+                            abilities = abilities ^ 0x200;
+                            abilities = abilities | 0x400;
                         } else
-                            flags = flags |0x200;
-                        a--;
-                        b--;
+                            abilities = abilities | 0x200;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 4:
-                    if (!(flags & 0x80) && a > 0) {
-                        if (flags & 0x40) {
-                            flags = flags ^0x40;
-                            flags = flags |0x80;
+                case 4:  /* Blademaster */
+                    if (!(abilities & 0x80) && fighter_picks > 0) {
+                        if (abilities & 0x40) {
+                            abilities = abilities ^ 0x40;
+                            abilities = abilities | 0x80;
                         } else
-                            flags = flags |0x40;
-                        a--;
-                        b--;
+                            abilities = abilities | 0x40;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 5:
-                    if (!(flags & 0x10000L) && a > 0) {
-                        if (flags & 0x8000L) {
-                            flags = flags ^0x8000L;
-                            flags = flags |0x10000L;
+                case 5:  /* Might */
+                    if (!(abilities & 0x10000L) && fighter_picks > 0) {
+                        if (abilities & 0x8000L) {
+                            abilities = abilities ^ 0x8000L;
+                            abilities = abilities | 0x10000L;
                         } else
-                            flags = flags |0x8000L;
-                        a--;
-                        b--;
+                            abilities = abilities | 0x8000L;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 6:
-                    if (!(flags & 0x2000) && a > 0) {
-                        if (flags & 0x1000) {
-                            flags = flags ^0x1000;
-                            flags = flags |0x2000;
+                case 6:  /* Constitution */
+                    if (!(abilities & 0x2000) && fighter_picks > 0) {
+                        if (abilities & 0x1000) {
+                            abilities = abilities ^ 0x1000;
+                            abilities = abilities | 0x2000;
                         } else
-                            flags = flags |0x1000;
-                        a--;
-                        b--;
+                            abilities = abilities | 0x1000;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 7:
-                    if (!(flags & 0x80000L) && b > 0 && j != 31) {
-                        if ((flags & 0x40000L) && magic_exe_unit_types[j].ranged_attack_type >= 31 && magic_exe_unit_types[j].ranged_attack_type <= 38) {
-                            flags = flags ^0x40000L;
-                            flags = flags |0x80000L;
+                case 7:  /* Arcane Power, not for the Knight; super only with a magical ranged attack */
+                    if (!(abilities & 0x80000L) && mage_picks > 0 && hero_type != 31) {
+                        if ((abilities & 0x40000L) && magic_exe_unit_types[hero_type].ranged_attack_type >= 31 && magic_exe_unit_types[hero_type].ranged_attack_type <= 38) {
+                            abilities = abilities ^ 0x40000L;
+                            abilities = abilities | 0x80000L;
                         } else
-                            flags = flags |0x40000L;
-                        a--;
-                        b--;
+                            abilities = abilities | 0x40000L;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 8:
-                    if (!(flags & 0x2000000L) && b > 0) {
-                        if (flags & 0x1000000L) {
-                            flags = flags ^0x1000000L;
-                            flags = flags |0x2000000L;
+                case 8:  /* Prayermaster */
+                    if (!(abilities & 0x2000000L) && mage_picks > 0) {
+                        if (abilities & 0x1000000L) {
+                            abilities = abilities ^ 0x1000000L;
+                            abilities = abilities | 0x2000000L;
                         } else
-                            flags = flags |0x1000000L;
-                        a--;
-                        b--;
+                            abilities = abilities | 0x1000000L;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 9:
-                    if (b > 0) {
-                        extra++;
-                        a--;
-                        b--;
+                case 9:  /* Caster */
+                    if (mage_picks > 0) {
+                        caster++;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 10:
-                    if (!(flags & 0x20000000L) && j != 34) {
-                        flags = flags |0x20000000L;
-                        a--;
-                        b--;
+                case 10:  /* Noble, not for the Chosen */
+                    if (!(abilities & 0x20000000L) && hero_type != 34) {
+                        abilities = abilities | 0x20000000L;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 11:
-                    if (!(flags & 0x10000000L) && !(magic_exe_unit_types[j].immunities & 0x20)) {
-                        flags = flags |0x10000000L;
-                        a--;
-                        b--;
+                case 11:  /* Charmed, not for a hero with Magic Immunity */
+                    if (!(abilities & 0x10000000L) && !(magic_exe_unit_types[hero_type].immunities & 0x20)) {
+                        abilities = abilities | 0x10000000L;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 12:
-                    if (!(flags & 0x8000000L)) {
-                        flags = flags |0x8000000L;
-                        a--;
-                        b--;
+                case 12:  /* Lucky; the original has no break here, so the roll goes on to Agility */
+                    if (!(abilities & 0x8000000L)) {
+                        abilities = abilities | 0x8000000L;
+                        fighter_picks--;
+                        mage_picks--;
                     }
-                case 13:
-                    if (!(flags & 0x4000000L) && a > 0) {
-                        if (flags & 0x80000000L) {
-                            flags = flags ^0x80000000L;
-                            flags = flags |0x4000000L;
+                case 13:  /* Agility */
+                    if (!(abilities & 0x4000000L) && fighter_picks > 0) {
+                        if (abilities & 0x80000000L) {
+                            abilities = abilities ^ 0x80000000L;
+                            abilities = abilities | 0x4000000L;
                         } else
-                            flags = flags |0x80000000L;
-                        a--;
-                        b--;
+                            abilities = abilities | 0x80000000L;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
-                case 14:
-                    if (!(flags & 0x400000L) && b > 0) {
-                        if (flags & 0x200000L) {
-                            flags = flags ^0x200000L;
-                            flags = flags |0x400000L;
+                case 14:  /* Sage */
+                    if (!(abilities & 0x400000L) && mage_picks > 0) {
+                        if (abilities & 0x200000L) {
+                            abilities = abilities ^ 0x200000L;
+                            abilities = abilities | 0x400000L;
                         } else
-                            flags = flags |0x200000L;
-                        a--;
-                        b--;
+                            abilities = abilities | 0x200000L;
+                        fighter_picks--;
+                        mage_picks--;
                     }
                     break;
                 }
             }
-            hero_stats[i][j].abilities = flags;
-            hero_stats[i][j].caster = extra;
-            hero_stats[i][j].spells[0] = hero_templates[j].spell_1;
-            hero_stats[i][j].spells[1] = hero_templates[j].spell_2;
-            hero_stats[i][j].spells[2] = hero_templates[j].spell_3;
-            hero_stats[i][j].spells[3] = hero_templates[j].spell_4;
+            hero_stats[player][hero_type].abilities = abilities;
+            hero_stats[player][hero_type].caster = caster;
+            hero_stats[player][hero_type].spells[0] = hero_templates[hero_type].spell_1;
+            hero_stats[player][hero_type].spells[1] = hero_templates[hero_type].spell_2;
+            hero_stats[player][hero_type].spells[2] = hero_templates[hero_type].spell_3;
+            hero_stats[player][hero_type].spells[3] = hero_templates[hero_type].spell_4;
         }
     }
 }
@@ -1021,13 +1020,12 @@ void far Get_Hero_Item_Slots(register int unit_type, register int *slots)
     }
 }
 
-/*
- * For one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2,
- * 1-0) where both counts are nonzero, a Roll_Die(2) coin flip moves all of one count into the
- * other.
- */
-void far FUN_M48411(int player)
+/* Gathers a computer wizard's spell books into fewer realms: for each pair of realms in turn
+   (Death or Life against Chaos, Nature, Sorcery; Sorcery against Chaos, Nature) that the wizard
+   both holds, a coin flip moves all the books of one realm into the other. */
+void far Concentrate_Spell_Books(int player)
 {
+    /* spell_books by realm: 0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death */
     if (wizard_records[player].spell_books[4] != 0 && wizard_records[player].spell_books[2] != 0) {
         if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[4] += wizard_records[player].spell_books[2];

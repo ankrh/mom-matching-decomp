@@ -7,7 +7,7 @@
    mode, in half movement points (a road on Arcanus costs 1); -1 cannot be entered. */
 struct Terrain_Move_Cost { char f_0, walking_cost, forester_cost, mountaineer_cost, swimming_cost, sailing_cost; };
 struct Credits_Line { char *role; char *name; };
-/* A hero's starting stats, one per hero unit type, from which FUN_M47CED fills hero_stats. */
+/* A hero's starting stats, one per hero unit type, from which Init_Hero_Stats fills hero_stats. */
 struct Hero_Template {
     int random_abilities;     /* how many random hero ability picks */
     int random_ability_kind;  /* kind of those picks: 0 fighter, 1 mage, 2 any */
