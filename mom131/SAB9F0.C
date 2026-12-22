@@ -298,7 +298,7 @@ int far FUN_AC2B6(int a, int b, int c, int d)
         if (a == 0) {
             Far_String_Copy(wizard_records[0].heroes[c].name, 0, &player_heroes[b]);
             unit_list[unit_count - 1].experience = player_heroes[b].experience;
-            unit_list[unit_count - 1].level = FUN_9761F(unit_count - 1);
+            unit_list[unit_count - 1].level = Calc_Unit_Level(unit_count - 1);
         } else {
             FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
             unit_list[unit_count - 1].level = abs(hero_stats[a][b].level) - 1;

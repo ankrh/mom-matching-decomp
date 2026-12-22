@@ -68,7 +68,7 @@
    * FUN_BF8B1: sets each player's (from 1) wizard_records f_48 to the mean unit_types f_0A of its unit_list
    *            records (owners 1..4) whose type has no f_1E 0x20/0x400 bits, f_16 or f_14.
    * FUN_BF11F: updates each unit_list record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its
-   *            level f_0C via FUN_9761F, then gives units stacked with no hero slot the best
+   *            level f_0C via Calc_Unit_Level, then gives units stacked with no hero slot the best
    *            hero_stats 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E. */
 #include "MOM.H"
 char far *unit_heal_divisors; /* per unit_list record: heals 1/n of its hits (20 in the field, 10 in a city, 6 with an Animists' Guild); 0x42 once a Healer healed it */
@@ -1179,11 +1179,11 @@ void far FUN_BF11F(void)
         }
         if (time_stop_player == 0 || unit_list[i].owner == time_stop_player - 1) {
             unit_list[i].experience++;
-            level = FUN_9761F(i);
+            level = Calc_Unit_Level(i);
             if (unit_list[i].hero_idx > -1 && unit_list[i].owner == 0 && unit_list[i].level < level) {
                 FUN_78920(i);
             }
-            unit_list[i].level = FUN_9761F(i);
+            unit_list[i].level = Calc_Unit_Level(i);
         }
     }
     for (i = 0; i < num_players; i++) {
@@ -1222,7 +1222,7 @@ void far FUN_BF11F(void)
                 for (k = 0; k < n; k++) {
                     if (unit_list[list[k]].hero_idx == -1) {
                         unit_list[list[k]].experience += best;
-                        unit_list[list[k]].level = FUN_9761F(list[k]);
+                        unit_list[list[k]].level = Calc_Unit_Level(list[k]);
                     }
                 }
             }

@@ -260,7 +260,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         if (FUN_0FFA8(250) <= chance) {
                             unit_list[battle_units[u].unit_idx].enchantments = unit_list[battle_units[u].unit_idx].enchantments ^ mask;
                             if (j == 24) {
-                                unit_list[battle_units[u].unit_idx].level = FUN_9761F(battle_units[u].unit_idx);
+                                unit_list[battle_units[u].unit_idx].level = Calc_Unit_Level(battle_units[u].unit_idx);
                             }
                             if (j == 17) {
                                 battle_units[u].movement_flags = battle_units[u].movement_flags ^ 8;
@@ -299,7 +299,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                             pic = FUN_08283(specfx_lbx, 0x33, screen_space);
                             battle_units[u].combat_enchantments = battle_units[u].combat_enchantments ^ mask;
                             if (j == 24) {
-                                unit_list[battle_units[u].unit_idx].level = FUN_9761F(battle_units[u].unit_idx);
+                                unit_list[battle_units[u].unit_idx].level = Calc_Unit_Level(battle_units[u].unit_idx);
                             }
                             if (j == 17) {
                                 battle_units[u].movement_flags = battle_units[u].movement_flags ^ 8;

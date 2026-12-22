@@ -454,7 +454,7 @@ int far FUN_B29D4(int p)
                     }
                     unit_list[v1].enchantments = unit_list[v1].enchantments | spell_data[id].f_20.l;
                     if (id == 0x82)
-                        unit_list[v1].level = FUN_9761F(v1);
+                        unit_list[v1].level = Calc_Unit_Level(v1);
                     if (id == 0xaf)
                         unit_list[v1].mutations = unit_list[v1].mutations | 0x20;
                 }
@@ -585,7 +585,7 @@ int far FUN_B29D4(int p)
                 if (id == 0x9e) {
                     for (i = 0; i < unit_count; i++) {
                         if (unit_list[i].owner == p)
-                            unit_list[i].level = FUN_9761F(i);
+                            unit_list[i].level = Calc_Unit_Level(i);
                     }
                 }
                 if (id == 0xd1)

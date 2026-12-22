@@ -17,7 +17,7 @@
    FUN_9687A: sums city_spell_upkeep[i] over the first 26 city_list[city] f_43 entries that equal value + 1.
    FUN_968CA: sums enchantment_upkeep[i] over the first 24 wizard_records[player] f_482 entries that are nonzero.
    FUN_96906: 1 if battle units a and b have the same unit_list f_00, f_01 and f_02, else 0.
-   FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to FUN_97822's level and
+   FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to Calc_Unit_Base_Level's level and
    f_07; a hero (f_06 > -1) frees its wizard_records f_76 slot and items (Destroy_Item if mode 1 or type
    0x22), stores its level in hero_stats f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
    owner 0, its f_0E into player_heroes and saves the slot with Far_String_Copy.
@@ -36,9 +36,9 @@
    FUN_97575: player's first of 6 wizard_records f_76 hero slots whose unit is -1 (empty), else -1.
    FUN_975AB: sums abs(building_data[j].f_20) over the 36 f_1F entries of city that are 0 or 1
    where that f_20 is negative.
-   Level of battle unit idx: the highest experience threshold in level_experience its f_0E reaches (0..3,
-   or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8.
-   FUN_97822: the same level of battle unit idx and f_0E cap, without the owner bonuses.
+   Calc_Unit_Level: unit's experience level from its experience (0..3, or 0..8 for a hero), capping the
+   experience there, raised by Heroism, Warlord and Crusade; at most 8.
+   Calc_Unit_Base_Level: the same level and experience cap, without Heroism, Warlord and Crusade.
    FUN_97921: runs FUN_77F8D on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends
    its f_05 with 3 to disbanded_units (up to 20 entries, counted in num_disbanded_units).
    FUN_979A2: if more than 9 battle units share idx's tile, removes the one with the lowest
@@ -338,7 +338,7 @@ void far FUN_96984(int idx, int mode)
     int i;
 
     owner = unit_list[idx].owner;
-    unit_list[idx].level = FUN_97822(idx);
+    unit_list[idx].level = Calc_Unit_Base_Level(idx);
     if (mode == 1 || unit_list[idx].unit_type == 0x22) {
         unit_list[idx].finished = 1;
         if (unit_list[idx].hero_idx > -1) {
@@ -593,62 +593,71 @@ int far FUN_975AB(int city)
     }
     return total;
 }
-int far FUN_9761F(int idx)
+/* Unit's experience level from its experience (capping that at Elite's, or Demi-God's for a hero),
+   raised to level 3 (Elite) by Heroism (which ends there) and by one each for Warlord and Crusade;
+   at most 8. */
+int far Calc_Unit_Level(int unit)
 {
     int level;
     int i;
 
-    level = unit_list[idx].level;
-    if (unit_list[idx].unit_type < spell_data[201].f_20.w) {
+    level = unit_list[unit].level;
+    /* spell 201, Magic Spirit, summons the first fantastic unit type */
+    if (unit_list[unit].unit_type < spell_data[201].f_20.w) {
         for (i = 0; i < 4; i++) {
-            if (unit_list[idx].experience >= level_experience[i])
+            if (unit_list[unit].experience >= level_experience[i])
                 level = i;
         }
-        if (unit_list[idx].hero_idx > -1) {
+        if (unit_list[unit].hero_idx > -1) {
             for (i = 4; i < 9; i++) {
-                if (unit_list[idx].experience >= level_experience[i])
+                if (unit_list[unit].experience >= level_experience[i])
                     level = i;
             }
-            if (unit_list[idx].experience >= level_experience[8])
-                unit_list[idx].experience = level_experience[8];
+            if (unit_list[unit].experience >= level_experience[8])
+                unit_list[unit].experience = level_experience[8];
         } else {
-            if (unit_list[idx].experience >= level_experience[3])
-                unit_list[idx].experience = level_experience[3];
+            if (unit_list[unit].experience >= level_experience[3])
+                unit_list[unit].experience = level_experience[3];
         }
-        if (level >= 3 && (unit_list[idx].enchantments & 0x1000000L))
-            unit_list[idx].enchantments = unit_list[idx].enchantments ^ 0x1000000L;
-        if ((unit_list[idx].enchantments & 0x1000000L) && level < 3)
+        /* Heroism (0x1000000); x = x ^ y, as ^= compiles differently */
+        if (level >= 3 && (unit_list[unit].enchantments & 0x1000000L))
+            unit_list[unit].enchantments = unit_list[unit].enchantments ^ 0x1000000L;
+        if ((unit_list[unit].enchantments & 0x1000000L) && level < 3)
             level = 3;
-        if (wizard_records[unit_list[idx].owner].warlord > 0)
+        if (wizard_records[unit_list[unit].owner].warlord > 0)
             level++;
-        if (wizard_records[unit_list[idx].owner].enchantments[17] > 0 && unit_list[idx].unit_type < 0x9a && (unit_list[idx].mutations & 0x20) == 0)
+        /* Crusade, for a normal unit (below Magic Spirit, 0x9a) that is not undead (0x20) */
+        if (wizard_records[unit_list[unit].owner].enchantments[17] > 0 && unit_list[unit].unit_type < 0x9a && (unit_list[unit].mutations & 0x20) == 0)
             level++;
     }
     if (level > 8)
         level = 8;
     return level;
 }
-int far FUN_97822(int idx)
+/* Unit's experience level from its experience alone, as Calc_Unit_Level without Heroism, Warlord and
+   Crusade (capping the experience the same way); at most 8. */
+int far Calc_Unit_Base_Level(int unit)
 {
     int level;
     int i;
 
-    level = unit_list[idx].level;
-    if (unit_list[idx].unit_type < spell_data[201].f_20.w) {
+    level = unit_list[unit].level;
+    /* spell 201, Magic Spirit, summons the first fantastic unit type */
+    if (unit_list[unit].unit_type < spell_data[201].f_20.w) {
         for (i = 0; i < 4; i++) {
-            if (unit_list[idx].experience >= level_experience[i])
+            if (unit_list[unit].experience >= level_experience[i])
                 level = i;
         }
-        if (unit_list[idx].hero_idx > -1) {
+        if (unit_list[unit].hero_idx > -1) {
             for (i = 4; i < 9; i++) {
-                if (unit_list[idx].experience >= level_experience[i])
+                if (unit_list[unit].experience >= level_experience[i])
                     level = i;
             }
-            if (unit_list[idx].experience >= level_experience[8])
-                unit_list[idx].experience = level_experience[8];
+            if (unit_list[unit].experience >= level_experience[8])
+                unit_list[unit].experience = level_experience[8];
         } else {
-            if (unit_list[idx].experience >= level_experience[3])
-                unit_list[idx].experience = level_experience[3];
+            if (unit_list[unit].experience >= level_experience[3])
+                unit_list[unit].experience = level_experience[3];
         }
     }
     if (level > 8)
