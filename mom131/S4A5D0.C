@@ -113,7 +113,7 @@ void far FUN_4AB36(void)
         if (cur_screen == -1)
             FUN_13913(0xf6, 0xb2, next_turn_pressed_picture);
         else
-            FUN_49897();
+            Step_Unit_Glow();
     }
 }
 

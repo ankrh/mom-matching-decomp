@@ -261,7 +261,7 @@ void far FUN_3D97D(void)
         for (i = 0; i < num_city_view_units; i++) {
             FUN_49959(x + (i % 6) * 0x16, y + (i / 6) * 0x14, ((int *)city_view_units)[i], 1);
         }
-        FUN_49897();
+        Step_Unit_Glow();
     } else {
         help_regions[4].help_entry = 0x31B;
         FUN_0CC63(city_view_x + 0x36, city_view_y + 0x40, "No Report");

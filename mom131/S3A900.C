@@ -970,7 +970,7 @@ int far FUN_3CB90(void)
         Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
         FUN_498CB(x1, y1, unit, 1);
     }
-    FUN_49897();
+    Step_Unit_Glow();
 }
 
 void far FUN_3CBF2(void)

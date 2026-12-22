@@ -10,7 +10,7 @@
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    Find_Node_At: the node on a square of a plane, or -1.
-   FUN_45805: if the first of p1 units in p2 stands on one of the six tower_sites records (and FUN_4A4FB() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via FUN_4E9B0 for human_player; otherwise moves flagged units to plane p3 and clears their flag.
+   FUN_45805: if the first of p1 units in p2 stands on one of the six tower_sites records (and Planar_Seal_In_Effect() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via FUN_4E9B0 for human_player; otherwise moves flagged units to plane p3 and clears their flag.
    FUN_459C4: updates unit plane flags for coordinates matching the six tower_sites records.
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
    FUN_45A86: fills both maps with 15, initializes player flags, and refreshes the display.
@@ -228,7 +228,7 @@ int far FUN_45805(int count, int *units, int plane)
             idx = i;
         }
     }
-    if (found == 1 && FUN_4A4FB() == 1) found = 0;
+    if (found == 1 && Planar_Seal_In_Effect() == 1) found = 0;
     if (found == 1) {
         for (i = 0; i < count; i++) {
             unit = units[i];
@@ -255,7 +255,7 @@ void far FUN_459C4(void)
 {
     int status;
     register int i, j;
-    status = FUN_4A4FB();
+    status = Planar_Seal_In_Effect();
     for (i = 0; i < unit_count; i++) {
         unit_list[i].in_tower = 0;
         for (j = 0; j < 6; j++) {
@@ -334,7 +334,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
     status = 0;
     if (all_units_moved == 0 && num_cur_group_units > 0) {
         status = FUN_4A0CE();
-        if (status == 1 && FUN_4A4FB() == 1) {
+        if (status == 1 && Planar_Seal_In_Effect() == 1) {
             FUN_CF636("Planar Seal prevents your units from changing planes.");
             *p4 = old;
             status = 99;
@@ -371,7 +371,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             *p4 = (*p4 + 1) % 2;
             num_cur_group_units = 0;
         }
-        if (num_cur_group_units > 0 && FUN_4A4FB() == 1) {
+        if (num_cur_group_units > 0 && Planar_Seal_In_Effect() == 1) {
             found = 0;
             unit = cur_group_units[0].unit;
             x = unit_list[unit].x;

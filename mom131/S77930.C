@@ -371,7 +371,7 @@ int far FUN_785E8(int x, int y, int plane)
     int result;
     int i;
 
-    if (FUN_4A4FB() == 1)
+    if (Planar_Seal_In_Effect() == 1)
         return 0;
     List_Units_On_Plane_At(x, y, plane, &count, units);
     if (count < 1)

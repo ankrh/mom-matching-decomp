@@ -111,7 +111,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
         FUN_6A5E2(count, n, &x, &y);
         FUN_152D2(p1 + x, p2 + y, unit_picture_buf);
     }
-    FUN_49897();
+    Step_Unit_Glow();
 }
 
 void far FUN_6A5E2(int kind, int n, int *px, int *py)

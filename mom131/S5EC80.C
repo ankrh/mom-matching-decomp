@@ -215,7 +215,7 @@ void far FUN_5EF82(void)
     help_regions[group_list_count * 5].x2 = group_list_left + 237;
     help_regions[group_list_count * 5].y2 = group_list_bottom + 4;
     help_regions[group_list_count * 5].help_entry = 503;
-    FUN_49897();
+    Step_Unit_Glow();
 }
 
 void far FUN_5F637(int mode)

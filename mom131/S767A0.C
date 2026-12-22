@@ -410,7 +410,7 @@ void far FUN_774FB(void)
     FUN_D7ED5();
     FUN_D78AA();
     FUN_D66B0();
-    FUN_49897();
+    Step_Unit_Glow();
 }
 
 void far FUN_77729(int unit, int x, int y)

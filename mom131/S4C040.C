@@ -323,7 +323,7 @@ void far FUN_4C732(void)
             k++;
         }
     }
-    FUN_49897();
+    Step_Unit_Glow();
     if (army_num_groups > 0) {
         type = unit_list[unit].unit_type;
         n = unit_list[unit].hero_idx;

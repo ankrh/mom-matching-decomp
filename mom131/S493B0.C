@@ -1,18 +1,18 @@
 /* Displays the current player's gold and mana totals.
  * FUN_4948F prepares and draws the main display, including units or resource panels.
  * FUN_49568 picks a row of realm_glow_colors from the first set flag in the unit type's f_18 (none if FUN_51E69 returns 1) and draws with it.
- * FUN_49897 advances a two-step counter and, on wrap, an eight-step counter.
+ * Step_Unit_Glow advances the enchanted units' outline glow one frame every second call.
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P).
  * FUN_49C64 draws a unit's health bar (colored by remaining fraction), its experience-level pips and its weapon-quality icon.
  * FUN_49E47 displays the selected units' movement points and movement icons when movement remains.
  * FUN_49F6C selects and draws movement icons for a unit or the selected units.
  * FUN_4A0CE checks the selected units' flags and conditions, temporarily selecting all units if none are selected.
- * FUN_4A1D8 checks whether the current unit's location has a matching record with flag 0x57 set to 1.
+ * Group_At_Astral_Gate checks whether the group stands in a city under the human player's Astral Gate.
  * FUN_4A278 stores and returns a selected unit's f_08, normally the minimum, with special cases.
  * FUN_4A356 stores and returns the minimum unit f_08 with special cases, and may reset other units' movement fields.
- * FUN_4A496 finds the first record matching three field values, or returns -1.
- * FUN_4A4FB checks whether any player record has a positive f_482[20].
+ * Find_City_At finds the city at a square of a plane, or returns -1.
+ * Planar_Seal_In_Effect checks whether any wizard has Planar Seal in effect.
  */
 #include "MOM.H"
 int group_moves;	/* in half moves; the lowest of the group's units, with exceptions */
@@ -146,9 +146,10 @@ void far FUN_49568(int type)
     }
 }
 
-void far FUN_49897(void)
+/* Advances the enchanted units' outline glow, glow_step, one frame every second call. */
+void far Step_Unit_Glow(void)
 {
-    glow_delay = glow_delay + 1;
+    glow_delay = glow_delay + 1;	/* not ++, here or below: that compiles to other bytes */
     if (glow_delay > 1)
         glow_delay = 0;
     if (glow_delay < 1) {
@@ -390,7 +391,7 @@ int far FUN_4A0CE(void)
         for (i = 0; i < num_cur_group_units; i++)
             cur_group_units[i].selected = 1;
     result = 0;
-    check = FUN_4A1D8();
+    check = Group_At_Astral_Gate();
     unused = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
@@ -411,17 +412,19 @@ int far FUN_4A0CE(void)
     return result;
 }
 
-int far FUN_4A1D8(void)
+/* Returns 1 if the group stands in a city, on Arcanus or else Myrror, under the human player's
+ * (wizard 0's) Astral Gate, letting it change planes; else 0. */
+int far Group_At_Astral_Gate(void)
 {
-    int result, unit, city;
-    result = 0;
+    int at_gate, unit, city;
+    at_gate = 0;
     unit = cur_group_units[0].unit;
-    city = FUN_4A496(unit_list[unit].x, unit_list[unit].y, 0);
+    city = Find_City_At(unit_list[unit].x, unit_list[unit].y, 0);
     if (city == -1)
-        city = FUN_4A496(unit_list[unit].x, unit_list[unit].y, 1);
-    if (city != -1 && city_list[city].city_spells[0x57 - 0x43] == 1)
-        result = 1;
-    return result;
+        city = Find_City_At(unit_list[unit].x, unit_list[unit].y, 1);
+    if (city != -1 && city_list[city].city_spells[0x57 - 0x43] == 1)  /* Astral Gate cast by wizard 0 */
+        at_gate = 1;
+    return at_gate;
 }
 
 int far FUN_4A278(void)
@@ -487,25 +490,27 @@ int far FUN_4A356(void)
     return group_moves;
 }
 
-int far FUN_4A496(int a, int b, int c)
+/* Returns the index in city_list of the city at x, y on plane, or -1 if there is none. */
+int far Find_City_At(int x, int y, int plane)
 {
-    int found, i;
-    found = -1;
-    for (i = 0; i < city_count && found == -1; i++) {
-        if (city_list[i].x == a && city_list[i].y == b && city_list[i].plane == c)
-            found = i;
+    int city, i;
+    city = -1;
+    for (i = 0; i < city_count && city == -1; i++) {
+        if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane)
+            city = i;
     }
-    return found;
+    return city;
 }
 
-int far FUN_4A4FB(void)
+/* Returns 1 if any wizard has Planar Seal (global enchantment 20) in effect, else 0. */
+int far Planar_Seal_In_Effect(void)
 {
-    int found, i;
-    found = 0;
-    for (i = 0; i < num_players && !found; i++) {
+    int sealed, i;
+    sealed = 0;
+    for (i = 0; i < num_players && !sealed; i++) {
         if (wizard_records[i].enchantments[20] > 0)
-            found = 1;
+            sealed = 1;
     }
-    return found;
+    return sealed;
 }
 

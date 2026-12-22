@@ -312,7 +312,7 @@ int far FUN_49009(int p1, int p2, int p3)
 
     if (num_cur_group_units < 1)
         return 0;
-    city1 = FUN_4A496(p1, p2, p3);
+    city1 = Find_City_At(p1, p2, p3);
     if (city1 == -1)
         return 0;
     List_Owner_Units_At(p1, p2, p3, human_player, &cnt, buf);
@@ -321,7 +321,7 @@ int far FUN_49009(int p1, int p2, int p3)
     count = 0;
     result = 0;
     unit = cur_group_units[0].unit;
-    city2 = FUN_4A496(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+    city2 = Find_City_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
     if (city2 != -1 && city_list[city2].plane == city_list[city1].plane
         && city_list[city2].owner == city_list[city1].owner
         && city_list[city2].city_spells[0x52 - 0x43] == 1

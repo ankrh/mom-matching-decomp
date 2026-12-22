@@ -25,7 +25,7 @@ int far FUN_44E70(void)
         FUN_498CB(x, y, unit, cur_group_units[i].selected);
         FUN_49C64(x, y, unit);
     }
-    FUN_49897();
+    Step_Unit_Glow();
     weapon_icon_frame = weapon_icon_frame + 1;
     if (weapon_icon_frame > 3)
         weapon_icon_frame = 0;

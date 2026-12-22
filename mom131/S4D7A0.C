@@ -13,7 +13,7 @@
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
  * FUN_4E310 sets each unit_list entry's f_12 from its type and ownership status.
  * FUN_4E3F2 clears f_12 of each unit_list entry indexed by the cur_group_units list.
- * FUN_4E426 finds a matching pair in tower_sites unless FUN_4A4FB returns 1.
+ * FUN_4E426 finds a matching pair in tower_sites unless Planar_Seal_In_Effect returns 1.
  */
 #include "MOM.H"
 int minimap_height; /* in map squares */
@@ -378,7 +378,7 @@ int far FUN_4E426(int p1, int p2, int p3)
         if (tower_sites[i].x == p1 && tower_sites[i].y == p2)
             found = 1;
     }
-    if (found == 1 && FUN_4A4FB() == 1)
+    if (found == 1 && Planar_Seal_In_Effect() == 1)
         found = 0;
     return found;
 }
