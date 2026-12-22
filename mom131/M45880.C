@@ -1,18 +1,18 @@
 /* * FUN_M45880: assigns AI wizards, copies spell picks to each AI player, initializes spells, and clears two globals.
    * FUN_06F96: selects an index by weight, halving the weights until their sum is below 512.
-   * FUN_M48853: counts increments of two until their sum reaches the player's f_25E, then adds 10 if f_6E is positive.
-   * FUN_M459EA: clears grand_vizier, then for every pair of players in wizard_records sets both ways a relation score from their f_5A traits (at least -90) into f_152 and f_182, and clears f_4B0.
-   * FUN_M45C0E clears field 22 of 138 records and 250 bytes of another array.
+   * Calculate_Skill: returns the casting skill a wizard's skill points give, 10 more with Archmage.
+   * Init_Wizard_Relations: sets the starting relations of each pair of wizards from their spell books; turns the Grand Vizier off.
+   * Clear_Item_List: empties the item list and marks no premade item given out.
    * FUN_M45D32: for each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from personality_weights/objective_weights weights adjusted by the f_64..f_73 flags.
-   * FUN_M45C46 copies player attributes and sets field 22, reducing it for trait 11.
-   * FUN_M46287: for each player sets f_24 to 10 if f_71 is 1 (else 0), calls FUN_M48853 until f_56 reaches twice the f_5A sum (plus 5 with f_6E), counting the calls in f_25E, then resets f_25A..f_262, f_2A..f_2C, f_264[5][12], f_4E, f_52, f_482 flags, f_28, f_58 and sets f_120[0..3] and each f_76[j].f_00 to -1.
-   * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1.
+   * Set_Summoning_Circle_And_Mastery: puts each summoning circle at its fortress and sets the Spell of Mastery's research.
+   * Init_Wizard_Starting_Values: gives each wizard its starting fame, casting skill, power distribution, tax rate, vault and heroes.
+   * Init_Wizard_AI_State: clears each wizard's AI timers and sets its peace turns and AI target to -1.
    * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the starting_spells picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
-   * FUN_M47C2B sets random_events's f_00 to 50 and clears selected fields through f_60.
+   * Init_Random_Events: starts a new game's random events, none under way.
    * FUN_M47CED: for each of 5 players and 35 hero_templates entries fills hero_stats[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
    * Clear_End_Of_Turn_Summary: empties the End of Turn Summary's logs (disbanded and killed units, dissipated spells, grown and shrunk cities, destroyed buildings, deserted and grown outposts) for a new turn.
    * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
-   * FUN_M483A0 sets three values according to an entry's f_0F category.
+   * Get_Hero_Item_Slots: fills a hero unit type's three item slots.
    * FUN_M465BE: gives each AI player a distinct random wizard from the preset_wizards table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty game_difficulty, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.
    * FUN_M45943: initializes player data and relations, copies player attributes, and sets starting values by difficulty. */
 #include "MOM.H"
@@ -42,16 +42,16 @@ void far FUN_M45943(void)
 {
     register int i;
     FUN_M3FA23(100);
-    FUN_M45C0E();
+    Clear_Item_List();
     FUN_M47CED();
-    FUN_M46287();
-    FUN_M461ED();
+    Init_Wizard_Starting_Values();
+    Init_Wizard_AI_State();
     FUN_M45D32();
-    FUN_M45C46();
+    Set_Summoning_Circle_And_Mastery();
     Clear_End_Of_Turn_Summary();
     for (i = 0; i < num_players; i++)
         wizard_records[i].capital_race = city_list[i].race;
-    FUN_M459EA();
+    Init_Wizard_Relations();
     wizard_records[0].gold = (5 - game_difficulty) * 25;
     for (i = 1; i < num_players; i++) {
         wizard_records[i].gold = 150;
@@ -59,63 +59,68 @@ void far FUN_M45943(void)
     }
 }
 
-void far FUN_M459EA(void)
+/* Sets the starting relations of each pair of wizards from their spell books (at least -90):
+   Death and Chaos lower them; Life raises them, or lowers them if either has Death; the books of
+   each realm but Death that both hold raise them. Also clears peace turns, Grand Vizier off. */
+void far Init_Wizard_Relations(void)
 {
     int i;
     int j;
-    int v;
-    int a;
-    int b;
-    int c;
-    int d;
-    int e;
+    int relation;
+    int death_books;
+    int life_books;
+    int chaos_books;
+    int shared_books;
+    int own_books;
 
     grand_vizier = 0;
     for (i = 0; i < num_players; i++) {
         for (j = i + 1; j < num_players; j++) {
-            v = 0;
-            a = wizard_records[i].spell_books[4];
-            if (wizard_records[j].spell_books[4] > a) a = wizard_records[j].spell_books[4];
-            b = wizard_records[i].spell_books[3];
-            b += wizard_records[j].spell_books[3];
-            c = wizard_records[i].spell_books[2];
-            if (wizard_records[j].spell_books[2] > c) c = wizard_records[j].spell_books[2];
-            v = 0;
-            if (b > 0 && a > 0) {
-                v -= (b + a) * 5;
+            relation = 0;
+            death_books = wizard_records[i].spell_books[4];
+            if (wizard_records[j].spell_books[4] > death_books) death_books = wizard_records[j].spell_books[4];
+            life_books = wizard_records[i].spell_books[3];
+            life_books += wizard_records[j].spell_books[3];
+            chaos_books = wizard_records[i].spell_books[2];
+            if (wizard_records[j].spell_books[2] > chaos_books) chaos_books = wizard_records[j].spell_books[2];
+            relation = 0; /* a second time: the bytes keep both stores */
+            if (life_books > 0 && death_books > 0) {
+                relation -= (life_books + death_books) * 5;
             } else {
-                v += b * 2;
-                v -= a * 3;
+                relation += life_books * 2;
+                relation -= death_books * 3;
             }
-            v -= c * 2;
-            d = wizard_records[j].spell_books[1];
-            e = wizard_records[i].spell_books[1];
-            if (e < d) d = e;
-            v += d * 2;
-            d = wizard_records[j].spell_books[2];
-            e = wizard_records[i].spell_books[2];
-            if (e < d) d = e;
-            v += d * 2;
-            d = wizard_records[j].spell_books[0];
-            e = wizard_records[i].spell_books[0];
-            if (e < d) d = e;
-            v += d * 2;
-            d = wizard_records[j].spell_books[3];
-            e = wizard_records[i].spell_books[3];
-            if (e < d) d = e;
-            v += d * 2;
-            if (v < -90) v = -90;
-            wizard_records[i].relations[j] = v;
-            wizard_records[j].relations[i] = v;
-            wizard_records[i].base_relations[j] = v;
-            wizard_records[j].base_relations[i] = v;
+            relation -= chaos_books * 2;
+            shared_books = wizard_records[j].spell_books[1];
+            own_books = wizard_records[i].spell_books[1];
+            if (own_books < shared_books) shared_books = own_books;
+            relation += shared_books * 2;
+            shared_books = wizard_records[j].spell_books[2];
+            own_books = wizard_records[i].spell_books[2];
+            if (own_books < shared_books) shared_books = own_books;
+            relation += shared_books * 2;
+            shared_books = wizard_records[j].spell_books[0];
+            own_books = wizard_records[i].spell_books[0];
+            if (own_books < shared_books) shared_books = own_books;
+            relation += shared_books * 2;
+            shared_books = wizard_records[j].spell_books[3];
+            own_books = wizard_records[i].spell_books[3];
+            if (own_books < shared_books) shared_books = own_books;
+            relation += shared_books * 2;
+            if (relation < -90) relation = -90;
+            wizard_records[i].relations[j] = relation;
+            wizard_records[j].relations[i] = relation;
+            wizard_records[i].base_relations[j] = relation;
+            wizard_records[j].base_relations[i] = relation;
             wizard_records[i].peace_turns[j] = 0;
             wizard_records[j].peace_turns[i] = 0;
         }
     }
 }
 
-void far FUN_M45C0E(void)
+/* Empties the item list (a cost of 0 marks a record unused) and marks none of the premade
+   ITEMDATA.LBX items given out. */
+void far Clear_Item_List(void)
 {
     register int i;
     for (i = 0; i < 138; i++)
@@ -124,7 +129,9 @@ void far FUN_M45C0E(void)
         premade_items_used[i] = 0;
 }
 
-void far FUN_M45C46(void)
+/* Puts each wizard's summoning circle at its fortress and sets the research the Spell of
+   Mastery takes, 3000 less for a wizard with 11 books of one realm. */
+void far Set_Summoning_Circle_And_Mastery(void)
 {
     register int i;
     for (i = 0; i < num_players; i++) {
@@ -266,7 +273,9 @@ void far FUN_M45D32(void)
     }
 }
 
-void far FUN_M461ED(void)
+/* Clears each wizard's AI timers and sets to -1 its peace turns toward every wizard, its
+   target_wizard_idx (none) and the unknown f_4B6, f_4B8 and f_4BC. */
+void far Init_Wizard_AI_State(void)
 {
     register int i, j;
     for (i = 0; i < num_players; i++) {
@@ -282,10 +291,13 @@ void far FUN_M461ED(void)
     }
 }
 
-void far FUN_M46287(void)
+/* Gives each wizard its starting values: fame (10 if Famous), casting skill twice its spell
+   books (plus 5 books with Archmage), an even power distribution, tax rate 2, no global
+   enchantments, an empty vault and no heroes. */
+void far Init_Wizard_Starting_Values(void)
 {
     int i;
-    int n;
+    int starting_skill;
     int j;
 
     for (i = 0; i < num_players; i++) {
@@ -293,22 +305,22 @@ void far FUN_M46287(void)
             wizard_records[i].fame = 10;
         else
             wizard_records[i].fame = 0;
-        n = wizard_records[i].spell_books[0] + wizard_records[i].spell_books[1] + wizard_records[i].spell_books[2] +
+        starting_skill = wizard_records[i].spell_books[0] + wizard_records[i].spell_books[1] + wizard_records[i].spell_books[2] +
             wizard_records[i].spell_books[3] + wizard_records[i].spell_books[4];
-        if (wizard_records[i].archmage != 0) n += 5;
-        n += n;
+        if (wizard_records[i].archmage != 0) starting_skill += 5;
+        starting_skill += starting_skill;
         wizard_records[i].skill = 0;
         wizard_records[i].skill_points = 0;
-        while (wizard_records[i].skill < n) {
+        while (wizard_records[i].skill < starting_skill) {
             wizard_records[i].skill_points++;
-            wizard_records[i].skill = FUN_M48853(i);
+            wizard_records[i].skill = Calculate_Skill(i);
         }
         wizard_records[i].researching_spell = 0;
         wizard_records[i].mana = 0;
         wizard_records[i].research_left = 0;
-        wizard_records[i].skill_percent = 0x21;
-        wizard_records[i].mana_percent = 0x21;
-        wizard_records[i].research_percent = 0x22;
+        wizard_records[i].skill_percent = 33;
+        wizard_records[i].mana_percent = 33;
+        wizard_records[i].research_percent = 34;
         wizard_records[i].spell_status[5][12] = 3;
         wizard_records[i].casting_spell = 0;
         wizard_records[i].casting_cost_left = 0;
@@ -756,7 +768,8 @@ void far FUN_M46FA6(void)
     }
 }
 
-void far FUN_M47C2B(void)
+/* Starts a new game's random events: none under way, the last event's turn set to 50. */
+void far Init_Random_Events(void)
 {
     random_events->last_event_turn = 50;
     random_events->meteor_status = 0;
@@ -972,16 +985,26 @@ void far Clear_End_Of_Turn_Summary(void)
     magic_exe_num_grown_outposts = 0;
 }
 
-void far FUN_M483A0(register int i, register int *v)
+/* Fills slots[3] with the item slots of hero unit type unit_type by its slot kind, as FUN_A66D0
+   does; a slot is 1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc. */
+void far Get_Hero_Item_Slots(register int unit_type, register int *slots)
 {
-    if (magic_exe_unit_types[i].building_2_or_slots == 2) {
-        v[0] = 3; v[1] = 5; v[2] = 6;
-    } else if (magic_exe_unit_types[i].building_2_or_slots == 3) {
-        v[0] = 4; v[1] = 6;
-        v[2] = 6;
+    if (magic_exe_unit_types[unit_type].building_2_or_slots == 2) {
+        slots[0] = 3;
+        slots[1] = 5;
+        slots[2] = 6;
+    } else if (magic_exe_unit_types[unit_type].building_2_or_slots == 3) {
+        slots[0] = 4;
+        slots[1] = 6;
+        slots[2] = 6;
+    } else if (magic_exe_unit_types[unit_type].building_2_or_slots == 1) {
+        slots[0] = 2;
+        slots[1] = 5;
+        slots[2] = 6;
     } else {
-        if (magic_exe_unit_types[i].building_2_or_slots == 1) { v[0] = 2; v[1] = 5; v[2] = 6; }
-        else { v[0] = 1; v[1] = 5; v[2] = 6; }
+        slots[0] = 1;
+        slots[1] = 5;
+        slots[2] = 6;
     }
 }
 
@@ -1061,20 +1084,22 @@ void far FUN_M48411(int player)
     }
 }
 
-int far FUN_M48853(int p1)
+/* Returns the casting skill that player's skill points give: each point of skill costs two
+   points more than the last (2, 4, 6, ...); Archmage adds 10. */
+int far Calculate_Skill(register int player)
 {
-    register int p = p1;
     register int step = 0;
-    register int count = 0;
-    long total = 0;
+    register int skill = 0;
+    long points = 0;
 
-    while (wizard_records[p].skill_points > total) {
-        count++;
+    while (wizard_records[player].skill_points > points) {
+        skill++;
         step += 2;
-        total += step;
+        points += step;
     }
-    if (wizard_records[p].archmage > 0) count += 10;
-    return count;
+    if (wizard_records[player].archmage > 0)
+        skill += 10;
+    return skill;
 }
 
 int far FUN_06F96(int *p1, int p2)

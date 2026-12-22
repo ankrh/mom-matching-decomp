@@ -181,7 +181,7 @@ int far FUN_M303A0(void)
         }
     }
     FUN_M364B0();
-    FUN_M47C2B();
+    Init_Random_Events();
     FUN_M45943();
     FUN_37F90(8);
     FUN_M304CF(8);
