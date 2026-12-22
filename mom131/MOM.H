@@ -2579,11 +2579,11 @@ extern int fade_in_pending;
 /* M303A0.C */
 extern int retort_controls[], new_game_panel;
 extern char g_M8E52[];
-extern int g_M8E50, g_M8E4E, g_M8E4C, g_M8E4A, g_M8E48, g_M8E0C[], g_M8E0A, g_M8E08, g_M8E06;
-extern int g_M8E04, g_M8DE6[];
+extern int magic_setting_button, land_size_setting_button, opponents_setting_button, new_game_pictures, shown_wizard, new_game_controls[], difficulty_setting_control, opponents_setting_control, magic_setting_control;
+extern int land_size_setting_control, new_game_book_pictures[];
 extern char g_M8DE4[];
-extern int g_M8DE2, g_M8DE0, g_M8DDE, g_M8DDC, g_M8DDA, g_M8DD8, g_M8DD6, g_M8DC0[], g_M8DAA[];
-extern int g_M8D94[], g_M8D7E[], g_M8D68[], g_M8D52[], g_M8D50, g_M8D4E;
+extern int wizard_screen_mode, life_book_slider, death_book_slider, chaos_book_slider, nature_book_slider, sorcery_book_slider, building_worlds_picture, chaos_book_variants[], sorcery_book_variants[];
+extern int nature_book_variants[], life_book_variants[], death_book_variants[], portrait_book_variants[], pick_error, unmet_retort;
 extern struct Starting_Spells starting_spells[];
 /* M364B0.C */
 extern int landmass_races[];

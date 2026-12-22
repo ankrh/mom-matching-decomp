@@ -70,7 +70,7 @@ void far FUN_M364B0(void)
     FUN_181FC(1, &building_worlds_mouse_region);
     FUN_127E3();
     FUN_1278A();
-    FUN_13913(75, 67, g_M8DD6);
+    FUN_13913(75, 67, building_worlds_picture);
     FUN_0DE88(3, 3);
     FUN_0CC63(88, 76, "Building The Worlds...");
     FUN_1E9D3();
