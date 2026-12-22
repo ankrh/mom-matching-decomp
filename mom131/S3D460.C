@@ -171,7 +171,7 @@ void far FUN_3D460(void)
  * names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in
  * text_buf, Far_String_Copy text, race_types race name, Draw_Townsfolk icons, the city_view_units
  * entries of hovered_city_control via Draw_Unit_Picture when Square_Is_Visible(f_0F, f_10, f_11) is 1
- * (else "No Report"), the Draw_City_Spell_List list, FUN_C60EB and Draw_Hovered_Building_Label labels.
+ * (else "No Report"), the Draw_City_Spell_List list, Draw_City_View and Draw_Hovered_Building_Label labels.
  */
 void far FUN_3D97D(void)
 {
@@ -242,7 +242,7 @@ void far FUN_3D97D(void)
         Draw_String(city_view_x + 0x36, city_view_y + 0x40, "No Report");
     }
     Draw_City_Spell_List(city_view_x + 0x8B, city_view_y + 0x33);
-    FUN_C60EB(cur_city, city_view_x + 4, city_view_y + 0x65, 0, -1);
+    Draw_City_View(cur_city, city_view_x + 4, city_view_y + 0x65, 0, -1);
     Draw_Hovered_Building_Label(hovered_city_control, city_view_x, city_list[cur_city].owner);
 }
 /* Allocates the city view's near buffers anew: its text buffers, the lists of city spells,

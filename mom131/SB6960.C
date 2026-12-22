@@ -219,7 +219,7 @@ void far FUN_B6DD9(int a, int b)
 }
 
 /*
- * Draws FUN_C60EB's picture for g_CA50, then labels each city_view_areas entry whose
+ * Draws Draw_City_View's picture for g_CA50, then labels each city_view_areas entry whose
  * city_view_area_controls value is g_CA2C: a city_size_names text (f_00 >= 100), or
  * building_data[f_00], with destroyed_text first if city_list[g_CA50].f_1F[f_00] is 2.
  */
@@ -232,7 +232,7 @@ void far FUN_B6F75(void)
     x = 53;
     y = 38;
     Restore_Back_Page_From_Page_2();
-    FUN_C60EB(g_CA50, x + 5, y + 27, g_CA52, g_CA52);
+    Draw_City_View(g_CA50, x + 5, y + 27, g_CA52, g_CA52);
     for (i = 0; i < num_city_view_area_controls; i++) {
         if (((int *)city_view_area_controls)[i] == g_CA2C) {
             Set_Font_Style_Outline(1, 0, 0, 0);

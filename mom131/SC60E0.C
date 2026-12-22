@@ -23,62 +23,63 @@ void far Start_Building_Dissolve(void)
 }
 
 /*
- * Draws the scene of player's record of city_list at (x, y): picks city_ground_frame by flags
- * f_43[], loads city_view_buf/city_view_areas/city_view_grid from screen_space, seeds the random
- * generator by map cell, sets city_has_fortress/city_has_summoning_circle from matching
- * wizard_fortresses/wizard_records records, lays out and draws the grid, steps the animation
- * counters city_view_frame/2/4, frames it with four lines and raises new_building_percent.
+ * Draws the city view of city at (x, y), its layout the same each time from the random numbers
+ * seeded by its square. reserved_building (a building_data index, or 100 and up for a feature;
+ * else none) gets a lot even before the city has it, and as a feature is not drawn;
+ * dissolve_building dissolves in, -1 none.
  */
-void far FUN_C60EB(int player, int x, int y, int extra, int sel)
+void far Draw_City_View(int city, int x, int y, int reserved_building, int dissolve_building)
 {
-    int wx;
-    int wy;
+    int map_x;
+    int map_y;
     int plane;
     int i;
     long seed;
 
     Build_Remap_Table_Range(7, 7);
-    new_building = sel;
-    if (city_list[player].city_spells[0x4B - 0x43] != 0) {
+    new_building = dissolve_building;
+    /* the ground: Flying Fortress, Cursed Lands, Famine, Gaia's Blessing or none */
+    if (city_list[city].city_spells[0x4B - 0x43] != 0) {
         city_ground_frame = 1;
-    } else if (city_list[player].city_spells[0x47 - 0x43] != 0) {
+    } else if (city_list[city].city_spells[0x47 - 0x43] != 0) {
         city_ground_frame = 0;
-    } else if (city_list[player].city_spells[0x4A - 0x43] != 0) {
+    } else if (city_list[city].city_spells[0x4A - 0x43] != 0) {
         city_ground_frame = 2;
-    } else if (city_list[player].city_spells[0x54 - 0x43] != 0) {
+    } else if (city_list[city].city_spells[0x54 - 0x43] != 0) {
         city_ground_frame = 3;
     } else {
         city_ground_frame = 4;
     }
-    if (extra < 3) extra = 0;
-    if (extra > 0x22 && extra < 0x64) extra = 0;
+    /* only a building (3 .. 34) or a feature (100 and up) */
+    if (reserved_building < 3) reserved_building = 0;
+    if (reserved_building > 34 && reserved_building < 100) reserved_building = 0;
     seed = Get_Random_Seed();
     Mark_Space(screen_space);
     city_view_buf = Allocate_Next_Space_Block(screen_space, 0x4E2);
     city_view_areas = (struct City_View_Area far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0xB0));
     city_view_grid = (int (far *)[23])Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0x2C));
-    wx = city_list[player].x;
-    wy = city_list[player].y;
-    plane = city_list[player].plane;
-    Set_Random_Seed((long)wx * wy + 0x2895);
+    map_x = city_list[city].x;
+    map_y = city_list[city].y;
+    plane = city_list[city].plane;
+    Set_Random_Seed((long)map_x * map_y + 0x2895);
     city_has_fortress = 0;
     city_has_summoning_circle = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_fortresses[i].active == 1) {
-            if (wizard_fortresses[i].x == wx && wizard_fortresses[i].y == wy && wizard_fortresses[i].plane == plane) {
+            if (wizard_fortresses[i].x == map_x && wizard_fortresses[i].y == map_y && wizard_fortresses[i].plane == plane) {
                 city_has_fortress = 1;
             }
-            if (city_list[player].x == wizard_records[i].summoning_circle_x && city_list[player].y == wizard_records[i].summoning_circle_y
-                && city_list[player].plane == wizard_records[i].summoning_circle_plane) {
+            if (city_list[city].x == wizard_records[i].summoning_circle_x && city_list[city].y == wizard_records[i].summoning_circle_y
+                && city_list[city].plane == wizard_records[i].summoning_circle_plane) {
                 city_has_summoning_circle = 1;
             }
         }
     }
-    Draw_City_Backdrop(player, x, y, wx, wy, plane);
-    FUN_C8765(player, extra);
+    Draw_City_Backdrop(city, x, y, map_x, map_y, plane);
+    Lay_Out_City_View_Grid(city, reserved_building);
     Draw_City_Ground_And_Roads(x, y);
-    FUN_C8021(player, x, y, extra);
-    Draw_City_View_Spells(player, x, y);
+    Draw_City_View_Grid(city, x, y, reserved_building);
+    Draw_City_View_Spells(city, x, y);
     city_view_frame = (city_view_frame + 1) % 9;
     city_backdrop_frame = (city_backdrop_frame + 1) % 12;
     city_wall_spell_frame = (city_wall_spell_frame + 1) % 4;
@@ -749,137 +750,144 @@ void far Erase_Column_Road_Piece(int x, int y, int bitmap)
 }
 
 /*
- * Draws the grid city_view_grid of player's record of city_list at (x, y): random scenery for
- * cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra), adding hit
- * boxes via Add_City_View_Areas, plus a fixed record in city_view_areas if f_42 is 1.
+ * Draws what stands on city's grid in the city view at (x, y): houses, trees, rocks, its buildings
+ * (sold ones as rubble), its features but reserved_building, and its City Walls, adding their areas.
  */
-void far FUN_C8021(int player, int x, int y, int extra)
+void far Draw_City_View_Grid(int city, int x, int y, int reserved_building)
 {
     int col;
     int row;
-    int plane;
-    int r;
-    int v;
-    int pic;
-    register int sx;
-    register int sy;
+    int house_type;
+    int offset;          /* a tree's or rock's random shift, 0 .. 2 */
+    int cell;
+    int picture;
+    register int screen_x;
+    register int screen_y;
 
     num_city_view_areas = 0;
-    plane = race_types[city_list[player].race].house_type;
+    house_type = race_types[city_list[city].race].house_type;
     for (row = 1; row < 15; row++) {
         for (col = 0; col < 23; col++) {
-            sy = (row - 1) * 5;
-            if (row > 4) sy -= 2;
-            if (row > 8) sy -= 2;
-            if (row > 13) sy -= 2;
-            sy += y + 0x1B;
-            sx = col * 10;
-            if (col > 3) sx -= 2;
-            if (col > 8) sx -= 2;
-            if (col > 13) sx -= 2;
-            if (col > 18) sx -= 2;
-            sx += x + 0x1B - (sy - y - 0x1B);
-            v = city_view_grid[row][col];
-            if (v == 2 && x + 0xC3 > sx) {
-                Draw_Picture(sx, sy - 0x13, city_house_pictures[plane][Roll_Die(5)]);
+            /* each grid row 5 pixels lower and as far left, each column 10 right; 2 less
+               from rows 5, 9 and 14 and from columns 4, 9, 14 and 19 on */
+            screen_y = (row - 1) * 5;
+            if (row > 4) screen_y -= 2;
+            if (row > 8) screen_y -= 2;
+            if (row > 13) screen_y -= 2;
+            screen_y += y + 0x1B;
+            screen_x = col * 10;
+            if (col > 3) screen_x -= 2;
+            if (col > 8) screen_x -= 2;
+            if (col > 13) screen_x -= 2;
+            if (col > 18) screen_x -= 2;
+            screen_x += x + 0x1B - (screen_y - y - 0x1B);
+            cell = city_view_grid[row][col];
+            if (cell == 2 && x + 0xC3 > screen_x) {
+                Draw_Picture(screen_x, screen_y - 0x13, city_house_pictures[house_type][Roll_Die(5)]);
             }
-            if (v == -3) {
-                r = Roll_Die(3) - 1;
-                if (x + 0xC3 > sx + r) {
-                    Draw_Picture(sx + r, sy - 6 - r, city_tree_pictures[Roll_Die(3)]);
+            if (cell == -3) {
+                offset = Roll_Die(3) - 1;
+                if (x + 0xC3 > screen_x + offset) {
+                    Draw_Picture(screen_x + offset, screen_y - 6 - offset, city_tree_pictures[Roll_Die(3)]);
                 }
             }
-            if (v == -4) {
-                r = Roll_Die(3) - 1;
-                if (x + 0xC3 > sx + r) {
-                    Draw_Picture(sx + r, sy - 6, city_rock_pictures[Roll_Die(3)]);
+            if (cell == -4) {
+                offset = Roll_Die(3) - 1;
+                if (x + 0xC3 > screen_x + offset) {
+                    Draw_Picture(screen_x + offset, screen_y - 6, city_rock_pictures[Roll_Die(3)]);
                 }
             }
-            if (v >= 3 && v <= 0x22) {
-                Add_City_View_Areas(sx, sy, v, building_data[v].shape);
-                if (city_list[player].buildings[v] == 2) {
-                    pic = sold_building_pictures[building_data[v].shape];
-                    Set_Picture_Frame(pic, city_view_frame);
+            if (cell >= 3 && cell <= 34) {
+                Add_City_View_Areas(screen_x, screen_y, cell, building_data[cell].shape);
+                if (city_list[city].buildings[cell] == 2) {
+                    picture = sold_building_pictures[building_data[cell].shape];
+                    Set_Picture_Frame(picture, city_view_frame);
                     Set_Bitmap_Remap_Flag(work_picture_buf);
-                    Draw_Picture_To_Bitmap(pic, work_picture_buf);
+                    Draw_Picture_To_Bitmap(picture, work_picture_buf);
                 } else {
-                    Set_Picture_Frame(building_pictures[v], city_view_frame);
-                    Draw_Picture_To_Bitmap(building_pictures[v], work_picture_buf);
-                    if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
+                    Set_Picture_Frame(building_pictures[cell], city_view_frame);
+                    Draw_Picture_To_Bitmap(building_pictures[cell], work_picture_buf);
+                    if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                     Set_Bitmap_Remap_Flag(work_picture_buf);
                 }
-                Draw_Bitmap(sx, sy - 0x20, work_picture_buf);
-                if (v >= 0x16 && v <= 0x18 && city_list[player].city_spells[0x46 - 0x43] != 0) {
+                Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
+                /* Evil Presence over the Shrine, Temple and Parthenon */
+                if (cell >= 22 && cell <= 24 && city_list[city].city_spells[0x46 - 0x43] != 0) {
                     Set_Picture_Frame(evil_presence_picture, city_view_frame);
                     Draw_Picture_To_Bitmap(evil_presence_picture, work_picture_buf);
-                    if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
+                    if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                     Set_Bitmap_Remap_Flag(work_picture_buf);
-                    Draw_Bitmap(sx, sy - 0x20, work_picture_buf);
+                    Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
                 }
             }
-            if (v == 0x69 && extra != 0x69) {
+            /* the features, 100 and up */
+            if (cell == 0x69 && reserved_building != 0x69) {
                 Set_Picture_Frame(dark_rituals_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(dark_rituals_picture, work_picture_buf);
-                if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
+                if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
-                Draw_Bitmap(sx, sy - 0x20, work_picture_buf);
-                Add_City_View_Areas(sx, sy, 0x69, 1);
+                Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
+                Add_City_View_Areas(screen_x, screen_y, 0x69, 1);
             }
-            if (v == 0x64 && extra != 0x64) {
+            if (cell == 0x64 && reserved_building != 0x64) {
+                /* the Summoning Circle, kept in city_rock_pictures[0] */
                 Set_Picture_Frame(city_rock_pictures[0], city_view_frame);
                 Draw_Picture_To_Bitmap(city_rock_pictures[0], work_picture_buf);
-                if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
+                if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
-                Draw_Bitmap(sx, sy - 0x20, work_picture_buf);
-                Add_City_View_Areas(sx, sy, 0x64, 1);
+                Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
+                Add_City_View_Areas(screen_x, screen_y, 0x64, 1);
             }
-            if (v == 0x65 && extra != 0x65) {
+            if (cell == 0x65 && reserved_building != 0x65) {
                 Set_Picture_Frame(earth_gate_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(earth_gate_picture, work_picture_buf);
-                if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
+                if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
-                Draw_Bitmap(sx, sy - 0x20, work_picture_buf);
-                Add_City_View_Areas(sx, sy, 0x65, 0);
+                Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
+                Add_City_View_Areas(screen_x, screen_y, 0x65, 0);
             }
-            if (v == 0x66 && extra != 0x66) {
+            if (cell == 0x66 && reserved_building != 0x66) {
                 Set_Picture_Frame(stream_of_life_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(stream_of_life_picture, work_picture_buf);
-                if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
+                if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
-                Set_Bitmap_Remap_Flag(work_picture_buf);
-                Draw_Bitmap(sx, sy - 0x20, work_picture_buf);
-                Add_City_View_Areas(sx, sy, 0x66, 0);
+                Set_Bitmap_Remap_Flag(work_picture_buf);   /* twice: so in the original */
+                Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
+                Add_City_View_Areas(screen_x, screen_y, 0x66, 0);
             }
-            if (v == 0x67 && extra != 0x67) {
+            if (cell == 0x67 && reserved_building != 0x67) {
                 Set_Picture_Frame(astral_gate_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(astral_gate_picture, work_picture_buf);
-                if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
+                if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
-                Draw_Bitmap(sx, sy - 0x20, work_picture_buf);
-                Add_City_View_Areas(sx, sy, 0x67, 0);
+                Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
+                Add_City_View_Areas(screen_x, screen_y, 0x67, 0);
             }
-            if (v == 0x68 && extra != 0x68) {
+            if (cell == 0x68 && reserved_building != 0x68) {
                 Set_Picture_Frame(fortress_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(fortress_picture, work_picture_buf);
-                if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
+                if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
-                Draw_Bitmap(sx, sy - 0x2F, work_picture_buf);
-                Add_City_View_Areas(sx, sy, 0x68, 4);
+                Draw_Bitmap(screen_x, screen_y - 0x2F, work_picture_buf);
+                Add_City_View_Areas(screen_x, screen_y, 0x68, 4);
             }
-            if (v == 0x6A && extra != 0x6A) {
+            if (cell == 0x6A && reserved_building != 0x6A) {
                 Set_Picture_Frame(altar_of_battle_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(altar_of_battle_picture, work_picture_buf);
-                if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
+                if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
-                Draw_Bitmap(sx, sy - 0x20, work_picture_buf);
-                Add_City_View_Areas(sx, sy, 0x6A, 1);
+                Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
+                Add_City_View_Areas(screen_x, screen_y, 0x6A, 1);
             }
         }
     }
-    if (city_list[player].buildings[0x42 - 0x1F] == 1) {
+    /* City Walls, along the foot of the view, with one area of its own */
+    if (city_list[city].buildings[0x42 - 0x1F] == 1) {
         Set_Picture_Frame(city_walls_picture, 0);
         Draw_Picture_To_Bitmap(city_walls_picture, work_picture_buf);
-        if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
+        /* BUG: tests cell, still the last grid cell (a road), not City Walls (35), so new
+           City Walls never dissolve in */
+        if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
         Set_Bitmap_Remap_Flag(work_picture_buf);
         Draw_Bitmap(x, y + 0x52, work_picture_buf);
         city_view_areas[num_city_view_areas].building = 0x23;
@@ -894,40 +902,41 @@ void far FUN_C8021(int player, int x, int y, int extra)
 }
 
 /*
- * Lays out the grid city_view_grid for player's record of city_list: blocks off edges, marks -2
- * roads, randomly places 3x3/3x2/2x3/2x2 lots by building_data[k].f_30 size, scatters 2/-3/-4
- * cells, then writes building numbers k (and 0x64..0x6A specials) into the lots.
+ * Lays out city's grid (city_view_grid) for the city view: its edges and roads, a lot near the
+ * middle for each building and feature it has and for reserved_building, by the lot's shape,
+ * houses by its population, trees and rocks by its terrain, then each one's number in its lot.
  */
-void far FUN_C8765(int player, int extra)
+void far Lay_Out_City_View_Grid(int city, int reserved_building)
 {
     int j;
     int k;
-    int cnt0;
-    int cnt2;
-    int cnt1;
-    int cnt3;
-    int n0;
-    int n2;
-    int n1;
-    int n3;
+    int num_lots_2x2;     /* lots of building_data shape 0, 2 wide by 2 */
+    int num_lots_2x3;     /* shape 2, 2 wide by 3 */
+    int num_lots_3x2;     /* shape 1, 3 wide by 2 */
+    int num_lots_3x3;     /* shape 3 */
+    int used_lots_2x2;
+    int used_lots_2x3;
+    int used_lots_3x2;
+    int used_lots_3x3;
     int tries;
-    int x;
-    int y;
-    int spread;
-    int count1;
-    int count2;
-    int v;
-    int count0;
-    int x0[14];
-    int y0[14];
-    int x2[8];
-    int y2[8];
-    int x1[8];
-    int y1[8];
-    int x3[8];
-    int y3[8];
+    int x;                /* grid column */
+    int y;                /* grid row */
+    int spread;           /* how far from the middle a lot or cell may fall */
+    int num_trees;
+    int num_rocks;
+    int built;
+    int num_houses;
+    int lot_2x2_x[14];    /* each lot's top left cell */
+    int lot_2x2_y[14];
+    int lot_2x3_x[8];
+    int lot_2x3_y[8];
+    int lot_3x2_x[8];
+    int lot_3x2_y[8];
+    int lot_3x3_x[8];
+    int lot_3x3_y[8];
     int i;
 
+    /* the corners off the ground, the fortress's lot, then the roads */
     for (i = 1; i < 15; i++)
         for (j = 0; j < 23; j++)
             city_view_grid[i][j] = 0;
@@ -942,7 +951,7 @@ void far FUN_C8765(int player, int extra)
     city_view_grid[6][22] = -1;
     city_view_grid[7][22] = -1;
     city_view_grid[0][18] = -1;
-    if (city_has_fortress == 1 || extra == 0x68) {
+    if (city_has_fortress == 1 || reserved_building == 0x68) {
         for (j = 10; j < 13; j++)
             for (i = 6; i < 9; i++)
                 city_view_grid[i][j] = 1;
@@ -963,39 +972,44 @@ void far FUN_C8765(int player, int extra)
     for (i = 0; i < 15; i++) city_view_grid[i][13] = -2;
     for (i = 1; i < 15; i++) city_view_grid[i][18] = -2;
 
-    cnt0 = 0;
-    cnt2 = 0;
-    cnt1 = 0;
-    cnt3 = 0;
-    for (k = 3; k <= 0x22; k++) {
-        v = city_list[player].buildings[k];
-        if ((v >= 1 || k == extra) && k != 13 && k != 12 && k != 14) {
+    /* The lots each shape needs; the Ship Wrights Guild, Ship Yard and Maritime Guild (12 .. 14)
+       share one fixed lot at the left edge, 2 wide by 3. */
+    num_lots_2x2 = 0;
+    num_lots_2x3 = 0;
+    num_lots_3x2 = 0;
+    num_lots_3x3 = 0;
+    for (k = 3; k <= 34; k++) {
+        built = city_list[city].buildings[k];
+        if ((built >= 1 || k == reserved_building) && k != 13 && k != 12 && k != 14) {
             switch (building_data[k].shape) {
-            case 0: cnt0++; break;
-            case 1: cnt1++; break;
-            case 2: cnt2++; break;
-            case 3: cnt3++; break;
+            case 0: num_lots_2x2++; break;
+            case 1: num_lots_3x2++; break;
+            case 2: num_lots_2x3++; break;
+            case 3: num_lots_3x3++; break;
             }
         }
     }
-    if (city_has_summoning_circle != 0 || extra == 0x64) cnt1++;
-    if (city_list[player].city_spells[0x52 - 0x43] != 0 || extra == 0x65) cnt0++;
-    if (city_list[player].city_spells[0x53 - 0x43] != 0 || extra == 0x66) cnt0++;
-    if (city_list[player].city_spells[0x57 - 0x43] != 0 || extra == 0x67) cnt0++;
-    if (city_list[player].city_spells[0x45 - 0x43] != 0 || extra == 0x69) cnt1++;
-    if (city_list[player].city_spells[0x5B - 0x43] != 0 || extra == 0x6A) cnt1++;
+    /* Summoning Circle, Earth Gate, Stream of Life, Astral Gate, Dark Rituals, Altar of Battle */
+    if (city_has_summoning_circle != 0 || reserved_building == 0x64) num_lots_3x2++;
+    if (city_list[city].city_spells[0x52 - 0x43] != 0 || reserved_building == 0x65) num_lots_2x2++;
+    if (city_list[city].city_spells[0x53 - 0x43] != 0 || reserved_building == 0x66) num_lots_2x2++;
+    if (city_list[city].city_spells[0x57 - 0x43] != 0 || reserved_building == 0x67) num_lots_2x2++;
+    if (city_list[city].city_spells[0x45 - 0x43] != 0 || reserved_building == 0x69) num_lots_3x2++;
+    if (city_list[city].city_spells[0x5B - 0x43] != 0 || reserved_building == 0x6A) num_lots_3x2++;
     for (k = 12; k <= 14; k++) {
-        if (city_list[player].buildings[k] >= 1 || k == extra) {
+        if (city_list[city].buildings[k] >= 1 || k == reserved_building) {
             for (i = 6; i < 9; i++)
                 for (j = 2; j < 4; j++)
                     city_view_grid[i][j] = 1;
         }
     }
 
+    /* Each lot at a random spot round grid row 6, column 10, the spot spreading wider as it
+       goes; after 500 tries without room one lot fewer is wanted. The largest go first. */
     spread = 3;
     k = 0;
     tries = 0;
-    while (k < cnt3) {
+    while (k < num_lots_3x3) {
         x = Roll_Die(spread + 1) + 10 - spread / 2;
         y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 20 && y >= 0 && y < 12) {
@@ -1003,8 +1017,8 @@ void far FUN_C8765(int player, int extra)
                 && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0 && city_view_grid[y + 1][x + 2] == 0
                 && city_view_grid[y + 2][x] == 0 && city_view_grid[y + 2][x + 1] == 0 && city_view_grid[y + 2][x + 2] == 0) {
                 tries = 0;
-                x3[k] = x;
-                y3[k] = y;
+                lot_3x3_x[k] = x;
+                lot_3x3_y[k] = y;
                 k++;
                 for (i = 0; i < 3; i++)
                     for (j = 0; j < 3; j++)
@@ -1013,7 +1027,7 @@ void far FUN_C8765(int player, int extra)
             tries++;
             if (tries > 500) {
                 tries = 0;
-                cnt3--;
+                num_lots_3x3--;
             }
         }
         if (spread < 30) spread++;
@@ -1022,15 +1036,15 @@ void far FUN_C8765(int player, int extra)
     spread = 3;
     k = 0;
     tries = 0;
-    while (k < cnt1) {
+    while (k < num_lots_3x2) {
         x = Roll_Die(spread + 1) + 10 - spread / 2;
         y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 20 && y >= 0 && y < 13) {
             if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0 && city_view_grid[y][x + 2] == 0
                 && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0 && city_view_grid[y + 1][x + 2] == 0) {
                 tries = 0;
-                x1[k] = x;
-                y1[k] = y;
+                lot_3x2_x[k] = x;
+                lot_3x2_y[k] = y;
                 k++;
                 for (i = 0; i < 2; i++)
                     for (j = 0; j < 3; j++)
@@ -1039,7 +1053,7 @@ void far FUN_C8765(int player, int extra)
             tries++;
             if (tries > 500) {
                 tries = 0;
-                cnt1--;
+                num_lots_3x2--;
             }
         }
         if (spread < 30 && Roll_Die(3) == 1) spread++;
@@ -1048,7 +1062,7 @@ void far FUN_C8765(int player, int extra)
     spread = 3;
     k = 0;
     tries = 0;
-    while (k < cnt2) {
+    while (k < num_lots_2x3) {
         x = Roll_Die(spread + 1) + 10 - spread / 2;
         y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 21 && y >= 0 && y < 12) {
@@ -1056,8 +1070,8 @@ void far FUN_C8765(int player, int extra)
                 && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0
                 && city_view_grid[y + 2][x] == 0 && city_view_grid[y + 2][x + 1] == 0) {
                 tries = 0;
-                x2[k] = x;
-                y2[k] = y;
+                lot_2x3_x[k] = x;
+                lot_2x3_y[k] = y;
                 k++;
                 for (i = 0; i < 3; i++)
                     for (j = 0; j < 2; j++)
@@ -1066,7 +1080,7 @@ void far FUN_C8765(int player, int extra)
             tries++;
             if (tries > 500) {
                 tries = 0;
-                cnt2--;
+                num_lots_2x3--;
             }
         }
         if (spread < 30 && Roll_Die(3) == 1) spread++;
@@ -1075,15 +1089,15 @@ void far FUN_C8765(int player, int extra)
     spread = 3;
     k = 0;
     tries = 0;
-    while (k < cnt0) {
+    while (k < num_lots_2x2) {
         x = Roll_Die(spread + 1) + 10 - spread / 2;
         y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 21 && y >= 0 && y < 13) {
             if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0
                 && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0) {
                 tries = 0;
-                x0[k] = x;
-                y0[k] = y;
+                lot_2x2_x[k] = x;
+                lot_2x2_y[k] = y;
                 k++;
                 for (i = 0; i < 2; i++)
                     for (j = 0; j < 2; j++)
@@ -1092,16 +1106,18 @@ void far FUN_C8765(int player, int extra)
             tries++;
             if (tries > 500) {
                 tries = 0;
-                cnt0--;
+                num_lots_2x2--;
             }
         }
         if (spread < 30 && Roll_Die(3) == 1) spread++;
     }
 
-    count0 = city_list[player].population << 3;
-    if (count0 == 0) count0 = 1;
+    /* Eight houses per thousand people, at least one, on empty cells round the middle; a cell
+       found taken is retried three times in four. */
+    num_houses = city_list[city].population << 3;
+    if (num_houses == 0) num_houses = 1;
     spread = 3;
-    for (k = 0; k < count0; k++) {
+    for (k = 0; k < num_houses; k++) {
         x = Roll_Die(spread + 1) + 10 - spread / 2;
         y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 23 && y >= 0 && y < 15 && city_view_grid[y][x] == 0) {
@@ -1112,21 +1128,23 @@ void far FUN_C8765(int player, int extra)
         }
     }
 
-    if (Square_Is_Forest(city_list[player].x, city_list[player].y, city_list[player].plane) == 1
-        || race_types[city_list[player].race].house_type == 1) {
-        count1 = Roll_Die(20) + 80;
+    /* Many trees in a forest or with tree houses, many rocks on mountains or hills; a cell found
+       taken is retried one time in two. */
+    if (Square_Is_Forest(city_list[city].x, city_list[city].y, city_list[city].plane) == 1
+        || race_types[city_list[city].race].house_type == 1) {
+        num_trees = Roll_Die(20) + 80;
     } else {
-        count1 = Roll_Die(8) + Roll_Die(8) + 5;
+        num_trees = Roll_Die(8) + Roll_Die(8) + 5;
     }
-    if (Square_Is_Mountain(city_list[player].x, city_list[player].y, city_list[player].plane) == 1
-        || Square_Is_Hills(city_list[player].x, city_list[player].y, city_list[player].plane) == 1) {
-        count2 = Roll_Die(10) + 20;
+    if (Square_Is_Mountain(city_list[city].x, city_list[city].y, city_list[city].plane) == 1
+        || Square_Is_Hills(city_list[city].x, city_list[city].y, city_list[city].plane) == 1) {
+        num_rocks = Roll_Die(10) + 20;
     } else {
-        count2 = Roll_Die(8) + Roll_Die(8);
+        num_rocks = Roll_Die(8) + Roll_Die(8);
     }
 
     spread = 6;
-    for (k = 0; k < count1; k++) {
+    for (k = 0; k < num_trees; k++) {
         x = Roll_Die(spread + 1) + 10 - spread / 2;
         y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 23 && y >= 0 && y < 15 && city_view_grid[y][x] == 0) {
@@ -1137,7 +1155,7 @@ void far FUN_C8765(int player, int extra)
         }
     }
     spread = 6;
-    for (k = 0; k < count2; k++) {
+    for (k = 0; k < num_rocks; k++) {
         x = Roll_Die(spread + 1) + 10 - spread / 2;
         y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 23 && y >= 0 && y < 15 && city_view_grid[y][x] == 0) {
@@ -1148,68 +1166,71 @@ void far FUN_C8765(int player, int extra)
         }
     }
 
+    /* Each feature, then each building, goes in the next lot of its shape, at the lot's bottom
+       left cell, where it is drawn from; a reserved building the city lacks leaves its lot empty. */
     num_city_view_areas = 0;
-    n0 = 0;
-    n2 = 0;
-    n1 = 0;
-    n3 = 0;
-    if (city_has_summoning_circle != 0 || extra == 0x64) {
-        if (n1 < cnt1) city_view_grid[y1[n1] + 1][x1[n1]] = 0x64;
-        n1++;
+    used_lots_2x2 = 0;
+    used_lots_2x3 = 0;
+    used_lots_3x2 = 0;
+    used_lots_3x3 = 0;
+    if (city_has_summoning_circle != 0 || reserved_building == 0x64) {
+        if (used_lots_3x2 < num_lots_3x2) city_view_grid[lot_3x2_y[used_lots_3x2] + 1][lot_3x2_x[used_lots_3x2]] = 0x64;
+        used_lots_3x2++;
     }
-    if (city_list[player].city_spells[0x52 - 0x43] != 0 || extra == 0x65) {
-        if (n0 < cnt0) city_view_grid[y0[n0] + 1][x0[n0]] = 0x65;
-        n0++;
+    if (city_list[city].city_spells[0x52 - 0x43] != 0 || reserved_building == 0x65) {
+        if (used_lots_2x2 < num_lots_2x2) city_view_grid[lot_2x2_y[used_lots_2x2] + 1][lot_2x2_x[used_lots_2x2]] = 0x65;
+        used_lots_2x2++;
     }
-    if (city_list[player].city_spells[0x53 - 0x43] != 0 || extra == 0x66) {
-        if (n0 < cnt0) city_view_grid[y0[n0] + 1][x0[n0]] = 0x66;
-        n0++;
+    if (city_list[city].city_spells[0x53 - 0x43] != 0 || reserved_building == 0x66) {
+        if (used_lots_2x2 < num_lots_2x2) city_view_grid[lot_2x2_y[used_lots_2x2] + 1][lot_2x2_x[used_lots_2x2]] = 0x66;
+        used_lots_2x2++;
     }
-    if (city_list[player].city_spells[0x57 - 0x43] != 0 || extra == 0x67) {
-        if (n0 < cnt0) city_view_grid[y0[n0] + 1][x0[n0]] = 0x67;
-        n0++;
+    if (city_list[city].city_spells[0x57 - 0x43] != 0 || reserved_building == 0x67) {
+        if (used_lots_2x2 < num_lots_2x2) city_view_grid[lot_2x2_y[used_lots_2x2] + 1][lot_2x2_x[used_lots_2x2]] = 0x67;
+        used_lots_2x2++;
     }
-    if (city_list[player].city_spells[0x5B - 0x43] != 0 || extra == 0x6A) {
-        if (n1 < cnt1) city_view_grid[y1[n1] + 1][x1[n1]] = 0x6A;
-        n1++;
+    if (city_list[city].city_spells[0x5B - 0x43] != 0 || reserved_building == 0x6A) {
+        if (used_lots_3x2 < num_lots_3x2) city_view_grid[lot_3x2_y[used_lots_3x2] + 1][lot_3x2_x[used_lots_3x2]] = 0x6A;
+        used_lots_3x2++;
     }
-    if (city_list[player].city_spells[0x45 - 0x43] != 0 || extra == 0x69) {
-        if (n1 < cnt1) city_view_grid[y1[n1] + 1][x1[n1]] = 0x69;
-        n1++;
+    if (city_list[city].city_spells[0x45 - 0x43] != 0 || reserved_building == 0x69) {
+        if (used_lots_3x2 < num_lots_3x2) city_view_grid[lot_3x2_y[used_lots_3x2] + 1][lot_3x2_x[used_lots_3x2]] = 0x69;
+        used_lots_3x2++;
     }
-    for (k = 3; k <= 0x22; k++) {
-        if ((city_list[player].buildings[k] >= 1 || k == extra) && k != 13 && k != 12 && k != 14) {
+    for (k = 3; k <= 34; k++) {
+        if ((city_list[city].buildings[k] >= 1 || k == reserved_building) && k != 13 && k != 12 && k != 14) {
             switch (building_data[k].shape) {
             case 0:
-                if (n0 < cnt0 && city_list[player].buildings[k] >= 1) {
-                    city_view_grid[y0[n0] + 1][x0[n0]] = k;
-                    n0++;
+                if (used_lots_2x2 < num_lots_2x2 && city_list[city].buildings[k] >= 1) {
+                    city_view_grid[lot_2x2_y[used_lots_2x2] + 1][lot_2x2_x[used_lots_2x2]] = k;
+                    used_lots_2x2++;
                 }
                 break;
             case 2:
-                if (n2 < cnt2 && city_list[player].buildings[k] >= 1) {
-                    city_view_grid[y2[n2] + 2][x2[n2]] = k;
-                    n2++;
+                if (used_lots_2x3 < num_lots_2x3 && city_list[city].buildings[k] >= 1) {
+                    city_view_grid[lot_2x3_y[used_lots_2x3] + 2][lot_2x3_x[used_lots_2x3]] = k;
+                    used_lots_2x3++;
                 }
                 break;
             case 1:
-                if (n1 < cnt1 && city_list[player].buildings[k] >= 1) {
-                    city_view_grid[y1[n1] + 1][x1[n1]] = k;
-                    n1++;
+                if (used_lots_3x2 < num_lots_3x2 && city_list[city].buildings[k] >= 1) {
+                    city_view_grid[lot_3x2_y[used_lots_3x2] + 1][lot_3x2_x[used_lots_3x2]] = k;
+                    used_lots_3x2++;
                 }
                 break;
             case 3:
-                if (n3 < cnt3 && city_list[player].buildings[k] >= 1) {
-                    city_view_grid[y3[n3] + 2][x3[n3]] = k;
-                    n3++;
+                if (used_lots_3x3 < num_lots_3x3 && city_list[city].buildings[k] >= 1) {
+                    city_view_grid[lot_3x3_y[used_lots_3x3] + 2][lot_3x3_x[used_lots_3x3]] = k;
+                    used_lots_3x3++;
                 }
                 break;
             }
         }
     }
+    /* the fortress and the last of the ship buildings in their fixed lots */
     if (city_has_fortress != 0) city_view_grid[8][10] = 0x68;
     for (k = 12; k <= 14; k++) {
-        if (city_list[player].buildings[k] >= 1 || k == extra) city_view_grid[8][2] = k;
+        if (city_list[city].buildings[k] >= 1 || k == reserved_building) city_view_grid[8][2] = k;
     }
 }
 

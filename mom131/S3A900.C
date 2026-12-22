@@ -632,7 +632,7 @@ void far FUN_3BAEF(void)
     if (city_screen_new_building != -1) {
     } else {
     }
-    FUN_C60EB(cur_city, 4, 0x65, city_screen_new_building, city_screen_new_building);
+    Draw_City_View(cur_city, 4, 0x65, city_screen_new_building, city_screen_new_building);
     Draw_Hovered_Building_Label(hovered_city_control, 1, city_list[cur_city].owner);
     if (city_list[cur_city].producing == 1 || city_list[cur_city].producing == 2) {
         Draw_Picture(0x104, 0x95, production_note_backdrop_picture);
