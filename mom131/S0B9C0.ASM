@@ -34,10 +34,10 @@ _DATA   ENDS
 S0B9C0_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S0B9C0_TEXT, DS:DGROUP
         PUBLIC  _VGA_Fill_Rectangle, _VGA_Draw_Pixel, _VGA_Draw_Line, _VGA_Draw_Pattern_Line, _Build_Color_Cycle
-        PUBLIC  _FUN_0BD80, _FUN_0BE8D, _FUN_0BEC6, _FUN_0C0C3, _FUN_0C2F0
+        PUBLIC  _Fill_Diagonal_Color_Cycle, _Next_Random_Register, _Remap_Rect_Colors, _FUN_0C0C3, _FUN_0C2F0
         PUBLIC  _FUN_0C3DA
 
-; Variables in the code segment, which FUN_0BEC6 and FUN_0C0C3 reach through CS while DS points
+; Variables in the code segment, which Remap_Rect_Colors and FUN_0C0C3 reach through CS while DS points
 ; at their remap table: the rectangle's rows, and for each plane the first byte of its pixels in
 ; a row and how many bytes of it the row has
 L0B9CC LABEL BYTE                               ; rows of the rectangle
@@ -642,7 +642,7 @@ _VGA_Draw_Pattern_Line ENDP
 
 ; Build_Color_Cycle (far; DX = the run's colours or first colour, BX = colours in the run)
 ;
-; Builds in color_cycle the colour cycle that FUN_0BD80 and FUN_0C2F0 draw: 2 * BX
+; Builds in color_cycle the colour cycle that Fill_Diagonal_Color_Cycle and FUN_0C2F0 draw: 2 * BX
 ; bytes, a run of BX colours and then the same run backwards. A DX of 100h or more is the near
 ; offset in DS of the run's colours; a DX below 100h makes the run the colours DX, DX + 1, ...,
 ; DX + BX - 1. BX must be 1 to 32, since color_cycle holds 64 bytes, and DS must be DGROUP.
@@ -685,24 +685,24 @@ L0BD76:
         ret
 _Build_Color_Cycle ENDP
 
-; Stack slots of FUN_0BD80 and FUN_0C2F0 (and arg_x1 to arg_y2)
+; Stack slots of Fill_Diagonal_Color_Cycle and FUN_0C2F0 (and arg_x1 to arg_y2)
 cy_colours      EQU     <[bp+0Eh]>              ; Build_Color_Cycle's DX: the run's colours or first colour
 cy_count        EQU     <[bp+10h]>              ; colours in the run
 cy_scale        EQU     <[bp+12h]>              ; how fast the cycle moves on across the rectangle
 cy_seed         EQU     <[bp+14h]>              ; first byte of random_table read, the low byte
 cy_colstep      EQU     <[bp-2]>                ; step of the position a column right, 8.8
-cy_rowstep      EQU     <[bp-4]>                ; FUN_0BD80: step of the position a row down, 8.8
+cy_rowstep      EQU     <[bp-4]>                ; Fill_Diagonal_Color_Cycle: step of the position a row down, 8.8
 cy_colpos       EQU     <[bp-6]>                ; the column's position in the cycle, 8.8
-cy_pos          EQU     <[bp-8]>                ; FUN_0BD80: the pixel's position in the cycle, 8.8
+cy_pos          EQU     <[bp-8]>                ; Fill_Diagonal_Color_Cycle: the pixel's position in the cycle, 8.8
 cy_rows         EQU     <[bp-0Ah]>              ; rows of the rectangle
 cy_cols         EQU     <[bp-0Ch]>              ; columns left to fill
 cy_mask         EQU     <[bp-0Eh]>              ; map-mask bit of the column's plane
 cy_byte         EQU     <[bp-10h]>              ; the column's byte in a row
 cy_rand         EQU     <[bp-12h]>              ; next byte of random_table, 0-255
-cy_len_d        EQU     <[bp-14h]>              ; FUN_0BD80: entries in the cycle, 2 * count
+cy_len_d        EQU     <[bp-14h]>              ; Fill_Diagonal_Color_Cycle: entries in the cycle, 2 * count
 cy_len_v        EQU     <[bp-16h]>              ; FUN_0C2F0: entries in the cycle, 2 * count
 
-; void far FUN_0BD80(int x1, int y1, int x2, int y2, int colours, int count, int scale,
+; void far Fill_Diagonal_Color_Cycle(int x1, int y1, int x2, int y2, int colours, int count, int scale,
 ;                    int seed)
 ;
 ; Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
@@ -716,7 +716,7 @@ cy_len_v        EQU     <[bp-16h]>              ; FUN_0C2F0: entries in the cycl
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves ES, DS, SI
 ; and DI. Leaves the sequencer's index at SC_MAP_MASK. Locals: cy_colstep to cy_len_d above.
-_FUN_0BD80 PROC FAR
+_Fill_Diagonal_Color_Cycle PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 14h
@@ -861,16 +861,16 @@ L0BE76:
         mov     sp, bp
         pop     bp
         ret
-_FUN_0BD80 ENDP
+_Fill_Diagonal_Color_Cycle ENDP
 
-; FUN_0BE8D (far; argument in AX)
+; Next_Random_Register (far; argument in AX)
 ;
 ; Game logic. A random number generator: runs the 16-bit linear feedback shift register in AX
 ; eight steps and returns it in AX. Each step shifts it right, with bits 0, 1, 2, 4, 6 and 15
 ; XORed together as the new bit 15. A state of 0, which would stay 0, is replaced by 35C8h.
 ;
 ; Changes only AX; saves BX, CX and DX. The byte after it, CBh (retf), is never reached.
-_FUN_0BE8D PROC FAR
+_Next_Random_Register PROC FAR
         push    bx
         push    cx
         push    dx
@@ -905,13 +905,13 @@ L0BEC0:
         mov     ax, 35C8h
         jmp     short L0BE95
         db      0CBh
-_FUN_0BE8D ENDP
+_Next_Random_Register ENDP
 
-; Stack slots of FUN_0BEC6 and FUN_0C0C3 (and arg_x1 to arg_y2)
-rm_table        EQU     <[bp+0Eh]>              ; FUN_0BEC6: number of the remap table, 0-23
+; Stack slots of Remap_Rect_Colors and FUN_0C0C3 (and arg_x1 to arg_y2)
+rm_table        EQU     <[bp+0Eh]>              ; Remap_Rect_Colors: number of the remap table, 0-23
 rm_base         EQU     <[bp+0Eh]>              ; FUN_0C0C3: the first of the 16 grey colours
 
-; void far FUN_0BEC6(int x1, int y1, int x2, int y2, int table)
+; void far Remap_Rect_Colors(int x1, int y1, int x2, int y2, int table)
 ;
 ; Remaps the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
 ; draw_page_seg points at through colour-remap table [bp+0Eh] of remap_tables_seg: a pixel of colour c becomes
@@ -923,7 +923,7 @@ rm_base         EQU     <[bp+0Eh]>              ; FUN_0C0C3: the first of the 16
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves DS, DI, SI
 ; and ES. Leaves the sequencer's index at SC_MAP_MASK and the graphics controller's at
 ; GC_READ_MAP, both with plane 3 selected.
-_FUN_0BEC6 PROC FAR
+_Remap_Rect_Colors PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1172,7 +1172,7 @@ L0C0BD:
         pop     ds
         pop     bp
         ret
-_FUN_0BEC6 ENDP
+_Remap_Rect_Colors ENDP
 
 ; void far FUN_0C0C3(int x1, int y1, int x2, int y2, int base)
 ;
@@ -1180,7 +1180,7 @@ _FUN_0BEC6 ENDP
 ; draw_page_seg points at (mode 16 of FUN_0B89D). It first builds in segment grey_remap_seg a remap table that
 ; sends each colour to base [bp+0Eh] plus its brightness in the shadow palette (palette_seg),
 ; (red * 1.5 + green * 1.5 + blue) / 16, 0-15; then it remaps the rectangle through the table a
-; plane at a time, as FUN_0BEC6 does.
+; plane at a time, as Remap_Rect_Colors does.
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves DS, DI, SI
 ; and ES. Leaves the sequencer's index at SC_MAP_MASK and the graphics controller's at
@@ -1470,7 +1470,7 @@ _FUN_0C0C3 ENDP
 ; void far FUN_0C2F0(int x1, int y1, int x2, int y2, int colours, int count, int scale,
 ;                    int seed)
 ;
-; FUN_0BD80 with vertical bands (mode 5 of FUN_0B89D): fills the rectangle from (x1 [bp+6],
+; Fill_Diagonal_Color_Cycle with vertical bands (mode 5 of FUN_0B89D): fills the rectangle from (x1 [bp+6],
 ; y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that draw_page_seg points at with the colour
 ; cycle that Build_Color_Cycle builds in color_cycle from colours [bp+0Eh] and count [bp+10h]. A pixel's
 ; position in it, in 8.8 fixed point, moves on by count * scale [bp+12h] entries across the
@@ -1615,9 +1615,9 @@ _FUN_0C2F0 ENDP
 ; Stack slots of FUN_0C3DA (and arg_x1 to arg_y2)
 nz_a            EQU     <[bp+0Eh]>              ; colour a, the low byte
 nz_b            EQU     <[bp+10h]>              ; colour b, the low byte
-nz_seed         EQU     <[bp+14h]>              ; seed of the random generator FUN_0BE8D
+nz_seed         EQU     <[bp+14h]>              ; seed of the random generator Next_Random_Register
 nz_rows         EQU     <[bp-4]>                ; rows of the rectangle
-nz_state        EQU     <[bp-6]>                ; FUN_0BE8D's state; its low byte the start in random_table
+nz_state        EQU     <[bp-6]>                ; Next_Random_Register's state; its low byte the start in random_table
 nz_skip         EQU     <[bp-0Ah]>              ; from past a row's last inner byte to the next row's first
 nz_inner        EQU     <[bp-0Ch]>              ; inner bytes of a row
 
@@ -1628,7 +1628,7 @@ nz_inner        EQU     <[bp-0Ch]>              ; inner bytes of a row
 ; of FUN_0B89D). It writes each byte twice: all its pixels in a, then in b those whose plane bit
 ; is set in a byte of the random table random_table. The table is read in turn down the left edge's
 ; byte column, down the right edge's, and along each row of the bytes between, each from a start
-; that the generator FUN_0BE8D gives, seeded with seed [bp+14h]. A rectangle within one byte
+; that the generator Next_Random_Register gives, seeded with seed [bp+14h]. A rectangle within one byte
 ; column is filled with a alone. [bp+12h] is not used.
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves DS, DI, SI
@@ -1645,7 +1645,7 @@ _FUN_0C3DA PROC FAR
 
         ; The generator's first state, from the seed
         mov     ax, word ptr nz_seed
-        call    _FUN_0BE8D
+        call    _Next_Random_Register
         mov     word ptr nz_state, ax
 
         ; Point the sequencer's index at the map mask
@@ -1753,7 +1753,7 @@ L0C489:
 
         ; The generator's next state
         mov     ax, word ptr nz_state
-        call    _FUN_0BE8D
+        call    _Next_Random_Register
         mov     word ptr nz_state, ax
 
         ; Right edge, byte x2 / 4: AH = planes 0 to x2 mod 4; BX = the start in random_table
@@ -1788,7 +1788,7 @@ L0C4CA:
 
         ; The generator's next state
         mov     ax, word ptr nz_state
-        call    _FUN_0BE8D
+        call    _Next_Random_Register
         mov     word ptr nz_state, ax
 
         ; BX = bytes between the edges; none: done
@@ -1834,7 +1834,7 @@ L0C51D:
         ; Next row, from a new start in random_table that the generator gives
         add     di, word ptr nz_skip
         mov     ax, word ptr nz_state
-        call    _FUN_0BE8D
+        call    _Next_Random_Register
         mov     word ptr nz_state, ax
         mov     bl, al
         dec     si

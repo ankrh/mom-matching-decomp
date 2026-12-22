@@ -34,7 +34,7 @@ PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
                                 ; (colour - PIC_REMAP) of the 24 at segment remap_tables_seg
 
         EXTRN   _EMM_Map_Four_Pages_Multiple:FAR                  ; map 4 EMS pages of a handle (S09490.ASM)
-        EXTRN   _FUN_0BE8D:FAR                  ; AX = next value of a 16-bit shift register (S0B9C0.ASM)
+        EXTRN   _Next_Random_Register:FAR                  ; AX = next value of a 16-bit shift register (S0B9C0.ASM)
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -1285,7 +1285,7 @@ _FUN_175AB ENDP
 ; Game logic (no hardware). Dissolves bitmap ([bp+6], a segment): sets to 0 each pixel whose
 ; threshold, from the table at L17675, is above percent (low byte of [bp+8]), keeping about
 ; percent of every 100. Each column reads the table from a random place, the high byte of the
-; next value of FUN_0BE8D's shift register (seeded from FUN_17977(1000) at each call), and on
+; next value of Next_Random_Register's shift register (seeded from FUN_17977(1000) at each call), and on
 ; through it, wrapping at its end.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, L17673, L171DF and FUN_17977's state;
@@ -1312,7 +1312,7 @@ _FUN_17775 PROC FAR
         mov     ds, ax
 L177A3:
         mov     ax, word ptr cs:L17673
-        call    _FUN_0BE8D
+        call    _Next_Random_Register
         mov     word ptr cs:L17673, ax
         mov     al, ah
         xor     ah, ah

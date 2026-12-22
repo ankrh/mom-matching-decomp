@@ -293,10 +293,10 @@ void far FUN_0B89D(int a, int b, int c, int d, int mode, int e, int f, int g, in
     switch (mode) {
     case 0: break;
     case 1: VGA_Fill_Rectangle(x,y,c,d,e); break;
-    case 3: FUN_0BEC6(x,y,c,d,0); break;
-    case 15: FUN_0BEC6(x,y,c,d,e); break;
+    case 3: Remap_Rect_Colors(x,y,c,d,0); break;
+    case 15: Remap_Rect_Colors(x,y,c,d,e); break;
     case 5: FUN_0C2F0(x,y,c,d,e,f,g,h); break;
-    case 7: FUN_0BD80(x,y,c,d,e,f,g,h); break;
+    case 7: Fill_Diagonal_Color_Cycle(x,y,c,d,e,f,g,h); break;
     case 13: FUN_0C3DA(x,y,c,d,e,f,g,h); break;
     case 16: FUN_0C0C3(x,y,c,d,e); break;
     }
