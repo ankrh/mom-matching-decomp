@@ -2,12 +2,13 @@
 every routine of every source file, in the files' order, with its declaration, what it does (the
 first sentence of the comment just above its definition, or after its prototype line in an
 assembly file), its address in each executable, the routines it calls and those that call it,
-and each file's opening comment. The overview is made from the source alone; nothing in it is
-written by hand.
+and each file's opening comment. Beside it, the bug list (project.json's `bugs`): every comment
+in the source that begins `BUG:` or `LATENT BUG:`, with its routine. Both are made from the source
+alone; nothing in them is written by hand.
 
     overview_dos.py [--version DIR] [--check]
 
---check writes nothing and exits 1 when the overview on disk is not the one the source gives.
+--check writes nothing and exits 1 when either file on disk is not the one the source gives.
 """
 import argparse
 import os
@@ -19,6 +20,8 @@ sys.path[:0] = [_here, os.path.dirname(_here)]
 from version_dos import EXES, PREFIX, PROJECT, VERSION, Manifest, Symbols  # noqa: E402
 
 NAME = PROJECT.get('overview', 'ROUTINES.md')
+BUGS = PROJECT.get('bugs', 'BUGS.md')
+MARK = re.compile(r'\b(LATENT )?BUG:\s*')
 MAX_LINKS = 12                  # callers or callees listed before "and N more"
 
 
@@ -135,7 +138,7 @@ def scan(path, names):
             m = re.match(r'[A-Za-z_][^;(]*?\b(\w+)\s*\([^;]*$', code)
         if m and m.group(1) in names and all(m.group(1) != n for _, n in starts):
             starts.append((i, m.group(1)))
-    out = {}
+    out = {'': bugs(lines, asm, starts)}
     for k, (i, n) in enumerate(starts):
         end = starts[k + 1][0] if k + 1 < len(starts) else len(lines)
         if asm:
@@ -150,13 +153,57 @@ def scan(path, names):
     return out, opening_comment(text, asm, names)
 
 
+def bugs(lines, asm, starts):
+    """[(routine or '', latent, text)] of the BUG: and LATENT BUG: comments of a file's lines,
+    starts its routines' (line, name). A comment just above a routine is that routine's."""
+    out = []
+    for i, ln in enumerate(lines):
+        m = MARK.search(ln)
+        if not m or (';' if asm else '/*') not in ln[:m.start()] and not ln.lstrip().startswith(('*', ';')):
+            continue
+        if asm:
+            text = [ln[m.end():]]
+            col = ln.index(';')                 # a note goes on in the lines whose ; lines up with it
+            j = i + 1
+            while j < len(lines) and lines[j].lstrip().startswith(';') and lines[j].lstrip()[1:].strip() \
+                    and not MARK.search(lines[j]) and lines[j].index(';') == col:
+                text.append(lines[j].lstrip()[1:].strip())
+                j += 1
+            end = j - 1
+        else:
+            rest = ln[m.end():]
+            text, j = [], i
+            while '*/' not in rest and j + 1 < len(lines):
+                text.append(rest)
+                j += 1
+                rest = re.sub(r'^\s*\*(?!/)\s?', '', lines[j])
+            text.append(rest.split('*/')[0])
+            end = j
+        text = re.sub(r'\s+', ' ', ' '.join(text)).strip()
+        after = next(((s, n) for s, n in starts if s > end), None)
+        between = lines[end + 1:after[0]] if after else ['x']
+        if after and all(not b.strip() or b.startswith('#pragma') or b.lstrip().startswith((';', '/*', '*'))
+                         for b in between):
+            routine = after[1]
+        else:                                   # inside the routine before it, else at file scope
+            s, routine = next(((s, n) for s, n in reversed(starts) if s <= i), (0, ''))
+            close = re.compile(r'\w+\s+ENDP\b', re.I) if asm else re.compile(r'}')
+            if routine and any(close.match(b) for b in lines[s:i]):
+                routine = ''
+        out.append((routine, bool(m.group(1)), text))
+    return out
+
+
 def file_order(f):
     """Files in executable order (the main one's first), then by name, which is the segment's
     file offset."""
     return next((k for k, e in enumerate(EXES) if PREFIX[e] and f.startswith(PREFIX[e])), 0), f
 
 
-def build(d):
+def gather(d):
+    """What both files are made from: the files and their routines, each routine's home files,
+    the routines, their (declaration, description, body), the files' opening comments, their bug
+    comments, and the symbols."""
     man, syms = Manifest(d), Symbols(os.path.join(d, 'symbols.json'))
     files = {}                                  # file: its routines, in any executable
     for exe in EXES:
@@ -170,12 +217,38 @@ def build(d):
         for n in files[f]:
             homes.setdefault(n, []).append(f)
     routines = set(homes)
-    info, heads = {}, {}
+    info, heads, marks = {}, {}, {}
     for f in sorted(files, key=file_order):
         found, heads[f] = scan(os.path.join(d, f), set(files[f]))
+        marks[f] = found.pop('')
         for n, v in found.items():
             if homes[n][0] == f:
                 info[n] = v
+    return files, homes, routines, info, heads, marks, syms
+
+
+def build_bugs(d, parts=None):
+    """The bug list's text."""
+    files, homes, routines, info, heads, marks, syms = parts or gather(d)
+    found = {False: [], True: []}
+    for f in sorted(files, key=file_order):
+        for routine, latent, text in marks[f]:
+            if routine and homes.get(routine, [f])[0] != f:
+                continue                        # a copy's note: listed at its home
+            where = f'[`{routine}`]({NAME}#{routine.lower()}) in `{f}`' if routine else f'`{f}`'
+            found[latent].append(f'- {where}: {text}')
+    out = [f'# Bugs of {PROJECT["game"]} ({os.path.basename(os.path.normpath(d))})', '',
+           f'Made by `tools/matching/overview_dos.py` from the comments in the source that begin '
+           f'`BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent '
+           f'bug is wrong code that nothing the game does sets off.', '',
+           f'## Bugs ({len(found[False])})', ''] + (found[False] or ['None marked yet.']) + \
+          ['', f'## Latent bugs ({len(found[True])})', ''] + (found[True] or ['None marked yet.'])
+    return '\n'.join(out) + '\n'
+
+
+def build(d, parts=None):
+    """The routine overview's text."""
+    files, homes, routines, info, heads, marks, syms = parts or gather(d)
     word = re.compile(r'\b_?(\w+)\b')
     calls = {n: sorted({m.group(1) for m in word.finditer(v[2])
                         if m.group(1) in routines and m.group(1) != n}, key=str.lower)
@@ -224,23 +297,28 @@ def build(d):
     return '\n'.join(out) + '\n'
 
 
+def outputs(d):
+    """{file name in the version's directory: its text}"""
+    parts = gather(d)
+    return {NAME: build(d, parts), BUGS: build_bugs(d, parts)}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--version', default=VERSION, help='the version directory')
-    ap.add_argument('--check', action='store_true', help='exit 1 if the overview is out of date')
+    ap.add_argument('--check', action='store_true', help='exit 1 if a file is out of date')
     a = ap.parse_args()
-    path = os.path.join(a.version, NAME)
-    text = build(a.version)
-    if a.check:
-        old = read(path) if os.path.exists(path) else ''
-        if old != text:
-            print(f'{NAME} is out of date: run overview_dos.py')
-            return 1
-        print(f'{NAME} is up to date')
-        return 0
-    open(path, 'w', encoding='latin1', newline='\n').write(text)
-    print(f'wrote {path}')
-    return 0
+    stale = 0
+    for name, text in outputs(a.version).items():
+        path = os.path.join(a.version, name)
+        if a.check:
+            old = read(path) if os.path.exists(path) else ''
+            stale += old != text
+            print(f'{name} is ' + ('out of date: run overview_dos.py' if old != text else 'up to date'))
+            continue
+        open(path, 'w', encoding='latin1', newline='\n').write(text)
+        print(f'wrote {path}')
+    return 1 if stale else 0
 
 
 if __name__ == '__main__':

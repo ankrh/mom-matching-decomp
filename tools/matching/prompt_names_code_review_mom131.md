@@ -8,6 +8,7 @@ For each routine, check:
 - **The comment** above it: is it true, in game terms, and short?
 - **The names and types of parameters and locals:** true to how the code uses them?
 - **The structure:** does each change read better than `_base/` did? Undo one that does not: one that adds indirection, hides what the code does, or gives a form whose only reason is the bytes without a comment saying so. Where a clearly better form was missed, you may make it.
+- **Bugs:** is each `BUG: ` and `LATENT BUG: ` comment a fault of the original, of the right kind, and true about what goes wrong? Mark one that the code plainly shows and was missed.
 - **The rules** in `TASK.md`: only {files} and the routines given, no new assembly, no new globals, routines or macros.
 
 Edit `src/` and `names.txt` directly. Every byte must stay the same: check with `python match.py verify src` after each change, and finally with `python rename_dos.py --from names.txt --version src --check`, which must end with `verifies`.
