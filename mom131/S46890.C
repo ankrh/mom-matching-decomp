@@ -1,6 +1,5 @@
 /* Moving groups on the overland map: selecting a group's units, sending them off or on along
    their orders, picking the next unit to move, and the group's special actions.
-   * FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with Move_Group_Toward unless y is 0 or 0x27, recentres the map on the lead unit (Select_Group_At_Square), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (Advance_To_Next_Unit), then redraws.
    * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
    * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
    * Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify.
@@ -71,45 +70,48 @@ int far Toggle_Group_Unit(int index)
     Update_Special_Action();
 }
 
-int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plane)
+/* Moves the player's group toward square dest_x, dest_y (clicked on the map or a step by key), then
+   reselects it where it stands and, once it is out of Moves, marks its units without orders Done
+   and moves on to the next unit. Nothing moves into the map's top or bottom row; returns 0 then, else no value. */
+int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, int *view_y, register int *plane)
 {
-    int unit, mode, result, sx, sy, sp, count;
-    int list[9];
+    int unit, path_mode, moves_left, unit_x, unit_y, unit_plane, num_units;
+    int units[9];
     int i;
 
-    mode = 0;
-    if (y == 0 || y == 0x27)
+    path_mode = 0;  /* Move_Group_Toward: the cheapest path */
+    if (dest_y == 0 || dest_y == 39)
         return 0;
-    List_Group_Units_To_Move(&count, list);
-    cur_unit = list[0];
+    List_Group_Units_To_Move(&num_units, units);
+    cur_unit = units[0];
     if (g_C042 == 1) {
         g_C042 = 0;
         g_C044 = 0;
     }
     if (g_C044 == 0)
         FUN_44F2E();
-    Move_Group_Toward(player, x, y, mode, px, py, *plane, count, list);
+    Move_Group_Toward(player, dest_x, dest_y, path_mode, view_x, view_y, *plane, num_units, units);
     unit = cur_unit;
-    sx = unit_list[unit].x;
-    sy = unit_list[unit].y;
-    sp = unit_list[unit].plane;
+    unit_x = unit_list[unit].x;
+    unit_y = unit_list[unit].y;
+    unit_plane = unit_list[unit].plane;  /* never used */
     FUN_485E0(player);
-    result = Update_Group_Moves();
+    moves_left = Update_Group_Moves();
     FUN_485E0(player);
-    Select_Group_At_Square(player, px, py, *plane, sx, sy);
-    result = Update_Group_Moves();
-    if (result < 1) {
-        for (i = 0; i < count; i++) {
-            if (unit_list[list[i]].order == 0) {
-                unit_list[list[i]].finished = 1;
-                unit_list[list[i]].order = 4;
+    Select_Group_At_Square(player, view_x, view_y, *plane, unit_x, unit_y);
+    moves_left = Update_Group_Moves();
+    if (moves_left < 1) {
+        for (i = 0; i < num_units; i++) {
+            if (unit_list[units[i]].order == 0) {
+                unit_list[units[i]].finished = 1;
+                unit_list[units[i]].order = 4;  /* Done */
             }
         }
-        Advance_To_Next_Unit(player, px, py, plane);
+        Advance_To_Next_Unit(player, view_x, view_y, plane);
     }
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    Fill_Map_View_Squares(*px, *py, *plane);
+    Fill_Map_View_Squares(*view_x, *view_y, *plane);
     FUN_45798();
     Start_Group_Blink();
 }

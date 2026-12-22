@@ -551,13 +551,13 @@ void far FUN_42F20(void)
                     if (Move_Group_Through_Earth_Gate(x, y, map_plane) == 0) {
                         if (Selected_Units_Can_Change_Planes() == 0) {
                             if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
-                                FUN_46AAC(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
+                                Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
                             } else {
                                 Show_Warning("The selected units cannot move on this plane.");
                             }
                         } else {
                             if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
-                                FUN_46AAC(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
+                                Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
                             } else {
                                 Show_Warning("The selected units cannot move on this plane.");
                             }
@@ -978,9 +978,9 @@ void far FUN_449C0(int dir)
         y = 39;
     }
     if (Selected_Units_Can_Change_Planes() == 0) {
-        FUN_46AAC(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
+        Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
     } else if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
-        FUN_46AAC(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
+        Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
     } else {
         Show_Warning("The selected units cannot move on this plane.");
     }

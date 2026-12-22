@@ -30,7 +30,7 @@ void far Set_Standard_Cursor(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }
 
-/* Does nothing; FUN_46AAC calls it while g_C044 is 0. */
+/* Does nothing; Move_Group_To_Square calls it while g_C044 is 0. */
 void far FUN_44F2E(void)
 {
 }

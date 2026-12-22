@@ -965,7 +965,7 @@ void far Draw_Path_Markers(int, signed char *, signed char *);
 extern int weapon_icon_frame;
 int far Near_Swap(char *, char *, int);
 int far Toggle_Group_Unit(int);
-int far FUN_46AAC(int, int, int, int *, int *, int *);
+int far Move_Group_To_Square(int, int, int, int *, int *, int *);
 int far Continue_Group_Move(int, int, int, int, int *, int *, int);
 void far Advance_To_Next_Unit(int, int *, int *, int *);
 int far Select_Next_Unit(int, int *);
