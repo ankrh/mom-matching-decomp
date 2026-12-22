@@ -241,7 +241,7 @@
     "S7B750.C": ["FUN_7B750", "Set_Banner_Colors", "Highlight_Mouse_Battle_Unit", "Apply_Picture_Effect", "Set_Enchantment_Outline", "Add_Enchantment_Outline",
       "Set_Sees_Invisible", "Set_Invisibility_Effect", "Set_Combat_Spell_Effect", "Set_Battle_Unit_Animation", "Battle_Unit_Melee_Icon", "Battle_Unit_Range_Icon", "FUN_7C326"],
     "S7C8F0.C": ["FUN_7C8F0", "Draw_Hall_Of_Fame"],
-    "S7CDC0.C": ["FUN_7CDC0", "FUN_7D1A1"],
+    "S7CDC0.C": ["FUN_7CDC0", "Draw_Final_Score_Screen"],
     "S7DAD0.C": ["FUN_7DAD0", "FUN_7DAD5", "FUN_7DADA"],
     "S7DAF0.C": ["FUN_7DAF0", "Destroy_Item", "AI_Distribute_Hero_Items", "AI_Equip_Hero_Best_Items", "AI_Fill_Empty_Hero_Slots"],
     "S7E920.C": ["FUN_7E920", "FUN_7E9E9", "Heal_Battle_Unit", "Defense_Rating", "Ranged_Attack_Rating", "Melee_Attack_Rating"],

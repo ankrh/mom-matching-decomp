@@ -1,7 +1,6 @@
 /*
  * FUN_7CDC0 runs the final score screen (HALOFAM pictures) until Esc, then enters final_score into the
  *   top-ten table (hall_of_fame_names/hall_of_fame_scores/hall_of_fame_races) if it beats an entry and saves sound_effects to MAGIC.SET.
- * FUN_7D1A1 displays the final score and its component scores.
  */
 #include "MOM.H"
 int final_score;
@@ -42,7 +41,7 @@ void far FUN_7CDC0(void)
     score_fame_picture = FUN_08283("HALOFAM", 0x1F, screen_space);
     score_spell_of_mastery_picture = FUN_08283("HALOFAM", 0x20, screen_space);
     score_townsfolk_picture = FUN_08283("HALOFAM", wizard_records[human_player].capital_race + 15, screen_space);
-    Set_Redraw_Routine(FUN_7D1A1, 2);
+    Set_Redraw_Routine(Draw_Final_Score_Screen, 2);
     if (spell_of_mastery_winner == human_player)
         for (i = 1; i < num_players; i++)
             if (wizard_fortresses[i].active == 1) Near_Set_Bit(i, wizard_records[human_player].pad354);
@@ -62,7 +61,7 @@ void far FUN_7CDC0(void)
         key = FUN_1FC38();
         if (key == hotkey) done = -1;
         if (done == 0) {
-            FUN_7D1A1();
+            Draw_Final_Score_Screen();
             FUN_06DC3();
             Wait_Ticks_After_Mark(2);
         }
@@ -103,17 +102,19 @@ void far FUN_7CDC0(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }
 
-void far FUN_7D1A1(void)
+/* Redraws the final score screen: the player's known spells, townsfolk, banished wizards, fame, year and
+ *   Spell of Mastery, each with its points, and the Final Score, scaled by difficulty, into final_score. */
+void far Draw_Final_Score_Screen(void)
 {
-    int i, j, x, y, count, base;
-    char colors[4], colon[6], space[2];
-    register int value, total;
+    int i, realm, x, y, banished_count, left;
+    char colors[4], colon_plus[6], space[2];  /* colors is filled but never used */
+    register int points, total;
 
-    strcpy(colon, ": +");
+    strcpy(colon_plus, ": +");
     strcpy(space, " ");
     for (i = 0; i < 4; i++) colors[i] = i + 0x75;
     colors[0] = 0xf0;
-    base = 47;
+    left = 47;
     Set_Draw_To_Back_Page();
     Reset_Window();
     Restore_Back_Page_From_Page_2();
@@ -122,122 +123,137 @@ void far FUN_7D1A1(void)
     Set_Text_Background_Color(246);
     Draw_String_Centered(160, 3, wizard_records[human_player].name);
     total = 0;
-    value = 0;
-    for (j = 0; j < 6; j++)
+
+    /* Spells: one point for each spell the player knows */
+    points = 0;
+    for (realm = 0; realm < 6; realm++)
         for (i = 0; i < 40; i++)
-            if (wizard_records[human_player].spell_status[j][i] == 2) value++;
-    total += value;
+            if (wizard_records[human_player].spell_status[realm][i] == 2) points++;
+    total += points;
     Set_Font_Style_Shadow_Down(2, 4, 0, 0);
     Set_Text_Shadow_Color(250);
     Set_Text_Background_Color(246);
-    itoa(value, text_part_buf, 10);
+    itoa(points, text_part_buf, 10);
     strcpy(text_buf, text_part_buf);
     strcat(text_buf, space);
     strcat(text_buf, "Spells");
-    strcat(text_buf, colon);
+    strcat(text_buf, colon_plus);
     strcat(text_buf, text_part_buf);
-    Draw_String(base, 15, text_buf);
-    x = base;
+    Draw_String(left, 15, text_buf);
+    x = left;
     y = 25;
-    for (i = 0; i < value && i < 50; i++) {
+    for (i = 0; i < points && i < 50; i++) {  /* two rows of 25 */
         Draw_Picture(x, y, score_spell_picture);
         x += 8;
         if (i == 24) {
-            x = base + 4;
+            x = left + 4;
             y += 3;
         }
     }
-    value = 0;
+
+    /* Townsfolk: half a point for each of the player's townsfolk */
+    points = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == human_player) value = value + city_list[i].population;
-    itoa(value, text_part_buf, 10);
+        if (city_list[i].owner == human_player) points = points + city_list[i].population;
+    itoa(points, text_part_buf, 10);
     strcpy(text_buf, text_part_buf);
     strcat(text_buf, space);
     strcat(text_buf, "Townsfolk");
-    strcat(text_buf, colon);
-    value /= 2;
-    itoa(value, text_part_buf, 10);
+    strcat(text_buf, colon_plus);
+    points /= 2;
+    itoa(points, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    Draw_String(base, 37, text_buf);
-    total += value;
-    x = base;
+    Draw_String(left, 37, text_buf);
+    total += points;
+    x = left;
     y = 46;
-    for (i = 0; i < value && i < 100; i++) {
+    for (i = 0; i < points && i < 100; i++) {  /* four rows of 25, the second and fourth indented */
         Draw_Picture(x, y, score_townsfolk_picture);
         x += 9;
         if (i > 0 && (i + 1) % 25 == 0) {
-            x = ((i + 1) / 25 == 1 || (i + 1) / 25 == 3) ? base + 4 : base;
+            x = ((i + 1) / 25 == 1 || (i + 1) / 25 == 3) ? left + 4 : left;
             y += 5;
         }
     }
-    value = 0;
-    count = 0;
+
+    /* Banished Wizards: 50 points each */
+    points = 0;  /* a dead store, but in the code */
+    banished_count = 0;
     for (i = 0; i < num_players; i++)
-        if (Near_Test_Bit(i, wizard_records[human_player].pad354) == 1) count++;
-    value = count;
-    if (value == 0) strcpy(text_buf, "No");
+        if (Near_Test_Bit(i, wizard_records[human_player].pad354) == 1) banished_count++;
+    points = banished_count;
+    if (points == 0) strcpy(text_buf, "No");
     else {
-        itoa(value, text_part_buf, 10);
+        itoa(points, text_part_buf, 10);
         strcpy(text_buf, text_part_buf);
     }
     strcat(text_buf, space);
     strcat(text_buf, "Banished");
     strcat(text_buf, space);
     strcat(text_buf, "Wizards");
-    strcat(text_buf, colon);
-    value = value * 50;
-    itoa(value, text_part_buf, 10);
+    strcat(text_buf, colon_plus);
+    points = points * 50;
+    itoa(points, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    Draw_String(base, 78, text_buf);
-    total += value;
-    x = base;
+    Draw_String(left, 78, text_buf);
+    total += points;
+    x = left;
     y = 87;
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < banished_count; i++) {
         Draw_Picture(x, y, banished_wizard_portraits[i]);
         x += 35;
     }
-    value = Wizard_Fame(human_player);
-    itoa(value, text_part_buf, 10);
+
+    /* Fame: two points each */
+    points = Wizard_Fame(human_player);
+    itoa(points, text_part_buf, 10);
     strcpy(text_buf, text_part_buf);
     strcat(text_buf, space);
     strcat(text_buf, "Fame");
-    strcat(text_buf, colon);
-    value = value * 2;
-    itoa(value, text_part_buf, 10);
+    strcat(text_buf, colon_plus);
+    points = points * 2;
+    itoa(points, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    Draw_Picture(base, 123, score_fame_picture);
-    Draw_String(base + 18, 128, text_buf);
-    total += value;
-    value = game_turn / 12 + 1400;
+    Draw_Picture(left, 123, score_fame_picture);
+    Draw_String(left + 18, 128, text_buf);
+    total += points;
+
+    /* Year: 2000 less two points a turn, if the player's fortress stands and no rival cast the
+     *   Spell of Mastery */
+    points = game_turn / 12 + 1400;
     strcpy(text_buf, "Year");
     strcat(text_buf, space);
-    itoa(value, text_part_buf, 10);
+    itoa(points, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, ":");
     strcat(text_buf, space);
-    value = 0;
+    points = 0;
     if (wizard_fortresses[human_player].active == 1 && (spell_of_mastery_winner == -1 || spell_of_mastery_winner == human_player))
-        value = 2000 - game_turn * 2;
-    if (value >= 0) strcat(text_buf, "+");
-    else { }
-    itoa(value, text_part_buf, 10);
+        points = 2000 - game_turn * 2;
+    if (points >= 0) strcat(text_buf, "+");
+    else { }  /* the empty else is in the code: a jump over nothing */
+    itoa(points, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    Draw_Picture(base, 142, score_year_picture);
-    Draw_String(base + 18, 147, text_buf);
-    total = total + value;
+    Draw_Picture(left, 142, score_year_picture);
+    Draw_String(left + 18, 147, text_buf);
+    total = total + points;
+
+    /* Spell Of Mastery: 250 points if the player cast it */
     strcpy(text_buf, "Spell");
     strcat(text_buf, space);
     strcat(text_buf, "Of");
     strcat(text_buf, space);
     strcat(text_buf, "Mastery");
-    strcat(text_buf, colon);
-    value = 0;
-    if (spell_of_mastery_winner == human_player) value = 250;
-    itoa(value, text_part_buf, 10);
+    strcat(text_buf, colon_plus);
+    points = 0;
+    if (spell_of_mastery_winner == human_player) points = 250;
+    itoa(points, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    Draw_Picture(base, 161, score_spell_of_mastery_picture);
-    Draw_String(base + 18, 166, text_buf);
-    total += value;
+    Draw_Picture(left, 161, score_spell_of_mastery_picture);
+    Draw_String(left + 18, 166, text_buf);
+    total += points;
+
+    /* Final Score: the sum, scaled by difficulty (Intro, Easy, Normal, Hard, Impossible) */
     switch (game_difficulty) {
     case 0: total = total / 2; break;
     case 1: total = total * 3 / 4; break;
@@ -249,15 +265,16 @@ void far FUN_7D1A1(void)
     strcat(text_buf, space);
     itoa(total, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    Draw_String(base, 180, text_buf);
-    value = total / 40;
-    if (value > 200) value = 200;
+    Draw_String(left, 180, text_buf);
+    /* a framed bar below it, one pixel per 40 points, at most 200 */
+    points = total / 40;
+    if (points > 200) points = 200;
     Draw_Rectangle_Effect(47, 189, 251, 189, 3);
     Draw_Rectangle_Effect(47, 190, 47, 197, 3);
     Draw_Rectangle_Effect(48, 197, 251, 197, 15, 1);
     Draw_Rectangle_Effect(251, 190, 251, 196, 15, 1);
     VGA_Fill_Rectangle(48, 190, 250, 196, 0);
-    VGA_Fill_Rectangle(49, 191, value + 49, 195, 77);
+    VGA_Fill_Rectangle(49, 191, points + 49, 195, 77);
     final_score = total;
 }
 

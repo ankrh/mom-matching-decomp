@@ -985,7 +985,7 @@ void far Near_Set_Bit(unsigned, char *);
 void far Draw_Hall_Of_Fame(void);
 void far FUN_7C8F0();
 void far FUN_0F19E();
-void far FUN_7D1A1(void);
+void far Draw_Final_Score_Screen(void);
 void far FUN_7CDC0(void);
 int far fopen(char *, char *);
 int far fwrite(void *, int, int, int);
