@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1379 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1380 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -118,7 +118,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 1 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 13 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 2 named
-- [`SA09B0.C`](#sa09b0c): 4 routines, 1 named
+- [`SA09B0.C`](#sa09b0c): 4 routines, 2 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 0 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 4 named
 - [`SA4010.C`](#sa4010c): 16 routines, 0 named
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724) and 57 more.
+  Called by [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_585CC`](#fun_585cc) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -7429,8 +7429,8 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 
 ## SA09B0.C
 
-- <a id="fun_a09b0"></a>**`FUN_A09B0`**: Calls Copy_Shown_Page_To_Back_Page, then draws scroll_up_arrow_pic at (0x9C, 0x0D) when report_scroll_y is negative and scroll_down_arrow_pic at (0x9C, 0xAC) when report_scroll_y exceeds 0x7F - report_text_height (Draw_Picture).  
-  `void far FUN_A09B0(void)`  
+- <a id="draw_event_report_arrows"></a>**`Draw_Event_Report_Arrows`**: The event report's redraw routine: copies the shown page to the back page and draws the scroll's up arrow if the report can scroll up and its down arrow if it can scroll down.  
+  `void far Draw_Event_Report_Arrows(void)`  
   WIZARDS.EXE 0xA09B0  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Picture`](#draw_picture).  
   Called by [`FUN_A0A45`](#fun_a0a45).
@@ -7442,7 +7442,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_a0a45"></a>**`FUN_A0A45`**: Prepares and displays the month's event report in a scrollable window.  
   `int far FUN_A0A45(int show_empty)`  
   WIZARDS.EXE 0xA0A45  
-  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Picture`](#draw_picture), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Far_String_Copy`](#far_string_copy) and 20 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Picture`](#draw_picture), [`Draw_Turn_Event_Report`](#draw_turn_event_report) and 20 more.  
   Called by [`FUN_46209`](#fun_46209), [`FUN_59350`](#fun_59350).
 - <a id="draw_turn_event_report"></a>**`Draw_Turn_Event_Report`**: Draws the text of the turn's event report on the scroll, scrolled by report_scroll_y: the random events (only if show_empty; plague and population boom only in the human player's cities), then the units disbanded and killed, city growth and deaths, destroyed buildings and dissipated spells; "NO EVENTS THIS MONTH" if none and show_empty is 1.  
   `void far Draw_Turn_Event_Report(int show_empty)`  

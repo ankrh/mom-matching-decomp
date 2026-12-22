@@ -9,15 +9,15 @@ int report_text_top;
 int report_text_height;
 int report_scroll_y;
 /*
- * Calls Copy_Shown_Page_To_Back_Page, then draws scroll_up_arrow_pic at (0x9C, 0x0D) when
- * report_scroll_y is negative and scroll_down_arrow_pic at (0x9C, 0xAC) when report_scroll_y
- * exceeds 0x7F - report_text_height (Draw_Picture).
+ * The event report's redraw routine: copies the shown page to the back page and draws the scroll's
+ * up arrow if the report can scroll up and its down arrow if it can scroll down.
  */
-void far FUN_A09B0(void)
+void far Draw_Event_Report_Arrows(void)
 {
     Copy_Shown_Page_To_Back_Page();
-    if (report_scroll_y < 0) Draw_Picture(0x9C, 0x0D, scroll_up_arrow_pic);
-    if (-report_text_height + 0x7F < report_scroll_y) Draw_Picture(0x9C, 0xAC, scroll_down_arrow_pic);
+    if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
+    /* -report_text_height + 127 first: 127 - report_text_height compiles differently */
+    if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
 }
 
 /*
@@ -110,7 +110,7 @@ int far FUN_A0A45(int show_empty)
         else FUN_06DC3();
     }
     Copy_Shown_Page_To_Back_Page();
-    Set_Redraw_Routine(FUN_A09B0, 1);
+    Set_Redraw_Routine(Draw_Event_Report_Arrows, 1);
     done = 0;
     if (report_text_height > 127) {
         up = Add_Click_Area(28, 9, 288, 25, "U", -1);
@@ -159,7 +159,7 @@ int far FUN_A0A45(int show_empty)
             }
             Copy_Shown_Page_To_Back_Page();
         }
-        if (!done) { Set_Draw_To_Back_Page(); FUN_A09B0(); FUN_06DC3(); }
+        if (!done) { Set_Draw_To_Back_Page(); Draw_Event_Report_Arrows(); FUN_06DC3(); }
     }
     Disable_Redraw_Routine(); Undo_Space_To_Mark(screen_space); FUN_B16B3(); Copy_Shown_Page_To_Back_Page();
 }
