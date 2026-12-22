@@ -201,8 +201,8 @@ void far main(void)
     Disable_Cancel();
     Load_LBX_To_Reserved_EMM("RESOURCE.LBX");
     Load_LBX_To_Reserved_EMM("SPEcial2.LBX");
-    FUN_I08E5D();
-    FUN_I06559();
+    Load_Item_Editor_Sounds();
+    Load_Spell_List_Pictures();
     spelldat_records = (struct Spelldat_Record far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX", 0, 0, 0xd4, 0x24));
     screen_space = Allocate_Far_Space(0x1068);
     work_picture_buf = Allocate_Far_Space(100);
@@ -212,7 +212,7 @@ void far main(void)
         itemmake_item_pictures[j] = ((int (far *)(char *, int))Load_LBX_Entry)("ITEMS.LBX", j);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     item_data = (struct Item_Data far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x36d));
-    FUN_I06594();
+    Init_Item_Editor();
     handle = DOS_Open_File("ITEMDATA.LBX", item_picture_ranges + 0x72);
     DOS_Seek_File(handle, 0x224L, 0);
     DOS_Read_File(item_data, 0x38, 0xfa, handle);
@@ -229,29 +229,33 @@ void far main(void)
     Quit_With_Memory_Report();
 }
 
-/* Loads entries 34, 35, and 36 of special2.LBX into globals. */
-void far FUN_I06559(void)
+/* Loads the embed spell list's pictures: its background (SPECIAL2.LBX entry 34) and its previous
+   and next page arrows (35, 36). */
+void far Load_Spell_List_Pictures(void)
 {
-    spell_list_picture = ((int (far *)(char *, int))Load_LBX_Entry)("special2.LBX", 34);
-    spell_list_prev_picture = ((int (far *)(char *, int))Load_LBX_Entry)("special2.LBX", 35);
-    spell_list_next_picture = ((int (far *)(char *, int))Load_LBX_Entry)("special2.LBX", 36);
+    spell_list_picture = Load_LBX_Entry("special2.LBX", 34);
+    spell_list_prev_picture = Load_LBX_Entry("special2.LBX", 35);
+    spell_list_next_picture = Load_LBX_Entry("special2.LBX", 36);
 }
 
-/* Allocates buffers and loads item power data and spell screen resources. */
-void far FUN_I06594(void)
+/*
+ * Sets up the item editor: allocates its power lists, loads the 67 item powers of ITEMPOW.LBX,
+ * draws its background (SPELLSCR.LBX entry 13) and keeps it on page 2, and loads its buttons.
+ */
+void far Init_Item_Editor(void)
 {
-    int temp;
+    int background_picture;
     register int i;
-    item_power_records = Near_Allocate_First(0x7da);
-    listed_powers = Near_Allocate_Next(0x88);
-    listed_power_selected = Near_Allocate_Next(0x88);
-    type_pictures = Near_Allocate_Next(0x14);
-    selected_type_pictures = Near_Allocate_Next(0x14);
-    embeddable_spells = Near_Allocate_Next(0x82);
-    Load_LBX_Records_To_Buffer("ITEMPOW.LBX", 0, (char *)item_power_records, 0, 0x43, 0x1e);
-    temp = Load_LBX_Entry_Into_Space("SPELLSCR.LBX", 13, screen_space);
+    item_power_records = Near_Allocate_First(67 * sizeof(struct Item_Power_Record));
+    listed_powers = Near_Allocate_Next(68 * sizeof(int));
+    listed_power_selected = Near_Allocate_Next(68 * sizeof(int));
+    type_pictures = Near_Allocate_Next(10 * sizeof(int));
+    selected_type_pictures = Near_Allocate_Next(10 * sizeof(int));
+    embeddable_spells = Near_Allocate_Next(130);
+    Load_LBX_Records_To_Buffer("ITEMPOW.LBX", 0, (char *)item_power_records, 0, 67, sizeof(struct Item_Power_Record));
+    background_picture = Load_LBX_Entry_Into_Space("SPELLSCR.LBX", 13, screen_space);
     Set_Draw_To_Back_Page();
-    Draw_Picture(0, 0, temp);
+    Draw_Picture(0, 0, background_picture);
     Apply_Palette();
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
@@ -1078,11 +1082,12 @@ void far Fade_In_4_Steps(void)
     }
 }
 
-/* Loads SOUNDFX.LBX entries 0 and 2 into globals. */
-void far FUN_I08E5D(void)
+/* Loads the item editor's sound effects: the warning sound (SOUNDFX.LBX entry 0) and the button
+   click sound (entry 2). */
+void far Load_Item_Editor_Sounds(void)
 {
-    warning_sound = ((int (far *)(char *, int))Load_LBX_Entry)("SOUNDFX.LBX", 0);
-    itemmake_button_click_sound = ((int (far *)(char *, int))Load_LBX_Entry)("SOUNDFX.LBX", 2);
+    warning_sound = Load_LBX_Entry("SOUNDFX.LBX", 0);
+    itemmake_button_click_sound = Load_LBX_Entry("SOUNDFX.LBX", 2);
 }
 
 /* Advances the item picture's glow, itemmake_item_glow_step, one frame every second call. */

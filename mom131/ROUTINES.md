@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1793 of 2221 routines are named, 2128 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1796 of 2221 routines are named, 2128 described.
 
 ## Files
 
@@ -167,7 +167,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M45880.C`](#m45880c): 17 routines, 17 named
 - [`M48E70.C`](#m48e70c): 6 routines, 5 named
 - [`M499B0.C`](#m499b0c): 2 routines, 2 named
-- [`I060B0.C`](#i060b0c): 34 routines, 24 named
+- [`I060B0.C`](#i060b0c): 34 routines, 27 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 19 named
 - [`I0D6B0.C`](#i0d6b0c): 16 routines, 16 named
 - [`I1DB90.C`](#i1db90c): 85 routines, 80 named
@@ -551,7 +551,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry(char *name, int entry)`  
   WIZARDS.EXE 0x824A, MAGIC.EXE 0x7726, ITEMMAKE.EXE 0xD6BC; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`FUN_23FD3`](#fun_23fd3), [`FUN_I06559`](#fun_i06559), [`FUN_I08E5D`](#fun_i08e5d), [`Load_Font_File`](#load_font_file), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits), [`Set_Unit_Type_Upkeep`](#set_unit_type_upkeep).
+  Called by [`FUN_23FD3`](#fun_23fd3), [`Load_Font_File`](#load_font_file), [`Load_Item_Editor_Sounds`](#load_item_editor_sounds), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits), [`Load_Spell_List_Pictures`](#load_spell_list_pictures), [`Set_Unit_Type_Upkeep`](#set_unit_type_upkeep).
 - <a id="load_lbx_entry_into_space"></a>**`Load_LBX_Entry_Into_Space`**: Loads an LBX entry into the start of the given space, replacing what it held; returns the entry's segment.  
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
@@ -10932,12 +10932,12 @@ The game's credits, which scroll up through a window of the main menu: their lin
 ## I060B0.C
 
 - [`main`](#main): compiled here too, from the same code as in `S068C0.C`.
-- <a id="fun_i06559"></a>**`FUN_I06559`**: Loads entries 34, 35, and 36 of special2.LBX into globals.  
-  `void far FUN_I06559(void)`  
+- <a id="load_spell_list_pictures"></a>**`Load_Spell_List_Pictures`**: Loads the embed spell list's pictures: its background (SPECIAL2.LBX entry 34) and its previous and next page arrows (35, 36).  
+  `void far Load_Spell_List_Pictures(void)`  
   ITEMMAKE.EXE 0x6559  
   Calls [`Load_LBX_Entry`](#load_lbx_entry).
-- <a id="fun_i06594"></a>**`FUN_I06594`**: Allocates buffers and loads item power data and spell screen resources.  
-  `void far FUN_I06594(void)`  
+- <a id="init_item_editor"></a>**`Init_Item_Editor`**: Sets up the item editor: allocates its power lists, loads the 67 item powers of ITEMPOW.LBX, draws its background (SPELLSCR.LBX entry 13) and keeps it on page 2, and loads its buttons.  
+  `void far Init_Item_Editor(void)`  
   ITEMMAKE.EXE 0x6594  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).
 - <a id="draw_item_editor"></a>**`Draw_Item_Editor`**: Draws the item editor screen: the three columns of item powers, chosen ones lit, a bonus as "+n" right-aligned before its word, the embedded spell with its charges; the cost, the item number and the item's glowing picture.  
@@ -11019,8 +11019,8 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - [`Show_Back_Page`](#show_back_page): compiled here too, from the same code as in `S068C0.C`.
 - [`Fade_Out_4_Steps`](#fade_out_4_steps): compiled here too, from the same code as in `S068C0.C`.
 - [`Fade_In_4_Steps`](#fade_in_4_steps): compiled here too, from the same code as in `S068C0.C`.
-- <a id="fun_i08e5d"></a>**`FUN_I08E5D`**: Loads SOUNDFX.LBX entries 0 and 2 into globals.  
-  `void far FUN_I08E5D(void)`  
+- <a id="load_item_editor_sounds"></a>**`Load_Item_Editor_Sounds`**: Loads the item editor's sound effects: the warning sound (SOUNDFX.LBX entry 0) and the button click sound (entry 2).  
+  `void far Load_Item_Editor_Sounds(void)`  
   ITEMMAKE.EXE 0x8E5D  
   Calls [`Load_LBX_Entry`](#load_lbx_entry).
 - <a id="step_item_glow"></a>**`Step_Item_Glow`**: Advances the item picture's glow, itemmake_item_glow_step, one frame every second call.  
