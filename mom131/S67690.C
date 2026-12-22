@@ -274,7 +274,7 @@ int far FUN_67DB6(void)
         FUN_682D9(cur_message, diplomacy_wizard);
         break;
     }
-    Set_Redraw_Routine(FUN_6823F, 3);
+    Set_Redraw_Routine(Draw_Diplomacy_Proposal_Screen, 3);
     Set_Input_Delay(1);
     sel = def;
     Set_Font_Style_Shadow_Down(4, 4);
@@ -291,7 +291,7 @@ int far FUN_67DB6(void)
         unused = Add_Click_Area(0, 0, 319, 199, "", -1);
         while (!FUN_1FC38()) {
             Mark_Time();
-            FUN_6823F();
+            Draw_Diplomacy_Proposal_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(3);
         }
@@ -345,11 +345,9 @@ int far FUN_67DB6(void)
     return sel;
 }
 
-/*
- * Prepares the display and draws message_text at (38, 140), adjusting text spacing if its height
- * exceeds 39.
- */
-void far FUN_6823F(void)
+/* Redraws the diplomacy screen under a wizard's proposal: the portrait, its frame, the Relations
+   images and the proposal in message_text at (38, 140), closer spaced if over 39 pixels tall. */
+void far Draw_Diplomacy_Proposal_Screen(void)
 {
     int height;
     Set_Draw_To_Back_Page();

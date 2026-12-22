@@ -495,7 +495,7 @@ void far Draw_Half_Moves(int, int, int, int);
 int far FUN_67690(void);
 int far FUN_67A20(void);
 int far FUN_67DB6(void);
-void far FUN_6823F(void);
+void far Draw_Diplomacy_Proposal_Screen(void);
 void far FUN_682D9(int, int);
 extern struct Mouse_Region load_screen_mouse_region;
 extern int settings_screen_state;

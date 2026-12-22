@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1553 of 2221 routines are named, 2094 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1554 of 2221 routines are named, 2094 described.
 
 ## Files
 
@@ -78,7 +78,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S61F20.C`](#s61f20c): 14 routines, 7 named
 - [`S63790.C`](#s63790c): 19 routines, 7 named
 - [`S65490.C`](#s65490c): 18 routines, 6 named
-- [`S67690.C`](#s67690c): 5 routines, 0 named
+- [`S67690.C`](#s67690c): 5 routines, 1 named
 - [`S687F0.C`](#s687f0c): 9 routines, 3 named
 - [`S695A0.C`](#s695a0c): 6 routines, 0 named
 - [`S6A210.C`](#s6a210c): 10 routines, 7 named
@@ -1005,7 +1005,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen) and 51 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
@@ -1033,7 +1033,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Line_Spacing(int gap)`  
   WIZARDS.EXE 0xC63A, MAGIC.EXE 0xBB16, ITEMMAKE.EXE 0x11964  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_6395A`](#fun_6395a), [`FUN_63CC5`](#fun_63cc5) and 8 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_6395A`](#fun_6395a) and 8 more.
 - <a id="set_font_space_width"></a>**`Set_Font_Space_Width`**: Sets the width of the space, character 20h (byte 4Ah), in the current font.  
   `void far Set_Font_Space_Width(int width)`  
   WIZARDS.EXE 0xC662, MAGIC.EXE 0xBB3E, ITEMMAKE.EXE 0x1198C  
@@ -1057,7 +1057,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen) and 47 more.
+  Called by [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen) and 47 more.
 - <a id="save_text_background_colors"></a>**`Save_Text_Background_Colors`**: Saves the background colours that Set_Text_Background_Color sets: colour 0 of the 16 colour sets in saved_color_set_backgrounds, of the current colours and blocks 0-2 in saved_font_backgrounds.  
   `void far Save_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC778, MAGIC.EXE 0xBC54, ITEMMAKE.EXE 0x11AA2  
@@ -1376,7 +1376,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Road_Building_Panel`](#draw_road_building_panel) and 17 more.
+  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box), [`Draw_Retort_List`](#draw_retort_list) and 17 more.
 - <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
   `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
@@ -1394,7 +1394,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Wrapped_Text_Height(int width, char *text, int unused)`  
   WIZARDS.EXE 0xECA8, MAGIC.EXE 0xE184, ITEMMAKE.EXE 0x13FD2  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_3BE07`](#fun_3be07), [`FUN_62F3C`](#fun_62f3c), [`FUN_643DB`](#fun_643db), [`FUN_67DB6`](#fun_67db6), [`FUN_6823F`](#fun_6823f), [`FUN_9D9FC`](#fun_9d9fc) and 4 more.
+  Called by [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_3BE07`](#fun_3be07), [`FUN_62F3C`](#fun_62f3c), [`FUN_643DB`](#fun_643db), [`FUN_67DB6`](#fun_67db6), [`FUN_9D9FC`](#fun_9d9fc) and 4 more.
 - <a id="get_wrapped_text_width"></a>**`Get_Wrapped_Text_Width`**: Returns the width in pixels that text wrapped within width spans when its lines are aligned left (0), right (1), centred (2) or justified (3).  
   `int far Get_Wrapped_Text_Width(int width, char *text, int align)`  
   WIZARDS.EXE 0xED06, MAGIC.EXE 0xE1E2, ITEMMAKE.EXE 0x14030  
@@ -1901,7 +1901,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_List_Box`](#draw_list_box), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_Notice_Box`](#draw_notice_box) and 42 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_List_Box`](#draw_list_box), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog) and 42 more.
 - <a id="save_back_page_to_page_3"></a>**`Save_Back_Page_To_Page_3`**: Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_3(void)`  
   WIZARDS.EXE 0x129A0, MAGIC.EXE 0x10EE2, ITEMMAKE.EXE 0x174C8  
@@ -5291,7 +5291,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `void far Draw_Diplomacy_Portrait(void)`  
   WIZARDS.EXE 0x64AC1  
   Calls [`Draw_Picture`](#draw_picture), [`Get_Picture_Frame`](#get_picture_frame), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame).  
-  Called by [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`FUN_6395A`](#fun_6395a), [`FUN_6823F`](#fun_6823f).
+  Called by [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`FUN_6395A`](#fun_6395a).
 - <a id="fun_64c83"></a>**`FUN_64C83`**: Opens the diplomacy screen: loads the wizard's two MUSIC entries and the DIPLOMAC images, draws the background and relation images twice, runs FUN_65006 unless diplomacy_mode is 1, then calls FUN_64E3C.  
   `void far FUN_64C83(void)`  
   WIZARDS.EXE 0x64C83  
@@ -5306,7 +5306,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `void far Draw_Relations_Images(void)`  
   WIZARDS.EXE 0x64FAD  
   Calls [`Draw_Picture`](#draw_picture).  
-  Called by [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`FUN_6395A`](#fun_6395a), [`FUN_64C83`](#fun_64c83), [`FUN_6823F`](#fun_6823f).
+  Called by [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`FUN_6395A`](#fun_6395a), [`FUN_64C83`](#fun_64c83).
 - <a id="fun_65006"></a>**`FUN_65006`**: Loads and draws a wizard-specific diplomacy image over five frames.  
   `void far FUN_65006(void)`  
   WIZARDS.EXE 0x65006  
@@ -5424,10 +5424,10 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_67db6"></a>**`FUN_67DB6`**: Shows the diplomacy message cur_message for player diplomacy_wizard with its reply choices (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer, and returns the chosen reply or -1 for cancel.  
   `int far FUN_67DB6(void)`  
   WIZARDS.EXE 0x67DB6  
-  Calls [`Add_Click_Area`](#add_click_area), [`Append_Incentive_Text`](#append_incentive_text), [`Clear_Controls`](#clear_controls), [`Far_String_Copy`](#far_string_copy), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_1FC38`](#fun_1fc38), [`FUN_6395A`](#fun_6395a), [`FUN_6823F`](#fun_6823f), [`FUN_682D9`](#fun_682d9), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die) and 9 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Append_Incentive_Text`](#append_incentive_text), [`Clear_Controls`](#clear_controls), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Far_String_Copy`](#far_string_copy), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_1FC38`](#fun_1fc38), [`FUN_6395A`](#fun_6395a), [`FUN_682D9`](#fun_682d9), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die) and 9 more.  
   Called by [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690).
-- <a id="fun_6823f"></a>**`FUN_6823F`**: Prepares the display and draws message_text at (38, 140), adjusting text spacing if its height exceeds 39.  
-  `void far FUN_6823F(void)`  
+- <a id="draw_diplomacy_proposal_screen"></a>**`Draw_Diplomacy_Proposal_Screen`**: Redraws the diplomacy screen under a wizard's proposal: the portrait, its frame, the Relations images and the proposal in message_text at (38, 140), closer spaced if over 39 pixels tall.  
+  `void far Draw_Diplomacy_Proposal_Screen(void)`  
   WIZARDS.EXE 0x6823F  
   Calls [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_67DB6`](#fun_67db6).

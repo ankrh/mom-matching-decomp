@@ -201,7 +201,7 @@
     "S65490.C": ["Choose_Diplomacy_Opening", "FUN_6551B", "FUN_6593A", "FUN_65A1E", "Lowest_Diplomacy_Interest", "Clamp_Treaty_Interest",
       "FUN_65CBF", "FUN_65CE3", "Set_Treaty", "FUN_65DE2", "Lower_Diplomacy_Interest", "FUN_65F71", "FUN_6652C",
       "FUN_66736", "FUN_66A49", "FUN_66AB0", "FUN_67051", "Remove_City_Spells_Between"],
-    "S67690.C": ["FUN_67690", "FUN_67A20", "FUN_67DB6", "FUN_6823F", "FUN_682D9"],
+    "S67690.C": ["FUN_67690", "FUN_67A20", "FUN_67DB6", "Draw_Diplomacy_Proposal_Screen", "FUN_682D9"],
     "S687F0.C": ["Queue_New_Contact_Greetings", "FUN_6885B", "FUN_68A41", "FUN_68EE4", "FUN_6903C", "FUN_690DF",
       "FUN_6911D", "Count_Down_Peace_Turns", "Raise_Diplomacy_Interests"],
     "S695A0.C": ["FUN_695A0", "FUN_69AFD", "FUN_69CE8", "FUN_69FAF", "FUN_69FB8", "FUN_6A0CA"],
