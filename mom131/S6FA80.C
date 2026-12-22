@@ -1,7 +1,7 @@
 /*
  * FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (exit/Esc, plane switch, minimap click, map scroll) redrawing until done, and restores the plane.
  * Add_Surveyor_Controls adds the surveyor screen's controls: menu bar buttons, map and minimap grids, Cancel.
- * FUN_6FD69 sets up and draws the surveyor screen.
+ * Draw_Surveyor_Screen sets up and draws the surveyor screen.
  * Draw_Surveyor_Panel draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
  * Draw_Surveyor_Square draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus.
  * Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0.
@@ -28,7 +28,7 @@ void far FUN_6FA80(void)
     Stop_Group_Blink();
     Set_Text_Shadow_Color(0);
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_6FD69, 1);
+    Set_Redraw_Routine(Draw_Surveyor_Screen, 1);
     saved_plane = map_plane;
     minimap_picture = Allocate_First_Space_Block(screen_space, 0x99);
     text_buf = Near_Allocate_First(100);
@@ -62,7 +62,7 @@ void far FUN_6FA80(void)
             Reset_Map_Draw();
             Build_Main_Screen_Minimap();
             Disable_Redraw_Routine();
-            Set_Redraw_Routine(FUN_6FD69, 1);
+            Set_Redraw_Routine(Draw_Surveyor_Screen, 1);
         }
         if (ctl == minimap_control) {
             Play_Click_Sound();
@@ -82,7 +82,7 @@ void far FUN_6FA80(void)
             Clamp_Map_View_Target();
         }
         if (done == 0) {
-            FUN_6FD69();
+            Draw_Surveyor_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
@@ -109,7 +109,9 @@ void far Add_Surveyor_Controls(void)
     map_cancel_control = Add_Button(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 
-void far FUN_6FD69(void)
+/* Draws the surveyor screen to the back page: the map view scrolled toward its target, the main screen's
+   frame, minimap, menu bar buttons, gold and mana, and the surveyor panel with Cancel. */
+void far Draw_Surveyor_Screen(void)
 {
     Reset_Window();
     Set_Draw_To_Back_Page();

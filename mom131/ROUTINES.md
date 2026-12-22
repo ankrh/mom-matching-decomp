@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1843 of 2221 routines are named, 2152 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1844 of 2221 routines are named, 2153 described.
 
 ## Files
 
@@ -86,7 +86,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6C580.C`](#s6c580c): 10 routines, 6 named
 - [`S6D960.C`](#s6d960c): 8 routines, 8 named
 - [`S6E000.C`](#s6e000c): 16 routines, 8 named
-- [`S6FA80.C`](#s6fa80c): 11 routines, 9 named
+- [`S6FA80.C`](#s6fa80c): 11 routines, 10 named
 - [`S710D0.C`](#s710d0c): 6 routines, 4 named
 - [`S72D60.C`](#s72d60c): 6 routines, 2 named
 - [`S73940.C`](#s73940c): 8 routines, 7 named
@@ -3864,7 +3864,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `void far Draw_Menu_Bar_Buttons(void)`  
   WIZARDS.EXE 0x447D4  
   Calls [`Draw_Picture`](#draw_picture), [`Set_Picture_Frame`](#set_picture_frame).  
-  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`FUN_6FD69`](#fun_6fd69).
+  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`Draw_Surveyor_Screen`](#draw_surveyor_screen).
 - <a id="add_group_unit_controls"></a>**`Add_Group_Unit_Controls`**: Adds a click area over each unit of the selected group, into group_unit_controls; FUN_42F20 handles a left click (the control) and a right click (its negative) on them.  
   `void far Add_Group_Unit_Controls(void)`  
   WIZARDS.EXE 0x448C7  
@@ -4196,7 +4196,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Draw_Gold_And_Mana(void)`  
   WIZARDS.EXE 0x493B0  
   Calls [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`FUN_6FD69`](#fun_6fd69).
+  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`Draw_Surveyor_Screen`](#draw_surveyor_screen).
 - <a id="draw_main_screen"></a>**`Draw_Main_Screen`**: Draws the whole overland main screen: the map view of plane, scrolled as Scroll_And_Draw_Map_View does, the minimap, the group's units and orders or else the income and Next Turn panels, the gold and mana, the shown path, the menu bar and the Moves.  
   `void far Draw_Main_Screen(int *view_x, int *view_y, int plane, int target_x, int target_y, int player)`  
   WIZARDS.EXE 0x4948F  
@@ -4429,7 +4429,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int *view_x, int *view_y, int plane, int target_x, int target_y, int player)`  
   WIZARDS.EXE 0x4D7A0  
   Calls [`Build_Minimap`](#build_minimap), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Map_Window`](#draw_map_window), [`Draw_Unexplored_Squares`](#draw_unexplored_squares), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
-  Called by [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`FUN_6FD69`](#fun_6fd69), [`FUN_719EF`](#fun_719ef).
+  Called by [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`Draw_Surveyor_Screen`](#draw_surveyor_screen), [`FUN_719EF`](#fun_719ef).
 - <a id="clamp_map_view_target"></a>**`Clamp_Map_View_Target`**: Keeps the map view's scroll target on the map: rows 0..30, columns wrapped to 0..59; a view at column 0 bound for the far east starts from column 60 instead.  
   `void far Clamp_Map_View_Target(void)`  
   WIZARDS.EXE 0x4D970  
@@ -4463,7 +4463,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Draw_Minimap(int left, int top, int width, int height)`  
   WIZARDS.EXE 0x4DB9D  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Reset_Window`](#reset_window), [`VGA_Draw_Line`](#vga_draw_line).  
-  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`FUN_6FD69`](#fun_6fd69).
+  Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`Draw_Surveyor_Screen`](#draw_surveyor_screen).
 - <a id="fill_map_view_squares"></a>**`Fill_Map_View_Squares`**: Fills map_view_squares for the 12x10 map view at (view_x, view_y) on the plane: in each square an explored city (1000 + its index), else the visible unit of highest draw priority, else -1; x wraps round the 60 columns.  
   `void far Fill_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DCE7  
@@ -5749,20 +5749,20 @@ The human player's sight on the overland map: which squares of each plane its un
 
 ## S6FA80.C
 
-FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (exit/Esc, plane switch, minimap click, map scroll) redrawing until done, and restores the plane. Add_Surveyor_Controls adds the surveyor screen's controls: menu bar buttons, map and minimap grids, Cancel. FUN_6FD69 sets up and draws the surveyor screen. Draw_Surveyor_Panel draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special. Draw_Surveyor_Square draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus. Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0. Surveyor_Node_At finds the node at x, y, plane, puts its name and "Warped" or its spirit (if owned) or its lair's scouted guards' names in the surveyor's texts, and returns its index + 200, or 0. Surveyor_City_At finds the city at x, y, plane and returns its city_list index + 300 (the surveyor's special code for a city), or 0. Set_Surveyor_Title_Font sets the surveyor panel's title font (terrain, special, site and "City Resources"). Set_Surveyor_Detail_Font sets the surveyor panel's detail font (bonuses, resources, guards). Square_Next_To_Ocean_Or_Shore returns 1 if a square beside x, y is ocean or shore: the surveyor's river mouth test.
+FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (exit/Esc, plane switch, minimap click, map scroll) redrawing until done, and restores the plane. Add_Surveyor_Controls adds the surveyor screen's controls: menu bar buttons, map and minimap grids, Cancel. Draw_Surveyor_Screen sets up and draws the surveyor screen. Draw_Surveyor_Panel draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special. Draw_Surveyor_Square draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus. Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0. Surveyor_Node_At finds the node at x, y, plane, puts its name and "Warped" or its spirit (if owned) or its lair's scouted guards' names in the surveyor's texts, and returns its index + 200, or 0. Surveyor_City_At finds the city at x, y, plane and returns its city_list index + 300 (the surveyor's special code for a city), or 0. Set_Surveyor_Title_Font sets the surveyor panel's title font (terrain, special, site and "City Resources"). Set_Surveyor_Detail_Font sets the surveyor panel's detail font (bonuses, resources, guards). Square_Next_To_Ocean_Or_Shore returns 1 if a square beside x, y is ocean or shore: the surveyor's river mouth test.
 
 - <a id="fun_6fa80"></a>**`FUN_6FA80`**: char *surveyor_site_name; lair or node name, e.g.  
   `void far FUN_6FA80(void)`  
   WIZARDS.EXE 0x6FA80  
-  Calls [`Add_Hotkey`](#add_hotkey), [`Add_Surveyor_Controls`](#add_surveyor_controls), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_45BD4`](#fun_45bd4), [`FUN_6FD69`](#fun_6fd69) and 18 more.  
+  Calls [`Add_Hotkey`](#add_hotkey), [`Add_Surveyor_Controls`](#add_surveyor_controls), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Surveyor_Screen`](#draw_surveyor_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_45BD4`](#fun_45bd4) and 18 more.  
   Called by [`FUN_59350`](#fun_59350).
 - <a id="add_surveyor_controls"></a>**`Add_Surveyor_Controls`**: Adds the surveyor screen's controls: the menu bar buttons, the map and minimap click grids while the view is not scrolling, and the Cancel (C) button.  
   `void far Add_Surveyor_Controls(void)`  
   WIZARDS.EXE 0x6FCAF  
   Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons).  
   Called by [`FUN_6FA80`](#fun_6fa80).
-- <a id="fun_6fd69"></a>**`FUN_6FD69`**: (no description yet)  
-  `void far FUN_6FD69(void)`  
+- <a id="draw_surveyor_screen"></a>**`Draw_Surveyor_Screen`**: Draws the surveyor screen to the back page: the map view scrolled toward its target, the main screen's frame, minimap, menu bar buttons, gold and mana, and the surveyor panel with Cancel.  
+  `void far Draw_Surveyor_Screen(void)`  
   WIZARDS.EXE 0x6FD69  
   Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Scroll_And_Draw_Map_View`](#scroll_and_draw_map_view), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_6FA80`](#fun_6fa80).
@@ -5770,7 +5770,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
   `void far Draw_Surveyor_Panel(void)`  
   WIZARDS.EXE 0x6FE21  
   Calls [`City_Site_Problem`](#city_site_problem), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Surveyor_Square`](#draw_surveyor_square), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Surveyor_Detail_Font`](#set_surveyor_detail_font), [`Set_Surveyor_Title_Font`](#set_surveyor_title_font) and 17 more.  
-  Called by [`FUN_6FD69`](#fun_6fd69).
+  Called by [`Draw_Surveyor_Screen`](#draw_surveyor_screen).
 - <a id="draw_surveyor_square"></a>**`Draw_Surveyor_Square`**: Draws the surveyor panel's terrain name and its food/gold/production bonuses, then Corruption, the city (special >= 300), the terrain special, lair or node (terrain and special as Draw_Surveyor_Panel codes them).  
   `void far Draw_Surveyor_Square(int terrain, int special)`  
   WIZARDS.EXE 0x703E4  
@@ -9059,7 +9059,7 @@ The far routines take their arguments in C order on the stack: after push bp; mo
 - <a id="reset_map_draw"></a>**`Reset_Map_Draw`**: forgets the map window's last position, so that the next Draw_Map_Window redraws every square.  
   `void far Reset_Map_Draw(void)`  
   WIZARDS.EXE 0xD24E0  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_4F4F0`](#fun_4f4f0) and 23 more.
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`Draw_Surveyor_Screen`](#draw_surveyor_screen), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209) and 23 more.
 - <a id="save_map_draw_state"></a>**`Save_Map_Draw_State`**: saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets the last x, so that the next Draw_Map_Window (of a small window drawn over the map) redraws every square.  
   `void far Save_Map_Draw_State(void)`  
   WIZARDS.EXE 0xD24F1  
