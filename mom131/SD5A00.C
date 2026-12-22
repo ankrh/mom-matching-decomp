@@ -92,7 +92,7 @@ void far FUN_D5A00(int a, int b, int c)
 /*
  * Draws the 21x22 combat_map tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures,
  * tile_spell_animation marker), then the mouse_tile_cursor_picture/active_tile_cursor_picture
- * cursors, steps the animation counters, calls FUN_D612C.
+ * cursors, steps the animation counters, calls Draw_Combat_Draw_List.
  */
 void far FUN_D5A1B(void)
 {
@@ -277,68 +277,74 @@ void far FUN_D5A1B(void)
     } else {
         defender_melee_frame = 1;
     }
-    FUN_D612C();
+    Draw_Combat_Draw_List();
     Reset_Window();
 }
-/*
- * Draws the combat_draw_entries entries in combat_draw_order order by f_0C (1: figure_pictures
- * shape, f_18/f_16 picture hit_pictures; 0: f_04 with f_06; 4: Reset_Combat_Tile_EMM_Space), then
- * 3 (missile_frame)/2, then Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset.
- */
-void far FUN_D612C(void)
+/* Draws the combat draw list in its sorted order: unit figures with their hit animation, still
+   pictures and the terrain decorations and features (from the TILEXXX EMM pages), then missiles and
+   spell effects on top. */
+void far Draw_Combat_Draw_List(void)
 {
-    int dy;
-    int dx;
-    int x0;
-    int y0;
-    int x1;
-    int y1;
-    register int n;
+    int hit_dy;
+    int hit_dx;
+    int pointer_x;
+    int pointer_y;
+    int pointer_sub_x;
+    int pointer_sub_y;
+    register int entry;
     register int i;
 
     for (i = 0; i < num_combat_draw_entries; i++) {
-        n = combat_draw_order[i];
-        if (combat_draw_entries[n].kind == 1) {
-            if (combat_draw_entries[n].hit_severity != 0) {
-                if (combat_draw_entries[n].hit_frame != 3) {
-                    Draw_Bitmap_Clipped(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
-                              figure_pictures[combat_draw_entries[n].picture]);
-                    if (combat_draw_entries[n].hit_frame >= 0) {
-                        Set_Picture_Frame(hit_pictures[combat_draw_entries[n].hit_severity], combat_draw_entries[n].hit_frame);
-                        dy = 11;
-                        dx = 3;
-                        Draw_Clipped_Picture(combat_draw_entries[n].x - dx, combat_draw_entries[n].y - dy,
-                                  hit_pictures[combat_draw_entries[n].hit_severity]);
+        entry = combat_draw_order[i];
+        if (combat_draw_entries[entry].kind == 1) {
+            if (combat_draw_entries[entry].hit_severity != 0) {
+                if (combat_draw_entries[entry].hit_frame != 3) {
+                    Draw_Bitmap_Clipped(combat_draw_entries[entry].x - combat_draw_entries[entry].anchor_x,
+                                        combat_draw_entries[entry].y - combat_draw_entries[entry].anchor_y,
+                                        figure_pictures[combat_draw_entries[entry].picture]);
+                    if (combat_draw_entries[entry].hit_frame >= 0) {
+                        Set_Picture_Frame(hit_pictures[combat_draw_entries[entry].hit_severity],
+                                          combat_draw_entries[entry].hit_frame);
+                        hit_dy = 11;
+                        hit_dx = 3;
+                        Draw_Clipped_Picture(combat_draw_entries[entry].x - hit_dx, combat_draw_entries[entry].y - hit_dy,
+                                             hit_pictures[combat_draw_entries[entry].hit_severity]);
                     }
                 }
             } else {
-                Draw_Bitmap_Clipped(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
-                          figure_pictures[combat_draw_entries[n].picture]);
+                Draw_Bitmap_Clipped(combat_draw_entries[entry].x - combat_draw_entries[entry].anchor_x,
+                                    combat_draw_entries[entry].y - combat_draw_entries[entry].anchor_y,
+                                    figure_pictures[combat_draw_entries[entry].picture]);
             }
-        } else if (combat_draw_entries[n].kind == 0) {
-            Set_Picture_Frame(combat_draw_entries[n].picture, combat_draw_entries[n].frame);
-            Draw_Clipped_Picture(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
-                      combat_draw_entries[n].picture);
-        } else if (combat_draw_entries[n].kind == 4) {
+        } else if (combat_draw_entries[entry].kind == 0) {
+            Set_Picture_Frame(combat_draw_entries[entry].picture, combat_draw_entries[entry].frame);
+            Draw_Clipped_Picture(combat_draw_entries[entry].x - combat_draw_entries[entry].anchor_x,
+                                 combat_draw_entries[entry].y - combat_draw_entries[entry].anchor_y,
+                                 combat_draw_entries[entry].picture);
+        } else if (combat_draw_entries[entry].kind == 4) {
             Reset_Combat_Tile_EMM_Space();
-            Draw_Clipped_Picture(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
-                      combat_draw_entries[n].picture);
+            Draw_Clipped_Picture(combat_draw_entries[entry].x - combat_draw_entries[entry].anchor_x,
+                                 combat_draw_entries[entry].y - combat_draw_entries[entry].anchor_y,
+                                 combat_draw_entries[entry].picture);
         }
     }
     for (i = 0; i < num_combat_draw_entries; i++) {
-        n = combat_draw_order[i];
-        if (combat_draw_entries[n].kind == 3) {
-            Set_Picture_Frame(combat_draw_entries[n].picture, missile_frame);
-            Draw_Clipped_Picture(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
-                      combat_draw_entries[n].picture);
-        } else if (combat_draw_entries[n].kind == 2) {
-            Set_Picture_Frame(combat_draw_entries[n].picture, (combat_spell_frame + i) % 8);
-            Draw_Clipped_Picture(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
-                      combat_draw_entries[n].picture);
+        entry = combat_draw_order[i];
+        if (combat_draw_entries[entry].kind == 3) {
+            Set_Picture_Frame(combat_draw_entries[entry].picture, missile_frame);
+            Draw_Clipped_Picture(combat_draw_entries[entry].x - combat_draw_entries[entry].anchor_x,
+                                 combat_draw_entries[entry].y - combat_draw_entries[entry].anchor_y,
+                                 combat_draw_entries[entry].picture);
+        } else if (combat_draw_entries[entry].kind == 2) {
+            Set_Picture_Frame(combat_draw_entries[entry].picture, (combat_spell_frame + i) % 8);
+            Draw_Clipped_Picture(combat_draw_entries[entry].x - combat_draw_entries[entry].anchor_x,
+                                 combat_draw_entries[entry].y - combat_draw_entries[entry].anchor_y,
+                                 combat_draw_entries[entry].picture);
         }
     }
-    Screen_To_Combat_X_And_Offset(Get_Pointer_X(), Get_Pointer_Y(), &x0, &x1);
-    Screen_To_Combat_Y_And_Offset(Get_Pointer_X(), Get_Pointer_Y(), &y0, &y1);
+    /* the mouse pointer's square, worked out and not used */
+    Screen_To_Combat_X_And_Offset(Get_Pointer_X(), Get_Pointer_Y(), &pointer_x, &pointer_sub_x);
+    Screen_To_Combat_Y_And_Offset(Get_Pointer_X(), Get_Pointer_Y(), &pointer_y, &pointer_sub_y);
 }
 
 /* Fills the 20 entries of figure_hit_frames with Roll_Die(4) - 1 each. */
@@ -350,86 +356,82 @@ void far FUN_D65A6(void)
         figure_hit_frames[i] = Roll_Die(4) - 1;
     }
 }
-/* Adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_E72/f_F3A/f_1002. */
-void far FUN_D65CA(void)
+/* Adds the combat map's terrain decorations to the combat draw list. */
+void far Add_Combat_Decorations(void)
 {
     int i;
 
     for (i = 0; i < combat_map->num_decorations; i++) {
-        FUN_D82A8(combat_map->decoration_x[i], combat_map->decoration_y[i], terrain_decoration_pictures[combat_map->decoration_kinds[i]], 8, 13, 0, 4,
-                  0, 0, 0, 0, 0, 0);
+        Add_Combat_Draw_Entry(combat_map->decoration_x[i], combat_map->decoration_y[i],
+                  terrain_decoration_pictures[combat_map->decoration_kinds[i]], 8, 13, 0, 4, 0, 0, 0, 0, 0, 0);
     }
 }
-/*
- * Adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_10CC/f_1194, its third
- * argument taken from terrain_feature_pictures by f_1002.
- */
-void far FUN_D663D(void)
+/* Adds the combat map's terrain features to the combat draw list. The original counts them by
+   num_decorations and picks their pictures by decoration_kinds, not num_features and feature_pictures. */
+void far Add_Combat_Terrain_Features(void)
 {
     int i;
 
     for (i = 0; i < combat_map->num_decorations; i++) {
-        FUN_D82A8(combat_map->feature_x[i], combat_map->feature_y[i], terrain_feature_pictures[combat_map->decoration_kinds[i]], 6, 12, 0, 4,
-                  0, 0, 0, 0, 0, 0);
+        Add_Combat_Draw_Entry(combat_map->feature_x[i], combat_map->feature_y[i],
+                  terrain_feature_pictures[combat_map->decoration_kinds[i]], 6, 12, 0, 4, 0, 0, 0, 0, 0, 0);
     }
 }
 
-/*
- * Adds the FUN_D82A8 entry of the picture combat_map->f_14F2 (1..12) selects, the f_14F4 pictures
- * f_1536 if f_14F2 is 2 or 3, then the FUN_D690F/FUN_D6F42/FUN_D73F6 entries.
- */
-void far FUN_D66B0(void)
+/* Adds the combat map's structures to the combat draw list: the outpost, fortress, lair or node
+   picture at its centre, a city's houses, then the far and near sections of the walls standing. */
+void far Add_Combat_Structures(void)
 {
     int x;
     int y;
-    register int pic;
+    register int picture;
     register int i;
 
     if (combat_map->structure != 0) {
         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
         switch (combat_map->structure) {
         case 1:
-            pic = combat_outpost_picture;
+            picture = combat_outpost_picture;
             break;
         case 2:
-            pic = 0;
+            picture = 0;
             break;
         case 3:
-            pic = combat_fortress_picture;
+            picture = combat_fortress_picture;
             break;
         case 4:
-            pic = combat_ruins_picture;
+            picture = combat_ruins_picture;
             break;
         case 5:
-            pic = combat_tower_picture;
+            picture = combat_tower_picture;
             break;
         case 6:
-            pic = combat_cave_picture;
+            picture = combat_cave_picture;
             break;
         case 7:
-            pic = combat_ancient_temple_picture;
+            picture = combat_ancient_temple_picture;
             break;
         case 8:
-            pic = combat_abandoned_keep_picture;
+            picture = combat_abandoned_keep_picture;
             break;
-        case 9:
-            pic = 0;
+        case 9:     /* the sorcery and chaos nodes are drawn with the terrain */
+            picture = 0;
             break;
         case 10:
-            pic = 0;
+            picture = 0;
             break;
         case 11:
-            pic = combat_nature_node_picture;
+            picture = combat_nature_node_picture;
             break;
         case 12:
-            pic = combat_fallen_temple_picture;
+            picture = combat_fallen_temple_picture;
             break;
         }
-        if (pic != 0) {
+        if (picture != 0) {
             if (combat_map->structure == 11) {
-                FUN_D82A8(x, y, pic, 16, 15, 0, 0, 0, 0, 0, 0, 0, 0);
+                Add_Combat_Draw_Entry(x, y, picture, 16, 15, 0, 0, 0, 0, 0, 0, 0, 0);
             } else {
-                FUN_D82A8(x, y, pic, 15, Get_Bitmap_Height(pic) - 21, 0, 0, 0, 0, 0, 0, 0, 0);
+                Add_Combat_Draw_Entry(x, y, picture, 15, Get_Bitmap_Height(picture) - 21, 0, 0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
@@ -437,524 +439,535 @@ void far FUN_D66B0(void)
         for (i = 0; i < combat_map->num_houses; i++) {
             Combat_Square_To_Screen(combat_map->house_x[i], combat_map->house_y[i], 0, 0, &x, &y);
             y += 2;
-            FUN_D82A8(x, y, combat_map->house_pictures[i], Get_Bitmap_Width(combat_map->house_pictures[i]) / 2,
+            Add_Combat_Draw_Entry(x, y, combat_map->house_pictures[i], Get_Bitmap_Width(combat_map->house_pictures[i]) / 2,
                       Get_Bitmap_Height(combat_map->house_pictures[i]) - 14, 0, 0, 0, 0, 0, 0, 0, 0);
         }
     }
     if (combat_map->city_walls == 1) {
-        FUN_D690F(0);
+        Add_Combat_City_Walls(0);
     }
     if (combat_map->wall_of_darkness == 1) {
-        FUN_D6F42(0);
+        Add_Combat_Wall_Of_Darkness(0);
     }
     if (combat_map->wall_of_fire == 1) {
-        FUN_D73F6(0);
+        Add_Combat_Wall_Of_Fire(0);
     }
     if (combat_map->wall_of_fire == 1) {
-        FUN_D73F6(1);
+        Add_Combat_Wall_Of_Fire(1);
     }
     if (combat_map->wall_of_darkness == 1) {
-        FUN_D6F42(1);
+        Add_Combat_Wall_Of_Darkness(1);
     }
     if (combat_map->city_walls == 1) {
-        FUN_D690F(1);
+        Add_Combat_City_Walls(1);
     }
 }
-/*
- * Adds FUN_D82A8 entries for the 12 slots placed by Combat_Square_To_Screen (0..6 if its argument
- * is 0, 7..11 if it is 1), from wall_rise_pictures with wall_spell_frame, or else from
- * combat_city_walls_pictures[city_walls_style] by combat_map->f_1558.
- */
-void far FUN_D690F(int all)
+/* Adds the city walls to the combat draw list, rising while Wall of Stone's animation plays, else
+   each section standing or broken: near_side 0 the far sections 0-6, 1 the near sections 7-11. */
+void far Add_Combat_City_Walls(int near_side)
 {
     int x;
     int y;
-    int i;
+    int section;
 
-    for (i = 0; i < 1 && all == 0; i++) {
-        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
+    /* section 0, the corner square (5, 10) */
+    for (section = 0; section < 1 && near_side == 0; section++) {
+        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
         y++;
         x++;
         if (wall_rise_kind == 0 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 15, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 15, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[i][0] == 1) {
-                FUN_D82A8(x, y, combat_city_walls_pictures[city_walls_style][i], Get_Bitmap_Width(combat_city_walls_pictures[city_walls_style][i]) / 2, 18, 0,
+            if (combat_map->wall_sections[section][0] == 1) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section],
+                          Get_Bitmap_Width(combat_city_walls_pictures[city_walls_style][section]) / 2, 18, 0,
                           0, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[i][0] == 2) {
-                FUN_D82A8(x, y, combat_city_walls_pictures[city_walls_style][i], Get_Bitmap_Width(combat_city_walls_pictures[city_walls_style][i]) / 2, 18, 1,
+            if (combat_map->wall_sections[section][0] == 2) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section],
+                          Get_Bitmap_Width(combat_city_walls_pictures[city_walls_style][section]) / 2, 18, 1,
                           0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
-    for (i = 1; i < 4 && all == 0; i++) {
-        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
+    /* sections 1-3, squares (5, 11) to (5, 13) */
+    for (section = 1; section < 4 && near_side == 0; section++) {
+        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
         x++;
-        if (i > 0) {
+        if (section > 0) {    /* always so here; the compiled code tests it */
             y++;
         }
         if (wall_rise_kind == 0 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[i][0] == 1) {
-                FUN_D82A8(x, y, combat_city_walls_pictures[city_walls_style][i], 17, 17, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[section][0] == 1) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17, 0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[i][0] == 2) {
-                FUN_D82A8(x, y, combat_city_walls_pictures[city_walls_style][i], 17, 17, 1, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[section][0] == 2) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17, 1, 0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
-    for (i = 4; i < 7 && all == 0; i++) {
-        Combat_Square_To_Screen(i + 2, 10, 0, 0, &x, &y);
+    /* sections 4-6, squares (6, 10) to (8, 10) */
+    for (section = 4; section < 7 && near_side == 0; section++) {
+        Combat_Square_To_Screen(section + 2, 10, 0, 0, &x, &y);
         x++;
         if (wall_rise_kind == 0 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[0][i - 3] == 1) {
-                FUN_D82A8(x, y, combat_city_walls_pictures[city_walls_style][i], 17, 17, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[0][section - 3] == 1) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17, 0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[0][i - 3] == 2) {
-                FUN_D82A8(x, y, combat_city_walls_pictures[city_walls_style][i], 17, 17, 1, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[0][section - 3] == 2) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17, 1, 0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
-    for (i = 7; i < 10 && all == 1; i++) {
-        Combat_Square_To_Screen(i - 1, 13, 0, 0, &x, &y);
+    /* sections 7-9, squares (6, 13) to (8, 13) */
+    for (section = 7; section < 10 && near_side == 1; section++) {
+        Combat_Square_To_Screen(section - 1, 13, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 0 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[3][i - 6] == 1) {
-                FUN_D82A8(x, y, combat_city_walls_pictures[city_walls_style][i], 16, 30, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[3][section - 6] == 1) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30, 0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[3][i - 6] == 2) {
-                FUN_D82A8(x, y, combat_city_walls_pictures[city_walls_style][i], 16, 30, 1, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[3][section - 6] == 2) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30, 1, 0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
-    for (i = 10; i < 12 && all == 1; i++) {
-        Combat_Square_To_Screen(8, i + 1, 0, 0, &x, &y);
+    /* sections 10-11, squares (8, 11) and (8, 12) */
+    for (section = 10; section < 12 && near_side == 1; section++) {
+        Combat_Square_To_Screen(8, section + 1, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 0 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[i - 9][3] == 1) {
-                FUN_D82A8(x, y, combat_city_walls_pictures[city_walls_style][i], 16, 30, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[section - 9][3] == 1) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30, 0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[i - 9][3] == 2) {
-                FUN_D82A8(x, y, combat_city_walls_pictures[city_walls_style][i], 16, 30, 1, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[section - 9][3] == 2) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30, 1, 0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
 }
-/* placeholder: keeps Get_Combat_Figure_Position at an odd offset, as in the executable */
-void far FUN_D6F42(int all)
+/* Adds the Wall of Darkness to the combat draw list, rising while its animation plays: near_side 0
+   the far sections 0-6, 1 the near sections 7-13. */
+void far Add_Combat_Wall_Of_Darkness(int near_side)
 {
     int x;
     int y;
-    int i;
+    int section;
 
-    for (i = 0; i < 1 && all == 0; i++) {
-        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
+    /* sections 0-11 lie on the squares of Add_Combat_City_Walls's; 12 and 13 on the corner squares (5, 13)
+       and (8, 10) */
+    for (section = 0; section < 1 && near_side == 0; section++) {
+        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
         y++;
         x++;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 15, 19, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 15, 19, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_darkness_pictures[i], Get_Bitmap_Width(combat_wall_of_darkness_pictures[i]) / 2, 19, wall_frame, 0, 0, 0, 0, 0, 0,
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section],
+                      Get_Bitmap_Width(combat_wall_of_darkness_pictures[section]) / 2, 19, wall_frame, 0, 0, 0, 0, 0, 0,
                       0);
         }
     }
-    for (i = 1; i < 4 && all == 0; i++) {
-        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
+    for (section = 1; section < 4 && near_side == 0; section++) {
+        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
         x++;
-        if (i > 0) {
+        if (section > 0) {    /* always so here; the compiled code tests it */
             y++;
         }
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 17, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_darkness_pictures[i], 17, 18, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 17, 18, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
-    for (i = 4; i < 7 && all == 0; i++) {
-        Combat_Square_To_Screen(i + 2, 10, 0, 0, &x, &y);
+    for (section = 4; section < 7 && near_side == 0; section++) {
+        Combat_Square_To_Screen(section + 2, 10, 0, 0, &x, &y);
         x++;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_darkness_pictures[i], 17, 17, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 17, 17, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
-    for (i = 7; i < 10 && all == 1; i++) {
-        Combat_Square_To_Screen(i - 1, 13, 0, 0, &x, &y);
+    for (section = 7; section < 10 && near_side == 1; section++) {
+        Combat_Square_To_Screen(section - 1, 13, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_darkness_pictures[i], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
-    for (i = 10; i < 12 && all == 1; i++) {
-        Combat_Square_To_Screen(8, i + 1, 0, 0, &x, &y);
+    for (section = 10; section < 12 && near_side == 1; section++) {
+        Combat_Square_To_Screen(8, section + 1, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_darkness_pictures[i], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
-    for (i = 12; i < 13 && all == 1; i++) {
+    for (section = 12; section < 13 && near_side == 1; section++) {
         Combat_Square_To_Screen(5, 13, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_darkness_pictures[i], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
-    for (i = 13; i < 14 && all == 1; i++) {
+    for (section = 13; section < 14 && near_side == 1; section++) {
         Combat_Square_To_Screen(8, 10, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_darkness_pictures[i], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
 }
-/*
- * As FUN_D6F42, but from wall_rise_pictures with wall_spell_frame if wall_rise_kind is 1, or else
- * from combat_wall_of_fire_pictures.
- */
-void far FUN_D73F6(int all)
+/* Adds the Wall of Fire to the combat draw list, rising while its animation plays: near_side 0
+   the far sections 0-6, 1 the near sections 7-13. */
+void far Add_Combat_Wall_Of_Fire(int near_side)
 {
     int x;
     int y;
-    int i;
+    int section;
 
-    for (i = 0; i < 1 && all == 0; i++) {
-        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
+    /* the sections lie as in Add_Combat_Wall_Of_Darkness */
+    for (section = 0; section < 1 && near_side == 0; section++) {
+        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
         y++;
         x++;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 15, 19, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 15, 19, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_fire_pictures[i], Get_Bitmap_Width(combat_wall_of_fire_pictures[i]) / 2, 19, wall_frame, 0, 0, 0, 0, 0, 0,
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section],
+                      Get_Bitmap_Width(combat_wall_of_fire_pictures[section]) / 2, 19, wall_frame, 0, 0, 0, 0, 0, 0,
                       0);
         }
     }
-    for (i = 1; i < 4 && all == 0; i++) {
-        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
+    for (section = 1; section < 4 && near_side == 0; section++) {
+        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
         x++;
-        if (i > 0) {
+        if (section > 0) {    /* always so here; the compiled code tests it */
             y++;
         }
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 17, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_fire_pictures[i], 17, 18, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 17, 18, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
-    for (i = 4; i < 7 && all == 0; i++) {
-        Combat_Square_To_Screen(i + 2, 10, 0, 0, &x, &y);
+    for (section = 4; section < 7 && near_side == 0; section++) {
+        Combat_Square_To_Screen(section + 2, 10, 0, 0, &x, &y);
         x++;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_fire_pictures[i], 17, 17, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 17, 17, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
-    for (i = 7; i < 10 && all == 1; i++) {
-        Combat_Square_To_Screen(i - 1, 13, 0, 0, &x, &y);
+    for (section = 7; section < 10 && near_side == 1; section++) {
+        Combat_Square_To_Screen(section - 1, 13, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_fire_pictures[i], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
-    for (i = 10; i < 12 && all == 1; i++) {
-        Combat_Square_To_Screen(8, i + 1, 0, 0, &x, &y);
+    for (section = 10; section < 12 && near_side == 1; section++) {
+        Combat_Square_To_Screen(8, section + 1, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_fire_pictures[i], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
-    for (i = 12; i < 13 && all == 1; i++) {
+    for (section = 12; section < 13 && near_side == 1; section++) {
         Combat_Square_To_Screen(5, 13, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_fire_pictures[i], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
-    for (i = 13; i < 14 && all == 1; i++) {
+    for (section = 13; section < 14 && near_side == 1; section++) {
         Combat_Square_To_Screen(8, 10, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
-            FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            FUN_D82A8(x, y, combat_wall_of_fire_pictures[i], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
 }
-/*
- * Adds an FUN_D82A8 entry of picture vortex_picture (frame (vortex_frame + i) mod its frame count)
- * for each of the num_vortexes vortexes records, f_08/8 of the way from point f_00/f_02 to
- * f_04/f_06.
- */
-void far FUN_D78AA(void)
+/* Adds the Magic Vortexes to the combat draw list, each move_frame eighths of the way from its
+   square to the one it moves to. */
+void far Add_Combat_Vortexes(void)
 {
     int x;
     int y;
-    int x1;
-    int x2;
-    int y1;
-    int y2;
+    int square_x;
+    int to_x;
+    int square_y;
+    int to_y;
     register int i;
 
     for (i = 0; i < num_vortexes; i++) {
-        Combat_Square_To_Screen(vortexes[i].x, vortexes[i].y, 0, 0, &x1, &y1);
-        Combat_Square_To_Screen(vortexes[i].prev_x, vortexes[i].prev_y, 0, 0, &x2, &y2);
-        y1 += 8;
-        y2 += 8;
-        x = vortexes[i].move_frame * (x2 - x1) / 8 + x1;
-        y = vortexes[i].move_frame * (y2 - y1) / 8 + y1;
-        FUN_D82A8(x, y, vortex_picture, 13, 25, (vortex_frame + i) % Get_Picture_Frame_Count(vortex_picture), 0, 0, 0, 0, 0, 0, 0);
+        Combat_Square_To_Screen(vortexes[i].x, vortexes[i].y, 0, 0, &square_x, &square_y);
+        Combat_Square_To_Screen(vortexes[i].prev_x, vortexes[i].prev_y, 0, 0, &to_x, &to_y);
+        square_y += 8;
+        to_y += 8;
+        x = vortexes[i].move_frame * (to_x - square_x) / 8 + square_x;
+        y = vortexes[i].move_frame * (to_y - square_y) / 8 + square_y;
+        Add_Combat_Draw_Entry(x, y, vortex_picture, 13, 25, (vortex_frame + i) % Get_Picture_Frame_Count(vortex_picture),
+                  0, 0, 0, 0, 0, 0, 0);
     }
 }
 
 /*
- * Adds an FUN_D82A8 entry for figure index of count (1..8), step/8 of the way from one tile to
- * another, facing their direction (0..7), its frame stepped in figure_hit_frames (+10 for side 1).
+ * Adds figure figure_idx of a battle unit of num_figures (1-8) figures to the combat draw list, at
+ * its place in the square, move_step eighths of the way to the square it faces and facing it; the
+ * first figures_hit figures step through their hit animation (side 1 counts from figure_hit_frames[10]).
  */
-void far FUN_D79CA(int pic, int fx, int fy, int tx, int ty, int step, int index, int count,
-                   int h, int j, int m, int d, int limit, int side)
+void far Add_Combat_Figure(int figure_pictures_idx, int square_x, int square_y, int facing_x, int facing_y,
+                   int move_step, int figure_idx, int num_figures, int owner, int enchantment_outline,
+                   int hit_severity, int moving, int figures_hit, int side)
 {
-    int x1;
-    int x2;
+    int screen_x;
+    int facing_screen_x;
     int x;
-    int y1;
-    int y2;
+    int screen_y;
+    int facing_screen_y;
     int y;
-    int dy;
-    int k;
-    int dir;
-    int frame;
-    register int sx;
-    register int dx;
+    int figure_dy;
+    int hit_step;
+    int facing;
+    int hit_frame;
+    register int figure;    /* a register copy of figure_idx, which the compiled code keeps */
+    register int figure_dx;
 
-    sx = index;
-    Combat_Square_To_Screen(fx, fy, 0, 0, &x1, &y1);
-    Combat_Square_To_Screen(tx, ty, 0, 0, &x2, &y2);
-    switch (count) {
+    figure = figure_idx;
+    Combat_Square_To_Screen(square_x, square_y, 0, 0, &screen_x, &screen_y);
+    Combat_Square_To_Screen(facing_x, facing_y, 0, 0, &facing_screen_x, &facing_screen_y);
+    switch (num_figures) {
     case 1:
-        dx = 1;
-        dy = 8;
+        figure_dx = 1;
+        figure_dy = 8;
         break;
     case 2:
-        if (sx == 0) {
-            dx = -7;
+        if (figure == 0) {
+            figure_dx = -7;
         } else {
-            dx = 7;
+            figure_dx = 7;
         }
-        dy = 9;
+        figure_dy = 9;
         break;
     case 3:
-        if (sx == 0) {
-            dx = 0;
-            dy = 4;
+        if (figure == 0) {
+            figure_dx = 0;
+            figure_dy = 4;
         } else {
-            if (sx == 1) {
-                dx = -6;
+            if (figure == 1) {
+                figure_dx = -6;
             } else {
-                dx = 7;
+                figure_dx = 7;
             }
-            dy = 10;
+            figure_dy = 10;
         }
         break;
     case 4:
-        if (sx == 0) {
-            dx = 1;
-            dy = 4;
-        } else if (sx == 1) {
-            dx = -7;
-            dy = 8;
-        } else if (sx == 2) {
-            dx = 8;
-            dy = 8;
+        if (figure == 0) {
+            figure_dx = 1;
+            figure_dy = 4;
+        } else if (figure == 1) {
+            figure_dx = -7;
+            figure_dy = 8;
+        } else if (figure == 2) {
+            figure_dx = 8;
+            figure_dy = 8;
         } else {
-            dx = 1;
-            dy = 11;
+            figure_dx = 1;
+            figure_dy = 11;
         }
         break;
     case 5:
-        if (sx == 0) {
-            dx = 1;
-            dy = 4;
-        } else if (sx == 1) {
-            dx = -7;
-            dy = 8;
-        } else if (sx == 2) {
-            dx = 1;
-            dy = 8;
-        } else if (sx == 3) {
-            dx = 8;
-            dy = 8;
+        if (figure == 0) {
+            figure_dx = 1;
+            figure_dy = 4;
+        } else if (figure == 1) {
+            figure_dx = -7;
+            figure_dy = 8;
+        } else if (figure == 2) {
+            figure_dx = 1;
+            figure_dy = 8;
+        } else if (figure == 3) {
+            figure_dx = 8;
+            figure_dy = 8;
         } else {
-            dx = 1;
-            dy = 11;
+            figure_dx = 1;
+            figure_dy = 11;
         }
         break;
     case 6:
-        if (sx == 0) {
-            dx = 1;
-            dy = 4;
-        } else if (sx == 1) {
-            dx = 4;
-            dy = 7;
-        } else if (sx == 2) {
-            dx = -8;
-            dy = 8;
-        } else if (sx == 3) {
-            dx = 9;
-            dy = 8;
-        } else if (sx == 4) {
-            dx = -3;
-            dy = 9;
+        if (figure == 0) {
+            figure_dx = 1;
+            figure_dy = 4;
+        } else if (figure == 1) {
+            figure_dx = 4;
+            figure_dy = 7;
+        } else if (figure == 2) {
+            figure_dx = -8;
+            figure_dy = 8;
+        } else if (figure == 3) {
+            figure_dx = 9;
+            figure_dy = 8;
+        } else if (figure == 4) {
+            figure_dx = -3;
+            figure_dy = 9;
         } else {
-            dx = 1;
-            dy = 11;
+            figure_dx = 1;
+            figure_dy = 11;
         }
         break;
     case 7:
-        if (sx == 0) {
-            dx = 1;
-            dy = 4;
-        } else if (sx == 1) {
-            dx = 6;
-            dy = 6;
-        } else if (sx == 2) {
-            dx = -8;
-            dy = 8;
-        } else if (sx == 3) {
-            dx = 1;
-            dy = 8;
-        } else if (sx == 4) {
-            dx = 10;
-            dy = 8;
+        if (figure == 0) {
+            figure_dx = 1;
+            figure_dy = 4;
+        } else if (figure == 1) {
+            figure_dx = 6;
+            figure_dy = 6;
+        } else if (figure == 2) {
+            figure_dx = -8;
+            figure_dy = 8;
+        } else if (figure == 3) {
+            figure_dx = 1;
+            figure_dy = 8;
+        } else if (figure == 4) {
+            figure_dx = 10;
+            figure_dy = 8;
         } else {
-            if (sx == 5) {
-                dx = -3;
+            if (figure == 5) {
+                figure_dx = -3;
             } else {
-                dx = 1;
+                figure_dx = 1;
             }
-            dy = 11;
+            figure_dy = 11;
         }
         break;
     case 8:
-        if (sx == 0) {
-            dx = 1;
-            dy = 4;
-        } else if (sx == 1) {
-            dx = 6;
-            dy = 6;
-        } else if (sx == 2) {
-            dx = -2;
-            dy = 7;
-        } else if (sx == 3) {
-            dx = -8;
-            dy = 8;
-        } else if (sx == 4) {
-            dx = 10;
-            dy = 8;
-        } else if (sx == 5) {
-            dx = 3;
-            dy = 9;
+        if (figure == 0) {
+            figure_dx = 1;
+            figure_dy = 4;
+        } else if (figure == 1) {
+            figure_dx = 6;
+            figure_dy = 6;
+        } else if (figure == 2) {
+            figure_dx = -2;
+            figure_dy = 7;
+        } else if (figure == 3) {
+            figure_dx = -8;
+            figure_dy = 8;
+        } else if (figure == 4) {
+            figure_dx = 10;
+            figure_dy = 8;
+        } else if (figure == 5) {
+            figure_dx = 3;
+            figure_dy = 9;
         } else {
-            if (sx == 6) {
-                dx = -3;
+            if (figure == 6) {
+                figure_dx = -3;
             } else {
-                dx = 1;
+                figure_dx = 1;
             }
-            dy = 11;
+            figure_dy = 11;
         }
         break;
     }
-    if (fx > tx) {
-        if (fy > ty) {
-            dir = 0;
-        } else if (fy < ty) {
-            dir = 6;
+    if (square_x > facing_x) {
+        if (square_y > facing_y) {
+            facing = 0;
+        } else if (square_y < facing_y) {
+            facing = 6;
         } else {
-            dir = 7;
+            facing = 7;
         }
-    } else if (fx < tx) {
-        if (fy > ty) {
-            dir = 2;
-        } else if (fy < ty) {
-            dir = 4;
+    } else if (square_x < facing_x) {
+        if (square_y > facing_y) {
+            facing = 2;
+        } else if (square_y < facing_y) {
+            facing = 4;
         } else {
-            dir = 3;
+            facing = 3;
         }
     } else {
-        if (fy > ty) {
-            dir = 1;
-        } else if (fy < ty) {
-            dir = 5;
+        if (square_y > facing_y) {
+            facing = 1;
+        } else if (square_y < facing_y) {
+            facing = 5;
         } else {
-            dir = 2;
+            facing = 2;
         }
     }
-    x = (x2 - x1) * step / 8 + x1 + dx;
-    y = (y2 - y1) * step / 8 + y1 + dy;
-    if (m > 0 && sx < limit) {
+    x = (facing_screen_x - screen_x) * move_step / 8 + screen_x + figure_dx;
+    y = (facing_screen_y - screen_y) * move_step / 8 + screen_y + figure_dy;
+    if (hit_severity > 0 && figure < figures_hit) {
         if (side == 0) {
-            k = figure_hit_frames[sx];
-            figure_hit_frames[sx]++;
-            if (figure_hit_frames[sx] > 5) {
-                figure_hit_frames[sx] = 5;
+            hit_step = figure_hit_frames[figure];
+            figure_hit_frames[figure]++;
+            if (figure_hit_frames[figure] > 5) {
+                figure_hit_frames[figure] = 5;
             }
         } else {
-            k = figure_hit_frames[sx + 10];
-            figure_hit_frames[sx + 10]++;
-            if (figure_hit_frames[sx + 10] > 5) {
-                figure_hit_frames[sx + 10] = 5;
+            hit_step = figure_hit_frames[figure + 10];
+            figure_hit_frames[figure + 10]++;
+            if (figure_hit_frames[figure + 10] > 5) {
+                figure_hit_frames[figure + 10] = 5;
             }
         }
-        k -= 2;
-        frame = k;
-        if (limit - 1 == sx && frame == 3) {
-            frame = 2;
+        hit_step -= 2;
+        hit_frame = hit_step;
+        if (figures_hit - 1 == figure && hit_frame == 3) {
+            hit_frame = 2;    /* the last figure hit is not taken away */
         }
     } else {
-        frame = 0;
-        m = 0;
+        hit_frame = 0;
+        hit_severity = 0;
     }
-    FUN_D82A8(x, y, pic, 13, 23, d, 1, h, dir, j, m, d, frame);
+    /* a figure's frame is its moving flag */
+    Add_Combat_Draw_Entry(x, y, figure_pictures_idx, 13, 23, moving, 1, owner, facing, enchantment_outline, hit_severity,
+              moving, hit_frame);
 }
-/* placeholder: its odd length keeps Get_Combat_Figure_Position at an odd offset after FUN_D690F's odd length */
-void far FUN_D7D7F(int fx, int fy, int tx, int ty, int step, int pic)
+/* Adds the picture of the combat spell shown over a battle unit (a combat_spell_pictures index, as
+   Set_Combat_Spell_Effect gives it) to the combat draw list, moving with the unit. */
+void far Add_Combat_Spell_Effect(int square_x, int square_y, int facing_x, int facing_y, int move_step, int spell_effect)
 {
-    int x1;
-    int x2;
+    int screen_x;
+    int facing_screen_x;
     int x;
-    int y1;
-    int y2;
+    int screen_y;
+    int facing_screen_y;
     int y;
-    register int s;
+    register int step;    /* a register copy of move_step, which the compiled code keeps */
 
-    s = step;
-    Combat_Square_To_Screen(fx, fy, 0, 0, &x1, &y1);
-    Combat_Square_To_Screen(tx, ty, 0, 0, &x2, &y2);
-    x = (x2 - x1) * s / 8 + x1;
-    y = (y2 - y1) * s / 8 + y1;
-    FUN_D82A8(x, y, combat_spell_pictures[pic], 13, 15, combat_spell_frame, 2, 0, 0, 0, 0, 0, 0);
+    step = move_step;
+    Combat_Square_To_Screen(square_x, square_y, 0, 0, &screen_x, &screen_y);
+    Combat_Square_To_Screen(facing_x, facing_y, 0, 0, &facing_screen_x, &facing_screen_y);
+    x = (facing_screen_x - screen_x) * step / 8 + screen_x;
+    y = (facing_screen_y - screen_y) * step / 8 + screen_y;
+    Add_Combat_Draw_Entry(x, y, combat_spell_pictures[spell_effect], 13, 15, combat_spell_frame, 2, 0, 0, 0, 0, 0, 0);
 }
 /* Empties the combat draw list before the combat scene is filled again, resetting its draw order. */
 void far Clear_Combat_Draw_List(void)
@@ -991,31 +1004,31 @@ void far FUN_D7E43(int n, int frame, int a, int b, int c)
     Set_Banner_Colors(a);
     Add_Enchantment_Outline(b);
 }
-/*
- * Adds an FUN_D82A8 entry of picture missile_pictures[f_08][f_0C] for each of the
- * num_combat_missiles combat_missiles records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus
- * |f_0A - 50| / 4 on y if f_08 is 1/4/5.
- */
-void far FUN_D7ED5(void)
+/* Adds the missiles in flight to the combat draw list, each progress percent of the way from its
+   start to its target; those of pictures 1, 4 and 5 fly in an arc, |progress - 50| / 4 pixels lower
+   than its top halfway. */
+void far Add_Combat_Missiles(void)
 {
     int x;
     int y;
-    int h;
+    int arc;
     register int i;
 
     for (i = 0; i < num_combat_missiles; i++) {
-        x = (int)((long)(combat_missiles[i].target_x - combat_missiles[i].start_x) * combat_missiles[i].progress / 100) + combat_missiles[i].start_x;
-        y = (int)((long)(combat_missiles[i].target_y - combat_missiles[i].start_y) * combat_missiles[i].progress / 100) + combat_missiles[i].start_y;
+        x = (int)((long)(combat_missiles[i].target_x - combat_missiles[i].start_x) * combat_missiles[i].progress / 100)
+            + combat_missiles[i].start_x;
+        y = (int)((long)(combat_missiles[i].target_y - combat_missiles[i].start_y) * combat_missiles[i].progress / 100)
+            + combat_missiles[i].start_y;
         if (combat_missiles[i].picture == 1 || combat_missiles[i].picture == 4 || combat_missiles[i].picture == 5) {
-            h = (combat_missiles[i].progress - 50) / 2 / 2;
+            arc = (combat_missiles[i].progress - 50) / 2 / 2;
         } else {
-            h = 0;
+            arc = 0;
         }
-        if (h < 0) {
-            h = -h;
+        if (arc < 0) {
+            arc = -arc;
         }
-        FUN_D82A8(x, y + h, missile_pictures[combat_missiles[i].picture][combat_missiles[i].facing], 14, 22, 0, 3, 0, 0, 0, 0, 0,
-                  0);
+        Add_Combat_Draw_Entry(x, y + arc, missile_pictures[combat_missiles[i].picture][combat_missiles[i].facing], 14, 22, 0, 3,
+                  0, 0, 0, 0, 0, 0);
     }
 }
 /* Stores in *x and *y where figure figure_idx of a unit of num_figures (1..8) figures stands, in
@@ -1157,38 +1170,36 @@ void far Get_Combat_Figure_Position(int num_figures, int figure_idx, int *x, int
     }
 }
 
-/*
- * Fills entry num_combat_draw_entries of combat_draw_entries from its 13 arguments, sets its sort
- * key f_1A from the Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset results, sorts it
- * in with Sort_Combat_Draw_Entry and counts it (error past 256).
- */
-void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i, int j,
-                   int m, int k, int l)
+/* Adds a picture at screen point (x, y) to the combat draw list, sorted in by the combat square and
+   the place in it the point falls on; the anchors say how far up and left of the point it is drawn. */
+void far Add_Combat_Draw_Entry(int x, int y, int picture, int anchor_x, int anchor_y, int frame, int kind, int owner,
+                   int facing, int enchantment_outline, int hit_severity, int moving, int hit_frame)
 {
-    int x0;
-    int y0;
-    int x1;
-    int y1;
+    int square_x;
+    int square_y;
+    int sub_x;
+    int sub_y;
 
     if (num_combat_draw_entries > 256) {
         Quit_With_Message("E1");
     }
-    combat_draw_entries[num_combat_draw_entries].x = a;
-    combat_draw_entries[num_combat_draw_entries].y = b;
-    combat_draw_entries[num_combat_draw_entries].picture = c;
-    combat_draw_entries[num_combat_draw_entries].frame = d;
-    combat_draw_entries[num_combat_draw_entries].anchor_x = f;
-    combat_draw_entries[num_combat_draw_entries].anchor_y = e;
-    combat_draw_entries[num_combat_draw_entries].kind = g;
-    combat_draw_entries[num_combat_draw_entries].owner = h;
-    combat_draw_entries[num_combat_draw_entries].facing = i;
-    combat_draw_entries[num_combat_draw_entries].enchantment_outline = j;
-    combat_draw_entries[num_combat_draw_entries].moving = k;
-    combat_draw_entries[num_combat_draw_entries].hit_frame = l;
-    combat_draw_entries[num_combat_draw_entries].hit_severity = m;
-    Screen_To_Combat_X_And_Offset(a, b, &x0, &x1);
-    Screen_To_Combat_Y_And_Offset(a, b, &y0, &y1);
-    combat_draw_entries[num_combat_draw_entries].sort_key = (long)y0 * 8000 + (long)x0 * 320 + ((long)y1 << 4) + x1;
+    combat_draw_entries[num_combat_draw_entries].x = x;
+    combat_draw_entries[num_combat_draw_entries].y = y;
+    combat_draw_entries[num_combat_draw_entries].picture = picture;
+    combat_draw_entries[num_combat_draw_entries].frame = frame;
+    combat_draw_entries[num_combat_draw_entries].anchor_x = anchor_x;
+    combat_draw_entries[num_combat_draw_entries].anchor_y = anchor_y;
+    combat_draw_entries[num_combat_draw_entries].kind = kind;
+    combat_draw_entries[num_combat_draw_entries].owner = owner;
+    combat_draw_entries[num_combat_draw_entries].facing = facing;
+    combat_draw_entries[num_combat_draw_entries].enchantment_outline = enchantment_outline;
+    combat_draw_entries[num_combat_draw_entries].moving = moving;
+    combat_draw_entries[num_combat_draw_entries].hit_frame = hit_frame;
+    combat_draw_entries[num_combat_draw_entries].hit_severity = hit_severity;
+    Screen_To_Combat_X_And_Offset(x, y, &square_x, &sub_x);
+    Screen_To_Combat_Y_And_Offset(x, y, &square_y, &sub_y);
+    combat_draw_entries[num_combat_draw_entries].sort_key =
+        (long)square_y * 8000 + (long)square_x * 320 + ((long)sub_y << 4) + sub_x;
     Sort_Combat_Draw_Entry();
     num_combat_draw_entries++;
 }

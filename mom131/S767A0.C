@@ -378,8 +378,8 @@ void far Draw_Active_Unit_Stats(void)
  * For each of the num_battle_units units with f_34 == 0, resets f_60, runs the
  * Set_Enchantment_Outline/
  * Set_Battle_Unit_Animation/Set_Combat_Spell_Effect/Set_Invisibility_Effect updates and passes its
- * f_44..f_58 to FUN_D79CA f_0D times (once if its unit_list f_05 equals spell_data[111].f_20.w),
- * then to FUN_D7D7F.
+ * f_44..f_58 to Add_Combat_Figure f_0D times (once if its unit_list f_05 equals spell_data[111].f_20.w),
+ * then to Add_Combat_Spell_Effect.
  */
 void far FUN_774FB(void)
 {
@@ -390,8 +390,8 @@ void far FUN_774FB(void)
     int n;
 
     Clear_Combat_Draw_List();
-    FUN_D65CA();
-    FUN_D663D();
+    Add_Combat_Decorations();
+    Add_Combat_Terrain_Features();
     Set_Sees_Invisible();
     for (unit = 0; unit < num_battle_units; unit++) {
         if (battle_units[unit].status != 0) {
@@ -409,19 +409,19 @@ void far FUN_774FB(void)
         extra = Set_Combat_Spell_Effect(unit);
         Set_Invisibility_Effect(unit);
         for (n = 0; n < count; n++) {
-            FUN_D79CA(battle_units[unit].figure_pictures_idx, battle_units[unit].x, battle_units[unit].y,
+            Add_Combat_Figure(battle_units[unit].figure_pictures_idx, battle_units[unit].x, battle_units[unit].y,
                       battle_units[unit].facing_x, battle_units[unit].facing_y, battle_units[unit].move_step, n, frames,
                       battle_units[unit].owner, battle_units[unit].enchantment_outline, battle_units[unit].hit_severity,
                       battle_units[unit].moving, battle_units[unit].figures_hit, 0);
         }
         if (extra != -1) {
-            FUN_D7D7F(battle_units[unit].x, battle_units[unit].y, battle_units[unit].facing_x,
+            Add_Combat_Spell_Effect(battle_units[unit].x, battle_units[unit].y, battle_units[unit].facing_x,
                       battle_units[unit].facing_y, battle_units[unit].move_step, extra);
         }
     }
-    FUN_D7ED5();
-    FUN_D78AA();
-    FUN_D66B0();
+    Add_Combat_Missiles();
+    Add_Combat_Vortexes();
+    Add_Combat_Structures();
     Step_Unit_Glow();
 }
 

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1423 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1435 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -145,7 +145,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SD24E0.C`](#sd24e0c): 18 routines, 15 named
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
 - [`SD5540.C`](#sd5540c): 1 routines, 0 named
-- [`SD5A00.C`](#sd5a00c): 24 routines, 5 named
+- [`SD5A00.C`](#sd5a00c): 24 routines, 17 named
 - [`SD89F0.C`](#sd89f0c): 19 routines, 11 named
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
 - [`SDC440.C`](#sdc440c): 59 routines, 34 named
@@ -328,7 +328,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Quit_With_Message(char *message)`  
   WIZARDS.EXE 0x7689, MAGIC.EXE 0x6B65, ITEMMAKE.EXE 0xCB51  
   Calls [`Exit_With_Message`](#exit_with_message), [`Release_EMM_Handles`](#release_emm_handles), [`Set_Text_Mode`](#set_text_mode), [`Shutdown_Hook`](#shutdown_hook), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
-  Called by [`Allocate_EMM_Handle`](#allocate_emm_handle), [`Allocation_Error`](#allocation_error), [`FUN_0AEDC`](#fun_0aedc), [`FUN_D82A8`](#fun_d82a8), [`FUN_E0C7A`](#fun_e0c7a), [`FUN_M05E3F`](#fun_m05e3f), [`Init_EMM`](#init_emm), [`main`](#main), [`Near_Allocation_Error`](#near_allocation_error), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Quit_With_Memory_Report`](#quit_with_memory_report), [`Quit_With_Sound_Error`](#quit_with_sound_error) and 2 more.
+  Called by [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Allocate_EMM_Handle`](#allocate_emm_handle), [`Allocation_Error`](#allocation_error), [`FUN_0AEDC`](#fun_0aedc), [`FUN_E0C7A`](#fun_e0c7a), [`FUN_M05E3F`](#fun_m05e3f), [`Init_EMM`](#init_emm), [`main`](#main), [`Near_Allocation_Error`](#near_allocation_error), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Quit_With_Memory_Report`](#quit_with_memory_report), [`Quit_With_Sound_Error`](#quit_with_sound_error) and 2 more.
 - <a id="quit_with_number"></a>**`Quit_With_Number`**: Leaves the game as Quit_With_Message does, with value in decimal as its message.  
   `void far Quit_With_Number(int value)`  
   WIZARDS.EXE 0x76B5, MAGIC.EXE 0x6B91, ITEMMAKE.EXE 0xCB7D  
@@ -2009,7 +2009,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
   Calls [`Draw_Clipped_EMM_Frame`](#draw_clipped_emm_frame), [`Draw_Clipped_Frame`](#draw_clipped_frame), [`Draw_Clipped_Remap_Frame`](#draw_clipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_List_Box`](#draw_list_box), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame) and 27 more.
+  Called by [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_List_Box`](#draw_list_box), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene) and 27 more.
 - <a id="draw_picture_to_bitmap"></a>**`Draw_Picture_To_Bitmap`**: draws picture's next frame into bitmap instead of onto the screen, decoding the frames before it too when each only draws its changes, and moves the picture on a frame.  
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
@@ -2019,7 +2019,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame) and 37 more.
+  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons) and 37 more.
 - <a id="reset_picture_frame"></a>**`Reset_Picture_Frame`**: rewinds picture to draw its frame 0 next.  
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
@@ -2034,17 +2034,17 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Get_Picture_Frame_Count(unsigned picture)`  
   WIZARDS.EXE 0x13DBE, MAGIC.EXE 0x12300, ITEMMAKE.EXE 0x188E6  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AE126`](#fun_ae126), [`FUN_AEAD6`](#fun_aead6), [`FUN_AED48`](#fun_aed48), [`FUN_AFE51`](#fun_afe51), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_D78AA`](#fun_d78aa).
+  Called by [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AE126`](#fun_ae126), [`FUN_AEAD6`](#fun_aead6), [`FUN_AED48`](#fun_aed48), [`FUN_AFE51`](#fun_afe51), [`FUN_B1D9F`](#fun_b1d9f).
 - <a id="get_bitmap_width"></a>**`Get_Bitmap_Width`**: returns the width of bitmap, or of a picture's frames.  
   `int far Get_Bitmap_Width(unsigned bitmap)`  
   WIZARDS.EXE 0x13DD3, MAGIC.EXE 0x12315, ITEMMAKE.EXE 0x188FB  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Picture_Area`](#add_picture_area), [`Center_List_Box`](#center_list_box), [`Draw_List_Box`](#draw_list_box), [`FUN_CF89D`](#fun_cf89d), [`FUN_D66B0`](#fun_d66b0), [`FUN_D690F`](#fun_d690f), [`FUN_D6F42`](#fun_d6f42), [`FUN_D73F6`](#fun_d73f6), [`Init_Button_Control`](#init_button_control).
+  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Combat_City_Walls`](#add_combat_city_walls), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Combat_Wall_Of_Darkness`](#add_combat_wall_of_darkness), [`Add_Combat_Wall_Of_Fire`](#add_combat_wall_of_fire), [`Add_Picture_Area`](#add_picture_area), [`Center_List_Box`](#center_list_box), [`Draw_List_Box`](#draw_list_box), [`FUN_CF89D`](#fun_cf89d), [`Init_Button_Control`](#init_button_control).
 - <a id="get_bitmap_height"></a>**`Get_Bitmap_Height`**: returns the height of bitmap, or of a picture's frames.  
   `int far Get_Bitmap_Height(unsigned bitmap)`  
   WIZARDS.EXE 0x13DE7, MAGIC.EXE 0x12329, ITEMMAKE.EXE 0x1890F  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Picture_Area`](#add_picture_area), [`Center_List_Box`](#center_list_box), [`Draw_List_Box`](#draw_list_box), [`FUN_CF89D`](#fun_cf89d), [`FUN_D66B0`](#fun_d66b0), [`Init_Button_Control`](#init_button_control).
+  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Picture_Area`](#add_picture_area), [`Center_List_Box`](#center_list_box), [`Draw_List_Box`](#draw_list_box), [`FUN_CF89D`](#fun_cf89d), [`Init_Button_Control`](#init_button_control).
 - <a id="draw_rotated_bitmap"></a>**`Draw_Rotated_Bitmap`**: draws bitmap at screen column x, row y, turned by angle degrees about its centre.  
   `void far Draw_Rotated_Bitmap(int x, int y, int angle, unsigned bitmap)`  
   WIZARDS.EXE 0x13DFC, MAGIC.EXE 0x1233E, ITEMMAKE.EXE 0x18924  
@@ -2073,7 +2073,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`FUN_53E75`](#fun_53e75), [`FUN_58567`](#fun_58567), [`FUN_76D57`](#fun_76d57), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854), [`FUN_AEDF4`](#fun_aedf4) and 5 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`FUN_53E75`](#fun_53e75), [`FUN_58567`](#fun_58567), [`FUN_76D57`](#fun_76d57), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854) and 5 more.
 - <a id="draw_bitmap_to_bitmap"></a>**`Draw_Bitmap_To_Bitmap`**: draws bitmap src onto bitmap dst, colour 0 transparent, with src's top left at column x, row y of dst, clipped to dst (Copy_Bitmap_Part).  
   `int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)`  
   WIZARDS.EXE 0x15438, MAGIC.EXE 0x1397A, ITEMMAKE.EXE 0x19F60  
@@ -2410,11 +2410,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_pointer_x"></a>**`Get_Pointer_X`**: Game logic: returns the pointer's x (pointer_x), 0-319, in AX.  
   `int far Get_Pointer_X(void)`  
   WIZARDS.EXE 0x187EA, MAGIC.EXE 0x16D2C, ITEMMAKE.EXE 0x1D312  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_57E31`](#fun_57e31) and 17 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e) and 17 more.
 - <a id="get_pointer_y"></a>**`Get_Pointer_Y`**: Game logic: returns the pointer's y (pointer_y), 0-199, in AX.  
   `int far Get_Pointer_Y(void)`  
   WIZARDS.EXE 0x187F5, MAGIC.EXE 0x16D37, ITEMMAKE.EXE 0x1D31D  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_57E31`](#fun_57e31) and 17 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e) and 17 more.
 - <a id="set_pointer_position"></a>**`Set_Pointer_Position`**: Moves the pointer: stores its position (pointer_x, pointer_y) and, with a mouse, moves the driver's pointer there too (Set_Mouse_Driver_Position).  
   `void far Set_Pointer_Position(int x, int y)`  
   WIZARDS.EXE 0x18800, MAGIC.EXE 0x16D42, ITEMMAKE.EXE 0x1D328  
@@ -6041,10 +6041,10 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x77379  
   Calls [`Battle_Unit_Melee_Icon`](#battle_unit_melee_icon), [`Battle_Unit_Range_Icon`](#battle_unit_range_icon), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Get_Move_Kind`](#get_move_kind), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_76D57`](#fun_76d57).
-- <a id="fun_774fb"></a>**`FUN_774FB`**: For each of the num_battle_units units with f_34 == 0, resets f_60, runs the Set_Enchantment_Outline/ Set_Battle_Unit_Animation/Set_Combat_Spell_Effect/Set_Invisibility_Effect updates and passes its f_44..f_58 to FUN_D79CA f_0D times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to FUN_D7D7F.  
+- <a id="fun_774fb"></a>**`FUN_774FB`**: For each of the num_battle_units units with f_34 == 0, resets f_60, runs the Set_Enchantment_Outline/ Set_Battle_Unit_Animation/Set_Combat_Spell_Effect/Set_Invisibility_Effect updates and passes its f_44..f_58 to Add_Combat_Figure f_0D times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to Add_Combat_Spell_Effect.  
   `void far FUN_774FB(void)`  
   WIZARDS.EXE 0x774FB  
-  Calls [`Clear_Combat_Draw_List`](#clear_combat_draw_list), [`FUN_D65CA`](#fun_d65ca), [`FUN_D663D`](#fun_d663d), [`FUN_D66B0`](#fun_d66b0), [`FUN_D78AA`](#fun_d78aa), [`FUN_D79CA`](#fun_d79ca), [`FUN_D7D7F`](#fun_d7d7f), [`FUN_D7ED5`](#fun_d7ed5), [`Set_Battle_Unit_Animation`](#set_battle_unit_animation), [`Set_Combat_Spell_Effect`](#set_combat_spell_effect), [`Set_Enchantment_Outline`](#set_enchantment_outline), [`Set_Invisibility_Effect`](#set_invisibility_effect) and 2 more.  
+  Calls [`Add_Combat_Decorations`](#add_combat_decorations), [`Add_Combat_Figure`](#add_combat_figure), [`Add_Combat_Missiles`](#add_combat_missiles), [`Add_Combat_Spell_Effect`](#add_combat_spell_effect), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Combat_Terrain_Features`](#add_combat_terrain_features), [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Clear_Combat_Draw_List`](#clear_combat_draw_list), [`Set_Battle_Unit_Animation`](#set_battle_unit_animation), [`Set_Combat_Spell_Effect`](#set_combat_spell_effect), [`Set_Enchantment_Outline`](#set_enchantment_outline), [`Set_Invisibility_Effect`](#set_invisibility_effect) and 2 more.  
   Called by [`FUN_767A0`](#fun_767a0).
 - <a id="draw_damage_bar"></a>**`Draw_Damage_Bar`**: Draws battle unit `battle_unit`'s damage bar: a line from (x, y) up to 20 pixels long for the share of its figures' Hit Points it has left, coloured by that length.  
   `void far Draw_Damage_Bar(int battle_unit, int x, int y)`  
@@ -9180,13 +9180,13 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `void far FUN_D5A00(int a, int b, int c)`  
   WIZARDS.EXE 0xD5A00  
   Calls [`FUN_D89F0`](#fun_d89f0), [`FUN_F2B08`](#fun_f2b08).
-- <a id="fun_d5a1b"></a>**`FUN_D5A1B`**: Draws the 21x22 combat_map tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures, tile_spell_animation marker), then the mouse_tile_cursor_picture/active_tile_cursor_picture cursors, steps the animation counters, calls FUN_D612C.  
+- <a id="fun_d5a1b"></a>**`FUN_D5A1B`**: Draws the 21x22 combat_map tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures, tile_spell_animation marker), then the mouse_tile_cursor_picture/active_tile_cursor_picture cursors, steps the animation counters, calls Draw_Combat_Draw_List.  
   `void far FUN_D5A1B(void)`  
   WIZARDS.EXE 0xD5A1B  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`FUN_D612C`](#fun_d612c), [`FUN_D85F5`](#fun_d85f5), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Window`](#set_window).  
+  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Picture`](#draw_picture), [`FUN_D85F5`](#fun_d85f5), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Window`](#set_window).  
   Called by [`FUN_767A0`](#fun_767a0).
-- <a id="fun_d612c"></a>**`FUN_D612C`**: Draws the combat_draw_entries entries in combat_draw_order order by f_0C (1: figure_pictures shape, f_18/f_16 picture hit_pictures; 0: f_04 with f_06; 4: Reset_Combat_Tile_EMM_Space), then 3 (missile_frame)/2, then Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset.  
-  `void far FUN_D612C(void)`  
+- <a id="draw_combat_draw_list"></a>**`Draw_Combat_Draw_List`**: Draws the combat draw list in its sorted order: unit figures with their hit animation, still pictures and the terrain decorations and features (from the TILEXXX EMM pages), then missiles and spell effects on top.  
+  `void far Draw_Combat_Draw_List(void)`  
   WIZARDS.EXE 0xD612C  
   Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space), [`Screen_To_Combat_X_And_Offset`](#screen_to_combat_x_and_offset), [`Screen_To_Combat_Y_And_Offset`](#screen_to_combat_y_and_offset), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_D5A1B`](#fun_d5a1b).
@@ -9194,50 +9194,50 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `void far FUN_D65A6(void)`  
   WIZARDS.EXE 0xD65A6  
   Calls [`Roll_Die`](#roll_die).
-- <a id="fun_d65ca"></a>**`FUN_D65CA`**: Adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_E72/f_F3A/f_1002.  
-  `void far FUN_D65CA(void)`  
+- <a id="add_combat_decorations"></a>**`Add_Combat_Decorations`**: Adds the combat map's terrain decorations to the combat draw list.  
+  `void far Add_Combat_Decorations(void)`  
   WIZARDS.EXE 0xD65CA  
-  Calls [`FUN_D82A8`](#fun_d82a8).  
+  Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry).  
   Called by [`FUN_774FB`](#fun_774fb).
-- <a id="fun_d663d"></a>**`FUN_D663D`**: Adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_10CC/f_1194, its third argument taken from terrain_feature_pictures by f_1002.  
-  `void far FUN_D663D(void)`  
+- <a id="add_combat_terrain_features"></a>**`Add_Combat_Terrain_Features`**: Adds the combat map's terrain features to the combat draw list.  
+  `void far Add_Combat_Terrain_Features(void)`  
   WIZARDS.EXE 0xD663D  
-  Calls [`FUN_D82A8`](#fun_d82a8).  
+  Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry).  
   Called by [`FUN_774FB`](#fun_774fb).
-- <a id="fun_d66b0"></a>**`FUN_D66B0`**: Adds the FUN_D82A8 entry of the picture combat_map->f_14F2 (1..12) selects, the f_14F4 pictures f_1536 if f_14F2 is 2 or 3, then the FUN_D690F/FUN_D6F42/FUN_D73F6 entries.  
-  `void far FUN_D66B0(void)`  
+- <a id="add_combat_structures"></a>**`Add_Combat_Structures`**: Adds the combat map's structures to the combat draw list: the outpost, fortress, lair or node picture at its centre, a city's houses, then the far and near sections of the walls standing.  
+  `void far Add_Combat_Structures(void)`  
   WIZARDS.EXE 0xD66B0  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`FUN_D690F`](#fun_d690f), [`FUN_D6F42`](#fun_d6f42), [`FUN_D73F6`](#fun_d73f6), [`FUN_D82A8`](#fun_d82a8), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width).  
+  Calls [`Add_Combat_City_Walls`](#add_combat_city_walls), [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Add_Combat_Wall_Of_Darkness`](#add_combat_wall_of_darkness), [`Add_Combat_Wall_Of_Fire`](#add_combat_wall_of_fire), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width).  
   Called by [`FUN_774FB`](#fun_774fb).
-- <a id="fun_d690f"></a>**`FUN_D690F`**: Adds FUN_D82A8 entries for the 12 slots placed by Combat_Square_To_Screen (0..6 if its argument is 0, 7..11 if it is 1), from wall_rise_pictures with wall_spell_frame, or else from combat_city_walls_pictures[city_walls_style] by combat_map->f_1558.  
-  `void far FUN_D690F(int all)`  
+- <a id="add_combat_city_walls"></a>**`Add_Combat_City_Walls`**: Adds the city walls to the combat draw list, rising while Wall of Stone's animation plays, else each section standing or broken: near_side 0 the far sections 0-6, 1 the near sections 7-11.  
+  `void far Add_Combat_City_Walls(int near_side)`  
   WIZARDS.EXE 0xD690F  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`FUN_D82A8`](#fun_d82a8), [`Get_Bitmap_Width`](#get_bitmap_width).  
-  Called by [`FUN_D66B0`](#fun_d66b0).
-- <a id="fun_d6f42"></a>**`FUN_D6F42`**: placeholder: keeps Get_Combat_Figure_Position at an odd offset, as in the executable  
-  `void far FUN_D6F42(int all)`  
+  Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Get_Bitmap_Width`](#get_bitmap_width).  
+  Called by [`Add_Combat_Structures`](#add_combat_structures).
+- <a id="add_combat_wall_of_darkness"></a>**`Add_Combat_Wall_Of_Darkness`**: Adds the Wall of Darkness to the combat draw list, rising while its animation plays: near_side 0 the far sections 0-6, 1 the near sections 7-13.  
+  `void far Add_Combat_Wall_Of_Darkness(int near_side)`  
   WIZARDS.EXE 0xD6F42  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`FUN_D82A8`](#fun_d82a8), [`Get_Bitmap_Width`](#get_bitmap_width).  
-  Called by [`FUN_D66B0`](#fun_d66b0).
-- <a id="fun_d73f6"></a>**`FUN_D73F6`**: As FUN_D6F42, but from wall_rise_pictures with wall_spell_frame if wall_rise_kind is 1, or else from combat_wall_of_fire_pictures.  
-  `void far FUN_D73F6(int all)`  
+  Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Get_Bitmap_Width`](#get_bitmap_width).  
+  Called by [`Add_Combat_Structures`](#add_combat_structures).
+- <a id="add_combat_wall_of_fire"></a>**`Add_Combat_Wall_Of_Fire`**: Adds the Wall of Fire to the combat draw list, rising while its animation plays: near_side 0 the far sections 0-6, 1 the near sections 7-13.  
+  `void far Add_Combat_Wall_Of_Fire(int near_side)`  
   WIZARDS.EXE 0xD73F6  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`FUN_D82A8`](#fun_d82a8), [`Get_Bitmap_Width`](#get_bitmap_width).  
-  Called by [`FUN_D66B0`](#fun_d66b0).
-- <a id="fun_d78aa"></a>**`FUN_D78AA`**: Adds an FUN_D82A8 entry of picture vortex_picture (frame (vortex_frame + i) mod its frame count) for each of the num_vortexes vortexes records, f_08/8 of the way from point f_00/f_02 to f_04/f_06.  
-  `void far FUN_D78AA(void)`  
+  Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Get_Bitmap_Width`](#get_bitmap_width).  
+  Called by [`Add_Combat_Structures`](#add_combat_structures).
+- <a id="add_combat_vortexes"></a>**`Add_Combat_Vortexes`**: Adds the Magic Vortexes to the combat draw list, each move_frame eighths of the way from its square to the one it moves to.  
+  `void far Add_Combat_Vortexes(void)`  
   WIZARDS.EXE 0xD78AA  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`FUN_D82A8`](#fun_d82a8), [`Get_Picture_Frame_Count`](#get_picture_frame_count).  
+  Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Get_Picture_Frame_Count`](#get_picture_frame_count).  
   Called by [`FUN_774FB`](#fun_774fb).
-- <a id="fun_d79ca"></a>**`FUN_D79CA`**: Adds an FUN_D82A8 entry for figure index of count (1..8), step/8 of the way from one tile to another, facing their direction (0..7), its frame stepped in figure_hit_frames (+10 for side 1).  
-  `void far FUN_D79CA(int pic, int fx, int fy, int tx, int ty, int step, int index, int count,`  
+- <a id="add_combat_figure"></a>**`Add_Combat_Figure`**: Adds figure figure_idx of a battle unit of num_figures (1-8) figures to the combat draw list, at its place in the square, move_step eighths of the way to the square it faces and facing it; the first figures_hit figures step through their hit animation (side 1 counts from figure_hit_frames[10]).  
+  `void far Add_Combat_Figure(int figure_pictures_idx, int square_x, int square_y, int facing_x, int facing_y,`  
   WIZARDS.EXE 0xD79CA  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`FUN_D82A8`](#fun_d82a8).  
+  Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Combat_Square_To_Screen`](#combat_square_to_screen).  
   Called by [`FUN_774FB`](#fun_774fb).
-- <a id="fun_d7d7f"></a>**`FUN_D7D7F`**: placeholder: its odd length keeps Get_Combat_Figure_Position at an odd offset after FUN_D690F's odd length  
-  `void far FUN_D7D7F(int fx, int fy, int tx, int ty, int step, int pic)`  
+- <a id="add_combat_spell_effect"></a>**`Add_Combat_Spell_Effect`**: Adds the picture of the combat spell shown over a battle unit (a combat_spell_pictures index, as Set_Combat_Spell_Effect gives it) to the combat draw list, moving with the unit.  
+  `void far Add_Combat_Spell_Effect(int square_x, int square_y, int facing_x, int facing_y, int move_step, int spell_effect)`  
   WIZARDS.EXE 0xD7D7F  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`FUN_D82A8`](#fun_d82a8).  
+  Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Combat_Square_To_Screen`](#combat_square_to_screen).  
   Called by [`FUN_774FB`](#fun_774fb).
 - <a id="clear_combat_draw_list"></a>**`Clear_Combat_Draw_List`**: Empties the combat draw list before the combat scene is filled again, resetting its draw order.  
   `void far Clear_Combat_Draw_List(void)`  
@@ -9248,24 +9248,24 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   WIZARDS.EXE 0xD7E43  
   Calls [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_76D57`](#fun_76d57), [`FUN_F2D72`](#fun_f2d72).
-- <a id="fun_d7ed5"></a>**`FUN_D7ED5`**: Adds an FUN_D82A8 entry of picture missile_pictures[f_08][f_0C] for each of the num_combat_missiles combat_missiles records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus |f_0A - 50| / 4 on y if f_08 is 1/4/5.  
-  `void far FUN_D7ED5(void)`  
+- <a id="add_combat_missiles"></a>**`Add_Combat_Missiles`**: Adds the missiles in flight to the combat draw list, each progress percent of the way from its start to its target; those of pictures 1, 4 and 5 fly in an arc, |progress - 50| / 4 pixels lower than its top halfway.  
+  `void far Add_Combat_Missiles(void)`  
   WIZARDS.EXE 0xD7ED5  
-  Calls [`FUN_D82A8`](#fun_d82a8).  
+  Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry).  
   Called by [`FUN_774FB`](#fun_774fb).
 - <a id="get_combat_figure_position"></a>**`Get_Combat_Figure_Position`**: Stores in *x and *y where figure figure_idx of a unit of num_figures (1..8) figures stands, in pixels from its square's position.  
   `void far Get_Combat_Figure_Position(int num_figures, int figure_idx, int *x, int *y)`  
   WIZARDS.EXE 0xD808B  
   Called by [`FUN_7A50E`](#fun_7a50e), [`Start_Ranged_Attack_Missiles`](#start_ranged_attack_missiles).
-- <a id="fun_d82a8"></a>**`FUN_D82A8`**: Fills entry num_combat_draw_entries of combat_draw_entries from its 13 arguments, sets its sort key f_1A from the Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset results, sorts it in with Sort_Combat_Draw_Entry and counts it (error past 256).  
-  `void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i, int j,`  
+- <a id="add_combat_draw_entry"></a>**`Add_Combat_Draw_Entry`**: Adds a picture at screen point (x, y) to the combat draw list, sorted in by the combat square and the place in it the point falls on; the anchors say how far up and left of the point it is drawn.  
+  `void far Add_Combat_Draw_Entry(int x, int y, int picture, int anchor_x, int anchor_y, int frame, int kind, int owner,`  
   WIZARDS.EXE 0xD82A8  
   Calls [`Quit_With_Message`](#quit_with_message), [`Screen_To_Combat_X_And_Offset`](#screen_to_combat_x_and_offset), [`Screen_To_Combat_Y_And_Offset`](#screen_to_combat_y_and_offset), [`Sort_Combat_Draw_Entry`](#sort_combat_draw_entry).  
-  Called by [`FUN_D65CA`](#fun_d65ca), [`FUN_D663D`](#fun_d663d), [`FUN_D66B0`](#fun_d66b0), [`FUN_D690F`](#fun_d690f), [`FUN_D6F42`](#fun_d6f42), [`FUN_D73F6`](#fun_d73f6), [`FUN_D78AA`](#fun_d78aa), [`FUN_D79CA`](#fun_d79ca), [`FUN_D7D7F`](#fun_d7d7f), [`FUN_D7ED5`](#fun_d7ed5).
+  Called by [`Add_Combat_City_Walls`](#add_combat_city_walls), [`Add_Combat_Decorations`](#add_combat_decorations), [`Add_Combat_Figure`](#add_combat_figure), [`Add_Combat_Missiles`](#add_combat_missiles), [`Add_Combat_Spell_Effect`](#add_combat_spell_effect), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Combat_Terrain_Features`](#add_combat_terrain_features), [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Add_Combat_Wall_Of_Darkness`](#add_combat_wall_of_darkness), [`Add_Combat_Wall_Of_Fire`](#add_combat_wall_of_fire).
 - <a id="sort_combat_draw_entry"></a>**`Sort_Combat_Draw_Entry`**: Sorts the new combat draw entry (num_combat_draw_entries) into combat_draw_order before the first entry whose sort_key is not below its own; one that sorts last keeps its place.  
   `int far Sort_Combat_Draw_Entry(void)`  
   WIZARDS.EXE 0xD8466  
-  Called by [`FUN_D82A8`](#fun_d82a8).
+  Called by [`Add_Combat_Draw_Entry`](#add_combat_draw_entry).
 - <a id="reset_figure_emm_space"></a>**`Reset_Figure_EMM_Space`**: Maps the FIGUREX EMM pages of figure picture set figure_pictures_idx (0x638 paragraphs each, from EMM page idx * 3 / 2) and makes its space there empty again, so that it can be loaded or reread.  
   `void far Reset_Figure_EMM_Space(int figure_pictures_idx)`  
   WIZARDS.EXE 0xD84F1  
@@ -9275,7 +9275,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `void far Reset_Combat_Tile_EMM_Space(void)`  
   WIZARDS.EXE 0xD858D  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`FUN_D612C`](#fun_d612c), [`FUN_F2710`](#fun_f2710), [`FUN_F2840`](#fun_f2840).
+  Called by [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`FUN_F2710`](#fun_f2710), [`FUN_F2840`](#fun_f2840).
 - <a id="fun_d85f0"></a>**`FUN_D85F0`**: Does nothing, and nothing calls it: a stub.  
   `void far FUN_D85F0(void)`  
   WIZARDS.EXE 0xD85F0
@@ -9346,7 +9346,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 - <a id="combat_square_to_screen"></a>**`Combat_Square_To_Screen`**: Gives the screen position of combat square (x, y), offset by (sub_x, sub_y) eighths of a square along its sides: the squares are 32x16-pixel diamonds, (0, 0) at the top.  
   `void far Combat_Square_To_Screen(int x, int y, int sub_x, int sub_y, int *screen_x, int *screen_y)`  
   WIZARDS.EXE 0xDB8CE  
-  Called by [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AE126`](#fun_ae126), [`FUN_AEB40`](#fun_aeb40), [`FUN_AED48`](#fun_aed48), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_AF5D2`](#fun_af5d2), [`FUN_AFE51`](#fun_afe51), [`FUN_D5A1B`](#fun_d5a1b), [`FUN_D66B0`](#fun_d66b0), [`FUN_D690F`](#fun_d690f) and 9 more.
+  Called by [`Add_Combat_City_Walls`](#add_combat_city_walls), [`Add_Combat_Figure`](#add_combat_figure), [`Add_Combat_Spell_Effect`](#add_combat_spell_effect), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Add_Combat_Wall_Of_Darkness`](#add_combat_wall_of_darkness), [`Add_Combat_Wall_Of_Fire`](#add_combat_wall_of_fire), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AE126`](#fun_ae126), [`FUN_AEB40`](#fun_aeb40), [`FUN_AED48`](#fun_aed48), [`FUN_AEDF4`](#fun_aedf4) and 9 more.
 - <a id="apply_earth_to_mud"></a>**`Apply_Earth_To_Mud`**: Earth to Mud: turns the squares of terrain 0 or 2 in the 5x5 around combat square (x, y) to mud, which costs 12 to cross except in flight.  
   `void far Apply_Earth_To_Mud(int x, int y)`  
   WIZARDS.EXE 0xDB912  
@@ -9362,11 +9362,11 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 - <a id="screen_to_combat_x_and_offset"></a>**`Screen_To_Combat_X_And_Offset`**: Gives the x of the combat square at screen position (screen_x, screen_y) and, in *sub_x, how many sixteenths of the square along x the position lies into it.  
   `void far Screen_To_Combat_X_And_Offset(int screen_x, int screen_y, int *x, int *sub_x)`  
   WIZARDS.EXE 0xDBA32  
-  Called by [`FUN_D612C`](#fun_d612c), [`FUN_D82A8`](#fun_d82a8).
+  Called by [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Draw_Combat_Draw_List`](#draw_combat_draw_list).
 - <a id="screen_to_combat_y_and_offset"></a>**`Screen_To_Combat_Y_And_Offset`**: Gives the y of the combat square at screen position (screen_x, screen_y) and, in *sub_y, how many sixteenths of the square along y the position lies into it.  
   `void far Screen_To_Combat_Y_And_Offset(int screen_x, int screen_y, int *y, int *sub_y)`  
   WIZARDS.EXE 0xDBA68  
-  Called by [`FUN_D612C`](#fun_d612c), [`FUN_D82A8`](#fun_d82a8).
+  Called by [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Draw_Combat_Draw_List`](#draw_combat_draw_list).
 - <a id="load_world_data_space"></a>**`Load_World_Data_Space`**: Loads the world data space (cities, map squares) back from COMBAT.TMP, where Save_World_Data_Space saved it before a screen that loaded its pictures there.  
   `void far Load_World_Data_Space(void)`  
   WIZARDS.EXE 0xDBAA0  
