@@ -1193,7 +1193,7 @@ _Shrink_Bitmap ENDP
 ; void far Enlarge_Bitmap(unsigned bitmap, int x_percent, int y_percent)
 ;
 ; Greys out a bitmap: recolours each pixel to one of the 16 colours from base up, by its
-; colour's brightness. FUN_49959 greys a unit's figure with it, Apply_Picture_Effect a picture; both with
+; colour's brightness. Draw_Unit_Picture greys a unit's figure with it, Apply_Picture_Effect a picture; both with
 ;
 ; Game logic (no hardware). bitmap ([bp+6]) is a segment, base [bp+8]. Builds in the first 256
 ; bytes at segment grey_remap_seg, for each colour, base plus its brightness (1.5 * red + 1.5 *

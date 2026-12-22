@@ -205,7 +205,7 @@ void far FUN_5B9BC(void)
     else help_regions[1].help_entry = 0x1f6;
     for (i = 0; i < num_outpost_units; i++) {
         Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
-        FUN_49959(x1, y1, outpost_units[i], 1);
+        Draw_Unit_Picture(x1, y1, outpost_units[i], 1);
     }
     race = race_types[city_list[cur_city].race].house_type;
     count = Outpost_Population(cur_city);

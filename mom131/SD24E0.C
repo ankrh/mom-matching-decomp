@@ -718,7 +718,7 @@ void far FUN_D3452(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 /*
  * FUN_D3724: game logic. Draws the units of the w x h map window from the map_view_squares grid of unit
  * indices, offset (when w is 3, a small window) by x0 - map_view_x, wrapped at 60, and y0 - map_view_y:
- * FUN_498CB(sx, sy, index, 2) for each index other than -1 and below 1000.
+ * Draw_Unit_With_Banner(sx, sy, index, 2) for each index other than -1 and below 1000.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16].
  * Returns nothing.
  */
@@ -749,7 +749,7 @@ void far FUN_D3724(int scr_x, int scr_y, int w, int h, int x0, int y0)
         for (col = 0; col < w; col++) {
             v = map_view_squares[row + dy][col + dx];
             if (v != -1 && v < 1000) {
-                FUN_498CB(sx, sy, v, 2);
+                Draw_Unit_With_Banner(sx, sy, v, 2);
             } else {
             }
             sx += 20;

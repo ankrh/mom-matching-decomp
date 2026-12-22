@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1311 of 2221 routines are named, 2035 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1316 of 2221 routines are named, 2040 described.
 
 ## Files
 
@@ -55,7 +55,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S46070.C`](#s46070c): 7 routines, 5 named
 - [`S46890.C`](#s46890c): 16 routines, 12 named
 - [`S485E0.C`](#s485e0c): 10 routines, 6 named
-- [`S493B0.C`](#s493b0c): 15 routines, 9 named
+- [`S493B0.C`](#s493b0c): 15 routines, 14 named
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 3 named
 - [`S4AFA0.C`](#s4afa0c): 8 routines, 4 named
 - [`S4C040.C`](#s4c040c): 12 routines, 7 named
@@ -950,7 +950,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_draw_line"></a>**`VGA_Draw_Line`**: Draws a line of colour [bp+0Eh] (low byte) from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both ends included, on the page that draw_page_seg points at.  
   `void far VGA_Draw_Line(int x1, int y1, int x2, int y2, int colour)`  
   WIZARDS.EXE 0xBB1E, MAGIC.EXE 0xAFFA, ITEMMAKE.EXE 0x10E48  
-  Called by [`Clip_And_Draw_Line`](#clip_and_draw_line), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Double_Outline`](#draw_double_outline), [`Draw_Historian_Graph_Line`](#draw_historian_graph_line), [`Draw_Minimap`](#draw_minimap), [`Draw_Sized_Outline`](#draw_sized_outline), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Text_Entry`](#draw_text_entry), [`Draw_Two_Color_Outline`](#draw_two_color_outline), [`FUN_49C64`](#fun_49c64), [`FUN_59AA4`](#fun_59aa4), [`FUN_5EF82`](#fun_5ef82) and 5 more.
+  Called by [`Clip_And_Draw_Line`](#clip_and_draw_line), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Double_Outline`](#draw_double_outline), [`Draw_Historian_Graph_Line`](#draw_historian_graph_line), [`Draw_Minimap`](#draw_minimap), [`Draw_Sized_Outline`](#draw_sized_outline), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Text_Entry`](#draw_text_entry), [`Draw_Two_Color_Outline`](#draw_two_color_outline), [`Draw_Unit_Damage_Level_Weapon`](#draw_unit_damage_level_weapon), [`FUN_59AA4`](#fun_59aa4), [`FUN_5EF82`](#fun_5ef82) and 5 more.
 - <a id="vga_draw_pattern_line"></a>**`VGA_Draw_Pattern_Line`**: VGA_Draw_Line with a pattern: draws the line from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that draw_page_seg points at in the len [bp+10h] colours at DS:pattern [bp+0Eh], a colour a pixel, from colour phase [bp+12h] (below len) on, back to the first after the last.  
   `void far VGA_Draw_Pattern_Line(int x1, int y1, int x2, int y2, char *pattern, int len, int phase)`  
   WIZARDS.EXE 0xBC27, MAGIC.EXE 0xB103, ITEMMAKE.EXE 0x10F51  
@@ -1005,7 +1005,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`FUN_3BE07`](#fun_3be07) and 51 more.
+  Called by [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Unit_Picture`](#draw_unit_picture) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
@@ -1028,7 +1028,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
 - <a id="set_text_shadow_color"></a>**`Set_Text_Shadow_Color`**: Sets the colour (a DAC entry) of the font style's shadow and outline copies (text_shadow_color).  
   `void far Set_Text_Shadow_Color(int color)`  
   WIZARDS.EXE 0xC62F, MAGIC.EXE 0xBB0B, ITEMMAKE.EXE 0x11959  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07) and 64 more.
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Unit_Picture`](#draw_unit_picture) and 64 more.
 - <a id="set_font_line_spacing"></a>**`Set_Font_Line_Spacing`**: Sets the current font's line advance (44h) to its height plus gap.  
   `void far Set_Font_Line_Spacing(int gap)`  
   WIZARDS.EXE 0xC63A, MAGIC.EXE 0xBB16, ITEMMAKE.EXE 0x11964  
@@ -1057,7 +1057,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_41DEC`](#fun_41dec), [`FUN_49E47`](#fun_49e47) and 47 more.
+  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_41DEC`](#fun_41dec) and 47 more.
 - <a id="save_text_background_colors"></a>**`Save_Text_Background_Colors`**: Saves the background colours that Set_Text_Background_Color sets: colour 0 of the 16 colour sets in saved_color_set_backgrounds, of the current colours and blocks 0-2 in saved_font_backgrounds.  
   `void far Save_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC778, MAGIC.EXE 0xBC54, ITEMMAKE.EXE 0x11AA2  
@@ -1994,7 +1994,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Silhouette_Bitmap(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x1387D, MAGIC.EXE 0x11DBF, ITEMMAKE.EXE 0x183A5  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`FUN_49959`](#fun_49959), [`FUN_6A454`](#fun_6a454).
+  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_6A454`](#fun_6a454).
 - <a id="load_picture_base_palette"></a>**`Load_Picture_Base_Palette`**: loads picture's own palette, the colours of its frame 0, if it carries one.  
   `void far Load_Picture_Base_Palette(register unsigned picture)`  
   WIZARDS.EXE 0x138DC, MAGIC.EXE 0x11E1E, ITEMMAKE.EXE 0x18404  
@@ -2004,7 +2004,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books), [`Draw_Resource_Icons`](#draw_resource_icons) and 134 more.
+  Called by [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Move_Type_Icons`](#draw_move_type_icons), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
@@ -2014,12 +2014,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
   Calls [`Decode_EMM_Frame_To_Bitmap`](#decode_emm_frame_to_bitmap), [`Decode_Frame_To_Bitmap`](#decode_frame_to_bitmap), [`Far_Copy`](#far_copy), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette), [`Prepare_Frame_Bitmap`](#prepare_frame_bitmap).  
-  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_49959`](#fun_49959), [`FUN_4E759`](#fun_4e759), [`FUN_56668`](#fun_56668), [`FUN_617FC`](#fun_617fc), [`FUN_61AD4`](#fun_61ad4), [`FUN_6A454`](#fun_6a454), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_76D57`](#fun_76d57), [`FUN_7A50E`](#fun_7a50e) and 23 more.
+  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4E759`](#fun_4e759), [`FUN_56668`](#fun_56668), [`FUN_617FC`](#fun_617fc), [`FUN_61AD4`](#fun_61ad4), [`FUN_6A454`](#fun_6a454), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_76D57`](#fun_76d57), [`FUN_7A50E`](#fun_7a50e) and 23 more.
 - <a id="set_picture_frame"></a>**`Set_Picture_Frame`**: sets the frame picture draws next (bit 15 of frame ignored); a frame past the last wraps round into the loop from the loop frame to the last.  
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`FUN_3BE07`](#fun_3be07), [`FUN_49959`](#fun_49959), [`FUN_49C64`](#fun_49c64), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732) and 37 more.
+  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Unit_Damage_Level_Weapon`](#draw_unit_damage_level_weapon), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3BE07`](#fun_3be07), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732) and 37 more.
 - <a id="reset_picture_frame"></a>**`Reset_Picture_Frame`**: rewinds picture to draw its frame 0 next.  
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
@@ -2068,7 +2068,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Bitmap(int x, int y, register unsigned bitmap)`  
   WIZARDS.EXE 0x152D2, MAGIC.EXE 0x13814, ITEMMAKE.EXE 0x19DFA  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`FUN_3BE07`](#fun_3be07), [`FUN_49959`](#fun_49959), [`FUN_4F428`](#fun_4f428), [`FUN_52AB9`](#fun_52ab9), [`FUN_57E31`](#fun_57e31), [`FUN_5A906`](#fun_5a906), [`FUN_6179D`](#fun_6179d), [`FUN_61A99`](#fun_61a99), [`FUN_6A454`](#fun_6a454) and 22 more.
+  Called by [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3BE07`](#fun_3be07), [`FUN_4F428`](#fun_4f428), [`FUN_52AB9`](#fun_52ab9), [`FUN_57E31`](#fun_57e31), [`FUN_5A906`](#fun_5a906), [`FUN_6179D`](#fun_6179d), [`FUN_61A99`](#fun_61a99), [`FUN_6A454`](#fun_6a454) and 22 more.
 - <a id="draw_bitmap_clipped"></a>**`Draw_Bitmap_Clipped`**: draws bitmap with its top left at screen column x, row y of the page at draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom (Draw_Bitmap_Part).  
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
@@ -2150,12 +2150,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Bitmap_Remap_Flag(unsigned bitmap)`  
   WIZARDS.EXE 0x15FD4, MAGIC.EXE 0x14516, ITEMMAKE.EXE 0x1AAFC  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`FUN_3BE07`](#fun_3be07), [`FUN_49959`](#fun_49959), [`FUN_52AB9`](#fun_52ab9), [`FUN_6A454`](#fun_6a454), [`FUN_76D57`](#fun_76d57), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_C8021`](#fun_c8021), [`FUN_EB900`](#fun_eb900).
+  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9), [`FUN_6A454`](#fun_6a454), [`FUN_76D57`](#fun_76d57), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_C8021`](#fun_c8021), [`FUN_EB900`](#fun_eb900).
 - <a id="outline_bitmap"></a>**`Outline_Bitmap`**: outlines bitmap in color: every transparent (0) pixel next to a solid one, above or below it in its column and then left or right of it in its row, becomes color.  
   `void far Outline_Bitmap(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x15FEC, MAGIC.EXE 0x1452E, ITEMMAKE.EXE 0x1AB14  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`FUN_49959`](#fun_49959), [`FUN_61AD4`](#fun_61ad4), [`FUN_76D57`](#fun_76d57).
+  Called by [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_61AD4`](#fun_61ad4), [`FUN_76D57`](#fun_76d57).
 - <a id="outline_bitmap_skip_remaps"></a>**`Outline_Bitmap_Skip_Remaps`**: as Outline_Bitmap, outlines bitmap in color, but pixels above DFh (repeat codes and remap colours) also count as transparent: they make no outline, and one next to a solid pixel becomes color.  
   `void far Outline_Bitmap_Skip_Remaps(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x160C6, MAGIC.EXE 0x14608, ITEMMAKE.EXE 0x1ABEE  
@@ -2256,7 +2256,7 @@ A bitmap is a header paragraph, then its pixels column by column from offset BMP
 - <a id="replace_bitmap_color"></a>**`Replace_Bitmap_Color`**: Recolours a bitmap: every pixel of colour from becomes colour to, as for a wizard's banner.  
   `void far Replace_Bitmap_Color(unsigned bitmap, int from, int to)`  
   WIZARDS.EXE 0x173E7, MAGIC.EXE 0x15929, ITEMMAKE.EXE 0x1BF0F  
-  Called by [`FUN_49959`](#fun_49959), [`FUN_4E759`](#fun_4e759), [`FUN_6A454`](#fun_6a454), [`FUN_D2954`](#fun_d2954), [`FUN_D2BC3`](#fun_d2bc3), [`Highlight_Mouse_Battle_Unit`](#highlight_mouse_battle_unit), [`Recolor_Bitmap_Brightness_Steps`](#recolor_bitmap_brightness_steps), [`Set_Banner_Colors`](#set_banner_colors), [`Zoom_To_Back_Page`](#zoom_to_back_page).
+  Called by [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_4E759`](#fun_4e759), [`FUN_6A454`](#fun_6a454), [`FUN_D2954`](#fun_d2954), [`FUN_D2BC3`](#fun_d2bc3), [`Highlight_Mouse_Battle_Unit`](#highlight_mouse_battle_unit), [`Recolor_Bitmap_Brightness_Steps`](#recolor_bitmap_brightness_steps), [`Set_Banner_Colors`](#set_banner_colors), [`Zoom_To_Back_Page`](#zoom_to_back_page).
 - <a id="get_bitmap_color_brightness"></a>**`Get_Bitmap_Color_Brightness`**: Gets the brightness of each colour a bitmap uses, into a 256-byte table (FFh: not used).  
   `void far Get_Bitmap_Color_Brightness(unsigned bitmap, unsigned char *table)`  
   WIZARDS.EXE 0x1741E, MAGIC.EXE 0x15960, ITEMMAKE.EXE 0x1BF46  
@@ -2285,7 +2285,7 @@ A bitmap is a header paragraph, then its pixels column by column from offset BMP
 - <a id="greyscale_bitmap"></a>**`Greyscale_Bitmap`**: void far Greyscale_Bitmap(unsigned bitmap, int base)  
   `Game logic (no hardware). As Greyscale_Bitmap (bitmap [bp+6], base [bp+8]), but each colour's byte`  
   WIZARDS.EXE 0x177E5, MAGIC.EXE 0x15D27, ITEMMAKE.EXE 0x1C30D  
-  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`FUN_49959`](#fun_49959).
+  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_Unit_Picture`](#draw_unit_picture).
 - <a id="tint_bitmap"></a>**`Tint_Bitmap`**: Tints a bitmap: a copy of Tint_Bitmap, the same instruction for instruction.  
   `void far Tint_Bitmap(unsigned bitmap, int base)`  
   WIZARDS.EXE 0x17867, MAGIC.EXE 0x15DA9, ITEMMAKE.EXE 0x1C38F  
@@ -3552,7 +3552,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3cb90"></a>**`FUN_3CB90`**: Draws each unit in cur_group_units at its grid position and advances the animation counter when cur_unit is not -1.  
   `int far FUN_3CB90(void)`  
   WIZARDS.EXE 0x3CB90  
-  Calls [`FUN_498CB`](#fun_498cb), [`Get_City_Unit_Box`](#get_city_unit_box), [`Step_Unit_Glow`](#step_unit_glow).  
+  Calls [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Get_City_Unit_Box`](#get_city_unit_box), [`Step_Unit_Glow`](#step_unit_glow).  
   Called by [`FUN_3BE07`](#fun_3be07).
 - <a id="fun_3cbf2"></a>**`FUN_3CBF2`**: Allocates buffers for city interface data and text.  
   `void far FUN_3CBF2(void)`  
@@ -3590,7 +3590,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3d97d"></a>**`FUN_3D97D`**: Sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the city_view_areas label of hovered_city_control, 5.. from Get_City_Spell_Help_Entry of the listed names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in text_buf, Far_String_Copy text, race_types race name, FUN_3FFED icons, the city_view_units entries of hovered_city_control v  
   `void far FUN_3D97D(void)`  
   WIZARDS.EXE 0x3D97D  
-  Calls [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_3FFED`](#fun_3ffed), [`FUN_49959`](#fun_49959), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 6 more.  
+  Calls [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_Picture`](#draw_unit_picture), [`Far_String_Copy`](#far_string_copy), [`FUN_3FFED`](#fun_3ffed), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 6 more.  
   Called by [`FUN_3D460`](#fun_3d460).
 - <a id="fun_3dd5a"></a>**`FUN_3DD5A`**: Allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via Near_Allocate_First/Near_Allocate_Next.  
   `void far FUN_3DD5A(void)`  
@@ -3889,7 +3889,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_44e70"></a>**`FUN_44E70`**: int music_check_turns = 0; turns since the last check, 0..4  
   `int far FUN_44E70(void)`  
   WIZARDS.EXE 0x44E70  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_498CB`](#fun_498cb), [`FUN_49C64`](#fun_49c64), [`Get_Group_Unit_Box`](#get_group_unit_box), [`Step_Unit_Glow`](#step_unit_glow).  
+  Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_Damage_Level_Weapon`](#draw_unit_damage_level_weapon), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Get_Group_Unit_Box`](#get_group_unit_box), [`Step_Unit_Glow`](#step_unit_glow).  
   Called by [`FUN_4948F`](#fun_4948f).
 - <a id="set_standard_cursor"></a>**`Set_Standard_Cursor`**: Sets the standard mouse cursor, shape 1, over the whole screen; FUN_42F20 calls it to restore the cursor after it redraws the map or returns from another screen.  
   `void far Set_Standard_Cursor(void)`  
@@ -4188,7 +4188,7 @@ FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at
 
 ## S493B0.C
 
-The overland main screen's panels: the gold and mana totals, the group's units with their glow, health and levels, their Moves, and whether they can change planes. FUN_4948F prepares and draws the main display, including units or resource panels. Step_Unit_Glow advances the enchanted units' outline glow one frame every second call. FUN_498CB draws a player color before drawing the unit when its mode permits. FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P). FUN_49C64 draws a unit's health bar (colored by remaining fraction), its experience-level pips and its weapon-quality icon. FUN_49E47 displays the selected units' movement points and movement icons when movement remains. FUN_49F6C selects and draws movement icons for a unit or the selected units. Group_At_Astral_Gate checks whether the group stands in a city under the human player's Astral Gate. Selected_Units_Moves sets and returns group_moves, the Moves the group's selected units have left. Update_Group_Moves sets and returns group_moves for the whole group, giving units out of Moves half a move if a Wind Walking unit has Moves left. Find_City_At finds the city at a square of a plane, or returns -1. Planar_Seal_In_Effect checks whether any wizard has Planar Seal in effect.
+The overland main screen's panels: the gold and mana totals, the group's units with their glow, health and levels, their Moves, and whether they can change planes. FUN_4948F prepares and draws the main display, including units or resource panels. Step_Unit_Glow advances the enchanted units' outline glow one frame every second call. Group_At_Astral_Gate checks whether the group stands in a city under the human player's Astral Gate. Selected_Units_Moves sets and returns group_moves, the Moves the group's selected units have left. Update_Group_Moves sets and returns group_moves for the whole group, giving units out of Moves half a move if a Wind Walking unit has Moves left. Find_City_At finds the city at a square of a plane, or returns -1. Planar_Seal_In_Effect checks whether any wizard has Planar Seal in effect.
 
 - <a id="draw_gold_and_mana"></a>**`Draw_Gold_And_Mana`**: Draws the human player's gold (GP) and mana (MP) on the main screen, in font style 0 instead of 1 when either has five digits.  
   `void far Draw_Gold_And_Mana(void)`  
@@ -4198,47 +4198,47 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="fun_4948f"></a>**`FUN_4948F`**: (no description yet)  
   `void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)`  
   WIZARDS.EXE 0x4948F  
-  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`FUN_44E70`](#fun_44e70), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662), [`FUN_4AB36`](#fun_4ab36), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4AEA5`](#fun_4aea5), [`FUN_4D7A0`](#fun_4d7a0) and 2 more.  
+  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`FUN_44E70`](#fun_44e70), [`FUN_4A662`](#fun_4a662), [`FUN_4AB36`](#fun_4ab36), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4AEA5`](#fun_4aea5), [`FUN_4D7A0`](#fun_4d7a0) and 2 more.  
   Called by [`FUN_44927`](#fun_44927), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838).
 - <a id="add_unit_spell_glow"></a>**`Add_Unit_Spell_Glow`**: Outlines unit_picture_buf, the unit's figure, in the glow of its first unit spell in the order below, in that spell's realm's colors at glow_step; an invisible unit gets no glow.  
   `void far Add_Unit_Spell_Glow(int unit)`  
   WIZARDS.EXE 0x49568  
   Calls [`Outline_Bitmap_Skip_Remaps`](#outline_bitmap_skip_remaps), [`Replace_Bitmap_Color_Scattered`](#replace_bitmap_color_scattered), [`Unit_Has_Invisibility`](#unit_has_invisibility).  
-  Called by [`FUN_49959`](#fun_49959), [`FUN_6A454`](#fun_6a454).
+  Called by [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_6A454`](#fun_6a454).
 - <a id="step_unit_glow"></a>**`Step_Unit_Glow`**: Advances the enchanted units' outline glow, glow_step, one frame every second call.  
   `void far Step_Unit_Glow(void)`  
   WIZARDS.EXE 0x49897  
   Called by [`FUN_3CB90`](#fun_3cb90), [`FUN_3D97D`](#fun_3d97d), [`FUN_44E70`](#fun_44e70), [`FUN_4AB36`](#fun_4ab36), [`FUN_4C732`](#fun_4c732), [`FUN_5EF82`](#fun_5ef82), [`FUN_6A454`](#fun_6a454), [`FUN_774FB`](#fun_774fb).
-- <a id="fun_498cb"></a>**`FUN_498CB`**: (no description yet)  
-  `void far FUN_498CB(int p1, int p2, int p3, int p4)`  
+- <a id="draw_unit_with_banner"></a>**`Draw_Unit_With_Banner`**: Draws a unit at x, y: its owner's banner square, unless mode is 0, then Draw_Unit_Picture's picture. mode: 0 unselected and 1 selected in the group panel (1 also the human player's in a list or city), 2 on the map, 3 another wizard's in a list.  
+  `void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x498CB  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_49959`](#fun_49959).  
+  Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_Picture`](#draw_unit_picture).  
   Called by [`FUN_3CB90`](#fun_3cb90), [`FUN_44E70`](#fun_44e70), [`FUN_4DA0B`](#fun_4da0b), [`FUN_5EF82`](#fun_5ef82), [`FUN_719EF`](#fun_719ef), [`FUN_D3724`](#fun_d3724).
-- <a id="fun_49959"></a>**`FUN_49959`**: (no description yet)  
-  `void far FUN_49959(int p1, int p2, int p3, int p4)`  
+- <a id="draw_unit_picture"></a>**`Draw_Unit_Picture`**: Draws a unit's picture at x, y in its owner's banner colors: invisible ones outlined, the human player's patrolling ones grey, with its spell glow; modes 0 and 1 (as Draw_Unit_With_Banner) add the human player's order letter: B build road, P purify, G go to (B if building a road), C casting.  
+  `void far Draw_Unit_Picture(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x49959  
   Calls [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Greyscale_Bitmap`](#greyscale_bitmap), [`Outline_Bitmap`](#outline_bitmap), [`Replace_Bitmap_Color`](#replace_bitmap_color), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 2 more.  
-  Called by [`FUN_3D97D`](#fun_3d97d), [`FUN_498CB`](#fun_498cb), [`FUN_4C732`](#fun_4c732), [`FUN_5B9BC`](#fun_5b9bc).
-- <a id="fun_49c64"></a>**`FUN_49C64`**: (no description yet)  
-  `void far FUN_49C64(int x, int y, int unit)`  
+  Called by [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`FUN_3D97D`](#fun_3d97d), [`FUN_4C732`](#fun_4c732), [`FUN_5B9BC`](#fun_5b9bc).
+- <a id="draw_unit_damage_level_weapon"></a>**`Draw_Unit_Damage_Level_Weapon`**: Draws over a unit's picture at x, y: when damaged, a bar of the hit points it has left, in one of three colours by how many; its level's pips; its Magic, Mithril or Adamantium Weapon icon.  
+  `void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)`  
   WIZARDS.EXE 0x49C64  
   Calls [`Draw_Picture`](#draw_picture), [`Set_Picture_Frame`](#set_picture_frame), [`Unit_Hit_Points`](#unit_hit_points), [`VGA_Draw_Line`](#vga_draw_line).  
   Called by [`FUN_44E70`](#fun_44e70).
-- <a id="fun_49e47"></a>**`FUN_49E47`**: (no description yet)  
-  `void far FUN_49E47(void)`  
+- <a id="draw_selected_units_moves"></a>**`Draw_Selected_Units_Moves`**: Draws "Moves:" and the Moves the group's selected units have left, with Draw_Move_Type_Icons's icons, in the main screen's panel, and gives it its help entry; nothing when they have no Moves.  
+  `void far Draw_Selected_Units_Moves(void)`  
   WIZARDS.EXE 0x49E47  
-  Calls [`Draw_Half_Moves`](#draw_half_moves), [`Draw_String`](#draw_string), [`FUN_49F6C`](#fun_49f6c), [`Selected_Units_Moves`](#selected_units_moves), [`Set_Font`](#set_font), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Move_Type_Icons`](#draw_move_type_icons), [`Draw_String`](#draw_string), [`Selected_Units_Moves`](#selected_units_moves), [`Set_Font`](#set_font), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_4948F`](#fun_4948f).
-- <a id="fun_49f6c"></a>**`FUN_49F6C`**: (no description yet)  
-  `int far FUN_49F6C(int x, int y, int unit)`  
+- <a id="draw_move_type_icons"></a>**`Draw_Move_Type_Icons`**: Draws the icons of a unit's move types, or the selected units' if unit is -1, right-aligned in three places from x, y: planar travel, then flying, sailing or the land ones, else walking.  
+  `int far Draw_Move_Type_Icons(int x, int y, int unit)`  
   WIZARDS.EXE 0x49F6C  
   Calls [`Draw_Picture`](#draw_picture), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Selected_Move_Types`](#get_selected_move_types), [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes).  
-  Called by [`FUN_49E47`](#fun_49e47).
+  Called by [`Draw_Selected_Units_Moves`](#draw_selected_units_moves).
 - <a id="selected_units_can_change_planes"></a>**`Selected_Units_Can_Change_Planes`**: Returns 1 if every selected unit of the group (every unit, when none is selected) can change planes: by Planar Travel, its own or its items', by Plane Shift, or through an Astral Gate.  
   `int far Selected_Units_Can_Change_Planes(void)`  
   WIZARDS.EXE 0x4A0CE  
   Calls [`Group_At_Astral_Gate`](#group_at_astral_gate), [`Items_Give_Planar_Travel`](#items_give_planar_travel).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_45BD4`](#fun_45bd4), [`FUN_49F6C`](#fun_49f6c).
+  Called by [`Draw_Move_Type_Icons`](#draw_move_type_icons), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_45BD4`](#fun_45bd4).
 - <a id="group_at_astral_gate"></a>**`Group_At_Astral_Gate`**: Returns 1 if the group stands in a city, on Arcanus or else Myrror, under the human player's (wizard 0's) Astral Gate, letting it change planes; else 0.  
   `int far Group_At_Astral_Gate(void)`  
   WIZARDS.EXE 0x4A1D8  
@@ -4248,7 +4248,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `int far Selected_Units_Moves(void)`  
   WIZARDS.EXE 0x4A278  
   Calls [`Unit_Has_Wind_Walking`](#unit_has_wind_walking).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_49E47`](#fun_49e47), [`Toggle_Group_Unit`](#toggle_group_unit).
+  Called by [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`Toggle_Group_Unit`](#toggle_group_unit).
 - <a id="update_group_moves"></a>**`Update_Group_Moves`**: Sets group_moves to, and returns, the Moves (in half moves) the whole group has left, as Selected_Units_Moves does; if a Wind Walking unit has Moves left, units out of Moves get half a move back.  
   `int far Update_Group_Moves(void)`  
   WIZARDS.EXE 0x4A356  
@@ -4371,7 +4371,7 @@ FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loo
 - <a id="fun_4c732"></a>**`FUN_4C732`**: (no description yet)  
   `void far FUN_4C732(void)`  
   WIZARDS.EXE 0x4C732  
-  Calls [`Army_List_Hero_Rect`](#army_list_hero_rect), [`Army_List_Set_Shown_Rows`](#army_list_set_shown_rows), [`Draw_Number_Centered`](#draw_number_centered), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_49959`](#fun_49959), [`FUN_4D060`](#fun_4d060), [`Get_Unit_Enchantment_Names`](#get_unit_enchantment_names), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 8 more.  
+  Calls [`Army_List_Hero_Rect`](#army_list_hero_rect), [`Army_List_Set_Shown_Rows`](#army_list_set_shown_rows), [`Draw_Number_Centered`](#draw_number_centered), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_4D060`](#fun_4d060), [`Get_Unit_Enchantment_Names`](#get_unit_enchantment_names), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 8 more.  
   Called by [`FUN_4C040`](#fun_4c040).
 - <a id="army_list_add_controls"></a>**`Army_List_Add_Controls`**: Adds the Army List's click areas: one per unit in the shown rows, one per shown row, and one per hero slot whose hero is alive (-1000 and no unit for an empty slot).  
   `void far Army_List_Add_Controls(void)`  
@@ -4448,10 +4448,10 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
   WIZARDS.EXE 0x4D9ED  
   Calls [`Reset_Map_Draw`](#reset_map_draw).  
   Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_62084`](#fun_62084), [`FUN_710D0`](#fun_710d0) and 2 more.
-- <a id="fun_4da0b"></a>**`FUN_4DA0B`**: Unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via Build_Minimap.  
+- <a id="fun_4da0b"></a>**`FUN_4DA0B`**: Unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by Draw_Unit_With_Banner if visible, then the map view via Build_Minimap.  
   `void far FUN_4DA0B(int p1, int p2, int plane)`  
   WIZARDS.EXE 0x4DA0B  
-  Calls [`Build_Minimap`](#build_minimap), [`FUN_498CB`](#fun_498cb), [`Square_To_Map_View_Position`](#square_to_map_view_position).  
+  Calls [`Build_Minimap`](#build_minimap), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Square_To_Map_View_Position`](#square_to_map_view_position).  
   Called by [`FUN_4D7A0`](#fun_4d7a0).
 - <a id="set_minimap_size"></a>**`Set_Minimap_Size`**: Sets the minimap's size, in map squares.  
   `void far Set_Minimap_Size(int width, int height)`  
@@ -4659,12 +4659,12 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far Get_Selected_Move_Types(int *move_types)`  
   WIZARDS.EXE 0x51540  
   Calls [`Get_Group_Move_Types`](#get_group_move_types).  
-  Called by [`Check_Planar_Travel`](#check_planar_travel), [`FUN_49F6C`](#fun_49f6c).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Draw_Move_Type_Icons`](#draw_move_type_icons).
 - <a id="get_group_move_types"></a>**`Get_Group_Move_Types`**: Sets move_types[0..5] to 1 for each move type the num_units units have as a group, else 0: 1 forester, 2 mountaineer, 3 swimming, 4 sailing, 5 flying ([0] is always cleared).  
   `void far Get_Group_Move_Types(int *move_types, int *units, int num_units)`  
   WIZARDS.EXE 0x515F8  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`Check_Plane_Shift`](#check_plane_shift), [`FUN_49F6C`](#fun_49f6c), [`FUN_4AC99`](#fun_4ac99), [`FUN_710D0`](#fun_710d0), [`Get_Selected_Move_Types`](#get_selected_move_types).
+  Called by [`Check_Plane_Shift`](#check_plane_shift), [`Draw_Move_Type_Icons`](#draw_move_type_icons), [`FUN_4AC99`](#fun_4ac99), [`FUN_710D0`](#fun_710d0), [`Get_Selected_Move_Types`](#get_selected_move_types).
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
@@ -4703,7 +4703,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `int far Unit_Has_Invisibility(register int unit)`  
   WIZARDS.EXE 0x51E69  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`FUN_3D460`](#fun_3d460), [`FUN_49959`](#fun_49959), [`FUN_5A906`](#fun_5a906), [`FUN_5EC80`](#fun_5ec80), [`FUN_6A454`](#fun_6a454), [`FUN_719EF`](#fun_719ef), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).
+  Called by [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3D460`](#fun_3d460), [`FUN_5A906`](#fun_5a906), [`FUN_5EC80`](#fun_5ec80), [`FUN_6A454`](#fun_6a454), [`FUN_719EF`](#fun_719ef), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).
 - <a id="unit_has_endurance"></a>**`Unit_Has_Endurance`**: 1 if the unit has Endurance (enchantment 0x2000); else 0.  
   `int far Unit_Has_Endurance(int unit)`  
   WIZARDS.EXE 0x51F04  
@@ -5007,7 +5007,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b9bc"></a>**`FUN_5B9BC`**: Draws the new outpost screen, including its units, population and name.  
   `void far FUN_5B9BC(void)`  
   WIZARDS.EXE 0x5B9BC  
-  Calls [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_49959`](#fun_49959), [`FUN_CA3D8`](#fun_ca3d8), [`Get_Outpost_Unit_Box`](#get_outpost_unit_box), [`Outpost_Population`](#outpost_population), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors) and 3 more.  
+  Calls [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_Picture`](#draw_unit_picture), [`Far_String_Copy`](#far_string_copy), [`FUN_CA3D8`](#fun_ca3d8), [`Get_Outpost_Unit_Box`](#get_outpost_unit_box), [`Outpost_Population`](#outpost_population), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors) and 3 more.  
   Called by [`FUN_5B593`](#fun_5b593).
 - <a id="fun_5bc07"></a>**`FUN_5BC07`**: Allocates the segment's buffers (text_buf, text_part_buf, city_spell_list, city_spell_owners, city_spell_controls) and calls Allocate_First_Space_Block(screen_space, 1).  
   `void far FUN_5BC07(void)`  
@@ -5066,7 +5066,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5ef82"></a>**`FUN_5EF82`**: Draws a unit list and its statistics, and sets up their help regions.  
   `void far FUN_5EF82(void)`  
   WIZARDS.EXE 0x5EF82  
-  Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_498CB`](#fun_498cb), [`FUN_D1503`](#fun_d1503), [`Get_Melee_Icon`](#get_melee_icon), [`Get_Movement_Icon`](#get_movement_icon), [`Get_Range_Icon`](#get_range_icon), [`Load_Battle_Unit`](#load_battle_unit), [`Reset_Window`](#reset_window) and 9 more.  
+  Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`FUN_D1503`](#fun_d1503), [`Get_Melee_Icon`](#get_melee_icon), [`Get_Movement_Icon`](#get_movement_icon), [`Get_Range_Icon`](#get_range_icon), [`Load_Battle_Unit`](#load_battle_unit), [`Reset_Window`](#reset_window) and 9 more.  
   Called by [`FUN_5EC80`](#fun_5ec80).
 - <a id="add_group_list_controls"></a>**`Add_Group_List_Controls`**: Adds the group list's controls: when pick_unit is 1 (a spell's target), a click area per unit row and one over the whole window; always a full-screen Esc area that closes the list.  
   `void far Add_Group_List_Controls(int pick_unit)`  
@@ -5814,7 +5814,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_719ef"></a>**`FUN_719EF`**: Moves a player's stack of units along a path (path_x, path_y), animating each step on the map when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.  
   `void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, int count)`  
   WIZARDS.EXE 0x719EF  
-  Calls [`Build_Road`](#build_road), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_4948F`](#fun_4948f), [`FUN_498CB`](#fun_498cb), [`FUN_4A5FE`](#fun_4a5fe), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4E247`](#fun_4e247), [`FUN_4E66F`](#fun_4e66f), [`FUN_4E759`](#fun_4e759) and 17 more.  
+  Calls [`Build_Road`](#build_road), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_4948F`](#fun_4948f), [`FUN_4A5FE`](#fun_4a5fe), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4E247`](#fun_4e247), [`FUN_4E66F`](#fun_4e66f), [`FUN_4E759`](#fun_4e759) and 17 more.  
   Called by [`FUN_710D0`](#fun_710d0).
 - <a id="make_contacts_in_scouting_range"></a>**`Make_Contacts_In_Scouting_Range`**: A player's units at (x, y, plane) see within scouting_range squares: each other wizard's unit or city seen makes the two computer wizards contacted, and each city seen (or within 3 squares) becomes known to the player.  
   `int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int scouting_range)`  
@@ -5907,7 +5907,7 @@ Cut_Group_Path walks a group's move path, stopping where its moves run out, at l
   `void far Draw_Half_Moves(int x, int y, int half_moves, int align)`  
   WIZARDS.EXE 0x743C3  
   Calls [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right).  
-  Called by [`FUN_49E47`](#fun_49e47), [`FUN_77379`](#fun_77379), [`FUN_7C326`](#fun_7c326).
+  Called by [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`FUN_77379`](#fun_77379), [`FUN_7C326`](#fun_7c326).
 
 ## S744A0.C
 
@@ -6831,7 +6831,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="unit_hit_points"></a>**`Unit_Hit_Points`**: Returns the hit points per figure of unit_list[unit_idx]: its unit type's, raised by Heroism, Black Channels, Lionheart, its level, Constitution and its wizard's Charm of Life (+1/4, at least 1).  
   `int far Unit_Hit_Points(int unit_idx)`  
   WIZARDS.EXE 0x8E668  
-  Called by [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_49C64`](#fun_49c64), [`FUN_BE9A3`](#fun_be9a3).
+  Called by [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Draw_Unit_Damage_Level_Weapon`](#draw_unit_damage_level_weapon), [`FUN_BE9A3`](#fun_be9a3).
 - <a id="battle_unit_hit_points"></a>**`Battle_Unit_Hit_Points`**: As Unit_Hit_Points for a battle unit, also counting its combat and item enchantments, Crusade (+1 level for a normal unit) and its extra hit points; adds those and the enchantments' to hit_points_bonus.  
   `int far Battle_Unit_Hit_Points(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8E850  
@@ -9120,10 +9120,10 @@ The far routines take their arguments in C order on the stack: after push bp; mo
   WIZARDS.EXE 0xD3452  
   Calls [`Draw_Picture`](#draw_picture), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_D2525`](#fun_d2525).
-- <a id="fun_d3724"></a>**`FUN_D3724`**: Draws the units of the w x h map window from the map_view_squares grid of unit indices, offset (when w is 3, a small window) by x0 - map_view_x, wrapped at 60, and y0 - map_view_y: FUN_498CB(sx, sy, index, 2) for each index other than -1 and below 1000.  
+- <a id="fun_d3724"></a>**`FUN_D3724`**: Draws the units of the w x h map window from the map_view_squares grid of unit indices, offset (when w is 3, a small window) by x0 - map_view_x, wrapped at 60, and y0 - map_view_y: Draw_Unit_With_Banner(sx, sy, index, 2) for each index other than -1 and below 1000.  
   `void far FUN_D3724(int scr_x, int scr_y, int w, int h, int x0, int y0)`  
   WIZARDS.EXE 0xD3724  
-  Calls [`FUN_498CB`](#fun_498cb).  
+  Calls [`Draw_Unit_With_Banner`](#draw_unit_with_banner).  
   Called by [`FUN_3D00C`](#fun_3d00c), [`FUN_D2525`](#fun_d2525).
 - <a id="build_minimap"></a>**`Build_Minimap`**: Builds the minimap in the picture at segment picture: width x height squares from (map_x, map_y) on plane, a pixel each, explored terrain and cities in their owners' colours; show_mark marks square (mark_x, mark_y) in white.  
   `void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, int height, int mark_x,`  

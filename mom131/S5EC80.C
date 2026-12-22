@@ -133,7 +133,7 @@ void far FUN_5EF82(void)
     y = group_list_top + group_list_rows_top;
     for (i = 0; i < group_list_count; i++) {
         kind = unit_list[group_list_units[i]].unit_type;
-        FUN_498CB(x, y, group_list_units[i],
+        Draw_Unit_With_Banner(x, y, group_list_units[i],
                   unit_list[group_list_units[i]].owner == human_player ? 1 : 3);
         a = unit_list[group_list_units[i]].hero_idx;
         if (a != -1)

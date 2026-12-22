@@ -11,8 +11,8 @@ int far FUN_44E70(void)
         unit = cur_group_units[i].unit;
         Get_Group_Unit_Box(i, &x, &y, &a, &b);
         Draw_Picture(x - 1, y - 1, group_unit_backdrop_pictures[i]);
-        FUN_498CB(x, y, unit, cur_group_units[i].selected);
-        FUN_49C64(x, y, unit);
+        Draw_Unit_With_Banner(x, y, unit, cur_group_units[i].selected);
+        Draw_Unit_Damage_Level_Weapon(x, y, unit);
     }
     Step_Unit_Glow();
     weapon_icon_frame = weapon_icon_frame + 1;

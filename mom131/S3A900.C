@@ -986,7 +986,7 @@ int far FUN_3CB90(void)
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
-        FUN_498CB(x1, y1, unit, 1);
+        Draw_Unit_With_Banner(x1, y1, unit, 1);
     }
     Step_Unit_Glow();
 }

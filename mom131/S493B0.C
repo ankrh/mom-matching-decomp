@@ -2,11 +2,6 @@
  * glow, health and levels, their Moves, and whether they can change planes.
  * FUN_4948F prepares and draws the main display, including units or resource panels.
  * Step_Unit_Glow advances the enchanted units' outline glow one frame every second call.
- * FUN_498CB draws a player color before drawing the unit when its mode permits.
- * FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P).
- * FUN_49C64 draws a unit's health bar (colored by remaining fraction), its experience-level pips and its weapon-quality icon.
- * FUN_49E47 displays the selected units' movement points and movement icons when movement remains.
- * FUN_49F6C selects and draws movement icons for a unit or the selected units.
  * Group_At_Astral_Gate checks whether the group stands in a city under the human player's Astral Gate.
  * Selected_Units_Moves sets and returns group_moves, the Moves the group's selected units have left.
  * Update_Group_Moves sets and returns group_moves for the whole group, giving units out of Moves half a move if a Wind Walking unit has Moves left.
@@ -62,7 +57,7 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
     if (path_shown == 1)
         FUN_4AEA5(num_path_steps, path_x, path_y);
     Draw_Menu_Bar_Buttons();
-    FUN_49E47();
+    Draw_Selected_Units_Moves();
 }
 
 /* Outlines unit_picture_buf, the unit's figure, in the glow of its first unit spell in the order
@@ -160,154 +155,165 @@ void far Step_Unit_Glow(void)
     }
 }
 
-void far FUN_498CB(int p1, int p2, int p3, int p4)
+/* Draws a unit at x, y: its owner's banner square, unless mode is 0, then Draw_Unit_Picture's picture.
+ * mode: 0 unselected and 1 selected in the group panel (1 also the human player's in a list or
+ * city), 2 on the map, 3 another wizard's in a list. */
+void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)
 {
-    int player, color;
-    switch (p4) {
+    int owner, banner;
+    switch (mode) {
     case 0:
         break;
     case 1:
     default:
-        player = unit_list[p3].owner;
-        if (player > -1) {
-            if (player == 5) {
-                color = 5;
-                wizard_records[player].banner = 5;
+        owner = unit_list[unit].owner;
+        if (owner > -1) {
+            if (owner == 5) {	/* the neutral player */
+                banner = 5;
+                wizard_records[owner].banner = 5;
             } else {
-                color = wizard_records[player].banner;
+                banner = wizard_records[owner].banner;
             }
-            Draw_Picture(p1, p2, unit_banner_pictures[color]);
+            Draw_Picture(x, y, unit_banner_pictures[banner]);
         }
         break;
     }
-    FUN_49959(p1, p2, p3, p4);
+    Draw_Unit_Picture(x, y, unit, mode);
 }
 
-void far FUN_49959(int p1, int p2, int p3, int p4)
+/* Draws a unit's picture at x, y in its owner's banner colors: invisible ones outlined, the human
+ * player's patrolling ones grey, with its spell glow; modes 0 and 1 (as Draw_Unit_With_Banner) add the human
+ * player's order letter: B build road, P purify, G go to (B if building a road), C casting. */
+void far Draw_Unit_Picture(int x, int y, int unit, int mode)
 {
-    int player, color, utype;
+    int owner, banner, unit_type;
     char colors[2];
     int i;
 
-    utype = unit_list[p3].unit_type;
-    Set_Picture_Frame(unit_types[utype].picture, 0);
-    switch (p4) {
+    unit_type = unit_list[unit].unit_type;
+    Set_Picture_Frame(unit_types[unit_type].picture, 0);
+    switch (mode) {
     case 0:
-        Set_Picture_Frame(unit_types[utype].picture, 1);
-        Draw_Picture_To_Bitmap(unit_types[utype].picture, unit_picture_buf);
-        player = unit_list[p3].owner;
-        if (player == 5)
-            color = 5;
+        Set_Picture_Frame(unit_types[unit_type].picture, 1);
+        Draw_Picture_To_Bitmap(unit_types[unit_type].picture, unit_picture_buf);
+        owner = unit_list[unit].owner;
+        if (owner == 5)
+            banner = 5;
         else
-            color = wizard_records[player].banner;
+            banner = wizard_records[owner].banner;
         for (i = 0; i < 5; i++)
-            Replace_Bitmap_Color(unit_picture_buf, i + 0xd6, banner_colors[color][i]);
+            Replace_Bitmap_Color(unit_picture_buf, i + 0xd6, banner_colors[banner][i]);
         break;
     case 1:
     default:
-        Set_Picture_Frame(unit_types[utype].picture, 1);
-        player = unit_list[p3].owner;
-        if (player == 5)
-            color = 5;
+        Set_Picture_Frame(unit_types[unit_type].picture, 1);
+        owner = unit_list[unit].owner;
+        if (owner == 5)
+            banner = 5;
         else
-            color = wizard_records[player].banner;
-        Draw_Picture_To_Bitmap(unit_types[utype].picture, unit_picture_buf);
+            banner = wizard_records[owner].banner;
+        Draw_Picture_To_Bitmap(unit_types[unit_type].picture, unit_picture_buf);
         for (i = 0; i < 5; i++)
-            Replace_Bitmap_Color(unit_picture_buf, i + 0xd6, banner_colors[color][i]);
+            Replace_Bitmap_Color(unit_picture_buf, i + 0xd6, banner_colors[banner][i]);
         break;
     }
-    if (p4 == 1 || p4 == 0 || p4 == 2 || p4 == 3) {
-        if (Unit_Has_Invisibility(p3) == 1) {
+    if (mode == 1 || mode == 0 || mode == 2 || mode == 3) {
+        if (Unit_Has_Invisibility(unit) == 1) {
             Silhouette_Bitmap(unit_picture_buf, 0xe9);
             Outline_Bitmap(unit_picture_buf, 1);
         }
-        if (p4 != 3 && unit_list[p3].order == 1 && Unit_Has_Invisibility(p3) == 0 && player == human_player)
-            Greyscale_Bitmap(unit_picture_buf, 1);
-        Add_Unit_Spell_Glow(p3);
+        if (mode != 3 && unit_list[unit].order == 1 && Unit_Has_Invisibility(unit) == 0 && owner == human_player)
+            Greyscale_Bitmap(unit_picture_buf, 1);	/* patrolling */
+        Add_Unit_Spell_Glow(unit);
     } else {
-    }
+    }	/* empty, but the original's bytes have its jump */
     Set_Bitmap_Remap_Flag(unit_picture_buf);
-    Draw_Bitmap(p1 + 1, p2 + 1, unit_picture_buf);
-    if (player == human_player && (p4 == 1 || p4 == 0)) {
+    Draw_Bitmap(x + 1, y + 1, unit_picture_buf);
+    if (owner == human_player && (mode == 1 || mode == 0)) {
         colors[0] = 10;
         colors[1] = 15;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(4);
         Set_Font_Style_Shadow_Down(0, 0xf, 0, 0);
-        switch (unit_list[p3].order) {
-        case 2:
-            Draw_String(p1 + 2, p2 + 2, "B");
+        switch (unit_list[unit].order) {
+        case 2:	/* build road */
+            Draw_String(x + 2, y + 2, "B");
             break;
-        case 8:
-            Draw_String(p1 + 2, p2 + 2, "GP" + 1);
+        case 8:	/* purify */
+            Draw_String(x + 2, y + 2, "P");
             break;
-        case 3:
-            Draw_String(p1 + 2, p2 + 2, unit_list[p3].road_turns_left != -1 ? "B" : "G");
+        case 3:	/* go to */
+            Draw_String(x + 2, y + 2, unit_list[unit].road_turns_left != -1 ? "B" : "G");
             return;
-        case 6:
+        case 6:	/* casting */
         case 7:
-            Draw_String(p1 + 4, p2 + 5, "C");
+            Draw_String(x + 4, y + 5, "C");
             break;
         }
     }
 }
 
-void far FUN_49C64(int x, int y, int unit)
+/* Draws over a unit's picture at x, y: when damaged, a bar of the hit points it has left, in one of
+ * three colours by how many; its level's pips; its Magic, Mithril or Adamantium Weapon icon. */
+void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
 {
-    int color, type, j, px, py, lx, ly, maxhp, hp, len, i, start, level;
-    int pic;
+    int bar_color, unit_type, level, pip_x, pip_y, weapon_x, weapon_y, max_hit_points, hit_points, bar_len, pip, first_level, weapon;
+    int picture;
 
-    type = unit_list[unit].unit_type;
-    maxhp = Unit_Hit_Points(unit) * unit_types[type].figures;
-    hp = maxhp - unit_list[unit].damage;
-    if (hp != maxhp && hp > 0) {
-        len = hp * 10 / maxhp - 1;
-        if (len >= 6)
-            color = 0xD9;
-        else if (len >= 3)
-            color = 0xD3;
+    unit_type = unit_list[unit].unit_type;
+    max_hit_points = Unit_Hit_Points(unit) * unit_types[unit_type].figures;
+    hit_points = max_hit_points - unit_list[unit].damage;
+    if (hit_points != max_hit_points && hit_points > 0) {
+        bar_len = hit_points * 10 / max_hit_points - 1;
+        if (bar_len >= 6)
+            bar_color = 0xD9;
+        else if (bar_len >= 3)
+            bar_color = 0xD3;
         else
-            color = 0xCA;
-        VGA_Draw_Line(x + 5, y + 0x13, x + len + 5, y + 0x13, color);
+            bar_color = 0xCA;
+        VGA_Draw_Line(x + 5, y + 0x13, x + bar_len + 5, y + 0x13, bar_color);
     }
     if (unit_list[unit].level > 0) {
+        /* one pip a level, in the colour of its group of three */
         if (unit_list[unit].level > 6) {
-            pic = high_level_pip_picture;
-            start = 6;
+            picture = high_level_pip_picture;
+            first_level = 6;
         } else if (unit_list[unit].level > 3) {
-            pic = mid_level_pip_picture;
-            start = 3;
+            picture = mid_level_pip_picture;
+            first_level = 3;
         } else {
-            pic = low_level_pip_picture;
-            start = 0;
+            picture = low_level_pip_picture;
+            first_level = 0;
         }
-        for (i = 0, j = start; j < unit_list[unit].level; i++, j++) {
-            px = x + i * 4 + 2;
-            py = y + 0x15;
-            Draw_Picture(px, py, pic);
+        for (pip = 0, level = first_level; level < unit_list[unit].level; pip++, level++) {
+            pip_x = x + pip * 4 + 2;
+            pip_y = y + 0x15;
+            Draw_Picture(pip_x, pip_y, picture);
         }
     }
-    level = unit_list[unit].mutations & 3;
-    if (level > 0) {
-        lx = x + 0x0D;
-        ly = y + 0x13;
-        switch (level) {
+    weapon = unit_list[unit].mutations & 3;	/* 1 Magic, 2 Mithril, 3 Adamantium */
+    if (weapon > 0) {
+        weapon_x = x + 0x0D;
+        weapon_y = y + 0x13;
+        switch (weapon) {
         case 1:
-            pic = magic_weapon_picture;
+            picture = magic_weapon_picture;
             break;
         case 2:
-            pic = mithril_weapon_picture;
+            picture = mithril_weapon_picture;
             break;
         case 3:
-            pic = adamantium_weapon_picture;
+            picture = adamantium_weapon_picture;
             break;
         }
-        Set_Picture_Frame(pic, weapon_icon_frame);
-        Draw_Picture(lx, ly, pic);
+        Set_Picture_Frame(picture, weapon_icon_frame);
+        Draw_Picture(weapon_x, weapon_y, picture);
     }
 }
 
-void far FUN_49E47(void)
+/* Draws "Moves:" and the Moves the group's selected units have left, with Draw_Move_Type_Icons's icons, in
+ * the main screen's panel, and gives it its help entry; nothing when they have no Moves. */
+void far Draw_Selected_Units_Moves(void)
 {
     int moves;
     help_region17_entry = -1;
@@ -317,6 +323,7 @@ void far FUN_49E47(void)
     if (!moves)
         return;
     help_region17_entry = 0xec;
+    /* drawn three times, the last over two shadows */
     Set_Font_Style_Shadow_Down(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(0);
@@ -331,52 +338,55 @@ void far FUN_49E47(void)
     Set_Text_Background_Color(0);
     Draw_String(0xf6, 0xa7, "Moves:");
     Draw_Half_Moves(0x113, 0xa7, moves, 0);
-    FUN_49F6C(0x11e, 0xa7, -1);
+    Draw_Move_Type_Icons(0x11e, 0xa7, -1);
 }
 
-int far FUN_49F6C(int x, int y, int unit)
+/* Draws the icons of a unit's move types, or the selected units' if unit is -1, right-aligned in
+ * three places from x, y: planar travel, then flying, sailing or the land ones, else walking.
+ * Returns 0 when there is no group to show; otherwise returns no value. */
+int far Draw_Move_Type_Icons(int x, int y, int unit)
 {
-    int px, selected;
-    int flags[9], icons[9];
-    int count, i;
+    int icon_x, unit_copy;	/* Get_Group_Move_Types takes a list of units */
+    int move_types[9], icons[9];	/* icons index the table from move_sailing_picture */
+    int num_icons, i;
 
     if (num_cur_group_units < 1 && unit == -1)
         return 0;
     for (i = 0; i < 9; i++)
-        flags[i] = 0;
+        move_types[i] = 0;
     if (unit == -1)
-        Get_Selected_Move_Types(flags);
+        Get_Selected_Move_Types(move_types);
     else {
-        selected = unit;
-        Get_Group_Move_Types(flags, &selected, 1);
+        unit_copy = unit;
+        Get_Group_Move_Types(move_types, &unit_copy, 1);
     }
     if (Selected_Units_Can_Change_Planes() == 1)
-        flags[6] = 1;
-    count = 0;
-    if (flags[6] == 1)
-        icons[count++] = 6;
-    if (flags[5] == 1)
-        icons[count++] = 4;
-    else if (flags[4] == 1)
-        icons[count++] = 0;
+        move_types[6] = 1;
+    num_icons = 0;
+    if (move_types[6] == 1)                 /* planar travel */
+        icons[num_icons++] = 6;
+    if (move_types[5] == 1)                 /* flying */
+        icons[num_icons++] = 4;
+    else if (move_types[4] == 1)            /* sailing */
+        icons[num_icons++] = 0;
     else {
-        if (flags[1] == 1 && flags[2] == 1)
-            icons[count++] = 5;
+        if (move_types[1] == 1 && move_types[2] == 1)
+            icons[num_icons++] = 5;         /* forester and mountaineer: path finding */
         else {
-            if (flags[1] == 1)
-                icons[count++] = 3;
-            if (flags[2] == 1)
-                icons[count++] = 2;
+            if (move_types[1] == 1)         /* forester */
+                icons[num_icons++] = 3;
+            if (move_types[2] == 1)         /* mountaineer */
+                icons[num_icons++] = 2;
         }
-        if (flags[3] == 1)
-            icons[count++] = 1;
+        if (move_types[3] == 1)             /* swimming */
+            icons[num_icons++] = 1;
     }
-    if (count == 0)
-        icons[count++] = 8;
-    x += (3 - count) * 10;
-    for (i = 0; i < count; i++) {
-        px = x + i * 10;
-        Draw_Picture(px, y, (&move_sailing_picture)[icons[i]]);
+    if (num_icons == 0)                     /* walking */
+        icons[num_icons++] = 8;
+    x += (3 - num_icons) * 10;
+    for (i = 0; i < num_icons; i++) {
+        icon_x = x + i * 10;
+        Draw_Picture(icon_x, y, (&move_sailing_picture)[icons[i]]);
     }
 }
 

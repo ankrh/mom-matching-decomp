@@ -170,7 +170,7 @@ void far FUN_3D460(void)
  * city_view_areas label of hovered_city_control, 5.. from Get_City_Spell_Help_Entry of the listed
  * names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in
  * text_buf, Far_String_Copy text, race_types race name, FUN_3FFED icons, the city_view_units
- * entries of hovered_city_control via FUN_49959 when Square_Is_Visible(f_0F, f_10, f_11) is 1
+ * entries of hovered_city_control via Draw_Unit_Picture when Square_Is_Visible(f_0F, f_10, f_11) is 1
  * (else "No Report"), the Draw_City_Spell_List list, FUN_C60EB and Draw_Hovered_Building_Label labels.
  */
 void far FUN_3D97D(void)
@@ -234,7 +234,7 @@ void far FUN_3D97D(void)
         x = city_view_x + 5;
         y = city_view_y + 0x34;
         for (i = 0; i < num_city_view_units; i++) {
-            FUN_49959(x + (i % 6) * 0x16, y + (i / 6) * 0x14, ((int *)city_view_units)[i], 1);
+            Draw_Unit_Picture(x + (i % 6) * 0x16, y + (i / 6) * 0x14, ((int *)city_view_units)[i], 1);
         }
         Step_Unit_Glow();
     } else {

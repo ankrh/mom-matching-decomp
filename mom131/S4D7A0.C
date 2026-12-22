@@ -144,7 +144,7 @@ void far Start_Group_Blink(void)
  * Unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone
  * or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame
  * counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the
- * first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via
+ * first cur_group_units entry with f_02 == 1 by Draw_Unit_With_Banner if visible, then the map view via
  * Build_Minimap. Set_Minimap_Size sets the minimap's size in map squares.
  * Add_Nodes_To_Map_View_Squares marks the explored nodes of a plane in the map_view_squares
  * view grid as 1100 + node index, wrapping x by 60. FUN_4E247 computes a bounded map region and
@@ -185,7 +185,7 @@ void far FUN_4DA0B(int p1, int p2, int plane)
             }
         }
         u = cur_group_units[k].unit;
-        FUN_498CB(x, y, u, 2);
+        Draw_Unit_With_Banner(x, y, u, 2);
     }
     u = cur_group_units[0].unit;
     Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height,
