@@ -46,7 +46,7 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
     help_regions[16].help_entry = -1;
     help_regions[24].help_entry = -1;
     if (num_cur_group_units > 0) {
-        FUN_44E70(group_grid_left, group_grid_top);
+        Draw_Group_Units(group_grid_left, group_grid_top);
         Draw_Group_Order_Buttons();
     } else {
         Draw_Income_Panel();

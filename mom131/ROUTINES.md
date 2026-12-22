@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1521 of 2221 routines are named, 2085 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1522 of 2221 routines are named, 2085 described.
 
 ## Files
 
@@ -50,7 +50,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S3D460.C`](#s3d460c): 40 routines, 28 named
 - [`S418B0.C`](#s418b0c): 12 routines, 4 named
 - [`S42F20.C`](#s42f20c): 10 routines, 6 named
-- [`S44E70.C`](#s44e70c): 9 routines, 2 named
+- [`S44E70.C`](#s44e70c): 9 routines, 3 named
 - [`S451E0.C`](#s451e0c): 20 routines, 16 named
 - [`S46070.C`](#s46070c): 7 routines, 5 named
 - [`S46890.C`](#s46890c): 16 routines, 12 named
@@ -3886,8 +3886,8 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 
 ## S44E70.C
 
-- <a id="fun_44e70"></a>**`FUN_44E70`**: int music_check_turns = 0; turns since the last check, 0..4  
-  `int far FUN_44E70(void)`  
+- <a id="draw_group_units"></a>**`Draw_Group_Units`**: Draws each unit of the current group in the main screen's group window, on its backdrop, with its banner, damage, level and weapon, then steps the glow and weapon icon animations.  
+  `int far Draw_Group_Units(void)`  
   WIZARDS.EXE 0x44E70  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_Damage_Level_Weapon`](#draw_unit_damage_level_weapon), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Get_Group_Unit_Box`](#get_group_unit_box), [`Step_Unit_Glow`](#step_unit_glow).  
   Called by [`FUN_4948F`](#fun_4948f).
@@ -4198,7 +4198,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="fun_4948f"></a>**`FUN_4948F`**: (no description yet)  
   `void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)`  
   WIZARDS.EXE 0x4948F  
-  Calls [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Path_Markers`](#draw_path_markers), [`Draw_Picture`](#draw_picture), [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`FUN_44E70`](#fun_44e70), [`FUN_4D7A0`](#fun_4d7a0) and 2 more.  
+  Calls [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Group_Units`](#draw_group_units), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Path_Markers`](#draw_path_markers), [`Draw_Picture`](#draw_picture), [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`FUN_4D7A0`](#fun_4d7a0) and 2 more.  
   Called by [`FUN_44927`](#fun_44927), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838).
 - <a id="add_unit_spell_glow"></a>**`Add_Unit_Spell_Glow`**: Outlines unit_picture_buf, the unit's figure, in the glow of its first unit spell in the order below, in that spell's realm's colors at glow_step; an invisible unit gets no glow.  
   `void far Add_Unit_Spell_Glow(int unit)`  
@@ -4208,12 +4208,12 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="step_unit_glow"></a>**`Step_Unit_Glow`**: Advances the enchanted units' outline glow, glow_step, one frame every second call.  
   `void far Step_Unit_Glow(void)`  
   WIZARDS.EXE 0x49897  
-  Called by [`Draw_City_Units`](#draw_city_units), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Unit_Figures`](#draw_unit_figures), [`FUN_3D97D`](#fun_3d97d), [`FUN_44E70`](#fun_44e70), [`FUN_4C732`](#fun_4c732), [`FUN_5EF82`](#fun_5ef82), [`FUN_774FB`](#fun_774fb).
+  Called by [`Draw_City_Units`](#draw_city_units), [`Draw_Group_Units`](#draw_group_units), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Unit_Figures`](#draw_unit_figures), [`FUN_3D97D`](#fun_3d97d), [`FUN_4C732`](#fun_4c732), [`FUN_5EF82`](#fun_5ef82), [`FUN_774FB`](#fun_774fb).
 - <a id="draw_unit_with_banner"></a>**`Draw_Unit_With_Banner`**: Draws a unit at x, y: its owner's banner square, unless mode is 0, then Draw_Unit_Picture's picture. mode: 0 unselected and 1 selected in the group panel (1 also the human player's in a list or city), 2 on the map, 3 another wizard's in a list.  
   `void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x498CB  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_Picture`](#draw_unit_picture).  
-  Called by [`Draw_City_Units`](#draw_city_units), [`FUN_44E70`](#fun_44e70), [`FUN_4DA0B`](#fun_4da0b), [`FUN_5EF82`](#fun_5ef82), [`FUN_719EF`](#fun_719ef), [`FUN_D3724`](#fun_d3724).
+  Called by [`Draw_City_Units`](#draw_city_units), [`Draw_Group_Units`](#draw_group_units), [`FUN_4DA0B`](#fun_4da0b), [`FUN_5EF82`](#fun_5ef82), [`FUN_719EF`](#fun_719ef), [`FUN_D3724`](#fun_d3724).
 - <a id="draw_unit_picture"></a>**`Draw_Unit_Picture`**: Draws a unit's picture at x, y in its owner's banner colors: invisible ones outlined, the human player's patrolling ones grey, with its spell glow; modes 0 and 1 (as Draw_Unit_With_Banner) add the human player's order letter: B build road, P purify, G go to (B if building a road), C casting.  
   `void far Draw_Unit_Picture(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x49959  
@@ -4223,7 +4223,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)`  
   WIZARDS.EXE 0x49C64  
   Calls [`Draw_Picture`](#draw_picture), [`Set_Picture_Frame`](#set_picture_frame), [`Unit_Hit_Points`](#unit_hit_points), [`VGA_Draw_Line`](#vga_draw_line).  
-  Called by [`FUN_44E70`](#fun_44e70).
+  Called by [`Draw_Group_Units`](#draw_group_units).
 - <a id="draw_selected_units_moves"></a>**`Draw_Selected_Units_Moves`**: Draws "Moves:" and the Moves the group's selected units have left, with Draw_Move_Type_Icons's icons, in the main screen's panel, and gives it its help entry; nothing when they have no Moves.  
   `void far Draw_Selected_Units_Moves(void)`  
   WIZARDS.EXE 0x49E47  
@@ -4306,7 +4306,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="get_group_unit_box"></a>**`Get_Group_Unit_Box`**: Gives the box of the idx-th unit in the main screen's group window, three to a row.  
   `void far Get_Group_Unit_Box(register int idx, register int *x1, register int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x4AC47  
-  Called by [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`FUN_42F20`](#fun_42f20), [`FUN_44E70`](#fun_44e70).
+  Called by [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`Draw_Group_Units`](#draw_group_units), [`FUN_42F20`](#fun_42f20).
 - <a id="fun_4ac99"></a>**`FUN_4AC99`**: If any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's stack into path_x/path_y (Find_Group_Path, or Get_Wrapped_Line_Path toward f_1D, f_1E), drops the steps up to the unit's own position, and sets path_shown when steps remain; returns 0 when there is none.  
   `int far FUN_4AC99(int unit)`  
   WIZARDS.EXE 0x4AC99  

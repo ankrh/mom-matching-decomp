@@ -932,7 +932,7 @@ extern struct Defeat_Frame defeat_frames[];
 extern char next_turn_hotkey[];
 extern char no_label[];
 extern char plane_hotkey[];
-int far FUN_44E70();
+int far Draw_Group_Units();
 void far Set_Standard_Cursor(void);
 void far FUN_44F2E(void);
 void far FUN_44F33(void);

@@ -140,7 +140,7 @@
       "List_Building_Allows", "List_Build_Choices", "City_Has_Building_Terrain", "FUN_42BB1", "FUN_42C28", "Race_May_Build"],
     "S42F20.C": ["FUN_42F20", "Add_Main_Screen_Controls", "Add_Group_Order_Buttons", "Draw_Group_Order_Buttons", "Add_Menu_Bar_Buttons", "Draw_Menu_Bar_Buttons",
       "Add_Group_Unit_Controls", "FUN_44927", "FUN_44956", "FUN_449C0"],
-    "S44E70.C": ["FUN_44E70", "Set_Standard_Cursor", "FUN_44F2E", "FUN_44F33", "FUN_44F3E", "Pick_Background_Music_Track",
+    "S44E70.C": ["Draw_Group_Units", "Set_Standard_Cursor", "FUN_44F2E", "FUN_44F33", "FUN_44F3E", "Pick_Background_Music_Track",
       "FUN_45064", "FUN_450AA", "FUN_45130"],
     "S451E0.C": ["Find_Fortress_City", "Find_Summoning_Circle_City", "List_City_Garrison", "List_Owner_Units_At", "List_Enemy_Units_At", "List_First_9_Units_At",
       "List_Units_On_Plane_At", "List_Units_At", "Check_Create_Outpost_Action", "FUN_45798", "FUN_4579D", "Find_Node_At", "Enter_Or_Leave_Tower",

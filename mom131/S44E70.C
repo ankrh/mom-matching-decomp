@@ -1,18 +1,21 @@
 #include "MOM.H"
 int background_music_track; /* MUSIC.LBX entry last played: 99 leading, 100 middle, 101 trailing */
 int music_check_turns = 0; /* turns since the last check, 0..4 */
-int far FUN_44E70(void)
+/* Draws each unit of the current group in the main screen's group window, on its backdrop, with its
+   banner, damage, level and weapon, then steps the glow and weapon icon animations. Returns 0 when
+   there is no group, else nothing; FUN_4948F passes group_grid_left and group_grid_top, ignored. */
+int far Draw_Group_Units(void)
 {
-    int x, y, a, b;
+    int left, top, right, bottom;
     int i, unit;
     if (cur_unit == -1 || num_cur_group_units == 0)
         return 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
-        Get_Group_Unit_Box(i, &x, &y, &a, &b);
-        Draw_Picture(x - 1, y - 1, group_unit_backdrop_pictures[i]);
-        Draw_Unit_With_Banner(x, y, unit, cur_group_units[i].selected);
-        Draw_Unit_Damage_Level_Weapon(x, y, unit);
+        Get_Group_Unit_Box(i, &left, &top, &right, &bottom);
+        Draw_Picture(left - 1, top - 1, group_unit_backdrop_pictures[i]);
+        Draw_Unit_With_Banner(left, top, unit, cur_group_units[i].selected);
+        Draw_Unit_Damage_Level_Weapon(left, top, unit);
     }
     Step_Unit_Glow();
     weapon_icon_frame = weapon_icon_frame + 1;
