@@ -438,7 +438,7 @@ void far Capture_Square_Without_Units(register int x, int y, int plane)
 
 /*
  * Fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
- * the place FUN_50200 (a == 0) or AI_Pick_Square_Spell_Target picks, animating it, unless Check_Plane_Shift objects (a
+ * the place Pick_Spell_Target (a == 0) or AI_Pick_Square_Spell_Target picks, animating it, unless Check_Plane_Shift objects (a
  * message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.
  */
 int far FUN_ACA3D(register int a)
@@ -475,7 +475,7 @@ int far FUN_ACA3D(register int a)
         }
     }
     if (a == 0) {
-        r = FUN_50200(1, &x, &y, &z, &sx, &sy, "Plane Shift");
+        r = Pick_Spell_Target(1, &x, &y, &z, &sx, &sy, "Plane Shift");
         y = unit_list[x].y;
         z = unit_list[x].plane;
         x = unit_list[x].x;
@@ -740,7 +740,7 @@ void far Armageddon_Raise_Volcanoes(int player)
 }
 
 /*
- * Picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless
+ * Picks a place (Pick_Spell_Target for a == 0, re-asking with a message_buffer message unless
  * Square_Is_Sailable passes and its List_Square_Units list is empty or side a's and under 9, else
  * AI_Pick_Square_Spell_Target), animates it if shown (spell_animations == 1), then makes a unit_list record there
  * with Add_Unit.
@@ -762,7 +762,7 @@ void far FUN_AD52E(int arg)
         ok = 0;
         r = 1;
         while (ok == 0 && r == 1) {
-            r = FUN_50200(4, &x, &y, &z, &sx, &sy, "Floating Island");
+            r = Pick_Spell_Target(4, &x, &y, &z, &sx, &sy, "Floating Island");
             if (r != 1)
                 continue;
             ok = 1;
@@ -828,7 +828,7 @@ void far Nightshade_Dispel_City_Spells(register int city)
 }
 
 /*
- * Picks a unit_list record (FUN_50200 for a == 0, re-asking with a message_buffer message if its
+ * Picks a unit_list record (Pick_Spell_Target for a == 0, re-asking with a message_buffer message if its
  * f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else AI_Pick_Unit_Spell_Target),
  * animates spell 0xAD there if shown, then sets f_05 to spell_data[173]'s and clears f_0E and
  * f_0C.
@@ -849,7 +849,7 @@ int far FUN_AD83C(register int a)
         r = 1;
         ok = 0;
         while (r == 1 && ok == 0) {
-            r = FUN_50200(0, &u, &x, &y, &z, &sx, "Lycanthropy");
+            r = Pick_Spell_Target(0, &u, &x, &y, &z, &sx, "Lycanthropy");
             if (r != 1)
                 continue;
             if (unit_list[u].unit_type < 0x23) {
@@ -885,7 +885,7 @@ int far FUN_AD83C(register int a)
 }
 
 /*
- * Picks a city_list entry (FUN_50200 for a == 0, re-asking with a message_buffer message while its
+ * Picks a city_list entry (Pick_Spell_Target for a == 0, re-asking with a message_buffer message while its
  * f_42 is positive, else AI_Pick_City_Spell_Target), sets its f_42 to 1 between Open_City_Spell_View and Run_City_Spell_View, which run
  * for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set,
  * wizard_records[0].f_482[22] > 0) place.
@@ -906,7 +906,7 @@ int far FUN_ADA97(register int a)
         ok = 0;
         r = 1;
         while (ok == 0 && r == 1) {
-            r = FUN_50200(5, &u, &x, &y, &z, &sx, "Wall of Stone");
+            r = Pick_Spell_Target(5, &u, &x, &y, &z, &sx, "Wall of Stone");
             if (r == 1) {
                 if (city_list[u].buildings[0x42 - 0x1F] > 0) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x41, 1, 0x96);
@@ -935,7 +935,7 @@ int far FUN_ADA97(register int a)
 }
 
 /*
- * Picks a city_list entry (FUN_50200 for a == 0, else AI_Pick_City_Spell_Target) and, between Open_City_Spell_View and
+ * Picks a city_list entry (Pick_Spell_Target for a == 0, else AI_Pick_City_Spell_Target) and, between Open_City_Spell_View and
  * Run_City_Spell_View (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1)
  * and its f_0E to wizard_records[a].f_15; returns the pick's result.
  */
@@ -953,7 +953,7 @@ int far FUN_ADCA5(int arg)
     Mark_Space(screen_space);
     if (a == 0) {
         do
-            r = FUN_50200(5, &u, &x, &y, &z, &sx, "Spell of Return");
+            r = Pick_Spell_Target(5, &u, &x, &y, &z, &sx, "Spell of Return");
         while (r == 0);
     } else
         r = AI_Pick_City_Spell_Target(5, &u, 0x1C, a);

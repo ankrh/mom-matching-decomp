@@ -312,7 +312,7 @@ int far FUN_B29D4(int p)
                 }
                 break;
             case 4:
-                ok = p == 0 ? FUN_50200(3, &v1, &v2, &v3, &v5, &v4, buf)
+                ok = p == 0 ? Pick_Spell_Target(3, &v1, &v2, &v3, &v5, &v4, buf)
                             : AI_Pick_Square_Spell_Target(3, &v1, &v2, &v3, id, p);
                 if (ok == 1) {
                     for (i = 0; i < city_count; i++) {
@@ -341,7 +341,7 @@ int far FUN_B29D4(int p)
                     ok = 1;
                     while (flag == 0 && ok == 1) {
                         flag = 1;
-                        ok = FUN_50200(0, &v1, &v2, &v3, &v5, &v4, buf);
+                        ok = Pick_Spell_Target(0, &v1, &v2, &v3, &v5, &v4, buf);
                         if (ok == 1) {
                             if (unit_list[v1].enchantments & spell_data[id].f_20.l) {
                                 flag = 0;
@@ -479,7 +479,7 @@ int far FUN_B29D4(int p)
                     ok = 1;
                     while (flag == 0 && ok == 1) {
                         flag = 1;
-                        ok = FUN_50200(5, &v1, &v2, &v3, &v5, &v4, buf);
+                        ok = Pick_Spell_Target(5, &v1, &v2, &v3, &v5, &v4, buf);
                         if (ok == 1) {
                             if (id == 0xcb) {
                                 if (city_list[v1].x == wizard_records[0].summoning_circle_x && city_list[v1].y == wizard_records[0].summoning_circle_y &&
@@ -545,7 +545,7 @@ int far FUN_B29D4(int p)
                     flag = 0;
                     ok = 1;
                     while (flag == 0 && ok == 1) {
-                        ok = FUN_50200(6, &v1, &v2, &v3, &v5, &v4, buf);
+                        ok = Pick_Spell_Target(6, &v1, &v2, &v3, &v5, &v4, buf);
                         if (ok == 1) {
                             fp = city_list[v1].city_spells;
                             if (fp[spell_data[id].f_20.w] > 0) {
@@ -720,7 +720,7 @@ int far FUN_B29D4(int p)
                     Reset_Screen_Space();
                     Mark_Space(screen_space);
                     while (flag == 0 && ok == 1) {
-                        ok = FUN_50200(4, &v1, &v2, &v3, &v5, &v4, buf);
+                        ok = Pick_Spell_Target(4, &v1, &v2, &v3, &v5, &v4, buf);
                         if (ok == 1) {
                             flag = Square_Has_Dispel_Target(v1, v2, v3);
                             if (flag == 0) {

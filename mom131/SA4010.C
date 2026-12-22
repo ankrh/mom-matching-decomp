@@ -166,7 +166,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
 }
 
 /*
- * Picks a city (FUN_50200 for player 0, else AI_Pick_City_Spell_Target) for spell 0x77; if Spell_Passes_City_Defenses allows it,
+ * Picks a city (Pick_Spell_Target for player 0, else AI_Pick_City_Spell_Target) for spell 0x77; if Spell_Passes_City_Defenses allows it,
  * shows Play_Overland_Spell_Animation at the city where seen, runs FUN_A48A2, City_Attack_Spell_Relations.
  */
 int far FUN_A471B(int p)
@@ -181,7 +181,7 @@ int far FUN_A471B(int p)
     ai_refresh_needed = 1;
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "Call the Void");
+    if (p == 0) r = Pick_Spell_Target(6, &c, &a, &b, &d, &e, "Call the Void");
     else r = AI_Pick_City_Spell_Target(6, &c, 0x77, p);
     if (r == 1) r = Spell_Passes_City_Defenses(0x77, c, p, 1);
     if (r == 1) {
@@ -325,7 +325,7 @@ void far Apply_Chaos_Channels(int unit)
 }
 
 /*
- * Picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D while its
+ * Picks a unit for spell 0x5D (Pick_Spell_Target for player 0, re-asking with message 0x1D while its
  * type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else AI_Pick_Unit_Spell_Target), then Apply_Chaos_Channels.
  */
 int far FUN_A4EEE(int p)
@@ -347,7 +347,7 @@ int far FUN_A4EEE(int p)
             Show_Warning(message_buffer);
         }
         again = 1;
-        r = FUN_50200(0, &unit, &a, &b, &c, &d, "Chaos Channels");
+        r = Pick_Spell_Target(0, &unit, &a, &b, &c, &d, "Chaos Channels");
         if (r == 1) {
             if (unit_types[unit_list[unit].unit_type].abilities & 1) goto retry;
             if (unit_list[unit].mutations & 0x3C) goto retry;
@@ -372,7 +372,7 @@ int far FUN_A4EEE(int p)
 }
 
 /*
- * Picks a magic_nodes node for spell 0xBA (FUN_50200 for player 0, re-asking with message
+ * Picks a magic_nodes node for spell 0xBA (Pick_Spell_Target for player 0, re-asking with message
  * 0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else AI_Pick_Warp_Node_Target), shows it if seen, sets f_2E bit
  * 1.
  */
@@ -392,7 +392,7 @@ int far FUN_A5052(int p)
         done = 0;
         r = 1;
         while (done == 0 && r == 1) {
-            r = FUN_50200(7, &node, &d, &c, &b, &a, "Warp Node");
+            r = Pick_Spell_Target(7, &node, &d, &c, &b, &a, "Warp Node");
             if (r == 1) {
                 if (magic_nodes[node].f_2E & 1) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1E, 1, 0x96);
@@ -431,7 +431,7 @@ int far FUN_A5052(int p)
 }
 
 /*
- * Picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0; else
+ * Picks a stack for spell 0x44 (Pick_Spell_Target for player 0, until one unit lacks f_17 0xC0; else
  * AI_Pick_Square_Spell_Target); if no city there blocks it via Spell_Passes_City_Defenses, sets f_17 0x40, f_08 = 0, f_07 = 1.
  */
 int far FUN_A52C7(int p)
@@ -452,7 +452,7 @@ int far FUN_A52C7(int p)
         ok = 0;
         r = 1;
         while (r == 1 && ok == 0) {
-            r = FUN_50200(3, &x, &y, &plane, &d, &e, "Stasis");
+            r = Pick_Spell_Target(3, &x, &y, &plane, &d, &e, "Stasis");
             if (r == 1) {
                 hit = 0;
                 if ((unit_list[x].mutations & 0xC0) == 0) {
@@ -506,7 +506,7 @@ int far FUN_A52C7(int p)
 }
 
 /*
- * Picks a stack for spell 0x13 (FUN_50200 for player 0, else AI_Pick_Square_Spell_Target), shows it if seen, and
+ * Picks a stack for spell 0x13 (Pick_Spell_Target for player 0, else AI_Pick_Square_Spell_Target), shows it if seen, and
  * clears f_11 of each unit there whose unit_types f_0D is not 20 and f_17 lacks 0x20.
  */
 int far FUN_A5602(int p)
@@ -519,7 +519,7 @@ int far FUN_A5602(int p)
     int r;
     int i;
 
-    if (p == 0) r = FUN_50200(1, &x, &y, &plane, &d, &e, "Nature's Cures");
+    if (p == 0) r = Pick_Spell_Target(1, &x, &y, &plane, &d, &e, "Nature's Cures");
     else r = AI_Pick_Square_Spell_Target(1, &x, &y, &plane, 0x13, p);
     y = unit_list[x].y;
     plane = unit_list[x].plane;
@@ -545,7 +545,7 @@ int far FUN_A5602(int p)
 }
 
 /*
- * Picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21 at the
+ * Picks a city for spell 0x1C (Pick_Spell_Target for player 0, re-asking with message 0x21 at the
  * wizard_fortresses spot; else AI_Pick_City_Spell_Target), moves p's wizard_fortresses spot (and wizard_records
  * f_2E..f_32 if equal) there.
  */
@@ -563,7 +563,7 @@ int far FUN_A57CE(int p)
         done = 0;
         r = 1;
         while (done == 0 && r == 1) {
-            r = FUN_50200(5, &c, &a, &b, &d, &e, "Move Fortress");
+            r = Pick_Spell_Target(5, &c, &a, &b, &d, &e, "Move Fortress");
             if (r == 1) {
                 if (city_list[c].x == wizard_fortresses->x && wizard_fortresses->y == city_list[c].y &&
                     wizard_fortresses->plane == city_list[c].plane) {
@@ -607,7 +607,7 @@ int far FUN_A57CE(int p)
 }
 
 /*
- * Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it
+ * Picks a city for spell 0x1A (Pick_Spell_Target for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it
  * between Open_City_Spell_View/Run_City_Spell_View where seen (f_14 held at its old value meanwhile), then Give_Slain_Hero_Items.
  */
 int far FUN_A5B60(int p)
@@ -623,7 +623,7 @@ int far FUN_A5B60(int p)
     int left;
     int list[18];
 
-    if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "Earthquake");
+    if (p == 0) r = Pick_Spell_Target(6, &c, &a, &b, &d, &e, "Earthquake");
     else r = AI_Pick_City_Spell_Target(6, &c, 0x1A, p);
     if (r == 1) {
         if (p == 0 || city_list[c].owner == 0 ||

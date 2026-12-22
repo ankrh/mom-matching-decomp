@@ -1,4 +1,4 @@
-/* FUN_50200 runs the map view's spell target picker for one selection kind (unit, group, space, city or node), returning the chosen target and its screen position.
+/* Pick_Spell_Target runs the map view's spell target picker for one selection kind (unit, group, space, city or node), returning the chosen target and its screen position.
    Add_Spell_Target_Controls adds the spell target screen's controls.
    Draw_Spell_Target_Screen draws the spell target screen: map view, main screen frame and casting panel.
    Square_To_Map_View_Position turns a map square into its screen position in the map view, if it is in view.
@@ -34,19 +34,21 @@ int casting_cycle_down; /* counts down 3..0 each draw */
 int casting_cycle_up; /* counts up 0..3 each draw */
 int spell_target_cancel_control;
 int spell_target_cursor_frame = 0; /* 0..4, added to the first target cursor */
-int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *spell)
+/* Runs the map view's spell target screen, where the human player picks a target of the kind (as spell_target_kind) for spell_name;
+   returns 1 with the target (*target_y, *target_plane -1 unless a square) and its cell's screen position, or 0 if cancelled. */
+int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plane, int *target_left, int *target_top, char *spell_name)
 {
     int done;
     int input;
-    int v6;
-    int sx;
-    int sy;
+    int hovered; /* never read */
+    int x; /* a cell's screen position, or the minimap's top left square */
+    int y;
     int redraw;
     int result;
-    int a, b, c;
-    int count;
-    int list[9];
-    register int id, ok;
+    int unused_1, unused_2, unused_3; /* set each pass, never read */
+    int garrison_count;
+    int garrison[9];
+    register int occupant, valid; /* occupant: unit, 1000 + city or 1100 + node, as in map_view_squares */
 
     screen_transition = 0;
     spell_target_spell = wizard_records[human_player].casting_spell;
@@ -65,7 +67,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
     Allocate_Spell_Target_Buffers();
-    Build_Spell_Target_Prompt(spell_target_kind, spell);
+    Build_Spell_Target_Prompt(spell_target_kind, spell_name);
     Set_Unit_Draw_Priorities();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Set_Spell_Target_Mouse_Regions();
@@ -79,11 +81,11 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         Mark_Time();
         Clear_Controls();
         Add_Spell_Target_Controls();
-        a = -1000;
-        b = -1000;
-        c = -1000;
+        unused_1 = -1000;
+        unused_2 = -1000;
+        unused_3 = -1000;
         input = Get_Input();
-        v6 = Get_Hovered_Control();
+        hovered = Get_Hovered_Control();
         if (input == spell_target_cancel_control) {
             Play_Click_Sound();
             result = 0;
@@ -99,65 +101,66 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             Set_Spell_Target_Mouse_Regions();
         }
         if (input == map_grid_control) {
-            ok = 0;
+            valid = 0;
             if (spell_target_kind == 7) {
-                id = Find_Node_At((map_view_x + map_grid_col) % 60, (map_view_y + map_grid_row) % 40, map_plane);
-                if (id != -1)
-                    id += 1100;
+                occupant = Find_Node_At((map_view_x + map_grid_col) % 60, (map_view_y + map_grid_row) % 40, map_plane);
+                if (occupant != -1)
+                    occupant += 1100;
             } else {
-                id = map_view_squares[map_grid_row][map_grid_col];
+                occupant = map_view_squares[map_grid_row][map_grid_col];
             }
-            if (id != -1) {
+            if (occupant != -1) {
                 Play_Click_Sound();
-                id = abs(id);
+                occupant = abs(occupant);
                 if (spell_target_kind == 4) {
                     done = Set_Spell_Target_Square(map_grid_col, map_grid_row);
                 } else {
-                    if (id < 1000) {
-                        if (unit_list[id].owner == human_player) {
+                    /* a square target (kind 4) never gets here; the tests for it below are dead */
+                    if (occupant < 1000) {
+                        if (unit_list[occupant].owner == human_player) {
                             if (spell_target_kind == 0 || spell_target_kind == 1 || spell_target_kind == 4)
-                                ok = 1;
-                        } else {
-                            if (spell_target_kind == 3 || spell_target_kind == 2 || spell_target_kind == 4)
-                                ok = 1;
+                                valid = 1;
+                        } else if (spell_target_kind == 3 || spell_target_kind == 2 || spell_target_kind == 4) {
+                            valid = 1;
                         }
-                    } else if (id < 1100) {
-                        id = id - 1000;
+                    } else if (occupant < 1100) {
+                        /* a city: a unit or group target is the city's first garrison unit */
+                        occupant = occupant - 1000;
                         switch (spell_target_kind) {
                         case 5:
-                            if (city_list[id].owner == human_player)
-                                ok = 1;
+                            if (city_list[occupant].owner == human_player)
+                                valid = 1;
                             break;
                         case 6:
-                            if (city_list[id].owner != human_player)
-                                ok = 1;
+                            if (city_list[occupant].owner != human_player)
+                                valid = 1;
                             break;
                         case 0:
                         case 1:
-                            if (city_list[id].owner == human_player) {
-                                List_City_Garrison(id, &count, list);
-                                if (count > 0) {
-                                    id = list[0];
-                                    ok = 1;
+                            if (city_list[occupant].owner == human_player) {
+                                List_City_Garrison(occupant, &garrison_count, garrison);
+                                if (garrison_count > 0) {
+                                    occupant = garrison[0];
+                                    valid = 1;
                                 }
                             }
                             break;
                         case 2:
                         case 3:
-                            if (city_list[id].owner != human_player) {
-                                List_City_Garrison(id, &count, list);
-                                if (count > 0) {
-                                    id = list[0];
-                                    ok = 1;
+                            if (city_list[occupant].owner != human_player) {
+                                List_City_Garrison(occupant, &garrison_count, garrison);
+                                if (garrison_count > 0) {
+                                    occupant = garrison[0];
+                                    valid = 1;
                                 }
                             }
                             break;
                         }
                     } else if (spell_target_kind == 7) {
-                        id = id - 1100;
-                        ok = 1;
+                        occupant = occupant - 1100;
+                        valid = 1;
                     }
-                    if (ok == 1) {
+                    if (valid == 1) {
                         spell_target_col = map_grid_col;
                         spell_target_row = map_grid_row;
                         if (spell_target_col == 0) spell_target_col++;
@@ -170,24 +173,25 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             done = 1;
                             break;
                         case 5:
-                            Set_Spell_Target_City(id);
+                            Set_Spell_Target_City(occupant);
                             done = 1;
                             break;
                         case 6:
-                            Set_Spell_Target_City(id);
+                            Set_Spell_Target_City(occupant);
                             done = 1;
                             break;
                         case 0:
-                            sx = map_grid_col * 20;
-                            sy = map_grid_row * 18 + 20;
-                            spell_target = Show_Group_List(id, 1, sx, sy);
+                            /* a unit (here and in case 2): picked from its group's list, which may be cancelled */
+                            x = map_grid_col * 20;
+                            y = map_grid_row * 18 + 20;
+                            spell_target = Show_Group_List(occupant, 1, x, y);
                             if (spell_target != -1) {
                                 done = 1;
                             } else {
                                 Clear_Help_Regions();
                                 Clear_Spell_Target();
                                 Allocate_Spell_Target_Buffers();
-                                Build_Spell_Target_Prompt(spell_target_kind, spell);
+                                Build_Spell_Target_Prompt(spell_target_kind, spell_name);
                                 Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                                 Set_Spell_Target_Mouse_Regions();
                                 Clear_Help_Regions();
@@ -198,20 +202,20 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             }
                             break;
                         case 1:
-                            Set_Spell_Target_Friendly_Group(id);
+                            Set_Spell_Target_Friendly_Group(occupant);
                             done = 1;
                             break;
                         case 2:
-                            sx = map_grid_col * 20;
-                            sy = map_grid_row * 18 + 20;
-                            spell_target = Show_Group_List(id, 1, sx, sy);
+                            x = map_grid_col * 20;
+                            y = map_grid_row * 18 + 20;
+                            spell_target = Show_Group_List(occupant, 1, x, y);
                             if (spell_target != -1) {
                                 done = 1;
                             } else {
                                 Clear_Help_Regions();
                                 Clear_Spell_Target();
                                 Allocate_Spell_Target_Buffers();
-                                Build_Spell_Target_Prompt(spell_target_kind, spell);
+                                Build_Spell_Target_Prompt(spell_target_kind, spell_name);
                                 Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                                 Set_Spell_Target_Mouse_Regions();
                                 Reset_Map_Draw();
@@ -222,11 +226,11 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             }
                             break;
                         case 3:
-                            Set_Spell_Target_Enemy_Group(id);
+                            Set_Spell_Target_Enemy_Group(occupant);
                             done = 1;
                             break;
                         case 7:
-                            Set_Spell_Target_Node(id);
+                            Set_Spell_Target_Node(occupant);
                             done = 1;
                             break;
                         }
@@ -238,9 +242,9 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         }
         if (abs(input) == minimap_control) {
             Play_Click_Sound();
-            Get_Minimap_Origin(&sx, &sy, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
-            map_view_target_x = minimap_grid_col + sx;
-            map_view_target_y = minimap_grid_row + sy;
+            Get_Minimap_Origin(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
+            map_view_target_x = minimap_grid_col + x;
+            map_view_target_y = minimap_grid_row + y;
             Clamp_Map_View_Target();
             Center_Map_View(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             Build_Main_Screen_Minimap();
@@ -249,20 +253,21 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             redraw = 1;
         }
         if (input == -map_grid_control) {
-            id = map_view_squares[map_grid_row][map_grid_col];
-            if (id != -1) {
+            /* right click: view the group or city of the target's side, or recentre the view on an empty square */
+            occupant = map_view_squares[map_grid_row][map_grid_col];
+            if (occupant != -1) {
                 Play_Click_Sound();
-                id = abs(id);
-                if (id < 1000) {
-                    if (unit_list[id].owner == human_player) {
+                occupant = abs(occupant);
+                if (occupant < 1000) {
+                    if (unit_list[occupant].owner == human_player) {
                         if (spell_target_kind == 0 || spell_target_kind == 1) {
-                            sx = map_grid_col * 20;
-                            sy = map_grid_row * 18 + 20;
+                            x = map_grid_col * 20;
+                            y = map_grid_row * 18 + 20;
                             Clear_Help_Regions();
-                            Show_Group_List(id, 0, sx, sy);
+                            Show_Group_List(occupant, 0, x, y);
                             Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                             Allocate_Spell_Target_Buffers();
-                            Build_Spell_Target_Prompt(spell_target_kind, spell);
+                            Build_Spell_Target_Prompt(spell_target_kind, spell_name);
                             Set_Spell_Target_Mouse_Regions();
                             Reset_Map_Draw();
                             Build_Main_Screen_Minimap();
@@ -270,53 +275,51 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             Set_Spell_Target_Help();
                             redraw = 1;
                         }
-                    } else {
-                        if (spell_target_kind == 2 || spell_target_kind == 3) {
-                            sx = map_grid_col * 20;
-                            sy = map_grid_row * 18 + 20;
-                            Clear_Help_Regions();
-                            Show_Group_List(id, 0, sx, sy);
-                            Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
-                            Allocate_Spell_Target_Buffers();
-                            Build_Spell_Target_Prompt(spell_target_kind, spell);
-                            Set_Spell_Target_Mouse_Regions();
-                            Reset_Map_Draw();
-                            Build_Main_Screen_Minimap();
-                            Clear_Help_Regions();
-                            Set_Spell_Target_Help();
-                            redraw = 1;
-                        }
+                    } else if (spell_target_kind == 2 || spell_target_kind == 3) {
+                        x = map_grid_col * 20;
+                        y = map_grid_row * 18 + 20;
+                        Clear_Help_Regions();
+                        Show_Group_List(occupant, 0, x, y);
+                        Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
+                        Allocate_Spell_Target_Buffers();
+                        Build_Spell_Target_Prompt(spell_target_kind, spell_name);
+                        Set_Spell_Target_Mouse_Regions();
+                        Reset_Map_Draw();
+                        Build_Main_Screen_Minimap();
+                        Clear_Help_Regions();
+                        Set_Spell_Target_Help();
+                        redraw = 1;
                     }
-                } else if (id < 1100) {
-                    ok = 0;
-                    id = id - 1000;
+                } else if (occupant < 1100) {
+                    valid = 0;
+                    occupant = occupant - 1000;
                     switch (spell_target_kind) {
                     case 5:
-                        if (city_list[id].owner == human_player)
-                            ok = 1;
+                        if (city_list[occupant].owner == human_player)
+                            valid = 1;
                         break;
                     case 6:
-                        if (city_list[id].owner != human_player)
-                            ok = 1;
+                        if (city_list[occupant].owner != human_player)
+                            valid = 1;
                         break;
                     case 0:
                     case 1:
-                        if (city_list[id].owner == human_player)
-                            ok = 1;
+                        if (city_list[occupant].owner == human_player)
+                            valid = 1;
                         break;
                     case 2:
                     case 3:
-                        if (city_list[id].owner != human_player)
-                            ok = 1;
+                        if (city_list[occupant].owner != human_player)
+                            valid = 1;
                         break;
                     }
-                    if (ok == 1) {
-                        cur_city = id;
+                    if (valid == 1) {
+                        cur_city = occupant;
                         Clear_Help_Regions();
                         Run_City_View_Screen();
                         Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                         Allocate_Spell_Target_Buffers();
-                        Build_Spell_Target_Prompt(spell_target_kind, spell);
+                        Build_Spell_Target_Prompt(spell_target_kind, spell_name);
                         Set_Spell_Target_Mouse_Regions();
                         Reset_Map_Draw();
                         Build_Main_Screen_Minimap();
@@ -331,6 +334,8 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                 Clamp_Map_View_Target();
             }
         }
+        /* BUG: redraw is not set before the loop, so the first pass draws the screen only if
+           the stack happens to hold 0 there; else the first frame is shown a pass late. */
         if (done == 0 && redraw == 0) {
             Draw_Spell_Target_Screen();
             Show_Back_Page();
@@ -344,11 +349,11 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     Clear_Controls();
     Reset_Window();
     Reset_Map_Draw();
-    *p2 = spell_target;
-    *p3 = spell_target_y;
-    *p4 = spell_target_plane;
-    *p5 = spell_target_col * 20;
-    *p6 = spell_target_row * 18 + 20;
+    *target = spell_target;
+    *target_y = spell_target_y;
+    *target_plane = spell_target_plane;
+    *target_left = spell_target_col * 20;
+    *target_top = spell_target_row * 18 + 20;
     return result;
 }
 
@@ -455,7 +460,7 @@ void far Build_Spell_Target_Prompt(int kind, char *spell_name)
 }
 
 /* Sets *col, *row to the map view cell new_col, new_row, moved in off the view's edge, as
-   FUN_50200 keeps spell_target_col and spell_target_row (uncalled). */
+   Pick_Spell_Target keeps spell_target_col and spell_target_row (uncalled). */
 void far Clamp_Spell_Target_Cell(int *col, int *row, int new_col, int new_row)
 {
     *col = new_col;

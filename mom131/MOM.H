@@ -1581,7 +1581,7 @@ void far Destroy_Item(int);
 void far AI_Distribute_Hero_Items(int, int, int *);
 void far AI_Equip_Hero_Best_Items(int, int, int *, int *);
 void far AI_Fill_Empty_Hero_Slots(int, int, int *, int *);
-int far FUN_50200(int, int *, int *, int *, int *, int *, char *);
+int far Pick_Spell_Target(int, int *, int *, int *, int *, int *, char *);
 void far Add_Spell_Target_Controls(void);
 void far Draw_Spell_Target_Screen(void);
 int far Square_To_Map_View_Position(int, int, int *, int *);

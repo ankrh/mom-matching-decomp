@@ -950,7 +950,7 @@
   "Lowest_Group_Movement": {"WIZARDS.EXE": "0x4FE69"},
   "List_Group_Road_Builders": {"WIZARDS.EXE": "0x4FEDE"},
   "Order_Road_Building": {"WIZARDS.EXE": "0x4FF70"},
-  "FUN_50200": {"WIZARDS.EXE": "0x50200"},
+  "Pick_Spell_Target": {"WIZARDS.EXE": "0x50200"},
   "Add_Spell_Target_Controls": {"WIZARDS.EXE": "0x50AB2"},
   "Draw_Spell_Target_Screen": {"WIZARDS.EXE": "0x50B84"},
   "Square_To_Map_View_Position": {"WIZARDS.EXE": "0x50C2C"},

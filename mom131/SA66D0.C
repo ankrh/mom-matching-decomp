@@ -140,7 +140,7 @@ int far FUN_A697D(int player)
 }
 
 /*
- * Spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list
+ * Spell 0xBB: picks a location (player 0 via Pick_Spell_Target and the chosen city's unit_list
  * coordinates, else AI_Pick_Square_Spell_Target), runs Spell_Passes_City_Defenses on each city_list unit there, and on success shows
  * the effect (if visible) and applies it via FUN_A44A0 and Change_Relations.
  */
@@ -155,7 +155,7 @@ int far FUN_A6BD1(int player)
     int i;
 
     if (player == 0) {
-        ok = FUN_50200(3, &x, &y, &p, &v4, &v5, "Black Wind");
+        ok = Pick_Spell_Target(3, &x, &y, &p, &v4, &v5, "Black Wind");
         y = unit_list[x].y;
         p = unit_list[x].plane;
         x = unit_list[x].x;
@@ -205,7 +205,7 @@ int far Apply_Drain_Power(int target)
 }
 
 /*
- * Player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect,
+ * Player 0 picks a target via Pick_Spell_Target(4); on success runs 22 frames of the 0x6A picture effect,
  * then calls Explore_Square and FUN_BFDD2 on each tile of the 12x10 view at map_view_x,map_view_y
  * (x wrapping at 60, rows past 39 skipped); returns the pick result.
  */
@@ -227,7 +227,7 @@ int far FUN_A6E16(int player)
     if (player == 0) {
         Reset_Screen_Space();
         Mark_Space(screen_space);
-        ok = FUN_50200(4, &v1, &v2, &v3, &v4, &v5, "Earth Lore");
+        ok = Pick_Spell_Target(4, &v1, &v2, &v3, &v4, &v5, "Earth Lore");
     }
     pic = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
     if (ok == 1 && player == 0) {
@@ -296,7 +296,7 @@ int far FUN_A6F8F(int player)
 }
 
 /*
- * Spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its
+ * Spell 0xF: picks a tile (player 0 via Pick_Spell_Target(4), re-asking until FUN_ED* accepts it and its
  * square_terrain terrain % 0x2FA is not 0xA8-0xAA, else AI_Pick_Square_Spell_Target); if ok, applies the FUN_C4*
  * tile effects, with a Get_Picture_Frame_Count-long (at least 12) animation centered there when visible and
  * spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.
@@ -324,7 +324,7 @@ int far FUN_A70B8(int player)
     if (player == 0) {
         done = 0;
         while (done == 0 && ok == 1) {
-            ok = FUN_50200(4, &x, &y, &p, &vx, &vy, "Change Terrain");
+            ok = Pick_Spell_Target(4, &x, &y, &p, &vx, &vy, "Change Terrain");
             if (ok == 1) {
                 if (Square_Is_Grasslands(x, y, p) || Square_Is_Forest(x, y, p) || Square_Is_Desert(x, y, p) ||
                     Square_Is_Volcano(x, y, p) || Square_Is_Hills(x, y, p) || Square_Is_Mountain(x, y, p) ||
@@ -422,7 +422,7 @@ int far FUN_A70B8(int player)
 }
 
 /*
- * Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while
+ * Spell 0x62: picks a tile (player 0 via Pick_Spell_Target(4), re-asking while
  * Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is
  * 0xA8-0xAA, else AI_Pick_Square_Spell_Target); notes up to two city_list units nearby, runs Spell_Passes_City_Defenses on units on
  * the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when
@@ -451,7 +451,7 @@ int far FUN_A7607(int player)
         done = 0;
         while (done == 0 && ok == 1) {
             done = 1;
-            ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "Raise Volcano");
+            ok = Pick_Spell_Target(4, &x, &y, &p, &v4, &v5, "Raise Volcano");
             if (ok == 1) {
                 if (Square_Is_Sailable(x, y, p)) {
                     done = 0;
@@ -537,7 +537,7 @@ int far FUN_A7607(int player)
 }
 
 /*
- * Spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its square_terrain_specials
+ * Spell 0x12: picks a tile (player 0 via Pick_Spell_Target(4), re-asking until its square_terrain_specials
  * low nibble is 1-6, else AI_Pick_Square_Spell_Target); if ok, shows the effect (player 0, or enemy_spells 1,
  * wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2,
  * else 2->5, 1->4, 3->6; returns ok.
@@ -560,7 +560,7 @@ int far FUN_A7AA2(int player)
     if (player == 0) {
         done = 0;
         while (done == 0 && ok == 1) {
-            ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "Transmute");
+            ok = Pick_Spell_Target(4, &x, &y, &p, &v4, &v5, "Transmute");
             if (ok == 1) {
                 if ((square_terrain_specials[p][y][x] & 0xF) == 2 || (square_terrain_specials[p][y][x] & 0xF) == 1 ||
                     (square_terrain_specials[p][y][x] & 0xF) == 3 || (square_terrain_specials[p][y][x] & 0xF) == 5 ||
@@ -618,7 +618,7 @@ int far FUN_A7AA2(int player)
 }
 
 /*
- * Spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain
+ * Spell 0x55: picks a tile (player 0 via Pick_Spell_Target(4), re-asking while its square_terrain terrain
  * % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else
  * AI_Pick_Square_Spell_Target); notes up to two city_list units nearby and runs Spell_Passes_City_Defenses on units on the tile; if
  * ok, sets the tile's square_flags bit 0x20 (at frame 11 of a Get_Picture_Frame_Count-long, at least 12,
@@ -656,7 +656,7 @@ int far FUN_A8017(int player)
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
-            ok = FUN_50200(4, &x, &y, &p, &vx, &vy, "Corruption");
+            ok = Pick_Spell_Target(4, &x, &y, &p, &vx, &vy, "Corruption");
             if (ok == 1) {
                 tile = square_terrain[p][y][x] % 0x2FA;
                 if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {
@@ -743,7 +743,7 @@ int far FUN_A8017(int player)
 }
 
 /*
- * Spell 0x2F: picks a city (player 0 via FUN_50200(0), else AI_Pick_Unit_Spell_Target); if ok, shows the effect
+ * Spell 0x2F: picks a city (player 0 via Pick_Spell_Target(0), else AI_Pick_Unit_Spell_Target); if ok, shows the effect
  * (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the
  * player's wizard_records f_2E/f_30/f_32, then calls Make_Room_In_Group; returns ok.
  */
@@ -759,7 +759,7 @@ int far FUN_A8518(int player)
     Reset_Screen_Space();
     Mark_Space(screen_space);
     if (player == 0) {
-        ok = FUN_50200(0, &city, &v2, &v3, &v4, &v5, "Word of Recall");
+        ok = Pick_Spell_Target(0, &city, &v2, &v3, &v4, &v5, "Word of Recall");
     } else {
         ok = AI_Pick_Unit_Spell_Target(0, &city, 0x2F, player);
     }
@@ -780,7 +780,7 @@ int far FUN_A8518(int player)
 }
 
 /*
- * Spell 0x37: picks a tile (player 0 via FUN_50200(4), else AI_Pick_Square_Spell_Target); if ok, plays 22 frames of
+ * Spell 0x37: picks a tile (player 0 via Pick_Spell_Target(4), else AI_Pick_Square_Spell_Target); if ok, plays 22 frames of
  * the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and
  * square_explored set), then calls Enchant_Road_Square on each tile of the 5x5 square around it (x wrapping
  * at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.
@@ -809,7 +809,7 @@ int far FUN_A8690(int player)
     Mark_Space(screen_space);
     pic = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
     if (player == 0) {
-        ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "Enchant Road");
+        ok = Pick_Spell_Target(4, &x, &y, &p, &v4, &v5, "Enchant Road");
     } else {
         ok = AI_Pick_Square_Spell_Target(4, &x, &y, &p, 0x37, player);
     }
@@ -857,7 +857,7 @@ int far FUN_A8690(int player)
 }
 
 /*
- * Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until Show_List_Box picks one of the
+ * Spell 0x48: picks a city (player 0 via Pick_Spell_Target(5), re-asking until Show_List_Box picks one of the
  * five kinds whose city_list f_43[9+kind] is 0, else AI_Pick_Spell_Ward_Target); if ok, shows the effect (player
  * 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0)
  * around setting f_43[9+kind] to player + 1.
@@ -890,7 +890,7 @@ int far FUN_A889C(int player)
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
-            ok = FUN_50200(5, &city, &v2, &v3, &v4, &v5, "Spell Ward");
+            ok = Pick_Spell_Target(5, &city, &v2, &v3, &v4, &v5, "Spell Ward");
             if (ok == 1) {
                 if (((signed char far *)city_list[city].city_spells)[9] > 0 &&
                     ((signed char far *)city_list[city].city_spells)[10] > 0 &&
