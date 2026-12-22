@@ -150,76 +150,83 @@ int far FUN_67690(void)
 }
 
 /*
- * Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j
- * (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores
- * f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or
- * trades via List_Exchange_Spells/Learn_Diplomacy_Spell, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest
- * x3, Break_Conflicting_Alliances, Consider_Treaty_Break_Or_War and React_To_Units_Near_Cities; then for pairs at f_158 2 calls Declare_War(j, k) for each
- * third k at f_158 3 with i but not with j.
+ * At each turn's end, the computer wizards' diplomacy among themselves: each pair that has met may,
+ * by chance and mood, make a wizard pact or alliance, exchange spells, warm relations, make peace
+ * or turn on each other; then each wizard joins its allies' wars. Does nothing while the human is
+ * banished (casting the Spell of Return, spell 214); returns 0 then, else nothing.
  */
-int far FUN_67A20(void)
+int far Computer_Wizard_Diplomacy(void)
 {
-    int i;
-    int j;
-    int base;
-    int k;
-    int ca;
-    int cb;
-    int ra;
-    int rb;
-    int v;
+    int wizard;
+    int other_wizard;
+    int mood;
+    int enemy;
+    int spell_wizard_lacks;     /* a spell other_wizard knows and wizard does not */
+    int spell_other_lacks;     /* a spell wizard knows and other_wizard does not */
+    int num_wizard_lacks;
+    int num_other_lacks;
+    int score;
 
-    if (wizard_records[human_player].casting_spell == 0xD6)
+    if (wizard_records[human_player].casting_spell == 214)
         return 0;
-    for (i = 1; i < num_players; i++) {
-        for (j = 1; j < num_players; j++) {
-            if (wizard_fortresses[i].active != 1) continue;
-            if (wizard_fortresses[j].active != 1) continue;
-            if (i == j) continue;
+    for (wizard = 1; wizard < num_players; wizard++) {
+        for (other_wizard = 1; other_wizard < num_players; other_wizard++) {
+            if (wizard_fortresses[wizard].active != 1) continue;
+            if (wizard_fortresses[other_wizard].active != 1) continue;
+            if (wizard == other_wizard) continue;
+            /* talks more often at the harder difficulties */
             if (Roll_Die(15 - game_difficulty * 2) != 1) continue;
-            if (wizard_records[i].contacted[j] != 1) continue;
-            base = wizard_records[i].hidden_relations[j] + wizard_records[i].relations[j] + personality_relation_bonus[wizard_records[j].personality];
-            v = base + Roll_Die(100);
-            v = v + (Roll_Die(5) + 3) * game_difficulty;
-            if (wizard_records[i].treaty[j] == 1)
-                v += 10;
-            if (wizard_records[i].treaty[j] == 2)
-                v += 20;
-            if (v + wizard_records[i].treaty_interest[j] > 150 && wizard_records[i].treaty[j] != 2) {
-                Set_Treaty(i, j, 2);
-            } else if (v + wizard_records[i].treaty_interest[j] > 150 && wizard_records[i].treaty[j] != 1) {
-                Set_Treaty(i, j, 1);
-            } else if (wizard_records[i].exchange_interest[j] + 80 < v) {
-                ra = List_Exchange_Spells(i, j, 1, tradable_spells);
-                ca = tradable_spells[0];
-                rb = List_Exchange_Spells(j, i, 1, tradable_spells);
-                cb = tradable_spells[0];
-                if (ra > 0 && rb > 0) {
-                    Learn_Diplomacy_Spell(j, ca);
-                    Learn_Diplomacy_Spell(i, cb);
+            if (wizard_records[wizard].contacted[other_wizard] != 1) continue;
+            mood = wizard_records[wizard].hidden_relations[other_wizard] + wizard_records[wizard].relations[other_wizard] + personality_relation_bonus[wizard_records[other_wizard].personality];
+            score = mood + Roll_Die(100);
+            score = score + (Roll_Die(5) + 3) * game_difficulty;
+            if (wizard_records[wizard].treaty[other_wizard] == 1)
+                score += 10;
+            if (wizard_records[wizard].treaty[other_wizard] == 2)
+                score += 20;
+            /* BUG: an alliance that scores over 150 again fails the first test and falls to the
+               second, so two allied computer wizards who like each other most drop to a wizard pact */
+            if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150 && wizard_records[wizard].treaty[other_wizard] != 2) {
+                Set_Treaty(wizard, other_wizard, 2);
+            } else if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150 && wizard_records[wizard].treaty[other_wizard] != 1) {
+                Set_Treaty(wizard, other_wizard, 1);
+            } else if (wizard_records[wizard].exchange_interest[other_wizard] + 80 < score) {
+                num_wizard_lacks = List_Exchange_Spells(wizard, other_wizard, 1, tradable_spells);
+                spell_wizard_lacks = tradable_spells[0];
+                num_other_lacks = List_Exchange_Spells(other_wizard, wizard, 1, tradable_spells);
+                spell_other_lacks = tradable_spells[0];
+                if (num_wizard_lacks > 0 && num_other_lacks > 0) {
+                    /* BUG: each wizard is given the spell it already knows, not the one it lacks,
+                       so the computer wizards' spell exchanges teach neither of them anything */
+                    Learn_Diplomacy_Spell(other_wizard, spell_wizard_lacks);
+                    Learn_Diplomacy_Spell(wizard, spell_other_lacks);
                 }
             }
             if (Roll_Die(20) == 1)
-                Change_Relations(Roll_Die(5) + 5, i, j, 1, 0, 0);
-            if (wizard_records[i].treaty[j] == 3 && message_variant + wizard_records[i].peace_interest[j] > 100)
-                Make_Peace_Treaty(i, j);
-            Lower_Diplomacy_Interest(i, j);
-            Lower_Diplomacy_Interest(i, j);
-            Lower_Diplomacy_Interest(i, j);
+                Change_Relations(Roll_Die(5) + 5, wizard, other_wizard, 1, 0, 0);
+            /* BUG: adds message_variant, the diplomacy screen's last message variant (-1 to 14), where
+               score is meant, so two computer wizards at war make peace only on a peace interest over
+               about 100 and their mood plays no part */
+            if (wizard_records[wizard].treaty[other_wizard] == 3 && message_variant + wizard_records[wizard].peace_interest[other_wizard] > 100)
+                Make_Peace_Treaty(wizard, other_wizard);
+            Lower_Diplomacy_Interest(wizard, other_wizard);
+            Lower_Diplomacy_Interest(wizard, other_wizard);
+            Lower_Diplomacy_Interest(wizard, other_wizard);
             Break_Conflicting_Alliances();
-            Consider_Treaty_Break_Or_War(i, j);
-            if (wizard_records[i].diplomacy_message[j] == 0)
-                React_To_Units_Near_Cities(j, i);
+            Consider_Treaty_Break_Or_War(wizard, other_wizard);
+            if (wizard_records[wizard].diplomacy_message[other_wizard] == 0)
+                React_To_Units_Near_Cities(other_wizard, wizard);
         }
     }
-    for (i = 1; i < num_players; i++) {
-        for (j = 1; j < num_players; j++) {
-            if (wizard_fortresses[i].active != 1) continue;
-            if (wizard_fortresses[j].active == 1 && wizard_records[i].treaty[j] == 2) {
-                for (k = 1; k < num_players; k++) {
-                    if (wizard_fortresses[k].active == 1 && k != i && k != j
-                        && wizard_records[k].treaty[i] == 3 && wizard_records[k].treaty[j] != 3)
-                        Declare_War(j, k);
+    /* an ally of a wizard declares war on each computer wizard at war with it */
+    for (wizard = 1; wizard < num_players; wizard++) {
+        for (other_wizard = 1; other_wizard < num_players; other_wizard++) {
+            if (wizard_fortresses[wizard].active != 1) continue;
+            if (wizard_fortresses[other_wizard].active == 1 && wizard_records[wizard].treaty[other_wizard] == 2) {
+                for (enemy = 1; enemy < num_players; enemy++) {
+                    if (wizard_fortresses[enemy].active == 1 && enemy != wizard && enemy != other_wizard
+                        && wizard_records[enemy].treaty[wizard] == 3 && wizard_records[enemy].treaty[other_wizard] != 3)
+                        Declare_War(other_wizard, enemy);
                 }
             }
         }

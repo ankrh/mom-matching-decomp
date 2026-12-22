@@ -51,7 +51,7 @@ void far FUN_957C0(void)
         Update_Relations();
         Queue_New_Contact_Greetings();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
-        FUN_67A20();
+        Computer_Wizard_Diplomacy();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         Choose_Diplomacy_Messages();
         FUN_690DF();

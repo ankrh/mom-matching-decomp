@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2131 of 2221 routines are named, 2207 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2132 of 2221 routines are named, 2207 described.
 
 ## Files
 
@@ -78,7 +78,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S61F20.C`](#s61f20c): 14 routines, 14 named
 - [`S63790.C`](#s63790c): 19 routines, 13 named
 - [`S65490.C`](#s65490c): 18 routines, 18 named
-- [`S67690.C`](#s67690c): 5 routines, 3 named
+- [`S67690.C`](#s67690c): 5 routines, 4 named
 - [`S687F0.C`](#s687f0c): 9 routines, 8 named
 - [`S695A0.C`](#s695a0c): 6 routines, 5 named
 - [`S6A210.C`](#s6a210c): 10 routines, 10 named
@@ -5356,36 +5356,36 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `void far Learn_Diplomacy_Spell(int wizard, int spell)`  
   WIZARDS.EXE 0x65CBF  
   Calls [`Learn_Spell`](#learn_spell), [`Load_Diplomacy_Pictures`](#load_diplomacy_pictures).  
-  Called by [`Exchange_Spells`](#exchange_spells), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`Offer_Tribute`](#offer_tribute).
+  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Exchange_Spells`](#exchange_spells), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`Offer_Tribute`](#offer_tribute).
 - <a id="break_conflicting_alliances"></a>**`Break_Conflicting_Alliances`**: A computer wizard allied with two wizards at war with each other breaks both alliances (only for allies numbered above it).  
   `void far Break_Conflicting_Alliances(void)`  
   WIZARDS.EXE 0x65CE3  
   Calls [`Break_Treaty`](#break_treaty).  
-  Called by [`FUN_67A20`](#fun_67a20).
+  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy).
 - <a id="set_treaty"></a>**`Set_Treaty`**: Sets the treaty between two wizards both ways (0 none, 1 wizard pact, 2 alliance), ends their hostility, and clears both wizards' unit orders when the player is one of them.  
   `void far Set_Treaty(int wizard, int other_wizard, int treaty)`  
   WIZARDS.EXE 0x65D6B  
   Calls [`AI_Clear_Unit_Orders`](#ai_clear_unit_orders).  
-  Called by [`FUN_63CC5`](#fun_63cc5), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`Make_Peace_Treaty`](#make_peace_treaty).
+  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`FUN_63CC5`](#fun_63cc5), [`FUN_67690`](#fun_67690), [`Make_Peace_Treaty`](#make_peace_treaty).
 - <a id="make_peace_treaty"></a>**`Make_Peace_Treaty`**: Makes a peace treaty between two wizards: ends the war, improves their relations by 40, gives the player 8..13 turns of peace and ends their city spells on each other's cities.  
   `void far Make_Peace_Treaty(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x65DE2  
   Calls [`AI_Clear_Unit_Orders`](#ai_clear_unit_orders), [`Remove_City_Spells_Between`](#remove_city_spells_between), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
-  Called by [`FUN_63CC5`](#fun_63cc5), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20).
+  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`FUN_63CC5`](#fun_63cc5), [`FUN_67690`](#fun_67690).
 - <a id="lower_diplomacy_interest"></a>**`Lower_Diplomacy_Interest`**: Lowers wizard's treaty, exchange and peace interest with other_wizard by 10 each, after a proposal, tribute or exchange.  
   `void far Lower_Diplomacy_Interest(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x65F28  
-  Called by [`Exchange_Spells`](#exchange_spells), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`Roll_Proposal_Acceptance`](#roll_proposal_acceptance).
+  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Exchange_Spells`](#exchange_spells), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`Roll_Proposal_Acceptance`](#roll_proposal_acceptance).
 - <a id="change_relations"></a>**`Change_Relations`**: Changes other_wizard's relations with wizard by change, for something wizard did, scaled by the mood, personalities and treaty; for the player, the largest change queues the DIPLOMSG message (naming city and subject) the wizard opens with next. -10000 only queues it; early exits return 0.  
   `int far Change_Relations(int change, int wizard, int other_wizard, int message, int city, int subject)`  
   WIZARDS.EXE 0x65F71  
   Calls [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
-  Called by [`Banish_Wizard`](#banish_wizard), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Cast_Black_Wind`](#cast_black_wind), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Defeat_Wizard`](#defeat_wizard), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Exchange_Spells`](#exchange_spells), [`FUN_67A20`](#fun_67a20), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_B29D4`](#fun_b29d4), [`React_To_Units_Near_Cities`](#react_to_units_near_cities) and 1 more.
+  Called by [`Banish_Wizard`](#banish_wizard), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Cast_Black_Wind`](#cast_black_wind), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Defeat_Wizard`](#defeat_wizard), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Exchange_Spells`](#exchange_spells), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_B29D4`](#fun_b29d4), [`React_To_Units_Near_Cities`](#react_to_units_near_cities) and 1 more.
 - <a id="declare_war"></a>**`Declare_War`**: wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all interest in talks ends; returns 0 when they are already at war.  
   `int far Declare_War(int wizard, int enemy)`  
   WIZARDS.EXE 0x6652C  
   Calls [`Break_Treaty`](#break_treaty), [`Roll_Die`](#roll_die).  
-  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Change_Relations`](#change_relations), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`FUN_72D60`](#fun_72d60).
+  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Change_Relations`](#change_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_72D60`](#fun_72d60).
 - <a id="break_treaty"></a>**`Break_Treaty`**: wizard breaks its wizard pact or alliance with other_wizard: the treaty ends both ways, is remembered as broken, and relations sour; returns 0 when the two are already at war.  
   `int far Break_Treaty(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x66736  
@@ -5418,8 +5418,8 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   WIZARDS.EXE 0x67690  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound) and 18 more.  
   Called by [`FUN_690DF`](#fun_690df).
-- <a id="fun_67a20"></a>**`FUN_67A20`**: Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or trades via List_Exchange_Spells/Learn_Diplomacy_Spell, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interes  
-  `int far FUN_67A20(void)`  
+- <a id="computer_wizard_diplomacy"></a>**`Computer_Wizard_Diplomacy`**: At each turn's end, the computer wizards' diplomacy among themselves: each pair that has met may, by chance and mood, make a wizard pact or alliance, exchange spells, warm relations, make peace or turn on each other; then each wizard joins its allies' wars.  
+  `int far Computer_Wizard_Diplomacy(void)`  
   WIZARDS.EXE 0x67A20  
   Calls [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Change_Relations`](#change_relations), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Declare_War`](#declare_war), [`Learn_Diplomacy_Spell`](#learn_diplomacy_spell), [`List_Exchange_Spells`](#list_exchange_spells), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Make_Peace_Treaty`](#make_peace_treaty), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
   Called by [`FUN_957C0`](#fun_957c0).
@@ -5454,7 +5454,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Consider_Treaty_Break_Or_War(int target, int wizard)`  
   WIZARDS.EXE 0x68A41  
   Calls [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Declare_War`](#declare_war), [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`Roll_Die`](#roll_die).  
-  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`FUN_67A20`](#fun_67a20).
+  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy).
 - <a id="break_treaty_or_declare_war"></a>**`Break_Treaty_Or_Declare_War`**: wizard turns on target: from Normal difficulty up it may break a wizard pact (1 in 2) or alliance (1 in 4), surely or more often if an Expansionist; with no treaty it declares war unless in peace treaty turns.  
   `int far Break_Treaty_Or_Declare_War(int target, int wizard)`  
   WIZARDS.EXE 0x68EE4  
@@ -5474,7 +5474,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far React_To_Units_Near_Cities(int wizard, int intruder)`  
   WIZARDS.EXE 0x6911D  
   Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`FUN_67A20`](#fun_67a20).
+  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy).
 - <a id="count_down_peace_turns"></a>**`Count_Down_Peace_Turns`**: Each turn, counts down every wizard's peace treaty turns toward each other wizard, to no less than 0.  
   `void far Count_Down_Peace_Turns(void)`  
   WIZARDS.EXE 0x6942A  
@@ -7526,7 +7526,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigned char *spells)`  
   WIZARDS.EXE 0xA3252  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Research_Cost`](#wizard_research_cost).  
-  Called by [`FUN_67A20`](#fun_67a20), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Take_Fallen_Wizard_Spells`](#take_fallen_wizard_spells).
+  Called by [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Take_Fallen_Wizard_Spells`](#take_fallen_wizard_spells).
 - <a id="city_attack_spell_relations"></a>**`City_Attack_Spell_Relations`**: After the caster casts a spell on or near a city, lowers the city owner's relations toward the caster (diplomacy message 13) if it is a curse (Chaos Rift, Evil Presence, Cursed Lands, Pestilence, Famine) or a destructive spell (Earthquake, Call the Void, Corruption, Raise Volcano).  
   `void far City_Attack_Spell_Relations(int caster, register int spell, register int city)`  
   WIZARDS.EXE 0xA33CE  

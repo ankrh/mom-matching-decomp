@@ -493,7 +493,7 @@ int far Find_Barring_Spell_Wards(int, int *, int *, int *, int *);
 void far Show_Spell_Ward_Warning(void);
 void far Draw_Half_Moves(int, int, int, int);
 int far FUN_67690(void);
-int far FUN_67A20(void);
+int far Computer_Wizard_Diplomacy(void);
 int far Get_Proposal_Reply(void);
 void far Draw_Diplomacy_Proposal_Screen(void);
 void far Build_Diplomacy_Message(int, int);
