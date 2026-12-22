@@ -35,7 +35,7 @@ int far FUN_77930(int owner)
 
 /*
  * Returns 0 if unit unit_list[p1] has f_07 == 1; otherwise lists via List_Owner_Units_At the units
- * on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed
+ * on its square and plane owned by its owner, passes the list to Meld_Spirit_Of_Group and clears each listed
  * unit's f_0B.
  */
 int far FUN_77A15(int unit)
@@ -55,7 +55,7 @@ int far FUN_77A15(int unit)
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
     List_Owner_Units_At(x, y, plane, owner, &count, units);
-    FUN_47FF7(count, units);
+    Meld_Spirit_Of_Group(count, units);
     for (i = 0; i < count; i++)
         unit_list[units[i]].order = 0;
 }

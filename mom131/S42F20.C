@@ -337,7 +337,7 @@ void far FUN_42F20(void)
             Play_Click_Sound();
             switch (special_action) {
             case 9:
-                FUN_47FD1();
+                Meld_Selected_Units();
                 FUN_485E0(human_player);
                 Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
                 Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);

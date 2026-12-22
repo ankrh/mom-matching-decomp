@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1902 of 2221 routines are named, 2160 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1904 of 2221 routines are named, 2162 described.
 
 ## Files
 
@@ -53,7 +53,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S44E70.C`](#s44e70c): 9 routines, 7 named
 - [`S451E0.C`](#s451e0c): 20 routines, 17 named
 - [`S46070.C`](#s46070c): 7 routines, 5 named
-- [`S46890.C`](#s46890c): 16 routines, 13 named
+- [`S46890.C`](#s46890c): 16 routines, 15 named
 - [`S485E0.C`](#s485e0c): 10 routines, 8 named
 - [`S493B0.C`](#s493b0c): 15 routines, 15 named
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 11 named
@@ -3978,7 +3978,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="find_node_at"></a>**`Find_Node_At`**: The magic_nodes index of the node on square (x, y) of plane, or -1 if there is none.  
   `int far Find_Node_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x457A2  
-  Called by [`Check_Meld_Action`](#check_meld_action), [`FUN_47FF7`](#fun_47ff7), [`FUN_50200`](#fun_50200).
+  Called by [`Check_Meld_Action`](#check_meld_action), [`FUN_50200`](#fun_50200), [`Meld_Spirit_Of_Group`](#meld_spirit_of_group).
 - <a id="enter_or_leave_tower"></a>**`Enter_Or_Leave_Tower`**: After a stack of count units (unit_list indices in units[]) moves to a square of plane: on a tower's square, unless Planar Seal is in effect, they enter the tower, its owner becomes theirs and the human player explores it on both planes; elsewhere those that were in a tower leave it for plane.  
   `int far Enter_Or_Leave_Tower(int count, int *units, int plane)`  
   WIZARDS.EXE 0x45805  
@@ -4057,7 +4057,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 
 ## S46890.C
 
-Moving groups on the overland map: selecting a group's units, sending them off or on along their orders, picking the next unit to move, and the group's special actions. FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (Select_Group_At_Square), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (Advance_To_Next_Unit), then redraws. List_Selected_Group_Units lists the selected units of the group and stores how many it found. Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption. FUN_47FD1 collects that list and passes it and its count to FUN_47FF7. FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a Roll_Die(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then Remove_Unit(unit, 1) removes the spirit (0 if nothing qualifies). Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify. Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left. Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square. Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit. Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done.
+Moving groups on the overland map: selecting a group's units, sending them off or on along their orders, picking the next unit to move, and the group's special actions. FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (Select_Group_At_Square), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (Advance_To_Next_Unit), then redraws. List_Selected_Group_Units lists the selected units of the group and stores how many it found. Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption. Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify. Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left. Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square. Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit. Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done.
 
 - <a id="toggle_group_unit"></a>**`Toggle_Group_Unit`**: Selects or deselects group unit index (its button clicked in the group window).  
   `int far Toggle_Group_Unit(int index)`  
@@ -4092,7 +4092,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
 - <a id="list_selected_group_units"></a>**`List_Selected_Group_Units`**: Lists the unit_list index of each selected unit of the group in units[] and stores how many in *count.  
   `void far List_Selected_Group_Units(int *count, int *units)`  
   WIZARDS.EXE 0x47441  
-  Called by [`FUN_47FD1`](#fun_47fd1), [`FUN_77BA1`](#fun_77ba1), [`Select_Group_At_Square`](#select_group_at_square), [`Update_Special_Action`](#update_special_action).
+  Called by [`FUN_77BA1`](#fun_77ba1), [`Meld_Selected_Units`](#meld_selected_units), [`Select_Group_At_Square`](#select_group_at_square), [`Update_Special_Action`](#update_special_action).
 - <a id="list_group_units_to_move"></a>**`List_Group_Units_To_Move`**: Lists in units[] the group's units that move when it is sent off, and stores how many in num_units: the selected ones not under a go to order; but if any of them is a transport, those transports, and, off a city, the units they carry (heroes ride free) and those that fly or swim along, or, when none needs carrying, every non-transport without a go to order, selected or not.  
   `void far List_Group_Units_To_Move(int *num_units, int *units)`  
   WIZARDS.EXE 0x4747F  
@@ -4117,16 +4117,16 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   WIZARDS.EXE 0x47E7A  
   Calls [`Find_Node_At`](#find_node_at).  
   Called by [`Update_Special_Action`](#update_special_action).
-- <a id="fun_47fd1"></a>**`FUN_47FD1`**: (no description yet)  
-  `void far FUN_47FD1(void)`  
+- <a id="meld_selected_units"></a>**`Meld_Selected_Units`**: The Meld button: one of the selected units of the group melds with the node they stand on.  
+  `void far Meld_Selected_Units(void)`  
   WIZARDS.EXE 0x47FD1  
-  Calls [`FUN_47FF7`](#fun_47ff7), [`List_Selected_Group_Units`](#list_selected_group_units).  
+  Calls [`List_Selected_Group_Units`](#list_selected_group_units), [`Meld_Spirit_Of_Group`](#meld_spirit_of_group).  
   Called by [`FUN_42F20`](#fun_42f20).
-- <a id="fun_47ff7"></a>**`FUN_47FF7`**: (no description yet)  
-  `int far FUN_47FF7(int count, int *list)`  
+- <a id="meld_spirit_of_group"></a>**`Meld_Spirit_Of_Group`**: Melds one of the count group_units (a Guardian Spirit first, else the last with Meld With Node, 0x400) with the node under the first, unless it is warped (f_2E bit 0): an enemy node's Guardian Spirit (f_2E bit 1) is beaten on 25 in 100, else the spirit dies; a Guardian Spirit stays as one.  
+  `int far Meld_Spirit_Of_Group(int count, int *group_units)`  
   WIZARDS.EXE 0x47FF7  
   Calls [`Find_Node_At`](#find_node_at), [`Remove_Unit`](#remove_unit), [`Roll_Die`](#roll_die), [`Show_Warning`](#show_warning).  
-  Called by [`FUN_47FD1`](#fun_47fd1), [`FUN_77A15`](#fun_77a15).
+  Called by [`FUN_77A15`](#fun_77a15), [`Meld_Selected_Units`](#meld_selected_units).
 - <a id="advance_purify_orders"></a>**`Advance_Purify_Orders`**: At a turn's end advances the Purify orders (8): a unit without Purify (0x4000) loses its order; each group's purifiers add up their turns so far (dest_x) and count one more, and when the sum reaches 4 the square's Corruption ends and they are done.  
   `void far Advance_Purify_Orders(void)`  
   WIZARDS.EXE 0x481ED  
@@ -6061,10 +6061,10 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x77930  
   Calls [`Continue_Unit_Move`](#continue_unit_move), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`FUN_77A15`](#fun_77a15), [`FUN_77ADB`](#fun_77adb), [`Start_Road_Building`](#start_road_building).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_77a15"></a>**`FUN_77A15`**: Returns 0 if unit unit_list[p1] has f_07 == 1; otherwise lists via List_Owner_Units_At the units on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed unit's f_0B.  
+- <a id="fun_77a15"></a>**`FUN_77A15`**: Returns 0 if unit unit_list[p1] has f_07 == 1; otherwise lists via List_Owner_Units_At the units on its square and plane owned by its owner, passes the list to Meld_Spirit_Of_Group and clears each listed unit's f_0B.  
   `int far FUN_77A15(int unit)`  
   WIZARDS.EXE 0x77A15  
-  Calls [`FUN_47FF7`](#fun_47ff7), [`List_Owner_Units_At`](#list_owner_units_at).  
+  Calls [`List_Owner_Units_At`](#list_owner_units_at), [`Meld_Spirit_Of_Group`](#meld_spirit_of_group).  
   Called by [`FUN_77930`](#fun_77930).
 - <a id="fun_77adb"></a>**`FUN_77ADB`**: Lists units on the given unit's square and plane with the same owner, checks them with FUN_77BCA, and clears their f_0B; returns 0 if the given unit's f_07 is 1.  
   `int far FUN_77ADB(int unit)`  
@@ -8959,7 +8959,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Change_Planes`](#change_planes), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_7433F`](#fun_7433f), [`FUN_7DAF0`](#fun_7daf0), [`FUN_8C445`](#fun_8c445), [`FUN_97B30`](#fun_97b30), [`FUN_A0A45`](#fun_a0a45) and 23 more.
+  Called by [`Change_Planes`](#change_planes), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_5B320`](#fun_5b320), [`FUN_7433F`](#fun_7433f), [`FUN_7DAF0`](#fun_7daf0), [`FUN_8C445`](#fun_8c445), [`FUN_97B30`](#fun_97b30), [`FUN_A0A45`](#fun_a0a45), [`FUN_A4EEE`](#fun_a4eee) and 23 more.
 - <a id="show_warning_box"></a>**`Show_Warning_Box`**: Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centred on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.  
   `void far Show_Warning_Box(char *msg)`  
   WIZARDS.EXE 0xCF64A, MAGIC.EXE 0x40ADA, ITEMMAKE.EXE 0x9685; also in `M40790.C`  

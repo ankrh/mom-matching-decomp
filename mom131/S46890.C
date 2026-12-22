@@ -3,8 +3,6 @@
    * FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (Select_Group_At_Square), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (Advance_To_Next_Unit), then redraws.
    * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
    * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
-   * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
-   * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a Roll_Die(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then Remove_Unit(unit, 1) removes the spirit (0 if nothing qualifies).
    * Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify.
    * Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left.
    * Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square.
@@ -632,68 +630,73 @@ int far Check_Meld_Action(int count, int *group_units)
     return 0;
 }
 
-void far FUN_47FD1(void)
+/* The Meld button: one of the selected units of the group melds with the node they stand on. */
+void far Meld_Selected_Units(void)
 {
-    int count;
-    int list[9];
+    int num_units;
+    int units[9];
 
-    List_Selected_Group_Units(&count, list);
-    FUN_47FF7(count, list);
+    List_Selected_Group_Units(&num_units, units);
+    Meld_Spirit_Of_Group(num_units, units);
 }
 
-int far FUN_47FF7(int count, int *list)
+/* Melds one of the count group_units (a Guardian Spirit first, else the last with Meld With Node,
+   0x400) with the node under the first, unless it is warped (f_2E bit 0): an enemy node's Guardian
+   Spirit (f_2E bit 1) is beaten on 25 in 100, else the spirit dies; a Guardian Spirit stays as one.
+   Returns 0 when no unit melds; otherwise falls off the end, and no caller uses the result. */
+int far Meld_Spirit_Of_Group(int count, int *group_units)
 {
     int i;
-    int chosen;
-    int found;
+    int melder;
+    int is_guardian_spirit;
     int owner;
-    int tileOwner;
-    int ok;
+    int node_owner;
+    int melded;
     int roll;
     register int unit;
     register int node;
 
     if (count < 1)
         return 0;
-    unit = list[0];
+    unit = group_units[0];
     node = Find_Node_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
     if (magic_nodes[node].f_2E & 1)
         return 0;
     owner = unit_list[unit].owner;
-    tileOwner = magic_nodes[node].owner;
-    found = 0;
-    chosen = -1;
+    node_owner = magic_nodes[node].owner;
+    is_guardian_spirit = 0;
+    melder = -1;
     for (i = 0; i < count; i++) {
-        unit = list[i];
+        unit = group_units[i];
         if (unit_types[unit_list[unit].unit_type].abilities & 0x400) {
             if (unit_list[unit].unit_type == spell_data[129].f_20.w) {
-                chosen = unit;
-                found = 1;
+                melder = unit;
+                is_guardian_spirit = 1;
                 break;
             } else
-                chosen = unit;
+                melder = unit;
         }
     }
-    if (chosen == -1)
+    if (melder == -1)
         return 0;
-    ok = 0;
-    if (tileOwner == -1 || tileOwner == owner)
-        ok = 1;
+    melded = 0;
+    if (node_owner == -1 || node_owner == owner)
+        melded = 1;
     else if (magic_nodes[node].f_2E & 2) {
         roll = Roll_Die(100);
         if (roll <= 25) {
-            ok = 1;
+            melded = 1;
             magic_nodes[node].f_2E = magic_nodes[node].f_2E ^ 2;
         } else if (owner == human_player)
             Show_Warning("The Guardian Spirit occupying this node kills your spirit.");
     } else
-        ok = 1;
-    if (ok == 1) {
+        melded = 1;
+    if (melded == 1) {
         magic_nodes[node].owner = owner;
-        if (found == 1)
+        if (is_guardian_spirit == 1)
             magic_nodes[node].f_2E = magic_nodes[node].f_2E | 2;
     }
-    Remove_Unit(chosen, 1);
+    Remove_Unit(melder, 1);
 }
 
 /* At a turn's end advances the Purify orders (8): a unit without Purify (0x4000) loses its order;
