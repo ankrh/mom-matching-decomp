@@ -343,7 +343,7 @@
     "SD24E0.C": ["Reset_Map_Draw", "Save_Map_Draw_State", "Restore_Map_Draw_State", "FUN_D2525", "FUN_D266B", "Advance_Map_Animation",
       "FUN_D2877", "FUN_D2954", "FUN_D2BC3", "FUN_D2D04", "FUN_D2E21", "FUN_D3182", "FUN_D330B",
       "FUN_D3452", "FUN_D3724", "FUN_D37D3", "FUN_D3A4A", "Square_Is_Ocean_Or_Shore"],
-    "SD4040.C": ["Find_Cheapest_Grid_Path", "FUN_D4766", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
+    "SD4040.C": ["Find_Cheapest_Grid_Path", "Find_Map_Path", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
     "SD5540.C": ["FUN_D5540"],
     "SD5A00.C": ["FUN_D5A00", "FUN_D5A1B", "FUN_D612C", "FUN_D65A6", "FUN_D65CA", "FUN_D663D",
       "FUN_D66B0", "FUN_D690F", "FUN_D6F42", "FUN_D73F6", "FUN_D78AA", "FUN_D79CA", "FUN_D7D7F",
@@ -529,7 +529,7 @@
       "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "FUN_24D5D"],
     "S7C8F0.C": ["FUN_7C8F0", "FUN_7CA92"],
     "S9FE90.C": ["FUN_9FE90", "FUN_A0248", "FUN_A06B7", "Reset_Settings_And_Hall_Of_Fame", "FUN_A08C3"],
-    "SD4040.C": ["Find_Cheapest_Grid_Path", "FUN_D4766", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
+    "SD4040.C": ["Find_Cheapest_Grid_Path", "Find_Map_Path", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
     "SD5540.C": ["FUN_D5540"],
     "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "FUN_EBE80"]
   },

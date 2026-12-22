@@ -1852,7 +1852,7 @@
   "FUN_D3A4A": {"WIZARDS.EXE": "0xD3A4A"},
   "Square_Is_Ocean_Or_Shore": {"WIZARDS.EXE": "0xD3F24", "MAGIC.EXE": "0x3FE4C"},
   "Find_Cheapest_Grid_Path": {"WIZARDS.EXE": "0xD4040", "MAGIC.EXE": "0x43970"},
-  "FUN_D4766": {"WIZARDS.EXE": "0xD4766", "MAGIC.EXE": "0x44096"},
+  "Find_Map_Path": {"WIZARDS.EXE": "0xD4766", "MAGIC.EXE": "0x44096"},
   "Find_Local_Map_Path": {"WIZARDS.EXE": "0xD4A96", "MAGIC.EXE": "0x443C6"},
   "Find_Block_Route": {"WIZARDS.EXE": "0xD4D44", "MAGIC.EXE": "0x44674"},
   "Get_Block_Edge_Squares": {"WIZARDS.EXE": "0xD538F", "MAGIC.EXE": "0x44CBF"},

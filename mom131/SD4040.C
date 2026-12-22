@@ -1,11 +1,8 @@
 /*
- * Find_Cheapest_Grid_Path: finds the cheapest 8-way path between two cells of a width x height grid of step costs
- *   (0xFF impassable) by relaxing every cell against its neighbours until nothing changes, writes
- *   the path's cells after the start, and returns its length (0 if unreachable).
- * FUN_D4766: paths from (x1, y1) to (x2, y2) on the 60 x 40 map, directly with Find_Local_Map_Path inside one 5 x 5 block, else block by block along a 12 x 8 block route (Get_Wrapped_Line_Path if mode is 1, else Find_Block_Route on grid), writing each step's cost from map to costs until moves + 6 run out, and returns the steps written (0 if unreachable).
- * Find_Local_Map_Path: finds the cheapest path between map squares on the 60 x 40 map through the 15 x 15 squares (3 x 3 blocks) round the start's 5 x 5 block (wrapping east-west, nothing past the north and south edges) with Find_Cheapest_Grid_Path, and returns the path's length.
- * Find_Block_Route: finds the shortest block route on the 12 x 8 grid of 5 x 5 blocks whose bits 1/4/8/2 open the exits north/south/west/east (west and east wrapping within the row), opening the goal block's exits from its bits 0x10-0x80 for the search, writes the route from the start and returns its length (1 if already there, 0 if none).
- * Get_Block_Edge_Squares: lists the passable squares (cost not 0xFF) on the edge of a 5 x 5 block facing the next block (west/east by the next block's x, west across the wrap from block 0 to 11, else south or north), in the order edge_square_order gives, and returns how many.
+ * Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of step costs
+ * (0xFF impassable), relaxed until nothing changes; routes over the 12 x 8 grid of 5 x 5 blocks
+ * through the exits each block opens; and long paths found block by block along such a route.
+ * The map wraps east-west and ends at the north and south edges.
  */
 #include "MOM.H"
 int reverse_path_cells[100]; /* the path's cells from the goal back toward the start */
@@ -150,84 +147,94 @@ int far Find_Cheapest_Grid_Path(int start_x, int start_y, int goal_x, int goal_y
     return path_length;
 }
 
-int far FUN_D4766(int x1, int y1, int x2, int y2, unsigned char far *map,
-                  unsigned char far *grid, char *outx, char *outy, char *costs,
-                  int moves, int mode)
+/* Finds a path between map squares on the 60 x 40 square_costs (0xFF impassable), block by block
+   along a route of 5 x 5 blocks (a straight line if straight_route is 1, else through block_exits),
+   writing each step's square and cost; stops once moves + 6 are spent, returns the steps or 0. */
+int far Find_Map_Path(int start_x, int start_y, int goal_x, int goal_y, unsigned char far *square_costs,
+                  unsigned char far *block_exits, char *path_xs, char *path_ys, char *path_costs,
+                  int moves, int straight_route)
 {
-    int len;
-    int cx1;
-    int cy1;
-    int cx2;
-    int cy2;
-    int curx;
-    int cury;
-    int pos;
-    int n;
+    int route_length;
+    int start_block_x;
+    int start_block_y;
+    int goal_block_x;
+    int goal_block_y;
+    int square_x;
+    int square_y;
+    int path_length;
+    int leg_length;
     int i;
-    int xs[5];
-    int ys[5];
-    int cnt;
-    unsigned char px[36];
-    unsigned char py[36];
+    int edge_xs[5];
+    int edge_ys[5];
+    int num_edge_squares;
+    unsigned char route_xs[36];
+    unsigned char route_ys[36];
     register int j;
 
     moves += 6;
-    if (*(map + y2 * 60 + x2) == 0xFF) return 0;
-    cx1 = x1 / 5;
-    cy1 = y1 / 5;
-    cx2 = x2 / 5;
-    cy2 = y2 / 5;
-    if (cx1 == cx2 && cy1 == cy2) {
-        n = Find_Local_Map_Path(x1, y1, x2, y2, outx, outy, map);
-        if (n != 0) {
-            for (j = 0; j < n; j++) {
-                costs[j] = *(map + outy[j] * 60 + outx[j]);
-                moves -= costs[j];
+    /* *(square_costs + ...), not square_costs[...]: the subscript compiles to other code */
+    if (*(square_costs + goal_y * 60 + goal_x) == 0xFF) return 0;
+    start_block_x = start_x / 5;
+    start_block_y = start_y / 5;
+    goal_block_x = goal_x / 5;
+    goal_block_y = goal_y / 5;
+    if (start_block_x == goal_block_x && start_block_y == goal_block_y) {
+        leg_length = Find_Local_Map_Path(start_x, start_y, goal_x, goal_y, path_xs, path_ys, square_costs);
+        if (leg_length != 0) {
+            for (j = 0; j < leg_length; j++) {
+                path_costs[j] = *(square_costs + path_ys[j] * 60 + path_xs[j]);
+                moves -= path_costs[j];
             }
-            return n;
+            return leg_length;
         }
     }
-    if (mode == 1)
-        len = Get_Wrapped_Line_Path(cx1, cy1, cx2, cy2, px, py, 12);
+    if (straight_route == 1)
+        route_length = Get_Wrapped_Line_Path(start_block_x, start_block_y, goal_block_x, goal_block_y,
+                                             route_xs, route_ys, 12);
     else
-        len = Find_Block_Route(cx1, cy1, cx2, cy2, px, py, grid);
-    if (len == 0) return 0;
-    curx = x1;
-    cury = y1;
-    pos = 0;
-    for (i = 0; moves > 0 && i <= len && (curx != x2 || cury != y2); i++) {
-        if (len - 2 <= i) {
-            xs[0] = x2;
-            ys[0] = y2;
-            cnt = 1;
+        route_length = Find_Block_Route(start_block_x, start_block_y, goal_block_x, goal_block_y,
+                                        route_xs, route_ys, block_exits);
+    if (route_length == 0) return 0;
+    square_x = start_x;
+    square_y = start_y;
+    path_length = 0;
+    for (i = 0; moves > 0 && i <= route_length && (square_x != goal_x || square_y != goal_y); i++) {
+        /* each leg heads for the edge of the next block facing the one after it, the last for the goal */
+        if (route_length - 2 <= i) {
+            edge_xs[0] = goal_x;
+            edge_ys[0] = goal_y;
+            num_edge_squares = 1;
         } else {
-            cnt = Get_Block_Edge_Squares(px[i + 1], py[i + 1], px[i + 2], py[i + 2], xs, ys, map);
+            num_edge_squares = Get_Block_Edge_Squares(route_xs[i + 1], route_ys[i + 1], route_xs[i + 2],
+                                                      route_ys[i + 2], edge_xs, edge_ys, square_costs);
         }
-        if (cnt == 0) return 0;
-        n = 0;
-        for (j = 0; j < cnt && n == 0; j++)
-            n = Find_Local_Map_Path(curx, cury, xs[j], ys[j], outx + pos, outy + pos, map);
-        if (n == 0) return 0;
-        for (j = 0; j < n; j++) {
-            costs[pos + j] = *(map + outy[pos + j] * 60 + outx[pos + j]);
-            moves -= costs[pos + j];
+        if (num_edge_squares == 0) return 0;
+        leg_length = 0;
+        for (j = 0; j < num_edge_squares && leg_length == 0; j++)
+            leg_length = Find_Local_Map_Path(square_x, square_y, edge_xs[j], edge_ys[j],
+                                             path_xs + path_length, path_ys + path_length, square_costs);
+        if (leg_length == 0) return 0;
+        for (j = 0; j < leg_length; j++) {
+            path_costs[path_length + j] = *(square_costs + path_ys[path_length + j] * 60 + path_xs[path_length + j]);
+            moves -= path_costs[path_length + j];
         }
-        if (len - 2 <= i) {
-            curx = outx[pos + n - 1];
-            cury = outy[pos + n - 1];
-            pos += n;
+        if (route_length - 2 <= i) {
+            square_x = path_xs[path_length + leg_length - 1];
+            square_y = path_ys[path_length + leg_length - 1];
+            path_length += leg_length;
         } else {
-            curx = outx[pos];
-            cury = outy[pos];
-            pos++;
-            for (j = 0; j < n && (px[i + 1] != curx / 5 || py[i + 1] != cury / 5); j++) {
-                curx = outx[pos];
-                cury = outy[pos];
-                pos++;
+            /* keep the leg only as far as the first square inside the next block */
+            square_x = path_xs[path_length];
+            square_y = path_ys[path_length];
+            path_length++;
+            for (j = 0; j < leg_length && (route_xs[i + 1] != square_x / 5 || route_ys[i + 1] != square_y / 5); j++) {
+                square_x = path_xs[path_length];
+                square_y = path_ys[path_length];
+                path_length++;
             }
         }
     }
-    return pos;
+    return path_length;
 }
 
 /* Finds the cheapest path between map squares within the 3 x 3 blocks round the start's 5 x 5 block,
