@@ -841,7 +841,7 @@
   "Delete_Dead_Units": {"WIZARDS.EXE": "0x46070"},
   "Group_Scouting_Range": {"WIZARDS.EXE": "0x4614F"},
   "FUN_46204": {"WIZARDS.EXE": "0x46204"},
-  "FUN_46209": {"WIZARDS.EXE": "0x46209"},
+  "Run_Next_Turn": {"WIZARDS.EXE": "0x46209"},
   "Reset_Computer_Unit_Turns": {"WIZARDS.EXE": "0x46509"},
   "Reset_Unit_Turns": {"WIZARDS.EXE": "0x4663C"},
   "Update_Wizard_Contacts": {"WIZARDS.EXE": "0x46755"},

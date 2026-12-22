@@ -158,7 +158,7 @@ void far Recompute_Loaded_Game_Values(void);
 void far Delete_Dead_Units(void);
 int far Group_Scouting_Range(int, int, int, int);
 void far FUN_46204(void);
-void far FUN_46209(void);
+void far Run_Next_Turn(void);
 void far Reset_Computer_Unit_Turns(void);
 void far Reset_Unit_Turns(void);
 void far Update_Wizard_Contacts(void);

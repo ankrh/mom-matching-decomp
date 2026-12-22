@@ -145,7 +145,7 @@
     "S451E0.C": ["Find_Fortress_City", "Find_Summoning_Circle_City", "List_City_Garrison", "List_Owner_Units_At", "List_Enemy_Units_At", "List_First_9_Units_At",
       "List_Units_On_Plane_At", "List_Units_At", "Check_Create_Outpost_Action", "FUN_45798", "FUN_4579D", "Find_Node_At", "Enter_Or_Leave_Tower",
       "Update_Units_In_Towers", "Disband_Unit", "Apply_Nature_Awareness", "FUN_45B1A", "Explore_Scouting_Range", "Change_Planes", "Check_Planar_Travel"],
-    "S46070.C": ["Delete_Dead_Units", "Group_Scouting_Range", "FUN_46204", "FUN_46209", "Reset_Computer_Unit_Turns", "Reset_Unit_Turns",
+    "S46070.C": ["Delete_Dead_Units", "Group_Scouting_Range", "FUN_46204", "Run_Next_Turn", "Reset_Computer_Unit_Turns", "Reset_Unit_Turns",
       "Update_Wizard_Contacts"],
     "S46890.C": ["Toggle_Group_Unit", "Move_Group_To_Square", "Continue_Group_Move", "Advance_To_Next_Unit", "Select_Next_Unit", "Update_Special_Action",
       "List_Selected_Group_Units", "List_Group_Units_To_Move", "List_Units_Ordered_To", "Check_Build_Road_Action", "Check_Purify_Action", "Check_Meld_Action", "Meld_Selected_Units",

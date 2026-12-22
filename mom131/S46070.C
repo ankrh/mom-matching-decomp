@@ -2,7 +2,6 @@
  * Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and moves the heroes' unit indexes down to match.
  * Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1.
  * FUN_46204 is empty and never called.
- * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs Show_Building_Completed for it, then resets the list and ends the turn steps for human_player.
  */
 #include "MOM.H"
 int completed_building;
@@ -54,12 +53,14 @@ void far FUN_46204(void)
 {
 }
 
-void far FUN_46209(void)
+/* Runs Next Turn: ends the overland turn, shows the human player's production reports (an item a
+   city can no longer produce, or a building completed, each with the city screen), starts the new turn. */
+void far Run_Next_Turn(void)
 {
-    register int i;
-    register int k;
-    char name[20];
-    int saved;
+    register int report;
+    register int item;  /* a building index, or a unit type + 100 */
+    char building_name[20];
+    int saved_plane;
     Delete_Dead_Units();
     Update_Units_In_Towers();
     Set_Unit_Draw_Priorities();
@@ -73,12 +74,13 @@ void far FUN_46209(void)
         Run_Chancellor_Screen(0);
     if (num_production_reports > 0) {
         FUN_485E0(human_player);
-        for (i = 0; i < num_production_reports; i++) {
-            if (production_reports[i].city != -1) {
-                cur_city = production_reports[i].city;
-                saved = map_plane;
+        for (report = 0; report < num_production_reports; report++) {
+            if (production_reports[report].city != -1) {
+                cur_city = production_reports[report].city;
+                saved_plane = map_plane;
                 map_plane = city_list[cur_city].plane;
-                if (production_reports[i].producing < 0) {
+                if (production_reports[report].producing < 0) {
+                    /* no message when the Grand Vizier is to choose (-4) */
                     if (city_list[cur_city].producing != -4) {
                         strcpy(message_buffer, "The ");
                         strcat(message_buffer, city_size_names[city_list[cur_city].size]);
@@ -86,30 +88,30 @@ void far FUN_46209(void)
                         Far_String_Copy(near_buffer, 0, &city_list[cur_city]);
                         strcat(message_buffer, near_buffer);
                         strcat(message_buffer, " can no longer produce ");
-                        k = city_list[cur_city].producing;
-                        if (k >= 100) {
-                            k -= 100;
-                            strcat(message_buffer, unit_types[k].name);
+                        item = city_list[cur_city].producing;
+                        if (item >= 100) {
+                            item -= 100;
+                            strcat(message_buffer, unit_types[item].name);
                         } else {
-                            Far_String_Copy(name, 0, &building_data[k]);
-                            strcat(message_buffer, Indefinite_Article((int)name));
+                            Far_String_Copy(building_name, 0, &building_data[item]);
+                            strcat(message_buffer, Indefinite_Article((int)building_name));
                             strcat(message_buffer, " ");
-                            strcat(message_buffer, name);
+                            strcat(message_buffer, building_name);
                         }
                         strcat(message_buffer, ".");
                         Show_Warning(message_buffer);
                     }
-                    city_list[cur_city].producing = 2;
+                    city_list[cur_city].producing = 2;  /* Housing */
                 } else {
-                    completed_building = production_reports[i].producing;
+                    completed_building = production_reports[report].producing;
                     Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
                     Show_Building_Completed(5, 0x65, cur_city, completed_building);
                 }
                 cur_screen = 0;
                 Run_City_Screen();
                 Stop_Group_Blink();
-                map_plane = saved;
-                production_reports[i].city = -1;
+                map_plane = saved_plane;
+                production_reports[report].city = -1;
             }
         }
     }

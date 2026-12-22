@@ -265,7 +265,7 @@ void far FUN_06CCF(void)
             Run_Hero_Items_Screen();
             break;
         case 10:
-            FUN_46209();
+            Run_Next_Turn();
             break;
         case 12:
             Run_Overland_Spell_Book();
