@@ -752,7 +752,7 @@ void far Get_Movement_Icon(int movement_flags, register int *icon)
 /*
  * Draws up to 8 entries (4 on the first page when unit_view_is_hero is 1) of an Ability_List list
  * from start in two columns of four: each entry's ability_frame_pictures frame and icon (an item
- * picture via FUN_61AD4/Draw_Bitmap_Clipped for -99 entries) and its name.
+ * picture via Draw_Glowing_Item/Draw_Bitmap_Clipped for -99 entries) and its name.
  */
 void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start, int p6)
 {
@@ -789,7 +789,7 @@ void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start
             if (list->enchantments[i + s] == -99L) {
                 Draw_Picture(px, py, ability_icon_pictures[3]);
                 if (list->help_entries[i + s] > 0) {
-                    FUN_61AD4(list->help_entries[i + s], p6);
+                    Draw_Glowing_Item(list->help_entries[i + s], p6);
                     Draw_Bitmap_Clipped(px - 2, py - 2, p6);
                 } else
                     Draw_Picture(px, py, list->pictures[i + s]);

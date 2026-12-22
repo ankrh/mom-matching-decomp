@@ -190,7 +190,7 @@
     "S5EC80.C": ["FUN_5EC80", "FUN_5EF82", "Add_Group_List_Controls"],
     "S5F7A0.C": ["FUN_5F7A0", "FUN_600E7", "Any_Enchantment_Active"],
     "S61010.C": ["FUN_61010", "FUN_6118C", "FUN_61475", "FUN_615C4"],
-    "S616D0.C": ["FUN_616D0", "FUN_6179D", "FUN_617FC", "FUN_619C5", "FUN_61A99", "FUN_61AD4",
+    "S616D0.C": ["FUN_616D0", "Draw_Growing_Item_Popup", "Draw_Item_Popup", "FUN_619C5", "Draw_Pending_Item_Popup", "Draw_Glowing_Item",
       "Advance_Item_Glow"],
     "S61F20.C": ["Find_Lair_At", "Clear_Lair", "FUN_62050", "FUN_62084", "FUN_623EE", "FUN_62617",
       "Award_Lair_Gold_And_Mana", "Add_List_Separator", "Indefinite_Article", "FUN_62BF2", "FUN_62F3C", "Draw_Treasure_Box", "FUN_6334B",

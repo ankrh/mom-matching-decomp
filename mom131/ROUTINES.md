@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1344 of 2221 routines are named, 2048 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1348 of 2221 routines are named, 2052 described.
 
 ## Files
 
@@ -74,7 +74,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S5EC80.C`](#s5ec80c): 3 routines, 1 named
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 1 named
 - [`S61010.C`](#s61010c): 4 routines, 0 named
-- [`S616D0.C`](#s616d0c): 7 routines, 1 named
+- [`S616D0.C`](#s616d0c): 7 routines, 5 named
 - [`S61F20.C`](#s61f20c): 14 routines, 6 named
 - [`S63790.C`](#s63790c): 19 routines, 2 named
 - [`S65490.C`](#s65490c): 18 routines, 6 named
@@ -1005,7 +1005,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Road_Building_Panel`](#draw_road_building_panel) and 51 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Magic_Screen`](#draw_magic_screen) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
@@ -1038,7 +1038,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Space_Width(int width)`  
   WIZARDS.EXE 0xC662, MAGIC.EXE 0xBB3E, ITEMMAKE.EXE 0x1198C  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732) and 12 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_4B622`](#fun_4b622) and 12 more.
 - <a id="set_font_char_spacing"></a>**`Set_Font_Char_Spacing`**: Sets the current font's gap between characters (48h).  
   `void far Set_Font_Char_Spacing(int gap)`  
   WIZARDS.EXE 0xC67A, MAGIC.EXE 0xBB56, ITEMMAKE.EXE 0x119A4  
@@ -1057,7 +1057,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message) and 47 more.
+  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Selected_Units_Moves`](#draw_selected_units_moves) and 47 more.
 - <a id="save_text_background_colors"></a>**`Save_Text_Background_Colors`**: Saves the background colours that Set_Text_Background_Color sets: colour 0 of the 16 colour sets in saved_color_set_backgrounds, of the current colours and blocks 0-2 in saved_font_backgrounds.  
   `void far Save_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC778, MAGIC.EXE 0xBC54, ITEMMAKE.EXE 0x11AA2  
@@ -1278,7 +1278,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Draw_String_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD8F9, MAGIC.EXE 0xCDD5, ITEMMAKE.EXE 0x12C23  
   Calls [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap).  
-  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`FUN_617FC`](#fun_617fc), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_B6276`](#fun_b6276).
+  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_B6276`](#fun_b6276).
 - <a id="draw_styled_string_to_bitmap"></a>**`Draw_Styled_String_To_Bitmap`**: Draw_Styled_String into the bitmap at segment bitmap_seg: draws the style's copies of text in text_shadow_color and then the text at (x, y), justified to width unless 0, with Draw_Unstyled_String_To_Bitmap.  
   `void far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD915, MAGIC.EXE 0xCDF1, ITEMMAKE.EXE 0x12C3F  
@@ -1308,7 +1308,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Draw_Far_String_To_Bitmap(int x, int y, void far *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD64, MAGIC.EXE 0xD240, ITEMMAKE.EXE 0x1308E  
   Calls [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`FUN_617FC`](#fun_617fc).
+  Called by [`Draw_Item_Popup`](#draw_item_popup).
 - <a id="draw_far_string_right_to_bitmap"></a>**`Draw_Far_String_Right_To_Bitmap`**: The right-aligned Draw_Far_String_To_Bitmap: draws the far string text into the bitmap at segment bitmap_seg ending at x (Draw_String_Right_To_Bitmap).  
   `void far Draw_Far_String_Right_To_Bitmap(int x, int y, void far *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD92, MAGIC.EXE 0xD26E, ITEMMAKE.EXE 0x130BC  
@@ -1359,7 +1359,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="get_string_width"></a>**`Get_String_Width`**: Returns in AX the width in pixels of text in the current font: the widths of its characters 20h-7Dh plus the font's gap between each two.  
   `int far Get_String_Width(char *text)`  
   WIZARDS.EXE 0xE26A, MAGIC.EXE 0xD746, ITEMMAKE.EXE 0x13594  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Center_List_Box`](#center_list_box), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right`](#draw_string_right) and 12 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Center_List_Box`](#center_list_box), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap) and 12 more.
 - <a id="draw_clipped_glyph"></a>**`Draw_Clipped_Glyph`**: Draws part of a glyph of the current font on the page that draw_page_seg points at, for a character that the clip window cuts: of glyph [bp+0Ah] (the character less 20h), columns [bp+0Ch] to [bp+0Ch] + [bp+0Eh] - 1 and rows [bp+10h] to [bp+12h] - 1, with the first of them at (x [bp+6], y [bp+8]).  
   `void far Draw_Clipped_Glyph(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)`  
   WIZARDS.EXE 0xE2BF, MAGIC.EXE 0xD79B, ITEMMAKE.EXE 0x135E9  
@@ -1869,7 +1869,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="set_draw_to_back_page"></a>**`Set_Draw_To_Back_Page`**: Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.  
   `void far Set_Draw_To_Back_Page(void)`  
   WIZARDS.EXE 0x1278A, MAGIC.EXE 0x10CCC, ITEMMAKE.EXE 0x172B2  
-  Called by [`Clear_Both_Pages`](#clear_both_pages), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Controls`](#draw_controls), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Magic_Screen`](#draw_magic_screen) and 165 more.
+  Called by [`Clear_Both_Pages`](#clear_both_pages), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Controls`](#draw_controls), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Load_Screen`](#draw_load_screen) and 165 more.
 - <a id="get_draw_page"></a>**`Get_Draw_Page`**: Returns in AX the screen page drawing goes to: 0 if draw_page_seg is page 0's segment, else 1.  
   `int far Get_Draw_Page(void)`  
   WIZARDS.EXE 0x127A0, MAGIC.EXE 0x10CE2, ITEMMAKE.EXE 0x172C8  
@@ -1901,7 +1901,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`FUN_3D460`](#fun_3d460), [`FUN_418B0`](#fun_418b0), [`FUN_4C732`](#fun_4c732), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_57E31`](#fun_57e31) and 42 more.
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`FUN_3D460`](#fun_3d460), [`FUN_418B0`](#fun_418b0), [`FUN_4C732`](#fun_4c732), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20) and 42 more.
 - <a id="save_back_page_to_page_3"></a>**`Save_Back_Page_To_Page_3`**: Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_3(void)`  
   WIZARDS.EXE 0x129A0, MAGIC.EXE 0x10EE2, ITEMMAKE.EXE 0x174C8  
@@ -1909,7 +1909,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="restore_back_page_from_page_3"></a>**`Restore_Back_Page_From_Page_3`**: Restores the back page from page 3 (AC00h), where Save_Back_Page_To_Page_3 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_3(void)`  
   WIZARDS.EXE 0x129E3, MAGIC.EXE 0x10F25, ITEMMAKE.EXE 0x1750B  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`FUN_6179D`](#fun_6179d), [`FUN_6B110`](#fun_6b110), [`FUN_B7148`](#fun_b7148).
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`FUN_6B110`](#fun_6b110), [`FUN_B7148`](#fun_b7148).
 - <a id="copy_planar_image_to_draw_page"></a>**`Copy_Planar_Image_To_Draw_Page`**: Copies a full-screen image held plane by plane in ordinary memory, at src_seg:0 ([bp+6]), to the page draw_page_seg: 16000 bytes for plane 0, then plane 1, 2 and 3, 64000 bytes in all.  
   `void far Copy_Planar_Image_To_Draw_Page(unsigned src_seg)`  
   WIZARDS.EXE 0x12A26, MAGIC.EXE 0x10F68, ITEMMAKE.EXE 0x1754E
@@ -1961,7 +1961,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Create_Blank_Bitmap(register int width, int height, unsigned bitmap)`  
   WIZARDS.EXE 0x13176, MAGIC.EXE 0x116B8, ITEMMAKE.EXE 0x17C9E  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Build_Cartographer_Map`](#build_cartographer_map), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`FUN_61AD4`](#fun_61ad4), [`FUN_7A50E`](#fun_7a50e), [`FUN_92548`](#fun_92548), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380) and 5 more.
+  Called by [`Build_Cartographer_Map`](#build_cartographer_map), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`FUN_7A50E`](#fun_7a50e), [`FUN_92548`](#fun_92548), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380) and 5 more.
 - <a id="shear_bitmap_columns"></a>**`Shear_Bitmap_Columns`**: moves each column of bitmap from x1 to x2 down by an offset stepped evenly from y1 at x1 to y2 at x2 (up where it is negative), filling what it uncovers with colour 0.  
   `void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)`  
   WIZARDS.EXE 0x131FA, MAGIC.EXE 0x1173C, ITEMMAKE.EXE 0x17D22  
@@ -2014,7 +2014,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
   Calls [`Decode_EMM_Frame_To_Bitmap`](#decode_emm_frame_to_bitmap), [`Decode_Frame_To_Bitmap`](#decode_frame_to_bitmap), [`Far_Copy`](#far_copy), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette), [`Prepare_Frame_Bitmap`](#prepare_frame_bitmap).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_617FC`](#fun_617fc), [`FUN_61AD4`](#fun_61ad4), [`FUN_6A454`](#fun_6a454), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_76D57`](#fun_76d57), [`FUN_7A50E`](#fun_7a50e) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_6A454`](#fun_6a454), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_76D57`](#fun_76d57), [`FUN_7A50E`](#fun_7a50e) and 23 more.
 - <a id="set_picture_frame"></a>**`Set_Picture_Frame`**: sets the frame picture draws next (bit 15 of frame ignored); a frame past the last wraps round into the loop from the loop frame to the last.  
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
@@ -2068,7 +2068,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Bitmap(int x, int y, register unsigned bitmap)`  
   WIZARDS.EXE 0x152D2, MAGIC.EXE 0x13814, ITEMMAKE.EXE 0x19DFA  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9), [`FUN_57E31`](#fun_57e31), [`FUN_5A906`](#fun_5a906), [`FUN_6179D`](#fun_6179d), [`FUN_61A99`](#fun_61a99), [`FUN_6A454`](#fun_6a454) and 22 more.
+  Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9), [`FUN_57E31`](#fun_57e31), [`FUN_5A906`](#fun_5a906), [`FUN_6A454`](#fun_6a454) and 22 more.
 - <a id="draw_bitmap_clipped"></a>**`Draw_Bitmap_Clipped`**: draws bitmap with its top left at screen column x, row y of the page at draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom (Draw_Bitmap_Part).  
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
@@ -2078,7 +2078,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)`  
   WIZARDS.EXE 0x15438, MAGIC.EXE 0x1397A, ITEMMAKE.EXE 0x19F60  
   Calls [`Copy_Bitmap_Part`](#copy_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`FUN_617FC`](#fun_617fc), [`FUN_61AD4`](#fun_61ad4), [`FUN_7A50E`](#fun_7a50e), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_92548`](#fun_92548).
+  Called by [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`FUN_7A50E`](#fun_7a50e), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_92548`](#fun_92548).
 - <a id="mask_bitmap"></a>**`Mask_Bitmap`**: masks bitmap dst by bitmap mask placed at column x, row y of dst, clipped as Draw_Bitmap_To_Bitmap clips: clears (to 0) each pixel of dst under a transparent pixel of mask (Mask_Bitmap_Columns).  
   `int far Mask_Bitmap(int x, int y, unsigned dst, unsigned mask)`  
   WIZARDS.EXE 0x155A0, MAGIC.EXE 0x13AE2, ITEMMAKE.EXE 0x1A0C8  
@@ -2155,7 +2155,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Outline_Bitmap(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x15FEC, MAGIC.EXE 0x1452E, ITEMMAKE.EXE 0x1AB14  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_61AD4`](#fun_61ad4), [`FUN_76D57`](#fun_76d57).
+  Called by [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_76D57`](#fun_76d57).
 - <a id="outline_bitmap_skip_remaps"></a>**`Outline_Bitmap_Skip_Remaps`**: as Outline_Bitmap, outlines bitmap in color, but pixels above DFh (repeat codes and remap colours) also count as transparent: they make no outline, and one next to a solid pixel becomes color.  
   `void far Outline_Bitmap_Skip_Remaps(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x160C6, MAGIC.EXE 0x14608, ITEMMAKE.EXE 0x1ABEE  
@@ -2165,7 +2165,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Replace_Bitmap_Color_Scattered(unsigned bitmap, int color, unsigned char *colors)`  
   WIZARDS.EXE 0x161A8, MAGIC.EXE 0x146EA, ITEMMAKE.EXE 0x1ACD0  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`FUN_61AD4`](#fun_61ad4).
+  Called by [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture).
 - <a id="draw_rectangle_to_bitmap"></a>**`Draw_Rectangle_To_Bitmap`**: draws the outline of a box_width by box_height rectangle with its top left at (left, top) in color into bitmap, skipping pixels outside it and on its row 0 and column 0.  
   `void far Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)`  
   WIZARDS.EXE 0x16217, MAGIC.EXE 0x14759, ITEMMAKE.EXE 0x1AD3F  
@@ -4765,10 +4765,10 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far Get_Movement_Icon(int movement_flags, register int *icon)`  
   WIZARDS.EXE 0x53E02  
   Called by [`FUN_52AB9`](#fun_52ab9), [`FUN_5EF82`](#fun_5ef82).
-- <a id="fun_53e75"></a>**`FUN_53E75`**: Draws up to 8 entries (4 on the first page when unit_view_is_hero is 1) of an Ability_List list from start in two columns of four: each entry's ability_frame_pictures frame and icon (an item picture via FUN_61AD4/Draw_Bitmap_Clipped for -99 entries) and its name.  
+- <a id="fun_53e75"></a>**`FUN_53E75`**: Draws up to 8 entries (4 on the first page when unit_view_is_hero is 1) of an Ability_List list from start in two columns of four: each entry's ability_frame_pictures frame and icon (an item picture via Draw_Glowing_Item/Draw_Bitmap_Clipped for -99 entries) and its name.  
   `void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start, int p6)`  
   WIZARDS.EXE 0x53E75  
-  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`FUN_61AD4`](#fun_61ad4), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_52AB9`](#fun_52ab9).
 - <a id="add_ability_controls"></a>**`Add_Ability_Controls`**: Adds the unit view's controls for the abilities page from start that FUN_53E75 draws, and its up and down arrows: an item's picture and name controls, or an ability's with its enchantment.  
   `void far Add_Ability_Controls(int x, int y, struct Ability_List *list, int count, int start)`  
@@ -4888,7 +4888,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_57e31"></a>**`FUN_57E31`**: Draws the hero and item list, resources, and selected item.  
   `void far FUN_57E31(void)`  
   WIZARDS.EXE 0x57E31  
-  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`FUN_58567`](#fun_58567), [`FUN_61AD4`](#fun_61ad4), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hero_Items_Hero_Rect`](#hero_items_hero_rect), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Same_Location_As_Item_Source`](#same_location_as_item_source) and 7 more.  
+  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`FUN_58567`](#fun_58567), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hero_Items_Hero_Rect`](#hero_items_hero_rect), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Same_Location_As_Item_Source`](#same_location_as_item_source) and 7 more.  
   Called by [`FUN_57E27`](#fun_57e27).
 - <a id="fun_58266"></a>**`FUN_58266`**: Allocates buffers and loads army list and available hero portrait resources.  
   `void far FUN_58266(void)`  
@@ -4899,10 +4899,10 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   `int far Same_Location_As_Item_Source(int source, int destination)`  
   WIZARDS.EXE 0x5839E  
   Called by [`FUN_57E31`](#fun_57e31), [`FUN_58724`](#fun_58724).
-- <a id="fun_58567"></a>**`FUN_58567`**: Draws item_list item n's picture (FUN_61AD4 into hero_items_picture_buf) at (x, y) and its name centred below it at (x + 12, y + 19).  
+- <a id="fun_58567"></a>**`FUN_58567`**: Draws item_list item n's picture (Draw_Glowing_Item into hero_items_picture_buf) at (x, y) and its name centred below it at (x + 12, y + 19).  
   `void far FUN_58567(int x, int y, int item)`  
   WIZARDS.EXE 0x58567  
-  Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_61AD4`](#fun_61ad4).  
+  Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Glowing_Item`](#draw_glowing_item), [`Far_String_Copy`](#far_string_copy).  
   Called by [`FUN_57E31`](#fun_57e31), [`FUN_585CC`](#fun_585cc).
 - <a id="fun_585cc"></a>**`FUN_585CC`**: Asks whether to destroy the held item for half its value in mana crystals.  
   `void far FUN_585CC(void)`  
@@ -5054,7 +5054,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   `void far List_Item_Popup_Powers(int item, register char (*names)[20], char (*descriptions)[40], int *count)`  
   WIZARDS.EXE 0x5E5CF  
   Calls [`Far_String_Copy`](#far_string_copy).  
-  Called by [`FUN_617FC`](#fun_617fc).
+  Called by [`Draw_Item_Popup`](#draw_item_popup).
 
 ## S5EC80.C
 
@@ -5118,42 +5118,42 @@ FUN_5F7A0 resets the random_events random-event states when random_events_on is 
 
 ## S616D0.C
 
-FUN_616D0 displays the selected record's panel until the escape key is pressed. FUN_6179D draws the selected record's panel, advances its icon and displays it at computed coordinates. FUN_617FC draws a item_list record's panel: its image and icon (FUN_61AD4), its name, then up to five name/value text rows from List_Item_Popup_Powers, spaced closer when there are five. FUN_619C5 initializes and displays the selected record's panel until the escape key is pressed. FUN_61A99 draws the selected record's panel at (50, 50) and advances its icon. FUN_61AD4 draws a unit image and an icon selected from its flags. Advance_Item_Glow advances the item picture's glow one frame every second call, wrapping after frame seven.
+The item popup: an item's picture glowing in its realm's colours, its name and its powers. FUN_616D0 displays the selected record's panel until the escape key is pressed. FUN_619C5 initializes and displays the selected record's panel until the escape key is pressed. Advance_Item_Glow advances the item picture's glow one frame every second call, wrapping after frame seven.
 
 - <a id="fun_616d0"></a>**`FUN_616D0`**: int item_popup_picture; picture buffer the popup is drawn into  
   `void far FUN_616D0(int p1, int p2, int p3)`  
   WIZARDS.EXE 0x616D0  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_1FC38`](#fun_1fc38), [`FUN_6179D`](#fun_6179d), [`Mark_Time`](#mark_time), [`Reset_Picture_Grow`](#reset_picture_grow), [`Save_Back_Page_To_Page_3`](#save_back_page_to_page_3), [`Set_Redraw_Routine`](#set_redraw_routine) and 1 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_1FC38`](#fun_1fc38), [`Mark_Time`](#mark_time), [`Reset_Picture_Grow`](#reset_picture_grow), [`Save_Back_Page_To_Page_3`](#save_back_page_to_page_3), [`Set_Redraw_Routine`](#set_redraw_routine) and 1 more.  
   Called by [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0).
-- <a id="fun_6179d"></a>**`FUN_6179D`**: (no description yet)  
-  `void far FUN_6179D(void)`  
+- <a id="draw_growing_item_popup"></a>**`Draw_Growing_Item_Popup`**: Redraw routine of FUN_616D0: draws item_popup_item's popup, advances its glow and draws it at the next step of its growth out of (item_popup_x, item_popup_y).  
+  `void far Draw_Growing_Item_Popup(void)`  
   WIZARDS.EXE 0x6179D  
-  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`FUN_617FC`](#fun_617fc), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Step_Picture_Grow`](#step_picture_grow).  
+  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Step_Picture_Grow`](#step_picture_grow).  
   Called by [`FUN_616D0`](#fun_616d0).
-- <a id="fun_617fc"></a>**`FUN_617FC`**: (no description yet)  
-  `void far FUN_617FC(int p1, int p2, int p3)`  
+- <a id="draw_item_popup"></a>**`Draw_Item_Popup`**: Draws item_list item item's popup into popup_bitmap: its glowing picture (Draw_Glowing_Item, drawn in icon_bitmap), its name and up to five powers from List_Item_Popup_Powers, set closer when five.  
+  `void far Draw_Item_Popup(int item, unsigned popup_bitmap, unsigned icon_bitmap)`  
   WIZARDS.EXE 0x617FC  
-  Calls [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`FUN_61AD4`](#fun_61ad4), [`Get_String_Width`](#get_string_width), [`List_Item_Popup_Powers`](#list_item_popup_powers), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_6179D`](#fun_6179d), [`FUN_61A99`](#fun_61a99), [`FUN_A1C40`](#fun_a1c40).
+  Calls [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width), [`List_Item_Popup_Powers`](#list_item_popup_powers), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`FUN_A1C40`](#fun_a1c40).
 - <a id="fun_619c5"></a>**`FUN_619C5`**: (no description yet)  
   `void far FUN_619C5(void)`  
   WIZARDS.EXE 0x619C5  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`FUN_06DC3`](#fun_06dc3), [`FUN_1FC38`](#fun_1fc38), [`FUN_61A99`](#fun_61a99), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Mouse_Regions`](#set_mouse_regions) and 2 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`FUN_06DC3`](#fun_06dc3), [`FUN_1FC38`](#fun_1fc38), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Mouse_Regions`](#set_mouse_regions) and 2 more.  
   Called by [`FUN_578B0`](#fun_578b0).
-- <a id="fun_61a99"></a>**`FUN_61A99`**: (no description yet)  
-  `void far FUN_61A99(void)`  
+- <a id="draw_pending_item_popup"></a>**`Draw_Pending_Item_Popup`**: Redraw routine of FUN_619C5: draws the popup of pending_item, the found item waiting to be placed, at (50, 50) and advances its glow.  
+  `void far Draw_Pending_Item_Popup(void)`  
   WIZARDS.EXE 0x61A99  
-  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`FUN_617FC`](#fun_617fc), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_619C5`](#fun_619c5).
-- <a id="fun_61ad4"></a>**`FUN_61AD4`**: (no description yet)  
-  `void far FUN_61AD4(int p1, int p2)`  
+- <a id="draw_glowing_item"></a>**`Draw_Glowing_Item`**: Draws item_list item item's picture into the 19x19 bitmap and, if it has an item power, outlines it in the glow of the realm of the first power found (realm_glow_colors, frame item_glow_step).  
+  `void far Draw_Glowing_Item(int item, unsigned bitmap)`  
   WIZARDS.EXE 0x61AD4  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Outline_Bitmap`](#outline_bitmap), [`Replace_Bitmap_Color_Scattered`](#replace_bitmap_color_scattered).  
-  Called by [`FUN_53E75`](#fun_53e75), [`FUN_57E31`](#fun_57e31), [`FUN_58567`](#fun_58567), [`FUN_617FC`](#fun_617fc), [`FUN_8B5BD`](#fun_8b5bd).
+  Called by [`Draw_Item_Popup`](#draw_item_popup), [`FUN_53E75`](#fun_53e75), [`FUN_57E31`](#fun_57e31), [`FUN_58567`](#fun_58567), [`FUN_8B5BD`](#fun_8b5bd).
 - <a id="advance_item_glow"></a>**`Advance_Item_Glow`**: Advances the item picture's glow, item_glow_step, one frame every second call.  
   `void far Advance_Item_Glow(void)`  
   WIZARDS.EXE 0x61E5C  
-  Called by [`FUN_53E75`](#fun_53e75), [`FUN_57E31`](#fun_57e31), [`FUN_6179D`](#fun_6179d), [`FUN_61A99`](#fun_61a99), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_A1C40`](#fun_a1c40).
+  Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`FUN_53E75`](#fun_53e75), [`FUN_57E31`](#fun_57e31), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_A1C40`](#fun_a1c40).
 
 ## S61F20.C
 
@@ -6742,7 +6742,7 @@ FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Pic
 - <a id="fun_8b5bd"></a>**`FUN_8B5BD`**: Draws the screen's three columns of entries, each twice (shadow and face) in one of two color sets, then a total less a percentage, and shows the result.  
   `void far FUN_8B5BD(void)`  
   WIZARDS.EXE 0x8B5BD  
-  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Far_String`](#draw_far_string), [`Draw_Number`](#draw_number), [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right), [`FUN_61AD4`](#fun_61ad4), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 1 more.  
+  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Far_String`](#draw_far_string), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Number`](#draw_number), [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 1 more.  
   Called by [`FUN_8C445`](#fun_8c445), [`FUN_8D0D2`](#fun_8d0d2).
 - <a id="get_item_type_name"></a>**`Get_Item_Type_Name`**: Returns the name of item_list[item_idx]'s item type; a Misc item's is its kind, which its picture shows.  
   `char *far Get_Item_Type_Name(int item_idx)`  
@@ -7462,7 +7462,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a1c40"></a>**`FUN_A1C40`**: (no description yet)  
   `void far FUN_A1C40(void)`  
   WIZARDS.EXE 0xA1C40  
-  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`FUN_617FC`](#fun_617fc), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_A1D62`](#fun_a1d62).
 - <a id="fun_a1d62"></a>**`FUN_A1D62`**: (no description yet)  
   `void far FUN_A1D62(void)`  
@@ -9032,7 +9032,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Step_Picture_Grow(int x, int y, unsigned bitmap, int steps, int *draw_x, int *draw_y)`  
   WIZARDS.EXE 0xD1F53, MAGIC.EXE 0x433E3, ITEMMAKE.EXE 0xBF8E; also in `M40790.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Scale_Bitmap`](#scale_bitmap).  
-  Called by [`FUN_6179D`](#fun_6179d).
+  Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup).
 - <a id="reset_picture_grow"></a>**`Reset_Picture_Grow`**: Restarts Step_Picture_Grow's growth of a picture from its point: the next call draws step 1.  
   `void far Reset_Picture_Grow(void)`  
   WIZARDS.EXE 0xD209B, MAGIC.EXE 0x4352B, ITEMMAKE.EXE 0xC0D6; also in `M40790.C`  

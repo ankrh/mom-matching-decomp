@@ -196,7 +196,7 @@ void far FUN_57E31(void)
             Draw_String(x1 + 37, y1, hero->name);
             for (j = 0; j < 3; j++) {
                 if (hero->items[j] > -1) {
-                    FUN_61AD4(hero->items[j], hero_items_picture_buf);
+                    Draw_Glowing_Item(hero->items[j], hero_items_picture_buf);
                     Draw_Bitmap(x1 + j * 29 + 40, y1 + 15, hero_items_picture_buf);
                 } else {
                     Draw_Picture(x1 + j * 29 + 41, y1 + 17, item_slot_pictures[hero->item_slots[j]]);
@@ -222,7 +222,7 @@ void far FUN_57E31(void)
         if (wizard_records[human_player].vault_items[i] > -1) {
             x = hero_items_x + i * 21 + 52;
             y = hero_items_y + 170;
-            FUN_61AD4(wizard_records[human_player].vault_items[i], hero_items_picture_buf);
+            Draw_Glowing_Item(wizard_records[human_player].vault_items[i], hero_items_picture_buf);
             Draw_Bitmap(x, y, hero_items_picture_buf);
         }
     }
@@ -301,12 +301,12 @@ int far Same_Location_As_Item_Source(int source, int destination)
 }
 
 /*
- * Draws item_list item n's picture (FUN_61AD4 into hero_items_picture_buf) at (x, y) and its name
+ * Draws item_list item n's picture (Draw_Glowing_Item into hero_items_picture_buf) at (x, y) and its name
  * centred below it at (x + 12, y + 19).
  */
 void far FUN_58567(int x, int y, int item)
 {
-    FUN_61AD4(item, hero_items_picture_buf);
+    Draw_Glowing_Item(item, hero_items_picture_buf);
     Draw_Bitmap_Clipped(x, y, hero_items_picture_buf);
     Far_String_Copy(text_buf, 0, &item_list[item]);
     Draw_Clipped_String_Centered(x + 12, y + 19, text_buf);

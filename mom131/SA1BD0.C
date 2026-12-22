@@ -40,7 +40,7 @@ void far FUN_A1C40(void)
     x = 5;
     y = 15;
     Advance_Item_Glow();
-    FUN_617FC(merchant_item, item_picture_work_buf, work_picture_buf2);
+    Draw_Item_Popup(merchant_item, item_picture_work_buf, work_picture_buf2);
     Restore_Back_Page_From_Page_2();
     Draw_Picture(x, y, hire_background);
     strcpy(message_buffer, "A merchant arrives and offers a magic ");

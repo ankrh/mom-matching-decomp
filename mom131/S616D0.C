@@ -1,11 +1,7 @@
 /*
+   The item popup: an item's picture glowing in its realm's colours, its name and its powers.
    FUN_616D0 displays the selected record's panel until the escape key is pressed.
-   FUN_6179D draws the selected record's panel, advances its icon and displays it at computed coordinates.
-   FUN_617FC draws a item_list record's panel: its image and icon (FUN_61AD4), its name, then up to five
-     name/value text rows from List_Item_Popup_Powers, spaced closer when there are five.
    FUN_619C5 initializes and displays the selected record's panel until the escape key is pressed.
-   FUN_61A99 draws the selected record's panel at (50, 50) and advances its icon.
-   FUN_61AD4 draws a unit image and an icon selected from its flags.
    Advance_Item_Glow advances the item picture's glow one frame every second call, wrapping after frame seven.
  */
 #include "MOM.H"
@@ -22,7 +18,7 @@ void far FUN_616D0(int p1, int p2, int p3)
     item_popup_item = p1;
     item_popup_x = p2;
     item_popup_y = p3;
-    Set_Redraw_Routine(FUN_6179D, 1);
+    Set_Redraw_Routine(Draw_Growing_Item_Popup, 1);
     Save_Back_Page_To_Page_3();
     item_popup_picture = Allocate_Next_Space_Block(screen_space, 0x4B0);
     hero_items_picture_buf = Allocate_Next_Space_Block(screen_space, 0x32);
@@ -38,7 +34,7 @@ void far FUN_616D0(int p1, int p2, int p3)
             done = -1;
         }
         if (!done) {
-            FUN_6179D();
+            Draw_Growing_Item_Popup();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
         }
@@ -47,58 +43,63 @@ void far FUN_616D0(int p1, int p2, int p3)
     Clear_Controls();
 }
 
-void far FUN_6179D(void)
+/* Redraw routine of FUN_616D0: draws item_popup_item's popup, advances its glow and draws it at the
+   next step of its growth out of (item_popup_x, item_popup_y). */
+void far Draw_Growing_Item_Popup(void)
 {
-    int x, y;
+    int draw_x, draw_y;
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_3();
-    FUN_617FC(item_popup_item, item_popup_picture, hero_items_picture_buf);
+    Draw_Item_Popup(item_popup_item, item_popup_picture, hero_items_picture_buf);
     Advance_Item_Glow();
-    Step_Picture_Grow(item_popup_x, item_popup_y, item_popup_picture, 5, &x, &y);
-    Draw_Bitmap(x, y, item_popup_picture);
+    Step_Picture_Grow(item_popup_x, item_popup_y, item_popup_picture, 5, &draw_x, &draw_y);
+    Draw_Bitmap(draw_x, draw_y, item_popup_picture);
 }
 
-void far FUN_617FC(int p1, int p2, int p3)
+/* Draws item_list item item's popup into popup_bitmap: its glowing picture (Draw_Glowing_Item, drawn in
+   icon_bitmap), its name and up to five powers from List_Item_Popup_Powers, set closer when five. */
+void far Draw_Item_Popup(int item, unsigned popup_bitmap, unsigned icon_bitmap)
 {
-    int width;
-    int count;
-    int step;
-    int y0;
+    int name_width;
+    int num_powers;
+    int row_height;
+    int text_y;
     char colors[4];
     char names[5][20];
-    char values[5][40];
+    char descriptions[5][40];
     int i;
 
-    Draw_Picture_To_Bitmap(item_popup_background_picture, p2);
-    FUN_61AD4(p1, p3);
-    Draw_Bitmap_To_Bitmap(9, 6, p2, p3);
+    Draw_Picture_To_Bitmap(item_popup_background_picture, popup_bitmap);
+    Draw_Glowing_Item(item, icon_bitmap);
+    Draw_Bitmap_To_Bitmap(9, 6, popup_bitmap, icon_bitmap);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(0x2E);
     Set_Font_Space_Width(1);
     Set_Text_Shadow_Color(0x2F);
-    Draw_Far_String_To_Bitmap(0x1F, 0xC, &item_list[p1], p2);
-    List_Item_Popup_Powers(p1, names, values, &count);
-    Draw_Picture_To_Bitmap(row_marker_picture, p3);
+    Draw_Far_String_To_Bitmap(31, 12, &item_list[item], popup_bitmap);	/* its name begins the record */
+    List_Item_Popup_Powers(item, names, descriptions, &num_powers);
+    /* icon_bitmap now holds the marker drawn before each power */
+    Draw_Picture_To_Bitmap(row_marker_picture, icon_bitmap);
     colors[0] = 0x2E;
     colors[1] = 0xB1;
-    if (count == 5) {
+    if (num_powers == 5) {
         Set_Font_Colors(1, colors);
-        Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
-        step = 8;
-        y0 = 0x22;
+        Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+        row_height = 8;
+        text_y = 34;
     } else {
         Set_Font_Colors(2, colors);
-        Set_Font_Style_Shadow_Down(2, 0xF, 0, 0);
-        step = 0xB;
-        y0 = 0x21;
+        Set_Font_Style_Shadow_Down(2, 15, 0, 0);
+        row_height = 11;
+        text_y = 33;
     }
     Set_Font_Space_Width(1);
     Set_Text_Shadow_Color(0x2F);
-    for (i = 0; i < count; i++) {
-        Draw_Bitmap_To_Bitmap(0xB, i * step + 0x22, p2, p3);
-        Draw_String_To_Bitmap(0x14, y0 + i * step, names[i], p2);
-        width = Get_String_Width(names[i]);
-        Draw_String_To_Bitmap(width + 0x15, y0 + i * step, values[i], p2);
+    for (i = 0; i < num_powers; i++) {
+        Draw_Bitmap_To_Bitmap(11, i * row_height + 34, popup_bitmap, icon_bitmap);
+        Draw_String_To_Bitmap(20, text_y + i * row_height, names[i], popup_bitmap);
+        name_width = Get_String_Width(names[i]);
+        Draw_String_To_Bitmap(name_width + 21, text_y + i * row_height, descriptions[i], popup_bitmap);
     }
 }
 
@@ -111,7 +112,7 @@ void far FUN_619C5(void)
     Build_Shade_Remap_Table();
     item_popup_picture = Allocate_First_Space_Block(screen_space, 0x4B0);
     hero_items_picture_buf = Allocate_Next_Space_Block(screen_space, 0x3C);
-    Set_Redraw_Routine(FUN_61A99, 1);
+    Set_Redraw_Routine(Draw_Pending_Item_Popup, 1);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     done = 0;
     while (!done) {
@@ -122,7 +123,7 @@ void far FUN_619C5(void)
         if (input == key)
             done = -1;
         if (!done) {
-            FUN_61A99();
+            Draw_Pending_Item_Popup();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
         }
@@ -130,62 +131,66 @@ void far FUN_619C5(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
 }
 
-void far FUN_61A99(void)
+/* Redraw routine of FUN_619C5: draws the popup of pending_item, the found item waiting to be
+   placed, at (50, 50) and advances its glow. */
+void far Draw_Pending_Item_Popup(void)
 {
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
-    FUN_617FC(pending_item, item_popup_picture, hero_items_picture_buf);
-    Draw_Bitmap(0x32, 0x32, item_popup_picture);
+    Draw_Item_Popup(pending_item, item_popup_picture, hero_items_picture_buf);
+    Draw_Bitmap(50, 50, item_popup_picture);
     Advance_Item_Glow();
 }
 
-void far FUN_61AD4(int p1, int p2)
+/* Draws item_list item item's picture into the 19x19 bitmap and, if it has an item power, outlines
+   it in the glow of the realm of the first power found (realm_glow_colors, frame item_glow_step). */
+void far Draw_Glowing_Item(int item, unsigned bitmap)
 {
-    unsigned long flags;
-    int category;
-    Draw_Picture_To_Bitmap(((int *)0x913E)[item_list[p1].picture], work_picture_buf);
-    Create_Blank_Bitmap(19, 19, p2);
-    Draw_Bitmap_To_Bitmap(2, 2, p2, work_picture_buf);
-    flags = item_list[p1].powers;
-    category = -1;
-    if (flags != 0) {
-    if (flags & 0x4000UL) category = 4;
-    else if (flags & 0x800000UL) category = 4;
-    else if (flags & 0x800UL) category = 0;
-    else if (flags & 0x400000UL) category = 2;
-    else if (flags & 0x4000000UL) category = 2;
-    else if (flags & 0x40UL) category = 3;
-    else if (flags & 0x8000UL) category = 4;
-    else if (flags & 0x20UL) category = 1;
-    else if (flags & 0x10000000UL) category = 2;
-    else if (flags & 0x80000000UL) category = 2;
-    else if (flags & 1UL) category = 0;
-    else if (flags & 4UL) category = 0;
-    else if (flags & 0x10UL) category = 0;
-    else if (flags & 0x1000000UL) category = 1;
-    else if (flags & 0x400UL) category = 3;
-    else if (flags & 0x80000UL) category = 4;
-    else if (flags & 0x40000000UL) category = 2;
-    else if (flags & 0x20000000UL) category = 3;
-    else if (flags & 0x20000UL) category = 4;
-    else if (flags & 0x80UL) category = 3;
-    else if (flags & 2UL) category = 4;
-    else if (flags & 0x8000000UL) category = 3;
-    else if (flags & 0x200000UL) category = 2;
-    else if (flags & 0x10000UL) category = 1;
-    else if (flags & 0x100000UL) category = 0;
-    else if (flags & 8UL) category = 1;
-    else if (flags & 0x200UL) category = 3;
-    else if (flags & 0x1000UL) category = 3;
-    else if (flags & 0x40000UL) category = 4;
-    else if (flags & 8UL) category = 1;
-    else if (flags & 0x2000000UL) category = 2;
-    else if (flags & 0x2000UL) category = 2;
-    else if (flags & 0x100UL) category = 3;
+    unsigned long powers;
+    int realm;   /* 0 Chaos, 1 Death, 2 Life, 3 Nature, 4 Sorcery; -1 no glow */
+    Draw_Picture_To_Bitmap(item_pictures[item_list[item].picture], work_picture_buf);
+    Create_Blank_Bitmap(19, 19, bitmap);
+    Draw_Bitmap_To_Bitmap(2, 2, bitmap, work_picture_buf);
+    powers = item_list[item].powers;
+    realm = -1;
+    if (powers != 0) {
+        if (powers & 0x4000UL) realm = 4;
+        else if (powers & 0x800000UL) realm = 4;
+        else if (powers & 0x800UL) realm = 0;
+        else if (powers & 0x400000UL) realm = 2;
+        else if (powers & 0x4000000UL) realm = 2;
+        else if (powers & 0x40UL) realm = 3;
+        else if (powers & 0x8000UL) realm = 4;
+        else if (powers & 0x20UL) realm = 1;
+        else if (powers & 0x10000000UL) realm = 2;
+        else if (powers & 0x80000000UL) realm = 2;
+        else if (powers & 1UL) realm = 0;
+        else if (powers & 4UL) realm = 0;
+        else if (powers & 0x10UL) realm = 0;
+        else if (powers & 0x1000000UL) realm = 1;
+        else if (powers & 0x400UL) realm = 3;
+        else if (powers & 0x80000UL) realm = 4;
+        else if (powers & 0x40000000UL) realm = 2;
+        else if (powers & 0x20000000UL) realm = 3;
+        else if (powers & 0x20000UL) realm = 4;
+        else if (powers & 0x80UL) realm = 3;
+        else if (powers & 2UL) realm = 4;
+        else if (powers & 0x8000000UL) realm = 3;
+        else if (powers & 0x200000UL) realm = 2;
+        else if (powers & 0x10000UL) realm = 1;
+        else if (powers & 0x100000UL) realm = 0;
+        else if (powers & 8UL) realm = 1;
+        else if (powers & 0x200UL) realm = 3;
+        else if (powers & 0x1000UL) realm = 3;
+        else if (powers & 0x40000UL) realm = 4;
+        else if (powers & 8UL) realm = 1;	/* tests 8 again, as the original does */
+        else if (powers & 0x2000000UL) realm = 2;
+        else if (powers & 0x2000UL) realm = 2;
+        else if (powers & 0x100UL) realm = 3;
     }
-    if (category != -1) {
-        Outline_Bitmap(p2, 255);
-        Replace_Bitmap_Color_Scattered(p2, 255, realm_glow_colors[category][item_glow_step]);
+    if (realm != -1) {
+        Outline_Bitmap(bitmap, 255);
+        Replace_Bitmap_Color_Scattered(bitmap, 255, realm_glow_colors[realm][item_glow_step]);
     }
 }
 
