@@ -20,7 +20,7 @@
    and only if More_Myrror_Cities_Than_Human(p)), most only while a flag f_482[0..23] is clear, damps them when other
    players have certain settings, and returns the type FUN_06F96 picks (0 if none).
    FUN_DF35C: weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights by cost/2..10 (two also need
-   f_25C >= 3000 or f_482[14] clear), zeroes ten of them unless FUN_E12F1(p), damps them when other
+   f_25C >= 3000 or f_482[14] clear), zeroes ten of them unless Wizard_Knows_Any_City(p), damps them when other
    players have certain settings, and returns the type FUN_06F96 picks (0 if none).
    FUN_DF758: weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights, each only when its target
    search (AI_Find_Wall_Of_Stone_City .. FUN_E0B51) finds one, damps them when other players have certain settings,
@@ -35,7 +35,7 @@
    for Wall of Stone, and returns 1; returns 0 if there is none.
    AI_Find_Transmute_Square: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal or Silver Ore
    by the most valuable city, for Transmute, stores its x, y and plane and returns 1; else 0.
-   FUN_DFF6C: as AI_Find_Transmute_Square, but takes squares for which Square_Is_Desert or Square_Is_Swamp returns 1.
+   AI_Find_Change_Terrain_Square: as AI_Find_Transmute_Square, but takes squares for which Square_Is_Desert or Square_Is_Swamp returns 1.
    AI_Find_Flying_Fortress_City: for Flying Fortress, stores in *city the player's fortress city and returns 1 if that city
    already has Flying Fortress (a quirk of the code), else returns 0.
    AI_Find_Earth_Gate_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Earth Gate.
@@ -63,7 +63,7 @@
    FUN_E0F89: for kind 5 runs the target search (AI_Find_Wall_Of_Stone_City .. FUN_E38DE) for unit type `type`; for
    kind 6 takes the city_list record with the highest ai_city_enemy_value[i] that Far_Test_Bit accepts and whose flags
    for that type are clear, stores it in *out and returns 1 (0 if none); else calls FUN_E0C7A(type).
-   FUN_E12F1: returns 1 if Far_Test_Bit(p, &f_1A) accepts any of the first city_count city_list records, else 0.
+   Wizard_Knows_Any_City: returns 1 if Far_Test_Bit(p, &f_1A) accepts any of the first city_count city_list records, else 0.
    FUN_E1330: for kind 0, maps 33 unit spell types to a 32-bit flag mask (one bit each, 0 for 0x5D
    and 0xAD) and option flags and returns AI_Pick_Unit_Enchantment_Target(p, mask, out, ...); type 0x33 returns 0; else
    calls FUN_E0C7A(type) and returns 0.
@@ -74,7 +74,7 @@
    returns 1 (0 if none); for other spells calls FUN_E0C7A(type).
    FUN_E25A2: picks a target square for spell type by calling that type's search (AI_Find_Transmute_Square ..
    AI_Pick_Natures_Cures_Square) with owner and the out pointers and returns its result; else calls FUN_E0C7A(type).
-   FUN_E26C4: of the enemy_groups sites, takes the one with the highest f_04 that Wrapped_Distance puts near an
+   AI_Pick_Enemy_Group_Square: of the enemy_groups sites, takes the one with the highest f_04 that Wrapped_Distance puts near an
    owner's city_list or unit_list record on its plane (indexed by the site's i, a quirk of the code), stores
    its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E2904: picks a random city_list record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r
@@ -90,7 +90,7 @@
    the last found square's x, y and the last record's plane in *out_x, *out_y, *out_plane, returns 1; else 0.
    FUN_E3269: as FUN_E3016 with no mode, testing Far_Test_Bit before ai_city_enemy_value[i] and always requiring the
    square to fail Square_Is_Hills/ED904/EC85C (not Square_Is_River).
-   FUN_E34A0: of the plane-0 ai_own_groups sites with f_03 bit 0x80 and no city_list record on their x, y, takes
+   AI_Pick_Plane_Shift_Square: of the plane-0 ai_own_groups sites with f_03 bit 0x80 and no city_list record on their x, y, takes
    the one with the highest f_04 that Square_Is_Sailable (f_03 bit 1) returns 1 for, else Wrapped_Square_Is_Ocean_Or_Shore returns 0
    for, stores its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E36FC: returns 0 if ai_num_hostile_wizards is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out ai_hostile_wizards[0]
@@ -1167,7 +1167,7 @@ int far FUN_DF35C(int p)
         ai_spell_weights[19] = spell_data[0xBE].cost / 5;
     if (has[0xBF] == 2)
         ai_spell_weights[20] = spell_data[0xBF].cost / 5;
-    if (FUN_E12F1(p) == 0) {
+    if (Wizard_Knows_Any_City(p) == 0) {
         ai_spell_weights[16] = 0;
         ai_spell_weights[19] = 0;
         ai_spell_weights[18] = 0;
@@ -1238,7 +1238,7 @@ int far FUN_DF758(int p)
         ai_spell_weights[1] = game_turn / 6;
     if (has[0x12] == 2 && AI_Find_Transmute_Square(p, &x, &y, &plane) == 1)
         ai_spell_weights[2] = 200;
-    if (has[0x0F] == 2 && FUN_DFF6C(p, &x, &y, &plane) == 1)
+    if (has[0x0F] == 2 && AI_Find_Change_Terrain_Square(p, &x, &y, &plane) == 1)
         ai_spell_weights[3] = 50;
     if (has[0x1C] == 2 && AI_Find_Move_Fortress_City(p, &idx) == 1)
         ai_spell_weights[5] = game_turn / 15;
@@ -1484,24 +1484,24 @@ int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_pl
     return 1;
 }
 
-/* The computer wizard's Cloud of Shadow target: of owner's cities without Cloud of Shadow, stores the
-   one with the highest ai_city_own_value in *city and returns 1; returns 0 if there is none. */
-int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
+/* Change Terrain's target: of the Desert and Swamp squares within 2 of owner's cities, takes one by
+   the most valuable city, stores its x, y and plane and returns 1; else 0. */
+int far AI_Find_Change_Terrain_Square(int owner, int *out_x, int *out_y, int *out_plane)
 {
-    int best;
-    int max;
+    int best_city;
+    int best_value;
     int dx;
     int dy;
     int plane;
     int y;
-    int bestX;
-    int bestY;
-    int bestPlane;
+    int best_x;
+    int best_y;
+    int best_plane;
     int i;
     int x;
 
-    best = -1;
-    max = 0;
+    best_city = -1;
+    best_value = 0;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner != owner)
             continue;
@@ -1519,21 +1519,21 @@ int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
                 if (x >= 60)
                     x -= 60;
                 if ((Square_Is_Desert(x, y, plane) == 1 || Square_Is_Swamp(x, y, plane) == 1)
-                    && ai_city_own_value[i] > max) {
-                    best = i;
-                    max = ai_city_own_value[i];
-                    bestX = x;
-                    bestY = y;
-                    bestPlane = plane;
+                    && ai_city_own_value[i] > best_value) {
+                    best_city = i;
+                    best_value = ai_city_own_value[i];
+                    best_x = x;
+                    best_y = y;
+                    best_plane = plane;
                 }
             }
         }
     }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *outX = bestX;
-    *outY = bestY;
-    *outPlane = bestPlane;
+    *out_x = best_x;
+    *out_y = best_y;
+    *out_plane = best_plane;
     return 1;
 }
 
@@ -2105,12 +2105,13 @@ int far FUN_E0F89(int kind, int *out, int type, int p)
         FUN_E0C7A(type);
 }
 
-int far FUN_E12F1(int p)
+/* Returns 1 if the player knows of any city (its bit in known_to_wizards), else 0. */
+int far Wizard_Knows_Any_City(int player)
 {
     int i;
 
     for (i = 0; i < city_count; i++)
-        if (Far_Test_Bit(p, &city_list[i].known_to_wizards) != 0)
+        if (Far_Test_Bit(player, &city_list[i].known_to_wizards) != 0)
             return 1;
     return 0;
 }
@@ -2461,9 +2462,9 @@ int far FUN_E25A2(int kind, int *out_x, int *out_y, int *out_plane, int type, in
     if (type == 0x12)
         return AI_Find_Transmute_Square(owner, out_x, out_y, out_plane);
     else if (type == 0x0F)
-        return FUN_DFF6C(owner, out_x, out_y, out_plane);
+        return AI_Find_Change_Terrain_Square(owner, out_x, out_y, out_plane);
     else if (type == 0x19 || type == 0x6B || type == 0xBB || type == 0x44)
-        return FUN_E26C4(owner, out_x, out_y, out_plane);
+        return AI_Pick_Enemy_Group_Square(owner, out_x, out_y, out_plane);
     else if (type == 0x2B)
         return FUN_E2904(owner, out_x, out_y, out_plane);
     else if (type == 0x37)
@@ -2473,21 +2474,23 @@ int far FUN_E25A2(int kind, int *out_x, int *out_y, int *out_plane, int type, in
     else if (type == 0x55 || type == 0x62)
         return FUN_E3016(owner, out_x, out_y, out_plane, type);
     else if (type == 0x84)
-        return FUN_E34A0(owner, out_x, out_y, out_plane);
+        return AI_Pick_Plane_Shift_Square(owner, out_x, out_y, out_plane);
     else if (type == 0x13)
         return AI_Pick_Natures_Cures_Square(owner, out_x, out_y, out_plane);
     else
         FUN_E0C7A(type);
     k = kind;
 }
-/* The distance checks index city_list and unit_list by i, not j, as the code does. */
-int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
+/* The target of Ice Storm, Fire Storm, Black Wind and Stasis: stores the square of the strongest enemy
+   group that owner's cities (within their scouting range) or units (within 2) see and returns 1; else 0.
+   The distance checks index city_list and unit_list by i, not j, as the code does. */
+int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int best_x;
     int best_y;
     int best_plane;
-    unsigned best;
-    int lim;
+    unsigned best_strength;
+    int range;
     int found;
     int x;
     int y;
@@ -2496,9 +2499,9 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
     register int j;
 
     best_x = -1;
-    best = 0;
+    best_strength = 0;
     for (i = 0; i < ai_num_enemy_groups; i++) {
-        if (enemy_groups[i].strength > best) {
+        if (enemy_groups[i].strength > best_strength) {
             found = 0;
             x = enemy_groups[i].x;
             y = enemy_groups[i].y;
@@ -2508,13 +2511,13 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
                     continue;
                 if (city_list[j].plane != plane)
                     continue;
-                lim = 2;
-                if (city_list[j].buildings[0x42 - 0x1F] == 1)
-                    lim = 3;
-                if (city_list[j].buildings[0x31 - 0x1F] == 1)
-                    lim = 5;
-                if (Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 0x3C) <= lim) {
-                    best = enemy_groups[i].strength;
+                range = 2;
+                if (city_list[j].buildings[35] == 1)  /* City Walls */
+                    range = 3;
+                if (city_list[j].buildings[18] == 1)  /* Oracle */
+                    range = 5;
+                if (Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60) <= range) {
+                    best_strength = enemy_groups[i].strength;
                     best_x = x;
                     best_y = y;
                     best_plane = plane;
@@ -2522,11 +2525,11 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
                 }
             }
             if (found == 0) {
-                lim = 2;
+                range = 2;
                 for (j = 0; j < unit_count && found == 0; j++)
                     if (unit_list[j].owner == owner && unit_list[j].plane == plane
-                        && Wrapped_Distance(x, y, unit_list[i].x, unit_list[i].y, 0x3C) <= lim) {
-                        best = enemy_groups[i].strength;
+                        && Wrapped_Distance(x, y, unit_list[i].x, unit_list[i].y, 60) <= range) {
+                        best_strength = enemy_groups[i].strength;
                         best_x = x;
                         best_y = y;
                         best_plane = plane;
@@ -2859,35 +2862,38 @@ int far FUN_E3269(int owner, int *out_x, int *out_y, int *out_plane)
     return 0;
 }
 
-/* The loop index is the first parameter, overwritten before use, as the code does. */
-int far FUN_E34A0(register int i, int *out_x, int *out_y, int *out_plane)
+/* Plane Shift's target: of the AI's own groups on Arcanus with a unit that can Create Outpost and
+   not on the x, y of a city on either plane, stores the square of the strongest whose Myrror square
+   takes it (sailable for a group with a transport, else land) and returns 1; else 0. The first
+   parameter, the owner, is the loop index, overwritten before use, as the code does. */
+int far AI_Pick_Plane_Shift_Square(register int i, int *out_x, int *out_y, int *out_plane)
 {
-    int max;
-    int val;
-    int j;
+    int best_strength;
+    int strength;
+    int city;
     int best;
 
     best = -1;
-    max = 0;
+    best_strength = 0;
     for (i = 0; i < ai_num_own_groups; i++) {
-        val = ai_own_groups[i].strength;
-        if ((ai_own_groups[i].flags & 0x80) == 0)
-            val = 0;
-        for (j = 0; j < city_count; j++)
-            if (ai_own_groups[i].x == city_list[j].x && ai_own_groups[i].y == city_list[j].y)
-                val = 0;
+        strength = ai_own_groups[i].strength;
+        if ((ai_own_groups[i].flags & 0x80) == 0)  /* no unit that can Create Outpost */
+            strength = 0;
+        for (city = 0; city < city_count; city++)
+            if (ai_own_groups[i].x == city_list[city].x && ai_own_groups[i].y == city_list[city].y)
+                strength = 0;
         if (ai_own_groups[i].plane != 0)
             continue;
-        if (val <= max)
+        if (strength <= best_strength)
             continue;
-        if (ai_own_groups[i].flags & 1) {
+        if (ai_own_groups[i].flags & 1) {  /* has a transport */
             if (Square_Is_Sailable(ai_own_groups[i].x, ai_own_groups[i].y, 1) == 1) {
                 best = i;
-                max = val;
+                best_strength = strength;
             }
         } else if (Wrapped_Square_Is_Ocean_Or_Shore(ai_own_groups[i].x, ai_own_groups[i].y, 1) == 0) {
             best = i;
-            max = val;
+            best_strength = strength;
         }
     }
     if (best == -1)
