@@ -8,20 +8,18 @@ int far FUN_CE470(void)
     return 2;
 }
 
-/*
- * Prepares the map, finds a path if the destination is reachable, and copies its tile values to
- * the output array.
- */
-int far FUN_CE47A(int a, int b, int x, int y, int mode, signed char *xs, signed char *ys, signed char *out, int p9, int p10, int p11, int p12, int p13, int p14)
+/* Gives the straight line of squares from start to dest on plane, with each step's movement cost for a group of the
+   given move types (as Get_Group_Move_Types sets them); returns its number of steps, 0 if dest cannot be entered. */
+int far Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, int dest_y, int plane, signed char *step_x, signed char *step_y, signed char *step_move_cost, int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying)
 {
-    int count, i;
+    int num_steps, i;
     Map_EMM_Data();
-    FUN_CEC7F(p9, p10, p11, p12, p13, p14, mode);
-    if (path_map->move_cost[y][x] == -1) return 0;
-    count = Get_Wrapped_Line_Path(a, b, x, y, xs, ys, 60);
-    for (i = 0; i < count; i++)
-        out[i] = path_map->move_cost[(unsigned char)ys[i]][(unsigned char)xs[i]];
-    return count;
+    Set_Path_Map_Move_Costs(move_type_0, forester, mountaineer, swimming, sailing, flying, plane);
+    if (path_map->move_cost[dest_y][dest_x] == -1) return 0;
+    num_steps = Get_Wrapped_Line_Path(start_x, start_y, dest_x, dest_y, step_x, step_y, 60);
+    for (i = 0; i < num_steps; i++)
+        step_move_cost[i] = path_map->move_cost[(unsigned char)step_y[i]][(unsigned char)step_x[i]];
+    return num_steps;
 }
 
 /*
@@ -61,7 +59,7 @@ int far FUN_CE51E(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
         }
     }
 retry:
-    FUN_CEC7F(p1, p2, p3, p4, p5, p6, p11);
+    Set_Path_Map_Move_Costs(p1, p2, p3, p4, p5, p6, p11);
     if (p19 == 0 && p16 == 1) {
         for (y = 0; y < 40; y++)
             for (x = 0; x < 60; x++)
@@ -172,74 +170,69 @@ void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, i
     if (*right >= 60) *right -= 60;
 }
 
-/*
- * Fills coordinate and value arrays from a computed path, or calls Get_Wrapped_Line_Path and marks
- * its entries with 2.
- */
-int far FUN_CEB6B(int mode, int a, int b, int x, int y, signed char *xs, signed char *ys, signed char *out)
+/* Lists the steps, with their movement costs, of the cheapest path Find_Cheapest_Paths found to (dest_x, dest_y), or for a
+   flying group the straight line from (start_x, start_y) at 2 (one move) a step; returns the number of steps. */
+int far Trace_Cheapest_Path(int flying, int start_x, int start_y, int dest_x, int dest_y, signed char *step_x, signed char *step_y, signed char *step_move_cost)
 {
-    int pos, count, px, py;
-    int i, n;
+    int square, num_line_steps, x, y;
+    int i, num_steps;
     Map_EMM_Data();
-    n = 0;
-    if (mode) {
-        count = Get_Wrapped_Line_Path(a, b, x, y, xs, ys, 60);
-        for (i = 0; i < count; i++) out[i] = 2;
-        return count;
+    num_steps = 0;
+    if (flying) {
+        num_line_steps = Get_Wrapped_Line_Path(start_x, start_y, dest_x, dest_y, step_x, step_y, 60);
+        for (i = 0; i < num_line_steps; i++) step_move_cost[i] = 2;
+        return num_line_steps;
     }
-    pos = x + y * 60;
-    while (path_map->prev_square[pos] != pos) {
-        ((int far *)path_map[1].move_cost)[n] = pos;
-        pos = path_map->prev_square[pos];
-        n++;
+    /* The path is followed back from its end, its squares listed in the space after path_map. */
+    square = dest_x + dest_y * 60;
+    while (path_map->prev_square[square] != square) {
+        ((int far *)path_map[1].move_cost)[num_steps] = square;
+        square = path_map->prev_square[square];
+        num_steps++;
     }
-    for (i = 0; i < n; i++) {
-        px = ((int far *)path_map[1].move_cost)[n - 1 - i] % 60;
-        py = ((int far *)path_map[1].move_cost)[n - 1 - i] / 60;
-        xs[i] = px;
-        ys[i] = py;
-        out[i] = path_map->move_cost[py][px];
+    for (i = 0; i < num_steps; i++) {
+        x = ((int far *)path_map[1].move_cost)[num_steps - 1 - i] % 60;
+        y = ((int far *)path_map[1].move_cost)[num_steps - 1 - i] / 60;
+        step_x[i] = x;
+        step_y[i] = y;
+        step_move_cost[i] = path_map->move_cost[y][x];
     }
-    return n;
+    return num_steps;
 }
 
-/*
- * After Map_EMM_Data, builds the path_map movement map of plane p7: with p6, fills it with 2 and
- * clears tiles whose square_flags bits 0x18 are both set; with p5, copies square_movement_costs
- * layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1)
- * or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower
- * bytes of layers 4, 2 and 3 for the flags set after it via Far_Min_Bytes.
- */
-void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
+/* Fills path_map's move costs for a group of the given move types (as Get_Group_Move_Types sets them) on plane: flying 2
+   a square, 0 on an enchanted road; sailing the sailing costs; forester and mountaineer 1 a land square (any square if also
+   swimming); else the cheapest of the square_movement_costs layers of its types (layer 0 for move_type_0, walking for none). */
+void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int plane)
 {
     int x;
     int y;
     int i;
-    unsigned char mask;
-    int n;
-    char far *src;
-    char far *dst;
+    unsigned char enchanted_road;
+    int num_squares;
+    char far *flags;
+    char far *move_costs;
 
     Map_EMM_Data();
-    if (p6 == 1) {
-        Far_Fill(path_map, 0x2760, 2);
-        src = (char far *)square_flags[p7];
-        dst = (char far *)path_map;
-        n = 0x960;
-        mask = 0x18;
-        for (i = 0; i < n; i++) {
-            if ((src[i] & mask) == mask)
-                dst[i] = 0;
+    if (flying == 1) {
+        Far_Fill(path_map, 0x2760, 2);     /* sic: 0x2760 bytes, past move_cost over prev_square and nearly all of path_map's 0x2780-byte block */
+        flags = (char far *)square_flags[plane];
+        move_costs = (char far *)path_map;
+        num_squares = 0x960;
+        enchanted_road = 0x18;     /* road (8) and enchanted (0x10) */
+        for (i = 0; i < num_squares; i++) {
+            if ((flags[i] & enchanted_road) == enchanted_road)
+                move_costs[i] = 0;
         }
-    } else if (p5 == 1) {
-        Far_Copy(path_map, square_movement_costs[p7][5], 0x960);
-    } else if (p2 == 1 && p3 == 1) {
-        if (p4 == 0) {
+    } else if (sailing == 1) {
+        Far_Copy(path_map, square_movement_costs[plane][5], 0x960);
+    } else if (forester == 1 && mountaineer == 1) {
+        if (swimming == 0) {
             for (y = 0; y < 40; y++) {
                 for (x = 0; x < 60; x++) {
-                    if (square_movement_costs[p7][1][y][x] == 0)
+                    if (square_movement_costs[plane][1][y][x] == 0)
                         path_map->move_cost[y][x] = 0;
-                    else if (square_movement_costs[p7][1][y][x] != -1)
+                    else if (square_movement_costs[plane][1][y][x] != -1)
                         path_map->move_cost[y][x] = 1;
                     else
                         path_map->move_cost[y][x] = -1;
@@ -250,22 +243,22 @@ void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
                 for (x = 0; x < 60; x++)
                     path_map->move_cost[y][x] = 1;
         }
-    } else if (p1 == 1) {
-        Far_Copy(path_map, square_movement_costs[p7][0], 0x960);
-        if (p4 == 1) Far_Min_Bytes(path_map, square_movement_costs[p7][4], 0x960);
-        if (p2 == 1) Far_Min_Bytes(path_map, square_movement_costs[p7][2], 0x960);
-        if (p3 == 1) Far_Min_Bytes(path_map, square_movement_costs[p7][3], 0x960);
-    } else if (p2 == 1) {
-        Far_Copy(path_map, square_movement_costs[p7][2], 0x960);
-        if (p4 == 1) Far_Min_Bytes(path_map, square_movement_costs[p7][4], 0x960);
-        if (p3 == 1) Far_Min_Bytes(path_map, square_movement_costs[p7][3], 0x960);
-    } else if (p3 == 1) {
-        Far_Copy(path_map, square_movement_costs[p7][3], 0x960);
-        if (p4 == 1) Far_Min_Bytes(path_map, square_movement_costs[p7][4], 0x960);
-    } else if (p4 == 1) {
-        Far_Copy(path_map, square_movement_costs[p7][4], 0x960);
+    } else if (move_type_0 == 1) {
+        Far_Copy(path_map, square_movement_costs[plane][0], 0x960);
+        if (swimming == 1) Far_Min_Bytes(path_map, square_movement_costs[plane][4], 0x960);
+        if (forester == 1) Far_Min_Bytes(path_map, square_movement_costs[plane][2], 0x960);
+        if (mountaineer == 1) Far_Min_Bytes(path_map, square_movement_costs[plane][3], 0x960);
+    } else if (forester == 1) {
+        Far_Copy(path_map, square_movement_costs[plane][2], 0x960);
+        if (swimming == 1) Far_Min_Bytes(path_map, square_movement_costs[plane][4], 0x960);
+        if (mountaineer == 1) Far_Min_Bytes(path_map, square_movement_costs[plane][3], 0x960);
+    } else if (mountaineer == 1) {
+        Far_Copy(path_map, square_movement_costs[plane][3], 0x960);
+        if (swimming == 1) Far_Min_Bytes(path_map, square_movement_costs[plane][4], 0x960);
+    } else if (swimming == 1) {
+        Far_Copy(path_map, square_movement_costs[plane][4], 0x960);
     } else {
-        Far_Copy(path_map, square_movement_costs[p7][1], 0x960);
+        Far_Copy(path_map, square_movement_costs[plane][1], 0x960);
     }
 }
 

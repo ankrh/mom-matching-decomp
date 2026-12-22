@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1236 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1239 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -140,7 +140,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SCAAF0.C`](#scaaf0c): 18 routines, 12 named
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
-- [`SCE470.C`](#sce470c): 8 routines, 3 named
+- [`SCE470.C`](#sce470c): 8 routines, 6 named
 - [`SCF300.C`](#scf300c): 22 routines, 1 named
 - [`SD24E0.C`](#sd24e0c): 18 routines, 5 named
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
@@ -1610,7 +1610,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_min_bytes"></a>**`Far_Min_Bytes`**: Near_Min_Bytes for far pointers: dst[i] = min(dst[i], src[i]), unsigned, for n bytes; a segment of 0 in either pointer means DS.  
   `int far Far_Min_Bytes(void far *dst, void far *src, int n)`  
   WIZARDS.EXE 0x10223, MAGIC.EXE 0xF6FF, ITEMMAKE.EXE 0x1554D  
-  Called by [`FUN_CEC7F`](#fun_cec7f).
+  Called by [`Set_Path_Map_Move_Costs`](#set_path_map_move_costs).
 - <a id="far_clear"></a>**`Far_Clear`**: Clears n bytes at the far pointer dst (segment 0 means DS).  
   `int far Far_Clear(void far *dst, int n)`  
   WIZARDS.EXE 0x10272, MAGIC.EXE 0xF74E, ITEMMAKE.EXE 0x1559C  
@@ -1618,7 +1618,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_fill"></a>**`Far_Fill`**: Fills n bytes at the far pointer dst (segment 0 means DS) with value's low byte.  
   `int far Far_Fill(void far *dst, int n, int value)`  
   WIZARDS.EXE 0x102A9, MAGIC.EXE 0xF785, ITEMMAKE.EXE 0x155D3  
-  Called by [`FUN_CEC7F`](#fun_cec7f).
+  Called by [`Set_Path_Map_Move_Costs`](#set_path_map_move_costs).
 - <a id="swap_ints"></a>**`Swap_Ints`**: Swaps the integers *a and *b, as when ordering two corners of a rectangle.  
   `void far Swap_Ints(int *a, int *b)`  
   WIZARDS.EXE 0x102E1, MAGIC.EXE 0xF7BD, ITEMMAKE.EXE 0x1560B  
@@ -1630,7 +1630,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_copy"></a>**`Far_Copy`**: Copies n bytes from the far pointer src to the far pointer dst (segment 0 in either means DS), by words when n is even.  
   `int far Far_Copy(void far *dst, void far *src, unsigned n)`  
   WIZARDS.EXE 0x10336, MAGIC.EXE 0xF812, ITEMMAKE.EXE 0x15660  
-  Called by [`Add_Item`](#add_item), [`Add_New_Item`](#add_new_item), [`Cache_Group_Path`](#cache_group_path), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_6B110`](#fun_6b110), [`FUN_8D69B`](#fun_8d69b), [`FUN_B0F84`](#fun_b0f84), [`FUN_CE51E`](#fun_ce51e), [`FUN_CEC7F`](#fun_cec7f) and 14 more.
+  Called by [`Add_Item`](#add_item), [`Add_New_Item`](#add_new_item), [`Cache_Group_Path`](#cache_group_path), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_6B110`](#fun_6b110), [`FUN_8D69B`](#fun_8d69b), [`FUN_B0F84`](#fun_b0f84), [`FUN_CE51E`](#fun_ce51e), [`FUN_D119D`](#fun_d119d) and 14 more.
 - <a id="far_test_bit"></a>**`Far_Test_Bit`**: Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a visible square.  
   `int far Far_Test_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103A4, MAGIC.EXE 0xF880, ITEMMAKE.EXE 0x156CE  
@@ -1691,7 +1691,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="get_wrapped_line_path"></a>**`Get_Wrapped_Line_Path`**: As Get_Line_Path, but going the shorter way round a map that wraps east-west every width squares (60 overland), with the x values brought back into 0..width-1.  
   `int far Get_Wrapped_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys, int width)`  
   WIZARDS.EXE 0x10C2A, MAGIC.EXE 0x10106  
-  Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Find_Map_Path`](#find_map_path), [`FUN_4AC99`](#fun_4ac99), [`FUN_710D0`](#fun_710d0), [`FUN_CE47A`](#fun_ce47a), [`FUN_CEB6B`](#fun_ceb6b), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path).
+  Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Find_Map_Path`](#find_map_path), [`FUN_4AC99`](#fun_4ac99), [`FUN_710D0`](#fun_710d0), [`Get_Line_Path_Move_Costs`](#get_line_path_move_costs), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Trace_Cheapest_Path`](#trace_cheapest_path).
 
 ## S10E60.C
 
@@ -8904,28 +8904,28 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_ce470"></a>**`FUN_CE470`**: Returns 2; nothing in the three executables calls it.  
   `int far FUN_CE470(void)`  
   WIZARDS.EXE 0xCE470
-- <a id="fun_ce47a"></a>**`FUN_CE47A`**: Prepares the map, finds a path if the destination is reachable, and copies its tile values to the output array.  
-  `int far FUN_CE47A(int a, int b, int x, int y, int mode, signed char *xs, signed char *ys, signed char *out, int p9, int p10, int p11, int p12, int p13, int p14)`  
+- <a id="get_line_path_move_costs"></a>**`Get_Line_Path_Move_Costs`**: Gives the straight line of squares from start to dest on plane, with each step's movement cost for a group of the given move types (as Get_Group_Move_Types sets them); returns its number of steps, 0 if dest cannot be entered.  
+  `int far Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, int dest_y, int plane, signed char *step_x, signed char *step_y, signed char *step_move_cost, int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying)`  
   WIZARDS.EXE 0xCE47A  
-  Calls [`FUN_CEC7F`](#fun_cec7f), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`Map_EMM_Data`](#map_emm_data).
+  Calls [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`Map_EMM_Data`](#map_emm_data), [`Set_Path_Map_Move_Costs`](#set_path_map_move_costs).
 - <a id="fun_ce51e"></a>**`FUN_CE51E`**: Returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from Find_Cheapest_Paths into p12/p13/p14, first confined to the Get_Path_Search_Box box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).  
   `int far FUN_CE51E(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, signed char * p12, signed char * p13, signed char * p14, int p15, int p16, int p17, int p18, int p19)`  
   WIZARDS.EXE 0xCE51E  
-  Calls [`Block_Path_Map_Squares`](#block_path_map_squares), [`Far_Copy`](#far_copy), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`FUN_CEC7F`](#fun_cec7f), [`Get_Path_Search_Box`](#get_path_search_box), [`Map_EMM_Data`](#map_emm_data).  
+  Calls [`Block_Path_Map_Squares`](#block_path_map_squares), [`Far_Copy`](#far_copy), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Get_Path_Search_Box`](#get_path_search_box), [`Map_EMM_Data`](#map_emm_data), [`Set_Path_Map_Move_Costs`](#set_path_map_move_costs).  
   Called by [`FUN_4AC99`](#fun_4ac99), [`FUN_710D0`](#fun_710d0), [`FUN_E7D99`](#fun_e7d99).
 - <a id="get_path_search_box"></a>**`Get_Path_Search_Box`**: Gives the box of squares a path from (start_x, start_y) to (dest_x, dest_y) is first searched in: the span widened by a quarter each way, or, over 30 columns apart, the short way round the wrapping world by 5; left > right when it wraps.  
   `void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, int *left, int *top, int *right, int *bottom)`  
   WIZARDS.EXE 0xCEA78  
   Called by [`FUN_CE51E`](#fun_ce51e).
-- <a id="fun_ceb6b"></a>**`FUN_CEB6B`**: Fills coordinate and value arrays from a computed path, or calls Get_Wrapped_Line_Path and marks its entries with 2.  
-  `int far FUN_CEB6B(int mode, int a, int b, int x, int y, signed char *xs, signed char *ys, signed char *out)`  
+- <a id="trace_cheapest_path"></a>**`Trace_Cheapest_Path`**: Lists the steps, with their movement costs, of the cheapest path Find_Cheapest_Paths found to (dest_x, dest_y), or for a flying group the straight line from (start_x, start_y) at 2 (one move) a step; returns the number of steps.  
+  `int far Trace_Cheapest_Path(int flying, int start_x, int start_y, int dest_x, int dest_y, signed char *step_x, signed char *step_y, signed char *step_move_cost)`  
   WIZARDS.EXE 0xCEB6B  
   Calls [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`Map_EMM_Data`](#map_emm_data).
-- <a id="fun_cec7f"></a>**`FUN_CEC7F`**: After Map_EMM_Data, builds the path_map movement map of plane p7: with p6, fills it with 2 and clears tiles whose square_flags bits 0x18 are both set; with p5, copies square_movement_costs layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2  
-  `void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)`  
+- <a id="set_path_map_move_costs"></a>**`Set_Path_Map_Move_Costs`**: Fills path_map's move costs for a group of the given move types (as Get_Group_Move_Types sets them) on plane: flying 2 a square, 0 on an enchanted road; sailing the sailing costs; forester and mountaineer 1 a land square (any square if also swimming); else the cheapest of the square_movement_costs layers of its types (layer 0 for move_type_0, walking for none).  
+  `void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int plane)`  
   WIZARDS.EXE 0xCEC7F  
   Calls [`Far_Copy`](#far_copy), [`Far_Fill`](#far_fill), [`Far_Min_Bytes`](#far_min_bytes), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_CE47A`](#fun_ce47a), [`FUN_CE51E`](#fun_ce51e).
+  Called by [`FUN_CE51E`](#fun_ce51e), [`Get_Line_Path_Move_Costs`](#get_line_path_move_costs).
 - <a id="free_cached_path"></a>**`Free_Cached_Path`**: Frees the path_cache record path_cache_idx (called once a moved group has no orders left); record 0 is never freed here.  
   `void far Free_Cached_Path(void)`  
   WIZARDS.EXE 0xCF036  
