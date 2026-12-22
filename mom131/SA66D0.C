@@ -270,7 +270,7 @@ int far FUN_A6E16(int player)
 
 /*
  * Spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via
- * FUN_E1BB3 and, if Roll_Die(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's
+ * AI_Pick_Enemy_Enchantment and, if Roll_Die(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's
  * wizard_records f_482 flag from the target to the player.
  */
 int far FUN_A6F8F(int player)
@@ -285,7 +285,7 @@ int far FUN_A6F8F(int player)
         FUN_B5DC0(0x4C, player);
         return;
     }
-    ok = FUN_E1BB3(&target, &item, 0x4C, player);
+    ok = AI_Pick_Enemy_Enchantment(&target, &item, 0x4C, player);
     if (ok != 1) return;
     chance = Cost_Against_Dispel(spell_data[item].cost, target, spell_data[item].realm) + wizard_records[player].casting_cost;
     chance = (long)wizard_records[player].casting_cost * 250 / chance;
@@ -745,7 +745,7 @@ int far FUN_A8017(int player)
 }
 
 /*
- * Spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect
+ * Spell 0x2F: picks a city (player 0 via FUN_50200(0), else AI_Pick_Unit_Spell_Target); if ok, shows the effect
  * (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the
  * player's wizard_records f_2E/f_30/f_32, then calls Make_Room_In_Group; returns ok.
  */
@@ -763,7 +763,7 @@ int far FUN_A8518(int player)
     if (player == 0) {
         ok = FUN_50200(0, &city, &v2, &v3, &v4, &v5, "Word of Recall");
     } else {
-        ok = FUN_E1330(0, &city, 0x2F, player);
+        ok = AI_Pick_Unit_Spell_Target(0, &city, 0x2F, player);
     }
     if (ok == 1) {
         if (player == 0 || Square_Is_Visible(unit_list[city].x, unit_list[city].y, unit_list[city].plane)) {

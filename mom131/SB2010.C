@@ -449,7 +449,7 @@ int far FUN_B29D4(int p)
                         }
                     }
                 } else
-                    ok = FUN_E1330(0, &v1, id, p);
+                    ok = AI_Pick_Unit_Spell_Target(0, &v1, id, p);
                 if (ok == 1) {
                     if (p == 0) {
                         FUN_4A5D0();
@@ -495,7 +495,7 @@ int far FUN_B29D4(int p)
                         }
                     }
                 } else
-                    ok = FUN_E0F89(5, &v1, id, p);
+                    ok = AI_Pick_City_Spell_Target(5, &v1, id, p);
                 if (ok == 1) {
                     if (p == 0 || city_list[v1].owner == 0 ||
                         (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0)) {
@@ -555,7 +555,7 @@ int far FUN_B29D4(int p)
                         }
                     }
                 } else
-                    ok = FUN_E0F89(6, &v1, id, p);
+                    ok = AI_Pick_City_Spell_Target(6, &v1, id, p);
                 if (ok == 1)
                     ok = FUN_A4AEA(id, v1, p, me);
                 if (ok == 1) {
@@ -772,7 +772,7 @@ int far FUN_B29D4(int p)
                 if (p == 0)
                     ok = FUN_B5DC0(id, p);
                 else {
-                    ok = FUN_E1BB3(&v1, &v2, id, p);
+                    ok = AI_Pick_Enemy_Enchantment(&v1, &v2, id, p);
                     if (ok == 1) {
                         if (wizard_records[p].runemaster > 0)
                             wizard_records[p].casting_cost *= 2;

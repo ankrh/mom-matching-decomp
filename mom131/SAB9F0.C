@@ -818,7 +818,7 @@ void far FUN_AD71F(register int a)
 
 /*
  * Picks a unit_list record (FUN_50200 for a == 0, re-asking with a message_buffer message if its
- * f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
+ * f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else AI_Pick_Unit_Spell_Target),
  * animates spell 0xAD there if shown, then sets f_05 to spell_data[173]'s and clears f_0E and
  * f_0C.
  */
@@ -857,7 +857,7 @@ int far FUN_AD83C(register int a)
                 ok = 1;
         }
     } else
-        r = FUN_E1330(0, &u, 0xAD, a);
+        r = AI_Pick_Unit_Spell_Target(0, &u, 0xAD, a);
     if (r == 1) {
         if (a == 0 || Square_Is_Visible(unit_list[u].x, unit_list[u].y, unit_list[u].plane) != 0) {
             FUN_B1D29(0xAD);
@@ -875,7 +875,7 @@ int far FUN_AD83C(register int a)
 
 /*
  * Picks a city_list entry (FUN_50200 for a == 0, re-asking with a message_buffer message while its
- * f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF, which run
+ * f_42 is positive, else AI_Pick_City_Spell_Target), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF, which run
  * for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set,
  * wizard_records[0].f_482[22] > 0) place.
  */
@@ -905,7 +905,7 @@ int far FUN_ADA97(register int a)
             }
         }
     } else
-        r = FUN_E0F89(5, &u, 3, a);
+        r = AI_Pick_City_Spell_Target(5, &u, 3, a);
     if (r == 1) {
         if (a == 0 || city_list[u].owner == 0
             || (enemy_spells == 1
@@ -924,7 +924,7 @@ int far FUN_ADA97(register int a)
 }
 
 /*
- * Picks a city_list entry (FUN_50200 for a == 0, else FUN_E0F89) and, between FUN_B7148 and
+ * Picks a city_list entry (FUN_50200 for a == 0, else AI_Pick_City_Spell_Target) and, between FUN_B7148 and
  * FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1)
  * and its f_0E to wizard_records[a].f_15; returns the pick's result.
  */
@@ -945,7 +945,7 @@ int far FUN_ADCA5(int arg)
             r = FUN_50200(5, &u, &x, &y, &z, &sx, "Spell of Return");
         while (r == 0);
     } else
-        r = FUN_E0F89(5, &u, 0x1C, a);
+        r = AI_Pick_City_Spell_Target(5, &u, 0x1C, a);
     if (r == 1) {
         FUN_B7148(u, 0xD6, a);
         wizard_records[a].summoning_circle_x = city_list[u].x;

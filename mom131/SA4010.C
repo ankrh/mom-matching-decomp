@@ -162,7 +162,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
 }
 
 /*
- * Picks a city (FUN_50200 for player 0, else FUN_E0F89) for spell 0x77; if FUN_A4AEA allows it,
+ * Picks a city (FUN_50200 for player 0, else AI_Pick_City_Spell_Target) for spell 0x77; if FUN_A4AEA allows it,
  * shows FUN_B1D9F at the city where seen, runs FUN_A48A2, City_Attack_Spell_Relations.
  */
 int far FUN_A471B(int p)
@@ -178,7 +178,7 @@ int far FUN_A471B(int p)
     FUN_4A5D0();
     Mark_Space(screen_space);
     if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "Call the Void");
-    else r = FUN_E0F89(6, &c, 0x77, p);
+    else r = AI_Pick_City_Spell_Target(6, &c, 0x77, p);
     if (r == 1) r = FUN_A4AEA(0x77, c, p, 1);
     if (r == 1) {
         if (p == 0 || city_list[c].owner == 0 ||
@@ -321,7 +321,7 @@ void far FUN_A4DEF(int unit)
 
 /*
  * Picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D while its
- * type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
+ * type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else AI_Pick_Unit_Spell_Target), then FUN_A4DEF.
  */
 int far FUN_A4EEE(int p)
 {
@@ -348,7 +348,7 @@ int far FUN_A4EEE(int p)
             if (unit_list[unit].mutations & 0x3C) goto retry;
         }
     } else {
-        r = FUN_E1330(0, &unit, 0x5D, p);
+        r = AI_Pick_Unit_Spell_Target(0, &unit, 0x5D, p);
     }
     if (r == 1) {
         if (p == 0) {
@@ -541,7 +541,7 @@ int far FUN_A5602(int p)
 
 /*
  * Picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21 at the
- * wizard_fortresses spot; else FUN_E0F89), moves p's wizard_fortresses spot (and wizard_records
+ * wizard_fortresses spot; else AI_Pick_City_Spell_Target), moves p's wizard_fortresses spot (and wizard_records
  * f_2E..f_32 if equal) there.
  */
 int far FUN_A57CE(int p)
@@ -570,7 +570,7 @@ int far FUN_A57CE(int p)
             }
         }
     } else {
-        r = FUN_E0F89(5, &c, 0x1C, p);
+        r = AI_Pick_City_Spell_Target(5, &c, 0x1C, p);
     }
     if (r == 1) {
         if (p == 0 || city_list[c].owner == 0 ||
@@ -602,7 +602,7 @@ int far FUN_A57CE(int p)
 }
 
 /*
- * Picks a city for spell 0x1A (FUN_50200 for player 0, else FUN_E0F89), runs FUN_A5DDF on it
+ * Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs FUN_A5DDF on it
  * between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
  */
 int far FUN_A5B60(int p)
@@ -619,7 +619,7 @@ int far FUN_A5B60(int p)
     int list[18];
 
     if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "Earthquake");
-    else r = FUN_E0F89(6, &c, 0x1A, p);
+    else r = AI_Pick_City_Spell_Target(6, &c, 0x1A, p);
     if (r == 1) {
         if (p == 0 || city_list[c].owner == 0 ||
             (enemy_spells == 1 &&
