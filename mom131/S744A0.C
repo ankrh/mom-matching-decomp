@@ -33,7 +33,7 @@
    Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack.
    FUN_764C5(arg): calls FUN_2467B(silent_sound) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
    Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space).
-   FUN_76505(): zeroes auto_combat, calls FUN_7A80A(human_player), then Fill_Combat_Grid().
+   FUN_76505(): zeroes auto_combat, calls Activate_Next_Battle_Unit(human_player), then Fill_Combat_Grid().
    List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in
    attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts. */
 #include "MOM.H"
@@ -781,7 +781,7 @@ int far FUN_764C5(int arg)
 void far FUN_76505(void)
 {
     auto_combat = 0;
-    FUN_7A80A(human_player);
+    Activate_Next_Battle_Unit(human_player);
     Fill_Combat_Grid();
 }
 /* Writes into message_buffer "While fleeing you lost: " and how many of each unit type (up to 9 kinds) in the

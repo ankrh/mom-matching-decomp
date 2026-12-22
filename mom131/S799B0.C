@@ -11,10 +11,6 @@
    combat square, or to -1 if none does.
    FUN_7A50E: unless battle_units[unit].f_34 is set, draws the unit's figure picture (from its f_0E
    table) and its f_0D figures at the Get_Combat_Figure_Position positions for its f_13.
-   FUN_7A80A: picks the owner's next unit with FUN_7A8C7 (setting no_unit_can_move if none, else clearing
-   units_immobilized), then makes active_battle_unit the first unit owned by combat_attacker if active_battle_unit is not human_side's.
-   FUN_7A8C7: passes to Set_Active_Battle_Unit the owner's live unit nearest unit active_battle_unit by Wrapped_Distance, preferring
-   ones whose f_54 is not 5 (else clearing every f_54 of 5); returns 1 if there is none.
    FUN_7AAAE: calls Clear_Controls, then passes FUN_CF622 the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.
    FUN_7AAD8: tries up to 600 random squares for one whose combat_grid entry is -1 and moves the unit
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
@@ -559,17 +555,19 @@ void far FUN_7A50E(int unit)
     }
 }
 
-void far FUN_7A80A(int owner)
+/* Makes the owner's next unit with moves left the active one, setting no_unit_can_move if none
+   has any; then, if the active unit is not human_side's, makes the attacker's first unit active. */
+void far Activate_Next_Battle_Unit(int owner)
 {
-    int result;
+    int none_can_move;
     register int i;
     register int done;
 
-    result = 0;
+    none_can_move = 0;
     done = 0;
-    while (done == 0) {
-        result = FUN_7A8C7(owner);
-        if (result == 1) {
+    while (done == 0) {    /* runs once, but the compiler needs the loop for the bytes */
+        none_can_move = Activate_Nearest_Battle_Unit(owner);
+        if (none_can_move == 1) {
             no_unit_can_move = 1;
         } else {
             units_immobilized = 0;
@@ -581,6 +579,7 @@ void far FUN_7A80A(int owner)
             units_immobilized = 0;
         }
     } else {
+        /* empty, but the compiler needs it for the bytes */
     }
     if (battle_units[active_battle_unit].owner != human_side) {
         for (i = 0; i < num_battle_units; i++) {
@@ -591,71 +590,74 @@ void far FUN_7A80A(int owner)
         }
     }
 }
-int far FUN_7A8C7(int owner)
+/* Makes active the owner's live unit with moves left nearest the active unit, preferring units
+   not told to Wait (action 5); picking a waiting one clears every Wait. Returns 1 if none can move. */
+int far Activate_Nearest_Battle_Unit(int owner)
 {
     int done;
-    int result;
-    int dist;
-    int next;
-    int best5;
-    int best5Unit;
-    int best;
-    int bestUnit;
-    int count;
+    int none_can_move;
+    int distance;
+    int next_unit;
+    int nearest_waiting_distance;
+    int nearest_waiting_unit;
+    int nearest_distance;
+    int nearest_unit;
+    int num_own_units;
     int unused;
-    int seen;
-    int x;
-    int y;
+    int num_seen;
+    int active_x;
+    int active_y;
     register int i;
     register int unit;
 
-    x = battle_units[active_battle_unit].x;
-    y = battle_units[active_battle_unit].y;
-    count = 0;
+    active_x = battle_units[active_battle_unit].x;
+    active_y = battle_units[active_battle_unit].y;
+    num_own_units = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == owner) {
-            count++;
+            num_own_units++;
         }
     }
-    best5 = 1000;
-    best5Unit = -1;
-    best = 1000;
-    bestUnit = -1;
+    nearest_waiting_distance = 1000;
+    nearest_waiting_unit = -1;
+    nearest_distance = 1000;
+    nearest_unit = -1;
     unused = -1;
-    result = 0;
+    none_can_move = 0;
     done = 0;
-    next = 0;
-    seen = 0;
+    next_unit = 0;
+    num_seen = 0;
     while (done == 0) {
-        unit = next;
+        unit = next_unit;
         if (battle_units[unit].status == 0 && battle_units[unit].owner == owner) {
             if (battle_units[unit].moves > 0) {
-                dist = Wrapped_Distance(x, y, battle_units[unit].x, battle_units[unit].y, 0x3C);
+                /* the battlefield does not wrap; 60 is the overland width */
+                distance = Wrapped_Distance(active_x, active_y, battle_units[unit].x, battle_units[unit].y, 60);
                 switch (battle_units[unit].action) {
-                case 5:
-                    if (best5 > dist) {
-                        best5 = dist;
-                        best5Unit = unit;
+                case 5:    /* Wait */
+                    if (nearest_waiting_distance > distance) {
+                        nearest_waiting_distance = distance;
+                        nearest_waiting_unit = unit;
                     }
                     break;
                 default:
-                    if (best > dist) {
-                        best = dist;
-                        bestUnit = unit;
+                    if (nearest_distance > distance) {
+                        nearest_distance = distance;
+                        nearest_unit = unit;
                     }
                     break;
                 }
             }
-            seen++;
+            num_seen++;
         }
-        next++;
-        if (seen == count) {
-            if (bestUnit == -1) {
-                if (best5Unit == -1) {
+        next_unit++;
+        if (num_seen == num_own_units) {
+            if (nearest_unit == -1) {
+                if (nearest_waiting_unit == -1) {
                     done = 1;
-                    result = 1;
+                    none_can_move = 1;
                 } else {
-                    Set_Active_Battle_Unit(best5Unit);
+                    Set_Active_Battle_Unit(nearest_waiting_unit);
                     done = 1;
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].action == 5) {
@@ -665,11 +667,11 @@ int far FUN_7A8C7(int owner)
                 }
             } else {
                 done = 1;
-                Set_Active_Battle_Unit(bestUnit);
+                Set_Active_Battle_Unit(nearest_unit);
             }
         }
     }
-    return result;
+    return none_can_move;
 }
 
 void far FUN_7AAAE(int which)

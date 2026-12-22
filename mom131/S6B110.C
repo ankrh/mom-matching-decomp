@@ -172,7 +172,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     if (winner != -1) done = -1;
     no_unit_can_move = 0;
     if (combat_attacker == human_player) {
-        FUN_7A80A(human_player);
+        Activate_Next_Battle_Unit(human_player);
     } else {
         Set_Active_Battle_Unit(num_battle_units - n32);
     }
@@ -258,7 +258,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         battle_units[active_battle_unit].owner = combat_attacker;
                     }
                 }
-                FUN_7A80A(human_player);
+                Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
                 key = -1;
                 redraw = 1;
@@ -271,7 +271,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             }
             if (battle_units[active_battle_unit].confusion == 1 && battle_units[active_battle_unit].moves > 0) {
                 FUN_7AAD8(active_battle_unit);
-                FUN_7A80A(human_player);
+                Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
                 key = -1;
                 redraw = 1;
@@ -432,7 +432,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 units_immobilized = 0;
                 FUN_071FF();
                 battle_units[active_battle_unit].action = 5;
-                FUN_7A80A(human_player);
+                Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
                 g_C79C = 1;
             }
@@ -455,7 +455,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_071FF();
                 battle_units[active_battle_unit].action = 4;
                 battle_units[active_battle_unit].moves = 0;
-                FUN_7A80A(human_player);
+                Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
                 if (no_unit_can_move == 1) redraw = 1;
                 g_C79C = 1;
@@ -493,7 +493,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             if (done == 0 && no_unit_can_move == 1 && units_immobilized == 0) {
                 no_unit_can_move = 0;
                 FUN_74699();
-                FUN_7A80A(human_player);
+                Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
                 key = -1;
                 redraw = 1;
