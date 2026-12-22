@@ -986,7 +986,7 @@ void far Draw_Hall_Of_Fame(void);
 void far Run_Hall_Of_Fame_Screen(void);
 void far Load_Palette();
 void far Draw_Final_Score_Screen(void);
-void far FUN_7CDC0(void);
+void far Run_Final_Score_Screen(void);
 int far fopen(char *, char *);
 int far fwrite(void *, int, int, int);
 int far fclose(int);

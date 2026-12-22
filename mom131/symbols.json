@@ -1307,7 +1307,7 @@
   "Draw_Auto_Unit_Information": {"WIZARDS.EXE": "0x7C326"},
   "Run_Hall_Of_Fame_Screen": {"WIZARDS.EXE": "0x7C8F0", "MAGIC.EXE": "0x49BD0"},
   "Draw_Hall_Of_Fame": {"WIZARDS.EXE": "0x7CA92", "MAGIC.EXE": "0x49D72"},
-  "FUN_7CDC0": {"WIZARDS.EXE": "0x7CDC0"},
+  "Run_Final_Score_Screen": {"WIZARDS.EXE": "0x7CDC0"},
   "Draw_Final_Score_Screen": {"WIZARDS.EXE": "0x7D1A1"},
   "FUN_7DAD0": {"WIZARDS.EXE": "0x7DAD0"},
   "FUN_7DAD5": {"WIZARDS.EXE": "0x7DAD5"},

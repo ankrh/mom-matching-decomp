@@ -128,7 +128,7 @@ void far FUN_B8F98(void)
     }
     Load_World_Data_Space();
     Show_Defeat_Scene(0);
-    FUN_7CDC0();
+    Run_Final_Score_Screen();
     FUN_07241();
     Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
 }
@@ -333,7 +333,7 @@ void far FUN_B94AC(int p1)
     Fade_In_4_Steps();
     Load_World_Data_Space();
     Show_Victory_Scene(0);
-    FUN_7CDC0();
+    Run_Final_Score_Screen();
     FUN_07241();
     Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
 }

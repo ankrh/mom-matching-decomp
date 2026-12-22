@@ -115,12 +115,12 @@ void far FUN_6E000(int loser, int winner, int city)
     FUN_A3D26(winner, loser);
     if (loser == human_player) {
         Show_Defeat_Scene(loser);
-        FUN_7CDC0();
+        Run_Final_Score_Screen();
         FUN_07241();
         Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
     } else if (All_Opponents_Defeated() == 1) {
         Show_Victory_Scene(human_player);
-        FUN_7CDC0();
+        Run_Final_Score_Screen();
         FUN_07241();
         Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
     }

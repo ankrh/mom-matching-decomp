@@ -1,6 +1,5 @@
 /*
- * FUN_7CDC0 runs the final score screen (HALOFAM pictures) until Esc, then enters final_score into the
- *   top-ten table (hall_of_fame_names/hall_of_fame_scores/hall_of_fame_races) if it beats an entry and saves sound_effects to MAGIC.SET.
+ * The end of the game: the Final Score screen, and the entry of the score into the Hall of Fame.
  */
 #include "MOM.H"
 int final_score;
@@ -10,9 +9,12 @@ int banished_wizard_portraits[4];  /* HALOFAM portraits of the wizards the playe
 int score_year_picture;
 int score_spell_picture;
 int score_townsfolk_picture;     /* HALOFAM picture of the player's capital race */
-void far FUN_7CDC0(void)
+
+/* Shows the Final Score screen until a click or Esc; a score that beats a Hall of Fame entry takes its place,
+ *   and the settings and Hall of Fame are saved to MAGIC.SET; then shows the Hall of Fame. */
+void far Run_Final_Score_Screen(void)
 {
-    int done, key, hotkey, count, fp;
+    int done, input, exit_control, banished_count, settings_file;
     register int i, j;
 
     final_score = 0;
@@ -25,7 +27,7 @@ void far FUN_7CDC0(void)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Set_Draw_To_Back_Page();
-    i = Load_LBX_Entry_Into_Space("HALOFAM", 0, screen_space);
+    i = Load_LBX_Entry_Into_Space("HALOFAM", 0, screen_space);  /* the background picture */
     Draw_Picture(0, 0, i);
     Apply_Palette();
     Unflag_Palette_Range(0, 255);
@@ -42,14 +44,15 @@ void far FUN_7CDC0(void)
     score_spell_of_mastery_picture = Append_LBX_Entry_To_Space("HALOFAM", 0x20, screen_space);
     score_townsfolk_picture = Append_LBX_Entry_To_Space("HALOFAM", wizard_records[human_player].capital_race + 15, screen_space);
     Set_Redraw_Routine(Draw_Final_Score_Screen, 2);
+    /* casting the Spell of Mastery banishes every rival whose fortress still stands */
     if (spell_of_mastery_winner == human_player)
         for (i = 1; i < num_players; i++)
             if (wizard_fortresses[i].active == 1) Near_Set_Bit(i, wizard_records[human_player].pad354);
-    count = 0;
+    banished_count = 0;
     for (i = 0; i < num_players; i++)
         if (Near_Test_Bit(i, wizard_records[human_player].pad354) == 1) {
-            banished_wizard_portraits[count] = Append_LBX_Entry_To_Space("HALOFAM", wizard_records[i].portrait + 1, screen_space);
-            count++;
+            banished_wizard_portraits[banished_count] = Append_LBX_Entry_To_Space("HALOFAM", wizard_records[i].portrait + 1, screen_space);
+            banished_count++;
         }
     Clear_Help_Regions();
     Set_Final_Score_Help();
@@ -57,9 +60,9 @@ void far FUN_7CDC0(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        hotkey = Add_Click_Area(0, 0, 319, 199, "\033", -1);
-        key = Get_Input();
-        if (key == hotkey) done = -1;
+        exit_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        input = Get_Input();
+        if (input == exit_control) done = -1;
         if (done == 0) {
             Draw_Final_Score_Screen();
             Show_Back_Page();
@@ -72,6 +75,7 @@ void far FUN_7CDC0(void)
     Clear_Controls();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
+    /* the first of the ten Hall of Fame entries the score beats takes it, the rest move down one */
     for (i = 0; i < 10; i++) {
         if (hall_of_fame_scores[i] < final_score) {
             for (j = 8; j >= i; j--) {
@@ -82,9 +86,9 @@ void far FUN_7CDC0(void)
             hall_of_fame_scores[i] = final_score;
             hall_of_fame_races[i] = wizard_records[human_player].capital_race;
             strcpy(hall_of_fame_names[i], wizard_records[human_player].name);
-            fp = fopen("MAGIC.SET", "wb");
-            fwrite(&sound_effects, 0x1D2, 1, fp);
-            fclose(fp);
+            settings_file = fopen("MAGIC.SET", "wb");
+            fwrite(&sound_effects, 0x1D2, 1, settings_file);  /* the settings, the Hall of Fame among them */
+            fclose(settings_file);
             break;
         }
     }
