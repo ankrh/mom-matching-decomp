@@ -36,7 +36,7 @@
  * FUN_EDAB1: checks whether the tile's square_terrain value modulo 0x2FA is 0xAA or 0xB3.
  * FUN_EDAF6: returns whether bit 0x20 is set for the tile in square_flags.
  * FUN_EDB27: returns whether bit 0x40 is set for the tile in square_flags.
- * FUN_EDB58: for each populated city_list entry, stores in f_5C how many of its FUN_C008C tiles have bit 0x80 set in square_terrain_specials.
+ * FUN_EDB58: for each populated city_list entry, stores in f_5C how many of its List_Uncorrupted_City_Squares tiles have bit 0x80 set in square_terrain_specials.
  * FUN_EDD57: checks the tile's square_terrain value modulo 0x2FA against ranges and an exception.
  * FUN_EDDC7: checks a wrapped tile's square_terrain value modulo 0x2FA against ranges and exceptions.
  * FUN_EDE68: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
@@ -350,7 +350,7 @@ int far FUN_ED297(int arg)
     if (city_list[p1].buildings[0x13] == 1 || city_list[p1].buildings[0x13] == 0) {
         result = 1;
         p = city_list[p1].plane;
-        n = FUN_C008C(city_list[p1].x, city_list[p1].y, p, xs, ys);
+        n = List_Uncorrupted_City_Squares(city_list[p1].x, city_list[p1].y, p, xs, ys);
         for (i = 0; i < n; i++) {
             value = square_terrain_specials[p][ys[i]][xs[i]] & 15;
             if (value == 7) result = 3;
@@ -625,7 +625,7 @@ void far FUN_EDB58(void)
             city_list[i].buildings[0x15] == -1 && city_list[i].buildings[0x0A] == -1)
             continue;
         p = city_list[i].plane;
-        n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
+        n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
         for (j = 0; j < n; j++) {
             if (square_terrain_specials[p][ys[j]][xs[j]] & 0x80)
                 count++;

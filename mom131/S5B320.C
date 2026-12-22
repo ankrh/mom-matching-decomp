@@ -217,7 +217,7 @@ void far FUN_5B9BC(void)
         FUN_49959(x1, y1, outpost_units[i], 1);
     }
     race = race_types[city_list[cur_city].race].house_type;
-    count = FUN_BFEC5(cur_city);
+    count = Outpost_Population(cur_city);
     for (i = 0; i < 10; i++) {
         x1 = x + i * 14 + 8;
         y1 = y + 31;

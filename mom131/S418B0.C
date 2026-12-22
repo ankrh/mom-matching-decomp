@@ -508,7 +508,7 @@ int far FUN_42A30(int a, int b)
             }
         }
     } else {
-        count = FUN_C008C(city_list[city].x, city_list[city].y, city_list[city].plane, xs, ys);
+        count = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, city_list[city].plane, xs, ys);
         for (i = 0; i < count && result == 0; i++) {
             x2 = xs[i];
             y2 = ys[i];

@@ -1,41 +1,39 @@
-/*
-   FUN_BFB90: after FUN_0AD61, sets the five square_movement_costs layers of tile (x, y) of plane p to 1, sets its square_flags bit 0x8 and clears bit 0x10, then calls FUN_BFCC7 on plane 1.
+/* FUN_BFB90: after FUN_0AD61, sets the five square_movement_costs layers of tile (x, y) of plane p to 1, sets its square_flags bit 0x8 and clears bit 0x10, then calls FUN_BFCC7 on plane 1.
    FUN_BFCC7: after FUN_0AD61, if tile (x, y) of plane p has square_flags bit 0x8, sets its bit 0x10 and clears its five square_movement_costs layers.
-   FUN_BFDD2: does nothing (an empty stub taking x, y, p).
-   FUN_BFDD7: for each city_list record (of city_count) with f_12 zero, calls FUN_BFDD2 on every tile within 2 of (f_0F, f_10) on plane f_11, x wrapping at 60, y kept in 0..39.
-   FUN_BFEC5: returns field f_18 of city_list record i.
-   FUN_BFEDE: sums FUN_EC8B1 over the FUN_C008C tiles around city_list record i, times 3/2 if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.
-   FUN_BFF9C: over the FUN_C008C tiles around city_list record i, counts 1 for each with square_terrain_specials bit 0x40 that Far_Test_Bit finds set in plane p of shared_city_area_squares, 2 for each it finds clear, and returns the count.
-   FUN_C008C: stores in xs/ys the tiles of plane p within 2 of (x, y), corners cut, x wrapping at 60, y kept in 0..39, whose square_flags bit 0x20 is clear, and returns their count.
+   FUN_BFEDE: sums FUN_EC8B1 over the List_Uncorrupted_City_Squares tiles around city_list record i, times 3/2 if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.
+   FUN_BFF9C: over the List_Uncorrupted_City_Squares tiles around city_list record i, counts 1 for each with square_terrain_specials bit 0x40 that Far_Test_Bit finds set in plane p of shared_city_area_squares, 2 for each it finds clear, and returns the count.
    FUN_C0162: returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes f_15 times 3 (if f_0E is 6 or byte 0x29 is 0 or 1) or times 2, adds 2 if byte 0x3E is 0 or 1, halves it if byte 0x4A is positive, halves any excess over FUN_BFEDE(i), adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C030B: takes FUN_BFEDE(i) for city_list record i, halves it if byte 0x4A is positive, adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
-   FUN_C039E: returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 - f_15 - FUN_C22BC(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus FUN_EC9EA over the FUN_C008C tiles, +25 each for bytes 0x3E and 0x2E that are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding up) if byte 0x47 is positive, and returns it.
-   FUN_C066D: returns 0 if city_list record i has f_14 zero; else takes a percentage FUN_ECB6F(i) + FUN_ECABC(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 - FUN_C22BC(i) (times the owner's wizard_records f_58 / 2 unless the owner is 5), doubled if f_0E is 4, plus FUN_ECD1F over the FUN_C008C tiles, scales it by 100 percent plus that percentage, adds half of byte 0x5D if f_1C is 1, caps it at 255 and returns it.
-   FUN_C0985: returns 0 if city_list record i has f_14 zero or f_12 (owner) 5; else sums 2 if byte 0x2F is 0 or 1, 3 if byte 0x30 is, 5 if byte 0x33 is and 8 if byte 0x34 is, and returns the sum.
-   FUN_C0A7B: returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's wizard_records f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) if the city is at the owner's wizard_fortresses location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], floors at 0 and returns it.
-   FUN_C0EF0: returns 0 if city_list record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus race_types[f_0E].f_14, +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if random_events f_44 is set with f_46 = i, scales it by 100 percent (-25 if byte 0x45 is positive; if f_1C is 2, +50 for f_14 1 or else the free share of f_14 after FUN_C22BC and f_15, +10/+15 for bytes 0x2E/0x3F that are 0 or 1), halves it for owner 5 (0 once f_14 reaches 2 * (game_difficulty + 1)) or scales it by ai_difficulty_percent[game_difficulty][0] percent for owners other than 0, floors it at 0 and returns it.
-   FUN_C1257: after FUN_0AD61, returns for city_list record i the f_2C of building_data[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
+   FUN_C039E: returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 - f_15 - City_Rebels(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus FUN_EC9EA over the List_Uncorrupted_City_Squares tiles, +25 each for bytes 0x3E and 0x2E that are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding up) if byte 0x47 is positive, and returns it.
+   FUN_C066D: returns 0 if city_list record i has f_14 zero; else takes a percentage FUN_ECB6F(i) + FUN_ECABC(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 - City_Rebels(i) (times the owner's wizard_records f_58 / 2 unless the owner is 5), doubled if f_0E is 4, plus FUN_ECD1F over the List_Uncorrupted_City_Squares tiles, scales it by 100 percent plus that percentage, adds half of byte 0x5D if f_1C is 1, caps it at 255 and returns it.
+   FUN_C0A7B: returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's wizard_records f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) if the city is at the owner's wizard_fortresses location, adds FUN_ECF38 over the List_Uncorrupted_City_Squares tiles, adjusts by the scaled sum per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], floors at 0 and returns it.
+   FUN_C0EF0: returns 0 if city_list record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus race_types[f_0E].f_14, +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if random_events f_44 is set with f_46 = i, scales it by 100 percent (-25 if byte 0x45 is positive; if f_1C is 2, +50 for f_14 1 or else the free share of f_14 after City_Rebels and f_15, +10/+15 for bytes 0x2E/0x3F that are 0 or 1), halves it for owner 5 (0 once f_14 reaches 2 * (game_difficulty + 1)) or scales it by ai_difficulty_percent[game_difficulty][0] percent for owners other than 0, floors it at 0 and returns it.
+   FUN_C1257: after FUN_0AD61, returns for city_list record i the f_2C of building_data[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the List_Uncorrupted_City_Squares tiles, floored at 50%.
    FUN_C143B: returns 0 unless player's wizard_fortresses f_03 is set and a city_list city stands at its f_00/f_01; counts the unit_list units (of unit_count, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if unit_types[k] f_18 is 8, 4 or 2) and returns 0.
    FUN_C173B: notes on which planes the player has units, cities or a tower_sites entry, rolls a tier (1-3) from Wizard_Fame plus d100, then makes up to 20 tries (while game_turn >= 30) to pick a random spell 1..198 that passes the unit_types filters and the plane check (it compares game_turn/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's wizard_records f_356 or AI_Will_Hire_Mercenary rejects it, halves cost if the player's f_74 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
-   FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with square_flags bit 0x40, and their count in g_942C.
    FUN_C1A99: after FUN_0AD61, takes city_list record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
-   FUN_C1C0B: after FUN_0AD61, for each city_list record i with f_14 zero, sums FUN_BFEDE(i), race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per FUN_C008C tile 5 or 10 by the low nibble of square_terrain_specials (it reads tile i, not k); scales that by ai_difficulty_percent[game_difficulty][1] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
-   FUN_C1E32: for each of the num_players players stores FUN_C219F/C21C1/C2229/C2273 in wizard_records f_35A/f_35E/f_35C/f_360, scales the first three to at most 200 by their maxima, sums the four (before scaling) over 7, scales the sums to at most 160 by their maximum, and records each in f_362[game_turn] (or appends it after shifting f_362 left once game_turn reaches 0x120).
-   FUN_C219F: returns wizard_records[player].f_26 minus 10, floored at 0.
+   FUN_C1C0B: after FUN_0AD61, for each city_list record i with f_14 zero, sums FUN_BFEDE(i), race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per List_Uncorrupted_City_Squares tile 5 or 10 by the low nibble of square_terrain_specials (it reads tile i, not k); scales that by ai_difficulty_percent[game_difficulty][1] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
+   FUN_C1E32: for each of the num_players players stores Magic_Power_Rating/C21C1/C2229/C2273 in wizard_records f_35A/f_35E/f_35C/f_360, scales the first three to at most 200 by their maxima, sums the four (before scaling) over 7, scales the sums to at most 160 by their maximum, and records each in f_362[game_turn] (or appends it after shifting f_362 left once game_turn reaches 0x120).
    FUN_C21C1: sums Unit_Gold_Upkeep(u) plus twice Unit_Mana_Upkeep(u) over the player's unit_list units (of unit_count, f_03 the player) as a long, and returns a fifth of it.
-   FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of wizard_records record player's f_264 that are 2, and returns an eighth of it.
-   FUN_C2273: sums f_14 over the city_list records (of city_count) whose f_12 is the player, and returns a tenth of it.
-   FUN_C22BC: for city_list record i takes f_14 times (tax_rate_unrest[owner's wizard_records f_58] + 10 * racial_unrest[owner's wizard_records f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_69 or f_6A is set, unless byte 0x46 is set without the owner's f_5A[4]; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_482[12] or f_482[14]; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_482[18], +2 for byte 0x54; plus half the owner's unit_list units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
    FUN_C2746: after FUN_0AD61, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to FUN_ECABC(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with square_explored set sums FUN_EC8B1 (+2 for square_terrain_specials bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and Far_Test_Bit finds the tile set in plane p of city_area_squares), flags square_terrain_specials bit 0x80, FUN_ED18D and FUN_ED1CC (the latter clearing the former), and flags tiles with square_explored clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with square_explored set for which FUN_ED6A5 is nonzero.
    FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of city_area_squares and shared_city_area_squares, then for each city_list record (of city_count) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in shared_city_area_squares via FUN_103D1 if Far_Test_Bit finds it already set in city_area_squares, then sets it in city_area_squares.
    FUN_C2F24: returns 1 if Far_Test_Bit finds tile (x, y) set in plane p of shared_city_area_squares, else 0.
    FUN_C2F67: after FUN_0AD61, sets the five square_movement_costs layers of tile (x, y) of plane p to 2 and clears its square_flags bits 0x8 and 0x10.
    FUN_C308C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3 if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte 0x54 share, out[7] half if byte 0x4A is positive, out[2] 2 and out[3] 3 for bytes 0x3C/0x3D that are 0 or 1, and out[5] FUN_BFF9C(i).
-   FUN_C33BD: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - FUN_C22BC(i), times the owner's wizard_records f_58 / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the FUN_C008C tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + FUN_ECABC percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
-   FUN_C38C0: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part, out[1] the f_15 part, out[2] v times the FUN_EC9EA percentage over the FUN_C008C tiles, out[7] the extra from passing 1 to FUN_EC9EA if byte 0x54 is positive, out[4]/out[3] 25% for bytes 0x3E/0x2E and out[5]/out[6] 50% for bytes 0x41/0x40 that are 0 or 1, out[8] out[0] + out[1] if byte 0x55 is positive (+100%), out[9] half of out[0..8] if byte 0x47 is positive, and returns v scaled by the percentage.
-   FUN_C3CF3: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero or f_12 (owner) 5; else breaks down FUN_C0985's sum: out[0] 2, out[1] 3, out[2] 5 and out[3] 8 for bytes 0x2F/0x30/0x33/0x34 that are 0 or 1 (no return value then).
-   FUN_C3E0C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], out[14] their total if byte 0x46 and the owner's f_5A[4] are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) at the owner's wizard_fortresses location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the FUN_C008C tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41 is 0 or 1 (no return value then).
- */
+   FUN_C33BD: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - City_Rebels(i), times the owner's wizard_records f_58 / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the List_Uncorrupted_City_Squares tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + FUN_ECABC percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
+   FUN_C38C0: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part, out[1] the f_15 part, out[2] v times the FUN_EC9EA percentage over the List_Uncorrupted_City_Squares tiles, out[7] the extra from passing 1 to FUN_EC9EA if byte 0x54 is positive, out[4]/out[3] 25% for bytes 0x3E/0x2E and out[5]/out[6] 50% for bytes 0x41/0x40 that are 0 or 1, out[8] out[0] + out[1] if byte 0x55 is positive (+100%), out[9] half of out[0..8] if byte 0x47 is positive, and returns v scaled by the percentage.
+   FUN_C3CF3: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero or f_12 (owner) 5; else breaks down City_Research's sum: out[0] 2, out[1] 3, out[2] 5 and out[3] 8 for bytes 0x2F/0x30/0x33/0x34 that are 0 or 1 (no return value then).
+   FUN_C3E0C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], out[14] their total if byte 0x46 and the owner's f_5A[4] are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) at the owner's wizard_fortresses location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the List_Uncorrupted_City_Squares tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41 is 0 or 1 (no return value then).
+   FUN_BFDD2: does nothing (an empty stub taking a square's x, y and plane).
+   FUN_BFDD7: calls FUN_BFDD2 on every square within 2 of each of the human player's cities, x wrapping at 60, y kept in 0..39.
+   Outpost_Population: returns a city's population_tens, which the outpost screen draws as full houses.
+   List_Uncorrupted_City_Squares: stores in xs/ys the squares of the city area around (x, y) on a plane (within 2, corners cut, x wrapping at 60, y kept in 0..39) that are not corrupted, and returns their count.
+   City_Research: returns a city's research per turn: 0 for an outpost or a neutral city, else 2 for a Library, 3 for a Sages Guild, 5 for a University and 8 for a Wizards Guild.
+   FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five squares (Arcanus then Myrror, row by row) with square_flags bit 0x40, and their count in g_942C.
+   Magic_Power_Rating: returns a wizard's Magic Power rating for the Astrologer: power minus 10, floored at 0.
+   Spell_Research_Rating: returns a wizard's Spell Research rating for the Astrologer: an eighth of the sum of rank + 1 over the spells known in each realm.
+   Population_Rating: returns a wizard's population rating: a tenth of the population of the wizard's cities.
+   City_Rebels: returns a city's rebels: its population times the unrest percent (tax_rate_unrest, racial_unrest, a city spell), less what its religious buildings, Oracle and Animists Guild, wizard and city spells and half its garrison of normal units and heroes calm, floored at 0 and capped at the population; also cuts the farmers to the population less the rebels. */
 #include "MOM.H"
 int tax_rate_unrest[6] = {0, 10, 20, 30, 45, 60}; /* unrest percent, indexed by tax_rate */
 
@@ -65,31 +63,35 @@ void far FUN_BFCC7(int x, int y, int p)
         square_movement_costs[p][4][y][x] = 0;
     }
 }
-void far FUN_BFDD2(int x, int y, int p)
+/* Does nothing: an empty stub, called for each square near the human player's
+   cities (FUN_BFDD7) and each square Earth Lore explores. */
+void far FUN_BFDD2(int x, int y, int plane)
 {
 }
+/* Calls FUN_BFDD2 on each square within 2 of each of the human player's cities. */
 void far FUN_BFDD7(void)
 {
-    int i;
+    int city;
     int wx;
-    int x, y, p;
+    int x, y, plane;
     int tx, ty;
-    int r;
+    int radius;
 
-    for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner != 0) {
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].owner != 0) {
             continue;
         }
-        x = city_list[i].x;
-        y = city_list[i].y;
-        p = city_list[i].plane;
-        if (city_list[i].population >= 8) {
+        x = city_list[city].x;
+        y = city_list[city].y;
+        plane = city_list[city].plane;
+        /* An empty size test, kept: the bytes need it (the radius may once have grown with size). */
+        if (city_list[city].population >= 8) {
         } else {
         }
-        r = 2;
-        for (ty = y - r; ty < y + r + 1; ty++) {
+        radius = 2;
+        for (ty = y - radius; ty < y + radius + 1; ty++) {
             if (ty >= 0 && ty < 40) {
-                for (tx = x - r; tx < x + r + 1; tx++) {
+                for (tx = x - radius; tx < x + radius + 1; tx++) {
                     wx = tx;
                     if (wx < 0) {
                         wx += 60;
@@ -97,15 +99,16 @@ void far FUN_BFDD7(void)
                     if (wx >= 60) {
                         wx -= 60;
                     }
-                    FUN_BFDD2(wx, ty, p);
+                    FUN_BFDD2(wx, ty, plane);
                 }
             }
         }
     }
 }
-int far FUN_BFEC5(int i)
+/* Returns the city's population_tens, which the outpost screen draws as full houses. */
+int far Outpost_Population(int city)
 {
-    return city_list[i].population_tens;
+    return city_list[city].population_tens;
 }
 int far FUN_BFEDE(int i)
 {
@@ -117,7 +120,7 @@ int far FUN_BFEDE(int i)
     int sum;
 
     p = city_list[i].plane;
-    n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
+    n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
     sum = 0;
     for (k = 0; k < n; k++) {
         sum += FUN_EC8B1(xs[k], ys[k], p);
@@ -138,7 +141,7 @@ int far FUN_BFF9C(int i)
     int count;
 
     p = city_list[i].plane;
-    n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
+    n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
     count = 0;
     for (k = 0; k < n; k++) {
         if (square_terrain_specials[p][ys[k]][xs[k]] & 0x40) {
@@ -152,34 +155,36 @@ int far FUN_BFF9C(int i)
     }
     return count;
 }
-int far FUN_C008C(int x, int y, int p, int *xs, int *ys)
+/* Stores in xs/ys the squares of the city area around (x, y) on the plane (within 2,
+   corners cut) that are not corrupted (square_flags 0x20), and returns their count. */
+int far List_Uncorrupted_City_Squares(int x, int y, int plane, int *xs, int *ys)
 {
-    int n;
-    int lo;
-    int hi;
+    int count;
+    int dx_min;
+    int dx_max;
     int dx;
     int ty;
-    char far *row;
+    char far *flags_row;
     int dy;
     int wx;
 
-    n = 0;
+    count = 0;
     for (dy = -2; dy <= 2; dy++) {
         ty = y + dy;
         if (ty < 0) {
             continue;
         }
-        if (ty >= 40) {
+        if (ty >= 40) {     /* a test of its own: joined with || the bytes differ */
             continue;
         }
-        lo = -2;
-        hi = 2;
+        dx_min = -2;
+        dx_max = 2;
         if (dy == -2 || dy == 2) {
-            lo = -1;
-            hi = 1;
+            dx_min = -1;
+            dx_max = 1;
         }
-        row = square_flags[p][ty];
-        for (dx = lo; dx <= hi; dx++) {
+        flags_row = square_flags[plane][ty];
+        for (dx = dx_min; dx <= dx_max; dx++) {
             wx = x + dx;
             if (wx < 0) {
                 wx += 60;
@@ -187,14 +192,14 @@ int far FUN_C008C(int x, int y, int p, int *xs, int *ys)
             if (wx >= 60) {
                 wx -= 60;
             }
-            if ((row[wx] & 0x20) == 0) {
-                xs[n] = wx;
-                ys[n] = ty;
-                n++;
+            if ((flags_row[wx] & 0x20) == 0) {
+                xs[count] = wx;
+                ys[count] = ty;
+                count++;
             }
         }
     }
-    return n;
+    return count;
 }
 int far FUN_C0162(int i)
 {
@@ -264,11 +269,11 @@ int far FUN_C039E(int i)
     }
     owner = city_list[i].owner;
     p = city_list[i].plane;
-    n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
+    n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
     if (city_list[i].farmers > city_list[i].population) {
         city_list[i].farmers = city_list[i].population;
     }
-    workers = city_list[i].population - city_list[i].farmers - FUN_C22BC(i);
+    workers = city_list[i].population - city_list[i].farmers - City_Rebels(i);
     if (city_list[i].race == 4 || city_list[i].race == 9) {
         mult = 6;
     } else {
@@ -323,7 +328,7 @@ int far FUN_C066D(int i)
     }
     owner = city_list[i].owner;
     p = city_list[i].plane;
-    n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
+    n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
     pct = FUN_ECB6F(i) + FUN_ECABC(city_list[i].x, city_list[i].y, city_list[i].plane);
     if (city_list[i].race == 11) {
         pct += 50;
@@ -349,9 +354,9 @@ int far FUN_C066D(int i)
         pct += 100;
     }
     if (owner == 5) {
-        v = city_list[i].population - FUN_C22BC(i);
+        v = city_list[i].population - City_Rebels(i);
     } else {
-        v = (city_list[i].population - FUN_C22BC(i)) * wizard_records[owner].tax_rate / 2;
+        v = (city_list[i].population - City_Rebels(i)) * wizard_records[owner].tax_rate / 2;
     }
     if (city_list[i].race == 4) {
         v += v;
@@ -371,29 +376,31 @@ int far FUN_C066D(int i)
     }
     return v;
 }
-int far FUN_C0985(int i)
+/* Returns the city's research per turn from its Library, Sages Guild, University and
+   Wizards Guild; 0 for an outpost or a neutral city. */
+int far City_Research(int city)
 {
     int owner;
-    int n;
+    int research;
 
-    owner = city_list[i].owner;
-    if (city_list[i].population == 0 || owner == 5) {
+    owner = city_list[city].owner;
+    if (city_list[city].population == 0 || owner == 5) {
         return 0;
     }
-    n = 0;
-    if (city_list[i].buildings[0x10] == 1 || city_list[i].buildings[0x10] == 0) {
-        n += 2;
+    research = 0;
+    if (city_list[city].buildings[0x10] == 1 || city_list[city].buildings[0x10] == 0) {   /* Library */
+        research += 2;
     }
-    if (city_list[i].buildings[0x11] == 1 || city_list[i].buildings[0x11] == 0) {
-        n += 3;
+    if (city_list[city].buildings[0x11] == 1 || city_list[city].buildings[0x11] == 0) {   /* Sages Guild */
+        research += 3;
     }
-    if (city_list[i].buildings[0x14] == 1 || city_list[i].buildings[0x14] == 0) {
-        n += 5;
+    if (city_list[city].buildings[0x14] == 1 || city_list[city].buildings[0x14] == 0) {   /* University */
+        research += 5;
     }
-    if (city_list[i].buildings[0x15] == 1 || city_list[i].buildings[0x15] == 0) {
-        n += 8;
+    if (city_list[city].buildings[0x15] == 1 || city_list[city].buildings[0x15] == 0) {   /* Wizards Guild */
+        research += 8;
     }
-    return n;
+    return research;
 }
 int far FUN_C0A7B(int i)
 {
@@ -472,7 +479,7 @@ int far FUN_C0A7B(int i)
     } else {
         f2 = 0;
     }
-    count = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
+    count = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
     for (k = 0; k < count; k++) {
         n += FUN_ECF38(xs[k], ys[k], p, f2, f1);
     }
@@ -537,7 +544,7 @@ int far FUN_C0EF0(int i)
         if (city_list[i].population == 1) {
             pct += 50;
         } else {
-            pct += (city_list[i].population - FUN_C22BC(i) - city_list[i].farmers) * 100 / city_list[i].population;
+            pct += (city_list[i].population - City_Rebels(i) - city_list[i].farmers) * 100 / city_list[i].population;
         }
         if (city_list[i].buildings[0x0F] == 1 || city_list[i].buildings[0x0F] == 0) {
             pct += 10;
@@ -589,7 +596,7 @@ int far FUN_C1257(int i)
     } else {
         v = unit_types[t - 100].cost;
         p = city_list[i].plane;
-        n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
+        n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
         pct = 100;
         ok = 1;
         if (unit_types[t - 100].abilities & 0x4000) {
@@ -820,20 +827,22 @@ retry:
     *pcost = cost;
     *ptier = tier;
 }
+/* Stores in g_9426/g_9421/g_941C the x, y and plane of the first five squares
+   (Arcanus, then Myrror) with square_flags bit 0x40, and their count in g_942C. */
 void far FUN_C1A08(void)
 {
-    int p;
+    int plane;
     int x;
     int y;
 
     g_942C = 0;
-    for (p = 0; p < 2 && g_942C < 5; p++) {
+    for (plane = 0; plane < 2 && g_942C < 5; plane++) {
         for (y = 0; y < 40 && g_942C < 5; y++) {
             for (x = 0; x < 60; x++) {
-                if ((square_flags[p][y][x] & 0x40) && g_942C < 5) {
+                if ((square_flags[plane][y][x] & 0x40) && g_942C < 5) {
                     g_9426[g_942C] = x;
                     g_9421[g_942C] = y;
-                    g_941C[g_942C] = p;
+                    g_941C[g_942C] = plane;
                     g_942C++;
                 }
             }
@@ -906,7 +915,7 @@ void far FUN_C1C0B(void)
                 growth += 10;
             }
             p = city_list[i].plane;
-            n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
+            n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
             for (k = 0; k < n; k++) {
                 t = square_terrain_specials[p][ys[i]][xs[i]] & 0x0F;
                 if (t != 0) {
@@ -952,10 +961,10 @@ void far FUN_C1E32(void)
     int total;
 
     for (i = 0; i < num_players; i++) {
-        wizard_records[i].astrologer_magic_power = FUN_C219F(i);
+        wizard_records[i].astrologer_magic_power = Magic_Power_Rating(i);
         wizard_records[i].astrologer_army_strength = FUN_C21C1(i);
-        wizard_records[i].astrologer_spell_research = FUN_C2229(i);
-        wizard_records[i].population_rating = FUN_C2273(i);
+        wizard_records[i].astrologer_spell_research = Spell_Research_Rating(i);
+        wizard_records[i].population_rating = Population_Rating(i);
         a[i] = wizard_records[i].astrologer_magic_power + wizard_records[i].astrologer_army_strength + wizard_records[i].astrologer_spell_research + wizard_records[i].population_rating;
     }
     m1 = 0;
@@ -1017,15 +1026,16 @@ void far FUN_C1E32(void)
         }
     }
 }
-int far FUN_C219F(int player)
+/* Returns the wizard's Magic Power rating for the Astrologer: power less 10, at least 0. */
+int far Magic_Power_Rating(int player)
 {
-    int n;
+    int rating;
 
-    n = wizard_records[player].power - 10;
-    if (n < 0) {
-        n = 0;
+    rating = wizard_records[player].power - 10;
+    if (rating < 0) {
+        rating = 0;
     }
-    return n;
+    return rating;
 }
 int far FUN_C21C1(int player)
 {
@@ -1040,136 +1050,144 @@ int far FUN_C21C1(int player)
     }
     return sum / 5;
 }
-int far FUN_C2229(int player)
+/* Returns the wizard's Spell Research rating for the Astrologer: an eighth of the sum,
+   over the spells known in each realm, of their place in the realm's list (1 to 40). */
+int far Spell_Research_Rating(int player)
 {
-    int k;
-    int j;
+    int spell;
+    int realm;
     int sum;
 
     sum = 0;
-    for (j = 0; j < 6; j++) {
-        for (k = 0; k < 40; k++) {
-            if (wizard_records[player].spell_status[j][k] == 2) {
-                sum += k + 1;
+    for (realm = 0; realm < 6; realm++) {
+        for (spell = 0; spell < 40; spell++) {
+            if (wizard_records[player].spell_status[realm][spell] == 2) {
+                sum += spell + 1;
             }
         }
     }
     return sum / 8;
 }
-int far FUN_C2273(int player)
+/* Returns the wizard's population rating: a tenth of the population of the wizard's cities. */
+int far Population_Rating(int player)
 {
-    int i;
-    int sum;
+    int city;
+    int population;
 
-    sum = 0;
-    for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == player) {
-            sum += city_list[i].population;
+    population = 0;
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].owner == player) {
+            population += city_list[city].population;
         }
     }
-    return sum / 10;
+    return population / 10;
 }
-int far FUN_C22BC(int i)
+/* Returns the city's rebels: its population times its unrest percent, less those its
+   buildings, spells and garrison calm; also cuts its farmers to fit beside them. */
+int far City_Rebels(int city)
 {
-    int n;
+    int rebels;
     int owner;
     int k;
-    int sum;
+    int calmed;
     int x;
     int y;
-    int pct;
-    int count;
-    int p;
-    int units;
+    int unrest;
+    int religious;
+    int plane;
+    int garrison;
 
-    owner = city_list[i].owner;
-    x = city_list[i].x;
-    y = city_list[i].y;
-    p = city_list[i].plane;
-    pct = tax_rate_unrest[wizard_records[owner].tax_rate]
-        + racial_unrest[wizard_records[owner].capital_race][city_list[i].race] * 10;
-    if (city_list[i].city_spells[0x07] != 0) {
-        pct += 25;
+    owner = city_list[city].owner;
+    x = city_list[city].x;
+    y = city_list[city].y;
+    plane = city_list[city].plane;
+    unrest = tax_rate_unrest[wizard_records[owner].tax_rate]
+        + racial_unrest[wizard_records[owner].capital_race][city_list[city].race] * 10;
+    if (city_list[city].city_spells[0x07] != 0) {
+        unrest += 25;
     }
-    n = (long)city_list[i].population * pct / 100;
-    sum = 0;
-    if (city_list[i].city_spells[0x03] == 0 || wizard_records[owner].spell_books[4] != 0) {
-        count = 0;
-        if (city_list[i].buildings[0x16] == 1 || city_list[i].buildings[0x16] == 0) {
-            count++;
+    rebels = (long)city_list[city].population * unrest / 100;
+    calmed = 0;
+    if (city_list[city].city_spells[0x03] == 0 || wizard_records[owner].spell_books[4] != 0) {
+        /* Shrine, Temple, Parthenon and Cathedral, half again with Infernal or Divine Power */
+        religious = 0;
+        if (city_list[city].buildings[0x16] == 1 || city_list[city].buildings[0x16] == 0) {
+            religious++;
         }
-        if (city_list[i].buildings[0x17] == 1 || city_list[i].buildings[0x17] == 0) {
-            count++;
+        if (city_list[city].buildings[0x17] == 1 || city_list[city].buildings[0x17] == 0) {
+            religious++;
         }
-        if (city_list[i].buildings[0x18] == 1 || city_list[i].buildings[0x18] == 0) {
-            count++;
+        if (city_list[city].buildings[0x18] == 1 || city_list[city].buildings[0x18] == 0) {
+            religious++;
         }
-        if (city_list[i].buildings[0x19] == 1 || city_list[i].buildings[0x19] == 0) {
-            count++;
+        if (city_list[city].buildings[0x19] == 1 || city_list[city].buildings[0x19] == 0) {
+            religious++;
         }
         if (wizard_records[owner].infernal_power != 0 || wizard_records[owner].divine_power != 0) {
-            count += count / 2;
+            religious += religious / 2;
         }
-        sum += count;
+        calmed += religious;
     }
-    if (city_list[i].buildings[0x12] == 1) {
-        sum += 2;
+    if (city_list[city].buildings[0x12] == 1) {     /* Oracle */
+        calmed += 2;
     }
-    if (city_list[i].buildings[0x0A] == 1) {
-        sum++;
+    if (city_list[city].buildings[0x0A] == 1) {     /* Animists Guild */
+        calmed++;
     }
+    /* another wizard's enchantments: a quirk of the original, these set calmed instead of subtracting */
     for (k = 0; k < num_players; k++) {
         if (k != owner && wizard_records[k].enchantments[12] != 0) {
-            sum = -1;
+            calmed = -1;
         }
     }
     for (k = 0; k < num_players; k++) {
         if (k != owner && wizard_records[k].enchantments[14] != 0) {
-            sum = -2;
+            calmed = -2;
         }
     }
-    if (city_list[i].city_spells[0x02] != 0) {
-        sum--;
+    if (city_list[city].city_spells[0x02] != 0) {
+        calmed--;
     }
-    if (city_list[i].city_spells[0x05] != 0) {
-        sum -= 2;
+    if (city_list[city].city_spells[0x05] != 0) {
+        calmed -= 2;
     }
-    if (city_list[i].city_spells[0x04] != 0) {
-        sum--;
+    if (city_list[city].city_spells[0x04] != 0) {
+        calmed--;
     }
     if (wizard_records[owner].enchantments[18] != 0) {
-        sum++;
+        calmed++;
     }
-    if (city_list[i].city_spells[0x11] != 0) {
-        sum += 2;
+    if (city_list[city].city_spells[0x11] != 0) {
+        calmed += 2;
     }
-    if (sum < n) {
-        units = 0;
+    if (calmed < rebels) {
+        /* each two of the owner's normal units and heroes (unit types below 0x9A) in the city calm one */
+        garrison = 0;
         for (k = 0; k < unit_count; k++) {
             if (unit_list[k].owner == owner && unit_list[k].x == x && unit_list[k].y == y
-                && unit_list[k].plane == p && unit_list[k].unit_type < 0x9A) {
-                units++;
+                && unit_list[k].plane == plane && unit_list[k].unit_type < 0x9A) {
+                garrison++;
             }
         }
-        sum += units / 2;
+        calmed += garrison / 2;
     }
-    n -= sum;
-    if (n < 0) {
-        n = 0;
+    rebels -= calmed;
+    if (rebels < 0) {
+        rebels = 0;
     }
-    if (city_list[i].city_spells[0x10] != 0) {
-        n = 0;
+    if (city_list[city].city_spells[0x10] != 0) {
+        rebels = 0;
     }
-    if (city_list[i].population < n) {
-        n = city_list[i].population;
+    if (city_list[city].population < rebels) {
+        rebels = city_list[city].population;
     }
-    if (city_list[i].farmers + n > city_list[i].population) {
-        city_list[i].farmers = city_list[i].population - n;
+    if (city_list[city].farmers + rebels > city_list[city].population) {
+        city_list[city].farmers = city_list[city].population - rebels;
     }
-    if (city_list[i].farmers < 0) {
-        city_list[i].farmers = 0;
+    if (city_list[city].farmers < 0) {
+        city_list[city].farmers = 0;
     }
-    return n;
+    return rebels;
 }
 void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *power, int *r4,
     int *r5, int *r6, int *r7, int *r8, int *r9, int *r10)
@@ -1482,11 +1500,11 @@ int far FUN_C33BD(int i, int *out)
     }
     owner = city_list[i].owner;
     p = city_list[i].plane;
-    n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
+    n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
     if (owner == 5) {
-        v = city_list[i].population - FUN_C22BC(i);
+        v = city_list[i].population - City_Rebels(i);
     } else {
-        v = (city_list[i].population - FUN_C22BC(i)) * wizard_records[owner].tax_rate / 2;
+        v = (city_list[i].population - City_Rebels(i)) * wizard_records[owner].tax_rate / 2;
     }
     out[0] = v;
     if (city_list[i].race == 4) {
@@ -1578,11 +1596,11 @@ int far FUN_C38C0(int i, int *out)
     }
     owner = city_list[i].owner;
     p = city_list[i].plane;
-    n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
+    n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
     if (city_list[i].farmers > city_list[i].population) {
         city_list[i].farmers = city_list[i].population;
     }
-    workers = city_list[i].population - city_list[i].farmers - FUN_C22BC(i);
+    workers = city_list[i].population - city_list[i].farmers - City_Rebels(i);
     if (city_list[i].race == 4 || city_list[i].race == 9) {
         mult = 6;
     } else {
@@ -1753,7 +1771,7 @@ int far FUN_C3E0C(int i, int *out)
     } else {
         f1 = 0;
     }
-    count = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
+    count = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
     for (k = 0; k < count; k++) {
         out[8] += FUN_ECFCD(xs[k], ys[k], p, 0, f1);
         out[9] += FUN_ED03D(xs[k], ys[k], p, 0, f1);

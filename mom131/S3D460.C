@@ -28,7 +28,7 @@
  * FUN_3FDA8: calls FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells), clears first_shown_city_spell and sets city_spells_scroll to whether num_city_spells exceeds 6.
  * FUN_3FDDD: draws num_shown_city_spells names city_spell_names[city_spell_list[first_shown_city_spell + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owner city_spell_owners[first_shown_city_spell + i] (all 1 for owner 10), setting wizard_records[5].f_16 to 5 when an owner is 5.
  * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas city_spells_up_control/city_spells_down_control (FUN_1DB79 with city_spells_up_arrow_picture/city_spells_down_arrow_picture) when city_spells_scroll, else -1000; clamps num_shown_city_spells = num_city_spells - first_shown_city_spell to 6 (resetting first_shown_city_spell when empty) and stores one Add_Click_Area row area per name in city_spell_controls[i].
- * FUN_3FFED: clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = FUN_C22BC(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2 icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).
+ * FUN_3FFED: clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = City_Rebels(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2 icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).
  * FUN_401DF: clamps city_list[a].f_15 like FUN_3FFED, then stores in townsfolk_controls[i] a 9x14 Add_Click_Area area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13), with one gap of 4 at index v1 or f_15 (none when f_14 is 1).
  * Get_City_Unit_Box: gives the box of a unit in the city screen's grid of units, five to a row.
  * Clear_Sold_Buildings: at a turn's end, lets the human player's cities sell again and takes away the buildings sold or destroyed this turn.
@@ -1148,7 +1148,7 @@ void far FUN_3FFED(int a, int x, int y)
     int dx;
 
     v1 = FUN_C1A99(a);
-    v2 = FUN_C22BC(a);
+    v2 = City_Rebels(a);
     if (city_list[a].farmers < v1) {
         city_list[a].farmers = v1;
     }
@@ -1202,7 +1202,7 @@ void far FUN_401DF(int a, int x, int y)
     int dx;
 
     v1 = FUN_C1A99(a);
-    v2 = FUN_C22BC(a);
+    v2 = City_Rebels(a);
     if (city_list[a].farmers < v1) {
         city_list[a].farmers = v1;
     }

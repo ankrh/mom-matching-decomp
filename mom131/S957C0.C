@@ -104,7 +104,7 @@ void far FUN_95A5C(void)
         value = FUN_C1A99(i);
         if (city_list[i].farmers < value)
             city_list[i].farmers = value;
-        FUN_C22BC(i);
+        City_Rebels(i);
     }
 }
 
@@ -118,7 +118,7 @@ void far FUN_95AB6(int player)
             value = FUN_C1A99(i);
             if (city_list[i].farmers < value)
                 city_list[i].farmers = value;
-            FUN_C22BC(i);
+            City_Rebels(i);
         }
     }
 }

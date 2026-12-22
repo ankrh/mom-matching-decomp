@@ -44,7 +44,7 @@ void far FUN_95BA0(int city)
     city_list[city].production = FUN_C039E(city);
     city_list[city].gold = FUN_C066D(city);
     city_list[city].maintenance = City_Building_Maintenance(city);
-    city_list[city].research = FUN_C0985(city);
+    city_list[city].research = City_Research(city);
     city_list[city].power = FUN_C0A7B(city);
     if (city_list[city].owner != 0 && city_list[city].owner != 5) {
         level = game_difficulty;

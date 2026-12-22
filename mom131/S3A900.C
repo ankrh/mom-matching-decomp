@@ -237,7 +237,7 @@ void far FUN_3A900(void)
     minpop = FUN_C1A99(cur_city);
     if (city_list[cur_city].farmers < minpop)
         city_list[cur_city].farmers = minpop;
-    used = FUN_C22BC(cur_city);
+    used = City_Rebels(cur_city);
     if (city_list[cur_city].farmers > city_list[cur_city].population - used)
         city_list[cur_city].farmers = city_list[cur_city].population - used;
     if (city_list[cur_city].producing == 0)
@@ -546,11 +546,11 @@ void far FUN_3A900(void)
                 break;
             }
         }
-        for (i = 0; i < city_list[cur_city].population - FUN_C22BC(cur_city); i++) {
+        for (i = 0; i < city_list[cur_city].population - City_Rebels(cur_city); i++) {
             if (((int *)townsfolk_controls)[i] == input) {
                 FUN_071FF();
                 minpop = FUN_C1A99(cur_city);
-                used = FUN_C22BC(cur_city);
+                used = City_Rebels(cur_city);
                 if (minpop == 0) {
                     if (city_list[cur_city].farmers == 0)
                         city_list[cur_city].farmers = i + 1;
