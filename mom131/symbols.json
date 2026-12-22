@@ -923,7 +923,7 @@
   "Stop_Group_Blink": {"WIZARDS.EXE": "0x4D9D7"},
   "Hide_Active_Group": {"WIZARDS.EXE": "0x4D9E2"},
   "Start_Group_Blink": {"WIZARDS.EXE": "0x4D9ED"},
-  "FUN_4DA0B": {"WIZARDS.EXE": "0x4DA0B"},
+  "Draw_Group_Blink": {"WIZARDS.EXE": "0x4DA0B"},
   "Set_Minimap_Size": {"WIZARDS.EXE": "0x4DB8C"},
   "Draw_Minimap": {"WIZARDS.EXE": "0x4DB9D"},
   "Fill_Map_View_Squares": {"WIZARDS.EXE": "0x4DCE7"},

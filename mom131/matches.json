@@ -162,7 +162,7 @@
     "S4C040.C": ["FUN_4C040", "Army_List_Draw", "Army_List_Add_Controls", "Army_List_Unit_Rect", "Army_List_Draw_Minimap", "Army_List_Scroll_To_Unit",
       "Army_List_Find_Groups", "Army_List_Fill_Rows", "Army_List_Set_Shown_Rows", "FUN_4D351", "Draw_Hyphenated_Text", "Army_List_Hero_Rect"],
     "S4D7A0.C": ["FUN_4D7A0", "Clamp_Map_View_Target", "FUN_4D9C7", "Stop_Group_Blink", "Hide_Active_Group", "Start_Group_Blink",
-      "FUN_4DA0B", "Set_Minimap_Size", "Draw_Minimap", "Fill_Map_View_Squares", "Add_Nodes_To_Map_View_Squares", "FUN_4E247", "Set_Unit_Draw_Priorities",
+      "Draw_Group_Blink", "Set_Minimap_Size", "Draw_Minimap", "Fill_Map_View_Squares", "Add_Nodes_To_Map_View_Squares", "FUN_4E247", "Set_Unit_Draw_Priorities",
       "Clear_Group_Draw_Priority", "Unsealed_Tower_At_Square"],
     "S4E4C0.C": ["Center_Map_View", "Center_City_Map", "Get_Minimap_Origin", "Draw_Unexplored_Squares", "Draw_Map_View_Cities", "Explore_Square",
       "Explore_Block_Corner", "Smooth_Explored_Edges", "Draw_Minimap_Marking_Square"],

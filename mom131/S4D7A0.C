@@ -88,7 +88,7 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
     Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height, 0, 0, 0);
     FUN_D2525(p1, p2, p3, p4, x, y, plane);
     if (moved == 0)
-        FUN_4DA0B(x, y, plane);
+        Draw_Group_Blink(x, y, plane);
     Draw_Unexplored_Squares(p1, p2, p3, p4, x, y, plane);
     Reset_Window();
     *px = x;
@@ -140,56 +140,50 @@ void far Start_Group_Blink(void)
     Reset_Map_Draw();
 }
 
-/*
- * Unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone
- * or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame
- * counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the
- * first cur_group_units entry with f_02 == 1 by Draw_Unit_With_Banner if visible, then the map view via
- * Build_Minimap. Set_Minimap_Size sets the minimap's size in map squares.
- * Add_Nodes_To_Map_View_Squares marks the explored nodes of a plane in the map_view_squares
- * view grid as 1100 + node index, wrapping x by 60. FUN_4E247 computes a bounded map region and
- * passes it to FUN_D2525. Clear_Group_Draw_Priority gives the active group's units draw
- * priority 0, leaving them to the group blink. Unsealed_Tower_At_Square returns whether a tower
- * stands on the square and Planar Seal is not in effect.
- */
-void far FUN_4DA0B(int p1, int p2, int plane)
+/* Steps the active group's blink on the map view at (view_x, view_y) and, in its shown frames (4..7,
+   or drawn steadily), draws its first selected unit on its square and rebuilds the minimap marking it. */
+void far Draw_Group_Blink(int view_x, int view_y, int plane)
 {
     int x, y;
-    int k;
-    int r;
-    int u;
+    int first_selected;
+    int in_view;
+    int unit;
     int i;
 
     if (group_blink_frame == -2)
         return;
     if (unit_list[cur_group_units[0].unit].owner == -1)
         return;
-    u = cur_group_units[0].unit;
-    if (unit_list[u].plane != plane && unit_list[u].in_tower != 1)
+    unit = cur_group_units[0].unit;
+    if (unit_list[unit].plane != plane && unit_list[unit].in_tower != 1)
         return;
-    x = unit_list[u].x;
-    y = unit_list[u].y;
-    r = Square_To_Map_View_Position(p1, p2, &x, &y);
+    x = unit_list[unit].x;
+    y = unit_list[unit].y;
+    in_view = Square_To_Map_View_Position(view_x, view_y, &x, &y);
     if (group_blink_frame != -1)
         group_blink_frame = (group_blink_frame + 1) % 8;
+    /* hidden in frames 0..3 */
     if (group_blink_frame != -1 && group_blink_frame <= 3)
         return;
-    if ((group_blink_frame != -1 || map_view_squares[y - p2][x] != -1) && group_blink_frame == -1)
+    /* drawn steadily, it is left to the map view's draw unless its square there is empty; the
+       original indexes map_view_squares with the screen position, not the square. The roundabout
+       test is the original's: the plain one compiles differently. */
+    if ((group_blink_frame != -1 || map_view_squares[y - view_y][x] != -1) && group_blink_frame == -1)
         return;
-    if (r == 1) {
-        k = 0;
+    if (in_view == 1) {
+        first_selected = 0;
         for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1) {
-                k = i;
+                first_selected = i;
                 break;
             }
         }
-        u = cur_group_units[k].unit;
-        Draw_Unit_With_Banner(x, y, u, 2);
+        unit = cur_group_units[first_selected].unit;
+        Draw_Unit_With_Banner(x, y, unit, 2);
     }
-    u = cur_group_units[0].unit;
+    unit = cur_group_units[0].unit;
     Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height,
-              unit_list[u].x, unit_list[u].y, 1);
+              unit_list[unit].x, unit_list[unit].y, 1);
 }
 
 /* Sets the minimap's size, in map squares. */

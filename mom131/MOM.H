@@ -379,7 +379,7 @@ void far Clamp_Map_View_Target(void);
 void far Stop_Group_Blink(void);
 void far Hide_Active_Group(void);
 void far Start_Group_Blink(void);
-void far FUN_4DA0B(int, int, int);
+void far Draw_Group_Blink(int, int, int);
 void far Set_Minimap_Size(int, int);
 void far Draw_Minimap(int, int, int, int);
 void far Fill_Map_View_Squares(int, int, int);

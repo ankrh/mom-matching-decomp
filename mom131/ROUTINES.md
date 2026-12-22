@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1539 of 2221 routines are named, 2093 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1540 of 2221 routines are named, 2093 described.
 
 ## Files
 
@@ -59,7 +59,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 11 named
 - [`S4AFA0.C`](#s4afa0c): 8 routines, 5 named
 - [`S4C040.C`](#s4c040c): 12 routines, 10 named
-- [`S4D7A0.C`](#s4d7a0c): 15 routines, 11 named
+- [`S4D7A0.C`](#s4d7a0c): 15 routines, 12 named
 - [`S4E4C0.C`](#s4e4c0c): 9 routines, 9 named
 - [`S4F4F0.C`](#s4f4f0c): 9 routines, 7 named
 - [`S50200.C`](#s50200c): 15 routines, 13 named
@@ -4213,7 +4213,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x498CB  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_Picture`](#draw_unit_picture).  
-  Called by [`Draw_City_Units`](#draw_city_units), [`Draw_Group_Units`](#draw_group_units), [`FUN_4DA0B`](#fun_4da0b), [`FUN_5EF82`](#fun_5ef82), [`FUN_719EF`](#fun_719ef), [`FUN_D3724`](#fun_d3724).
+  Called by [`Draw_City_Units`](#draw_city_units), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Group_Units`](#draw_group_units), [`FUN_5EF82`](#fun_5ef82), [`FUN_719EF`](#fun_719ef), [`FUN_D3724`](#fun_d3724).
 - <a id="draw_unit_picture"></a>**`Draw_Unit_Picture`**: Draws a unit's picture at x, y in its owner's banner colors: invisible ones outlined, the human player's patrolling ones grey, with its spell glow; modes 0 and 1 (as Draw_Unit_With_Banner) add the human player's order letter: B build road, P purify, G go to (B if building a road), C casting.  
   `void far Draw_Unit_Picture(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x49959  
@@ -4426,7 +4426,7 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
 - <a id="fun_4d7a0"></a>**`FUN_4D7A0`**: (no description yet)  
   `void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, int tx, int ty, int player)`  
   WIZARDS.EXE 0x4D7A0  
-  Calls [`Build_Minimap`](#build_minimap), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Draw_Unexplored_Squares`](#draw_unexplored_squares), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_4DA0B`](#fun_4da0b), [`FUN_D2525`](#fun_d2525), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
+  Calls [`Build_Minimap`](#build_minimap), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Unexplored_Squares`](#draw_unexplored_squares), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_D2525`](#fun_d2525), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
   Called by [`FUN_3BAEF`](#fun_3baef), [`FUN_4948F`](#fun_4948f), [`FUN_4F98D`](#fun_4f98d), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69), [`FUN_719EF`](#fun_719ef).
 - <a id="clamp_map_view_target"></a>**`Clamp_Map_View_Target`**: Keeps the map view's scroll target on the map: rows 0..30, columns wrapped to 0..59; a view at column 0 bound for the far east starts from column 60 instead.  
   `void far Clamp_Map_View_Target(void)`  
@@ -4448,8 +4448,8 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
   WIZARDS.EXE 0x4D9ED  
   Calls [`Reset_Map_Draw`](#reset_map_draw).  
   Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_62084`](#fun_62084), [`FUN_710D0`](#fun_710d0) and 2 more.
-- <a id="fun_4da0b"></a>**`FUN_4DA0B`**: Unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by Draw_Unit_With_Banner if visible, then the map view via Build_Minimap.  
-  `void far FUN_4DA0B(int p1, int p2, int plane)`  
+- <a id="draw_group_blink"></a>**`Draw_Group_Blink`**: Steps the active group's blink on the map view at (view_x, view_y) and, in its shown frames (4..7, or drawn steadily), draws its first selected unit on its square and rebuilds the minimap marking it.  
+  `void far Draw_Group_Blink(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DA0B  
   Calls [`Build_Minimap`](#build_minimap), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Square_To_Map_View_Position`](#square_to_map_view_position).  
   Called by [`FUN_4D7A0`](#fun_4d7a0).
@@ -4604,7 +4604,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="square_to_map_view_position"></a>**`Square_To_Map_View_Position`**: Turns the map square *x, *y into the screen position of its cell in the 12 by 10 map view whose top left square is view_x, view_y (the view may wrap past x 59); 1 if it is in view, else 0 and 0, 0.  
   `int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)`  
   WIZARDS.EXE 0x50C2C  
-  Called by [`Draw_Path_Markers`](#draw_path_markers), [`FUN_4DA0B`](#fun_4da0b), [`FUN_719EF`](#fun_719ef), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_B7148`](#fun_b7148).
+  Called by [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Path_Markers`](#draw_path_markers), [`FUN_719EF`](#fun_719ef), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_B7148`](#fun_b7148).
 - <a id="allocate_spell_target_buffers"></a>**`Allocate_Spell_Target_Buffers`**: Allocates the spell target screen's buffers anew: the main screen's minimap_picture first in screen_space, then near the map view's mouse regions and the casting prompt.  
   `void far Allocate_Spell_Target_Buffers(void)`  
   WIZARDS.EXE 0x50CC9  
@@ -9129,7 +9129,7 @@ The far routines take their arguments in C order on the stack: after push bp; mo
   `void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, int height, int mark_x,`  
   WIZARDS.EXE 0xD37D3  
   Calls [`Create_Filled_Bitmap`](#create_filled_bitmap), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4DA0B`](#fun_4da0b).
+  Called by [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`FUN_4D7A0`](#fun_4d7a0).
 - <a id="build_cartographer_map"></a>**`Build_Cartographer_Map`**: Builds the Cartographer's map of plane, 4 x 4 grey pixels a square, in the buffer at segment buffer: a 256-byte grey map of the palette at buffer:0, then at buffer + 0x10 the 240 x 160 picture, sampled from each explored square's terrain picture, with unexplored edges black.  
   `void far Build_Cartographer_Map(int plane, int buffer)`  
   WIZARDS.EXE 0xD3A4A  
