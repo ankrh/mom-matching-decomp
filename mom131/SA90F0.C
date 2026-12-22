@@ -386,35 +386,35 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     Draw_Combat_Background();
 }
 /*
- * At map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in f_1C) a 1-in-4
- * chance of Apply_Battle_Unit_Damage with 200, then marks the square 2 in combat_map if
- * Square_Has_Standing_City_Wall.
+ * Cracks Call at combat square (x, y): each unit there that is neither Flying nor Non Corporeal has a
+ * 1-in-4 chance of being destroyed by 200 irreversible damage, and a standing city wall there breaks.
  */
-void far FUN_AA5F3(int x, int y)
+void far Apply_Cracks_Call(int x, int y)
 {
-    int args[3];
-    int dx;
-    int dy;
+    int damage[3];
+    int section_x;
+    int section_y;
     int i;
     int j;
 
     for (i = 0; i < num_battle_units; i++) {
         for (j = 0; j < 3; j++) {
-            args[j] = 0;
+            damage[j] = 0;
         }
-        if (battle_units[i].x == x && battle_units[i].y == y && (battle_units[i].movement_flags & 8) == 0 &&
-            !(battle_units[i].abilities & 0x800)) {
-            j = Roll_Die(4);
+        if (battle_units[i].x == x && battle_units[i].y == y &&
+            (battle_units[i].movement_flags & 8) == 0 &&    /* Flying */
+            !(battle_units[i].abilities & 0x800)) {         /* Non Corporeal */
+            j = Roll_Die(4);    /* the roll kept in j, as the original does */
             if (j == 1) {
-                args[2] = 200;
-                Apply_Battle_Unit_Damage(i, args);
+                damage[2] = 200;
+                Apply_Battle_Unit_Damage(i, damage);
             }
         }
     }
     if (Square_Has_Standing_City_Wall(x, y) == 1) {
-        dx = x - 5;
-        dy = y - 10;
-        combat_map->wall_sections[dy][dx] = 2;
+        section_x = x - 5;      /* through locals, as the original does */
+        section_y = y - 10;
+        combat_map->wall_sections[section_y][section_x] = 2;
     }
 }
 /*

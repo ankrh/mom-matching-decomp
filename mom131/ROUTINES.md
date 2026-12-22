@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1626 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1627 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -123,7 +123,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA2C70.C`](#sa2c70c): 11 routines, 6 named
 - [`SA4010.C`](#sa4010c): 16 routines, 2 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 5 named
-- [`SA90F0.C`](#sa90f0c): 10 routines, 0 named
+- [`SA90F0.C`](#sa90f0c): 10 routines, 1 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 2 named
 - [`SAE020.C`](#sae020c): 21 routines, 2 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 0 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Concentrate_Spell_Books`](#concentrate_spell_books) and 173 more.
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Computer_Should_Raze_City`](#computer_should_raze_city) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -6538,7 +6538,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="fun_81dbe"></a>**`FUN_81DBE`**: Applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.  
   `void far FUN_81DBE(register int spell, register int unit, int caster, int x, int y,`  
   WIZARDS.EXE 0x81DBE  
-  Calls [`Add_Vortex`](#add_vortex), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_75BE4`](#fun_75be4), [`FUN_767A0`](#fun_767a0), [`FUN_87036`](#fun_87036), [`FUN_97B30`](#fun_97b30), [`FUN_A90F0`](#fun_a90f0) and 14 more.  
+  Calls [`Add_Vortex`](#add_vortex), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_75BE4`](#fun_75be4), [`FUN_767A0`](#fun_767a0), [`FUN_87036`](#fun_87036), [`FUN_97B30`](#fun_97b30) and 14 more.  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_889E4`](#fun_889e4).
 - <a id="pick_holy_word_target"></a>**`Pick_Holy_Word_Target`**: The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without the 0x4000 enchantment.  
   `int far Pick_Holy_Word_Target(int owner)`  
@@ -6641,7 +6641,7 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
   `void far Apply_Battle_Unit_Damage(int unit, int *new_damage)`  
   WIZARDS.EXE 0x87389  
   Calls [`Battle_Unit_Is_Combat_Summon`](#battle_unit_is_combat_summon), [`Get_Combat_Winner`](#get_combat_winner), [`Set_Sees_Invisible`](#set_sees_invisible).  
-  Called by [`FUN_7E9E9`](#fun_7e9e9), [`FUN_81DBE`](#fun_81dbe), [`FUN_9AD04`](#fun_9ad04), [`FUN_9EDAA`](#fun_9edaa), [`FUN_A44A0`](#fun_a44a0), [`FUN_AA5F3`](#fun_aa5f3), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AAB2B`](#fun_aab2b), [`FUN_AACBE`](#fun_aacbe), [`FUN_AE126`](#fun_ae126), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc) and 1 more.
+  Called by [`Apply_Cracks_Call`](#apply_cracks_call), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_81DBE`](#fun_81dbe), [`FUN_9AD04`](#fun_9ad04), [`FUN_9EDAA`](#fun_9edaa), [`FUN_A44A0`](#fun_a44a0), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AAB2B`](#fun_aab2b), [`FUN_AACBE`](#fun_aacbe), [`FUN_AE126`](#fun_ae126), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc) and 1 more.
 - <a id="target_hidden_from_attacker"></a>**`Target_Hidden_From_Attacker`**: Whether an attacker can see its target to shoot at it: 0 it can, 1 the target is invisible (Invisibility, unless the attacker has True Sight or Illusions Immunity), 2 the target stands behind a Wall of Darkness, seen from outside without True Sight.  
   `int far Target_Hidden_From_Attacker(int attacker, int target)`  
   WIZARDS.EXE 0x876C0  
@@ -7365,7 +7365,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="square_has_standing_city_wall"></a>**`Square_Has_Standing_City_Wall`**: Returns 1 if the city walls stand and combat square (x, y) is one of their sections, still standing (the block's ring, not its inner 2x2), else 0.  
   `int far Square_Has_Standing_City_Wall(int x, int y)`  
   WIZARDS.EXE 0x9F046  
-  Called by [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`Fill_Combat_Grid`](#fill_combat_grid), [`FUN_85BF7`](#fun_85bf7), [`FUN_999C9`](#fun_999c9), [`FUN_9AD04`](#fun_9ad04), [`FUN_9B590`](#fun_9b590), [`FUN_AA5F3`](#fun_aa5f3), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor).
+  Called by [`Apply_Cracks_Call`](#apply_cracks_call), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`Fill_Combat_Grid`](#fill_combat_grid), [`FUN_85BF7`](#fun_85bf7), [`FUN_999C9`](#fun_999c9), [`FUN_9AD04`](#fun_9ad04), [`FUN_9B590`](#fun_9b590), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor).
 - <a id="battle_unit_is_combat_summon"></a>**`Battle_Unit_Is_Combat_Summon`**: Returns 1 if a battle unit is a combat summon, gone when killed: the unit of Fire Elemental, Earth Elemental, Phantom Beast, Phantom Warriors or Air Elemental, or a Demon (0xA9); else 0.  
   `int far Battle_Unit_Is_Combat_Summon(int unit)`  
   WIZARDS.EXE 0x9F0B2  
@@ -7740,8 +7740,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA9746  
   Calls [`Calc_Unit_Level`](#calc_unit_level), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cost_Against_Dispel`](#cost_against_dispel), [`Draw_Combat_Background`](#draw_combat_background), [`Far_Delete_Record`](#far_delete_record), [`Far_String_Copy`](#far_string_copy), [`FUN_08283`](#fun_08283), [`FUN_D0CC4`](#fun_d0cc4), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Near_Allocate_Mark`](#near_allocate_mark), [`Near_Allocate_Next`](#near_allocate_next) and 3 more.  
   Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_A90F0`](#fun_a90f0).
-- <a id="fun_aa5f3"></a>**`FUN_AA5F3`**: At map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in f_1C) a 1-in-4 chance of Apply_Battle_Unit_Damage with 200, then marks the square 2 in combat_map if Square_Has_Standing_City_Wall.  
-  `void far FUN_AA5F3(int x, int y)`  
+- <a id="apply_cracks_call"></a>**`Apply_Cracks_Call`**: Cracks Call at combat square (x, y): each unit there that is neither Flying nor Non Corporeal has a 1-in-4 chance of being destroyed by 200 irreversible damage, and a standing city wall there breaks.  
+  `void far Apply_Cracks_Call(int x, int y)`  
   WIZARDS.EXE 0xAA5F3  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Roll_Die`](#roll_die), [`Square_Has_Standing_City_Wall`](#square_has_standing_city_wall).  
   Called by [`FUN_81DBE`](#fun_81dbe).

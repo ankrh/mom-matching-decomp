@@ -1707,7 +1707,7 @@ int far FUN_83F12(int, int *);
 int far FUN_846C8(int);
 void far FUN_A90F0(int, int);
 void far FUN_A9746(int, int, int, int, int *);
-void far FUN_AA5F3(int, int);
+void far Apply_Cracks_Call(int, int);
 int far FUN_AA6DD(int, int, int, int);
 void far FUN_AAA4A(int);
 void far FUN_AAB2B(int);

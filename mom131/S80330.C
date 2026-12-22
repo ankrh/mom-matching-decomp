@@ -876,7 +876,7 @@ apply:
             Apply_Earth_To_Mud(x, y);
         }
         if (spell == 0x0B) {
-            FUN_AA5F3(x, y);
+            Apply_Cracks_Call(x, y);
         }
         if (spell == 0x52) {
             combat_map->wall_sections[y - 10][x - 5] = 2;
