@@ -117,8 +117,8 @@
       "Find_Waiting_Sound_Buffer", "Play_VOC_Blocks", "Play_Sound_Buffer", "DIGPAK_Play_Samples", "DIGPAK_Play_Next_Piece", "DIGPAK_Describe_Driver", "DIGPAK_Detect_Device",
       "DIGPAK_Init_Driver", "DIGPAK_Shutdown_Driver", "DIGPAK_Index_VOC_Block", "DIGPAK_Register_Sound_Buffer", "DIGPAK_Sound_Buffer_Status", "DIGPAK_Play_VOC_File", "DIGPAK_Format_VOC_File",
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
-    "S23F10.C": ["FUN_23F14", "FUN_23FD3", "FUN_2467B", "FUN_249D8", "FUN_24A20", "FUN_24A57",
-      "FUN_24ABB", "FUN_24AEF", "FUN_24B6C", "FUN_24BA4", "Read_Blaster_Settings", "FUN_24D5D"],
+    "S23F10.C": ["Load_Timbre", "FUN_23FD3", "FUN_2467B", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
+      "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "FUN_24D5D"],
     "S37F90.C": ["FUN_37F90", "FUN_38388"],
     "S38820.C": ["FUN_38820", "FUN_389F2"],
     "S38AB0.C": ["FUN_38AB0", "Set_Unit_Type_Upkeep", "FUN_38BEE", "FUN_38F16", "FUN_38F1B", "FUN_392B5",
@@ -525,8 +525,8 @@
       "Find_Waiting_Sound_Buffer", "Play_VOC_Blocks", "Play_Sound_Buffer", "DIGPAK_Play_Samples", "DIGPAK_Play_Next_Piece", "DIGPAK_Describe_Driver", "DIGPAK_Detect_Device",
       "DIGPAK_Init_Driver", "DIGPAK_Shutdown_Driver", "DIGPAK_Index_VOC_Block", "DIGPAK_Register_Sound_Buffer", "DIGPAK_Sound_Buffer_Status", "DIGPAK_Play_VOC_File", "DIGPAK_Format_VOC_File",
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
-    "S23F10.C": ["FUN_23F14", "FUN_23FD3", "FUN_2467B", "FUN_249D8", "FUN_24A20", "FUN_24A57",
-      "FUN_24ABB", "FUN_24AEF", "FUN_24B6C", "FUN_24BA4", "Read_Blaster_Settings", "FUN_24D5D"],
+    "S23F10.C": ["Load_Timbre", "FUN_23FD3", "FUN_2467B", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
+      "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "FUN_24D5D"],
     "S7C8F0.C": ["FUN_7C8F0", "FUN_7CA92"],
     "S9FE90.C": ["FUN_9FE90", "FUN_A0248", "FUN_A06B7", "Reset_Settings_And_Hall_Of_Fame", "FUN_A08C3"],
     "SD4040.C": ["Find_Cheapest_Grid_Path", "FUN_D4766", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
@@ -653,8 +653,8 @@
       "Find_Waiting_Sound_Buffer", "Play_VOC_Blocks", "Play_Sound_Buffer", "DIGPAK_Play_Samples", "DIGPAK_Play_Next_Piece", "DIGPAK_Describe_Driver", "DIGPAK_Detect_Device",
       "DIGPAK_Init_Driver", "DIGPAK_Shutdown_Driver", "DIGPAK_Index_VOC_Block", "DIGPAK_Register_Sound_Buffer", "DIGPAK_Sound_Buffer_Status", "DIGPAK_Play_VOC_File", "DIGPAK_Format_VOC_File",
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
-    "S23F10.C": ["FUN_23F14", "FUN_23FD3", "FUN_2467B", "FUN_249D8", "FUN_24A20", "FUN_24A57",
-      "FUN_24ABB", "FUN_24AEF", "FUN_24B6C", "FUN_24BA4", "Read_Blaster_Settings", "FUN_24D5D"],
+    "S23F10.C": ["Load_Timbre", "FUN_23FD3", "FUN_2467B", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
+      "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "FUN_24D5D"],
     "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "FUN_EBE80"]
   }
 }

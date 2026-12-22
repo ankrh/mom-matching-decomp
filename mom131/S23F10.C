@@ -1,27 +1,20 @@
 /*
-   FUN_23F14: seeks an open file's 6-byte index entries for the pair (b, a), reads the record it
-   points to (a size word, then the rest) into the buffer timbre_buffer and returns that buffer, or 0.
+   Load_Timbre: finds timbre (bank, patch) in the timbre file's 6-byte index entries, reads it (a size
+   word, then the rest) into timbre_buffer and returns that buffer, or 0.
    FUN_23FD3: starts the sound drivers (digital drv, music drv2, from SNDDRV.LBX; BLASTER picks
    types 4/5), sets mode playback_mode, applies optional port/IRQ/DMA overrides, reports failures through
    FUN_24D5D(1..8), allocates the buffers, builds the FAT. file name in timbre_file_name and returns 1.
    FUN_2467B: plays sound resource pic (checked for its 0xDEAF tag; FUN_24D5D reports errors
    9..16): in mode 2 (playback_mode) its type 1 starts it through AIL_Register_Sequence and feeds it entries read
    from file timbre_file_name, its type 2 goes through digi_driver_handle; mode 1 plays type 2 only; returns 1 if off.
-   FUN_249D8: returns 0 if sound_initialized is clear; otherwise, unless music_sequence is -2, clamps its argument to
-   0..100 and passes it with music_driver_handle and music_sequence to AIL_Set_Relative_Volume (the original returns no value there).
-   FUN_24A20: returns 0 if sound_initialized is clear or music_sequence is -2, else AIL_Relative_Volume(music_driver_handle, music_sequence).
-   FUN_24A57: returns 0 if sound_initialized is clear; otherwise, unless music_sequence is -2, calls AIL_Set_Relative_Volume(music_driver_handle,
-   music_sequence, 0, 1000) when AIL_Sequence_Status(music_driver_handle, music_sequence) is 1, then calls AIL_Stop_Digital_Playback(digi_driver_handle) if digi_driver_handle
-   is not -1 and digi_driver is positive (the original returns no value on that path).
-   FUN_24ABB: returns 2 if sound_initialized is clear or playback_mode is below 2, else AIL_Sequence_Status(music_driver_handle, music_sequence).
-   FUN_24AEF: returns 0 if sound_initialized, music_driver or playback_mode is clear; unless music_driver is 1 or music_sequence is -2,
-   calls AIL_Stop_Sequence(music_driver_handle, music_sequence) when AIL_Sequence_Status gives 1, then AIL_Release_Sequence, and sets music_sequence to -2
-   (its tests of digi_driver_handle and digi_driver have empty bodies; the original returns no value there).
-   FUN_24B6C: calls AIL_Shutdown("") when sound_initialized is set and music_driver or digi_driver is nonzero, then
-   sets music_driver_handle and digi_driver_handle to -1 and clears sound_initialized.
-   FUN_24BA4: sets playback_mode by mode: 0 calls FUN_24AEF and clears it if music_driver is set; 1 calls
-   FUN_24AEF and sets it to 1 if music_driver is set and digi_driver positive, else 0; 2 sets it to 2, 1 or
-   0 as music_driver is above 1, 1 or neither.
+   Set_Music_Volume: sets the music's volume to a percent (clamped to 0..100) at once.
+   Get_Music_Volume: returns the music's volume in percent, or 0 if no music is loaded.
+   Fade_Music_And_Stop_Sound: fades the playing music out over a second and stops the digitised sound.
+   Get_Music_Status: returns the music's AIL sequence status (2, done, when no music plays).
+   Stop_Music: stops the music and releases its sequence.
+   Shutdown_Sound_Drivers: shuts the sound drivers down and marks the sound as not started.
+   Set_Playback_Mode: sets playback_mode (0 silent, 1 digitised sound, 2 music too) as far as the drivers
+   allow; 0 and 1 stop the music.
    Read_Blaster_Settings: reads the BLASTER environment variable, storing its A (I/O port, hex), I, D and T
    settings through blaster_settings; returns 0 if it is missing, empty or has no T, else the card
    type blaster_type capped at 4.
@@ -60,23 +53,25 @@ char blaster_setting_letters[6] = "AIDT\000";
 int blaster_setting_bases[4] = {16, 10, 10, 10};   /* number base of each setting */
 int *blaster_settings[4] = {&blaster_io_port, &blaster_irq, &blaster_dma_channel, &blaster_type};
 
-int far *far FUN_23F14(int handle, int b, int a)
+/* Looks up timbre (bank, patch) in the open timbre file's index and reads it, its size word
+   first, into timbre_buffer; returns timbre_buffer, or 0 if the file or the timbre is missing. */
+int far *far Load_Timbre(int file, int bank, int patch)
 {
-    if (handle == 0) {
+    if (file == 0) {
         return 0;
     }
-    DOS_Seek_File(handle, 0L, 0);
+    DOS_Seek_File(file, 0L, 0);
     /* DOS_Read_File is called unprototyped: one call passes a far pointer, another a sixth word */
     do {
-        ((void (far *)())DOS_Read_File)((int)&timbre_entry, 0, 6, 1, handle);
+        ((void (far *)())DOS_Read_File)((int)&timbre_entry, 0, 6, 1, file);
         if (timbre_entry.bank == -1) {
             return 0;
         }
-    } while (timbre_entry.bank != b || timbre_entry.patch != a);
-    DOS_Seek_File(handle, timbre_entry.offset, 0, 0);
-    ((void (far *)())DOS_Read_File)((int)&timbre_size, 0, 2, 1, handle, 0);
+    } while (timbre_entry.bank != bank || timbre_entry.patch != patch);
+    DOS_Seek_File(file, timbre_entry.offset, 0, 0);
+    ((void (far *)())DOS_Read_File)((int)&timbre_size, 0, 2, 1, file, 0);
     *timbre_buffer = timbre_size;
-    ((void (far *)())DOS_Read_File)(timbre_buffer + 1, timbre_size - 2, 1, handle);
+    ((void (far *)())DOS_Read_File)(timbre_buffer + 1, timbre_size - 2, 1, file);
     return timbre_buffer;
 }
 
@@ -306,13 +301,13 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     if (music_driver == 9) {
         pic1 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 20);
         FUN_2467B(pic1);
-        while (FUN_24ABB() != 2) {
+        while (Get_Music_Status() != 2) {
         }
     }
     if (music_driver == 10) {
         pic2 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 21);
         FUN_2467B(pic2);
-        while (FUN_24ABB() != 2) {
+        while (Get_Music_Status() != 2) {
         }
     }
     return 1;
@@ -336,7 +331,7 @@ int far FUN_2467B(int pic)
             if (music_driver < 2) {
                 return 1;
             }
-            FUN_24AEF();
+            Stop_Music();
             music_data = Segment_To_Far_Pointer(pic);
             if (music_data == 0) {
                 AIL_Shutdown(0L);
@@ -348,7 +343,7 @@ int far FUN_2467B(int pic)
             if (music_driver != 10) {
                 timbre_file = DOS_Open_File(timbre_file_name, "rb");
                 while ((entry = AIL_Timbre_Request(music_driver_handle, music_sequence)) != 0xFFFF) {
-                    cur_timbre = FUN_23F14(timbre_file, entry >> 8, entry & 0xFF);
+                    cur_timbre = Load_Timbre(timbre_file, entry >> 8, entry & 0xFF);
                     if (cur_timbre != 0) {
                         AIL_Install_Timbre(music_driver_handle, entry >> 8, entry & 0xFF, cur_timbre);
                     } else {
@@ -411,50 +406,55 @@ int far FUN_2467B(int pic)
         }
     }
 }
-int far FUN_249D8(int level)
+/* Sets the loaded music's volume, percent (clamped to 0..100), at once; returns 0 if the
+   sound is not started (the original returns no value otherwise). */
+int far Set_Music_Volume(int percent)
 {
-    int clamped;
+    int volume;    /* the compiler needs this copy for the bytes */
 
     if (sound_initialized == 0) {
         return 0;
     }
     if (music_sequence != -2) {
-        if (level < 0) {
-            level = 0;
+        if (percent < 0) {
+            percent = 0;
         }
-        if (level > 100) {
-            level = 100;
+        if (percent > 100) {
+            percent = 100;
         }
-        clamped = level;
-        AIL_Set_Relative_Volume(music_driver_handle, music_sequence, clamped, 0);
+        volume = percent;
+        AIL_Set_Relative_Volume(music_driver_handle, music_sequence, volume, 0);
     }
 }
 
-int far FUN_24A20(void)
+/* Returns the music's volume in percent, or 0 if no music is loaded. */
+int far Get_Music_Volume(void)
 {
-    int result;
+    int volume;    /* the compiler needs this copy for the bytes */
 
     if (sound_initialized == 0) {
         return 0;
     }
     if (music_sequence != -2) {
-        result = AIL_Relative_Volume(music_driver_handle, music_sequence);
-        return result;
+        volume = AIL_Relative_Volume(music_driver_handle, music_sequence);
+        return volume;
     } else {
         return 0;
     }
 }
 
-int far FUN_24A57(void)
+/* Fades the playing music out over a second and stops the digitised sound; returns 0 if the
+   sound is not started (the original returns no value otherwise). */
+int far Fade_Music_And_Stop_Sound(void)
 {
-    int volume;
+    int volume;    /* the target volume; the compiler needs it as a local for the bytes */
 
     if (sound_initialized == 0) {
         return 0;
     }
     if (music_sequence != -2) {
         volume = 0;
-        if (AIL_Sequence_Status(music_driver_handle, music_sequence) == 1) {
+        if (AIL_Sequence_Status(music_driver_handle, music_sequence) == 1) {    /* playing */
             AIL_Set_Relative_Volume(music_driver_handle, music_sequence, volume, 1000);
         }
     }
@@ -463,25 +463,30 @@ int far FUN_24A57(void)
     }
 }
 
-int far FUN_24ABB(void)
+/* Returns the music's AIL sequence status (0 stopped, 1 playing, 2 done); 2 when the sound is
+   not started or plays no music. */
+int far Get_Music_Status(void)
 {
-    int result;
+    int status;    /* the compiler needs this copy for the bytes */
 
     if (sound_initialized == 0 || playback_mode < 2) {
         return 2;
     }
-    result = AIL_Sequence_Status(music_driver_handle, music_sequence);
-    return result;
+    status = AIL_Sequence_Status(music_driver_handle, music_sequence);
+    return status;
 }
 
-int far FUN_24AEF(void)
+/* Stops the music and releases its sequence; returns 0 if there is no music to stop (the
+   original returns no value otherwise). */
+int far Stop_Music(void)
 {
     if (sound_initialized == 0) {
         return 0;
     }
-    if (music_driver == 0 || playback_mode == 0) {
+    if (music_driver == 0 || playback_mode == 0) {    /* a separate test: one || gives other bytes */
         return 0;
     }
+    /* the empty tests of the digi driver are the original's: their code is in the bytes */
     if (music_driver == 1) {
         if (digi_driver_handle != -1 && digi_driver > 0) {
         }
@@ -498,7 +503,8 @@ int far FUN_24AEF(void)
     }
 }
 
-void far FUN_24B6C(void)
+/* Shuts the sound drivers down (AIL_Shutdown) and marks the sound as not started. */
+void far Shutdown_Sound_Drivers(void)
 {
     if ((music_driver != 0 || digi_driver != 0) && sound_initialized != 0) {
         AIL_Shutdown("");
@@ -508,21 +514,23 @@ void far FUN_24B6C(void)
     sound_initialized = 0;
 }
 
-void far FUN_24BA4(int mode)
+/* Sets playback_mode from mode (0 silent, 1 digitised sound only, 2 music too), as far as the
+   drivers allow; modes 0 and 1 stop the music. */
+void far Set_Playback_Mode(int mode)
 {
     switch (mode) {
     case 0:
         if (music_driver != 0) {
-            FUN_24AEF();
+            Stop_Music();
             playback_mode = 0;
         }
         break;
     case 1:
         if (music_driver != 0 && digi_driver > 0) {
-            FUN_24AEF();
+            Stop_Music();
             playback_mode = 1;
         } else {
-            FUN_24AEF();
+            Stop_Music();
             playback_mode = 0;
         }
         break;

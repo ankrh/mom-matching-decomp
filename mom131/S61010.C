@@ -16,7 +16,7 @@ int far FUN_61010(void)
 
     if (event_player != 99 && event_player != human_player && wizard_records[human_player].contacted[event_player] != 1)
         return 0;
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     FUN_4A5D0();
     Stop_Group_Blink();
     FUN_4E310();
@@ -42,7 +42,7 @@ int far FUN_61010(void)
     }
     pic = FUN_08266("EVENTS", event_type - 1, screen_space);
     FUN_D0CC4(0xA0, 0x46, 2, event_message_text, 1, pic, 0, 8, 0, 0, 0, 1, 1);
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xDF);
     Build_Shade_Remap_Table();

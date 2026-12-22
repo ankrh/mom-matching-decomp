@@ -536,7 +536,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     }
     Restore_Back_Page_From_Page_3();
     Save_Back_Page_To_Page_2();
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     FUN_DBAA0();
     FUN_3A631();
     Mark_Time();

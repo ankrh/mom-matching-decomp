@@ -142,7 +142,7 @@ int far FUN_67690(void)
             Wait_Ticks_After_Mark(3);
         }
     }
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Disable_Redraw_Routine();
     Clear_Controls();
     cur_screen = 6;

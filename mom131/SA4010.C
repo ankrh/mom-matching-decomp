@@ -686,7 +686,7 @@ void far FUN_A6061(int p)
     int j;
 
     ai_refresh_needed = 1;
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     spell_music = FUN_08266("music", 0x1B, music_buf);
     if (background_music == 1) FUN_2467B(spell_music);
     strcpy(message_buffer, "Nature's Wrath strikes ");
@@ -761,7 +761,7 @@ void far FUN_A6061(int p)
         found_items_plane = city_list[i].plane;
         FUN_7DAF0(p, n, list);
     }
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     FUN_45064();
 }
 

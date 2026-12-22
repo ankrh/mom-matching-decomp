@@ -5,7 +5,7 @@
  * FUN_44F33: clears g_C044; nothing calls it.
  * FUN_44F3E: periodically checks the music track and updates it when it changes.
  * Pick_Background_Music_Track: picks the MUSIC.LBX background track from the human player's last Historian score against the AI wizards' highest and lowest: 99 within a tenth of the highest, 101 within a tenth of a nonzero lowest (taking precedence), else 100.
- * FUN_45064: calls FUN_24A57; when background_music is 1, also stores Pick_Background_Music_Track's track in background_music_track and plays that "MUSIC" entry (loaded into music_buf) via FUN_2467B.
+ * FUN_45064: calls Fade_Music_And_Stop_Sound; when background_music is 1, also stores Pick_Background_Music_Track's track in background_music_track and plays that "MUSIC" entry (loaded into music_buf) via FUN_2467B.
  * FUN_450AA: selects a location from unit_list, refreshes state and displays it.
  * FUN_45130: selects the current player's stored location, refreshes state and displays it.
  */
@@ -96,13 +96,13 @@ void far FUN_45064(void)
     int pic;
     int track;
     if (background_music == 1) {
-        FUN_24A57();
+        Fade_Music_And_Stop_Sound();
         track = Pick_Background_Music_Track();
         background_music_track = track;
         pic = FUN_08266("MUSIC", track, music_buf);
         FUN_2467B(pic);
     } else {
-        FUN_24A57();
+        Fade_Music_And_Stop_Sound();
     }
 }
 

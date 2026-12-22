@@ -110,7 +110,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         l8 = 0;
         FUN_9F3E7(count, units);
     } else if ((attacker == human_player || defender == human_player) && strategic_combat_only == 0) {
-        FUN_24A57();
+        Fade_Music_And_Stop_Sound();
         result = FUN_6B110(attacker, defender, units, count, combat_x, combat_y, combat_plane, (int)&l8,
             (int)buf);
         FUN_45064();

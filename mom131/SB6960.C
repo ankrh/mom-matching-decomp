@@ -160,7 +160,7 @@ void far FUN_B6C92(int a, int b, int c)
     int key;
     int limit;
 
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     spell_music = FUN_08266(music_lbx,b + 13, music_buf);
     if (background_music == 1) {
         FUN_2467B(spell_music);
@@ -195,7 +195,7 @@ void far FUN_B6C92(int a, int b, int c)
     }
     Disable_Redraw_Routine();
     FUN_B16CC();
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Undo_Space_To_Mark(screen_space);
     FUN_45064();
     Set_Mouse_Regions(1, c == 0 ? &standard_mouse_regions[0] : &standard_mouse_regions[2]);
@@ -268,7 +268,7 @@ int far FUN_B7148(int a, int b, int c)
     int n;
     register int i;
 
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     if (spell_data[b].type == 3) {
         n = 6;
     } else {
@@ -405,7 +405,7 @@ void far FUN_B73AF(int a, int b, int c)
     Near_Allocate_Undo();
     Undo_Space_To_Mark(screen_space);
     Clear_Controls();
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     FUN_45064();
     Disable_Redraw_Routine();
     FUN_4A5D0();
@@ -518,7 +518,7 @@ void far FUN_B79D0(int a, int b)
     int done_key;
     int pic;
 
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     if (b == 199) {
         pic = 23;
     } else if (b == 75) {
@@ -574,7 +574,7 @@ void far FUN_B79D0(int a, int b)
         FUN_06DC3();
     }
     Undo_Space_To_Mark(screen_space);
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     FUN_45064();
     FUN_B16CC();
 }

@@ -32,7 +32,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             city_list[city].owner = owner;
             city_list[city].race = race;
             if (owner == human_player) {
-                FUN_24A57();
+                Fade_Music_And_Stop_Sound();
                 if (event_music == 1) {
                     music = FUN_08266("MUSIC", 0x6b, music_buf);
                     FUN_2467B(music);

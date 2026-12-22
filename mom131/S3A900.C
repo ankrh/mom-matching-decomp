@@ -860,7 +860,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     int x1, y1, y2, x2, music, len, image;
     register int x, y;
 
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     FUN_4A5D0();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_B16B3();

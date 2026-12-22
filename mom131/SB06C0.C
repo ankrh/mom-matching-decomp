@@ -426,7 +426,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     FUN_06DC3();
     Copy_Shown_Page_To_Back_Page();
     ai_refresh_needed = 1;
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Mark_Space(screen_space);
     pic = FUN_08283("Specfx", 0x32, screen_space);
     spell_music = FUN_08283("MUSIC", 0x11, screen_space);
@@ -464,7 +464,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_06DC3();
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     FUN_45064();
     Undo_Space_To_Mark(screen_space);
 }

@@ -163,7 +163,7 @@ int far FUN_6E3DC(int winner, int loser)
     }
     conquest_defeated = winner;
     conquest_conqueror = loser;
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
     FUN_06E38();
@@ -253,7 +253,7 @@ int far FUN_6E3DC(int winner, int loser)
             Wait_Ticks_After_Mark(5);
         }
     }
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Clear_Controls();
     Reset_Window();
     Clear_Controls();
@@ -477,7 +477,7 @@ void far FUN_6EE2F(int player)
 
     FUN_DBB1E();
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(FUN_07D1E(world_data_space, 0x2CA));
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
     FUN_06E38();
@@ -544,7 +544,7 @@ void far FUN_6EE2F(int player)
             Wait_Ticks_After_Mark(4);
         }
     }
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Clear_Controls();
     Reset_Window();
     Clear_Controls();
@@ -602,7 +602,7 @@ void far FUN_6F208(int player)
     int h;
     register int done;
 
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
     FUN_06E38();
@@ -641,7 +641,7 @@ void far FUN_6F208(int player)
             Wait_Ticks_After_Mark(4);
         }
     }
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Clear_Controls();
     Reset_Window();
     Clear_Controls();

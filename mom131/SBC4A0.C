@@ -910,7 +910,7 @@ void far FUN_BE657(void)
                 FUN_95103();
                 Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 if (cast == 1) {
-                    FUN_24A57();
+                    Fade_Music_And_Stop_Sound();
                     FUN_45064();
                 }
             } else {
@@ -965,7 +965,7 @@ void far FUN_BE765(int player, int spell, int flag)
     if (player == 0 && flag == 1) {
         FUN_93B00(spell, found);
         if (found == 0) {
-            FUN_24A57();
+            Fade_Music_And_Stop_Sound();
             FUN_45064();
         }
     } else if (found == 1 && player != 0) {

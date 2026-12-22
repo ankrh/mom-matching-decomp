@@ -211,7 +211,7 @@ int far FUN_93B00(int spell, int mode)
     cur_spell = spell;
     if (spell_animations == 1) {
         if (background_music == 1) {
-            FUN_24A57();
+            Fade_Music_And_Stop_Sound();
             spell_music = FUN_08266("music", 0x28, music_buf);
             FUN_2467B(spell_music);
         }
@@ -334,7 +334,7 @@ int far FUN_93B00(int spell, int mode)
                 if (wizard_records[0].research_spells[i] > 0)
                     count++;
             if (count == 0) {
-                FUN_24A57();
+                Fade_Music_And_Stop_Sound();
                 FUN_45064();
                 return 0;
             }

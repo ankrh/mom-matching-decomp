@@ -107,7 +107,7 @@ void far FUN_B8AF2(void)
 void far FUN_B8F98(void)
 {
     Clear_Controls();
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     spell_music = FUN_08266("music", 0x6F, music_buf);
     if (background_music == 1)
         FUN_2467B(spell_music);
@@ -161,7 +161,7 @@ void far FUN_B9123(int p1)
     int key;
 
     Disable_Redraw_Routine();
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     strcpy(message_buffer, wizard_records[p1].name);
     strcat(message_buffer, " has started casting the");
     spell_music = FUN_08266("music", 0xC, music_buf);
@@ -196,7 +196,7 @@ void far FUN_B9123(int p1)
         FUN_225C1();
         Wait_Ticks_After_Mark(3);
     }
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     FUN_45064();
     FUN_06E38();
     FUN_0F19E(0, -1);
@@ -259,7 +259,7 @@ void far FUN_B94AC(int p1)
         FUN_B8F98();
     animation_frame = 0;
     spell_of_mastery_wizard = p1;
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     spell_music = FUN_08266("music", 0xC, music_buf);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     FUN_06E38();
@@ -301,7 +301,7 @@ void far FUN_B94AC(int p1)
         FUN_225C1();
         Wait_Ticks_After_Mark(3);
     }
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     FUN_45064();
     FUN_06E38();
     FUN_0F19E(0, -1);

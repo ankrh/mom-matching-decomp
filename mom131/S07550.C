@@ -50,16 +50,16 @@ void far FUN_07552(void)
 
 /*
  * FUN_07689: game logic. Leaves the game with a message (p1, near pointer, with five bytes of
- * room after its NUL for Exit_With_Message): stops the sound (FUN_24AEF, FUN_24B6C), shuts the mouse
+ * room after its NUL for Exit_With_Message): stops the sound (Stop_Music, Shutdown_Sound_Drivers), shuts the mouse
  * driver down (Shutdown_Mouse), releases the EMS handles (Release_EMM_Handles), puts the screen back in text
  * mode (Shutdown_Hook, Set_Text_Mode), prints the message and ends the program (Exit_With_Message). Does not
  * return.
  */
 void far FUN_07689(char * p1)
 {
-    FUN_24AEF();
+    Stop_Music();
     Shutdown_Mouse();
-    FUN_24B6C();
+    Shutdown_Sound_Drivers();
     Release_EMM_Handles();
     Shutdown_Hook();
     Set_Text_Mode();
@@ -75,9 +75,9 @@ void far FUN_076B5(int value)
     char num[10];
 
     itoa(value, num, 10);
-    FUN_24AEF();
+    Stop_Music();
     Shutdown_Mouse();
-    FUN_24B6C();
+    Shutdown_Sound_Drivers();
     Release_EMM_Handles();
     Shutdown_Hook();
     Set_Text_Mode();
@@ -101,13 +101,13 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
     /* Stop the sound; while drawing goes to page 0 (Get_Draw_Page), copy the shown page to the
        back page (Copy_Shown_Page_To_Back_Page) and call FUN_225C1. Then shut the mouse driver and the sound
        drivers down. */
-    FUN_24AEF();
+    Stop_Music();
     if (!Get_Draw_Page()) {
         Copy_Shown_Page_To_Back_Page();
         FUN_225C1();
     }
     Shutdown_Mouse();
-    FUN_24B6C();
+    Shutdown_Sound_Drivers();
     /* Close every file: the C library's streams, then any DOS handle above the five standard
        ones (0-4: input, output, error, auxiliary, printer) left open, since the program run
        inherits them. */
@@ -157,9 +157,9 @@ void far FUN_077AD(char *name)
     char text[100];
     register int line, i;
 
-    FUN_24AEF();
+    Stop_Music();
     Shutdown_Mouse();
-    FUN_24B6C();
+    Shutdown_Sound_Drivers();
     Release_EMM_Handles();
     Shutdown_Hook();
     Set_Text_Mode();

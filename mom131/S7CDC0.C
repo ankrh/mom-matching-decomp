@@ -17,7 +17,7 @@ void far FUN_7CDC0(void)
     register int i, j;
 
     final_score = 0;
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Disable_Redraw_Routine();
     Clear_Controls();
@@ -67,7 +67,7 @@ void far FUN_7CDC0(void)
             Wait_Ticks_After_Mark(2);
         }
     }
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Clear_Controls();
     Reset_Window();
     Clear_Controls();

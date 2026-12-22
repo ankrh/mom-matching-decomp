@@ -191,8 +191,8 @@ void far FUN_M304CF(int p1)
 {
     register int value = p1;
     FUN_06E38();
-    FUN_24AEF();
-    FUN_24B6C();
+    Stop_Music();
+    Shutdown_Sound_Drivers();
     if (value != 8) {
         FUN_38388(value);
         FUN_37F90(8);

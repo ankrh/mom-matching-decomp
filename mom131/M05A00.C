@@ -224,7 +224,7 @@ void far main(int argc, char **argv)
     Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Back_Page();
-    FUN_24AEF();
+    Stop_Music();
     music = ((int (far *)(char *, int))FUN_0824A)("music", 0x68);
     if (background_music == 1)
         FUN_2467B(music);
@@ -262,7 +262,7 @@ void far FUN_M05E3F(void)
         Clear_Help_Regions();
         fade_in_pending = 0;
         switch (choice) {
-        case 0: FUN_24AEF(); FUN_M304CF(8); settings_screen_state = -1; break;
+        case 0: Stop_Music(); FUN_M304CF(8); settings_screen_state = -1; break;
         case 1: FUN_M30516(); break;
         case 2: FUN_M303A0(); settings_screen_state = -1; break;
         case 3: done = 1; settings_screen_state = -1; break;

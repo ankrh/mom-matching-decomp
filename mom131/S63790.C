@@ -100,7 +100,7 @@ int far FUN_63790(void)
             Wait_Ticks_After_Mark(3);
         }
     }
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     Disable_Redraw_Routine();
     Clear_Controls();
     cur_screen = 6;
@@ -616,7 +616,7 @@ void far FUN_64C83(void)
 {
     int unused;
     register int i;
-    FUN_24A57();
+    Fade_Music_And_Stop_Sound();
     FUN_3A674();
     FUN_DBB1E();
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(FUN_07D1E(world_data_space, 0x2CA));
