@@ -4,23 +4,21 @@ int far *resistance_to_all_bonus;    /* per player: best Resistance To All / Pra
 int far *holy_bonus;    /* per player: best Holy Bonus in this combat */
 int far *g_C8A2;
 
-/*
- * Allocates battle_units, combat_wide_enchantments (cleared, 30 bytes), g_C8A2, holy_bonus,
- * resistance_to_all_bonus and leadership_bonus from screen_space.
- */
-void far FUN_7E920(void)
+/* Sets up strategic combat's tables in screen_space: battle_units, cleared
+   combat_wide_enchantments, g_C8A2 and the per-player holy, resistance and leadership bonuses. */
+void far Allocate_Strategic_Combat_Tables(void)
 {
     int i;
 
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0xF9));
-    combat_wide_enchantments = (signed char far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 3));
+    combat_wide_enchantments = (signed char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
     }
-    g_C8A2 = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 4));
-    holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 3));
-    resistance_to_all_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 3));
-    leadership_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 3));
+    g_C8A2 = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 4));
+    holy_bonus = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));
+    resistance_to_all_bonus = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));
+    leadership_bonus = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));
 }
 
 /*
@@ -90,7 +88,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     combat_plane = plane;
     other_count = 0;
     num_battle_units = 0;
-    FUN_7E920();
+    Allocate_Strategic_Combat_Tables();
     mode = Get_Combat_Terrain(x, y, plane, 1);
     for (i = unit_count - 1; i >= 0; i--) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane

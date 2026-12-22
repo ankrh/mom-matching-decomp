@@ -244,7 +244,7 @@
     "S7CDC0.C": ["FUN_7CDC0", "Draw_Final_Score_Screen"],
     "S7DAD0.C": ["FUN_7DAD0", "FUN_7DAD5", "FUN_7DADA"],
     "S7DAF0.C": ["FUN_7DAF0", "Destroy_Item", "AI_Distribute_Hero_Items", "AI_Equip_Hero_Best_Items", "AI_Fill_Empty_Hero_Slots"],
-    "S7E920.C": ["FUN_7E920", "FUN_7E9E9", "Heal_Battle_Unit", "Defense_Rating", "Ranged_Attack_Rating", "Melee_Attack_Rating"],
+    "S7E920.C": ["Allocate_Strategic_Combat_Tables", "FUN_7E9E9", "Heal_Battle_Unit", "Defense_Rating", "Ranged_Attack_Rating", "Melee_Attack_Rating"],
     "S80330.C": ["FUN_80330", "Pick_True_Light_Darkness_Target", "Pick_Healing_Target", "Pick_Warp_Wood_Target", "Pick_Warp_Creature_Target", "Pick_Disintegrate_Target",
       "Pick_Dispel_Magic_Target", "FUN_81DBE", "Pick_Holy_Word_Target"],
     "S83180.C": ["FUN_83180", "FUN_831AD", "FUN_831CB", "FUN_83F12", "FUN_846C8", "Spell_Resistance_Modifier",

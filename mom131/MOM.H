@@ -1678,7 +1678,7 @@ void far FUN_7AAD8(int);
 void far FUN_7AB77(void);
 void far Allocate_Combat_Near_Buffers(void);
 void far FUN_7AFEE(int);
-void far FUN_7E920(void);
+void far Allocate_Strategic_Combat_Tables(void);
 int far FUN_7E9E9(int *, int, int, int, int, int, int);
 void far Heal_Battle_Unit(int, int, int);
 int far Defense_Rating(int, int);
