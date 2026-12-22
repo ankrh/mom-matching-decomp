@@ -92,7 +92,7 @@ int far FUN_B9C1D(int player, int spell, int level)
             v10 = 0;
         }
     }
-    ret = FUN_80330(spell, player, &score, &score);
+    ret = Pick_Combat_Spell_Target(spell, player, &score, &score);
     if (ret < 0) {
         return -1;
     }

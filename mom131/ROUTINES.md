@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1853 of 2221 routines are named, 2156 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1854 of 2221 routines are named, 2156 described.
 
 ## Files
 
@@ -103,7 +103,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7DAD0.C`](#s7dad0c): 3 routines, 0 named
 - [`S7DAF0.C`](#s7daf0c): 5 routines, 4 named
 - [`S7E920.C`](#s7e920c): 6 routines, 5 named
-- [`S80330.C`](#s80330c): 9 routines, 7 named
+- [`S80330.C`](#s80330c): 9 routines, 8 named
 - [`S83180.C`](#s83180c): 12 routines, 8 named
 - [`S858B0.C`](#s858b0c): 16 routines, 13 named
 - [`S886A0.C`](#s886a0c): 9 routines, 3 named
@@ -5612,7 +5612,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `int far Battle_Unit_Is_Visible(int unit)`  
   WIZARDS.EXE 0x6D74C  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance).  
-  Called by [`FUN_80330`](#fun_80330), [`FUN_89ED6`](#fun_89ed6), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Pick_Warp_Wood_Target`](#pick_warp_wood_target).
+  Called by [`FUN_89ED6`](#fun_89ed6), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Pick_Warp_Wood_Target`](#pick_warp_wood_target).
 - <a id="add_collateral_damage"></a>**`Add_Collateral_Damage`**: In a city combat, adds to collateral_damage one for each live attacking unit within the city walls' block.  
   `int far Add_Collateral_Damage(void)`  
   WIZARDS.EXE 0x6D85B  
@@ -6505,29 +6505,29 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 
 ## S80330.C
 
-- <a id="fun_80330"></a>**`FUN_80330`**: Picks a target for a combat spell by its kind (spell_data f_15): the index of the best scoring battle_units record (or a spot in *x, *y for summons), 0x63 if no target is needed, else -1.  
-  `int far FUN_80330(int spell, int arg, int *x, int *y)`  
+- <a id="pick_combat_spell_target"></a>**`Pick_Combat_Spell_Target`**: The computer's target for wizard player's combat spell, by the spell's type: the best battle unit's index, 0x63 (99) for a spell cast with no unit target (a summoning's spot in *x, *y), else -1: none worth it.  
+  `int far Pick_Combat_Spell_Target(int spell, int player, int *x, int *y)`  
   WIZARDS.EXE 0x80330  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Disrupt_Target`](#pick_disrupt_target), [`Pick_Earth_To_Mud_Target`](#pick_earth_to_mud_target), [`Pick_Healing_Target`](#pick_healing_target), [`Pick_Holy_Word_Target`](#pick_holy_word_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Pick_True_Light_Darkness_Target`](#pick_true_light_darkness_target) and 5 more.  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_89ED6`](#fun_89ed6), [`FUN_B9C1D`](#fun_b9c1d).
 - <a id="pick_true_light_darkness_target"></a>**`Pick_True_Light_Darkness_Target`**: The computer's target for True Light (spell 0x80) or Darkness: 0x63, cast with no unit target, if any live battle unit is a Life (race 19) or Death (race 20) creature, else -1.  
   `int far Pick_True_Light_Darkness_Target(int spell)`  
   WIZARDS.EXE 0x81353  
-  Called by [`FUN_80330`](#fun_80330).
+  Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 - <a id="pick_healing_target"></a>**`Pick_Healing_Target`**: The computer's target for Healing (and test for Mass Healing): the battle unit of wizard owner, not a Death creature, with the most damage times its melee plus ranged strength, else -1.  
   `int far Pick_Healing_Target(int owner)`  
   WIZARDS.EXE 0x813C3  
-  Called by [`FUN_80330`](#fun_80330).
+  Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 - <a id="pick_warp_wood_target"></a>**`Pick_Warp_Wood_Target`**: The computer's target for wizard player's Warp Wood: the visible enemy battle unit, without Magic Immunity or Righteousness, with the most missile strength left (range times ammo times figures), else -1.  
   `int far Pick_Warp_Wood_Target(int player)`  
   WIZARDS.EXE 0x814CD  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible).  
-  Called by [`FUN_80330`](#fun_80330).
+  Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 - <a id="pick_warp_creature_target"></a>**`Pick_Warp_Creature_Target`**: The computer's target for wizard player's Warp Creature: the visible enemy normal unit or hero, not warped yet, with the most melee plus ranged strength times its chance to fail to resist, else -1.  
   `int far Pick_Warp_Creature_Target(int player)`  
   WIZARDS.EXE 0x8162B  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Resistance`](#battle_unit_resistance).  
-  Called by [`FUN_80330`](#fun_80330).
+  Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 - <a id="pick_disintegrate_target"></a>**`Pick_Disintegrate_Target`**: The computer's target for wizard player's Disintegrate: the visible enemy battle unit, of resistance 10 or less, with the most melee plus ranged strength, else -1.  
   `int far Pick_Disintegrate_Target(int player)`  
   WIZARDS.EXE 0x81810  
@@ -6536,7 +6536,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `int far Pick_Dispel_Magic_Target(int player)`  
   WIZARDS.EXE 0x81987  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating).  
-  Called by [`FUN_80330`](#fun_80330).
+  Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 - <a id="fun_81dbe"></a>**`FUN_81DBE`**: Applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.  
   `void far FUN_81DBE(register int spell, register int unit, int caster, int x, int y,`  
   WIZARDS.EXE 0x81DBE  
@@ -6545,7 +6545,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="pick_holy_word_target"></a>**`Pick_Holy_Word_Target`**: The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without the 0x4000 enchantment.  
   `int far Pick_Holy_Word_Target(int owner)`  
   WIZARDS.EXE 0x82FA1  
-  Called by [`FUN_80330`](#fun_80330).
+  Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 
 ## S83180.C
 
@@ -6564,7 +6564,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="fun_831cb"></a>**`FUN_831CB`**: (no description yet)  
   `int far FUN_831CB(int unit)`  
   WIZARDS.EXE 0x831CB  
-  Calls [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_80330`](#fun_80330), [`FUN_81DBE`](#fun_81dbe), [`FUN_83F12`](#fun_83f12), [`FUN_846C8`](#fun_846c8), [`FUN_85BF7`](#fun_85bf7) and 11 more.  
+  Calls [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_81DBE`](#fun_81dbe), [`FUN_83F12`](#fun_83f12), [`FUN_846C8`](#fun_846c8), [`FUN_85BF7`](#fun_85bf7), [`FUN_87BAA`](#fun_87baa) and 11 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_7AFEE`](#fun_7afee), [`FUN_889E4`](#fun_889e4).
 - <a id="fun_83f12"></a>**`FUN_83F12`**: (no description yet)  
   `int far FUN_83F12(int unit, int *slot)`  
@@ -6579,7 +6579,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="spell_resistance_modifier"></a>**`Spell_Resistance_Modifier`**: Returns the modifier a combat curse puts on its target's Resistance roll (negative makes it harder to resist), 0 for a spell with none.  
   `int far Spell_Resistance_Modifier(int spell)`  
   WIZARDS.EXE 0x84DF8  
-  Called by [`FUN_80330`](#fun_80330), [`FUN_81DBE`](#fun_81dbe).
+  Called by [`FUN_81DBE`](#fun_81dbe), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 - <a id="combat_cost_multiplier"></a>**`Combat_Cost_Multiplier`**: Returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress: 5 there, 10 to 30 farther (30 on the other plane; Channeler counts as near), 1 for the neutral player 5.  
   `int far Combat_Cost_Multiplier(int player)`  
   WIZARDS.EXE 0x84EAD  
@@ -6587,16 +6587,16 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="pick_earth_to_mud_target"></a>**`Pick_Earth_To_Mud_Target`**: Picks the combat square for player's Earth to Mud: the one with the most enemy and fewest own units (of those without movement flags 8, 0x10, 0x80 or ability 0x800) within 2 squares, nearer counting more.  
   `int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x84F81  
-  Called by [`FUN_80330`](#fun_80330).
+  Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 - <a id="pick_disrupt_target"></a>**`Pick_Disrupt_Target`**: Picks the city wall square for the attacking player's Disrupt: meant as the first standing one of five fixed squares, stored in *target_x, *target_y with 99 returned; else returns -1.  
   `int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x851E5  
-  Called by [`FUN_80330`](#fun_80330).
+  Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 - <a id="pick_cracks_call_target"></a>**`Pick_Cracks_Call_Target`**: The computer's target for player's Cracks Call: the visible enemy battle unit, not Flying, Merging or Non Corporeal, with the best Battle_Unit_Rating (meant +30 on a standing wall), its square in *target_x, target_y; else Pick_Disrupt_Target's wall square, returning 99; else -1.  
   `int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x8528D  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating).  
-  Called by [`FUN_80330`](#fun_80330).
+  Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 - <a id="fun_854f9"></a>**`FUN_854F9`**: Picks player's live battle unit of cost 200 or more with the best Battle_Unit_Rating, the more so the more it is wounded, else -1.  
   `int far FUN_854F9(int player)`  
   WIZARDS.EXE 0x854F9  
@@ -6605,7 +6605,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Pick_Recall_Hero_Target(int player)`  
   WIZARDS.EXE 0x85606  
   Calls [`Battle_Unit_Rating`](#battle_unit_rating).  
-  Called by [`FUN_80330`](#fun_80330).
+  Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 
 ## S858B0.C
 
@@ -6638,7 +6638,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)`  
   WIZARDS.EXE 0x87036  
   Calls [`Battle_Unit_Defense`](#battle_unit_defense), [`Roll_Attack_Hits`](#roll_attack_hits), [`Roll_Defense_Blocks`](#roll_defense_blocks).  
-  Called by [`FUN_80330`](#fun_80330), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590), [`FUN_9EDAA`](#fun_9edaa), [`FUN_A41C0`](#fun_a41c0), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc), [`FUN_B02BC`](#fun_b02bc).
+  Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590), [`FUN_9EDAA`](#fun_9edaa), [`FUN_A41C0`](#fun_a41c0), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc), [`FUN_B02BC`](#fun_b02bc), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 - <a id="apply_battle_unit_damage"></a>**`Apply_Battle_Unit_Damage`**: Deals damage to a battle unit in play: new_damage[3] by kind (0 normal, 1 raising undead, 2 irreversible) is added to its tallies and kills whole figures.  
   `void far Apply_Battle_Unit_Damage(int unit, int *new_damage)`  
   WIZARDS.EXE 0x87389  
@@ -6718,10 +6718,10 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   WIZARDS.EXE 0x89AED  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`FUN_89ED6`](#fun_89ed6).  
   Called by [`FUN_889E4`](#fun_889e4), [`FUN_8972C`](#fun_8972c).
-- <a id="fun_89ed6"></a>**`FUN_89ED6`**: Picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities via FUN_80330, else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).  
+- <a id="fun_89ed6"></a>**`FUN_89ED6`**: Picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities via Pick_Combat_Spell_Target, else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).  
   `int far FUN_89ED6(int unit, int *order, int mode)`  
   WIZARDS.EXE 0x89ED6  
-  Calls [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`FUN_80330`](#fun_80330), [`FUN_9B590`](#fun_9b590), [`Roll_Die`](#roll_die).  
+  Calls [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`FUN_9B590`](#fun_9b590), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die).  
   Called by [`FUN_89AED`](#fun_89aed).
 - <a id="fun_8a6f6"></a>**`FUN_8A6F6`**: Moves a unit via FUN_8A90D, first (for player combat_attacker, if the destination is blocked or there is no target) to the nearest reachable square of x 5-8, y 10-13 by Find_Combat_Path path.  
   `void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)`  
@@ -7212,7 +7212,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_resistance"></a>**`Battle_Unit_Resistance`**: Battle unit u's resistance against a spell or effect of realm realm (-1 for one of no realm, such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist Elements, Bless and Resist Magic added.  
   `int far Battle_Unit_Resistance(struct Battle_Unit u, int realm)`  
   WIZARDS.EXE 0x9900D  
-  Called by [`FUN_80330`](#fun_80330), [`FUN_81DBE`](#fun_81dbe), [`FUN_B02BC`](#fun_b02bc), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Roll_Resist`](#roll_resist).
+  Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_B02BC`](#fun_b02bc), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Roll_Resist`](#roll_resist).
 - <a id="attack_immunity_flags"></a>**`Attack_Immunity_Flags`**: The immunities (immunity_table bits) that battle unit unit's ranged (ranged > 0) or melee attack is subject to: 8 Illusions, 4 Missiles, 1 Fire, 0x20 Magic, 0x100 Weapon.  
   `int far Attack_Immunity_Flags(int unit, int ranged)`  
   WIZARDS.EXE 0x99150  
@@ -7247,7 +7247,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_distance"></a>**`Battle_Unit_Distance`**: The distance in squares between battle units unit and other: the larger of |dx| and |dy|.  
   `int far Battle_Unit_Distance(int unit, int other)`  
   WIZARDS.EXE 0x9B50C  
-  Called by [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`FUN_80330`](#fun_80330), [`FUN_889E4`](#fun_889e4), [`FUN_89AED`](#fun_89aed), [`FUN_89ED6`](#fun_89ed6), [`FUN_999C9`](#fun_999c9), [`FUN_9AD04`](#fun_9ad04), [`FUN_9B590`](#fun_9b590), [`Set_Invisibility_Effect`](#set_invisibility_effect).
+  Called by [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`FUN_889E4`](#fun_889e4), [`FUN_89AED`](#fun_89aed), [`FUN_89ED6`](#fun_89ed6), [`FUN_999C9`](#fun_999c9), [`FUN_9AD04`](#fun_9ad04), [`FUN_9B590`](#fun_9b590), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Set_Invisibility_Effect`](#set_invisibility_effect).
 - <a id="fun_9b590"></a>**`FUN_9B590`**: Scores unit b as a melee (f 0) or ranged (f 1) target for unit a.  
   `int far FUN_9B590(int a, int b, int f)`  
   WIZARDS.EXE 0x9B590  
@@ -8276,13 +8276,13 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b9c1d"></a>**`FUN_B9C1D`**: Scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus Spell_Cost_Reduction / 2 and Roll_Die(20).  
   `int far FUN_B9C1D(int player, int spell, int level)`  
   WIZARDS.EXE 0xB9C1D  
-  Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Fill_Combat_Grid`](#fill_combat_grid), [`FUN_80330`](#fun_80330), [`Roll_Die`](#roll_die), [`Spell_Cost_Reduction`](#spell_cost_reduction).  
+  Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Fill_Combat_Grid`](#fill_combat_grid), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die), [`Spell_Cost_Reduction`](#spell_cost_reduction).  
   Called by [`FUN_B9B60`](#fun_b9b60).
 - <a id="battle_unit_rating"></a>**`Battle_Unit_Rating`**: Returns a battle unit's combat rating, as the combat AI weighs it: its Melee_Attack_Rating (with any Thrown, Breath or Gaze), the Defense_Rating of its hit points left and, with a ranged attack, its Ranged_Attack_Rating.  
   `int far Battle_Unit_Rating(int unit)`  
   WIZARDS.EXE 0xBB9DF  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Defense_Rating`](#defense_rating), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`FUN_80330`](#fun_80330), [`FUN_854F9`](#fun_854f9), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Rate_Combat_Odds`](#rate_combat_odds).
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`FUN_854F9`](#fun_854f9), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Rate_Combat_Odds`](#rate_combat_odds).
 - <a id="calculate_realm_threats"></a>**`Calculate_Realm_Threats`**: For the combat AI, sizes up each side's threat by realm: adds to attacker_spell_realms / defender_spell_realms the realms of the damage and curse spells its wizard can afford now, then fills its realm strength from its units.  
   `void far Calculate_Realm_Threats(void)`  
   WIZARDS.EXE 0xBBB4E  

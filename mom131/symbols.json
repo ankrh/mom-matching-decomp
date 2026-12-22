@@ -1323,7 +1323,7 @@
   "Defense_Rating": {"WIZARDS.EXE": "0x7FF43"},
   "Ranged_Attack_Rating": {"WIZARDS.EXE": "0x7FFC2"},
   "Melee_Attack_Rating": {"WIZARDS.EXE": "0x800CA"},
-  "FUN_80330": {"WIZARDS.EXE": "0x80330"},
+  "Pick_Combat_Spell_Target": {"WIZARDS.EXE": "0x80330"},
   "Pick_True_Light_Darkness_Target": {"WIZARDS.EXE": "0x81353"},
   "Pick_Healing_Target": {"WIZARDS.EXE": "0x813C3"},
   "Pick_Warp_Wood_Target": {"WIZARDS.EXE": "0x814CD"},

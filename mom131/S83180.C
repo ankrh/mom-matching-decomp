@@ -255,7 +255,7 @@ int far FUN_831CB(int unit)
             if (pl == 0 && auto_combat == 0) {
                 va = FUN_85BF7(spell, &vc, &ve);
             } else {
-                va = FUN_80330(spell, pl, &vc, &ve);
+                va = Pick_Combat_Spell_Target(spell, pl, &vc, &ve);
                 if (va != 99) {
                     vc = battle_units[va].x;
                     ve = battle_units[va].y;

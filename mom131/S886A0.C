@@ -462,7 +462,7 @@ int far FUN_89AED(int unit, int mode)
     battle_units[unit].target_idx = target;
 }
 /*
- * Picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities via FUN_80330,
+ * Picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities via Pick_Combat_Spell_Target,
  * else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).
  */
 int far FUN_89ED6(int unit, int *order, int mode)
@@ -497,7 +497,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
     }
     if ((battle_units[unit].spell_abilities & 4) && !done) {
         kind = 0x68;
-        target = FUN_80330(kind, battle_units[unit].owner, &x, &y);
+        target = Pick_Combat_Spell_Target(kind, battle_units[unit].owner, &x, &y);
         if (target > -1) {
             best = 30;
             *order = 0x68;
@@ -505,7 +505,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
     }
     if ((battle_units[unit].spell_abilities & 2) && !done) {
         kind = 0x60;
-        target = FUN_80330(kind, battle_units[unit].owner, &x, &y);
+        target = Pick_Combat_Spell_Target(kind, battle_units[unit].owner, &x, &y);
         if (target > -1) {
             best = 16 - Battle_Unit_Defense(target, 31, 33, 0, 2);
             *order = 0x69;
@@ -513,7 +513,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
     }
     if ((battle_units[unit].spell_abilities & 1) && !done) {
         kind = 0x7D;
-        target = FUN_80330(kind, battle_units[unit].owner, &x, &y);
+        target = Pick_Combat_Spell_Target(kind, battle_units[unit].owner, &x, &y);
         if (target > -1) {
             done = 1;
             battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 1;
@@ -522,7 +522,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
     }
     if ((battle_units[unit].spell_abilities & 0x10) && !done) {
         kind = 5;
-        target = FUN_80330(kind, battle_units[unit].owner, &x, &y);
+        target = Pick_Combat_Spell_Target(kind, battle_units[unit].owner, &x, &y);
         if (target > -1) {
             done = 1;
             *order = 0x6E;
@@ -533,7 +533,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
         val = item_list[wizard_records[battle_units[unit].owner].heroes[own_val].items[0]].spell;
         if (val > 0 && battle_units[unit].charges > 0) {
             kind = val;
-            target = FUN_80330(kind, battle_units[unit].owner, &x, &y);
+            target = Pick_Combat_Spell_Target(kind, battle_units[unit].owner, &x, &y);
             if (target > -1) {
                 done = 1;
                 *order = 0x6B;

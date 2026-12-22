@@ -1684,7 +1684,7 @@ void far Heal_Battle_Unit(int, int, int);
 int far Defense_Rating(int, int);
 int far Ranged_Attack_Rating(int, int, int);
 int far Melee_Attack_Rating(int, int, int, int, int);
-int far FUN_80330(int, int, int *, int *);
+int far Pick_Combat_Spell_Target(int, int, int *, int *);
 int far Pick_True_Light_Darkness_Target(int);
 int far Pick_Healing_Target(int);
 int far Pick_Warp_Wood_Target(int);
