@@ -9,10 +9,6 @@ The rest in this order: each starts when the one before it is done, unless it sa
 
 ## Readability (AGENTS.md: Names)
 
-- **NAMES-DATA** Name the data before the code: `TYPES.H`'s record types and fields and the globals,
-  from evidence outside the code first (the save-file layout as MoMwiki and the save editors give
-  it, the LBX file and strings a table is loaded from or printed with), and give fields the types
-  the code shows. Combat records first.
 - **NAMES-CODE** Name and restructure the routines from the leaves up the call graph, so that a
   routine is named when its callees are: the engine shared by the three executables first, then
   the game's subsystems, combat first. A name rests on evidence (a string the routine prints, a
