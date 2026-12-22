@@ -204,7 +204,7 @@
     "S67690.C": ["FUN_67690", "FUN_67A20", "FUN_67DB6", "Draw_Diplomacy_Proposal_Screen", "FUN_682D9"],
     "S687F0.C": ["Queue_New_Contact_Greetings", "FUN_6885B", "FUN_68A41", "FUN_68EE4", "Choose_War_Request_Target", "FUN_690DF",
       "FUN_6911D", "Count_Down_Peace_Turns", "Raise_Diplomacy_Interests"],
-    "S695A0.C": ["FUN_695A0", "FUN_69AFD", "FUN_69CE8", "FUN_69FAF", "FUN_69FB8", "FUN_6A0CA"],
+    "S695A0.C": ["FUN_695A0", "FUN_69AFD", "Recover_Interests_Clear_Messages", "FUN_69FAF", "Roll_Army_Strength_Advantage", "Roll_Population_Advantage"],
     "S6A210.C": ["Load_Battle_Unit_From_Unit_Type", "FUN_6A2A4", "FUN_6A2D5", "Get_Unit_Enchantment_Names", "Draw_Unit_Figures", "Get_Figure_Position",
       "FUN_6A7C0", "Toggle_Unit_Enchantment", "Disband_Stranded_Unit", "List_Wind_Walking_Passengers"],
     "S6B110.C": ["FUN_6B110"],

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1555 of 2221 routines are named, 2094 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1558 of 2221 routines are named, 2097 described.
 
 ## Files
 
@@ -80,7 +80,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S65490.C`](#s65490c): 18 routines, 6 named
 - [`S67690.C`](#s67690c): 5 routines, 1 named
 - [`S687F0.C`](#s687f0c): 9 routines, 4 named
-- [`S695A0.C`](#s695a0c): 6 routines, 0 named
+- [`S695A0.C`](#s695a0c): 6 routines, 3 named
 - [`S6A210.C`](#s6a210c): 10 routines, 7 named
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
 - [`S6C580.C`](#s6c580c): 10 routines, 6 named
@@ -5484,7 +5484,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 
 ## S695A0.C
 
-FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spell trade priced by relations), sets its reply code and may add a gold or spell tribute. FUN_69AFD evaluates a player's relationship and may trigger an event. FUN_69CE8 adjusts relationship values and clears per-player temporary state. FUN_69FAF is a stub check on a player that always returns zero. FUN_69FB8 returns a randomized signed percentage difference between two players' army strengths. FUN_6A0CA returns a randomized signed percentage difference between two players' values.
+FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spell trade priced by relations), sets its reply code and may add a gold or spell tribute. FUN_69AFD evaluates a player's relationship and may trigger an event. Recover_Interests_Clear_Messages adjusts relationship values and clears per-player temporary state. FUN_69FAF is a stub check on a player that always returns zero. Roll_Army_Strength_Advantage returns a randomized signed percentage difference between two players' army strengths. Roll_Population_Advantage returns a randomized signed percentage difference between two players' values.
 
 - <a id="fun_695a0"></a>**`FUN_695A0`**: (no description yet)  
   `int far FUN_695A0(int a, int player)`  
@@ -5496,8 +5496,8 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   WIZARDS.EXE 0x69AFD  
   Calls [`FUN_6652C`](#fun_6652c), [`FUN_66736`](#fun_66736), [`FUN_66A49`](#fun_66a49), [`Roll_Die`](#roll_die).  
   Called by [`FUN_6885B`](#fun_6885b).
-- <a id="fun_69ce8"></a>**`FUN_69CE8`**: (no description yet)  
-  `void far FUN_69CE8(void)`  
+- <a id="recover_interests_clear_messages"></a>**`Recover_Interests_Clear_Messages`**: At each turn's end, raises every wizard's treaty, spell exchange and peace interest toward each computer wizard, short of final war, by 1-5 below 50 (twice below 0), then clears all pending messages and offers.  
+  `void far Recover_Interests_Clear_Messages(void)`  
   WIZARDS.EXE 0x69CE8  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
@@ -5505,12 +5505,12 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   `int far FUN_69FAF(int player)`  
   WIZARDS.EXE 0x69FAF  
   Called by [`FUN_695A0`](#fun_695a0).
-- <a id="fun_69fb8"></a>**`FUN_69FB8`**: (no description yet)  
-  `int far FUN_69FB8(int a, int b)`  
+- <a id="roll_army_strength_advantage"></a>**`Roll_Army_Strength_Advantage`**: Rolls how far player's army strength (the Astrologer's) is above other's: a random 1..percent by which it exceeds it, capped at 300, negative where it falls short, 0 if equal.  
+  `int far Roll_Army_Strength_Advantage(int player, int other)`  
   WIZARDS.EXE 0x69FB8  
   Calls [`Roll_Die`](#roll_die).
-- <a id="fun_6a0ca"></a>**`FUN_6A0CA`**: (no description yet)  
-  `int far FUN_6A0CA(int a, int b)`  
+- <a id="roll_population_advantage"></a>**`Roll_Population_Advantage`**: Rolls how far player's population rating is above other's: a random 1..percent by which it exceeds it, capped at 300, negative where it falls short, 0 if equal.  
+  `int far Roll_Population_Advantage(int player, int other)`  
   WIZARDS.EXE 0x6A0CA  
   Calls [`Roll_Die`](#roll_die).
 

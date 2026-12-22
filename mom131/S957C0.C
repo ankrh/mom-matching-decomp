@@ -59,7 +59,7 @@ void far FUN_957C0(void)
         FUN_690DF();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         Raise_Diplomacy_Interests();
-        FUN_69CE8();
+        Recover_Interests_Clear_Messages();
         FUN_BF5BF();
     } else {
         wizard_records[time_stop_player - 1].mana -= 200;

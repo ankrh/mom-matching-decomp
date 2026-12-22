@@ -1,10 +1,10 @@
 /*
    FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spell trade priced by relations), sets its reply code and may add a gold or spell tribute.
    FUN_69AFD evaluates a player's relationship and may trigger an event.
-   FUN_69CE8 adjusts relationship values and clears per-player temporary state.
+   Recover_Interests_Clear_Messages adjusts relationship values and clears per-player temporary state.
    FUN_69FAF is a stub check on a player that always returns zero.
-   FUN_69FB8 returns a randomized signed percentage difference between two players' army strengths.
-   FUN_6A0CA returns a randomized signed percentage difference between two players' values.
+   Roll_Army_Strength_Advantage returns a randomized signed percentage difference between two players' army strengths.
+   Roll_Population_Advantage returns a randomized signed percentage difference between two players' values.
  */
 #include "MOM.H"
 int far FUN_695A0(int a, int player)
@@ -148,39 +148,43 @@ int far FUN_69AFD(int player)
     }
 }
 
-void far FUN_69CE8(void)
+/*
+ * At each turn's end, raises every wizard's treaty, spell exchange and peace interest toward each
+ * computer wizard, short of final war, by 1-5 below 50 (twice below 0), then clears all pending messages and offers.
+ */
+void far Recover_Interests_Clear_Messages(void)
 {
-    int value;
-    int k;
-    register int j, i;
+    int message;    /* read and never used, but the bytes need the read */
+    int target;
+    register int other, player;
 
-    for (i = 0; i < num_players; i++) {
-        for (j = 1; j < num_players; j++) {
-            if (j == i) continue;
-            value = wizard_records[i].diplomacy_message[j];
-            if (wizard_records[i].treaty[j] == 4) continue;
-            if (wizard_records[i].treaty_interest[j] < 0) wizard_records[i].treaty_interest[j] += Roll_Die(5);
-            if (wizard_records[i].treaty_interest[j] < 50) wizard_records[i].treaty_interest[j] += Roll_Die(5);
-            if (wizard_records[i].exchange_interest[j] < 0) wizard_records[i].exchange_interest[j] += Roll_Die(5);
-            if (wizard_records[i].exchange_interest[j] < 50) wizard_records[i].exchange_interest[j] += Roll_Die(5);
-            if (wizard_records[i].peace_interest[j] < 0) wizard_records[i].peace_interest[j] += Roll_Die(5);
-            if (wizard_records[i].peace_interest[j] < 50) wizard_records[i].peace_interest[j] += Roll_Die(5);
-            if (wizard_records[i].peace_interest[j] < -200) wizard_records[i].peace_interest[j] = -200;
-            if (wizard_records[i].peace_interest[j] > 200) wizard_records[i].peace_interest[j] = 200;
+    for (player = 0; player < num_players; player++) {
+        for (other = 1; other < num_players; other++) {
+            if (other == player) continue;
+            message = wizard_records[player].diplomacy_message[other];
+            if (wizard_records[player].treaty[other] == 4) continue;
+            if (wizard_records[player].treaty_interest[other] < 0) wizard_records[player].treaty_interest[other] += Roll_Die(5);
+            if (wizard_records[player].treaty_interest[other] < 50) wizard_records[player].treaty_interest[other] += Roll_Die(5);
+            if (wizard_records[player].exchange_interest[other] < 0) wizard_records[player].exchange_interest[other] += Roll_Die(5);
+            if (wizard_records[player].exchange_interest[other] < 50) wizard_records[player].exchange_interest[other] += Roll_Die(5);
+            if (wizard_records[player].peace_interest[other] < 0) wizard_records[player].peace_interest[other] += Roll_Die(5);
+            if (wizard_records[player].peace_interest[other] < 50) wizard_records[player].peace_interest[other] += Roll_Die(5);
+            if (wizard_records[player].peace_interest[other] < -200) wizard_records[player].peace_interest[other] = -200;
+            if (wizard_records[player].peace_interest[other] > 200) wizard_records[player].peace_interest[other] = 200;
         }
     }
-    for (k = 0; k < num_players; k++) {
-        for (j = 0; j < num_players; j++) {
-            wizard_records[j].diplomacy_reaction[k] = 0;
-            wizard_records[j].diplomacy_message[k] = 0;
-            if (wizard_records[j].f_248[k] != 0) {
-                wizard_records[j].f_194[k] = 0;
-                wizard_records[j].f_248[k] = 0;
+    for (target = 0; target < num_players; target++) {
+        for (other = 0; other < num_players; other++) {
+            wizard_records[other].diplomacy_reaction[target] = 0;
+            wizard_records[other].diplomacy_message[target] = 0;
+            if (wizard_records[other].f_248[target] != 0) {
+                wizard_records[other].f_194[target] = 0;
+                wizard_records[other].f_248[target] = 0;
             }
-            wizard_records[j].num_exchange_spells[k] = 0;
-            wizard_records[j].incentive_spell[k] = 0;
-            wizard_records[j].exchange_spell_wanted[k] = 0;
-            wizard_records[j].incentive_gold[k] = 0;
+            wizard_records[other].num_exchange_spells[target] = 0;
+            wizard_records[other].incentive_spell[target] = 0;
+            wizard_records[other].exchange_spell_wanted[target] = 0;
+            wizard_records[other].incentive_gold[target] = 0;
         }
     }
 }
@@ -191,41 +195,51 @@ int far FUN_69FAF(int player)
     return 0;
 }
 
-int far FUN_69FB8(int a, int b)
+/*
+ * Rolls how far player's army strength (the Astrologer's) is above other's: a random 1..percent
+ * by which it exceeds it, capped at 300, negative where it falls short, 0 if equal.
+ */
+int far Roll_Army_Strength_Advantage(int player, int other)
 {
-    long x, y, difference;
-    register int value;
+    long strength, other_strength, percent;
+    register int advantage;
 
-    x = wizard_records[a].astrologer_army_strength;
-    y = wizard_records[b].astrologer_army_strength;
-    if (x > 3250000L) x = 3250000L;
-    if (x == 0) x = 1;
-    if (y > 3250000L) y = 3250000L;
-    if (y == 0) y = 1;
-    difference = 100L * (x - y) / y;
-    if (difference > 300) difference = 300;
-    if (difference < -300) difference = -300;
-    value = difference;
-    if (value == 0) return 0;
-    else if (value < 0) return -Roll_Die(-value);
-    else return Roll_Die(value);
+    strength = wizard_records[player].astrologer_army_strength;
+    other_strength = wizard_records[other].astrologer_army_strength;
+    if (strength > 3250000L) strength = 3250000L;
+    if (strength == 0) strength = 1;
+    if (other_strength > 3250000L) other_strength = 3250000L;
+    if (other_strength == 0) other_strength = 1;
+    percent = 100L * (strength - other_strength) / other_strength;
+    if (percent > 300) percent = 300;
+    if (percent < -300) percent = -300;
+    advantage = percent;
+    /* the else chain is needed for the bytes */
+    if (advantage == 0) return 0;
+    else if (advantage < 0) return -Roll_Die(-advantage);
+    else return Roll_Die(advantage);
 }
 
-int far FUN_6A0CA(int a, int b)
+/*
+ * Rolls how far player's population rating is above other's: a random 1..percent by which it
+ * exceeds it, capped at 300, negative where it falls short, 0 if equal.
+ */
+int far Roll_Population_Advantage(int player, int other)
 {
-    long x, y, difference;
-    register int value;
+    long population, other_population, percent;
+    register int advantage;
 
-    x = wizard_records[a].population_rating;
-    y = wizard_records[b].population_rating;
-    if (y > 3250000L) y = 3250000L;
-    if (y == 0) y = 1;
-    difference = 100L * (x - y) / y;
-    if (difference > 300) difference = 300;
-    if (difference < -300) difference = -300;
-    value = difference;
-    if (value == 0) return 0;
-    else if (value < 0) return -Roll_Die(-value);
-    else return Roll_Die(value);
+    population = wizard_records[player].population_rating;
+    other_population = wizard_records[other].population_rating;
+    if (other_population > 3250000L) other_population = 3250000L;
+    if (other_population == 0) other_population = 1;
+    percent = 100L * (population - other_population) / other_population;
+    if (percent > 300) percent = 300;
+    if (percent < -300) percent = -300;
+    advantage = percent;
+    /* the else chain is needed for the bytes */
+    if (advantage == 0) return 0;
+    else if (advantage < 0) return -Roll_Die(-advantage);
+    else return Roll_Die(advantage);
 }
 
