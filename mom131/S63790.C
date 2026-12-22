@@ -619,7 +619,7 @@ void far FUN_64C83(void)
     FUN_24A57();
     FUN_3A674();
     FUN_DBB1E();
-    city_list = (struct City_Data far *)FUN_07F20(FUN_07D1E(world_data_space, 0x2CA));
+    city_list = (struct City_Data far *)Segment_To_Far_Pointer(FUN_07D1E(world_data_space, 0x2CA));
     wizard_music_1 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 41, world_data_space);
     wizard_music_2 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 42, world_data_space);
     unused = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;

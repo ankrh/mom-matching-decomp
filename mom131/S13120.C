@@ -153,7 +153,7 @@ void far FUN_131FA(int p1, int p2, int p3, int p4, int p5)
     } else {
         step = (long)(p4 - p2) * 1000 / (p3 - p1);
     }
-    pix = (char far *)FUN_07F20(p5 + 1);
+    pix = (char far *)Segment_To_Far_Pointer(p5 + 1);
     col = height * p1;
     for (x = p1; x <= p3; x++) {
         shift = acc / 1000;
@@ -199,7 +199,7 @@ void far FUN_133FD(signed char * p1, int p2)
 
     width = Far_Peek_Word(p2, 0);
     height = Far_Peek_Word(p2, 2);
-    pix = (char far *)FUN_07F20(p2 + 1);
+    pix = (char far *)Segment_To_Far_Pointer(p2 + 1);
     col = 0;
     for (x = 0; x < width; x++) {
         shift = p1[x];
@@ -240,7 +240,7 @@ void far FUN_1354E(signed char * p1, int p2)
 
     width = Far_Peek_Word(p2, 0);
     height = Far_Peek_Word(p2, 2);
-    pix = (char far *)FUN_07F20(p2 + 1);
+    pix = (char far *)Segment_To_Far_Pointer(p2 + 1);
     zero = 0;
     total = width * height;
     for (x = 0; x < height; x++) {
@@ -2061,7 +2061,7 @@ void far FUN_16217(int p1, int p2, int p3, int p4, int p5, int p6)
     width = Far_Peek_Word(p1, 0);
     height = Far_Peek_Word(p1, 2);
     size = height * width;
-    pixels = (char far *)FUN_07F20(p1);
+    pixels = (char far *)Segment_To_Far_Pointer(p1);
     if (p2 < width && p2 > 0) {
         for (y = p3; y < p3 + p5; y++) {
             if (y < height && y > 0)
@@ -2102,7 +2102,7 @@ void far FUN_16368(int p1, int * p2, int * p3, int * p4, int * p5)
     width = Far_Peek_Word(p1, 0);
     height = Far_Peek_Word(p1, 2);
     size = height * width;
-    pixels = (char far *)FUN_07F20(p1);
+    pixels = (char far *)Segment_To_Far_Pointer(p1);
     *p2 = 1000;
     *p3 = 1000;
     max_x = 0;

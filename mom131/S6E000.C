@@ -474,7 +474,7 @@ void far FUN_6EE2F(int player)
     register int pic;
 
     FUN_DBB1E();
-    city_list = (struct City_Data far *)FUN_07F20(FUN_07D1E(world_data_space, 0x2CA));
+    city_list = (struct City_Data far *)Segment_To_Far_Pointer(FUN_07D1E(world_data_space, 0x2CA));
     FUN_24A57();
     FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();

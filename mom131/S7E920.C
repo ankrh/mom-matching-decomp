@@ -16,15 +16,15 @@ void far FUN_7E920(void)
 {
     int i;
 
-    battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(screen_space, 0xF9));
-    combat_wide_enchantments = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
+    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, 0xF9));
+    combat_wide_enchantments = (signed char far *)Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
     }
-    g_C8A2 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 4));
-    holy_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
-    resistance_to_all_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
-    leadership_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
+    g_C8A2 = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 4));
+    holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
+    resistance_to_all_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
+    leadership_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
 }
 
 int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int arg6)

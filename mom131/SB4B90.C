@@ -347,9 +347,9 @@ void far FUN_B57C8(int arg)
     int y;
     int j;
 
-    FUN_07AC1();
+    Near_Allocate_Reset();
     FUN_4A5D0();
-    FUN_07AAB();
+    Near_Allocate_Mark();
     active_enchantment_spells = FUN_07B09(0x120);
     active_enchantment_owners = FUN_07B09(0x90);
     FUN_07CC2(screen_space);
@@ -570,7 +570,7 @@ int far FUN_B5DC0(int spell, int player)
     }
     FUN_B16CC();
     FUN_07CF0(screen_space);
-    FUN_07AB6();
+    Near_Allocate_Undo();
 }
 void far FUN_B6276(int pos, int player, int other, int row)
 {

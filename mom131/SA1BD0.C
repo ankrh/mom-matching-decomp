@@ -104,7 +104,7 @@ void far FUN_A1EB4(int n)
     register int i = n;
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_07DE7(screen_space);
-    FUN_07AC1();
+    Near_Allocate_Reset();
     FUN_6A2A4();
     minimap_picture = FUN_07E1C(screen_space, 0x12F);
     hire_background = FUN_08283("HIRE", 0, screen_space);
@@ -359,7 +359,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_B16B3();
     FUN_22515();
     FUN_07CF0(screen_space);
-    ((void (far *)(int))FUN_07AB6)(screen_space);
+    ((void (far *)(int))Near_Allocate_Undo)(screen_space);
     FUN_4AB94();
     FUN_1A147();
     return result;

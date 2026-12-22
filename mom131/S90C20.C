@@ -164,7 +164,7 @@ void far FUN_90E8B(int mode, int per)
     int extra;
 
     n = per;
-    spell_list = FUN_07F20(FUN_07D1E(screen_space, 0xD));
+    spell_list = Segment_To_Far_Pointer(FUN_07D1E(screen_space, 0xD));
     research_per_realm = FUN_07AD2(0xC);
     num_city_spell_or_death = 0;
     num_special_or_chaos = 0;
@@ -258,9 +258,9 @@ int far FUN_9122D(int p)
     int found;
     int val;
 
-    FUN_07AAB();
+    Near_Allocate_Mark();
     FUN_07CC2(screen_space);
-    spell_list = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 0xD));
+    spell_list = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 0xD));
     num_city_spell_or_death = 0;
     num_special_or_chaos = 0;
     num_summoning_or_arcane = 0;

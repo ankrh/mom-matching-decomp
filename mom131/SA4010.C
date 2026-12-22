@@ -100,8 +100,8 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
 
     ai_refresh_needed = 1;
     for (i = 0; i < 3; i++) dmg[i] = 0;
-    battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(screen_space, 8));
-    holy_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
+    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, 8));
+    holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
     for (i = 0; i < num_players; i++) holy_bonus[i] = 0;
     FUN_8EAB9(unit, battle_units);
     FUN_87036(a, 0, dmg, e);
@@ -142,7 +142,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
 
     ai_refresh_needed = 1;
     FUN_07CC2(screen_space);
-    battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(screen_space, 8));
+    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, 8));
     count = 0;
     flag = 0;
     if (e == 0xBB) flag = -1;
@@ -464,7 +464,7 @@ int far FUN_A52C7(int p)
             FUN_4A5D0();
             ai_refresh_needed = 1;
             FUN_07CC2(screen_space);
-            battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 8));
+            battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 8));
             for (i = 0; i < unit_count; i++) {
                 if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
                     if (unit_list[i].owner == 0) own = 1;
@@ -635,7 +635,7 @@ int far FUN_A5DDF(int c, int *count, int *list)
 
     ai_refresh_needed = 1;
     FUN_07CC2(screen_space);
-    battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 8));
+    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 8));
     List_City_Garrison(c, &n, units);
     *count = 0;
     for (i = 0; i < n; i++) {
@@ -692,7 +692,7 @@ void far FUN_A6061(int p)
     strcpy(message_buffer, "Nature's Wrath strikes ");
     strcat(message_buffer, p == 0 ? "you" : wizard_records[p].name);
     FUN_4A5D0();
-    battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 8));
+    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 8));
     spell_animation = FUN_08283("Specfx", 0x17, screen_space);
     portrait_frame_picture = FUN_08283("BACKGRND", 0x12, screen_space);
     FUN_B1D29(0x1A);

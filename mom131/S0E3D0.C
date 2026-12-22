@@ -24,7 +24,7 @@
    FUN_0EF89: like FUN_0E3D1 with a colour argument, draws each line left-aligned (0,
    FUN_0D8F9), right-aligned (1, FUN_0DCCC), centred (2, FUN_0DD03) or justified (3, FUN_0DD40).
    FUN_0F129: sets line_tables_allocated and allocates the four line tables text_line_lefts/text_line_rights/text_line_tops/text_line_starts,
-   each FUN_07F20 of a block of 8 from FUN_07B8F.
+   each Segment_To_Far_Pointer of a block of 8 from FUN_07B8F.
  */
 #include "MOM.H"
 int far *text_line_starts;   /* offset in the string where each laid-out line starts */
@@ -116,7 +116,7 @@ void far FUN_0E665(int x, int y, int w, char *s, int align, int arg10, char *arg
     register int p;
     register int i;
 
-    widths = (unsigned char far *)((long)FUN_07F20(fonts_seg) + 0x4A);
+    widths = (unsigned char far *)((long)Segment_To_Far_Pointer(fonts_seg) + 0x4A);
     h = Far_Peek_Byte(fonts_seg, 0x10);
     gap = Far_Peek_Byte(fonts_seg, 0x48);
     handle = FUN_1FB65();
@@ -231,7 +231,7 @@ int far FUN_0E978(int x, int y, int w, char *s)
     pos = 0;
     num_text_lines = 0;
     next = -1;
-    widths = (unsigned char far *)((long)FUN_07F20(fonts_seg) + 0x4A);
+    widths = (unsigned char far *)((long)Segment_To_Far_Pointer(fonts_seg) + 0x4A);
     h = Far_Peek_Byte(fonts_seg, 0x10);
     gap = Far_Peek_Byte(fonts_seg, 0x48);
     lineh = Far_Peek_Byte(fonts_seg, 0x44);
@@ -488,13 +488,13 @@ void far FUN_0F129(void)
 
     line_tables_allocated = 1;
     seg = FUN_07B8F(8);
-    text_line_lefts = FUN_07F20(seg);
+    text_line_lefts = Segment_To_Far_Pointer(seg);
     seg = FUN_07B8F(8);
-    text_line_rights = FUN_07F20(seg);
+    text_line_rights = Segment_To_Far_Pointer(seg);
     seg = FUN_07B8F(8);
-    text_line_tops = FUN_07F20(seg);
+    text_line_tops = Segment_To_Far_Pointer(seg);
     seg = FUN_07B8F(8);
-    text_line_starts = FUN_07F20(seg);
+    text_line_starts = Segment_To_Far_Pointer(seg);
 }
 
 

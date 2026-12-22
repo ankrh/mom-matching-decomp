@@ -29,7 +29,7 @@ void far FUN_EB900(int entry)
     save = FUN_07D1E(screen_space, 0xfc);
     FUN_10336((void _seg *)save + (void near *)0, (void _seg *)0 + (void near *)near_buffer, 0xfa0);
     pic = FUN_07E1C(screen_space, 0xfa);
-    FUN_07AAB();
+    Near_Allocate_Mark();
     help_record = FUN_07AD2(0x418);
     count = 0;
     next = 1;
@@ -121,7 +121,7 @@ void far FUN_EB900(int entry)
     FUN_1BF7E();
     FUN_224FC();
     FUN_10336((void _seg *)0 + (void near *)near_buffer, (void _seg *)save + (void near *)0, 0xfa0);
-    FUN_07AB6();
+    Near_Allocate_Undo();
     seg = FUN_EBE80();
     ((void (far *)(void far *, void far *, long))FUN_10336)(
         (void _seg *)screen_space + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);

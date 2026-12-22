@@ -531,7 +531,7 @@ void far FUN_7A50E(int unit)
     }
     offset += f0E * 0x38;
     handle = FUN_07D1E(emm_page_frame + offset, 2);
-    table = FUN_07F20(handle);
+    table = Segment_To_Far_Pointer(handle);
     dir = 7;
     FUN_13D2C(table[dir], mode);
     FUN_13BBB(table[dir], work_picture_buf);
@@ -702,17 +702,17 @@ void far FUN_7AB77(void)
 {
     register int i;
 
-    battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 0xF9));
-    holy_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
-    resistance_to_all_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
-    leadership_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
+    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 0xF9));
+    holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
+    resistance_to_all_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
+    leadership_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
     combat_spell_button = FUN_08283(compix_lbx, 1, screen_space);
     combat_wait_button = FUN_08283(compix_lbx, 2, screen_space);
     combat_done_button = FUN_08283(compix_lbx, 3, screen_space);
     combat_auto_button = FUN_08283(compix_lbx, 4, screen_space);
     combat_info_button = FUN_08283(compix_lbx, 0x14, screen_space);
     combat_flee_button = FUN_08283(compix_lbx, 0x15, screen_space);
-    combat_wide_enchantments = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
+    combat_wide_enchantments = (signed char far *)Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
     }

@@ -570,7 +570,7 @@ void far FUN_9F3E7(int count, int *units)
             FUN_40478(attacker, gold_looted);
         }
     }
-    battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(screen_space, 0x3F));
+    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, 0x3F));
     if (unit_list[units[0]].owner == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
         for (i = 0; i < count; i++) {
             battle_units[i].owner = 5;

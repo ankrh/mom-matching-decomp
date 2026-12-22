@@ -13,7 +13,7 @@
  * FUN_D330B: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored, whose square_terrain_specials byte has a nonzero low nibble t and on which no city_list record stands, draws picture terrain_special_pictures[t] at 20 x 18 pixel steps.
  * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored whose square_flags byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose square_flags byte has bit 0x08: road_n_picture..road_nw_picture if the square lacks bit 0x10, else enchanted_road_n_picture..enchanted_road_nw_picture at frame enchanted_road_frame.
  * FUN_D3724: for each cell of a w x h window of the map_view_squares grid (offset, when w is 3, by x0 - map_view_x wrapped at 60 and y0 - map_view_y), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
- * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in square_explored (x wrapping at 60) gets colour terrain_minimap_colors[square_terrain tile + (0x2FA on plane 1)], each city_list record on it gets neutral_minimap_color for kind 5 or banner_minimap_colors[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
+ * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer Segment_To_Far_Pointer(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in square_explored (x wrapping at 60) gets colour terrain_minimap_colors[square_terrain tile + (0x2FA on plane 1)], each city_list record on it gets neutral_minimap_color for kind 5 or banner_minimap_colors[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
  * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the palette_seg palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (square_explored) as a 4 x 4 sample of its square_terrain tile's picture (terrain_picture_table entry, animated by terrain_frame, at segment emm_page_frame + 24 * index) through that map, then blanks the edge pixels each square_explored value 1-14 marks as unexplored.
  * FUN_D3F24: returns 1 if the square_terrain tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
  *
@@ -822,7 +822,7 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
         base = 0x2FA;
     vis = square_explored[plane];
     tiles = square_terrain[plane];
-    buf = (char far *)FUN_07F20(pic + 1);
+    buf = (char far *)Segment_To_Far_Pointer(pic + 1);
     FUN_136B6(w, h, pic, 1);
     for (i = 0; i < h; i++) {
         for (j = 0; j < w; j++) {
@@ -902,8 +902,8 @@ void far FUN_D3A4A(int plane, int pic)
 
     pseg = pic + 0x10;
     FUN_13176(0xF0, 0xA0, pseg);
-    pal = (char far *)FUN_07F20(palette_seg);
-    dst = (char far *)FUN_07F20(pic);
+    pal = (char far *)Segment_To_Far_Pointer(palette_seg);
+    dst = (char far *)Segment_To_Far_Pointer(pic);
     /* The grey map at pic:0: each of the 256 colours of palette_seg (DAC levels 0-63, red, green,
        blue) to one of the 32 greys 0xE0-0xFF, by (r + g + b / 2) / 5; colours 0x66 and 0x67 to
        colour 0. */

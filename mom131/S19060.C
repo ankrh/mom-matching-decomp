@@ -2966,7 +2966,7 @@ int far FUN_1FB65(void)
 }
 void far FUN_1FB6F(int mode)
 {
-    control_table = (struct Control far *)FUN_07F20(FUN_07B8F(0x165));
+    control_table = (struct Control far *)Segment_To_Far_Pointer(FUN_07B8F(0x165));
     switch (mode) {
     case 0:
     reset:

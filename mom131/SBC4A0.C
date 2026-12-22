@@ -1006,7 +1006,7 @@ void far FUN_BEAC2(void)
     int k;
     int i;
 
-    unit_heal_divisors = (char far *)FUN_07F20(FUN_07D1E(screen_space, ((unsigned)unit_count >> 4) + 4));
+    unit_heal_divisors = (char far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, ((unsigned)unit_count >> 4) + 4));
     for (i = 0; i < unit_count; i++) {
         unit_heal_divisors[i] = 20;
     }

@@ -375,12 +375,12 @@ void far FUN_38BEE(void)
     int h;
     register int i;
 
-    terrain_picture_table = (unsigned char (far *)[2])FUN_07F20(LBX_LOAD("TERRAIN.LBX", 1));
+    terrain_picture_table = (unsigned char (far *)[2])Segment_To_Far_Pointer(LBX_LOAD("TERRAIN.LBX", 1));
     scratch_picture = FUN_07B8F(70);
-    terrain_minimap_colors = (unsigned char far *)FUN_07F20(LBX_LOAD("TERRAIN.LBX", 2));
+    terrain_minimap_colors = (unsigned char far *)Segment_To_Far_Pointer(LBX_LOAD("TERRAIN.LBX", 2));
     terrain_ems_handle = FUN_0992F("TERRAIN.LBX", 1);
     h = FUN_082A0("TERRSTAT", 1, 0, 1, 196);
-    racial_unrest[0] = (char far *)FUN_07F20(h);
+    racial_unrest[0] = (char far *)Segment_To_Far_Pointer(h);
     for (i = 1; i < 14; i++)
         racial_unrest[i] = racial_unrest[i - 1] + 14;
     for (i = 1; i < 15; i++)
@@ -559,12 +559,12 @@ void far FUN_395EA(void)
 
 void far FUN_395EF(void)
 {
-    spell_data = (struct Spell_Data far *)FUN_07F20(FUN_082A0("SPELLDAT.LBX", 0, 0, 215, 36));
+    spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(FUN_082A0("SPELLDAT.LBX", 0, 0, 215, 36));
 }
 
 void far FUN_3961C(void)
 {
-    building_data = (struct Building_Type far *)FUN_07F20(FUN_082A0("BUILDDAT.LBX", 0, 0, 36, 52));
+    building_data = (struct Building_Type far *)Segment_To_Far_Pointer(FUN_082A0("BUILDDAT.LBX", 0, 0, 36, 52));
 }
 
 void far FUN_39649(void)

@@ -429,7 +429,7 @@ int far FUN_83F12(int unit, int *slot)
     g_944C = cur_spell_book_page;
     FUN_22515();
     FUN_1A147();
-    FUN_07AB6();
+    Near_Allocate_Undo();
     FUN_07CF0(screen_space);
     FUN_1E9D3();
     *slot = idx;

@@ -79,8 +79,8 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     seed = FUN_0FF59();
     FUN_07CC2(screen_space);
     city_view_buf = FUN_07E1C(screen_space, 0x4E2);
-    city_view_areas = (struct City_View_Area far *)FUN_07F20(FUN_07E1C(screen_space, 0xB0));
-    city_view_grid = (int (far *)[23])FUN_07F20(FUN_07E1C(screen_space, 0x2C));
+    city_view_areas = (struct City_View_Area far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 0xB0));
+    city_view_grid = (int (far *)[23])Segment_To_Far_Pointer(FUN_07E1C(screen_space, 0x2C));
     wx = city_list[player].x;
     wy = city_list[player].y;
     plane = city_list[player].plane;
@@ -646,7 +646,7 @@ void far FUN_C7D85(int x, int y, int pic)
     int pos;
 
     width = Far_Peek_Word(pic, 2);
-    p = (char far *)FUN_07F20(pic);
+    p = (char far *)Segment_To_Far_Pointer(pic);
     pos = width * x + y + 0x12;
     p[pos] = 0;
     pos += width - 1;
@@ -673,7 +673,7 @@ void far FUN_C7E2A(int x, int y, int pic)
     int pos;
 
     width = Far_Peek_Word(pic, 2);
-    p = (char far *)FUN_07F20(pic);
+    p = (char far *)Segment_To_Far_Pointer(pic);
     pos = width * x + y + 0x12;
     p[pos] = 0;
     pos += width - 1;
@@ -699,7 +699,7 @@ void far FUN_C7ECF(int x, int y, int pic)
     int pos;
 
     width = Far_Peek_Word(pic, 2);
-    p = (char far *)FUN_07F20(pic);
+    p = (char far *)Segment_To_Far_Pointer(pic);
     pos = width * x + y + 0x17;
     p[pos] = 0;
     pos += width - 1;

@@ -174,7 +174,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     int pic;
     int u;
 
-    FUN_07AAB();
+    Near_Allocate_Mark();
     enchantment_spells = FUN_07B09(0x40);
     combat_spell_spells = FUN_07B09(0x1E);
     enchantment_spells[0] = 0x63;
@@ -400,7 +400,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
             }
         }
     }
-    FUN_07AB6();
+    Near_Allocate_Undo();
     FUN_F2840();
 }
 void far FUN_AA5F3(int x, int y)

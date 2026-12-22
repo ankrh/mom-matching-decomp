@@ -140,10 +140,10 @@ void far FUN_F2A2D(int kind)
 
 void far FUN_F2B08(void)
 {
-    combat_map = (struct Combat_Map far *)FUN_07F20(FUN_07D1E(screen_space, 0x15C));
-    combat_draw_entries = (struct Combat_Draw_Entry far *)FUN_07F20(FUN_07E1C(screen_space, 0x1E2));
-    combat_missiles = (struct Combat_Missile far *)FUN_07F20(FUN_07E1C(screen_space, 0xA));
-    vortexes = (struct Combat_Vortex far *)FUN_07F20(FUN_07E1C(screen_space, 9));
+    combat_map = (struct Combat_Map far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, 0x15C));
+    combat_draw_entries = (struct Combat_Draw_Entry far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 0x1E2));
+    combat_missiles = (struct Combat_Missile far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 0xA));
+    vortexes = (struct Combat_Vortex far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
     combat_move_costs = FUN_07AD2(0x1F8);
     combat_path_costs = FUN_07B09(0x1F8);
     combat_path_from_cells = FUN_07B09(0x3F0);
@@ -226,7 +226,7 @@ int far FUN_F2D72(int type, int unit)
         off = 0x200;
     off += unit * 0x38;
     handle = FUN_07D1E(emm_page_frame + off, 2);
-    pics = FUN_07F20(handle);
+    pics = Segment_To_Far_Pointer(handle);
     itoa(type / 15 + 1, num, 10);
     strcpy(name, "FIGURE");
     if (type / 15 + 1 < 10)

@@ -174,10 +174,10 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         }
     }
     if (music_driver > 1) {
-        music_driver_image = FUN_07F20(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", (drv - 1) * 2));
+        music_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", (drv - 1) * 2));
     }
     if (digi_driver > 0) {
-        digi_driver_image = FUN_07F20(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX",
+        digi_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX",
                                                                     (digi_driver - 1) * 2 + 1));
     }
     FUN_22CDD();
@@ -287,7 +287,7 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     }
     size = FUN_232C6(music_driver_handle);
     handle2 = FUN_07B8F((size >> 4) + 1);
-    sequence_state_table = (long)FUN_07F20(handle2);
+    sequence_state_table = (long)Segment_To_Far_Pointer(handle2);
     strcpy(timbre_file_name, "FAT.");
     FUN_08211(timbre_file_suffix, 0, music_driver_description->data_suffix);
     strcat(timbre_file_name, timbre_file_suffix);
@@ -297,12 +297,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     }
     if (len != 0) {
         handle = FUN_07B8F(((unsigned long)len >> 4) + 1);
-        buf = FUN_07F20(handle);
+        buf = Segment_To_Far_Pointer(handle);
         FUN_232DE(music_driver_handle, buf, len);
     }
     sound_initialized = 1;
     handle3 = FUN_07B8F(20);
-    timbre_buffer = FUN_07F20(handle3);
+    timbre_buffer = Segment_To_Far_Pointer(handle3);
     if (music_driver == 9) {
         pic1 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 20);
         FUN_2467B(pic1);
@@ -337,7 +337,7 @@ int far FUN_2467B(int pic)
                 return 1;
             }
             FUN_24AEF();
-            music_data = FUN_07F20(pic);
+            music_data = Segment_To_Far_Pointer(pic);
             if (music_data == 0) {
                 FUN_22D28(0L);
                 FUN_24D5D(10);
@@ -365,7 +365,7 @@ int far FUN_2467B(int pic)
             if (digi_driver == 0) {
                 return 1;
             }
-            sound_data = FUN_07F20(pic);
+            sound_data = Segment_To_Far_Pointer(pic);
             if (sound_data == 0) {
                 FUN_22D28(0L);
                 FUN_24D5D(13);
@@ -394,7 +394,7 @@ int far FUN_2467B(int pic)
         type = Far_Peek_Word(pic, 2);
         pic++;
         if (type == 2) {
-            sound_data = FUN_07F20(pic);
+            sound_data = Segment_To_Far_Pointer(pic);
             if (sound_data == 0) {
                 FUN_22D28(0L);
                 FUN_24D5D(16);

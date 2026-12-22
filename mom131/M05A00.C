@@ -512,12 +512,12 @@ void far FUN_M064BA(void)
 
 void far FUN_M06694(void)
 {
-    terrain_move_costs = FUN_07F20(FUN_082A0("TERRSTAT", 0, 0, 0x302, 6));
+    terrain_move_costs = Segment_To_Far_Pointer(FUN_082A0("TERRSTAT", 0, 0, 0x302, 6));
 }
 
 void far FUN_395EF(void)
 {
-    spell_data = (struct Spell_Data far *)FUN_07F20(FUN_082A0("SPELLDAT", 0, 0, 0xD7, 0x24));
+    spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(FUN_082A0("SPELLDAT", 0, 0, 0xD7, 0x24));
 }
 
 void far FUN_M066EE(void)

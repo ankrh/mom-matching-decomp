@@ -290,7 +290,7 @@ int far FUN_93B00(int spell, int mode)
         }
         FUN_07DE7(screen_space);
         for (i = 0; i < 16; i++)
-            spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(screen_space, 12));
+            spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 12));
         FUN_944E5(cur_spell_book_page);
         FUN_07CC2(screen_space);
         work_picture_buf2 = FUN_07E1C(screen_space, 0x708);
@@ -483,7 +483,7 @@ void far FUN_946DC(void)
     FUN_08C3F("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
     FUN_07DE7(screen_space);
     for (i = 0; i < 16; i++)
-        spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(screen_space, 9));
+        spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
     FUN_944E5(cur_spell_book_page);
     FUN_224B9(FUN_93854, 2);
     FUN_1E9D3();
@@ -690,7 +690,7 @@ int far FUN_95103(void)
     spell_book_mode = 0;
     FUN_07DE7(screen_space);
     for (i = 0; i < 16; i++)
-        spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(screen_space, 9));
+        spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
     cur_spell_book_page = g_9448;
     FUN_944E5(cur_spell_book_page);
     FUN_224B9(FUN_93854, 2);

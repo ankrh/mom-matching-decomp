@@ -982,7 +982,7 @@ void far FUN_D7E43(int n, int frame, int a, int b, int c)
     offset += n * 0x38;
     FUN_D84F1(n);
     handle = FUN_07D1E(emm_page_frame + offset, 2);
-    pictures = FUN_07F20(handle);
+    pictures = Segment_To_Far_Pointer(handle);
     FUN_13D2C(pictures[frame], c);
     FUN_13BBB(pictures[frame], work_picture_buf);
     FUN_7B8A0(a);
@@ -1302,7 +1302,7 @@ void far FUN_D85F5(void)
         }
         offset += n * 0x38;
         handle = FUN_07D1E(emm_page_frame + offset, 2);
-        pictures = FUN_07F20(handle);
+        pictures = Segment_To_Far_Pointer(handle);
         FUN_13D2C(pictures[dir], color);
         work_picture_buf = figure_pictures[battle_units[i].figure_pictures_idx];
         FUN_13BBB(pictures[dir], work_picture_buf);

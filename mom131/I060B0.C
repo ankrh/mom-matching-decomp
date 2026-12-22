@@ -236,7 +236,7 @@ void far main(void)
     FUN_0991C("SPEcial2.LBX");
     FUN_I08E5D();
     FUN_I06559();
-    spelldat_records = (struct Spelldat_Record far *)FUN_07F20(FUN_082A0("SPELLDAT.LBX", 0, 0, 0xd4, 0x24));
+    spelldat_records = (struct Spelldat_Record far *)Segment_To_Far_Pointer(FUN_082A0("SPELLDAT.LBX", 0, 0, 0xd4, 0x24));
     screen_space = FUN_07B8F(0x1068);
     work_picture_buf = FUN_07B8F(100);
     FUN_0F19E(0, -1);
@@ -244,7 +244,7 @@ void far main(void)
     for (j = 0; j < 0x74; j++)
         itemmake_item_pictures[j] = ((int (far *)(char *, int))FUN_0824A)("ITEMS.LBX", j);
     FUN_181FC(1, &standard_mouse_regions[0]);
-    item_data = (struct Item_Data far *)FUN_07F20(FUN_07B8F(0x36d));
+    item_data = (struct Item_Data far *)Segment_To_Far_Pointer(FUN_07B8F(0x36d));
     FUN_I06594();
     handle = FUN_093A1("ITEMDATA.LBX", item_picture_ranges + 0x72);
     FUN_09476(handle, 0x224L, 0);

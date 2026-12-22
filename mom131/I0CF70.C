@@ -1,6 +1,6 @@
-/* FUN_07AAB: saves the current buffer size in near_buffer_saved_used.
-   FUN_07AB6: restores the saved buffer size from near_buffer_saved_used.
-   FUN_07AC1: resets the current and saved buffer sizes to 0x100.
+/* Near_Allocate_Mark: marks how far the near buffer is used.
+   Near_Allocate_Undo: frees the near allocations made since the mark.
+   Near_Allocate_Reset: frees every near allocation.
    FUN_07AD2: sets buffer sizes, checks the limit and returns the buffer at near_buffer + 0x100.
    FUN_07B09: reserves space in the buffer, checks the limit and returns its start.
    FUN_07B45: reports a near allocation too large by the given number of bytes through FUN_07689.
@@ -13,14 +13,14 @@
    FUN_07DE7: reads index 8 and sets index 10 to 1 for the given argument.
    FUN_07E1C: checks space and initializes a new block header at the current position.
    FUN_07EED: returns the value at index 8 minus the value at index 10 for the given argument.
-   FUN_07F20: returns a far pointer with the given segment and offset zero.
-   FUN_07F43: combines a segment word and offset word into a long value.
-   FUN_07F72: points last_far_alloc at offset 4 of the segment before the argument and passes it to farfree.
+   Segment_To_Far_Pointer: returns a far pointer to the start of a segment.
+   Make_Far_Address: returns the far address segment:offset as a long.
+   Release_Space: frees a space given by its segment.
    FUN_07F93: builds a memory-allocation error message for the given error kind and amount and reports it through FUN_07689.
  */
 #include <dos.h>
 #include "MOM.H"
-unsigned near_buffer_saved_used;           /* byte offset into near_buffer saved by FUN_07AAB */
+unsigned near_buffer_saved_used;           /* byte offset into near_buffer saved by Near_Allocate_Mark */
 char near_buffer[100];          /* start of the 0x1130-byte near buffer; first 0x100 bytes are message text */
 char near_number_text[20];
 char near_number_text2[30];
@@ -28,17 +28,20 @@ char near_number_text3[4250];         /* rest of the near buffer */
 void far *last_far_alloc;
 char g_7278[4] = {0, 0, 0, 0};
 unsigned near_buffer_used = 0x100;   /* byte offset of the next free byte of near_buffer */
-void far FUN_07AAB(void)
+/* Marks how far the near buffer is used, for Near_Allocate_Undo to return to. */
+void far Near_Allocate_Mark(void)
 {
     near_buffer_saved_used = near_buffer_used;
 }
 
-void far FUN_07AB6(void)
+/* Frees every near allocation made since the mark (set by Near_Allocate_Mark or FUN_07AD2). */
+void far Near_Allocate_Undo(void)
 {
     near_buffer_used = near_buffer_saved_used;
 }
 
-void far FUN_07AC1(void)
+/* Frees every near allocation and the mark; the near buffer's first 0x100 bytes stay reserved. */
+void far Near_Allocate_Reset(void)
 {
     near_buffer_used = 0x100;
     near_buffer_saved_used = 0x100;
@@ -186,30 +189,34 @@ unsigned far FUN_07EED(int p1)
     return result;
 }
 
-int far *far FUN_07F20(int p1)
+/* Returns a far pointer to the start of a space or block given by its segment. */
+int far *far Segment_To_Far_Pointer(int segment)
 {
     union {
         int far *pointer;
         struct { unsigned offset_word, segment_word; } words;
     } result;
-    int segment = p1;
-    result.words.segment_word = segment;
+    int seg = segment;  /* the copy is the original's: the code passes the segment through a local */
+    result.words.segment_word = seg;
     result.words.offset_word = 0;
     return result.pointer;
 }
 
-unsigned long far FUN_07F43(unsigned p1, unsigned p2)
+/* Returns the far address segment:offset as a long. */
+unsigned long far Make_Far_Address(unsigned segment, unsigned offset)
 {
     unsigned long result;
-    unsigned segment = p1;
-    unsigned offset_word = p2;
-    result = ((unsigned long)segment << 16) + offset_word;
+    unsigned seg = segment;  /* the copies are the original's: the code passes both through locals */
+    unsigned off = offset;
+    result = ((unsigned long)seg << 16) + off;
     return result;
 }
 
-void far FUN_07F72(int p1)
+/* Frees a space that FUN_07B8F, FUN_07C2E or FUN_07C78 allocated, given by its segment:
+   farmalloc's block starts a paragraph before it, at offset 4. */
+void far Release_Space(int segment)
 {
-    last_far_alloc = MK_FP(p1 - 1, 4);
+    last_far_alloc = MK_FP(segment - 1, 4);
     farfree(last_far_alloc);
 }
 void far FUN_07F93(int kind, int p2)

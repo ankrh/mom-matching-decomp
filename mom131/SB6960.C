@@ -229,7 +229,7 @@ void far FUN_B6DD9(int a, int b)
     strcat(message_buffer, name);
     FUN_0CA11(160, 164, message_buffer);
     FUN_1291A();
-    FUN_07AAB();
+    Near_Allocate_Mark();
     city_view_area_controls = FUN_07AD2(144);
 }
 
@@ -354,7 +354,7 @@ int far FUN_B7148(int a, int b, int c)
             }
         }
     }
-    FUN_07AB6();
+    Near_Allocate_Undo();
     FUN_1E9D3();
     FUN_22515();
     FUN_C60E0();
@@ -402,7 +402,7 @@ void far FUN_B73AF(int a, int b, int c)
         FUN_06DC3();
         FUN_0726C(2);
     }
-    FUN_07AB6();
+    Near_Allocate_Undo();
     FUN_07CF0(screen_space);
     FUN_1E9D3();
     FUN_24A57();
