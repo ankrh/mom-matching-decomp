@@ -1,9 +1,9 @@
 /* FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts.
    FUN_M3EEC3 clears a plane's square_terrain_specials/square_flags maps, then on a jittered grid away from cities, tower_sites positions and units sets random terrain in square_terrain and terrain-dependent values in square_terrain_specials.
-   FUN_M40465 does nothing.
+   FUN_M40465 is empty and called from nowhere.
    FUN_M40272(x, y, plane) returns a value (0, 1, 3 or 4) for the square_terrain terrain tile at the square, by tile ranges and a switch over tiles 0xA2-0xB8.
-   FUN_M40378 sums FUN_M40272 over the surrounding coordinates and returns half the sum.
-   FUN_M403D9 fills coordinate arrays with a clipped, horizontally wrapping 5-by-5 neighborhood with its four corners omitted.
+   Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of FUN_M40272 over Get_City_Area_Squares's squares.
+   Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number.
    FUN_M4021C checks whether a map tile modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 1.
    FUN_M3A177 selects a random magic_exe_unit_types record of the given kind and threshold, relaxing the threshold after repeated attempts.
    * FUN_M401BF checks whether a map tile modulo 0x2FA is 0xA5, 0xAE-0xB0, or 0x124-0x1C3.
@@ -50,7 +50,7 @@
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
    FUN_M3C03F(plane): on each square_terrain square of the plane that FUN_M3FFA6 accepts, sets a random river_tiles tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
-   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and lair_sites records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from starting_race for the first, else random by f_6D/game_difficulty, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
+   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and lair_sites records, with a Get_City_Area_Food score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from starting_race for the first, else random by f_6D/game_difficulty, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
    FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in square_terrain_specials and away from FUN_D3F24 squares, walks up to 30 steps by the map_direction_dx/map_direction_dy tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per opposite_direction), avoiding square_terrain_specials-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a FUN_D3F24 neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on square_terrain and returns 1. */
 #include "MOM.H"
 int landmass_races[200]; /* race of each square_landmass number, for neutral cities */
@@ -312,7 +312,7 @@ again:
                 bad = 1;
         if (tries < 1000 && bad == 1)
             goto retry;
-        if (FUN_M40378(x, y, plane) < 8 - i / 3) {
+        if (Get_City_Area_Food(x, y, plane) < 8 - i / 3) {
             tries2++;
             if (tries2 > 500)
                 goto again;
@@ -3007,44 +3007,49 @@ int far FUN_M40272(int x, int y, int plane)
     return result;
 }
 
-int far FUN_M40378(int x, int y, int plane)
+/* Food of the city area around square (x, y) of the plane, in whole units: FUN_M40272 gives each
+   square's food in halves (Grasslands 3, Forest 1, River 4). Rates a wizard's fortress site. */
+int far Get_City_Area_Food(int x, int y, int plane)
 {
-    int count, xs[25], ys[25];
-    register int sum, i;
-    count = FUN_M403D9(x, y, plane, xs, ys);
-    sum = 0;
-    for (i = 0; i < count; i++)
-        sum += FUN_M40272(xs[i], ys[i], plane);
-    return sum / 2;
+    int num_squares, xs[25], ys[25];
+    register int half_food, i;
+    num_squares = Get_City_Area_Squares(x, y, plane, xs, ys);
+    half_food = 0;
+    for (i = 0; i < num_squares; i++)
+        half_food += FUN_M40272(xs[i], ys[i], plane);
+    return half_food / 2;
 }
 
-int far FUN_M403D9(int x, int y, int unused, int *xs, int *ys)
+/* Fills xs/ys with the squares of a city area around (x, y): the 5 by 5 squares without their
+   corners, wrapping east-west and dropping rows off the map; returns how many (21 at most). */
+int far Get_City_Area_Squares(int x, int y, int unused_plane, int *xs, int *ys)
 {
-    int lo, hi, row;
-    register int count, dx, dy, col;
-    count = 0;
+    int first_dx, last_dx, row;
+    register int num_squares, dx, dy, col;
+    num_squares = 0;
     for (dy = -2; dy <= 2; dy++) {
         row = y + dy;
         if (row >= 0 && row < 40) {
-            lo = -2;
-            hi = 2;
+            first_dx = -2;
+            last_dx = 2;
             if (dy == -2 || dy == 2) {
-                lo = -1;
-                hi = 1;
+                first_dx = -1;
+                last_dx = 1;
             }
-            for (dx = lo; dx <= hi; dx++) {
+            for (dx = first_dx; dx <= last_dx; dx++) {
                 col = x + dx;
                 if (col < 0) col += 60;
                 if (col >= 60) col -= 60;
-                xs[count] = col;
-                ys[count] = row;
-                count++;
+                xs[num_squares] = col;
+                ys[num_squares] = row;
+                num_squares++;
             }
         }
     }
-    return count;
+    return num_squares;
 }
 
+/* An empty routine, called from nowhere. */
 void far FUN_M40465(void)
 {
 }
