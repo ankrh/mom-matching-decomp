@@ -5,7 +5,7 @@
  * (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and
  * returns 1 if the attacker won. FUN_734F2 creates units from two unit types, up to a total of
  * nine. FUN_73718 gathers the human player's units at a unit's location and resolves their attack
- * on another unit's owner. FUN_73838 temporarily centers the view on combat_x, combat_y,
+ * on another unit's owner. Show_Combat_Square_Briefly temporarily centers the view on combat_x, combat_y,
  * combat_plane, updates the display, and restores the previous coordinates.
  */
 int far FUN_72D60(int p1, int p2, int count, int *units)
@@ -264,25 +264,30 @@ void far Provoke_Hostility(int attacker, int defender)
     wizard_records[defender].hostility_timer = Roll_Die(10) + 15;
 }
 
-void far FUN_73838(void)
+/* Briefly shows the combat's square (combat_x, combat_y, combat_plane) on the overland main
+   screen, drawn and held for 6 ticks, then puts the map view's position back as it was. */
+void far Show_Combat_Square_Briefly(void)
 {
-    int oldx, oldy, x, y;
-    oldx = map_view_x;
-    oldy = map_view_y;
-    Show_Square_In_Map_View(&x, &y, combat_x, combat_y, combat_plane);
-    map_view_x = x;
-    map_view_y = y;
+    int saved_view_x, saved_view_y, view_x, view_y;
+    saved_view_x = map_view_x;
+    saved_view_y = map_view_y;
+    /* LATENT BUG: view_x, view_y are never set before Show_Square_In_Map_View reads them as the
+       current view; if the stack garbage happened to hold the square in view, the view would be
+       scrolled from that garbage instead of centred. Nothing in the game calls this routine. */
+    Show_Square_In_Map_View(&view_x, &view_y, combat_x, combat_y, combat_plane);
+    map_view_x = view_x;
+    map_view_y = view_y;
     Set_Unit_Draw_Priorities();
-    Fill_Map_View_Squares(x, y, combat_plane);
+    Fill_Map_View_Squares(view_x, view_y, combat_plane);
     Reset_Map_Draw();
     Build_Main_Screen_Minimap();
-    Draw_Main_Screen(&x, &y, combat_plane, x, y, human_player);
+    Draw_Main_Screen(&view_x, &view_y, combat_plane, view_x, view_y, human_player);
     Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Reset_Map_Draw();
     Mark_Time();
     Wait_Ticks_After_Mark(6);
-    map_view_x = oldx;
-    map_view_y = oldy;
+    map_view_x = saved_view_x;
+    map_view_y = saved_view_y;
 }
 

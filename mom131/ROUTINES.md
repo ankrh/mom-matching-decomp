@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1911 of 2221 routines are named, 2165 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1912 of 2221 routines are named, 2166 described.
 
 ## Files
 
@@ -88,7 +88,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6E000.C`](#s6e000c): 16 routines, 10 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 10 named
 - [`S710D0.C`](#s710d0c): 6 routines, 5 named
-- [`S72D60.C`](#s72d60c): 6 routines, 2 named
+- [`S72D60.C`](#s72d60c): 6 routines, 3 named
 - [`S73940.C`](#s73940c): 8 routines, 8 named
 - [`S744A0.C`](#s744a0c): 22 routines, 16 named
 - [`S767A0.C`](#s767a0c): 7 routines, 7 named
@@ -4163,7 +4163,7 @@ FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square sel
   `void far Show_Square_In_Map_View(register int * view_x, register int * view_y, int x, int y, int plane)`  
   WIZARDS.EXE 0x489B8  
   Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Scroll_Map_View_At_Edge`](#scroll_map_view_at_edge), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
-  Called by [`FUN_73838`](#fun_73838), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`Move_Group_Along_Path`](#move_group_along_path), [`Select_Group_At_Square`](#select_group_at_square).
+  Called by [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`Move_Group_Along_Path`](#move_group_along_path), [`Select_Group_At_Square`](#select_group_at_square), [`Show_Combat_Square_Briefly`](#show_combat_square_briefly).
 - <a id="scroll_map_view_at_edge"></a>**`Scroll_Map_View_At_Edge`**: Scrolls the map view (top left square *view_x, *view_y, width by height squares) one square wherever square x, y lies on its edge, the columns wrapping round; returns 1 if it scrolled.  
   `int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, int x, int y, int width, int height)`  
   WIZARDS.EXE 0x48ACF  
@@ -4201,7 +4201,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Draw_Main_Screen(int *view_x, int *view_y, int plane, int target_x, int target_y, int player)`  
   WIZARDS.EXE 0x4948F  
   Calls [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Group_Units`](#draw_group_units), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Path_Markers`](#draw_path_markers), [`Draw_Picture`](#draw_picture), [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`Reset_Map_Draw`](#reset_map_draw) and 2 more.  
-  Called by [`FUN_73838`](#fun_73838), [`Move_Group_Along_Path`](#move_group_along_path), [`Redraw_Main_Screen`](#redraw_main_screen).
+  Called by [`Move_Group_Along_Path`](#move_group_along_path), [`Redraw_Main_Screen`](#redraw_main_screen), [`Show_Combat_Square_Briefly`](#show_combat_square_briefly).
 - <a id="add_unit_spell_glow"></a>**`Add_Unit_Spell_Glow`**: Outlines unit_picture_buf, the unit's figure, in the glow of its first unit spell in the order below, in that spell's realm's colors at glow_step; an invisible unit gets no glow.  
   `void far Add_Unit_Spell_Glow(int unit)`  
   WIZARDS.EXE 0x49568  
@@ -4281,7 +4281,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Build_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5FE  
   Calls [`Build_Minimap`](#build_minimap), [`Get_Minimap_Origin`](#get_minimap_origin), [`Set_Minimap_Size`](#set_minimap_size).  
-  Called by [`Continue_Unit_Move`](#continue_unit_move), [`FUN_42F20`](#fun_42f20), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80), [`FUN_73838`](#fun_73838), [`Move_Group_Along_Path`](#move_group_along_path), [`Restore_Main_Screen`](#restore_main_screen).
+  Called by [`Continue_Unit_Move`](#continue_unit_move), [`FUN_42F20`](#fun_42f20), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80), [`Move_Group_Along_Path`](#move_group_along_path), [`Restore_Main_Screen`](#restore_main_screen), [`Show_Combat_Square_Briefly`](#show_combat_square_briefly).
 - <a id="draw_income_panel"></a>**`Draw_Income_Panel`**: Draws the main screen's income panel when no group is selected: the human player's net Gold, Food and Mana a turn, a shortage flashing red, and the lasting conjunction, moon or Mana Short.  
   `void far Draw_Income_Panel(void)`  
   WIZARDS.EXE 0x4A662  
@@ -5865,8 +5865,8 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
   WIZARDS.EXE 0x737AA  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_72D60`](#fun_72d60).
-- <a id="fun_73838"></a>**`FUN_73838`**: (no description yet)  
-  `void far FUN_73838(void)`  
+- <a id="show_combat_square_briefly"></a>**`Show_Combat_Square_Briefly`**: Briefly shows the combat's square (combat_x, combat_y, combat_plane) on the overland main screen, drawn and held for 6 ticks, then puts the map view's position back as it was.  
+  `void far Show_Combat_Square_Briefly(void)`  
   WIZARDS.EXE 0x73838  
   Calls [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Main_Screen`](#draw_main_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Mark_Time`](#mark_time), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Show_Back_Page`](#show_back_page), [`Show_Square_In_Map_View`](#show_square_in_map_view), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).
 
