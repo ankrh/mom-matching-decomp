@@ -37,7 +37,7 @@ S117D0_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         ASSUME  CS:S117D0_TEXT, DS:DGROUP
         PUBLIC  _FUN_11964, _FUN_11AEB, _FUN_11C93, _VGA_Interlaced_Slide_Shift, _VGA_Interlaced_Slide_Fill
         PUBLIC  _VGA_Banded_Slide_Shift, _VGA_Banded_Slide_Fill, _FUN_12010, _VGA_Copy_Back_Page_Line, _FUN_12291
-        PUBLIC  _FUN_1229E, _FUN_122DD, _FUN_1238D, _FUN_12446
+        PUBLIC  _FUN_1229E, _Scroll_Screen_Left_Step, _Scroll_Screen_Right_Step, _Copy_Stored_Screen_Shifted
 
 ; The dissolve's plane table (FUN_11964, FUN_11AEB): 256 plane numbers, 0 to 3. A spot's entries
 ; 64 apart are four different planes, so the dissolve's four passes copy all four at each spot.
@@ -1516,10 +1516,10 @@ _FUN_1229E PROC FAR
         ret
 _FUN_1229E ENDP
 
-; Stack slots of FUN_122DD (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Scroll_Screen_Left_Step (far call: [bp+2] return offset, [bp+4] return segment)
 sl_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; doubled in place
 
-; void far FUN_122DD(int step)
+; void far Scroll_Screen_Left_Step(int step)
 ;
 ; One step of the scroll to the left (FUN_12718): moves the shown page 8 pixels (2 bytes per
 ; plane) left, in place, and puts the back page's bytes 2*step and 2*step+1 (per plane) of each
@@ -1531,7 +1531,7 @@ sl_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; d
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves ES, DS,
 ; SI and DI. Leaves the map mask and read map at plane 3. The words at [bp-2] and [bp-4] are
 ; reserved but never used.
-_FUN_122DD PROC FAR
+_Scroll_Screen_Left_Step PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -1621,12 +1621,12 @@ L1236A:
         mov     sp, bp
         pop     bp
         ret
-_FUN_122DD ENDP
+_Scroll_Screen_Left_Step ENDP
 
-; Stack slots of FUN_1238D (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Scroll_Screen_Right_Step (far call: [bp+2] return offset, [bp+4] return segment)
 sr_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; doubled in place
 
-; void far FUN_1238D(int step)
+; void far Scroll_Screen_Right_Step(int step)
 ;
 ; One step of the scroll to the right (FUN_12748): moves the shown page 8 pixels (2 bytes per
 ; plane) right, in place, and puts the back page's bytes 78 - 2*step and 79 - 2*step (per
@@ -1636,7 +1636,7 @@ sr_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; d
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves ES, DS,
 ; SI and DI. Leaves the map mask and read map at plane 3. The words at [bp-2] and [bp-4] are
 ; reserved but never used.
-_FUN_1238D PROC FAR
+_Scroll_Screen_Right_Step PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -1731,13 +1731,13 @@ L12423:
         mov     sp, bp
         pop     bp
         ret
-_FUN_1238D ENDP
+_Scroll_Screen_Right_Step ENDP
 
-; Stack slots of FUN_12446 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Copy_Stored_Screen_Shifted (far call: [bp+2] return offset, [bp+4] return segment)
 sh_x            EQU     <word ptr [bp+6]>       ; pixels to the right, 0 to 319
 sh_y            EQU     <word ptr [bp+8]>       ; pixels down, 0 to 199
 
-; void far FUN_12446(int x, int y)
+; void far Copy_Stored_Screen_Shifted(int x, int y)
 ;
 ; Copies the screen stored in page 2 (A800h) to the back page moved x ([bp+6]) pixels right and
 ; y ([bp+8]) pixels down. Copies plane by plane, each source plane into the plane x places on,
@@ -1748,7 +1748,7 @@ sh_y            EQU     <word ptr [bp+8]>       ; pixels down, 0 to 199
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves DS, ES,
 ; SI and DI. Leaves the map mask at one plane and the read map at plane 3. The words at [bp-2]
 ; and [bp-4] are reserved but never used.
-_FUN_12446 PROC FAR
+_Copy_Stored_Screen_Shifted PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -1831,7 +1831,7 @@ L124C7:
         mov     sp, bp
         pop     bp
         ret
-_FUN_12446 ENDP
+_Copy_Stored_Screen_Shifted ENDP
 
 S117D0_TEXT ENDS
         END
