@@ -66,10 +66,10 @@ int far FUN_5F7A0(void)
     case 2: chance = chance * 3 / 4; break;
     case 3: chance = chance * 4 / 5; break;
     }
-    if (FUN_0FFA8(512) > chance) return;
+    if (Roll_Die(512) > chance) return;
     event = -1;
     for (tries = 0; tries < 5 && event == -1; tries++) {
-        event = FUN_0FFA8(18);
+        event = Roll_Die(18);
         player = FUN_61475(event_is_good[event]);
         if (player == -1) event = -1;
         if (wizard_fortresses[player].active == 0) event = -1;
@@ -171,7 +171,7 @@ int far FUN_5F7A0(void)
     case 6:
         random_events->pirates_status = 1;
         random_events->pirates_player = player;
-        n = (long)wizard_records[player].gold * (FUN_0FFA8(21) + 29L) / 100;
+        n = (long)wizard_records[player].gold * (Roll_Die(21) + 29L) / 100;
         n -= n % 10;
         random_events->pirates_gold = n;
         break;
@@ -188,7 +188,7 @@ int far FUN_5F7A0(void)
     case 9:
         random_events->donation_status = 1;
         random_events->donation_player = player;
-        random_events->donation_gold = FUN_0FFA8(100) * 5 + 100;
+        random_events->donation_gold = Roll_Die(100) * 5 + 100;
         break;
     case 10:
         random_events->depletion_status = 1;
@@ -347,7 +347,7 @@ void far FUN_600E7(void)
         event_player = random_events->plague_player;
         if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
-        if (FUN_0FFA8(10) < city_list[random_events->plague_city].population &&
+        if (Roll_Die(10) < city_list[random_events->plague_city].population &&
             city_list[random_events->plague_city].population > 2)
             city_list[random_events->plague_city].population = city_list[random_events->plague_city].population - 1;
         if (random_events->plague_status == 1) {
@@ -355,7 +355,7 @@ void far FUN_600E7(void)
             random_events->plague_status = 2;
             random_events->plague_duration = 0;
         } else {
-            if (FUN_0FFA8(20) == 1 && random_events->plague_duration > 3)
+            if (Roll_Die(20) == 1 && random_events->plague_duration > 3)
                 random_events->plague_status = 0;
             random_events->plague_duration++;
             if (city_list[random_events->plague_city].population < 2) {
@@ -436,7 +436,7 @@ void far FUN_600E7(void)
             random_events->population_boom_status = 2;
             random_events->population_boom_duration = 0;
         } else {
-            if (FUN_0FFA8(20) == 1 && random_events->population_boom_duration > 3) {
+            if (Roll_Die(20) == 1 && random_events->population_boom_duration > 3) {
                 random_events->population_boom_status = 0;
                 if (player == human_player) {
                     event_message_variant = 1;
@@ -451,7 +451,7 @@ void far FUN_600E7(void)
         if (random_events->good_moon_status == 1) {
             FUN_61010(); random_events->good_moon_status = 2; random_events->good_moon_duration = 0;
         } else {
-            if (FUN_0FFA8(20) <= random_events->good_moon_duration - 2 && random_events->good_moon_duration > 3) {
+            if (Roll_Die(20) <= random_events->good_moon_duration - 2 && random_events->good_moon_duration > 3) {
                 random_events->good_moon_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events->good_moon_duration++;
@@ -462,7 +462,7 @@ void far FUN_600E7(void)
         if (random_events->bad_moon_status == 1) {
             FUN_61010(); random_events->bad_moon_status = 2; random_events->bad_moon_duration = 0;
         } else {
-            if (FUN_0FFA8(20) <= random_events->bad_moon_duration - 2 && random_events->bad_moon_duration > 3) {
+            if (Roll_Die(20) <= random_events->bad_moon_duration - 2 && random_events->bad_moon_duration > 3) {
                 random_events->bad_moon_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events->bad_moon_duration++;
@@ -473,7 +473,7 @@ void far FUN_600E7(void)
         if (random_events->red_conjunction_status == 1) {
             FUN_61010(); random_events->red_conjunction_status = 2; random_events->red_conjunction_duration = 0;
         } else {
-            if (FUN_0FFA8(20) <= random_events->red_conjunction_duration - 2 && random_events->red_conjunction_duration > 3) {
+            if (Roll_Die(20) <= random_events->red_conjunction_duration - 2 && random_events->red_conjunction_duration > 3) {
                 random_events->red_conjunction_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events->red_conjunction_duration++;
@@ -484,7 +484,7 @@ void far FUN_600E7(void)
         if (random_events->green_conjunction_status == 1) {
             FUN_61010(); random_events->green_conjunction_status = 2; random_events->green_conjunction_duration = 0;
         } else {
-            if (FUN_0FFA8(20) <= random_events->green_conjunction_duration - 2 && random_events->green_conjunction_duration > 3) {
+            if (Roll_Die(20) <= random_events->green_conjunction_duration - 2 && random_events->green_conjunction_duration > 3) {
                 random_events->green_conjunction_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events->green_conjunction_duration++;
@@ -495,7 +495,7 @@ void far FUN_600E7(void)
         if (random_events->blue_conjunction_status == 1) {
             FUN_61010(); random_events->blue_conjunction_status = 2; random_events->blue_conjunction_duration = 0;
         } else {
-            if (FUN_0FFA8(20) <= random_events->blue_conjunction_duration - 2 && random_events->blue_conjunction_duration > 3) {
+            if (Roll_Die(20) <= random_events->blue_conjunction_duration - 2 && random_events->blue_conjunction_duration > 3) {
                 random_events->blue_conjunction_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events->blue_conjunction_duration++;
@@ -506,7 +506,7 @@ void far FUN_600E7(void)
         if (random_events->mana_short_status == 1) {
             FUN_61010(); random_events->mana_short_status = 2; random_events[1].last_event_turn = 0;
         } else {
-            if (FUN_0FFA8(20) <= random_events[1].last_event_turn - 2 && random_events[1].last_event_turn > 3) {
+            if (Roll_Die(20) <= random_events[1].last_event_turn - 2 && random_events[1].last_event_turn > 3) {
                 random_events->mana_short_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events[1].last_event_turn++;

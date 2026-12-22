@@ -11,7 +11,7 @@
  * Set_Random_Seed(seed): sets the random number generator's state random_seed to seed.
  * Get_Random_Seed(): returns random_seed, to be restored later with Set_Random_Seed.
  * Seed_Random_From_Timer(): seeds random_seed from the BIOS timer tick count.
- * FUN_0FFA8(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
+ * Roll_Die(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
  * String_To_Upper(str): upper-cases a string in place, ASCII letters only.
  * String_To_Lower(str): lower-cases a string in place, ASCII letters only.
  * Near_Copy(dst, src, n): copies n bytes in DS.
@@ -34,7 +34,7 @@
  * Near_Toggle_Bit(bit, bits): toggles the indexed bit in a near byte array.
  * Set_Dialog_Style(box_color, unused_setting, font, color_set): sets the colours and font of FUN_104D9's dialog.
  * FUN_104D9(title, s1, s2, s3, r0, r1, r2, r3): a dialog of up to three buttons under a title; returns r1..r3 for a button, r0 for a click elsewhere or escape.
- * FUN_10731(x, y, steps, page): animates a screen image expanding from position (x, y).
+ * Zoom_To_Back_Page(x, y, steps, page): animates a screen image expanding from position (x, y).
  * Copy_Screen_To_Bitmap(dest): copies the planar screen at draw_page_seg to dest as a bitmap's pixels, column by column.
  */
 #include "MOM.H"
@@ -130,21 +130,19 @@ void far Seed_Random_From_Timer(void)
 }
 
 /*
- * FUN_0FFA8: game logic. Rolls a die: returns 1 to faces. Steps the 32-bit linear feedback shift
- * register random_seed nine times (feedback bit = state bits 0, 1, 2, 4, 6 and 31 xored, shifted in at
- * bit 31 as the state shifts right) and collects the nine feedback bits, first bit highest, into
- * bits; a state that becomes 0 is reset to 30BEh. Stops the game with an error (Quit_With_Message) if
- * faces is 0. Argument on the stack: faces at [bp+6]. Locals value and bits. Returns AX =
- * bits % faces + 1. Changes AX, BX, CX, DX, ES (C convention); the assembly saves SI and DI.
+ * Rolls a die of faces sides: returns a random number from 1 to faces, and stops the game with
+ * "RND no 0's" if faces is 0.
  */
-int far FUN_0FFA8(int faces)
+int far Roll_Die(int faces)
 {
     int value;
     int bits;
     if (faces == 0)
         Quit_With_Message("RND no 0's");
     bits = 0;
-    /* Assembly: the 32-bit shift register (ASSEMBLY.md). */
+    /* Assembly: the 32-bit shift register (ASSEMBLY.md). Nine steps of the linear feedback shift
+       register random_seed (feedback = state bits 0, 1, 2, 4, 6 and 31 xored, shifted in at bit 31),
+       the nine feedback bits collected into bits, first highest; a state of 0 is reset to 30BEh. */
     asm push si
     asm push di
     asm mov si, word ptr random_seed
@@ -189,6 +187,7 @@ store:
     asm mov word ptr random_seed+2, di
     asm pop di
     asm pop si
+    /* Through a local, not returned directly: the game's code stores it first. */
     value = bits % faces + 1;
     return value;
 }
@@ -818,46 +817,39 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
 }
 
 /*
- * FUN_10731: game logic. Zooms the screen drawn on the back page in from (x, y): copies the back
- * page into a 320x200 picture (header Create_Blank_Bitmap at segment page + 1, pixels by Copy_Screen_To_Bitmap from
- * page + 2), puts the shown page back on the back page (Copy_Shown_Page_To_Back_Page) and saves the picture in two
- * 32000-byte halves through vga_file_handle (EMM_Write). Then for each of steps frames it restores the
- * picture (EMM_Read), scales it to (i + 1) * 100 / steps percent (Scale_Bitmap), draws it on the
- * back page with its top left moved from (x, y) toward (0, 0) and kept on the screen, shows the
- * frame (Draw_Controls_And_Flip) and paces it to one timer tick (Mark_Time, Wait_Ticks_After_Mark).
- * Arguments on the stack: x at [bp+6], y at [bp+8], steps at [bp+0Ah], page at [bp+0Ch] (the
- * segment before the picture's). Locals: a, b, the picture's top left; c, d, its bottom right;
- * scale, the percent; seg (SI), the picture's segment; i (DI), the frame. Returns nothing.
- * Changes AX, BX, CX, DX, ES (C convention).
+ * Shows the screen drawn on the back page by zooming it in from (x, y) to full size over steps
+ * frames of one tick each; the picture is built in free memory one paragraph after work_seg.
  */
-void far FUN_10731(int x, int y, int steps, int page)
+void far Zoom_To_Back_Page(int x, int y, int steps, unsigned work_seg)
 {
-    int a, b, c, d, scale;
-    register int seg;
-    register int i;
+    int left, top, right, bottom, percent;
+    register unsigned picture_seg;
+    register int frame;
     Clear_Controls();
-    seg = page + 1;
-    Create_Blank_Bitmap(320, 200, seg);
+    picture_seg = work_seg + 1;
+    Create_Blank_Bitmap(320, 200, picture_seg);
     Set_Draw_To_Back_Page();
-    Copy_Screen_To_Bitmap(seg + 1);
+    Copy_Screen_To_Bitmap(picture_seg + 1);
     Copy_Shown_Page_To_Back_Page();
-    EMM_Write(0, seg, 0L, 32000, vga_file_handle);
-    EMM_Write(0, seg + 2000, 32000L, 32000, vga_file_handle);
-    for (i = 0; i < steps; i++) {
+    /* Saves the full-size picture in two 32000-byte halves, since each frame scales it down in place. */
+    EMM_Write(0, picture_seg, 0L, 32000, vga_file_handle);
+    EMM_Write(0, picture_seg + 2000, 32000L, 32000, vga_file_handle);
+    for (frame = 0; frame < steps; frame++) {
         Mark_Time();
-        EMM_Read(0, seg, 0L, 32000, vga_file_handle);
-        EMM_Read(0, seg + 2000, 32000L, 32000, vga_file_handle);
-        a = x - (i + 1) * x / steps;
-        b = y - (i + 1) * y / steps;
-        scale = (i + 1) * 100 / steps;
-        c = scale * 32 / 10 + a;
-        d = scale * 2 + b;
-        if (c > 320) a = 320 - scale * 32 / 10;
-        if (d > 200) b = 200 - scale * 2;
-        Scale_Bitmap(seg, scale, scale);
-        Replace_Bitmap_Color(seg, 0, 1);
+        EMM_Read(0, picture_seg, 0L, 32000, vga_file_handle);
+        EMM_Read(0, picture_seg + 2000, 32000L, 32000, vga_file_handle);
+        /* The top left moves from (x, y) to (0, 0) as the picture grows to 100 percent. */
+        left = x - (frame + 1) * x / steps;
+        top = y - (frame + 1) * y / steps;
+        percent = (frame + 1) * 100 / steps;
+        right = percent * 32 / 10 + left;
+        bottom = percent * 2 + top;
+        if (right > 320) left = 320 - percent * 32 / 10;
+        if (bottom > 200) top = 200 - percent * 2;
+        Scale_Bitmap(picture_seg, percent, percent);
+        Replace_Bitmap_Color(picture_seg, 0, 1);
         Set_Draw_To_Back_Page();
-        Draw_Bitmap(a, b, seg);
+        Draw_Bitmap(left, top, picture_seg);
         Draw_Controls_And_Flip();
         Wait_Ticks_After_Mark(1);
     }

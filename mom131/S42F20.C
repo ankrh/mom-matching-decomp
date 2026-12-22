@@ -241,7 +241,7 @@ void far FUN_42F20(void)
         }
         if (input == k_2E24) {
             for (i = 1; i < num_players; i++) {
-                wizard_records[i].personality = FUN_0FFA8(6) - 1;
+                wizard_records[i].personality = Roll_Die(6) - 1;
             }
         }
         if (input == k_2E4E && Is_Debug_Disabled() == 0) {

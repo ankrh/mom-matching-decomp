@@ -254,11 +254,11 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
                 n = 0;
                 do {
                     if (arg == combat_attacker) {
-                        *x = 14 - FUN_0FFA8(3);
+                        *x = 14 - Roll_Die(3);
                     } else {
-                        *x = FUN_0FFA8(3) + 7;
+                        *x = Roll_Die(3) + 7;
                     }
-                    *y = FUN_0FFA8(3) + 8;
+                    *y = Roll_Die(3) + 8;
                     n++;
                 } while (combat_grid[*y][*x] >= 0 && n < 200);
                 result = 0x63;

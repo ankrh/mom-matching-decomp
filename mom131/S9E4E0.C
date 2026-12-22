@@ -334,7 +334,7 @@ void far FUN_9EDAA(int unit)
 /*
  * Sets a battle_units record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D is 0, at
  * most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most f_0D, 0 if
- * value <= 0), filling figure_hit_frames[20] with FUN_0FFA8(4) - 1.
+ * value <= 0), filling figure_hit_frames[20] with Roll_Die(4) - 1.
  */
 void far FUN_9EE85(int unit, int value)
 {
@@ -361,7 +361,7 @@ void far FUN_9EE85(int unit, int value)
         }
     }
     for (i = 0; i < 20; i++) {
-        figure_hit_frames[i] = FUN_0FFA8(4) - 1;
+        figure_hit_frames[i] = Roll_Die(4) - 1;
     }
     battle_units[unit].figures_hit = count;
     battle_units[unit].hit_severity = rate;
@@ -639,7 +639,7 @@ int far Computer_Should_Flee_Combat(int player)
     return 0;
 }
 /*
- * Returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a city_list record (0 if field
+ * Returns 1 if Roll_Die(100) <= a chance for the wizard against a city_list record (0 if field
  * 0x12 is 5): +25/+10/-200 by wizard_records f_18 (f_18 4: +25 or -200 by its byte 0x1A0 + field
  * 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list
  * records on the same square_landmass square type (-200 if theirs is 0), at least 10 if f_18 is 3.
@@ -710,7 +710,7 @@ int far FUN_9F89B(int wizard, int city)
     if (wizard_records[wizard].personality == 3 && chance < 10) {
         chance = 10;
     }
-    if (FUN_0FFA8(100) <= chance) {
+    if (Roll_Die(100) <= chance) {
         return 1;
     } else {
         return 0;

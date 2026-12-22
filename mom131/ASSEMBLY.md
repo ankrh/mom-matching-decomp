@@ -89,7 +89,7 @@ routines matched as plain C (no inline assembly or pseudo-registers) has a regis
 assembly (`asm encodings`). Build_Cartographer_Map does the
 same and saves ES, DS and DI on the stack around blocks that use `stosb`.
 
-**32-bit shift register.** FUN_0FFA8, the dice roll, runs nine steps of a 32-bit linear feedback
+**32-bit shift register.** Roll_Die, the dice roll, runs nine steps of a 32-bit linear feedback
 shift register in SI:DI with `shr dx, 1; rcr bx, 1` chains, and saves SI and DI with `push`/`pop`
 in the middle of the routine, where Borland saves the registers it uses only in the prologue.
 

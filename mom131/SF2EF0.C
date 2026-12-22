@@ -53,7 +53,7 @@ int far FUN_F3092(void)
     for (i = 0; i < 102; i++)
         if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 && unit_types[lair_sites[i].guard1_unit_type].race != 19) count++;
     if (count == 0) return 0;
-    rampaging_monsters_counter += FUN_0FFA8(game_difficulty + 1);
+    rampaging_monsters_counter += Roll_Die(game_difficulty + 1);
     if (50 - game_difficulty * 5 > rampaging_monsters_counter) return 0;
     rampaging_monsters_counter = 0;
     if (game_turn < 50) return 0;
@@ -61,7 +61,7 @@ int far FUN_F3092(void)
     chosen = -1;
     do {
         while (chosen == -1 && attempts < 1000) {
-            candidate = FUN_0FFA8(102) - 1;
+            candidate = Roll_Die(102) - 1;
             if (lair_sites[candidate].active == 1 && lair_sites[candidate].guard1_unit_type != 0 && unit_types[lair_sites[candidate].guard1_unit_type].race != 19) {
                 for (i = 0; i < city_count && chosen == -1; i++) {
                     if (city_list[i].owner != 5 && city_list[i].plane == lair_sites[candidate].plane &&
@@ -70,7 +70,7 @@ int far FUN_F3092(void)
             }
             attempts++;
         }
-    } while (FUN_0FFA8(3) > 1 && wizard_fortresses[0].plane != lair_sites[chosen].plane);
+    } while (Roll_Die(3) > 1 && wizard_fortresses[0].plane != lair_sites[chosen].plane);
     if (attempts >= 1000) return 0;
     x = lair_sites[chosen].x;
     y = lair_sites[chosen].y;
@@ -87,7 +87,7 @@ int far FUN_F3092(void)
     }
     if (kind == -1) return 0;
     if (!Find_Empty_Adjacent_Land_Square(x, y, plane, &tx, &ty)) return 0;
-    strength = (FUN_0FFA8(game_difficulty + 1) + FUN_0FFA8(game_difficulty + 1)) * game_turn / 5;
+    strength = (Roll_Die(game_difficulty + 1) + Roll_Die(game_difficulty + 1)) * game_turn / 5;
     if (nearby == 1) strength /= 2;
     n = FUN_F086F(strength, kind, units);
     for (i = 0; i < n; i++) FUN_97B30(units[i], 5, tx, ty, plane, -1);
@@ -107,14 +107,14 @@ int far FUN_F34EA(void)
     for (i = 0; i < city_count; i++)
         if (city_list[i].owner == 5) found = 1;
     if (!found) return 0;
-    raiders_counter += FUN_0FFA8(game_difficulty + 1);
+    raiders_counter += Roll_Die(game_difficulty + 1);
     if (raiders_counter < 30) return 0;
     raiders_counter = 0;
     unused = 0;
     done = 0;
     attempts = 0;
     for (attempts = 0; attempts < 1000 && done == 0; attempts++) {
-        candidate = FUN_0FFA8(city_count) - 1;
+        candidate = Roll_Die(city_count) - 1;
         if (city_list[candidate].owner != 5) continue;
         x = city_list[candidate].x;
         y = city_list[candidate].y;
@@ -140,7 +140,7 @@ int far FUN_F34EA(void)
         else owner = -1;
         spawned = 0;
         for (j = 0; j < strength; j++) {
-            unit = unit_list[units[FUN_0FFA8(count) - 1]].unit_type;
+            unit = unit_list[units[Roll_Die(count) - 1]].unit_type;
             if (unit > 40 && unit_types[unit].transport_capacity == 0 && !(unit_types[unit].abilities & 0x20)) {
                 FUN_97B30(unit, 5, tx, ty, plane, owner);
                 spawned++;
@@ -262,7 +262,7 @@ void far FUN_F3E70(void)
 
 /*
  * Counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus
- * FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by
+ * Roll_Die(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by
  * Army_Gold_Upkeep + 2 * Total_Mana_Upkeep, 2 if Calculate_Wizard_Skill(p) is below 20 or 1.5
  * times player 0's, 1 if Count_Known_Spells(p) is below 20, 4 if any f_49E of p is 3 or more, and
  * 5 if p has spell 0x3A, 0xAB or 0xBF (Wizard_Knows_Spell) and player 0 researches spell 0xD5 or
@@ -281,7 +281,7 @@ int far FUN_F3F51(register int p)
 
     wizard_records[p].ai_mode_timer--;
     if (wizard_records[p].ai_mode_timer > 0) return 0;
-    wizard_records[p].ai_mode_timer = FUN_0FFA8(10) + 15;
+    wizard_records[p].ai_mode_timer = Roll_Die(10) + 15;
     war = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[p].hostility[i] >= 3) war = 1;
@@ -320,10 +320,10 @@ int far FUN_F3F51(register int p)
 
 /*
  * From turn 100 (game_turn), counts down wizard_records f_4AA of player p (returns 0 while above
- * 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance
+ * 0), resets it to 15 plus Roll_Die(10), sets f_49E[5] to 3 and recomputes p's f_49E stance
  * toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or
  * p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching
- * 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the
+ * 0xD5, 2 or 3 by Roll_Die(100) rolls against a chance from f_152, f_1A0, the
  * personality_relation_bonus entry for f_18 and that 0xD5 research.
  */
 int far FUN_F419C(int p)
@@ -334,7 +334,7 @@ int far FUN_F419C(int p)
     if (game_turn < 100) return 0;
     wizard_records[p].hostility_timer--;
     if (wizard_records[p].hostility_timer > 0) return 0;
-    wizard_records[p].hostility_timer = FUN_0FFA8(10) + 15;
+    wizard_records[p].hostility_timer = Roll_Die(10) + 15;
     wizard_records[p].hostility[5] = 3;
     for (i = 0; i < num_players; i++) {
         wizard_records[p].hostility[i] = 0;
@@ -343,11 +343,11 @@ int far FUN_F419C(int p)
         if (wizard_records[p].treaty[i] == 3 || wizard_records[p].casting_spell == 0x5A) {
             wizard_records[p].hostility[i] = 3;
             if (wizard_records[p].personality == 0) {
-                if (FUN_0FFA8(10) <= 4) wizard_records[p].hostility[i] = 4;
+                if (Roll_Die(10) <= 4) wizard_records[p].hostility[i] = 4;
             } else if (wizard_records[p].personality == 1) {
-                if (FUN_0FFA8(10) <= 2) wizard_records[p].hostility[i] = 4;
+                if (Roll_Die(10) <= 2) wizard_records[p].hostility[i] = 4;
             } else if (wizard_records[p].personality >= 3) {
-                if (FUN_0FFA8(10) == 1) wizard_records[p].hostility[i] = 4;
+                if (Roll_Die(10) == 1) wizard_records[p].hostility[i] = 4;
             }
             continue;
         }
@@ -361,9 +361,9 @@ int far FUN_F419C(int p)
             chance += personality_relation_bonus[wizard_records[p].personality + 11];
         chance += wizard_records[p].hidden_relations[i];
         if (wizard_records[i].casting_spell == 0xD5) chance += 50;
-        if (FUN_0FFA8(100) < chance) {
+        if (Roll_Die(100) < chance) {
             wizard_records[p].hostility[i] = 2;
-            if (FUN_0FFA8(100) < chance && FUN_0FFA8(100) < chance)
+            if (Roll_Die(100) < chance && Roll_Die(100) < chance)
                 wizard_records[p].hostility[i] = 3;
         }
     }

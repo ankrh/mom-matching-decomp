@@ -35,7 +35,7 @@ int far FUN_A2C70(int p1)
         }
     }
     while (count < n && g_C926 > 0) {
-        k = FUN_0FFA8(g_C926) - 1;
+        k = Roll_Die(g_C926) - 1;
         count++;
         for (i = 0; i < n; i++) {
             if (wizard_records[p1].research_spells[i] == 0) {
@@ -146,7 +146,7 @@ int far FUN_A2F89(int p1, int p2)
         }
     }
     while (count > 0 && found == 0) {
-        r = FUN_0FFA8(count);
+        r = Roll_Die(count);
         for (i = 0, j = 0; r != i; j++) {
             if (open[j] == 0)
                 i++;
@@ -161,10 +161,10 @@ int far FUN_A2F89(int p1, int p2)
         else
             mod = 4;
         for (k = 0; k < 4 && found == 0; k++) {
-            r = FUN_0FFA8(10) - 1;
+            r = Roll_Die(10) - 1;
             for (i = 0; i < 10 && found == 0; i++) {
                 if (j == 5)
-                    res = FUN_0FFA8(11) - 1;
+                    res = Roll_Die(11) - 1;
                 else
                     res = (r + i) % 10 + (p2 + k - 1) % mod * 10;
                 if (wizard_records[p1].spell_status[j][res] != 2) {
@@ -232,7 +232,7 @@ int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
     count = 0;
     if (n > 0) {
         for (i = 0; i < 100 && count < 10; i++) {
-            pick = FUN_0FFA8(n) - 1;
+            pick = Roll_Die(n) - 1;
             val = list[pick];
             list[pick] = 0;
             if (val == 0) continue;
@@ -424,7 +424,7 @@ void far FUN_A3B11(int p1, int p2)
                 }
             }
             while (n > 0 && quota[level][i] > 0) {
-                pick = FUN_0FFA8(n) - 1;
+                pick = Roll_Die(n) - 1;
                 wizard_records[p1].spell_status[p2][list[pick]] = 1;
                 Near_Delete_Record(pick, (char *)list, 2, n);
                 n--;
@@ -466,7 +466,7 @@ int far FUN_A3D26(int p1, int p2)
     count = FUN_A3252(p1, p2, 0, list);
     i = 0;
     while (i < count && i < 2) {
-        k = FUN_0FFA8(count) - 1;
+        k = Roll_Die(count) - 1;
         val = list[k];
         if (val != 0) {
             FUN_BE765(p1, val, 0);

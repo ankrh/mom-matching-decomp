@@ -1026,7 +1026,7 @@ void far FUN_8D76F(int mode, int budget)
         chosen_item_powers[i] = -2;
     }
     if (budget == 0) {
-        budget = FUN_0FFA8(10) * 100 + 700;
+        budget = Roll_Die(10) * 100 + 700;
     }
     if (mode == 1) {
         maxcost = 200;
@@ -1039,9 +1039,9 @@ void far FUN_8D76F(int mode, int budget)
             maxcount = 3;
         }
     }
-    kind = FUN_0FFA8(10) - 1;
+    kind = Roll_Die(10) - 1;
     item_type_bit = 1 << kind;
-    new_item_picture = ranges[kind][0] + FUN_0FFA8(ranges[kind][1]) - 1;
+    new_item_picture = ranges[kind][0] + Roll_Die(ranges[kind][1]) - 1;
     item_list[0x88].spell = 0;
     item_list[0x88].charges = 0;
     item_list[0x88].type = kind;
@@ -1052,7 +1052,7 @@ void far FUN_8D76F(int mode, int budget)
     tries = 0;
     while (more) {
         tries++;
-        pick = FUN_0FFA8(0x21) - 1;
+        pick = Roll_Die(0x21) - 1;
         if ((*(int *)(itempow_records + pick * 0x1E + 0x12) & item_type_bit) > 0
             && *(int *)(itempow_records + pick * 0x1E + 0x14) <= maxcost) {
             for (i = 0; i < count; i++) {
@@ -1099,7 +1099,7 @@ int far FUN_8D987(int mode, int *limits, int budget)
     tries = 0;
     while (pick == -1 && tries < 50) {
         tries++;
-        pick = FUN_0FFA8(0xFA) - 1;
+        pick = Roll_Die(0xFA) - 1;
         Load_LBX_Records_To_Buffer("Itemdata", 0, (char *)&record, pick, 1, 0x38);
         if (premade_items_used[pick] == 1) {
             pick = -1;

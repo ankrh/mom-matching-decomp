@@ -137,7 +137,7 @@ void far FUN_ABD91(int arg)
     Near_Copy(old_list, list, 18);
     cnt = 0;
     for (i = 0; i < 5 && n > 0; i++) {
-        idx = FUN_0FFA8(n) - 1;
+        idx = Roll_Die(n) - 1;
         if (list[idx] > -1) {
             FUN_A41C0(list[idx], 0x5B, &cnt, buf, 8);
         }
@@ -602,7 +602,7 @@ int far FUN_ACA3D(register int a)
 }
 
 /*
- * Sets bit 0x20 of square_flags at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that are
+ * Sets bit 0x20 of square_flags at 3 + Roll_Die(3) random places (up to 50 tries each) that are
  * not within 2 of a city_list entry of side a on that plane and pass
  * Square_Is_Sailable/Square_Has_Corruption.
  */
@@ -621,16 +621,16 @@ void far FUN_AD0C0(int arg)
 
     p1 = Near_Allocate_First(0x32);
     p2 = Near_Allocate_Next(0x32);
-    n = FUN_0FFA8(3) + 3;
+    n = Roll_Die(3) + 3;
     for (k = 0; k < n; k++) {
         tries = 0;
         ok = 0;
         while (ok == 0 && tries < 50) {
             tries++;
             ok = 1;
-            x = FUN_0FFA8(60) - 1;
-            y = FUN_0FFA8(40) - 1;
-            plane = FUN_0FFA8(2) - 1;
+            x = Roll_Die(60) - 1;
+            y = Roll_Die(40) - 1;
+            plane = Roll_Die(2) - 1;
             for (i = 0; i < city_count; i++) {
                 if (city_list[i].plane == plane && city_list[i].owner == arg
                     && Wrapped_Distance(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
@@ -669,18 +669,18 @@ void far FUN_AD240(int a)
         for (y = city_list[a].y - 2; y <= city_list[a].y + 2; y++) {
             if (y < 0 || y >= 40)
                 continue;
-            if (Square_Is_Desert(wx, y, plane) && FUN_0FFA8(100) <= 10)
+            if (Square_Is_Desert(wx, y, plane) && Roll_Die(100) <= 10)
                 FUN_C46FA(wx, y, plane);
-            if (Square_Is_Volcano(wx, y, plane) && FUN_0FFA8(100) <= 10)
+            if (Square_Is_Volcano(wx, y, plane) && Roll_Die(100) <= 10)
                 FUN_C4918(wx, y, plane);
-            if (Square_Has_Corruption(wx, y, plane) && FUN_0FFA8(100) <= 20)
+            if (Square_Has_Corruption(wx, y, plane) && Roll_Die(100) <= 20)
                 Remove_Corruption(wx, y, plane);
         }
     }
 }
 
 /*
- * Calls FUN_C4570 at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that fail
+ * Calls FUN_C4570 at 3 + Roll_Die(3) random places (up to 50 tries each) that fail
  * Square_Is_Sailable/Square_Is_Volcano/Square_Is_River, whose square_terrain value % 0x2FA is not
  * 0xA8..0xAA and that are not within 2 of a city_list entry of side a on that plane; then
  * Count_Volcanoes.
@@ -697,16 +697,16 @@ void far FUN_AD395(int arg)
     register int i;
     register int ok;
 
-    n = FUN_0FFA8(3) + 3;
+    n = Roll_Die(3) + 3;
     for (k = 0; k < n; k++) {
         tries = 0;
         ok = 0;
         while (ok == 0 && tries < 50) {
             tries++;
             ok = 1;
-            x = FUN_0FFA8(60) - 1;
-            y = FUN_0FFA8(40) - 1;
-            plane = FUN_0FFA8(2) - 1;
+            x = Roll_Die(60) - 1;
+            y = Roll_Die(40) - 1;
+            plane = Roll_Die(2) - 1;
             if (Square_Is_Sailable(x, y, plane))
                 ok = 0;
             if (Square_Is_Volcano(x, y, plane))
@@ -791,7 +791,7 @@ void far FUN_AD52E(int arg)
 }
 
 /*
- * Clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when FUN_0FFA8(250) <=
+ * Clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when Roll_Die(250) <=
  * f_5C * 25000 / (Cost_Against_Dispel of spell_data[City_Spell_To_Spell(i)] + f_5C * 100).
  */
 void far FUN_AD71F(register int a)
@@ -810,7 +810,7 @@ void far FUN_AD71F(register int a)
             n = Cost_Against_Dispel(spell_data[u].cost, t, spell_data[u].realm)
                 + (signed char)city_list[a].city_spells[0x19] * 100;
             n = (long)(signed char)city_list[a].city_spells[0x19] * 25000L / n;
-            if (FUN_0FFA8(250) <= n)
+            if (Roll_Die(250) <= n)
                 p[i] = 0;
         }
     }

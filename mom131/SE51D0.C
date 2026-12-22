@@ -75,7 +75,7 @@ int far FUN_E53DD(int region, int plane, int player)
     int count, x, unit, stack;
     register int i, r = region;
 
-    if (ai_units_at_target == 9 && FUN_0FFA8(20) == 1)
+    if (ai_units_at_target == 9 && Roll_Die(20) == 1)
         FUN_EAD51(player, r, plane);
     if (ai_units_at_target + ai_units_to_target >= ai_target_group_size)
         return 0;
@@ -1613,7 +1613,7 @@ void far AI_Send_Melders(int player)
 /*
  * Returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit
  * whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails
- * City_Site_Problem and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when
+ * City_Site_Problem and Roll_Die(5) is at most a chance set by the player's f_1A (only when
  * Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else
  * sends it to AI_Find_Crossing_Tower's target, else to the best-scoring free tile (FUN_C2746
  * values over Approximate_Distance distance) in the landmass_square_heads/landmass_square_next
@@ -1672,8 +1672,8 @@ int far FUN_E9831(int player, int region)
             x = unit_list[unit].x;
             y = unit_list[unit].y;
             plane = unit_list[unit].plane;
-            if ((Other_Unit_Nearby(x, y, plane, 3, player) == 0 || game_turn < 100 || FUN_0FFA8(5) == 1) &&
-                City_Site_Problem(x, y, plane) == 0 && FUN_0FFA8(5) <= chance) {
+            if ((Other_Unit_Nearby(x, y, plane, 3, player) == 0 || game_turn < 100 || Roll_Die(5) == 1) &&
+                City_Site_Problem(x, y, plane) == 0 && Roll_Die(5) <= chance) {
                 AI_Order_Settle(unit, i, j);
                 continue;
             }
@@ -2245,7 +2245,7 @@ void far FUN_EAD51(int n, int j, register int p)
         y = ai_landmass_plans[p].target_y[n * 180 + j];
         best = 1000;
         for (k = landmass_square_heads[p][j]; k != -1; k = landmass_square_next[p][k]) {
-            d = Wrapped_Distance(landmass_square_x[p][k], landmass_square_y[p][k], x, y, 60) + FUN_0FFA8(5);
+            d = Wrapped_Distance(landmass_square_x[p][k], landmass_square_y[p][k], x, y, 60) + Roll_Die(5);
             if (d < best) {
                 sx = landmass_square_x[p][k];
                 sy = landmass_square_y[p][k];
@@ -2274,7 +2274,7 @@ void far FUN_EAD51(int n, int j, register int p)
             sx = coastal_square_x[p][k];
             sy = coastal_square_y[p][k];
             if (ai_square_threats[p][sy * 60 + sx] == 0) {
-                d = Wrapped_Distance(sx, sy, x, y, 60) + FUN_0FFA8(20);
+                d = Wrapped_Distance(sx, sy, x, y, 60) + Roll_Die(20);
                 if (d < best) {
                     best = d;
                     bx = coastal_square_x[p][k];
@@ -2304,7 +2304,7 @@ void far FUN_EAD51(int n, int j, register int p)
         cy /= sx;
         best = 1000;
         for (k = coastal_square_heads[p][j]; k != -1; k = coastal_square_next[p][k]) {
-            d = Wrapped_Distance(coastal_square_x[p][k], coastal_square_y[p][k], cx, cy, 60) + FUN_0FFA8(5);
+            d = Wrapped_Distance(coastal_square_x[p][k], coastal_square_y[p][k], cx, cy, 60) + Roll_Die(5);
             if (d < best) {
                 sx = coastal_square_x[p][k];
                 sy = coastal_square_y[p][k];

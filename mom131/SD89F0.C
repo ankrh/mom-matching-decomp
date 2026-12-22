@@ -174,7 +174,7 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
                            (x == 3 && y == 3)) && j != 0)) {
                         combat_map->house_x[k] = x + 5;
                         combat_map->house_y[k] = y + 10;
-                        combat_map->house_pictures[k] = (&combat_fortress_picture)[b * 5 + FUN_0FFA8(5)];
+                        combat_map->house_pictures[k] = (&combat_fortress_picture)[b * 5 + Roll_Die(5)];
                         k++;
                     }
                 }
@@ -182,8 +182,8 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
             combat_map->num_houses = 12;
         } else {
             for (combat_map->num_houses = 0; combat_map->num_houses < n;) {
-                rx = FUN_0FFA8(4) - 1;
-                ry = FUN_0FFA8(4) - 1;
+                rx = Roll_Die(4) - 1;
+                ry = Roll_Die(4) - 1;
                 x = rx + 5;
                 y = ry + 10;
                 found = 0;
@@ -203,7 +203,7 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
                 if (found == 0) {
                     combat_map->house_x[combat_map->num_houses] = x;
                     combat_map->house_y[combat_map->num_houses] = y;
-                    combat_map->house_pictures[combat_map->num_houses] = (&combat_fortress_picture)[b * 5 + FUN_0FFA8(5)];
+                    combat_map->house_pictures[combat_map->num_houses] = (&combat_fortress_picture)[b * 5 + Roll_Die(5)];
                     combat_map->num_houses++;
                 }
             }
@@ -229,7 +229,7 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
                            (x == 3 && y == 3)) && j != 0) && !(x == 1 && y == 1)) {
                         combat_map->house_x[k] = x + 5;
                         combat_map->house_y[k] = y + 10;
-                        combat_map->house_pictures[k] = (&combat_fortress_picture)[b * 5 + FUN_0FFA8(5)];
+                        combat_map->house_pictures[k] = (&combat_fortress_picture)[b * 5 + Roll_Die(5)];
                         k++;
                     }
                 }
@@ -237,8 +237,8 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
             combat_map->num_houses = 11;
         } else {
             for (combat_map->num_houses = 0; combat_map->num_houses < n;) {
-                rx = FUN_0FFA8(4) - 1;
-                ry = FUN_0FFA8(4) - 1;
+                rx = Roll_Die(4) - 1;
+                ry = Roll_Die(4) - 1;
                 x = rx + 5;
                 y = ry + 10;
                 found = 0;
@@ -260,7 +260,7 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
                 if (found == 0) {
                     combat_map->house_x[combat_map->num_houses] = x;
                     combat_map->house_y[combat_map->num_houses] = y;
-                    combat_map->house_pictures[combat_map->num_houses] = (&combat_fortress_picture)[b * 5 + FUN_0FFA8(5)];
+                    combat_map->house_pictures[combat_map->num_houses] = (&combat_fortress_picture)[b * 5 + Roll_Die(5)];
                     combat_map->num_houses++;
                 }
             }
@@ -430,19 +430,19 @@ int far FUN_D994E(int a, int b)
     register int y;
 
     if (a == 1 || a == 2)
-        total = FUN_0FFA8(20);
+        total = Roll_Die(20);
     else if (a == 3)
-        total = FUN_0FFA8(10);
+        total = Roll_Die(10);
     else if (a == 4)
-        total = FUN_0FFA8(40);
+        total = Roll_Die(40);
     else if (a == 5)
-        total = FUN_0FFA8(20);
+        total = Roll_Die(20);
     else
-        total = FUN_0FFA8(30) + 30;
+        total = Roll_Die(30) + 30;
     combat_map->num_decorations = 0;
     if (total == 0)
         return 0;
-    groups = FUN_0FFA8(4) + total / 10;
+    groups = Roll_Die(4) + total / 10;
     if (total < groups)
         return 0;
     per = total / groups;
@@ -453,8 +453,8 @@ int far FUN_D994E(int a, int b)
     retry:
         if (tries > 500)
             return;
-        cx = FUN_0FFA8(21) - 1;
-        cy = FUN_0FFA8(22) - 1;
+        cx = Roll_Die(21) - 1;
+        cy = Roll_Die(22) - 1;
         if (combat_map->roads[cy][cx] != 0)
             goto retry;
         if (combat_map->terrain[cy][cx] != 0)
@@ -462,10 +462,10 @@ int far FUN_D994E(int a, int b)
         if (combat_map->tiles[cy][cx] == 0xFF)
             goto retry;
         for (k = 0; k < per; k++) {
-            x = FUN_0FFA8(7) + cx - 4;
-            y = FUN_0FFA8(7) + cy - 4;
-            sub_x = FUN_0FFA8(6);
-            sub_y = FUN_0FFA8(6);
+            x = Roll_Die(7) + cx - 4;
+            y = Roll_Die(7) + cy - 4;
+            sub_x = Roll_Die(6);
+            sub_y = Roll_Die(6);
             bad = 0;
             if (cx < 0)
                 bad = 1;
@@ -500,7 +500,7 @@ int far FUN_D994E(int a, int b)
                     combat_map->walking_costs[y][x] = combat_map->walking_costs[y][x] + 1;
                 if (combat_map->f_AD4[y][x] < 4)
                     combat_map->f_AD4[y][x] = combat_map->f_AD4[y][x] + 1;
-                combat_map->decoration_kinds[combat_map->num_decorations] = FUN_0FFA8(5) - 1;
+                combat_map->decoration_kinds[combat_map->num_decorations] = Roll_Die(5) - 1;
                 combat_map->num_decorations++;
             } else {
                 tries++;
@@ -528,21 +528,21 @@ void far FUN_D9D83(int a, int b)
     register int y;
 
     if (a == 1 || a == 2)
-        total = FUN_0FFA8(5) - 1;
+        total = Roll_Die(5) - 1;
     else if (a == 3)
-        total = FUN_0FFA8(8) - 1;
+        total = Roll_Die(8) - 1;
     else if (a == 4)
-        total = FUN_0FFA8(12);
+        total = Roll_Die(12);
     else if (a == 5)
-        total = FUN_0FFA8(12) + 4;
+        total = Roll_Die(12) + 4;
     else
-        total = FUN_0FFA8(8);
+        total = Roll_Die(8);
     combat_map->num_features = 0;
     for (k = 0; k < total; k++) {
-        x = FUN_0FFA8(21) - 1;
-        y = FUN_0FFA8(22) - 1;
-        sub_x = FUN_0FFA8(2) + 3;
-        sub_y = FUN_0FFA8(2) + 3;
+        x = Roll_Die(21) - 1;
+        y = Roll_Die(22) - 1;
+        sub_x = Roll_Die(2) + 3;
+        sub_y = Roll_Die(2) + 3;
         bad = 0;
         if (b == 0 || b == 4) {
         } else if (y >= 11 && y <= 13 && x >= 5 && x <= 7)
@@ -569,7 +569,7 @@ void far FUN_D9D83(int a, int b)
                 combat_map->walking_costs[y][x] = combat_map->walking_costs[y][x] + 1;
             if (combat_map->f_AD4[y][x] < 4)
                 combat_map->f_AD4[y][x] = combat_map->f_AD4[y][x] + 1;
-            combat_map->feature_pictures[combat_map->num_features] = terrain_feature_pictures[FUN_0FFA8(5) - 1];
+            combat_map->feature_pictures[combat_map->num_features] = terrain_feature_pictures[Roll_Die(5) - 1];
             combat_map->num_features++;
         } else
             k--;
@@ -626,10 +626,10 @@ void far FUN_DA0AE(int a, int *p)
                     cnt++;
                 } else {
                 east:
-                    if (FUN_0FFA8(4) != 1)
+                    if (Roll_Die(4) != 1)
                         dir = 3;
                     else
-                        dir = FUN_0FFA8(4) - 1;
+                        dir = Roll_Die(4) - 1;
                     if (dir == 1)
                         goto east;
                     cnt = 1;
@@ -661,10 +661,10 @@ void far FUN_DA0AE(int a, int *p)
                     cnt++;
                 } else {
                 north:
-                    if (FUN_0FFA8(3) != 1)
+                    if (Roll_Die(3) != 1)
                         dir = 2;
                     else
-                        dir = FUN_0FFA8(4) - 1;
+                        dir = Roll_Die(4) - 1;
                     if (dir == 0)
                         goto north;
                     if (dir != prev)
@@ -697,10 +697,10 @@ void far FUN_DA0AE(int a, int *p)
                     cnt++;
                 } else {
                 west:
-                    if (FUN_0FFA8(4) != 1)
+                    if (Roll_Die(4) != 1)
                         dir = 1;
                     else
-                        dir = FUN_0FFA8(4) - 1;
+                        dir = Roll_Die(4) - 1;
                     if (dir == 3)
                         goto west;
                     cnt = 1;
@@ -732,10 +732,10 @@ void far FUN_DA0AE(int a, int *p)
                     cnt++;
                 } else {
                 south:
-                    if (FUN_0FFA8(4) != 1)
+                    if (Roll_Die(4) != 1)
                         dir = 0;
                     else
-                        dir = FUN_0FFA8(4) - 1;
+                        dir = Roll_Die(4) - 1;
                     if (dir == 2)
                         goto south;
                     cnt = 1;
@@ -802,7 +802,7 @@ void far FUN_DA0AE(int a, int *p)
 
     for (y = 0; y < 22; y++)
         for (x = 0; x < 21; x++)
-            if (combat_map->roads[y][x] != 0 && FUN_0FFA8(2) == 1)
+            if (combat_map->roads[y][x] != 0 && Roll_Die(2) == 1)
                 combat_map->roads[y][x] = combat_map->roads[y][x] & 0xFE;
 }
 /*
@@ -826,13 +826,13 @@ void far FUN_DA7F3(int *p)
         x = 7;
         y = 20;
         while (x < 20 && y > 0) {
-            if (FUN_0FFA8(2) != 1) {
+            if (Roll_Die(2) != 1) {
                 if (alt == 0)
                     dir = 3;
                 else
                     dir = 2;
             } else
-                dir = FUN_0FFA8(4) - 1;
+                dir = Roll_Die(4) - 1;
             alt = 1 - alt;
             nx = x + direction_dx[dir];
             ny = y + direction_dy[dir];
@@ -848,16 +848,16 @@ void far FUN_DA7F3(int *p)
             }
         }
     } else if (p[0] == 1 || p[1] == 1 || p[7] == 1 || p[8] == 1) {
-        x = FUN_0FFA8(8) + 4;
+        x = Roll_Die(8) + 4;
         y = 20;
         while (x < 20 && y < 21) {
-            if (FUN_0FFA8(2) != 1) {
+            if (Roll_Die(2) != 1) {
                 if (alt == 0)
                     dir = 3;
                 else
                     dir = 0;
             } else
-                dir = FUN_0FFA8(4) - 1;
+                dir = Roll_Die(4) - 1;
             alt = 1 - alt;
             nx = x + direction_dx[dir];
             ny = y + direction_dy[dir];
@@ -993,40 +993,40 @@ void far FUN_DAC50(int a)
             if (n4 == 0) {
                 if (n5 == 2) {
                     if (n1 == 2)
-                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 27;
+                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 27;
                     else if (n7 == 2)
-                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 11;
+                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 11;
                     else
-                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 29;
+                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 29;
                 } else if (n1 == 2) {
                     if (n3 == 2)
-                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 21;
+                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 21;
                     else
-                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 23;
+                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 23;
                 } else if (n3 == 2) {
                     if (n1 == 2)
-                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 21;
+                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 21;
                     else if (n7 == 2)
-                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 15;
+                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 15;
                     else
-                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 17;
+                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 17;
                 } else if (n7 == 2) {
                     if (n5 == 2)
-                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 11;
+                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 11;
                     else if (n3 == 2)
-                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 15;
+                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 15;
                     else
-                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 9;
+                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 9;
                 } else if (n8 == 2)
-                    combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 7;
+                    combat_map->tiles[y][x] = Roll_Die(2) + base2 + 7;
                 else if (n2 == 2)
-                    combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 25;
+                    combat_map->tiles[y][x] = Roll_Die(2) + base2 + 25;
                 else if (n0 == 2)
-                    combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 19;
+                    combat_map->tiles[y][x] = Roll_Die(2) + base2 + 19;
                 else if (n6 == 2)
-                    combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 13;
+                    combat_map->tiles[y][x] = Roll_Die(2) + base2 + 13;
                 else
-                    combat_map->tiles[y][x] = FUN_0FFA8(4) + base0 - 1;
+                    combat_map->tiles[y][x] = Roll_Die(4) + base0 - 1;
             }
             if (combat_map->terrain[y][x] == 3) {
                 if (y == 0) {
@@ -1050,17 +1050,17 @@ void far FUN_DAC50(int a)
                     n8 = 3;
                 }
                 if (n3 == 3 && n5 == 3)
-                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 56;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 56;
                 if (n1 == 3 && n7 == 3)
-                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 57;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 57;
                 if (n1 == 3 && n3 == 3)
-                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 58;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 58;
                 if (n5 == 3 && n1 == 3)
-                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 59;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 59;
                 if (n7 == 3 && n5 == 3)
-                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 60;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 60;
                 if (n3 == 3 && n7 == 3)
-                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 61;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 61;
                 if (y == 0) {
                     n0 = 0;
                     n1 = 0;
@@ -1083,11 +1083,11 @@ void far FUN_DAC50(int a)
                 }
             }
             if (n4 == 2)
-                combat_map->tiles[y][x] = FUN_0FFA8(4) + base1 + 3;
+                combat_map->tiles[y][x] = Roll_Die(4) + base1 + 3;
             if (n4 == 4)
-                combat_map->tiles[y][x] = FUN_0FFA8(4) + 47;
+                combat_map->tiles[y][x] = Roll_Die(4) + 47;
             if (n4 == 5)
-                combat_map->tiles[y][x] = FUN_0FFA8(4) + 51;
+                combat_map->tiles[y][x] = Roll_Die(4) + 51;
             if (n4 == 1) {
                 if (n1 == 1) {
                     if (n5 == 1) {
@@ -1245,7 +1245,7 @@ void far Set_Combat_Move_Costs(int site_kind, int city_walls)
 }
 
 /*
- * Count times, walks a random path of FUN_0FFA8(range) + base steps from a random cell of
+ * Count times, walks a random path of Roll_Die(range) + base steps from a random cell of
  * combat_map->f_39C, clamped to the grid, setting each cell it visits to value.
  */
 void far FUN_DB7D5(int value, int count, int range, int base)
@@ -1263,14 +1263,14 @@ void far FUN_DB7D5(int value, int count, int range, int base)
     register int y;
 
     for (i = 0; i < count; i++) {
-        rx = FUN_0FFA8(21) - 1;
-        ry = FUN_0FFA8(22) - 1;
-        x0 = direction_dx[FUN_0FFA8(4) - 1] + rx;
-        y0 = direction_dy[FUN_0FFA8(4) - 1] + ry;
+        rx = Roll_Die(21) - 1;
+        ry = Roll_Die(22) - 1;
+        x0 = direction_dx[Roll_Die(4) - 1] + rx;
+        y0 = direction_dy[Roll_Die(4) - 1] + ry;
         unused = -1;
-        len = FUN_0FFA8(range) + base;
+        len = Roll_Die(range) + base;
         for (j = 0; j < len; j++) {
-            dir = FUN_0FFA8(4) - 1;
+            dir = Roll_Die(4) - 1;
             x = x0 + direction_dx[dir];
             y = y0 + direction_dy[dir];
             if (x >= 21)

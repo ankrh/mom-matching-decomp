@@ -146,11 +146,11 @@ void far FUN_M367F4(int plane)
             if (tile == 0xA8 || tile == 0xA9 || tile == 0xAA || found == 1) {
                 if (Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1 && Square_Is_Ocean_Or_Shore(x - 1, y, plane) == 1 &&
                     Square_Is_Ocean_Or_Shore(x + 1, y, plane) == 1 && Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1 &&
-                    FUN_0FFA8(3) > 1) {
-                    n = FUN_0FFA8(8) + 1;
+                    Roll_Die(3) > 1) {
+                    n = Roll_Die(8) + 1;
                     for (i = 0; i < n; i++) {
-                        dx = FUN_0FFA8(3) - 2;
-                        dy = FUN_0FFA8(3) - 2;
+                        dx = Roll_Die(3) - 2;
+                        dy = Roll_Die(3) - 2;
                         if ((dx != 0 || dy != 0) && Tower_At_Square(x + dx, y + dy) == 0 &&
                             Node_At_Square(x + dx, y + dy, plane) == 0) {
                         k = dx + dy * 3 + 1;
@@ -238,9 +238,9 @@ void far FUN_M36BC5(void)
             tries = 450;
             dist--;
         }
-        x = FUN_0FFA8(54) + 2;
-        y = FUN_0FFA8(34) + 2;
-        if (square_terrain[0][y][x] == 0 && square_terrain[1][y][x] == 0 && FUN_0FFA8(40) > 1)
+        x = Roll_Die(54) + 2;
+        y = Roll_Die(34) + 2;
+        if (square_terrain[0][y][x] == 0 && square_terrain[1][y][x] == 0 && Roll_Die(40) > 1)
             goto retry;
         for (i = 0; i < n; i++)
             if (Wrapped_Distance(x, y, tower_sites[i].x, tower_sites[i].y, 60) < dist)
@@ -299,8 +299,8 @@ again:
         plane = 0;
         if (wizard_records[i].myrran != 0)
             plane = 1;
-        x = FUN_0FFA8(54) + 2;
-        y = FUN_0FFA8(34) + 2;
+        x = Roll_Die(54) + 2;
+        y = Roll_Die(34) + 2;
         bad = 0;
         if (square_terrain[plane][y][x] == 0)
             bad = 1;
@@ -342,7 +342,7 @@ again:
             city_list[city_count].race = starting_race;
         } else {
             if (wizard_records[j].myrran != 0) {
-                switch (FUN_0FFA8(5)) {
+                switch (Roll_Die(5)) {
                 case 1: city_list[city_count].race = 1; break;
                 case 2: city_list[city_count].race = 2; break;
                 case 3: city_list[city_count].race = 3; break;
@@ -350,7 +350,7 @@ again:
                 case 5: city_list[city_count].race = 13; break;
                 }
             } else if (game_difficulty > 2) {
-                switch (FUN_0FFA8(5)) {
+                switch (Roll_Die(5)) {
                 case 1: city_list[city_count].race = 9; break;
                 case 2: city_list[city_count].race = 7; break;
                 case 3: city_list[city_count].race = 6; break;
@@ -358,7 +358,7 @@ again:
                 case 5: city_list[city_count].race = 11; break;
                 }
             } else {
-                switch (FUN_0FFA8(9)) {
+                switch (Roll_Die(9)) {
                 case 1: city_list[city_count].race = 0; break;
                 case 2: city_list[city_count].race = 5; break;
                 case 3: city_list[city_count].race = 6; break;
@@ -527,7 +527,7 @@ void far FUN_M3793E(int plane)
         }
     }
     while (add2 > 0) {
-        idx = FUN_0FFA8(30) - 1;
+        idx = Roll_Die(30) - 1;
         if (magic_nodes[idx].plane == plane && magic_nodes[idx].type == 0) {
             magic_nodes[idx].type = 2;
             square_terrain[plane][magic_nodes[idx].y][magic_nodes[idx].x] = 0xAA;
@@ -536,7 +536,7 @@ void far FUN_M3793E(int plane)
         }
     }
     while (add1 > 0) {
-        idx = FUN_0FFA8(30) - 1;
+        idx = Roll_Die(30) - 1;
         if (magic_nodes[idx].plane == plane && magic_nodes[idx].type == 0) {
             magic_nodes[idx].type = 1;
             square_terrain[plane][magic_nodes[idx].y][magic_nodes[idx].x] = 0xA9;
@@ -564,18 +564,18 @@ void far FUN_M37BEB(int plane)
     for (row = 2; row < 8; row++) {
         for (col = 0; col < 60; col++) {
             if ((square_terrain[plane][row][col] == 0xA2 || square_terrain[plane][row][col] == 0xA3)
-                && FUN_0FFA8(8) + 2 >= row) {
+                && Roll_Die(8) + 2 >= row) {
                 square_terrain[plane][row][col] = 0xA7;
             }
             if ((square_terrain[plane][39 - row][col] == 0xA2 || square_terrain[plane][39 - row][col] == 0xA3)
-                && FUN_0FFA8(8) + 2 >= row) {
+                && Roll_Die(8) + 2 >= row) {
                 square_terrain[plane][39 - row][col] = 0xA7;
             }
         }
     }
     for (n = 0; n < 8; n++) {
-        x = FUN_0FFA8(0x36) + 2;
-        y = FUN_0FFA8(0x18) + 8;
+        x = Roll_Die(0x36) + 2;
+        y = Roll_Die(0x18) + 8;
         if (square_terrain[plane][y][x] == 0xA3) {
             square_terrain[plane][y][x] = 0xA5;
         }
@@ -583,9 +583,9 @@ void far FUN_M37BEB(int plane)
             cx = scatter_direction_dx[d] + x;
             cy = scatter_direction_dy[d] + y;
             unused = -1;
-            count = FUN_0FFA8(6) + 4;
+            count = Roll_Die(6) + 4;
             for (k = 0; k < count; k++) {
-                dir = FUN_0FFA8(4) - 1;
+                dir = Roll_Die(4) - 1;
                 col = cx + scatter_direction_dx[dir];
                 row = cy + scatter_direction_dy[dir];
                 if (col >= 60) col = col - 60;
@@ -602,8 +602,8 @@ void far FUN_M37BEB(int plane)
     }
     for (n = 0; n < 8; n++) {
     retry:
-        x = FUN_0FFA8(0x38) + 1;
-        y = FUN_0FFA8(0x14) + 10;
+        x = Roll_Die(0x38) + 1;
+        y = Roll_Die(0x14) + 10;
         if (y >= 0x23 && y <= 0x2D) goto retry;
         if (square_terrain[plane][y][x] == 0xA3) {
             square_terrain[plane][y][x] = 0xA6;
@@ -612,9 +612,9 @@ void far FUN_M37BEB(int plane)
             cx = scatter_direction_dx[d] + x;
             cy = scatter_direction_dy[d] + y;
             unused = -1;
-            count = FUN_0FFA8(3) + 2;
+            count = Roll_Die(3) + 2;
             for (k = 0; k < count; k++) {
-                dir = FUN_0FFA8(4) - 1;
+                dir = Roll_Die(4) - 1;
                 col = cx + scatter_direction_dx[dir];
                 row = cy + scatter_direction_dy[dir];
                 if (col >= 60) col = col - 60;
@@ -649,7 +649,7 @@ void far FUN_M38026(int plane)
                     }
                 } else if (square_terrain[plane][row][col] > 1) {
                     square_terrain[plane][row][col] = 0xA3;
-                } else if (FUN_0FFA8(4) == 1) {
+                } else if (Roll_Die(4) == 1) {
                     square_terrain[plane][row][col] = 0xA3;
                 } else {
                     square_terrain[plane][row][col] = 0xA2;
@@ -660,14 +660,14 @@ void far FUN_M38026(int plane)
     for (col = 0; col < 60; col++) {
         square_terrain[plane][0][col] = 0xA7;
         square_terrain[plane][39][col] = 0xA7;
-        if (FUN_0FFA8(4) == 1) {
-            n = FUN_0FFA8(4);
+        if (Roll_Die(4) == 1) {
+            n = Roll_Die(4);
             for (k = 0; k < n && col + k < 60; k++) {
                 square_terrain[plane][1][col + k] = 0xA7;
             }
         }
-        if (FUN_0FFA8(4) == 1) {
-            n = FUN_0FFA8(4);
+        if (Roll_Die(4) == 1) {
+            n = Roll_Die(4);
             for (k = 0; k < n && col + k < 60; k++) {
                 square_terrain[plane][38][col + k] = 0xA7;
             }
@@ -724,25 +724,25 @@ void far FUN_M382B9(int plane)
         lastdir = -1;
         rep = 1;
     retry:
-        sx = FUN_0FFA8(46) + 6;
-        sy = FUN_0FFA8(26) + 6;
+        sx = Roll_Die(46) + 6;
+        sy = Roll_Die(26) + 6;
         if (seeds > 0) {
             if (grid[sy / cellh][sx / cellw] == 1)
                 goto retry;
             grid[sy / cellh][sx / cellw] = 1;
             seeds--;
         }
-        arms = FUN_0FFA8(3) + 2;
+        arms = Roll_Die(3) + 2;
         for (j = 0; j < arms; j++) {
             switch (land_size) {
             case 0:
-                steps = FUN_0FFA8(10) + 5;
+                steps = Roll_Die(10) + 5;
                 break;
             case 1:
-                steps = FUN_0FFA8(10) + 10;
+                steps = Roll_Die(10) + 10;
                 break;
             case 2:
-                steps = FUN_0FFA8(10) + 20;
+                steps = Roll_Die(10) + 20;
                 break;
             }
             x = sx + scatter_direction_dx[j];
@@ -753,9 +753,9 @@ void far FUN_M382B9(int plane)
                 square_terrain[plane][y][x]++;
                 Set_Square_Landmass(plane, x, y);
             again:
-                dir = FUN_0FFA8(4) - 1;
+                dir = Roll_Die(4) - 1;
                 if (dir == lastdir) {
-                    if (FUN_0FFA8(rep * 2) != 1)
+                    if (Roll_Die(rep * 2) != 1)
                         goto again;
                     rep++;
                 } else {
@@ -782,7 +782,7 @@ void far FUN_M382B9(int plane)
 /*
  * Places magic_nodes records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around
  * a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from
- * earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11)
+ * earlier records (on plane 1 only those of plane 1), sizes 4+Roll_Die(6) / 9+Roll_Die(11)
  * points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where Node_Aura_Overlaps finds a
  * clash. FUN_M3F9DF returns whether the square is one of the shore tiles 0x62-0xA1, which a new
  * river may not end beside.
@@ -795,8 +795,8 @@ void far FUN_M38575(void)
     retry0:
         ox = i % 5 * 12;
         oy = i / 5 * 10;
-        x = FUN_0FFA8(24) + ox - 1;
-        y = FUN_0FFA8(20) + oy - 1;
+        x = Roll_Die(24) + ox - 1;
+        y = Roll_Die(20) + oy - 1;
         if (x >= 60)
             x = x - 60;
         if (y >= 40)
@@ -813,7 +813,7 @@ void far FUN_M38575(void)
             goto retry0;
         if (y >= 37)
             goto retry0;
-        if (square_terrain[0][y][x] == 0 && FUN_0FFA8(40) != 1)
+        if (square_terrain[0][y][x] == 0 && Roll_Die(40) != 1)
             goto retry0;
         for (j = 0; j < i; j++)
             if (Wrapped_Distance(x, y, magic_nodes[j].x, magic_nodes[j].y, 60) < 3)
@@ -823,7 +823,7 @@ void far FUN_M38575(void)
         magic_nodes[i].plane = 0;
         magic_nodes[i].f_2E = 0;
         magic_nodes[i].owner = -1;
-        magic_nodes[i].power = FUN_0FFA8(6) + 4;
+        magic_nodes[i].power = Roll_Die(6) + 4;
         FUN_M38A72(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
         if (Node_Aura_Overlaps(i) == 1)
             goto retry0;
@@ -833,8 +833,8 @@ void far FUN_M38575(void)
     retry1:
         ox = (i - 20) % 5 * 12;
         oy = (i - 20) / 5 * 20;
-        x = FUN_0FFA8(24) + ox - 1;
-        y = FUN_0FFA8(40) + oy - 1;
+        x = Roll_Die(24) + ox - 1;
+        y = Roll_Die(40) + oy - 1;
         if (x >= 60)
             x = x - 60;
         if (y >= 40)
@@ -851,7 +851,7 @@ void far FUN_M38575(void)
             goto retry1;
         if (y >= 37)
             goto retry1;
-        if (square_terrain[0][y][x] == 0 && FUN_0FFA8(25) != 1)
+        if (square_terrain[0][y][x] == 0 && Roll_Die(25) != 1)
             goto retry1;
         for (j = 0; j < i; j++)
             if (magic_nodes[j].plane == 1)
@@ -862,7 +862,7 @@ void far FUN_M38575(void)
         magic_nodes[i].plane = 1;
         magic_nodes[i].f_2E = 0;
         magic_nodes[i].owner = -1;
-        magic_nodes[i].power = FUN_0FFA8(11) + 9;
+        magic_nodes[i].power = Roll_Die(11) + 9;
         FUN_M38A72(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
         if (Node_Aura_Overlaps(i) == 1)
             goto retry1;
@@ -884,8 +884,8 @@ void far FUN_M38A72(int count, char far *xs, char far *ys, int x, int y)
     ys[0] = y;
     for (i = 1; i < count && i < 9; i++) {
         do {
-            dx = FUN_0FFA8(4) - 1;
-            dy = FUN_0FFA8(4) - 1;
+            dx = Roll_Die(4) - 1;
+            dy = Roll_Die(4) - 1;
             nx = map_direction_dx[dx] + x;
             ny = map_direction_dy[dy] + y;
             taken = 0;
@@ -899,10 +899,10 @@ void far FUN_M38A72(int count, char far *xs, char far *ys, int x, int y)
     }
     for (i = 9; i < count; i++) {
         do {
-            dx = FUN_0FFA8(4) - 1;
-            dy = FUN_0FFA8(4) - 1;
-            nx = FUN_0FFA8(2) * map_direction_dx[dx] + x;
-            ny = FUN_0FFA8(2) * map_direction_dy[dy] + y;
+            dx = Roll_Die(4) - 1;
+            dy = Roll_Die(4) - 1;
+            nx = Roll_Die(2) * map_direction_dx[dx] + x;
+            ny = Roll_Die(2) * map_direction_dy[dy] + y;
             taken = 0;
             for (j = 0; j < i; j++) {
                 if (xs[j] == (char)nx && ys[j] == (char)ny) taken = 1;
@@ -951,9 +951,9 @@ void far FUN_M38CF9(int count, char far *xs, char far *ys, int plane, char far *
         if (square_terrain[plane][ys[i]][xs[i]] == 0xA4 || square_terrain[plane][ys[i]][xs[i]] == 0xA5) b++;
         if (square_terrain[plane][ys[i]][xs[i]] == 0xA2 || square_terrain[plane][ys[i]][xs[i]] == 0xA3) c++;
     }
-    a = FUN_0FFA8(25);
-    b = FUN_0FFA8(15);
-    c = FUN_0FFA8(15);
+    a = Roll_Die(25);
+    b = Roll_Die(15);
+    c = Roll_Die(15);
     if (b > a && b > c) {
         square_terrain[plane][ys[0]][xs[0]] = 0xAA;
         *kind = 2;
@@ -1047,7 +1047,7 @@ void far FUN_M39336(void)
 
     n = 25;
     for (i = 0; i < 6; i++)
-        FUN_M396D7(i, 0, tower_sites[i].x, tower_sites[i].y, 3, 0, FUN_0FFA8(11) * 50 + 650);
+        FUN_M396D7(i, 0, tower_sites[i].x, tower_sites[i].y, 3, 0, Roll_Die(11) * 50 + 650);
     for (i = 6; i < 12; i++) {
         Far_Copy(&lair_sites[i], &lair_sites[i - 6], 24);
         lair_sites[i].plane = 1;
@@ -1059,38 +1059,38 @@ void far FUN_M39336(void)
         if (level < 1)
             level = 1;
         FUN_M396D7(i + 12, magic_nodes[i].plane, magic_nodes[i].x, magic_nodes[i].y, level, magic_nodes[i].type + 1,
-                   magic_nodes[i].power * magic_nodes[i].power * (FUN_0FFA8(11) + 4) * (game_magic + 1) / 2);
+                   magic_nodes[i].power * magic_nodes[i].power * (Roll_Die(11) + 4) * (game_magic + 1) / 2);
     }
     for (i = 0; i < n; i++) {
     retry1:
-        plane = FUN_0FFA8(2) - 1;
-        x = FUN_0FFA8(54) + 2;
-        y = FUN_0FFA8(34) + 2;
+        plane = Roll_Die(2) - 1;
+        x = Roll_Die(54) + 2;
+        y = Roll_Die(34) + 2;
         if (Square_Is_Ocean_Or_Shore(x, y, plane) == 1)
             goto retry1;
         for (j = 0; j < i + 42; j++)
             if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
                 goto retry1;
         if (plane == 0)
-            level = FUN_0FFA8(29) * 50 + 50;
+            level = Roll_Die(29) * 50 + 50;
         else
-            level = FUN_0FFA8(24) * 100 + 100;
+            level = Roll_Die(24) * 100 + 100;
         FUN_M396D7(i + 42, plane, x, y, level, 4, level);
     }
     for (i = 0; i < 32; i++) {
     retry2:
-        plane = FUN_0FFA8(2) - 1;
-        x = FUN_0FFA8(54) + 2;
-        y = FUN_0FFA8(34) + 2;
+        plane = Roll_Die(2) - 1;
+        x = Roll_Die(54) + 2;
+        y = Roll_Die(34) + 2;
         if (Square_Is_Ocean_Or_Shore(x, y, plane) == 1)
             goto retry2;
         for (j = 0; j < n + i + 42; j++)
             if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
                 goto retry2;
         if (plane == 0)
-            level = FUN_0FFA8(10) * 10;
+            level = Roll_Die(10) * 10;
         else
-            level = FUN_0FFA8(20) * 10;
+            level = Roll_Die(20) * 10;
         FUN_M396D7(i + n + 42, plane, x, y, level, 4, level);
     }
     for (i = n + 74; i < n + 77; i++)
@@ -1127,7 +1127,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
         lair_sites[idx].type = 3;
         break;
     case 4:
-        lair_sites[idx].type = FUN_0FFA8(7) + 3;
+        lair_sites[idx].type = Roll_Die(7) + 3;
         break;
     }
     lair_sites[idx].gold = 0;
@@ -1146,7 +1146,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
     } else if (kind == 2) {
         type = 0x10;
     } else if (kind == 0) {
-        switch (FUN_0FFA8(6) - 1) {
+        switch (Roll_Die(6) - 1) {
         case 0:
         t14a:
             type = 0x14;
@@ -1167,7 +1167,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
             break;
         }
     } else if (lair_sites[idx].type == 6 || lair_sites[idx].type == 9 || lair_sites[idx].type == 10) {
-        switch (FUN_0FFA8(4) - 1) {
+        switch (Roll_Die(4) - 1) {
         case 0:
         t14b:
             type = 0x14;
@@ -1181,7 +1181,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
             break;
         }
     } else {
-        switch (FUN_0FFA8(5) - 1) {
+        switch (Roll_Die(5) - 1) {
         case 0:
             type = 0x14;
         case 1:
@@ -1196,7 +1196,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
     }
     tries = 0;
     do {
-        limit = budget / FUN_0FFA8(4);
+        limit = budget / Roll_Die(4);
         bestval = 0;
         best = -1;
         for (i = 150; i < 198; i++) {
@@ -1211,7 +1211,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
     if (tries < 200) {
         lair_sites[idx].guard1_unit_type = best;
         lair_sites[idx].guard1_count = budget / magic_exe_unit_types[lair_sites[idx].guard1_unit_type].cost;
-        if (lair_sites[idx].guard1_count > 1 && FUN_0FFA8(2) == 1)
+        if (lair_sites[idx].guard1_count > 1 && Roll_Die(2) == 1)
             lair_sites[idx].guard1_count = lair_sites[idx].guard1_count - 1;
         if (lair_sites[idx].guard1_count > 8)
             lair_sites[idx].guard1_count = 8;
@@ -1220,7 +1220,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
     tries = 0;
     if (lair_sites[idx].guard1_count != 9 && lair_sites[idx].guard1_count != 0) {
         do {
-            limit = budget / FUN_0FFA8(10 - lair_sites[idx].guard1_count);
+            limit = budget / Roll_Die(10 - lair_sites[idx].guard1_count);
             bestval = 0;
             best = -1;
             for (i = 150; i < 198; i++) {
@@ -1249,21 +1249,21 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
     if (game_difficulty != 4)
         left = ((long)left << 2) / (game_difficulty + 1);
     if (plane == 0)
-        left = (long)left * (FUN_0FFA8(76) + 49) / 100;
+        left = (long)left * (Roll_Die(76) + 49) / 100;
     else
-        left = (long)left * (FUN_0FFA8(100) + 75) / 100;
+        left = (long)left * (Roll_Die(100) + 75) / 100;
     if (left < 50)
         left = 50;
     if (kind == 0) {
-        roll = FUN_0FFA8(4);
+        roll = Roll_Die(4);
         left -= roll * roll * 50 - 100;
         lair_sites[idx].spell_or_special = roll;
     }
     while (left >= 50) {
-        switch (FUN_0FFA8(15) - 1) {
+        switch (Roll_Die(15) - 1) {
         case 0:
         case 1:
-            roll = FUN_0FFA8(20) * 10;
+            roll = Roll_Die(20) * 10;
             if (roll > left)
                 roll = left;
             roll = roll / 10 * 10;
@@ -1272,7 +1272,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
             break;
         case 2:
         case 3:
-            roll = FUN_0FFA8(20) * 10;
+            roll = Roll_Die(20) * 10;
             if (roll > left)
                 roll = left;
             roll = roll / 10 * 10;
@@ -1285,7 +1285,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
         case 7:
         case 8:
             if (lair_sites[idx].num_items < 3 && left >= 300) {
-                roll = FUN_0FFA8(27) * 100 + 300;
+                roll = Roll_Die(27) * 100 + 300;
                 if (roll > left)
                     roll = left;
                 roll = roll / 10 * 10;
@@ -1303,7 +1303,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
         case 10:
         case 11:
         case 12:
-            roll = FUN_0FFA8(4);
+            roll = Roll_Die(4);
             if (roll * roll * 50 <= left && lair_sites[idx].spell_or_special < 4) {
                 left -= roll * roll * 50;
                 lair_sites[idx].spell_or_special = lair_sites[idx].spell_or_special + roll;
@@ -1313,7 +1313,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
             break;
         case 13:
         case 14:
-            roll = FUN_0FFA8(4);
+            roll = Roll_Die(4);
             if (roll == 1 && left >= 3000) {
                 lair_sites[idx].spell_or_special = 6;
                 left -= 3000;
@@ -1341,7 +1341,7 @@ int far FUN_M3A177(int kind, int limit)
     register int i, threshold;
     threshold = limit;
     for (i = 0; i < 500; i++) {
-        candidate = FUN_0FFA8(197);
+        candidate = Roll_Die(197);
         if (magic_exe_unit_types[candidate].race == kind &&
             magic_exe_unit_types[candidate].upkeep <= threshold &&
             magic_exe_unit_types[candidate].melee != 0)
@@ -1619,7 +1619,7 @@ void far FUN_M3B751(void)
         for (row = 0; row < 40; row++) {
             for (col = 0; col < 60; col++) {
                 if (square_terrain[plane][row][col] == 0xA2) {
-                    roll = FUN_0FFA8(4);
+                    roll = Roll_Die(4);
                     switch (roll) {
                     case 1: square_terrain[plane][row][col] = 0xA2; break;
                     case 2: square_terrain[plane][row][col] = 0xB4; break;
@@ -1628,7 +1628,7 @@ void far FUN_M3B751(void)
                     }
                 }
                 if (square_terrain[plane][row][col] == 0xA3) {
-                    roll = FUN_0FFA8(3);
+                    roll = Roll_Die(3);
                     switch (roll) {
                     case 1: square_terrain[plane][row][col] = 0xA3; break;
                     case 2: square_terrain[plane][row][col] = 0xB7; break;
@@ -1636,7 +1636,7 @@ void far FUN_M3B751(void)
                     }
                 }
                 if (square_terrain[plane][row][col] == 0xA5) {
-                    roll = FUN_0FFA8(4);
+                    roll = Roll_Die(4);
                     switch (roll) {
                     case 1: square_terrain[plane][row][col] = 0xA5; break;
                     case 2: square_terrain[plane][row][col] = 0xAE; break;
@@ -1645,7 +1645,7 @@ void far FUN_M3B751(void)
                     }
                 }
                 if (square_terrain[plane][row][col] == 0xA6) {
-                    roll = FUN_0FFA8(3);
+                    roll = Roll_Die(3);
                     switch (roll) {
                     case 1: square_terrain[plane][row][col] = 0xA6; break;
                     case 2: square_terrain[plane][row][col] = 0xB1; break;
@@ -1653,7 +1653,7 @@ void far FUN_M3B751(void)
                     }
                 }
                 if (square_terrain[plane][row][col] == 0xA7) {
-                    roll = FUN_0FFA8(3);
+                    roll = Roll_Die(3);
                     switch (roll) {
                     case 1: square_terrain[plane][row][col] = 0xA7; break;
                     case 3: square_terrain[plane][row][col] = 0xB5; break;
@@ -1685,8 +1685,8 @@ int far FUN_M3BB93(int plane)
     int ys[30];
     int dirs[30];
 
-    x = FUN_0FFA8(0x34) + 4;
-    y = FUN_0FFA8(0x20) + 4;
+    x = Roll_Die(0x34) + 4;
+    y = Roll_Die(0x20) + 4;
     if (square_terrain_specials[plane][y][x] != 0) return 0;
     if (Square_Is_Ocean_Or_Shore(x - 1, y - 1, plane) == 1) return 0;
     if (Square_Is_Ocean_Or_Shore(x - 1, y, plane) == 1) return 0;
@@ -1706,16 +1706,16 @@ int far FUN_M3BB93(int plane)
     n = 1;
     done = 0;
     tries = 0;
-    dir = FUN_0FFA8(4) - 1;
+    dir = Roll_Die(4) - 1;
     prev = -1;
     dirs[0] = dir;
     while (done == 0) {
         do {
-            if (FUN_0FFA8(2) > 1 || prev == -1) {
+            if (Roll_Die(2) > 1 || prev == -1) {
                 d = dir;
             } else {
             reroll:
-                d = FUN_0FFA8(4) - 1;
+                d = Roll_Die(4) - 1;
                 if (opposite_direction[dir] == d) goto reroll;
             }
             dirs[n] = d;
@@ -1771,7 +1771,7 @@ void far FUN_M3C03F(int plane)
                 if (Square_Is_Ocean_Or_Shore(x + 1, y, plane) == 1 || Is_River_Square(x + 1, y, plane) == 1) mask += 2;
                 if (Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1 || Is_River_Square(x, y + 1, plane) == 1) mask += 4;
                 if (Square_Is_Ocean_Or_Shore(x - 1, y, plane) == 1 || Is_River_Square(x - 1, y, plane) == 1) mask += 8;
-                square_terrain[plane][y][x] = river_tiles[mask][FUN_0FFA8(4) - 1];
+                square_terrain[plane][y][x] = river_tiles[mask][Roll_Die(4) - 1];
             }
             mask = 0;
             if (Is_River_Square(x, y - 1, plane) == 1) mask++;
@@ -2200,7 +2200,7 @@ int far FUN_M3D872(int plane)
     tries = 0;
     for (n = 1; n < 200; n++) {
         if (plane == 0) {
-            switch (FUN_0FFA8(9) - 1) {
+            switch (Roll_Die(9) - 1) {
             case 0:
             r0a:
                 landmass_races[n] = 0;
@@ -2240,7 +2240,7 @@ int far FUN_M3D872(int plane)
                 break;
             }
         } else {
-            switch (FUN_0FFA8(5) - 1) {
+            switch (Roll_Die(5) - 1) {
             case 0:
                 landmass_races[n] = 1;
                 break;
@@ -2262,8 +2262,8 @@ int far FUN_M3D872(int plane)
     for (n = 0; n < 15 && tries < 1000; n++) {
     retry:
         tries++;
-        x = FUN_0FFA8(54) + 3;
-        y = FUN_0FFA8(34) + 3;
+        x = Roll_Die(54) + 3;
+        y = Roll_Die(34) + 3;
         bad = 0;
         if (square_terrain[plane][y][x] == 0)
             bad = 1;
@@ -2293,7 +2293,7 @@ int far FUN_M3D872(int plane)
             return 0;
         tile = Is_Forest_Square(x, y, plane);
         if (plane == 0) {
-            switch (FUN_0FFA8(9) - 1) {
+            switch (Roll_Die(9) - 1) {
             case 0:
             r0b:
                 city_list[city_count].race = 0;
@@ -2337,7 +2337,7 @@ int far FUN_M3D872(int plane)
                 break;
             }
         } else {
-            switch (FUN_0FFA8(5) - 1) {
+            switch (Roll_Die(5) - 1) {
             case 0:
                 city_list[city_count].race = 1;
                 break;
@@ -2355,15 +2355,15 @@ int far FUN_M3D872(int plane)
                 break;
             }
         }
-        if (FUN_0FFA8(4) > 1)
+        if (Roll_Die(4) > 1)
             city_list[city_count].race = landmass_races[square_landmass[plane][y][x]];
         city_list[city_count].x = x;
         city_list[city_count].y = y;
         city_list[city_count].plane = plane;
         city_list[city_count].owner = 5;
-        city_list[city_count].population = FUN_0FFA8(4) + (game_difficulty + 1) / 3 + 1;
-        if (game_difficulty > 2 && FUN_0FFA8(5) == 1)
-            city_list[city_count].population = FUN_0FFA8(10) + (game_difficulty + 1) / 3;
+        city_list[city_count].population = Roll_Die(4) + (game_difficulty + 1) / 3 + 1;
+        if (game_difficulty > 2 && Roll_Die(5) == 1)
+            city_list[city_count].population = Roll_Die(10) + (game_difficulty + 1) / 3;
         city_list[city_count].size = city_list[city_count].population / 4;
         city_list[city_count].num_buildings = 0;
         city_list[city_count].city_spells[0x5A - 0x43] = 0;
@@ -2489,14 +2489,14 @@ void far FUN_C5229(int record, char *dst, int dst_seg)
     tries = 0;
 retry:
     tries++;
-    pick = FUN_0FFA8(20) - 1;
+    pick = Roll_Die(20) - 1;
     for (i = 0; i < city_count; i++) {
         Far_String_Copy(name, 0, &city_list[i]);
         if (stricmp(name, names + pick * 14) == 0) {
             if (tries < 200) {
                 goto retry;
             } else {
-                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, FUN_0FFA8(14) - 1, 1, 0x118);
+                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, Roll_Die(14) - 1, 1, 0x118);
             }
         }
     }
@@ -2611,8 +2611,8 @@ void far FUN_M3EEC3(int plane)
         step = 3;
     for (row = 0; row < 40; row += step)
         for (col = 0; col < 60; col += step) {
-            y = row + FUN_0FFA8(step * 2);
-            x = col + FUN_0FFA8(step * 2);
+            y = row + Roll_Die(step * 2);
+            x = col + Roll_Die(step * 2);
             near_unit = 0;
             near_city = 0;
             for (k = 0; k < 0x66; k++)
@@ -2627,8 +2627,8 @@ void far FUN_M3EEC3(int plane)
             if (square_terrain_specials[plane][y][x] == 0 && near_unit == 0 && near_city == 0
                 && (y > 2 || y < 38 || x > 2 || x < 58)) {
                 if (Is_Grasslands_Square(x, y, plane) == 1
-                    || (Is_Forest_Square(x, y, plane) == 1 && FUN_0FFA8(2) == 1)) {
-                    switch (FUN_0FFA8(7)) {
+                    || (Is_Forest_Square(x, y, plane) == 1 && Roll_Die(2) == 1)) {
+                    switch (Roll_Die(7)) {
                     case 1:
                         square_terrain[plane][y][x] = 0xA4;
                         break;
@@ -2672,9 +2672,9 @@ int far FUN_M3F2AF(int mode)
     int roll;
 
     if (mode == 0)
-        roll = FUN_0FFA8(9);
+        roll = Roll_Die(9);
     else
-        roll = FUN_0FFA8(5) + 5;
+        roll = Roll_Die(5) + 5;
     switch (roll) {
     case 1: case 2: case 3: case 4: case 5: case 6:
         result = 5;
@@ -2694,9 +2694,9 @@ int far FUN_M3F311(int mode)
     int result = 0;
     int roll;
     if (mode == 0)
-        roll = FUN_0FFA8(18);
+        roll = Roll_Die(18);
     else
-        roll = FUN_0FFA8(10) + 10;
+        roll = Roll_Die(10) + 10;
     switch (roll) {
     case 1: case 2: case 3: case 4: case 5:
     one:
@@ -2725,9 +2725,9 @@ int far FUN_M3F39D(int mode)
     int result = 0;
     int roll;
     if (mode == 0)
-        roll = FUN_0FFA8(18);
+        roll = Roll_Die(18);
     else
-        roll = FUN_0FFA8(10) + 10;
+        roll = Roll_Die(10) + 10;
     switch (roll) {
     case 1: case 2: case 3:
     one:
@@ -2927,9 +2927,9 @@ void far FUN_M3FD65(void)
     for (plane = 0; plane < 2; plane++)
         for (row = 0; row <= 40; row++)
             for (col = 0; col <= 60; col++) {
-                if (square_terrain[plane][row][col] == 0 && FUN_0FFA8(5) == 1)
+                if (square_terrain[plane][row][col] == 0 && Roll_Die(5) == 1)
                     square_terrain[plane][row][col] = 0x259;
-                if (square_terrain[plane][row][col] == 0x2FA && FUN_0FFA8(5) == 1)
+                if (square_terrain[plane][row][col] == 0x2FA && Roll_Die(5) == 1)
                     square_terrain[plane][row][col] = 0x553;
             }
 }

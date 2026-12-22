@@ -180,7 +180,7 @@ int far FUN_CB353(int p)
     wizard_records[p].power_distribution_timer--;
     if (wizard_records[p].power_distribution_timer > 0)
         return 0;
-    wizard_records[p].power_distribution_timer = FUN_0FFA8(10) + 15;
+    wizard_records[p].power_distribution_timer = Roll_Die(10) + 15;
     found = 0;
     for (j = 0; j < 6 && found == 0; j++) {
         for (k = 0; k < 40 && found == 0; k++) {
@@ -196,27 +196,27 @@ int far FUN_CB353(int p)
         wizard_records[p].skill_percent = 10;
         wizard_records[p].mana_percent = 30;
         for (n = 0; n < 5; n++) {
-            r = FUN_0FFA8(3) - 1;
-            if (wizard_records[p].objective == 2 && FUN_0FFA8(3) == 1)
+            r = Roll_Die(3) - 1;
+            if (wizard_records[p].objective == 2 && Roll_Die(3) == 1)
                 r = 2;
-            if (wizard_records[p].objective == 1 && FUN_0FFA8(3) == 1)
+            if (wizard_records[p].objective == 1 && Roll_Die(3) == 1)
                 r = 1;
-            if (wizard_records[p].objective == 3 && FUN_0FFA8(3) == 1)
+            if (wizard_records[p].objective == 3 && Roll_Die(3) == 1)
                 r = 0;
-            if (Calculate_Wizard_Skill(p) > 100 && FUN_0FFA8(3) == 1)
+            if (Calculate_Wizard_Skill(p) > 100 && Roll_Die(3) == 1)
                 r = 2;
-            if (wizard_records[p].alchemy != 0 && FUN_0FFA8(3) == 1)
+            if (wizard_records[p].alchemy != 0 && Roll_Die(3) == 1)
                 r = 0;
-            if (wizard_records[p].ai_mode == 6 && FUN_0FFA8(3) == 1)
+            if (wizard_records[p].ai_mode == 6 && Roll_Die(3) == 1)
                 r = 0;
-            if (wizard_records[p].ai_mode == 1 && FUN_0FFA8(3) == 1)
+            if (wizard_records[p].ai_mode == 1 && Roll_Die(3) == 1)
                 r = 2;
-            if (wizard_records[p].ai_mode == 2 && FUN_0FFA8(3) == 1)
+            if (wizard_records[p].ai_mode == 2 && Roll_Die(3) == 1)
                 r = 1;
-            if (wizard_records[p].mana < game_turn * 3 && FUN_0FFA8(2) == 1)
+            if (wizard_records[p].mana < game_turn * 3 && Roll_Die(2) == 1)
                 r = 0;
             if (wizard_records[p].mana > 1000) {
-                if (FUN_0FFA8(2) == 1)
+                if (Roll_Die(2) == 1)
                     r = 2;
                 else
                     r = 1;
@@ -601,7 +601,7 @@ void far FUN_CCBB3(int p)
             wizard_records[p].mana = wizard_records[p].gold / 4;
             wizard_records[p].gold = wizard_records[p].gold / 2;
         }
-        if (FUN_0FFA8(10) == 1) {
+        if (Roll_Die(10) == 1) {
             if (wizard_records[p].mana < wizard_records[p].gold / 5) {
                 if (wizard_records[p].gold > 100) {
                     x = wizard_records[p].gold;
@@ -664,7 +664,7 @@ void far FUN_CD083(int p1)
     if (deficit < 0) {
         deficit = -deficit;
         while (deficit > 0 && tries < 50) {
-            city = FUN_0FFA8(city_count) - 1;
+            city = Roll_Die(city_count) - 1;
             if (city_list[city].owner == p && city_list[city].farmers < city_list[city].population) {
                 city_list[city].farmers = city_list[city].farmers + 1;
                 deficit -= 2;

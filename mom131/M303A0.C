@@ -511,12 +511,12 @@ void far FUN_M31442(void)
     long value, i;
     value = (int)((setup_magic * setup_opponents) * (unsigned)(setup_difficulty * setup_land_size) * 123 + 1234);
     for (i = 0; i < 11; i++) {
-        chaos_book_variants[i] = FUN_0FFA8(3) - 1;
-        sorcery_book_variants[i] = FUN_0FFA8(3) - 1;
-        nature_book_variants[i] = FUN_0FFA8(3) - 1;
-        death_book_variants[i] = FUN_0FFA8(3) - 1;
-        life_book_variants[i] = FUN_0FFA8(3) - 1;
-        portrait_book_variants[i] = FUN_0FFA8(3) - 1;
+        chaos_book_variants[i] = Roll_Die(3) - 1;
+        sorcery_book_variants[i] = Roll_Die(3) - 1;
+        nature_book_variants[i] = Roll_Die(3) - 1;
+        death_book_variants[i] = Roll_Die(3) - 1;
+        life_book_variants[i] = Roll_Die(3) - 1;
+        portrait_book_variants[i] = Roll_Die(3) - 1;
     }
 }
 

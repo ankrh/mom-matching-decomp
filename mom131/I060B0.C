@@ -999,7 +999,7 @@ int far FUN_I08C8D(int unused, int *limits, int cost)
     if (cost == 0) maximum = 20000;
     else maximum = cost;
     while (item == -1) {
-        item = FUN_0FFA8(250) - 1;
+        item = Roll_Die(250) - 1;
         Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, (char *)&record, item, 1, 0x38);
         if (itemmake_premade_items_used[item] == 1) item = -1;
         for (i = 0; i < 5; i++)
@@ -1040,7 +1040,7 @@ void far FUN_06DC3(void)
     case 1: Left_To_Right_Wipe_To_Back_Page(); break;
     case 2: Draw_Controls_And_Flip(); Fade_In_4_Steps(); break;
     case 3: Apply_Palette(); Dissolve_To_Back_Page(); break;
-    case 4: FUN_10731(itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps, screen_space); break;
+    case 4: Zoom_To_Back_Page(itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps, screen_space); break;
     }
     itemmake_screen_transition = 0;
     if (show_frame_time) Draw_Debug_Labeled_Number(26, 0, Ticks_Since_Mark(), "Time:");

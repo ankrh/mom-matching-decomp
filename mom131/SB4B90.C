@@ -625,7 +625,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
     n = spell_data[spell].cost + wizard_records[player].casting_cost;
     n = wizard_records[player].casting_cost * 250L / n;
     n = Cost_Against_Dispel(n, row, spell_data[other].realm);
-    if (FUN_0FFA8(0xFA) <= n) {
+    if (Roll_Die(0xFA) <= n) {
         flag = 1;
         p = wizard_records[row].enchantments;
         p[spell_data[spell].f_20.w] = 0;
@@ -702,7 +702,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
     n = spell_data[spell].cost + wizard_records[player].casting_cost;
     n = wizard_records[player].casting_cost * 250L / n;
     n = Cost_Against_Dispel(n, row, spell_data[other].realm);
-    if (FUN_0FFA8(0xFA) <= n) {
+    if (Roll_Die(0xFA) <= n) {
         flag = 1;
         p = wizard_records[row].enchantments;
         p[spell_data[spell].f_20.w] = 0;

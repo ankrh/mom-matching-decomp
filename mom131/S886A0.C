@@ -57,7 +57,7 @@ int far FUN_886A0(int player)
         if (battle_units[i].status == 0 && battle_units[i].owner == player && battle_units[i].action == 0x64)
             idle_count += Battle_Unit_Rating(i);
     }
-    threshold = FUN_0FFA8(3) - 4;
+    threshold = Roll_Die(3) - 4;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == player)
         switch (mode) {
@@ -81,7 +81,7 @@ int far FUN_886A0(int player)
                 battle_units[i].action = 0x66;
             break;
         default:
-            if (battle_units[i].action == 0x65 && FUN_0FFA8(2) == 1)
+            if (battle_units[i].action == 0x65 && Roll_Die(2) == 1)
                 battle_units[i].action = 0x66;
             break;
         }
@@ -536,7 +536,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
             }
         }
     }
-    if (battle_units[unit].mana > 2 && !done && *order != 0x14D && battle_units[unit].range - 5 <= FUN_0FFA8(15)) {
+    if (battle_units[unit].mana > 2 && !done && *order != 0x14D && battle_units[unit].range - 5 <= Roll_Die(15)) {
         *order = 0x6C;
         done = 1;
     }

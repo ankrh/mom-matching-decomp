@@ -187,7 +187,7 @@ int far FUN_A6BD1(int player)
 }
 
 /*
- * Rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's
+ * Rolls ten Roll_Die(20) and subtracts the sum, capped at what is left, from player's
  * wizard_records f_25C; returns the amount taken.
  */
 int far FUN_A6DBA(int player)
@@ -197,7 +197,7 @@ int far FUN_A6DBA(int player)
 
     amount = 0;
     for (i = 0; i < 10; i++) {
-        amount += FUN_0FFA8(20);
+        amount += Roll_Die(20);
     }
     if (wizard_records[player].mana < amount) {
         amount = wizard_records[player].mana;
@@ -270,7 +270,7 @@ int far FUN_A6E16(int player)
 
 /*
  * Spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via
- * FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's
+ * FUN_E1BB3 and, if Roll_Die(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's
  * wizard_records f_482 flag from the target to the player.
  */
 int far FUN_A6F8F(int player)
@@ -289,7 +289,7 @@ int far FUN_A6F8F(int player)
     if (ok != 1) return;
     chance = Cost_Against_Dispel(spell_data[item].cost, target, spell_data[item].realm) + wizard_records[player].casting_cost;
     chance = (long)wizard_records[player].casting_cost * 250 / chance;
-    if (FUN_0FFA8(250) <= chance) {
+    if (Roll_Die(250) <= chance) {
         flags = wizard_records[target].enchantments;
         flags[spell_data[item].f_20.w] = 0;
         flags = wizard_records[player].enchantments;

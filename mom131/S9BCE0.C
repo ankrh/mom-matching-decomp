@@ -242,7 +242,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             }
             j = 0;
             for (i = 0; i < city_list[combat_target_idx].population - 1; i++) {
-                if (FUN_0FFA8(100) <= chance) {
+                if (Roll_Die(100) <= chance) {
                     j++;
                 }
             }
@@ -314,10 +314,10 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
                     loss += 20;
                 } else {
-                    loss += FUN_0FFA8(20);
+                    loss += Roll_Die(20);
                 }
                 if (battle_units[i].construction > 0 || (battle_units[i].abilities & 0x20)) {
-                    loss += FUN_0FFA8(10);
+                    loss += Roll_Die(10);
                 }
             }
             if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
@@ -721,7 +721,7 @@ int far FUN_9D9FC(void)
     return y;
 }
 /*
- * For a city_list record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10); otherwise
+ * For a city_list record with f_12 5, returns the sum of f_14 rolls of Roll_Die(10); otherwise
  * its f_14 share, among the city_count records of the same f_12, of wizard_records[f_12].f_356.
  */
 int far FUN_9DF98(int city)
@@ -733,7 +733,7 @@ int far FUN_9DF98(int city)
     result = 0;
     if (city_list[city].owner == 5) {
         for (i = 0; i < city_list[city].population; i++) {
-            result += FUN_0FFA8(10);
+            result += Roll_Die(10);
         }
     } else {
         total = 0;
@@ -772,7 +772,7 @@ int far FUN_9E087(void)
     race2 = 0;
     count1 = 0;
     count2 = 0;
-    if (FUN_0FFA8(2) == 1 || slot == -1 ||
+    if (Roll_Die(2) == 1 || slot == -1 ||
         Find_Fortress_City(city_list[combat_target_idx].owner) == combat_target_idx) {
         return 0x29A;
     } else {

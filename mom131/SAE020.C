@@ -1,7 +1,7 @@
 #include "MOM.H"
 
 /*
- * Polls FUN_0FFA8(3) until it returns a choice 1-3 and sets bit 0x80/0x100/0x200 in the unit's
+ * Polls Roll_Die(3) until it returns a choice 1-3 and sets bit 0x80/0x100/0x200 in the unit's
  * f_22 flags for it, polling again if that bit was already set.
  */
 void far FUN_AE020(int unit)
@@ -10,7 +10,7 @@ void far FUN_AE020(int unit)
 
     result = -2;
     while (result < 0) {
-        result = FUN_0FFA8(3);
+        result = Roll_Die(3);
         switch (result) {
         case 1:
             if (battle_units[unit].combat_spells & 0x80) {
@@ -113,9 +113,9 @@ void far FUN_AE126(int player)
 }
 
 /*
- * For FUN_0FFA8(3) + 2 hits, in at most 30 tries each, picks a random unit of another player that
+ * For Roll_Die(3) + 2 hits, in at most 30 tries each, picks a random unit of another player that
  * is not hidden or flagged 0x20 and, on a coin flip, strikes it via FUN_87036(3, ...), FUN_AF5D2
- * at its tile and Apply_Battle_Unit_Damage, then waits FUN_0FFA8(10) + 3 ticks.
+ * at its tile and Apply_Battle_Unit_Damage, then waits Roll_Die(10) + 3 ticks.
  */
 void far FUN_AE3E9(int player)
 {
@@ -131,21 +131,21 @@ void far FUN_AE3E9(int player)
     Mark_Space(screen_space);
     FUN_B1A03(0x23);
     FUN_9ED16(0x5B);
-    count = FUN_0FFA8(3) + 2;
+    count = Roll_Die(3) + 2;
     tries = 0;
     while (count > 0 && tries < 30) {
         tries++;
-        unit = FUN_0FFA8(num_battle_units) - 1;
+        unit = Roll_Die(num_battle_units) - 1;
         flags = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
         if (battle_units[unit].owner == player) continue;
         if (battle_units[unit].status != 0) continue;
         if (!(flags & 0x20)) {
-            if (FUN_0FFA8(2) == 1) {
+            if (Roll_Die(2) == 1) {
                 Mark_Time();
                 FUN_87036(3, unit, out, 0);
                 FUN_AF5D2(battle_units[unit].x, battle_units[unit].y, -1);
                 Apply_Battle_Unit_Damage(unit, out);
-                Wait_Ticks_After_Mark(FUN_0FFA8(10) + 3);
+                Wait_Ticks_After_Mark(Roll_Die(10) + 3);
                 count--;
                 tries = 0;
             }
@@ -328,7 +328,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     }
 }
 
-/* Returns 1 when FUN_0FFA8(250) is at most value * 250 / (Cost_Against_Dispel(a, b, c) + value). */
+/* Returns 1 when Roll_Die(250) is at most value * 250 / (Cost_Against_Dispel(a, b, c) + value). */
 int far FUN_AEA76(int value, int a, int b, int c)
 {
     int total;
@@ -336,7 +336,7 @@ int far FUN_AEA76(int value, int a, int b, int c)
 
     total = Cost_Against_Dispel(a, b, c) + value;
     chance = (long)value * 250 / total;
-    if (FUN_0FFA8(250) <= chance) {
+    if (Roll_Die(250) <= chance) {
         return 1;
     } else {
         return 0;
@@ -736,7 +736,7 @@ void far FUN_AF5D2(int x, int y, int arg)
         if (i == 0 && sound_effects == 1) {
             FUN_2467B(spell_sound);
         }
-        Set_Picture_Frame(spell_animation, FUN_0FFA8(4) - 1);
+        Set_Picture_Frame(spell_animation, Roll_Die(4) - 1);
         Draw_Clipped_Picture(sx, sy - 0xC7, spell_animation);
         FUN_06DC3();
     }
@@ -881,8 +881,8 @@ void far FUN_AFA31(void)
                    nx < 0 || nx > 21 || ny < 0 || ny > 22 ||
                    (abs(nx - vortexes[i].prev_x) + abs(ny - vortexes[i].prev_y) <= 1 && tries < 50)) {
                 tries++;
-                nx = x0 + FUN_0FFA8(3) - 2;
-                ny = y0 + FUN_0FFA8(3) - 2;
+                nx = x0 + Roll_Die(3) - 2;
+                ny = y0 + Roll_Die(3) - 2;
             }
             FUN_AFBDC(i, nx, ny);
         }
@@ -940,7 +940,7 @@ void far FUN_AFBDC(int index, int x, int y)
         }
         dist_x = abs(battle_units[i].x - x);
         dist_y = abs(battle_units[i].y - y);
-        if (dist_x <= 1 && dist_y <= 1 && dist_x + dist_y != 0 && FUN_0FFA8(3) == 1) {
+        if (dist_x <= 1 && dist_y <= 1 && dist_x + dist_y != 0 && Roll_Die(3) == 1) {
             FUN_87036(0x5B, i, out, 0);
             Apply_Battle_Unit_Damage(i, out);
         }
@@ -976,7 +976,7 @@ int far FUN_AFE51(int unit, int animate)
     Save_Back_Page_To_Page_2();
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != player && battle_units[i].status == 0) {
-            delays[i] = FUN_0FFA8(5) - 1;
+            delays[i] = Roll_Die(5) - 1;
             xs[i] = battle_units[i].x;
             ys[i] = battle_units[i].y;
         } else {
@@ -999,7 +999,7 @@ int far FUN_AFE51(int unit, int animate)
     pics[6] = pics[2];
     pics[7] = FUN_08283("cmbtfx", 4, screen_space);
     for (i = 0; i < num_battle_units; i++) {
-        actions[i] = FUN_0FFA8(8) - 1;
+        actions[i] = Roll_Die(8) - 1;
         frames = Get_Picture_Frame_Count(pics[actions[i]]);
         if (frames > longest) {
             longest = frames;

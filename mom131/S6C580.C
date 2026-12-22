@@ -8,7 +8,7 @@ void far FUN_6C580(int unit)
 
 /*
  * Starts a combat turn: sets turn globals, runs per-side spell effects, then for each live unit
- * resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner swap on FUN_0FFA8(4) ==
+ * resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner swap on Roll_Die(4) ==
  * 3) and calls Heal_Battle_Unit for units with flag 0x40 or f_1C 0x2000.
  */
 void far FUN_6C5C7(void)
@@ -81,7 +81,7 @@ void far FUN_6C5C7(void)
         }
         battle_units[i].confusion = 0;
         if (battle_units[i].combat_spells & 2) {
-            r = FUN_0FFA8(4);
+            r = Roll_Die(4);
             if (r == 1) {
                 battle_units[i].action = 4;
                 battle_units[i].moves = 0;

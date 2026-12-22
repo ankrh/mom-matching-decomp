@@ -281,7 +281,7 @@ void far FUN_63CC5(void)
         msg = 56;
         if (war_target != 0) {
             if (wizard_records[0].treaty[diplomacy_wizard] == 2 && wizard_records[0].treaty[war_target] == 3) {
-                if (FUN_0FFA8(8) < 5) result = 3;
+                if (Roll_Die(8) < 5) result = 3;
                 else result = 2;
             } else {
                 unused = wizard_records[diplomacy_wizard].treaty[war_target] * 30 + 150;
@@ -352,16 +352,16 @@ void far FUN_6423A(int msg, int result)
         case 0:
         case 1:
         case 2:
-            if (wizard_records[0].reply_message[diplomacy_wizard] != 0 && FUN_0FFA8(2) == 1) {
+            if (wizard_records[0].reply_message[diplomacy_wizard] != 0 && Roll_Die(2) == 1) {
                 cur_message = wizard_records[0].reply_message[diplomacy_wizard];
                 wizard_records[0].reply_message[diplomacy_wizard] = 0;
-            } else if (wizard_records[0].broken_treaty[diplomacy_wizard] != 0 && FUN_0FFA8(4) == 1) {
+            } else if (wizard_records[0].broken_treaty[diplomacy_wizard] != 0 && Roll_Die(4) == 1) {
                 wizard_records[0].broken_treaty[diplomacy_wizard] = 0;
                 cur_message = 58;
             } else cur_message = 57;
             break;
         case 3:
-            if (FUN_0FFA8(4) == 1 && wizard_records[0].tribute_spell[diplomacy_wizard] != 0) {
+            if (Roll_Die(4) == 1 && wizard_records[0].tribute_spell[diplomacy_wizard] != 0) {
                 reply_spell = wizard_records[0].tribute_spell[diplomacy_wizard];
                 wizard_records[0].tribute_spell[diplomacy_wizard] = 0;
                 cur_message = 54;
@@ -395,7 +395,7 @@ int far FUN_643DB(int mode)
     int unit, choice, unused, kind, height;
     char text[80], name[30];
     unused = 0;
-    amount = ((FUN_0FFA8(8) + FUN_0FFA8(8)) * game_turn / 25) * 25;
+    amount = ((Roll_Die(8) + Roll_Die(8)) * game_turn / 25) * 25;
     if (amount > wizard_records[0].gold) amount = 0;
     FUN_66A49(0, diplomacy_wizard, game_turn);
     if (num_tradable_spells > 0) unit = tradable_spells[0];
@@ -411,7 +411,7 @@ int far FUN_643DB(int mode)
         strcat(text, " gold");
         kind = 1;
     }
-    if (FUN_0FFA8(2) == 1) {
+    if (Roll_Die(2) == 1) {
         strcpy(message_text, "Perhaps if you were to throw in ");
         strcat(message_text, text);
         strcat(message_text, " we could deal.");
@@ -494,10 +494,10 @@ void far FUN_646A2(void)
             if (mine > 0) pct = (int)(theirs * 100 / mine) - 50;
             else pct = 100;
         }
-        roll = personality_relation_bonus[wizard_records[diplomacy_wizard].personality] + wizard_records[0].hidden_relations[diplomacy_wizard] + pct + FUN_0FFA8(100) + FUN_0FFA8(100);
-        wizard_records[0].diplomacy_reaction[diplomacy_wizard] -= FUN_0FFA8(5);
+        roll = personality_relation_bonus[wizard_records[diplomacy_wizard].personality] + wizard_records[0].hidden_relations[diplomacy_wizard] + pct + Roll_Die(100) + Roll_Die(100);
+        wizard_records[0].diplomacy_reaction[diplomacy_wizard] -= Roll_Die(5);
         wizard_records[0].threats[diplomacy_wizard] = wizard_records[0].threats[diplomacy_wizard] + 1;
-        wizard_records[0].relations[diplomacy_wizard] = wizard_records[0].relations[diplomacy_wizard] - FUN_0FFA8(15);
+        wizard_records[0].relations[diplomacy_wizard] = wizard_records[0].relations[diplomacy_wizard] - Roll_Die(15);
         wizard_records[0].treaty_interest[diplomacy_wizard] = -120;
         if (wizard_records[0].relations[diplomacy_wizard] < -100) wizard_records[0].relations[diplomacy_wizard] = -100;
         wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
@@ -511,19 +511,19 @@ void far FUN_646A2(void)
             if (roll >= 200) {
                 FUN_66A49(diplomacy_wizard, 0, 0);
                 if (num_tradable_spells > 0) {
-                    wizard_records[0].peace_turns[diplomacy_wizard] = FUN_0FFA8(15) + 5;
+                    wizard_records[0].peace_turns[diplomacy_wizard] = Roll_Die(15) + 5;
                     msg = 70;
                     reply_spell = tradable_spells[0];
                     FUN_65CBF(0, reply_spell);
                 }
             } else if (roll >= 90) {
-                amount = (long)(FUN_0FFA8(8) + 2) * game_turn / 25 * 25;
+                amount = (long)(Roll_Die(8) + 2) * game_turn / 25 * 25;
                 if (wizard_records[diplomacy_wizard].gold < amount) {
                     if (wizard_records[diplomacy_wizard].gold > 0) amount = wizard_records[diplomacy_wizard].gold / 4;
                     else amount = 0;
                 }
                 if (amount != 0) {
-                    wizard_records[0].peace_turns[diplomacy_wizard] = FUN_0FFA8(15) + 5;
+                    wizard_records[0].peace_turns[diplomacy_wizard] = Roll_Die(15) + 5;
                     Add_Gold(human_player, amount);
                     msg = 69;
                     reply_gold = amount;

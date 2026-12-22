@@ -798,7 +798,7 @@ int far FUN_C173B(int player, int a, int b, int c, int *pok, int *pspell, int *p
         }
     }
     base = Wizard_Fame(player);
-    roll = FUN_0FFA8(100) + base;
+    roll = Roll_Die(100) + base;
     if (roll > 90) {
         tier = 3;
     } else if (roll > 60) {
@@ -813,7 +813,7 @@ retry:
         *pok = 0;
         return 0;
     }
-    spell = FUN_0FFA8(198) - 1;
+    spell = Roll_Die(198) - 1;
     if (unit_types[spell].abilities & 1) {
         goto retry;
     }
@@ -846,7 +846,7 @@ retry:
         goto retry;
     }
     cost = unit_types[spell].cost * (tier + 3) / 2;
-    roll = FUN_0FFA8(100) + base;
+    roll = Roll_Die(100) + base;
     if (roll > 90) {
         ok = 3;
     } else if (roll > 60) {
@@ -998,11 +998,11 @@ void far FUN_C1C0B(void)
                 chance += 10;
             }
             growth = (long)growth * ai_difficulty_percent[game_difficulty][1] / 100;
-            if (FUN_0FFA8(100) <= growth) {
-                city_list[i].population_tens += FUN_0FFA8(3);
+            if (Roll_Die(100) <= growth) {
+                city_list[i].population_tens += Roll_Die(3);
             }
-            if (FUN_0FFA8(100) <= chance) {
-                city_list[i].population_tens -= FUN_0FFA8(2);
+            if (Roll_Die(100) <= chance) {
+                city_list[i].population_tens -= Roll_Die(2);
             }
         }
     }

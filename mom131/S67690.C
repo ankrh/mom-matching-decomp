@@ -104,11 +104,11 @@ int far FUN_67690(void)
                 }
                 Lower_Diplomacy_Interest(0, diplomacy_wizard);
                 if (cur_message == 45 || cur_message == 46)
-                    wizard_records[0].treaty_interest[diplomacy_wizard] -= FUN_0FFA8(30) + 20;
+                    wizard_records[0].treaty_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
                 if (cur_message == 49)
-                    wizard_records[0].peace_interest[diplomacy_wizard] -= FUN_0FFA8(50) + 50;
+                    wizard_records[0].peace_interest[diplomacy_wizard] -= Roll_Die(50) + 50;
                 if (cur_message == 48)
-                    wizard_records[0].exchange_interest[diplomacy_wizard] -= FUN_0FFA8(30) + 20;
+                    wizard_records[0].exchange_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
                 done = 1;
             }
             break;
@@ -176,11 +176,11 @@ int far FUN_67A20(void)
             if (wizard_fortresses[i].active != 1) continue;
             if (wizard_fortresses[j].active != 1) continue;
             if (i == j) continue;
-            if (FUN_0FFA8(15 - game_difficulty * 2) != 1) continue;
+            if (Roll_Die(15 - game_difficulty * 2) != 1) continue;
             if (wizard_records[i].contacted[j] != 1) continue;
             base = wizard_records[i].hidden_relations[j] + wizard_records[i].relations[j] + personality_relation_bonus[wizard_records[j].personality];
-            v = base + FUN_0FFA8(100);
-            v = v + (FUN_0FFA8(5) + 3) * game_difficulty;
+            v = base + Roll_Die(100);
+            v = v + (Roll_Die(5) + 3) * game_difficulty;
             if (wizard_records[i].treaty[j] == 1)
                 v += 10;
             if (wizard_records[i].treaty[j] == 2)
@@ -199,8 +199,8 @@ int far FUN_67A20(void)
                     FUN_65CBF(i, cb);
                 }
             }
-            if (FUN_0FFA8(20) == 1)
-                FUN_65F71(FUN_0FFA8(5) + 5, i, j, 1, 0, 0);
+            if (Roll_Die(20) == 1)
+                FUN_65F71(Roll_Die(5) + 5, i, j, 1, 0, 0);
             if (wizard_records[i].treaty[j] == 3 && message_variant + wizard_records[i].peace_interest[j] > 100)
                 FUN_65DE2(i, j);
             Lower_Diplomacy_Interest(i, j);
@@ -308,7 +308,7 @@ int far FUN_67DB6(void)
         sel = FUN_1F4B7(38, height + 133, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
         if (sel == 1 || sel == -1) {
             if (wizard_records[0].incentive_spell[diplomacy_wizard] != 0 || wizard_records[0].incentive_gold[diplomacy_wizard] != 0) {
-                roll = FUN_0FFA8(2);
+                roll = Roll_Die(2);
                 if (roll == 1)
                     strcpy(message_text, "What if we were to also offer ");
                 else
@@ -380,8 +380,8 @@ void far FUN_682D9(int message, int player)
     entry = message;
     if (message_variant == -1) {
         Load_LBX_Records_To_Buffer("DIPLOMSG", 0, (char *)&message_music, message, 1, 6);
-        if (num_players == 2) message_variant = FUN_0FFA8(num_message_variants) - 2;
-        else message_variant = FUN_0FFA8(num_message_variants) - 1;
+        if (num_players == 2) message_variant = Roll_Die(num_message_variants) - 2;
+        else message_variant = Roll_Die(num_message_variants) - 1;
         if (message_variant < 0) message_variant = 0;
         Load_LBX_Records_To_Buffer("DIPLOMSG", 1, message_cache, message_variant + entry * 15, 1, 200);
         for (i = 0; i < 200 && message_cache[i] != 0; i++) {

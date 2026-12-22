@@ -773,18 +773,18 @@ void far FUN_C8021(int player, int x, int y, int extra)
             sx += x + 0x1B - (sy - y - 0x1B);
             v = city_view_grid[row][col];
             if (v == 2 && x + 0xC3 > sx) {
-                Draw_Picture(sx, sy - 0x13, city_house_pictures[plane][FUN_0FFA8(5)]);
+                Draw_Picture(sx, sy - 0x13, city_house_pictures[plane][Roll_Die(5)]);
             }
             if (v == -3) {
-                r = FUN_0FFA8(3) - 1;
+                r = Roll_Die(3) - 1;
                 if (x + 0xC3 > sx + r) {
-                    Draw_Picture(sx + r, sy - 6 - r, city_tree_pictures[FUN_0FFA8(3)]);
+                    Draw_Picture(sx + r, sy - 6 - r, city_tree_pictures[Roll_Die(3)]);
                 }
             }
             if (v == -4) {
-                r = FUN_0FFA8(3) - 1;
+                r = Roll_Die(3) - 1;
                 if (x + 0xC3 > sx + r) {
-                    Draw_Picture(sx + r, sy - 6, city_rock_pictures[FUN_0FFA8(3)]);
+                    Draw_Picture(sx + r, sy - 6, city_rock_pictures[Roll_Die(3)]);
                 }
             }
             if (v >= 3 && v <= 0x22) {
@@ -988,8 +988,8 @@ void far FUN_C8765(int player, int extra)
     k = 0;
     tries = 0;
     while (k < cnt3) {
-        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
-        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        x = Roll_Die(spread + 1) + 10 - spread / 2;
+        y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 20 && y >= 0 && y < 12) {
             if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0 && city_view_grid[y][x + 2] == 0
                 && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0 && city_view_grid[y + 1][x + 2] == 0
@@ -1015,8 +1015,8 @@ void far FUN_C8765(int player, int extra)
     k = 0;
     tries = 0;
     while (k < cnt1) {
-        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
-        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        x = Roll_Die(spread + 1) + 10 - spread / 2;
+        y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 20 && y >= 0 && y < 13) {
             if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0 && city_view_grid[y][x + 2] == 0
                 && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0 && city_view_grid[y + 1][x + 2] == 0) {
@@ -1034,15 +1034,15 @@ void far FUN_C8765(int player, int extra)
                 cnt1--;
             }
         }
-        if (spread < 30 && FUN_0FFA8(3) == 1) spread++;
+        if (spread < 30 && Roll_Die(3) == 1) spread++;
     }
 
     spread = 3;
     k = 0;
     tries = 0;
     while (k < cnt2) {
-        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
-        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        x = Roll_Die(spread + 1) + 10 - spread / 2;
+        y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 21 && y >= 0 && y < 12) {
             if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0
                 && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0
@@ -1061,15 +1061,15 @@ void far FUN_C8765(int player, int extra)
                 cnt2--;
             }
         }
-        if (spread < 30 && FUN_0FFA8(3) == 1) spread++;
+        if (spread < 30 && Roll_Die(3) == 1) spread++;
     }
 
     spread = 3;
     k = 0;
     tries = 0;
     while (k < cnt0) {
-        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
-        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        x = Roll_Die(spread + 1) + 10 - spread / 2;
+        y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 21 && y >= 0 && y < 13) {
             if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0
                 && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0) {
@@ -1087,56 +1087,56 @@ void far FUN_C8765(int player, int extra)
                 cnt0--;
             }
         }
-        if (spread < 30 && FUN_0FFA8(3) == 1) spread++;
+        if (spread < 30 && Roll_Die(3) == 1) spread++;
     }
 
     count0 = city_list[player].population << 3;
     if (count0 == 0) count0 = 1;
     spread = 3;
     for (k = 0; k < count0; k++) {
-        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
-        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        x = Roll_Die(spread + 1) + 10 - spread / 2;
+        y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 23 && y >= 0 && y < 15 && city_view_grid[y][x] == 0) {
             city_view_grid[y][x] = 2;
         } else {
-            if (spread < 30 && FUN_0FFA8(4) == 1) spread++;
-            if (FUN_0FFA8(4) != 1) k--;
+            if (spread < 30 && Roll_Die(4) == 1) spread++;
+            if (Roll_Die(4) != 1) k--;
         }
     }
 
     if (Square_Is_Forest(city_list[player].x, city_list[player].y, city_list[player].plane) == 1
         || race_types[city_list[player].race].house_type == 1) {
-        count1 = FUN_0FFA8(20) + 80;
+        count1 = Roll_Die(20) + 80;
     } else {
-        count1 = FUN_0FFA8(8) + FUN_0FFA8(8) + 5;
+        count1 = Roll_Die(8) + Roll_Die(8) + 5;
     }
     if (Square_Is_Mountain(city_list[player].x, city_list[player].y, city_list[player].plane) == 1
         || Square_Is_Hills(city_list[player].x, city_list[player].y, city_list[player].plane) == 1) {
-        count2 = FUN_0FFA8(10) + 20;
+        count2 = Roll_Die(10) + 20;
     } else {
-        count2 = FUN_0FFA8(8) + FUN_0FFA8(8);
+        count2 = Roll_Die(8) + Roll_Die(8);
     }
 
     spread = 6;
     for (k = 0; k < count1; k++) {
-        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
-        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        x = Roll_Die(spread + 1) + 10 - spread / 2;
+        y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 23 && y >= 0 && y < 15 && city_view_grid[y][x] == 0) {
             city_view_grid[y][x] = -3;
         } else {
-            if (spread < 30 && FUN_0FFA8(4) == 1) spread++;
-            if (FUN_0FFA8(2) == 1) k--;
+            if (spread < 30 && Roll_Die(4) == 1) spread++;
+            if (Roll_Die(2) == 1) k--;
         }
     }
     spread = 6;
     for (k = 0; k < count2; k++) {
-        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
-        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        x = Roll_Die(spread + 1) + 10 - spread / 2;
+        y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 23 && y >= 0 && y < 15 && city_view_grid[y][x] == 0) {
             city_view_grid[y][x] = -4;
         } else {
-            if (spread < 30 && FUN_0FFA8(4) == 1) spread++;
-            if (FUN_0FFA8(2) == 1) k--;
+            if (spread < 30 && Roll_Die(4) == 1) spread++;
+            if (Roll_Die(2) == 1) k--;
         }
     }
 

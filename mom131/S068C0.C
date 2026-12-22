@@ -299,7 +299,7 @@ void far FUN_06DC3(void)
         Apply_Palette();
         break;
     case 4:
-        FUN_10731(transition_zoom_x, transition_zoom_y, transition_zoom_steps, screen_space + 0x190);
+        Zoom_To_Back_Page(transition_zoom_x, transition_zoom_y, transition_zoom_steps, screen_space + 0x190);
         break;
     default:
         Apply_Palette();
@@ -393,7 +393,7 @@ restart:
     }
     if (total == 0)
         return 0;
-    remaining = FUN_0FFA8(total) - weights[0];
+    remaining = Roll_Die(total) - weights[0];
     choice = 0;
     while (remaining > 0 && choice < p2 - 1) {
         choice++;
@@ -421,7 +421,7 @@ restart:
     }
     if (total == 0)
         return 0;
-    remaining = FUN_0FFA8((int)total) - weights[0];
+    remaining = Roll_Die((int)total) - weights[0];
     choice = 0;
     while (remaining > 0 && choice < p2 - 1) {
         choice++;
@@ -440,7 +440,7 @@ int far FUN_070F5(unsigned *p1, int count, int amount)
 
     for (i = 0; i < count; i++)
         if (values[i] != 0)
-            values[i] += FUN_0FFA8(amount);
+            values[i] += Roll_Die(amount);
     best = values[0];
     choice = 0;
     for (i = 1; i < count; i++)
@@ -460,7 +460,7 @@ int far FUN_07159(long *values, int count, int amount)
 
     for (i = 0; i < count; i++)
         if (values[i] != 0)
-            values[i] += FUN_0FFA8(amount);
+            values[i] += Roll_Die(amount);
     best = values[0];
     choice = 0;
     for (i = 1; i < count; i++)

@@ -357,7 +357,7 @@ int far FUN_BD3C4(int player, int count)
     }
     while (wizard_records[player].mana < count && tries < 4) {
         tries++;
-        for (k = FUN_0FFA8(4) - 1; done[k] > 0; k = (k + 1) % 4) {
+        for (k = Roll_Die(4) - 1; done[k] > 0; k = (k + 1) % 4) {
         }
         switch (k) {
         case 0:
@@ -643,7 +643,7 @@ void far FUN_BD98D(void)
                 }
             }
             if ((signed char)city_list[i].city_spells[0x48 - 0x43] > 0 &&
-                city_list[i].population > FUN_0FFA8(10)) {
+                city_list[i].population > Roll_Die(10)) {
                 city_list[i].population = city_list[i].population - 1;
                 if (city_list[i].owner == 0 && num_city_deaths < 20) {
                     city_deaths[num_city_deaths] = i;
@@ -800,7 +800,7 @@ void far FUN_BE267(void)
             if (chance > 10) {
                 chance = 10;
             }
-            if (FUN_0FFA8(100) <= chance) {
+            if (Roll_Die(100) <= chance) {
                 merchant_item = FUN_8D987(0, weights, 0);
                 price = item_list[merchant_item].cost * 3;
                 if (wizard_records[0].gold >= price) {
@@ -828,7 +828,7 @@ void far FUN_BE267(void)
         if (i > 0) {
             chance += 10;
         }
-        if (FUN_0FFA8(100) <= chance) {
+        if (Roll_Die(100) <= chance) {
             a = 0;
             FUN_C173B(i, (int)&x, (int)&y, (int)&z, &count, &a, &cost, &type);
             x = wizard_fortresses[i].x;
@@ -871,7 +871,7 @@ void far FUN_BE267(void)
             chance += 10;
         }
         chance = chance / ((Count_Wizard_Heroes(i) + 1) / 2 + 1);
-        if (FUN_0FFA8(100) <= chance && unit_count + 1 < 1000) {
+        if (Roll_Die(100) <= chance && unit_count + 1 < 1000) {
             b = First_Empty_Hero_Slot(i);
             a = FUN_98369(i, 0, 0);
             if (b > -1 && a > -1) {
@@ -999,7 +999,7 @@ void far FUN_BE9A3(int unit, int amount, int flag)
             unit_list[unit].damage--;
             value -= amount;
         }
-        if (FUN_0FFA8(amount) <= value) {
+        if (Roll_Die(amount) <= value) {
             unit_list[unit].damage--;
         }
         if (unit_list[unit].damage < 0) {
@@ -1255,7 +1255,7 @@ void far FUN_BF11F(void)
 }
 /*
  * On both planes, calls FUN_C489E on each square_terrain square whose value % 0x2FA is 0xB3 with a
- * 3-in-100 FUN_0FFA8 chance, then Count_Volcanoes.
+ * 3-in-100 Roll_Die chance, then Count_Volcanoes.
  */
 void far FUN_BF5BF(void)
 {
@@ -1268,7 +1268,7 @@ void far FUN_BF5BF(void)
         for (x = 0; x < 60; x++) {
             for (y = 0; y < 40; y++) {
                 terrain = square_terrain[plane][y][x] % 0x2FA;
-                if (terrain == 0xB3 && FUN_0FFA8(100) < 3) {
+                if (terrain == 0xB3 && Roll_Die(100) < 3) {
                     FUN_C489E(x, y, plane);
                 }
             }

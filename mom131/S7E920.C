@@ -342,8 +342,8 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_b1 = 0;
             bonus_b3 = 0;
         }
-        damage_b = FUN_0FFA8(10) * (ranged_a + bonus_a1) / 100;
-        damage_a = FUN_0FFA8(10) * (ranged_b + bonus_b1) / 100;
+        damage_b = Roll_Die(10) * (ranged_a + bonus_a1) / 100;
+        damage_a = Roll_Die(10) * (ranged_b + bonus_b1) / 100;
         attack_a += bonus_a3;
         attack_b += bonus_b3;
         ranged_a -= ranged_a * damage_a / attack_a;
@@ -390,8 +390,8 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_b1 = 0;
             bonus_b3 = 0;
         }
-        damage_b = FUN_0FFA8(10) * (melee_a + bonus_a1) / 100;
-        damage_a = FUN_0FFA8(10) * (melee_b + bonus_b1) / 100;
+        damage_b = Roll_Die(10) * (melee_a + bonus_a1) / 100;
+        damage_a = Roll_Die(10) * (melee_b + bonus_b1) / 100;
         attack_a += bonus_a3;
         attack_b += bonus_b3;
         melee_a -= melee_a * damage_a / attack_a;

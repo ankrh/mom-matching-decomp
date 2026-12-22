@@ -6,7 +6,7 @@
    FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if
    computer_side_moved is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then
-   settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with
+   settles the other side's (Roll_Die rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with
    Move_Fleeing_Units_To_Square unless the other side is combat_attacker, and lists their unit types with Build_Flee_Losses_Message.
    Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1.
    Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room
@@ -173,10 +173,10 @@ int far FUN_74727(int player_idx)
                 }
                 if (game_difficulty > 1 || other != human_player) {
                     if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
-                        if (FUN_0FFA8(2) == 1)
+                        if (Roll_Die(2) == 1)
                             battle_units[i].status = 0;
                     } else {
-                        if (FUN_0FFA8(4) != 1)
+                        if (Roll_Die(4) != 1)
                             battle_units[i].status = 0;
                     }
                 } else
@@ -264,10 +264,10 @@ int far FUN_74727(int player_idx)
             }
             if (game_difficulty > 1 || other != human_player) {
                 if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
-                    if (FUN_0FFA8(2) == 1)
+                    if (Roll_Die(2) == 1)
                         battle_units[i].status = 4;
                 } else {
-                    if (FUN_0FFA8(4) == 1)
+                    if (Roll_Die(4) == 1)
                         battle_units[i].status = 4;
                 }
             }

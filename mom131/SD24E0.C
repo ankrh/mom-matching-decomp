@@ -498,9 +498,9 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                     warped_node_seed = Get_Random_Seed();
                     for (k = 0; k < 20; k++) {
                         v = warped_node_offsets[k];
-                        if (FUN_0FFA8(4) == 1)
+                        if (Roll_Die(4) == 1)
                             v++;
-                        if (FUN_0FFA8(4) == 1)
+                        if (Roll_Die(4) == 1)
                             v--;
                         if (v < -1)
                             v = -1;

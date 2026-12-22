@@ -137,9 +137,9 @@ int far FUN_831CB(int unit)
                 v14 = spell_data[spell].cost;
                 v12 = 0;
                 if (spell == 0xa7 || spell == 0x40)
-                    v12 = (FUN_0FFA8(amt / 5 + 1) - 1) * 5;
+                    v12 = (Roll_Die(amt / 5 + 1) - 1) * 5;
                 else if (spell == 0x30)
-                    v12 = (FUN_0FFA8(amt / 5 + 1) - 1) * 5;
+                    v12 = (Roll_Die(amt / 5 + 1) - 1) * 5;
                 else
                     v12 = amt;
                 amt = v14 + v12;

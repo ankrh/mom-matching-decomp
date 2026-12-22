@@ -447,7 +447,7 @@ void far FUN_3E4F9(int a, int b)
 }
 
 /*
- * If c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and FUN_0FFA8(100) <= c,
+ * If c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and Roll_Die(100) <= c,
  * appends i to out when Destroy_Building(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to
  * (f_14 + 3) / 4 capped at 5, calls Check_Producing_Buildings(a), and removes the record via
  * FUN_3E82A if f_14 or f_13 drops below 1.
@@ -462,7 +462,7 @@ void far FUN_3E6F2(int a, int b, int c, int *out)
         n = 0;
         for (i = 1; i < 0x24; i++) {
             if (city_list[a].buildings[i] >= 1) {
-                r = FUN_0FFA8(100);
+                r = Roll_Die(100);
                 if (r <= c && Destroy_Building(i, a) == 1) {
                     out[n] = i;
                     n++;

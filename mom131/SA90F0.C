@@ -50,7 +50,7 @@ void far FUN_A90F0(int c, int d)
                 spell = spells[i / 2];
                 chance = Cost_Against_Dispel(spell_data[spell].cost, other, spell_data[spell].realm) + d;
                 chance = 250L * d / chance;
-                if (FUN_0FFA8(250) <= chance) {
+                if (Roll_Die(250) <= chance) {
                     if (i == 22) {
                         for (j = 0; j < num_battle_units; j++) {
                             if (battle_units[j].owner == other) {
@@ -84,7 +84,7 @@ void far FUN_A90F0(int c, int d)
             magic_nodes[i].plane == combat_plane) {
             chance = Cost_Against_Dispel(spell_data[186].cost, -1, spell_data[186].realm) + d;
             chance = 250L * d / chance;
-            if (FUN_0FFA8(250) <= chance) {
+            if (Roll_Die(250) <= chance) {
                 magic_nodes[i].f_2E = magic_nodes[i].f_2E ^ 1;
             }
         }
@@ -94,7 +94,7 @@ void far FUN_A90F0(int c, int d)
         if (vortexes[i].owner != side) {
             chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
             chance = 250L * d / chance;
-            if (FUN_0FFA8(250) <= chance) {
+            if (Roll_Die(250) <= chance) {
                 Far_Delete_Record(i, vortexes, 12, num_vortexes);
                 i--;
                 num_vortexes--;
@@ -108,7 +108,7 @@ void far FUN_A90F0(int c, int d)
             spell = City_Spell_To_Spell(k);
             chance = Cost_Against_Dispel(spell_data[spell].cost, p[k] - 1, spell_data[spell].realm) + d;
             chance = 250L * d / chance;
-            if (FUN_0FFA8(250) <= chance) {
+            if (Roll_Die(250) <= chance) {
                 p[k] = 0;
                 Mark_Space(screen_space);
                 pic = FUN_08283(specfx_lbx, 0x34, screen_space);
@@ -215,7 +215,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
         if (vortexes[i].y != y) continue;
         chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
         chance = 250L * d / chance;
-        if (FUN_0FFA8(250) <= chance) {
+        if (Roll_Die(250) <= chance) {
             Far_Delete_Record(i, vortexes, 12, num_vortexes);
             i--;
             num_vortexes--;
@@ -229,7 +229,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
             if (unit_list[battle_units[u].unit_idx].enchantments & 0x4000L) {
                 chance = Cost_Against_Dispel(150, battle_units[u].owner, spell_data[54].realm) + d;
                 chance = 250L * d / chance;
-                if (FUN_0FFA8(250) <= chance) {
+                if (Roll_Die(250) <= chance) {
                     unit_list[battle_units[u].unit_idx].enchantments = unit_list[battle_units[u].unit_idx].enchantments ^ 0x4000L;
                 }
             } else {
@@ -239,7 +239,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost * 5, battle_units[u].owner,
                                            spell_data[enchantment_spells[j]].realm) + d;
                         chance = 250L * d / chance;
-                        if (FUN_0FFA8(250) <= chance) {
+                        if (Roll_Die(250) <= chance) {
                             unit_list[battle_units[u].unit_idx].enchantments = unit_list[battle_units[u].unit_idx].enchantments ^ mask;
                             if (j == 24) {
                                 unit_list[battle_units[u].unit_idx].level = Calc_Unit_Level(battle_units[u].unit_idx);
@@ -276,7 +276,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost, battle_units[u].owner,
                                            spell_data[enchantment_spells[j]].realm) + d;
                         chance = 250L * d / chance;
-                        if (FUN_0FFA8(250) <= chance) {
+                        if (Roll_Die(250) <= chance) {
                             Mark_Space(screen_space);
                             pic = FUN_08283(specfx_lbx, 0x33, screen_space);
                             battle_units[u].combat_enchantments = battle_units[u].combat_enchantments ^ mask;
@@ -305,7 +305,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
             if (battle_units[u].combat_spells & 0x800) {
                 chance = Cost_Against_Dispel(spell_data[70].cost, battle_units[u].owner, spell_data[70].realm) + d;
                 chance = 250L * d / chance;
-                if (FUN_0FFA8(250) <= chance) {
+                if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
                     pic = FUN_08283(specfx_lbx, 0x33, screen_space);
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 0x800;
@@ -326,7 +326,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
             if ((battle_units[u].combat_spells & 2) && battle_units[u].confusion == 2) {
                 chance = Cost_Against_Dispel(spell_data[46].cost, battle_units[u].owner, spell_data[46].realm) + d;
                 chance = 250L * d / chance;
-                if (FUN_0FFA8(250) <= chance) {
+                if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
                     if (battle_units[u].owner == combat_attacker) {
                         battle_units[u].owner = combat_defender;
@@ -357,7 +357,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     chance = Cost_Against_Dispel(spell_data[combat_spell_spells[j]].cost, other,
                                        spell_data[combat_spell_spells[j]].realm) + d;
                     chance = 250L * d / chance;
-                    if (FUN_0FFA8(250) <= chance + 500) {
+                    if (Roll_Die(250) <= chance + 500) {
                         if (bit == 0x1000) {
                             battle_units[u].web_hit_points = 0;
                         }
@@ -404,7 +404,7 @@ void far FUN_AA5F3(int x, int y)
         }
         if (battle_units[i].x == x && battle_units[i].y == y && (battle_units[i].movement_flags & 8) == 0 &&
             !(battle_units[i].abilities & 0x800)) {
-            j = FUN_0FFA8(4);
+            j = Roll_Die(4);
             if (j == 1) {
                 args[2] = 200;
                 Apply_Battle_Unit_Damage(i, args);
@@ -464,7 +464,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
         for (i = 0; i < num_battle_units; i++) {
             if (((battle_units[i].owner != side && spell != 0x95) ||
                  (battle_units[i].owner == side && spell == 0x95)) && battle_units[i].status == 0) {
-                delay[i] = FUN_0FFA8(5) - 1;
+                delay[i] = Roll_Die(5) - 1;
             } else {
                 delay[i] = -1;
             }
@@ -738,11 +738,11 @@ void far FUN_AB04D(int side, int c, int x, int y)
         if (side != 0) {
             do {
                 if (side == combat_attacker) {
-                    x = 14 - FUN_0FFA8(3);
+                    x = 14 - Roll_Die(3);
                 } else {
-                    x = FUN_0FFA8(3) + 7;
+                    x = Roll_Die(3) + 7;
                 }
-                y = FUN_0FFA8(3) + 8;
+                y = Roll_Die(3) + 8;
             } while (combat_grid[y][x] >= 0);
         }
         u = units[choice];
@@ -817,11 +817,11 @@ void far FUN_AB474(int side, int c)
     }
     do {
         if (side == combat_attacker) {
-            x = 14 - FUN_0FFA8(3);
+            x = 14 - Roll_Die(3);
         } else {
-            x = FUN_0FFA8(3) + 7;
+            x = Roll_Die(3) + 7;
         }
-        y = FUN_0FFA8(3) + 8;
+        y = Roll_Die(3) + 8;
     } while (combat_grid[y][x] >= 0);
     u = units[choice];
     battle_units[u].owner = side;

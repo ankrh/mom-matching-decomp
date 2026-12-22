@@ -129,9 +129,9 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Save_World_Data_Space();
     silent_sound = FUN_08266("SOUNDFX", 0x6A, world_data_space);
     if (combat_opponent != 5) {
-        combat_music = FUN_08283("MUSIC", wizard_records[combat_opponent].portrait * 2 + FUN_0FFA8(2) + 70, world_data_space);
+        combat_music = FUN_08283("MUSIC", wizard_records[combat_opponent].portrait * 2 + Roll_Die(2) + 70, world_data_space);
     } else {
-        i = FUN_0FFA8(2) + 101;
+        i = Roll_Die(2) + 101;
         combat_music = FUN_08283("MUSIC", i, world_data_space);
     }
     if (background_music == 1) FUN_2467B(combat_music);

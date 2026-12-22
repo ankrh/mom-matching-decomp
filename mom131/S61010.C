@@ -205,7 +205,7 @@ int far FUN_61475(int p1)
     }
     if (total < 1)
         return -1;
-    roll = FUN_0FFA8(total) - 1;
+    roll = Roll_Die(total) - 1;
     index = 0;
     while (roll >= 0 && index < num_players - 1) {
         roll -= weights[index];
@@ -227,7 +227,7 @@ int far FUN_615C4(int player)
 
     if (city_count < 1)
         return -1;
-    index = FUN_0FFA8(city_count) - 1;
+    index = Roll_Die(city_count) - 1;
     found = -1;
     for (count = 0; count < city_count && found == -1; count++) {
         if (city_list[index].owner == player)

@@ -1,8 +1,8 @@
 #include "MOM.H"
 int (*terrain_type_tables)[256];    /* TERRTYPE records: square_terrain value by neighbour mask; 0 desert/tundra, 1 mountain/hills */
-int grasslands_terrains[3] = {75, 162, 172};    /* read at 1-2 by a FUN_0FFA8(2) roll */
-int forest_terrains[3] = {173, 163, 183};    /* read at 1-3 by a FUN_0FFA8(3) roll; [3] is the next array's 184 */
-int desert_terrains[4] = {184, 174, 175, 175};    /* read at 1-3 by a FUN_0FFA8(3) roll */
+int grasslands_terrains[3] = {75, 162, 172};    /* read at 1-2 by a Roll_Die(2) roll */
+int forest_terrains[3] = {173, 163, 183};    /* read at 1-3 by a Roll_Die(3) roll; [3] is the next array's 184 */
+int desert_terrains[4] = {184, 174, 175, 175};    /* read at 1-3 by a Roll_Die(3) roll */
 
 /*
  * Sets a square's square_terrain tile to 0xB3, ORs player + 1 into its square_flags value, re-
@@ -47,27 +47,27 @@ void far Count_Volcanoes(void)
     }
 }
 /*
- * Sets a square's square_terrain tile to one of grasslands_terrains picked by FUN_0FFA8(2), re-
+ * Sets a square's square_terrain tile to one of grasslands_terrains picked by Roll_Die(2), re-
  * picks it and its neighbours with FUN_C4992, and clears the low three (owner) bits of its
  * square_flags value.
  */
 void far FUN_C46FA(int x, int y, int plane)
 {
-    square_terrain[plane][y][x] = grasslands_terrains[FUN_0FFA8(2)];
+    square_terrain[plane][y][x] = grasslands_terrains[Roll_Die(2)];
     FUN_C4992(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
-/* Like FUN_C46FA, but picks the square's tile from forest_terrains by FUN_0FFA8(3). */
+/* Like FUN_C46FA, but picks the square's tile from forest_terrains by Roll_Die(3). */
 void far FUN_C4786(int x, int y, int plane)
 {
-    square_terrain[plane][y][x] = forest_terrains[FUN_0FFA8(3)];
+    square_terrain[plane][y][x] = forest_terrains[Roll_Die(3)];
     FUN_C4992(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
-/* Like FUN_C46FA, but picks the square's tile from desert_terrains by FUN_0FFA8(3). */
+/* Like FUN_C46FA, but picks the square's tile from desert_terrains by Roll_Die(3). */
 void far FUN_C4812(int x, int y, int plane)
 {
-    square_terrain[plane][y][x] = desert_terrains[FUN_0FFA8(3)];
+    square_terrain[plane][y][x] = desert_terrains[Roll_Die(3)];
     FUN_C4992(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
@@ -251,7 +251,7 @@ int far Terrain_Class(int x, int y, int plane)
     return 0;
 }
 /*
- * With a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it to the
+ * With a 1-in-5 chance (Roll_Die(5) <= 1), rolls Roll_Die(20) into a value 1-7, adds it to the
  * square's square_terrain_specials byte and keeps only the top three bits (& 0xE0); otherwise
  * returns 0.
  */
@@ -260,10 +260,10 @@ int far FUN_C5146(int x, int y, int plane)
     int bonus;
     int roll;
 
-    if (FUN_0FFA8(5) > 1) {
+    if (Roll_Die(5) > 1) {
         return 0;
     }
-    roll = FUN_0FFA8(20);
+    roll = Roll_Die(20);
     bonus = 0;
     switch (roll) {
     case 1: case 2: case 3: case 4: case 5:
@@ -308,14 +308,14 @@ void far FUN_C5229(int record, char *dst, int dst_seg)
     tries = 0;
 retry:
     tries++;
-    pick = FUN_0FFA8(20) - 1;
+    pick = Roll_Die(20) - 1;
     for (i = 0; i < city_count; i++) {
         Far_String_Copy(name, 0, &city_list[i]);
         if (stricmp(name, names + pick * 14) == 0) {
             if (tries < 200) {
                 goto retry;
             } else {
-                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, FUN_0FFA8(14) - 1, 1, 0x118);
+                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, Roll_Die(14) - 1, 1, 0x118);
             }
         }
     }
@@ -335,11 +335,11 @@ int far FUN_C5309(int player, register int *x, register int *y, int *plane, int 
 
     found = -1;
     for (tries = 0; tries < 100 && found == 0; tries++) {
-        idx = FUN_0FFA8(city_count) - 1;
+        idx = Roll_Die(city_count) - 1;
         if (city_list[idx].owner == player) {
             for (i = 0; i < 50 && found == -1; i++) {
-                *x = FUN_0FFA8(5) - 3;
-                *y = FUN_0FFA8(5) - 3;
+                *x = Roll_Die(5) - 3;
+                *y = Roll_Die(5) - 3;
                 if ((*x == -2 && *y == -2) || (*x == 2 && *y == -2)
                     || (*x == -2 && *y == 2) || (*x == 2 && *y == 2)) {
                     continue;
@@ -372,7 +372,7 @@ int far FUN_C5309(int player, register int *x, register int *y, int *plane, int 
 }
 /*
  * Like FUN_C5309, but wants a square of terrain class 4 or 5 whose square_terrain_specials low
- * nibble is 0, and sets value to 2 (1 in 4) or FUN_0FFA8(4) + 3; it too returns -1 at once as
+ * nibble is 0, and sets value to 2 (1 in 4) or Roll_Die(4) + 3; it too returns -1 at once as
  * written.
  */
 int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int *value)
@@ -384,11 +384,11 @@ int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int 
 
     found = -1;
     for (tries = 0; tries < 100 && found == 0; tries++) {
-        idx = FUN_0FFA8(city_count) - 1;
+        idx = Roll_Die(city_count) - 1;
         if (city_list[idx].owner == player) {
             for (i = 0; i < 50 && found == -1; i++) {
-                *x = FUN_0FFA8(5) - 3;
-                *y = FUN_0FFA8(5) - 3;
+                *x = Roll_Die(5) - 3;
+                *y = Roll_Die(5) - 3;
                 if ((*x == -2 && *y == -2) || (*x == 2 && *y == -2)
                     || (*x == -2 && *y == 2) || (*x == 2 && *y == 2)) {
                     continue;
@@ -411,10 +411,10 @@ int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int 
                 if (Terrain_Class(*x, *y, *plane) == 4 || Terrain_Class(*x, *y, *plane) == 5) {
                     if ((square_terrain_specials[*plane][*y][*x] & 0xF) == 0) {
                         found = idx;
-                        if (FUN_0FFA8(4) == 1) {
+                        if (Roll_Die(4) == 1) {
                             *value = 2;
                         } else {
-                            *value = FUN_0FFA8(4) + 3;
+                            *value = Roll_Die(4) + 3;
                         }
                     }
                 }

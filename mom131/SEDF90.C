@@ -952,7 +952,7 @@ int far FUN_F086F(int p1, int p2, int * p3)
     if (budget < 0) budget = 0;
     count = 0;
     for (i = 0; budget >= 25 && i < 2000; i++) {
-        n = FUN_0FFA8(47) + 150;
+        n = Roll_Die(47) + 150;
         if (unit_types[n].race == p2 && unit_types[n].cost <= budget &&
             unit_types[n].transport_capacity == 0 && count < 9) {
             budget -= unit_types[n].cost;
@@ -1053,7 +1053,7 @@ int far FUN_F0AB2(int n)
     ai_landmass_plan_countdown[n]--;
     if (ai_landmass_plan_countdown[n] > 0)
         return 0;
-    ai_landmass_plan_countdown[n] = FUN_0FFA8(10) + FUN_0FFA8(10) + 25;
+    ai_landmass_plan_countdown[n] = Roll_Die(10) + Roll_Die(10) + 25;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == n && unit_types[unit_list[i].unit_type].construction == 0 &&
             ai_square_threats[p][unit_list[i].dest_y * 60 + unit_list[i].dest_x] == 0)
@@ -1139,7 +1139,7 @@ int far FUN_F0AB2(int n)
                     sy = landmass_square_y[p][k];
                     idx = sy * 60 + sx;
                     if (ai_square_threats[p][idx] == 0) {
-                        d = Wrapped_Distance(sx, sy, cx, cy, 60) + FUN_0FFA8(20);
+                        d = Wrapped_Distance(sx, sy, cx, cy, 60) + Roll_Die(20);
                         if (d < best) {
                             best = d;
                             bx = landmass_square_x[p][k];
@@ -1202,7 +1202,7 @@ int far FUN_F0AB2(int n)
                     sx = coastal_square_x[p][k];
                     sy = coastal_square_y[p][k];
                     if (ai_square_threats[p][sy * 60 + sx] == 0) {
-                        d = Wrapped_Distance(sx, sy, x, y, 60) + FUN_0FFA8(20);
+                        d = Wrapped_Distance(sx, sy, x, y, 60) + Roll_Die(20);
                         if (d < best) {
                             best = d;
                             bx = coastal_square_x[p][k];

@@ -15,7 +15,7 @@ void far Queue_New_Contact_Greetings(void)
 
 /*
  * Unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active
- * player (from f_158, f_188, f_248, relation score and FUN_0FFA8 rolls, calling FUN_69AFD,
+ * player (from f_158, f_188, f_248, relation score and Roll_Die rolls, calling FUN_69AFD,
  * FUN_695A0 or FUN_6903C), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.
  */
 int far FUN_6885B(void)
@@ -49,16 +49,16 @@ int far FUN_6885B(void)
             } else {
                 chance = wizard_records[0].diplomacy_reaction[i] * 2;
                 if (wizard_records[0].diplomacy_reaction[i] < 0) {
-                    if (wizard_records[0].threats[i] > 0 || FUN_0FFA8(75) < abs(chance)) {
+                    if (wizard_records[0].threats[i] > 0 || Roll_Die(75) < abs(chance)) {
                         FUN_69AFD(i);
                     } else {
                         wizard_records[0].diplomacy_message[i] = 0;
                     }
-                } else if (wizard_records[0].treaty[i] == 3 && FUN_0FFA8(100) + 30 < wizard_records[0].peace_interest[i]) {
+                } else if (wizard_records[0].treaty[i] == 3 && Roll_Die(100) + 30 < wizard_records[0].peace_interest[i]) {
                     FUN_69AFD(i);
                 } else {
                     if (wizard_records[0].threats[i] == 0) chance += 3;
-                    if (FUN_0FFA8(100) < chance && FUN_0FFA8(4) == 1) {
+                    if (Roll_Die(100) < chance && Roll_Die(4) == 1) {
                         if (wizard_records[0].threats[i] > 0) {
                             wizard_records[0].threats[i] = 0;
                         } else {
@@ -92,12 +92,12 @@ int far FUN_68A41(int a, int b)
     if (a == human_player && game_turn < 100) return 0;
     if (wizard_records[a].treaty[b] >= 3) return 0;
     if (!(wizard_records[a].treaty[b] < 3 && wizard_records[a].contacted[b] == 1 && wizard_fortresses[a].active != 0)) return 0;
-    if (wizard_records[b].personality == 3 && FUN_0FFA8(300) <= game_difficulty && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
+    if (wizard_records[b].personality == 3 && Roll_Die(300) <= game_difficulty && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
         wizard_records[a].diplomacy_message[b] = 40;
         wizard_records[a].diplomacy_reaction[b] = 2000;
         FUN_6652C(b, a);
     } else {
-        if (FUN_0FFA8(20) == 1 && (wizard_records[b].objective == 1 || wizard_records[b].objective == 4) && wizard_records[b].personality != 4 && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
+        if (Roll_Die(20) == 1 && (wizard_records[b].objective == 1 || wizard_records[b].objective == 4) && wizard_records[b].personality != 4 && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
             x = 0; x = 0;
             Fortress_Landmass_Unit_Costs(a, b, &x, &y);
             if (y > x) {
@@ -110,7 +110,7 @@ int far FUN_68A41(int a, int b)
             score = wizard_records[a].relations[b] + modifier + personality_relation_bonus[wizard_records[b].personality] + wizard_records[a].hidden_relations[b];
             if (score <= -150) FUN_68EE4(a, b);
         }
-        if (FUN_0FFA8(20) == 1 && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
+        if (Roll_Die(20) == 1 && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
             x = 0; x = 0;
             Fortress_Landmass_Unit_Costs(a, b, &x, &y);
             if (y > x) {
@@ -125,7 +125,7 @@ int far FUN_68A41(int a, int b)
         }
     }
     for (i = 1; i < num_players; i++) {
-        if (wizard_records[0].treaty[i] == 3 && wizard_records[b].treaty[i] == 2 && wizard_records[a].peace_turns[b] < 1 && FUN_0FFA8(10) == 1 && wizard_records[b].treaty[a] != 2) FUN_68EE4(a, b);
+        if (wizard_records[0].treaty[i] == 3 && wizard_records[b].treaty[i] == 2 && wizard_records[a].peace_turns[b] < 1 && Roll_Die(10) == 1 && wizard_records[b].treaty[a] != 2) FUN_68EE4(a, b);
     }
     if (game_difficulty < 2) return 0;
     count = 0;
@@ -133,12 +133,12 @@ int far FUN_68A41(int a, int b)
     if (count >= game_difficulty) return 0;
     if (wizard_records[a].relations[b] < -30 && wizard_records[a].peace_turns[b] < 1) {
         score = -wizard_records[a].relations[b] / 10;
-        if (FUN_0FFA8(15) <= score) FUN_68EE4(a, b);
+        if (Roll_Die(15) <= score) FUN_68EE4(a, b);
     }
 }
 
 /*
- * When wizard_records[a].f_158[b] is 1 or 2 (returns 0 if game_difficulty < 2), on a FUN_0FFA8
+ * When wizard_records[a].f_158[b] is 1 or 2 (returns 0 if game_difficulty < 2), on a Roll_Die
  * roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps
  * f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41,
  * then FUN_6652C(b, a).
@@ -148,9 +148,9 @@ int far FUN_68EE4(int a, int b)
     if (wizard_records[a].treaty[b] == 2 || wizard_records[a].treaty[b] == 1) {
         if (game_difficulty < 2) return 0;
         if ((wizard_records[a].treaty[b] == 2 &&
-             (FUN_0FFA8(4) == 1 || (FUN_0FFA8(2) == 1 && wizard_records[b].objective == 4))) ||
+             (Roll_Die(4) == 1 || (Roll_Die(2) == 1 && wizard_records[b].objective == 4))) ||
             (wizard_records[a].treaty[b] == 1 &&
-             (FUN_0FFA8(2) == 1 || wizard_records[b].objective == 4))) {
+             (Roll_Die(2) == 1 || wizard_records[b].objective == 4))) {
             FUN_65F71(-10000, a, b, 30, 0, 0);
             FUN_66736(b, a);
             if (wizard_records[a].relations[b] > 30) {
@@ -180,7 +180,7 @@ void far FUN_6903C(register int player)
     register int i;
     a = 0;
     b = player;
-    if (wizard_records[a].treaty[b] == 2 && FUN_0FFA8(10) == 1) {
+    if (wizard_records[a].treaty[b] == 2 && Roll_Die(10) == 1) {
         found = -1;
         for (i = 0; i < num_players; i++) {
             if (i != a && i != b && wizard_records[i].treaty[b] == 3 &&
@@ -239,7 +239,7 @@ int far FUN_6911D(int a, int b)
     if (unit != -1) {
         if (wizard_records[b].treaty[a] == 2 || wizard_records[b].treaty[a] == 1) {
             if (wizard_records[b].border_warnings[a] == 0) {
-                roll = FUN_0FFA8(5);
+                roll = Roll_Die(5);
                 FUN_65F71(-roll, b, a, 0x49, unit, 0);
                 wizard_records[b].border_warnings[a] = 1;
             } else if (wizard_records[b].border_warnings[a] == 1) {
@@ -252,9 +252,9 @@ int far FUN_6911D(int a, int b)
             }
         } else {
             wizard_records[b].border_warnings[a] = 0;
-            if (FUN_0FFA8(100) < 6) {
-                roll = FUN_0FFA8(5);
-                if (FUN_0FFA8(5) == 1)
+            if (Roll_Die(100) < 6) {
+                roll = Roll_Die(5);
+                if (Roll_Die(5) == 1)
                     FUN_65F71(-roll, b, a, 0x49, unit, 0);
                 else
                     FUN_65F71(-roll, b, a, 0, unit, 0);

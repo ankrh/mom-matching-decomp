@@ -341,13 +341,13 @@ void far FUN_D612C(void)
     Screen_To_Combat_Y_And_Offset(Get_Pointer_X(), Get_Pointer_Y(), &y0, &y1);
 }
 
-/* Fills the 20 entries of figure_hit_frames with FUN_0FFA8(4) - 1 each. */
+/* Fills the 20 entries of figure_hit_frames with Roll_Die(4) - 1 each. */
 void far FUN_D65A6(void)
 {
     int i;
 
     for (i = 0; i < 20; i++) {
-        figure_hit_frames[i] = FUN_0FFA8(4) - 1;
+        figure_hit_frames[i] = Roll_Die(4) - 1;
     }
 }
 /* Adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_E72/f_F3A/f_1002. */

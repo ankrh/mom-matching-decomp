@@ -698,8 +698,8 @@ void far FUN_7AAD8(int unitArg)
     unit = unitArg;
     found = 0;
     for (i = 0; i < 600 && found == 0; i++) {
-        x = FUN_0FFA8(0x15) - 1;
-        y = FUN_0FFA8(0x16) - 1;
+        x = Roll_Die(0x15) - 1;
+        y = Roll_Die(0x16) - 1;
         if (combat_grid[y][x] == -1) {
             foundX = x;
             foundY = y;

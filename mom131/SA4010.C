@@ -16,7 +16,7 @@ int far FUN_A4010(int p)
     int r;
 
     x = Calculate_Wizard_Skill(p);
-    r = FUN_0FFA8(10);
+    r = Roll_Die(10);
     r = (long)x * r / 100;
     if (r == 0) r = 1;
     n = x - r;
@@ -217,7 +217,7 @@ int far FUN_A48A2(int c)
         else wx = i;
         for (j = city_list[c].y - 2; j <= city_list[c].y + 2; j++) {
             if (j < 0 || j > 40) continue;
-            if (FUN_0FFA8(2) != 1) continue;
+            if (Roll_Die(2) != 1) continue;
             if (Square_Is_Sailable(wx, j, city_list[c].plane) != 1)
                 square_flags[city_list[c].plane][j][wx] = square_flags[city_list[c].plane][j][wx] | 0x20;
         }
@@ -227,7 +227,7 @@ int far FUN_A48A2(int c)
     for (i = 0; i < 36; i++) a[i] = 0;
     j = 0;
     for (i = 0; i < city_list[c].population - 1; i++) {
-        if (FUN_0FFA8(2) == 1) j++;
+        if (Roll_Die(2) == 1) j++;
     }
     FUN_3E6F2(c, j, 50, a);
     n = 0;
@@ -248,7 +248,7 @@ int far FUN_A48A2(int c)
 
 /*
  * Returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's spell_data
- * realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against Cost_Against_Dispel; each
+ * realm, or its 0x5C entry wins a Roll_Die(250) roll against Cost_Against_Dispel; each
  * FUN_B16E5s.
  */
 int far FUN_A4AEA(int spell, int c, int p, int show)
@@ -286,7 +286,7 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
         chance = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[spell].realm) +
                  (signed char)city_list[c].city_spells[0x5C - 0x43] * 100;
         chance = 25000L * (signed char)city_list[c].city_spells[0x5C - 0x43] / chance;
-        if (FUN_0FFA8(250) <= chance) {
+        if (Roll_Die(250) <= chance) {
             if (show) FUN_B16E5(p, city_list[c].owner, spell, "Nightshade");
             ok = 0;
         }
@@ -307,7 +307,7 @@ void far FUN_A4DEF(int unit)
     r = -1;
     t = unit_list[unit].unit_type;
     while (r == -1) {
-        r = FUN_0FFA8(3) - 1;
+        r = Roll_Die(3) - 1;
         if (r == 0 && ((unit_types[t].movement_flags & 8) || (unit_types[t].movement_flags & 2))) r = -1;
         if (r == 1 && (unit_types[t].range > 3 ||
                        (unit_types[t].ranged_attack_type != -1 && unit_types[t].ranged_attack_type != 100))) r = -1;
@@ -674,7 +674,7 @@ int far FUN_A5DDF(int c, int *count, int *list)
     for (i = 0; i < n; i++) {
         Load_Battle_Unit(units[i], battle_units);
         if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
-        if (FUN_0FFA8(4) == 1) {
+        if (Roll_Die(4) == 1) {
             unit = units[i];
             if (unit_list[unit].hero_idx > -1) {
                 for (j = 0; j < 3; j++) {
@@ -748,7 +748,7 @@ void far FUN_A6061(int p)
     k = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
     for (i = 0; i < 120 && FUN_1FC38() == 0; i++) {
         if (i < 16) {
-            Draw_Screen_Shake_Frame(FUN_0FFA8(4) + 1, FUN_0FFA8(3) + 1);
+            Draw_Screen_Shake_Frame(Roll_Die(4) + 1, Roll_Die(3) + 1);
         } else {
             Set_Draw_To_Back_Page();
             Reset_Map_Draw();
@@ -768,7 +768,7 @@ void far FUN_A6061(int p)
             for (k = 0; k < count; k++) {
                 Load_Battle_Unit(units[k], battle_units);
                 if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
-                if (FUN_0FFA8(100) > 15) continue;
+                if (Roll_Die(100) > 15) continue;
                 if (unit_list[units[k]].hero_idx > -1) {
                     for (j = 0; j < 3; j++) {
                         if (wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].items[j] > -1) {

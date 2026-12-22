@@ -322,7 +322,7 @@ int far FUN_DCE25(int p)
                 w[5] += 10;
             if (wizard_records[i].enchantments[19])
                 w[5] += 100;
-            if (wizard_records[i].enchantments[20] && (i == 0 || FUN_0FFA8(5) == 1))
+            if (wizard_records[i].enchantments[20] && (i == 0 || Roll_Die(5) == 1))
                 w[5] += 200;
             if (wizard_records[i].enchantments[20])
                 w[5] += 25;
@@ -1850,10 +1850,10 @@ int far FUN_E08AD(int owner, int *out, int *kind_out)
             best = i;
             max = ai_city_own_value[i];
             kind = 3;
-        } else if (FUN_0FFA8(10) == 1) {
+        } else if (Roll_Die(10) == 1) {
             best = i;
             max = ai_city_own_value[i];
-            kind = FUN_0FFA8(5) - 1;
+            kind = Roll_Die(5) - 1;
         }
     }
     if (best == -1)
@@ -1879,7 +1879,7 @@ int far FUN_E0B51(int owner, int *out)
     max = 0;
     first = wizard_records[0].primary_realm;
     second = wizard_records[0].secondary_realm;
-    if (first == 4 || second == 4 || first == 2 || second == 2 || FUN_0FFA8(10) == 1)
+    if (first == 4 || second == 4 || first == 2 || second == 2 || Roll_Die(10) == 1)
         for (i = 0; i < city_count; i++)
             if (city_list[i].owner == owner && ai_city_own_value[i] > max && city_list[i].city_spells[0x59 - 0x43] == 0) {
                 best = i;
@@ -2211,7 +2211,7 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
 }
 /*
  * For spell 0xBA with ai_num_hostile_wizards set, picks owner 0 (1 in 2) or
- * FUN_0FFA8(ai_num_hostile_wizards), stores in out the magic_nodes node of that f_03 with f_2E bit
+ * Roll_Die(ai_num_hostile_wizards), stores in out the magic_nodes node of that f_03 with f_2E bit
  * 1 and the highest f_04 (> 0) and returns 1; else 0.
  */
 int far FUN_E1AEB(int *out, int spell)
@@ -2223,10 +2223,10 @@ int far FUN_E1AEB(int *out, int spell)
 
     if (spell != 0xBA || ai_num_hostile_wizards == 0)
         return 0;
-    if (FUN_0FFA8(2) == 1)
+    if (Roll_Die(2) == 1)
         plane = 0;
     else
-        plane = FUN_0FFA8(ai_num_hostile_wizards);
+        plane = Roll_Die(ai_num_hostile_wizards);
     best = -1;
     max = 0;
     for (i = 0; i < 30; i++)
@@ -2553,7 +2553,7 @@ int far FUN_E2904(int owner, int *out_x, int *out_y, int *out_plane)
     o = owner;
     found = 0;
     for (tries = 0; tries < 200 && found == 0; tries++) {
-        idx = FUN_0FFA8(city_count) - 1;
+        idx = Roll_Die(city_count) - 1;
         if (city_list[idx].owner == owner) {
             found = 1;
             plane = city_list[idx].plane;
@@ -2671,7 +2671,7 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
     register int i;
 
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == 0 && city_list[i].city_spells[0x4B - 0x43] != 0 && FUN_0FFA8(2) == 1) {
+        if (city_list[i].owner == 0 && city_list[i].city_spells[0x4B - 0x43] != 0 && Roll_Die(2) == 1) {
             *out_x = city_list[i].x;
             *out_y = city_list[i].y;
             *out_plane = city_list[i].plane;
@@ -2760,8 +2760,8 @@ int far FUN_E3016(int owner, int *out_x, int *out_y, int *out_plane, int mode)
             continue;
         plane = city_list[i].plane;
         for (tries = 0, done = 0; tries < 25 && done == 0; tries++) {
-            dx = FUN_0FFA8(5) - 3;
-            dy = FUN_0FFA8(5) - 3;
+            dx = Roll_Die(5) - 3;
+            dy = Roll_Die(5) - 3;
             if ((dx == -2 && (dy == -2 || dy == 2)) || (dx == 2 && (dy == -2 || dy == 2)))
                 corner = 1;
             else
@@ -2822,8 +2822,8 @@ int far FUN_E3269(int owner, int *out_x, int *out_y, int *out_plane)
             continue;
         plane = city_list[i].plane;
         for (tries = 0, done = 0; tries < 25 && done == 0; tries++) {
-            dx = FUN_0FFA8(5) - 3;
-            dy = FUN_0FFA8(5) - 3;
+            dx = Roll_Die(5) - 3;
+            dy = Roll_Die(5) - 3;
             if ((dx == -2 && (dy == -2 || dy == 2)) || (dx == 2 && (dy == -2 || dy == 2)))
                 corner = 1;
             else
@@ -2922,7 +2922,7 @@ int far AI_Pick_Natures_Cures_Square(int owner, int *out_x, int *out_y, int *out
 }
 /*
  * Returns 0 if ai_num_hostile_wizards is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out
- * ai_hostile_wizards[0] (1 in 2) or ai_hostile_wizards[FUN_0FFA8(ai_num_hostile_wizards) - 1] and
+ * ai_hostile_wizards[0] (1 in 2) or ai_hostile_wizards[Roll_Die(ai_num_hostile_wizards) - 1] and
  * returns 1 if that player's f_52 is set and spell_data[f_52].f_1A - f_4E <= player p's f_25C -
  * 50, else 0; for other spells calls FUN_E0C7A(type).
  */
@@ -2931,7 +2931,7 @@ int far FUN_E36FC(int *out, int type, int p)
     if (ai_num_hostile_wizards == 0)
         return 0;
     if (type == 0xAB || type == 0xB1 || type == 0xBF || type == 0x3A) {
-        *out = FUN_0FFA8(2) == 1 ? ai_hostile_wizards[0] : ai_hostile_wizards[FUN_0FFA8(ai_num_hostile_wizards) - 1];
+        *out = Roll_Die(2) == 1 ? ai_hostile_wizards[0] : ai_hostile_wizards[Roll_Die(ai_num_hostile_wizards) - 1];
         if (wizard_records[*out].casting_spell == 0)
             return 0;
         if (spell_data[wizard_records[*out].casting_spell].cost - wizard_records[*out].casting_cost_left > wizard_records[p].mana - 50)
@@ -3039,11 +3039,11 @@ int far FUN_E38DE(int owner, int *out)
     if (at_site == -1)
         return 0;
     if (at_home == -1 || at_site != at_home) {
-        summoning_circle_countdown[owner] = FUN_0FFA8(50) + FUN_0FFA8(50);
+        summoning_circle_countdown[owner] = Roll_Die(50) + Roll_Die(50);
         *out = at_site;
         return 1;
     } else {
-        summoning_circle_countdown[owner] = FUN_0FFA8(30) + 20;
+        summoning_circle_countdown[owner] = Roll_Die(30) + 20;
         best = -100;
         best_terrain = -1;
         best_plane = 0;

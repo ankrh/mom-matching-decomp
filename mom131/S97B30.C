@@ -204,9 +204,9 @@ retry:
     if (unit_count + 1 < 1000) {
         do {
             tries++;
-            if (kind == 0) i = FUN_0FFA8(0x22) - 1;
-            else if (kind == 1) i = FUN_0FFA8(0x18) - 1;
-            else i = FUN_0FFA8(10) + 0x17;
+            if (kind == 0) i = Roll_Die(0x22) - 1;
+            else if (kind == 1) i = Roll_Die(0x18) - 1;
+            else i = Roll_Die(10) + 0x17;
             if (hero_stats[p][i].level >= 0
                 && ((i != 0x1B && i != 0x1C) || wizard_records[p].spell_books[3] > 0)
                 && ((i != 0x1D && i != 0x20) || wizard_records[p].spell_books[4] > 0)

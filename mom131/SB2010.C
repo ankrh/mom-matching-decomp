@@ -105,7 +105,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
             magic_nodes[i].plane == plane) {
             tmp = Cost_Against_Dispel(spell_data[0xba].cost, -1, 2) + power;
             tmp = 250L * power / tmp;
-            if (FUN_0FFA8(250) <= tmp)
+            if (Roll_Die(250) <= tmp)
                 magic_nodes[i].f_2E = magic_nodes[i].f_2E ^ 1;
         }
     }
@@ -118,7 +118,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                     id = City_Spell_To_Spell(j);
                     tmp = Cost_Against_Dispel(spell_data[id].cost, fp[j] - 1, spell_data[id].realm) + power;
                     tmp = 250L * power / tmp;
-                    if (FUN_0FFA8(250) <= tmp) {
+                    if (Roll_Die(250) <= tmp) {
                         fp[j] = 0;
                         if (p == 0 && count < 5) {
                             if (count < 4) {
@@ -141,7 +141,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                 if (unit_list[i].enchantments & 0x4000L) {
                     tmp = Cost_Against_Dispel(0x96, unit_list[i].owner, 1) + power;
                     tmp = 250L * power / tmp;
-                    if (FUN_0FFA8(250) <= tmp)
+                    if (Roll_Die(250) <= tmp)
                         unit_list[i].enchantments = unit_list[i].enchantments ^ 0x4000L;
                 } else {
                     for (j = 0; j < 0x1f; j++) {
@@ -149,7 +149,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                         if ((unit_list[i].enchantments & mask) > 0) {
                             tmp = Cost_Against_Dispel(spell_data[spells[j]].cost * 5, unit_list[i].owner, spell_data[spells[j]].realm) + power;
                             tmp = 250L * power / tmp;
-                            if (FUN_0FFA8(250) <= tmp) {
+                            if (Roll_Die(250) <= tmp) {
                                 unit_list[i].enchantments = unit_list[i].enchantments ^ mask;
                                 if (p == 0 && count < 5) {
                                     if (count < 4) {
@@ -167,7 +167,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
             } else if (unit_list[i].mutations & 0xc0) {
                 tmp = Cost_Against_Dispel(spell_data[0x44].cost, unit_list[i].owner, spell_data[0x44].realm) + power;
                 tmp = 250L * power / tmp;
-                if (FUN_0FFA8(250) <= tmp) {
+                if (Roll_Die(250) <= tmp) {
                     unit_list[i].mutations = unit_list[i].mutations == 0x40 ? unit_list[i].mutations ^ 0x40 : unit_list[i].mutations ^ 0x80;
                     if (p == 0) {
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x14, 1, 0x96);
@@ -234,7 +234,7 @@ int far FUN_B29D4(int p)
         if (wizard_records[i].enchantments[5] > 0 && i != p) {
             tmp = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
             tmp = 125000L / tmp;
-            if (FUN_0FFA8(250) <= tmp) {
+            if (Roll_Die(250) <= tmp) {
                 FUN_B16E5(p, i, id, "Suppress Magic");
                 ok = 0;
             }
@@ -245,7 +245,7 @@ int far FUN_B29D4(int p)
             if (wizard_records[i].enchantments[15] > 0 && i != p) {
                 tmp = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
                 tmp = 125000L / tmp;
-                if (FUN_0FFA8(250) <= tmp) {
+                if (Roll_Die(250) <= tmp) {
                     FUN_B16E5(p, i, id, "Tranquility");
                     ok = 0;
                 }
@@ -257,7 +257,7 @@ int far FUN_B29D4(int p)
             if (wizard_records[i].enchantments[16] > 0 && i != p) {
                 tmp = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
                 tmp = 125000L / tmp;
-                if (FUN_0FFA8(250) <= tmp) {
+                if (Roll_Die(250) <= tmp) {
                     FUN_B16E5(p, i, id, "Life Force");
                     ok = 0;
                 }
@@ -781,7 +781,7 @@ int far FUN_B29D4(int p)
                         tmp = Enchantment_To_Spell(v2);
                         x = Cost_Against_Dispel(spell_data[tmp].cost, v1, spell_data[tmp].realm) + wizard_records[p].casting_cost;
                         x = 250L * wizard_records[p].casting_cost / x;
-                        if (FUN_0FFA8(250) <= x) {
+                        if (Roll_Die(250) <= x) {
                             fp = (unsigned char far *)wizard_records[v1].enchantments;
                             fp[spell_data[tmp].f_20.w] = 0;
                             FUN_B16E5(v1, p, tmp, "Disjunction");

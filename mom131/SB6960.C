@@ -254,7 +254,7 @@ void far FUN_B6F75(void)
 /*
  * Shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws the
  * FUN_B6DD9/FUN_B6F75 screen, returns 0 if spell_animations is 0, else calls FUN_D1167 at city a's
- * map position and redraws 8 frames, or for spell 0x1A 30 frames offset by FUN_0FFA8(i) / 5.
+ * map position and redraws 8 frames, or for spell 0x1A 30 frames offset by Roll_Die(i) / 5.
  */
 int far FUN_B7148(int a, int b, int c)
 {
@@ -334,7 +334,7 @@ int far FUN_B7148(int a, int b, int c)
                 FUN_2467B(spell_sound);
             }
             for (i = 35; i > 5; i--) {
-                Draw_Screen_Shake_Frame(FUN_0FFA8(i) / 5, FUN_0FFA8(i) / 5);
+                Draw_Screen_Shake_Frame(Roll_Die(i) / 5, Roll_Die(i) / 5);
                 FUN_06DC3();
             }
             Set_Draw_To_Back_Page();

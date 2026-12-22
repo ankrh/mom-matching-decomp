@@ -12,7 +12,7 @@
    Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1.
    Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
    Maps the signed byte at +4 of record idx of the 0x18-byte table at lair_sites to 0..4; other
-   values draw FUN_0FFA8(5) - 1. */
+   values draw Roll_Die(5) - 1. */
 #include "MOM.H"
 char *treasure_text;
 int treasure_box_has_buttons;    /* 1 Yes/No buttons, 0 none */
@@ -589,7 +589,7 @@ void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)
         flags = &wizard_records[player].alchemy;
         for (j = 0; j < 18; j++)
             if (flags[j] == 1) owned++;
-        chance = FUN_0FFA8(100);
+        chance = Roll_Die(100);
         sum = 0;
         for (j = 0; j < 5; j++)
             sum += wizard_records[player].spell_books[j];
@@ -609,7 +609,7 @@ void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)
             }
         } else {
             for (tries = 0; tries < 100; tries++) {
-                r = FUN_0FFA8(18) - 1;
+                r = Roll_Die(18) - 1;
                 if (flags[r] != 0) continue;
                 ok = 0;
                 for (j = 0; j < 5 && ok == 0; j++)
@@ -650,7 +650,7 @@ int far FUN_635C8(int idx)
     case 3: r = 1; break;
     case 6: case 10: r = 3; break;
     case 5: case 7: case 9: r = 4; break;
-    default: r = FUN_0FFA8(5) - 1; break;
+    default: r = Roll_Die(5) - 1; break;
     }
     return r;
 }

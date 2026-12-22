@@ -37,7 +37,7 @@ int far FUN_B9B60(int unit)
 /*
  * Scores casting spell for player at a level index (an AI choice), by a switch over the spell on
  * the battle_units units, the realm totals and per-level tables, plus Spell_Cost_Reduction / 2 and
- * FUN_0FFA8(20).
+ * Roll_Die(20).
  */
 int far FUN_B9C1D(int player, int spell, int level)
 {
@@ -912,7 +912,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     }
     score += Spell_Cost_Reduction(player, spell) / 2;
-    score += FUN_0FFA8(20);
+    score += Roll_Die(20);
     return score;
 }
 

@@ -889,8 +889,8 @@ void far Deploy_Battle_Units(int side)
 
 /*
  * Cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled),
- * calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is
- * combat_attacker, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4,
+ * calls FUN_97B30 for its side, picks a random empty square (x = 14 - Roll_Die(3) if its side is
+ * combat_attacker, else Roll_Die(3) + 7; y = Roll_Die(3) + 8), and places it there (FUN_75BE4,
  * FUN_AF380).
  */
 void far FUN_87BAA(int unit)
@@ -911,10 +911,10 @@ void far FUN_87BAA(int unit)
     FUN_97B30(0xA9, battle_units[unit].owner, 0, 0, 9, 0x7D0);
     do {
         if (battle_units[unit].owner == combat_attacker)
-            x = 14 - FUN_0FFA8(3);
+            x = 14 - Roll_Die(3);
         else
-            x = FUN_0FFA8(3) + 7;
-        y = FUN_0FFA8(3) + 8;
+            x = Roll_Die(3) + 7;
+        y = Roll_Die(3) + 8;
     } while (combat_grid[y][x] >= 0);
     FUN_75BE4(battle_units[unit].owner, unit_count - 1, x, y);
     FUN_AF380(num_battle_units - 1, x, y, 0, unit);

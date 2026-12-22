@@ -39,7 +39,7 @@ void far FUN_957C0(void)
                     if (city_list[i].producing == -4)
                         flag = 1;
                     if (city_list[i].producing == 2 || city_list[i].producing == 1) {
-                        if (FUN_0FFA8(4) == 1)
+                        if (Roll_Die(4) == 1)
                             flag = 1;
                     }
                     if (flag == 1)

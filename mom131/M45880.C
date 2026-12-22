@@ -46,7 +46,7 @@ void far FUN_M45943(void)
     wizard_records[0].gold = (5 - game_difficulty) * 25;
     for (i = 1; i < num_players; i++) {
         wizard_records[i].gold = 150;
-        summoning_circle_countdown[i] = FUN_0FFA8(40) + 80;
+        summoning_circle_countdown[i] = Roll_Die(40) + 80;
     }
 }
 
@@ -139,7 +139,7 @@ void far Set_Summoning_Circle_And_Mastery(void)
 
 /*
  * For each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also
- * grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from
+ * grants starting f_264 spells by the top trait and draws f_18/f_1A by Roll_Die from
  * personality_weights/objective_weights weights adjusted by the f_64..f_73 flags.
  */
 void far FUN_M45D32(void)
@@ -248,7 +248,7 @@ void far FUN_M45D32(void)
         if (first == 4) w1[5] = 0;
         total = 0;
         for (i = 0; i < 6; i++) total += w1[i];
-        remaining = FUN_0FFA8(total);
+        remaining = Roll_Die(total);
         a = 0;
         remaining -= w1[0];
         while (remaining > 0 && a < 5) {
@@ -257,7 +257,7 @@ void far FUN_M45D32(void)
         }
         total = 0;
         for (i = 0; i < 5; i++) total += w2[i];
-        remaining = FUN_0FFA8(total);
+        remaining = Roll_Die(total);
         b = 0;
         remaining -= w2[0];
         while (remaining > 0 && b < 4) {
@@ -385,7 +385,7 @@ restart:
     for (i = 1; i < num_players; i++) {
     again:
         found = 0;
-        pick = FUN_0FFA8(14) - 1;
+        pick = Roll_Die(14) - 1;
         for (k = 0; k < i; k++)
             if (wizard_records[k].portrait == pick) found = 1;
         if (found == 1) goto again;
@@ -399,7 +399,7 @@ restart:
         wizard_records[i].spell_books[2] = preset_wizards[wizard_records[i].portrait].spell_books[4];
         wizard_records[i].spell_books[0] = preset_wizards[wizard_records[i].portrait].spell_books[2];
         wizard_records[i].spell_books[1] = preset_wizards[wizard_records[i].portrait].spell_books[1];
-        if (FUN_0FFA8(5) == 1 && game_difficulty > 2) FUN_M48411(i);
+        if (Roll_Die(5) == 1 && game_difficulty > 2) FUN_M48411(i);
         flags = &wizard_records[i].alchemy;
         for (j = 0; j < 18; j++) flags[j] = 0;
         if (preset_wizards[wizard_records[i].portrait].retort != -1)
@@ -409,14 +409,14 @@ restart:
         switch (game_difficulty) {
         case 0: n = 0; break;
         case 1: n = 0; break;
-        case 2: n = FUN_0FFA8(3); break;
-        case 3: n = FUN_0FFA8(3) + FUN_0FFA8(3); break;
-        case 4: n = FUN_0FFA8(5) + FUN_0FFA8(5); break;
-        case 5: n = FUN_0FFA8(8) + FUN_0FFA8(8); break;
+        case 2: n = Roll_Die(3); break;
+        case 3: n = Roll_Die(3) + Roll_Die(3); break;
+        case 4: n = Roll_Die(5) + Roll_Die(5); break;
+        case 5: n = Roll_Die(8) + Roll_Die(8); break;
         }
         flags = &wizard_records[i].alchemy;
         for (j = 0; j < n; j++) {
-            roll = FUN_0FFA8(6);
+            roll = Roll_Die(6);
             switch (roll) {
             case 1:
                 if (wizard_records[i].spell_books[3] > 1) wizard_records[i].spell_books[3]--;
@@ -456,8 +456,8 @@ restart:
         if (game_difficulty == 3) limit = 13;
         if (game_difficulty == 4) limit = 15;
         while (total < limit) {
-            roll = FUN_0FFA8(8);
-            amt = FUN_0FFA8(4) + 1;
+            roll = Roll_Die(8);
+            amt = Roll_Die(4) + 1;
             if (amt + total > limit) amt = limit - total;
             if (amt + base > 12) amt = 12 - base;
             if (amt <= 0) roll = 6;
@@ -488,7 +488,7 @@ restart:
             case 6:
             case 7:
             case 8:
-                amt = FUN_0FFA8(18) - 1;
+                amt = Roll_Die(18) - 1;
                 if (amt >= 2 && amt <= 6) {
                     for (m = 0; m <= 4; m++) w[m] = wizard_records[i].spell_books[m];
                     if (wizard_records[i].chaos_mastery > 0) w[2] = 0;
@@ -551,7 +551,7 @@ restart:
             used[2] = 1;
         } else {
         pick_realm:
-            realm = FUN_0FFA8(5) - 1;
+            realm = Roll_Die(5) - 1;
             if (used[realm] == 1) goto pick_realm;
             used[realm] = 1;
             wizard_records[i].banner = realm;
@@ -561,7 +561,7 @@ restart:
 
 /*
  * For each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at
- * 11, else the starting_spells picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed
+ * 11, else the starting_spells picks plus Roll_Die draws for the four tiers; realm 5 gets fixed
  * entries, more if f_75 is set.
  */
 void far FUN_M46FA6(void)
@@ -674,7 +674,7 @@ void far FUN_M46FA6(void)
                         break;
                     }
                     for (cnt = wizard_records[w].spell_books[r] - 1; cnt < n; ) {
-                        i = FUN_0FFA8(10) - 1;
+                        i = Roll_Die(10) - 1;
                         if (wizard_records[w].spell_status[r][i] == 0)
                             wizard_records[w].spell_status[r][i] = 1;
                         cnt = 0;
@@ -702,7 +702,7 @@ void far FUN_M46FA6(void)
                         }
                         for (i = 0; i < n; i++) {
                         pick10:
-                            pick = FUN_0FFA8(10) - 1;
+                            pick = Roll_Die(10) - 1;
                             if (taken[pick] == 1) goto pick10;
                             taken[pick] = 1;
                         }
@@ -729,7 +729,7 @@ void far FUN_M46FA6(void)
                         }
                         for (i = 0; i < n; i++) {
                         pick20:
-                            pick = FUN_0FFA8(10) - 1;
+                            pick = Roll_Die(10) - 1;
                             if (taken[pick] == 1) goto pick20;
                             taken[pick] = 1;
                         }
@@ -756,7 +756,7 @@ void far FUN_M46FA6(void)
                         }
                         for (i = 0; i < n; i++) {
                         pick30:
-                            pick = FUN_0FFA8(10) - 1;
+                            pick = Roll_Die(10) - 1;
                             if (taken[pick] == 1) goto pick30;
                             taken[pick] = 1;
                         }
@@ -801,7 +801,7 @@ void far Init_Random_Events(void)
 
 /*
  * For each of 5 players and 35 hero_templates entries fills hero_stats[i][j]: starts from the
- * entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14)
+ * entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on Roll_Die(14)
  * picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the
  * flags, count and f_0A..f_10 bytes.
  */
@@ -833,7 +833,7 @@ void far FUN_M47CED(void)
                 b = c;
             }
             while (a > 0 || b > 0) {
-                switch (FUN_0FFA8(14)) {
+                switch (Roll_Die(14)) {
                 case 1:
                     if (!(flags & 2) && a > 0) {
                         if (flags & 1) {
@@ -1023,13 +1023,13 @@ void far Get_Hero_Item_Slots(register int unit_type, register int *slots)
 
 /*
  * For one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2,
- * 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the
+ * 1-0) where both counts are nonzero, a Roll_Die(2) coin flip moves all of one count into the
  * other.
  */
 void far FUN_M48411(int player)
 {
     if (wizard_records[player].spell_books[4] != 0 && wizard_records[player].spell_books[2] != 0) {
-        if (FUN_0FFA8(2) == 1) {
+        if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[4] += wizard_records[player].spell_books[2];
             wizard_records[player].spell_books[2] = 0;
         } else {
@@ -1038,7 +1038,7 @@ void far FUN_M48411(int player)
         }
     }
     if (wizard_records[player].spell_books[4] != 0 && wizard_records[player].spell_books[0] != 0) {
-        if (FUN_0FFA8(2) == 1) {
+        if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[4] += wizard_records[player].spell_books[0];
             wizard_records[player].spell_books[0] = 0;
         } else {
@@ -1047,7 +1047,7 @@ void far FUN_M48411(int player)
         }
     }
     if (wizard_records[player].spell_books[4] != 0 && wizard_records[player].spell_books[1] != 0) {
-        if (FUN_0FFA8(2) == 1) {
+        if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[4] += wizard_records[player].spell_books[1];
             wizard_records[player].spell_books[1] = 0;
         } else {
@@ -1056,7 +1056,7 @@ void far FUN_M48411(int player)
         }
     }
     if (wizard_records[player].spell_books[3] != 0 && wizard_records[player].spell_books[2] != 0) {
-        if (FUN_0FFA8(2) == 1) {
+        if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[3] += wizard_records[player].spell_books[2];
             wizard_records[player].spell_books[2] = 0;
         } else {
@@ -1065,7 +1065,7 @@ void far FUN_M48411(int player)
         }
     }
     if (wizard_records[player].spell_books[3] != 0 && wizard_records[player].spell_books[0] != 0) {
-        if (FUN_0FFA8(2) == 1) {
+        if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[3] += wizard_records[player].spell_books[0];
             wizard_records[player].spell_books[0] = 0;
         } else {
@@ -1074,7 +1074,7 @@ void far FUN_M48411(int player)
         }
     }
     if (wizard_records[player].spell_books[3] != 0 && wizard_records[player].spell_books[1] != 0) {
-        if (FUN_0FFA8(2) == 1) {
+        if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[3] += wizard_records[player].spell_books[1];
             wizard_records[player].spell_books[1] = 0;
         } else {
@@ -1083,7 +1083,7 @@ void far FUN_M48411(int player)
         }
     }
     if (wizard_records[player].spell_books[1] != 0 && wizard_records[player].spell_books[2] != 0) {
-        if (FUN_0FFA8(2) == 1) {
+        if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[1] += wizard_records[player].spell_books[2];
             wizard_records[player].spell_books[2] = 0;
         } else {
@@ -1092,7 +1092,7 @@ void far FUN_M48411(int player)
         }
     }
     if (wizard_records[player].spell_books[1] != 0 && wizard_records[player].spell_books[0] != 0) {
-        if (FUN_0FFA8(2) == 1) {
+        if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[1] += wizard_records[player].spell_books[0];
             wizard_records[player].spell_books[0] = 0;
         } else {
@@ -1138,7 +1138,7 @@ restart:
         }
     }
     if (total == 0) return 0;
-    remaining = FUN_0FFA8(total) - weights[0];
+    remaining = Roll_Die(total) - weights[0];
     index = 0;
     while (remaining > 0 && index < p2 - 1) {
         index++;

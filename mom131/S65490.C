@@ -58,9 +58,9 @@ void far FUN_6551B(void)
 
     for (i = 0; i < num_players; i++) {
         for (j = i + 1; j < num_players; j++) {
-            if (FUN_0FFA8(2) == 1) {
-                if (wizard_records[i].treaty[j] == 1) FUN_65F71(FUN_0FFA8(3), i, j, 0, 0, 0);
-                if (wizard_records[i].treaty[j] == 2) FUN_65F71(FUN_0FFA8(6), i, j, 0, 0, 0);
+            if (Roll_Die(2) == 1) {
+                if (wizard_records[i].treaty[j] == 1) FUN_65F71(Roll_Die(3), i, j, 0, 0, 0);
+                if (wizard_records[i].treaty[j] == 2) FUN_65F71(Roll_Die(6), i, j, 0, 0, 0);
             }
         }
     }
@@ -69,7 +69,7 @@ void far FUN_6551B(void)
         for (i = 0; i < num_players; i++) {
             if (wizard_records[i].astrologer_army_strength < n0 && wizard_records[i].astrologer_army_strength > 0) {
                 chance = (long)n0 * 50 / wizard_records[i].astrologer_army_strength;
-                if (FUN_0FFA8(100) >= chance && FUN_0FFA8(20) == 1) FUN_65F71(-10, 0, i, 7, 0, 0);
+                if (Roll_Die(100) >= chance && Roll_Die(20) == 1) FUN_65F71(-10, 0, i, 7, 0, 0);
             }
         }
     }
@@ -79,8 +79,8 @@ void far FUN_6551B(void)
             for (j = 0; j < city_count; j++) {
                 if (city_list[j].owner == 0) cnt++;
             }
-            if ((land_size + 1) * 3 < cnt && FUN_0FFA8(4) == 1) {
-                v = FUN_0FFA8(4) * (-(cnt - (land_size + 1) * 3) / (land_size + 6 - game_difficulty)) / 3;
+            if ((land_size + 1) * 3 < cnt && Roll_Die(4) == 1) {
+                v = Roll_Die(4) * (-(cnt - (land_size + 1) * 3) / (land_size + 6 - game_difficulty)) / 3;
                 v = v * 4;
                 if (i != 0) v = v / 2;
                 if (v < -15) v = -15;
@@ -93,8 +93,8 @@ void far FUN_6551B(void)
     }
     for (i = 1; i < num_players; i++) {
         for (j = 0; j < num_players; j++) {
-            if (FUN_0FFA8(105) > abs(wizard_records[i].relations[j])) {
-                d = FUN_0FFA8(2);
+            if (Roll_Die(105) > abs(wizard_records[i].relations[j])) {
+                d = Roll_Die(2);
             } else {
                 d = 0;
             }
@@ -147,7 +147,7 @@ int far FUN_6593A(void)
     message_variant = -1;
     r = FUN_67DB6();
     if (r != 0) {
-        i = FUN_0FFA8(6) + 6;
+        i = Roll_Die(6) + 6;
         wizard_records[0].relations[diplomacy_wizard] -= i;
         if (wizard_records[0].relations[diplomacy_wizard] < -100) wizard_records[0].relations[diplomacy_wizard] = -100;
         wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard] = -100;
@@ -159,7 +159,7 @@ int far FUN_6593A(void)
 }
 /*
  * Sums wizard_records f_12E/f_13A/f_146 (by k), wizard_records f_1A0, f_152,
- * personality_relation_bonus, FUN_0FFA8(100) and a Fortress_Landmass_Unit_Costs ratio term, minus
+ * personality_relation_bonus, Roll_Die(100) and a Fortress_Landmass_Unit_Costs ratio term, minus
  * p, for entry diplomacy_wizard; lowers the k value, stores the sum in last_acceptance_score and
  * returns 0..3 by how low it is.
  */
@@ -202,12 +202,12 @@ int far FUN_65A1E(int p, int k)
             mod = 50;
         }
     }
-    v = FUN_0FFA8(100) + sum - p + mod;
+    v = Roll_Die(100) + sum - p + mod;
     if (wizard_records[0].treaty[diplomacy_wizard] == 2) v += 40;
     Lower_Diplomacy_Interest(0, diplomacy_wizard);
-    if (k == 0) wizard_records[0].treaty_interest[diplomacy_wizard] -= FUN_0FFA8(30) + 20;
-    if (k == 2) wizard_records[0].peace_interest[diplomacy_wizard] -= FUN_0FFA8(50) + 50;
-    if (k == 3) wizard_records[0].exchange_interest[diplomacy_wizard] -= FUN_0FFA8(50) + 20;
+    if (k == 0) wizard_records[0].treaty_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
+    if (k == 2) wizard_records[0].peace_interest[diplomacy_wizard] -= Roll_Die(50) + 50;
+    if (k == 3) wizard_records[0].exchange_interest[diplomacy_wizard] -= Roll_Die(50) + 20;
     last_acceptance_score = v;
     if (v < -75) return 0;
     if (v < -50) return 1;
@@ -298,13 +298,13 @@ void far FUN_65DE2(int a, int b)
     wizard_records[a].relations[b] = wizard_records[a].relations[b] + 40;
     if (wizard_records[a].relations[b] > 100) wizard_records[a].relations[b] = 100;
     wizard_records[b].relations[a] = wizard_records[a].relations[b];
-    if (a == 0) wizard_records[a].peace_turns[b] = FUN_0FFA8(6) + 7;
-    if (b == 0) wizard_records[b].peace_turns[a] = FUN_0FFA8(6) + 7;
+    if (a == 0) wizard_records[a].peace_turns[b] = Roll_Die(6) + 7;
+    if (b == 0) wizard_records[b].peace_turns[a] = Roll_Die(6) + 7;
     Remove_City_Spells_Between(a, b);
     wizard_records[a].hostility[b] = 0;
     wizard_records[b].hostility[a] = 0;
-    wizard_records[a].hostility_timer = FUN_0FFA8(10) + 15;
-    wizard_records[b].hostility_timer = FUN_0FFA8(10) + 15;
+    wizard_records[a].hostility_timer = Roll_Die(10) + 15;
+    wizard_records[b].hostility_timer = Roll_Die(10) + 15;
     if (a == human_player || b == human_player) {
         AI_Clear_Unit_Orders(a);
         AI_Clear_Unit_Orders(b);
@@ -334,7 +334,7 @@ int far FUN_65F71(int v, int a, int b, int c, int d, int e)
 
     if (wizard_records[a].contacted[b] == 0) return 0;
     if (g_4C44 == 3) {
-        if (a != 0 && v < 0 && b == 0 && FUN_0FFA8(100) <= abs(v) / 10) {
+        if (a != 0 && v < 0 && b == 0 && Roll_Die(100) <= abs(v) / 10) {
             wizard_records[0].diplomacy_reaction[0] = 100;
             wizard_records[0].diplomacy_message[0] = 0x27;
             wizard_records[0].diplomacy_subject[0] = e;
@@ -401,7 +401,7 @@ int far FUN_65F71(int v, int a, int b, int c, int d, int e)
         } else {
             wizard_records[b].peace_interest[a] += orig;
         }
-        if (e == 10 && FUN_0FFA8(100) < 11) FUN_6652C(a, b);
+        if (e == 10 && Roll_Die(100) < 11) FUN_6652C(a, b);
         if (a == 0 && c != 0 && abs(v) > abs(wizard_records[0].diplomacy_reaction[b])) {
             wizard_records[0].diplomacy_reaction[b] = v;
             wizard_records[0].diplomacy_message[b] = c;
@@ -416,7 +416,7 @@ int far FUN_65F71(int v, int a, int b, int c, int d, int e)
     wizard_records[a].relations[b] = wizard_records[b].relations[a];
     if (wizard_records[b].treaty[a] >= 3) wizard_records[b].hostility[a] = 3;
     if (wizard_records[b].treaty[a] == 2) wizard_records[b].hostility[a] = 0;
-    wizard_records[b].hostility_timer = FUN_0FFA8(10) + 15;
+    wizard_records[b].hostility_timer = Roll_Die(10) + 15;
 }
 /*
  * Sets wizard_records f_188 of a/b (b/a) to 1 when a (b) is 0; unless a or b is above 5 or
@@ -434,7 +434,7 @@ int far FUN_6652C(int a, int b)
     FUN_66736(a, b);
     wizard_records[a].base_relations[b] -= 5;
     wizard_records[b].base_relations[a] -= 5;
-    wizard_records[a].relations[b] = -75 - FUN_0FFA8(25);
+    wizard_records[a].relations[b] = -75 - Roll_Die(25);
     wizard_records[b].relations[a] = wizard_records[a].relations[b];
     wizard_records[a].treaty[b] = 3;
     wizard_records[b].treaty[a] = 3;
@@ -446,8 +446,8 @@ int far FUN_6652C(int a, int b)
     wizard_records[b].peace_interest[a] = -130;
     wizard_records[b].hostility[a] = 3;
     wizard_records[a].hostility[b] = 3;
-    wizard_records[b].hostility_timer = FUN_0FFA8(10) + 15;
-    wizard_records[a].hostility_timer = FUN_0FFA8(10) + 15;
+    wizard_records[b].hostility_timer = Roll_Die(10) + 15;
+    wizard_records[a].hostility_timer = Roll_Die(10) + 15;
 }
 /*
  * Unless a or b is above 5 or wizard_records f_158 of b/a is 3 or more (returns 0), lowers
@@ -480,7 +480,7 @@ int far FUN_66736(int a, int b)
     if (pen != 0) {
         wizard_records[a].broken_treaty[b] = wizard_records[a].treaty[b];
         wizard_records[b].broken_treaty[a] = wizard_records[a].treaty[b];
-        wizard_records[a].relations[b] -= FUN_0FFA8(20);
+        wizard_records[a].relations[b] -= Roll_Die(20);
     }
     wizard_records[a].treaty[b] = 0;
     wizard_records[b].treaty[a] = 0;
@@ -494,8 +494,8 @@ int far FUN_66736(int a, int b)
     wizard_records[b].treaty_interest[a] = -200;
     wizard_records[b].exchange_interest[a] = -200;
     wizard_records[b].peace_interest[a] = -200;
-    wizard_records[a].hostility_timer = FUN_0FFA8(10) + 15;
-    wizard_records[b].hostility_timer = FUN_0FFA8(10) + 15;
+    wizard_records[a].hostility_timer = Roll_Die(10) + 15;
+    wizard_records[b].hostility_timer = Roll_Die(10) + 15;
 }
 /*
  * Stores the count FUN_A3252(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns
@@ -578,7 +578,7 @@ void far FUN_66AB0(void)
         } else {
             mult = 8;
         }
-        i = FUN_0FFA8(3);
+        i = Roll_Die(3);
         v = (long)(choice + 1) * i * mult / 10;
         wizard_records[0].gold -= amounts[choice];
         Add_Gold(diplomacy_wizard, amounts[choice]);
@@ -614,13 +614,13 @@ void far FUN_66AB0(void)
             } else {
                 mult = (100 - wizard_records[0].relations[diplomacy_wizard]) / 10;
             }
-            v = (FUN_0FFA8(8) + FUN_0FFA8(8)) * mult / 10;
+            v = (Roll_Die(8) + Roll_Die(8)) * mult / 10;
             wizard_records[0].relations[diplomacy_wizard] += v;
             if (wizard_records[0].relations[diplomacy_wizard] > 100) wizard_records[0].relations[diplomacy_wizard] = 100;
             wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
             wizard_records[0].peace_interest[diplomacy_wizard] += v;
             if (wizard_records[0].peace_interest[diplomacy_wizard] > 200) wizard_records[0].peace_interest[diplomacy_wizard] = 200;
-            wizard_records[0].hidden_relations[diplomacy_wizard] += FUN_0FFA8(8) + 2;
+            wizard_records[0].hidden_relations[diplomacy_wizard] += Roll_Die(8) + 2;
             if (wizard_records[0].hidden_relations[diplomacy_wizard] > 30) wizard_records[0].hidden_relations[diplomacy_wizard] = 30;
             wizard_records[0].tribute_spell[diplomacy_wizard] = tradable_spells[choice];
             FUN_6423A(1, 3);
@@ -659,7 +659,7 @@ void far FUN_67051(void)
     if (d > 30) d = 30;
     if (wizard_records[0].treaty[diplomacy_wizard] == 2) d += 25;
     v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] / 2 + bonus + personality_relation_bonus[wizard_records[diplomacy_wizard].personality] * 2 + d - 125;
-    t = FUN_0FFA8(100) + v;
+    t = Roll_Die(100) + v;
     FUN_66A49(diplomacy_wizard, 0, 0);
     if (num_tradable_spells > 0) {
         num_exchange_wanted = num_tradable_spells;
@@ -680,7 +680,7 @@ void far FUN_67051(void)
         Set_Redraw_Routine(FUN_63A7D, 3);
         if (num_exchange_choices > 0) {
             Lower_Diplomacy_Interest(0, diplomacy_wizard);
-            wizard_records[0].exchange_interest[diplomacy_wizard] -= FUN_0FFA8(50) + 20;
+            wizard_records[0].exchange_interest[diplomacy_wizard] -= Roll_Die(50) + 20;
             choice = 0;
             for (i = 0; i < num_exchange_choices && i < 5; i++) {
                 strcpy(menu_options[i], "[ ");

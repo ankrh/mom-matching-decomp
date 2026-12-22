@@ -7,7 +7,7 @@ int far FUN_98F60(int n, int t)
 
     count = 0;
     for (i = 0; i < n; i++) {
-        r = FUN_0FFA8(10);
+        r = Roll_Die(10);
         if (8 - t <= r || r == 10)
             count++;
     }
@@ -20,7 +20,7 @@ int far FUN_98F9D(int n, int t)
 
     count = 0;
     for (i = 0; i < n; i++) {
-        if (FUN_0FFA8(10) >= 8 - t)
+        if (Roll_Die(10) >= 8 - t)
             count++;
     }
     return count;
@@ -34,7 +34,7 @@ int far FUN_98FCB(struct Battle_Unit u, int a, int b)
     int r, v;
 
     v = Battle_Unit_Resistance(u, b) + a;
-    r = FUN_0FFA8(10);
+    r = Roll_Die(10);
     if (r > v)
         return r - v;
     else
@@ -356,7 +356,7 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
             if ((battle_units[b].owner == combat_attacker && combat_wide_enchantments[0x1C] > 0 && !(battle_units[b].immunities & 8)) ||
                 (battle_units[b].owner == combat_defender && combat_wide_enchantments[0x1D] > 0 && !(battle_units[b].immunities & 8))) {
                 for (k = 0; k < dmg; k++) {
-                    if (FUN_0FFA8(10) == 10)
+                    if (Roll_Die(10) == 10)
                         dmg--;
                 }
             }
@@ -654,7 +654,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
     if ((battle_units[a].abilities & 8) && battle_units[a].owner != combat_defender && Square_Has_Standing_City_Wall(x, y)) {
         if (b == 99) {
             if (abs(battle_units[a].x - x) > 1 || abs(battle_units[a].y - y) > 1) {
-                if (FUN_0FFA8(100) <= 25)
+                if (Roll_Die(100) <= 25)
                     flag = 1;
                 FUN_86989(a, b, sB, x, y);
                 battle_units[a].moves = battle_units[a].moves - 20;
@@ -675,17 +675,17 @@ int far FUN_9AD04(int a, int b, int x, int y)
                     }
                 }
             } else {
-                if (FUN_0FFA8(100) <= 50)
+                if (Roll_Die(100) <= 50)
                     flag = 1;
                 FUN_86E69(a, b, sA, sB, x, y);
                 battle_units[a].moves = battle_units[a].moves - (Calculate_Battle_Unit_Movement(a) + 1) / 2;
             }
         } else {
             if (abs(battle_units[a].x - x) > 1 || abs(battle_units[a].y - y) > 1) {
-                if (FUN_0FFA8(100) <= 25)
+                if (Roll_Die(100) <= 25)
                     flag = 1;
             } else {
-                if (FUN_0FFA8(100) <= 50)
+                if (Roll_Die(100) <= 50)
                     flag = 1;
             }
         }
