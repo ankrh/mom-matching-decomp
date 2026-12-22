@@ -92,13 +92,13 @@ void far FUN_M364B0(void)
     FUN_M3A56F();
     Draw_Building_Worlds_Progress(85);
     for (pass = 0; pass < 10; pass++) {
-        for (tries = 0; FUN_M3BB93(0) == 0 && tries < 2000; tries++)
+        for (tries = 0; Try_Lay_River(0) == 0 && tries < 2000; tries++)
             ;
-        for (tries = 0; FUN_M3BB93(1) == 0 && tries < 2000; tries++)
+        for (tries = 0; Try_Lay_River(1) == 0 && tries < 2000; tries++)
             ;
     }
-    FUN_M3C03F(0);
-    FUN_M3C03F(1);
+    Set_River_And_Mouth_Tiles(0);
+    Set_River_And_Mouth_Tiles(1);
     FUN_M3A1F7();
     Draw_Building_Worlds_Progress(85);
     FUN_M3B751();
@@ -265,15 +265,7 @@ void far FUN_M36BC5(void)
  * (restarting with smaller distances after 1000 tries); then sets up a city_list record per site
  * (f_0E from starting_race for the first, else random by f_6D/game_difficulty, redoing placement
  * for 7 off Is_Forest_Square squares), names it with FUN_C5229, and creates its units with
- * Create_Unit by f_0E (one each of two types, or two of type 0x4C for f_0E 4). FUN_M3BB93(plane):
- * tries to lay a river: from a random square (4-55, 4-35) clear in square_terrain_specials and
- * away from Square_Is_Ocean_Or_Shore squares, walks up to 30 steps by the
- * map_direction_dx/map_direction_dy tables (keeping the first direction unless a 1-in-2 roll
- * rerolls one not opposite it per opposite_direction), avoiding square_terrain_specials-marked and
- * Is_Mountain_Square/Is_Hills_Square/Node_At_Square/Is_Desert_Square squares, until it meets
- * Is_River_Square or a Square_Is_Ocean_Or_Shore neighbour; returns 0 if it fails (over 28 points,
- * under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on square_terrain and returns
- * 1.
+ * Create_Unit by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
  */
 void far FUN_M36D7F(void)
 {
@@ -1028,12 +1020,7 @@ void far Set_Square_Landmass(int plane, int x, int y)
  * city, its Fighters Guild or War College raises the level (the city read is an uninitialized
  * local), and Warlord adds one; returns 0 for type 0. Is_Hills_Square returns whether the square
  * is Hills (tiles 0xAB, 0x113-0x123). Is_Swamp_Square returns whether the square is Swamp (tiles
- * 0xA6, 0xB1, 0xB2). FUN_M3C03F(plane): on each square_terrain square of the plane that
- * Is_River_Square accepts, sets a random river_tiles tile chosen by a 4-neighbour mask of squares
- * passing Square_Is_Ocean_Or_Shore or Is_River_Square (rolling 1-4, so one past each row); then,
- * by the mask of Is_River_Square neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and
- * 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and
- * stepping back to redo the square.
+ * 0xA6, 0xB1, 0xB2).
  */
 void far FUN_M39336(void)
 {
@@ -1665,28 +1652,32 @@ void far FUN_M3B751(void)
     }
 }
 
-int far FUN_M3BB93(int plane)
+/* Tries to lay one river on the plane: from a random inland square it walks, mostly straight, to
+   the sea or another river, then marks its squares 1000 on square_terrain for Set_River_And_Mouth_Tiles to tile.
+   Returns 1 if a river was laid, 0 if this try failed (a bad start, too short, too long, or ending
+   on or beside a shore tile 0x62-0xA1). */
+int far Try_Lay_River(int plane)
 {
-    int n;
+    int length;
     int x;
     int y;
-    int dir;
-    int prev;
+    int direction;
+    int last_step;
     int i;
-    int d;
+    int step;
     int done;
     int tries;
-    int nx;
-    int ny;
-    int last;
-    int ex;
-    int ey;
+    int next_x;
+    int next_y;
+    int unused_last;
+    int end_x;
+    int end_y;
     int xs[30];
     int ys[30];
-    int dirs[30];
+    int steps[30]; /* written, never read */
 
-    x = Roll_Die(0x34) + 4;
-    y = Roll_Die(0x20) + 4;
+    x = Roll_Die(52) + 4;
+    y = Roll_Die(32) + 4;
     if (square_terrain_specials[plane][y][x] != 0) return 0;
     if (Square_Is_Ocean_Or_Shore(x - 1, y - 1, plane) == 1) return 0;
     if (Square_Is_Ocean_Or_Shore(x - 1, y, plane) == 1) return 0;
@@ -1703,59 +1694,64 @@ int far FUN_M3BB93(int plane)
     if (Is_River_Square(x, y, plane) == 1) return 0;
     xs[0] = x;
     ys[0] = y;
-    n = 1;
+    length = 1;
     done = 0;
     tries = 0;
-    dir = Roll_Die(4) - 1;
-    prev = -1;
-    dirs[0] = dir;
+    direction = Roll_Die(4) - 1;
+    last_step = -1;
+    steps[0] = direction;
     while (done == 0) {
+        /* each step keeps the river's direction, or on a 1-in-2 roll any other but back */
         do {
-            if (Roll_Die(2) > 1 || prev == -1) {
-                d = dir;
+            if (Roll_Die(2) > 1 || last_step == -1) {
+                step = direction;
             } else {
-            reroll:
-                d = Roll_Die(4) - 1;
-                if (opposite_direction[dir] == d) goto reroll;
+            reroll: /* a goto, as a do-while here does not give the same bytes */
+                step = Roll_Die(4) - 1;
+                if (opposite_direction[direction] == step) goto reroll;
             }
-            dirs[n] = d;
-            prev = d;
-            nx = xs[n - 1] + map_direction_dx[d];
-            ny = ys[n - 1] + map_direction_dy[d];
-            last = d;
+            steps[length] = step;
+            last_step = step;
+            next_x = xs[length - 1] + map_direction_dx[step];
+            next_y = ys[length - 1] + map_direction_dy[step];
+            unused_last = step;
             tries++;
             if (tries > 30) return 0;
-        } while (square_terrain_specials[plane][ny][nx] != 0 || Is_Mountain_Square(nx, ny, plane) == 1 ||
-                 Is_Hills_Square(nx, ny, plane) == 1 || Node_At_Square(nx, ny, plane) == 1 ||
-                 Is_Desert_Square(nx, ny, plane) == 1);
-        if (Is_River_Square(nx, ny, plane) == 1) done = 1;
-        xs[n] = nx;
-        ys[n] = ny;
-        n++;
-        if (Square_Is_Ocean_Or_Shore(nx, ny - 1, plane) == 1) done = 1;
-        if (Square_Is_Ocean_Or_Shore(nx - 1, ny, plane) == 1) done = 1;
-        if (Square_Is_Ocean_Or_Shore(nx, ny, plane) == 1) done = 1;
-        if (Square_Is_Ocean_Or_Shore(nx + 1, ny, plane) == 1) done = 1;
-        if (Square_Is_Ocean_Or_Shore(nx, ny + 1, plane) == 1) done = 1;
-        if (n > 28) return 0;
-        prev = d;
+        } while (square_terrain_specials[plane][next_y][next_x] != 0 || Is_Mountain_Square(next_x, next_y, plane) == 1 ||
+                 Is_Hills_Square(next_x, next_y, plane) == 1 || Node_At_Square(next_x, next_y, plane) == 1 ||
+                 Is_Desert_Square(next_x, next_y, plane) == 1);
+        if (Is_River_Square(next_x, next_y, plane) == 1) done = 1;
+        xs[length] = next_x;
+        ys[length] = next_y;
+        length++;
+        if (Square_Is_Ocean_Or_Shore(next_x, next_y - 1, plane) == 1) done = 1;
+        if (Square_Is_Ocean_Or_Shore(next_x - 1, next_y, plane) == 1) done = 1;
+        if (Square_Is_Ocean_Or_Shore(next_x, next_y, plane) == 1) done = 1;
+        if (Square_Is_Ocean_Or_Shore(next_x + 1, next_y, plane) == 1) done = 1;
+        if (Square_Is_Ocean_Or_Shore(next_x, next_y + 1, plane) == 1) done = 1;
+        if (length > 28) return 0;
+        last_step = step;
     }
-    if (n < 4) return 0;
-    ex = xs[n - 1];
-    ey = ys[n - 1];
-    if (FUN_M3F9DF(ex, ey - 1, plane) == 1) return 0;
-    if (FUN_M3F9DF(ex - 1, ey, plane) == 1) return 0;
-    if (FUN_M3F9DF(ex, ey, plane) == 1) return 0;
-    if (FUN_M3F9DF(ex + 1, ey, plane) == 1) return 0;
-    if (FUN_M3F9DF(ex, ey + 1, plane) == 1) return 0;
-    for (i = 0; i < n; i++)
+    if (length < 4) return 0;
+    end_x = xs[length - 1];
+    end_y = ys[length - 1];
+    if (FUN_M3F9DF(end_x, end_y - 1, plane) == 1) return 0;
+    if (FUN_M3F9DF(end_x - 1, end_y, plane) == 1) return 0;
+    if (FUN_M3F9DF(end_x, end_y, plane) == 1) return 0;
+    if (FUN_M3F9DF(end_x + 1, end_y, plane) == 1) return 0;
+    if (FUN_M3F9DF(end_x, end_y + 1, plane) == 1) return 0;
+    for (i = 0; i < length; i++)
         square_terrain[plane][ys[i]][xs[i]] = 1000;
     return 1;
 }
 
-void far FUN_M3C03F(int plane)
+/* Gives every river square of the plane (and those Try_Lay_River marked 1000) a random one of its
+   river_tiles by which neighbours are river or water, then turns lakes (0x12) and shore tiles
+   (3-0x61) beside river squares into River Mouth tiles (a lake with none into 0x134). Where a
+   mouth also turns neighbours to Grasslands (0xA2), the scan steps back to the row above. */
+void far Set_River_And_Mouth_Tiles(int plane)
 {
-    int mask;
+    int mask; /* the neighbours: 1 north, 2 east, 4 south, 8 west */
     int tile;
     register int x;
     register int y;
@@ -1773,6 +1769,7 @@ void far FUN_M3C03F(int plane)
                 if (Square_Is_Ocean_Or_Shore(x - 1, y, plane) == 1 || Is_River_Square(x - 1, y, plane) == 1) mask += 8;
                 square_terrain[plane][y][x] = river_tiles[mask][Roll_Die(4) - 1];
             }
+            /* from here on, the river neighbours only */
             mask = 0;
             if (Is_River_Square(x, y - 1, plane) == 1) mask++;
             if (Is_River_Square(x + 1, y, plane) == 1) mask += 2;
@@ -2836,7 +2833,7 @@ void far Set_Square_Movement_Costs(int plane)
     }
 }
 
-/* Returns 1 if the square is one of the shore tiles 0x62-0xA1, else 0; FUN_M3BB93 lays no river
+/* Returns 1 if the square is one of the shore tiles 0x62-0xA1, else 0; Try_Lay_River lays no river
    that ends beside one. */
 int far FUN_M3F9DF(int x, int y, int plane)
 {
@@ -2987,7 +2984,7 @@ int far Is_Forest_Square(int x, int y, int plane)
 }
 
 /* Returns 1 if the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8: Square_Is_River's and
-   0xC5) or 1000, which FUN_M3BB93 marks a new river's squares with; else 0. */
+   0xC5) or 1000, which Try_Lay_River marks a new river's squares with; else 0. */
 int far Is_River_Square(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;

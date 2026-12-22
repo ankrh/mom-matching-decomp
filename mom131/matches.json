@@ -401,7 +401,7 @@
     "M364B0.C": ["FUN_M364B0", "Set_Lair_Starting_Guard_Counts", "FUN_M367F4", "FUN_M36BC5", "FUN_M36D7F", "Clear_Landmasses",
       "FUN_M3793E", "FUN_M37BEB", "FUN_M38026", "FUN_M382B9", "FUN_M38575", "FUN_M38A72",
       "Node_Aura_Overlaps", "FUN_M38CF9", "Set_Square_Landmass", "FUN_M39336", "FUN_M396D7", "FUN_M3A177",
-      "FUN_M3A1F7", "FUN_M3A56F", "FUN_M3B751", "FUN_M3BB93", "FUN_M3C03F", "FUN_M3D872",
+      "FUN_M3A1F7", "FUN_M3A56F", "FUN_M3B751", "Try_Lay_River", "Set_River_And_Mouth_Tiles", "FUN_M3D872",
       "FUN_C5229", "Build_Neutral_City_Roads", "Build_Plane_Block_Exits", "FUN_M3EEC3", "FUN_M3F2AF", "FUN_M3F311",
       "FUN_M3F39D", "Explore_Starting_Area", "Set_Square_Explored", "Set_Square_Movement_Costs", "FUN_M3F9DF", "Draw_Building_Worlds_Progress",
       "Create_Unit", "FUN_M3FD65", "Square_Is_Ocean_Or_Shore", "Node_At_Square", "Tower_At_Square", "Is_Forest_Square",

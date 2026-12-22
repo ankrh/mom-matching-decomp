@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1464 of 2221 routines are named, 2069 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1466 of 2221 routines are named, 2071 described.
 
 ## Files
 
@@ -160,7 +160,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M05A00.C`](#m05a00c): 9 routines, 2 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 25 named
-- [`M364B0.C`](#m364b0c): 54 routines, 24 named
+- [`M364B0.C`](#m364b0c): 54 routines, 26 named
 - [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 10 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
@@ -9138,7 +9138,7 @@ The far routines take their arguments in C order on the stack: after push bp; mo
 - <a id="square_is_ocean_or_shore"></a>**`Square_Is_Ocean_Or_Shore`**: returns 1 if square (x, y) on plane is ocean or shore: its square_terrain tile, mod 0x2FA (one plane's tiles), in 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, but not tile 1.  
   `int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)`  
   WIZARDS.EXE 0xD3F24, MAGIC.EXE 0x3FE4C; also in `M364B0.C`  
-  Called by [`FUN_M367F4`](#fun_m367f4), [`FUN_M39336`](#fun_m39336), [`FUN_M3BB93`](#fun_m3bb93), [`FUN_M3C03F`](#fun_m3c03f).
+  Called by [`FUN_M367F4`](#fun_m367f4), [`FUN_M39336`](#fun_m39336), [`Set_River_And_Mouth_Tiles`](#set_river_and_mouth_tiles), [`Try_Lay_River`](#try_lay_river).
 
 ## SD4040.C
 
@@ -10633,13 +10633,13 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   MAGIC.EXE 0x3B751  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die).  
   Called by [`FUN_M364B0`](#fun_m364b0).
-- <a id="fun_m3bb93"></a>**`FUN_M3BB93`**: (no description yet)  
-  `int far FUN_M3BB93(int plane)`  
+- <a id="try_lay_river"></a>**`Try_Lay_River`**: Tries to lay one river on the plane: from a random inland square it walks, mostly straight, to the sea or another river, then marks its squares 1000 on square_terrain for Set_River_And_Mouth_Tiles to tile.  
+  `int far Try_Lay_River(int plane)`  
   MAGIC.EXE 0x3BB93  
   Calls [`FUN_M3F9DF`](#fun_m3f9df), [`Is_Desert_Square`](#is_desert_square), [`Is_Hills_Square`](#is_hills_square), [`Is_Mountain_Square`](#is_mountain_square), [`Is_River_Square`](#is_river_square), [`Node_At_Square`](#node_at_square), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore).  
   Called by [`FUN_M364B0`](#fun_m364b0).
-- <a id="fun_m3c03f"></a>**`FUN_M3C03F`**: (no description yet)  
-  `void far FUN_M3C03F(int plane)`  
+- <a id="set_river_and_mouth_tiles"></a>**`Set_River_And_Mouth_Tiles`**: Gives every river square of the plane (and those Try_Lay_River marked 1000) a random one of its river_tiles by which neighbours are river or water, then turns lakes (0x12) and shore tiles (3-0x61) beside river squares into River Mouth tiles (a lake with none into 0x134).  
+  `void far Set_River_And_Mouth_Tiles(int plane)`  
   MAGIC.EXE 0x3C03F  
   Calls [`Is_River_Square`](#is_river_square), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore).  
   Called by [`FUN_M364B0`](#fun_m364b0).
@@ -10693,10 +10693,10 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   MAGIC.EXE 0x3F6CC  
   Calls [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_M364B0`](#fun_m364b0).
-- <a id="fun_m3f9df"></a>**`FUN_M3F9DF`**: Returns 1 if the square is one of the shore tiles 0x62-0xA1, else 0; FUN_M3BB93 lays no river that ends beside one.  
+- <a id="fun_m3f9df"></a>**`FUN_M3F9DF`**: Returns 1 if the square is one of the shore tiles 0x62-0xA1, else 0; Try_Lay_River lays no river that ends beside one.  
   `int far FUN_M3F9DF(int x, int y, int plane)`  
   MAGIC.EXE 0x3F9DF  
-  Called by [`FUN_M3BB93`](#fun_m3bb93).
+  Called by [`Try_Lay_River`](#try_lay_river).
 - <a id="draw_building_worlds_progress"></a>**`Draw_Building_Worlds_Progress`**: Fills the "Building The Worlds..." box's progress bar (x 90-225, y 89-94) to percent of its width, at most all of it, and shows it.  
   `int far Draw_Building_Worlds_Progress(int percent)`  
   MAGIC.EXE 0x3FA23  
@@ -10715,7 +10715,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="node_at_square"></a>**`Node_At_Square`**: Returns 1 if one of the 30 nodes stands on square (x, y) of the plane, else 0.  
   `int far Node_At_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x3FEBC  
-  Called by [`FUN_M367F4`](#fun_m367f4), [`FUN_M3BB93`](#fun_m3bb93).
+  Called by [`FUN_M367F4`](#fun_m367f4), [`Try_Lay_River`](#try_lay_river).
 - <a id="tower_at_square"></a>**`Tower_At_Square`**: Returns 1 if one of the 6 towers, which stand on both planes, is on square (x, y), else 0.  
   `int far Tower_At_Square(int x, int y)`  
   MAGIC.EXE 0x3FF18  
@@ -10724,10 +10724,10 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `int far Is_Forest_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x3FF5B  
   Called by [`FUN_M36D7F`](#fun_m36d7f), [`FUN_M3D872`](#fun_m3d872), [`FUN_M3EEC3`](#fun_m3eec3).
-- <a id="is_river_square"></a>**`Is_River_Square`**: Returns 1 if the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8: Square_Is_River's and 0xC5) or 1000, which FUN_M3BB93 marks a new river's squares with; else 0.  
+- <a id="is_river_square"></a>**`Is_River_Square`**: Returns 1 if the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8: Square_Is_River's and 0xC5) or 1000, which Try_Lay_River marks a new river's squares with; else 0.  
   `int far Is_River_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x3FFA6  
-  Called by [`FUN_M3BB93`](#fun_m3bb93), [`FUN_M3C03F`](#fun_m3c03f).
+  Called by [`Set_River_And_Mouth_Tiles`](#set_river_and_mouth_tiles), [`Try_Lay_River`](#try_lay_river).
 - <a id="fun_m4000f"></a>**`FUN_M4000F`**: Returns 1 if the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or 0x1D9-0x258, else 0; no routine calls it.  
   `int far FUN_M4000F(int x, int y, int plane)`  
   MAGIC.EXE 0x4000F
@@ -10737,11 +10737,11 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="is_mountain_square"></a>**`Is_Mountain_Square`**: Returns 1 if the square is Mountain (tiles 0xA4, 0x103-0x112), else 0; unlike Square_Is_Mountain, a Chaos node or Volcano does not count.  
   `int far Is_Mountain_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x400DE  
-  Called by [`FUN_M3BB93`](#fun_m3bb93), [`FUN_M3EEC3`](#fun_m3eec3).
+  Called by [`FUN_M3EEC3`](#fun_m3eec3), [`Try_Lay_River`](#try_lay_river).
 - <a id="is_hills_square"></a>**`Is_Hills_Square`**: Returns 1 if the square is Hills (tiles 0xAB, 0x113-0x123), else 0.  
   `int far Is_Hills_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x40129  
-  Called by [`FUN_M3BB93`](#fun_m3bb93), [`FUN_M3EEC3`](#fun_m3eec3).
+  Called by [`FUN_M3EEC3`](#fun_m3eec3), [`Try_Lay_River`](#try_lay_river).
 - <a id="is_swamp_square"></a>**`Is_Swamp_Square`**: Returns 1 if the square is Swamp (tiles 0xA6, 0xB1, 0xB2), else 0.  
   `int far Is_Swamp_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x40174  
@@ -10749,7 +10749,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="is_desert_square"></a>**`Is_Desert_Square`**: Returns 1 if the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0.  
   `int far Is_Desert_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x401BF  
-  Called by [`FUN_M3A1F7`](#fun_m3a1f7), [`FUN_M3BB93`](#fun_m3bb93), [`FUN_M3EEC3`](#fun_m3eec3).
+  Called by [`FUN_M3A1F7`](#fun_m3a1f7), [`FUN_M3EEC3`](#fun_m3eec3), [`Try_Lay_River`](#try_lay_river).
 - <a id="is_grasslands_square"></a>**`Is_Grasslands_Square`**: Returns 1 if the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, and 1), else 0; unlike Square_Is_Grasslands, a Sorcery node does not count.  
   `int far Is_Grasslands_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x4021C  
