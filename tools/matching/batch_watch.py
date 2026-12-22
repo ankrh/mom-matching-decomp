@@ -344,6 +344,9 @@ def main():
         sys.exit(f'{a.runs_dir}: no such directory')
     if a.sweep and len(a.sweep) < 2:
         sys.exit('--sweep KIND SUBJECTS.json [...]')
+    for path in (a.sweep or [])[1:]:
+        if not os.path.isfile(path):
+            sys.exit(f'{path}: no such subjects file')
     columns = SWEEP_COLUMNS if a.sweep else COLUMNS
 
     def snap():
