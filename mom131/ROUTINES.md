@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1900 of 2221 routines are named, 2160 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1901 of 2221 routines are named, 2160 described.
 
 ## Files
 
@@ -79,7 +79,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S63790.C`](#s63790c): 19 routines, 11 named
 - [`S65490.C`](#s65490c): 18 routines, 14 named
 - [`S67690.C`](#s67690c): 5 routines, 2 named
-- [`S687F0.C`](#s687f0c): 9 routines, 7 named
+- [`S687F0.C`](#s687f0c): 9 routines, 8 named
 - [`S695A0.C`](#s695a0c): 6 routines, 5 named
 - [`S6A210.C`](#s6a210c): 10 routines, 9 named
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
@@ -5347,11 +5347,11 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="lowest_diplomacy_interest"></a>**`Lowest_Diplomacy_Interest`**: Returns the lowest of the player's treaty, exchange and peace interest with diplomacy_wizard (0 when g_4C44 is 3); below -100 the wizard will not talk.  
   `int far Lowest_Diplomacy_Interest(void)`  
   WIZARDS.EXE 0x65BFA  
-  Called by [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`FUN_63B23`](#fun_63b23), [`FUN_6885B`](#fun_6885b).
+  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`FUN_63B23`](#fun_63b23).
 - <a id="clamp_treaty_interest"></a>**`Clamp_Treaty_Interest`**: Keeps every wizard's treaty interest in every other within -200..120.  
   `void far Clamp_Treaty_Interest(void)`  
   WIZARDS.EXE 0x65C47  
-  Called by [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6885B`](#fun_6885b).
+  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690).
 - <a id="fun_65cbf"></a>**`FUN_65CBF`**: Calls FUN_BE765(a, b, 0), then Load_Diplomacy_Pictures when a is human_player.  
   `void far FUN_65CBF(int a, int b)`  
   WIZARDS.EXE 0x65CBF  
@@ -5445,8 +5445,8 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `void far Queue_New_Contact_Greetings(void)`  
   WIZARDS.EXE 0x687F0  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_6885b"></a>**`FUN_6885B`**: Unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and Roll_Die rolls, calling Consider_War_Or_Propose_Peace, Propose_Treaty_Or_Exchange or Choose_War_Request_Target), then calls Consider_Treaty_Break_Or_War(0, i) and React_To_Units_Near_Cities(i, 0) while it stays 0.  
-  `int far FUN_6885B(void)`  
+- <a id="choose_diplomacy_messages"></a>**`Choose_Diplomacy_Messages`**: At each turn's end, picks the DIPLOMSG message each computer wizard whose fortress stands opens its next talk with the human by: a greeting once met, a declaration of war, a complaint, a peace or treaty proposal or a war request; with none, it may still turn on the human or react to the human's units near its cities.  
+  `int far Choose_Diplomacy_Messages(void)`  
   WIZARDS.EXE 0x6885B  
   Calls [`Choose_War_Request_Target`](#choose_war_request_target), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Propose_Treaty_Or_Exchange`](#propose_treaty_or_exchange), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
@@ -5454,7 +5454,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `int far Consider_Treaty_Break_Or_War(int target, int wizard)`  
   WIZARDS.EXE 0x68A41  
   Calls [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Declare_War`](#declare_war), [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_67A20`](#fun_67a20), [`FUN_6885B`](#fun_6885b).
+  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`FUN_67A20`](#fun_67a20).
 - <a id="break_treaty_or_declare_war"></a>**`Break_Treaty_Or_Declare_War`**: wizard turns on target: from Normal difficulty up it may break a wizard pact (1 in 2) or alliance (1 in 4), surely or more often if an Expansionist; with no treaty it declares war unless in peace treaty turns.  
   `int far Break_Treaty_Or_Declare_War(int target, int wizard)`  
   WIZARDS.EXE 0x68EE4  
@@ -5464,7 +5464,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `void far Choose_War_Request_Target(register int wizard)`  
   WIZARDS.EXE 0x6903C  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_6885B`](#fun_6885b).
+  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages).
 - <a id="fun_690df"></a>**`FUN_690DF`**: Unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each other player.  
   `int far FUN_690DF(void)`  
   WIZARDS.EXE 0x690DF  
@@ -5474,7 +5474,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `int far React_To_Units_Near_Cities(int wizard, int intruder)`  
   WIZARDS.EXE 0x6911D  
   Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_67A20`](#fun_67a20), [`FUN_6885B`](#fun_6885b).
+  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`FUN_67A20`](#fun_67a20).
 - <a id="count_down_peace_turns"></a>**`Count_Down_Peace_Turns`**: Each turn, counts down every wizard's peace treaty turns toward each other wizard, to no less than 0.  
   `void far Count_Down_Peace_Turns(void)`  
   WIZARDS.EXE 0x6942A  
@@ -5492,12 +5492,12 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `int far Propose_Treaty_Or_Exchange(int target, int player)`  
   WIZARDS.EXE 0x695A0  
   Calls [`FUN_69FAF`](#fun_69faf), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_6885B`](#fun_6885b).
+  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages).
 - <a id="consider_war_or_propose_peace"></a>**`Consider_War_Or_Propose_Peace`**: wizard, angered by the human, may declare war (DIPLOMSG 39) or, after a threat, break its treaty; at war, it may propose a peace treaty (49) with gold or a spell as an incentive.  
   `int far Consider_War_Or_Propose_Peace(int wizard)`  
   WIZARDS.EXE 0x69AFD  
   Calls [`Break_Treaty`](#break_treaty), [`Declare_War`](#declare_war), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_6885B`](#fun_6885b).
+  Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages).
 - <a id="recover_interests_clear_messages"></a>**`Recover_Interests_Clear_Messages`**: At each turn's end, raises every wizard's treaty, spell exchange and peace interest toward each computer wizard, short of final war, by 1-5 below 50 (twice below 0), then clears all pending messages and offers.  
   `void far Recover_Interests_Clear_Messages(void)`  
   WIZARDS.EXE 0x69CE8  
@@ -7003,7 +7003,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="fun_957c0"></a>**`FUN_957C0`**: long turn_random_seed = 0x2A57; random number state kept from one turn's end to the next  
   `void far FUN_957C0(void)`  
   WIZARDS.EXE 0x957C0  
-  Calls [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Check_Background_Music`](#check_background_music), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Down_Peace_Turns`](#count_down_peace_turns), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities), [`Delete_Dead_Units`](#delete_dead_units) and 32 more.  
+  Calls [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Check_Background_Music`](#check_background_music), [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Down_Peace_Turns`](#count_down_peace_turns), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities) and 32 more.  
   Called by [`FUN_46209`](#fun_46209).
 - <a id="update_all_cities"></a>**`Update_All_Cities`**: Recomputes every city's economy, raises its farmers to the fewest that feed it, then lowers them to leave room for its rebels (City_Rebels; its count is not kept).  
   `void far Update_All_Cities(void)`  

@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (69)
+## Bugs (70)
 
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: restores all three settings, though only the given ones were saved; the game gives the music drivers no DMA channel and most of them no IRQ, so after a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel but no I/O port, so the retry probes a stray port from the stack
@@ -12,6 +12,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Load_Magic_Screen`](ROUTINES.md#load_magic_screen) in `S54860.C`: room for only 96 active enchantments, though five wizards of 24 each can hold more; past 96, List_Active_Enchantments writes the spells over the owners and the owners over the controls.
 - [`Draw_Mirror_Page`](ROUTINES.md#draw_mirror_page) in `S56D20.C`: the page has help areas 8-13 for six retorts; a wizard with a 7th to 10th retort (found in treasure) has their help take over the Relations, Treaties, Personality and Objective lines' areas, and an 11th or later writes past the page's 18 help areas
 - [`List_Exchange_Spells_And_Costs`](ROUTINES.md#list_exchange_spells_and_costs) in `S65490.C`: research costs run past 255, but the table holds bytes, so a cost is kept only modulo 256 and the costs the wizards weigh in exchanging spells are mostly wrong
+- [`Choose_Diplomacy_Messages`](ROUTINES.md#choose_diplomacy_messages) in `S687F0.C`: counts the relations twice and is the wrong way round (Choose_Diplomacy_Opening refuses to talk at mood less relations <= -100): the wizard opens a talk only when its mood and interest have sunk below -100, so a friendly wizard all but never proposes a treaty or asks for help in its wars, and one that would refuse to talk does
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: tests the human's wars (wizard_records[0]), not target's: a computer wizard turns on another computer wizard because the human is at war with its ally
 - [`Propose_Treaty_Or_Exchange`](ROUTINES.md#propose_treaty_or_exchange) in `S695A0.C`: [0] where [wizard] is meant, and && where || is: the human's reaction to itself is always 0, so this only stops a wizard it and the human have not both met, never one at war with the human, which may then still propose a spell exchange; the treaty test and FUN_69FAF never run
 - [`Propose_Treaty_Or_Exchange`](ROUTINES.md#propose_treaty_or_exchange) in `S695A0.C`: interest - 125 is already in mood and is added again, so the roll falls at least 70 short and the wizard values the human's spell far below its worth

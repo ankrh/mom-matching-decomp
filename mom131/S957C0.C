@@ -53,7 +53,7 @@ void far FUN_957C0(void)
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         FUN_67A20();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
-        FUN_6885B();
+        Choose_Diplomacy_Messages();
         FUN_690DF();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         Raise_Diplomacy_Interests();

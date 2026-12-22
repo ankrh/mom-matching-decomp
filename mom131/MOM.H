@@ -76,7 +76,7 @@ void far Draw_Spell_Of_Return_Frame(void);
 
 extern int path_cache_idx;
 void far Queue_New_Contact_Greetings(void);
-int far FUN_6885B(void);
+int far Choose_Diplomacy_Messages(void);
 int far Consider_Treaty_Break_Or_War(int, int);
 int far Break_Treaty_Or_Declare_War(int, int);
 void far Choose_War_Request_Target(int);
