@@ -1640,7 +1640,7 @@ int far Battle_Unit_Is_Flying(int, int);
 int far Attacker_Can_Reach_Target(int, int);
 int far FUN_764C5(int);
 void far FUN_76505(void);
-void far FUN_7651F(int, int *);
+void far Build_Flee_Losses_Message(int, int *);
 void far FUN_767A0(void);
 void far FUN_76D57(void);
 void far FUN_77093(void);

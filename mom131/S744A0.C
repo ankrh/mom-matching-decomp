@@ -7,7 +7,7 @@
    computer_side_moved is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with
-   FUN_7518B unless the other side is combat_attacker, and lists their unit types with FUN_7651F.
+   FUN_7518B unless the other side is combat_attacker, and lists their unit types with Build_Flee_Losses_Message.
    Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1.
    FUN_7518B(a, b, c, player): 0 if the units List_First_9_Units_At lists at (a, b, c) are not player's or are 9, or a tower_sites entry is at (a, b);
    else moves player's battle units (f_34 2) there with Move_Unit_If_Room (filtered by FUN_51xxx checks and unit_types f_14 counts), returns 1.
@@ -34,9 +34,6 @@
    FUN_764C5(arg): calls FUN_2467B(silent_sound) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
    Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space).
    FUN_76505(): zeroes auto_combat, calls FUN_7A80A(human_player), then Fill_Combat_Grid().
-   FUN_7651F(count, ids): builds in message_buffer a list of the up to 9 distinct ids with their counts ("<n> <unit_types[id]
-   name>", separators by Add_List_Separator, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); "" if count < 1.
-   (BCC stores its " " in the tail of "While fleeing you lost: ".)
    List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in
    attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts. */
 #include "MOM.H"
@@ -257,7 +254,7 @@ int far FUN_74727(int player_idx)
                 n++;
             }
         }
-        FUN_7651F(n, ids);
+        Build_Flee_Losses_Message(n, ids);
         return 0;
     }
     for (i = 0; i < num_battle_units; i++) {
@@ -316,7 +313,7 @@ int far FUN_74727(int player_idx)
             n++;
         }
     }
-    FUN_7651F(n, ids);
+    Build_Flee_Losses_Message(n, ids);
 }
 /* The city_list index of owner's city at square (x, y) of plane, or -1 if it has none there. */
 int far Find_Owned_City_At(int x, int y, int plane, int owner)
@@ -787,46 +784,50 @@ void far FUN_76505(void)
     FUN_7A80A(human_player);
     Fill_Combat_Grid();
 }
-void far FUN_7651F(int count, int *ids)
+/* Writes into message_buffer "While fleeing you lost: " and how many of each unit type (up to 9 kinds) in the
+   count entries of unit_types_lost, e.g. "... 2 Spearmen and 1 Priest."; "" if count < 1. */
+void far Build_Flee_Losses_Message(int count, int *unit_types_lost)
 {
-    int j, found, n;
-    char buf[6];
-    int len;
-    int list[9][2];
+    int j, listed, num_kinds;
+    char number[6];
+    int last;
+    int kinds[9][2];  /* [0] unit type, [1] how many were lost */
     int i;
 
     if (count > 0) {
         for (i = 0; i < 9; i++)
-            list[i][1] = 0;
-        n = 0;
+            kinds[i][1] = 0;
+        num_kinds = 0;
         for (i = 0; i < count; i++) {
-            found = 0;
-            for (j = 0; j < n; j++) {
-                if (list[j][0] == ids[i]) {
-                    list[j][1] = list[j][1] + 1;
-                    found = 1;
+            listed = 0;
+            for (j = 0; j < num_kinds; j++) {
+                if (kinds[j][0] == unit_types_lost[i]) {
+                    kinds[j][1] = kinds[j][1] + 1;
+                    listed = 1;
                 }
             }
-            if (found == 0) {
-                list[n][0] = ids[i];
-                list[n][1] = list[n][1] + 1;
-                n++;
+            if (listed == 0) {
+                kinds[num_kinds][0] = unit_types_lost[i];
+                kinds[num_kinds][1] = kinds[num_kinds][1] + 1;
+                num_kinds++;
             }
         }
         strcpy(message_buffer, "While fleeing you lost: ");
-        found = 0;
-        for (i = 0; i < n; i++) {
-            Add_List_Separator(&found, n, message_buffer);
-            itoa(list[i][1], buf, 10);
-            strcat(message_buffer, buf);
-            strcat(message_buffer, " ");
-            strcat(message_buffer, unit_types[list[i][0]].name);
-            if (list[i][1] == 1) {
-                if (list[i][0] == 8 || list[i][0] == 0x1B)
+        listed = 0;
+        for (i = 0; i < num_kinds; i++) {
+            Add_List_Separator(&listed, num_kinds, message_buffer);
+            itoa(kinds[i][1], number, 10);
+            strcat(message_buffer, number);
+            strcat(message_buffer, " ");  /* BCC stores this " " in the tail of "While fleeing you lost: " */
+            strcat(message_buffer, unit_types[kinds[i][0]].name);
+            if (kinds[i][1] == 1) {
+                /* one lost: drop the plural 's', but not from the Huntress's or the Priestess's name
+                   (the continue, not one joined condition, gives the original's jumps) */
+                if (kinds[i][0] == 8 || kinds[i][0] == 0x1B)
                     continue;
-                len = strlen(message_buffer) - 1;
-                if (message_buffer[len] == 's')
-                    message_buffer[len] = 0;
+                last = strlen(message_buffer) - 1;
+                if (message_buffer[last] == 's')
+                    message_buffer[last] = 0;
             }
         }
         strcat(message_buffer, ".");
