@@ -1150,7 +1150,8 @@ int far City_Rebels(int city)
     if (city_list[city].buildings[0x0A] == 1) {     /* Animists Guild */
         calmed++;
     }
-    /* another wizard's enchantments: a quirk of the original, these set calmed instead of subtracting */
+    /* BUG: another wizard's Great Wasting (12) or Armageddon (14) sets calmed to -1 or -2 instead of
+       taking 1 or 2 off it, so the city also loses all the calming counted above */
     for (k = 0; k < num_players; k++) {
         if (k != owner && wizard_records[k].enchantments[12] != 0) {
             calmed = -1;
@@ -1494,7 +1495,9 @@ int far City_Food_Breakdown(int city, int *breakdown)
     }
     if (city_list[city].city_spells[0x11] != 0) {   /* Gaia's Blessing */
         terrain_food = City_Terrain_Food(city);
-        /* a quirk of the original: += with the guild or Halflings, = without */
+        /* BUG: += with the Animists Guild or Halflings, = without: with them the farmers' food is added
+           again to what was counted, so the breakdown shows Gaia's Blessing giving far more food than
+           it does */
         if (city_list[city].race == 6 || city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0) {
             food += city_list[city].farmers * 3;
         } else {

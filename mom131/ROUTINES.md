@@ -8667,7 +8667,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `int far Terrain_Class(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5019  
   Called by [`Find_New_Mine_Square`](#find_new_mine_square), [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors).
-- <a id="add_random_terrain_special"></a>**`Add_Random_Terrain_Special`**: Gives a square a 1 in 5 chance of a mineral terrain special, 1 Iron Ore to 7 Adamantium Ore, but keeps only the top three bits (& 0xE0, a quirk of the original), so on the cleared byte of its one caller, Change_Square_To_Volcano's new Volcano, none is added.  
+- <a id="add_random_terrain_special"></a>**`Add_Random_Terrain_Special`**: Gives a square a 1 in 5 chance of a mineral terrain special, 1 Iron Ore to 7 Adamantium Ore (but see the BUG below).  
   `int far Add_Random_Terrain_Special(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5146  
   Calls [`Roll_Die`](#roll_die).  
@@ -9485,7 +9485,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far AI_Find_Move_Fortress_City(int player, int *city)`  
   WIZARDS.EXE 0xE00BD  
   Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
-- <a id="ai_find_flying_fortress_city"></a>**`AI_Find_Flying_Fortress_City`**: Flying Fortress's target: stores in *city the player's fortress city and returns 1 if that city already has Flying Fortress (a quirk of the code), else returns 0.  
+- <a id="ai_find_flying_fortress_city"></a>**`AI_Find_Flying_Fortress_City`**: Flying Fortress's target: stores in *city the player's fortress city and returns 1 if that city already has Flying Fortress (see the BUG below), else returns 0.  
   `int far AI_Find_Flying_Fortress_City(int player, int *city)`  
   WIZARDS.EXE 0xE01B9  
   Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
@@ -10086,7 +10086,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xEDDC7  
   Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`AI_Send_Transports_To_Sea`](#ai_send_transports_to_sea), [`City_Has_Building_Terrain`](#city_has_building_terrain), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Square_Next_To_Ocean_Or_Shore`](#square_next_to_ocean_or_shore).
-- <a id="fun_ede68"></a>**`FUN_EDE68`**: A value by the square's terrain, halved if two cities share the square: meant as 10 for ocean and shore, 25 for rivers, 0 for other land, but every tile over 0xB8 gets 25 and tile 1, Grasslands, 10; no routine calls it.  
+- <a id="fun_ede68"></a>**`FUN_EDE68`**: A value by the square's terrain, halved if two cities share the square, meant as 10 for ocean and shore, 25 for rivers and 0 for other land (but see the LATENT BUG below); no routine calls it.  
   `int far FUN_EDE68(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDE68  
   Calls [`Square_Is_Shared`](#square_is_shared).

@@ -434,8 +434,11 @@ L0F976:
         mov     word ptr cs_tint_blue, ax
 
         ; DS:SI = the colours from entry 1, BL = the share kept, BH = the entry, CX = writes
-        ; left before a wait; DS:DI = the flags, wrongly 3 bytes on (as for the colours) rather
-        ; than 1, so each entry is tested by the flag of the entry two after it
+        ; left before a wait, DS:DI = the flags
+        ; BUG: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested
+        ; by the flag of the entry two after it: in the flash of a combat spell's realm colour,
+        ; the only use, every flag is set, but colours 254 and 255 are tinted only if the two
+        ; bytes after the flags happen to be nonzero
         mov     si, 3
         mov     bx, word ptr cs_keep
         mov     bh, 1
@@ -1124,8 +1127,10 @@ _Build_Remap_Table ENDP
 ; frame 0, or any frame of a picture without per-frame colours, takes the record's own colours,
 ; and frame n of one with them takes frame record n, which may change no colours at all.
 ; A picture held in expanded memory (PIC_EMM_HANDLE nonzero) is read through the EMS page frame
-; (emm_page_frame): its first logical page is mapped into physical pages 0 and 1 both, not the next one
-; into page 1 as Draw_EMM_Animation_Frame does, so a palette past the first 16K reads the wrong bytes.
+; (emm_page_frame), its first logical page mapped into physical pages 0 and 1 both.
+; LATENT BUG: page 1 should get the next logical page, as Draw_EMM_Animation_Frame maps it, so a
+; palette past the first 16K would read the wrong bytes; the game's pictures in expanded memory
+; keep their palettes within it
 ;
 ; Returns nothing; EMS errors are ignored, and the mapping is left in place. Changes AX, BX, CX,
 ; DX and the flags; saves SI, DI, ES and DS. Does not check that the entries fit in the 256.

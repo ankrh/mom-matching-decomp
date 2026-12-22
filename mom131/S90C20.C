@@ -462,7 +462,9 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
     for (row = 0; row < 6; row++) {
         if (page.num_spells > row) {
             spell = page.spells[row];
-            /* battle unit 19 is costed as the human wizard: a quirk of the original */
+            /* LATENT BUG: battle unit 19 is costed as the human wizard (< 0x14 was meant); only a
+               spellcasting battle unit 19 would set it off, and the two sides bring at most 18
+               units, those summoned in battle casting no spells */
             cost = caster < 0x13 ? spell_data[abs(spell)].cost : Calculate_Spell_Cost(0, abs(spell), 1);
             if (cost == 0) {
                 casts = 40;

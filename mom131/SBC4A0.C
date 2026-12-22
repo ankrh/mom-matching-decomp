@@ -271,7 +271,9 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
         List_Wind_Walking_Passengers(i, &passenger_count, passengers);
         if (passenger_count > 0) {
             for (j = 0; j < passenger_count; j++) {
-                /* the original tests and logs the disbanded unit i here, not the passenger */
+                /* BUG: tests and logs the disbanded unit i, not the passenger: every passenger counts as a
+                   food eater, fantastic or not, and the report lists the disbanded unit's type once for
+                   each passenger drowned */
                 if (!(unit_types[unit_list[i].unit_type].abilities & 1) && unit_list[i].unit_type > 0x22) {
                     food_upkeep--;
                 }

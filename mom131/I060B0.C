@@ -139,8 +139,8 @@ void far main(void)
     Load_Game_Settings();
     /* CONFIG.MOM's first card, in itemmake_config_digi_*, goes to the music driver (Init_Sound_Drivers'
        order), the second, in itemmake_config_midi_*, to the digi driver. Each INSTALL card code becomes a
-       SNDDRV.LBX driver number; a -1 setting lets the driver find its own. LATENT BUG: a code not listed
-       leaves music_drv (and below, digi_drv) unset; INSTALL writes none. */
+       SNDDRV.LBX driver number; a -1 setting lets the driver find its own. */
+    /* LATENT BUG: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none. */
     music_io = itemmake_config_digi_io;
     music_irq = itemmake_config_digi_irq;
     music_dma = -1;
@@ -483,7 +483,8 @@ int far Calculate_Item_Cost(void)
         if (chosen_powers[i] > -1) {
             if (chosen_powers[i] == 65)
                 cost += spelldat_records[item_data[cur_item].spell].cost * item_data[cur_item].charges * 20;
-            /* bit is 1 here, never 6: probably meant item_type == 6, doubling a Misc item's bonuses */
+            /* BUG: bit is 1 here, never 6 (item_type == 6, Misc, was likely meant), so the item maker
+               never doubles the cost of a Misc item's bonuses as this branch means to */
             else if (bit == 6 && chosen_powers[i] < 33)
                 cost += item_power_records[chosen_powers[i]].cost * 2;
             else

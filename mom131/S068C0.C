@@ -117,8 +117,8 @@ void far main(void)
     Load_Settings_File();
     /* CONFIG.MOM's first card, in config_file_digi_*, goes to the music driver (Init_Sound_Drivers' order), the
        second, in config_file_midi_*, to the digi driver. Each INSTALL card code becomes a SNDDRV.LBX driver number;
-       a -1 setting lets the driver find its own. LATENT BUG: a code not listed leaves music_drv (and below,
-       digi_drv) unset; INSTALL writes none. */
+       a -1 setting lets the driver find its own. */
+    /* LATENT BUG: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none. */
     music_io = config_file_digi_io;
     music_irq = config_file_digi_irq;
     music_dma = -1;

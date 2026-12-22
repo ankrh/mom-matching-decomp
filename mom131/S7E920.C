@@ -513,7 +513,8 @@ void far Heal_Battle_Unit(int unit, int amount, int life_steal)
     if (!life_steal && leftover < 0) {
         leftover = 0;
     }
-    /* quirk of the original: a revived figure's remaining damage also becomes extra hit points */
+    /* BUG: a revived figure's remaining damage (leftover > 0) also becomes extra hit points, life_steal
+       or not: healing that brings back a figure can lift the unit above its full hit points */
     leftover = abs(leftover);
     if (battle_units[unit].max_figures <= leftover) {
         battle_units[unit].extra_hit_points += leftover / battle_units[unit].max_figures;

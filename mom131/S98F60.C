@@ -91,7 +91,8 @@ int far Attack_Immunity_Flags(int unit, int ranged)
             immunities = immunities | 1;
         if (battle_units[unit].ranged_attack_type / 10 == 3)  /* a magical attack */
             immunities = immunities | 0x20;
-        /* "/ 10 == 100" never holds for a signed char; Thrown, type 100, was likely meant */
+        /* BUG: "/ 10 == 100" never holds for a signed char; Thrown, type 100, was likely meant: Weapon
+           Immunity does not guard against a Thrown attack with normal weapons */
         if ((battle_units[unit].ranged_attack_type / 10 < 3 || battle_units[unit].ranged_attack_type / 10 == 100) && battle_units[unit].weapon_quality == 0)
             immunities = immunities | 0x100;
     } else {
@@ -384,8 +385,8 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
             damage = (item_attack_flags & 0x10) ? strength / 2 : strength;
         } else {
             damage += Roll_Attack_Hits(strength, to_hit);
-            /* Blur, cast by the defender's side, stops each hit on a roll of 10.
-               BUG: it tests the defender's Illusions Immunity, not the attacker's, so Blur fails to
+            /* Blur, cast by the defender's side, stops each hit on a roll of 10. */
+            /* BUG: it tests the defender's Illusions Immunity, not the attacker's, so Blur fails to
                guard a unit with Illusions Immunity yet works against an attacker that has it. */
             if ((battle_units[defender].owner == combat_attacker && combat_wide_enchantments[0x1C] > 0 && !(battle_units[defender].immunities & 8)) ||
                 (battle_units[defender].owner == combat_defender && combat_wide_enchantments[0x1D] > 0 && !(battle_units[defender].immunities & 8))) {

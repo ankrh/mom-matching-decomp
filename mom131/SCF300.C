@@ -120,8 +120,8 @@ int far Show_Confirm_Box(char *question)
     done = 0;
     while (!done) {
         picked = abs(Get_Input());
-        /* abs() lets a right-click on a button (-its control) count as a click on it.
-           BUG: it also turns the -1 Get_Input gives for Esc without a mouse into 1, the Yes button
+        /* abs() lets a right-click on a button (-its control) count as a click on it. */
+        /* BUG: it also turns the -1 Get_Input gives for Esc without a mouse into 1, the Yes button
            (the first control added), so the test for -1 is never true: playing without a mouse,
            Esc answers Yes instead of No ("Do you wish to flee?" flees the battle, for one) */
         if (picked == -1 || picked == no_button) {

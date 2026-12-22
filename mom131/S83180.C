@@ -748,8 +748,9 @@ int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)
 
     result = -1;
     if (combat_defender != player && combat_map->city_walls == 1) {
-        /* indexed [y][x], not [y - 10][x - 5] as the field is laid out, so these read past
-           wall_sections, not the walls: a quirk of the original */
+        /* BUG: indexed [y][x], not [y - 10][x - 5] as the field is laid out, so these read combat-map
+           bytes past wall_sections, not the walls: the computer aims Disrupt at one of these squares
+           only when such a byte happens to be 1, wall or no wall */
         if (combat_map->wall_sections[13][8] == 1) {
             *target_x = 8;
             *target_y = 13;
@@ -792,8 +793,9 @@ int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
             if (!Battle_Unit_Is_Visible(i))
                 continue;
             score = Battle_Unit_Rating(i);
-            /* indexed [y][x], not [y - 10][x - 5] as the field is laid out, so this reads past
-               wall_sections, not the walls: a quirk of the original */
+            /* BUG: indexed [y][x], not [y - 10][x - 5] as the field is laid out, so this reads combat-map
+               bytes past wall_sections, not the walls: the +30 for a unit on a standing wall goes by
+               those bytes */
             if (combat_defender != player && combat_map->city_walls == 1 &&
                 battle_units[i].x >= 5 && battle_units[i].x <= 7 &&
                 battle_units[i].y >= 11 && battle_units[i].y <= 13 &&
@@ -808,7 +810,7 @@ int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
         }
     }
     if (combat_defender != player && combat_map->city_walls == 1 && result == -1) {
-        /* the same squares, and the same quirk, as Pick_Disrupt_Target */
+        /* the same squares, and the same bug, as Pick_Disrupt_Target */
         if (combat_map->wall_sections[13][8] == 1) {
             *target_x = 8;
             *target_y = 13;

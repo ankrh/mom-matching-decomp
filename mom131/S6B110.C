@@ -283,8 +283,8 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                     input = 0;
                 }
             }
-            /* a click on a side's combat enchantment icons, when it has more than 4, shows the next 4.
-               BUG: the test is i < the count, not i + the first shown < it: on a later page with
+            /* a click on a side's combat enchantment icons, when it has more than 4, shows the next 4. */
+            /* BUG: the test is i < the count, not i + the first shown < it: on a later page with
                fewer than 4 icons, the controls past those shown are an earlier screen's, which may
                now be another control's (an icon, the panel, the map), so a click on that one turns
                the page too. */

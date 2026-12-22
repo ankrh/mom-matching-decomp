@@ -562,9 +562,7 @@ _Draw_Clipped_EMM_Frame ENDP
 ;
 ; Moves Draw_Clipped_EMM_Frame's EMS mapping on by three pages, for a column that starts past the third
 ; page of the page frame: maps logical pages cs_ems_page + 3 to + 6 of handle cs_ems_handle,
-; and moves SI, the offset in the page frame (C000h or more), back by three pages. It then
-; adds one more to cs_ems_page, which holds the old page + 4, so a second move in one frame
-; would map a page too far.
+; and moves SI, the offset in the page frame (C000h or more), back by three pages.
 ;
 ; Returns SI less C000h. Changes SI, cs_ems_page and the flags; saves AX, BX and DX
 ; (EMM_Map_Four_Pages_Multiple saves the rest).
@@ -587,6 +585,9 @@ _Advance_Clipped_EMM_Pages PROC NEAR
 
         ; The same bytes now lie three pages lower in the page frame
         sub     si, 3 * EMS_PAGE_SIZE
+        ; LATENT BUG: one more, so cs_ems_page holds the old page + 4, not + 3, and a second move in
+        ; one frame would map a page too far; only a frame of some 64K, a whole screen unpacked,
+        ; would need one
         inc     cs_ems_page
         pop     dx
         pop     ax
@@ -706,8 +707,9 @@ L16D25:
         and     al, SC_MAP_ALL
         out     dx, al
 
-        ; Past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by FC00h (as
-        ; Draw_Clipped_Remap_Frame does); the first and last moves are the wrong way round, so DS gets CX
+        ; LATENT BUG: past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by
+        ; FC00h, but, as in Draw_Clipped_Remap_Frame, the first and last moves are the wrong way
+        ; round, so DS gets CX instead; only a remap frame of over 31K would set it off
         cmp     si, 0FC00h
         jb      L16D56
         mov     ds, cx

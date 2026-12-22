@@ -163,8 +163,8 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
                 *(block_exits + (row + 1) * 12 + col) = *(block_exits + (row + 1) * 12 + col) | 1;
             if ((*(block_exits + row * 12 + col) & 8) && col != 0)
                 *(block_exits + row * 12 + col - 1) = *(block_exits + row * 12 + col - 1) | 2;
-            /* a quirk of the original: tests row < 11, not col < 11, so the east edge's exit opens
-               the next row's west block (and, from the last row, the byte after the grid) */
+            /* LATENT BUG: tests row < 11, not col < 11, so the east edge's exit opens the next row's west
+               block (and, from the last row, the byte after the grid); nothing reads the block-exit maps */
             if ((*(block_exits + row * 12 + col) & 2) && row < 11)
                 *(block_exits + row * 12 + col + 1) = *(block_exits + row * 12 + col + 1) | 8;
         }

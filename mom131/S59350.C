@@ -337,7 +337,8 @@ void far Draw_Historian_Graph_Line(int player, int end, int first_turn)
             prev_x = x;
             prev_y = y;
         } else {
-            /* the first point reads turn 0's score, not first_turn's: a quirk of the original */
+            /* BUG: the first point reads turn 0's score, not first_turn's: once the history is longer than
+               the graph, its line starts at the height of the game's first turn */
             prev_x = 16;
             prev_y = 181 - (unsigned char)wizard_records[player].historian[0];
             if (prev_y < 22) prev_y = 22;

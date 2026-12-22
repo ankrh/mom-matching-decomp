@@ -252,9 +252,8 @@ int far Terrain_Class(int x, int y, int plane)
     return 0;
 }
 /*
- * Gives a square a 1 in 5 chance of a mineral terrain special, 1 Iron Ore to 7 Adamantium Ore, but
- * keeps only the top three bits (& 0xE0, a quirk of the original), so on the cleared byte of its one
- * caller, Change_Square_To_Volcano's new Volcano, none is added. The return value means nothing.
+ * Gives a square a 1 in 5 chance of a mineral terrain special, 1 Iron Ore to 7 Adamantium Ore (but
+ * see the BUG below). The return value means nothing.
  */
 int far Add_Random_Terrain_Special(int x, int y, int plane)
 {
@@ -289,6 +288,8 @@ int far Add_Random_Terrain_Special(int x, int y, int plane)
         special = 7;    /* Adamantium Ore */
         break;
     }
+    /* BUG: & 0xE0 keeps only the top three bits, dropping the special: on the byte its one caller,
+       Change_Square_To_Volcano, has cleared, a new Volcano never gets its mineral */
     square_terrain_specials[plane][y][x] = (special + square_terrain_specials[plane][y][x]) & 0xE0;
 }
 /*

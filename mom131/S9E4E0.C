@@ -416,7 +416,8 @@ int far Battle_Unit_Is_Combat_Summon(int unit)
    (but in another order), doubled under Haste (combat_spells 0x800); 0 while it is caught in a Web. */
 int far Calculate_Battle_Unit_Movement(int unit)
 {
-    int item_endurance;  /* never set to 0 first, unlike in Calculate_Unit_Movement: a quirk of the original */
+    int item_endurance;  /* BUG: never set to 0 first, unlike in Calculate_Unit_Movement, so a unit with no
+                            Endurance item gets Endurance's extra move when a stray 1 is left here */
     int i;
     int item_movement;
     int wind_mastery;

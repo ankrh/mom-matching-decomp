@@ -171,8 +171,9 @@ L072D1:
         pop     bp
         ret
 
-        ; Ticks since the mark, 32 bits, from the BIOS data area. ES is loaded from BX,
-        ; not from the AX just set: it gets segment 0 only because Take_Click_Point returns BX 0
+        ; Ticks since the mark, 32 bits, from the BIOS data area
+        ; LATENT BUG: ES is loaded from BX, not from the AX just set: it gets segment 0 only
+        ; because Take_Click_Point always returns BX 0; a change there would set it off
 L072D4:
         mov     ax, LOW_MEM_SEGMENT
         mov     es, bx

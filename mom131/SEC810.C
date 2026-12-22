@@ -692,14 +692,15 @@ int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)
     return 1;
 }
 
-/* A value by the square's terrain, halved if two cities share the square: meant as 10 for ocean and shore, 25 for
-   rivers, 0 for other land, but every tile over 0xB8 gets 25 and tile 1, Grasslands, 10; no routine calls it. */
+/* A value by the square's terrain, halved if two cities share the square, meant as 10 for ocean and shore, 25 for
+   rivers and 0 for other land (but see the LATENT BUG below); no routine calls it. */
 int far FUN_EDE68(int x, int y, int plane)
 {
     register int value = 0;
     register int tile;
     tile = square_terrain[plane][y][x] % 0x2FA;
-    /* no "else" between these, as written: the last test that holds decides */
+    /* LATENT BUG: with no "else" between these the last test that holds decides, so every tile over
+       0xB8 gets 25 and Grasslands (tile 1) 10; nothing calls this routine */
     if (tile >= 0x25A) value = 0;   /* Tundra */
     if (tile == 1) value = 0;       /* Grasslands */
     if (tile < 0xA2) value = 10;    /* ocean, shore */

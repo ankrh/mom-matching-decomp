@@ -444,7 +444,8 @@ int far Pick_Dispel_Magic_Target(int player)
 
     best = 0;
     result = -1;
-    /* both branches take the attacker's realms as player's, also when player defends: a quirk of the original */
+    /* BUG: both branches take the attacker's realms as player's, also when player defends: a defending
+       computer wizard weighs the enemy's enchantments by the attacker's realms, not its own */
     if (player == combat_attacker) {
         enemy_realms = defender_spell_realms;
         enemy_realm_strength = defender_realm_strength;
@@ -481,8 +482,9 @@ int far Pick_Dispel_Magic_Target(int player)
                 || ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion == 2)) {
                 if (!Battle_Unit_Is_Visible(i)) continue;
                 score = Battle_Unit_Rating(i);
-                /* three tests below mask player_realms, which has bit 1 << realm, with other values, such as
-                   the realm's number (2 Chaos, 0 Nature, 1 Sorcery): a quirk of the original */
+                /* BUG: three tests below mask player_realms, which has bit 1 << realm, with other values, such
+                   as the realm's number (2 Chaos, 0 Nature, 1 Sorcery), so the computer's bonuses for
+                   dispelling Elemental Armor, True Sight and Righteousness go by the wrong realms */
                 if (enchantments & 0x1L) score += 20;           /* Immolation */
                 if ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion != 2) score += 30;   /* Confusion */
                 if (enchantments & 0x2L) score += 10;           /* Guardian Wind */

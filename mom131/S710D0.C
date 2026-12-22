@@ -110,8 +110,8 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
                 path_move_costs[i] = 1;
         }
         /* a unit still building waits a turn; at the road's end the road is finished and the order
-           ends; else the unit moves one square and starts on that square's road (step: 1 if it moves).
-           BUG: num_steps, the path's length, is overwritten for each unit, so after a unit that stays
+           ends; else the unit moves one square and starts on that square's road (step: 1 if it moves). */
+        /* BUG: num_steps, the path's length, is overwritten for each unit, so after a unit that stays
            the next one takes the road to have ended: in a group whose units have different turns
            left, a unit listed after one still building finishes its road there and drops its order */
         step = 1;

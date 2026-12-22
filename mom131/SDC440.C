@@ -817,8 +817,8 @@ int far AI_Pick_Unit_Spell(int player)
         ai_spell_weights[28] = 50;
     if (spell_status[0x7B] == 2)  /* Endurance */
         ai_spell_weights[29] = 10;
-    /* Plane Shift, unless a wizard has Planar Seal (enchantment 20).
-       BUG: only wizards 0 to 3 are looked at; with four opponents the fifth wizard's Planar Seal
+    /* Plane Shift, unless a wizard has Planar Seal (enchantment 20). */
+    /* BUG: only wizards 0 to 3 are looked at; with four opponents the fifth wizard's Planar Seal
        goes unseen, and the computer may still choose Plane Shift, which the seal makes useless. */
     if (spell_status[0x84] == 2 && wizard_records[0].enchantments[20] == 0 && wizard_records[1].enchantments[20] == 0
         && wizard_records[2].enchantments[20] == 0 && wizard_records[3].enchantments[20] == 0)
@@ -1429,8 +1429,9 @@ int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_pl
                     x += 60;
                 if (x >= 60)
                     x -= 60;
-                /* meant for specials 1 to 3, Iron Ore, Coal and Silver Ore; the bit tests also
-                   take others, a quirk of the code */
+                /* BUG: meant for specials 1 to 3, Iron Ore, Coal and Silver Ore, but the bit tests take any
+                   special with bit 0 or 1 set, so the computer may aim Transmute at Gems, Mithril or
+                   Adamantium Ore or Crysx Crystals too */
                 if ((square_terrain_specials[plane][y][x] & 2 || square_terrain_specials[plane][y][x] & 1 || square_terrain_specials[plane][y][x] & 3)
                     && ai_city_own_value[i] > best_value) {
                     best_city = i;
@@ -1530,7 +1531,7 @@ int far AI_Find_Move_Fortress_City(int player, int *city)
 }
 
 /* Flying Fortress's target: stores in *city the player's fortress city and returns 1 if that city
-   already has Flying Fortress (a quirk of the code), else returns 0. */
+   already has Flying Fortress (see the BUG below), else returns 0. */
 int far AI_Find_Flying_Fortress_City(int player, int *city)
 {
     int result;
@@ -1541,6 +1542,8 @@ int far AI_Find_Flying_Fortress_City(int player, int *city)
         if (city_list[i].x == wizard_fortresses[player].x && city_list[i].y == wizard_fortresses[player].y
             && city_list[i].plane == wizard_fortresses[player].plane)
             fortress_city = i;
+    /* BUG: the test is the wrong way round: the computer aims Flying Fortress only at a fortress city
+       that already has it, never at one without */
     if (city_list[fortress_city].city_spells[8] == 0)  /* Flying Fortress */
         result = -1;
     else
@@ -3019,8 +3022,7 @@ int far AI_Pick_Spell_Ward_Target(int *city, int *realm, int player)
 {
     return AI_Pick_Spell_Ward_City(player, city, realm);
 }
-/* Whether owner has more cities on Myrror than the human player (wizard 0): 1 if so, else 0. The
-   code never sets the human's counts to 0 before counting, a quirk of the original. */
+/* Whether owner has more cities on Myrror than the human player (wizard 0): 1 if so, else 0. */
 int far More_Myrror_Cities_Than_Human(int owner)
 {
     int i;
@@ -3031,6 +3033,8 @@ int far More_Myrror_Cities_Than_Human(int owner)
 
     own_arcanus = 0;
     own_myrror = 0;
+    /* BUG: human_arcanus and human_myrror are never set to 0, so the human's cities are counted on top
+       of stray values: whether a computer wizard weighs Planar Seal goes by them */
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == 0) {
             if (city_list[i].plane == 0)

@@ -353,8 +353,9 @@ void far Disband_Stranded_Unit(int unit)
    that can neither fly nor cross water, when no other unit of the group has Wind Walking. */
 int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passengers)
 {
-    /* The original never fills group or group_count: it lacks the List_Owner_Units_At call
-       that Disband_Stranded_Unit makes, so both are read uninitialized. */
+    /* BUG: group and group_count are never filled: this lacks the List_Owner_Units_At call that
+       Disband_Stranded_Unit makes, so both are read uninitialized, and which units drown with a Wind
+       Walking unit disbanded at sea for upkeep goes by stray values */
     int group_count;
     int at_sea;
     int other_wind_walker;

@@ -317,7 +317,9 @@ void far AI_Survey_Cities_And_Groups(int player)
             if (wizard_fortresses[owner].x == city_list[city].x && wizard_fortresses[owner].y == city_list[city].y &&
                 wizard_fortresses[owner].plane == city_list[city].plane && owner != 5)
                 ai_city_enemy_value[city] += 200;
-            /* the original's slip: `unit`, not yet set here, indexes city_list; `city` was likely meant */
+            /* BUG: `unit`, not yet set here, indexes city_list where `city` was likely meant, so whether
+               the computer values a human city double goes by whatever city the register's leftover
+               value names */
             if (city_list[unit].owner == 0)
                 ai_city_enemy_value[city] *= 2;
         }
@@ -505,11 +507,14 @@ void far AI_Survey_Cities_And_Groups(int player)
             }
         }
     }
-    /* The original's slips: the enemy-group count bounds a city loop, and the last city's owner
-       stands for each one's; then `j`, left from the loops above, where `unit` was meant. */
+    /* BUG: the enemy-group count bounds a city loop, and the last city's owner stands for each one's:
+       the threat to as many cities as there are enemy groups, from the first, is doubled by the
+       computer's hostility to the last city's owner, not to each city's own */
     for (unit = 0; unit < ai_num_enemy_groups; unit++)
         if (wizard_records[player].hostility[owner] == 2)
             ai_city_enemy_strength[unit] *= 2;
+    /* BUG: `j`, left from the loops above, where `unit` was meant: a group with Wind Walking is not
+       marked as able to cross water, and group j, the city count after those loops, is instead */
     for (unit = 0; unit < ai_num_own_groups; unit++)
         if (ai_own_groups[unit].flags & 0x10)  /* Wind Walking carries the group over water */
             ai_own_groups[j].flags = ai_own_groups[j].flags | 8;
@@ -680,9 +685,7 @@ void far AI_Set_Tax_Rate_And_Farmers(int player_arg)
 }
 
 /* Sets each neutral city's farmers to feed its people and garrison: City_Minimum_Farmers plus the
-   units there, over the 3 or 2 food a farmer grows, rounded up and at most its population.
-   BUG: City_Minimum_Farmers is already a count of farmers, not food, yet it is divided by the food
-   a farmer grows too, so the city gets a half or a third of the farmers its people need. */
+   units there, over the 3 or 2 food a farmer grows, rounded up and at most its population. */
 void far AI_Set_Neutral_City_Farmers(void)
 {
     int min_farmers;
@@ -693,6 +696,8 @@ void far AI_Set_Neutral_City_Farmers(void)
         if (city_list[city].owner == 5) {
             min_farmers = City_Minimum_Farmers(city);
             num_units = Count_Units_At(city_list[city].x, city_list[city].y, city_list[city].plane);
+            /* BUG: City_Minimum_Farmers is already a count of farmers, not food, yet it is divided by the
+               food a farmer grows too, so the city gets a half or a third of the farmers its people need */
             if (city_list[city].race == 6 || city_list[city].buildings[10] == 1) {  /* Halfling, Animists Guild */
                 city_list[city].farmers = (min_farmers + num_units) / 3;
                 if ((min_farmers + num_units) % 3)

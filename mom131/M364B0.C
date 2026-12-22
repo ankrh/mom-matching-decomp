@@ -150,8 +150,8 @@ void far Add_Land_Around_Island_Sites(int plane)
                         if ((dx != 0 || dy != 0) && Tower_At_Square(x + dx, y + dy) == 0 &&
                             Node_At_Square(x + dx, y + dy, plane) == 0) {
                             /* the cases number the 3 by 3 squares 1-9 from the northwest, the site
-                               itself 5: a side square is always land, a corner only beside land.
-                               BUG: the number should be dx + dy * 3 + 5; as it is, only the squares
+                               itself 5: a side square is always land, a corner only beside land. */
+                            /* BUG: the number should be dx + dy * 3 + 5; as it is, only the squares
                                east and south of the site (cases 2 and 4) and the one southwest
                                (case 3, when a square beyond it is land) are ever turned, never those
                                to the north or west, so the land always grows to one side. */
@@ -2616,7 +2616,8 @@ void far Build_Neutral_City_Roads(int plane)
 
     for (city = 0; city < city_count; city++) {
         square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] = square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] | 8;
-        /* a quirk of the original: x and y still hold the last path square looked at, not the city's */
+        /* BUG: x and y still hold the last path square looked at, not the city's square: on Myrror the
+           cities' squares keep a plain road, not an enchanted one, and that path square gets it instead */
         if (plane == 1)
             square_flags[plane][y][x] = square_flags[plane][y][x] | 0x10;
     }
@@ -2671,7 +2672,11 @@ void far Place_Terrain_Specials(int plane)
             for (i = 0; i < city_count; i++)
                 if (city_list[i].plane == plane && city_list[i].x == x && city_list[i].y == y)
                     on_city = 1;
-            /* a quirk of the original: the edge test, || where && was meant, is always true */
+            /* BUG: || where && was meant makes the edge test always true, so specials, with the Mountain,
+               Hills or Swamp they bring, land by the map's edges and on the squares picked past them:
+               past the east edge, the next row's west end; past Arcanus's bottom, Myrror's top rows,
+               given Arcanus tiles; past Myrror's, the bytes after its maps, so a special may land in the
+               square flags of Arcanus's top rows */
             if (square_terrain_specials[plane][y][x] == 0 && on_city == 0 && on_site == 0
                 && (y > 2 || y < 38 || x > 2 || x < 58)) {
                 if (Is_Grasslands_Square(x, y, plane) == 1
@@ -2922,11 +2927,11 @@ int far Draw_Building_Worlds_Progress(int percent)
 
 /* Adds a unit of unit_type at square (x, y) of the plane for the owner, with magic weapons if the owner
    has Alchemy. With a home city (home_city >= 0), a Fighters Guild there makes it Regular and a War
-   College Veteran, Warlord one level more; but the city it looks at is city_idx, never set. Returns 0
+   College Veteran, Warlord one level more (but see the BUG below). Returns 0
    for unit type 0, else nothing. */
 int far Create_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)
 {
-    int city_idx;  /* read uninitialized where home_city was meant */
+    int city_idx;  /* never set: see the BUG below */
 
     if (unit_type == 0) {
         return 0;
@@ -2956,6 +2961,9 @@ int far Create_Unit(int unit_type, int owner, int x, int y, int plane, int home_
         unit_list[unit_count].mutations = 1;
     }
     if (home_city >= 0) {
+        /* BUG: city_idx, never set, where home_city was meant: whether a wizard's starting units and a
+           neutral city's garrison start Regular or Veteran goes by whatever city its stray value names,
+           not by their own city's Fighters Guild and War College */
         if (city_list[city_idx].buildings[5] > 0) {  /* Fighters Guild: Regular */
             unit_list[unit_count].experience = magic_exe_level_experience[1];
             unit_list[unit_count].level = 1;
@@ -2982,7 +2990,10 @@ void far Vary_Ocean_Squares(void)
     register int plane, y;
     int x;
 
-    /* a quirk of the original: <= takes in one row and one column past the map's edges */
+    /* LATENT BUG: <= takes in one row and one column past the map's edges. The extra column is the next
+       row's first square and Arcanus's extra row is Myrror's first, which only get a second roll;
+       Myrror's extra row lies past its maps, where words of 0 or 0x2FA, in the next block's header and
+       the walking block-exit map g_9CD8, may change, but nothing reads that map */
     for (plane = 0; plane < 2; plane++)
         for (y = 0; y <= 40; y++)
             for (x = 0; x <= 60; x++) {

@@ -45,8 +45,8 @@ void far Start_Combat_Turn(void)
         Apply_Combat_Effects(&battle_units[i]);
         battle_units[i].moves = Calculate_Battle_Unit_Movement(i);
         battle_units[i].action = 0;
-        /* Terror, cast by the other side: a unit that fails a Death Resist roll at +1 is Done this turn.
-           BUG: Apply_Combat_Effects has already put its side's Resistance To All bonus (Prayermaster,
+        /* Terror, cast by the other side: a unit that fails a Death Resist roll at +1 is Done this turn. */
+        /* BUG: Apply_Combat_Effects has already put its side's Resistance To All bonus (Prayermaster,
            Holy Bonus) in its resistance, so against Terror the bonus counts twice */
         if ((combat_wide_enchantments[0x10] && battle_units[i].owner == combat_defender) ||
             (combat_wide_enchantments[0x11] && battle_units[i].owner == combat_attacker)) {

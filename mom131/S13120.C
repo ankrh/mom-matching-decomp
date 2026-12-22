@@ -198,8 +198,10 @@ void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
                     for (i = y; i < size; i += height) pixels[i] = 0;
                 }
             } else {
-                /* Quirks of the original: kept takes the height, not the width; the read
-                   below uses i before it is set; and the copy reads before the first column. */
+                /* LATENT BUG: kept takes the height, not the width, so a shift as large as the bitmap's width
+                   or height goes wrong; the warped node, the only user, shifts by 1 at most */
+                /* Slips with no effect: the read below uses i before it is set, and the copy reads before
+                   the first column, which the loop after it clears. */
                 kept = height - offset;
                 if (kept > 0) {
                     unused = pixels[i];
@@ -750,8 +752,9 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
     corner[1] = 2;
     corner[2] = 3;
     corner[3] = 4;
-    /* A quirk of the original: the bounds start at 10000 and 0, not the other way round, so
-       the rows never put the shape outside the window. */
+    /* LATENT BUG: the bounds start at 10000 and 0, not the other way round, so the test below never
+       finds a shape wholly above or below the window; the defeat scene's spinning portrait, the only
+       use, never lies wholly outside it */
     max_y = 10000;
     min_y = 0;
     /* Sort the corners from left to right. */
@@ -1397,8 +1400,8 @@ int far Clear_Bitmap_Outside_Rectangle(int left, int top, register int right, in
     rows_below = height - 1 - bottom;
     for (x = left; x <= right; x++) {
         if (top) Far_Zero_Bytes(x * height + 16, bitmap, top);
-        /* a quirk of the original: starts at row bottom, not below it, so it clears row bottom
-           and leaves the last row */
+        /* LATENT BUG: starts at row bottom, not below it, so it clears row bottom and leaves the last
+           row; nothing calls this routine */
         if (rows_below) Far_Zero_Bytes(x * height + bottom + 16, bitmap, rows_below);
     }
     if (width - 1 > right) Far_Zero_Bytes(right * height + 16, bitmap, (width - right) * height);
@@ -1597,7 +1600,6 @@ void far Draw_EMM_Animation(void)
 /*
  * Load_EMM_Animation_Data: reads up to max_size bytes, from offset skip on, of the animation Open_EMM_Animation opened
  * into EMS handle vga_file_handle, 16K page by page from first_page.
- * Its "no data" errors name lbx_name, which is never filled in (a bug of the original).
  */
 void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
 {
@@ -1616,6 +1618,8 @@ void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
     lbx_handle = Open_LBX_Entry(emm_animation_lbx_name, emm_animation_entry, &offset, &size, 0);
     offset += skip;
     size -= skip;
+    /* LATENT BUG: these two errors name lbx_name, never filled in, not the file; only an animation
+       file too short or unreadable, which the game's are not, would show the garbled message */
     if (size <= 0)
         Quit_With_LBX_Error(lbx_name, 2, emm_animation_entry);
     if (max_size < size)
@@ -1981,8 +1985,6 @@ remap_next:
 /*
  * Draw_Rectangle_To_Bitmap: draws the outline of a box_width by box_height rectangle with its top left at
  * (left, top) in color into bitmap, skipping pixels outside it and on its row 0 and column 0.
- * A quirk of the original: it indexes the pixels from the header's start, and steps a column
- * by box_height rather than the bitmap's height.
  */
 void far Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)
 {
@@ -1993,6 +1995,8 @@ void far Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_wi
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
     size = height * width;
+    /* LATENT BUG: the pixels are indexed from the header's start, not after it, and a column is
+       stepped by box_height, not the bitmap's height; nothing calls this routine */
     pixels = (char far *)Segment_To_Far_Pointer(bitmap);
     if (left < width && left > 0) {
         for (y = top; y < top + box_height; y++) {

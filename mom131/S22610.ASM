@@ -3450,10 +3450,9 @@ fsb_len_hi      EQU     <word ptr [bp-2]>       ; ... high word
 ; AIL_FORMAT_SOUND_BUFFER for the DIGPAK driver: converts the samples of the sound buffer at
 ; fsb_buffer ([bp+8]) in place, at its rate (DIGPAK_Massage_Samples).
 ;
-; Bug: it takes 4 bytes off the stack after VOC_Time_Constant_To_Rate for the 2 it pushed, so
-; the DIGPAK_Massage_Samples call's arguments overwrite the saved DI, and it returns with DI =
-; the caller's SI, SI = the caller's DS, and DS = the length's low word. The game never calls
-; it.
+; LATENT BUG: it takes 4 bytes off the stack after VOC_Time_Constant_To_Rate for the 2 it pushed,
+; so the DIGPAK_Massage_Samples call's arguments overwrite the saved DI, and it returns with DI =
+; the caller's SI, SI = the caller's DS, and DS = the length's low word; the game never calls it.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, SI, DI and DS, and what the driver changes.
 _DIGPAK_Format_Sound_Buffer PROC FAR

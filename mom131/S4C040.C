@@ -207,8 +207,8 @@ void far Run_Army_List_Screen(void)
                 break;
             }
         }
-        /* skip_draw: after a scroll or a unit's view this pass does not draw; the next one does.
-           BUG: on the first pass it is read before it is set, so whatever the stack holds there
+        /* skip_draw: after a scroll or a unit's view this pass does not draw; the next one does. */
+        /* BUG: on the first pass it is read before it is set, so whatever the stack holds there
            can leave the Army List undrawn until the next pass */
         if (done == 0 && skip_draw == 0) {
             Army_List_Draw();

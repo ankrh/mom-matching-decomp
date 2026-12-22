@@ -227,7 +227,10 @@ void far Load_Entry_To_EMM_By_Header(char *name, int entry, int second_header, c
             page++;
         }
         if (left > 0) {
-            chunk = left % 0x10L;   /* the last part's size modulo 16, a bug of the original */
+            /* LATENT BUG: the last part's size modulo 16, not the size, so an entry whose size is not a
+               multiple of 16K would be loaded short; nothing calls Load_Entry_To_EMM or
+               Load_2nd_Header_Entry_To_EMM, the only ways here */
+            chunk = left % 0x10L;
             EMM_Map_Four_Pages(handle, page);
             LBX_Read_Segment(page_frame, chunk, file_handle);
         }

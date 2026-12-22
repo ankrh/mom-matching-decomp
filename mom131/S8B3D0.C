@@ -1049,7 +1049,8 @@ void far Build_Random_Item(int mode, int budget)
         max_powers = 2;
     } else {
         max_power_cost = 20000;
-        /* a quirk of the original: item_type is read here before it is rolled below */
+        /* BUG: item_type is read here before it is rolled below, so whether the item may have 3 or 4
+           powers goes by a stray value, not by its type */
         if (item_type < 2 || item_type == 4 || item_type == 5) {
             max_powers = 4;
         } else {

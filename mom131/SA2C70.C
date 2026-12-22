@@ -133,8 +133,9 @@ int far Random_Treasure_Spell(int player, int rarity)
 
     num_realms = 0;
     found = 0;
-    /* i == 6 never holds, so Arcane counts only if spell_books[5], the bytes past the array
-       (alchemy and warlord), is positive: as in the original */
+    /* BUG: i == 6 never holds (i == 5, Arcane, was surely meant), so Arcane counts only if
+       spell_books[5], the bytes past the array (alchemy and warlord), is positive: only a wizard
+       with Alchemy or Warlord can find an Arcane spell as treasure */
     for (i = 0; i < 6; i++) {
         if (i == 6 || wizard_records[player].spell_books[i] > 0) {
             num_realms++;
@@ -172,7 +173,9 @@ int far Random_Treasure_Spell(int player, int rarity)
                 }
             }
         }
-        skip[realm] = 0;   /* not 1: the realm tried stays in the draw, as in the original */
+        /* BUG: 0, not 1: the realm tried stays in the draw while num_realms drops, so the next pass may
+           try it again and never reach a realm that still has a spell to find */
+        skip[realm] = 0;
         num_realms--;
     }
     if (found == 0)
