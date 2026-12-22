@@ -1,7 +1,7 @@
 /*
  * FUN_B9B60: picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with FUN_BC1C9 and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).
  * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus Spell_Cost_Reduction / 2 and FUN_0FFA8(20).
- * FUN_BB9DF: sums Melee_Attack_Rating and Defense_Rating over fields of the battle_units record of a unit, plus Ranged_Attack_Rating when FUN_9BB03 holds for it.
+ * FUN_BB9DF: sums Melee_Attack_Rating and Defense_Rating over fields of the battle_units record of a unit, plus Ranged_Attack_Rating when Battle_Unit_Has_Ranged_Attack holds for it.
  * FUN_BBB4E: for both wizards (combat_attacker, combat_defender) sets attacker_spell_realms / defender_spell_realms bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills attacker_realm_strength / defender_realm_strength with FUN_BBCCC.
  * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active battle_units units, by figure strength and by ability/enchantment flags.
  * FUN_BC1C9: lists in g_C926 entries the spell_data slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the wizard_records f_264 known-spell table or the unit type's hero_stats entries.
@@ -147,7 +147,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         count = 0;
         tmp = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && FUN_9BB03(i)) {
+            if (battle_units[i].status == 0 && Battle_Unit_Has_Ranged_Attack(i)) {
                 if (battle_units[i].owner == player) {
                     count += battle_units[i].range * battle_units[i].figures;
                 } else {
@@ -648,7 +648,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && FUN_9900D(battle_units[i], 3) - 2 < 10
+                && Battle_Unit_Resistance(battle_units[i], 3) - 2 < 10
                 && battle_units[i].race >= 15) {
                 count += battle_units[i].figures;
             }
@@ -746,7 +746,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && FUN_9900D(battle_units[i], 4) + 1 < 10
+                && Battle_Unit_Resistance(battle_units[i], 4) + 1 < 10
                 && !(battle_units[i].immunities & 0x40)) {
                 count++;
             }
@@ -763,7 +763,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         if (player == combat_defender) {
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner != player
-                    && FUN_9BB03(i)) {
+                    && Battle_Unit_Has_Ranged_Attack(i)) {
                     count += battle_units[i].range;
                 }
             }
@@ -779,7 +779,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && FUN_9900D(battle_units[i], 4) + 1 < 10
+                && Battle_Unit_Resistance(battle_units[i], 4) + 1 < 10
                 && !(battle_units[i].immunities & 0x40)) {
                 count += battle_units[i].figures;
             }
@@ -798,7 +798,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && FUN_9900D(battle_units[i], 4) - 2 < 10
+                && Battle_Unit_Resistance(battle_units[i], 4) - 2 < 10
                 && !(battle_units[i].immunities & 0x40)) {
                 count += battle_units[i].figures;
             }
@@ -927,7 +927,7 @@ int far FUN_BB9DF(int unit)
                           : (extra = 0, -1));
     total += Defense_Rating(battle_units[unit].hit_points * battle_units[unit].figures - battle_units[unit].front_figure_damage,
                        battle_units[unit].defense);
-    if (FUN_9BB03(unit)) {
+    if (Battle_Unit_Has_Ranged_Attack(unit)) {
         total += Ranged_Attack_Rating(battle_units[unit].range, battle_units[unit].figures,
                            battle_units[unit].attack_flags | battle_units[unit].ranged_attack_flags);
     }

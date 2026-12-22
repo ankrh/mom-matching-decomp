@@ -10,9 +10,9 @@
  *   (f_01 * f_03 * f_0D if f_02 / 10 is 2, else -10), else -1.
  * FUN_8162B: returns the index of the battle_units record with f_35 != arg, f_34 zero, f_0B below 0x0F,
  *   no 0x20 in f_18, no 0x40000000 in its combined flags, no 0x380 in f_22, FUN_6D74C true and
- *   FUN_9900D below 10 that scores highest (((f_00 + f_01) * f_0D * (10 - that) + 9) / 10), else -1.
+ *   Battle_Unit_Resistance below 10 that scores highest (((f_00 + f_01) * f_0D * (10 - that) + 9) / 10), else -1.
  * FUN_81810: returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18,
- *   no 0x40000000 in its combined flags, FUN_6D74C true and FUN_9900D at most 10 that scores
+ *   no 0x40000000 in its combined flags, FUN_6D74C true and Battle_Unit_Resistance at most 10 that scores
  *   highest ((f_00 + f_01) * f_0D), else -1.
  * FUN_81987: returns the index of the battle_units record with f_34 zero that scores highest above 0,
  *   else -1: FUN_BB9DF plus bonuses for f_22 bits if f_35 == arg, or, if f_35 != arg and
@@ -55,7 +55,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if (battle_units[i].status != 0) continue;
             if (!FUN_6D74C(i)) continue;
             if (spell == 0xA7) {
-                damage[1] = 13 - FUN_9900D(battle_units[i], 4);
+                damage[1] = 13 - Battle_Unit_Resistance(battle_units[i], 4);
                 if (damage[1] < 0) {
                     damage[1] = 0;
                 }
@@ -86,7 +86,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
                 && (spell_data[spell].realm == 2 || spell_data[spell].realm == 4)) continue;
             if (FUN_6D74C(i)) {
                 modifier = Spell_Resistance_Modifier(spell);
-                n = FUN_9900D(battle_units[i], spell_data[spell].realm);
+                n = Battle_Unit_Resistance(battle_units[i], spell_data[spell].realm);
                 n += modifier;
                 if (n >= 10) continue;
                 score = spell == 0x70 ? FUN_BB9DF(i) : (FUN_BB9DF(i) * (10 - n) + 9) / 10;
@@ -109,7 +109,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if (spell == 0x38 && (battle_units[i].movement_flags & 8)) continue;
             if (spell == 0xB3) {
                 if (battle_units[i].target_idx == -1 || battle_units[i].target_idx == i
-                    || FUN_9B50C(i, battle_units[i].target_idx) > battle_units[i].moves
+                    || Battle_Unit_Distance(i, battle_units[i].target_idx) > battle_units[i].moves
                     || unit_list[battle_units[i].unit_idx].hero_idx > -1) continue;
             }
             score = battle_units[i].figures * 10 + battle_units[i].melee;
@@ -149,7 +149,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if (spell == 0x58 && battle_units[i].melee <= 1 && battle_units[i].range <= 1) continue;
             if (!FUN_6D74C(i)) continue;
             modifier = Spell_Resistance_Modifier(spell);
-            n = FUN_9900D(battle_units[i], spell_data[spell].realm);
+            n = Battle_Unit_Resistance(battle_units[i], spell_data[spell].realm);
             n += modifier;
             if (n >= 10) continue;
             score = (FUN_BB9DF(i) * (10 - n) + 9) / 10;
@@ -171,7 +171,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if (battle_units[i].status != 0) continue;
             if (battle_units[i].race < 0x0F) {
                 if (!FUN_6D74C(i)) continue;
-                n = FUN_9900D(battle_units[i], spell_data[spell].realm);
+                n = Battle_Unit_Resistance(battle_units[i], spell_data[spell].realm);
                 if (n >= 10) continue;
                 score = (FUN_BB9DF(i) * (10 - n) + 9) / 10;
                 if (score > best) {
@@ -395,7 +395,7 @@ int far FUN_8162B(int arg)
         if (battle_units[i].status != 0) continue;
         if (battle_units[i].race >= 0x0F) continue;
         if (!FUN_6D74C(i)) continue;
-        penalty = FUN_9900D(battle_units[i], spell_data[89].realm);
+        penalty = Battle_Unit_Resistance(battle_units[i], spell_data[89].realm);
         if (penalty >= 10) continue;
         score = ((battle_units[i].melee + battle_units[i].range) * battle_units[i].figures * (10 - penalty) + 9) / 10;
         if (score > best) {
@@ -424,7 +424,7 @@ int far FUN_81810(int arg)
         if (battle_units[i].owner == arg) continue;
         if (battle_units[i].status != 0) continue;
         if (!FUN_6D74C(i)) continue;
-        penalty = FUN_9900D(battle_units[i], spell_data[112].realm);
+        penalty = Battle_Unit_Resistance(battle_units[i], spell_data[112].realm);
         if (penalty > 10) continue;
         score = (battle_units[i].melee + battle_units[i].range) * battle_units[i].figures;
         if (score > best) {
@@ -579,7 +579,7 @@ apply:
         } else {
             FUN_AAE11(x, y, spell, owner, arg_12, caster);
             if (spell == 0x70) {
-                if (FUN_9900D(battle_units[unit], 2) + modifier < 10) {
+                if (Battle_Unit_Resistance(battle_units[unit], 2) + modifier < 10) {
                     damage[2] = 200;
                     FUN_87389(unit, damage);
                 }

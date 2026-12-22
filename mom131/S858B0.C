@@ -7,7 +7,7 @@
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
    FUN_87389: applies dmg[0..2] to a live unit: adds each to its f_36 tallies (capped at 200), takes whole figures (f_0D) off by total plus f_39 over f_10 and keeps the remainder in f_39, and when no figures are left sets combat_winner by Get_Combat_Winner, marks the type f_02 9 if FUN_9F0B2, sets f_34 to 6/5/4 by the largest tally, and calls Set_Sees_Invisible.
    FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when combat_map's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
-   FUN_87823: deploys a side's units on the combat grid: splits them by FUN_9BB03, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
+   FUN_87823: deploys a side's units on the combat grid: splits them by Battle_Unit_Has_Ranged_Attack, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is combat_attacker, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
    FUN_87D2D: returns 0 when combat_map's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
    Apply_Mana_Leak: Mana Leak at the start of a combat turn: the units of the side it was cast against lose 5 mana and a shot of a magical ranged attack, and their wizard 5 mana.
@@ -417,7 +417,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     int step;
 
     if (target != 99) {
-        dist = FUN_9B50C(unit, target);
+        dist = Battle_Unit_Distance(unit, target);
         battle_units[unit].facing_x = battle_units[target].x;
         battle_units[unit].facing_y = battle_units[target].y;
     } else {
@@ -612,7 +612,7 @@ int far FUN_87036(int spell, int unit, int *out, int strength)
         resist--;
     attr = spell_data[spell].f_20.s.immunity_flags;
     count = strength > 0 ? strength : spell_data[spell].f_20.b;
-    defense = FUN_9A587(unit, 0x26, attr, flags, spell_data[spell].realm);
+    defense = Battle_Unit_Defense(unit, 0x26, attr, flags, spell_data[spell].realm);
     if (flags & 0x1000) {
         n = battle_units[unit].figures;
         flags = flags | 0x2000;
@@ -803,7 +803,7 @@ void far FUN_87823(int side)
     cnt2 = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == side) {
-            if (FUN_9BB03(i) != 0)
+            if (Battle_Unit_Has_Ranged_Attack(i) != 0)
                 list2[cnt2++] = i;
             else
                 list1[cnt1++] = i;

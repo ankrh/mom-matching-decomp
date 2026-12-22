@@ -41,7 +41,7 @@
  * FUN_AFE51: picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0,
  *   plays its picture over each unit with random delays, applying them via FUN_B02BC halfway through.
  * FUN_B02BC: for each active unit not owned by player, applies effect actions[unit] 1-7 to it
- *   (FUN_7FCBA, FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a FUN_9900D check, then FUN_87389).
+ *   (FUN_7FCBA, FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then FUN_87389).
  */
 #include "MOM.H"
 
@@ -1061,7 +1061,7 @@ void far FUN_B02BC(int player, int *actions)
             FUN_87389(i, out);
             break;
         case 7:
-            if (FUN_9900D(battle_units[i], 2) < 10) {
+            if (Battle_Unit_Resistance(battle_units[i], 2) < 10) {
                 out[0] = 0;
                 out[1] = 0;
                 out[2] = 200;

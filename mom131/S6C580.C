@@ -8,7 +8,7 @@
    path from FUN_DBC80 (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.
    FUN_6D74C: returns 0 if the unit has flag 0x8000 (own or type flags) or f_1C bit 0x40, its
    owner is not combat_defender/combat_attacker with attacker_sees_invisible/defender_sees_invisible set, and no other-owner unit with f_34 zero
-   has FUN_9B50C(unit, other) below 2; else 1.
+   has Battle_Unit_Distance(unit, other) below 2; else 1.
    FUN_6D85B: returns 0 unless combat_target_type is 1; then adds to collateral_damage one for each combat_attacker-owned unit
    with f_34 zero for which FUN_9EFE3 returns 1 (falls off the end, no return value).
    Get_Teleporting_Or_Merging: returns the unit's move kind if it moves by Teleporting (6) or Merging (7), else 0.
@@ -48,7 +48,7 @@ void far FUN_6C5C7(void)
     saved = active_battle_unit;
     FUN_AFA31();
     active_battle_unit = saved;
-    FUN_9A8AB(combat_terrain);
+    Calc_Combat_Bonuses(combat_terrain);
     FUN_6D85B();
     for (i = 0; i < num_battle_units; i++) {
         battle_units[i].times_attacked = 0;
@@ -406,7 +406,7 @@ int far FUN_6D74C(int unit)
         if (!result) {
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner != owner) {
-                    r = FUN_9B50C(unit, i);
+                    r = Battle_Unit_Distance(unit, i);
                     if (r < 2)
                         result = 1;
                 }

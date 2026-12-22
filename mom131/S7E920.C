@@ -107,7 +107,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         FUN_8EAB9(unit, &battle_units[num_battle_units]);
         num_battle_units++;
     }
-    FUN_9A8AB(mode);
+    Calc_Combat_Bonuses(mode);
     for (i = 0; i < num_battle_units; i++) {
         Apply_Combat_Effects(&battle_units[i]);
     }
@@ -145,7 +145,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             if (battle_units[i].owner == combat_attacker) {
                 tmp = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
                 attack_a += Defense_Rating(tmp, battle_units[i].defense);
-                if (FUN_9BB03(i)) {
+                if (Battle_Unit_Has_Ranged_Attack(i)) {
                     ranged_a += Ranged_Attack_Rating(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
                 }
                 if (battle_units[i].ranged_attack_type >= 100) {
@@ -158,7 +158,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             } else {
                 tmp = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
                 attack_b += Defense_Rating(tmp, battle_units[i].defense);
-                if (FUN_9BB03(i)) {
+                if (Battle_Unit_Has_Ranged_Attack(i)) {
                     ranged_b += Ranged_Attack_Rating(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
                 }
                 if (battle_units[i].ranged_attack_type >= 100) {

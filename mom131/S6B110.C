@@ -125,7 +125,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     combat_turn = 0;
     wizard_can_cast = 1;
     num_combat_effects = Count_Combat_Effects();
-    FUN_9A8AB(combat_terrain);
+    Calc_Combat_Bonuses(combat_terrain);
     FUN_DBB1E();
     silent_sound = FUN_08266("SOUNDFX", 0x6A, world_data_space);
     if (combat_opponent != 5) {

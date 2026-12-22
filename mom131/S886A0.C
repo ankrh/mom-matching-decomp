@@ -9,7 +9,7 @@
  * FUN_8972C: runs a player's turn: sets ai_wall_flags flags, orders units (FUN_886A0), then targets
  *   (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.
  * FUN_89AED: sets a unit's f_54 order and f_43 target via FUN_89ED6, then retargets to a
- *   nearer (FUN_9B50C) enemy of the same kind or to an earlier ally's target of the same kind.
+ *   nearer (Battle_Unit_Distance) enemy of the same kind or to an earlier ally's target of the same kind.
  * FUN_89ED6: picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities
  *   via FUN_80330, else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).
  * FUN_8A6F6: moves a unit via FUN_8A90D, first (for player combat_attacker, if the destination is blocked
@@ -46,7 +46,7 @@ int far FUN_886A0(int player)
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
             if (battle_units[i].owner == player) {
-                if (FUN_9BB03(i))
+                if (Battle_Unit_Has_Ranged_Attack(i))
                     battle_units[i].action = 0x65;
                 else
                     battle_units[i].action = 0x64;
@@ -156,7 +156,7 @@ void far FUN_889E4(int unit, int x, int y)
         break;
     case 0x66:
         if (battle_units[unit].target_idx >= 0) {
-            if (FUN_9B50C(unit, battle_units[unit].target_idx) != 1) {
+            if (Battle_Unit_Distance(unit, battle_units[unit].target_idx) != 1) {
                 moves = battle_units[unit].moves;
                 battle_units[unit].moves = 1;
                 FUN_8A6F6(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
@@ -407,7 +407,7 @@ int far FUN_89AED(int unit, int mode)
         order = 0;
     player = battle_units[unit].owner;
     target = -1;
-    fresh = FUN_9BB03(unit);
+    fresh = Battle_Unit_Has_Ranged_Attack(unit);
     target = FUN_89ED6(unit, &order, fresh);
     if (target > -1 && fresh == 1 && battle_units[unit].ranged_attack_type / 10 == 2 && (battle_units[target].immunities & 4)
         && battle_units[unit].melee * 3 >= battle_units[unit].range * 2)
@@ -436,7 +436,7 @@ int far FUN_89AED(int unit, int mode)
                     continue;
                 if (unit_list[battle_units[target].unit_idx].unit_type == unit_list[battle_units[i].unit_idx].unit_type
                     && battle_units[target].defense == battle_units[i].defense
-                    && FUN_9B50C(unit, i) < FUN_9B50C(unit, target))
+                    && Battle_Unit_Distance(unit, i) < Battle_Unit_Distance(unit, target))
                     target = i;
             }
         }
@@ -497,7 +497,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
         kind = 0x60;
         target = FUN_80330(kind, battle_units[unit].owner, &x, &y);
         if (target > -1) {
-            best = 16 - FUN_9A587(target, 31, 33, 0, 2);
+            best = 16 - Battle_Unit_Defense(target, 31, 33, 0, 2);
             *order = 0x69;
         }
     }
@@ -554,7 +554,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
                     || (battle_units[i].ranged_attack_type >= 100 && battle_units[unit].defense < battle_units[i].range * 2 / 3))
                     continue;
             }
-            if (ai_wall_flags > 0 && mode == 0 && FUN_9B50C(unit, i) != 1 && battle_units[unit].owner == combat_defender
+            if (ai_wall_flags > 0 && mode == 0 && Battle_Unit_Distance(unit, i) != 1 && battle_units[unit].owner == combat_defender
                 && FUN_9EFE3(unit) == 1
                 && ((battle_units[unit].x == 8 && battle_units[unit].y == 12 && (ai_wall_flags & 1))
                     || FUN_9EFE3(i) == 0))

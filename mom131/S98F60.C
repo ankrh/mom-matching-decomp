@@ -1,26 +1,24 @@
 /* FUN_98F60: rolls n d10 and counts the rolls that reach 8 - t or come up 10.
    FUN_98F9D: rolls n d10 and counts the rolls that reach 8 - t.
-   FUN_98FCB: rolls a d10 against unit u's FUN_9900D value for case b plus a; returns by how much
+   FUN_98FCB: rolls a d10 against unit u's Battle_Unit_Resistance value for case b plus a; returns by how much
    the roll exceeds it, else 0.
-   FUN_9900D: unit u's base value f_06 plus bonuses from its ability flags and type for case p.
-   FUN_99150: the attack flags of unit a's ranged (f > 0) or melee attack, from its abilities and
-   ranged attack type.
+   Battle_Unit_Resistance: battle unit u's resistance against a spell or effect of a realm, with its bonuses.
+   Attack_Immunity_Flags: the immunities that a battle unit's ranged or melee attack is subject to.
    FUN_99292: resolves an exchange between battle units a and b (e 1 ranged, else melee with b's
    first strike and counterattack), summing damage dealt to b in c[0..2] and to a in d[0..2].
    FUN_999C9: resolves n attacks of battle unit a on unit b (mode 0 melee, > 0 ranged), rolling
    hits against defense plus the attack's special effects, and adds the damage to out[0..2].
-   FUN_9A587: unit a's defense f_05 plus ability bonuses against an attack with flags c of kind e,
-   halved when d & 1; 0 when c has 8 and f_18 lacks it, 50 when an ability makes it immune.
-   FUN_9A79E: the attack kind of attack type a (-1 for an unknown type); for a 0 it comes from
-   unit b's f_0B: -1 below 15, 5 at 15, f_0B - 16 above it.
-   FUN_9A8AB: sets the combat_wide_enchantments flags, then fills the per-player tables holy_bonus, resistance_to_all_bonus and leadership_bonus
-   from each battle unit's f_15 and f_1A bits and its type's f_0C ability bonuses (a 1 adds 3 to
-   combat_defender's units' f_05), and adds holy_bonus into resistance_to_all_bonus.
+   Battle_Unit_Defense: a battle unit's defense against an attack, with its bonuses; 0 against an illusion,
+   at least 10 with Weapon Immunity, 50 when immune.
+   Attack_Realm: the realm of an attack of a ranged attack type, or of a melee attack (0) by a unit's
+   race; -1 for none.
+   Calc_Combat_Bonuses: sets the combat's Darkness and True Light, and each player's Holy Bonus, Resistance
+   To All and Leadership bonus; in a strategic city combat the defender's units get +3 defense.
    FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
    cost.
-   FUN_9B50C: the distance between battle units a and b, the larger of |dx| and |dy| (f_44, f_46).
+   Battle_Unit_Distance: the distance in squares between two battle units.
    FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a.
-   FUN_9BB03: 1 when battle unit a's ranged attack type f_02 is between 1 and 99, else 0.
+   Battle_Unit_Has_Ranged_Attack: 1 when a battle unit has a missile or magical ranged attack, else 0.
    FUN_9BB3E: when unit a has the 0x20 f_1A bit or the 8 ability flag and unit b lacks the 0x40
    f_18 bit, calls FUN_98FCB(b, 0, 4) f_0D times and counts the positive results, else 0. */
 #include "MOM.H"
@@ -52,7 +50,7 @@ int far FUN_98FCB(struct Battle_Unit u, int a, int b)
 {
     int r, v;
 
-    v = FUN_9900D(u, b) + a;
+    v = Battle_Unit_Resistance(u, b) + a;
     r = FUN_0FFA8(10);
     if (r > v)
         return r - v;
@@ -60,58 +58,64 @@ int far FUN_98FCB(struct Battle_Unit u, int a, int b)
         return 0;
 }
 
-int far FUN_9900D(struct Battle_Unit u, int p)
+/* Battle unit u's resistance against a spell or effect of realm realm (-1 for one of no realm,
+   such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist
+   Elements, Bless and Resist Magic added. */
+int far Battle_Unit_Resistance(struct Battle_Unit u, int realm)
 {
-    int r, t;
-    long flags;
+    int resistance, unit;
+    long enchantments;
 
-    flags = unit_list[u.unit_idx].enchantments | u.combat_enchantments | u.item_enchantments;
-    r = u.resistance;
-    t = u.unit_idx;
-    if (unit_list[t].hero_idx > -1 &&
-        (hero_stats[unit_list[t].owner][unit_list[t].unit_type].abilities & 0x10000000L))
-        r += 30;
-    if ((u.immunities & 0x20) && p >= 0)
-        r += 30;
-    if ((flags & 0x40000000L) && (p == 2 || p == 4))
-        r += 30;
-    if (p == 2 || p == 0) {
-        if (flags & 0x400)
-            r += 10;
-        else if (flags & 0x200)
-            r += 3;
+    enchantments = unit_list[u.unit_idx].enchantments | u.combat_enchantments | u.item_enchantments;
+    resistance = u.resistance;
+    unit = u.unit_idx;
+    if (unit_list[unit].hero_idx > -1 &&
+        (hero_stats[unit_list[unit].owner][unit_list[unit].unit_type].abilities & 0x10000000L))  /* Charmed */
+        resistance += 30;
+    if ((u.immunities & 0x20) && realm >= 0)  /* Magic Immunity */
+        resistance += 30;
+    if ((enchantments & 0x40000000L) && (realm == 2 || realm == 4))  /* Righteousness, against Chaos and Death */
+        resistance += 30;
+    if (realm == 2 || realm == 0) {  /* Chaos and Nature */
+        if (enchantments & 0x400)  /* Elemental Armor */
+            resistance += 10;
+        else if (enchantments & 0x200)  /* Resist Elements */
+            resistance += 3;
     }
-    if ((flags & 0x02000000L) && (p == 2 || p == 4))
-        r += 3;
-    if ((flags & 0x40000L) && p >= 0)
-        r += 5;
-    return r;
+    if ((enchantments & 0x02000000L) && (realm == 2 || realm == 4))  /* Bless */
+        resistance += 3;
+    if ((enchantments & 0x40000L) && realm >= 0)  /* Resist Magic */
+        resistance += 5;
+    return resistance;
 }
-int far FUN_99150(int a, int f)
+/* The immunities (immunity_table bits) that battle unit unit's ranged (ranged > 0) or melee
+   attack is subject to: 8 Illusions, 4 Missiles, 1 Fire, 0x20 Magic, 0x100 Weapon. */
+int far Attack_Immunity_Flags(int unit, int ranged)
 {
-    int flags;
+    int immunities;
 
-    flags = 0;
-    if ((battle_units[a].attack_flags & 0x40) > 0)
-        flags = flags | 8;
-    if (f > 0) {
-        if ((battle_units[a].ranged_attack_flags & 0x40) > 0)
-            flags = flags | 8;
-        if (battle_units[a].ranged_attack_type / 10 == 2)
-            flags = flags | 4;
-        if (battle_units[a].ranged_attack_type == 101)
-            flags = flags | 1;
-        if (battle_units[a].ranged_attack_type / 10 == 3)
-            flags = flags | 0x20;
-        if ((battle_units[a].ranged_attack_type / 10 < 3 || battle_units[a].ranged_attack_type / 10 == 100) && battle_units[a].weapon_quality == 0)
-            flags = flags | 0x100;
+    immunities = 0;
+    if ((battle_units[unit].attack_flags & 0x40) > 0)  /* an illusion */
+        immunities = immunities | 8;
+    if (ranged > 0) {
+        if ((battle_units[unit].ranged_attack_flags & 0x40) > 0)
+            immunities = immunities | 8;
+        if (battle_units[unit].ranged_attack_type / 10 == 2)  /* a missile */
+            immunities = immunities | 4;
+        if (battle_units[unit].ranged_attack_type == 101)  /* Fire Breath */
+            immunities = immunities | 1;
+        if (battle_units[unit].ranged_attack_type / 10 == 3)  /* a magical attack */
+            immunities = immunities | 0x20;
+        /* "/ 10 == 100" never holds for a signed char; Thrown, type 100, was likely meant */
+        if ((battle_units[unit].ranged_attack_type / 10 < 3 || battle_units[unit].ranged_attack_type / 10 == 100) && battle_units[unit].weapon_quality == 0)
+            immunities = immunities | 0x100;
     } else {
-        if (battle_units[a].weapon_quality == 0)
-            flags = flags | 0x100;
-        if ((battle_units[a].melee_attack_flags & 0x40) > 0)
-            flags = flags | 8;
+        if (battle_units[unit].weapon_quality == 0)  /* normal weapons */
+            immunities = immunities | 0x100;
+        if ((battle_units[unit].melee_attack_flags & 0x40) > 0)
+            immunities = immunities | 8;
     }
-    return flags;
+    return immunities;
 }
 void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
 {
@@ -250,22 +254,22 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
         return 0;
     aflags = battle_units[a].attack_flags;
     tohitdef = battle_units[b].to_block;
-    aflags3 = FUN_99150(a, mode);
+    aflags3 = Attack_Immunity_Flags(a, mode);
     if (mode > 0) {
         aflags = aflags | battle_units[a].ranged_attack_flags;
         aflags2 = battle_units[a].ranged_attack_flags;
         str = battle_units[a].range;
-        kind = FUN_9A79E(battle_units[a].ranged_attack_type, a);
+        kind = Attack_Realm(battle_units[a].ranged_attack_type, a);
         atype = battle_units[a].ranged_attack_type;
         if (atype == 0x66)
             aflags = aflags | 1;
         if (atype == 0x68)
             aflags = aflags | 0x10;
         if (mode == 2) {
-            if (FUN_9BB03(a)) {
+            if (Battle_Unit_Has_Ranged_Attack(a)) {
                 tohit += battle_units[a].ranged_to_hit;
                 if (battle_units[a].ranged_attack_type / 10 != 3) {
-                    va = FUN_9B50C(a, b) / 3;
+                    va = Battle_Unit_Distance(a, b) / 3;
                     if ((battle_units[a].abilities & 0x100) && va > 0)
                         va = 1;
                     tohit -= va;
@@ -278,7 +282,7 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
         aflags2 = battle_units[a].melee_attack_flags;
         tohit = tohit + (battle_units[a].melee_to_hit - battle_units[b].to_block);
         str = battle_units[a].melee;
-        kind = FUN_9A79E(0, a);
+        kind = Attack_Realm(0, a);
         atype = 0;
     }
     for (i = 0; i < 3; i++)
@@ -310,7 +314,7 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
         aflags = aflags | 0x10;
     if (str <= 0)
         return;
-    def = FUN_9A587(b, atype, aflags3, aflags, kind);
+    def = Battle_Unit_Defense(b, atype, aflags3, aflags, kind);
     if (aflags & 0x4000)
         tohitdef--;
     if (FUN_9EFE3(b) == 1 && FUN_9EFE3(a) == 0 && combat_map->city_walls != 0) {
@@ -421,108 +425,106 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
         }
     }
 }
-int far FUN_9A587(int a, int b, int c, int d, int e)
+/* Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee),
+   subject to Attack_Immunity_Flags's immunities, with attack flags attack_flags and of realm realm:
+   0 against an illusion, at least 10 with Weapon Immunity, 50 when immune. */
+int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attack_flags, int realm)
 {
-    long flags;
-    int r, v;
+    long enchantments;
+    int defense, immune;
 
-    v = 0;
-    flags = unit_list[battle_units[a].unit_idx].enchantments | battle_units[a].combat_enchantments | battle_units[a].item_enchantments;
-    r = battle_units[a].defense;
-    if ((c & battle_units[a].immunities) & 8)
-        c = c ^ 8;
-    if (c & 8)
+    immune = 0;  /* 1 Weapon Immunity, 2 immune */
+    enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
+    defense = battle_units[unit].defense;
+    if ((immunities & battle_units[unit].immunities) & 8)  /* Illusions Immunity */
+        immunities = immunities ^ 8;
+    if (immunities & 8)
         return 0;
-    if ((battle_units[a].abilities & 2) > 0 && b)
-        r += 2;
-    if ((battle_units[a].immunities & c) && b)
-        v = 2;
-    if ((c & battle_units[a].immunities) & 0x100)
-        v = 1;
-    if ((battle_units[a].immunities & 0x20) && e > -1 && b)
-        v = 2;
-    if (e == 2 || e == 4) {
-        if (flags & 0x02000000L)
-            r += 3;
-        if (((unit_list[battle_units[a].unit_idx].enchantments & 0x40000000L) ||
-             (battle_units[a].combat_enchantments & 0x40000000L)) && b)
-            v = 2;
+    if ((battle_units[unit].abilities & 2) > 0 && attack_type)  /* Large Shield */
+        defense += 2;
+    if ((battle_units[unit].immunities & immunities) && attack_type)
+        immune = 2;
+    if ((immunities & battle_units[unit].immunities) & 0x100)
+        immune = 1;
+    if ((battle_units[unit].immunities & 0x20) && realm > -1 && attack_type)  /* Magic Immunity */
+        immune = 2;
+    if (realm == 2 || realm == 4) {  /* Chaos and Death */
+        if (enchantments & 0x02000000L)  /* Bless */
+            defense += 3;
+        if (((unit_list[battle_units[unit].unit_idx].enchantments & 0x40000000L) ||
+             (battle_units[unit].combat_enchantments & 0x40000000L)) && attack_type)  /* Righteousness */
+            immune = 2;
     }
-    if ((e == 2 || e == 0) && b) {
-        if (flags & 0x400)
-            r += 10;
-        else if (flags & 0x200)
-            r += 3;
+    if ((realm == 2 || realm == 0) && attack_type) {  /* Chaos and Nature */
+        if (enchantments & 0x400)  /* Elemental Armor */
+            defense += 10;
+        else if (enchantments & 0x200)  /* Resist Elements */
+            defense += 3;
     }
-    if (d & 1)
-        r = r / 2;
-    if (v == 1 && r < 10)
-        r = 10;
-    if (v == 2)
+    if (attack_flags & 1)  /* Armor Piercing */
+        defense = defense / 2;
+    if (immune == 1 && defense < 10)
+        defense = 10;
+    if (immune == 2)
         return 50;
-    return r;
+    return defense;
 }
-int far FUN_9A79E(int a, int b)
+/* The realm (0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death, 5 Arcane, -1 none) of an attack of
+   ranged attack type attack_type by battle unit unit; a melee attack (0) has its race's realm. */
+int far Attack_Realm(int attack_type, int unit)
 {
-    int r;
+    int realm;
 
-    r = -1;
-    switch (a) {
+    realm = -1;
+    switch (attack_type) {
     case 0:
-        if (battle_units[b].race < 15)
-            r = -1;
-        else if (battle_units[b].race == 15)
-            r = 5;
+        if (battle_units[unit].race < 15)  /* a normal race */
+            realm = -1;
+        else if (battle_units[unit].race == 15)
+            realm = 5;
         else
-            r = battle_units[b].race - 16;
+            realm = battle_units[unit].race - 16;
         break;
-    case 10:
-    none:
-        r = -1;
-        break;
-    case 11: goto none;
-    case 20: goto none;
-    case 21: goto none;
-    case 22: goto none;
-    case 30: goto two;
-    case 31: goto two;
-    case 32:
-        r = 1;
-        break;
-    case 33: goto two;
-    case 34: goto zero;
-    case 35: goto zero;
-    case 36: goto two;
-    case 37: goto zero;
-    case 38: goto zero;
-    case 100: goto none;
-    case 101: goto two;
-    case 102: goto two;
-    case 103:
-    zero:
-        r = 0;
-        break;
-    case 104:
-    two:
-        r = 2;
-        break;
-    case 105:
-        r = 4;
-        break;
+    /* one body to each case, as the bytes need: grouped labels compile shorter */
+    case 10: realm = -1; break;
+    case 11: realm = -1; break;
+    case 20: realm = -1; break;
+    case 21: realm = -1; break;
+    case 22: realm = -1; break;
+    case 30: realm = 2; break;
+    case 31: realm = 2; break;
+    case 32: realm = 1; break;
+    case 33: realm = 2; break;
+    case 34: realm = 0; break;
+    case 35: realm = 0; break;
+    case 36: realm = 2; break;
+    case 37: realm = 0; break;
+    case 38: realm = 0; break;
+    case 100: realm = -1; break;
+    case 101: realm = 2; break;
+    case 102: realm = 2; break;
+    case 103: realm = 0; break;
+    case 104: realm = 2; break;
+    case 105: realm = 4; break;
     }
-    return r;
+    return realm;
 }
 
-void far FUN_9A8AB(int a)
+/* Sets the combat's Darkness and True Light (combat_wide_enchantments 0-3) from Cloud of Shadow,
+   Heavenly Light and Eternal Night, and each player's best Holy Bonus, Resistance To All (with
+   Prayermaster, then plus Holy Bonus) and Leadership bonus among its battle units. terrain is
+   FUN_9E8C0's code: at 1, a city in strategic combat, the defender's units get +3 defense. */
+void far Calc_Combat_Bonuses(int terrain)
 {
-    int i, p;
-    int v2, v4;
+    int i, owner;
+    int resistance, leadership;
 
-    if (((signed char far *)combat_map)[0x1584] > 0)
+    if (combat_map->city_enchantments[6] > 0)  /* Cloud of Shadow: the defender's Darkness */
         combat_wide_enchantments[3] = 2;
-    if (((signed char far *)combat_map)[0x1593] > 0)
+    if (combat_map->city_enchantments[0x15] > 0)  /* Heavenly Light: the defender's True Light */
         combat_wide_enchantments[1] = 2;
     for (i = 0; i < num_players; i++) {
+        /* Eternal Night, unless Heavenly Light shines */
         if (wizard_records[i].enchantments[0] > 0 && combat_wide_enchantments[1] != 2) {
             if (i == combat_attacker)
                 combat_wide_enchantments[2] = 3;
@@ -540,34 +542,34 @@ void far FUN_9A8AB(int a)
         leadership_bonus[i] = 0;
     }
     for (i = 0; i < num_battle_units; i++) {
-        v4 = 0;
+        leadership = 0;
         if (battle_units[i].status != 0)
             continue;
-        if (a == 1 && battle_units[i].owner == combat_defender)
+        if (terrain == 1 && battle_units[i].owner == combat_defender)
             battle_units[i].defense = battle_units[i].defense + 3;
-        p = battle_units[i].owner;
-        if ((battle_units[i].spell_abilities & 0x80) && battle_units[i].ability_strength > holy_bonus[p])
-            holy_bonus[p] = battle_units[i].ability_strength;
-        if ((battle_units[i].spell_abilities & 0x40) && battle_units[i].ability_strength > resistance_to_all_bonus[p])
-            resistance_to_all_bonus[p] = battle_units[i].ability_strength;
+        owner = battle_units[i].owner;
+        if ((battle_units[i].spell_abilities & 0x80) && battle_units[i].ability_strength > holy_bonus[owner])
+            holy_bonus[owner] = battle_units[i].ability_strength;
+        if ((battle_units[i].spell_abilities & 0x40) && battle_units[i].ability_strength > resistance_to_all_bonus[owner])
+            resistance_to_all_bonus[owner] = battle_units[i].ability_strength;
         if (unit_list[battle_units[i].unit_idx].hero_idx < 0)
             continue;
-        if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 0x01000000L) {
-            v2 = unit_list[battle_units[i].unit_idx].level + 1;
-            if (resistance_to_all_bonus[p] < v2)
-                resistance_to_all_bonus[p] = v2;
+        if (hero_stats[owner][unit_list[battle_units[i].unit_idx].unit_type].abilities & 0x01000000L) {  /* Prayermaster */
+            resistance = unit_list[battle_units[i].unit_idx].level + 1;
+            if (resistance_to_all_bonus[owner] < resistance)
+                resistance_to_all_bonus[owner] = resistance;
         }
-        if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 0x02000000L) {
-            v2 = (unit_list[battle_units[i].unit_idx].level + 1) * 3 / 2;
-            if (resistance_to_all_bonus[p] < v2)
-                resistance_to_all_bonus[p] = v2;
+        if (hero_stats[owner][unit_list[battle_units[i].unit_idx].unit_type].abilities & 0x02000000L) {  /* Prayermaster* */
+            resistance = (unit_list[battle_units[i].unit_idx].level + 1) * 3 / 2;
+            if (resistance_to_all_bonus[owner] < resistance)
+                resistance_to_all_bonus[owner] = resistance;
         }
-        if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 1L)
-            v4 = (unit_list[battle_units[i].unit_idx].level + 1) / 3;
-        if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 2L)
-            v4 = (unit_list[battle_units[i].unit_idx].level + 1) / 2;
-        if (leadership_bonus[p] < v4)
-            leadership_bonus[p] = v4;
+        if (hero_stats[owner][unit_list[battle_units[i].unit_idx].unit_type].abilities & 1L)  /* Leadership */
+            leadership = (unit_list[battle_units[i].unit_idx].level + 1) / 3;
+        if (hero_stats[owner][unit_list[battle_units[i].unit_idx].unit_type].abilities & 2L)  /* Leadership* */
+            leadership = (unit_list[battle_units[i].unit_idx].level + 1) / 2;
+        if (leadership_bonus[owner] < leadership)
+            leadership_bonus[owner] = leadership;
     }
     for (i = 0; i < num_players; i++)
         resistance_to_all_bonus[i] += holy_bonus[i];
@@ -584,7 +586,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
         x = battle_units[b].x;
         y = battle_units[b].y;
         r1 = FUN_876C0(a, b);
-        r2 = FUN_9B50C(a, b);
+        r2 = Battle_Unit_Distance(a, b);
         if (r2 > 1) {
             if (r1 != 0) {
                 if (r1 == 1) {
@@ -604,7 +606,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
             } else
                 r2 = 1;
         } else {
-            if (battle_units[a].range > battle_units[a].melee / 2 && FUN_9BB03(a)) {
+            if (battle_units[a].range > battle_units[a].melee / 2 && Battle_Unit_Has_Ranged_Attack(a)) {
                 if ((battle_units[a].ranged_attack_type / 10 == 2 && (battle_units[b].immunities & 4)) ||
                     (battle_units[a].ranged_attack_type / 10 == 3 && (battle_units[b].immunities & 0x20)))
                     r2 = 0;
@@ -703,12 +705,13 @@ int far FUN_9AD04(int a, int b, int x, int y)
     FUN_06DC3();
 }
 
-int far FUN_9B50C(int a, int b)
+/* The distance in squares between battle units unit and other: the larger of |dx| and |dy|. */
+int far Battle_Unit_Distance(int unit, int other)
 {
     int dx, dy;
 
-    dx = abs(battle_units[a].x - battle_units[b].x);
-    dy = abs(battle_units[a].y - battle_units[b].y);
+    dx = abs(battle_units[unit].x - battle_units[other].x);
+    dy = abs(battle_units[unit].y - battle_units[other].y);
     if (dx > dy)
         return dx;
     else
@@ -729,31 +732,31 @@ int far FUN_9B590(int a, int b, int f)
   v16 = battle_units[a].to_hit;
 
   if (f) {
-    v14 = FUN_99150(a, f);
+    v14 = Attack_Immunity_Flags(a, f);
     v12 = v12 | battle_units[a].ranged_attack_flags;
     v2 = battle_units[a].range;
-    ve = FUN_9A79E(battle_units[a].ranged_attack_type, a);
+    ve = Attack_Realm(battle_units[a].ranged_attack_type, a);
     vc = battle_units[a].ranged_attack_type;
     v16 += battle_units[a].ranged_to_hit;
     if (battle_units[a].ranged_attack_type / 10 != 3) {
-      v10 = FUN_9B50C(a, b) / 3;
+      v10 = Battle_Unit_Distance(a, b) / 3;
       if ((battle_units[a].abilities & 0x100) && v10 > 0) v10 = 1;
       v16 -= v10;
     }
   } else {
-    v14 = FUN_99150(a, f);
+    v14 = Attack_Immunity_Flags(a, f);
     v12 = v12 | battle_units[a].melee_attack_flags;
     w28 = battle_units[a].melee_attack_flags;
     v16 += battle_units[a].melee_to_hit - battle_units[b].to_block;
     v2 = battle_units[a].melee;
-    ve = FUN_9A79E(0, a);
+    ve = Attack_Realm(0, a);
     vc = 0;
   }
 
-  v4 = FUN_9A587(b, vc, v14, v12, ve);
+  v4 = Battle_Unit_Defense(b, vc, v14, v12, ve);
   r = v2 - v4;
 
-  if (FUN_9BB03(b))
+  if (Battle_Unit_Has_Ranged_Attack(b))
     r += battle_units[b].range / 3 + 2;
 
   if ((battle_units[b].combat_spells & 2) > 0)
@@ -792,7 +795,7 @@ int far FUN_9B590(int a, int b, int f)
   if (f == 1 && (battle_units[b].combat_spells & 0x40))
     r += 20;
 
-  if (f == 0 && FUN_9B50C(a, b) * 2 <= battle_units[a].moves) {
+  if (f == 0 && Battle_Unit_Distance(a, b) * 2 <= battle_units[a].moves) {
     if (battle_units[b].combat_spells & 0x40)
       r += 20;
     r += 25;
@@ -801,14 +804,16 @@ int far FUN_9B590(int a, int b, int f)
   return r;
 }
 
-int far FUN_9BB03(int a)
+/* 1 when battle unit unit has a missile or magical ranged attack (type 1 to 99; Thrown, breath
+   and gaze are 100 and up), else 0. */
+int far Battle_Unit_Has_Ranged_Attack(int unit)
 {
-    int r;
+    int result;
 
-    r = 0;
-    if (battle_units[a].ranged_attack_type > 0 && battle_units[a].ranged_attack_type < 100)
-        r = 1;
-    return r;
+    result = 0;
+    if (battle_units[unit].ranged_attack_type > 0 && battle_units[unit].ranged_attack_type < 100)
+        result = 1;
+    return result;
 }
 
 int far FUN_9BB3E(int a, int b)

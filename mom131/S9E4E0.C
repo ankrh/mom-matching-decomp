@@ -1,6 +1,6 @@
 /*
    FUN_9E4E0: returns field 0x01 of the last battle_units record with field 0x34 zero, field 0x35
-   equal to the given value and FUN_9BB03 true, or 0 if there is none.
+   equal to the given value and Battle_Unit_Has_Ranged_Attack true, or 0 if there is none.
    FUN_9E544: sets to 0xFF combat_move_costs grid cells from combat_map's 4x4 f_1558 flags and byte 0x1586
    (the ring around the block if FUN_9EFE3 of the unit, else the block cells) unless the
    unit's field 0x16 bits 8/0x10/0x80 or field 0x1C bit 0x800 are set.
@@ -60,7 +60,7 @@ int far FUN_9E4E0(int owner)
 
     result = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0 && battle_units[i].owner == owner && FUN_9BB03(i)) {
+        if (battle_units[i].status == 0 && battle_units[i].owner == owner && Battle_Unit_Has_Ranged_Attack(i)) {
             result = battle_units[i].range;
         }
     }
