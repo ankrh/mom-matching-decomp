@@ -146,47 +146,50 @@ int far Cast_Great_Unsummoning(int player)
 }
 
 /*
- * Spell 0xBB: picks a location (player 0 via Pick_Spell_Target and the chosen city's unit_list
- * coordinates, else AI_Pick_Square_Spell_Target), runs Spell_Passes_City_Defenses on each city_list unit there, and on success shows
- * the effect (if visible) and applies it via Apply_Black_Wind and Change_Relations.
+ * Black Wind: the caster picks an enemy group (the human player on the map, a computer wizard
+ * its strongest seen enemy group); unless a city there stops the spell, Apply_Black_Wind strikes
+ * the group there. Returns 1 if it was cast, 0 if cancelled or stopped.
  */
-int far FUN_A6BD1(int player)
+int far Cast_Black_Wind(int player)
 {
-    int x;
+    int x;          /* the human player's pick is a unit until its square replaces it */
     int y;
-    int p;
-    int v4;
-    int v5;
+    int plane;
+    int left;       /* the target's screen position, not used */
+    int top;
     int ok;
     int i;
 
     if (player == 0) {
-        ok = Pick_Spell_Target(3, &x, &y, &p, &v4, &v5, "Black Wind");
+        ok = Pick_Spell_Target(3, &x, &y, &plane, &left, &top, "Black Wind");
         y = unit_list[x].y;
-        p = unit_list[x].plane;
+        plane = unit_list[x].plane;
         x = unit_list[x].x;
     } else {
-        ok = AI_Pick_Square_Spell_Target(3, &x, &y, &p, 0xBB, player);
+        ok = AI_Pick_Square_Spell_Target(3, &x, &y, &plane, 0xBB, player);
     }
     if (ok == 1) {
         for (i = 0; i < city_count; i++) {
-            if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
+            if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
                 ok = Spell_Passes_City_Defenses(0xBB, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
             }
         }
     }
     if (ok == 1) {
-        if (player == 0 || unit_list[x].owner == 0 || Square_Is_Visible(x, y, p) != 0) {
+        /* BUG: x is the target's map column by now, not a unit, here and in Change_Relations
+           below: the animation also shows whenever unit number x is the human player's, and
+           the owner of unit number x, not of the group struck, takes the relations penalty */
+        if (player == 0 || unit_list[x].owner == 0 || Square_Is_Visible(x, y, plane) != 0) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
             Load_Spell_Sound(0xBB);
             Load_Spell_Animation(0xBB);
-            Play_Overland_Spell_Animation(x, y, p);
+            Play_Overland_Spell_Animation(x, y, plane);
             Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         }
-        Apply_Black_Wind(x, y, p, 0xBB);
+        Apply_Black_Wind(x, y, plane, 0xBB);
         Change_Relations(-3, player, unit_list[x].owner, 8, 0, x);
     }
     return ok;
@@ -211,21 +214,21 @@ int far Apply_Drain_Power(int target)
 }
 
 /*
- * Player 0 picks a target via Pick_Spell_Target(4); on success runs 22 frames of the 0x6A picture effect,
- * then calls Explore_Square and FUN_BFDD2 on each tile of the 12x10 view at map_view_x,map_view_y
- * (x wrapping at 60, rows past 39 skipped); returns the pick result.
+ * Earth Lore: the human player picks a square, and the whole map view, on the plane picked,
+ * is explored after the spell's animation. A computer wizard's cast does nothing.
+ * Returns 1 if it was cast, else 0.
  */
-int far FUN_A6E16(int player)
+int far Cast_Earth_Lore(int player)
 {
-    int v1;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
+    int target_x;       /* only the picked square's plane is used */
+    int target_y;
+    int plane;
+    int left;           /* the target's screen position, not used */
+    int top;
     int ok;
-    int wx;
+    int wrapped_x;
     int i;
-    int pic;
+    int sound;          /* SOUNDFX entry 0x6A, played as the spell ends, even when cancelled */
     int x;
     int y;
 
@@ -233,9 +236,9 @@ int far FUN_A6E16(int player)
     if (player == 0) {
         Reset_Screen_Space();
         Mark_Space(screen_space);
-        ok = Pick_Spell_Target(4, &v1, &v2, &v3, &v4, &v5, "Earth Lore");
+        ok = Pick_Spell_Target(4, &target_x, &target_y, &plane, &left, &top, "Earth Lore");
     }
-    pic = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
+    sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
     if (ok == 1 && player == 0) {
         Build_Remap_Table_Range(1, 4);
         Open_EMM_Animation("specfx", 0x2D);
@@ -253,20 +256,21 @@ int far FUN_A6E16(int player)
             Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
+        /* the 12 by 10 map view, its columns wrapped round the world */
         for (x = map_view_x; x <= map_view_x + 11; x++) {
             if (x >= 60) {
-                wx = x - 60;
+                wrapped_x = x - 60;
             } else {
-                wx = x;
+                wrapped_x = x;
             }
             for (y = map_view_y; y <= map_view_y + 9; y++) {
                 if (y >= 40) continue;
-                Explore_Square(wx, y, v3);
-                FUN_BFDD2(wx, y, v3);
+                Explore_Square(wrapped_x, y, plane);
+                FUN_BFDD2(wrapped_x, y, plane);
             }
         }
     }
-    Play_Music_Or_Sound(pic);
+    Play_Music_Or_Sound(sound);
     Dissolve_To_Main_Screen();
     Undo_Space_To_Mark(screen_space);
     return ok;
@@ -306,41 +310,40 @@ int far Cast_Spell_Binding(int player)
 }
 
 /*
- * Spell 0xF: picks a tile (player 0 via Pick_Spell_Target(4), re-asking until FUN_ED* accepts it and its
- * square_terrain terrain % 0x2FA is not 0xA8-0xAA, else AI_Pick_Square_Spell_Target); if ok, applies the FUN_C4*
- * tile effects, with a Get_Picture_Frame_Count-long (at least 12) animation centered there when visible and
- * spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.
+ * Change Terrain: a picked square that is no node changes: Desert, Forest, Hills or Swamp to
+ * Grasslands, Grasslands to Forest, a Volcano to a Mountain, a Mountain to Hills; shown with the
+ * spell's animation when the square is seen. Returns 1 if it was cast, 0 if cancelled.
  */
-int far FUN_A70B8(int player)
+int far Cast_Change_Terrain(int player)
 {
     int x;
     int y;
-    int p;
-    int vx;
-    int vy;
+    int plane;
+    int screen_x;       /* the square's screen position in the map view */
+    int screen_y;
     int done;
     int tile;
     int frames;
-    int saveX;
-    int saveY;
-    int saveP;
+    int saved_view_x;
+    int saved_view_y;
+    int saved_plane;
     register int i;
     register int ok;
 
-    saveX = map_view_x;
-    saveY = map_view_y;
-    saveP = map_plane;
+    saved_view_x = map_view_x;
+    saved_view_y = map_view_y;
+    saved_plane = map_plane;
     ok = 1;
     if (player == 0) {
         done = 0;
         while (done == 0 && ok == 1) {
-            ok = Pick_Spell_Target(4, &x, &y, &p, &vx, &vy, "Change Terrain");
+            ok = Pick_Spell_Target(4, &x, &y, &plane, &screen_x, &screen_y, "Change Terrain");
             if (ok == 1) {
-                if (Square_Is_Grasslands(x, y, p) || Square_Is_Forest(x, y, p) || Square_Is_Desert(x, y, p) ||
-                    Square_Is_Volcano(x, y, p) || Square_Is_Hills(x, y, p) || Square_Is_Mountain(x, y, p) ||
-                    Square_Is_Swamp(x, y, p)) {
-                    tile = square_terrain[p][y][x] % 0x2FA;
-                    if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {
+                if (Square_Is_Grasslands(x, y, plane) || Square_Is_Forest(x, y, plane) || Square_Is_Desert(x, y, plane) ||
+                    Square_Is_Volcano(x, y, plane) || Square_Is_Hills(x, y, plane) || Square_Is_Mountain(x, y, plane) ||
+                    Square_Is_Swamp(x, y, plane)) {
+                    tile = square_terrain[plane][y][x] % 0x2FA;
+                    if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {     /* a Chaos, Sorcery or Nature node */
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x22, 1, 0x96);
                         Show_Warning(message_buffer);
                     } else {
@@ -353,10 +356,10 @@ int far FUN_A70B8(int player)
             }
         }
     } else {
-        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &p, 0xF, player);
+        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, 0xF, player);
     }
     if (ok == 1) {
-        if ((player == 0 || square_explored[p][y][x] != 0) && spell_animations == 1) {
+        if ((player == 0 || square_explored[plane][y][x] != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
@@ -374,57 +377,57 @@ int far FUN_A70B8(int player)
             if (frames < 12) {
                 frames = 12;
             }
-            Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, p);
-            map_plane = p;
+            Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, plane);
+            map_plane = plane;
             Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-            vx = x;
-            vy = y;
-            Square_To_Map_View_Position(map_view_x, map_view_y, &vx, &vy);
+            screen_x = x;
+            screen_y = y;
+            Square_To_Map_View_Position(map_view_x, map_view_y, &screen_x, &screen_y);
             for (i = 0; i < frames; i++) {
                 Mark_Time();
-                if (i == 8) {
-                    if (Square_Is_Grasslands(x, y, p)) {
-                        Change_Square_To_Forest(x, y, p);
-                    } else if (Square_Is_Swamp(x, y, p) || Square_Is_Forest(x, y, p) ||
-                               Square_Is_Desert(x, y, p) || Square_Is_Hills(x, y, p)) {
-                        Change_Square_To_Grasslands(x, y, p);
+                if (i == 8) {       /* the square changes at the animation's ninth frame */
+                    if (Square_Is_Grasslands(x, y, plane)) {
+                        Change_Square_To_Forest(x, y, plane);
+                    } else if (Square_Is_Swamp(x, y, plane) || Square_Is_Forest(x, y, plane) ||
+                               Square_Is_Desert(x, y, plane) || Square_Is_Hills(x, y, plane)) {
+                        Change_Square_To_Grasslands(x, y, plane);
                     }
-                    if (Square_Is_Volcano(x, y, p)) {
-                        Change_Square_To_Mountain(x, y, p);
+                    if (Square_Is_Volcano(x, y, plane)) {
+                        Change_Square_To_Mountain(x, y, plane);
                         Count_Volcanoes();
-                    } else if (Square_Is_Mountain(x, y, p)) {
-                        Change_Square_To_Hills(x, y, p);
+                    } else if (Square_Is_Mountain(x, y, plane)) {
+                        Change_Square_To_Hills(x, y, plane);
                     }
                 }
                 Set_Draw_To_Back_Page();
                 Reset_Map_Draw();
                 Redraw_Main_Screen();
                 Set_Picture_Frame(spell_animation, i);
-                Draw_Clipped_Picture(vx - 20, vy - 18, spell_animation);
+                Draw_Clipped_Picture(screen_x - 20, screen_y - 18, spell_animation);
                 Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }
             Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         } else {
-            if (Square_Is_Grasslands(x, y, p)) {
-                Change_Square_To_Forest(x, y, p);
-            } else if (Square_Is_Swamp(x, y, p) || Square_Is_Forest(x, y, p) ||
-                       Square_Is_Desert(x, y, p) || Square_Is_Hills(x, y, p)) {
-                Change_Square_To_Grasslands(x, y, p);
+            if (Square_Is_Grasslands(x, y, plane)) {
+                Change_Square_To_Forest(x, y, plane);
+            } else if (Square_Is_Swamp(x, y, plane) || Square_Is_Forest(x, y, plane) ||
+                       Square_Is_Desert(x, y, plane) || Square_Is_Hills(x, y, plane)) {
+                Change_Square_To_Grasslands(x, y, plane);
             }
-            if (Square_Is_Volcano(x, y, p)) {
-                Change_Square_To_Mountain(x, y, p);
+            if (Square_Is_Volcano(x, y, plane)) {
+                Change_Square_To_Mountain(x, y, plane);
                 Count_Volcanoes();
-            } else if (Square_Is_Mountain(x, y, p)) {
-                Change_Square_To_Hills(x, y, p);
+            } else if (Square_Is_Mountain(x, y, plane)) {
+                Change_Square_To_Hills(x, y, plane);
             }
         }
     }
-    if (map_view_x != saveX || map_view_y != saveY || map_plane != saveP) {
-        map_view_x = saveX;
-        map_view_y = saveY;
-        map_plane = saveP;
+    if (map_view_x != saved_view_x || map_view_y != saved_view_y || map_plane != saved_plane) {
+        map_view_x = saved_view_x;
+        map_view_y = saved_view_y;
+        map_plane = saved_plane;
         Show_Square_In_Map_View(&map_view_x, &map_view_y, map_view_x, map_view_y, map_plane);
         Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     }
@@ -432,59 +435,57 @@ int far FUN_A70B8(int player)
 }
 
 /*
- * Spell 0x62: picks a tile (player 0 via Pick_Spell_Target(4), re-asking while
- * Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is
- * 0xA8-0xAA, else AI_Pick_Square_Spell_Target); notes up to two city_list units nearby, runs Spell_Passes_City_Defenses on units on
- * the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when
- * visible, applies Change_Square_To_Volcano, bumps the player's wizard_records f_28 and calls
- * City_Attack_Spell_Relations on the noted units; returns ok.
+ * Raise Volcano: a picked land square that is no Mountain, Hills, river or node becomes the
+ * caster's Volcano; a city there, unless its defenses stop the spell, loses each building on a
+ * 15% roll, and up to two cities within 2 squares count it against the caster's relations.
+ * Returns 1 if it was cast, 0 if cancelled or stopped.
  */
-int far FUN_A7607(int player)
+int far Cast_Raise_Volcano(int player)
 {
     int x;
     int y;
-    int p;
-    int v4;
-    int v5;
+    int plane;
+    int left;           /* the target's screen position, not used */
+    int top;
     int ok;
     int done;
     int j;
-    int stop;
-    int list[2];
-    int count;
-    int found[36];
-    register int i;
+    int human_city_near;    /* also ends the search for cities nearby */
+    int nearby_cities[2];
+    int num_nearby;
+    int destroyed[36];      /* the buildings Damage_City destroys */
+    register int i;         /* also the picked square's tile */
 
     ok = 1;
-    stop = 0;
+    human_city_near = 0;
     if (player == 0) {
         done = 0;
         while (done == 0 && ok == 1) {
             done = 1;
-            ok = Pick_Spell_Target(4, &x, &y, &p, &v4, &v5, "Raise Volcano");
+            ok = Pick_Spell_Target(4, &x, &y, &plane, &left, &top, "Raise Volcano");
             if (ok == 1) {
-                if (Square_Is_Sailable(x, y, p)) {
+                if (Square_Is_Sailable(x, y, plane)) {
                     done = 0;
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x24, 1, 0x96);
                     Show_Warning(message_buffer);
                 }
-                if (Square_Is_Mountain(x, y, p)) {
+                if (Square_Is_Mountain(x, y, plane)) {
                     done = 0;
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x25, 1, 0x96);
                     Show_Warning(message_buffer);
                 }
-                if (Square_Is_Hills(x, y, p)) {
+                if (Square_Is_Hills(x, y, plane)) {
                     done = 0;
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x26, 1, 0x96);
                     Show_Warning(message_buffer);
                 }
-                if (Square_Is_River(x, y, p)) {
+                if (Square_Is_River(x, y, plane)) {
                     done = 0;
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x56, 1, 0x96);
                     Show_Warning(message_buffer);
                 }
-                i = square_terrain[p][y][x] % 0x2FA;
-                if (i == 0xAA || i == 0xA8 || i == 0xA9) {
+                i = square_terrain[plane][y][x] % 0x2FA;
+                if (i == 0xAA || i == 0xA8 || i == 0xA9) {     /* a Chaos, Sorcery or Nature node */
                     done = 0;
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x27, 1, 0x96);
                     Show_Warning(message_buffer);
@@ -492,28 +493,35 @@ int far FUN_A7607(int player)
             }
         }
     } else {
-        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &p, 0x62, player);
+        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, 0x62, player);
     }
     if (ok == 1) {
-        count = 0;
-        for (i = 0; i < city_count && stop == 0; i++) {
+        num_nearby = 0;
+        for (i = 0; i < city_count && human_city_near == 0; i++) {
+            /* BUG: nothing stops a third city within 2 squares (cities 4 squares apart can stand
+               at three or four corners of the 5x5 area) from going past nearby_cities, over
+               another of this routine's locals */
             if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 0x3A) &&
-                abs(city_list[i].y - y) <= 2 && city_list[i].plane == p) {
-                list[count] = i;
+                abs(city_list[i].y - y) <= 2 && city_list[i].plane == plane) {
+                nearby_cities[num_nearby] = i;
                 if (city_list[i].owner == 0) {
-                    stop = 1;
+                    human_city_near = 1;
                 }
-                count++;
+                num_nearby++;
             }
-            if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
+            if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
                 ok = Spell_Passes_City_Defenses(0x62, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
                 if (ok == 1) {
-                    Damage_City(i, 0, 0xF, found);
+                    /* BUG: destroyed is never zeroed, as Damage_City expects, so whatever the
+                       stack held past the buildings it lists also goes in the turn's report */
+                    Damage_City(i, 0, 0xF, destroyed);
                     if (city_list[i].owner == 0) {
                         for (j = 0; j < 36; j++) {
-                            if (found[j] > 0 && destroyed_buildings_count < 20) {
+                            if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
+                                /* BUG: x, the city's map column, not the city i: the report
+                                   names city number x as the one that lost the building */
                                 destroyed_buildings[destroyed_buildings_count].city = x;
-                                destroyed_buildings[destroyed_buildings_count].building = found[j];
+                                destroyed_buildings[destroyed_buildings_count].building = destroyed[j];
                                 destroyed_buildings_count++;
                             }
                         }
@@ -523,21 +531,21 @@ int far FUN_A7607(int player)
         }
     }
     if (ok == 1) {
-        if (player == 0 || stop == 1 || square_explored[p][y][x] != 0) {
+        if (player == 0 || human_city_near == 1 || square_explored[plane][y][x] != 0) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Load_Spell_Sound(0x62);
             Load_Spell_Animation(0x62);
-            Play_Overland_Spell_Animation(x, y, p);
+            Play_Overland_Spell_Animation(x, y, plane);
         }
-        Change_Square_To_Volcano(x, y, p, player);
+        Change_Square_To_Volcano(x, y, plane, player);
         Redraw_And_Show_Main_Screen();
         wizard_records[player].volcanoes++;
         Count_Volcanoes();
-        if (count > 0) {
-            City_Attack_Spell_Relations(player, 0x62, list[0]);
-            if (count > 1) {
-                City_Attack_Spell_Relations(player, 0x62, list[1]);
+        if (num_nearby > 0) {
+            City_Attack_Spell_Relations(player, 0x62, nearby_cities[0]);
+            if (num_nearby > 1) {
+                City_Attack_Spell_Relations(player, 0x62, nearby_cities[1]);
             }
         }
     }
@@ -547,18 +555,16 @@ int far FUN_A7607(int player)
 }
 
 /*
- * Spell 0x12: picks a tile (player 0 via Pick_Spell_Target(4), re-asking until its square_terrain_specials
- * low nibble is 1-6, else AI_Pick_Square_Spell_Target); if ok, shows the effect (player 0, or enemy_spells 1,
- * wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2,
- * else 2->5, 1->4, 3->6; returns ok.
+ * Transmute: turns a picked square's mineral into its pair, Mithril Ore and Silver Ore, Gold Ore
+ * and Iron Ore, Gems and Coal, either way. Returns 1 if it was cast, 0 if cancelled.
  */
-int far FUN_A7AA2(int player)
+int far Cast_Transmute(int player)
 {
     int x;
     int y;
-    int p;
-    int v4;
-    int v5;
+    int plane;
+    int left;           /* the target's screen position, not used */
+    int top;
     int done;
     register int changed;
     register int ok;
@@ -570,11 +576,12 @@ int far FUN_A7AA2(int player)
     if (player == 0) {
         done = 0;
         while (done == 0 && ok == 1) {
-            ok = Pick_Spell_Target(4, &x, &y, &p, &v4, &v5, "Transmute");
+            ok = Pick_Spell_Target(4, &x, &y, &plane, &left, &top, "Transmute");
             if (ok == 1) {
-                if ((square_terrain_specials[p][y][x] & 0xF) == 2 || (square_terrain_specials[p][y][x] & 0xF) == 1 ||
-                    (square_terrain_specials[p][y][x] & 0xF) == 3 || (square_terrain_specials[p][y][x] & 0xF) == 5 ||
-                    (square_terrain_specials[p][y][x] & 0xF) == 4 || (square_terrain_specials[p][y][x] & 0xF) == 6) {
+                /* minerals: 1 Iron Ore, 2 Coal, 3 Silver Ore, 4 Gold Ore, 5 Gems, 6 Mithril Ore */
+                if ((square_terrain_specials[plane][y][x] & 0xF) == 2 || (square_terrain_specials[plane][y][x] & 0xF) == 1 ||
+                    (square_terrain_specials[plane][y][x] & 0xF) == 3 || (square_terrain_specials[plane][y][x] & 0xF) == 5 ||
+                    (square_terrain_specials[plane][y][x] & 0xF) == 4 || (square_terrain_specials[plane][y][x] & 0xF) == 6) {
                     done = 1;
                 } else {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x28, 1, 0x96);
@@ -583,42 +590,44 @@ int far FUN_A7AA2(int player)
             }
         }
     } else {
-        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &p, 0x12, player);
+        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, 0x12, player);
     }
     if (ok == 1) {
-        if (player == 0 || (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && square_explored[p][y][x] != 0)) {
+        /* seen by the human player with Enemy Spells on and Detect Magic */
+        if (player == 0 || (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && square_explored[plane][y][x] != 0)) {
             Load_Spell_Sound(0x12);
             Load_Spell_Animation(0x12);
-            Play_Overland_Spell_Animation(x, y, p);
+            Play_Overland_Spell_Animation(x, y, plane);
         }
-        if ((square_terrain_specials[p][y][x] & 0xF) == 6) {
-            square_terrain_specials[p][y][x] = 0;
-            square_terrain_specials[p][y][x] = square_terrain_specials[p][y][x] | 3;
+        /* each written as two stores, as the bytes need; the special's top four bits are cleared too */
+        if ((square_terrain_specials[plane][y][x] & 0xF) == 6) {
+            square_terrain_specials[plane][y][x] = 0;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 3;
             changed = 1;
         }
-        if ((square_terrain_specials[p][y][x] & 0xF) == 4) {
-            square_terrain_specials[p][y][x] = 0;
-            square_terrain_specials[p][y][x] = square_terrain_specials[p][y][x] | 1;
+        if ((square_terrain_specials[plane][y][x] & 0xF) == 4) {
+            square_terrain_specials[plane][y][x] = 0;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 1;
             changed = 1;
         }
-        if ((square_terrain_specials[p][y][x] & 0xF) == 5) {
-            square_terrain_specials[p][y][x] = 0;
-            square_terrain_specials[p][y][x] = square_terrain_specials[p][y][x] | 2;
+        if ((square_terrain_specials[plane][y][x] & 0xF) == 5) {
+            square_terrain_specials[plane][y][x] = 0;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 2;
             changed = 1;
         }
-        if ((square_terrain_specials[p][y][x] & 0xF) == 2 && changed == 0) {
-            square_terrain_specials[p][y][x] = 0;
-            square_terrain_specials[p][y][x] = square_terrain_specials[p][y][x] | 5;
+        if ((square_terrain_specials[plane][y][x] & 0xF) == 2 && changed == 0) {
+            square_terrain_specials[plane][y][x] = 0;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 5;
             changed = 1;
         }
-        if ((square_terrain_specials[p][y][x] & 0xF) == 1 && changed == 0) {
-            square_terrain_specials[p][y][x] = 0;
-            square_terrain_specials[p][y][x] = square_terrain_specials[p][y][x] | 4;
+        if ((square_terrain_specials[plane][y][x] & 0xF) == 1 && changed == 0) {
+            square_terrain_specials[plane][y][x] = 0;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 4;
             changed = 1;
         }
-        if ((square_terrain_specials[p][y][x] & 0xF) == 3 && changed == 0) {
-            square_terrain_specials[p][y][x] = 0;
-            square_terrain_specials[p][y][x] = square_terrain_specials[p][y][x] | 6;
+        if ((square_terrain_specials[plane][y][x] & 0xF) == 3 && changed == 0) {
+            square_terrain_specials[plane][y][x] = 0;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 6;
             changed = 1;
         }
     }
@@ -628,54 +637,51 @@ int far FUN_A7AA2(int player)
 }
 
 /*
- * Spell 0x55: picks a tile (player 0 via Pick_Spell_Target(4), re-asking while its square_terrain terrain
- * % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else
- * AI_Pick_Square_Spell_Target); notes up to two city_list units nearby and runs Spell_Passes_City_Defenses on units on the tile; if
- * ok, sets the tile's square_flags bit 0x20 (at frame 11 of a Get_Picture_Frame_Count-long, at least 12,
- * animation when visible) and calls City_Attack_Spell_Relations on the noted units; restores
- * map_view_x/map_view_y/map_plane; returns ok.
+ * Corruption: corrupts a picked land square that is no node and not corrupted yet, unless a city
+ * there stops the spell; up to two cities within 2 squares count it against the caster's
+ * relations. Returns 1 if it was cast, 0 if cancelled or stopped.
  */
-int far FUN_A8017(int player)
+int far Cast_Corruption(int player)
 {
     int x;
     int y;
-    int p;
-    int vx;
-    int vy;
+    int plane;
+    int screen_x;       /* the square's screen position in the map view */
+    int screen_y;
     int ok;
     int done;
     int tile;
     int frames;
-    int stop;
-    int pic;
-    int saveP;
-    int saveX;
-    int saveY;
-    int list[2];
-    int count;
+    int human_city_near;
+    int sound;          /* SOUNDFX entry 0x6A, loaded for the human player but never played */
+    int saved_plane;
+    int saved_view_x;
+    int saved_view_y;
+    int nearby_cities[2];
+    int num_nearby;
     register int i;
 
-    stop = 0;
+    human_city_near = 0;
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    saveP = map_plane;
-    saveX = map_view_x;
-    saveY = map_view_y;
+    saved_plane = map_plane;
+    saved_view_x = map_view_x;
+    saved_view_y = map_view_y;
     if (player == 0) {
-        pic = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
+        sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
-            ok = Pick_Spell_Target(4, &x, &y, &p, &vx, &vy, "Corruption");
+            ok = Pick_Spell_Target(4, &x, &y, &plane, &screen_x, &screen_y, "Corruption");
             if (ok == 1) {
-                tile = square_terrain[p][y][x] % 0x2FA;
-                if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {
+                tile = square_terrain[plane][y][x] % 0x2FA;
+                if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {     /* a Chaos, Sorcery or Nature node */
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x29, 1, 0x96);
                     Show_Warning(message_buffer);
-                } else if (square_flags[p][y][x] & 0x20) {
+                } else if (square_flags[plane][y][x] & 0x20) {          /* corrupted */
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2A, 1, 0x96);
                     Show_Warning(message_buffer);
-                } else if (Square_Is_Sailable(x, y, p)) {
+                } else if (Square_Is_Sailable(x, y, plane)) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2B, 1, 0x96);
                     Show_Warning(message_buffer);
                 } else {
@@ -684,24 +690,31 @@ int far FUN_A8017(int player)
             }
         }
     } else {
-        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &p, 0x55, player);
+        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, 0x55, player);
     }
-    count = 0;
+    /* BUG: the cities are searched even when no square was picked; a computer wizard that found
+       none leaves x, y and plane unset, and should they be a city's square, its defenses check
+       can turn ok to 1 and corrupt that square */
+    num_nearby = 0;
     for (i = 0; i < city_count; i++) {
+        /* BUG: nothing stops a third city within 2 squares (cities 4 squares apart can stand
+           at three or four corners of the 5x5 area) from going past nearby_cities, over
+           another of this routine's locals */
         if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 0x3A) &&
-            abs(city_list[i].y - y) <= 2 && city_list[i].plane == p) {
-            list[count] = i;
+            abs(city_list[i].y - y) <= 2 && city_list[i].plane == plane) {
+            nearby_cities[num_nearby] = i;
             if (city_list[i].owner == 0) {
-                stop = 1;
+                human_city_near = 1;
             }
-            count++;
+            num_nearby++;
         }
-        if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
+        if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
             ok = Spell_Passes_City_Defenses(0x55, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
         }
     }
     if (ok == 1) {
-        if (player == 0 || stop == 1 || (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && square_explored[p][y][x] != 0)) {
+        /* seen by the human player near a city of theirs, or with Enemy Spells on and Detect Magic */
+        if (player == 0 || human_city_near == 1 || (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && square_explored[plane][y][x] != 0)) {
             Load_Spell_Sound(0x55);
             Load_Spell_Animation(0x55);
             for (i = 0; i < 2; i++) {
@@ -716,73 +729,73 @@ int far FUN_A8017(int player)
             if (frames < 12) {
                 frames = 12;
             }
-            Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, p);
-            map_plane = p;
-            vx = x;
-            vy = y;
-            Square_To_Map_View_Position(map_view_x, map_view_y, &vx, &vy);
+            Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, plane);
+            map_plane = plane;
+            screen_x = x;
+            screen_y = y;
+            Square_To_Map_View_Position(map_view_x, map_view_y, &screen_x, &screen_y);
             for (i = 0; i < frames; i++) {
                 Mark_Time();
                 if (i == 11) {
-                    square_flags[p][y][x] = square_flags[p][y][x] | 0x20;
+                    /* written out in full: |= compiles differently */
+                    square_flags[plane][y][x] = square_flags[plane][y][x] | 0x20;   /* corrupted */
                 }
                 Set_Draw_To_Back_Page();
                 Reset_Map_Draw();
                 Redraw_Main_Screen();
                 Set_Picture_Frame(spell_animation, i);
-                Draw_Clipped_Picture(vx - 20, vy - 18, spell_animation);
+                Draw_Clipped_Picture(screen_x - 20, screen_y - 18, spell_animation);
                 Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }
         } else {
-            square_flags[p][y][x] = square_flags[p][y][x] | 0x20;
+            square_flags[plane][y][x] = square_flags[plane][y][x] | 0x20;   /* corrupted */
         }
-        if (count > 0) {
-            City_Attack_Spell_Relations(player, 0x55, list[0]);
-            if (count > 1) {
-                City_Attack_Spell_Relations(player, 0x55, list[1]);
+        if (num_nearby > 0) {
+            City_Attack_Spell_Relations(player, 0x55, nearby_cities[0]);
+            if (num_nearby > 1) {
+                City_Attack_Spell_Relations(player, 0x55, nearby_cities[1]);
             }
         }
     }
     Redraw_And_Show_Main_Screen();
-    map_view_x = saveX;
-    map_view_y = saveY;
-    map_plane = saveP;
+    map_view_x = saved_view_x;
+    map_view_y = saved_view_y;
+    map_plane = saved_plane;
     Undo_Space_To_Mark(screen_space);
     return ok;
 }
 
 /*
- * Spell 0x2F: picks a city (player 0 via Pick_Spell_Target(0), else AI_Pick_Unit_Spell_Target); if ok, shows the effect
- * (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the
- * player's wizard_records f_2E/f_30/f_32, then calls Make_Room_In_Group; returns ok.
+ * Word of Recall: one of the caster's units, picked, is sent back to the caster's Summoning
+ * Circle. Returns 1 if it was cast, 0 if cancelled.
  */
-int far FUN_A8518(int player)
+int far Cast_Word_Of_Recall(int player)
 {
-    int city;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
+    int unit;
+    int target_y;       /* the target's square and screen position, not used */
+    int target_plane;
+    int left;
+    int top;
     int ok;
 
     Reset_Screen_Space();
     Mark_Space(screen_space);
     if (player == 0) {
-        ok = Pick_Spell_Target(0, &city, &v2, &v3, &v4, &v5, "Word of Recall");
+        ok = Pick_Spell_Target(0, &unit, &target_y, &target_plane, &left, &top, "Word of Recall");
     } else {
-        ok = AI_Pick_Unit_Spell_Target(0, &city, 0x2F, player);
+        ok = AI_Pick_Unit_Spell_Target(0, &unit, 0x2F, player);
     }
     if (ok == 1) {
-        if (player == 0 || Square_Is_Visible(unit_list[city].x, unit_list[city].y, unit_list[city].plane)) {
+        if (player == 0 || Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane)) {
             Load_Spell_Sound(0x2F);
             Load_Spell_Animation(0x2F);
-            Play_Overland_Spell_Animation(unit_list[city].x, unit_list[city].y, unit_list[city].plane);
+            Play_Overland_Spell_Animation(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
         }
-        unit_list[city].x = wizard_records[player].summoning_circle_x;
-        unit_list[city].y = wizard_records[player].summoning_circle_y;
-        unit_list[city].plane = wizard_records[player].summoning_circle_plane;
-        Make_Room_In_Group(city);
+        unit_list[unit].x = wizard_records[player].summoning_circle_x;
+        unit_list[unit].y = wizard_records[player].summoning_circle_y;
+        unit_list[unit].plane = wizard_records[player].summoning_circle_plane;
+        Make_Room_In_Group(unit);
     }
     Redraw_And_Show_Main_Screen();
     Undo_Space_To_Mark(screen_space);
@@ -790,43 +803,41 @@ int far FUN_A8518(int player)
 }
 
 /*
- * Spell 0x37: picks a tile (player 0 via Pick_Spell_Target(4), else AI_Pick_Square_Spell_Target); if ok, plays 22 frames of
- * the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and
- * square_explored set), then calls Enchant_Road_Square on each tile of the 5x5 square around it (x wrapping
- * at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.
+ * Enchant Road: every road within 2 squares of a picked square becomes an enchanted road.
+ * Returns 1 if it was cast, 0 if cancelled.
  */
-int far FUN_A8690(int player)
+int far Cast_Enchant_Road(int player)
 {
-    int wx;
+    int wrapped_x;
     int i;
     int x;
     int y;
-    int p;
-    int v4;
-    int v5;
+    int plane;
+    int left;           /* the target's screen position, not used */
+    int top;
     int ok;
-    int pic;
-    int saveP;
-    int saveX;
-    int saveY;
-    register int tx;
-    register int ty;
+    int sound;          /* SOUNDFX entry 0x6A, played after the animation */
+    int saved_plane;
+    int saved_view_x;
+    int saved_view_y;
+    register int square_x;
+    register int square_y;
 
-    saveP = map_plane;
-    saveX = map_view_x;
-    saveY = map_view_y;
+    saved_plane = map_plane;
+    saved_view_x = map_view_x;
+    saved_view_y = map_view_y;
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    pic = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
+    sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
     if (player == 0) {
-        ok = Pick_Spell_Target(4, &x, &y, &p, &v4, &v5, "Enchant Road");
+        ok = Pick_Spell_Target(4, &x, &y, &plane, &left, &top, "Enchant Road");
     } else {
-        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &p, 0x37, player);
+        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, 0x37, player);
     }
     if (ok == 1) {
-        if (player == 0 || (enemy_spells == 1 && square_explored[p][y][x] != 0)) {
-            Center_Map_View(&map_view_x, &map_view_y, x, y, p);
-            map_plane = p;
+        if (player == 0 || (enemy_spells == 1 && square_explored[plane][y][x] != 0)) {
+            Center_Map_View(&map_view_x, &map_view_y, x, y, plane);
+            map_plane = plane;
             Mark_Time();
             Wait_Ticks_After_Mark(3);
             Load_Spell_Sound(0x37);
@@ -842,27 +853,33 @@ int far FUN_A8690(int player)
                 Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }
-            Play_Music_Or_Sound(pic);
+            Play_Music_Or_Sound(sound);
         }
-        for (tx = x - 2; tx <= x + 2; tx++) {
-            if (tx < 0) {
-                wx = tx + 60;
-            } else if (tx > 60) {
-                wx = tx - 60;
+        for (square_x = x - 2; square_x <= x + 2; square_x++) {
+            /* BUG: should be square_x >= 60; column 60, past the east edge, is column 0 of the
+               next row, so for a square in columns 58-59 the area's column 0 lies one row too
+               far south: its top square stays plain and the one below its bottom is enchanted */
+            if (square_x < 0) {
+                wrapped_x = square_x + 60;
+            } else if (square_x > 60) {
+                wrapped_x = square_x - 60;
             } else {
-                wx = tx;
+                wrapped_x = square_x;
             }
-            for (ty = y - 2; ty <= y + 2; ty++) {
-                if (ty < 0 || ty > 40) continue;
-                Enchant_Road_Square(wx, ty, p);
+            for (square_y = y - 2; square_y <= y + 2; square_y++) {
+                /* BUG: should be square_y >= 40; row 40 lies past the plane, so for a square in
+                   rows 38-39 of Arcanus a road on Myrror's north edge zeroes movement costs on
+                   Arcanus's north edge, and on Myrror memory past the map is read and written */
+                if (square_y < 0 || square_y > 40) continue;
+                Enchant_Road_Square(wrapped_x, square_y, plane);
             }
         }
     }
     Dissolve_To_Main_Screen();
     Undo_Space_To_Mark(screen_space);
-    map_plane = saveP;
-    map_view_x = saveX;
-    map_view_y = saveY;
+    map_plane = saved_plane;
+    map_view_x = saved_view_x;
+    map_view_y = saved_view_y;
     return ok;
 }
 

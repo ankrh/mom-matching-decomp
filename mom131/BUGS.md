@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (175)
+## Bugs (183)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -81,7 +81,15 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Natures_Wrath`](ROUTINES.md#apply_natures_wrath) in `SA4010.C`: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
 - [`Cast_Death_Wish`](ROUTINES.md#cast_death_wish) in `SA66D0.C`: 0 is an item, not an empty slot (-1); when Death Wish slays the Chosen, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
 - [`Cast_Death_Wish`](ROUTINES.md#cast_death_wish) in `SA66D0.C`: returns no value, so the caster's ok is whatever is left in AX, and Nature's Wrath strikes back at a Death Wish only when that happens to be 1
+- [`Cast_Black_Wind`](ROUTINES.md#cast_black_wind) in `SA66D0.C`: x is the target's map column by now, not a unit, here and in Change_Relations below: the animation also shows whenever unit number x is the human player's, and the owner of unit number x, not of the group struck, takes the relations penalty
 - [`Cast_Spell_Binding`](ROUTINES.md#cast_spell_binding) in `SA66D0.C`: enchantment is a slot of the wizard's enchantments (0..23), not a spell, as the computer's Disjunction knows (Enchantment_To_Spell); here cost, realm and slot are those of one of the first Nature spells, so the computer clears and takes some other slot, or a byte of the wizard records beyond the enchantments, while the enchantment it picked stays with its rival
+- [`Cast_Raise_Volcano`](ROUTINES.md#cast_raise_volcano) in `SA66D0.C`: nothing stops a third city within 2 squares (cities 4 squares apart can stand at three or four corners of the 5x5 area) from going past nearby_cities, over another of this routine's locals
+- [`Cast_Raise_Volcano`](ROUTINES.md#cast_raise_volcano) in `SA66D0.C`: destroyed is never zeroed, as Damage_City expects, so whatever the stack held past the buildings it lists also goes in the turn's report
+- [`Cast_Raise_Volcano`](ROUTINES.md#cast_raise_volcano) in `SA66D0.C`: x, the city's map column, not the city i: the report names city number x as the one that lost the building
+- [`Cast_Corruption`](ROUTINES.md#cast_corruption) in `SA66D0.C`: the cities are searched even when no square was picked; a computer wizard that found none leaves x, y and plane unset, and should they be a city's square, its defenses check can turn ok to 1 and corrupt that square
+- [`Cast_Corruption`](ROUTINES.md#cast_corruption) in `SA66D0.C`: nothing stops a third city within 2 squares (cities 4 squares apart can stand at three or four corners of the 5x5 area) from going past nearby_cities, over another of this routine's locals
+- [`Cast_Enchant_Road`](ROUTINES.md#cast_enchant_road) in `SA66D0.C`: should be square_x >= 60; column 60, past the east edge, is column 0 of the next row, so for a square in columns 58-59 the area's column 0 lies one row too far south: its top square stays plain and the one below its bottom is enchanted
+- [`Cast_Enchant_Road`](ROUTINES.md#cast_enchant_road) in `SA66D0.C`: should be square_y >= 40; row 40 lies past the plane, so for a square in rows 38-39 of Arcanus a road on Myrror's north edge zeroes movement costs on Arcanus's north edge, and on Myrror memory past the map is read and written
 - [`Apply_Disenchant_Area`](ROUTINES.md#apply_disenchant_area) in `SA90F0.C`: for a unit caster (a hero) the side is read through i, not yet set, instead of caster: the side of whichever unit i happens to name, so a hero may dispel its own side's spells instead
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: for a unit caster (a hero) the side is read through unit, not yet set, instead of caster: the side of whichever unit it happens to name, so a hero may dispel its own side's spells
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: j stops at 30, though enchantment_spells[31] holds Invulnerability's spell (and the signed "> 0" would fail its top bit anyway): Invulnerability is never dispelled, here or in the loop below

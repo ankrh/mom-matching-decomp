@@ -611,11 +611,11 @@ int far FUN_B29D4(int p)
                 if (id == 0xd6)
                     Cast_Spell_Of_Return(p);
                 if (id == 0x55)
-                    ok = FUN_A8017(p);
+                    ok = Cast_Corruption(p);
                 if (id == 0xa)
-                    ok = FUN_A6E16(p);
+                    ok = Cast_Earth_Lore(p);
                 if (id == 0xf)
-                    ok = FUN_A70B8(p);
+                    ok = Cast_Change_Terrain(p);
                 if (id == 0x44)
                     ok = Cast_Stasis(p);
                 if (id == 0x13)
@@ -623,15 +623,15 @@ int far FUN_B29D4(int p)
                 if (id == 0x1c)
                     ok = Cast_Move_Fortress(p);
                 if (id == 0x12)
-                    ok = FUN_A7AA2(p);
+                    ok = Cast_Transmute(p);
                 if (id == 3)
                     ok = Cast_Wall_Of_Stone(p);
                 if (id == 0x1a)
                     ok = Cast_Earthquake(p);
                 if (id == 0x2f)
-                    ok = FUN_A8518(p);
+                    ok = Cast_Word_Of_Recall(p);
                 if (id == 0x37)
-                    ok = FUN_A8690(p);
+                    ok = Cast_Enchant_Road(p);
                 if (id == 0x48)
                     ok = FUN_A889C(p);
                 if (id == 0x4c)
@@ -641,7 +641,7 @@ int far FUN_B29D4(int p)
                 if (id == 0xba)
                     ok = Cast_Warp_Node(p);
                 if (id == 0x62)
-                    ok = FUN_A7607(p);
+                    ok = Cast_Raise_Volcano(p);
                 if (id == 0x77)
                     ok = Cast_Call_The_Void(p);
                 if (id == 0x84)
@@ -655,7 +655,7 @@ int far FUN_B29D4(int p)
                 if (id == 0xc7)
                     ok = Cast_Death_Wish(p);
                 if (id == 0xbb)
-                    ok = FUN_A6BD1(p);
+                    ok = Cast_Black_Wind(p);
                 if (id == 0xad)
                     ok = Cast_Lycanthropy(p);
                 if (id == 0xd0)

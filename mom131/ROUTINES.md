@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2111 of 2221 routines are named, 2205 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2119 of 2221 routines are named, 2205 described.
 
 ## Files
 
@@ -122,7 +122,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 9 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 9 named
 - [`SA4010.C`](#sa4010c): 16 routines, 16 named
-- [`SA66D0.C`](#sa66d0c): 18 routines, 9 named
+- [`SA66D0.C`](#sa66d0c): 18 routines, 17 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 10 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 18 named
 - [`SAE020.C`](#sae020c): 21 routines, 21 named
@@ -256,14 +256,14 @@ Segment at file offset 0x7240, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="mark_time"></a>**`Mark_Time`**: Takes the mark: copies the BIOS timer's tick count (ticks since midnight, 18.2 a second) into timer_mark_lo (low word) and timer_mark_hi (high word).  
   `void far Mark_Time(void)`  
   WIZARDS.EXE 0x7246, MAGIC.EXE 0x6722, ITEMMAKE.EXE 0xC70E  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Disjunction`](#apply_disjunction), [`Apply_Spell_Binding`](#apply_spell_binding), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps) and 85 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Disjunction`](#apply_disjunction), [`Apply_Spell_Binding`](#apply_spell_binding), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road) and 85 more.
 - <a id="ticks_since_mark"></a>**`Ticks_Since_Mark`**: Returns in AX the timer ticks since the mark (Mark_Time), from the low words only, so modulo 65536.  
   `int far Ticks_Since_Mark(void)`  
   WIZARDS.EXE 0x725C, MAGIC.EXE 0x6738, ITEMMAKE.EXE 0xC724
 - <a id="wait_ticks_after_mark"></a>**`Wait_Ticks_After_Mark`**: Waits until delay_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), so that a frame begun at the mark lasts that long.  
   `void far Wait_Ticks_After_Mark(int delay_ticks)`  
   WIZARDS.EXE 0x726C, MAGIC.EXE 0x6748, ITEMMAKE.EXE 0xC734  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Disjunction`](#apply_disjunction), [`Apply_Spell_Binding`](#apply_spell_binding), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps) and 85 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Disjunction`](#apply_disjunction), [`Apply_Spell_Binding`](#apply_spell_binding), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road) and 85 more.
 - <a id="pause_until_ticks_or_input"></a>**`Pause_Until_Ticks_Or_Input`**: Pauses until pause_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), or until the player presses a key, holds a mouse button or clicks.  
   `int far Pause_Until_Ticks_Or_Input(int pause_ticks)`  
   WIZARDS.EXE 0x72A2, MAGIC.EXE 0x677E, ITEMMAKE.EXE 0xC76A  
@@ -942,7 +942,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_fill_rectangle"></a>**`VGA_Fill_Rectangle`**: Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both included, on the page that draw_page_seg points at with colour [bp+0Eh] (low byte).  
   `void far VGA_Fill_Rectangle(int x1, int y1, int x2, int y2, int colour)`  
   WIZARDS.EXE 0xB9E0, MAGIC.EXE 0xAEBC, ITEMMAKE.EXE 0x10D0A  
-  Called by [`Blank_Screen`](#blank_screen), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu) and 30 more.
+  Called by [`Blank_Screen`](#blank_screen), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Load_Save_Screen`](#draw_load_save_screen) and 30 more.
 - <a id="vga_draw_pixel"></a>**`VGA_Draw_Pixel`**: Sets pixel (x [bp+6], y [bp+8]) of the page that draw_page_seg points at to colour [bp+0Ah] (low byte).  
   `void far VGA_Draw_Pixel(int x, int y, int colour)`  
   WIZARDS.EXE 0xBAE4, MAGIC.EXE 0xAFC0, ITEMMAKE.EXE 0x10E0E  
@@ -1461,7 +1461,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Build_Remap_Table_Range(int first, int last)`  
   WIZARDS.EXE 0xF31B, MAGIC.EXE 0xE7F7, ITEMMAKE.EXE 0x14645  
   Calls [`Build_Remap_Table`](#build_remap_table), [`Far_Peek_Byte`](#far_peek_byte), [`Swap_Ints`](#swap_ints).  
-  Called by [`Apply_Spell_Binding`](#apply_spell_binding), [`Draw_City_View`](#draw_city_view), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Show_Learned_Spell`](#show_learned_spell).
+  Called by [`Apply_Spell_Binding`](#apply_spell_binding), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Draw_City_View`](#draw_city_view), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Show_Learned_Spell`](#show_learned_spell).
 - <a id="flag_palette_range"></a>**`Flag_Palette_Range`**: Flags shadow palette entries first..last as changed, so that Apply_Palette writes them to the DAC at the next retrace.  
   `void far Flag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3BB, MAGIC.EXE 0xE897, ITEMMAKE.EXE 0x146E5  
@@ -2009,7 +2009,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
   Calls [`Draw_Clipped_EMM_Frame`](#draw_clipped_emm_frame), [`Draw_Clipped_Frame`](#draw_clipped_frame), [`Draw_Clipped_Remap_Frame`](#draw_clipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Apply_Spell_Binding`](#apply_spell_binding), [`Apply_Wrack`](#apply_wrack), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map) and 27 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Apply_Spell_Binding`](#apply_spell_binding), [`Apply_Wrack`](#apply_wrack), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Draw_List`](#draw_combat_draw_list) and 27 more.
 - <a id="draw_picture_to_bitmap"></a>**`Draw_Picture_To_Bitmap`**: draws picture's next frame into bitmap instead of onto the screen, decoding the frames before it too when each only draws its changes, and moves the picture on a frame.  
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
@@ -2019,7 +2019,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Apply_Wrack`](#apply_wrack), [`Army_List_Draw`](#army_list_draw), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons) and 37 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Apply_Wrack`](#apply_wrack), [`Army_List_Draw`](#army_list_draw), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Cities_Screen`](#draw_cities_screen) and 37 more.
 - <a id="reset_picture_frame"></a>**`Reset_Picture_Frame`**: rewinds picture to draw its frame 0 next.  
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
@@ -2034,7 +2034,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Get_Picture_Frame_Count(unsigned picture)`  
   WIZARDS.EXE 0x13DBE, MAGIC.EXE 0x12300, ITEMMAKE.EXE 0x188E6  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Apply_Wrack`](#apply_wrack), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation).
+  Called by [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Apply_Wrack`](#apply_wrack), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation).
 - <a id="get_bitmap_width"></a>**`Get_Bitmap_Width`**: returns the width of bitmap, or of a picture's frames.  
   `int far Get_Bitmap_Width(unsigned bitmap)`  
   WIZARDS.EXE 0x13DD3, MAGIC.EXE 0x12315, ITEMMAKE.EXE 0x188FB  
@@ -2120,12 +2120,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Open_EMM_Animation(char *lbx_name, int entry)`  
   WIZARDS.EXE 0x15BC0, MAGIC.EXE 0x14102, ITEMMAKE.EXE 0x1A6E8  
   Calls [`EMM_Read`](#emm_read), [`Far_Poke_Word`](#far_poke_word), [`Load_EMM_Animation_Data`](#load_emm_animation_data).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Mastery_Started_Screen`](#show_mastery_started_screen), [`Show_Victory_Scene`](#show_victory_scene).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Mastery_Started_Screen`](#show_mastery_started_screen), [`Show_Victory_Scene`](#show_victory_scene).
 - <a id="draw_emm_animation"></a>**`Draw_EMM_Animation`**: draws the next frame of the animation Open_EMM_Animation opened at (0, 0), loading its palette first if it carries one, and moves the animation on a frame.  
   `void far Draw_EMM_Animation(void)`  
   WIZARDS.EXE 0x15C35, MAGIC.EXE 0x14177, ITEMMAKE.EXE 0x1A75D  
   Calls [`Draw_EMM_Animation_Frame`](#draw_emm_animation_frame), [`EMM_Read`](#emm_read), [`EMM_Write`](#emm_write), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Picture_Palette`](#load_picture_palette), [`Quit_With_LBX_Error`](#quit_with_lbx_error).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Draw_Conquest_Animation`](#draw_conquest_animation), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Draw_Victory_Scene_Frame`](#draw_victory_scene_frame), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Chancellor_Screen`](#run_chancellor_screen).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Draw_Conquest_Animation`](#draw_conquest_animation), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Draw_Victory_Scene_Frame`](#draw_victory_scene_frame), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Chancellor_Screen`](#run_chancellor_screen).
 - <a id="load_emm_animation_data"></a>**`Load_EMM_Animation_Data`**: reads up to max_size bytes, from offset skip on, of the animation Open_EMM_Animation opened into EMS handle vga_file_handle, 16K page by page from first_page.  
   `void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)`  
   WIZARDS.EXE 0x15DA3, MAGIC.EXE 0x142E5, ITEMMAKE.EXE 0x1A8CB  
@@ -3251,7 +3251,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Play_Music_Or_Sound(int entry_seg)`  
   WIZARDS.EXE 0x2467B, MAGIC.EXE 0x22BBD, ITEMMAKE.EXE 0x290D1  
   Calls [`AIL_Format_VOC_File`](#ail_format_voc_file), [`AIL_Install_Timbre`](#ail_install_timbre), [`AIL_Play_VOC_File`](#ail_play_voc_file), [`AIL_Register_Sequence`](#ail_register_sequence), [`AIL_Shutdown`](#ail_shutdown), [`AIL_Start_Digital_Playback`](#ail_start_digital_playback), [`AIL_Start_Sequence`](#ail_start_sequence), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback), [`AIL_Timbre_Request`](#ail_timbre_request), [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`Far_Peek_Word`](#far_peek_word) and 5 more.  
-  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units) and 41 more.
+  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption) and 41 more.
 - <a id="set_music_volume"></a>**`Set_Music_Volume`**: Sets the loaded music's volume, percent (clamped to 0..100), at once; returns 0 if the sound is not started (the original returns no value otherwise).  
   `int far Set_Music_Volume(int percent)`  
   WIZARDS.EXE 0x249D8, MAGIC.EXE 0x22F1A, ITEMMAKE.EXE 0x2942E  
@@ -3617,7 +3617,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)`  
   WIZARDS.EXE 0x3E6F2  
   Calls [`Check_Producing_Buildings`](#check_producing_buildings), [`Destroy_Building`](#destroy_building), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die).  
-  Called by [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A7607`](#fun_a7607), [`Meteor_Storm_Strike`](#meteor_storm_strike).
+  Called by [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`FUN_9BCE0`](#fun_9bce0), [`Meteor_Storm_Strike`](#meteor_storm_strike).
 - <a id="remove_city"></a>**`Remove_City`**: Removes a city from the game, razed or emptied: its road goes, the later cities move down in city_list, and its production reports go with it.  
   `void far Remove_City(int city)`  
   WIZARDS.EXE 0x3E82A  
@@ -3874,7 +3874,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Redraw_Main_Screen(void)`  
   WIZARDS.EXE 0x44927  
   Calls [`Draw_Main_Screen`](#draw_main_screen), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Resurrection`](#cast_resurrection), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`Enter_Lair`](#enter_lair), [`FUN_600E7`](#fun_600e7), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8) and 18 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Resurrection`](#cast_resurrection), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`Enter_Lair`](#enter_lair), [`FUN_600E7`](#fun_600e7) and 18 more.
 - <a id="restore_main_screen"></a>**`Restore_Main_Screen`**: Sets the overland main screen up again after an advisor, a plane change or a group's orders or move: its minimap, controls, the group's blinking, the map view, the redraw routine and the help.  
   `void far Restore_Main_Screen(void)`  
   WIZARDS.EXE 0x44956  
@@ -4163,7 +4163,7 @@ FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square sel
   `void far Show_Square_In_Map_View(register int * view_x, register int * view_y, int x, int y, int plane)`  
   WIZARDS.EXE 0x489B8  
   Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Scroll_Map_View_At_Edge`](#scroll_map_view_at_edge), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
-  Called by [`Cast_Plane_Shift`](#cast_plane_shift), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`Move_Group_Along_Path`](#move_group_along_path), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Select_Group_At_Square`](#select_group_at_square), [`Show_Combat_Square_Briefly`](#show_combat_square_briefly).
+  Called by [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Plane_Shift`](#cast_plane_shift), [`Move_Group_Along_Path`](#move_group_along_path), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Select_Group_At_Square`](#select_group_at_square), [`Show_Combat_Square_Briefly`](#show_combat_square_briefly).
 - <a id="scroll_map_view_at_edge"></a>**`Scroll_Map_View_At_Edge`**: Scrolls the map view (top left square *view_x, *view_y, width by height squares) one square wherever square x, y lies on its edge, the columns wrapping round; returns 1 if it scrolled.  
   `int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, int x, int y, int width, int height)`  
   WIZARDS.EXE 0x48ACF  
@@ -4271,7 +4271,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Reset_Screen_Space(void)`  
   WIZARDS.EXE 0x4A5D0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Resurrection`](#cast_resurrection) and 43 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Incarnation`](#cast_incarnation) and 43 more.
 - <a id="allocate_main_screen_minimap"></a>**`Allocate_Main_Screen_Minimap`**: The same as Reset_Screen_Space: the main screen calls it as it opens and as it comes back from a window or a move, to allocate its minimap_picture first in an emptied screen_space.  
   `void far Allocate_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5E7  
@@ -4468,7 +4468,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Fill_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DCE7  
   Calls [`Square_Is_Visible`](#square_is_visible).  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Plane_Shift`](#cast_plane_shift), [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_46209`](#fun_46209), [`FUN_72D60`](#fun_72d60), [`FUN_957C0`](#fun_957c0), [`FUN_A70B8`](#fun_a70b8), [`Init_Loaded_Game`](#init_loaded_game) and 19 more.
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Plane_Shift`](#cast_plane_shift), [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_46209`](#fun_46209), [`FUN_72D60`](#fun_72d60), [`FUN_957C0`](#fun_957c0), [`Init_Loaded_Game`](#init_loaded_game) and 19 more.
 - <a id="add_nodes_to_map_view_squares"></a>**`Add_Nodes_To_Map_View_Squares`**: Marks each explored node on the plane within the 12x10 map view at (view_x, view_y) in map_view_squares, as 1100 + its node index; x wraps round the 60 columns.  
   `void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4E10C  
@@ -4499,7 +4499,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Center_Map_View(int *view_x, int *view_y, int x, int y, int plane)`  
   WIZARDS.EXE 0x4E4C0  
   Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
-  Called by [`FUN_46209`](#fun_46209), [`FUN_A8690`](#fun_a8690), [`Init_Loaded_Game`](#init_loaded_game), [`Pick_Spell_Target`](#pick_spell_target), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen).
+  Called by [`Cast_Enchant_Road`](#cast_enchant_road), [`FUN_46209`](#fun_46209), [`Init_Loaded_Game`](#init_loaded_game), [`Pick_Spell_Target`](#pick_spell_target), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen).
 - <a id="center_city_map"></a>**`Center_City_Map`**: Centers the city screen's 5 x 5 square map on the city's square (x, y) of a plane, as Center_Map_View does the map view: sets *map_x, *map_y to its top-left square and refills the map view squares.  
   `void far Center_City_Map(int *map_x, int *map_y, int x, int y, int plane)`  
   WIZARDS.EXE 0x4E57D  
@@ -4523,7 +4523,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `int far Explore_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0x4E9B0  
   Calls [`Explore_Block_Corner`](#explore_block_corner), [`Smooth_Explored_Edges`](#smooth_explored_edges).  
-  Called by [`Cast_Plane_Shift`](#cast_plane_shift), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Explore_Scouting_Range`](#explore_scouting_range), [`FUN_A6E16`](#fun_a6e16).
+  Called by [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Plane_Shift`](#cast_plane_shift), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Explore_Scouting_Range`](#explore_scouting_range).
 - <a id="explore_block_corner"></a>**`Explore_Block_Corner`**: If each square of the 2x2 block from (x, y) of a plane has two opposite or three explored corners (Explore_Square), explores the corner the four share.  
   `void far Explore_Block_Corner(int x, int y, int plane)`  
   WIZARDS.EXE 0x4EC8E  
@@ -4592,7 +4592,7 @@ Pick_Spell_Target runs the map view's spell target picker for one selection kind
   `int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plane, int *target_left, int *target_top, char *spell_name)`  
   WIZARDS.EXE 0x50200  
   Calls [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Build_Spell_Target_Prompt`](#build_spell_target_prompt), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Clear_Spell_Target`](#clear_spell_target), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen) and 27 more.  
-  Called by [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Move_Fortress`](#cast_move_fortress), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Spell_Of_Return`](#cast_spell_of_return), [`Cast_Stasis`](#cast_stasis), [`Cast_Wall_Of_Stone`](#cast_wall_of_stone), [`Cast_Warp_Node`](#cast_warp_node) and 10 more.
+  Called by [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Move_Fortress`](#cast_move_fortress), [`Cast_Natures_Cures`](#cast_natures_cures) and 10 more.
 - <a id="add_spell_target_controls"></a>**`Add_Spell_Target_Controls`**: Adds the spell target screen's controls: the menu bar buttons, the map and minimap click grids while the view is not scrolling, and the Cancel (C) button; the other main-screen controls are cleared.  
   `void far Add_Spell_Target_Controls(void)`  
   WIZARDS.EXE 0x50AB2  
@@ -4606,7 +4606,7 @@ Pick_Spell_Target runs the map view's spell target picker for one selection kind
 - <a id="square_to_map_view_position"></a>**`Square_To_Map_View_Position`**: Turns the map square *x, *y into the screen position of its cell in the 12 by 10 map view whose top left square is view_x, view_y (the view may wrap past x 59); 1 if it is in view, else 0 and 0, 0.  
   `int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)`  
   WIZARDS.EXE 0x50C2C  
-  Called by [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Plane_Shift`](#cast_plane_shift), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Path_Markers`](#draw_path_markers), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`Move_Group_Along_Path`](#move_group_along_path), [`Open_City_Spell_View`](#open_city_spell_view), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation).
+  Called by [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Plane_Shift`](#cast_plane_shift), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Path_Markers`](#draw_path_markers), [`Move_Group_Along_Path`](#move_group_along_path), [`Open_City_Spell_View`](#open_city_spell_view), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation).
 - <a id="allocate_spell_target_buffers"></a>**`Allocate_Spell_Target_Buffers`**: Allocates the spell target screen's buffers anew: the main screen's minimap_picture first in screen_space, then near the map view's mouse regions and the casting prompt.  
   `void far Allocate_Spell_Target_Buffers(void)`  
   WIZARDS.EXE 0x50CC9  
@@ -5380,7 +5380,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Change_Relations(int change, int wizard, int other_wizard, int message, int city, int subject)`  
   WIZARDS.EXE 0x65F71  
   Calls [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
-  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`FUN_67051`](#fun_67051), [`FUN_67A20`](#fun_67a20), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_B29D4`](#fun_b29d4), [`React_To_Units_Near_Cities`](#react_to_units_near_cities) and 1 more.
+  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Cast_Black_Wind`](#cast_black_wind), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`FUN_67051`](#fun_67051), [`FUN_67A20`](#fun_67a20), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_B29D4`](#fun_b29d4), [`React_To_Units_Near_Cities`](#react_to_units_near_cities) and 1 more.
 - <a id="declare_war"></a>**`Declare_War`**: wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all interest in talks ends; returns 0 when they are already at war.  
   `int far Declare_War(int wizard, int enemy)`  
   WIZARDS.EXE 0x6652C  
@@ -5635,7 +5635,7 @@ The human player's sight on the overland map: which squares of each plane its un
   `int far Square_Is_Visible(register int x, register int y, int plane)`  
   WIZARDS.EXE 0x6D9A2  
   Calls [`Far_Test_Bit`](#far_test_bit), [`Square_Is_Explored`](#square_is_explored).  
-  Called by [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Stasis`](#cast_stasis), [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A8518`](#fun_a8518), [`FUN_B29D4`](#fun_b29d4) and 2 more.
+  Called by [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Stasis`](#cast_stasis), [`Cast_Word_Of_Recall`](#cast_word_of_recall), [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_B29D4`](#fun_b29d4) and 2 more.
 - <a id="set_square_visible"></a>**`Set_Square_Visible`**: Puts square (x, y) of a plane in the human player's sight.  
   `void far Set_Square_Visible(int x, int y, int plane)`  
   WIZARDS.EXE 0x6DA0F  
@@ -7125,7 +7125,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Make_Room_In_Group(int unit)`  
   WIZARDS.EXE 0x979A2  
   Calls [`List_Square_Units`](#list_square_units), [`Move_Unit_Nearby_Or_Disband`](#move_unit_nearby_or_disband), [`Remove_Unit`](#remove_unit), [`Unit_Gold_Upkeep`](#unit_gold_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`Advance_City_Production`](#advance_city_production), [`AI_Hire_Hero`](#ai_hire_hero), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A8518`](#fun_a8518), [`FUN_B29D4`](#fun_b29d4), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Show_Hero_Offer`](#show_hero_offer).
+  Called by [`Advance_City_Production`](#advance_city_production), [`AI_Hire_Hero`](#ai_hire_hero), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Cast_Word_Of_Recall`](#cast_word_of_recall), [`FUN_9BCE0`](#fun_9bce0), [`FUN_B29D4`](#fun_b29d4), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Show_Hero_Offer`](#show_hero_offer).
 
 ## S97B30.C
 
@@ -7531,7 +7531,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far City_Attack_Spell_Relations(int caster, register int spell, register int city)`  
   WIZARDS.EXE 0xA33CE  
   Calls [`Change_Relations`](#change_relations).  
-  Called by [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Earthquake`](#cast_earthquake), [`FUN_A7607`](#fun_a7607), [`FUN_A8017`](#fun_a8017), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Corruption`](#cast_corruption), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`FUN_B29D4`](#fun_b29d4).
 - <a id="enchantment_spell_relations"></a>**`Enchantment_Spell_Relations`**: Changes every other wizard's relations toward the caster for its Enchantment or its Spell of Mastery under way, by the spell's amount over divisor: 1 when cast or begun, then 10 a turn (2 for Spell of Mastery).  
   `void far Enchantment_Spell_Relations(int caster, int spell, int divisor)`  
   WIZARDS.EXE 0xA34FB  
@@ -7578,7 +7578,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Apply_Black_Wind(int x, int y, int plane, int spell)`  
   WIZARDS.EXE 0xA44A0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Load_Battle_Unit`](#load_battle_unit), [`Mark_Space`](#mark_space), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
-  Called by [`FUN_A6BD1`](#fun_a6bd1).
+  Called by [`Cast_Black_Wind`](#cast_black_wind).
 - <a id="cast_call_the_void"></a>**`Cast_Call_The_Void`**: Casts Call the Void for player on an enemy city (the human picks it) that its defenses do not stop, shown where the human has explored.  
   `int far Cast_Call_The_Void(int player)`  
   WIZARDS.EXE 0xA471B  
@@ -7593,7 +7593,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_message)`  
   WIZARDS.EXE 0xA4AEA  
   Calls [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die), [`Show_Overland_Fizzle_Message`](#show_overland_fizzle_message).  
-  Called by [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Cast_Stasis`](#cast_stasis), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A7607`](#fun_a7607), [`FUN_A8017`](#fun_a8017), [`FUN_B29D4`](#fun_b29d4), [`Meteor_Storm_Strike`](#meteor_storm_strike).
+  Called by [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Corruption`](#cast_corruption), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Cast_Stasis`](#cast_stasis), [`FUN_B29D4`](#fun_b29d4), [`Meteor_Storm_Strike`](#meteor_storm_strike).
 - <a id="apply_chaos_channels"></a>**`Apply_Chaos_Channels`**: Chaos Channels: gives the unit a random one of Demon Wings (mutation 8; not to a type that flies or sails), Fire Breath (0x10; only with no ranged attack or a Thrown one of at most 3) or Demon Skin (4).  
   `void far Apply_Chaos_Channels(int unit)`  
   WIZARDS.EXE 0xA4DEF  
@@ -7656,8 +7656,8 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA697D  
   Calls [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a6bd1"></a>**`FUN_A6BD1`**: Spell 0xBB: picks a location (player 0 via Pick_Spell_Target and the chosen city's unit_list coordinates, else AI_Pick_Square_Spell_Target), runs Spell_Passes_City_Defenses on each city_list unit there, and on success shows the effect (if visible) and applies it via Apply_Black_Wind and Change_Relations.  
-  `int far FUN_A6BD1(int player)`  
+- <a id="cast_black_wind"></a>**`Cast_Black_Wind`**: Black Wind: the caster picks an enemy group (the human player on the map, a computer wizard its strongest seen enemy group); unless a city there stops the spell, Apply_Black_Wind strikes the group there.  
+  `int far Cast_Black_Wind(int player)`  
   WIZARDS.EXE 0xA6BD1  
   Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Apply_Black_Wind`](#apply_black_wind), [`Change_Relations`](#change_relations), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Pick_Spell_Target`](#pick_spell_target), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses), [`Square_Is_Visible`](#square_is_visible) and 1 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
@@ -7666,8 +7666,8 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA6DBA  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_B29D4`](#fun_b29d4), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen).
-- <a id="fun_a6e16"></a>**`FUN_A6E16`**: Player 0 picks a target via Pick_Spell_Target(4); on success runs 22 frames of the 0x6A picture effect, then calls Explore_Square and FUN_BFDD2 on each tile of the 12x10 view at map_view_x,map_view_y (x wrapping at 60, rows past 39 skipped); returns the pick result.  
-  `int far FUN_A6E16(int player)`  
+- <a id="cast_earth_lore"></a>**`Cast_Earth_Lore`**: Earth Lore: the human player picks a square, and the whole map view, on the plane picked, is explored after the spell's animation.  
+  `int far Cast_Earth_Lore(int player)`  
   WIZARDS.EXE 0xA6E16  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_EMM_Animation`](#draw_emm_animation), [`Explore_Square`](#explore_square), [`FUN_BFDD2`](#fun_bfdd2), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Open_EMM_Animation`](#open_emm_animation), [`Pick_Spell_Target`](#pick_spell_target), [`Play_Music_Or_Sound`](#play_music_or_sound) and 8 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
@@ -7676,33 +7676,33 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA6F8F  
   Calls [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die), [`Run_Disjunction_Screen`](#run_disjunction_screen).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a70b8"></a>**`FUN_A70B8`**: Spell 0xF: picks a tile (player 0 via Pick_Spell_Target(4), re-asking until FUN_ED* accepts it and its square_terrain terrain % 0x2FA is not 0xA8-0xAA, else AI_Pick_Square_Spell_Target); if ok, applies the FUN_C4* tile effects, with a Get_Picture_Frame_Count-long (at least 12) animation centered there when visible and spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; return  
-  `int far FUN_A70B8(int player)`  
+- <a id="cast_change_terrain"></a>**`Cast_Change_Terrain`**: Change Terrain: a picked square that is no node changes: Desert, Forest, Hills or Swamp to Grasslands, Grasslands to Forest, a Volcano to a Mountain, a Mountain to Hills; shown with the spell's animation when the square is seen.  
+  `int far Cast_Change_Terrain(int player)`  
   WIZARDS.EXE 0xA70B8  
   Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Change_Square_To_Forest`](#change_square_to_forest), [`Change_Square_To_Grasslands`](#change_square_to_grasslands), [`Change_Square_To_Hills`](#change_square_to_hills), [`Change_Square_To_Mountain`](#change_square_to_mountain), [`Count_Volcanoes`](#count_volcanoes), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound) and 23 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a7607"></a>**`FUN_A7607`**: Spell 0x62: picks a tile (player 0 via Pick_Spell_Target(4), re-asking while Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else AI_Pick_Square_Spell_Target); notes up to two city_list units nearby, runs Spell_Passes_City_Defenses on units on the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when visible,  
-  `int far FUN_A7607(int player)`  
+- <a id="cast_raise_volcano"></a>**`Cast_Raise_Volcano`**: Raise Volcano: a picked land square that is no Mountain, Hills, river or node becomes the caster's Volcano; a city there, unless its defenses stop the spell, loses each building on a 15% roll, and up to two cities within 2 squares count it against the caster's relations.  
+  `int far Cast_Raise_Volcano(int player)`  
   WIZARDS.EXE 0xA7607  
   Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Change_Square_To_Volcano`](#change_square_to_volcano), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Count_Volcanoes`](#count_volcanoes), [`Damage_City`](#damage_city), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound), [`Pick_Spell_Target`](#pick_spell_target), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space) and 7 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a7aa2"></a>**`FUN_A7AA2`**: Spell 0x12: picks a tile (player 0 via Pick_Spell_Target(4), re-asking until its square_terrain_specials low nibble is 1-6, else AI_Pick_Square_Spell_Target); if ok, shows the effect (player 0, or enemy_spells 1, wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.  
-  `int far FUN_A7AA2(int player)`  
+- <a id="cast_transmute"></a>**`Cast_Transmute`**: Transmute: turns a picked square's mineral into its pair, Mithril Ore and Silver Ore, Gold Ore and Iron Ore, Gems and Coal, either way.  
+  `int far Cast_Transmute(int player)`  
   WIZARDS.EXE 0xA7AA2  
   Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Pick_Spell_Target`](#pick_spell_target), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a8017"></a>**`FUN_A8017`**: Spell 0x55: picks a tile (player 0 via Pick_Spell_Target(4), re-asking while its square_terrain terrain % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else AI_Pick_Square_Spell_Target); notes up to two city_list units nearby and runs Spell_Passes_City_Defenses on units on the tile; if ok, sets the tile's square_flags bit 0x20 (at frame 11 of a Get_Picture_  
-  `int far FUN_A8017(int player)`  
+- <a id="cast_corruption"></a>**`Cast_Corruption`**: Corruption: corrupts a picked land square that is no node and not corrupted yet, unless a city there stops the spell; up to two cities within 2 squares count it against the caster's relations.  
+  `int far Cast_Corruption(int player)`  
   WIZARDS.EXE 0xA8017  
   Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Pick_Spell_Target`](#pick_spell_target), [`Play_Music_Or_Sound`](#play_music_or_sound) and 14 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a8518"></a>**`FUN_A8518`**: Spell 0x2F: picks a city (player 0 via Pick_Spell_Target(0), else AI_Pick_Unit_Spell_Target); if ok, shows the effect (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls Make_Room_In_Group; returns ok.  
-  `int far FUN_A8518(int player)`  
+- <a id="cast_word_of_recall"></a>**`Cast_Word_Of_Recall`**: Word of Recall: one of the caster's units, picked, is sent back to the caster's Summoning Circle.  
+  `int far Cast_Word_Of_Recall(int player)`  
   WIZARDS.EXE 0xA8518  
   Calls [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound), [`Make_Room_In_Group`](#make_room_in_group), [`Mark_Space`](#mark_space), [`Pick_Spell_Target`](#pick_spell_target), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Square_Is_Visible`](#square_is_visible), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a8690"></a>**`FUN_A8690`**: Spell 0x37: picks a tile (player 0 via Pick_Spell_Target(4), else AI_Pick_Square_Spell_Target); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls Enchant_Road_Square on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok  
-  `int far FUN_A8690(int player)`  
+- <a id="cast_enchant_road"></a>**`Cast_Enchant_Road`**: Enchant Road: every road within 2 squares of a picked square becomes an enchanted road.  
+  `int far Cast_Enchant_Road(int player)`  
   WIZARDS.EXE 0xA8690  
   Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Center_Map_View`](#center_map_view), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_EMM_Animation`](#draw_emm_animation), [`Enchant_Road_Square`](#enchant_road_square), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Open_EMM_Animation`](#open_emm_animation), [`Pick_Spell_Target`](#pick_spell_target) and 9 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
@@ -8014,12 +8014,12 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Redraw_And_Show_Main_Screen(void)`  
   WIZARDS.EXE 0xB16B3  
   Calls [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
-  Called by [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Stasis`](#cast_stasis), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Cast_Warp_Node`](#cast_warp_node), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60) and 15 more.
+  Called by [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Stasis`](#cast_stasis) and 15 more.
 - <a id="dissolve_to_main_screen"></a>**`Dissolve_To_Main_Screen`**: Redraws the overland main screen on the back page and dissolves the shown page into it.  
   `void far Dissolve_To_Main_Screen(void)`  
   WIZARDS.EXE 0xB16CC  
   Calls [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_A6E16`](#fun_a6e16), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8690`](#fun_a8690), [`FUN_B0748`](#fun_b0748), [`FUN_B0F84`](#fun_b0f84), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Run_Summoning_Screen`](#run_summoning_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Show_Hero_Level_Up`](#show_hero_level_up) and 2 more.
+  Called by [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Transmute`](#cast_transmute), [`FUN_B0748`](#fun_b0748), [`FUN_B0F84`](#fun_b0f84), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Run_Summoning_Screen`](#run_summoning_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Show_Hero_Level_Up`](#show_hero_level_up) and 2 more.
 - <a id="show_overland_fizzle_message"></a>**`Show_Overland_Fizzle_Message`**: Tells the human player, with a picture and music, that counter_player's counter_spell (a ward, Consecration, Suppress Magic and the like) made caster's overland spell fizzle; nothing when neither wizard is the human player (player 0).  
   `int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)`  
   WIZARDS.EXE 0xB16E5  
@@ -8034,17 +8034,17 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Load_Spell_Animation(int spell)`  
   WIZARDS.EXE 0xB1A03  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Wrack`](#apply_wrack), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units) and 11 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Wrack`](#apply_wrack), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Lycanthropy`](#cast_lycanthropy) and 11 more.
 - <a id="load_spell_sound"></a>**`Load_Spell_Sound`**: Loads spell's sound (SOUNDFX, or NEWSOUND for a negative entry) into spell_sound when Sound Effects are on, else sets spell_sound to -1 (none); the overland copy of Load_Combat_Spell_Sound.  
   `void far Load_Spell_Sound(int spell)`  
   WIZARDS.EXE 0xB1D29  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Stasis`](#cast_stasis), [`Cast_Warp_Node`](#cast_warp_node), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A6E16`](#fun_a6e16) and 10 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Plane_Shift`](#cast_plane_shift) and 10 more.
 - <a id="play_overland_spell_animation"></a>**`Play_Overland_Spell_Animation`**: Plays the loaded spell_animation over map square x, y on plane with spell_sound: moves the map view there, waits 3 frames, then plays at least 12 frames, and puts the map view back.  
   `void far Play_Overland_Spell_Animation(int x, int y, int plane)`  
   WIZARDS.EXE 0xB1D9F  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Redraw_Main_Screen`](#redraw_main_screen), [`Show_Back_Page`](#show_back_page), [`Show_Square_In_Map_View`](#show_square_in_map_view), [`Square_To_Map_View_Position`](#square_to_map_view_position), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Stasis`](#cast_stasis), [`Cast_Warp_Node`](#cast_warp_node), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8518`](#fun_a8518) and 1 more.
+  Called by [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Stasis`](#cast_stasis), [`Cast_Transmute`](#cast_transmute), [`Cast_Warp_Node`](#cast_warp_node), [`Cast_Word_Of_Recall`](#cast_word_of_recall) and 1 more.
 
 ## SB2010.C
 
@@ -8456,11 +8456,11 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Enchant_Road_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0xBFCC7  
   Calls [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Build_Road`](#build_road), [`FUN_A8690`](#fun_a8690).
+  Called by [`Build_Road`](#build_road), [`Cast_Enchant_Road`](#cast_enchant_road).
 - <a id="fun_bfdd2"></a>**`FUN_BFDD2`**: Does nothing: an empty stub, called for each square near the human player's cities (FUN_BFDD7) and each square Earth Lore explores.  
   `void far FUN_BFDD2(int x, int y, int plane)`  
   WIZARDS.EXE 0xBFDD2  
-  Called by [`FUN_A6E16`](#fun_a6e16), [`FUN_BFDD7`](#fun_bfdd7).
+  Called by [`Cast_Earth_Lore`](#cast_earth_lore), [`FUN_BFDD7`](#fun_bfdd7).
 - <a id="fun_bfdd7"></a>**`FUN_BFDD7`**: Calls FUN_BFDD2 on each square within 2 of each of the human player's cities.  
   `void far FUN_BFDD7(void)`  
   WIZARDS.EXE 0xBFDD7  
@@ -8624,21 +8624,21 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Change_Square_To_Volcano(int x, int y, int plane, int player)`  
   WIZARDS.EXE 0xC4570  
   Calls [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Fit_Terrain_Around_Square`](#fit_terrain_around_square).  
-  Called by [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`FUN_A7607`](#fun_a7607).
+  Called by [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Cast_Raise_Volcano`](#cast_raise_volcano).
 - <a id="count_volcanoes"></a>**`Count_Volcanoes`**: Recounts each wizard's volcanoes from the owners (player + 1) in square_flags' low three bits.  
   `void far Count_Volcanoes(void)`  
   WIZARDS.EXE 0xC4655  
-  Called by [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_BD98D`](#fun_bd98d), [`Volcanoes_To_Mountains`](#volcanoes_to_mountains).
+  Called by [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`FUN_BD98D`](#fun_bd98d), [`Volcanoes_To_Mountains`](#volcanoes_to_mountains).
 - <a id="change_square_to_grasslands"></a>**`Change_Square_To_Grasslands`**: Turns a square into Grasslands (Change Terrain, Gaia's Blessing), a tile of grasslands_terrains at random, and clears the Volcano owner in the low three bits of its square_flags.  
   `void far Change_Square_To_Grasslands(int x, int y, int plane)`  
   WIZARDS.EXE 0xC46FA  
   Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_A70B8`](#fun_a70b8), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
+  Called by [`Cast_Change_Terrain`](#cast_change_terrain), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
 - <a id="change_square_to_forest"></a>**`Change_Square_To_Forest`**: Turns a square into Forest (Change Terrain), a tile of forest_terrains at random, as Change_Square_To_Grasslands does.  
   `void far Change_Square_To_Forest(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4786  
   Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_A70B8`](#fun_a70b8).
+  Called by [`Cast_Change_Terrain`](#cast_change_terrain).
 - <a id="change_square_to_desert"></a>**`Change_Square_To_Desert`**: Turns a square into Desert, a tile of desert_terrains at random, as Change_Square_To_Grasslands does.  
   `void far Change_Square_To_Desert(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4812  
@@ -8647,12 +8647,12 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Change_Square_To_Mountain(int x, int y, int plane)`  
   WIZARDS.EXE 0xC489E  
   Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square).  
-  Called by [`FUN_A70B8`](#fun_a70b8), [`Volcanoes_To_Mountains`](#volcanoes_to_mountains).
+  Called by [`Cast_Change_Terrain`](#cast_change_terrain), [`Volcanoes_To_Mountains`](#volcanoes_to_mountains).
 - <a id="change_square_to_hills"></a>**`Change_Square_To_Hills`**: Turns a square into Hills (Change Terrain on a Mountain, Gaia's Blessing on a Volcano), as Change_Square_To_Grasslands does.  
   `void far Change_Square_To_Hills(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4918  
   Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square).  
-  Called by [`FUN_A70B8`](#fun_a70b8), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
+  Called by [`Cast_Change_Terrain`](#cast_change_terrain), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
 - <a id="fit_terrain_around_square"></a>**`Fit_Terrain_Around_Square`**: Re-fits the tiles of a changed square and its eight neighbours to their neighbours, first loading the "TERRTYPE" tables (terrain_type_tables) that Fit_Terrain_To_Neighbors reads.  
   `void far Fit_Terrain_Around_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4992  
@@ -8959,7 +8959,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Move_Fortress`](#cast_move_fortress), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Cast_Wall_Of_Stone`](#cast_wall_of_stone), [`Cast_Warp_Node`](#cast_warp_node) and 23 more.
+  Called by [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Move_Fortress`](#cast_move_fortress), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Cast_Resurrection`](#cast_resurrection) and 23 more.
 - <a id="show_warning_box"></a>**`Show_Warning_Box`**: Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centred on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.  
   `void far Show_Warning_Box(char *msg)`  
   WIZARDS.EXE 0xCF64A, MAGIC.EXE 0x40ADA, ITEMMAKE.EXE 0x9685; also in `M40790.C`  
@@ -9059,7 +9059,7 @@ The far routines take their arguments in C order on the stack: after push bp; mo
 - <a id="reset_map_draw"></a>**`Reset_Map_Draw`**: forgets the map window's last position, so that the next Draw_Map_Window redraws every square.  
   `void far Reset_Map_Draw(void)`  
   WIZARDS.EXE 0xD24E0  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Plane_Shift`](#cast_plane_shift), [`Change_Planes`](#change_planes), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`Draw_Surveyor_Screen`](#draw_surveyor_screen), [`FUN_46209`](#fun_46209) and 23 more.
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Plane_Shift`](#cast_plane_shift), [`Change_Planes`](#change_planes), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen) and 23 more.
 - <a id="save_map_draw_state"></a>**`Save_Map_Draw_State`**: saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets the last x, so that the next Draw_Map_Window (of a small window drawn over the map) redraws every square.  
   `void far Save_Map_Draw_State(void)`  
   WIZARDS.EXE 0xD24F1  
@@ -9574,7 +9574,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int player)`  
   WIZARDS.EXE 0xE1330  
   Calls [`AI_Pick_Unit_Enchantment_Target`](#ai_pick_unit_enchantment_target), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found).  
-  Called by [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Lycanthropy`](#cast_lycanthropy), [`FUN_A8518`](#fun_a8518), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Word_Of_Recall`](#cast_word_of_recall), [`FUN_B29D4`](#fun_b29d4).
 - <a id="ai_pick_unit_enchantment_target"></a>**`AI_Pick_Unit_Enchantment_Target`**: The AI's unit enchantment target: the unit with the highest upkeep, lacking the enchantment, in its strongest group outside its cities (else the group at its fortress).  
   `int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic, int fantastic_only,`  
   WIZARDS.EXE 0xE1708  
@@ -9593,7 +9593,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far AI_Pick_Square_Spell_Target(int target_kind, int *out_x, int *out_y, int *out_plane, int spell, int owner)`  
   WIZARDS.EXE 0xE25A2  
   Calls [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`AI_Find_Transmute_Square`](#ai_find_transmute_square), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enchant_Road_Square`](#ai_pick_enchant_road_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Pick_Floating_Island_Square`](#ai_pick_floating_island_square), [`AI_Pick_Natures_Cures_Square`](#ai_pick_natures_cures_square), [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found).  
-  Called by [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Stasis`](#cast_stasis), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8017`](#fun_a8017), [`FUN_A8690`](#fun_a8690), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Cast_Stasis`](#cast_stasis), [`Cast_Transmute`](#cast_transmute), [`FUN_B29D4`](#fun_b29d4).
 - <a id="ai_pick_enemy_group_square"></a>**`AI_Pick_Enemy_Group_Square`**: The target of Ice Storm, Fire Storm, Black Wind and Stasis: stores the square of the strongest enemy group that owner's cities (within their scouting range) or units (within 2) see and returns 1; else 0.  
   `int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE26C4  
@@ -9943,7 +9943,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_river"></a>**`Square_Is_River`**: Returns 1 if the square is a river (tiles 0xB9-0xC4, 0xE9-0x102 and 0x1D4-0x1D8), else 0; x wraps, and a square off the top or bottom of the map is not.  
   `int far Square_Is_River(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xECC94  
-  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A7607`](#fun_a7607), [`Set_Up_Combat_Map`](#set_up_combat_map), [`Square_Gold_Bonus`](#square_gold_bonus).
+  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Set_Up_Combat_Map`](#set_up_combat_map), [`Square_Gold_Bonus`](#square_gold_bonus).
 - <a id="square_terrain_special_gold"></a>**`Square_Terrain_Special_Gold`**: The gold a square's terrain special gives a city each turn: doubled if the city is Dwarven, half more with a Miners Guild, halved if two cities share the square.  
   `int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECD1F  
@@ -10021,11 +10021,11 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_forest"></a>**`Square_Is_Forest`**: Returns 1 if the square is explored and Forest (0xA3, 0xB7, 0xB8) or a Nature node (0xA9), else 0.  
   `int far Square_Is_Forest(register int x, register int y, int plane)`  
   WIZARDS.EXE 0xED62B  
-  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`Cast_Change_Terrain`](#cast_change_terrain), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_sailable"></a>**`Square_Is_Sailable`**: Returns 1 if the square is ocean or shore, water that units cross only by ship or by air, else 0; it takes the same tiles as Square_Is_Ocean_Or_Shore.  
   `int far Square_Is_Sailable(int x, int y, int plane)`  
   WIZARDS.EXE 0xED6A5  
-  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Apply_Call_The_Void`](#apply_call_the_void), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cast_Floating_Island`](#cast_floating_island), [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Planar_Travel`](#check_planar_travel), [`Check_Plane_Shift`](#check_plane_shift), [`City_Site_Problem`](#city_site_problem), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Draw_Surveyor_Panel`](#draw_surveyor_panel) and 17 more.
+  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Apply_Call_The_Void`](#apply_call_the_void), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cast_Corruption`](#cast_corruption), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Planar_Travel`](#check_planar_travel), [`Check_Plane_Shift`](#check_plane_shift), [`City_Site_Problem`](#city_site_problem) and 17 more.
 - <a id="square_is_ocean"></a>**`Square_Is_Ocean`**: Returns 1 if the square is open Ocean (tile 0 or 0x259), not shore, else 0.  
   `int far Square_Is_Ocean(int x, int y, int plane)`  
   WIZARDS.EXE 0xED71B  
@@ -10041,15 +10041,15 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_hills"></a>**`Square_Is_Hills`**: Returns 1 if the square is Hills (0xAB, 0x113-0x123), else 0.  
   `int far Square_Is_Hills(int x, int y, int plane)`  
   WIZARDS.EXE 0xED8B7  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_mountain"></a>**`Square_Is_Mountain`**: Returns 1 if the square is Mountain (0xA4, 0x103-0x112), a Chaos node (0xAA) or a Volcano (0xB3), else 0.  
   `int far Square_Is_Mountain(int x, int y, int plane)`  
   WIZARDS.EXE 0xED904  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_desert"></a>**`Square_Is_Desert`**: Returns 1 if the square is Desert (0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0.  
   `int far Square_Is_Desert(int x, int y, int plane)`  
   WIZARDS.EXE 0xED95D  
-  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Cast_Change_Terrain`](#cast_change_terrain), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_tundra"></a>**`Square_Is_Tundra`**: Returns 1 if the square is Tundra (0xA7, 0xB5, 0xB6, 0x25B-0x2F9), else 0; the first Tundra tile of the 0x25A-0x2F9 run, 0x25A, is missed, as written.  
   `int far Square_Is_Tundra(int x, int y, int plane)`  
   WIZARDS.EXE 0xED9BC  
@@ -10057,15 +10057,15 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_swamp"></a>**`Square_Is_Swamp`**: Returns 1 if the square is Swamp (0xA6, 0xB1, 0xB2), else 0.  
   `int far Square_Is_Swamp(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDA0F  
-  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Cast_Change_Terrain`](#cast_change_terrain), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_grasslands"></a>**`Square_Is_Grasslands`**: Returns 1 if the square is Grasslands (0xA2, 0xAC, 0xAD, 0xB4) or a Sorcery node (0xA8), else 0.  
   `int far Square_Is_Grasslands(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDA5A  
-  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`Cast_Change_Terrain`](#cast_change_terrain), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_volcano"></a>**`Square_Is_Volcano`**: Returns 1 if square (x, y) of a plane shows a volcano: a Volcano (tile 0xB3) or a Chaos Node (0xAA), which the Surveyor also calls "Volcano".  
   `int far Square_Is_Volcano(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAB1  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Cast_Change_Terrain`](#cast_change_terrain), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
 - <a id="square_has_corruption"></a>**`Square_Has_Corruption`**: Returns 1 if square (x, y) of a plane has Corruption (square_flags bit 0x20), else 0.  
   `int far Square_Has_Corruption(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAF6  
