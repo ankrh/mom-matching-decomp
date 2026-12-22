@@ -1,9 +1,10 @@
 /*
  * FUN_80330: picks a target for a combat spell by its kind (spell_data f_15): the index of the best
  *   scoring battle_units record (or a spot in *x, *y for summons), 0x63 if no target is needed, else -1.
- * FUN_81353: returns 0x63 if any battle_units record has f_0B 0x13 or 0x14 with f_34 zero, else -1.
- * FUN_813C3: returns the index of the battle_units record with f_35 == arg, f_34 zero and f_0B not 0x14
- *   that scores highest ((f_13 - f_0D) * f_10 + f_39, times f_00 + f_01 if above 2), else -1.
+ * Pick_True_Light_Darkness_Target: True Light or Darkness for the computer: 0x63 (cast, no unit target) if any Life or
+ *   Death creature is in the combat, else -1.
+ * Pick_Healing_Target: Healing for the computer: the wizard's most wounded unit that is no Death creature,
+ *   weighted by its melee and ranged strength, else -1.
  * FUN_814CD: returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18,
  *   no 0x40000000 in its combined flags, and FUN_6D74C true that scores highest
  *   (f_01 * f_03 * f_0D if f_02 / 10 is 2, else -10), else -1.
@@ -18,8 +19,8 @@
  *   FUN_6D74C is true, for its combined flags and f_22 bits (some weighted by attacker_spell_realms).
  * FUN_81DBE: applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted
  *   curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.
- * FUN_82FA1: scans the battle_units records for one with f_34 above zero, f_35 != arg, f_0B at least
- *   0x0F and no 0x4000 in f_3A or its unit_list f_18; computes 0x63 if found but returns nothing.
+ * Pick_Holy_Word_Target: Holy Word for the computer: looks for an enemy fantastic unit without the 0x4000
+ *   enchantment; computes 0x63 if found but returns nothing (a bug of the original).
  */
 #include "MOM.H"
 
@@ -217,19 +218,19 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             return -1;
         }
         if (spell == 0x80 || spell == 0xA9) {
-            result = FUN_81353(spell);
+            result = Pick_True_Light_Darkness_Target(spell);
         } else if (spell == 0x96) {
-            result = FUN_82FA1(arg);
+            result = Pick_Holy_Word_Target(arg);
         } else {
             result = 0x63;
         }
         break;
     case 5:
         if (spell == 0x7D) {
-            result = FUN_813C3(arg);
+            result = Pick_Healing_Target(arg);
         }
         if (spell == 0x95) {
-            result = FUN_813C3(arg);
+            result = Pick_Healing_Target(arg);
             if (result > -1) {
                 result = 0x63;
             }
@@ -292,17 +293,19 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
     }
     return result;
 }
-int far FUN_81353(int arg)
+/* The computer's target for True Light (spell 0x80) or Darkness: 0x63, cast with no unit target,
+   if any live battle unit is a Life (race 19) or Death (race 20) creature, else -1. */
+int far Pick_True_Light_Darkness_Target(int spell)
 {
-    int flag;
+    int is_true_light;  /* set but never used, in the original too */
     int i;
     int result;
 
     result = -1;
-    if (arg == 0x80) {
-        flag = 1;
+    if (spell == 0x80) {
+        is_true_light = 1;
     } else {
-        flag = 0;
+        is_true_light = 0;
     }
     for (i = 0; i < num_battle_units; i++) {
         if ((battle_units[i].race == 0x13 || battle_units[i].race == 0x14) && battle_units[i].status == 0) {
@@ -312,7 +315,9 @@ int far FUN_81353(int arg)
     return result;
 }
 
-int far FUN_813C3(int arg)
+/* The computer's target for Healing (and test for Mass Healing): the battle unit of wizard owner,
+   not a Death creature, with the most damage times its melee plus ranged strength, else -1. */
+int far Pick_Healing_Target(int owner)
 {
     int i;
     int score;
@@ -322,7 +327,7 @@ int far FUN_813C3(int arg)
     best = 0;
     result = -1;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].owner != arg) continue;
+        if (battle_units[i].owner != owner) continue;
         if (battle_units[i].status != 0) continue;
         if (battle_units[i].race == 0x14) continue;
         score = (battle_units[i].max_figures - battle_units[i].figures) * battle_units[i].hit_points + battle_units[i].front_figure_damage;
@@ -897,14 +902,16 @@ apply:
     FUN_06DC3();
 }
 
-int far FUN_82FA1(int arg)
+/* The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without
+   the 0x4000 enchantment. It tests status > 0, not == 0, and returns nothing, both as in the original. */
+int far Pick_Holy_Word_Target(int owner)
 {
     int i;
-    int found;
+    int found;  /* 0x63 when one is found, but never returned */
 
     found = 0;
     for (i = 0; i < num_battle_units && found == 0; i++) {
-        if (battle_units[i].status > 0 && battle_units[i].owner != arg && battle_units[i].race >= 0x0F
+        if (battle_units[i].status > 0 && battle_units[i].owner != owner && battle_units[i].race >= 0x0F
             && (battle_units[i].combat_enchantments & 0x4000L) == 0
             && (unit_list[battle_units[i].unit_idx].enchantments & 0x4000L) == 0) {
             found = 0x63;
