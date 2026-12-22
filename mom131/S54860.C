@@ -116,7 +116,7 @@ void far FUN_54860(void)
         hk_esc = Add_Hotkey("\033");
         input = FUN_1FC38();
         if (input == hk_ok) {
-            FUN_45A86();
+            Apply_Nature_Awareness();
             redraw = 1;
         }
         if (input == hk_alch) {

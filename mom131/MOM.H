@@ -548,7 +548,7 @@ int far Find_Node_At(int, int, int);
 int far Enter_Or_Leave_Tower(int, int *, int);
 void far Update_Units_In_Towers(void);
 void far Disband_Unit(int);
-void far FUN_45A86(void);
+void far Apply_Nature_Awareness(void);
 void far FUN_45B1A(void);
 int far Explore_Scouting_Range(int, int, int, int);
 void far FUN_45BD4(int, int *, int *, int *);

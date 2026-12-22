@@ -264,8 +264,9 @@ void far Disband_Unit(int unit)
     Remove_Unit(unit, 1);
 }
 
-/* Fills both maps with 15, initializes player flags, and refreshes the display. */
-void far FUN_45A86(void)
+/* The human wizard's Nature Awareness, cast or given by the magic screen's RVL cheat: explores
+   every square of both planes, has every wizard meet every other, and redraws the map. */
+void far Apply_Nature_Awareness(void)
 {
     register int i, j;
     for (j = 0; j < 40; j++)

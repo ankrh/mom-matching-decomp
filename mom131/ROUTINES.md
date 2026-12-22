@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1288 of 2221 routines are named, 2025 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1289 of 2221 routines are named, 2025 described.
 
 ## Files
 
@@ -51,7 +51,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S418B0.C`](#s418b0c): 12 routines, 4 named
 - [`S42F20.C`](#s42f20c): 10 routines, 1 named
 - [`S44E70.C`](#s44e70c): 9 routines, 2 named
-- [`S451E0.C`](#s451e0c): 20 routines, 15 named
+- [`S451E0.C`](#s451e0c): 20 routines, 16 named
 - [`S46070.C`](#s46070c): 7 routines, 2 named
 - [`S46890.C`](#s46890c): 16 routines, 7 named
 - [`S485E0.C`](#s485e0c): 10 routines, 4 named
@@ -3992,8 +3992,8 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   WIZARDS.EXE 0x45A73  
   Calls [`Remove_Unit`](#remove_unit).  
   Called by [`FUN_5219F`](#fun_5219f), [`FUN_600E7`](#fun_600e7), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae).
-- <a id="fun_45a86"></a>**`FUN_45A86`**: Fills both maps with 15, initializes player flags, and refreshes the display.  
-  `void far FUN_45A86(void)`  
+- <a id="apply_nature_awareness"></a>**`Apply_Nature_Awareness`**: The human wizard's Nature Awareness, cast or given by the magic screen's RVL cheat: explores every square of both planes, has every wizard meet every other, and redraws the map.  
+  `void far Apply_Nature_Awareness(void)`  
   WIZARDS.EXE 0x45A86  
   Calls [`Reset_Map_Draw`](#reset_map_draw), [`Update_Visible_Squares`](#update_visible_squares).  
   Called by [`FUN_54860`](#fun_54860), [`FUN_A8ECE`](#fun_a8ece).
@@ -4818,7 +4818,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_54860"></a>**`FUN_54860`**: int alchemy_gold_to_mana = 1; 1 gold to mana, 0 mana to gold  
   `void far FUN_54860(void)`  
   WIZARDS.EXE 0x54860  
-  Calls [`Add_Hotkey`](#add_hotkey), [`Add_Key_String`](#add_key_string), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Far_String_Copy`](#far_string_copy), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_1FC38`](#fun_1fc38) and 16 more.  
+  Calls [`Add_Hotkey`](#add_hotkey), [`Add_Key_String`](#add_key_string), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Far_String_Copy`](#far_string_copy), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff) and 16 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
 - <a id="fun_54ef3"></a>**`FUN_54EF3`**: (no description yet)  
   `void far FUN_54EF3(void)`  
@@ -5647,7 +5647,7 @@ The human player's sight on the overland map: which squares of each plane its un
   `void far Update_Visible_Squares(void)`  
   WIZARDS.EXE 0x6DA79  
   Calls [`Clear_Visible_Squares`](#clear_visible_squares), [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`Set_Square_Visible`](#set_square_visible), [`Set_Squares_Visible_In_Range`](#set_squares_visible_in_range), [`Square_Is_Explored`](#square_is_explored), [`Square_Is_Visible`](#square_is_visible), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`FUN_45A86`](#fun_45a86), [`FUN_45BD4`](#fun_45bd4), [`FUN_46755`](#fun_46755), [`FUN_49009`](#fun_49009), [`FUN_54860`](#fun_54860), [`FUN_710D0`](#fun_710d0), [`FUN_788C0`](#fun_788c0), [`FUN_ACA3D`](#fun_aca3d).
+  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`FUN_45BD4`](#fun_45bd4), [`FUN_46755`](#fun_46755), [`FUN_49009`](#fun_49009), [`FUN_54860`](#fun_54860), [`FUN_710D0`](#fun_710d0), [`FUN_788C0`](#fun_788c0), [`FUN_ACA3D`](#fun_aca3d).
 - <a id="set_squares_visible_in_range"></a>**`Set_Squares_Visible_In_Range`**: Puts in the human player's sight the explored squares of a plane within range squares of (x, y), wrapping east-west; the map's edges cut it north and south.  
   `int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x6DDF3  
@@ -7722,10 +7722,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   `void far Apply_Subversion(int target)`  
   WIZARDS.EXE 0xA8E11  
   Called by [`FUN_B29D4`](#fun_b29d4), [`FUN_B8101`](#fun_b8101).
-- <a id="fun_a8ece"></a>**`FUN_A8ECE`**: For player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then Undo_Space_To_Mark(screen_space).  
+- <a id="fun_a8ece"></a>**`FUN_A8ECE`**: For player 0, calls FUN_4A5D0, Apply_Nature_Awareness and FUN_46755, then Undo_Space_To_Mark(screen_space).  
   `void far FUN_A8ECE(int player)`  
   WIZARDS.EXE 0xA8ECE  
-  Calls [`FUN_45A86`](#fun_45a86), [`FUN_46755`](#fun_46755), [`FUN_4A5D0`](#fun_4a5d0), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Apply_Nature_Awareness`](#apply_nature_awareness), [`FUN_46755`](#fun_46755), [`FUN_4A5D0`](#fun_4a5d0), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 
 ## SA90F0.C
@@ -9057,7 +9057,7 @@ The far routines take their arguments in C order on the stack: after push bp; mo
 - <a id="reset_map_draw"></a>**`Reset_Map_Draw`**: forgets the map window's last position, so that the next FUN_D2525 redraws every square.  
   `void far Reset_Map_Draw(void)`  
   WIZARDS.EXE 0xD24E0  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_45A86`](#fun_45a86), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_46F75`](#fun_46f75), [`FUN_4948F`](#fun_4948f), [`FUN_4E247`](#fun_4e247), [`FUN_4F4F0`](#fun_4f4f0) and 23 more.
+  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_46F75`](#fun_46f75), [`FUN_4948F`](#fun_4948f), [`FUN_4E247`](#fun_4e247), [`FUN_4F4F0`](#fun_4f4f0) and 23 more.
 - <a id="save_map_draw_state"></a>**`Save_Map_Draw_State`**: saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets the last x, so that the next FUN_D2525 (of a small window drawn over the map) redraws every square.  
   `void far Save_Map_Draw_State(void)`  
   WIZARDS.EXE 0xD24F1  

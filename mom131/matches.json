@@ -144,7 +144,7 @@
       "FUN_45064", "FUN_450AA", "FUN_45130"],
     "S451E0.C": ["Find_Fortress_City", "Find_Summoning_Circle_City", "List_City_Garrison", "List_Owner_Units_At", "List_Enemy_Units_At", "List_First_9_Units_At",
       "List_Units_On_Plane_At", "List_Units_At", "Check_Create_Outpost_Action", "FUN_45798", "FUN_4579D", "Find_Node_At", "Enter_Or_Leave_Tower",
-      "Update_Units_In_Towers", "Disband_Unit", "FUN_45A86", "FUN_45B1A", "Explore_Scouting_Range", "FUN_45BD4", "Check_Planar_Travel"],
+      "Update_Units_In_Towers", "Disband_Unit", "Apply_Nature_Awareness", "FUN_45B1A", "Explore_Scouting_Range", "FUN_45BD4", "Check_Planar_Travel"],
     "S46070.C": ["Delete_Dead_Units", "Group_Scouting_Range", "FUN_46204", "FUN_46209", "FUN_46509", "FUN_4663C",
       "FUN_46755"],
     "S46890.C": ["FUN_46890", "FUN_46AAC", "FUN_46C43", "FUN_46F75", "Select_Next_Unit", "FUN_473EA",
