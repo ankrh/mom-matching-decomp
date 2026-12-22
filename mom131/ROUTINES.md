@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1774 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1775 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -144,7 +144,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SCF300.C`](#scf300c): 22 routines, 14 named
 - [`SD24E0.C`](#sd24e0c): 18 routines, 18 named
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
-- [`SD5540.C`](#sd5540c): 1 routines, 0 named
+- [`SD5540.C`](#sd5540c): 1 routines, 1 named
 - [`SD5A00.C`](#sd5a00c): 24 routines, 21 named
 - [`SD89F0.C`](#sd89f0c): 19 routines, 18 named
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
@@ -177,7 +177,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="main"></a>**`main`**: char empty_name[2040] = "\000Warlord\000Chaos Mastery\000Nature Mastery\000Sorcery Mastery\000Infernal Power\000Divine Power\000Sage Master\000Channeler\000Myrran\000Archmage\000Mana Focusing\000Node Mastery\000Famous\000Runemaster\000Conjurer\000Charismatic\000Artificer\000Outpost\000Hamlet\000Village\000Town\000City\000Capital\000Summoning Circle\000Earth Gate\000Stream Of Life\000Astral Gate\00  
   `void far main(void)`  
   WIZARDS.EXE 0x68C7, MAGIC.EXE 0x5A09, ITEMMAKE.EXE 0x60BB; also in `M05A00.C`, `I060B0.C`  
-  Calls [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Cancel`](#disable_cancel), [`Disable_Debug`](#disable_debug), [`DOS_Print_String`](#dos_print_string), [`EMM_Allocate_Named_Handle`](#emm_allocate_named_handle), [`EMM_Release_Handle`](#emm_release_handle), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Find_File`](#find_file), [`FUN_06CCF`](#fun_06ccf) and 15 more.
+  Calls [`Allocate_Game_Data`](#allocate_game_data), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Cancel`](#disable_cancel), [`Disable_Debug`](#disable_debug), [`DOS_Print_String`](#dos_print_string), [`EMM_Allocate_Named_Handle`](#emm_allocate_named_handle), [`EMM_Release_Handle`](#emm_release_handle), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Find_File`](#find_file) and 15 more.
 - <a id="fun_06ccf"></a>**`FUN_06CCF`**: Loops until cur_screen is 4, each pass resetting input (Clear_Controls, Set_Mouse_Regions(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls FUN_45064 (now 1) or Stop_Music.  
   `void far FUN_06CCF(void)`  
   WIZARDS.EXE 0x6CCF  
@@ -454,7 +454,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Far_Space(register unsigned num_blocks)`  
   WIZARDS.EXE 0x7B8F, MAGIC.EXE 0x706B, ITEMMAKE.EXE 0xD057; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Far_Poke_Word`](#far_poke_word), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`FUN_0B188`](#fun_0b188), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee), [`FUN_D5540`](#fun_d5540), [`Init_Input`](#init_input), [`Init_Recorder`](#init_recorder).
+  Called by [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`FUN_0B188`](#fun_0b188), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee), [`Init_Input`](#init_input), [`Init_Recorder`](#init_recorder).
 - <a id="allocate_space_no_header"></a>**`Allocate_Space_No_Header`**: Allocates a space of num_blocks paragraphs with no space header (the LBX loaders' header buffer); returns its segment, or 0 if there is not enough memory.  
   `int far Allocate_Space_No_Header(unsigned num_blocks)`  
   WIZARDS.EXE 0x7C2E, MAGIC.EXE 0x710A, ITEMMAKE.EXE 0xD0F6; also in `I0CF70.C`  
@@ -479,7 +479,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_3C6F1`](#fun_3c6f1) and 24 more.
+  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture) and 24 more.
 - <a id="reset_space"></a>**`Reset_Space`**: Frees every block allocated from the space: only its header block stays used.  
   `void far Reset_Space(register unsigned space)`  
   WIZARDS.EXE 0x7DE7, MAGIC.EXE 0x72C3, ITEMMAKE.EXE 0xD2AF; also in `I0CF70.C`  
@@ -489,16 +489,16 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)`  
   WIZARDS.EXE 0x7E1C, MAGIC.EXE 0x72F8, ITEMMAKE.EXE 0xD2E4; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Space_Free_Blocks`](#space_free_blocks).  
-  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_4D351`](#fun_4d351) and 29 more.
+  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Draw_Unit_View`](#draw_unit_view) and 29 more.
 - <a id="space_free_blocks"></a>**`Space_Free_Blocks`**: Returns how many blocks (paragraphs) of the space are still free: its size less those used.  
   `unsigned far Space_Free_Blocks(register unsigned space)`  
   WIZARDS.EXE 0x7EED, MAGIC.EXE 0x73C9, ITEMMAKE.EXE 0xD3B5; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_D5540`](#fun_d5540), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture).
+  Called by [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Apply_Earthquake`](#apply_earthquake), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_City_View`](#draw_city_view) and 33 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Apply_Earthquake`](#apply_earthquake), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps) and 33 more.
 - <a id="make_far_address"></a>**`Make_Far_Address`**: Returns the far address segment:offset as a long.  
   `unsigned long far Make_Far_Address(unsigned segment, unsigned offset)`  
   WIZARDS.EXE 0x7F43, MAGIC.EXE 0x741F, ITEMMAKE.EXE 0xD40B; also in `I0CF70.C`
@@ -794,7 +794,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `int far Allocate_EMM_Handle(int num_pages, register char *name, int reserved)`  
   WIZARDS.EXE 0xAA8A, MAGIC.EXE 0x9F66, ITEMMAKE.EXE 0xFDB4  
   Calls [`EMM_Allocate_Named_Handle`](#emm_allocate_named_handle), [`EMM_Get_Handle_Pages`](#emm_get_handle_pages), [`Quit_With_Message`](#quit_with_message).  
-  Called by [`FUN_D5540`](#fun_d5540), [`Init_EMM`](#init_emm), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm).
+  Called by [`Allocate_Game_Data`](#allocate_game_data), [`Init_EMM`](#init_emm), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm).
 - <a id="save_segment_to_vga_file"></a>**`Save_Segment_To_VGA_File`**: Saves the 16K at seg:0 into VGAFILEH's fifth 16K page, past its first 64K (which save a screen).  
   `void far Save_Segment_To_VGA_File(unsigned seg)`  
   WIZARDS.EXE 0xACC7, MAGIC.EXE 0xA1A3, ITEMMAKE.EXE 0xFFF1  
@@ -820,12 +820,12 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `int far Allocate_First_EMM_Block(int num_blocks)`  
   WIZARDS.EXE 0xAD74, MAGIC.EXE 0xA250, ITEMMAKE.EXE 0x1009E  
   Calls [`Allocation_Error`](#allocation_error), [`Far_Poke_Word`](#far_poke_word), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_D5540`](#fun_d5540).
+  Called by [`Allocate_Game_Data`](#allocate_game_data).
 - <a id="allocate_next_emm_block"></a>**`Allocate_Next_EMM_Block`**: Allocates EMMDATAH's next free num_blocks paragraphs after a block header of their own, quitting if EMMDATAH is too small; returns the block's segment in the page frame.  
   `int far Allocate_Next_EMM_Block(int num_blocks)`  
   WIZARDS.EXE 0xAE1E, MAGIC.EXE 0xA2FA, ITEMMAKE.EXE 0x10148  
   Calls [`Allocation_Error`](#allocation_error), [`Far_Poke_Word`](#far_poke_word), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_D5540`](#fun_d5540).
+  Called by [`Allocate_Game_Data`](#allocate_game_data).
 - <a id="mark_emm_data"></a>**`Mark_EMM_Data`**: Marks how far the EMMDATAH blocks reach, for Release_EMM_Data to free back to.  
   `void far Mark_EMM_Data(void)`  
   WIZARDS.EXE 0xAEC6, MAGIC.EXE 0xA3A2, ITEMMAKE.EXE 0x101F0
@@ -9168,8 +9168,10 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 
 ## SD5540.C
 
-- <a id="fun_d5540"></a>**`FUN_D5540`**: Allocates the FIGUREX/TILEXXX/CONTXXX memory blocks and the game's world buffers (map layers, unit/city/node tables), carving most from one Allocate_Far_Space block via Allocate_First_Space_Block/Allocate_Next_Space_Block, and points summoning_circle_countdown..ai_target_landmass_myrror at the static arrays g_B916..summoning_circle_countdown_buf.  
-  `void far FUN_D5540(int size)`  
+The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
+
+- <a id="allocate_game_data"></a>**`Allocate_Game_Data`**: Allocates the game's memory at start-up: EMM handles, the map layers and the unit, city, hero, node, site, item and spell tables; the screen space gets 0x203 blocks more than asked for.  
+  `void far Allocate_Game_Data(unsigned screen_space_blocks)`  
   WIZARDS.EXE 0xD5540, MAGIC.EXE 0x489B0  
   Calls [`Allocate_EMM_Handle`](#allocate_emm_handle), [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Space_Free_Blocks`](#space_free_blocks).  
   Called by [`main`](#main).

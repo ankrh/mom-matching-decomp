@@ -1,33 +1,31 @@
+/* The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE. */
 #include "MOM.H"
-/*
- * Allocates the FIGUREX/TILEXXX/CONTXXX memory blocks and the game's world buffers (map layers,
- * unit/city/node tables), carving most from one Allocate_Far_Space block via Allocate_First_Space_Block/Allocate_Next_Space_Block, and
- * points summoning_circle_countdown..ai_target_landmass_myrror at the static arrays
- * g_B916..summoning_circle_countdown_buf.
- */
-void far FUN_D5540(int size)
+
+/* Allocates the game's memory at start-up: EMM handles, the map layers and the unit, city, hero,
+   node, site, item and spell tables; the screen space gets 0x203 blocks more than asked for. */
+void far Allocate_Game_Data(unsigned screen_space_blocks)
 {
-    register int seg;
+    register int space;
 
     figurex_emm_handle = Allocate_EMM_Handle(0x1C, "FIGUREX", 1);
     tilexxx_emm_handle = Allocate_EMM_Handle(3, "TILEXXX", 1);
     world_data_space_size = 0xDBF;
-    screen_space = Allocate_Far_Space(size + 0x203);
+    screen_space = Allocate_Far_Space(screen_space_blocks + 0x203);
     work_picture_buf = Allocate_Far_Space(0x96);
     picture_space = Allocate_Far_Space(0x27B);
-    seg = Allocate_Far_Space(world_data_space_size);
-    world_data_space = seg;
-    city_list = (struct City_Data far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(seg, 0x2CA));
-    square_terrain = (unsigned (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(seg, 0x25A));
-    g_9CD8 = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(seg, 0xE));
-    g_9CD4 = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(seg, 0xE));
-    square_landmass = (unsigned char (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(seg, 0x12E));
-    square_terrain_specials = (unsigned char (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(seg, 0x12E));
-    square_flags = (char (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(seg, 0x12E));
-    square_explored = (char (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(seg, 0x12E));
-    square_visible_arcanus = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(seg, 0x13));
-    square_visible_myrror = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(seg, 0x13));
-    world_data_rest_block = Allocate_Next_Space_Block(seg, Space_Free_Blocks(seg) - 1);
+    space = Allocate_Far_Space(world_data_space_size);
+    world_data_space = space;
+    city_list = (struct City_Data far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(space, 0x2CA));
+    square_terrain = (unsigned (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0x25A));
+    g_9CD8 = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0xE));
+    g_9CD4 = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0xE));
+    square_landmass = (unsigned char (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0x12E));
+    square_terrain_specials = (unsigned char (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0x12E));
+    square_flags = (char (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0x12E));
+    square_explored = (char (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0x12E));
+    square_visible_arcanus = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0x13));
+    square_visible_myrror = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0x13));
+    world_data_rest_block = Allocate_Next_Space_Block(space, Space_Free_Blocks(space) - 1);
     path_map = (struct Path_Map far *)Segment_To_Far_Pointer(Allocate_First_EMM_Block(0x278));
     square_movement_costs = (char (far *)[6][40][60])Segment_To_Far_Pointer(Allocate_Next_EMM_Block(0x70A));
     shared_city_area_squares = (char far *)Segment_To_Far_Pointer(Allocate_Next_EMM_Block(0x12D));

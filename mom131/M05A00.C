@@ -202,7 +202,7 @@ void far main(int argc, char **argv)
     sound_mode = 2;
     FUN_0B091(input_mode, sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
     Disable_Debug();
-    FUN_D5540(0x17d4);
+    Allocate_Game_Data(0x17d4);
     Disable_Cancel();
     FUN_0F19E(0, -1);
     Apply_Palette();

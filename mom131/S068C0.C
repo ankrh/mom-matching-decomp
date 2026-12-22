@@ -180,7 +180,7 @@ void far main(void)
     FUN_0B091(input_mode, sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
     Disable_Debug();
     Disable_Cancel();
-    FUN_D5540(0x11f8);
+    Allocate_Game_Data(0x11f8);
     Load_Game(8);
     FUN_38AB0();
     /* Pseudo-registers: EMS function 59h called in the routine itself (ASSEMBLY.md). */

@@ -1856,7 +1856,7 @@
   "Find_Local_Map_Path": {"WIZARDS.EXE": "0xD4A96", "MAGIC.EXE": "0x443C6"},
   "Find_Block_Route": {"WIZARDS.EXE": "0xD4D44", "MAGIC.EXE": "0x44674"},
   "Get_Block_Edge_Squares": {"WIZARDS.EXE": "0xD538F", "MAGIC.EXE": "0x44CBF"},
-  "FUN_D5540": {"WIZARDS.EXE": "0xD5540", "MAGIC.EXE": "0x489B0"},
+  "Allocate_Game_Data": {"WIZARDS.EXE": "0xD5540", "MAGIC.EXE": "0x489B0"},
   "FUN_D5A00": {"WIZARDS.EXE": "0xD5A00"},
   "Draw_Combat_Map": {"WIZARDS.EXE": "0xD5A1B"},
   "Draw_Combat_Draw_List": {"WIZARDS.EXE": "0xD612C"},
