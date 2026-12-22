@@ -45,13 +45,13 @@ void far FUN_578B0(void)
     hero_items_y = 2;
     held_item = -1;
     held_item_source = -1;
-    FUN_1E9D3();
+    Clear_Controls();
     Set_Draw_To_Back_Page();
     FUN_138DC(hero_items_background_picture);
     Apply_Palette();
     Save_Back_Page_To_Page_2();
     Clear_Help_Regions();
-    FUN_224B9(FUN_57E27, 1);
+    Set_Redraw_Routine(FUN_57E27, 1);
     FUN_7B286();
     done = 0;
     while (done == 0) {
@@ -64,12 +64,12 @@ void far FUN_578B0(void)
             held_item = pending_item;
             held_item_source = 6;
             if (found_items_at_square == 1) held_item_source = 7;
-            FUN_224B9(FUN_57E27, 1);
+            Set_Redraw_Routine(FUN_57E27, 1);
             FUN_58266();
             continue;
         }
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_58B3D();
         esc = Add_Hotkey("\033");
         input = FUN_1FC38();
@@ -82,7 +82,7 @@ void far FUN_578B0(void)
         if (input == hero_items_alchemy_button) {
             FUN_071FF();
             FUN_56437(hero_items_x + 63, hero_items_y + 58);
-            FUN_224B9(FUN_57E27, 1);
+            Set_Redraw_Routine(FUN_57E27, 1);
             FUN_58266();
             Clear_Help_Regions();
             FUN_7B286();
@@ -96,7 +96,7 @@ void far FUN_578B0(void)
                 j = wizard_records[human_player].heroes[i].unit_idx;
                 FUN_49323(j, x1, y1, x2, y2);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-                FUN_224B9(FUN_57E27, 1);
+                Set_Redraw_Routine(FUN_57E27, 1);
                 FUN_58266();
                 Clear_Help_Regions();
                 FUN_7B286();
@@ -113,7 +113,7 @@ void far FUN_578B0(void)
                     pic = FUN_07D1E(screen_space, 1);
                     FUN_616D0(wizard_records[0].heroes[i].items[j], x + 8, y + 8);
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-                    FUN_224B9(FUN_57E27, 1);
+                    Set_Redraw_Routine(FUN_57E27, 1);
                     FUN_58266();
                     Clear_Help_Regions();
                     FUN_7B286();
@@ -129,7 +129,7 @@ void far FUN_578B0(void)
                 pic = FUN_07D1E(screen_space, 1);
                 FUN_616D0(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-                FUN_224B9(FUN_57E27, 1);
+                Set_Redraw_Routine(FUN_57E27, 1);
                 FUN_58266();
                 Clear_Help_Regions();
                 FUN_7B286();
@@ -142,7 +142,7 @@ void far FUN_578B0(void)
                     FUN_071FF();
                     Clear_Help_Regions();
                     FUN_58724(i, j);
-                    FUN_224B9(FUN_57E27, 1);
+                    Set_Redraw_Routine(FUN_57E27, 1);
                     Clear_Help_Regions();
                     FUN_7B286();
                     break;
@@ -154,20 +154,20 @@ void far FUN_578B0(void)
                 FUN_071FF();
                 Clear_Help_Regions();
                 FUN_58724(6, i);
-                FUN_224B9(FUN_57E27, 1);
+                Set_Redraw_Routine(FUN_57E27, 1);
                 Clear_Help_Regions();
                 FUN_7B286();
                 break;
             }
         }
         if (input == destroy_item_field && held_item > -1) {
-            FUN_22515();
+            Disable_Redraw_Routine();
             FUN_071FF();
             Clear_Help_Regions();
             FUN_585CC();
             Clear_Help_Regions();
             FUN_7B286();
-            FUN_224B9(FUN_57E27, 1);
+            Set_Redraw_Routine(FUN_57E27, 1);
         }
         if (done == 0) {
             FUN_57E27();
@@ -175,9 +175,9 @@ void far FUN_578B0(void)
             if (held_item == -1) Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_1E9D3();
+    Clear_Controls();
     Clear_Help_Regions();
-    FUN_22515();
+    Disable_Redraw_Routine();
     cur_screen = 2;
     screen_transition = 3;
 }
@@ -325,7 +325,7 @@ void far FUN_585CC(void)
 {
     int saved, x, y;
     int amount;
-    FUN_1E9D3();
+    Clear_Controls();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     saved = held_item;
     held_item = -1;

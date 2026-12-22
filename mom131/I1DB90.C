@@ -10,9 +10,9 @@
    FUN_225AF: resets the control table and sets input_delay to 1 via FUN_1FC82.
    FUN_22575: calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set, using redraw_ticks.
    FUN_2253B: calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set.
-   Call_Redraw_Routine: draws the current screen with the routine FUN_224B9 set (redraw_routine), if redraw_on is set.
-   FUN_22520: sets redraw_on to 1.
-   FUN_22515: clears redraw_on.
+   Call_Redraw_Routine: draws the current screen with the routine Set_Redraw_Routine set (redraw_routine), if redraw_on is set.
+   Enable_Redraw_Routine: sets redraw_on to 1.
+   Disable_Redraw_Routine: clears redraw_on.
    FUN_19FF0: when recorder_ready is set, calls Clear_Recorder_Buffer and Start_Recorder and sets recorder_mode to 1.
    * FUN_1A00C: if recorder_ready is set, calls Rewind_Playback and Start_Recorder and sets recorder_mode to -1.
    * FUN_1A028: clears recorder_mode, then calls Stop_Recorder.
@@ -68,42 +68,26 @@
    *key, uppercased if a lowercase letter) and returns its index.
    Add_Clipped_Click_Area: like Add_Click_Area but returns -10000 if the rectangle misses the clip box clip_left..clip_bottom
    and otherwise clips it to that box.
-   FUN_1E187: appends a type 12 grid entry to control_table (rectangle x, y to x+cols*cw-1, y+rows*ch-1,
-   f_18 cols, f_1A rows, f_1C/f_1E the cell output pointers, f_0A, no key) and returns its index.
-   FUN_1E2E5: forwards its arguments to FUN_1E316, inserting 0 before the key and last argument.
-   FUN_1E9D3: clears the control table control_table (control_count = 1) and resets highlighted_control, pressed_control, text_field_active and
-   text_field_control.
-   FUN_1E9F6: sets list_color_set_2 to its argument if it is 1 to 14, otherwise to 0.
+   Set_List_Color_Set_2: sets list_color_set_2 to its argument if it is 1 to 14, otherwise to 0.
    FUN_1EA13: runs a scrolling list of vis type 10 entries (records of stride bytes at list, flags
    enabling them) with up/down arrow buttons, scrolling by page or line until a pick or Esc; stores
    the selection at *sel and returns the picked row (or -1 after restoring *sel).
-   FUN_1F723: clears list_hover_selects.
    FUN_1F72E: moves focus to the next (dir 1) or previous enabled type 10 entry of control_table from
    the one under the point (or from control_table[1]'s stored index), wrapping or flagging list_scroll when
    list_scrolls is set, then moves the pointer to its centre and stores its f_18 at f_1A; returns it.
-   FUN_1FB53: truncates the control table control_table to n + 1 entries (control_count) and resets highlighted_control.
-   FUN_1FB65: returns control_count, the number of entries in the control table control_table.
+   Get_Control_Count: returns control_count, the number of entries in the control table control_table.
    FUN_1FB6F: allocates the control table control_table, sets mouse_input by mode (0/2: 0 and pointer to
    158,100; 1: Set_Mouse_Regions(1, mouse_setup_region) then Init_Mouse's result as a flag), then resets the table.
    FUN_1FC38: counts down input_delay or handles a control using the selected input mode.
    FUN_1FC82: sets input_delay to its argument, then calls Take_Click and Take_Click_Point.
-   FUN_1FC97: returns input_delay, the value FUN_1FC82 sets.
-   FUN_1FCA1: clears f_12 of entry n of control_table if it is a type 10 entry.
-   FUN_1FCD0: sets f_12 of entry n of control_table to 1 if it is a type 10 entry.
+   Get_Input_Delay: returns input_delay, the value FUN_1FC82 sets.
    FUN_1FCFF: redraws every entry of control_table by its type (the focused one via FUN_21202), clamping slider values, blinking the text-entry cursor, outlining entries when show_control_outlines is set and the cur_help_regions rectangles when show_help_outlines is set, then restores the clip window.
-   FUN_224A3: stores its argument in list_title_help_entry.
-   FUN_224AE: resets list_title_help_entry to -1.
-   FUN_224B9: stores the far routine pointer fn as the long redraw_routine, sets redraw_on to 1 and redraw_ticks to n (2 unless it is 1 to 9).
-   FUN_224E9: copies redraw_routine to saved_redraw_routine.
-   FUN_224FC: copies saved_redraw_routine to redraw_routine and sets redraw_on to 1.
+   Set_List_Title_Help: stores its argument in list_title_help_entry.
+   Clear_List_Title_Help: resets list_title_help_entry to -1.
    FUN_1E4F3: maps the pointer position along slider entry n of control_table (horizontal if f_20 is 0,
    else vertical) onto the range f_1C..f_1E, clamps it to f_16..f_18 and stores it at f_1A:f_22.
-   FUN_1E8A2: for entry n of control_table, lowers the int at far f_1A:f_22 by 5 percent of the range
    f_1C..f_1E (to f_16 when below 0 percent), not below f_16, using inline asm for the far access.
-   FUN_1E770: for entry n of control_table, raises the int at far f_1A:f_22 by 5 percent of the range
    f_1C..f_1E (to f_18 when above 100 percent), not above f_18, using inline asm for the far access.
-   FUN_1E316: appends a type 6 entry to control_table (rectangle x, y to x+w, y+h, f_16, f_18, f_1C/f_1E
-   pointers, f_0A, f_20 0 if w > h else 1, text offset f_22 and segment f_1A (DS if 0), upper-cased
    key char) and returns its index.
    * Disable_Cancel: stops Esc and a right-click cancelling the controls (cancel_disabled).
    * Enable_Cancel: lets Esc and a right-click cancel the controls again.
@@ -126,7 +110,23 @@
    Add_Click_Area: appends a type 7 click area to control_table (rectangle x1, y1 to x2, y2, help entry, and the key
    Add_Hotkey: appends a type 7 click area off screen (at 500), picked only by its key, and returns its index.
    Add_Set_Value_Area: appends a type 9 click area to control_table (rectangle x1, y1 to x2, y2) that stores a value in
-   a variable and returns return_value when picked, and returns its index. */
+   a variable and returns return_value when picked, and returns its index.
+   Add_Grid_Control: adds a grid control of cols x rows cells at x, y (type 12), whose click stores the cell's
+   column and row at *col and *row, and returns its index.
+   Add_Slider_Control: adds a slider control for an int in the data segment (Add_Far_Slider_Control with segment 0).
+   Clear_Controls: empties the control table (control_count = 1) and resets highlighted_control, pressed_control,
+   text_field_active and text_field_control.
+   Disable_List_Hover_Select: clears list_hover_selects for the next list.
+   Clear_Controls_After: drops every control after control n (control_count = n + 1) and resets highlighted_control.
+   Disable_List_Entry: makes list entry control n (type 10) unselectable (enabled = 0).
+   Enable_List_Entry: makes list entry control n (type 10) selectable (enabled = 1).
+   Set_Redraw_Routine: makes draw the redraw routine (redraw_routine), turns it on and sets redraw_ticks to ticks (2 unless it is 1 to 9).
+   Save_Redraw_Routine: remembers the redraw routine in saved_redraw_routine.
+   Restore_Redraw_Routine: brings back saved_redraw_routine as the redraw routine and turns it on.
+   Lower_Slider_Value: the '-' key on slider control n: lowers the int at far f_1A:f_22 by 5 percent of the range
+   Raise_Slider_Value: the '+' key on slider control n: raises the int at far f_1A:f_22 by 5 percent of the range
+   Add_Far_Slider_Control: adds a slider control (type 6: rectangle x, y to x+w, y+h, value limits f_16/f_18, range
+   f_1C/f_1E, help f_0A, f_20 0 if w > h else 1, value offset f_22 and segment f_1A (DS if 0), upper-cased */
 #include "MOM.H"
 struct Help_Region *cur_help_regions;
 int click_button;   /* 1 left, 2 right */
@@ -373,10 +373,10 @@ int far FUN_1906C(void)
                 i = FUN_1BCE9();
                 if (i != 0 && control_table[i].type == 6) {
                     if (key == '+') {
-                        FUN_1E770(i);
+                        Raise_Slider_Value(i);
                     }
                     if (key == '-') {
-                        FUN_1E8A2(i);
+                        Lower_Slider_Value(i);
                     }
                     Mouse_Moves_And_Clicks();
                     highlighted_control = -1;
@@ -916,8 +916,8 @@ int far FUN_1A2E4(void)
                 i = FUN_1BCE9();
                 if (i != 0) {
                     if (control_table[i].type == 6) {
-                        if (key == '+') FUN_1E770(i);
-                        if (key == '-') FUN_1E8A2(i);
+                        if (key == '+') Raise_Slider_Value(i);
+                        if (key == '-') Lower_Slider_Value(i);
                         return i;
                     }
                     return 0;
@@ -1723,6 +1723,8 @@ void far FUN_1C3FF(int n)
     cursor_blink_count = 0;
 }
 
+/* The '-' key on slider control n: lowers its value by 5 percent of the slider's range, not below
+   its minimum (f_16). */
 int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, int a8,
                   char *colors, int a10)
 {
@@ -1738,7 +1740,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
     register int j;
 
     tries = 4;
-    FUN_1E9D3();
+    Clear_Controls();
     if (mouse_input != 0) {
         while (Mouse_Buttons() != 0) ;
         Take_Click();
@@ -1871,7 +1873,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
         while (Mouse_Buttons() != 0) ;
     }
     highlighted_control = -1;
-    FUN_1E9D3();
+    Clear_Controls();
     Take_Click();
     Take_Click_Point();
     text_entry_cursor = 0;
@@ -1959,6 +1961,8 @@ void far FUN_1CC21(int n, char *text)
     Wait_Ticks_After_Mark(redraw_ticks);
 }
 
+/* Stops the next list (FUN_1F4B7, FUN_1EA13) selecting the entry under the pointer as it moves; the
+   list sets list_hover_selects back when it returns. */
 int far FUN_1D008(int x, int y, int w, char *a4, int a5, int a6, int a7, int a8, char *a9,
                   char *key, int a11)
 {
@@ -2177,6 +2181,8 @@ int far FUN_1DC60(int x, int y, char *a3, int pic, int a5, int a6, char *key, in
     control_count = control_count + 1;
     return control_count - 1;
 }
+/* Adds a grid control of cols x rows cells, each cell_width x cell_height, at x, y; a click stores the
+   cell's column and row at *col and *row. Returns the control's index. */
 /* Adds a click area control over the rectangle (x1, y1)-(x2, y2), also picked by the key *key,
    with HELP.LBX record help_entry (-1 for none). Returns its index. */
 int far Add_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)
@@ -2269,55 +2275,61 @@ int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, in
     control_count = control_count + 1;
     return control_count - 1;
 }
-int far FUN_1E187(int x, int y, int cols, int rows, int cw, int ch, int *px, int *py, int a16)
+int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols, int rows, int *col, int *row,
+                  int help_entry)
 {
     control_table[control_count].x1 = x;
     control_table[control_count].y1 = y;
-    control_table[control_count].x2 = x + cols * cw - 1;
-    control_table[control_count].y2 = y + rows * ch - 1;
-    control_table[control_count].help_entry = a16;
+    control_table[control_count].x2 = x + cell_width * cols - 1;
+    control_table[control_count].y2 = y + cell_height * rows - 1;
+    control_table[control_count].help_entry = help_entry;
     control_table[control_count].type = 12;
-    control_table[control_count].f_18 = cols;
-    control_table[control_count].f_1A = rows;
+    control_table[control_count].f_18 = cell_width;
+    control_table[control_count].f_1A = cell_height;
     control_table[control_count].hotkey = 0;
-    control_table[control_count].f_1C = px;
-    control_table[control_count].f_1E = py;
+    control_table[control_count].f_1C = col;
+    control_table[control_count].f_1E = row;
+    /* Upper-cases the (zero) hotkey as the routines adding other controls do; kept for the bytes. */
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
         control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
     control_count = control_count + 1;
     return control_count - 1;
 }
-void far FUN_1E2E5(int a6, int a8, int aA, int aC, int aE, int a10, int a12, int a14, int *a16,
-                   char *a18, int a1A)
+/* Adds a slider control for the int *value in the data segment (Add_Far_Slider_Control with segment 0). Declared
+   void, yet Add_Far_Slider_Control's control index stays in AX, and FUN_M32FED reads it through t_1E2E5. */
+void far Add_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w,
+                   int h, int *value, char *key, int help_entry)
 {
-    FUN_1E316(a6, a8, aA, aC, aE, a10, a12, a14, a16, 0, a18, a1A);
+    Add_Far_Slider_Control(x, y, range_min, range_max, min_value, max_value, w, h, value, 0, key, help_entry);
 }
-int far FUN_1E316(int x, int y, int px, int py, int a0E, int a10, int w, int h,
-                  int *text, int tseg, char *key, int a1C)
+/* Adds a slider control w x h at x, y for the int at value_seg:value (DS if 0): the slider's ends stand
+   for range_min..range_max, the value is kept within min_value..max_value. Returns the control's index. */
+int far Add_Far_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w, int h,
+                  int *value, int value_seg, char *key, int help_entry)
 {
-    if (tseg == 0) {
+    if (value_seg == 0) {
         /* Assembly: the DS copy (ASSEMBLY.md). */
         asm mov ax, ds
-        asm mov tseg, ax
+        asm mov value_seg, ax
     }
     control_table[control_count].x1 = x;
     control_table[control_count].y1 = y;
     control_table[control_count].x2 = control_table[control_count].x1 + w;
     control_table[control_count].y2 = control_table[control_count].y1 + h;
-    control_table[control_count].f_16 = a0E;
-    control_table[control_count].f_18 = a10;
-    control_table[control_count].f_1C = (int *)px;
-    control_table[control_count].f_1E = (int *)py;
-    control_table[control_count].help_entry = a1C;
+    control_table[control_count].f_16 = min_value;
+    control_table[control_count].f_18 = max_value;
+    control_table[control_count].f_1C = (int *)range_min;
+    control_table[control_count].f_1E = (int *)range_max;
+    control_table[control_count].help_entry = help_entry;
     if (w > h) {
         control_table[control_count].f_20 = 0;
     } else {
         control_table[control_count].f_20 = 1;
     }
     control_table[control_count].type = 6;
-    control_table[control_count].f_1A = tseg;
-    control_table[control_count].f_22 = (char *)text;
+    control_table[control_count].f_1A = value_seg;
+    control_table[control_count].f_22 = (char *)value;
     control_table[control_count].hotkey = *key;
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
         control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
@@ -2376,86 +2388,90 @@ void far FUN_1E4F3(int n)
     asm mov es:[bx], ax
     asm pop es
 }
-void far FUN_1E770(int n)
+/* The '+' key on slider control n: raises its value by 5 percent of the slider's range, not above
+   its maximum (f_18). */
+void far Raise_Slider_Value(int n)
 {
-    int pct;
+    int percent;
     int range;
-    int val;
-    int vseg;
-    int voff;
+    int value;
+    int value_seg;
+    int value_off;
     long step;
 
-    vseg = control_table[n].f_1A;
-    voff = (int)control_table[n].f_22;
+    value_seg = control_table[n].f_1A;
+    value_off = (int)control_table[n].f_22;
     /* Assembly: far accesses that save ES, this read and the write below (ASSEMBLY.md). */
     asm push es
-    asm mov cx, vseg
-    asm mov bx, voff
+    asm mov cx, value_seg
+    asm mov bx, value_off
     asm mov es, cx
     asm mov ax, word ptr es:[bx]
-    asm mov val, ax
+    asm mov value, ax
     asm pop es
     range = (int)control_table[n].f_1E - (int)control_table[n].f_1C;
-    pct = (int)((val - (int)control_table[n].f_1C) * 100L / range);
-    pct += 5;
-    if (pct > 100) {
-        val = control_table[n].f_18;
+    percent = (int)((value - (int)control_table[n].f_1C) * 100L / range);
+    percent += 5;
+    if (percent > 100) {
+        value = control_table[n].f_18;
     } else {
-        step = pct * (long)range / 100;
-        val = (int)control_table[n].f_1C + (int)step;
+        step = percent * (long)range / 100;
+        value = (int)control_table[n].f_1C + (int)step;
     }
-    if (control_table[n].f_18 < val) {
-        val = control_table[n].f_18;
+    if (control_table[n].f_18 < value) {
+        value = control_table[n].f_18;
     }
     asm push es
-    asm mov ax, val
-    asm mov cx, vseg
-    asm mov bx, voff
+    asm mov ax, value
+    asm mov cx, value_seg
+    asm mov bx, value_off
     asm mov es, cx
     asm mov word ptr es:[bx], ax
     asm pop es
 }
 
-void far FUN_1E8A2(int n)
+void far Lower_Slider_Value(int n)
 {
-    int pct;
+    int percent;
     int range;
-    int val;
-    int vseg;
-    int voff;
+    int value;
+    int value_seg;
+    int value_off;
     long step;
 
-    vseg = control_table[n].f_1A;
-    voff = (int)control_table[n].f_22;
+    value_seg = control_table[n].f_1A;
+    value_off = (int)control_table[n].f_22;
     /* Assembly: far accesses that save ES, this read and the write below (ASSEMBLY.md). */
     asm push es
-    asm mov cx, vseg
-    asm mov bx, voff
+    asm mov cx, value_seg
+    asm mov bx, value_off
     asm mov es, cx
     asm mov ax, word ptr es:[bx]
-    asm mov val, ax
+    asm mov value, ax
     asm pop es
     range = (int)control_table[n].f_1E - (int)control_table[n].f_1C;
-    pct = (int)((val - (int)control_table[n].f_1C) * 100L / range);
-    pct -= 5;
-    if (pct < 0) {
-        val = control_table[n].f_16;
+    percent = (int)((value - (int)control_table[n].f_1C) * 100L / range);
+    percent -= 5;
+    if (percent < 0) {
+        value = control_table[n].f_16;
     } else {
-        step = pct * (long)range / 100;
-        val = (int)control_table[n].f_1C + (int)step;
+        step = percent * (long)range / 100;
+        value = (int)control_table[n].f_1C + (int)step;
     }
-    if (control_table[n].f_16 > val) {
-        val = control_table[n].f_16;
+    if (control_table[n].f_16 > value) {
+        value = control_table[n].f_16;
     }
     asm push es
-    asm mov ax, val
-    asm mov cx, vseg
-    asm mov bx, voff
+    asm mov ax, value
+    asm mov cx, value_seg
+    asm mov bx, value_off
     asm mov es, cx
     asm mov word ptr es:[bx], ax
     asm pop es
 }
-void far FUN_1E9D3(void)
+/* Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls
+   and the active text field. */
+void far Clear_Controls(void)
 {
     control_count = 1;
     highlighted_control = -1;
@@ -2463,10 +2479,12 @@ void far FUN_1E9D3(void)
     text_field_active = 0;
     text_field_control = -1;
 }
-void far FUN_1E9F6(int n)
+/* Sets list_color_set_2, the third argument the list entries' text is drawn with (FUN_0DE88), to
+   color_set if it is 1 to 14, else to 0. */
+void far Set_List_Color_Set_2(int color_set)
 {
-    if (n > 0 && n < 15) {
-        list_color_set_2 = n;
+    if (color_set > 0 && color_set < 15) {
+        list_color_set_2 = color_set;
     } else {
         list_color_set_2 = 0;
     }
@@ -2507,7 +2525,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     c1 = FUN_0D834();
     c2 = FUN_0D81F();
     FUN_1FC82(1);
-    FUN_1E9D3();
+    Clear_Controls();
     right = x + w;
     fh = FUN_0EF1D();
     lineh = fh + FUN_0D866();
@@ -2571,7 +2589,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
         if (r < 0 || (r > 0 && r < up)) done = 1;
         if ((r > 0 && r < up && control_table[r].enabled == 0) || r == ctl) done = 0;
         if (r == up) {
-            FUN_1E9D3();
+            Clear_Controls();
             FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c2);
             i = top - vis;
             if (i < 0) i = 0;
@@ -2609,7 +2627,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
             down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
         } else if (r == down) {
-            FUN_1E9D3();
+            Clear_Controls();
             FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c2);
             i = top + vis;
             if (i + vis > cnt) {
@@ -2656,7 +2674,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             if (hit > 0) *sel = control_table[hit].f_18;
         }
         if (list_scroll == 1) {
-            FUN_1E9D3();
+            Clear_Controls();
             FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c2);
             i = top + 1;
             for (shown = top + vis; (flags[shown] == 0 && shown < cnt) || flags == 0; i++, shown++) {
@@ -2692,7 +2710,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
         }
         if (list_scroll == -1) {
-            FUN_1E9D3();
+            Clear_Controls();
             FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c2);
             i = top - 1;
             if (i < 0) i = 0;
@@ -2731,7 +2749,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
         }
         Wait_Ticks_After_Mark(redraw_ticks);
     }
-    FUN_1E9D3();
+    Clear_Controls();
     list_active = 0;
     list_hover_selects = 1;
     list_scrolls = 0;
@@ -2765,7 +2783,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
 
     list_active = 1;
     FUN_1FC82(1);
-    FUN_1E9D3();
+    Clear_Controls();
     right = x + w;
     fh = FUN_0EF1D();
     lineh = fh + FUN_0D866();
@@ -2823,7 +2841,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
         }
         Wait_Ticks_After_Mark(redraw_ticks);
     }
-    FUN_1E9D3();
+    Clear_Controls();
     list_active = 0;
     list_hover_selects = 1;
     Take_Click();
@@ -2832,7 +2850,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     return r - 1;
 }
 
-void far FUN_1F723(void)
+void far Disable_List_Hover_Select(void)
 {
     list_hover_selects = 0;
 }
@@ -2943,12 +2961,14 @@ int far FUN_1F72E(int dir)
     }
     return i;
 }
-void far FUN_1FB53(int n)
+/* Drops every control added after control n, so a screen loop can add its changing controls again. */
+void far Clear_Controls_After(int n)
 {
     control_count = n + 1;
     highlighted_control = -1;
 }
-int far FUN_1FB65(void)
+/* Returns the number of entries in the control table, entry 0 included. */
+int far Get_Control_Count(void)
 {
     return control_count;
 }
@@ -2985,7 +3005,7 @@ void far FUN_1FB6F(int mode)
     input_delay = 0;
     highlighted_control = -1;
     cancel_disabled = 0;
-    FUN_1E9D3();
+    Clear_Controls();
 }
 int far FUN_1FC38(void)
 {
@@ -3015,15 +3035,18 @@ void far FUN_1FC82(int n)
     Take_Click();
     Take_Click_Point();
 }
-int far FUN_1FC97(void)
+/* Returns input_delay, the calls to FUN_1FC38 left before it reads input again. */
+int far Get_Input_Delay(void)
 {
     return input_delay;
 }
-void far FUN_1FCA1(int n)
+/* Makes list entry control n unselectable; other kinds of control are left alone. */
+void far Disable_List_Entry(int n)
 {
     if (control_table[n].type == 10) control_table[n].enabled = 0;
 }
-void far FUN_1FCD0(int n)
+/* Makes list entry control n selectable again; other kinds of control are left alone. */
+void far Enable_List_Entry(int n)
 {
     if (control_table[n].type == 10) control_table[n].enabled = 1;
 }
@@ -3520,47 +3543,55 @@ void far FUN_222C8(int n, int x, int y)
     }
 }
 
-void far FUN_224A3(int n)
+/* Gives the title control of the lists (FUN_1F4B7, FUN_1EA13) the HELP.LBX record help_entry. */
+void far Set_List_Title_Help(int help_entry)
 {
-    list_title_help_entry = n;
+    list_title_help_entry = help_entry;
 }
-void far FUN_224AE(void)
+/* Takes the help off the lists' title control again. */
+void far Clear_List_Title_Help(void)
 {
     list_title_help_entry = -1;
 }
-void far FUN_224B9(void (far *fn)(void), int n)
+/* Makes draw the screen's redraw routine, which FUN_2253B and FUN_22575 call before each frame, and
+   turns it on; a frame then lasts ticks timer ticks (1 to 9, else 2). */
+void far Set_Redraw_Routine(void (far *draw)(void), int ticks)
 {
-    redraw_routine = (long)fn;
+    redraw_routine = (long)draw;
     redraw_on = 1;
-    if (n > 0 && n < 10) {
-        redraw_ticks = n;
+    if (ticks > 0 && ticks < 10) {
+        redraw_ticks = ticks;
     } else {
         redraw_ticks = 2;
     }
 }
 
-void far FUN_224E9(void)
+/* Remembers the redraw routine, so a pop-up can set its own and Restore_Redraw_Routine bring it back. */
+void far Save_Redraw_Routine(void)
 {
     saved_redraw_routine = redraw_routine;
 }
 
-void far FUN_224FC(void)
+/* Brings back the redraw routine Save_Redraw_Routine remembered and turns it on. */
+void far Restore_Redraw_Routine(void)
 {
     redraw_routine = saved_redraw_routine;
     redraw_on = 1;
 }
 
-void far FUN_22515(void)
+/* Stops the redraw routine being called. */
+void far Disable_Redraw_Routine(void)
 {
     redraw_on = 0;
 }
 
-void far FUN_22520(void)
+/* Has the redraw routine called again. */
+void far Enable_Redraw_Routine(void)
 {
     redraw_on = 1;
 }
 
-/* Draws the current screen with the routine FUN_224B9 set, if redraw_on is set. */
+/* Draws the current screen with the routine Set_Redraw_Routine set, if redraw_on is set. */
 void far Call_Redraw_Routine(void)
 {
     if (redraw_on)
@@ -3599,7 +3630,7 @@ void far FUN_22575(void)
 
 void far FUN_225AF(void)
 {
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_1FC82(1);
 }
 

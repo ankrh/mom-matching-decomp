@@ -89,10 +89,10 @@ void far FUN_B0748(void)
     }
     if (found == 0)
         cur_spell_book_page = casting_spell_book_page;
-    FUN_224B9(FUN_B072F, 2);
+    Set_Redraw_Routine(FUN_B072F, 2);
     FUN_0C62F(0);
     FUN_0C54E(0, 3, 0, 0);
-    FUN_1E9D3();
+    Clear_Controls();
     Set_Help_Regions(help_regions, 15);
     x0 = 16;
     y0 = 12;
@@ -216,9 +216,9 @@ void far FUN_B0748(void)
                 }
             }
         }
-        FUN_224B9(FUN_B072F, 2);
+        Set_Redraw_Routine(FUN_B072F, 2);
         if (done == 0) {
-            FUN_1E9D3();
+            Clear_Controls();
             x0 = 16;
             y0 = 12;
             for (i = 0; i < 6; i++)
@@ -235,10 +235,10 @@ void far FUN_B0748(void)
             FUN_06DC3();
         }
     }
-    FUN_22515();
+    Disable_Redraw_Routine();
     cur_screen = 5;
     casting_spell_book_page = cur_spell_book_page;
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_4AB94();
     Clear_Help_Regions();
     if (cast == 1)

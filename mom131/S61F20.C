@@ -78,7 +78,7 @@ int far FUN_62084(int p1, int p2)
     int count;
     int ids[2];
 
-    FUN_1E9D3();
+    Clear_Controls();
     notice_draw_mode = 0;
     result = 1;
     if (player == human_player) {
@@ -105,7 +105,7 @@ int far FUN_62084(int p1, int p2)
     }
     if (result == 1 && player == human_player) {
         delay = 60;
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_4A5D0();
         FUN_0F3DE(0, 0xFF);
         FUN_0F3BB(0, 0xDF);
@@ -133,7 +133,7 @@ int far FUN_62084(int p1, int p2)
         }
         if (lair_sites[idx].num_items > 0 && player == human_player) {
             save = cur_screen;
-            FUN_1E9D3();
+            Clear_Controls();
             FUN_4A5D0();
             FUN_0F3DE(0, 0xFF);
             FUN_0F3BB(0, 0xDF);
@@ -480,7 +480,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     if (y < 70)
         y = 75;
     y += message_box_y + 6;
-    FUN_1E9D3();
+    Clear_Controls();
     yes = -1000;
     no = -1000;
     box = -1000;
@@ -490,7 +490,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
         box = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB8, y + 0x1C, "", -1);
     }
     esc = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-    FUN_224B9(FUN_63138, 1);
+    Set_Redraw_Routine(FUN_63138, 1);
     result = 1;
     done = 0;
     while (done == 0) {
@@ -506,8 +506,8 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
         FUN_63138();
         FUN_06DC3();
     }
-    FUN_22515();
-    FUN_1E9D3();
+    Disable_Redraw_Routine();
+    Clear_Controls();
     FUN_0C7E6();
     Reset_Window();
     Clear_Wrap_Boxes();

@@ -96,8 +96,8 @@ void far FUN_54860(void)
     prev_research_slider = research_slider;
     prev_mana_slider = mana_slider;
     FUN_95E3B();
-    FUN_22515();
-    FUN_224B9(FUN_54EF3, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_54EF3, 1);
     first_shown_enchantment = 0;
     FUN_56155();
     show_more = 0;
@@ -110,7 +110,7 @@ void far FUN_54860(void)
     hk_dest = Add_Key_String("DESTIN");
     while (quit == 0) {
         Mark_Time();
-        FUN_1FB53(hk_dest);
+        Clear_Controls_After(hk_dest);
         FUN_55E9C();
         hk_x = Add_Hotkey("X");
         hk_esc = Add_Hotkey("\033");
@@ -125,7 +125,7 @@ void far FUN_54860(void)
         }
         if (input == hk_dest) {
             FUN_CF622("Write it up, give me a save game.");
-            FUN_224B9(FUN_54EF3, 1);
+            Set_Redraw_Routine(FUN_54EF3, 1);
             Clear_Help_Regions();
             FUN_7B2EC();
             redraw = 1;
@@ -163,11 +163,11 @@ void far FUN_54860(void)
                     show_more = 0;
                     if (num_active_enchantments > 18) show_more = 1;
                 }
-                FUN_224B9(FUN_54EF3, 1);
+                Set_Redraw_Routine(FUN_54EF3, 1);
                 Clear_Help_Regions();
                 FUN_7B2EC();
                 redraw = 1;
-                FUN_1E9D3();
+                Clear_Controls();
                 hk_ok = Add_Key_String("RVL");
                 hk_alch = Add_Key_String("PWR");
                 hk_dest = Add_Key_String("DESTIN");
@@ -177,7 +177,7 @@ void far FUN_54860(void)
         if (input == alchemy_control) {
             FUN_071FF();
             FUN_56437(0x50, 0x3c);
-            FUN_224B9(FUN_54EF3, 1);
+            Set_Redraw_Routine(FUN_54EF3, 1);
             FUN_561EE();
             FUN_56155();
             redraw = 1;
@@ -190,7 +190,7 @@ void far FUN_54860(void)
             Clear_Help_Regions();
             FUN_7B2EC();
             screen_transition = 3;
-            FUN_1E9D3();
+            Clear_Controls();
             hk_ok = Add_Key_String("RVL");
             hk_alch = Add_Key_String("PWR");
             hk_dest = Add_Key_String("DESTIN");
@@ -206,10 +206,10 @@ void far FUN_54860(void)
                 FUN_56D20(opponent_wizards[i], x1, y1, x2, y2);
                 FUN_561EE();
                 FUN_56155();
-                FUN_224B9(FUN_54EF3, 1);
+                Set_Redraw_Routine(FUN_54EF3, 1);
                 Clear_Help_Regions();
                 FUN_7B2EC();
-                FUN_1E9D3();
+                Clear_Controls();
                 hk_ok = Add_Key_String("RVL");
                 hk_alch = Add_Key_String("PWR");
                 hk_dest = Add_Key_String("DESTIN");
@@ -243,8 +243,8 @@ void far FUN_54860(void)
         }
         redraw = 0;
     }
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     cur_screen = 5;
     if (quit == 2) cur_screen = 15;
@@ -549,9 +549,9 @@ void far FUN_55E9C(void)
     register int x;
     int y;
 
-    FUN_1E2E5(0x20, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &mana_slider, "M", -1);
-    FUN_1E2E5(0x4f, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &research_slider, "PWR" + 2, -1);
-    FUN_1E2E5(0x7e, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &skill_slider, "S", -1);
+    Add_Slider_Control(0x20, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &mana_slider, "M", -1);
+    Add_Slider_Control(0x4f, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &research_slider, "PWR" + 2, -1);
+    Add_Slider_Control(0x7e, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &skill_slider, "S", -1);
     magic_ok_control = FUN_1DB79(0x123, 0xb5, "RVL" + 3, magic_ok_button_picture, "O", -1);
     alchemy_control = FUN_1DB79(0xe8, 0xb5, "RVL" + 3, magic_alchemy_button_picture, "A", -1);
     mana_lock_control = Add_Click_Area(0x1c, 0x52, 0x29, 0x65, "RVL" + 3, -1);
@@ -654,7 +654,7 @@ void far FUN_56437(int x, int y)
     alchemy_amount = 0;
     alchemy_slider = 3;
     Clear_Help_Regions();
-    FUN_224B9(FUN_56668, 1);
+    Set_Redraw_Routine(FUN_56668, 1);
     FUN_7B41E();
     alchemy_picture_buf = FUN_07D1E(screen_space, 0x28);
     alchemy_panel_picture = FUN_08283("MAGIC", 0x34, screen_space);
@@ -667,7 +667,7 @@ void far FUN_56437(int x, int y)
     alchemy_mana_to_gold_picture = FUN_08283("MAGIC", 0x3b, screen_space);
     alchemy_ratio = 2;
     if (wizard_records[human_player].alchemy == 1) alchemy_ratio = 1;
-    FUN_1E9D3();
+    Clear_Controls();
     Set_Draw_To_Back_Page();
     FUN_127E3();
     Save_Back_Page_To_Page_2();
@@ -676,7 +676,7 @@ void far FUN_56437(int x, int y)
     done = 0;
     while (!done) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_569CB();
         hk_esc = Add_Hotkey("\033");
         input = FUN_1FC38();
@@ -706,8 +706,8 @@ void far FUN_56437(int x, int y)
             Wait_Ticks_After_Mark(2);
         }
     }
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
 }
 
@@ -771,7 +771,7 @@ void far FUN_56668(void)
 
 void far FUN_569CB(void)
 {
-    FUN_1E2E5(alchemy_x + 0x32, alchemy_y + 0x19, 0, 0x37, 3, 0x35, 0x37, 7, &alchemy_slider, "A", -1);
+    Add_Slider_Control(alchemy_x + 0x32, alchemy_y + 0x19, 0, 0x37, 3, 0x35, 0x37, 7, &alchemy_slider, "A", -1);
     alchemy_cancel_control = FUN_1DB79(alchemy_x + 0x0d, alchemy_y + 0x27, "RVL" + 3, alchemy_cancel_button_picture, "MAGIC" + 4, -1);
     alchemy_ok_control = FUN_1DB79(alchemy_x + 0x60, alchemy_y + 0x27, "RVL" + 3, alchemy_ok_button_picture, "O", -1);
     if (alchemy_gold_to_mana == 1)

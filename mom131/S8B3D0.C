@@ -411,7 +411,7 @@ void far FUN_8C1E5(void)
     register int row;
     register int y;
 
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_0C6BD(1, item_text_colors);
     /* called with four arguments; MOM.H's prototype, which another file uses, has three */
     ((void (far *)(int, int, int, int))FUN_0DE88)(1, 0xF, 4, 4);
@@ -486,7 +486,7 @@ int far FUN_8C445(int player, int full)
     named = 0;
     FUN_8B3D0();
     FUN_8CF0D(player, limit);
-    FUN_224B9(FUN_8B5BD, 2);
+    Set_Redraw_Routine(FUN_8B5BD, 2);
     num_chosen_item_powers = 0;
     for (k = 0; k < 4; k++) {
         chosen_item_powers[k] = -2;
@@ -545,7 +545,7 @@ again:
                 }
             }
             if (num_chosen_item_powers == 4) {
-                FUN_1E9D3();
+                Clear_Controls();
                 FUN_08C3F("message", 0, text, 0, 1, 0x96);
                 FUN_CF636(text);
             } else if (toggled == 1) {
@@ -563,7 +563,7 @@ again:
                     item_list[0x89].spell = 0;
                     item_spell_embedded = 0;
                 }
-                FUN_224B9(FUN_8B5BD, 2);
+                Set_Redraw_Routine(FUN_8B5BD, 2);
             } else {
                 chosen_item_powers[num_chosen_item_powers] = listed_item_powers[i];
                 num_chosen_item_powers++;
@@ -654,7 +654,7 @@ again:
             goto again;
         }
     }
-    FUN_1E9D3();
+    Clear_Controls();
     return new_item_cost;
 }
 void far FUN_8CB9C(register int n)
@@ -880,9 +880,9 @@ char far FUN_8D364(void)
     FUN_138DC(spell_book_picture);
     FUN_0F280();
     chosen_spell_list_entry = -1;
-    FUN_1E9D3();
+    Clear_Controls();
     first_shown_spell_entry = 0;
-    FUN_224B9(FUN_8D0D2, 2);
+    Set_Redraw_Routine(FUN_8D0D2, 2);
     ok = Add_Click_Area(0xBB, 0xA8, 0xCD, 0xC7, (char *)-1, -1);
     up = Add_Click_Area(left + 0x103, top + 2, left + 0x110, top + 0xF, "F", -1);
     down = Add_Click_Area(left + 0xD, top + 2, left + 0x1A, top + 0xE, "B", -1);
@@ -909,7 +909,7 @@ char far FUN_8D364(void)
                 result = (unsigned char)known_embeddable_spells[i + first_shown_spell_entry];
                 chosen_spell_list_entry = i;
                 item_list[0x89].charges = 0;
-                FUN_1E9D3();
+                Clear_Controls();
                 if (i > 0xD) {
                     done = 1;
                     i = i - 0xE;

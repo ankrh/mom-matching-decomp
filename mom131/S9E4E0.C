@@ -724,12 +724,12 @@ int far FUN_9FACE(char *msg)
     height = width + 0x22;
     message_box_x = confirm_box_x_offset + 0x44;
     message_box_y = (200 - height) / 2 + confirm_box_y_offset;
-    FUN_1E9D3();
+    Clear_Controls();
     yes = FUN_1DB79(message_box_x + 0x65, message_box_y + width + 15, "", confirm_yes_button, "N", -1);
     no = FUN_1DB79(message_box_x + 0x12, message_box_y + width + 15, "", confirm_no_button, "R", -1);
     box = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
     background = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-    FUN_224B9(FUN_9FCBF, 1);
+    Set_Redraw_Routine(FUN_9FCBF, 1);
     done = 0;
     while (done == 0) {
         key = abs(FUN_1FC38());
@@ -744,8 +744,8 @@ int far FUN_9FACE(char *msg)
         FUN_9FCBF();
         FUN_06DC3();
     }
-    FUN_22515();
-    FUN_1E9D3();
+    Disable_Redraw_Routine();
+    Clear_Controls();
     FUN_0C7E6();
     Reset_Window();
     FUN_D20F0();

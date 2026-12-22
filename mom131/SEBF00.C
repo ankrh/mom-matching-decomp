@@ -51,7 +51,7 @@ void far FUN_EBF00(void)
     x = 0x2b;
     y = 0xab;
     Set_Mouse_Regions(1, &load_screen_mouse_region);
-    FUN_1E9D3();
+    Clear_Controls();
     esc = Add_Hotkey("\033");
     quit_game_control = Add_Click_Area(x, y, x + 0x27, y + 0xd, "", -1);
     load_game_control = Add_Click_Area(x + 0x28, y, x + 0x4e, y + 0xd, "", -1);
@@ -63,7 +63,7 @@ void far FUN_EBF00(void)
         fields[i] = FUN_1D1D7(x, i * 15 + 0x2f, 0x104, saved_game_names[i], 0x13, 0, save_slot_highlight, -1);
     selected_saved_game = -1;
     done = 0;
-    FUN_224B9(FUN_EC474, 1);
+    Set_Redraw_Routine(FUN_EC474, 1);
     FUN_EC64B();
     while (done == 0) {
         input = FUN_1FC38();
@@ -115,8 +115,8 @@ void far FUN_EBF00(void)
             Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     if (settings_screen_state == -1) cur_screen = 5;
     if (cur_screen == 5) {

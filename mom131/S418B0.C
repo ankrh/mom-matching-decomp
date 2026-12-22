@@ -92,13 +92,13 @@ void far FUN_418B0(void)
     abilities_scroll = 0;
     if (num_abilities > 9)
         abilities_scroll = 1;
-    FUN_22515();
-    FUN_224B9(FUN_41F9F, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_41F9F, 1);
     FUN_41D9F();
     g_C004 = 0;
     redraw = 0;
     first = 1;
-    FUN_1E9D3();
+    Clear_Controls();
     Set_Draw_To_Back_Page();
     FUN_127E3();
     FUN_138DC(build_view_background_picture);
@@ -112,7 +112,7 @@ void far FUN_418B0(void)
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_41DEC();
         escape = Add_Hotkey("\033");
         input = FUN_1FC38();
@@ -130,7 +130,7 @@ void far FUN_418B0(void)
                     if (city_garrison_full == 1 && i < num_unit_choices) {
                         strcpy(text_buf, "There are already too many units currently in the city.");
                         FUN_CF622(text_buf);
-                        FUN_224B9(FUN_41F9F, 1);
+                        Set_Redraw_Routine(FUN_41F9F, 1);
                         redraw = 1;
                     } else if (build_choice_idx == i) {
                         city_list[cur_city].producing = ((int *)build_choices)[build_choice_idx];
@@ -148,7 +148,7 @@ void far FUN_418B0(void)
                 } else {
                     strcpy(text_buf, "There is not enough population to support new construction.");
                     FUN_CF622(text_buf);
-                    FUN_224B9(FUN_41F9F, 1);
+                    Set_Redraw_Routine(FUN_41F9F, 1);
                     redraw = 1;
                 }
                 FUN_7B451();
@@ -172,9 +172,9 @@ void far FUN_418B0(void)
         }
         redraw = 0;
     }
-    FUN_22515();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
-    FUN_1E9D3();
+    Clear_Controls();
     Reset_Window();
     if (build_screen_caller == 1)
         cur_screen = 3;

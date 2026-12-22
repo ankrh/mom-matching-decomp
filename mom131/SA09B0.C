@@ -97,7 +97,7 @@ int far FUN_A0A45(int show_empty)
     report_text_height = report_view_height;
     if (report_view_height > 127) report_view_height = 127;
     report_text_top = 99 - report_view_height / 2 + 2;
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_15BC0("scroll", 2);
     for (i = 0; i <= (report_view_height + 7) / 8; i++) {
         Set_Draw_To_Back_Page(); FUN_D24E0(); FUN_44927();
@@ -109,7 +109,7 @@ int far FUN_A0A45(int show_empty)
         else FUN_06DC3();
     }
     FUN_127E3();
-    FUN_224B9(FUN_A09B0, 1);
+    Set_Redraw_Routine(FUN_A09B0, 1);
     done = 0;
     if (report_text_height > 127) {
         up = Add_Click_Area(28, 9, 288, 25, "U", -1);
@@ -160,7 +160,7 @@ int far FUN_A0A45(int show_empty)
         }
         if (!done) { Set_Draw_To_Back_Page(); FUN_A09B0(); FUN_06DC3(); }
     }
-    FUN_22515(); FUN_07CF0(screen_space); FUN_B16B3(); FUN_127E3();
+    Disable_Redraw_Routine(); FUN_07CF0(screen_space); FUN_B16B3(); FUN_127E3();
 }
 
 /* FUN_0D400 and FUN_0C8E7 are void but leave the end x in AX, which this routine uses */

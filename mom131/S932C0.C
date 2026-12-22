@@ -34,7 +34,7 @@ void far FUN_932C0(register int mode)
     delays[1] = 0x3C;
     delays[2] = 0x3C;
     delays[3] = 0x5A;
-    FUN_22515();
+    Disable_Redraw_Routine();
     FUN_15BC0("book", 1);
     FUN_07CC2(screen_space);
     color = FUN_07E1C(screen_space, 0x708);
@@ -127,7 +127,7 @@ void far FUN_932C0(register int mode)
         }
         FUN_06DC3();
     }
-    FUN_224B9(FUN_93854, 2);
+    Set_Redraw_Routine(FUN_93854, 2);
     FUN_07CF0(screen_space);
 }
 
@@ -222,9 +222,9 @@ int far FUN_93B00(int spell, int mode)
         FUN_939B3();
         screen_transition = 2;
         FUN_06DC3();
-        FUN_1E9D3();
+        Clear_Controls();
         i = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
-        FUN_224B9(FUN_939B3, 2);
+        Set_Redraw_Routine(FUN_939B3, 2);
         for (k = 0; k < 60 && FUN_1FC38() == 0; k++) {
             Mark_Time();
             Set_Draw_To_Back_Page();
@@ -232,8 +232,8 @@ int far FUN_93B00(int spell, int mode)
             FUN_06DC3();
             Wait_Ticks_After_Mark(2);
         }
-        FUN_1E9D3();
-        FUN_224B9(FUN_93A17, 3);
+        Clear_Controls();
+        Set_Redraw_Routine(FUN_93A17, 3);
         FUN_06E38();
         Set_Draw_To_Back_Page();
         FUN_93A17();
@@ -311,11 +311,11 @@ int far FUN_93B00(int spell, int mode)
         FUN_0C63A(0);
         FUN_0C67A(1);
         FUN_0EF89(0, 0x11, 0x80, text, 0, work_picture_buf1);
-        FUN_1E9D3();
+        Clear_Controls();
         anim_frame = 0;
         win = Add_Click_Area(0, 0, 0x13F, 0xC7, (char *)-1, -1);
         done = 0;
-        FUN_224B9(FUN_94275, 2);
+        Set_Redraw_Routine(FUN_94275, 2);
         for (anim_frame = 0; anim_frame < 45 && done == 0; anim_frame++) {
             done = FUN_1FC38();
             if (anim_frame < 15)
@@ -327,7 +327,7 @@ int far FUN_93B00(int spell, int mode)
                 screen_transition = 0;
         }
         FUN_07CF0(screen_space);
-        FUN_22515();
+        Disable_Redraw_Routine();
         if (mode == 1) {
             count = 0;
             for (i = 0; i < 8; i++)
@@ -372,14 +372,14 @@ int far FUN_93B00(int spell, int mode)
         FUN_07DE7(screen_space);
         FUN_4A5D0();
         pic = FUN_08283("Spellscr", 0x3C, screen_space);
-        FUN_224B9(FUN_93A17, 2);
+        Set_Redraw_Routine(FUN_93A17, 2);
         Set_Draw_To_Back_Page();
         FUN_44927();
         strcpy(message_buffer, "You have mastered the spell of ");
         Far_String_Copy(name, 0, &spell_data[spell]);
         strcat(message_buffer, name);
         FUN_D0CC4(0, 0x28, 2, message_buffer, 0, pic, 0, 9, 0, 0, 0, 1, 0);
-        FUN_22515();
+        Disable_Redraw_Routine();
     }
 }
 
@@ -485,8 +485,8 @@ void far FUN_946DC(void)
     for (i = 0; i < 16; i++)
         spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
     FUN_944E5(cur_spell_book_page);
-    FUN_224B9(FUN_93854, 2);
-    FUN_1E9D3();
+    Set_Redraw_Routine(FUN_93854, 2);
+    Clear_Controls();
     left = Add_Click_Area(0xF, 7, 0x1E, 0x16, "", -1);
     right = Add_Click_Area(0x122, 7, 0x131, 0x16, "", -1);
     esc = Add_Click_Area(0, 0x19, 0x13F, 0xC7, "\033", -1);
@@ -542,7 +542,7 @@ void far FUN_946DC(void)
     }
     research_spell_book_page = cur_spell_book_page;
     Clear_Help_Regions();
-    FUN_22515();
+    Disable_Redraw_Routine();
 }
 
 void far FUN_94AA1(int n, int color, int mode)
@@ -693,8 +693,8 @@ int far FUN_95103(void)
         spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
     cur_spell_book_page = research_spell_book_page;
     FUN_944E5(cur_spell_book_page);
-    FUN_224B9(FUN_93854, 2);
-    FUN_1E9D3();
+    Set_Redraw_Routine(FUN_93854, 2);
+    Clear_Controls();
     for (i = 0; i < 8; i++) {
         x = i / 4 * 0x93 + 0x19;
         y = i % 4 * 0x25 + 0x19;
@@ -742,7 +742,7 @@ int far FUN_95103(void)
         }
     }
     Clear_Help_Regions();
-    FUN_22515();
+    Disable_Redraw_Routine();
 }
 
 void far FUN_9545B(int mode)

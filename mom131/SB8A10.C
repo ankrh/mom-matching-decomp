@@ -106,7 +106,7 @@ void far FUN_B8AF2(void)
 
 void far FUN_B8F98(void)
 {
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_24A57();
     spell_music = FUN_08266("music", 0x6F, music_buf);
     if (background_music == 1)
@@ -118,7 +118,7 @@ void far FUN_B8F98(void)
     FUN_225C1();
     FUN_127E3();
     FUN_B8A10(wizard_records[0].portrait);
-    FUN_224B9(FUN_B8AF2, 2);
+    Set_Redraw_Routine(FUN_B8AF2, 2);
     animation_frame = 0;
     screen_transition = 3;
     Set_Draw_To_Back_Page();
@@ -160,7 +160,7 @@ void far FUN_B9123(int p1)
 {
     int key;
 
-    FUN_22515();
+    Disable_Redraw_Routine();
     FUN_24A57();
     strcpy(message_buffer, wizard_records[p1].name);
     strcat(message_buffer, " has started casting the");
@@ -178,10 +178,10 @@ void far FUN_B9123(int p1)
     FUN_B90A3();
     FUN_225C1();
     FUN_06E70();
-    FUN_224B9(FUN_B90A3, 2);
+    Set_Redraw_Routine(FUN_B90A3, 2);
     if (background_music == 1)
         FUN_2467B(spell_music);
-    FUN_1E9D3();
+    Clear_Controls();
     key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     for (combat_x = 0; combat_x < 200 && FUN_1FC38() != key; ) {
         if (combat_x == 0x11)
@@ -201,7 +201,7 @@ void far FUN_B9123(int p1)
     FUN_06E38();
     FUN_0F19E(0, -1);
     FUN_4A5D0();
-    FUN_224B9(FUN_44927, 2);
+    Set_Redraw_Routine(FUN_44927, 2);
     Set_Mouse_Regions(1, p1 ? &standard_mouse_regions[2] : &standard_mouse_regions[0]);
     Set_Draw_To_Back_Page();
     FUN_44927();
@@ -254,7 +254,7 @@ void far FUN_B94AC(int p1)
 
     spell_of_mastery_winner = p1;
     FUN_DBB1E();
-    FUN_22515();
+    Disable_Redraw_Routine();
     if (p1 != 0)
         FUN_B8F98();
     animation_frame = 0;
@@ -274,7 +274,7 @@ void far FUN_B94AC(int p1)
     FUN_06E70();
     if (background_music == 1)
         FUN_2467B(spell_music);
-    FUN_1E9D3();
+    Clear_Controls();
     key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     end = (num_players - 1) * 0x3C + 0xC;
     for (j = 1; j < num_players; j++)
@@ -367,8 +367,8 @@ void far FUN_B990D(int p1)
 
     FUN_B970E(p1);
     animation_frame = 0;
-    FUN_224B9(FUN_B97C9, 2);
-    FUN_1E9D3();
+    Set_Redraw_Routine(FUN_B97C9, 2);
+    Clear_Controls();
     key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     done = 0;
     for (animation_frame = 0; animation_frame < 100 && !done; animation_frame++) {

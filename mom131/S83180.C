@@ -316,12 +316,12 @@ int far FUN_83F12(int unit, int *slot)
     }
     spell_book_mode = 1;
     cur_spell_book_page = combat_spell_book_page;
-    FUN_224B9(FUN_831AD, 2);
+    Set_Redraw_Routine(FUN_831AD, 2);
     FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
     Set_Help_Regions(help_regions, 15);
     FUN_0C62F(0);
     FUN_0C54E(0, 3, 0, 0);
-    FUN_1E9D3();
+    Clear_Controls();
     x = 16;
     y = 12;
     for (i = 0; i < 6; i++)
@@ -411,7 +411,7 @@ int far FUN_83F12(int unit, int *slot)
             }
         }
         if (done == 0) {
-            FUN_1E9D3();
+            Clear_Controls();
             x = 16;
             y = 12;
             for (i = 0; i < 6; i++)
@@ -427,11 +427,11 @@ int far FUN_83F12(int unit, int *slot)
         }
     }
     combat_spell_book_page = cur_spell_book_page;
-    FUN_22515();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     Near_Allocate_Undo();
     FUN_07CF0(screen_space);
-    FUN_1E9D3();
+    Clear_Controls();
     *slot = idx;
     FUN_F2840();
     return result;

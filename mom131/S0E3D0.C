@@ -120,7 +120,7 @@ void far FUN_0E665(int x, int y, int w, char *s, int align, int arg10, char *arg
     widths = (unsigned char far *)((long)Segment_To_Far_Pointer(fonts_seg) + 0x4A);
     h = Far_Peek_Byte(fonts_seg, 0x10);
     gap = Far_Peek_Byte(fonts_seg, 0x48);
-    handle = FUN_1FB65();
+    handle = Get_Control_Count();
     cnt = 1;
     FUN_0E978(x, y, w, s);
     extra = 0;

@@ -19,8 +19,8 @@ void far FUN_7CDC0(void)
     final_score = 0;
     FUN_24A57();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-    FUN_22515();
-    FUN_1E9D3();
+    Disable_Redraw_Routine();
+    Clear_Controls();
     FUN_06E38();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
@@ -42,7 +42,7 @@ void far FUN_7CDC0(void)
     score_fame_picture = FUN_08283("HALOFAM", 0x1F, screen_space);
     score_spell_of_mastery_picture = FUN_08283("HALOFAM", 0x20, screen_space);
     score_townsfolk_picture = FUN_08283("HALOFAM", wizard_records[human_player].capital_race + 15, screen_space);
-    FUN_224B9(FUN_7D1A1, 2);
+    Set_Redraw_Routine(FUN_7D1A1, 2);
     if (spell_of_mastery_winner == human_player)
         for (i = 1; i < num_players; i++)
             if (wizard_fortresses[i].active == 1) FUN_10468(i, wizard_records[human_player].pad354);
@@ -57,7 +57,7 @@ void far FUN_7CDC0(void)
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         hotkey = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         key = FUN_1FC38();
         if (key == hotkey) done = -1;
@@ -68,10 +68,10 @@ void far FUN_7CDC0(void)
         }
     }
     FUN_24A57();
-    FUN_1E9D3();
+    Clear_Controls();
     Reset_Window();
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     for (i = 0; i < 10; i++) {
         if (hall_of_fame_scores[i] < final_score) {

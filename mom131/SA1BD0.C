@@ -66,13 +66,13 @@ void far FUN_A1D62(void)
     FUN_A1BD0();
     x = 5;
     y = 15;
-    FUN_1E9D3();
+    Clear_Controls();
     hire_price = item_list[merchant_item].cost;
     if (wizard_records[0].charismatic > 0) hire_price /= 2;
     FUN_0DE88(4, 4, 0, 0);
     buy = FUN_1DB79(x + 0xfc, y + 0x79, "Buy", merchant_button, "HIRE" + 4, -1);
     reject = FUN_1DB79(x + 0xfc, y + 0x8c, "Reject", merchant_button, (char *)-1, -1);
-    FUN_224B9(FUN_A1C40, 2);
+    Set_Redraw_Routine(FUN_A1C40, 2);
     done = 0;
     FUN_1FC82(2);
     while (!done) {
@@ -95,8 +95,8 @@ void far FUN_A1D62(void)
         }
     }
     FUN_07CF0(screen_space);
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
 }
 
 void far FUN_A1EB4(int n)
@@ -176,7 +176,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     Set_Draw_To_Shown_Page();
     FUN_3A64E();
     FUN_A1EB4(unit);
-    FUN_224B9(FUN_A1F6E, 2);
+    Set_Redraw_Routine(FUN_A1F6E, 2);
     Set_Pressed_Text_Offset(1, 1);
     screen_transition = 0;
     x = 0x19;
@@ -201,7 +201,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_8EAB9(unit_count - 1, battle_unit);
     FUN_5C1E0(unit_count - 1, unit_abilities, &num_abilities);
     FUN_5458B(unit_count - 1, num_abilities);
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_0DE88(4, 4, 0, 0);
     if (hero_offer_type == 0)
         accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "H", -1);
@@ -247,7 +247,7 @@ int far FUN_A2144(int p1, int p2, int p3)
             result = 1;
             done = 1;
         }
-        FUN_1FB53(reject);
+        Clear_Controls_After(reject);
         FUN_54033(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
         if (!done) {
             Set_Draw_To_Back_Page();
@@ -261,8 +261,8 @@ int far FUN_A2144(int p1, int p2, int p3)
         FUN_1C841(x + 0x2d, y + 0x4b, 0x78, wizard_records[0].heroes[p1].name, 0xd, 0, 0, 0, buf, "HIRE" + 4, -1);
         Far_String_Copy(&player_heroes[unit], wizard_records[0].heroes[p1].name, 0);
     }
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     FUN_3A631();
     FUN_B16B3();
     FUN_4AB94();
@@ -317,8 +317,8 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_8EAB9(unit_count - 1, battle_unit);
     FUN_5C1E0(unit_count - 1, unit_abilities, &num_abilities);
     FUN_5458B(unit_count - 1, num_abilities);
-    FUN_224B9(FUN_A26A2, 2);
-    FUN_1E9D3();
+    Set_Redraw_Routine(FUN_A26A2, 2);
+    Clear_Controls();
     FUN_0DE88(4, 4, 0, 0);
     hire = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "HIRE" + 4, -1);
     reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
@@ -354,10 +354,10 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
             FUN_06DC3();
         }
     }
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_3A631();
     FUN_B16B3();
-    FUN_22515();
+    Disable_Redraw_Routine();
     FUN_07CF0(screen_space);
     ((void (far *)(int))Near_Allocate_Undo)(screen_space);
     FUN_4AB94();

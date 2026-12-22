@@ -523,7 +523,7 @@ void far FUN_I07364(void)
 {
     int i, base, x, y, width;
     register int group, j;
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_0C6BD(1, item_editor_text_colors);
     FUN_0DE88(1, 15, 4, 4);
     FUN_0C701(17);
@@ -578,7 +578,7 @@ int far FUN_I0765C(void)
     value = itemmake_item_type_bit;
     category = 0;
     while (value > 1) { category++; value = value >> 1; }
-    FUN_224B9(FUN_I0676A, 2);
+    Set_Redraw_Routine(FUN_I0676A, 2);
     itemmake_screen_transition = 3;
     done = 0;
     item_cost = Calculate_Item_Cost();
@@ -644,7 +644,7 @@ int far FUN_I0765C(void)
                             item_data[cur_item].spell = 0;
                             spell_embedded = 0;
                         }
-                        FUN_224B9(FUN_I0676A, 2);
+                        Set_Redraw_Routine(FUN_I0676A, 2);
                     } else {
                         chosen_powers[num_chosen_powers] = listed_powers[i + offset];
                         num_chosen_powers++;
@@ -898,8 +898,8 @@ char far FUN_I08875(void)
     FUN_138DC(spell_list_picture);
     FUN_0F280();
     chosen_spell_entry = -1;
-    FUN_1E9D3();
-    FUN_224B9(FUN_I08635, 2);
+    Clear_Controls();
+    Set_Redraw_Routine(FUN_I08635, 2);
     cancel = Add_Click_Area(187, 168, 205, 199, (char *)-1, -1);
     up = Add_Click_Area(42, 16, 57, 31, (char *)-1, -1);
     down = Add_Click_Area(286, 16, 301, 31, (char *)-1, -1);
@@ -923,7 +923,7 @@ char far FUN_I08875(void)
                 item_data[cur_item].spell = ((unsigned char *)embeddable_spells)[i + first_spell_entry];
                 result = ((unsigned char *)embeddable_spells)[i + first_spell_entry];
                 item_data[cur_item].charges = 0;
-                FUN_1E9D3();
+                Clear_Controls();
                 if (i > 12) done = 1; else done = 0;
                 if (i == 0) i = 1;
                 for (j = 0; j < 4; j++)

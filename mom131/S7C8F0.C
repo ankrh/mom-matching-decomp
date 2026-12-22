@@ -11,9 +11,9 @@ void far FUN_7C8F0(void)
     int exit_key;
     int done;
 
-    FUN_22515();
+    Disable_Redraw_Routine();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_06E38();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
@@ -27,11 +27,11 @@ void far FUN_7C8F0(void)
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
     Clear_Help_Regions();
-    FUN_224B9(FUN_7CA92, 2);
+    Set_Redraw_Routine(FUN_7CA92, 2);
     done = 0;
     while (!done) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         exit_key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         key = FUN_1FC38();
         if (key == exit_key)
@@ -42,10 +42,10 @@ void far FUN_7C8F0(void)
             Wait_Ticks_After_Mark(2);
         }
     }
-    FUN_1E9D3();
+    Clear_Controls();
     Reset_Window();
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     FUN_06E38();
     FUN_0F19E(0, -1);

@@ -215,8 +215,8 @@ void far FUN_3A900(void)
     if (screen_transition != 0 && screen_transition != 3)
         screen_transition = 0;
     path_shown = 0;
-    FUN_22515();
-    FUN_224B9(FUN_3BAEF, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_3BAEF, 1);
     FUN_3CBF2();
     city_map_x = 0;
     city_map_y = 0;
@@ -276,7 +276,7 @@ void far FUN_3A900(void)
                 FUN_3CBF2();
                 Clear_Help_Regions();
                 FUN_7B31F();
-                FUN_224B9(FUN_3BAEF, 1);
+                Set_Redraw_Routine(FUN_3BAEF, 1);
                 FUN_3CF93();
                 if (city_list[cur_city].producing >= 100) {
                     k = city_list[cur_city].producing - 100;
@@ -288,7 +288,7 @@ void far FUN_3A900(void)
                 FUN_3FDA8();
                 hovered_city_control = -1;
                 redraw = 1;
-                FUN_1E9D3();
+                Clear_Controls();
                 num_city_view_areas = 0;
                 FUN_1FC82(2);
                 break;
@@ -344,7 +344,7 @@ void far FUN_3A900(void)
             FUN_3CBF2();
             Clear_Help_Regions();
             FUN_7B31F();
-            FUN_224B9(FUN_3BAEF, 1);
+            Set_Redraw_Routine(FUN_3BAEF, 1);
             FUN_95BA0(cur_city);
             production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
             production_turns_left = FUN_42C28(production_left, cur_city);
@@ -364,7 +364,7 @@ void far FUN_3A900(void)
             FUN_071FF();
             map_view_target_x = map_view_x;
             map_view_target_y = map_view_y;
-            FUN_22515();
+            Disable_Redraw_Routine();
             Clear_Help_Regions();
             if (empty == 1) {
                 num_cur_group_units = 0;
@@ -390,16 +390,16 @@ void far FUN_3A900(void)
                 strcat(text_buf, "?");
                 if (FUN_CF300(text_buf) == 1)
                     FUN_3EFB1(human_player, cur_city);
-                FUN_22515();
-                FUN_224B9(FUN_3BAEF, 1);
+                Disable_Redraw_Routine();
+                Set_Redraw_Routine(FUN_3BAEF, 1);
                 FUN_95BA0(cur_city);
                 production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
                 production_turns_left = FUN_42C28(production_left, cur_city);
                 FUN_3CF93();
             } else {
             }
-            FUN_22515();
-            FUN_224B9(FUN_3BAEF, 1);
+            Disable_Redraw_Routine();
+            Set_Redraw_Routine(FUN_3BAEF, 1);
             redraw = 1;
             FUN_D24E0();
             Clear_Help_Regions();
@@ -424,8 +424,8 @@ void far FUN_3A900(void)
                     production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
                     production_turns_left = FUN_42C28(production_left, cur_city);
                 }
-                FUN_22515();
-                FUN_224B9(FUN_3BAEF, 1);
+                Disable_Redraw_Routine();
+                Set_Redraw_Routine(FUN_3BAEF, 1);
                 redraw = 1;
                 FUN_D24E0();
                 Clear_Help_Regions();
@@ -495,13 +495,13 @@ void far FUN_3A900(void)
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, ".");
                             FUN_127E3();
-                            FUN_1E9D3();
+                            Clear_Controls();
                             FUN_CF636(text_buf);
                         }
                     }
                 }
-                FUN_22515();
-                FUN_224B9(FUN_3BAEF, 1);
+                Disable_Redraw_Routine();
+                Set_Redraw_Routine(FUN_3BAEF, 1);
                 redraw = 1;
                 FUN_D24E0();
                 Clear_Help_Regions();
@@ -525,7 +525,7 @@ void far FUN_3A900(void)
             if (-group_unit_controls[i] == input) {
                 FUN_40375(i, &x1, &y1, &x2, &y2);
                 FUN_49323(cur_group_units[i].unit, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
-                FUN_224B9(FUN_3BAEF, 1);
+                Set_Redraw_Routine(FUN_3BAEF, 1);
                 FUN_3CBF2();
                 FUN_3CB30(cur_city);
                 if (city_list[cur_city].producing >= 100) {
@@ -581,9 +581,9 @@ void far FUN_3A900(void)
         redraw = 0;
     }
     city_screen_new_building = -1;
-    FUN_22515();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
-    FUN_1E9D3();
+    Clear_Controls();
     Reset_Window();
     FUN_4D9ED();
 }
@@ -785,7 +785,7 @@ void far FUN_3C421(void)
     int x1, y1, x2, y2;
     int i;
 
-    FUN_1E9D3();
+    Clear_Controls();
     num_city_view_area_controls = 0;
     map_grid_control = -1000;
     minimap_control = -1000;
@@ -916,14 +916,14 @@ void far FUN_3C94E(int p1)
     colors[8] = 'e'; colors[9] = 'e'; colors[10] = 'f'; colors[11] = 'f';
     colors[12] = 'g'; colors[13] = 'g';
     x = 60; y = 30;
-    FUN_1E9D3();
-    FUN_22515();
-    FUN_224B9(FUN_3CADB, 1);
+    Clear_Controls();
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_3CADB, 1);
     Save_Back_Page_To_Page_2();
     FUN_C5229(city_list[city].race, &city_list[city]);
     Far_String_Copy(name, 0, &city_list[city]);
     strcpy(oldname, name);
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_0DE88(4, 4, 3, 3);
     FUN_0C662(1);
     FUN_0C701(103);

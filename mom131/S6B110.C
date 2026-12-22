@@ -93,8 +93,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     if (combat_target_type == 1 && p08 != 5) wizard_city_combat = 1;
     opponent_fled = 0;
     fled = 0;
-    FUN_22515();
-    FUN_1E9D3();
+    Disable_Redraw_Routine();
+    Clear_Controls();
     FUN_06E38();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -113,9 +113,9 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_3A681();
     FUN_D89F0(p0E, p10, p12);
     n32 = FUN_75D93(p0C, p0A);
-    FUN_1E9D3();
-    FUN_22515();
-    FUN_224B9(FUN_767A0, 1);
+    Clear_Controls();
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_767A0, 1);
     first_attacker_enchantment_icon = 0;
     first_defender_enchantment_icon = 0;
     combat_terrain = FUN_9E8C0(p0E, p10, p12, 0);
@@ -185,9 +185,9 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_7B617();
     g_C79C = 1;
     while (done == 0) {
-        FUN_224B9(FUN_767A0, 1);
+        Set_Redraw_Routine(FUN_767A0, 1);
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         if (auto_combat == 1) {
             h2C = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
             key = FUN_1FC38();
@@ -227,7 +227,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             h22 = Add_Click_Area(0x53, 0xAD, 0x74, 0xC6, "", -1);
             FUN_75A81();
             h08 = Add_Click_Area(0, 0xA4, 0x13F, 0xC7, "\033", -1);
-            hMap = FUN_1E187(0, 0, 1, 1, 0x13F, 0xA4, &x, &y, -1);
+            hMap = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA4, &x, &y, -1);
             h20 = Add_Hotkey(" ");
             key = FUN_1FC38();
             if (key == h1A) {
@@ -237,7 +237,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 mouse_tile_shown = 0;
                 auto_combat = 1 - auto_combat;
                 no_unit_can_move = 0;
-                FUN_1E9D3();
+                Clear_Controls();
                 key = 0;
                 FUN_7464F(human_side);
                 winner = FUN_7B750();
@@ -355,7 +355,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             unit_list[battle_units[unit].unit_idx].enchantments = savedL;
                             FUN_7AF70();
                             FUN_6D3EE();
-                            FUN_224B9(FUN_767A0, 1);
+                            Set_Redraw_Routine(FUN_767A0, 1);
                             FUN_744A0();
                             FUN_F2840();
                             Clear_Help_Regions();
@@ -381,7 +381,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         unit_list[battle_units[unit].unit_idx].enchantments = savedL;
                         FUN_7AF70();
                         FUN_6D3EE();
-                        FUN_224B9(FUN_767A0, 1);
+                        Set_Redraw_Routine(FUN_767A0, 1);
                         FUN_744A0();
                         FUN_F2840();
                         Clear_Help_Regions();
@@ -415,7 +415,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     FUN_7AAAE(1);
                 }
                 redraw = 1;
-                FUN_224B9(FUN_767A0, 1);
+                Set_Redraw_Routine(FUN_767A0, 1);
                 FUN_6D3EE();
                 FUN_744A0();
                 FUN_F2840();
@@ -442,7 +442,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Clear_Help_Regions();
                 FUN_799B0();
                 FUN_7AF70();
-                FUN_224B9(FUN_767A0, 1);
+                Set_Redraw_Routine(FUN_767A0, 1);
                 FUN_6D3EE();
                 FUN_744A0();
                 FUN_F2840();
@@ -479,7 +479,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 unit_list[battle_units[active_battle_unit].unit_idx].enchantments = savedL;
                 FUN_7AF70();
                 FUN_6D3EE();
-                FUN_224B9(FUN_767A0, 1);
+                Set_Redraw_Routine(FUN_767A0, 1);
                 FUN_F2840();
                 FUN_744A0();
                 Clear_Help_Regions();
@@ -518,8 +518,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_0F3BB(0, 0xDF);
     FUN_0F29D();
     Reset_Color_Cycle();
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_127E3();
     Save_Back_Page_To_Page_3();

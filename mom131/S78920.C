@@ -17,7 +17,7 @@ int far FUN_78920(int p1)
     if (unit_list[p1].level > 7) return 0;
     FUN_24A57(); FUN_4A5D0(); FUN_B16B3(); FUN_127E3(); Save_Back_Page_To_Page_2(); FUN_3A64E();
     level_up_unit = p1; level_up_x = 31; level_up_y = 41;
-    FUN_1E9D3(); FUN_22515(); FUN_224B9(FUN_78C3C, 1);
+    Clear_Controls(); Disable_Redraw_Routine(); Set_Redraw_Routine(FUN_78C3C, 1);
     unit_list[level_up_unit].level = unit_list[level_up_unit].level + 1;
     FUN_8EAB9(p1, battle_unit);
     level_up_top_pic = FUN_08266("RELOAD", 23, screen_space);
@@ -32,7 +32,7 @@ int far FUN_78920(int p1)
     Clear_Help_Regions(); FUN_7B504();
     done = 0;
     while (!done) {
-        Mark_Time(); FUN_1E9D3();
+        Mark_Time(); Clear_Controls();
         x = level_up_x + 13; y = level_up_y + 48;
         for (i = 0; i < num_abilities; i++) {
             ability_picture_controls[i] = FUN_1D6C7(x, y, unit_abilities->pictures[i], "", unit_abilities->help_entries[i]);
@@ -50,7 +50,7 @@ int far FUN_78920(int p1)
         if (input == cancel) done = -1;
         if (!done) { Restore_Back_Page_From_Page_2(); FUN_78C3C(); FUN_06DC3(); Wait_Ticks_After_Mark(1); }
     }
-    FUN_3A631(); Clear_Help_Regions(); Reset_Window(); FUN_1E9D3(); FUN_22515(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
+    FUN_3A631(); Clear_Help_Regions(); Reset_Window(); Clear_Controls(); Disable_Redraw_Routine(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
 }
 
 void far FUN_78C3C(void)

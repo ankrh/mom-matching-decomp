@@ -798,8 +798,8 @@ void far FUN_AF8BF(int index)
     int ty;
 
     if (vortexes[index].owner == 0 && auto_combat == 0) {
-        FUN_1E9D3();
-        field = FUN_1E187(0, 0, 1, 1, 0x13F, 0xA8, &mx, &my, -1);
+        Clear_Controls();
+        field = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA8, &mx, &my, -1);
         done = 0;
         active_battle_unit = -1;
         while (done == 0) {

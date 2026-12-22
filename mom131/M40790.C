@@ -150,12 +150,12 @@ int far FUN_CF300(char *msg)
     height = width + 0x22;
     message_box_x = confirm_box_x_offset + 0x44;
     message_box_y = (200 - height) / 2 + confirm_box_y_offset;
-    FUN_1E9D3();
+    Clear_Controls();
     yes = FUN_1DB79(message_box_x + 0x65, message_box_y + width + 15, "", confirm_yes_button, "Y", -1);
     no = FUN_1DB79(message_box_x + 0x12, message_box_y + width + 15, "", confirm_no_button, "N", -1);
     box = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
     anywhere = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1B", -1);
-    FUN_224B9(FUN_CF4F1, 1);
+    Set_Redraw_Routine(FUN_CF4F1, 1);
     done = 0;
     while (!done) {
         picked = abs(FUN_1FC38());
@@ -170,8 +170,8 @@ int far FUN_CF300(char *msg)
         FUN_CF4F1();
         FUN_06DC3();
     }
-    FUN_22515();
-    FUN_1E9D3();
+    Disable_Redraw_Routine();
+    Clear_Controls();
     FUN_0C7E6();
     Reset_Window();
     FUN_D20F0();
@@ -219,7 +219,7 @@ void far FUN_CF64A(char *msg)
     warning_bottom_picture = FUN_08283("RESOURCE", 0x27, screen_space);
     warning_alt_box_picture = FUN_08283("RESOURCE", 0x31, screen_space);
     warning_alt_bottom_picture = FUN_08283("RESOURCE", 0x32, screen_space);
-    FUN_224E9();
+    Save_Redraw_Routine();
     FUN_0C778();
     FUN_0C6BD(0, message_text_colors);
     FUN_127E3();
@@ -229,13 +229,13 @@ void far FUN_CF64A(char *msg)
     height = width + 0x21;
     message_box_x = 0x44;
     message_box_y = (200 - height) / 2;
-    FUN_224B9(FUN_CF752, 1);
+    Set_Redraw_Routine(FUN_CF752, 1);
     done = 0;
     FUN_07215();
     FUN_1BF7E();
     FUN_0C7E6();
     Reset_Window();
-    FUN_224FC();
+    Restore_Redraw_Routine();
     FUN_D20F0();
 }
 void far FUN_CF752(void)
@@ -307,7 +307,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     list_box_first_item = 0;
     list_box_highlighted_row = 0;
     FUN_D04A1(rows, list_box_items, title);
-    FUN_224B9(FUN_CFD81, 1);
+    Set_Redraw_Routine(FUN_CFD81, 1);
     done = 0;
     up = -1000;
     down = -1000;
@@ -332,7 +332,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
             list_box_first_item++;
         Set_Draw_To_Back_Page();
         FUN_CFD81();
-        FUN_1E9D3();
+        Clear_Controls();
         up = -1000;
         down = -1000;
         for (i = 0; i < 10; i++)
@@ -364,7 +364,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
         cancel = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1B", -1);
         FUN_06DC3();
     }
-    FUN_22515();
+    Disable_Redraw_Routine();
     FUN_0C7E6();
     FUN_D20F0();
     return result;
@@ -566,7 +566,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     width = FUN_0ED06(0xAF, msg, 0);
     message_box_x = x - (width + 0x60) / 2;
     message_box_y = y;
-    FUN_224B9(FUN_D0967, 1);
+    Set_Redraw_Routine(FUN_D0967, 1);
     FUN_138DC(notice_box_pictures[notice_style]);
     if (pic1 != 0)
         FUN_138DC(pic1);
@@ -583,7 +583,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     FUN_0F3BB(0, 0xDF);
     FUN_0F3DE(0xC6, 0xC6);
     FUN_0F280();
-    FUN_22515();
+    Disable_Redraw_Routine();
     FUN_0C7E6();
     Reset_Window();
     FUN_D20F0();
@@ -713,7 +713,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     else
         message_box_x = 6;
     message_box_y = y;
-    FUN_224B9(FUN_D0EFB, 1);
+    Set_Redraw_Routine(FUN_D0EFB, 1);
     FUN_138DC(notice_box_pictures[notice_style]);
     if (pic1 != 0)
         FUN_138DC(pic1);
@@ -730,7 +730,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     FUN_0F3BB(0, 0xDF);
     FUN_0F3DE(0xC6, 0xC6);
     FUN_0F280();
-    FUN_22515();
+    Disable_Redraw_Routine();
     FUN_0C7E6();
     Reset_Window();
     FUN_D20F0();
@@ -813,7 +813,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
         FUN_071F5();
         return 0;
     }
-    FUN_1E9D3();
+    Clear_Controls();
     if (x1 > x2)
         Swap_Ints(&x1, &x2);
     if (y1 > y2)

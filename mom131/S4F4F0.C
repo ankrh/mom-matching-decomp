@@ -63,8 +63,8 @@ int far FUN_4F4F0(void)
     road_dest_y = road_start_y;
     FUN_4D9ED();
     FUN_0C62F(0);
-    FUN_22515();
-    FUN_224B9(FUN_4F98D, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_4F98D, 1);
     minimap_picture = FUN_07D1E(screen_space, 153);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
@@ -77,7 +77,7 @@ int far FUN_4F4F0(void)
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_4F897();
         input = FUN_1FC38();
         scroll = FUN_1BDB9();
@@ -89,8 +89,8 @@ int far FUN_4F4F0(void)
         if (input == road_ok_control) {
             FUN_071FF();
             if (road_turns > 0) {
-                FUN_1E9D3();
-                FUN_22515();
+                Clear_Controls();
+                Disable_Redraw_Routine();
                 FUN_4FEDE(&count, units);
                 if (count > 0) {
                     FUN_4FF70(count, units, road_dest_x, road_dest_y);
@@ -131,8 +131,8 @@ int far FUN_4F4F0(void)
             Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     Reset_Window();
 }
@@ -147,9 +147,9 @@ void far FUN_4F897(void)
     g_C048 = -1000;
     g_C046 = -1000;
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        map_grid_control = FUN_1E187(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        minimap_control = FUN_1E187(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
+        minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
     map_cancel_control = FUN_1DB79(280, 181, "", panel_cancel_button_picture, "C", -1);
     road_ok_control = FUN_1DB79(246, 181, "", panel_ok_button_picture, "O", -1);
 }

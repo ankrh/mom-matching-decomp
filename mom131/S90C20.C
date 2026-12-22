@@ -633,7 +633,7 @@ void far FUN_92548(int dir, int mode, int p)
     y = 0xA;
     pos[0] = pos[3] = 0x55;
     pos[1] = pos[2] = 0x37;
-    FUN_22515();
+    Disable_Redraw_Routine();
     FUN_15BC0("book", 0);
     if (mode == 0)
         FUN_4A5D0();
@@ -746,9 +746,9 @@ void far FUN_92548(int dir, int mode, int p)
     }
     FUN_07CF0(screen_space);
     if (mode == 0)
-        FUN_224B9(FUN_B072F, 2);
+        Set_Redraw_Routine(FUN_B072F, 2);
     else
-        FUN_224B9(FUN_831AD, 2);
+        Set_Redraw_Routine(FUN_831AD, 2);
 }
 
 void far FUN_92D88(int count, int kind, char *name, int per)

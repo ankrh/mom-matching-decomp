@@ -22,7 +22,7 @@ void far FUN_616D0(int p1, int p2, int p3)
     item_popup_item = p1;
     item_popup_x = p2;
     item_popup_y = p3;
-    FUN_224B9(FUN_6179D, 1);
+    Set_Redraw_Routine(FUN_6179D, 1);
     Save_Back_Page_To_Page_3();
     item_popup_picture = FUN_07E1C(screen_space, 0x4B0);
     hero_items_picture_buf = FUN_07E1C(screen_space, 0x32);
@@ -30,7 +30,7 @@ void far FUN_616D0(int p1, int p2, int p3)
     done = 0;
     while (!done) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         input = FUN_1FC38();
         if (input == key) {
@@ -43,8 +43,8 @@ void far FUN_616D0(int p1, int p2, int p3)
             Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_22515();
-    FUN_1E9D3();
+    Disable_Redraw_Routine();
+    Clear_Controls();
 }
 
 void far FUN_6179D(void)
@@ -111,12 +111,12 @@ void far FUN_619C5(void)
     FUN_0F280();
     item_popup_picture = FUN_07D1E(screen_space, 0x4B0);
     hero_items_picture_buf = FUN_07E1C(screen_space, 0x3C);
-    FUN_224B9(FUN_61A99, 1);
+    Set_Redraw_Routine(FUN_61A99, 1);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     done = 0;
     while (!done) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         input = FUN_1FC38();
         if (input == key)

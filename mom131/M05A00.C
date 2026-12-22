@@ -351,7 +351,7 @@ int far FUN_M05FEA(void)
     }
     if (num_saved_games > 0)
         saved_games_exist = 1;
-    FUN_1E9D3();
+    Clear_Controls();
     row = 0;
     if (saved_games_exist != 0) {
         load_control = Add_Click_Area(0x6C, 0x96, 0xD3, 0xA1, magic_exe_empty_name, -1);
@@ -409,7 +409,7 @@ int far FUN_M05FEA(void)
     FUN_1BBD1(new_game_control);
     FUN_13D92(main_menu_animation);
     menu_selection = -1;
-    FUN_224B9(FUN_M064BA, 2);
+    Set_Redraw_Routine(FUN_M064BA, 2);
     Set_Help_Regions(help_regions, 5);
     FUN_1FC82(4);
     while (done == 0) {
@@ -451,7 +451,7 @@ int far FUN_M05FEA(void)
             Wait_Ticks_After_Mark(2);
         }
     }
-    FUN_22515();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     return menu_selection;
 }

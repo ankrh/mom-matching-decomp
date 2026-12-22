@@ -22,7 +22,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     register int done;
 
     mirror_wizard = wizard;
-    FUN_1E9D3();
+    Clear_Controls();
     Set_Draw_To_Back_Page();
     FUN_127E3();
     Save_Back_Page_To_Page_2();
@@ -30,8 +30,8 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     FUN_576CB();
     Clear_Help_Regions();
     FUN_95E3B();
-    FUN_22515();
-    FUN_224B9(FUN_56E4C, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_56E4C, 1);
     FUN_7B352();
     mirror_left = 0x4B;
     mirror_top = 2;
@@ -44,7 +44,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     done = 0;
     while (!done) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         done_key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1b", -1);
         key = FUN_1FC38();
         if (key == done_key) {
@@ -59,8 +59,8 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
         }
     }
     Clear_Help_Regions();
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     screen_transition = 3;
 }
 void far FUN_56E4C(void)

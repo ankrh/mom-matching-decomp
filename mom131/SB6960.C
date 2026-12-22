@@ -171,9 +171,9 @@ void far FUN_B6C92(int a, int b, int c)
     FUN_4A5D0();
     FUN_B16B3();
     FUN_B6960(a, c);
-    FUN_224B9(FUN_B6AFF, 2);
+    Set_Redraw_Routine(FUN_B6AFF, 2);
     screen_transition = 3;
-    FUN_1E9D3();
+    Clear_Controls();
     done_key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
     if (spell_animations == 1) {
         limit = 130;
@@ -193,7 +193,7 @@ void far FUN_B6C92(int a, int b, int c)
         Wait_Ticks_After_Mark(2);
         screen_transition = 0;
     }
-    FUN_22515();
+    Disable_Redraw_Routine();
     FUN_B16CC();
     FUN_24A57();
     FUN_07CF0(screen_space);
@@ -310,7 +310,7 @@ int far FUN_B7148(int a, int b, int c)
     }
     FUN_B6DD9(b, c);
     FUN_07DE7(screen_space);
-    FUN_224B9(FUN_B6F75, 2);
+    Set_Redraw_Routine(FUN_B6F75, 2);
     showing_prompt = 0;
     Set_Draw_To_Back_Page();
     FUN_B6F75();
@@ -355,8 +355,8 @@ int far FUN_B7148(int a, int b, int c)
         }
     }
     Near_Allocate_Undo();
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     FUN_C60E0();
 }
 
@@ -382,8 +382,8 @@ void far FUN_B73AF(int a, int b, int c)
     if (b != 0x1a && spell_sound > -1) {
         FUN_2467B(spell_sound);
     }
-    FUN_224B9(FUN_B6F75, 2);
-    FUN_1E9D3();
+    Set_Redraw_Routine(FUN_B6F75, 2);
+    Clear_Controls();
     num_city_view_area_controls = 0;
     for (i = 0; i < num_city_view_areas; i++) {
         x1 = city_view_areas[i].x1;
@@ -404,10 +404,10 @@ void far FUN_B73AF(int a, int b, int c)
     }
     Near_Allocate_Undo();
     FUN_07CF0(screen_space);
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_24A57();
     FUN_45064();
-    FUN_22515();
+    Disable_Redraw_Routine();
     FUN_4A5D0();
     FUN_B16CC();
 }
@@ -541,9 +541,9 @@ void far FUN_B79D0(int a, int b)
     FUN_4A5D0();
     FUN_07CC2(screen_space);
     FUN_B753F(b, a);
-    FUN_1E9D3();
+    Clear_Controls();
     done_key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
-    FUN_224B9(FUN_B76DE, 2);
+    Set_Redraw_Routine(FUN_B76DE, 2);
     leave_screen = 0;
     for (g_CA12 = 0; g_CA12 < 120 && leave_screen == 0; g_CA12++) {
         key = abs(FUN_1FC38());
@@ -720,8 +720,8 @@ int far FUN_B8101(int a)
     cur_spell = a;
     showing_prompt = 1;
     FUN_B7BA5(a);
-    FUN_224B9(FUN_B7D85, 2);
-    FUN_1E9D3();
+    Set_Redraw_Routine(FUN_B7D85, 2);
+    Clear_Controls();
     for (i = 0; i < 4; i++) {
         opponent_wizards[i] = Add_Click_Area(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                               x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, no_hotkey, -1);
@@ -775,8 +775,8 @@ int far FUN_B8101(int a)
                 FUN_56D20(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                           x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48);
                 FUN_B7BA5(a);
-                FUN_224B9(FUN_B7D85, 2);
-                FUN_1E9D3();
+                Set_Redraw_Routine(FUN_B7D85, 2);
+                Clear_Controls();
                 for (i = 0; i < 4; i++) {
                     opponent_wizards[i] = Add_Click_Area(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                                           x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, no_hotkey, -1);
@@ -818,7 +818,7 @@ int far FUN_B8101(int a)
         if (spell_sound != -1) {
             FUN_2467B(spell_sound);
         }
-        FUN_1E9D3();
+        Clear_Controls();
         done_key = Add_Click_Area(0, 0, 0x13f, 0xc7, no_hotkey, -1);
         switch (spell_data[a].f_20.w) {
         case 0:
@@ -863,7 +863,7 @@ int far FUN_B8101(int a)
     }
     FUN_B16CC();
     ((void (far *)(void))FUN_07CF0)();
-    FUN_22515();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     return target;
 }

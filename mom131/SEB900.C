@@ -116,10 +116,10 @@ void far FUN_EB900(int entry)
     y -= 5;
     FUN_225C1();
     FUN_127E3();
-    FUN_224E9();
-    FUN_224B9(FUN_EBE7B, 1);
+    Save_Redraw_Routine();
+    Set_Redraw_Routine(FUN_EBE7B, 1);
     FUN_1BF7E();
-    FUN_224FC();
+    Restore_Redraw_Routine();
     Far_Copy((void _seg *)0 + (void near *)near_buffer, (void _seg *)save + (void near *)0, 0xfa0);
     Near_Allocate_Undo();
     seg = FUN_EBE80();

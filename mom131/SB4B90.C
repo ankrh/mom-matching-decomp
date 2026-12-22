@@ -101,12 +101,12 @@ int far FUN_B4B90(int count, int *list)
         more = 0;
     }
     pick = FUN_CF89D(n, labels, more, select_hero_to_resurrect_text);
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_4A5D0();
     Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_06DC3();
-    FUN_224B9(FUN_44927, 2);
+    Set_Redraw_Routine(FUN_44927, 2);
     return list[pick];
 }
 
@@ -183,10 +183,10 @@ void far FUN_B4FCD(int spell, int slot)
     g_CA12 = spell_data[spell].cost;
     additional_power_slider = 3;
     cur_spell = spell;
-    FUN_1E9D3();
-    FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
+    Clear_Controls();
+    Add_Slider_Control(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
     done_key = FUN_1DB79(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
-    FUN_224B9(FUN_B4D64, 2);
+    Set_Redraw_Routine(FUN_B4D64, 2);
     leave_screen = 0;
     g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
     g_CA12 += spell_data[cur_spell].cost;
@@ -205,8 +205,8 @@ void far FUN_B4FCD(int spell, int slot)
         }
         Wait_Ticks_After_Mark(2);
     }
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     ((void (far *)(void))FUN_07CF0)();
 }
 
@@ -315,10 +315,10 @@ int far FUN_B54BD(int spell, int slot, int unit)
     animation_frame = 0;
     g_CA12 = spell_data[spell].cost;
     additional_power_slider = 3;
-    FUN_1E9D3();
-    FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
+    Clear_Controls();
+    Add_Slider_Control(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
     done_key = FUN_1DB79(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
-    FUN_224B9(FUN_B525C, 2);
+    Set_Redraw_Routine(FUN_B525C, 2);
     leave_screen = 0;
     while (leave_screen == 0) {
         Mark_Time();
@@ -333,8 +333,8 @@ int far FUN_B54BD(int spell, int slot, int unit)
         }
         Wait_Ticks_After_Mark(2);
     }
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     FUN_07CF0(screen_space);
     FUN_F2840();
     return g_CA12;
@@ -489,8 +489,8 @@ int far FUN_B5DC0(int spell, int player)
         picked = -1;
         row = -1;
     } else {
-        FUN_224B9(FUN_B5AE5, 2);
-        FUN_1E9D3();
+        Set_Redraw_Routine(FUN_B5AE5, 2);
+        Clear_Controls();
         for (i = 0; i < (num_players - 1) * 3; i++) {
             x2 = x + 0x4A;
             y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
@@ -534,7 +534,7 @@ int far FUN_B5DC0(int spell, int player)
                     enchantment_list_scroll[i]++;
                 }
             }
-            FUN_1E9D3();
+            Clear_Controls();
             for (i = 0; i < (num_players - 1) * 3; i++) {
                 x2 = x + 0x4A;
                 y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
@@ -559,7 +559,7 @@ int far FUN_B5DC0(int spell, int player)
             }
         }
     }
-    FUN_1E9D3();
+    Clear_Controls();
     fields[0] = Add_Click_Area(0, 0, 0x13F, 0xC7, blank_text, -1);
     if (picked > -1) {
         if (spell != 0x4C) {

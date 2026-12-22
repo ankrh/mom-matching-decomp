@@ -26,7 +26,7 @@ int far FUN_61010(void)
     event_message_text = FUN_07AD2(500);
     event_message_record = FUN_07B09(500);
     FUN_6118C();
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_1FC82(1);
     if (event_music == 1) {
         if (event_is_good[event_type] == 1)

@@ -27,7 +27,7 @@ void far FUN_M48E70(void)
     sound_a = FUN_08283("soundfx.lbx", 0x73, screen_space);
     if (background_music == 1) FUN_2467B(music);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-    FUN_1E9D3();
+    Clear_Controls();
     esc_field = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
     esc_hotkey = Add_Hotkey("\x1b");
     for (scene = 0; scene < 13; scene++) {

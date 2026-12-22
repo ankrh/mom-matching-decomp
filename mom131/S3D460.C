@@ -67,14 +67,14 @@ void far FUN_3D460(void)
     int input;
     int i;
 
-    FUN_1E9D3();
+    Clear_Controls();
     Set_Draw_To_Back_Page();
     FUN_127E3();
     Save_Back_Page_To_Page_2();
     FUN_06DC3();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_22515();
-    FUN_224B9(FUN_3D97D, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_3D97D, 1);
     city_view_x = 0x3C;
     city_view_y = 0;
     Clear_Help_Regions();
@@ -96,13 +96,13 @@ void far FUN_3D460(void)
     FUN_95BA0(cur_city);
     hovered_city_control = -1;
     num_city_view_areas = 0;
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_1FC82(1);
     redraw = 0;
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_3FEF6(city_view_x + 0x8B, city_view_y + 0x33);
         FUN_3C507();
         for (i = 0; i < num_city_view_units; i++) {
@@ -159,8 +159,8 @@ void far FUN_3D460(void)
                         first_shown_city_spell = 0;
                     }
                 }
-                FUN_22515();
-                FUN_224B9(FUN_3D97D, 1);
+                Disable_Redraw_Routine();
+                Set_Redraw_Routine(FUN_3D97D, 1);
                 redraw = 1;
                 FUN_D24E0();
                 Clear_Help_Regions();
@@ -193,10 +193,10 @@ void far FUN_3D460(void)
         redraw = 0;
     }
     screen_transition = 3;
-    FUN_22515();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     Reset_Window();
-    FUN_1E9D3();
+    Clear_Controls();
 }
 void far FUN_3D97D(void)
 {
@@ -1366,10 +1366,10 @@ void far FUN_4065A(int page)
     }
     breakdown_top_picture = FUN_08266("HELP", 0, screen_space);
     breakdown_bottom_picture = FUN_08283("HELP", 1, screen_space);
-    FUN_1E9D3();
+    Clear_Controls();
     Clear_Help_Regions();
-    FUN_22515();
-    ((void (far *)(void (far *)(void)))FUN_224B9)(FUN_40A89);
+    Disable_Redraw_Routine();
+    ((void (far *)(void (far *)(void)))Set_Redraw_Routine)(FUN_40A89);
     FUN_127E3();
     Save_Back_Page_To_Page_2();
     full = 0;
@@ -1458,7 +1458,7 @@ void far FUN_4065A(int page)
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         toggle = -1000;
         if (full == 1) {
             toggle = Add_Click_Area(0xD9, 0xA6, 0xF0, 0xAF, "M", -1);
@@ -1481,9 +1481,9 @@ void far FUN_4065A(int page)
             Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_1E9D3();
+    Clear_Controls();
     Clear_Help_Regions();
-    FUN_22515();
+    Disable_Redraw_Routine();
 }
 void far FUN_40A89(void)
 {

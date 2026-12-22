@@ -63,7 +63,7 @@ void far FUN_9FE90(void)
     }
     settings_options = &sound_effects;
     Set_Mouse_Regions(1, &load_screen_mouse_region);
-    FUN_1E9D3();
+    Clear_Controls();
     esc = Add_Hotkey("\033");
     ok_control = Add_Click_Area(0x109, 0xAF, 0x132, 0xBD, "O", -1);
     for (i = 0; i < 8; i++) {
@@ -86,7 +86,7 @@ void far FUN_9FE90(void)
     done = 0;
     drawn = 0;
     load_screen_fade_in = 0;
-    FUN_224B9(FUN_A0248, 1);
+    Set_Redraw_Routine(FUN_A0248, 1);
     FUN_A08C3();
     while (done == 0) {
         key = FUN_1FC38();
@@ -124,7 +124,7 @@ void far FUN_9FE90(void)
             Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_22515();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     if (settings_screen_state == 2)
         cur_screen = 1;

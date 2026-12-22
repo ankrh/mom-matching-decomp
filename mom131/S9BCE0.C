@@ -529,14 +529,14 @@ void far FUN_9D71C(void)
     Set_Draw_To_Back_Page();
     report_view_height = FUN_9D9FC();
     report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
-    FUN_1E9D3();
+    Clear_Controls();
     Set_Draw_To_Back_Page();
     FUN_9D6C2();
     screen_transition = 3;
     FUN_06DC3();
     screen_transition = 0;
     FUN_127E3();
-    FUN_224B9(FUN_9D6C2, 1);
+    Set_Redraw_Routine(FUN_9D6C2, 1);
     done = 0;
     key1 = Add_Hotkey("r");
     key2 = Add_Hotkey("R");
@@ -561,7 +561,7 @@ void far FUN_9D71C(void)
                 report_view_height = FUN_9D9FC();
                 report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
             }
-            FUN_1E9D3();
+            Clear_Controls();
             skip = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         }
         if (done == 0) {
@@ -570,7 +570,7 @@ void far FUN_9D71C(void)
             FUN_06DC3();
         }
     }
-    FUN_22515();
+    Disable_Redraw_Routine();
     FUN_07CF0(screen_space);
 }
 int far FUN_9D9FC(void)

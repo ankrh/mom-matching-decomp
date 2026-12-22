@@ -56,7 +56,7 @@
    FUN_E0B51: when kind wizard_records[0].f_4C4 or wizard_records[0].f_4C6 is 4 or 2, else one time in 10 at random, does as FUN_DFD6C
    for owner's records with f_59 == 0; else returns 0.
    FUN_E0C05: for each unit type player p has (f_236 == 2), calls Far_String_Copy(near_buffer, 0, its spell_data
-   record) and FUN_0D192(0x14, n, near_buffer), n counting 0, 1, ...; then calls FUN_127E3, FUN_22515
+   record) and FUN_0D192(0x14, n, near_buffer), n counting 0, 1, ...; then calls FUN_127E3, Disable_Redraw_Routine
    and FUN_1BF7E.
    FUN_E0C7A: unless Is_Debug_Disabled returns 1 (then returns 0), calls Far_String_Copy(near_buffer, 0, spell_data record
    type), strcat(near_buffer, " could not be found for CP." at ds:0x70F8) and FUN_07689(near_buffer).
@@ -1898,7 +1898,7 @@ void far FUN_E0C05(int p)
         }
     }
     FUN_127E3();
-    FUN_22515();
+    Disable_Redraw_Routine();
     FUN_1BF7E();
 }
 

@@ -82,7 +82,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     redraw = 0;
     screen_transition = 0;
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_1E9D3();
+    Clear_Controls();
     Set_Draw_To_Back_Page();
     FUN_127E3();
     FUN_06DC3();
@@ -94,8 +94,8 @@ void far FUN_5B593(int p1, int p2, int p3)
     List_City_Garrison(cur_city, &num_outpost_units, outpost_units);
     FUN_5BC07();
     FUN_3FDA8();
-    FUN_22515();
-    FUN_224B9(FUN_5B9BC, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_5B9BC, 1);
     Clear_Help_Regions();
     FUN_7B54B();
     g_C2A6 = 0;
@@ -103,7 +103,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         for (i = 0; i < 9; i++) group_unit_controls[i] = -100;
         if (outpost_just_founded == 0) {
             for (i = 0; i < num_outpost_units; i++) {
@@ -134,8 +134,8 @@ void far FUN_5B593(int p1, int p2, int p3)
                     else
                         first_shown_city_spell = 0;
                 }
-                FUN_22515();
-                FUN_224B9(FUN_5B9BC, 1);
+                Disable_Redraw_Routine();
+                Set_Redraw_Routine(FUN_5B9BC, 1);
                 redraw = 1;
                 FUN_D24E0();
                 Clear_Help_Regions();
@@ -174,8 +174,8 @@ void far FUN_5B593(int p1, int p2, int p3)
                 FUN_5BC64(i, &x1, &y1, &x2, &y2);
                 FUN_49323(outpost_units[i], x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 FUN_5BC07();
-                FUN_22515();
-                FUN_224B9(FUN_5B9BC, 1);
+                Disable_Redraw_Routine();
+                Set_Redraw_Routine(FUN_5B9BC, 1);
                 Clear_Help_Regions();
                 FUN_7B54B();
                 redraw = 1;
@@ -190,8 +190,8 @@ void far FUN_5B593(int p1, int p2, int p3)
         }
         redraw = 0;
     }
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     screen_transition = 3;
 }
@@ -290,7 +290,7 @@ void far FUN_5BCC9(int idx)
     colors[13] = 'g';
     x = 85;
     y = 100;
-    FUN_1E9D3();
+    Clear_Controls();
     Set_Draw_To_Back_Page();
     FUN_127E3();
     FUN_06DC3();
@@ -298,9 +298,9 @@ void far FUN_5BCC9(int idx)
     FUN_C5229(city_list[idx].race, &city_list[idx]);
     Far_String_Copy(name, 0, &city_list[idx]);
     strcpy(old, name);
-    FUN_22515();
-    FUN_224B9(FUN_5BE73, 1);
-    FUN_1E9D3();
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_5BE73, 1);
+    Clear_Controls();
     FUN_0DE88(4, 4, 3, 3);
     FUN_0C662(1);
     FUN_0C701(0x67);
@@ -310,8 +310,8 @@ void far FUN_5BCC9(int idx)
         strcpy(name, old);
     }
     Far_String_Copy(&city_list[idx], name, 0);
-    FUN_22515();
-    FUN_1E9D3();
+    Disable_Redraw_Routine();
+    Clear_Controls();
 }
 
 void far FUN_5BE73(void)

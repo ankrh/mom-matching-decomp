@@ -612,7 +612,7 @@ void far FUN_67051(void)
                 num_exchange_choices = num_exchange_choices + 1;
             }
         }
-        FUN_224B9(FUN_63A7D, 3);
+        Set_Redraw_Routine(FUN_63A7D, 3);
         if (num_exchange_choices > 0) {
             FUN_65F28(0, diplomacy_wizard);
             wizard_records[0].exchange_interest[diplomacy_wizard] -= FUN_0FFA8(50) + 20;

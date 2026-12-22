@@ -45,9 +45,9 @@ int far FUN_67690(void)
     portrait_mood = 0;
     Apply_Palette();
     done = 0;
-    FUN_224B9(FUN_6395A, 3);
+    Set_Redraw_Routine(FUN_6395A, 3);
     FUN_1FC82(1);
-    FUN_1E9D3();
+    Clear_Controls();
     diplomacy_mode = 6;
     cur_message = wizard_records[0].diplomacy_message[diplomacy_wizard];
     screen_transition = 0;
@@ -127,7 +127,7 @@ int far FUN_67690(void)
             }
             break;
         }
-        FUN_1E9D3();
+        Clear_Controls();
         field = -1000;
         switch (diplomacy_mode) {
         case 0:
@@ -143,8 +143,8 @@ int far FUN_67690(void)
         }
     }
     FUN_24A57();
-    FUN_22515();
-    FUN_1E9D3();
+    Disable_Redraw_Routine();
+    Clear_Controls();
     cur_screen = 6;
     FUN_DBAA0();
     FUN_3A631();
@@ -263,7 +263,7 @@ int far FUN_67DB6(void)
         FUN_682D9(cur_message, diplomacy_wizard);
         break;
     }
-    FUN_224B9(FUN_6823F, 3);
+    Set_Redraw_Routine(FUN_6823F, 3);
     FUN_1FC82(1);
     sel = def;
     FUN_0C54E(4, 4);
@@ -276,7 +276,7 @@ int far FUN_67DB6(void)
         height = FUN_0ECA8(245, message_text);
     }
     if (cur_message == 2 || cur_message == 48) {
-        FUN_1E9D3();
+        Clear_Controls();
         unused = Add_Click_Area(0, 0, 319, 199, "", -1);
         while (!FUN_1FC38()) {
             Mark_Time();
@@ -329,7 +329,7 @@ int far FUN_67DB6(void)
         sel = def;
     if (sel == cancel)
         sel = -1;
-    FUN_224B9(FUN_6395A, 3);
+    Set_Redraw_Routine(FUN_6395A, 3);
     FUN_1FC82(1);
     return sel;
 }

@@ -27,8 +27,8 @@ void far FUN_6FA80(void)
 
     FUN_4D9D7();
     FUN_0C62F(0);
-    FUN_22515();
-    FUN_224B9(FUN_6FD69, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_6FD69, 1);
     saved_plane = map_plane;
     minimap_picture = FUN_07D1E(screen_space, 0x99);
     text_buf = FUN_07AD2(100);
@@ -46,7 +46,7 @@ void far FUN_6FA80(void)
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_6FCAF();
         cancel = Add_Hotkey("\033");
         ctl = FUN_1FC38();
@@ -61,8 +61,8 @@ void far FUN_6FA80(void)
             FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_D24E0();
             FUN_4A5FE();
-            FUN_22515();
-            FUN_224B9(FUN_6FD69, 1);
+            Disable_Redraw_Routine();
+            Set_Redraw_Routine(FUN_6FD69, 1);
         }
         if (ctl == minimap_control) {
             FUN_071FF();
@@ -87,8 +87,8 @@ void far FUN_6FA80(void)
             Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     Reset_Window();
     map_plane = saved_plane;
@@ -100,9 +100,9 @@ void far FUN_6FCAF(void)
     minimap_control = -1000;
     FUN_446DA();
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        map_grid_control = FUN_1E187(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        minimap_control = FUN_1E187(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
+        minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
     map_cancel_control = FUN_1DB79(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 

@@ -57,15 +57,15 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     Set_Draw_To_Back_Page();
     FUN_5EF82();
     FUN_D1167(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5, p3, p4, p3 + 19, p4 + 16, 1);
-    FUN_22515();
-    FUN_224B9(FUN_5EF82, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_5EF82, 1);
     FUN_1FC82(1);
     Clear_Help_Regions();
     FUN_7B537();
     done = 0;
     while (!done) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_5F637(p2);
         key = Add_Hotkey("X");
         click = FUN_1FC38();
@@ -86,9 +86,9 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
         flag = 0;
     }
     screen_transition = 3;
-    FUN_22515();
+    Disable_Redraw_Routine();
     Reset_Window();
-    FUN_1E9D3();
+    Clear_Controls();
     Clear_Help_Regions();
     FUN_3A631();
     return result;

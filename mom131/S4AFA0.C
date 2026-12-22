@@ -48,8 +48,8 @@ void far FUN_4AFA0(void)
     first_shown_row = cities_screen_first_row;
     FUN_4BE46();
     List_City_Garrison(first_shown_row, &count, units);
-    FUN_22515();
-    FUN_224B9(FUN_4B622, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_4B622, 1);
     FUN_1FC82(1);
     FUN_4B4E3();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
@@ -61,7 +61,7 @@ void far FUN_4AFA0(void)
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_4BE79();
         FUN_0DE88(0, 0, 6, 0xF);
         ok = FUN_1DB79(0xEF, 0xB6, "", cities_screen_ok_button_picture, "O", -1);
@@ -147,7 +147,7 @@ void far FUN_4AFA0(void)
                 cur_city = cities_screen_shown_cities[i];
                 if (city_list[cur_city].size == 0) {
                     FUN_5B593(0, -1, -1);
-                    FUN_224B9(FUN_4B622, 1);
+                    Set_Redraw_Routine(FUN_4B622, 1);
                     FUN_4B56E();
                     FUN_4BDE0();
                     FUN_4BE46();
@@ -176,9 +176,9 @@ void far FUN_4AFA0(void)
         redraw = 0;
     }
     Clear_Help_Regions();
-    FUN_22515();
+    Disable_Redraw_Routine();
     Reset_Window();
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_0F3DE(0, 0xFF);
     FUN_0F3BB(0, 0xDF);
     FUN_0F280();

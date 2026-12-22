@@ -132,7 +132,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
     char name[20];
     int done;
 
-    FUN_224B9(FUN_85B59, 2);
+    Set_Redraw_Routine(FUN_85B59, 2);
     anim_frame = 0;
     if (spell == 0) {
         spell_target_mode = 1;
@@ -187,8 +187,8 @@ int far FUN_85BF7(int spell, int *px, int *py)
             break;
         }
     }
-    FUN_1E9D3();
-    cancel = FUN_1E187(0, 0, 1, 1, 0x13F, 0xA8, &x, &y, -1);
+    Clear_Controls();
+    cancel = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA8, &x, &y, -1);
     click = FUN_1DB79(0x107, 0xBA, "", combat_cancel_button, "\x1b", -1);
     done = 0;
     while (done == 0) {
@@ -402,8 +402,8 @@ int far FUN_85BF7(int spell, int *px, int *py)
             Wait_Ticks_After_Mark(2);
         }
     }
-    FUN_1E9D3();
-    FUN_224B9(FUN_767A0, 2);
+    Clear_Controls();
+    Set_Redraw_Routine(FUN_767A0, 2);
     return unit;
 }
 

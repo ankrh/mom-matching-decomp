@@ -58,8 +58,8 @@ void far FUN_4C040(void)
     FUN_4D14B();
     first_shown_row = 0;
     FUN_4D256();
-    FUN_22515();
-    FUN_224B9(FUN_4C732, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_4C732, 1);
     FUN_1FC82(1);
     first = 0;
     if (num_cur_group_units == 0)
@@ -79,7 +79,7 @@ void far FUN_4C040(void)
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_4CDFE();
         info = FUN_1DB79(0x111, 0xA3, "", army_list_info_button_picture, "I", -1);
         ok = FUN_1DB79(0x111, 0xB6, "", army_list_ok_button_picture, "O", -1);
@@ -156,7 +156,7 @@ void far FUN_4C040(void)
                 Clear_Help_Regions();
                 FUN_4CFC9(i, &x1, &y1, &x2, &y2);
                 FUN_49323(army_list_units[i], x1, y1, x2, y2);
-                FUN_224B9(FUN_4C732, 1);
+                Set_Redraw_Routine(FUN_4C732, 1);
                 FUN_4D351();
                 FUN_4D14B();
                 FUN_4D256();
@@ -202,7 +202,7 @@ void far FUN_4C040(void)
                 Clear_Help_Regions();
                 FUN_4D5D0(i, &x1, &y1, &x2, &y2);
                 FUN_49323(army_hero_units[i], x1, y1, x2, y2);
-                FUN_224B9(FUN_4C732, 1);
+                Set_Redraw_Routine(FUN_4C732, 1);
                 FUN_4D351();
                 FUN_4D14B();
                 FUN_4D256();
@@ -227,10 +227,10 @@ void far FUN_4C040(void)
     FUN_0F3DE(0, 0xFF);
     FUN_0F3BB(0, 0xDF);
     FUN_0F280();
-    FUN_22515();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
     Reset_Window();
-    FUN_1E9D3();
+    Clear_Controls();
 }
 
 void far FUN_4C732(void)

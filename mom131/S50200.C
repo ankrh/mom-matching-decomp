@@ -62,8 +62,8 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     spell_target_start_plane = map_plane;
     FUN_4D9D7();
     FUN_0C62F(0);
-    FUN_22515();
-    FUN_224B9(FUN_50B84, 1);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_50B84, 1);
     FUN_50CC9();
     FUN_50CFA(spell_target_kind, spell);
     FUN_4E310();
@@ -77,7 +77,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_50AB2();
         a = -1000;
         b = -1000;
@@ -94,8 +94,8 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_D24E0();
             FUN_4A5FE();
-            FUN_22515();
-            FUN_224B9(FUN_50B84, 1);
+            Disable_Redraw_Routine();
+            Set_Redraw_Routine(FUN_50B84, 1);
             FUN_50F0A();
         }
         if (input == map_grid_control) {
@@ -188,7 +188,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 FUN_50DE8();
                                 FUN_50CC9();
                                 FUN_50CFA(spell_target_kind, spell);
-                                FUN_224B9(FUN_50B84, 1);
+                                Set_Redraw_Routine(FUN_50B84, 1);
                                 FUN_50F0A();
                                 Clear_Help_Regions();
                                 FUN_7B57E();
@@ -212,7 +212,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 FUN_50DE8();
                                 FUN_50CC9();
                                 FUN_50CFA(spell_target_kind, spell);
-                                FUN_224B9(FUN_50B84, 1);
+                                Set_Redraw_Routine(FUN_50B84, 1);
                                 FUN_50F0A();
                                 FUN_D24E0();
                                 FUN_4A5FE();
@@ -260,7 +260,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             sy = map_grid_row * 18 + 20;
                             Clear_Help_Regions();
                             FUN_5EC80(id, 0, sx, sy);
-                            FUN_224B9(FUN_50B84, 1);
+                            Set_Redraw_Routine(FUN_50B84, 1);
                             FUN_50CC9();
                             FUN_50CFA(spell_target_kind, spell);
                             FUN_50F0A();
@@ -276,7 +276,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             sy = map_grid_row * 18 + 20;
                             Clear_Help_Regions();
                             FUN_5EC80(id, 0, sx, sy);
-                            FUN_224B9(FUN_50B84, 1);
+                            Set_Redraw_Routine(FUN_50B84, 1);
                             FUN_50CC9();
                             FUN_50CFA(spell_target_kind, spell);
                             FUN_50F0A();
@@ -314,7 +314,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         cur_city = id;
                         Clear_Help_Regions();
                         FUN_3D460();
-                        FUN_224B9(FUN_50B84, 1);
+                        Set_Redraw_Routine(FUN_50B84, 1);
                         FUN_50CC9();
                         FUN_50CFA(spell_target_kind, spell);
                         FUN_50F0A();
@@ -340,8 +340,8 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     }
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Clear_Help_Regions();
-    FUN_22515();
-    FUN_1E9D3();
+    Disable_Redraw_Routine();
+    Clear_Controls();
     Reset_Window();
     FUN_D24E0();
     *p2 = spell_target;
@@ -362,9 +362,9 @@ void far FUN_50AB2(void)
     g_C046 = -1000;
     FUN_446DA();
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        map_grid_control = FUN_1E187(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        minimap_control = FUN_1E187(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
+        minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
     spell_target_cancel_control = FUN_1DB79(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 

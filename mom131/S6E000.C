@@ -165,7 +165,7 @@ int far FUN_6E3DC(int winner, int loser)
     conquest_conqueror = loser;
     FUN_24A57();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_06E38();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -224,7 +224,7 @@ int far FUN_6E3DC(int winner, int loser)
         h = FUN_08266("MUSIC", i, music_buf);
         FUN_2467B(h);
     }
-    FUN_224B9(FUN_6E80F, 6);
+    Set_Redraw_Routine(FUN_6E80F, 6);
     scene_frame = 0;
     done = 0;
     for (i = 0; i < 3; i++) {
@@ -238,7 +238,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_1FC82(3);
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         a = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         b = FUN_1FC38();
         if (b == a) {
@@ -254,10 +254,10 @@ int far FUN_6E3DC(int winner, int loser)
         }
     }
     FUN_24A57();
-    FUN_1E9D3();
+    Clear_Controls();
     Reset_Window();
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     FUN_06E38();
     FUN_0F19E(0, -1);
     Reset_Color_Cycle();
@@ -477,7 +477,7 @@ void far FUN_6EE2F(int player)
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(FUN_07D1E(world_data_space, 0x2CA));
     FUN_24A57();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_06E38();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -521,13 +521,13 @@ void far FUN_6EE2F(int player)
         h = FUN_08266("MUSIC", pic, music_buf);
         FUN_2467B(h);
     }
-    FUN_224B9(FUN_6F0F9, 4);
+    Set_Redraw_Routine(FUN_6F0F9, 4);
     done = 0;
     scene_frame = 0;
     FUN_1FC82(3);
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         a = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         b = FUN_1FC38();
         if (b == a) {
@@ -543,10 +543,10 @@ void far FUN_6EE2F(int player)
         }
     }
     FUN_24A57();
-    FUN_1E9D3();
+    Clear_Controls();
     Reset_Window();
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     FUN_06E38();
     FUN_0F19E(0, -1);
     Reset_Color_Cycle();
@@ -602,7 +602,7 @@ void far FUN_6F208(int player)
 
     FUN_24A57();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-    FUN_1E9D3();
+    Clear_Controls();
     FUN_06E38();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -618,13 +618,13 @@ void far FUN_6F208(int player)
         h = FUN_08266("MUSIC", 0x6E, music_buf);
         FUN_2467B(h);
     }
-    FUN_224B9(FUN_6F3F4, 4);
+    Set_Redraw_Routine(FUN_6F3F4, 4);
     done = 0;
     scene_frame = 0;
     FUN_1FC82(3);
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         a = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
         b = FUN_1FC38();
         if (b == a) {
@@ -640,10 +640,10 @@ void far FUN_6F208(int player)
         }
     }
     FUN_24A57();
-    FUN_1E9D3();
+    Clear_Controls();
     Reset_Window();
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     FUN_06E38();
     FUN_0F19E(0, -1);
     Reset_Color_Cycle();
@@ -734,14 +734,14 @@ void far FUN_6F66A(int player)
     strcat(text_buf, " begins casting the Spell Of Return.");
     conquest_defeated_animation = FUN_08266("VORTEX", 0, screen_space);
     conquest_front_picture = FUN_08283("CMBTFX", 0x1B, screen_space);
-    FUN_224B9(FUN_6F78B, 6);
+    Set_Redraw_Routine(FUN_6F78B, 6);
     scene_frame = 0;
     done = 0;
     scene_frame = 0;
     FUN_1FC82(3);
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         a = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         b = FUN_1FC38();
         if (b == a) done = -1;
@@ -752,10 +752,10 @@ void far FUN_6F66A(int player)
             Wait_Ticks_After_Mark(5);
         }
     }
-    FUN_1E9D3();
+    Clear_Controls();
     Reset_Window();
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
 }
 
 void far FUN_6F78B(void)

@@ -73,8 +73,8 @@ void far FUN_M364B0(void)
     FUN_13913(75, 67, building_worlds_picture);
     FUN_0DE88(3, 3);
     FUN_0CC63(88, 76, "Building The Worlds...");
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     FUN_225C1();
     FUN_127E3();
     FUN_M45880();

@@ -14,7 +14,7 @@
    units_immobilized), then makes active_battle_unit the first unit owned by combat_attacker if active_battle_unit is not human_side's.
    FUN_7A8C7: passes to FUN_6D18C the owner's live unit nearest unit active_battle_unit by Wrapped_Distance, preferring
    ones whose f_54 is not 5 (else clearing every f_54 of 5); returns 1 if there is none.
-   FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.
+   FUN_7AAAE: calls Clear_Controls, then passes FUN_CF622 the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.
    FUN_7AAD8: tries up to 600 random squares for one whose combat_grid entry is -1 and moves the unit
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
    FUN_7AB77: loads screen_space's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments) and pictures into
@@ -69,9 +69,9 @@ void far FUN_799B0(void)
     combat_structure = combat_map->structure;
     combat_cloud_of_shadow = combat_map->city_enchantments[6];
     combat_heavenly_light = combat_map->city_enchantments[0x15];
-    FUN_1E9D3();
-    FUN_22515();
-    FUN_224B9(FUN_79C5B, 1);
+    Clear_Controls();
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_79C5B, 1);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_127E3();
     Save_Back_Page_To_Page_2();
@@ -116,7 +116,7 @@ void far FUN_799B0(void)
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         field = Add_Click_Area(0, 0, 0x13F, 0xC7, escape_hotkey, -1);
         key = FUN_1FC38();
         if (key == field) {
@@ -131,8 +131,8 @@ void far FUN_799B0(void)
     }
     FUN_07CF0(screen_space);
     FUN_07CF0(world_data_space);
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     screen_transition = 3;
     Clear_Help_Regions();
 }
@@ -659,7 +659,7 @@ int far FUN_7A8C7(int owner)
 
 void far FUN_7AAAE(int which)
 {
-    FUN_1E9D3();
+    Clear_Controls();
     switch (which) {
     case 2:
         FUN_CF622("You are unable to throw spells at this time.");
@@ -781,7 +781,7 @@ void far FUN_7AFEE(int unit)
         list[1] = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name;
         list[2] = "Cancel";
         list[3] = empty_text;
-        FUN_1E9D3();
+        Clear_Controls();
         choice = FUN_CF89D(3, list, 0, "Who Will Cast");
         switch (choice) {
         case 0:

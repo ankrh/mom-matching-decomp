@@ -794,7 +794,7 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
     h1 = -1000;
     h2 = -1000;
     h3 = -1000;
-    FUN_22515();
+    Disable_Redraw_Routine();
     while (done == 0) {
         key = FUN_1FC38();
         if (key == h0 || key == -1) {
@@ -815,7 +815,7 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
         FUN_0B7E2(0x64, 0x5A, 0xDC, 0x6E, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
         FUN_0DE88(dialog_font, dialog_color_set);
         FUN_0CA11(0xA0, 0x62, title);
-        FUN_1E9D3();
+        Clear_Controls();
         if (*s1 != 0) {
             FUN_0B7E2(0x78, 0x82, 0xC8, 0x91, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
             FUN_0CA11(0xA0, 0x88, s1);
@@ -854,7 +854,7 @@ void far FUN_10731(int x, int y, int steps, int page)
     int a, b, c, d, scale;
     register int seg;
     register int i;
-    FUN_1E9D3();
+    Clear_Controls();
     seg = page + 1;
     FUN_13176(320, 200, seg);
     Set_Draw_To_Back_Page();

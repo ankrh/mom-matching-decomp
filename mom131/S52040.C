@@ -86,9 +86,9 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     unit_view_y = y;
     unit_view_mode = mode;
     unit_view_unit = unit;
-    FUN_1E9D3();
-    FUN_22515();
-    FUN_224B9(FUN_529D6, 1);
+    Clear_Controls();
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(FUN_529D6, 1);
     Clear_Help_Regions();
     FUN_7B484(mode);
     num_abilities = 0;
@@ -130,7 +130,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     done = 0;
     while (done == 0) {
         Mark_Time();
-        FUN_1E9D3();
+        Clear_Controls();
         FUN_54033(unit_view_x + 8, unit_view_y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
         ((void (far *)(int, int, int, int))FUN_0DE88)(4, 4, 0, 0);
         FUN_0C701(0xcb);
@@ -163,8 +163,8 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 if (selected != -1) {
                     Clear_Help_Regions();
                     FUN_616D0(selected, unit_view_x + 0x10, unit_view_y + 0x74 + (i + 1) * 17);
-                    FUN_22515();
-                    FUN_224B9(FUN_529D6, 1);
+                    Disable_Redraw_Routine();
+                    Set_Redraw_Routine(FUN_529D6, 1);
                     FUN_1FC82(2);
                     redraw = 1;
                     FUN_07CF0(screen_space);
@@ -198,8 +198,8 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     done = -1;
                     FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
                 } else {
-                    FUN_22515();
-                    FUN_224B9(FUN_529D6, 1);
+                    Disable_Redraw_Routine();
+                    Set_Redraw_Routine(FUN_529D6, 1);
                     redraw = 1;
                     FUN_07CF0(screen_space);
                     FUN_07CC2(screen_space);
@@ -245,8 +245,8 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 FUN_4E310();
                 FUN_4E3F2();
             }
-            FUN_22515();
-            FUN_224B9(FUN_529D6, 1);
+            Disable_Redraw_Routine();
+            Set_Redraw_Routine(FUN_529D6, 1);
             FUN_7B484(mode);
             FUN_541D9(unit_abilities, num_abilities, 0);
             redraw = 1;
@@ -265,8 +265,8 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     }
     screen_transition = 3;
     Reset_Window();
-    FUN_1E9D3();
-    FUN_22515();
+    Clear_Controls();
+    Disable_Redraw_Routine();
     Clear_Help_Regions();
 }
 

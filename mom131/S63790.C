@@ -46,9 +46,9 @@ int far FUN_63790(void)
     portrait_mood = 0;
     Apply_Palette();
     done = 0;
-    FUN_224B9(FUN_6395A, 3);
+    Set_Redraw_Routine(FUN_6395A, 3);
     FUN_1FC82(1);
-    FUN_1E9D3();
+    Clear_Controls();
     diplomacy_mode = 6;
     cur_message = wizard_records[0].diplomacy_message[diplomacy_wizard];
     screen_transition = 0;
@@ -85,7 +85,7 @@ int far FUN_63790(void)
             if (input == -1 || input == key) done = 1;
             break;
         }
-        FUN_1E9D3();
+        Clear_Controls();
         key = -1000;
         switch (diplomacy_mode) {
         case 0:
@@ -101,8 +101,8 @@ int far FUN_63790(void)
         }
     }
     FUN_24A57();
-    FUN_22515();
-    FUN_1E9D3();
+    Disable_Redraw_Routine();
+    Clear_Controls();
     cur_screen = 6;
     FUN_06E38();
     screen_transition = 2;
@@ -191,7 +191,7 @@ void far FUN_63B23(void)
             done = 1;
             continue;
         }
-        FUN_224B9(FUN_63A7D, 3);
+        Set_Redraw_Routine(FUN_63A7D, 3);
         FUN_1FC82(1);
         strcpy(message_text, serve_prompt);
         for (i = 0; i < 7; i++) strcpy(menu_options[i], diplomacy_menu_options[i]);
@@ -218,7 +218,7 @@ void far FUN_63B23(void)
             break;
         }
     }
-    FUN_224B9(FUN_6395A, 3);
+    Set_Redraw_Routine(FUN_6395A, 3);
     FUN_1FC82(1);
 }
 
@@ -367,12 +367,12 @@ void far FUN_6423A(int msg, int result)
             break;
         }
     } else cur_message = m;
-    FUN_224B9(FUN_6462E, 3);
+    Set_Redraw_Routine(FUN_6462E, 3);
     FUN_1FC82(1);
     message_variant = -1;
     FUN_682D9(cur_message, diplomacy_wizard);
     done = 0;
-    FUN_1E9D3();
+    Clear_Controls();
     handle = Add_Click_Area(0, 0, 319, 199, "", -1);
     while (done == 0) {
         Mark_Time();
@@ -383,7 +383,7 @@ void far FUN_6423A(int msg, int result)
             Wait_Ticks_After_Mark(3);
         }
     }
-    FUN_1E9D3();
+    Clear_Controls();
 }
 
 int far FUN_643DB(int mode)
@@ -417,7 +417,7 @@ int far FUN_643DB(int mode)
         strcat(message_text, text);
         strcat(message_text, " I would accept.");
     }
-    FUN_224B9(FUN_6462E, 3);
+    Set_Redraw_Routine(FUN_6462E, 3);
     FUN_1FC82(1);
     choice = 0;
     ((void (far *)(int, int))FUN_0DE88)(4, 4);
@@ -632,7 +632,7 @@ void far FUN_64C83(void)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_13913(0, 0, diplomacy_background);
     FUN_64FAD();
-    FUN_1E9D3();
+    Clear_Controls();
     Apply_Palette();
     FUN_225C1();
     Set_Draw_To_Back_Page();
