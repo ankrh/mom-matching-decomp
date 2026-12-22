@@ -1,43 +1,40 @@
 #include "MOM.H"
-/*
- * For each city_list record i with f_12 == 5, counts the unit_list entries at its (f_0F, f_10,
- * f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1),
- * calls Remove_Unit(j, 0) on the entry j there with the lowest unit_types[f_05].f_0A.
- */
-void far FUN_F2EF0(void)
+/* Disbands the cheapest unit of each neutral city whose garrison is larger than its population,
+   plus 2 for a Granary (building 0x1D) and 2 for a Farmers Market (0x1E): one unit a turn. */
+void far AI_Trim_Neutral_Garrisons(void)
 {
-    int count;
-    int best;
-    int bestIdx;
+    int garrison;
+    int lowest_cost;
+    int cheapest;
     int x;
     int y;
     int plane;
-    int limit;
-    register int i;
-    register int j;
+    int max_garrison;
+    register int city;
+    register int unit;
 
-    for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner != 5) continue;
-        x = city_list[i].x;
-        y = city_list[i].y;
-        plane = city_list[i].plane;
-        best = 1000;
-        bestIdx = -1;
-        count = 0;
-        for (j = 0; j < unit_count; j++) {
-            if (unit_list[j].plane == plane && unit_list[j].x == x && unit_list[j].y == y) {
-                count++;
-                if (unit_types[unit_list[j].unit_type].cost < best) {
-                    best = unit_types[unit_list[j].unit_type].cost;
-                    bestIdx = j;
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].owner != 5) continue;
+        x = city_list[city].x;
+        y = city_list[city].y;
+        plane = city_list[city].plane;
+        lowest_cost = 1000;
+        cheapest = -1;
+        garrison = 0;
+        for (unit = 0; unit < unit_count; unit++) {
+            if (unit_list[unit].plane == plane && unit_list[unit].x == x && unit_list[unit].y == y) {
+                garrison++;
+                if (unit_types[unit_list[unit].unit_type].cost < lowest_cost) {
+                    lowest_cost = unit_types[unit_list[unit].unit_type].cost;
+                    cheapest = unit;
                 }
             }
         }
-        limit = city_list[i].population;
-        if (city_list[i].buildings[0x1D] == 1 || city_list[i].buildings[0x1D] == 0) limit += 2;
-        if (city_list[i].buildings[0x1E] == 1 || city_list[i].buildings[0x1E] == 0) limit += 2;
-        if (count > limit && bestIdx != -1) {
-            Remove_Unit(bestIdx, 0);
+        max_garrison = city_list[city].population;
+        if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) max_garrison += 2;
+        if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) max_garrison += 2;
+        if (garrison > max_garrison && cheapest != -1) {
+            Remove_Unit(cheapest, 0);
         }
     }
 }
@@ -156,76 +153,79 @@ int far FUN_F34EA(void)
 }
 
 /*
- * For each ai_own_groups entry, if f_09 is 3, re-targets it via AI_Group_Attack to a non-5
- * city_list record within 1 of it when that scores better than the record at its first unit's
- * (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with
- * none calls Remove_Unit on each unit_list entry at its place.
+ * Sends each group of the neutral player 5 outside cities to attack a wizard's city. A city
+ * scores 10 less its units and its distance, plus 5 (above Normal, 10 above Hard) for the human's.
+ * A group on a go to order turns to an adjacent city that scores better than its destination.
+ * Any other group goes to the best of the first 30 cities on its plane and its landmass (any
+ * landmass if all its units fly or cross water). A group with no such city is removed.
  */
-void far FUN_F3877(void)
+void far AI_Send_Neutral_Groups(void)
 {
-    int k, x, y, region, plane, count, city, score, chosen, i, best, score2, n, ex, ey;
+    int city, x, y, landmass, plane, targets, near_city, best_score, chosen, group, target, score,
+        defenders, dest_x, dest_y;
     int units[18];
     register int j;
 
     Map_EMM_Data();
     Find_Neutral_Groups(5);
-    for (i = 0; i < ai_num_own_groups; i++) {
-        x = ai_own_groups[i].x;
-        y = ai_own_groups[i].y;
-        plane = ai_own_groups[i].plane;
-        region = square_landmass[plane][y][x];
-        city = -1;
-        for (j = 0; j < city_count && city == -1; j++) {
+    for (group = 0; group < ai_num_own_groups; group++) {
+        x = ai_own_groups[group].x;
+        y = ai_own_groups[group].y;
+        plane = ai_own_groups[group].plane;
+        landmass = square_landmass[plane][y][x];
+        near_city = -1;
+        for (j = 0; j < city_count && near_city == -1; j++) {
             if (city_list[j].owner != 5 && city_list[j].plane == plane &&
-                abs(x - city_list[j].x) < 2 && abs(y - city_list[j].y) < 2) city = j;
+                abs(x - city_list[j].x) < 2 && abs(y - city_list[j].y) < 2) near_city = j;
         }
-        if (city > -1 && ai_own_groups[i].group_order == 3) {
-            List_Square_Units(x, y, plane, &n, units);
-            ex = unit_list[units[0]].dest_x;
-            ey = unit_list[units[0]].dest_y;
-            best = -1;
-            for (j = 0; j < city_count && best == -1; j++) {
-                if (city_list[j].x == ex && city_list[j].y == ey && city_list[j].plane == plane) best = j;
+        if (near_city > -1 && ai_own_groups[group].group_order == 3) {
+            List_Square_Units(x, y, plane, &defenders, units);
+            dest_x = unit_list[units[0]].dest_x;
+            dest_y = unit_list[units[0]].dest_y;
+            /* the city the group is going to; with none there, city_list[-1] is scored below */
+            target = -1;
+            for (j = 0; j < city_count && target == -1; j++) {
+                if (city_list[j].x == dest_x && city_list[j].y == dest_y && city_list[j].plane == plane) target = j;
             }
-            if (best != city) {
-                List_Square_Units(city_list[city].x, city_list[city].y, city_list[city].plane, &n, units);
-                score = 10 - n - Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, 60);
+            if (target != near_city) {
+                List_Square_Units(city_list[near_city].x, city_list[near_city].y, city_list[near_city].plane, &defenders, units);
+                best_score = 10 - defenders - Wrapped_Distance(city_list[near_city].x, city_list[near_city].y, x, y, 60);
+                if (game_difficulty > 2 && city_list[near_city].owner == 0) best_score += 5;
+                if (game_difficulty > 3 && city_list[near_city].owner == 0) best_score += 5;
+                List_Square_Units(dest_x, dest_y, plane, &defenders, units);
+                score = 10 - defenders - Wrapped_Distance(dest_x, dest_y, x, y, 60);
+                if (game_difficulty > 2 && city_list[target].owner == 0) score += 5;
+                if (game_difficulty > 3 && city_list[target].owner == 0) score += 5;
+                if (best_score > score) {
+                    AI_Group_Attack(group, city_list[near_city].x, city_list[near_city].y, 5);
+                    ai_own_groups[group].group_order = 3;
+                }
+            }
+        }
+        if (ai_own_groups[group].group_order == 3) continue;
+        best_score = -1000;
+        target = -1;
+        targets = 0;
+        for (city = 0; city < city_count; city++) {
+            if (city_list[city].owner == 5) continue;
+            if (targets >= 30) continue;
+            if (city_list[city].plane != plane) continue;
+            if ((ai_own_groups[group].flags & 8) ||
+                square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x] == landmass) {
+                List_Square_Units(city_list[city].x, city_list[city].y, city_list[city].plane, &defenders, units);
+                score = 10 - defenders - Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, 60);
                 if (game_difficulty > 2 && city_list[city].owner == 0) score += 5;
                 if (game_difficulty > 3 && city_list[city].owner == 0) score += 5;
-                List_Square_Units(ex, ey, plane, &n, units);
-                score2 = 10 - n - Wrapped_Distance(ex, ey, x, y, 60);
-                if (game_difficulty > 2 && city_list[best].owner == 0) score2 += 5;
-                if (game_difficulty > 3 && city_list[best].owner == 0) score2 += 5;
-                if (score > score2) {
-                    AI_Group_Attack(i, city_list[city].x, city_list[city].y, 5);
-                    ai_own_groups[i].group_order = 3;
+                if (score > best_score) {
+                    target = city;
+                    best_score = score;
                 }
+                targets++;
             }
         }
-        if (ai_own_groups[i].group_order == 3) continue;
-        score = -1000;
-        best = -1;
-        count = 0;
-        for (k = 0; k < city_count; k++) {
-            if (city_list[k].owner == 5) continue;
-            if (count >= 30) continue;
-            if (city_list[k].plane != plane) continue;
-            if ((ai_own_groups[i].flags & 8) ||
-                square_landmass[city_list[k].plane][city_list[k].y][city_list[k].x] == region) {
-                List_Square_Units(city_list[k].x, city_list[k].y, city_list[k].plane, &n, units);
-                score2 = 10 - n - Wrapped_Distance(city_list[k].x, city_list[k].y, x, y, 60);
-                if (game_difficulty > 2 && city_list[k].owner == 0) score2 += 5;
-                if (game_difficulty > 3 && city_list[k].owner == 0) score2 += 5;
-                if (score2 > score) {
-                    best = k;
-                    score = score2;
-                }
-                count++;
-            }
-        }
-        if (count > 0) {
-            chosen = best;
-            AI_Group_Attack(i, city_list[best].x, city_list[best].y, 5);
+        if (targets > 0) {
+            chosen = target;  /* never read */
+            AI_Group_Attack(group, city_list[target].x, city_list[target].y, 5);
         } else {
             for (j = 0; j < unit_count; j++) {
                 if (unit_list[j].x == x && unit_list[j].y == y && unit_list[j].plane == plane) Remove_Unit(j, 0);

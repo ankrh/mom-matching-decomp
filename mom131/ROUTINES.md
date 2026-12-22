@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1243 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1245 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -156,7 +156,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
 - [`SEDF90.C`](#sedf90c): 38 routines, 32 named
 - [`SF2710.C`](#sf2710c): 6 routines, 1 named
-- [`SF2EF0.C`](#sf2ef0c): 8 routines, 1 named
+- [`SF2EF0.C`](#sf2ef0c): 8 routines, 3 named
 - [`M05A00.C`](#m05a00c): 9 routines, 1 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 5 named
@@ -815,7 +815,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Map_EMM_Data(void)`  
   WIZARDS.EXE 0xAD61, MAGIC.EXE 0xA23D, ITEMMAKE.EXE 0x1008B  
   Calls [`EMM_Map_Four_Pages`](#emm_map_four_pages).  
-  Called by [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Build_Road`](#build_road), [`City_Research_Breakdown`](#city_research_breakdown), [`Enchant_Road_Square`](#enchant_road_square), [`Find_Road_Building_Path`](#find_road_building_path), [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c) and 26 more.
+  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Build_Road`](#build_road), [`City_Research_Breakdown`](#city_research_breakdown), [`Enchant_Road_Square`](#enchant_road_square), [`Find_Road_Building_Path`](#find_road_building_path), [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`FUN_3BE07`](#fun_3be07) and 26 more.
 - <a id="fun_0ad74"></a>**`FUN_0AD74`**: Resets emm_data_used, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment emm_page_frame and advances emm_data_used by n+2; returns the segment after the header.  
   `int far FUN_0AD74(int n)`  
   WIZARDS.EXE 0xAD74, MAGIC.EXE 0xA250, ITEMMAKE.EXE 0x1009E  
@@ -1684,7 +1684,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="wrapped_distance"></a>**`Wrapped_Distance`**: Distance in squares from (x1, y1) to (x2, y2), the longer axis distance, going the shorter way round a map that wraps east-west every width squares (60 overland).  
   `int far Wrapped_Distance(int x1, int y1, int x2, int y2, int width)`  
   WIZARDS.EXE 0x10A48, MAGIC.EXE 0xFF24  
-  Called by [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit), [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Nearest_Coastal_Square`](#ai_nearest_coastal_square), [`AI_Nearest_Enemy_Group_Square`](#ai_nearest_enemy_group_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Melders`](#ai_send_melders), [`City_Site_Problem`](#city_site_problem), [`FUN_6911D`](#fun_6911d) and 15 more.
+  Called by [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit), [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Nearest_Coastal_Square`](#ai_nearest_coastal_square), [`AI_Nearest_Enemy_Group_Square`](#ai_nearest_enemy_group_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Melders`](#ai_send_melders), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`City_Site_Problem`](#city_site_problem) and 15 more.
 - <a id="get_line_path"></a>**`Get_Line_Path`**: Writes into path_xs/path_ys the squares of a straight line from (x1, y1) to (x2, y2), not counting the start, without wrap, and returns their count.  
   `int far Get_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys)`  
   WIZARDS.EXE 0x10AA9, MAGIC.EXE 0xFF85
@@ -7070,14 +7070,14 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `void far Remove_Unit(int unit, int mode)`  
   WIZARDS.EXE 0x96984  
   Calls [`Calc_Unit_Base_Level`](#calc_unit_base_level), [`Destroy_Item`](#destroy_item), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Unit`](#disband_unit), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_6E000`](#fun_6e000), [`FUN_979A2`](#fun_979a2), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A2144`](#fun_a2144), [`FUN_A41C0`](#fun_a41c0) and 15 more.
+  Called by [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Unit`](#disband_unit), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_6E000`](#fun_6e000), [`FUN_979A2`](#fun_979a2), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7) and 15 more.
 - <a id="sort_bytes_descending"></a>**`Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first.  
   `void far Sort_Bytes_Descending(signed char *bytes, int count)`  
   WIZARDS.EXE 0x96E07
 - <a id="list_square_units"></a>**`List_Square_Units`**: Lists in units[] the unit_list indices of the units on square (x, y) of plane, skipping removed units (owner -1), and stores their number in *count; as List_Units_On_Plane_At.  
   `void far List_Square_Units(int x, int y, int plane, int *count, int *units)`  
   WIZARDS.EXE 0x96E87  
-  Called by [`Check_Plane_Shift`](#check_plane_shift), [`FUN_979A2`](#fun_979a2), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_BEAC2`](#fun_beac2), [`FUN_BF11F`](#fun_bf11f), [`FUN_F3877`](#fun_f3877).
+  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Check_Plane_Shift`](#check_plane_shift), [`FUN_979A2`](#fun_979a2), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_BEAC2`](#fun_beac2), [`FUN_BF11F`](#fun_bf11f).
 - <a id="fun_96f0a"></a>**`FUN_96F0A`**: Sums, over a wizard's cities, each building's state (1 built, 2 sold this turn) times its building_data f_28, whose meaning is unknown; nothing calls it.  
   `int far FUN_96F0A(int player)`  
   WIZARDS.EXE 0x96F0A
@@ -8789,7 +8789,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (FUN_F419C ..  
   `void far FUN_CAB1F(void)`  
   WIZARDS.EXE 0xCAB1F  
-  Calls [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`FUN_77930`](#fun_77930), [`FUN_B29D4`](#fun_b29d4), [`FUN_CB353`](#fun_cb353), [`FUN_CB7C7`](#fun_cb7c7), [`FUN_CCBB3`](#fun_ccbb3), [`FUN_CD083`](#fun_cd083), [`FUN_CD1DD`](#fun_cd1dd) and 14 more.  
+  Calls [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`FUN_77930`](#fun_77930), [`FUN_B29D4`](#fun_b29d4), [`FUN_CB353`](#fun_cb353), [`FUN_CB7C7`](#fun_cb7c7), [`FUN_CCBB3`](#fun_ccbb3) and 14 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
@@ -10133,7 +10133,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far AI_Group_Attack(int group, int dest_x, int dest_y, int player)`  
   WIZARDS.EXE 0xEEC69  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).  
-  Called by [`FUN_F3877`](#fun_f3877).
+  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups).
 - <a id="ai_group_send_engineers"></a>**`AI_Group_Send_Engineers`**: Sends the engineers (construction > 0) of AI group `group` to dest_x, dest_y (order 3).  
   `int far AI_Group_Send_Engineers(register int group, int dest_x, int dest_y)`  
   WIZARDS.EXE 0xEEE4F  
@@ -10277,8 +10277,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 
 ## SF2EF0.C
 
-- <a id="fun_f2ef0"></a>**`FUN_F2EF0`**: For each city_list record i with f_12 == 5, counts the unit_list entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls Remove_Unit(j, 0) on the entry j there with the lowest unit_types[f_05].f_0A.  
-  `void far FUN_F2EF0(void)`  
+- <a id="ai_trim_neutral_garrisons"></a>**`AI_Trim_Neutral_Garrisons`**: Disbands the cheapest unit of each neutral city whose garrison is larger than its population, plus 2 for a Granary (building 0x1D) and 2 for a Farmers Market (0x1E): one unit a turn.  
+  `void far AI_Trim_Neutral_Garrisons(void)`  
   WIZARDS.EXE 0xF2EF0  
   Calls [`Remove_Unit`](#remove_unit).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
@@ -10292,8 +10292,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   WIZARDS.EXE 0xF34EA  
   Calls [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_97B30`](#fun_97b30), [`List_First_9_Units_At`](#list_first_9_units_at), [`Remove_Unit`](#remove_unit).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_f3877"></a>**`FUN_F3877`**: For each ai_own_groups entry, if f_09 is 3, re-targets it via AI_Group_Attack to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls Remove_Unit on each unit_list entry at its place.  
-  `void far FUN_F3877(void)`  
+- <a id="ai_send_neutral_groups"></a>**`AI_Send_Neutral_Groups`**: Sends each group of the neutral player 5 outside cities to attack a wizard's city.  
+  `void far AI_Send_Neutral_Groups(void)`  
   WIZARDS.EXE 0xF3877  
   Calls [`AI_Group_Attack`](#ai_group_attack), [`Find_Neutral_Groups`](#find_neutral_groups), [`List_Square_Units`](#list_square_units), [`Map_EMM_Data`](#map_emm_data), [`Remove_Unit`](#remove_unit), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
@@ -10316,7 +10316,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `void far Find_Neutral_Groups(int player)`  
   WIZARDS.EXE 0xF4477  
   Calls [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`FUN_F3877`](#fun_f3877).
+  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups).
 
 ## M05A00.C
 

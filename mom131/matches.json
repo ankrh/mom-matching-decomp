@@ -384,7 +384,7 @@
       "AI_Landmass_Has_Node_To_Meld", "AI_Free_Square_On_Weak_Landmass", "AI_Count_Group_Units", "Count_Units_Near_Square", "Find_Empty_Adjacent_Land_Square", "FUN_F086F", "AI_Group_May_Leave_City",
       "FUN_F0AB2", "FUN_F1A3B", "FUN_F1EA4", "AI_Clear_Unit_Orders"],
     "SF2710.C": ["FUN_F2710", "FUN_F2840", "FUN_F2A2D", "FUN_F2B08", "Start_Ranged_Attack_Missiles", "FUN_F2D72"],
-    "SF2EF0.C": ["FUN_F2EF0", "FUN_F3092", "FUN_F34EA", "FUN_F3877", "FUN_F3E70", "FUN_F3F51",
+    "SF2EF0.C": ["AI_Trim_Neutral_Garrisons", "FUN_F3092", "FUN_F34EA", "AI_Send_Neutral_Groups", "FUN_F3E70", "FUN_F3F51",
       "FUN_F419C", "Find_Neutral_Groups"]
   },
   "MAGIC.EXE": {
