@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1262 of 2221 routines are named, 2022 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1263 of 2221 routines are named, 2022 described.
 
 ## Files
 
@@ -8,7 +8,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S07240.ASM`](#s07240asm): 5 routines, 5 named
 - [`S07310.ASM`](#s07310asm): 7 routines, 7 named
 - [`S074B0.ASM`](#s074b0asm): 2 routines, 2 named
-- [`S07550.C`](#s07550c): 7 routines, 6 named
+- [`S07550.C`](#s07550c): 7 routines, 7 named
 - [`S07900.ASM`](#s07900asm): 6 routines, 6 named
 - [`S07980.ASM`](#s07980asm): 10 routines, 10 named
 - [`S07AA0.C`](#s07aa0c): 19 routines, 12 named
@@ -328,13 +328,13 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Quit_With_Message(char *message)`  
   WIZARDS.EXE 0x7689, MAGIC.EXE 0x6B65, ITEMMAKE.EXE 0xCB51  
   Calls [`Exit_With_Message`](#exit_with_message), [`Release_EMM_Handles`](#release_emm_handles), [`Set_Text_Mode`](#set_text_mode), [`Shutdown_Hook`](#shutdown_hook), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
-  Called by [`FUN_076FA`](#fun_076fa), [`FUN_07B45`](#fun_07b45), [`FUN_07F93`](#fun_07f93), [`FUN_0919A`](#fun_0919a), [`FUN_0975B`](#fun_0975b), [`FUN_0AA8A`](#fun_0aa8a), [`FUN_0AEDC`](#fun_0aedc), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_24D5D`](#fun_24d5d), [`FUN_D82A8`](#fun_d82a8), [`FUN_E0C7A`](#fun_e0c7a), [`FUN_M05E3F`](#fun_m05e3f) and 2 more.
+  Called by [`FUN_07B45`](#fun_07b45), [`FUN_07F93`](#fun_07f93), [`FUN_0919A`](#fun_0919a), [`FUN_0975B`](#fun_0975b), [`FUN_0AA8A`](#fun_0aa8a), [`FUN_0AEDC`](#fun_0aedc), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_24D5D`](#fun_24d5d), [`FUN_D82A8`](#fun_d82a8), [`FUN_E0C7A`](#fun_e0c7a), [`FUN_M05E3F`](#fun_m05e3f), [`main`](#main) and 2 more.
 - <a id="quit_with_number"></a>**`Quit_With_Number`**: Leaves the game as Quit_With_Message does, with value in decimal as its message.  
   `void far Quit_With_Number(int value)`  
   WIZARDS.EXE 0x76B5, MAGIC.EXE 0x6B91, ITEMMAKE.EXE 0xCB7D  
   Calls [`Exit_With_Message`](#exit_with_message), [`Release_EMM_Handles`](#release_emm_handles), [`Set_Text_Mode`](#set_text_mode), [`Shutdown_Hook`](#shutdown_hook), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).
-- <a id="fun_076fa"></a>**`FUN_076FA`**: Runs another of the game's programs in this one's place: name, with up to three arguments (arg1 to arg3, 0 ending the list).  
-  `void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)`  
+- <a id="run_game_program"></a>**`Run_Game_Program`**: Runs another of the game's programs (such as MAGIC.EXE or WIZARDS.EXE) in this one's place: shuts the game down, then runs name with arguments arg1 to arg3 (execl); should DOS not run it, quits with "Error- game file <name> could not be found".  
+  `void far Run_Game_Program(char *name, char *arg1, char *arg2, char *arg3)`  
   WIZARDS.EXE 0x76FA, MAGIC.EXE 0x6BD6, ITEMMAKE.EXE 0xCBC2  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Get_Draw_Page`](#get_draw_page), [`Quit_With_Message`](#quit_with_message), [`Release_Reserved_EMM`](#release_reserved_emm), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M304CF`](#fun_m304cf).
@@ -782,7 +782,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Release_Reserved_EMM(void)`  
   WIZARDS.EXE 0xA960, MAGIC.EXE 0x9E3C, ITEMMAKE.EXE 0xFC8A  
   Calls [`EMM_Release_Handle`](#emm_release_handle).  
-  Called by [`FUN_076FA`](#fun_076fa).
+  Called by [`Run_Game_Program`](#run_game_program).
 - <a id="unload_lbx_from_emm"></a>**`Unload_LBX_From_EMM`**: Takes LBX file name out of EMM, if it is loaded there and is on disk, giving a reserved handle's pages back to the reserved EMM.  
   `void far Unload_LBX_From_EMM(char *name)`  
   WIZARDS.EXE 0xA995, MAGIC.EXE 0x9E71, ITEMMAKE.EXE 0xFCBF  
@@ -1873,7 +1873,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="get_draw_page"></a>**`Get_Draw_Page`**: Returns in AX the screen page drawing goes to: 0 if draw_page_seg is page 0's segment, else 1.  
   `int far Get_Draw_Page(void)`  
   WIZARDS.EXE 0x127A0, MAGIC.EXE 0x10CE2, ITEMMAKE.EXE 0x172C8  
-  Called by [`FUN_076FA`](#fun_076fa).
+  Called by [`Run_Game_Program`](#run_game_program).
 - <a id="flip_screen_pages"></a>**`Flip_Screen_Pages`**: Flips the screen pages: shows the back page (shown_page = 1 - shown_page), waits for the vertical retrace, at whose start the CRT controller takes up the new start address, and then points drawing at the page now hidden (Set_Draw_To_Back_Page).  
   `void far Flip_Screen_Pages(void)`  
   WIZARDS.EXE 0x127AF, MAGIC.EXE 0x10CF1, ITEMMAKE.EXE 0x172D7  
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`FUN_076FA`](#fun_076fa), [`FUN_10731`](#fun_10731), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20) and 57 more.
+  Called by [`FUN_10731`](#fun_10731), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_585CC`](#fun_585cc) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -2371,7 +2371,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Shutdown_Mouse(void)`  
   WIZARDS.EXE 0x1839A, MAGIC.EXE 0x168DC, ITEMMAKE.EXE 0x1CEC2  
   Calls [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Wait_Mouse_Buttons_Up`](#wait_mouse_buttons_up).  
-  Called by [`FUN_076FA`](#fun_076fa), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program).
 - <a id="mouse_moves_only"></a>**`Mouse_Moves_Only`**: With a mouse, installs Mouse_Event_Handler as the handler of pointer moves only, so that the cursor follows the pointer but the handler records no presses, and lets it draw the cursor (cursor_drawing_on).  
   `void far Mouse_Moves_Only(void)`  
   WIZARDS.EXE 0x183E2, MAGIC.EXE 0x16924, ITEMMAKE.EXE 0x1CF0A  
@@ -2886,7 +2886,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Controls_And_Flip(void)`  
   WIZARDS.EXE 0x225C1, MAGIC.EXE 0x20B03, ITEMMAKE.EXE 0x27017; also in `I1DB90.C`  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`FUN_1FCFF`](#fun_1fcff), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`FUN_06DC3`](#fun_06dc3), [`FUN_076FA`](#fun_076fa), [`FUN_104D9`](#fun_104d9), [`FUN_10731`](#fun_10731), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_64C83`](#fun_64c83), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f) and 25 more.
+  Called by [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`FUN_06DC3`](#fun_06dc3), [`FUN_104D9`](#fun_104d9), [`FUN_10731`](#fun_10731), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_64C83`](#fun_64c83), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208) and 25 more.
 
 ## S22610.ASM
 
@@ -3274,12 +3274,12 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Stop_Music(void)`  
   WIZARDS.EXE 0x24AEF, MAGIC.EXE 0x23031, ITEMMAKE.EXE 0x29545  
   Calls [`AIL_Release_Sequence`](#ail_release_sequence), [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Stop_Sequence`](#ail_stop_sequence).  
-  Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_076FA`](#fun_076fa), [`FUN_2467B`](#fun_2467b), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M304CF`](#fun_m304cf), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Set_Playback_Mode`](#set_playback_mode).
+  Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_2467B`](#fun_2467b), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M304CF`](#fun_m304cf), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Set_Playback_Mode`](#set_playback_mode).
 - <a id="shutdown_sound_drivers"></a>**`Shutdown_Sound_Drivers`**: Shuts the sound drivers down (AIL_Shutdown) and marks the sound as not started.  
   `void far Shutdown_Sound_Drivers(void)`  
   WIZARDS.EXE 0x24B6C, MAGIC.EXE 0x230AE, ITEMMAKE.EXE 0x295C2  
   Calls [`AIL_Shutdown`](#ail_shutdown).  
-  Called by [`FUN_076FA`](#fun_076fa), [`FUN_M304CF`](#fun_m304cf), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
+  Called by [`FUN_M304CF`](#fun_m304cf), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program).
 - <a id="set_playback_mode"></a>**`Set_Playback_Mode`**: Sets playback_mode from mode (0 silent, 1 digitised sound only, 2 music too), as far as the drivers allow; modes 0 and 1 stop the music.  
   `void far Set_Playback_Mode(int mode)`  
   WIZARDS.EXE 0x24BA4, MAGIC.EXE 0x230E6, ITEMMAKE.EXE 0x295FA  
@@ -5668,7 +5668,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6e000"></a>**`FUN_6E000`**: (no description yet)  
   `void far FUN_6E000(int loser, int winner, int city)`  
   WIZARDS.EXE 0x6E000  
-  Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana), [`All_Opponents_Defeated`](#all_opponents_defeated), [`FUN_07241`](#fun_07241), [`FUN_076FA`](#fun_076fa), [`FUN_65F71`](#fun_65f71), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_6F48A`](#fun_6f48a), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_A3D26`](#fun_a3d26) and 2 more.  
+  Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana), [`All_Opponents_Defeated`](#all_opponents_defeated), [`FUN_07241`](#fun_07241), [`FUN_65F71`](#fun_65f71), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_6F48A`](#fun_6f48a), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_A3D26`](#fun_a3d26), [`List_City_Garrison`](#list_city_garrison) and 2 more.  
   Called by [`FUN_3E4F9`](#fun_3e4f9).
 - <a id="fun_6e3dc"></a>**`FUN_6E3DC`**: (no description yet)  
   `int far FUN_6E3DC(int winner, int loser)`  
@@ -8221,7 +8221,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b8f98"></a>**`FUN_B8F98`**: Plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.  
   `void far FUN_B8F98(void)`  
   WIZARDS.EXE 0xB8F98  
-  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_06DC3`](#fun_06dc3), [`FUN_07241`](#fun_07241), [`FUN_076FA`](#fun_076fa), [`FUN_08266`](#fun_08266), [`FUN_2467B`](#fun_2467b), [`FUN_6F208`](#fun_6f208), [`FUN_7CDC0`](#fun_7cdc0) and 9 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_06DC3`](#fun_06dc3), [`FUN_07241`](#fun_07241), [`FUN_08266`](#fun_08266), [`FUN_2467B`](#fun_2467b), [`FUN_6F208`](#fun_6f208), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8A10`](#fun_b8a10) and 9 more.  
   Called by [`FUN_B94AC`](#fun_b94ac).
 - <a id="fun_b90a3"></a>**`FUN_B90A3`**: Calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs FUN_15C35 Get_EMM_Animation_Frame() + 1 times, then draws message_buffer (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.  
   `void far FUN_B90A3(void)`  
@@ -8246,7 +8246,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b94ac"></a>**`FUN_B94AC`**: Plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.  
   `void far FUN_B94AC(int p1)`  
   WIZARDS.EXE 0xB94AC  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_076FA`](#fun_076fa), [`FUN_08266`](#fun_08266), [`FUN_0F19E`](#fun_0f19e) and 19 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_08266`](#fun_08266), [`FUN_0F19E`](#fun_0f19e), [`FUN_15BC0`](#fun_15bc0) and 19 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_b970e"></a>**`FUN_B970E`**: Resets the resource space and loads combat effects and a selected monster image.  
   `void far FUN_B970E(int p1)`  
@@ -10371,7 +10371,7 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
 - <a id="fun_m304cf"></a>**`FUN_M304CF`**: (no description yet)  
   `void far FUN_M304CF(int p1)`  
   MAGIC.EXE 0x304CF  
-  Calls [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_076FA`](#fun_076fa), [`Load_Game`](#load_game), [`Save_Game`](#save_game), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
+  Calls [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Load_Game`](#load_game), [`Run_Game_Program`](#run_game_program), [`Save_Game`](#save_game), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
   Called by [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M303A0`](#fun_m303a0), [`FUN_M30516`](#fun_m30516).
 - <a id="fun_m30516"></a>**`FUN_M30516`**: (no description yet)  
   `void far FUN_M30516(void)`  

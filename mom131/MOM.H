@@ -2313,7 +2313,7 @@ int far FUN_0702B(long *, int);
 int far FUN_070F5(unsigned *, int, int);
 int far FUN_07159(long *, int, int);
 void far FUN_07241(void);
-void far FUN_076FA(char *, char *, char *, char *);
+void far Run_Game_Program(char *, char *, char *, char *);
 int far Get_Draw_Page(void);
 void far Release_Reserved_EMM(void);
 int far fcloseall(void);

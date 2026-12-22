@@ -117,12 +117,12 @@ void far FUN_6E000(int loser, int winner, int city)
         FUN_6F208(loser);
         FUN_7CDC0();
         FUN_07241();
-        FUN_076FA("MAGIC.EXE", "JENNY", "", "");
+        Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
     } else if (All_Opponents_Defeated() == 1) {
         FUN_6EE2F(human_player);
         FUN_7CDC0();
         FUN_07241();
-        FUN_076FA("MAGIC.EXE", "JENNY", "", "");
+        Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
     }
 }
 
@@ -337,7 +337,7 @@ void far FUN_6E90E(void)
  * still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks,
  * units, magic_nodes entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C
  * to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F
- * (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", ""). FUN_6EE2F(player): plays the
+ * (all rivals gone) then Run_Game_Program("MAGIC.EXE", "JENNY", "", ""). FUN_6EE2F(player): plays the
  * victory scene: reloads city_list, draws the WIN background and the portrait picked by player's
  * wizard, loads the WIN images into ending_wizard_picture/win_overlay_picture, calls
  * FUN_15BC0("WIN", 2) and (if background_music is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a

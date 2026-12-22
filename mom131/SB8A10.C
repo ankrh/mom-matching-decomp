@@ -131,7 +131,7 @@ void far FUN_B8F98(void)
     FUN_6F208(0);
     FUN_7CDC0();
     FUN_07241();
-    FUN_076FA("MAGIC.EXE", "JENNY", "", "");
+    Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
 }
 
 /*
@@ -328,7 +328,7 @@ void far FUN_B94AC(int p1)
     FUN_6EE2F(0);
     FUN_7CDC0();
     FUN_07241();
-    FUN_076FA("MAGIC.EXE", "JENNY", "", "");
+    Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
 }
 
 /* Resets the resource space and loads combat effects and a selected monster image. */

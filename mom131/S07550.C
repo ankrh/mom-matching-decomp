@@ -74,22 +74,17 @@ void far Quit_With_Number(int value)
 }
 
 /*
- * FUN_076FA: DOS. Runs another of the game's programs in this one's place: name, with up to three
- * arguments (arg1 to arg3, 0 ending the list). Shuts the game down first so that the program
- * starts with the machine to itself, then calls the C library's execl, which returns only if DOS
- * cannot run it; then the game ends with "Error- game file <name> could not be found".
- * Arguments on the stack: name at [bp+6], arg1 at [bp+8], arg2 at [bp+10], arg3 at [bp+12], each
- * a near pointer (DS) to NUL-terminated text. Local: i, the DOS file handle being closed. Does not
- * return. Changes AX, BX, CX, DX, ES (C convention).
+ * Run_Game_Program: Runs another of the game's programs (such as MAGIC.EXE or WIZARDS.EXE) in this one's
+ * place: shuts the game down, then runs name with arguments arg1 to arg3 (execl); should DOS not
+ * run it, quits with "Error- game file <name> could not be found". Does not return.
  */
-void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
+void far Run_Game_Program(char *name, char *arg1, char *arg2, char *arg3)
 {
-    int i;
-    char msg[80];
+    int handle;
+    char message[80];
 
-    /* Stop the sound; while drawing goes to page 0 (Get_Draw_Page), copy the shown page to the
-       back page (Copy_Shown_Page_To_Back_Page) and call Draw_Controls_And_Flip. Then shut the mouse driver and the sound
-       drivers down. */
+    /* Stop the music; while drawing goes to page 0, copy the shown page to the back page and
+       flip, so the screen stays as it is. Then shut the mouse and sound drivers down. */
     Stop_Music();
     if (!Get_Draw_Page()) {
         Copy_Shown_Page_To_Back_Page();
@@ -101,21 +96,21 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
        ones (0-4: input, output, error, auxiliary, printer) left open, since the program run
        inherits them. */
     fcloseall();
-    for (i = 5; i < 30; i++) {
-        /* Assembly: DOS call (ASSEMBLY.md). DOS: close handle i; an error for a handle not
+    for (handle = 5; handle < 30; handle++) {
+        /* Assembly: DOS call (ASSEMBLY.md). DOS: close the handle; an error for a handle not
            open is ignored. */
         asm mov ah, DOS_CLOSE_FILE
-        asm mov bx, i
+        asm mov bx, handle
         asm int INT_DOS
     }
-    /* Free the EMS handles of the emm_handles records whose f_09 is 1 (Release_Reserved_EMM); Quit_With_Message's
-       Release_EMM_Handles frees them all. */
+    /* Free only the reserved EMS handles here; Quit_With_Message's Release_EMM_Handles frees
+       them all. */
     Release_Reserved_EMM();
     execl(name, name, arg1, arg2, arg3, 0);
-    strcpy(msg, "Error- game file ");
-    strcat(msg, name);
-    strcat(msg, " could not be found");
-    Quit_With_Message(msg);
+    strcpy(message, "Error- game file ");
+    strcat(message, name);
+    strcat(message, " could not be found");
+    Quit_With_Message(message);
 }
 
 /*

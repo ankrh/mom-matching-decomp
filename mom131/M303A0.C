@@ -151,7 +151,7 @@ void far FUN_M304CF(int p1)
         Load_Game(value);
         Save_Game(8);
     }
-    FUN_076FA(wizards_exe_name, wizards_exe_name + 12, wizards_exe_name + 12, wizards_exe_name + 11);
+    Run_Game_Program(wizards_exe_name, wizards_exe_name + 12, wizards_exe_name + 12, wizards_exe_name + 11);
 }
 
 void far FUN_M30516(void)

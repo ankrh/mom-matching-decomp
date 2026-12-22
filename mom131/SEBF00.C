@@ -79,7 +79,7 @@ void far FUN_EBF00(void)
             settings_screen_state = -1;
             FUN_07241();
             Save_Game(8);
-            FUN_076FA("MAGIC.EXE", "JENNY", "", "");
+            Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
             done = 1;
         }
         if (input == ok_control || input == esc) {
