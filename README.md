@@ -61,9 +61,7 @@ python tools/matching/link_dos.py mom131 --exe ITEMMAKE.EXE
 The second command checks every routine against the game; the last three relink each program
 from the source and compare it with the game's file byte for byte.
 
-## Licence and legal notice
-
-This repository has no licence: no right to copy, change or share its contents is granted.
+## Legal notice
 
 This is a fan project, not affiliated with or endorsed by the holders of the rights to Master of
 Magic, whose name and trademarks belong to them. The repository holds none of the game's files,
