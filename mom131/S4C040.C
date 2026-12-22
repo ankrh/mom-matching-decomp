@@ -1,7 +1,7 @@
 /*
  * FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loops on input to scroll the list, select or inspect a unit or hero, open the info screen, or leave.
  * FUN_4C732 draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments.
- * FUN_4CDFE creates the armies screen's click regions: one per unit in the grid, one per grid row, and one per occupied hero slot.
+ * Army_List_Add_Controls adds the armies screen's click areas: one per unit in the grid, one per grid row, and one per hero slot whose hero is alive.
  * Army_List_Unit_Rect gives the rectangle of the unit at a position in the unit grid.
  * FUN_4D060 passes the selected record's first three fields to FUN_4F428 with a fixed rectangle.
  * Army_List_Scroll_To_Unit returns a unit's position in the grid, first scrolling the list from its top until the unit is shown if it is not.
@@ -80,7 +80,7 @@ void far FUN_4C040(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        FUN_4CDFE();
+        Army_List_Add_Controls();
         info = FUN_1DB79(0x111, 0xA3, "", army_list_info_button_picture, "I", -1);
         ok = FUN_1DB79(0x111, 0xB6, "", army_list_ok_button_picture, "O", -1);
         esc = Add_Hotkey("\033");
@@ -366,15 +366,17 @@ void far FUN_4C732(void)
     }
 }
 
-void far FUN_4CDFE(void)
+/* Adds the Army List's click areas: one per unit in the shown rows, one per shown row, and one
+   per hero slot whose hero is alive (-1000 and no unit for an empty slot). */
+void far Army_List_Add_Controls(void)
 {
-    int x1, y1, x2, y2, slot;
-    register int i, j;
+    int x1, y1, x2, y2, unit;
+    register int i, column; /* i: the row, then the hero slot */
     num_army_unit_controls = 0;
     Army_List_Set_Shown_Rows();
     for (i = 0; i < num_shown_rows; i++) {
-        for (j = 0; j < army_row_unit_counts[i]; j++) {
-            x1 = army_grid_left + j * 18 + 1;
+        for (column = 0; column < army_row_unit_counts[i]; column++) {
+            x1 = army_grid_left + column * 18 + 1;
             y1 = army_grid_top + i * 22 + 1;
             x2 = x1 + 18;
             y2 = y1 + 15;
@@ -386,15 +388,15 @@ void far FUN_4CDFE(void)
     for (i = 0; i < num_shown_rows; i++) {
         x1 = army_grid_left + 1;
         y1 = army_grid_top + i * 22 + 1;
-        x2 = x1 + 0xA2;
+        x2 = x1 + 162;
         y2 = y1 + 15;
         army_row_controls[num_army_row_controls] = Add_Click_Area(x1, y1, x2, y2, "", -1);
         num_army_row_controls++;
     }
     num_army_hero_controls = 6;
     for (i = 0; i < 6; i++) {
-        slot = wizard_records[human_player].heroes[i].unit_idx;
-        if (slot > -1 && unit_list[slot].owner != -1) {
+        unit = wizard_records[human_player].heroes[i].unit_idx;
+        if (unit > -1 && unit_list[unit].owner != -1) {
             Army_List_Hero_Rect(i, &x1, &y1, &x2, &y2);
             army_hero_controls[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             army_hero_units[i] = wizard_records[human_player].heroes[i].unit_idx;

@@ -394,7 +394,7 @@ void far FUN_7DAD5(void);
 void far FUN_7DADA(void);
 void far FUN_4C040(void);
 void far FUN_4C732(void);
-void far FUN_4CDFE(void);
+void far Army_List_Add_Controls(void);
 void far Army_List_Unit_Rect(int, int *, int *, int *, int *);
 void far FUN_4D060(void);
 int far Army_List_Scroll_To_Unit(int);
