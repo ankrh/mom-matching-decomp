@@ -278,7 +278,7 @@ void far FUN_6E80F(void)
                 if (conquest_conqueror != 5 && scene_frame == 11 && sound_effects == 1) {
                     Play_Music_Or_Sound(conquest_sound);
                 }
-                FUN_6ED16();
+                Draw_Conquest_Animation();
             } else if (scene_frame < 23) {
                 Draw_Conquest_Effect(0);
             }
@@ -339,11 +339,11 @@ void far Draw_Conqueror_Approaching(void)
  * (all rivals gone) then Run_Game_Program("MAGIC.EXE", "JENNY", "", ""). FUN_6EE2F(player): plays the
  * victory scene: reloads city_list, draws the WIN background and the portrait picked by player's
  * wizard, loads the WIN images into ending_wizard_picture/win_overlay_picture, calls
- * Open_EMM_Animation("WIN", 2) and (if background_music is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a
+ * Open_EMM_Animation("WIN", 2) and (if background_music is 1) MUSIC 0x6D, animates via Draw_Victory_Scene_Frame until a
  * key or scene_frame passes 90, then restores the screen. FUN_6F208(player): plays the defeat
  * scene: loads the LOSE image picked by player's wizard into ending_wizard_picture, a screen_space
  * buffer into defeat_scaled_picture, Open_EMM_Animation("LOSE", 0) and (if background_music is 1) MUSIC
- * 0x6E, animates via FUN_6F3F4 until a key or scene_frame passes 45, then restores the screen.
+ * 0x6E, animates via Draw_Defeat_Scene_Frame until a key or scene_frame passes 45, then restores the screen.
  * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via Calculate_Spell_Cost; a
  * non-human player with Calculate_Wizard_Skill + Hero_Caster_Skill_Bonus below 40 or f_25C below 1 returns 99;
  * otherwise clears wizard_fortresses f_03, gives winner 5 f_24, halves player's f_25C and gives it
@@ -445,10 +445,10 @@ int far Draw_Conquest_Effect(int forward)
 }
 
 /*
- * Unless conquest_conqueror is 5 (then returns 0), draws conquest_lab_picture, calls Draw_EMM_Animation,
- * and draws conquest_conqueror_picture and conquest_front_picture.
+ * Conquest scene frames 11 to 18: draws the next frame of the conquest animation (CONQUEST 0x11) over
+ * the defeated wizard's lab, with the conqueror and the picture in front of them (nothing for raiders).
  */
-int far FUN_6ED16(void)
+int far Draw_Conquest_Animation(void)
 {
     if (conquest_conqueror == 5) {
         return 0;
@@ -561,7 +561,7 @@ void far FUN_6EE2F(int player)
         h = Load_LBX_Entry_Into_Space("MUSIC", pic, music_buf);
         Play_Music_Or_Sound(h);
     }
-    Set_Redraw_Routine(FUN_6F0F9, 4);
+    Set_Redraw_Routine(Draw_Victory_Scene_Frame, 4);
     done = 0;
     scene_frame = 0;
     Set_Input_Delay(3);
@@ -577,7 +577,7 @@ void far FUN_6EE2F(int player)
             done = -1;
         }
         if (done == 0) {
-            FUN_6F0F9();
+            Draw_Victory_Scene_Frame();
             Show_Back_Page();
             Wait_Ticks_After_Mark(4);
         }
@@ -601,20 +601,24 @@ void far FUN_6EE2F(int player)
     Load_World_Data_Space();
 }
 
-/* Draws the victory animation and timed text, then advances scene_frame. */
-void far FUN_6F0F9(void)
+/*
+ * Draws one frame of the victory scene over the saved background: the winning wizard's animated portrait,
+ * the WIN overlay and animation, and the line of the victory speech for scene_frame; advances it.
+ */
+void far Draw_Victory_Scene_Frame(void)
 {
-    int n;
-    char buf[4];
-    register int i;
+    int next_frame;
+    char space[4]; /* unused */
+    register int frame;
 
-    strcpy(buf, " ");
+    strcpy(space, " ");
     Set_Draw_To_Back_Page();
     Reset_Window();
     Restore_Back_Page_From_Page_2();
-    n = Get_Picture_Frame(ending_wizard_picture);
+    /* draws frames 0 to next_frame, each over the last, so the portrait moves on a frame */
+    next_frame = Get_Picture_Frame(ending_wizard_picture);
     Set_Picture_Frame(ending_wizard_picture, 0);
-    for (i = 0; i <= n; i++) {
+    for (frame = 0; frame <= next_frame; frame++) {
         Draw_Picture(0x5D, 2, ending_wizard_picture);
     }
     Draw_Picture(0, 0, win_overlay_picture);
@@ -659,7 +663,7 @@ void far FUN_6F208(int player)
         h = Load_LBX_Entry_Into_Space("MUSIC", 0x6E, music_buf);
         Play_Music_Or_Sound(h);
     }
-    Set_Redraw_Routine(FUN_6F3F4, 4);
+    Set_Redraw_Routine(Draw_Defeat_Scene_Frame, 4);
     done = 0;
     scene_frame = 0;
     Set_Input_Delay(3);
@@ -675,7 +679,7 @@ void far FUN_6F208(int player)
             done = -1;
         }
         if (done == 0) {
-            FUN_6F3F4();
+            Draw_Defeat_Scene_Frame();
             Show_Back_Page();
             Wait_Ticks_After_Mark(4);
         }
@@ -699,10 +703,10 @@ void far FUN_6F208(int player)
 }
 
 /*
- * Updates display state, draws the indexed defeat_frames entry if its index is below 27, and
- * advances scene_frame and defeat_frame_idx.
+ * Draws one frame of the defeat scene: the next frame of the LOSE animation and, for its first 27
+ * frames, the losing wizard's portrait spinning and shrinking away by defeat_frames; advances scene_frame.
  */
-void far FUN_6F3F4(void)
+void far Draw_Defeat_Scene_Frame(void)
 {
     int x;
     int y;
