@@ -206,12 +206,12 @@ int far FUN_6E3DC(int winner, int loser)
         h = Load_LBX_Entry_Into_Space("MUSIC", i, music_buf);
         Play_Music_Or_Sound(h);
     }
-    Set_Redraw_Routine(FUN_6E80F, 6);
+    Set_Redraw_Routine(Draw_Conquest_Scene_Frame, 6);
     scene_frame = 0;
     done = 0;
     for (i = 0; i < 3; i++) {
         Mark_Time();
-        FUN_6E80F();
+        Draw_Conquest_Scene_Frame();
         scene_frame = 0;
         Show_Back_Page();
         Wait_Ticks_After_Mark(5);
@@ -230,7 +230,7 @@ int far FUN_6E3DC(int winner, int loser)
             done = -1;
         }
         if (done == 0) {
-            FUN_6E80F();
+            Draw_Conquest_Scene_Frame();
             Show_Back_Page();
             Wait_Ticks_After_Mark(5);
         }
@@ -254,10 +254,10 @@ int far FUN_6E3DC(int winner, int loser)
 }
 
 /*
- * Draws the conquest animation for scene_frame, plays its sound when needed, draws text_buf, and
- * advances the frame.
+ * Draws the conquest scene's frame scene_frame over the saved background: the conqueror sliding in,
+ * then their effect and the conquest animation (raiders: just arrived), under text_buf; advances scene_frame.
  */
-void far FUN_6E80F(void)
+void far Draw_Conquest_Scene_Frame(void)
 {
     Set_Draw_To_Back_Page();
     Reset_Window();
@@ -270,7 +270,7 @@ void far FUN_6E80F(void)
             Draw_Conqueror_Approaching();
         } else {
             if (scene_frame == 7) {
-                FUN_6E9EA();
+                Start_Conquest_Effect();
             }
             if (scene_frame < 11) {
                 Draw_Conquest_Effect(1);
@@ -319,58 +319,30 @@ void far Draw_Conqueror_Approaching(void)
 }
 
 /*
- * Unless conquest_conqueror is 5 (then returns 0), draws conquest_back_picture,
- * conquest_conqueror_picture and conquest_front_picture like Draw_Conqueror_Approaching, calls
- * Save_Back_Page_To_Page_2, then loads the WIZLAB and CONQUEST images for the wizards
- * conquest_defeated and conquest_conqueror and, if sound_effects is 1, the SOUNDFX sound 0x22 or
- * 0x23 picked by conquest_defeated's wizard. Draw_Conquest_Effect(mode): unless conquest_conqueror is 5 (then
- * returns 0), with mode 1 draws conquest_lab_picture at (0x45, 0x4B) and conquest_effect_animation
- * at (0xB1, 0x3E); otherwise draws conquest_effect_animation, sets its frame to its Get_Picture_Frame
- * count - 1, and draws conquest_defeated_animation at (0x42, 0x10) 1 to 4 times by its Get_Picture_Frame
- * count (after Set_Picture_Frame(conquest_defeated_animation, 0) for counts 1-3); then draws
- * conquest_conqueror_picture and conquest_front_picture via Draw_Clipped_Picture. FUN_6E3DC(winner, loser):
- * unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser>
- * banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in text_buf, loads the
- * WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or scene_frame passes 30,
- * then restores the screen. FUN_6E000(loser, winner, city): eliminates wizard loser (unless they
- * still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks,
- * units, magic_nodes entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C
- * to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F
- * (all rivals gone) then Run_Game_Program("MAGIC.EXE", "JENNY", "", ""). FUN_6EE2F(player): plays the
- * victory scene: reloads city_list, draws the WIN background and the portrait picked by player's
- * wizard, loads the WIN images into ending_wizard_picture/win_overlay_picture, calls
- * Open_EMM_Animation("WIN", 2) and (if background_music is 1) MUSIC 0x6D, animates via Draw_Victory_Scene_Frame until a
- * key or scene_frame passes 90, then restores the screen. FUN_6F208(player): plays the defeat
- * scene: loads the LOSE image picked by player's wizard into ending_wizard_picture, a screen_space
- * buffer into defeat_scaled_picture, Open_EMM_Animation("LOSE", 0) and (if background_music is 1) MUSIC
- * 0x6E, animates via Draw_Defeat_Scene_Frame until a key or scene_frame passes 45, then restores the screen.
- * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via Calculate_Spell_Cost; a
- * non-human player with Calculate_Wizard_Skill + Hero_Caster_Skill_Bonus below 40 or f_25C below 1 returns 99;
- * otherwise clears wizard_fortresses f_03, gives winner 5 f_24, halves player's f_25C and gives it
- * via Add_Mana, plays the FUN_6E3DC scene, sours relations (Change_Relations -20) with the rest, then
- * asks the human player whether to resign ("There are at least N turns remaining...") and returns
- * the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26)
- * and returns 0.
+ * Conquest scene frame 7 (nothing for raiders): draws the conqueror where they stop into the saved
+ * background, then loads the pictures, animations and sound of the effect stage over the slide-in
+ * pictures. Returns 0 for raiders, else nothing.
  */
-int far FUN_6E9EA(void)
+int far Start_Conquest_Effect(void)
 {
-    int x;
-    int y;
-    int sound;
+    int x_shift; /* each picture's offset from where it stops, by scene_frame */
+    int y_shift;
+    int sound;   /* SOUNDFX entry: 0x22 if the defeated wizard is female: Sharee, Freya, Ariel or Kali */
 
     if (conquest_conqueror == 5) {
         return 0;
     }
     Set_Window(0, 0, 0x13F, 0xC7);
-    x = 0x42 - (scene_frame - 1) * 11;
-    y = -(scene_frame + 5);
-    Draw_Clipped_Picture(x + 0xFC, y + 0x58, conquest_back_picture);
-    x = 0x5A - (scene_frame - 1) * 15;
-    y = 0x4E - (scene_frame - 1) * 13;
-    Draw_Clipped_Picture(x + 0xD0, y + 0x3C, conquest_conqueror_picture);
-    x = 0x1E - (scene_frame - 1) * 5;
-    y = 0x3C - (scene_frame - 1) * 10;
-    Draw_Clipped_Picture(x + 0x64, y + 0x78, conquest_front_picture);
+    x_shift = 0x42 - (scene_frame - 1) * 11;
+    y_shift = -(scene_frame + 5);
+    Draw_Clipped_Picture(x_shift + 0xFC, y_shift + 0x58, conquest_back_picture);
+    x_shift = 0x5A - (scene_frame - 1) * 15;
+    y_shift = 0x4E - (scene_frame - 1) * 13;
+    Draw_Clipped_Picture(x_shift + 0xD0, y_shift + 0x3C, conquest_conqueror_picture);
+    x_shift = 0x1E - (scene_frame - 1) * 5;
+    y_shift = 0x3C - (scene_frame - 1) * 10;
+    Draw_Clipped_Picture(x_shift + 0x64, y_shift + 0x78, conquest_front_picture);
+    /* the loads below reuse screen_space from its start, over the pictures just drawn */
     Save_Back_Page_To_Page_2();
     conquest_lab_picture = Load_LBX_Entry_Into_Space("WIZLAB", wizard_records[conquest_defeated].portrait, screen_space);
     conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conquest_conqueror].portrait + 0x21, screen_space);

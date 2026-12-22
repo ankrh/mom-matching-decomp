@@ -212,7 +212,7 @@
       "Fill_Combat_Grid", "Battle_Unit_Is_Visible", "Add_Collateral_Damage", "Get_Teleporting_Or_Merging"],
     "S6D960.C": ["Clear_Visible_Squares", "Square_Is_Visible", "Set_Square_Visible", "Clear_Square_Visible", "Update_Visible_Squares", "Set_Squares_Visible_In_Range",
       "Contact_Visible_Unit_Owner", "Square_Is_Explored"],
-    "S6E000.C": ["FUN_6E000", "FUN_6E3DC", "FUN_6E80F", "Draw_Conqueror_Approaching", "FUN_6E9EA", "Draw_Conquest_Effect",
+    "S6E000.C": ["FUN_6E000", "FUN_6E3DC", "Draw_Conquest_Scene_Frame", "Draw_Conqueror_Approaching", "Start_Conquest_Effect", "Draw_Conquest_Effect",
       "Draw_Conquest_Animation", "Draw_Conqueror_Arrived", "All_Opponents_Defeated", "FUN_6EE2F", "Draw_Victory_Scene_Frame", "FUN_6F208", "Draw_Defeat_Scene_Frame",
       "FUN_6F48A", "FUN_6F66A", "Draw_Spell_Of_Return_Frame"],
     "S6FA80.C": ["FUN_6FA80", "Add_Surveyor_Controls", "Draw_Surveyor_Screen", "Draw_Surveyor_Panel", "Draw_Surveyor_Square", "Surveyor_Lair_At",
