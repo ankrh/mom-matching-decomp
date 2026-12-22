@@ -189,7 +189,7 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
             }
         }
     }
-    FUN_07795();
+    Update_Worst_Free();
     return result;
 }
 
@@ -311,7 +311,7 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
             }
         }
     }
-    FUN_07795();
+    Update_Worst_Free();
     return result;
 }
 
@@ -391,7 +391,7 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
             FUN_0919A(name, 2, entry);
         }
     }
-    FUN_07795();
+    Update_Worst_Free();
 }
 
 int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)

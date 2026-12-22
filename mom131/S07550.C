@@ -3,7 +3,7 @@
    FUN_07689: calls cleanup routines, switches to text mode, prints a message and exits.
    FUN_076B5: converts an integer to decimal, cleans up, and exits with the resulting text.
    FUN_076FA: cleans up, attempts to run a game program, and reports a missing file on failure.
-   FUN_07795: updates the lowest recorded free memory value.
+   Update_Worst_Free: lowers worst_free_kb, the report's "Worst Free", to DOS's largest free block now.
    FUN_077AD: reads text records from a file and displays them with their attributes.
    Text_Mode_Print: prints text in a colour straight into text-mode screen memory. */
 #include "MOM.H"
@@ -15,7 +15,7 @@ int worst_free_kb = 64000; /* lowest DOS largest free block seen, in KB */
 /*
  * FUN_07552: game logic. The memory report, the game's debug exit: builds "Data Free: n bytes
  * Memory Free: nk Worst Free: nk EMM: n blocks" from the near heap's free bytes (coreleft), DOS's
- * largest free block now (Dos_Free_KB) and at its lowest (worst_free_kb, kept by FUN_07795), and reserved_emm_left,
+ * largest free block now (Dos_Free_KB) and at its lowest (worst_free_kb, kept by Update_Worst_Free), and reserved_emm_left,
  * and leaves the game with it through FUN_07689. Does not return.
  */
 void far FUN_07552(void)
@@ -130,15 +130,15 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
 }
 
 /*
- * FUN_07795: game logic. Keeps the low-water mark of DOS's largest free block: worst_free_kb, in KB, is
- * lowered to Dos_Free_KB's value when that is smaller.
+ * Update_Worst_Free: keeps the memory report's "Worst Free", the low-water mark of DOS's largest free
+ * block: lowers worst_free_kb (KB) to Dos_Free_KB's value when that is smaller.
  */
-void far FUN_07795(void)
+void far Update_Worst_Free(void)
 {
-    unsigned free = Dos_Free_KB();
+    unsigned free_kb = Dos_Free_KB();
 
-    if (free < (unsigned)worst_free_kb)
-        worst_free_kb = free;
+    if (free_kb < (unsigned)worst_free_kb)
+        worst_free_kb = free_kb;
 }
 
 /*

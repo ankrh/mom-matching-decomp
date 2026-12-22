@@ -126,7 +126,7 @@ _Print_Message ENDP
 ; unsigned far Dos_Free_KB(void)
 ;
 ; Returns the size of DOS's largest free memory block in KB: the "Memory Free" of the memory
-; report (FUN_07552), and the low-water mark FUN_07795 keeps in worst_free_kb.
+; report (FUN_07552), and the low-water mark Update_Worst_Free keeps in worst_free_kb.
 ;
 ; Takes no arguments. Returns the KB in AX. Changes BX and the flags; saves ES, DS, SI and DI,
 ; which it does not touch.

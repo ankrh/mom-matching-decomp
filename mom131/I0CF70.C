@@ -90,7 +90,7 @@ int far FUN_07B8F(int p1)
     Far_Poke_Word(result, 6, 0x4ecf);
     Far_Poke_Word(result, 8, size);
     Far_Poke_Word(result, 10, 1);
-    FUN_07795();
+    Update_Worst_Free();
     return result;
 }
 
@@ -101,7 +101,7 @@ int far FUN_07C2E(int p1)
     if (last_far_alloc == 0)
         return 0;
     result = FP_SEG(last_far_alloc) + 1;
-    FUN_07795();
+    Update_Worst_Free();
     return result;
 }
 
@@ -112,7 +112,7 @@ int far FUN_07C78(unsigned p1)
     if (last_far_alloc == 0)
         return 0;
     result = FP_SEG(last_far_alloc) + 1;
-    FUN_07795();
+    Update_Worst_Free();
     return result;
 }
 
