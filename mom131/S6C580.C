@@ -191,7 +191,7 @@ int far FUN_6CC78(int unit, int x, int y)
     fromy = battle_units[unit].y;
     g_7082 = 0;
     battle_units[unit].moving = 1;
-    saved = FUN_764C5(unit);
+    saved = Get_Battle_Unit_Move_Sound(unit);
     if (!special) {
         battle_units[unit].facing_x = x;
         battle_units[unit].facing_y = y;

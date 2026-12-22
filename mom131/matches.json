@@ -223,7 +223,7 @@
       "Show_Spell_Ward_Warning", "Draw_Half_Moves"],
     "S744A0.C": ["List_Combat_Enchantment_Icons", "Battle_Unit_Can_Cast_Spells", "Side_With_Greater_Leadership", "FUN_7464F", "FUN_74699", "Resolve_Fleeing_Units",
       "Find_Owned_City_At", "Move_Fleeing_Units_To_Square", "Move_Unit_If_Room", "Set_Combat_Move_Cursor", "Get_Ranged_Attack_Cursor", "Add_Combat_Enchantment_Controls", "Get_Move_Kind",
-      "FUN_75BE4", "FUN_75C69", "FUN_75D93", "Battle_Unit_Has_Flying_Movement", "Battle_Unit_Is_Flying", "Attacker_Can_Reach_Target", "FUN_764C5",
+      "Add_Summoned_Battle_Unit", "Load_Summoned_Battle_Unit", "Set_Up_Battle_Units", "Battle_Unit_Has_Flying_Movement", "Battle_Unit_Is_Flying", "Attacker_Can_Reach_Target", "Get_Battle_Unit_Move_Sound",
       "End_Auto_Combat", "Build_Flee_Losses_Message"],
     "S767A0.C": ["Draw_Combat_Screen", "Draw_Active_Unit_Panel", "Draw_Combat_Buttons", "Draw_Combat_Casting_Stats", "Draw_Active_Unit_Stats", "Build_Combat_Draw_List",
       "Draw_Damage_Bar"],

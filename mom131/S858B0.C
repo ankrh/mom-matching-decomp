@@ -887,7 +887,7 @@ void far Deploy_Battle_Units(int side)
 /*
  * Cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled),
  * calls FUN_97B30 for its side, picks a random empty square (x = 14 - Roll_Die(3) if its side is
- * combat_attacker, else Roll_Die(3) + 7; y = Roll_Die(3) + 8), and places it there (FUN_75BE4,
+ * combat_attacker, else Roll_Die(3) + 7; y = Roll_Die(3) + 8), and places it there (Add_Summoned_Battle_Unit,
  * FUN_AF380).
  */
 void far FUN_87BAA(int unit)
@@ -913,7 +913,7 @@ void far FUN_87BAA(int unit)
             x = Roll_Die(3) + 7;
         y = Roll_Die(3) + 8;
     } while (combat_grid[y][x] >= 0);
-    FUN_75BE4(battle_units[unit].owner, unit_count - 1, x, y);
+    Add_Summoned_Battle_Unit(battle_units[unit].owner, unit_count - 1, x, y);
     FUN_AF380(num_battle_units - 1, x, y, 0, unit);
 }
 

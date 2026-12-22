@@ -14,17 +14,17 @@
    "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8).
    Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester
    or Mountaineer), else 1 walking.
-   FUN_75BE4(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with FUN_75C69 and increments num_battle_units;
+   Add_Summoned_Battle_Unit(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with Load_Summoned_Battle_Unit and increments num_battle_units;
    else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9.
-   FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to
+   Load_Summoned_Battle_Unit(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to
    Load_Figure_Picture_Set(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54.
-   FUN_75D93(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane),
+   Set_Up_Battle_Units(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane),
    sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls Deploy_Battle_Units for both sides; returns combat_defender's unit count.
    Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it.
    Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags)
    and neither Web nor Black Sleep holds it.
    Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack.
-   FUN_764C5(arg): calls Play_Music_Or_Sound(silent_sound) if sound_effects is 1, then returns Load_Battle_Unit_Move_Sound(arg) bracketed by
+   Get_Battle_Unit_Move_Sound(arg): calls Play_Music_Or_Sound(silent_sound) if sound_effects is 1, then returns Load_Battle_Unit_Move_Sound(arg) bracketed by
    Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space).
    List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in
    attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts. */
@@ -607,30 +607,37 @@ walking:
     return 1;
 }
 
-void far FUN_75BE4(int player_idx, int unit_idx, int x, int y)
+/* Brings a unit summoned in combat (unit_list[unit_idx], owner's) onto the combat map at (x, y) as a
+   new battle unit; with all 36 battle units in use, in the slot of a combat summon no longer in play. */
+void far Add_Summoned_Battle_Unit(int owner, int unit_idx, int x, int y)
 {
     int i;
 
     if (num_battle_units < 36) {
-        FUN_75C69(num_battle_units, player_idx, unit_idx, x, y);
+        Load_Summoned_Battle_Unit(num_battle_units, owner, unit_idx, x, y);
         num_battle_units++;
     } else {
+        /* BUG: the callers then play the arrival of battle unit num_battle_units - 1, not of slot i, and
+           put it back in play: a dead or fled last battle unit returns to the combat where it stood. With
+           no combat summon's slot free, the summoned unit never enters the combat at all. */
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status > 0 && unit_list[battle_units[i].unit_idx].plane == 9) {
-                FUN_75C69(i, player_idx, unit_idx, x, y);
+            if (battle_units[i].status > 0 && unit_list[battle_units[i].unit_idx].plane == 9) {  /* a combat summon */
+                Load_Summoned_Battle_Unit(i, owner, unit_idx, x, y);
                 break;
             }
         }
     }
 }
-void far FUN_75C69(int battle_unit_idx, int player_idx, int unit_idx, int x, int y)
+/* Loads unit_list[unit_idx] into battle unit battle_unit_idx as owner's, standing at (x, y), with a
+   free set of figure pictures. */
+void far Load_Summoned_Battle_Unit(int battle_unit_idx, int owner, int unit_idx, int x, int y)
 {
-    int r;
+    int figure_pictures_idx;
 
     Load_Battle_Unit(unit_idx, &battle_units[battle_unit_idx]);
-    r = Get_Free_Figure_Pictures_Idx();
-    battle_units[battle_unit_idx].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[unit_idx].unit_type, r);
-    battle_units[battle_unit_idx].owner = player_idx;
+    figure_pictures_idx = Get_Free_Figure_Pictures_Idx();
+    battle_units[battle_unit_idx].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[unit_idx].unit_type, figure_pictures_idx);
+    battle_units[battle_unit_idx].owner = owner;
     battle_units[battle_unit_idx].x = x;
     battle_units[battle_unit_idx].y = y;
     battle_units[battle_unit_idx].facing_x = x;
@@ -641,22 +648,25 @@ void far FUN_75C69(int battle_unit_idx, int player_idx, int unit_idx, int x, int
     battle_units[battle_unit_idx].moving = 0;
     battle_units[battle_unit_idx].action = 0;
 }
-int far FUN_75D93(int count, int *units)
+/* Sets up the battle units at the start of a combat: the attacker's num_attackers units (unit_list
+   indices) and the defender's at the combat square, the sides, their deployment and the wizards'
+   combat skill (none while banished). Returns how many battle units the defender has. */
+int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
 {
-    int i, n;
+    int i, num_defenders;
 
     for (i = 0; i < 36; i++) {
         battle_units[i].status = 6;
         battle_units[i].figure_pictures_idx = -1;
     }
     num_battle_units = 0;
-    for (i = 0; i < count; i++) {
-        Load_Battle_Unit(units[i], &battle_units[num_battle_units]);
-        if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].f_20.w) {
+    for (i = 0; i < num_attackers; i++) {
+        Load_Battle_Unit(attacker_units[i], &battle_units[num_battle_units]);
+        if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].f_20.w) {  /* Floating Island */
             attacker_floating_island = 1;
             battle_units[num_battle_units].status = 3;
         }
-        battle_units[num_battle_units].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[units[i]].unit_type, i);
+        battle_units[num_battle_units].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[attacker_units[i]].unit_type, i);
         battle_units[num_battle_units].owner = combat_attacker;
         if (battle_units[num_battle_units].owner != human_player) {
             unit_list[battle_units[num_battle_units].unit_idx].order = 0;
@@ -666,20 +676,20 @@ int far FUN_75D93(int count, int *units)
     }
     if (combat_attacker != human_player)
         combat_opponent = combat_attacker;
-    n = 0;
+    num_defenders = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == combat_x && unit_list[i].y == combat_y && unit_list[i].plane == combat_plane
             && unit_list[i].owner == combat_defender) {
             if (unit_list[i].owner != human_player)
                 unit_list[i].order = 0;
             Load_Battle_Unit(i, &battle_units[num_battle_units]);
-            if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].f_20.w) {
+            if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].f_20.w) {  /* Floating Island */
                 defender_floating_island = 1;
                 battle_units[num_battle_units].status = 3;
             }
             battle_units[num_battle_units].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[i].unit_type, num_battle_units);
             battle_units[num_battle_units].owner = combat_defender;
-            n++;
+            num_defenders++;
             num_battle_units++;
         }
     }
@@ -716,7 +726,7 @@ int far FUN_75D93(int count, int *units)
         battle_units[i].f_62 = 0;
         if (combat_target_type == 1 && unit_types[unit_list[battle_units[i].unit_idx].unit_type].transport_capacity > 0
             && (battle_units[i].movement_flags & 2) && (battle_units[i].movement_flags & 8) == 0)
-            battle_units[i].status = 3;
+            battle_units[i].status = 3;  /* a sailing transport sits out a city combat */
     }
     Deploy_Battle_Units(combat_attacker);
     Deploy_Battle_Units(combat_defender);
@@ -730,8 +740,10 @@ int far FUN_75D93(int count, int *units)
         else
             wizard_records[combat_defender].combat_skill_left = wizard_records[combat_defender].skill;
     } else
+        /* LATENT BUG: record 6 lies past the neutral player's: a combat with no defending player
+           (combat_defender -1, made 6 above) would zero a word of the data after the wizard records. */
         wizard_records[combat_defender].combat_skill_left = 0;
-    return n;
+    return num_defenders;
 }
 /* 1 if the battle unit's movement flags say it flies and neither Web nor Black Sleep holds it; else 0. */
 int far Battle_Unit_Has_Flying_Movement(int battle_unit_idx)
@@ -780,16 +792,18 @@ int far Attacker_Can_Reach_Target(int attacker_idx, int target_idx)
         result = 1;
     return result;
 }
-int far FUN_764C5(int arg)
+/* Stops the sound playing and returns the battle unit's movement sound, loaded into world_data_space
+   past its mark, which is undone at once: the sound stays there until the space is next filled. */
+int far Get_Battle_Unit_Move_Sound(int battle_unit_idx)
 {
-    int result;
+    int sound;
 
     if (sound_effects == 1)
         Play_Music_Or_Sound(silent_sound);
     Mark_Space(world_data_space);
-    result = Load_Battle_Unit_Move_Sound(arg);
+    sound = Load_Battle_Unit_Move_Sound(battle_unit_idx);
     Undo_Space_To_Mark(world_data_space);
-    return result;
+    return sound;
 }
 /* Gives combat back to the player when they stop Auto: turns auto_combat off, makes their next
    battle unit that can move the active one and fills combat_grid for it. */
