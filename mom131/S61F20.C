@@ -535,13 +535,13 @@ void far FUN_63138(void)
         h = 75;
     h += message_box_y + 6;
     Set_Window(0, 0, 0x13F, h);
-    FUN_13A01(message_box_x, message_box_y, treasure_box_top_picture);
+    Draw_Clipped_Picture(message_box_x, message_box_y, treasure_box_top_picture);
     Reset_Window();
-    FUN_13913(message_box_x + 7, message_box_y + 7, notice_picture1);
+    Draw_Picture(message_box_x + 7, message_box_y + 7, notice_picture1);
     if (treasure_box_has_buttons == 0)
-        FUN_13913(message_box_x, h, treasure_box_bottom_picture);
+        Draw_Picture(message_box_x, h, treasure_box_bottom_picture);
     else
-        FUN_13913(message_box_x, h, treasure_box_yes_no_picture);
+        Draw_Picture(message_box_x, h, treasure_box_yes_no_picture);
     Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
     Set_Font_Line_Spacing(2);

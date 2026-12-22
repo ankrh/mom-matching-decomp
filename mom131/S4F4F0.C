@@ -157,7 +157,7 @@ void far FUN_4F98D(void)
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
-    FUN_13913(0, 0, main_screen_background_picture);
+    Draw_Picture(0, 0, main_screen_background_picture);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_447D4();
     FUN_493B0();
@@ -169,9 +169,9 @@ void far FUN_4F98D(void)
 void far FUN_4FA0E(void)
 {
     char colors[3];
-    FUN_13913(242, 173, bottom_panel_backdrop_picture);
-    FUN_13913(240, 76, road_building_panel_picture);
-    FUN_13913(240, 173, ok_cancel_panel_picture);
+    Draw_Picture(242, 173, bottom_panel_backdrop_picture);
+    Draw_Picture(240, 76, road_building_panel_picture);
+    Draw_Picture(240, 173, ok_cancel_panel_picture);
     Set_Font_Style_Shadow_Down(1, 0, 0, 0);
     Set_Text_Shadow_Color(166);
     colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;

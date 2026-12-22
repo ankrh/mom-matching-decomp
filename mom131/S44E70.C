@@ -10,7 +10,7 @@ int far FUN_44E70(void)
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         Get_Group_Unit_Box(i, &x, &y, &a, &b);
-        FUN_13913(x - 1, y - 1, group_unit_backdrop_pictures[i]);
+        Draw_Picture(x - 1, y - 1, group_unit_backdrop_pictures[i]);
         FUN_498CB(x, y, unit, cur_group_units[i].selected);
         FUN_49C64(x, y, unit);
     }

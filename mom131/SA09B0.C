@@ -11,13 +11,13 @@ int report_scroll_y;
 /*
  * Calls Copy_Shown_Page_To_Back_Page, then draws scroll_up_arrow_pic at (0x9C, 0x0D) when
  * report_scroll_y is negative and scroll_down_arrow_pic at (0x9C, 0xAC) when report_scroll_y
- * exceeds 0x7F - report_text_height (FUN_13913).
+ * exceeds 0x7F - report_text_height (Draw_Picture).
  */
 void far FUN_A09B0(void)
 {
     Copy_Shown_Page_To_Back_Page();
-    if (report_scroll_y < 0) FUN_13913(0x9C, 0x0D, scroll_up_arrow_pic);
-    if (-report_text_height + 0x7F < report_scroll_y) FUN_13913(0x9C, 0xAC, scroll_down_arrow_pic);
+    if (report_scroll_y < 0) Draw_Picture(0x9C, 0x0D, scroll_up_arrow_pic);
+    if (-report_text_height + 0x7F < report_scroll_y) Draw_Picture(0x9C, 0xAC, scroll_down_arrow_pic);
 }
 
 /*
@@ -103,7 +103,7 @@ int far FUN_A0A45(int show_empty)
     for (i = 0; i <= (report_view_height + 7) / 8; i++) {
         Set_Draw_To_Back_Page(); Reset_Map_Draw(); FUN_44927();
         Set_Window(0, 88 - i * 4, 319, i * 4 + 108);
-        FUN_13A01(62, 29, report_scroll_pic);
+        Draw_Clipped_Picture(62, 29, report_scroll_pic);
         FUN_A1129(show_empty);
         Reset_Window(); FUN_15C35();
         if (i == 0) { Apply_Palette(); Dissolve_To_Back_Page(); }
@@ -128,13 +128,13 @@ int far FUN_A0A45(int show_empty)
                 if (report_scroll_y > 0) report_scroll_y = 0;
                 Set_Draw_To_Back_Page(); Reset_Map_Draw(); FUN_44927();
                 Set_Window(0, 29, 319, report_scroll_y + 156);
-                FUN_13A01(62, report_scroll_y + 29, report_scroll_pic);
+                Draw_Clipped_Picture(62, report_scroll_y + 29, report_scroll_pic);
                 Set_Window(0, report_scroll_y + 156, 319, 177);
-                FUN_13A01(62, report_scroll_y + 156, report_scroll_pic);
+                Draw_Clipped_Picture(62, report_scroll_y + 156, report_scroll_pic);
                 Set_Window(0, 22, 319, 176);
                 FUN_A1129(show_empty); Reset_Window(); FUN_15C35();
-                if (report_scroll_y < 0) FUN_13913(156, 13, scroll_up_arrow_pic);
-                if (-report_text_height + 127 < report_scroll_y) FUN_13913(156, 172, scroll_down_arrow_pic);
+                if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
+                if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
                 FUN_06DC3(); Wait_Ticks_After_Mark(2);
             }
             Copy_Shown_Page_To_Back_Page();
@@ -148,13 +148,13 @@ int far FUN_A0A45(int show_empty)
                 else g_C9D2 = (g_C9D2 + 1) % 7;
                 Set_Draw_To_Back_Page(); Reset_Map_Draw(); FUN_44927();
                 Set_Window(0, 29, 319, report_scroll_y + 156);
-                FUN_13A01(62, report_scroll_y + 29, report_scroll_pic);
+                Draw_Clipped_Picture(62, report_scroll_y + 29, report_scroll_pic);
                 Set_Window(0, report_scroll_y + 156, 319, 177);
-                FUN_13A01(62, report_scroll_y + 156, report_scroll_pic);
+                Draw_Clipped_Picture(62, report_scroll_y + 156, report_scroll_pic);
                 Set_Window(0, 22, 319, 176);
                 FUN_A1129(show_empty); Reset_Window(); FUN_15C35();
-                if (report_scroll_y < 0) FUN_13913(156, 13, scroll_up_arrow_pic);
-                if (-report_text_height + 127 < report_scroll_y) FUN_13913(156, 172, scroll_down_arrow_pic);
+                if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
+                if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
                 FUN_06DC3(); Wait_Ticks_After_Mark(2);
             }
             Copy_Shown_Page_To_Back_Page();

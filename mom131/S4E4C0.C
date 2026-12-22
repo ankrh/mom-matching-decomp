@@ -97,7 +97,7 @@ void far FUN_4E66F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
             terrain = square_terrain[p7][y][wrapped];
             tile = (unsigned char)square_explored[p7][y][wrapped];
             if (tile != 0 && tile != 15)
-                FUN_13913(screen_x, screen_y, unexplored_edge_pictures[tile]);
+                Draw_Picture(screen_x, screen_y, unexplored_edge_pictures[tile]);
             if (tile == 0)
                 Fill_Clipped_Rectangle(screen_x, screen_y, screen_x + 19, screen_y + 17, 0);
             screen_x += 20;
@@ -146,7 +146,7 @@ void far FUN_4E759(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
             if (frame > 4)
                 frame = 4;
             Set_Picture_Frame(pic, frame);
-            FUN_13BBB(pic, scratch_picture);
+            Draw_Picture_To_Bitmap(pic, scratch_picture);
             for (j = 0; j < 5; j++)
                 Replace_Bitmap_Color(scratch_picture, j + 0xD6, j + 0x33);
         } else {
@@ -155,7 +155,7 @@ void far FUN_4E759(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
             if (frame > 4)
                 frame = 4;
             Set_Picture_Frame(pic, frame);
-            FUN_13BBB(pic, scratch_picture);
+            Draw_Picture_To_Bitmap(pic, scratch_picture);
             for (j = 0; j < 5; j++)
                 Replace_Bitmap_Color(scratch_picture, j + 0xD6, banner_city_colors[wizard_records[type].banner][j] - 1);
         }

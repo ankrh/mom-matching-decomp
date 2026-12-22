@@ -133,56 +133,56 @@ void far FUN_A0248(void)
     int n;
 
     cur = Get_Pressed_Control();
-    FUN_13913(0, 0, load_screen_background);
+    Draw_Picture(0, 0, load_screen_background);
     VGA_Fill_Rectangle(0x109, 0xAF, 0x132, 0xBD, 0);
     ((void (far *)(int, int, int))Set_Font_Style_Shadow_Down)(2, 2, 0x2D);
     n = 0;
     for (i = 0; i < 3; i++) {
         if (settings_options[i] == 0)
-            FUN_13913(0x1F, i * 11 + 0x34, option_off_marks[n % 3]);
+            Draw_Picture(0x1F, i * 11 + 0x34, option_off_marks[n % 3]);
         else
-            FUN_13913(0x1F, i * 11 + 0x34, option_on_marks[n % 3]);
+            Draw_Picture(0x1F, i * 11 + 0x34, option_on_marks[n % 3]);
         n++;
     }
     for (i = 0; i < 5; i++) {
         if (settings_options[i + 3] == 0)
-            FUN_13913(0x1F, i * 11 + 0x65, option_off_marks[n % 3]);
+            Draw_Picture(0x1F, i * 11 + 0x65, option_off_marks[n % 3]);
         else
-            FUN_13913(0x1F, i * 11 + 0x65, option_on_marks[n % 3]);
+            Draw_Picture(0x1F, i * 11 + 0x65, option_on_marks[n % 3]);
         n++;
     }
     if (settings_options[8] == 0)
-        FUN_13913(0x1F, 0xA3, option_off_marks[n % 3]);
+        Draw_Picture(0x1F, 0xA3, option_off_marks[n % 3]);
     else
-        FUN_13913(0x1F, 0xA3, option_on_marks[n % 3]);
+        Draw_Picture(0x1F, 0xA3, option_on_marks[n % 3]);
     n++;
     if (settings_options[9] == 0)
-        FUN_13913(0x1F, 0xAE, option_off_marks[n % 3]);
+        Draw_Picture(0x1F, 0xAE, option_off_marks[n % 3]);
     else
-        FUN_13913(0x1F, 0xAE, option_on_marks[n % 3]);
+        Draw_Picture(0x1F, 0xAE, option_on_marks[n % 3]);
     n++;
     for (i = 0; i < 2; i++) {
         if (settings_options[i + 10] == 0)
-            FUN_13913(0xC0, i * 11 + 0x34, option_off_marks[n % 3]);
+            Draw_Picture(0xC0, i * 11 + 0x34, option_off_marks[n % 3]);
         else
-            FUN_13913(0xC0, i * 11 + 0x34, option_on_marks[n % 3]);
+            Draw_Picture(0xC0, i * 11 + 0x34, option_on_marks[n % 3]);
         n++;
     }
     for (i = 0; i < 6; i++) {
         if (settings_options[i + 12] == 0)
-            FUN_13913(0xC0, i * 11 + 0x65, option_off_marks[n % 3]);
+            Draw_Picture(0xC0, i * 11 + 0x65, option_off_marks[n % 3]);
         else
-            FUN_13913(0xC0, i * 11 + 0x65, option_on_marks[n % 3]);
+            Draw_Picture(0xC0, i * 11 + 0x65, option_on_marks[n % 3]);
         n++;
     }
     if (movement_animations == 0)
-        FUN_13913(0xC0, 0x4A, option_off_marks[0]);
+        Draw_Picture(0xC0, 0x4A, option_off_marks[0]);
     else
-        FUN_13913(0xC0, 0x4A, option_on_marks[0]);
+        Draw_Picture(0xC0, 0x4A, option_on_marks[0]);
     if (cur == ok_control)
-        FUN_13913(0x10B, 0xB1, ok_button);
+        Draw_Picture(0x10B, 0xB1, ok_button);
     else
-        FUN_13913(0x10A, 0xB0, ok_button);
+        Draw_Picture(0x10A, 0xB0, ok_button);
     Draw_String(0x2F, 0x36, "Sound Effects");
     Draw_String(0x2F, 0x41, "Background Music");
     Draw_String(0x2F, 0x4C, "Event Music");

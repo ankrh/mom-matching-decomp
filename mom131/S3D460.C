@@ -205,7 +205,7 @@ void far FUN_3D97D(void)
     }
     Reset_Window();
     Set_Draw_To_Back_Page();
-    FUN_13913(city_view_x - 1, city_view_y, city_view_background_picture);
+    Draw_Picture(city_view_x - 1, city_view_y, city_view_background_picture);
     Set_Font_Style_Shadow_Down(5, 5, 0, 0);
     Set_Font_Space_Width(1);
     Set_Text_Shadow_Color(0);
@@ -946,7 +946,7 @@ void far FUN_3F5E1(int a, int x, int y)
 
 /*
  * Draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8
- * shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
+ * shrunk to fit the rest in 0x7D) via Draw_Picture from x = *pos at row y, advancing *pos past them.
  */
 void far FUN_3FA07(int *pos, int y, int a, int b, int c1, int c2)
 {
@@ -976,7 +976,7 @@ void far FUN_3FA07(int *pos, int y, int a, int b, int c1, int c2)
             }
         }
         for (i = 0; i < b / 10; i++) {
-            FUN_13913(x + i * step, y, c1);
+            Draw_Picture(x + i * step, y, c1);
         }
         if (b / 10 > 0) {
             x = x + (b / 10) * step + 1;
@@ -1002,7 +1002,7 @@ void far FUN_3FA07(int *pos, int y, int a, int b, int c1, int c2)
             }
         }
         for (i = 0; i < b; i++) {
-            FUN_13913(x + i * step, y, c2);
+            Draw_Picture(x + i * step, y, c2);
         }
         if (b > 0) {
             x = x + b * step;
@@ -1016,7 +1016,7 @@ void far FUN_3FA07(int *pos, int y, int a, int b, int c1, int c2)
  * Draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past
  * 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and
  * production_empty_picture after, the next one half-filled with production_filled_picture per its
- * remainder via Set_Window/FUN_13A01.
+ * remainder via Set_Window/Draw_Clipped_Picture.
  */
 void far FUN_3FB79(int a)
 {
@@ -1051,13 +1051,13 @@ void far FUN_3FB79(int a)
         x = x0 + (i % cols) * step;
         y = y0 + (i / cols) * 6;
         if (i < full) {
-            FUN_13913(x, y, production_filled_picture);
+            Draw_Picture(x, y, production_filled_picture);
         } else {
-            FUN_13913(x, y, production_empty_picture);
+            Draw_Picture(x, y, production_empty_picture);
             if (i == full && part > 0) {
                 part = part / 2;
                 Set_Window(0, 0, x + part, 0xC7);
-                FUN_13A01(x, y, production_filled_picture);
+                Draw_Clipped_Picture(x, y, production_filled_picture);
                 Reset_Window();
             }
         }
@@ -1191,7 +1191,7 @@ void far FUN_3FEF6(int a, int b)
 
 /*
  * Clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = City_Rebels(a)), then
- * draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the
+ * draws via Draw_Picture from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the
  * first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2
  * icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).
  */
@@ -1228,19 +1228,19 @@ void far FUN_3FFED(int a, int x, int y)
             dx += 4;
             gap = 1;
         }
-        FUN_13913(x + dx, y, farmer_pictures[city_list[a].race]);
+        Draw_Picture(x + dx, y, farmer_pictures[city_list[a].race]);
         dx += step;
     }
     if (gap == 0) {
         dx += 4;
     }
     for (i = 0; city_list[a].population - n - v2 > i; i++) {
-        FUN_13913(x + dx, y, worker_pictures[city_list[a].race]);
+        Draw_Picture(x + dx, y, worker_pictures[city_list[a].race]);
         dx += step;
     }
     dx += 4;
     for (i = 0; i < v2; i++) {
-        FUN_13913(x + dx, y - 2, rebel_pictures[city_list[a].race]);
+        Draw_Picture(x + dx, y - 2, rebel_pictures[city_list[a].race]);
         dx += step;
     }
 }
@@ -1622,9 +1622,9 @@ void far FUN_40A89(void)
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
     Set_Window(0, 0, 0x13F, y2);
-    FUN_13A01(x, y, breakdown_top_picture);
+    Draw_Clipped_Picture(x, y, breakdown_top_picture);
     Reset_Window();
-    FUN_13A01(x, y + h + 0x18, breakdown_bottom_picture);
+    Draw_Clipped_Picture(x, y + h + 0x18, breakdown_bottom_picture);
     row = y + 0x1A;
     Set_Font_Colors(4, help_title_colors);
     switch (breakdown_page) {
@@ -1882,7 +1882,7 @@ void far FUN_40A89(void)
     }
 }
 /*
- * Draws n / 10 icons c1 spaced 8 via FUN_13913 from (x, y), then after a gap of 6 the n % 10 icons
+ * Draws n / 10 icons c1 spaced 8 via Draw_Picture from (x, y), then after a gap of 6 the n % 10 icons
  * c2 spaced 8 (6 when more than 3) with a trailing 4, returning the x past them.
  */
 int far FUN_41577(int x, int y, int n, int c2, int c1)
@@ -1895,7 +1895,7 @@ int far FUN_41577(int x, int y, int n, int c2, int c1)
     if (tens > 0) {
         step = 8;
         for (i = 0; i < tens; i++) {
-            FUN_13913(x + i * step, y, c1);
+            Draw_Picture(x + i * step, y, c1);
         }
         x = x + tens * step + 6;
         n = n - tens * 10;
@@ -1907,7 +1907,7 @@ int far FUN_41577(int x, int y, int n, int c2, int c1)
             step = 8;
         }
         for (i = 0; i < n; i++) {
-            FUN_13913(x + i * step, y, c2);
+            Draw_Picture(x + i * step, y, c2);
         }
         x = x + n * step + 4;
     }

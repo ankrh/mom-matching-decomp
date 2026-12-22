@@ -102,7 +102,7 @@ void far FUN_6395A(void)
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
     if (diplomacy_mode != 1) FUN_64AC1();
-    FUN_13913(95, 1, portrait_frame_picture);
+    Draw_Picture(95, 1, portrait_frame_picture);
     FUN_64FAD();
     switch (diplomacy_mode) {
     case 0:
@@ -145,7 +145,7 @@ void far FUN_63A7D(void)
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
     FUN_64AC1();
-    FUN_13913(95, 1, portrait_frame_picture);
+    Draw_Picture(95, 1, portrait_frame_picture);
     FUN_64FAD();
     Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
@@ -447,7 +447,7 @@ void far FUN_6462E(void)
     Restore_Back_Page_From_Page_2();
     FUN_64AC1();
     FUN_64FAD();
-    FUN_13913(95, 1, portrait_frame_picture);
+    Draw_Picture(95, 1, portrait_frame_picture);
     Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(187);
@@ -590,38 +590,38 @@ void far FUN_64AC1(void)
     case 1:
         if (frame < 24) {
             Set_Picture_Frame(portrait_appear_image, 0);
-            for (i = 0; i <= frame; i++) FUN_13913(x, y, portrait_appear_image);
+            for (i = 0; i <= frame; i++) Draw_Picture(x, y, portrait_appear_image);
         } else {
             Set_Picture_Frame(mood_portrait_picture, 0);
-            FUN_13913(x, y, mood_portrait_picture);
+            Draw_Picture(x, y, mood_portrait_picture);
             portrait_mood = 3;
         }
         break;
     case 2:
         if (frame < 24) {
             Set_Picture_Frame(portrait_appear_image, 0);
-            for (i = 0; i <= frame; i++) FUN_13913(x, y, portrait_appear_image);
+            for (i = 0; i <= frame; i++) Draw_Picture(x, y, portrait_appear_image);
         } else {
             portrait_mood = 4;
             Set_Picture_Frame(mood_portrait_picture, 0);
-            FUN_13913(x, y, mood_portrait_picture);
-            FUN_13913(x, y, mood_portrait_picture);
+            Draw_Picture(x, y, mood_portrait_picture);
+            Draw_Picture(x, y, mood_portrait_picture);
         }
         break;
     case 3:
         Set_Picture_Frame(mood_portrait_picture, 0);
-        FUN_13913(x, y, mood_portrait_picture);
+        Draw_Picture(x, y, mood_portrait_picture);
         break;
     case 4:
         Set_Picture_Frame(mood_portrait_picture, 0);
-        FUN_13913(x, y, mood_portrait_picture);
-        FUN_13913(x, y, mood_portrait_picture);
+        Draw_Picture(x, y, mood_portrait_picture);
+        Draw_Picture(x, y, mood_portrait_picture);
         break;
     case 7:
         Set_Picture_Frame(mood_portrait_picture, 0);
-        FUN_13913(x, y, mood_portrait_picture);
-        FUN_13913(x, y, mood_portrait_picture);
-        FUN_13913(x, y, mood_portrait_picture);
+        Draw_Picture(x, y, mood_portrait_picture);
+        Draw_Picture(x, y, mood_portrait_picture);
+        Draw_Picture(x, y, mood_portrait_picture);
         break;
     case 5: break;
     }
@@ -651,14 +651,14 @@ void far FUN_64C83(void)
     for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, screen_space);
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
-    FUN_13913(0, 0, diplomacy_background);
+    Draw_Picture(0, 0, diplomacy_background);
     FUN_64FAD();
     Clear_Controls();
     Apply_Palette();
     FUN_225C1();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
-    FUN_13913(0, 0, diplomacy_background);
+    Draw_Picture(0, 0, diplomacy_background);
     FUN_64FAD();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
@@ -694,8 +694,8 @@ void far FUN_64FAD(void)
 {
     register int mood;
     mood = (wizard_records[diplomacy_wizard].relations[0] + 100) / 20;
-    FUN_13913(64, 58, left_relation_images[mood]);
-    FUN_13913(233, 58, right_relation_images[mood]);
+    Draw_Picture(64, 58, left_relation_images[mood]);
+    Draw_Picture(233, 58, right_relation_images[mood]);
 }
 
 /* Loads and draws a wizard-specific diplomacy image over five frames. */
@@ -711,8 +711,8 @@ void far FUN_65006(void)
     for (i = 0; i < 5; i++) {
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_13913(107, 13, image);
-        FUN_13913(95, 1, portrait_frame_picture);
+        Draw_Picture(107, 13, image);
+        Draw_Picture(95, 1, portrait_frame_picture);
         FUN_06DC3();
         Wait_Ticks_After_Mark(3);
     }

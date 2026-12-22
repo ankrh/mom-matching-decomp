@@ -63,9 +63,9 @@ void far FUN_78C3C(void)
     Set_Draw_To_Back_Page();
     bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;
     Set_Window(level_up_x, level_up_y, level_up_x + 250, bottom);
-    FUN_13A01(level_up_x, level_up_y, level_up_top_pic);
-    FUN_13913(level_up_x, bottom, level_up_bottom_pic);
-    FUN_13913(level_up_x + 10, level_up_y + 10, hero_portrait_pic);
+    Draw_Clipped_Picture(level_up_x, level_up_y, level_up_top_pic);
+    Draw_Picture(level_up_x, bottom, level_up_bottom_pic);
+    Draw_Picture(level_up_x + 10, level_up_y + 10, hero_portrait_pic);
     colors[0] = 0xf0; colors[1] = 0xb2; colors[2] = 0xb3; colors[3] = 0xb4; colors[4] = 0xb4;
     Set_Font_Colors(4, colors);
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
@@ -77,18 +77,18 @@ void far FUN_78C3C(void)
     Set_Font_Colors(2, colors);
     Set_Font_Style_Shadow_Down(2, 15, 0, 0);
     Set_Text_Shadow_Color(0xf0);
-    FUN_13913(level_up_x + 47, level_up_y + 25, row_marker_picture);
+    Draw_Picture(level_up_x + 47, level_up_y + 25, row_marker_picture);
     Draw_String(level_up_x + 55, level_up_y + 24, "+1 Hit Points");
-    FUN_13913(level_up_x + 47, level_up_y + 35, row_marker_picture);
+    Draw_Picture(level_up_x + 47, level_up_y + 35, row_marker_picture);
     Draw_String(level_up_x + 55, level_up_y + 34, "+1 Resistance");
-    FUN_13913(level_up_x + 139, level_up_y + 25, row_marker_picture);
+    Draw_Picture(level_up_x + 139, level_up_y + 25, row_marker_picture);
     Draw_String(level_up_x + 147, level_up_y + 24, "+1 Attack");
     defense = -1;
     switch (unit_list[level_up_unit].level) {
     case 1: case 3: case 5: case 7: defense = 1; break;
     }
     if (defense != -1) {
-        FUN_13913(level_up_x + 139, level_up_y + 35, row_marker_picture);
+        Draw_Picture(level_up_x + 139, level_up_y + 35, row_marker_picture);
         itoa(defense, text, 10);
         strcpy(text_buf, "+");
         strcat(text_buf, text);
@@ -98,7 +98,7 @@ void far FUN_78C3C(void)
     y = level_up_y + 48;
     x = level_up_x + 13;
     for (i = 0; i < num_abilities; i++) {
-        FUN_13913(x, y, unit_abilities->pictures[i]);
+        Draw_Picture(x, y, unit_abilities->pictures[i]);
         Draw_String(x + 19, y + 5, unit_abilities->names[i]);
         x = level_up_x + 13;
         if (i != 0) {

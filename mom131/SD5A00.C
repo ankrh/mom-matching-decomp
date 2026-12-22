@@ -124,35 +124,35 @@ void far FUN_D5A1B(void)
             if (col >= 0 && col < 21 && row >= 0 && row < 22) {
                 if (combat_map->mud[row][col] != 0) {
                     Set_Picture_Frame(mud_picture, (col + row + mud_frame) % 8);
-                    FUN_13A01(x, y, mud_picture);
+                    Draw_Clipped_Picture(x, y, mud_picture);
                 } else {
                     t = combat_map->tiles[row][col];
                     if (t >= 0x38) {
                         if (combat_map->plane == 0) {
                             Set_Picture_Frame(arcanus_river_pictures[t - 0x38], water_frame);
-                            FUN_13A01(x, y, arcanus_river_pictures[t - 0x38]);
+                            Draw_Clipped_Picture(x, y, arcanus_river_pictures[t - 0x38]);
                         } else {
                             Set_Picture_Frame(myrror_river_pictures[t - 0x38], water_frame);
-                            FUN_13A01(x, y, myrror_river_pictures[t - 0x38]);
+                            Draw_Clipped_Picture(x, y, myrror_river_pictures[t - 0x38]);
                         }
                     } else if (t >= 0x30 && t < 0x34) {
                         if (combat_map->plane == 0) {
                             Set_Picture_Frame(arcanus_ocean_pictures[t - 0x30], water_frame);
-                            FUN_13A01(x, y, arcanus_ocean_pictures[t - 0x30]);
+                            Draw_Clipped_Picture(x, y, arcanus_ocean_pictures[t - 0x30]);
                         } else {
                             Set_Picture_Frame(myrror_ocean_pictures[t - 0x30], water_frame);
-                            FUN_13A01(x, y, myrror_ocean_pictures[t - 0x30]);
+                            Draw_Clipped_Picture(x, y, myrror_ocean_pictures[t - 0x30]);
                         }
                     } else if (t >= 0x34 && t < 0x38) {
                         Set_Picture_Frame(flying_fortress_pictures[t - 0x34], water_frame);
-                        FUN_13A01(x, y, flying_fortress_pictures[t - 0x34]);
+                        Draw_Clipped_Picture(x, y, flying_fortress_pictures[t - 0x34]);
                     }
                     if (combat_map->structure == 9 && col == 6 && row == 11) {
                         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 46;
                         y -= 15;
                         Set_Picture_Frame(combat_sorcery_node_picture, node_frame);
-                        FUN_13A01(x, y, combat_sorcery_node_picture);
+                        Draw_Clipped_Picture(x, y, combat_sorcery_node_picture);
                         x += 46;
                         y += 15;
                     }
@@ -160,7 +160,7 @@ void far FUN_D5A1B(void)
                         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 10;
                         y -= 2;
-                        FUN_13913(x, y, combat_chaos_node_pictures[node_frame % 8]);
+                        Draw_Picture(x, y, combat_chaos_node_pictures[node_frame % 8]);
                         x += 10;
                         y += 2;
                     }
@@ -168,7 +168,7 @@ void far FUN_D5A1B(void)
                     if (flags != 0) {
                         if ((flags & 0x80) && (flags & 1)) {
                             Set_Picture_Frame(floating_island_picture, road_frame);
-                            FUN_13A01(x - 32, y - 48, floating_island_picture);
+                            Draw_Clipped_Picture(x - 32, y - 48, floating_island_picture);
                         } else {
                             if (combat_enchanted_road == 1) {
                                 f = 14;
@@ -182,43 +182,43 @@ void far FUN_D5A1B(void)
                             }
                             if (flags & 2) {
                                 Set_Picture_Frame(road_pictures[f + e], road_frame);
-                                FUN_13A01(x, y, road_pictures[f + e]);
+                                Draw_Clipped_Picture(x, y, road_pictures[f + e]);
                             }
                             if (flags & 4) {
                                 Set_Picture_Frame(road_pictures[f + e + 1], road_frame);
-                                FUN_13A01(x, y, road_pictures[f + e + 1]);
+                                Draw_Clipped_Picture(x, y, road_pictures[f + e + 1]);
                             }
                             if (flags & 8) {
                                 Set_Picture_Frame(road_pictures[f + e + 2], road_frame);
-                                FUN_13A01(x, y, road_pictures[f + e + 2]);
+                                Draw_Clipped_Picture(x, y, road_pictures[f + e + 2]);
                             }
                             if (flags & 0x10) {
                                 Set_Picture_Frame(road_pictures[f + e + 3], road_frame);
-                                FUN_13A01(x, y, road_pictures[f + e + 3]);
+                                Draw_Clipped_Picture(x, y, road_pictures[f + e + 3]);
                             }
                             if (flags & 0x20) {
                                 Set_Picture_Frame(road_pictures[f + e + 4], road_frame);
-                                FUN_13A01(x, y, road_pictures[f + e + 4]);
+                                Draw_Clipped_Picture(x, y, road_pictures[f + e + 4]);
                             }
                             if (flags & 0x40) {
                                 Set_Picture_Frame(road_pictures[f + e + 5], road_frame);
-                                FUN_13A01(x, y, road_pictures[f + e + 5]);
+                                Draw_Clipped_Picture(x, y, road_pictures[f + e + 5]);
                             }
                         }
                     }
                     if (combat_map->structure == 1 && col == 6 && row == 11) {
-                        FUN_13A01(x, y, combat_outpost_ground_picture);
+                        Draw_Clipped_Picture(x, y, combat_outpost_ground_picture);
                     }
                     if ((combat_map->structure == 2 || combat_map->structure == 3) && col == 8 && row == 13) {
                         if (combat_map->city_enchantments[8] != 0) {
-                            FUN_13A01(x - 48, y - 48, flying_fortress_pictures[0]);
+                            Draw_Clipped_Picture(x - 48, y - 48, flying_fortress_pictures[0]);
                         } else {
-                            FUN_13A01(x - 48, y - 48, combat_city_ground_picture);
+                            Draw_Clipped_Picture(x - 48, y - 48, combat_city_ground_picture);
                         }
                     }
                     if (tile_spell_animating == 1 && tile_spell_x == col && tile_spell_y == row) {
                         Set_Picture_Frame(tile_spell_animation, tile_spell_frame);
-                        FUN_13A01(x, y - 18, tile_spell_animation);
+                        Draw_Clipped_Picture(x, y - 18, tile_spell_animation);
                     }
                 }
             }
@@ -234,11 +234,11 @@ void far FUN_D5A1B(void)
             y = i * 8 - 8;
             if (mouse_tile_shown == 1 && col == mouse_tile_x && row == mouse_tile_y) {
                 Set_Picture_Frame(mouse_tile_cursor_picture, tile_cursor_frame);
-                FUN_13A01(x, y, mouse_tile_cursor_picture);
+                Draw_Clipped_Picture(x, y, mouse_tile_cursor_picture);
             }
             if (active_tile_shown == 1 && col == active_tile_x && row == active_tile_y) {
                 Set_Picture_Frame(active_tile_cursor_picture, tile_cursor_frame);
-                FUN_13A01(x, y, active_tile_cursor_picture);
+                Draw_Clipped_Picture(x, y, active_tile_cursor_picture);
             }
         }
     }
@@ -307,7 +307,7 @@ void far FUN_D612C(void)
                         Set_Picture_Frame(hit_pictures[combat_draw_entries[n].hit_severity], combat_draw_entries[n].hit_frame);
                         dy = 11;
                         dx = 3;
-                        FUN_13A01(combat_draw_entries[n].x - dx, combat_draw_entries[n].y - dy,
+                        Draw_Clipped_Picture(combat_draw_entries[n].x - dx, combat_draw_entries[n].y - dy,
                                   hit_pictures[combat_draw_entries[n].hit_severity]);
                     }
                 }
@@ -317,11 +317,11 @@ void far FUN_D612C(void)
             }
         } else if (combat_draw_entries[n].kind == 0) {
             Set_Picture_Frame(combat_draw_entries[n].picture, combat_draw_entries[n].frame);
-            FUN_13A01(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
+            Draw_Clipped_Picture(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
                       combat_draw_entries[n].picture);
         } else if (combat_draw_entries[n].kind == 4) {
             Reset_Combat_Tile_EMM_Space();
-            FUN_13A01(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
+            Draw_Clipped_Picture(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
                       combat_draw_entries[n].picture);
         }
     }
@@ -329,11 +329,11 @@ void far FUN_D612C(void)
         n = combat_draw_order[i];
         if (combat_draw_entries[n].kind == 3) {
             Set_Picture_Frame(combat_draw_entries[n].picture, missile_frame);
-            FUN_13A01(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
+            Draw_Clipped_Picture(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
                       combat_draw_entries[n].picture);
         } else if (combat_draw_entries[n].kind == 2) {
             Set_Picture_Frame(combat_draw_entries[n].picture, (combat_spell_frame + i) % 8);
-            FUN_13A01(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
+            Draw_Clipped_Picture(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
                       combat_draw_entries[n].picture);
         }
     }
@@ -968,7 +968,7 @@ void far Clear_Combat_Draw_List(void)
 }
 /*
  * Calls Reset_Figure_EMM_Space(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is
- * odd), and draws its picture [frame] with Set_Picture_Frame(c) and FUN_13BBB into work_picture_buf, then
+ * odd), and draws its picture [frame] with Set_Picture_Frame(c) and Draw_Picture_To_Bitmap into work_picture_buf, then
  * Set_Banner_Colors/FUN_7BD5E.
  */
 void far FUN_D7E43(int n, int frame, int a, int b, int c)
@@ -987,7 +987,7 @@ void far FUN_D7E43(int n, int frame, int a, int b, int c)
     handle = FUN_07D1E(emm_page_frame + offset, 2);
     pictures = Segment_To_Far_Pointer(handle);
     Set_Picture_Frame(pictures[frame], c);
-    FUN_13BBB(pictures[frame], work_picture_buf);
+    Draw_Picture_To_Bitmap(pictures[frame], work_picture_buf);
     Set_Banner_Colors(a);
     FUN_7BD5E(b);
 }
@@ -1333,7 +1333,7 @@ void far FUN_D85F5(void)
         pictures = Segment_To_Far_Pointer(handle);
         Set_Picture_Frame(pictures[dir], color);
         work_picture_buf = figure_pictures[battle_units[i].figure_pictures_idx];
-        FUN_13BBB(pictures[dir], work_picture_buf);
+        Draw_Picture_To_Bitmap(pictures[dir], work_picture_buf);
         Set_Banner_Colors(a);
         FUN_7BD5E(b);
         FUN_7B90E(c);

@@ -63,7 +63,7 @@ void far FUN_F2840(void)
             if (tile >= 0x38)
                 tile = (col + row) & 3;
             if (tile < 0x30)
-                FUN_13A01(x, y, combat_tile_pictures[tile]);
+                Draw_Clipped_Picture(x, y, combat_tile_pictures[tile]);
         }
     }
     road_frame = (road_frame + 1) % 5;
@@ -79,7 +79,7 @@ void far FUN_F2840(void)
         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
         x -= 0x2E;
         y -= 0xD;
-        FUN_13913(x, y, combat_chaos_node_still_picture);
+        Draw_Picture(x, y, combat_chaos_node_still_picture);
     }
     if (walk_frame_falling == 0) {
         walk_frame++;
@@ -103,7 +103,7 @@ void far FUN_F2840(void)
         defender_melee_frame = 3;
     else
         defender_melee_frame = 1;
-    FUN_13913(0, 0xA4, combat_panel_picture);
+    Draw_Picture(0, 0xA4, combat_panel_picture);
     Save_Back_Page_To_Page_2();
 }
 

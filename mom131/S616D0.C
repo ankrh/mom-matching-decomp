@@ -69,7 +69,7 @@ void far FUN_617FC(int p1, int p2, int p3)
     char values[5][40];
     int i;
 
-    FUN_13BBB(item_popup_background_picture, p2);
+    Draw_Picture_To_Bitmap(item_popup_background_picture, p2);
     FUN_61AD4(p1, p3);
     Draw_Bitmap_To_Bitmap(9, 6, p2, p3);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
@@ -78,7 +78,7 @@ void far FUN_617FC(int p1, int p2, int p3)
     Set_Text_Shadow_Color(0x2F);
     Draw_Far_String_To_Bitmap(0x1F, 0xC, &item_list[p1], p2);
     List_Item_Popup_Powers(p1, names, values, &count);
-    FUN_13BBB(row_marker_picture, p3);
+    Draw_Picture_To_Bitmap(row_marker_picture, p3);
     colors[0] = 0x2E;
     colors[1] = 0xB1;
     if (count == 5) {
@@ -143,7 +143,7 @@ void far FUN_61AD4(int p1, int p2)
 {
     unsigned long flags;
     int category;
-    FUN_13BBB(((int *)0x913E)[item_list[p1].picture], work_picture_buf);
+    Draw_Picture_To_Bitmap(((int *)0x913E)[item_list[p1].picture], work_picture_buf);
     Create_Blank_Bitmap(19, 19, p2);
     Draw_Bitmap_To_Bitmap(2, 2, p2, work_picture_buf);
     flags = item_list[p1].powers;

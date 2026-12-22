@@ -53,7 +53,7 @@ frame_seg       EQU     <word ptr [bp+14h]>     ; the frame's first column: segm
 ; without remap colours, at screen column x ([bp+6]), row y ([bp+8]) of the page at
 ; segment draw_page_seg: width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
 ; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame, which lies at
-; frame_seg:frame_off ([bp+14h]:[bp+12h]). FUN_13A01 clips and calls it.
+; frame_seg:frame_off ([bp+14h]:[bp+12h]). Draw_Clipped_Picture clips and calls it.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK and the map mask at the
@@ -444,7 +444,7 @@ _Draw_Clipped_Frame ENDP
 ; codes, only a repeated one) is not drawn as itself: it recolours the pixel already on the page
 ; through colour-remap table (colour - E8h), the 256-byte table at segment remap_tables_seg +
 ; 16 * that number. So each column also selects its plane for reading, in the graphics
-; controller. FUN_13A01 clips and calls it.
+; controller. Draw_Clipped_Picture clips and calls it.
 ; Draws a frame as Draw_Clipped_Frame does, with the same arguments ([bp+6] to [bp+14h]), but a pixel
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the

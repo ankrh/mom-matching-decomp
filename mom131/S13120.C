@@ -11,7 +11,7 @@
  * 12h a dword per frame: the frame's offset from the picture's start, its columns starting one
  * byte after it.
  *
- * Of these routines only FUN_13BBB works the hardware itself: it calls the EMS driver to map a
+ * Of these routines only Draw_Picture_To_Bitmap works the hardware itself: it calls the EMS driver to map a
  * picture's page into the EMS page frame (segment emm_page_frame). FUN_15C35 and FUN_15DA3 reach DOS and
  * EMS through other routines' calls. The rest are the game's own logic on pictures in memory;
  * their inline assembly works on bitmaps in conventional memory, with no port or interrupt.
@@ -406,31 +406,27 @@ void far Load_Picture_Base_Palette(register unsigned picture)
 }
 
 /*
- * FUN_13913: game logic. Draws picture p3's ([bp+0Ah]) next frame, whole, with its top left
- * corner at screen column p1 ([bp+6], kept in SI), row p2 ([bp+8], kept in DI) of the page at
- * draw_page_seg, and moves word 4 on to the frame after it (back to the loop frame after the last).
- * Loads the frame's palette first if the picture carries one (Load_Picture_Palette). A picture in
- * conventional memory is drawn by Draw_Unclipped_Frame, or Draw_Unclipped_Remap_Frame if it has remap colours; one in EMS
- * by Draw_Unclipped_EMM_Frame. Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves ES.
+ * Draw_Picture: draws picture's next frame, unclipped, with its top left corner at screen (x, y)
+ * of the draw page, loading its palette first if it carries one, and moves the picture on a frame.
  */
-void far FUN_13913(register int p1, register int p2, int p3)
+void far Draw_Picture(register int x, register int y, unsigned picture)
 {
     int remap, frame, frame_off, frame_seg;
     struct Picture_Header header;
-    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)p3 + (void near *)0, 16);
+    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)picture + (void near *)0, 16);
     frame = header.next_frame;
     header.next_frame++;
     if (header.next_frame >= header.num_frames)
-        Far_Poke_Word(p3, 4, header.loop_frame);
+        Far_Poke_Word(picture, 4, header.loop_frame);
     else
-        Far_Poke_Word(p3, 4, header.next_frame);
+        Far_Poke_Word(picture, 4, header.next_frame);
     if (header.palette_offset != 0)
-        Load_Picture_Palette(p3, frame);
+        Load_Picture_Palette(picture, frame);
     if (header.emm_handle == 0) {
         /* Assembly: ES saved around a far access (ASSEMBLY.md). */
         asm push es
         /* remap = the header's byte 11h, nonzero if the frames use remap colours. */
-        asm mov ax, p3
+        asm mov ax, picture
         asm mov es, ax
         asm mov bx, 0x11
         asm mov al, es:[bx]
@@ -445,7 +441,7 @@ void far FUN_13913(register int p1, register int p2, int p3)
         asm mov ax, es:[bx]
         asm mov dx, es:[bx+2]
         /* Make it a far address of the frame's first column, one byte on: offset the low
-           nibble + 1, segment p3 + the offset / 16. */
+           nibble + 1, segment picture + the offset / 16. */
         asm mov bx, ax
         asm and bx, 0x0f
         asm inc bx
@@ -458,68 +454,65 @@ void far FUN_13913(register int p1, register int p2, int p3)
         asm rcr ax, 1
         asm shr dx, 1
         asm rcr ax, 1
-        asm add ax, p3
+        asm add ax, picture
         asm mov frame_seg, ax
         asm pop es
         if (remap == 0)
-            Draw_Unclipped_Frame(p1, p2, header.width, frame_off, frame_seg);
+            Draw_Unclipped_Frame(x, y, header.width, frame_off, frame_seg);
         else
-            Draw_Unclipped_Remap_Frame(p1, p2, header.width, frame_off, frame_seg);
+            Draw_Unclipped_Remap_Frame(x, y, header.width, frame_off, frame_seg);
     } else {
-        Draw_Unclipped_EMM_Frame(p1, p2, p3, frame);
+        Draw_Unclipped_EMM_Frame(x, y, picture, frame);
     }
 }
 
 /*
- * FUN_13A01: game logic. As FUN_13913, draws picture p3's ([bp+0Ah]) next frame at screen
- * column p1 ([bp+6]), row p2 ([bp+8]) and moves word 4 on, but clipped to the window clip_left,
- * clip_top to clip_right, clip_bottom: by Draw_Clipped_Frame, or Draw_Clipped_Remap_Frame if it has remap colours, for a picture in
- * conventional memory, by Draw_Clipped_EMM_Frame for one in EMS. Returns 0, without moving the frame on, if
- * the picture lies wholly outside the window; otherwise AX is what the drawing routine left.
- * Changes AX, BX, CX, DX (C convention); the assembly saves ES.
+ * Draw_Clipped_Picture: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the
+ * window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not
+ * moving the frame on, when the picture lies wholly outside it (no value otherwise).
  */
-int far FUN_13A01(int p1, int p2, int p3)
+int far Draw_Clipped_Picture(int x, int y, unsigned picture)
 {
-    int remap, frame, x2, y2, w, h, skipx, skipy, frame_off, frame_seg;
+    int remap, frame, right, bottom, width, height, skip_columns, skip_rows, frame_off, frame_seg;
     struct Picture_Header header;
-    register int x, y;
+    register int left, top;  /* the drawn part's top left corner on screen */
 
-    if (p1 > clip_right) return 0;
-    if (p2 > clip_bottom) return 0;
-    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)p3 + (void near *)0, 16);
-    x2 = p1 + header.width - 1;
-    if (x2 < clip_left) return 0;
-    y2 = p2 + header.height - 1;
-    if (y2 < clip_top) return 0;
-    if (p1 >= clip_left) {
-        skipx = 0;
-        x = p1;
+    if (x > clip_right) return 0;
+    if (y > clip_bottom) return 0;
+    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)picture + (void near *)0, 16);
+    right = x + header.width - 1;
+    if (right < clip_left) return 0;
+    bottom = y + header.height - 1;
+    if (bottom < clip_top) return 0;
+    if (x >= clip_left) {
+        skip_columns = 0;
+        left = x;
     } else {
-        skipx = clip_left - p1;
-        x = clip_left;
+        skip_columns = clip_left - x;
+        left = clip_left;
     }
-    if (p2 >= clip_top) {
-        skipy = 0;
-        y = p2;
+    if (y >= clip_top) {
+        skip_rows = 0;
+        top = y;
     } else {
-        skipy = clip_top - p2;
-        y = clip_top;
+        skip_rows = clip_top - y;
+        top = clip_top;
     }
-    w = (x2 < clip_right ? x2 : clip_right) - x + 1;
-    h = (y2 < clip_bottom ? y2 : clip_bottom) - y + 1;
+    width = (right < clip_right ? right : clip_right) - left + 1;
+    height = (bottom < clip_bottom ? bottom : clip_bottom) - top + 1;
     frame = header.next_frame;
     header.next_frame++;
     if (header.next_frame >= header.num_frames)
-        Far_Poke_Word(p3, 4, header.loop_frame);
+        Far_Poke_Word(picture, 4, header.loop_frame);
     else
-        Far_Poke_Word(p3, 4, header.next_frame);
+        Far_Poke_Word(picture, 4, header.next_frame);
     if (header.palette_offset != 0)
-        Load_Picture_Palette(p3, frame);
+        Load_Picture_Palette(picture, frame);
     if (header.emm_handle == 0) {
         /* Assembly: ES saved around a far access (ASSEMBLY.md). */
         asm push es
         /* remap = the header's byte 11h, nonzero if the frames use remap colours. */
-        asm mov ax, p3
+        asm mov ax, picture
         asm mov es, ax
         asm mov bx, 0x11
         asm mov al, es:[bx]
@@ -534,7 +527,7 @@ int far FUN_13A01(int p1, int p2, int p3)
         asm mov ax, es:[bx]
         asm mov dx, es:[bx+2]
         /* Make it a far address of the frame's first column, one byte on: offset the low
-           nibble + 1, segment p3 + the offset / 16. */
+           nibble + 1, segment picture + the offset / 16. */
         asm mov bx, ax
         asm and bx, 0x0f
         asm inc bx
@@ -547,50 +540,44 @@ int far FUN_13A01(int p1, int p2, int p3)
         asm rcr ax, 1
         asm shr dx, 1
         asm rcr ax, 1
-        asm add ax, p3
+        asm add ax, picture
         asm mov frame_seg, ax
         asm pop es
         if (remap == 0)
-            Draw_Clipped_Frame(x, y, w, h, skipx, skipy, frame_off, frame_seg);
+            Draw_Clipped_Frame(left, top, width, height, skip_columns, skip_rows, frame_off, frame_seg);
         else
-            Draw_Clipped_Remap_Frame(x, y, w, h, skipx, skipy, frame_off, frame_seg);
+            Draw_Clipped_Remap_Frame(left, top, width, height, skip_columns, skip_rows, frame_off, frame_seg);
     } else {
-        Draw_Clipped_EMM_Frame(x, y, w, h, skipx, skipy, p3, frame);
+        Draw_Clipped_EMM_Frame(left, top, width, height, skip_columns, skip_rows, picture, frame);
     }
 }
 
 /*
- * FUN_13BBB: EMS. Decodes picture p1's ([bp+6]) next frame into bitmap p2 ([bp+8], a segment)
- * and moves word 4 on to the frame after it (back to the loop frame after the last); loads the
- * frame's palette first if the picture carries one (Load_Picture_Palette). Prepare_Frame_Bitmap blanks the bitmap;
- * then, if the picture's byte 10h is 0 (each frame drawing only its changes), frames 0 to the
- * frame are decoded in turn, otherwise the frame alone: by Decode_Frame_To_Bitmap for a picture in
- * conventional memory, by Decode_EMM_Frame_To_Bitmap for one in EMS. For a picture in EMS it reads byte 10h
- * itself, calling the EMS driver to map the page that holds it into physical page 0 of the
- * page frame (segment emm_page_frame) and leaving it mapped; it does not check the driver's status.
- * Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves ES and DS.
+ * Draw_Picture_To_Bitmap: draws picture's next frame into bitmap instead of onto the screen, decoding the
+ * frames before it too when each only draws its changes, and moves the picture on a frame.
+ * For a picture in EMS it maps the page holding byte 10h into physical page 0 and leaves it mapped.
  */
-void far FUN_13BBB(int p1, int p2)
+void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
 {
-    int remap, i, value, end, pos, page, handle, frame_off, frame_seg;
+    int remap, i, full_frames, last, pos, page, handle, frame_off, frame_seg;
     struct Picture_Header header;
-    register int frame, start;
-    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)p1 + (void near *)0, 16);
+    register int frame, first;
+    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)picture + (void near *)0, 16);
     frame = header.next_frame;
     header.next_frame++;
-    if (header.next_frame >= header.num_frames) Far_Poke_Word(p1, 4, header.loop_frame);
-    else Far_Poke_Word(p1, 4, header.next_frame);
-    if (header.palette_offset != 0) Load_Picture_Palette(p1, frame);
-    Prepare_Frame_Bitmap(p1, p2, frame);
+    if (header.next_frame >= header.num_frames) Far_Poke_Word(picture, 4, header.loop_frame);
+    else Far_Poke_Word(picture, 4, header.next_frame);
+    if (header.palette_offset != 0) Load_Picture_Palette(picture, frame);
+    Prepare_Frame_Bitmap(picture, bitmap, frame);
     if (header.emm_handle == 0) {
-        value = Far_Peek_Byte(p1, 16);
-        if (value == 0) start = 0; else start = frame;
-        end = frame;
-        for (i = start; i <= end; i++) {
+        full_frames = Far_Peek_Byte(picture, 16);
+        if (full_frames == 0) first = 0; else first = frame;
+        last = frame;
+        for (i = first; i <= last; i++) {
             /* Assembly: ES saved around a far access (ASSEMBLY.md). */
             asm push es
             /* remap = the header's byte 11h (read, but Decode_Frame_To_Bitmap does not take it). */
-            asm mov ax, p1
+            asm mov ax, picture
             asm mov es, ax
             asm mov bx, 0x11
             asm mov al, es:[bx]
@@ -605,7 +592,7 @@ void far FUN_13BBB(int p1, int p2)
             asm mov ax, es:[bx]
             asm mov dx, es:[bx+2]
             /* Make it a far address of the frame's first column, one byte on: offset the low
-               nibble + 1, segment p1 + the offset / 16. */
+               nibble + 1, segment picture + the offset / 16. */
             asm mov bx, ax
             asm and bx, 0x0f
             asm inc bx
@@ -618,14 +605,15 @@ void far FUN_13BBB(int p1, int p2)
             asm rcr ax, 1
             asm shr dx, 1
             asm rcr ax, 1
-            asm add ax, p1
+            asm add ax, picture
             asm mov frame_seg, ax
             asm pop es
-            Decode_Frame_To_Bitmap(frame_off, frame_seg, p2);
+            Decode_Frame_To_Bitmap(frame_off, frame_seg, bitmap);
         }
     } else {
         /* Byte 10h of the picture's data in EMS: 10h past where the data starts (byte 0Bh,
-           the logical page; word 0Ch, the offset in it), in the next 16K page if past its end. */
+           the logical page; word 0Ch, the offset in it), in the next 16K page if past its end.
+           The EMS call's status goes unchecked. */
         pos = header.emm_offset + 16;
         page = header.emm_page;
         handle = header.emm_handle;
@@ -639,18 +627,18 @@ void far FUN_13BBB(int p1, int p2)
         asm xor dh, dh
         asm mov ax, EMS_MAP_PAGE * 256 + 0
         asm int INT_EMS
-        /* value = the byte at pos in physical page 0, read with DS at the page frame (its
+        /* full_frames = the byte at pos in physical page 0, read with DS at the page frame (its
            segment read from DGROUP before DS changes). */
         asm mov bx, pos
         asm mov ax, emm_page_frame
         asm mov ds, ax
         asm mov al, [bx]
         asm xor ah, ah
-        asm mov value, ax
+        asm mov full_frames, ax
         asm pop ds
-        if (value == 0) start = 0; else start = frame;
-        end = frame;
-        for (i = start; i <= end; i++) Decode_EMM_Frame_To_Bitmap(p1, i, p2);
+        if (full_frames == 0) first = 0; else first = frame;
+        last = frame;
+        for (i = first; i <= last; i++) Decode_EMM_Frame_To_Bitmap(picture, i, bitmap);
     }
 }
 

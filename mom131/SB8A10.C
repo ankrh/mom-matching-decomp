@@ -20,7 +20,7 @@ void far FUN_B8A10(int p1)
     Load_Picture_Base_Palette(background_picture);
     Apply_Palette();
     Set_Draw_To_Back_Page();
-    FUN_13913(0, 0, background_picture);
+    Draw_Picture(0, 0, background_picture);
     Save_Back_Page_To_Page_2();
     strcpy(message_buffer, wizard_records[spell_of_mastery_winner].name);
     strcat(message_buffer, " has cast the");
@@ -51,7 +51,7 @@ void far FUN_B8AF2(void)
         colors[i] = 5;
     Restore_Back_Page_From_Page_2();
     Reset_Picture_Frame(wizard_picture);
-    FUN_13BBB(wizard_picture, work_picture_buf1);
+    Draw_Picture_To_Bitmap(wizard_picture, work_picture_buf1);
     Get_Bitmap_Solid_Bounds(work_picture_buf1, &x, &y, &w, &h);
     text_x = x + w / 2 + 0x23;
     Reset_Picture_Frame(wizard_picture);
@@ -61,12 +61,12 @@ void far FUN_B8AF2(void)
     ((int (far *)(int, int, char *, int))Draw_String_Centered)(0xA0, 5, message_buffer, 2);
     Draw_String_Centered(0xA0, 0x19, "Spell of Mastery");
     if (animation_frame < 0xC) {
-        FUN_13913(0x3D, 0x44, wizard_picture);
+        Draw_Picture(0x3D, 0x44, wizard_picture);
         Set_Picture_Frame(g_CA5A, animation_frame / 2);
-        FUN_13913(text_x, 0x22, g_CA5A);
+        Draw_Picture(text_x, 0x22, g_CA5A);
     } else if (animation_frame < 0x18) {
         Set_Picture_Frame(g_CA5A, 5);
-        FUN_13913(text_x, 0x22, g_CA5A);
+        Draw_Picture(text_x, 0x22, g_CA5A);
         bar_x = 0x3D;
         ny = -y;
         if ((animation_frame - 0xC) / 2 < 2) {
@@ -89,14 +89,14 @@ void far FUN_B8AF2(void)
         bar_x = (animation_frame - 0xC) * 0x2CA / 200 + 0x3D;
         Draw_Bitmap(bar_x, 0x44, work_picture_buf1);
         Reset_Picture_Frame(losing_wizard_animation);
-        FUN_13BBB(losing_wizard_animation, work_picture_buf1);
+        Draw_Picture_To_Bitmap(losing_wizard_animation, work_picture_buf1);
         Dissolve_Bitmap(work_picture_buf1, (animation_frame - 0xC) * 8);
         Draw_Bitmap(text_x, 0x22, work_picture_buf1);
     } else if (animation_frame < 0x24) {
         Set_Picture_Frame(losing_wizard_animation, (animation_frame - 0x18) / 2);
-        FUN_13913(text_x, 0x22, losing_wizard_animation);
+        Draw_Picture(text_x, 0x22, losing_wizard_animation);
     }
-    FUN_13913(0xBE, 0xA0, familiar_picture);
+    Draw_Picture(0xBE, 0xA0, familiar_picture);
 }
 
 /* Plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE. */
@@ -220,7 +220,7 @@ void far FUN_B931A(void)
 {
     Set_Draw_To_Back_Page();
     wizlab_background = FUN_08266("wizlab", 0x13, screen_space);
-    FUN_13913(0, 0, wizlab_background);
+    Draw_Picture(0, 0, wizlab_background);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     g_C96C = FUN_08266("splmastr", 0x1D, screen_space);
@@ -235,7 +235,7 @@ void far FUN_B931A(void)
 void far FUN_B93AB(void)
 {
     Restore_Back_Page_From_Page_2();
-    FUN_13913(0x5A, 0, g_C96C);
+    Draw_Picture(0x5A, 0, g_C96C);
     if (animation_frame > 6) {
         if ((animation_frame - 6) % 60 < 10)
             Set_Picture_Frame(casting_wizard_picture, ((animation_frame - 6) % 60) / 2);
@@ -243,15 +243,15 @@ void far FUN_B93AB(void)
             Set_Picture_Frame(casting_wizard_picture, (60 - (animation_frame - 6) % 60) / 2);
         else
             Set_Picture_Frame(casting_wizard_picture, 4);
-        FUN_13913(0x45, 0x4B, casting_wizard_picture);
+        Draw_Picture(0x45, 0x4B, casting_wizard_picture);
         if ((num_players - 1) * 60 + 6 > animation_frame) {
             FUN_15C35();
             if ((animation_frame - 6) % 60 < 9)
-                FUN_13913(0x5F, 0x37, mastery_transition_animation);
+                Draw_Picture(0x5F, 0x37, mastery_transition_animation);
         }
     } else {
         Reset_Picture_Frame(casting_wizard_picture);
-        FUN_13913(0x45, 0x4B, casting_wizard_picture);
+        Draw_Picture(0x45, 0x4B, casting_wizard_picture);
     }
 }
 
@@ -356,17 +356,17 @@ void far FUN_B97C9(void)
     int duration = 0x28;
 
     Restore_Back_Page_From_Page_2();
-    FUN_13913(x, y, raise_background_picture);
+    Draw_Picture(x, y, raise_background_picture);
     Set_Window(0, 0, 0x13F, y + 0x6D);
     if (animation_frame < duration) {
-        FUN_13A01(x, y + 0x11 - animation_frame * 0x11 / duration, g_CA60);
-        FUN_13A01(x, y + 0x28 - animation_frame * 0x28 / duration, g_CA5E);
-        FUN_13913(x, y, g_CA62);
-        FUN_13A01(x + 0x4E, y + 0x6E - animation_frame * 0x50 / duration, raised_unit_picture);
+        Draw_Clipped_Picture(x, y + 0x11 - animation_frame * 0x11 / duration, g_CA60);
+        Draw_Clipped_Picture(x, y + 0x28 - animation_frame * 0x28 / duration, g_CA5E);
+        Draw_Picture(x, y, g_CA62);
+        Draw_Clipped_Picture(x + 0x4E, y + 0x6E - animation_frame * 0x50 / duration, raised_unit_picture);
     } else {
-        FUN_13913(x, y, g_CA60);
-        FUN_13913(x, y, g_CA5E);
-        FUN_13913(x + 0x4E, y + 0x1E, raised_unit_picture);
+        Draw_Picture(x, y, g_CA60);
+        Draw_Picture(x, y, g_CA5E);
+        Draw_Picture(x + 0x4E, y + 0x1E, raised_unit_picture);
     }
     Reset_Window();
     Set_Text_Shadow_Color(0x10);

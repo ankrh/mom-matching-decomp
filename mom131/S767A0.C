@@ -40,7 +40,7 @@ void far FUN_767A0(void)
     help_regions[15].help_entry = -1;
     help_regions[16].help_entry = -1;
     for (i = 0; i + first_attacker_enchantment_icon < num_attacker_enchantment_icons && i < 4; i++) {
-        FUN_13913(x + i * 0x11, 0xB3, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0]);
+        Draw_Picture(x + i * 0x11, 0xB3, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0]);
         help_regions[row + i].help_entry = attacker_enchantment_icons[i + first_attacker_enchantment_icon][1];
     }
     if (combat_defender == human_player) {
@@ -51,7 +51,7 @@ void far FUN_767A0(void)
         row = 0x0D;
     }
     for (i = 0; i + first_defender_enchantment_icon < num_defender_enchantment_icons && i < 4; i++) {
-        FUN_13913(x + i * 0x11, 0xB3, defender_enchantment_icons[i + first_defender_enchantment_icon][0]);
+        Draw_Picture(x + i * 0x11, 0xB3, defender_enchantment_icons[i + first_defender_enchantment_icon][0]);
         help_regions[row + i].help_entry = defender_enchantment_icons[i + first_defender_enchantment_icon][1];
     }
     colors[0] = 0xF1;
@@ -220,11 +220,11 @@ void far FUN_76D57(void)
             strcpy(text_buf, unit_types[kind].name);
         }
         Draw_String_Centered(0x70, 0xA7, text_buf);
-        FUN_13913(0x75, 0xC2, damage_bar_picture);
+        Draw_Picture(0x75, 0xC2, damage_bar_picture);
         Draw_Damage_Bar(active_battle_unit, 0x76, 0xC3);
     } else {
         Set_Picture_Frame(vortex_picture, 1);
-        FUN_13BBB(vortex_picture, work_picture_buf);
+        Draw_Picture_To_Bitmap(vortex_picture, work_picture_buf);
         Set_Picture_Frame(vortex_picture, vortex_frame);
         x = 0x52;
         y = 0xAA;
@@ -253,36 +253,36 @@ void far FUN_77093(void)
 {
     if (auto_combat == 1) {
         Set_Picture_Frame(combat_auto_button, 0);
-        FUN_13913(0xAA, 0xB2, combat_auto_button);
-        FUN_13913(0x90, 0xA8, combat_spell_button_disabled);
-        FUN_13913(0xAA, 0xA8, combat_wait_button_disabled);
-        FUN_13913(0xAA, 0xBC, combat_done_button_disabled);
-        FUN_13913(0x90, 0xB2, combat_info_button_disabled);
-        FUN_13913(0x90, 0xBC, combat_flee_button_disabled);
+        Draw_Picture(0xAA, 0xB2, combat_auto_button);
+        Draw_Picture(0x90, 0xA8, combat_spell_button_disabled);
+        Draw_Picture(0xAA, 0xA8, combat_wait_button_disabled);
+        Draw_Picture(0xAA, 0xBC, combat_done_button_disabled);
+        Draw_Picture(0x90, 0xB2, combat_info_button_disabled);
+        Draw_Picture(0x90, 0xBC, combat_flee_button_disabled);
     } else {
         if ((battle_units[active_battle_unit].moves > 0
              && (battle_units[active_battle_unit].mana >= 3 || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1
                  || battle_units[active_battle_unit].charges > 0))
             || wizard_can_cast == 1) {
             Set_Picture_Frame(combat_spell_button, 0);
-            FUN_13913(0x90, 0xA8, combat_spell_button);
+            Draw_Picture(0x90, 0xA8, combat_spell_button);
         } else {
-            FUN_13913(0x90, 0xA8, combat_spell_button_disabled);
+            Draw_Picture(0x90, 0xA8, combat_spell_button_disabled);
         }
         Set_Picture_Frame(combat_wait_button, 0);
-        FUN_13913(0xAA, 0xA8, combat_wait_button);
+        Draw_Picture(0xAA, 0xA8, combat_wait_button);
         Set_Picture_Frame(combat_done_button, 0);
-        FUN_13913(0xAA, 0xBC, combat_done_button);
+        Draw_Picture(0xAA, 0xBC, combat_done_button);
         if (num_combat_effects > 0) {
             Set_Picture_Frame(combat_info_button, 0);
-            FUN_13913(0x90, 0xB2, combat_info_button);
+            Draw_Picture(0x90, 0xB2, combat_info_button);
         } else {
-            FUN_13913(0x90, 0xB2, combat_info_button_disabled);
+            Draw_Picture(0x90, 0xB2, combat_info_button_disabled);
         }
         Set_Picture_Frame(combat_auto_button, 0);
-        FUN_13913(0xAA, 0xB2, combat_auto_button);
+        Draw_Picture(0xAA, 0xB2, combat_auto_button);
         Set_Picture_Frame(combat_flee_button, 0);
-        FUN_13913(0x90, 0xBC, combat_flee_button);
+        Draw_Picture(0x90, 0xBC, combat_flee_button);
     }
 }
 
@@ -351,13 +351,13 @@ void far FUN_77379(void)
     if (kind != -1) {
         value = battle_units[active_battle_unit].melee;
         Draw_Number_Right(0x7E, 0xAE, value);
-        FUN_13913(0x80, 0xAC, active_unit_attack_icons[kind]);
+        Draw_Picture(0x80, 0xAC, active_unit_attack_icons[kind]);
     }
     kind = Battle_Unit_Range_Icon(active_battle_unit);
     if (kind != -1) {
         value = battle_units[active_battle_unit].range;
         Draw_Number_Right(0x7E, 0xB5, value);
-        FUN_13913(0x80, 0xB3, active_unit_attack_icons[kind]);
+        Draw_Picture(0x80, 0xB3, active_unit_attack_icons[kind]);
     }
     if (battle_units[active_battle_unit].moves != 0) {
         FUN_743C3(0x7E, 0xBC, battle_units[active_battle_unit].moves, 1);
@@ -372,7 +372,7 @@ void far FUN_77379(void)
     if (state == 4 || state == 5) {
         kind = 2;
     }
-    FUN_13913(0x80, 0xBA, movement_icons[kind]);
+    Draw_Picture(0x80, 0xBA, movement_icons[kind]);
 }
 
 /*

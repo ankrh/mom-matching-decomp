@@ -111,13 +111,13 @@ void far FUN_6FD69(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
-    FUN_13913(0, 0, main_screen_background_picture);
+    Draw_Picture(0, 0, main_screen_background_picture);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_447D4();
     FUN_493B0();
-    FUN_13913(242, 173, bottom_panel_backdrop_picture);
-    FUN_13913(240, 76, surveyor_panel_picture);
-    FUN_13913(240, 173, cancel_panel_picture);
+    Draw_Picture(242, 173, bottom_panel_backdrop_picture);
+    Draw_Picture(240, 76, surveyor_panel_picture);
+    Draw_Picture(240, 173, cancel_panel_picture);
     FUN_6FE21();
     Reset_Map_Draw();
 }

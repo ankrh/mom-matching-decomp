@@ -42,7 +42,7 @@ void far FUN_A1C40(void)
     Advance_Item_Glow();
     FUN_617FC(merchant_item, item_picture_work_buf, work_picture_buf2);
     Restore_Back_Page_From_Page_2();
-    FUN_13913(x, y, hire_background);
+    Draw_Picture(x, y, hire_background);
     strcpy(message_buffer, "A merchant arrives and offers a magic ");
     Far_String_Copy(buf, 0, &item_list[merchant_item]);
     strcat(message_buffer, buf);
@@ -125,7 +125,7 @@ void far FUN_A1F6E(void)
     y = 0x11;
     Restore_Back_Page_From_Page_2();
     FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
-    FUN_13913(x - 0x19, 0, hire_background);
+    Draw_Picture(x - 0x19, 0, hire_background);
     Set_Text_Background_Color(0xA3);
     Set_Font(4, 4, 4, 4);
     if (hero_offer_type == 0) {
@@ -143,12 +143,12 @@ void far FUN_A1F6E(void)
     Draw_String_Centered(x + 0x67, y - 0x0B, message_buffer);
     if (merchant_item == 1) {
         Set_Font(4, 4, 4, 4);
-        FUN_13913(x + 0x1D, y + 0x37, name_dialog_picture);
+        Draw_Picture(x + 0x1D, y + 0x37, name_dialog_picture);
         Draw_String_Centered(x + 0x68, y + 0x3D, "Name Your Hero");
         Reset_Picture_Frame(blank_button_picture);
-        FUN_13913(x + 0xDD, y + 0x8F, blank_button_picture);
+        Draw_Picture(x + 0xDD, y + 0x8F, blank_button_picture);
         Reset_Picture_Frame(blank_button_picture);
-        FUN_13913(x + 0xDD, y + 0xA2, blank_button_picture);
+        Draw_Picture(x + 0xDD, y + 0xA2, blank_button_picture);
         if (hero_offer_type == 0)
             Draw_String_Centered(x + 0xF6, y + 0x90, "Hire");
         else
@@ -276,7 +276,7 @@ void far FUN_A26A2(void)
     register int x = 25, y = 17;
     Restore_Back_Page_From_Page_2();
     FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
-    FUN_13913(x - 25, 0, hire_background);
+    Draw_Picture(x - 25, 0, hire_background);
     Set_Text_Background_Color(0xa3);
     Set_Font(4, 4, 0, 0);
     if (num_mercenaries == 1) {

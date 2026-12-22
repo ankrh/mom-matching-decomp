@@ -162,7 +162,7 @@ int far FUN_6E3DC(int winner, int loser)
     Apply_Palette();
     Set_Draw_To_Back_Page();
     i = FUN_08266("WIZLAB", 0x13, screen_space);
-    FUN_13913(0, 0, i);
+    Draw_Picture(0, 0, i);
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
     text_buf = FUN_07AD2(100);
@@ -263,7 +263,7 @@ void far FUN_6E80F(void)
     Reset_Window();
     Restore_Back_Page_From_Page_2();
     if (scene_frame == 0) {
-        FUN_13913(0x45, 0x4B, conquest_lab_picture);
+        Draw_Picture(0x45, 0x4B, conquest_lab_picture);
     }
     if (scene_frame > 0) {
         if (scene_frame < 7) {
@@ -285,7 +285,7 @@ void far FUN_6E80F(void)
         }
     }
     if (scene_frame > 6 && conquest_conqueror == 5) {
-        FUN_13913(0x45, 0x4B, conquest_lab_picture);
+        Draw_Picture(0x45, 0x4B, conquest_lab_picture);
         FUN_6ED67();
     }
     Set_Font_Style_Outline_Heavy(5, 5, 0, 0);
@@ -295,28 +295,28 @@ void far FUN_6E80F(void)
 }
 
 /*
- * Draws conquest_lab_picture at (0x45, 0x4B) via FUN_13913, then with Set_Window set to the full
+ * Draws conquest_lab_picture at (0x45, 0x4B) via Draw_Picture, then with Set_Window set to the full
  * screen draws conquest_back_picture, conquest_conqueror_picture (unless conquest_conqueror is 5)
- * and conquest_front_picture via FUN_13A01 at positions that shift with scene_frame.
+ * and conquest_front_picture via Draw_Clipped_Picture at positions that shift with scene_frame.
  */
 void far FUN_6E90E(void)
 {
     int x;
     int y;
 
-    FUN_13913(0x45, 0x4B, conquest_lab_picture);
+    Draw_Picture(0x45, 0x4B, conquest_lab_picture);
     Set_Window(0, 0, 0x13F, 0xC7);
     x = 0x42 - (scene_frame - 1) * 11;
     y = -(scene_frame + 5);
-    FUN_13A01(x + 0xFC, y + 0x58, conquest_back_picture);
+    Draw_Clipped_Picture(x + 0xFC, y + 0x58, conquest_back_picture);
     if (conquest_conqueror != 5) {
         x = 0x5A - (scene_frame - 1) * 15;
         y = 0x4E - (scene_frame - 1) * 13;
-        FUN_13A01(x + 0xD0, y + 0x3C, conquest_conqueror_picture);
+        Draw_Clipped_Picture(x + 0xD0, y + 0x3C, conquest_conqueror_picture);
     }
     x = 0x1E - (scene_frame - 1) * 5;
     y = 0x3C - (scene_frame - 1) * 10;
-    FUN_13A01(x + 0x64, y + 0x78, conquest_front_picture);
+    Draw_Clipped_Picture(x + 0x64, y + 0x78, conquest_front_picture);
 }
 
 /*
@@ -329,7 +329,7 @@ void far FUN_6E90E(void)
  * at (0xB1, 0x3E); otherwise draws conquest_effect_animation, sets its frame to its Get_Picture_Frame
  * count - 1, and draws conquest_defeated_animation at (0x42, 0x10) 1 to 4 times by its Get_Picture_Frame
  * count (after Set_Picture_Frame(conquest_defeated_animation, 0) for counts 1-3); then draws
- * conquest_conqueror_picture and conquest_front_picture via FUN_13A01. FUN_6E3DC(winner, loser):
+ * conquest_conqueror_picture and conquest_front_picture via Draw_Clipped_Picture. FUN_6E3DC(winner, loser):
  * unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser>
  * banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in text_buf, loads the
  * WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or scene_frame passes 30,
@@ -365,13 +365,13 @@ int far FUN_6E9EA(void)
     Set_Window(0, 0, 0x13F, 0xC7);
     x = 0x42 - (scene_frame - 1) * 11;
     y = -(scene_frame + 5);
-    FUN_13A01(x + 0xFC, y + 0x58, conquest_back_picture);
+    Draw_Clipped_Picture(x + 0xFC, y + 0x58, conquest_back_picture);
     x = 0x5A - (scene_frame - 1) * 15;
     y = 0x4E - (scene_frame - 1) * 13;
-    FUN_13A01(x + 0xD0, y + 0x3C, conquest_conqueror_picture);
+    Draw_Clipped_Picture(x + 0xD0, y + 0x3C, conquest_conqueror_picture);
     x = 0x1E - (scene_frame - 1) * 5;
     y = 0x3C - (scene_frame - 1) * 10;
-    FUN_13A01(x + 0x64, y + 0x78, conquest_front_picture);
+    Draw_Clipped_Picture(x + 0x64, y + 0x78, conquest_front_picture);
     Save_Back_Page_To_Page_2();
     conquest_lab_picture = FUN_08266("WIZLAB", wizard_records[conquest_defeated].portrait, screen_space);
     conquest_conqueror_picture = FUN_08283("CONQUEST", wizard_records[conquest_conqueror].portrait + 0x21, screen_space);
@@ -405,38 +405,38 @@ int far FUN_6EBC1(int mode)
     frames = Get_Picture_Frame_Count(conquest_effect_animation);
     n = Get_Picture_Frame(conquest_effect_animation);
     if (mode == 1) {
-        FUN_13913(0x45, 0x4B, conquest_lab_picture);
-        FUN_13913(0xB1, 0x3E, conquest_effect_animation);
+        Draw_Picture(0x45, 0x4B, conquest_lab_picture);
+        Draw_Picture(0xB1, 0x3E, conquest_effect_animation);
     } else {
-        FUN_13913(0xB1, 0x3E, conquest_effect_animation);
+        Draw_Picture(0xB1, 0x3E, conquest_effect_animation);
         Set_Picture_Frame(conquest_effect_animation, n - 1);
         n = Get_Picture_Frame(conquest_defeated_animation);
         switch (n) {
         case 0:
-            FUN_13913(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
             break;
         case 1:
             Set_Picture_Frame(conquest_defeated_animation, 0);
-            FUN_13913(0x42, 0x10, conquest_defeated_animation);
-            FUN_13913(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
             break;
         case 2:
             Set_Picture_Frame(conquest_defeated_animation, 0);
-            FUN_13913(0x42, 0x10, conquest_defeated_animation);
-            FUN_13913(0x42, 0x10, conquest_defeated_animation);
-            FUN_13913(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
             break;
         case 3:
             Set_Picture_Frame(conquest_defeated_animation, 0);
-            FUN_13913(0x42, 0x10, conquest_defeated_animation);
-            FUN_13913(0x42, 0x10, conquest_defeated_animation);
-            FUN_13913(0x42, 0x10, conquest_defeated_animation);
-            FUN_13913(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
             break;
         }
     }
-    FUN_13A01(0xD0, 0x3C, conquest_conqueror_picture);
-    FUN_13A01(0x64, 0x78, conquest_front_picture);
+    Draw_Clipped_Picture(0xD0, 0x3C, conquest_conqueror_picture);
+    Draw_Clipped_Picture(0x64, 0x78, conquest_front_picture);
 }
 
 /*
@@ -448,10 +448,10 @@ int far FUN_6ED16(void)
     if (conquest_conqueror == 5) {
         return 0;
     }
-    FUN_13913(0x45, 0x4B, conquest_lab_picture);
+    Draw_Picture(0x45, 0x4B, conquest_lab_picture);
     FUN_15C35();
-    FUN_13A01(0xD0, 0x3C, conquest_conqueror_picture);
-    FUN_13A01(0x64, 0x78, conquest_front_picture);
+    Draw_Clipped_Picture(0xD0, 0x3C, conquest_conqueror_picture);
+    Draw_Clipped_Picture(0x64, 0x78, conquest_front_picture);
 }
 
 /*
@@ -460,11 +460,11 @@ int far FUN_6ED16(void)
  */
 void far FUN_6ED67(void)
 {
-    FUN_13A01(0xFC, 0x58, conquest_back_picture);
+    Draw_Clipped_Picture(0xFC, 0x58, conquest_back_picture);
     if (conquest_conqueror != 5) {
-        FUN_13A01(0xD0, 0x3C, conquest_conqueror_picture);
+        Draw_Clipped_Picture(0xD0, 0x3C, conquest_conqueror_picture);
     }
-    FUN_13A01(0x64, 0x78, conquest_front_picture);
+    Draw_Clipped_Picture(0x64, 0x78, conquest_front_picture);
 }
 
 /* Returns 1 if every opponent of the human player (players 1 to num_players - 1) is defeated:
@@ -521,7 +521,7 @@ void far FUN_6EE2F(int player)
     Apply_Palette();
     Set_Draw_To_Back_Page();
     pic = FUN_08266("WIN", 0, screen_space);
-    FUN_13913(0, 0, pic);
+    Draw_Picture(0, 0, pic);
     switch (wizard_records[player].portrait) {
     case 1:
         n = 0x14;
@@ -545,7 +545,7 @@ void far FUN_6EE2F(int player)
         break;
     }
     pic = FUN_08266("WIN", n, screen_space);
-    FUN_13913(0x16, 0x8F, pic);
+    Draw_Picture(0x16, 0x8F, pic);
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
     ending_wizard_picture = FUN_08266("WIN", wizard_records[player].portrait + 3, screen_space);
@@ -610,9 +610,9 @@ void far FUN_6F0F9(void)
     n = Get_Picture_Frame(ending_wizard_picture);
     Set_Picture_Frame(ending_wizard_picture, 0);
     for (i = 0; i <= n; i++) {
-        FUN_13913(0x5D, 2, ending_wizard_picture);
+        Draw_Picture(0x5D, 2, ending_wizard_picture);
     }
-    FUN_13913(0, 0, win_overlay_picture);
+    Draw_Picture(0, 0, win_overlay_picture);
     FUN_15C35();
     Set_Font_Style_Outline_Heavy(5, 5, 0, 0);
     Set_Text_Shadow_Color(0);
@@ -707,7 +707,7 @@ void far FUN_6F3F4(void)
     if (defeat_frame_idx < 27) {
         x = defeat_frames[defeat_frame_idx].x;
         y = defeat_frames[defeat_frame_idx].y;
-        FUN_13BBB(ending_wizard_picture, defeat_scaled_picture);
+        Draw_Picture_To_Bitmap(ending_wizard_picture, defeat_scaled_picture);
         Scale_Bitmap(defeat_scaled_picture, defeat_frames[defeat_frame_idx].scale, defeat_frames[defeat_frame_idx].scale);
         Draw_Rotated_Bitmap(x, y, defeat_frames[defeat_frame_idx].angle, defeat_scaled_picture);
     }
@@ -810,8 +810,8 @@ void far FUN_6F78B(void)
 
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
-    FUN_13913(x, y, conquest_front_picture);
-    FUN_13913(x + 8, y + 8, conquest_defeated_animation);
+    Draw_Picture(x, y, conquest_front_picture);
+    Draw_Picture(x + 8, y + 8, conquest_defeated_animation);
     Set_Text_Shadow_Color(0x10);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(0xbe);

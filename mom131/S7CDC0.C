@@ -27,7 +27,7 @@ void far FUN_7CDC0(void)
     FUN_225C1();
     Set_Draw_To_Back_Page();
     i = FUN_08266("HALOFAM", 0, screen_space);
-    FUN_13913(0, 0, i);
+    Draw_Picture(0, 0, i);
     Apply_Palette();
     Unflag_Palette_Range(0, 255);
     Flag_Palette_Range(0, 255);
@@ -140,7 +140,7 @@ void far FUN_7D1A1(void)
     x = base;
     y = 25;
     for (i = 0; i < value && i < 50; i++) {
-        FUN_13913(x, y, score_spell_picture);
+        Draw_Picture(x, y, score_spell_picture);
         x += 8;
         if (i == 24) {
             x = base + 4;
@@ -163,7 +163,7 @@ void far FUN_7D1A1(void)
     x = base;
     y = 46;
     for (i = 0; i < value && i < 100; i++) {
-        FUN_13913(x, y, score_townsfolk_picture);
+        Draw_Picture(x, y, score_townsfolk_picture);
         x += 9;
         if (i > 0 && (i + 1) % 25 == 0) {
             x = ((i + 1) / 25 == 1 || (i + 1) / 25 == 3) ? base + 4 : base;
@@ -193,7 +193,7 @@ void far FUN_7D1A1(void)
     x = base;
     y = 87;
     for (i = 0; i < count; i++) {
-        FUN_13913(x, y, banished_wizard_portraits[i]);
+        Draw_Picture(x, y, banished_wizard_portraits[i]);
         x += 35;
     }
     value = Wizard_Fame(human_player);
@@ -205,7 +205,7 @@ void far FUN_7D1A1(void)
     value = value * 2;
     itoa(value, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    FUN_13913(base, 123, score_fame_picture);
+    Draw_Picture(base, 123, score_fame_picture);
     Draw_String(base + 18, 128, text_buf);
     total += value;
     value = game_turn / 12 + 1400;
@@ -222,7 +222,7 @@ void far FUN_7D1A1(void)
     else { }
     itoa(value, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    FUN_13913(base, 142, score_year_picture);
+    Draw_Picture(base, 142, score_year_picture);
     Draw_String(base + 18, 147, text_buf);
     total = total + value;
     strcpy(text_buf, "Spell");
@@ -235,7 +235,7 @@ void far FUN_7D1A1(void)
     if (spell_of_mastery_winner == human_player) value = 250;
     itoa(value, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    FUN_13913(base, 161, score_spell_of_mastery_picture);
+    Draw_Picture(base, 161, score_spell_of_mastery_picture);
     Draw_String(base + 18, 166, text_buf);
     total += value;
     switch (game_difficulty) {

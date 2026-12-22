@@ -68,7 +68,7 @@ pic_frame       EQU     <word ptr [bp+14h]>     ; Draw_Clipped_EMM_Frame only: n
 ; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame. Maps the frame's pages
 ; into the page frame, then draws as Draw_Clipped_Frame does, moving the mapping on by three pages
 ; (Advance_Clipped_EMM_Pages) whenever a column starts past the third; a picture with remap colours goes to
-; Draw_Clipped_EMM_Remap_Frame instead. FUN_13A01 clips and calls it for pictures whose header has an EMS handle.
+; Draw_Clipped_EMM_Remap_Frame instead. Draw_Clipped_Picture clips and calls it for pictures whose header has an EMS handle.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the frame's pages mapped in the page frame, the sequencer's

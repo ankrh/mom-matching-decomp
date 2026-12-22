@@ -472,16 +472,16 @@ int far Find_Undead_Creator(int player)
 
 /*
  * Calls Set_Window on the box (0, 0)-(0x13F, report_view_height + report_scroll_y), puts
- * report_scroll_pic and then report_scroll_bottom_picture at x 0x36 (FUN_13A01, FUN_13913), and
+ * report_scroll_pic and then report_scroll_bottom_picture at x 0x36 (Draw_Clipped_Picture, Draw_Picture), and
  * draws the FUN_9D9FC text panel.
  */
 void far FUN_9D6C2(void)
 {
     Restore_Back_Page_From_Page_2();
     Set_Window(0, 0, 0x13F, report_view_height + report_scroll_y);
-    FUN_13A01(0x36, report_scroll_y, report_scroll_pic);
+    Draw_Clipped_Picture(0x36, report_scroll_y, report_scroll_pic);
     Reset_Window();
-    FUN_13913(0x36, report_scroll_y + report_view_height, report_scroll_bottom_picture);
+    Draw_Picture(0x36, report_scroll_y + report_view_height, report_scroll_bottom_picture);
     FUN_9D9FC();
 }
 

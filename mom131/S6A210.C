@@ -97,7 +97,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
     unused = count - 1;
     for (n = 0; n < count; n++) {
         Set_Picture_Frame(unit_figure_picture, 2);
-        FUN_13BBB(unit_figure_picture, unit_picture_buf);
+        Draw_Picture_To_Bitmap(unit_figure_picture, unit_picture_buf);
         for (i = 0; i < 5; i++)
             Replace_Bitmap_Color(unit_picture_buf, i + 0xD6, banner_colors[color][i]);
         if (p4 != 0) {

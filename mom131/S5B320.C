@@ -198,7 +198,7 @@ void far FUN_5B9BC(void)
     Reset_Window();
     help_regions[0].help_entry = race_types[city_list[cur_city].race].house_type + 0x1f8;
     Set_Draw_To_Back_Page();
-    FUN_13913(x, y, outpost_background_picture);
+    Draw_Picture(x, y, outpost_background_picture);
     FUN_CA3D8(cur_city, x + 185, y + 30);
     Reset_Window();
     if (num_outpost_units > 0) help_regions[1].help_entry = -1;
@@ -212,8 +212,8 @@ void far FUN_5B9BC(void)
     for (i = 0; i < 10; i++) {
         x1 = x + i * 14 + 8;
         y1 = y + 31;
-        if (i < count) FUN_13913(x1, y1, outpost_full_house_pictures[race]);
-        else FUN_13913(x1, y1, outpost_empty_house_pictures[race]);
+        if (i < count) Draw_Picture(x1, y1, outpost_full_house_pictures[race]);
+        else Draw_Picture(x1, y1, outpost_empty_house_pictures[race]);
     }
     Set_Font_Style_Shadow_Down(5, 5, 0, 0);
     Set_Text_Background_Color(26);
@@ -321,7 +321,7 @@ void far FUN_5BE73(void)
     int x, y;
     x = 85;
     y = 100;
-    FUN_13913(x, y, name_dialog_picture);
+    Draw_Picture(x, y, name_dialog_picture);
     Set_Font(4, 4, 0, 0);
     Draw_String(x + 10, y + 6, "New Outpost");
 }

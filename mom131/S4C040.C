@@ -276,15 +276,15 @@ void far FUN_4C732(void)
     Draw_Number_Centered(0x2D, 0xC0, army_food_upkeep);
     Draw_String_Centered(0x1E, 0xA2, "UPKEEP");
     Set_Picture_Frame(army_list_up_arrow_picture, (first_shown_row == 0 && army_num_groups > 6) ?
-        (Set_Picture_Frame(army_list_up_arrow_picture, 1), FUN_13913(0xFA, 0x1A, army_list_up_arrow_picture), 1) :
-        (Set_Picture_Frame(army_list_up_arrow_picture, 0), FUN_13913(0xFA, 0x1A, army_list_up_arrow_picture), 0));
-    FUN_13913(0x3C, 0x1A, army_list_up_arrow_picture);
+        (Set_Picture_Frame(army_list_up_arrow_picture, 1), Draw_Picture(0xFA, 0x1A, army_list_up_arrow_picture), 1) :
+        (Set_Picture_Frame(army_list_up_arrow_picture, 0), Draw_Picture(0xFA, 0x1A, army_list_up_arrow_picture), 0));
+    Draw_Picture(0x3C, 0x1A, army_list_up_arrow_picture);
     Set_Picture_Frame(army_list_down_arrow_picture, (army_num_groups > 6 && (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups)) ?
-        (Set_Picture_Frame(army_list_down_arrow_picture, 1), FUN_13913(0xFA, 0x8B, army_list_down_arrow_picture), 1) :
-        (Set_Picture_Frame(army_list_down_arrow_picture, 0), FUN_13913(0xFA, 0x8B, army_list_down_arrow_picture), 0));
-    FUN_13913(0x3C, 0x8B, army_list_down_arrow_picture);
-    FUN_13913(0x111, 0xA3, army_list_info_button_picture);
-    FUN_13913(0x111, 0xB6, army_list_ok_button_picture);
+        (Set_Picture_Frame(army_list_down_arrow_picture, 1), Draw_Picture(0xFA, 0x8B, army_list_down_arrow_picture), 1) :
+        (Set_Picture_Frame(army_list_down_arrow_picture, 0), Draw_Picture(0xFA, 0x8B, army_list_down_arrow_picture), 0));
+    Draw_Picture(0x3C, 0x8B, army_list_down_arrow_picture);
+    Draw_Picture(0x111, 0xA3, army_list_info_button_picture);
+    Draw_Picture(0x111, 0xB6, army_list_ok_button_picture);
     if (army_num_groups <= 6) {
         help_regions[12].help_entry = -1;
         help_regions[13].help_entry = -1;
@@ -297,7 +297,7 @@ void far FUN_4C732(void)
         slot = wizard_records[human_player].heroes[i].unit_idx;
         if (slot > -1 && unit_list[slot].owner != -1) {
             Army_List_Hero_Rect(i, &x1, &y1, &x2, &y2);
-            FUN_13913(x1, y1, hero_portrait_pictures[i]);
+            Draw_Picture(x1, y1, hero_portrait_pictures[i]);
             c2[0] = 0xEC;
             c2[1] = 0x81;
             c2[2] = 0x81;
@@ -547,7 +547,7 @@ void far FUN_4D351(void)
     army_row_controls = FUN_07B09(12);
     Set_Draw_To_Back_Page();
     item_slot_pictures[0] = FUN_08266("ARMYLIST", 0, screen_space);
-    FUN_13913(0, 0, item_slot_pictures[0]);
+    Draw_Picture(0, 0, item_slot_pictures[0]);
     Save_Back_Page_To_Page_2();
     army_list_up_arrow_picture = FUN_08266("ARMYLIST", 1, screen_space);
     army_list_down_arrow_picture = FUN_08283("ARMYLIST", 2, screen_space);

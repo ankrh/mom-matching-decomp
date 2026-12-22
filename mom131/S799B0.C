@@ -138,7 +138,7 @@ void far FUN_79C5B(void)
     }
     top = combat_info_top + top;
     Set_Window(0, 0, 0x13F, top);
-    FUN_13A01(combat_info_left, combat_info_top, combat_info_top_picture);
+    Draw_Clipped_Picture(combat_info_left, combat_info_top, combat_info_top_picture);
     Reset_Window();
     if (num_enchantment_rows > 0) {
         bottom = num_enchantment_rows * 20 + top + 0x15;
@@ -146,14 +146,14 @@ void far FUN_79C5B(void)
         bottom = num_enchantment_rows * 20 + top;
     }
     Set_Window(0, 0, 0x13F, bottom);
-    FUN_13A01(combat_info_left, top, combat_info_middle_picture);
+    Draw_Clipped_Picture(combat_info_left, top, combat_info_middle_picture);
     if (num_enchantment_rows > 0) {
         Reset_Window();
     } else {
         Set_Window(0, bottom, 0x13F, 0xC7);
         bottom -= 2;
     }
-    FUN_13A01(combat_info_left, bottom, combat_info_bottom_picture);
+    Draw_Clipped_Picture(combat_info_left, bottom, combat_info_bottom_picture);
     Reset_Window();
     str[0] = 0xFA;
     str[1] = 0xB1;
@@ -189,11 +189,11 @@ void far FUN_79C5B(void)
         }
         x = combat_info_left + i % 2 * 0x70 + 0xB;
         y = combat_info_top + row + i / 2 * 19;
-        FUN_13913(x - 1, y - 1, effect_frame_picture);
+        Draw_Picture(x - 1, y - 1, effect_frame_picture);
         if (combat_effects[i]->picture == -1) {
             continue;
         }
-        FUN_13913(x, y, combat_effects[i]->picture);
+        Draw_Picture(x, y, combat_effects[i]->picture);
         Draw_String(x + 0x14, y + 5, combat_effects[i]->name);
         help_regions[i].help_entry = combat_effects[i]->help_entry;
         help_regions[i].x1 = x;
@@ -535,7 +535,7 @@ void far FUN_7A50E(int unit)
     table = Segment_To_Far_Pointer(handle);
     dir = 7;
     Set_Picture_Frame(table[dir], mode);
-    FUN_13BBB(table[dir], work_picture_buf);
+    Draw_Picture_To_Bitmap(table[dir], work_picture_buf);
     Set_Banner_Colors(f35);
     FUN_7BD5E(f50);
     FUN_7B90E(f60);

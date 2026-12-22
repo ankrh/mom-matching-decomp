@@ -312,12 +312,12 @@ void far FUN_41FAE(void)
         if (((int *)build_choices)[i] < 100) {
             x = building_column_x;
             y = building_column_y + k * build_row_spacing;
-            FUN_13913(x, y, build_building_row_picture);
+            Draw_Picture(x, y, build_building_row_picture);
             k++;
         } else {
             x = unit_column_x;
             y = unit_column_y + m * build_row_spacing;
-            FUN_13913(x, y, build_unit_row_picture);
+            Draw_Picture(x, y, build_unit_row_picture);
             m++;
         }
         if (i < num_supported_choices) {

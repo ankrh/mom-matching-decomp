@@ -283,11 +283,11 @@ void far FUN_54EF3(void)
         j++;
     }
     Set_Draw_To_Back_Page();
-    FUN_13913(0, 0, magic_background_picture);
+    Draw_Picture(0, 0, magic_background_picture);
     Set_Picture_Frame(magic_ok_button_picture, 0);
-    FUN_13913(0x123, 0xb5, magic_ok_button_picture);
+    Draw_Picture(0x123, 0xb5, magic_ok_button_picture);
     Set_Picture_Frame(magic_alchemy_button_picture, 0);
-    FUN_13913(0xe8, 0xb5, magic_alchemy_button_picture);
+    Draw_Picture(0xe8, 0xb5, magic_alchemy_button_picture);
     if (prev_skill_slider != skill_slider && skill_locked) skill_slider = prev_skill_slider;
     if (prev_research_slider != research_slider && research_locked) research_slider = prev_research_slider;
     if (prev_mana_slider != mana_slider && mana_locked) mana_slider = prev_mana_slider;
@@ -377,20 +377,20 @@ void far FUN_54EF3(void)
     if (prev_research_slider < 0) prev_research_slider = 0;
     if (prev_skill_slider < 0) prev_skill_slider = 0;
     Set_Window(0, 0x4f, 0x13f, 0x98 - mana_slider);
-    FUN_13A01(0x1d, 0x53, mana_staff_empty_picture);
+    Draw_Clipped_Picture(0x1d, 0x53, mana_staff_empty_picture);
     Set_Window(0, 0x98 - mana_slider, 0x13f, 0xa6);
-    if (mana_locked) FUN_13913(0x1b, 0x51, mana_staff_locked_picture);
-    FUN_13A01(0x20, 0x66, mana_staff_full_picture);
+    if (mana_locked) Draw_Picture(0x1b, 0x51, mana_staff_locked_picture);
+    Draw_Clipped_Picture(0x20, 0x66, mana_staff_full_picture);
     Set_Window(0, 0x4f, 0x13f, 0x98 - research_slider);
-    FUN_13A01(0x4b, 0x55, research_staff_empty_picture);
+    Draw_Clipped_Picture(0x4b, 0x55, research_staff_empty_picture);
     Set_Window(0, 0x98 - research_slider, 0x13f, 0xa6);
-    if (research_locked) FUN_13913(0x4a, 0x51, research_staff_locked_picture);
-    FUN_13A01(0x4f, 0x66, research_staff_full_picture);
+    if (research_locked) Draw_Picture(0x4a, 0x51, research_staff_locked_picture);
+    Draw_Clipped_Picture(0x4f, 0x66, research_staff_full_picture);
     Set_Window(0, 0x4f, 0x13f, 0x98 - skill_slider);
-    FUN_13A01(0x7a, 0x53, skill_staff_empty_picture);
+    Draw_Clipped_Picture(0x7a, 0x53, skill_staff_empty_picture);
     Set_Window(0, 0x98 - skill_slider, 0x13f, 0xa6);
-    if (skill_locked) FUN_13913(0x79, 0x51, skill_staff_locked_picture);
-    FUN_13A01(0x7e, 0x66, skill_staff_full_picture);
+    if (skill_locked) Draw_Picture(0x79, 0x51, skill_staff_locked_picture);
+    Draw_Clipped_Picture(0x7e, 0x66, skill_staff_full_picture);
     Reset_Window();
     wizard_records[0].mana_percent = mana_slider * 2;
     wizard_records[0].research_percent = research_slider * 2;
@@ -448,7 +448,7 @@ void far FUN_54EF3(void)
         Draw_Far_String(0x9c, 0xc1, &city_list[summoning_circle_city]);
     Set_Text_Shadow_Color(0);
     for (i = 0; i < 4; i++)
-        FUN_13913(i * 0x4d + 0x18, 4, wizard_gem_picture);
+        Draw_Picture(i * 0x4d + 0x18, 4, wizard_gem_picture);
     x = 0x44;
     for (i = 0; i < opponent_wizards[4]; i++) {
         y = 2;
@@ -456,20 +456,20 @@ void far FUN_54EF3(void)
         Set_Text_Background_Color(0xe4);
         switch (opponent_wizards[i]) {
         case -2:
-            FUN_13913(i * 0x4d + 0x17, 3, defeated_wizard_gem_picture);
+            Draw_Picture(i * 0x4d + 0x17, 3, defeated_wizard_gem_picture);
             break;
         case -1:
-            FUN_13913(i * 0x4d + 0x18, 4, wizard_gem_picture);
+            Draw_Picture(i * 0x4d + 0x18, 4, wizard_gem_picture);
             break;
         default:
-            FUN_13913(i * 0x4d + 0x18, 4, wizard_portrait_pictures[i]);
+            Draw_Picture(i * 0x4d + 0x18, 4, wizard_portrait_pictures[i]);
             e = (wizard_records[opponent_wizards[i]].relations[human_player] + 100) / 20;
             Draw_String_Centered(i * 0x4d + 0x2d, 0x35, relation_treaty_names[e]);
             k = wizard_records[opponent_wizards[i]].treaty[human_player];
             if (k > 0) {
                 if (k > 2) k = 3;
                 k--;
-                FUN_13913(x, y, treaty_pictures[wizard_records[human_player].banner * 3 + k]);
+                Draw_Picture(x, y, treaty_pictures[wizard_records[human_player].banner * 3 + k]);
                 help_regions[i + 43].help_entry = 0x2f4;
                 y += 12;
             }
@@ -479,7 +479,7 @@ void far FUN_54EF3(void)
                     if (k > 0) {
                         if (k > 2) k = 3;
                         k--;
-                        FUN_13913(x, y, treaty_pictures[wizard_records[opponent_wizards[d]].banner * 3 + k]);
+                        Draw_Picture(x, y, treaty_pictures[wizard_records[opponent_wizards[d]].banner * 3 + k]);
                         help_regions[i + 43].help_entry = 0x2f4;
                         y += 12;
                     }
@@ -726,7 +726,7 @@ void far FUN_56668(void)
         alchemy_frame = (alchemy_frame + 1) % 8;
     else
         alchemy_frame = (alchemy_frame + 7) % 8;
-    FUN_13913(alchemy_x - 5, alchemy_y, alchemy_panel_picture);
+    Draw_Picture(alchemy_x - 5, alchemy_y, alchemy_panel_picture);
     Set_Font_Colors(1, buffer);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Shadow_Down(3, 15, 0, 0);
@@ -736,7 +736,7 @@ void far FUN_56668(void)
             alchemy_slider = 3;
         }
     } else {
-        FUN_13913(alchemy_x + 7, alchemy_y + 10, alchemy_mana_to_gold_picture);
+        Draw_Picture(alchemy_x + 7, alchemy_y + 10, alchemy_mana_to_gold_picture);
         if (wizard_records[0].mana <= 1) {
             Set_Font_Style_Shadow_Down(4, 2, 0, 0);
             alchemy_slider = 3;
@@ -763,13 +763,13 @@ void far FUN_56668(void)
         Draw_Number_Right(alchemy_x + 0x82, alchemy_y + 0x1a, alchemy_amount);
     }
     Draw_String_Right(alchemy_x + 0x8e, alchemy_y + 0x1a, "PP");
-    FUN_13BBB(alchemy_bar_picture, alchemy_picture_buf);
+    Draw_Picture_To_Bitmap(alchemy_bar_picture, alchemy_picture_buf);
     if (alchemy_gold_to_mana == 0) Flip_Bitmap_Horizontally(alchemy_picture_buf);
     Set_Window(alchemy_x + 0x32, 0, alchemy_x + alchemy_slider + 0x32, 199);
     Draw_Bitmap_Clipped(alchemy_x + alchemy_frame + 0x32, alchemy_y + 0x19, alchemy_picture_buf);
     Draw_Bitmap_Clipped(alchemy_x + alchemy_frame + 2, alchemy_y + 0x19, alchemy_picture_buf);
     Reset_Window();
-    FUN_13913(alchemy_x + alchemy_slider + 0x2f, alchemy_y + 0x19, alchemy_slider_picture);
+    Draw_Picture(alchemy_x + alchemy_slider + 0x2f, alchemy_y + 0x19, alchemy_slider_picture);
 }
 
 void far FUN_569CB(void)

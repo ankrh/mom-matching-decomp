@@ -392,7 +392,7 @@ int far FUN_A70B8(int player)
                 Reset_Map_Draw();
                 FUN_44927();
                 Set_Picture_Frame(spell_animation, i);
-                FUN_13A01(vx - 20, vy - 18, spell_animation);
+                Draw_Clipped_Picture(vx - 20, vy - 18, spell_animation);
                 FUN_06DC3();
                 Wait_Ticks_After_Mark(2);
             }
@@ -722,7 +722,7 @@ int far FUN_A8017(int player)
                 Reset_Map_Draw();
                 FUN_44927();
                 Set_Picture_Frame(spell_animation, i);
-                FUN_13A01(vx - 20, vy - 18, spell_animation);
+                Draw_Clipped_Picture(vx - 20, vy - 18, spell_animation);
                 FUN_06DC3();
                 Wait_Ticks_After_Mark(2);
             }

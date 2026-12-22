@@ -374,7 +374,7 @@ void far FUN_50B84(void)
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
-    FUN_13913(0, 0, main_screen_background_picture);
+    Draw_Picture(0, 0, main_screen_background_picture);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_4AB9F();
     FUN_447D4();
@@ -382,7 +382,7 @@ void far FUN_50B84(void)
     FUN_512D5();
     FUN_50F0A();
     Set_Picture_Frame(panel_cancel_button_picture, 0);
-    FUN_13913(263, 181, panel_cancel_button_picture);
+    Draw_Picture(263, 181, panel_cancel_button_picture);
 }
 
 /* Turns the map square *x, *y into the screen position of its cell in the 12 by 10 map view whose
@@ -627,13 +627,13 @@ void far FUN_512D5(void)
     char font[4];
     register int count;
 
-    FUN_13913(242, 173, bottom_panel_backdrop_picture);
+    Draw_Picture(242, 173, bottom_panel_backdrop_picture);
     base = 124;
     count = 4;
     for (i = 0; i < count; i++)
         colors[i] = base + i;
-    FUN_13913(240, 76, casting_panel_picture);
-    FUN_13913(240, 173, cancel_panel_picture);
+    Draw_Picture(240, 76, casting_panel_picture);
+    Draw_Picture(240, 173, cancel_panel_picture);
     font[0] = 8;
     font[1] = 0xa1;
     font[2] = 0xa1;

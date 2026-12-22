@@ -50,7 +50,7 @@ void far FUN_4A662(void)
     help_regions[15].help_entry = 0xe9;
     help_regions[16].help_entry = 0xea;
     help_regions[24].help_entry = 0xeb;
-    FUN_13913(0xf0, 0x4c, income_panel_picture);
+    Draw_Picture(0xf0, 0x4c, income_panel_picture);
     Wizard_Net_Income(human_player, &gold, &food, &mana);
     colors[0] = 0xc6;
     colors[1] = 0xc6;
@@ -101,10 +101,10 @@ void far FUN_4AB36(void)
     help_regions[11].help_entry = -1;
     if (all_units_moved == 1) {
         help_regions[11].help_entry = 0xe5;
-        FUN_13913(0xf0, 0xad, next_turn_panel_picture);
+        Draw_Picture(0xf0, 0xad, next_turn_panel_picture);
         Hide_Active_Group();
         if (cur_screen == -1)
-            FUN_13913(0xf6, 0xb2, next_turn_pressed_picture);
+            Draw_Picture(0xf6, 0xb2, next_turn_pressed_picture);
         else
             Step_Unit_Glow();
     }
@@ -126,17 +126,17 @@ void far Start_Shortage_Flash(void)
 void far FUN_4AB9F(void)
 {
     Set_Picture_Frame(group_done_disabled_picture, 0);
-    FUN_13913(0xf6, 0xb0, group_done_disabled_picture);
+    Draw_Picture(0xf6, 0xb0, group_done_disabled_picture);
     Set_Picture_Frame(group_patrol_disabled_picture, 0);
-    FUN_13913(0x118, 0xb0, group_patrol_disabled_picture);
+    Draw_Picture(0x118, 0xb0, group_patrol_disabled_picture);
     Set_Picture_Frame(group_wait_disabled_picture, 0);
-    FUN_13913(0xf6, 0xba, group_wait_disabled_picture);
+    Draw_Picture(0xf6, 0xba, group_wait_disabled_picture);
     if (special_action != -1) {
         Set_Picture_Frame(special_action_disabled_picture, 0);
-        FUN_13913(0x118, 0xba, special_action_disabled_picture);
+        Draw_Picture(0x118, 0xba, special_action_disabled_picture);
     } else {
         Set_Picture_Frame(no_special_action_picture, 0);
-        FUN_13913(0x118, 0xba, no_special_action_picture);
+        Draw_Picture(0x118, 0xba, no_special_action_picture);
     }
 }
 
@@ -216,7 +216,7 @@ void far FUN_4AEA5(int count, signed char *xs, signed char *ys)
         x = xs[i];
         y = ys[i];
         if (Square_To_Map_View_Position(map_view_x, map_view_y, &x, &y) == 1)
-            FUN_13913(x + 8, y + 6, path_marker_picture);
+            Draw_Picture(x + 8, y + 6, path_marker_picture);
     }
 }
 

@@ -120,7 +120,7 @@ void far FUN_B4D64(void)
     animation_frame = (animation_frame + 1) % 8;
     Restore_Back_Page_From_Page_2();
     FUN_921A7(0x10, 0xA);
-    FUN_13913(x - 4, y + 1, background_picture);
+    Draw_Picture(x - 4, y + 1, background_picture);
     g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
     strcpy(text, plus_text);
     itoa(g_CA12, num, 10);
@@ -138,11 +138,11 @@ void far FUN_B4D64(void)
     g_CA12 += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = g_CA12;
     wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
-    FUN_13BBB(g_CA40, work_picture_buf2);
+    Draw_Picture_To_Bitmap(g_CA40, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 0xC7);
     Draw_Bitmap_Clipped(x + animation_frame + 8, y + 0x17, work_picture_buf2);
     Draw_Bitmap_Clipped(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
-    FUN_13913(x + additional_power_slider + 5, y + 0x16, g_CA42);
+    Draw_Picture(x + additional_power_slider + 5, y + 0x16, g_CA42);
     Reset_Window();
 }
 
@@ -200,7 +200,7 @@ void far FUN_B4FCD(int spell, int slot)
 /*
  * Loads the same screen_space/spellscr_lbx data as FUN_B4CDD (without FUN_4A5D0), sets
  * work_picture_buf1 from FUN_07E1C, fills realm_bar_pictures[0..5] the same way, each passed to
- * FUN_13BBB with realm_bar_segment_pictures[i], then calls Reset_Color_Cycle.
+ * Draw_Picture_To_Bitmap with realm_bar_segment_pictures[i], then calls Reset_Color_Cycle.
  */
 void far FUN_B518E(void)
 {
@@ -215,7 +215,7 @@ void far FUN_B518E(void)
     work_picture_buf1 = FUN_07E1C(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = FUN_07E1C(screen_space, 4);
-        FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
+        Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     Reset_Color_Cycle();
 }
@@ -241,7 +241,7 @@ void far FUN_B525C(void)
     animation_frame = (animation_frame + 1) % 8;
     Restore_Back_Page_From_Page_2();
     FUN_923B5(0x10, 0xA, g_CA28);
-    FUN_13913(x - 4, y + 1, background_picture);
+    Draw_Picture(x - 4, y + 1, background_picture);
     g_CA12 = (additional_power_slider - 3L) * max_additional_power / 100;
     strcpy(text, plus_text);
     itoa(g_CA12, num, 10);
@@ -262,11 +262,11 @@ void far FUN_B525C(void)
     } else {
         wizard_records[0].casting_cost_left = g_CA12;
     }
-    FUN_13BBB(g_CA40, work_picture_buf2);
+    Draw_Picture_To_Bitmap(g_CA40, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 0xC7);
     Draw_Bitmap_Clipped(x + animation_frame + 8, y + 0x17, work_picture_buf2);
     Draw_Bitmap_Clipped(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
-    FUN_13913(x + additional_power_slider + 5, y + 0x16, g_CA42);
+    Draw_Picture(x + additional_power_slider + 5, y + 0x16, g_CA42);
     Reset_Window();
 }
 
@@ -369,9 +369,9 @@ void far FUN_B57C8(int arg)
     Set_Draw_To_Back_Page();
     FUN_44927();
     Set_Window(0, 0, 0x13F, y + (num_players - 2) * 0x2E + 0x38);
-    FUN_13A01(x, y, g_CA30);
+    Draw_Clipped_Picture(x, y, g_CA30);
     Set_Window(0, y + (num_players - 2) * 0x2E + 0x38, 0x13F, 0xC7);
-    FUN_13A01(x, y + (num_players - 2) * 0x2E - 0x8A, g_CA30);
+    Draw_Clipped_Picture(x, y + (num_players - 2) * 0x2E - 0x8A, g_CA30);
     if (y > 0) {
         VGA_Draw_Line(x, y - 1, x + 0xD0, y - 1, 1);
         VGA_Draw_Line(x, y + (num_players - 2) * 0x2E + 0x3E, x + 0xD0,
@@ -437,17 +437,17 @@ void far FUN_B5AE5(void)
     }
     Restore_Back_Page_From_Page_2();
     if (g_CA2C > 0 && (num_players - 1) * 3 >= g_CA2C) {
-        FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
+        Draw_Picture(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
     }
     for (i = 1; i < num_players; i++) {
         x2 = x + 8;
         y2 = y + (i - 1) * 0x2E + 0xE;
         if ((wizard_records[0].contacted[i] == 1 && wizard_fortresses[i].active == 1) || num_wizard_enchantments[i] > 0) {
-            FUN_13913(x2, y2, wizard_portrait_pictures[i]);
+            Draw_Picture(x2, y2, wizard_portrait_pictures[i]);
         } else if (wizard_fortresses[i].active == 1) {
-            FUN_13913(x2, y2, wizard_gem_picture);
+            Draw_Picture(x2, y2, wizard_gem_picture);
         } else {
-            FUN_13913(x2 - 1, y2 - 1, defeated_wizard_gem_picture);
+            Draw_Picture(x2 - 1, y2 - 1, defeated_wizard_gem_picture);
         }
         if (num_wizard_enchantments[i] != 0) {
             x2 = x + 0x4C;
@@ -470,7 +470,7 @@ void far FUN_B5AE5(void)
     } else if (g_CA50 == 1) {
         strcpy(message_buffer, cur_spell != 0x4C ? spell_dispelled_text : spell_bound_text);
         if (g_CA52 == 1) {
-            FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
+            Draw_Picture(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
         }
     } else {
         strcpy(message_buffer, cur_spell != 0x4C ? disjunction_failed_text : spell_binding_failed_text);
@@ -660,9 +660,9 @@ void far FUN_B6276(int pos, int player, int other, int row)
         }
         Reset_Window();
         if (i < 0x24) {
-            FUN_13913(x3, y2 - 1, spell_animation);
+            Draw_Picture(x3, y2 - 1, spell_animation);
         } else {
-            FUN_13A01(x3 - x3 / 12 * (i - 0x23), y2, spell_animation);
+            Draw_Clipped_Picture(x3 - x3 / 12 * (i - 0x23), y2, spell_animation);
         }
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
@@ -720,13 +720,13 @@ void far FUN_B6576(int pos, int player, int other, int row)
             showing_prompt = 0;
         }
         if (flag == 1 && i > 10) {
-            FUN_13BBB(selection_highlight, work_picture_buf1);
+            Draw_Picture_To_Bitmap(selection_highlight, work_picture_buf1);
             if ((i - 11) * 10 < 100) {
                 Dissolve_Bitmap(work_picture_buf1, (i - 11) * 10);
             }
             Draw_Bitmap(x2, y2, work_picture_buf1);
         }
-        FUN_13913(x2 - 4, y2 - 0xC, spell_animation);
+        Draw_Picture(x2 - 4, y2 - 0xC, spell_animation);
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
     }

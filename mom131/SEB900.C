@@ -43,7 +43,7 @@ void far FUN_EB900(int entry)
         if (help_record->picture_lbx[0] != 0) {
             pics[count] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, screen_space);
             Reset_Picture_Frame(pics[count]);
-            FUN_13BBB(pics[count], pic);
+            Draw_Picture_To_Bitmap(pics[count], pic);
             Get_Bitmap_Solid_Bounds(pic, &ox, &picDy, &w, &h);
             if (w > maxW) maxW = w;
             if (h > maxH) maxH = h;
@@ -85,9 +85,9 @@ void far FUN_EB900(int entry)
     bottom = top + padT + height - 1;
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13f, bottom);
-    FUN_13A01(x, top, pic1);
+    Draw_Clipped_Picture(x, top, pic1);
     Reset_Window();
-    FUN_13A01(x, top + padT + height, pic2);
+    Draw_Clipped_Picture(x, top + padT + height, pic2);
     Reset_Window();
     y = top + padT + 2;
     e = entry;
@@ -100,7 +100,7 @@ void far FUN_EB900(int entry)
         if (pics[i] != 0) {
             pics[i] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, screen_space);
             Reset_Picture_Frame(pics[i]);
-            FUN_13BBB(pics[i], pic);
+            Draw_Picture_To_Bitmap(pics[i], pic);
             Get_Bitmap_Solid_Bounds(pic, &ox, &oy, &w, &h);
             if (cur < 0xfa) Set_Bitmap_Remap_Flag(pic);
             Draw_Bitmap(x + (maxW - w - 6) / 2 + 20 - ox, y + picDy - oy, pic);

@@ -366,7 +366,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
     char num[10];
     char name[20];
 
-    FUN_13BBB(spell_book_page_picture, color);
+    Draw_Picture_To_Bitmap(spell_book_page_picture, color);
     for (i = 0; i < 6; i++) {
         if (rec.num_spells > i) {
             marks[0] = 0xB8;
@@ -460,7 +460,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
     char num[10];
     char name[20];
 
-    FUN_13BBB(spell_book_page_picture, color);
+    Draw_Picture_To_Bitmap(spell_book_page_picture, color);
     for (i = 0; i < 6; i++) {
         if (rec.num_spells > i) {
             unit = rec.spells[i];
@@ -562,15 +562,15 @@ void far FUN_921A7(int px, int y)
     color = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x41A);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
-        FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
+        Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     Cycle_Palette_Color(0xC6, 0x29, 0x21, 0x1D, 0x30, 0x2B, 0x2B, 3);
-    FUN_13913(x, y, spell_book_picture);
+    Draw_Picture(x, y, spell_book_picture);
     if (spell_book_mode == 1) {
         if (cur_spell_book_page != 0)
-            FUN_13913(x + 0xD, y + 4, realm_bar_segment_pictures[11]);
+            Draw_Picture(x + 0xD, y + 4, realm_bar_segment_pictures[11]);
         if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
-            FUN_13913(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
+            Draw_Picture(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
     }
     FUN_917E0(spell_book_pages[cur_spell_book_page], color);
     Draw_Bitmap(x + 0x10, y + 0x15, color);
@@ -579,7 +579,7 @@ void far FUN_921A7(int px, int y)
         marks[i] = 0x2E;
     Set_Font_Colors(4, marks);
     Draw_String_Centered(x + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
-    FUN_13BBB(spell_book_page_picture, color);
+    Draw_Picture_To_Bitmap(spell_book_page_picture, color);
     FUN_917E0(spell_book_pages[cur_spell_book_page + 1], color);
     Draw_Bitmap(x + 0x94, y + 0x15, color);
     marks[0] = 0x35;
@@ -598,12 +598,12 @@ void far FUN_923B5(int px, int y, int p)
     char marks[5];
 
     x = px;
-    FUN_13913(x, y, spell_book_picture);
+    Draw_Picture(x, y, spell_book_picture);
     if (spell_book_mode == 1) {
         if (cur_spell_book_page != 0)
-            FUN_13913(x + 0xD, y + 4, realm_bar_segment_pictures[11]);
+            Draw_Picture(x + 0xD, y + 4, realm_bar_segment_pictures[11]);
         if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
-            FUN_13913(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
+            Draw_Picture(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
     }
     FUN_91CB6(spell_book_pages[cur_spell_book_page], work_picture_buf1, p);
     Draw_Bitmap(x + 0x10, y + 0x15, work_picture_buf1);
@@ -612,7 +612,7 @@ void far FUN_923B5(int px, int y, int p)
         marks[i] = 0x2E;
     Set_Font_Colors(4, marks);
     Draw_String_Centered(x + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
-    FUN_13BBB(spell_book_page_picture, work_picture_buf1);
+    Draw_Picture_To_Bitmap(spell_book_page_picture, work_picture_buf1);
     FUN_91CB6(spell_book_pages[cur_spell_book_page + 1], work_picture_buf1, p);
     Draw_Bitmap(x + 0x94, y + 0x15, work_picture_buf1);
     marks[0] = 0x35;
@@ -651,7 +651,7 @@ void far FUN_92548(int dir, int mode, int p)
     color2 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x578);
     for (k = 0; k < 6; k++) {
         realm_bar_pictures[k] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
-        FUN_13BBB(realm_bar_segment_pictures[k], realm_bar_pictures[k]);
+        Draw_Picture_To_Bitmap(realm_bar_segment_pictures[k], realm_bar_pictures[k]);
     }
     Cycle_Palette_Color(0xC6, 0x27, 0x1F, 0x19, 0x32, 0x2E, 0x2F, 3);
     for (k = 0; k < 4; k++) {
@@ -662,7 +662,7 @@ void far FUN_92548(int dir, int mode, int p)
         else
             n = cur_spell_book_page - 2;
         if (n != 0 && spell_book_mode == 1)
-            FUN_13913(x + 0xD, y + 4, realm_bar_segment_pictures[11]);
+            Draw_Picture(x + 0xD, y + 4, realm_bar_segment_pictures[11]);
         if (mode == 0)
             FUN_917E0(spell_book_pages[n], color);
         else
@@ -675,7 +675,7 @@ void far FUN_92548(int dir, int mode, int p)
         Draw_String_Centered(x + 0x46, y + 6, spell_book_pages[n].title);
         n = dir == 1 ? cur_spell_book_page + 3 : cur_spell_book_page + 1;
         if (n < num_spell_book_pages && spell_book_mode == 1)
-            FUN_13913(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
+            Draw_Picture(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
         if (mode == 0)
             FUN_917E0(spell_book_pages[n], color);
         else

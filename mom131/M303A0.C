@@ -345,15 +345,15 @@ void far FUN_M308FC(void)
     y = 0xAB;
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_13913(0, 0, screen_background);
+    Draw_Picture(0, 0, screen_background);
     VGA_Fill_Rectangle(0x2A, 0xAA, 0x7B, 0xB8, 0);
     VGA_Fill_Rectangle(0xAB, 0xAA, 0x10F, 0xB8, 0);
     for (i = 0; i < num_saved_games; i++) {
-        FUN_13913(x, saved_game_slots[i] * 15 + 0x2F, save_slot_box);
+        Draw_Picture(x, saved_game_slots[i] * 15 + 0x2F, save_slot_box);
         if (saved_game_slots[i] == last_selection) {
             Set_Font_Colors(3, on);
             ((void (far *)(int, int))Set_Font_Style_Shadow_Up)(3, 15);
-            FUN_13913(x, saved_game_slots[i] * 15 + 0x2E, selection_mark);
+            Draw_Picture(x, saved_game_slots[i] * 15 + 0x2E, selection_mark);
         } else {
             Set_Font_Colors(3, off);
             ((void (far *)(int, int))Set_Font_Style_Shadow_Up)(3, 15);
@@ -361,23 +361,23 @@ void far FUN_M308FC(void)
         Draw_String(x + 10, saved_game_slots[i] * 15 + 0x2F, save_game_names[saved_game_slots[i]]);
     }
     if (menu_selection == quit_control)
-        FUN_13913(0x2C, 0xAC, back_button);
+        Draw_Picture(0x2C, 0xAC, back_button);
     else
-        FUN_13913(0x2B, 0xAB, back_button);
+        Draw_Picture(0x2B, 0xAB, back_button);
     if (menu_selection == load_screen_settings_control)
-        FUN_13913(0xAD, 0xAC, load_screen_settings_button);
+        Draw_Picture(0xAD, 0xAC, load_screen_settings_button);
     else
-        FUN_13913(0xAC, 0xAB, load_screen_settings_button);
+        Draw_Picture(0xAC, 0xAB, load_screen_settings_button);
     if (last_selection >= 0) {
         if (menu_selection == load_control)
-            FUN_13913(0x54, 0xAC, load_screen_load_button);
+            Draw_Picture(0x54, 0xAC, load_screen_load_button);
         else
-            FUN_13913(0x53, 0xAB, load_screen_load_button);
+            Draw_Picture(0x53, 0xAB, load_screen_load_button);
     } else {
-        FUN_13913(0x53, 0xAB, load_button_disabled);
+        Draw_Picture(0x53, 0xAB, load_button_disabled);
     }
-    FUN_13913(0xE7, 0xAB, ok_button_disabled);
-    FUN_13913(0x7A, 0xAB, save_button_disabled);
+    Draw_Picture(0xE7, 0xAB, ok_button_disabled);
+    Draw_Picture(0x7A, 0xAB, save_button_disabled);
     Set_Font_Colors(0, colors);
     Draw_String_Centered(0xA0, 0xC1, "Copyright  Simtex Software, 1995   V1.31");
 }
@@ -500,63 +500,63 @@ void far FUN_M30F7E(void)
     char magic[3][9] = { "Weak", "Normal", "Powerful" };
     char opponents[4][8] = { "One", "Two", "Three", "Four" };
 
-    FUN_13913(0, 0, screen_background);
+    Draw_Picture(0, 0, screen_background);
     VGA_Fill_Rectangle(0xFA, 0x26, 0x13B, 0x36, 0);
     VGA_Fill_Rectangle(0xFA, 0x41, 0x13B, 0x52, 0);
     VGA_Fill_Rectangle(0xFA, 0x5C, 0x13B, 0x6B, 0);
     VGA_Fill_Rectangle(0xFA, 0x77, 0x13B, 0x86, 0);
     VGA_Fill_Rectangle(0xFB, 0xB2, 0x13B, 0xC1, 0);
     VGA_Fill_Rectangle(0xAA, 0xB2, 0xEA, 0xC1, 0);
-    FUN_13913(0xA5, 0, new_game_panel);
+    Draw_Picture(0xA5, 0, new_game_panel);
     menu_selection = Get_Pressed_Control();
     Set_Font(3, 15);
     if (menu_selection != difficulty_setting_control) {
-        FUN_13913(0xFB, 0x27, new_game_pictures);
+        Draw_Picture(0xFB, 0x27, new_game_pictures);
         Set_Font_Colors(3, on);
         Draw_String_Centered(0x11B, 0x2B, difficulty[setup_difficulty]);
         Set_Font_Colors(3, off);
         Draw_String_Centered(0x11A, 0x2A, difficulty[setup_difficulty]);
     } else {
-        FUN_13913(0xFC, 0x28, new_game_pictures);
+        Draw_Picture(0xFC, 0x28, new_game_pictures);
         Set_Font_Colors(3, on);
         Draw_String_Centered(0x11C, 0x2C, difficulty[setup_difficulty]);
         Set_Font_Colors(3, off);
         Draw_String_Centered(0x11B, 0x2B, difficulty[setup_difficulty]);
     }
     if (menu_selection != opponents_setting_control) {
-        FUN_13913(0xFB, 0x42, opponents_setting_button);
+        Draw_Picture(0xFB, 0x42, opponents_setting_button);
         Set_Font_Colors(3, on);
         Draw_String_Centered(0x11B, 0x47, opponents[setup_opponents - 1]);
         Set_Font_Colors(3, off);
         Draw_String_Centered(0x11A, 0x46, opponents[setup_opponents - 1]);
     } else {
-        FUN_13913(0xFC, 0x43, opponents_setting_button);
+        Draw_Picture(0xFC, 0x43, opponents_setting_button);
         Set_Font_Colors(3, on);
         Draw_String_Centered(0x11C, 0x48, opponents[setup_opponents - 1]);
         Set_Font_Colors(3, off);
         Draw_String_Centered(0x11B, 0x47, opponents[setup_opponents - 1]);
     }
     if (menu_selection != land_size_setting_control) {
-        FUN_13913(0xFB, 0x5D, land_size_setting_button);
+        Draw_Picture(0xFB, 0x5D, land_size_setting_button);
         Set_Font_Colors(3, on);
         Draw_String_Centered(0x11B, 0x61, land[setup_land_size]);
         Set_Font_Colors(3, off);
         Draw_String_Centered(0x11A, 0x60, land[setup_land_size]);
     } else {
-        FUN_13913(0xFC, 0x5E, land_size_setting_button);
+        Draw_Picture(0xFC, 0x5E, land_size_setting_button);
         Set_Font_Colors(3, on);
         Draw_String_Centered(0x11C, 0x62, land[setup_land_size]);
         Set_Font_Colors(3, off);
         Draw_String_Centered(0x11B, 0x61, land[setup_land_size]);
     }
     if (menu_selection != magic_setting_control) {
-        FUN_13913(0xFB, 0x78, magic_setting_button);
+        Draw_Picture(0xFB, 0x78, magic_setting_button);
         Set_Font_Colors(3, on);
         Draw_String_Centered(0x11B, 0x7C, magic[setup_magic]);
         Set_Font_Colors(3, off);
         Draw_String_Centered(0x11A, 0x7B, magic[setup_magic]);
     } else {
-        FUN_13913(0xFC, 0x79, magic_setting_button);
+        Draw_Picture(0xFC, 0x79, magic_setting_button);
         Set_Font_Colors(3, on);
         Draw_String_Centered(0x11C, 0x7D, magic[setup_magic]);
         Set_Font_Colors(3, off);
@@ -660,8 +660,8 @@ void far FUN_M31741(void)
     sel = Get_Pressed_Control();
     if (Get_Hovered_Control())
         shown_wizard = Get_Hovered_Control() - 1;
-    FUN_13913(0, 0, screen_background);
-    FUN_13913(0xA5, 0x11, new_game_panel);
+    Draw_Picture(0, 0, screen_background);
+    Draw_Picture(0xA5, 0x11, new_game_panel);
     Set_Font_Style_Shadow_Down(5, 5);
     if (wizard_screen_mode == 8)
         Draw_String_Centered(0xF2, 1, "Select Wizard");
@@ -684,17 +684,17 @@ void far FUN_M31741(void)
     if (wizard_screen_mode == 8 && setup_difficulty > 0)
         VGA_Fill_Rectangle(0xF4, 0xB4, 0x139, 0xC4, 0);
     if (shown_wizard < 14)
-        FUN_13913(0x18, 0x0A, wizard_portraits[shown_wizard]);
+        Draw_Picture(0x18, 0x0A, wizard_portraits[shown_wizard]);
     Set_Font(3, 15);
     for (i = 0; i < 7; i++) {
         if (new_game_controls[i] != sel) {
-            FUN_13913(0xA9, i * 0x16 + 0x1B, (&new_game_pictures)[i]);
+            Draw_Picture(0xA9, i * 0x16 + 0x1B, (&new_game_pictures)[i]);
             Set_Font_Colors(3, hi);
             Draw_String_Centered(0xCB, i * 0x16 + 0x1F, preset_wizards[i].name);
             Set_Font_Colors(3, lo);
             Draw_String_Centered(0xCA, i * 0x16 + 0x1E, preset_wizards[i].name);
         } else {
-            FUN_13913(0xAA, i * 0x16 + 0x1C, (&new_game_pictures)[i]);
+            Draw_Picture(0xAA, i * 0x16 + 0x1C, (&new_game_pictures)[i]);
             Set_Font_Colors(3, hi);
             Draw_String_Centered(0xCC, i * 0x16 + 0x20, preset_wizards[i].name);
             Set_Font_Colors(3, lo);
@@ -706,13 +706,13 @@ void far FUN_M31741(void)
         n = 7;
     for (i = 0; i < n; i++) {
         if (new_game_controls[i + 7] != sel) {
-            FUN_13913(0xF5, i * 0x16 + 0x1B, (&new_game_pictures)[i + 7]);
+            Draw_Picture(0xF5, i * 0x16 + 0x1B, (&new_game_pictures)[i + 7]);
             Set_Font_Colors(3, hi);
             Draw_String_Centered(0x117, i * 0x16 + 0x1F, preset_wizards[i + 7].name);
             Set_Font_Colors(3, lo);
             Draw_String_Centered(0x116, i * 0x16 + 0x1E, preset_wizards[i + 7].name);
         } else {
-            FUN_13913(0xF6, i * 0x16 + 0x1C, (&new_game_pictures)[i + 7]);
+            Draw_Picture(0xF6, i * 0x16 + 0x1C, (&new_game_pictures)[i + 7]);
             Set_Font_Colors(3, hi);
             Draw_String_Centered(0x118, i * 0x16 + 0x20, preset_wizards[i + 7].name);
             Set_Font_Colors(3, lo);
@@ -826,11 +826,11 @@ void far FUN_M3202F(void)
     char hi[8] = { 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x00 };
     char lo[8] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
 
-    FUN_13913(0, 0, screen_background);
-    FUN_13913(0xB5, 0x11, new_game_panel);
+    Draw_Picture(0, 0, screen_background);
+    Draw_Picture(0xB5, 0x11, new_game_panel);
     Set_Font_Style_Shadow_Down(5, 5);
     Draw_String_Centered(0xF2, 1, "Wizard's Name");
-    FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
+    Draw_Picture(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
     Set_Font_Colors(4, hi);
     Draw_String_Centered(0x4E, 0x78, wizard_records[0].name);
@@ -919,11 +919,11 @@ void far FUN_M3237C(void)
     char lo[5] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
     register int i, x;
 
-    FUN_13913(0, 0, screen_background);
-    FUN_13913(0x9E, 0, new_game_panel);
+    Draw_Picture(0, 0, screen_background);
+    Draw_Picture(0x9E, 0, new_game_panel);
     Set_Font_Style_Shadow_Down(5, 5);
     Draw_String_Centered(0xF2, 1, "Select Banner");
-    FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
+    Draw_Picture(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
     Set_Font_Colors(4, hi);
     Draw_String_Centered(0x4E, 0x78, wizard_records[0].name);
@@ -932,23 +932,23 @@ void far FUN_M3237C(void)
     Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
     x = 0x24;
     for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
         x += 8;
     }
     FUN_M32DAA();
@@ -1079,12 +1079,12 @@ void far FUN_M329A7(void)
     signed char *abilities;
     register int i, j;
 
-    FUN_13913(0, 0, screen_background);
-    FUN_13913(0xA4, 0x12, new_game_panel);
-    FUN_13913(0xD0, 0x22, new_game_pictures);
+    Draw_Picture(0, 0, screen_background);
+    Draw_Picture(0xA4, 0x12, new_game_panel);
+    Draw_Picture(0xD0, 0x22, new_game_pictures);
     Set_Font_Style_Shadow_Down(5, 5);
     Draw_String_Centered(0xF2, 1, "Select Race");
-    FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
+    Draw_Picture(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
     Set_Font_Colors(4, hi);
     Draw_String_Centered(0x4E, 0x78, wizard_records[0].name);
@@ -1095,23 +1095,23 @@ void far FUN_M329A7(void)
     abilities = &wizard_records[0].alchemy;
     x = 0x24;
     for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
         x += 8;
     }
     FUN_M32DAA();
@@ -1214,13 +1214,13 @@ void far FUN_M32EF4(int p)
     }
     if (a != -1) {
         for (i = 0; i < count1; i++) {
-            FUN_13913(x, 0x87, new_game_book_pictures[a + portrait_book_variants[i]]);
+            Draw_Picture(x, 0x87, new_game_book_pictures[a + portrait_book_variants[i]]);
             x += 8;
         }
     }
     if (b != -1) {
         for (i = 0; i < count2; i++) {
-            FUN_13913(x, 0x87, new_game_book_pictures[b + portrait_book_variants[i]]);
+            Draw_Picture(x, 0x87, new_game_book_pictures[b + portrait_book_variants[i]]);
             x += 8;
         }
     }
@@ -1446,8 +1446,8 @@ void far FUN_M33830(void)
     abilities = &wizard_records[0].alchemy;
     sel = Get_Pressed_Control();
     x = 0x24;
-    FUN_13913(0, 0, screen_background);
-    FUN_13913(0x18, 10, wizard_portraits[wizard_records[0].portrait]);
+    Draw_Picture(0, 0, screen_background);
+    Draw_Picture(0x18, 10, wizard_portraits[wizard_records[0].portrait]);
     VGA_Fill_Rectangle(0xFB, 0xB5, 0x11A, 0xC4, 0);
     count = 0;
     for (i = 0; i < 18; i++)
@@ -1533,37 +1533,37 @@ void far FUN_M33830(void)
     }
     last_selection = sel;
     for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
-        FUN_13913(i * 8 + 0xC5, 0x31, new_game_book_pictures[life_book_variants[i]]);
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
+        Draw_Picture(i * 8 + 0xC5, 0x31, new_game_book_pictures[life_book_variants[i]]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
-        FUN_13913(i * 8 + 0xC5, 0x4B, new_game_book_pictures[death_book_variants[i] + 9]);
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
+        Draw_Picture(i * 8 + 0xC5, 0x4B, new_game_book_pictures[death_book_variants[i] + 9]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
-        FUN_13913(i * 8 + 0xC5, 0x65, new_game_book_pictures[chaos_book_variants[i] + 12]);
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
+        Draw_Picture(i * 8 + 0xC5, 0x65, new_game_book_pictures[chaos_book_variants[i] + 12]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
-        FUN_13913(i * 8 + 0xC5, 0x7F, new_game_book_pictures[nature_book_variants[i] + 6]);
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
+        Draw_Picture(i * 8 + 0xC5, 0x7F, new_game_book_pictures[nature_book_variants[i] + 6]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
-        FUN_13913(i * 8 + 0xC5, 0x99, new_game_book_pictures[sorcery_book_variants[i] + 3]);
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
+        Draw_Picture(i * 8 + 0xC5, 0x99, new_game_book_pictures[sorcery_book_variants[i] + 3]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
         x += 8;
     }
     if (all_picks_made != 0) {
         if (sel == new_game_ok_control)
-            FUN_13913(0xFD, 0xB7, new_game_ok_button);
+            Draw_Picture(0xFD, 0xB7, new_game_ok_button);
         else
-            FUN_13913(0xFC, 0xB6, new_game_ok_button);
+            Draw_Picture(0xFC, 0xB6, new_game_ok_button);
     } else {
-        FUN_13913(0xFC, 0xB6, ok_button_disabled);
+        Draw_Picture(0xFC, 0xB6, ok_button_disabled);
         if (sel == new_game_ok_control)
             pick_error = 1;
     }
@@ -1619,7 +1619,7 @@ void far FUN_M33830(void)
                 Draw_String(j * 0x27 + 0xAC, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 Set_Font_Colors(0, c3);
                 Draw_String(j * 0x27 + 0xAB, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
-                FUN_13913(j * 0x27 + 0xA5, i * 7 + 6, selection_mark);
+                Draw_Picture(j * 0x27 + 0xA5, i * 7 + 6, selection_mark);
             } else {
                 if (abilities[retort_screen_order[i + j * 6]] == 1) {
                     if (flags[i + j * 6] == 0) {
@@ -1650,7 +1650,7 @@ void far FUN_M33830(void)
             Draw_String(0x105, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
             Set_Font_Colors(0, c3);
             Draw_String(0x104, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
-            FUN_13913(0xFE, i * 7 + 6, selection_mark);
+            Draw_Picture(0xFE, i * 7 + 6, selection_mark);
         } else {
             if (abilities[retort_screen_order[12 + i]] == 1) {
                 if (flags[12 + i] == 0) {
@@ -1981,9 +1981,9 @@ void far FUN_M34E2B(void)
     register int i, x;
 
     menu_selection = Get_Pressed_Control();
-    FUN_13913(0, 0, screen_background);
-    FUN_13913(0xB5, 0x12, new_game_panel);
-    FUN_13913(0xC4, 0xB4, magic_setting_button);
+    Draw_Picture(0, 0, screen_background);
+    Draw_Picture(0xB5, 0x12, new_game_panel);
+    Draw_Picture(0xC4, 0xB4, magic_setting_button);
     VGA_Fill_Rectangle(0xFB, 0xB5, 0x11A, 0xC4, 0);
     Set_Font(4, 15);
     Set_Font_Colors(4, hi);
@@ -1993,32 +1993,32 @@ void far FUN_M34E2B(void)
     Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
     x = 0x24;
     for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
         x += 8;
     }
     for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
-        FUN_13913(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
+        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
         x += 8;
     }
     if (all_picks_made != 0) {
         if (menu_selection == new_game_ok_control)
-            FUN_13913(0xFD, 0xB7, new_game_ok_button);
+            Draw_Picture(0xFD, 0xB7, new_game_ok_button);
         else
-            FUN_13913(0xFC, 0xB6, new_game_ok_button);
+            Draw_Picture(0xFC, 0xB6, new_game_ok_button);
     } else {
-        FUN_13913(0xFC, 0xB6, ok_button_disabled);
+        Draw_Picture(0xFC, 0xB6, ok_button_disabled);
         if (menu_selection == new_game_ok_control)
             pick_error = 1;
     }
@@ -2097,7 +2097,7 @@ void far FUN_M350DF(void)
     Set_Font_Colors(4, colors);
     Set_Font_Style_Shadow_Down(4, 15);
     Draw_String_Centered(0xF1, 6, text);
-    FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
+    Draw_Picture(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     count = wizard_records[0].spell_books[spell_pick_realm] - 1;
     row = 0;
     y = 0x27;
@@ -2120,7 +2120,7 @@ void far FUN_M350DF(void)
             Set_Font_Colors(3, colors);
             Set_Font_Style_Shadow_Down(3, 15);
             Draw_String(0xA7, xs[row], text);
-            FUN_13913(0xA7, ys[row], (&new_game_pictures)[row]);
+            Draw_Picture(0xA7, ys[row], (&new_game_pictures)[row]);
             shown = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
@@ -2138,7 +2138,7 @@ void far FUN_M350DF(void)
                     }
                     if (found != -1) {
                         Set_Font_Colors(0, knownColors);
-                        FUN_13913(i * 0x4A + 0xA9, y + j * 7 + 1, selection_mark);
+                        Draw_Picture(i * 0x4A + 0xA9, y + j * 7 + 1, selection_mark);
                         picks_left--;
                     } else {
                         Set_Font_Colors(0, unknownColors);
@@ -2165,7 +2165,7 @@ void far FUN_M350DF(void)
             Set_Font_Colors(3, colors);
             Set_Font_Style_Shadow_Down(3, 15);
             Draw_String(0xA7, xs[row], text);
-            FUN_13913(0xA7, ys[row], (&new_game_pictures)[row]);
+            Draw_Picture(0xA7, ys[row], (&new_game_pictures)[row]);
             shown = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
@@ -2183,7 +2183,7 @@ void far FUN_M350DF(void)
                     }
                     if (found != -1) {
                         Set_Font_Colors(0, knownColors);
-                        FUN_13913(i * 0x4A + 0xA9, y + j * 7 + 1, selection_mark);
+                        Draw_Picture(i * 0x4A + 0xA9, y + j * 7 + 1, selection_mark);
                         picks_left--;
                     } else {
                         Set_Font_Colors(0, unknownColors);
@@ -2210,7 +2210,7 @@ void far FUN_M350DF(void)
             Set_Font_Colors(3, colors);
             Set_Font_Style_Shadow_Down(3, 15);
             Draw_String(0xA7, xs[row], text);
-            FUN_13913(0xA7, ys[row], (&new_game_pictures)[row]);
+            Draw_Picture(0xA7, ys[row], (&new_game_pictures)[row]);
             shown = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
@@ -2228,7 +2228,7 @@ void far FUN_M350DF(void)
                     }
                     if (found != -1) {
                         Set_Font_Colors(0, knownColors);
-                        FUN_13913(i * 0x4A + 0xA9, y + j * 7 + 1, selection_mark);
+                        Draw_Picture(i * 0x4A + 0xA9, y + j * 7 + 1, selection_mark);
                         picks_left--;
                     } else {
                         Set_Font_Colors(0, unknownColors);

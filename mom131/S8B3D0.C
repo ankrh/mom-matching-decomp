@@ -47,7 +47,7 @@ void far FUN_8B3D0(void)
     FUN_08C3F("ITEMPOW", 0, itempow_records, 0, 0x43, 0x1E);
     entry = FUN_08266("SPELLSCR", 0xD, screen_space);
     Set_Draw_To_Back_Page();
-    FUN_13913(0, 0, entry);
+    Draw_Picture(0, 0, entry);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     item_done_button_picture = FUN_08266("SPELLSCR", 0x18, screen_space);
@@ -802,8 +802,8 @@ void far FUN_8D0D2(void)
     top = 0xC;
     FUN_8B5BD();
     Reset_Picture_Frame(item_done_button_picture);
-    FUN_13913(0x119, 0xB4, item_done_button_picture);
-    FUN_13913(left, top, spell_book_picture);
+    Draw_Picture(0x119, 0xB4, item_done_button_picture);
+    Draw_Picture(left, top, spell_book_picture);
     colors[0] = 0x13;
     colors[1] = 0xB1;
     colors[2] = 0xB2;
@@ -823,10 +823,10 @@ void far FUN_8D0D2(void)
         colors_sel[i] = 0xA6;
     }
     if (first_shown_spell_entry > 0) {
-        FUN_13913(left + 0xD, top + 4, spell_book_left_arrow_picture);
+        Draw_Picture(left + 0xD, top + 4, spell_book_left_arrow_picture);
     }
     if (first_shown_spell_entry + 0x1C < g_C926) {
-        FUN_13913(left + 0x102, top + 4, spell_book_right_arrow_picture);
+        Draw_Picture(left + 0x102, top + 4, spell_book_right_arrow_picture);
     }
     for (i = 0; i < 0x1C && i + first_shown_spell_entry < g_C926; i++) {
         if (chosen_spell_list_entry == i) {
@@ -857,7 +857,7 @@ void far FUN_8D0D2(void)
     if (chosen_spell_list_entry == 0) {
         row = 1;
     }
-    FUN_13913(left + 0x9B - col * 0x8C, top + row * 10 - 4, charges_label_picture);
+    Draw_Picture(left + 0x9B - col * 0x8C, top + row * 10 - 4, charges_label_picture);
     Set_Text_Shadow_Color(0xC0);
     Set_Font_Colors(3, colors);
     ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(3, 0xF);

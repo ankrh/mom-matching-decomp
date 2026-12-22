@@ -786,7 +786,7 @@ void far FUN_443D1(void)
     }
 }
 /*
- * Draws four images at 0xF6/0x118, 0xB0/0xBA via Set_Picture_Frame and FUN_13913 and sets
+ * Draws four images at 0xF6/0x118, 0xB0/0xBA via Set_Picture_Frame and Draw_Picture and sets
  * help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by
  * special_action), else to -1.
  */
@@ -794,49 +794,49 @@ void far FUN_444EF(void)
 {
     if (num_cur_group_units > 0) {
         Set_Picture_Frame(group_done_button_picture, 0);
-        FUN_13913(0xF6, 0xB0, group_done_button_picture);
+        Draw_Picture(0xF6, 0xB0, group_done_button_picture);
         help_regions[7].help_entry = 0xDF;
         Set_Picture_Frame(group_patrol_button_picture, 0);
-        FUN_13913(0x118, 0xB0, group_patrol_button_picture);
+        Draw_Picture(0x118, 0xB0, group_patrol_button_picture);
         help_regions[8].help_entry = 0xE0;
         Set_Picture_Frame(group_wait_button_picture, 0);
-        FUN_13913(0xF6, 0xBA, group_wait_button_picture);
+        Draw_Picture(0xF6, 0xBA, group_wait_button_picture);
         help_regions[9].help_entry = 0xE1;
         if (special_action != -1) {
             switch (special_action) {
             case 2:
                 Set_Picture_Frame(group_purify_button_picture, 0);
-                FUN_13913(0x118, 0xBA, group_purify_button_picture);
+                Draw_Picture(0x118, 0xBA, group_purify_button_picture);
                 help_regions[10].help_entry = 0xE3;
                 break;
             case 9:
                 Set_Picture_Frame(group_meld_button_picture, 0);
-                FUN_13913(0x118, 0xBA, group_meld_button_picture);
+                Draw_Picture(0x118, 0xBA, group_meld_button_picture);
                 help_regions[10].help_entry = 0xE4;
                 break;
             default:
                 Set_Picture_Frame(group_build_button_picture, 0);
-                FUN_13913(0x118, 0xBA, group_build_button_picture);
+                Draw_Picture(0x118, 0xBA, group_build_button_picture);
                 help_regions[10].help_entry = 0xE2;
                 break;
             }
         } else {
             Set_Picture_Frame(no_special_action_picture, 0);
-            FUN_13913(0x118, 0xBA, no_special_action_picture);
+            Draw_Picture(0x118, 0xBA, no_special_action_picture);
             help_regions[10].help_entry = -1;
         }
     } else {
         Set_Picture_Frame(group_done_disabled_picture, 0);
-        FUN_13913(0xF6, 0xB0, group_done_disabled_picture);
+        Draw_Picture(0xF6, 0xB0, group_done_disabled_picture);
         help_regions[7].help_entry = -1;
         Set_Picture_Frame(group_patrol_disabled_picture, 0);
-        FUN_13913(0x118, 0xB0, group_patrol_disabled_picture);
+        Draw_Picture(0x118, 0xB0, group_patrol_disabled_picture);
         help_regions[8].help_entry = -1;
         Set_Picture_Frame(no_special_action_picture, 0);
-        FUN_13913(0x118, 0xBA, no_special_action_picture);
+        Draw_Picture(0x118, 0xBA, no_special_action_picture);
         help_regions[10].help_entry = -1;
         Set_Picture_Frame(group_wait_button_picture, 0);
-        FUN_13913(0xF6, 0xBA, group_wait_button_picture);
+        Draw_Picture(0xF6, 0xBA, group_wait_button_picture);
         help_regions[9].help_entry = -1;
     }
 }
@@ -855,24 +855,24 @@ void far FUN_446DA(void)
 
 /*
  * Draws the seven images game_button_picture..plane_button_picture along the row y = 4 via
- * Set_Picture_Frame and FUN_13913.
+ * Set_Picture_Frame and Draw_Picture.
  */
 void far FUN_447D4(void)
 {
     Set_Picture_Frame(game_button_picture, 0);
-    FUN_13913(7, 4, game_button_picture);
+    Draw_Picture(7, 4, game_button_picture);
     Set_Picture_Frame(spells_button_picture, 0);
-    FUN_13913(0x2F, 4, spells_button_picture);
+    Draw_Picture(0x2F, 4, spells_button_picture);
     Set_Picture_Frame(armies_button_picture, 0);
-    FUN_13913(0x59, 4, armies_button_picture);
+    Draw_Picture(0x59, 4, armies_button_picture);
     Set_Picture_Frame(cities_button_picture, 0);
-    FUN_13913(0x8C, 4, cities_button_picture);
+    Draw_Picture(0x8C, 4, cities_button_picture);
     Set_Picture_Frame(magic_button_picture, 0);
-    FUN_13913(0xB8, 4, magic_button_picture);
+    Draw_Picture(0xB8, 4, magic_button_picture);
     Set_Picture_Frame(info_button_picture, 0);
-    FUN_13913(0xE2, 4, info_button_picture);
+    Draw_Picture(0xE2, 4, info_button_picture);
     Set_Picture_Frame(plane_button_picture, 0);
-    FUN_13913(0x10E, 4, plane_button_picture);
+    Draw_Picture(0x10E, 4, plane_button_picture);
 }
 
 /* Adds a click area over each unit of the selected group, into group_unit_controls; FUN_42F20 handles

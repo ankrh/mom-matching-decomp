@@ -788,9 +788,9 @@ void far FUN_9FCBF(void)
     width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + width + 12);
-    FUN_13A01(message_box_x, message_box_y, confirm_box_picture);
+    Draw_Clipped_Picture(message_box_x, message_box_y, confirm_box_picture);
     Reset_Window();
-    FUN_13913(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
+    Draw_Picture(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
     Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
     Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);

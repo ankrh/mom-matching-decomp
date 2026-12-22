@@ -104,8 +104,8 @@ void far FUN_56E4C(void)
     if (mirror_wizard != human_player)
         FUN_D1503();
     Set_Draw_To_Back_Page();
-    FUN_13913(mirror_left, mirror_top, mirror_background_picture);
-    FUN_13913(mirror_left + 11, mirror_top + 11, wizard_portrait_pictures[0]);
+    Draw_Picture(mirror_left, mirror_top, mirror_background_picture);
+    Draw_Picture(mirror_left + 11, mirror_top + 11, wizard_portrait_pictures[0]);
     Set_Text_Shadow_Color(0xEA);
     colors[0] = 0x96;
     for (i = 1; i < 6; i++)
@@ -170,7 +170,7 @@ void far FUN_56E4C(void)
     i = mirror_num_books * 8 / 2;
     left = mirror_left + (90 - i);
     for (i = 0; i < mirror_num_books; i++)
-        FUN_13913(left + i * 8, mirror_top + 0x42, mirror_book_pictures[i]);
+        Draw_Picture(left + i * 8, mirror_top + 0x42, mirror_book_pictures[i]);
     help_regions[7].help_entry = -1;
     fame = Wizard_Fame(mirror_wizard);
     if (fame > 0) {

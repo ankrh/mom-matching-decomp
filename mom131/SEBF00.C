@@ -146,25 +146,25 @@ void far FUN_EC474(void)
     y = 0xab;
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
-    FUN_13913(0, 0, load_screen_background);
+    Draw_Picture(0, 0, load_screen_background);
     VGA_Fill_Rectangle(0x2a, 0xaa, 0xa0, 0xb8, 0);
     VGA_Fill_Rectangle(0xab, 0xaa, 0x10f, 0xb8, 0);
     for (i = 0; i < num_saved_game_slots; i++)
-        FUN_13913(x, saved_game_slots[i] * 15 + 0x2f, saved_game_box);
-    if (selected == quit_game_control) FUN_13913(0x2c, 0xac, quit_game_button);
-    else FUN_13913(0x2b, 0xab, quit_game_button);
-    if (selected == settings_control) FUN_13913(0xad, 0xac, settings_button);
-    else FUN_13913(0xac, 0xab, settings_button);
+        Draw_Picture(x, saved_game_slots[i] * 15 + 0x2f, saved_game_box);
+    if (selected == quit_game_control) Draw_Picture(0x2c, 0xac, quit_game_button);
+    else Draw_Picture(0x2b, 0xab, quit_game_button);
+    if (selected == settings_control) Draw_Picture(0xad, 0xac, settings_button);
+    else Draw_Picture(0xac, 0xab, settings_button);
     if (selected_saved_game >= 0) {
-        if (selected == load_game_control) FUN_13913(0x54, 0xac, load_game_button);
-        else FUN_13913(0x53, 0xab, load_game_button);
-    } else FUN_13913(0x53, 0xab, load_game_button_disabled);
+        if (selected == load_game_control) Draw_Picture(0x54, 0xac, load_game_button);
+        else Draw_Picture(0x53, 0xab, load_game_button);
+    } else Draw_Picture(0x53, 0xab, load_game_button_disabled);
     if (selected_save_slot >= 0) {
-        if (selected == save_game_control) FUN_13913(0x7b, 0xac, save_game_button);
-        else FUN_13913(0x7a, 0xab, save_game_button);
-    } else FUN_13913(0x7a, 0xab, save_game_button_disabled);
-    if (selected == ok_control) FUN_13913(0xe8, 0xac, ok_button);
-    else FUN_13913(0xe7, 0xab, ok_button);
+        if (selected == save_game_control) Draw_Picture(0x7b, 0xac, save_game_button);
+        else Draw_Picture(0x7a, 0xab, save_game_button);
+    } else Draw_Picture(0x7a, 0xab, save_game_button_disabled);
+    if (selected == ok_control) Draw_Picture(0xe8, 0xac, ok_button);
+    else Draw_Picture(0xe7, 0xab, ok_button);
     Set_Font_Colors(0, colors);
     Draw_String_Centered(0xa0, 0xc1, "Copyright  Simtex Software, 1995   V1.31");
 }

@@ -104,7 +104,7 @@ void far FUN_AE126(int player)
                     y -= 30;
                 }
                 Set_Picture_Frame(spell_animation, i - k);
-                FUN_13A01(x, y, spell_animation);
+                Draw_Clipped_Picture(x, y, spell_animation);
             }
         }
         FUN_06DC3();
@@ -445,11 +445,11 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
         Set_Draw_To_Back_Page();
         Restore_Back_Page_From_Page_2();
         if (i > 10) {
-            FUN_13A01(sx, sy, spell_animation);
+            Draw_Clipped_Picture(sx, sy, spell_animation);
             FUN_06DC3();
             Wait_Ticks_After_Mark(2);
         } else {
-            FUN_13A01(x, y, spell_animation);
+            Draw_Clipped_Picture(x, y, spell_animation);
             x += dx;
             y += dy;
             FUN_06DC3();
@@ -488,7 +488,7 @@ void far FUN_AED48(int x, int y, int big, int a, int b)
         Mark_Time();
         FUN_767A0();
         FUN_88174(a, b);
-        FUN_13A01(sx, sy, spell_animation);
+        Draw_Clipped_Picture(sx, sy, spell_animation);
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
     }
@@ -737,7 +737,7 @@ void far FUN_AF5D2(int x, int y, int arg)
             FUN_2467B(spell_sound);
         }
         Set_Picture_Frame(spell_animation, FUN_0FFA8(4) - 1);
-        FUN_13A01(sx, sy - 0xC7, spell_animation);
+        Draw_Clipped_Picture(sx, sy - 0xC7, spell_animation);
         FUN_06DC3();
     }
     for (i = 0; i < 5; i++) {
@@ -1045,7 +1045,7 @@ int far FUN_AFE51(int unit, int animate)
                 if (frame - delays[i] < longest && frame - delays[i] >= 0 &&
                     Get_Picture_Frame_Count(pics[actions[i]]) > frame - delays[i]) {
                     Set_Picture_Frame(pics[actions[i]], frame - delays[i]);
-                    FUN_13A01(x, y, pics[actions[i]]);
+                    Draw_Clipped_Picture(x, y, pics[actions[i]]);
                 }
             }
         }

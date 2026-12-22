@@ -1,6 +1,6 @@
 ; Segment at file offset 0x12A60, written in assembly (ASSEMBLY.md: TASM segments).
 ; Picture drawing without clipping: one frame of a picture, whole, onto the off-screen page of
-; the unchained 256-colour screen, column by column, one VGA plane per column. FUN_13913
+; the unchained 256-colour screen, column by column, one VGA plane per column. Draw_Picture
 ; (S13120.C) calls these to draw an animation's next frame: Draw_Unclipped_Frame and Draw_Unclipped_Remap_Frame for a
 ; picture in conventional memory, Draw_Unclipped_EMM_Frame (with Draw_Unclipped_EMM_Remap_Frame and Advance_Unclipped_EMM_Pages) for one in expanded
 ; memory, read through the EMS page frame. Draw_Unclipped_Remap_Frame and Draw_Unclipped_EMM_Remap_Frame also draw colours E8h-FFh as
@@ -60,7 +60,7 @@ frame_seg       EQU     <word ptr [bp+0Eh]>     ; the frame's first column: segm
 ;
 ; Draws a frame of a picture in conventional memory, whole and unclipped, with its top left at (x, y)
 ; on the page at draw_page_seg: width columns, the frame's first column at frame_seg:frame_off.
-; FUN_13913 calls it for a picture whose header has no remap flag.
+; Draw_Picture calls it for a picture whose header has no remap flag.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK and the map mask at the
@@ -579,7 +579,7 @@ ems_frame       EQU     <word ptr [bp+0Ch]>     ; Draw_Unclipped_EMM_Frame only:
 ; by three pages (Advance_Unclipped_EMM_Pages) whenever a column starts past the third; a picture with remap
 ; colours goes to Draw_Unclipped_EMM_Remap_Frame instead. Physical pages 2 and 3 keep the picture's pages 2 and 3
 ; from the first mapping, which are the frame's own only when it starts in the picture's first
-; page. FUN_13913 calls it for pictures whose header has an EMS handle.
+; page. Draw_Picture calls it for pictures whose header has an EMS handle.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the frame's pages mapped in the page frame, the sequencer's

@@ -504,7 +504,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                     }
                     if (frame - delay[i] < frames && frame - delay[i] >= 0) {
                         Set_Picture_Frame(spell_animation, frame - delay[i]);
-                        FUN_13A01(x, y, spell_animation);
+                        Draw_Clipped_Picture(x, y, spell_animation);
                     }
                 }
             }

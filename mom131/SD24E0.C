@@ -276,7 +276,7 @@ void far FUN_D2877(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             if (redraw_all_squares == 1 || (terrain_picture_table[tile][0] & 0x80)) {
                 t = (unsigned char)square_explored[plane][y][wx];
                 if (t != 0 && t != 15)
-                    FUN_13913(sx, sy, unexplored_edge_pictures[t]);
+                    Draw_Picture(sx, sy, unexplored_edge_pictures[t]);
             }
             sx += 20;
         }
@@ -333,7 +333,7 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 if (frame > 4)
                     frame = 4;
                 Set_Picture_Frame(pic, frame);
-                FUN_13BBB(pic, scratch_picture);
+                Draw_Picture_To_Bitmap(pic, scratch_picture);
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xD6, j + 0x33);
             } else {
@@ -345,7 +345,7 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 if (frame > 4)
                     frame = 4;
                 Set_Picture_Frame(pic, frame);
-                FUN_13BBB(pic, scratch_picture);
+                Draw_Picture_To_Bitmap(pic, scratch_picture);
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xD6, banner_city_colors[wizard_records[kind].banner][j] - 1);
             }
@@ -385,9 +385,9 @@ void far FUN_D2BC3(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             sx = x * 20 + scr_x;
             sy = y * 18 + scr_y;
             if (kind == -1) {
-                FUN_13BBB(tower_picture, scratch_picture);
+                Draw_Picture_To_Bitmap(tower_picture, scratch_picture);
             } else {
-                FUN_13BBB(owned_tower_picture, scratch_picture);
+                Draw_Picture_To_Bitmap(owned_tower_picture, scratch_picture);
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xE0, wizard_records[kind].banner * 5 + 0xAA);
             }
@@ -427,7 +427,7 @@ void far FUN_D2D04(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             if (y >= 0 && y < h && x >= 0 && x < w) {
                 sx = x * 20 + scr_x;
                 sy = y * 18 + scr_y;
-                FUN_13913(sx, sy, road_sw_picture[lair_sites[i].type]);
+                Draw_Picture(sx, sy, road_sw_picture[lair_sites[i].type]);
             }
         }
     }
@@ -480,7 +480,7 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                     sx = x * 20 + scr_x;
                     sy = y * 18 + scr_y;
                     Set_Picture_Frame(pic, (node_aura_frame + j) % 6);
-                    FUN_13913(sx, sy, pic);
+                    Draw_Picture(sx, sy, pic);
                 }
             }
         }
@@ -497,7 +497,7 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 sx = x * 20 + scr_x;
                 sy = y * 18 + scr_y;
                 Set_Picture_Frame(warped_node_picture, 0);
-                FUN_13BBB(warped_node_picture, scratch_picture);
+                Draw_Picture_To_Bitmap(warped_node_picture, scratch_picture);
                 Set_Picture_Frame(warped_node_picture, 0);
                 Copy_Screen_Rectangle_To_Bitmap(sx, sy, sx + 0x13, sy + 0x11, warped_node_buf);
                 if (terrain_frame >= 0) {
@@ -558,7 +558,7 @@ void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             if (square_explored[plane][y][wx] != 0) {
                 a = square_flags[plane][y][wx];
                 if (a & 0x20)
-                    FUN_13913(sx, sy, corruption_picture);
+                    Draw_Picture(sx, sy, corruption_picture);
                 b = square_terrain_specials[plane][y][wx];
                 if (b & 0x40) {
                     found = 0;
@@ -568,13 +568,13 @@ void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                             found = 1;
                     }
                     if (found == 0) {
-                        FUN_13913(sx, sy, wild_game_picture);
+                        Draw_Picture(sx, sy, wild_game_picture);
                         if (b & 0x10)
-                            FUN_13913(sx, sy, wild_game_overlay_picture);
+                            Draw_Picture(sx, sy, wild_game_overlay_picture);
                     }
                 }
                 if (b & 0x80)
-                    FUN_13913(sx, sy, nightshade_picture);
+                    Draw_Picture(sx, sy, nightshade_picture);
             }
             sx += 20;
         }
@@ -621,7 +621,7 @@ void far FUN_D330B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                             found = 1;
                     }
                     if (found == 0)
-                        FUN_13913(sx, sy, terrain_special_pictures[t]);
+                        Draw_Picture(sx, sy, terrain_special_pictures[t]);
                 }
             }
             sx += 20;
@@ -663,53 +663,53 @@ void far FUN_D3452(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                     b = p[61] & 0x10;
                     if (b == 0) {
                         if (p[1] & 8)
-                            FUN_13913(sx, sy, road_n_picture);
+                            Draw_Picture(sx, sy, road_n_picture);
                         if (p[2] & 8)
-                            FUN_13913(sx, sy, road_ne_picture);
+                            Draw_Picture(sx, sy, road_ne_picture);
                         if (p[62] & 8)
-                            FUN_13913(sx, sy, road_e_picture);
+                            Draw_Picture(sx, sy, road_e_picture);
                         if (p[122] & 8)
-                            FUN_13913(sx, sy, road_se_picture);
+                            Draw_Picture(sx, sy, road_se_picture);
                         if (p[121] & 8)
-                            FUN_13913(sx, sy, road_s_picture);
+                            Draw_Picture(sx, sy, road_s_picture);
                         if (p[120] & 8)
-                            FUN_13913(sx, sy, road_sw_picture[0]);
+                            Draw_Picture(sx, sy, road_sw_picture[0]);
                         if (p[60] & 8)
-                            FUN_13913(sx, sy, road_w_picture);
+                            Draw_Picture(sx, sy, road_w_picture);
                         if (p[0] & 8)
-                            FUN_13913(sx, sy, road_nw_picture);
+                            Draw_Picture(sx, sy, road_nw_picture);
                     } else {
                         if (p[1] & 8) {
                             Set_Picture_Frame(enchanted_road_n_picture, enchanted_road_frame);
-                            FUN_13913(sx, sy, enchanted_road_n_picture);
+                            Draw_Picture(sx, sy, enchanted_road_n_picture);
                         }
                         if (p[2] & 8) {
                             Set_Picture_Frame(enchanted_road_ne_picture, enchanted_road_frame);
-                            FUN_13913(sx, sy, enchanted_road_ne_picture);
+                            Draw_Picture(sx, sy, enchanted_road_ne_picture);
                         }
                         if (p[62] & 8) {
                             Set_Picture_Frame(enchanted_road_e_picture, enchanted_road_frame);
-                            FUN_13913(sx, sy, enchanted_road_e_picture);
+                            Draw_Picture(sx, sy, enchanted_road_e_picture);
                         }
                         if (p[122] & 8) {
                             Set_Picture_Frame(enchanted_road_se_picture, enchanted_road_frame);
-                            FUN_13913(sx, sy, enchanted_road_se_picture);
+                            Draw_Picture(sx, sy, enchanted_road_se_picture);
                         }
                         if (p[121] & 8) {
                             Set_Picture_Frame(enchanted_road_s_picture, enchanted_road_frame);
-                            FUN_13913(sx, sy, enchanted_road_s_picture);
+                            Draw_Picture(sx, sy, enchanted_road_s_picture);
                         }
                         if (p[120] & 8) {
                             Set_Picture_Frame(enchanted_road_sw_picture, enchanted_road_frame);
-                            FUN_13913(sx, sy, enchanted_road_sw_picture);
+                            Draw_Picture(sx, sy, enchanted_road_sw_picture);
                         }
                         if (p[60] & 8) {
                             Set_Picture_Frame(enchanted_road_w_picture, enchanted_road_frame);
-                            FUN_13913(sx, sy, enchanted_road_w_picture);
+                            Draw_Picture(sx, sy, enchanted_road_w_picture);
                         }
                         if (p[0] & 8) {
                             Set_Picture_Frame(enchanted_road_nw_picture, enchanted_road_frame);
-                            FUN_13913(sx, sy, enchanted_road_nw_picture);
+                            Draw_Picture(sx, sy, enchanted_road_nw_picture);
                         }
                     }
                 }

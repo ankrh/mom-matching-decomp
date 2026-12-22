@@ -265,15 +265,15 @@ void far FUN_529D6()
     FUN_52AB9(unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_abilities, num_abilities, unit_item_picture_buf);
     if (unit_view_mode != 2) {
         Set_Picture_Frame(blank_button_picture, 0);
-        FUN_13913(unit_view_x + 0xde, unit_view_y + 0xa2, blank_button_picture);
+        Draw_Picture(unit_view_x + 0xde, unit_view_y + 0xa2, blank_button_picture);
         Set_Picture_Frame(blank_button_picture, 0);
-        FUN_13913(unit_view_x + 0xde, unit_view_y + 0x8f, blank_button_picture);
+        Draw_Picture(unit_view_x + 0xde, unit_view_y + 0x8f, blank_button_picture);
     }
     if (abilities_scroll == 1) {
         Set_Picture_Frame(ability_up_arrow_picture, 0);
-        FUN_13913(unit_view_x + 0xcc, unit_view_y + 0x69, ability_up_arrow_picture);
+        Draw_Picture(unit_view_x + 0xcc, unit_view_y + 0x69, ability_up_arrow_picture);
         Set_Picture_Frame(ability_down_arrow_picture, 0);
-        FUN_13913(unit_view_x + 0xcc, unit_view_y + 0xa8, ability_down_arrow_picture);
+        Draw_Picture(unit_view_x + 0xcc, unit_view_y + 0xa8, ability_down_arrow_picture);
     }
 }
 
@@ -300,11 +300,11 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
     if (unit_view_first_draw == 1)
         VGA_Fill_Rectangle(unit_view_x, unit_view_y, unit_view_x + 0x119, unit_view_y + 0xb7, 0);
     if (m == 0)
-        FUN_13913(unit_view_x, unit_view_y, build_view_background_picture);
+        Draw_Picture(unit_view_x, unit_view_y, build_view_background_picture);
     else {
-        FUN_13913(unit_view_x, unit_view_y, unit_view_background_picture);
+        Draw_Picture(unit_view_x, unit_view_y, unit_view_background_picture);
         if (m != 2)
-            FUN_13913(unit_view_x + 0xd5, unit_view_y + 0x85, unit_view_button_panel_picture);
+            Draw_Picture(unit_view_x + 0xd5, unit_view_y + 0x85, unit_view_button_panel_picture);
     }
     kind = m;
     if (m == 0) {
@@ -354,18 +354,18 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Text_Shadow_Color(0xfb);
         if (m != 0 && unit_list[u].hero_idx != -1) {
             owner = unit_list[u].owner;
-            FUN_13913(unit_view_x + 9, unit_view_y + 7, hero_portrait_pic);
-            FUN_13913(unit_view_x + 8, unit_view_y + 6, hero_portrait_frame_picture);
+            Draw_Picture(unit_view_x + 9, unit_view_y + 7, hero_portrait_pic);
+            Draw_Picture(unit_view_x + 8, unit_view_y + 6, hero_portrait_frame_picture);
             Draw_String(unit_view_x + 0x33, unit_view_y + 6, wizard_records[owner].heroes[unit_list[u].hero_idx].name);
             Draw_String(unit_view_x + 0x33, unit_view_y + 0x11, "The");
             Draw_String(unit_view_x + 0x4b, unit_view_y + 0x11, unit_types[type].name);
         } else {
             if (battle_unit->transport_capacity > 0 || (m == 1 &&
                 Square_Is_Sailable(unit_list[u].x, unit_list[u].y, unit_list[u].plane) == 1))
-                FUN_13913(xoff + unit_view_x + 6, unit_view_y + 0x12, unit_water_backdrop);
+                Draw_Picture(xoff + unit_view_x + 6, unit_view_y + 0x12, unit_water_backdrop);
             else {
                 Set_Picture_Frame(unit_land_backdrop, 0);
-                FUN_13913(xoff + unit_view_x + 5, unit_view_y + 5, unit_land_backdrop);
+                Draw_Picture(xoff + unit_view_x + 5, unit_view_y + 5, unit_land_backdrop);
             }
             FUN_6A454(xoff + unit_view_x + 0xb, unit_view_y - 3, u, m);
             if (m != 0 && (battle_unit->immunities & 0x8000)) {
@@ -400,7 +400,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Get_Movement_Icon((signed char)battle_unit->movement_flags, &w);
         t = 0;
         for (i = 0; i < battle_unit->moves / 2; i++) {
-            FUN_13913(xoff + unit_view_x + t + 0x54, unit_view_y + off + 0x19, stat_icon_pictures[w]);
+            Draw_Picture(xoff + unit_view_x + t + 0x54, unit_view_y + off + 0x19, stat_icon_pictures[w]);
             t += 8;
         }
         if (m != 0) {
@@ -496,7 +496,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         else {
             n = abs(building_data[u2].maintenance);
             for (i = 0; i < n; i++)
-                FUN_13913(xoff + unit_view_x + i * 9 + 0x59, unit_view_y + 0x31, maintenance_gold_picture);
+                Draw_Picture(xoff + unit_view_x + i * 9 + 0x59, unit_view_y + 0x31, maintenance_gold_picture);
         }
         List_Building_Allows(u2, &count, list);
         colors[0] = 0xc5;
@@ -603,9 +603,9 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
         rest = total - width;
         for (i = 0; i < width; i++) {
             if (i >= lost)
-                FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
+                Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
             else
-                FUN_13913(x, y, stat_icon_pictures[icon]);
+                Draw_Picture(x, y, stat_icon_pictures[icon]);
             if (i >= bonus)
                 Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
@@ -616,9 +616,9 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
         y = y0 + 2;
         for (i = 0; i < rest; i++) {
             if (i + width >= lost)
-                FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
+                Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
             else
-                FUN_13913(x, y, stat_icon_pictures[icon]);
+                Draw_Picture(x, y, stat_icon_pictures[icon]);
             if (i + width >= bonus)
                 Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
@@ -628,9 +628,9 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
     } else {
         for (i = 0; i < total; i++) {
             if (i >= lost)
-                FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
+                Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
             else
-                FUN_13913(x, y, stat_icon_pictures[icon]);
+                Draw_Picture(x, y, stat_icon_pictures[icon]);
             if (i >= bonus)
                 Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
@@ -666,9 +666,9 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
         if (marked < rest) {
             for (i = 0; i < width; i++) {
                 if (i >= lost)
-                    FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
+                    Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
                 else
-                    FUN_13913(x, y, stat_icon_pictures[icon]);
+                    Draw_Picture(x, y, stat_icon_pictures[icon]);
                 x += 10;
                 if ((i + 1) % 5 == 0)
                     x += 2;
@@ -678,9 +678,9 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
             thr = rest - marked;
             for (i = 0; i < rest; i++) {
                 if (i >= lost - width)
-                    FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
+                    Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
                 else
-                    FUN_13913(x, y, stat_icon_pictures[icon]);
+                    Draw_Picture(x, y, stat_icon_pictures[icon]);
                 if (i >= thr)
                     Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
                 x += 10;
@@ -690,9 +690,9 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
         } else {
             for (i = 0; i < rest; i++) {
                 if (i >= lost - width)
-                    FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
+                    Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
                 else
-                    FUN_13913(x, y, stat_icon_pictures[icon]);
+                    Draw_Picture(x, y, stat_icon_pictures[icon]);
                 Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
                 x += 10;
                 if ((i + 1) % 5 == 0)
@@ -703,9 +703,9 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
             thr = w - (marked - rest);
             for (i = 0; i < w; i++) {
                 if (i >= lost)
-                    FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
+                    Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
                 else
-                    FUN_13913(x, y, stat_icon_pictures[icon]);
+                    Draw_Picture(x, y, stat_icon_pictures[icon]);
                 if (i >= thr)
                     Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
                 x += 10;
@@ -717,9 +717,9 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
         thr = total - marked;
         for (i = 0; i < total; i++) {
             if (i >= lost)
-                FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
+                Draw_Picture(x, y, bonus_stat_icon_pictures[icon]);
             else
-                FUN_13913(x, y, stat_icon_pictures[icon]);
+                Draw_Picture(x, y, stat_icon_pictures[icon]);
             if (i >= thr)
                 Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
@@ -783,16 +783,16 @@ void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start
                 py = y;
         }
         if (list->pictures[i + s] != -1) {
-            FUN_13913(px - 1, py - 1, ability_frame_pictures[i]);
+            Draw_Picture(px - 1, py - 1, ability_frame_pictures[i]);
             if (list->enchantments[i + s] == -99L) {
-                FUN_13913(px, py, ability_icon_pictures[3]);
+                Draw_Picture(px, py, ability_icon_pictures[3]);
                 if (list->help_entries[i + s] > 0) {
                     FUN_61AD4(list->help_entries[i + s], p6);
                     Draw_Bitmap_Clipped(px - 2, py - 2, p6);
                 } else
-                    FUN_13913(px, py, list->pictures[i + s]);
+                    Draw_Picture(px, py, list->pictures[i + s]);
             } else
-                FUN_13913(px, py, list->pictures[i + s]);
+                Draw_Picture(px, py, list->pictures[i + s]);
         }
         Draw_String(px + 0x13, py + 5, list->names[i + s]);
         py += 0x11;

@@ -625,7 +625,7 @@ void far FUN_3BAEF(void)
     FUN_4D7A0(0xD7, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     FUN_3D00C();
     Reset_Window();
-    FUN_13913(0, 0, city_screen_background_picture);
+    Draw_Picture(0, 0, city_screen_background_picture);
     FUN_3BE07();
     FUN_3C62E();
     Reset_Window();
@@ -635,7 +635,7 @@ void far FUN_3BAEF(void)
     FUN_C60EB(cur_city, 4, 0x65, city_screen_new_building, city_screen_new_building);
     FUN_3DDE0(hovered_city_control, 1, city_list[cur_city].owner);
     if (city_list[cur_city].producing == 1 || city_list[cur_city].producing == 2) {
-        FUN_13913(0x104, 0x95, production_note_backdrop_picture);
+        Draw_Picture(0x104, 0x95, production_note_backdrop_picture);
         Set_Font_Style_Shadow_Up(0, 0, 0, 0);
         Set_Text_Shadow_Color(4);
         Set_Text_Background_Color(0x1A);
@@ -731,10 +731,10 @@ void far FUN_3BE07(void)
     if (type >= 100) {
         k = type - 100;
         if (unit_types[k].transport_capacity > 0) {
-            FUN_13913(0xDB, 0x9D, unit_water_backdrop);
+            Draw_Picture(0xDB, 0x9D, unit_water_backdrop);
         } else {
             Set_Picture_Frame(unit_land_backdrop, 0);
-            FUN_13913(0xDA, 0x90, unit_land_backdrop);
+            Draw_Picture(0xDA, 0x90, unit_land_backdrop);
         }
         FUN_6A454(0xE0, 0x88, k, 0);
     } else {
@@ -843,25 +843,25 @@ void far FUN_3C5A6(void)
  * Draws the buttons city_buy_button_picture (city_buy_disabled_picture when city_buy_disabled),
  * city_change_button_picture and city_ok_button_picture along row 0xBC, and the scroll arrows
  * city_spells_up_arrow_picture/city_spells_down_arrow_picture at x 0xC9 when city_spells_scroll is
- * 1 (Set_Picture_Frame, FUN_13913).
+ * 1 (Set_Picture_Frame, Draw_Picture).
  */
 void far FUN_3C62E(void)
 {
     if (city_buy_disabled == 0) {
         Set_Picture_Frame(city_buy_button_picture, 0);
-        FUN_13913(0xD6, 0xBC, city_buy_button_picture);
+        Draw_Picture(0xD6, 0xBC, city_buy_button_picture);
     } else {
-        FUN_13913(0xD6, 0xBC, city_buy_disabled_picture);
+        Draw_Picture(0xD6, 0xBC, city_buy_disabled_picture);
     }
     Set_Picture_Frame(city_change_button_picture, 0);
-    FUN_13913(0xF7, 0xBC, city_change_button_picture);
+    Draw_Picture(0xF7, 0xBC, city_change_button_picture);
     Set_Picture_Frame(city_ok_button_picture, 0);
-    FUN_13913(0x11E, 0xBC, city_ok_button_picture);
+    Draw_Picture(0x11E, 0xBC, city_ok_button_picture);
     if (city_spells_scroll == 1) {
         Set_Picture_Frame(city_spells_up_arrow_picture, 0);
-        FUN_13913(0xC9, 0x32, city_spells_up_arrow_picture);
+        Draw_Picture(0xC9, 0x32, city_spells_up_arrow_picture);
         Set_Picture_Frame(city_spells_down_arrow_picture, 0);
-        FUN_13913(0xC9, 0x55, city_spells_down_arrow_picture);
+        Draw_Picture(0xC9, 0x55, city_spells_down_arrow_picture);
     }
 }
 
@@ -901,9 +901,9 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     x = 0;
     y = 8;
     if (completed_building == 35)
-        FUN_13BBB(city_walls_build_picture, image);
+        Draw_Picture_To_Bitmap(city_walls_build_picture, image);
     else
-        FUN_13BBB(building_pictures[p4], image);
+        Draw_Picture_To_Bitmap(building_pictures[p4], image);
     Get_Bitmap_Solid_Bounds(image, &x1, &y1, &x2, &y2);
     x = x + ((41 - x2) / 2 - x1);
     y = y + ((43 - y2) / 2 - y1);
@@ -956,7 +956,7 @@ void far FUN_3CADB(void)
 
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
-    FUN_13913(x, y, name_dialog_picture);
+    Draw_Picture(x, y, name_dialog_picture);
     Set_Font(4, 4, 0, 0);
     Draw_String(x + 10, y + 6, "Name Starting City");
 }
@@ -1059,19 +1059,19 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
         switch (type) {
         case 1:
             Set_Picture_Frame(building_pictures[36], i);
-            FUN_13BBB(building_pictures[36], image);
+            Draw_Picture_To_Bitmap(building_pictures[36], image);
             break;
         case 2:
             Set_Picture_Frame(building_pictures[race_types[city_list[p1].race].house_type + 37], i);
-            FUN_13BBB(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
+            Draw_Picture_To_Bitmap(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
             break;
         case 35:
             Set_Picture_Frame(city_walls_build_picture, i);
-            FUN_13BBB(city_walls_build_picture, image);
+            Draw_Picture_To_Bitmap(city_walls_build_picture, image);
             break;
         default:
             Set_Picture_Frame(building_pictures[type], i);
-            FUN_13BBB(building_pictures[type], image);
+            Draw_Picture_To_Bitmap(building_pictures[type], image);
             break;
         }
         Get_Bitmap_Solid_Bounds(image, &x1, &y1, &x2, &y2);
@@ -1089,19 +1089,19 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
     switch (type) {
     case 1:
         Set_Picture_Frame(building_pictures[36], frame0);
-        FUN_13BBB(building_pictures[36], image);
+        Draw_Picture_To_Bitmap(building_pictures[36], image);
         break;
     case 2:
         Set_Picture_Frame(building_pictures[race_types[city_list[p1].race].house_type + 37], frame0);
-        FUN_13BBB(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
+        Draw_Picture_To_Bitmap(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
         break;
     case 35:
         Set_Picture_Frame(city_walls_build_picture, frame0);
-        FUN_13BBB(city_walls_build_picture, image);
+        Draw_Picture_To_Bitmap(city_walls_build_picture, image);
         break;
     default:
         Set_Picture_Frame(building_pictures[type], frame0);
-        FUN_13BBB(building_pictures[type], image);
+        Draw_Picture_To_Bitmap(building_pictures[type], image);
         break;
     }
 }
@@ -1143,7 +1143,7 @@ void far FUN_3D00C(void)
             if (skip == 0) {
                 Map_EMM_Data();
                 if (Square_Is_Shared(worldx, worldy, plane) == 1)
-                    FUN_13913(x + 7, y + 4, shared_square_picture);
+                    Draw_Picture(x + 7, y + 4, shared_square_picture);
             }
             x += 20;
             worldx++;

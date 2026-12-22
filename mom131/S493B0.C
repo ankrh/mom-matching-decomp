@@ -43,7 +43,7 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
     Reset_Map_Draw();
     Set_Minimap_Size(0x3a, 0x1e);
     FUN_4D7A0(0, 0x14, 0x0c, 0x0a, p1, p2, p3, p4, p5, p6);
-    FUN_13913(0, 0, main_screen_background_picture);
+    Draw_Picture(0, 0, main_screen_background_picture);
     FUN_4DB9D(0xfb, 0x15, 0x3a, 0x1e);
     help_regions[11].help_entry = -1;
     help_regions[15].help_entry = -1;
@@ -175,7 +175,7 @@ void far FUN_498CB(int p1, int p2, int p3, int p4)
             } else {
                 color = wizard_records[player].banner;
             }
-            FUN_13913(p1, p2, unit_banner_pictures[color]);
+            Draw_Picture(p1, p2, unit_banner_pictures[color]);
         }
         break;
     }
@@ -193,7 +193,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
     switch (p4) {
     case 0:
         Set_Picture_Frame(unit_types[utype].picture, 1);
-        FUN_13BBB(unit_types[utype].picture, unit_picture_buf);
+        Draw_Picture_To_Bitmap(unit_types[utype].picture, unit_picture_buf);
         player = unit_list[p3].owner;
         if (player == 5)
             color = 5;
@@ -210,7 +210,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
             color = 5;
         else
             color = wizard_records[player].banner;
-        FUN_13BBB(unit_types[utype].picture, unit_picture_buf);
+        Draw_Picture_To_Bitmap(unit_types[utype].picture, unit_picture_buf);
         for (i = 0; i < 5; i++)
             Replace_Bitmap_Color(unit_picture_buf, i + 0xd6, banner_colors[color][i]);
         break;
@@ -283,7 +283,7 @@ void far FUN_49C64(int x, int y, int unit)
         for (i = 0, j = start; j < unit_list[unit].level; i++, j++) {
             px = x + i * 4 + 2;
             py = y + 0x15;
-            FUN_13913(px, py, pic);
+            Draw_Picture(px, py, pic);
         }
     }
     level = unit_list[unit].mutations & 3;
@@ -302,7 +302,7 @@ void far FUN_49C64(int x, int y, int unit)
             break;
         }
         Set_Picture_Frame(pic, weapon_icon_frame);
-        FUN_13913(lx, ly, pic);
+        Draw_Picture(lx, ly, pic);
     }
 }
 
@@ -375,7 +375,7 @@ int far FUN_49F6C(int x, int y, int unit)
     x += (3 - count) * 10;
     for (i = 0; i < count; i++) {
         px = x + i * 10;
-        FUN_13913(px, y, (&move_sailing_picture)[icons[i]]);
+        Draw_Picture(px, y, (&move_sailing_picture)[icons[i]]);
     }
 }
 

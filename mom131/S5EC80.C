@@ -114,9 +114,9 @@ void far FUN_5EF82(void)
     Set_Draw_To_Back_Page();
     FUN_D1503();
     Set_Window(0, 0, 319, group_list_bottom);
-    FUN_13A01(group_list_left, group_list_top, group_list_top_picture);
+    Draw_Clipped_Picture(group_list_left, group_list_top, group_list_top_picture);
     Reset_Window();
-    FUN_13913(group_list_left, group_list_bottom, group_list_bottom_picture);
+    Draw_Picture(group_list_left, group_list_bottom, group_list_bottom_picture);
     if (group_list_owner == 5) {
         if (unit_types[unit_list[group_list_units[0]].unit_type].abilities & 1)
             strcpy(text_buf, "Rampaging Monsters");
@@ -199,7 +199,7 @@ void far FUN_5EF82(void)
                     image = stat_icon_pictures[a];
                     break;
                 }
-                FUN_13913(px + 1, py - 2, image);
+                Draw_Picture(px + 1, py - 2, image);
                 VGA_Draw_Line(px + 1, py - 1, px + 1, py + 5, 197);
                 VGA_Draw_Line(px + 1, py + 5, px + 9, py + 5, 246);
             }

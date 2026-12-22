@@ -89,7 +89,7 @@ void far Set_Spell_Target_Cursor(void)
 }
 
 /*
- * Builds a value from a string of this file's data with screen_space and passes it to FUN_13913 at
+ * Builds a value from a string of this file's data with screen_space and passes it to Draw_Picture at
  * (0xEE,0xA4), sets up drawing state, draws message_buffer at (0xF1,0xA8), then refreshes the
  * combat cursor (Set_Spell_Target_Cursor).
  */
@@ -101,7 +101,7 @@ void far FUN_85B59(void)
     Mark_Space(screen_space);
     width = FUN_08283("cmbtfx",0x1C, screen_space);
     Undo_Space_To_Mark(screen_space);
-    FUN_13913(0xEE, 0xA4, width);
+    Draw_Picture(0xEE, 0xA4, width);
     Set_Text_Shadow_Color(0xF0);
     Set_Text_Background_Color(0xE3);
     Set_Font_Style_Shadow_Down(0, 0, 0, 0);

@@ -3111,7 +3111,7 @@ void far FUN_1FCFF(void)
             switch (control_table[i].type) {
             case 0:
                 Reset_Picture_Frame(control_table[i].f_20);
-                ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
+                ((void (far *)(int, int, int, int))Draw_Picture)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                 Set_Font(control_table[i].font, control_table[i].color_set);
                 h = (Get_Font_Height() - 1) / 2;
                 Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
@@ -3121,7 +3121,7 @@ void far FUN_1FCFF(void)
             case 1:
                 if (*(int *)control_table[i].f_1A == 0) {
                     Reset_Picture_Frame(control_table[i].f_20);
-                    ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
+                    ((void (far *)(int, int, int, int))Draw_Picture)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
@@ -3130,11 +3130,11 @@ void far FUN_1FCFF(void)
                 } else {
                     if (control_table[i].f_1C == 0) {
                         Reset_Picture_Frame(control_table[i].f_20);
-                        ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
+                        ((void (far *)(int, int, int, int))Draw_Picture)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                     } else {
                         Set_Picture_Frame(control_table[i].f_20, 1);
                     }
-                    FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
+                    Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
@@ -3145,7 +3145,7 @@ void far FUN_1FCFF(void)
             case 2:
                 if (*(int *)control_table[i].f_1A == 0) {
                     Reset_Picture_Frame(control_table[i].f_20);
-                    ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
+                    ((void (far *)(int, int, int, int))Draw_Picture)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
@@ -3154,11 +3154,11 @@ void far FUN_1FCFF(void)
                 } else {
                     if (control_table[i].f_1C == 0) {
                         Reset_Picture_Frame(control_table[i].f_20);
-                        ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
+                        ((void (far *)(int, int, int, int))Draw_Picture)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                     } else {
                         Set_Picture_Frame(control_table[i].f_20, 1);
                     }
-                    FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
+                    Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
@@ -3169,7 +3169,7 @@ void far FUN_1FCFF(void)
             case 3:
                 if (*(int *)control_table[i].f_1A != control_table[i].f_18) {
                     Reset_Picture_Frame(control_table[i].f_20);
-                    FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
+                    Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
@@ -3178,11 +3178,11 @@ void far FUN_1FCFF(void)
                 } else {
                     if (control_table[i].f_1C == 0) {
                         Reset_Picture_Frame(control_table[i].f_20);
-                        ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
+                        ((void (far *)(int, int, int, int))Draw_Picture)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                     } else {
                         Set_Picture_Frame(control_table[i].f_20, 1);
                     }
-                    FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
+                    Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
@@ -3314,7 +3314,7 @@ void far FUN_1FCFF(void)
                         }
                     }
                     if (control_table[i].f_18 != 0) {
-                        FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_18);
+                        Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].f_18);
                     }
                     Draw_String(control_table[i].x1 + 10, control_table[i].y1, text_field_buffer);
                     Select_Color_Block_0();
@@ -3359,7 +3359,7 @@ void far FUN_21202(int n, int state)
     case 0:
         if (state == 0) {
             Reset_Picture_Frame(control_table[n].f_20);
-            ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
+            ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
@@ -3368,11 +3368,11 @@ void far FUN_21202(int n, int state)
         } else {
             if (control_table[n].f_1C == 0) {
                 Reset_Picture_Frame(control_table[n].f_20);
-                ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
+                ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             } else {
                 Set_Picture_Frame(control_table[n].f_20, 1);
             }
-            ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
+            ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
@@ -3383,7 +3383,7 @@ void far FUN_21202(int n, int state)
     case 1:
         if (state == 0 || *(int *)control_table[n].f_1A == 1) {
             Reset_Picture_Frame(control_table[n].f_20);
-            ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
+            ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
@@ -3392,11 +3392,11 @@ void far FUN_21202(int n, int state)
         } else {
             if (control_table[n].f_1C == 0) {
                 Reset_Picture_Frame(control_table[n].f_20);
-                ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
+                ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             } else {
                 Set_Picture_Frame(control_table[n].f_20, 1);
             }
-            ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
+            ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
@@ -3407,7 +3407,7 @@ void far FUN_21202(int n, int state)
     case 2:
         if (*(int *)control_table[n].f_1A == 0 && state != 1) {
             Reset_Picture_Frame(control_table[n].f_20);
-            ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
+            ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
@@ -3416,11 +3416,11 @@ void far FUN_21202(int n, int state)
         } else {
             if (control_table[n].f_1C == 0) {
                 Reset_Picture_Frame(control_table[n].f_20);
-                ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
+                ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             } else {
                 Set_Picture_Frame(control_table[n].f_20, 1);
             }
-            ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
+            ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
@@ -3437,7 +3437,7 @@ void far FUN_21202(int n, int state)
         i = n;
         if (*(int *)control_table[i].f_1A != control_table[i].f_18) {
             Reset_Picture_Frame(control_table[i].f_20);
-            FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
+            Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
             Set_Font(control_table[i].font, control_table[i].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
@@ -3446,11 +3446,11 @@ void far FUN_21202(int n, int state)
         } else {
             if (control_table[i].f_1C == 0) {
                 Reset_Picture_Frame(control_table[i].f_20);
-                ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
+                ((void (far *)(int, int, int, int))Draw_Picture)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
             } else {
                 Set_Picture_Frame(control_table[i].f_20, 1);
             }
-            FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
+            Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
             Set_Font(control_table[i].font, control_table[i].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,

@@ -1,4 +1,4 @@
-/* FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls FUN_13913(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2.
+/* FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2.
    FUN_831AD(): runs Restore_Back_Page_From_Page_2, then calls FUN_923B5(16, 10, combat_caster).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
@@ -26,7 +26,7 @@ void far FUN_83180(void)
     FUN_F2840();
     Set_Draw_To_Back_Page();
     FUN_767A0();
-    FUN_13913(16, 10, spell_book_picture);
+    Draw_Picture(16, 10, spell_book_picture);
     Save_Back_Page_To_Page_2();
 }
 
@@ -312,7 +312,7 @@ int far FUN_83F12(int unit, int *slot)
     work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
-        FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
+        Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     spell_book_mode = 1;
     cur_spell_book_page = combat_spell_book_page;
@@ -360,7 +360,7 @@ int far FUN_83F12(int unit, int *slot)
             work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
             for (i = 0; i < 6; i++) {
                 realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
-                FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
+                Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
             }
         }
         if (input == prev && cur_spell_book_page > 1) {
@@ -372,7 +372,7 @@ int far FUN_83F12(int unit, int *slot)
             work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
             for (i = 0; i < 6; i++) {
                 realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
-                FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
+                Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
             }
         }
         for (i = 0; i < 12; i++) {

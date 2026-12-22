@@ -41,7 +41,7 @@ void far FUN_932C0(register int mode)
         FUN_94AA1(page, color, 1);
         Draw_Bitmap_Clipped(0x19, -20, color);
         if (page != 0 && spell_book_mode > 1)
-            FUN_13913(0xF, 9, realm_bar_segment_pictures[9]);
+            Draw_Picture(0xF, 9, realm_bar_segment_pictures[9]);
         if (mode == 1)
             page = cur_spell_book_page + 3;
         else if (mode == 0)
@@ -51,7 +51,7 @@ void far FUN_932C0(register int mode)
         FUN_94AA1(page, color, 0);
         Draw_Bitmap_Clipped(0xAD, -20, color);
         if (num_spell_book_pages - 2 > page && spell_book_mode > 1)
-            FUN_13913(0x121, 9, realm_bar_segment_pictures[8]);
+            Draw_Picture(0x121, 9, realm_bar_segment_pictures[8]);
         if (mode == 0)
             Set_EMM_Animation_Frame(3 - i);
         FUN_15C35();
@@ -139,9 +139,9 @@ void far FUN_93854(void)
     Restore_Back_Page_From_Page_2();
     if (spell_book_mode > 1) {
         if (cur_spell_book_page != 0)
-            FUN_13913(0xF, 9, realm_bar_segment_pictures[9]);
+            Draw_Picture(0xF, 9, realm_bar_segment_pictures[9]);
         if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
-            FUN_13913(0x121, 9, realm_bar_segment_pictures[8]);
+            Draw_Picture(0x121, 9, realm_bar_segment_pictures[8]);
     }
     FUN_94AA1(cur_spell_book_page, color, 1);
     Draw_Bitmap_Clipped(0x19, -20, color);
@@ -157,17 +157,17 @@ void far FUN_93854(void)
 
 /*
  * Calls Restore_Back_Page_From_Page_2, then draws g_C96E at (0x95, 0x85), wizard_picture at (0x45,
- * 0x4B) after Reset_Picture_Frame on it, familiar_picture at (0xBE, 0xA0) via FUN_13913, and g_C96C at
- * (0x84, -3) via FUN_13A01.
+ * 0x4B) after Reset_Picture_Frame on it, familiar_picture at (0xBE, 0xA0) via Draw_Picture, and g_C96C at
+ * (0x84, -3) via Draw_Clipped_Picture.
  */
 void far FUN_939B3(void)
 {
     Restore_Back_Page_From_Page_2();
-    FUN_13913(0x95, 0x85, g_C96E);
+    Draw_Picture(0x95, 0x85, g_C96E);
     Reset_Picture_Frame(wizard_picture);
-    FUN_13913(0x45, 0x4B, wizard_picture);
-    FUN_13913(0xBE, 0xA0, familiar_picture);
-    FUN_13A01(0x84, -3, g_C96C);
+    Draw_Picture(0x45, 0x4B, wizard_picture);
+    Draw_Picture(0xBE, 0xA0, familiar_picture);
+    Draw_Clipped_Picture(0x84, -3, g_C96C);
 }
 
 /* Blanks the whole 320x200 screen to black (color 0); the redraw routine while a newly learned spell is announced. */
@@ -185,7 +185,7 @@ void far FUN_93A35(void)
     Load_Picture_Base_Palette(wizard_picture);
     g_C96E = FUN_08266("Wizlab", 19, screen_space);
     Set_Draw_To_Back_Page();
-    FUN_13913(0, 0, g_C96E);
+    Draw_Picture(0, 0, g_C96E);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     g_C96E = FUN_08266("Wizlab", 20, screen_space);
@@ -255,7 +255,7 @@ int far FUN_93B00(int spell, int mode)
         FUN_90E8B(2, 4);
         spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
         Set_Draw_To_Back_Page();
-        FUN_13913(0, 0, spell_book_screen_picture);
+        Draw_Picture(0, 0, spell_book_screen_picture);
         Save_Back_Page_To_Page_2();
         Set_Draw_To_Shown_Page();
         found = 0;
@@ -427,7 +427,7 @@ void far FUN_94275(void)
             Draw_Bitmap(0x19, g_C926 * 37 + 0x1C, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
             Set_Picture_Frame(spell_animation, anim_frame - 16);
-            FUN_13913(0x14, g_C926 * 37 + 0x15, spell_animation);
+            Draw_Picture(0x14, g_C926 * 37 + 0x15, spell_animation);
         }
     } else {
         Draw_Bitmap_Clipped(0xAD, -20, work_picture_buf2);
@@ -435,7 +435,7 @@ void far FUN_94275(void)
             Draw_Bitmap(0xAD, g_C926 * 37 + 0x1C, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
             Set_Picture_Frame(spell_animation, anim_frame - 16);
-            FUN_13913(0xA8, g_C926 * 37 + 0x18, spell_animation);
+            Draw_Picture(0xA8, g_C926 * 37 + 0x18, spell_animation);
         }
     }
 }
@@ -498,7 +498,7 @@ void far FUN_946DC(void)
     spell_book_mode = 2;
     spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
     Set_Draw_To_Back_Page();
-    FUN_13913(0, 0, spell_book_screen_picture);
+    Draw_Picture(0, 0, spell_book_screen_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     FUN_08C3F("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
@@ -714,7 +714,7 @@ int far FUN_95103(void)
         return 0;
     spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
     Set_Draw_To_Back_Page();
-    FUN_13913(0, 0, spell_book_screen_picture);
+    Draw_Picture(0, 0, spell_book_screen_picture);
     Save_Back_Page_To_Page_2();
     FUN_90E8B(2, 4);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);

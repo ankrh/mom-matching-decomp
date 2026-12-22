@@ -355,7 +355,7 @@ void far FUN_6823F(void)
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
     FUN_64AC1();
-    FUN_13913(95, 1, portrait_frame_picture);
+    Draw_Picture(95, 1, portrait_frame_picture);
     FUN_64FAD();
     Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);

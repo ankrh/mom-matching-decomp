@@ -737,8 +737,8 @@ void far FUN_A6061(int p)
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     FUN_44927();
-    FUN_13913(0x3A, 0x21, portrait_frame_picture);
-    FUN_13913(0x44, 0x29, spell_animation);
+    Draw_Picture(0x3A, 0x21, portrait_frame_picture);
+    Draw_Picture(0x44, 0x29, spell_animation);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 0, 0, 0);
     Draw_Wrapped_Text(0x2D, 0xA6, 0x98, message_buffer, 2);
@@ -753,8 +753,8 @@ void far FUN_A6061(int p)
             Set_Draw_To_Back_Page();
             Reset_Map_Draw();
             FUN_44927();
-            FUN_13913(0x3A, 0x21, portrait_frame_picture);
-            FUN_13913(0x44, 0x29, spell_animation);
+            Draw_Picture(0x3A, 0x21, portrait_frame_picture);
+            Draw_Picture(0x44, 0x29, spell_animation);
             Set_Text_Shadow_Color(0);
             Set_Font_Style_Outline(5, 0, 0, 0);
             Draw_Wrapped_Text(0x2D, 0xA6, 0x98, message_buffer, 2);

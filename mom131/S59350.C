@@ -236,7 +236,7 @@ void far FUN_59AA4(void)
     strcpy(months[11], "December");
     colors[0]=0xac; colors[1]=0xd8; colors[2]=0x7c; colors[3]=0xc9; colors[4]=0xd3;
     Set_Draw_To_Back_Page();
-    FUN_13913(0, 0, historian_background);
+    Draw_Picture(0, 0, historian_background);
     for (i=1;i<6;i++) palette[i]=i+0xb1;
     Set_Font_Colors(4,palette);
     Set_Font_Style_Shadow_Down(4,15,0,0);
@@ -386,7 +386,7 @@ void far FUN_5A213(void)
     colors[3] = 0xc9;
     colors[4] = 0xd3;
     Set_Draw_To_Back_Page();
-    FUN_13913(astrologer_screen_x, astrologer_screen_y, astrologer_background);
+    Draw_Picture(astrologer_screen_x, astrologer_screen_y, astrologer_background);
     for (i = 1; i < 6; i++)
         palette[i] = i + 0xb1;
     Set_Font_Colors(4, palette);
@@ -584,7 +584,7 @@ void far FUN_5A906(int plane)
     colors[5] = neutral_banner_color;
     Set_Draw_To_Back_Page();
     pic = FUN_08266("RELOAD", 2, screen_space);
-    FUN_13913(0, 0, pic);
+    Draw_Picture(0, 0, pic);
     cartographer_map_picture = FUN_07D1E(screen_space, 0x9c4);
     for (i = 0; i < 6; i++)
         pics[i] = FUN_08283("RELOAD", i + 3, screen_space);
@@ -597,12 +597,12 @@ void far FUN_5A906(int plane)
     n = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[human_player].contacted[i] == 1) {
-            FUN_13913(0x104, n * 9 + 0x50, pics[wizard_records[i].banner]);
+            Draw_Picture(0x104, n * 9 + 0x50, pics[wizard_records[i].banner]);
             Draw_String(0x10d, n * 9 + 0x52, wizard_records[i].name);
             n++;
         }
     }
-    FUN_13913(0x104, n * 9 + 0x50, pics[5]);
+    Draw_Picture(0x104, n * 9 + 0x50, pics[5]);
     Draw_String(0x10d, n * 9 + 0x52, "Neutral");
     for (i = 1; i < 13; i++)
         palette[i] = 1;

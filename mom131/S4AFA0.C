@@ -223,28 +223,28 @@ void far FUN_4B622(void)
 
     Count_Shown_City_Rows();
     Set_Draw_To_Back_Page();
-    FUN_13913(0, 0, cities_screen_background_picture);
+    Draw_Picture(0, 0, cities_screen_background_picture);
     if (first_shown_row == 0 && cities_screen_num_cities > 9) {
         Set_Picture_Frame(cities_screen_up_arrow_picture, 1);
-        FUN_13913(0xB, 0x1A, cities_screen_up_arrow_picture);
+        Draw_Picture(0xB, 0x1A, cities_screen_up_arrow_picture);
         Set_Picture_Frame(cities_screen_up_arrow_picture, 1);
-        FUN_13913(0x12B, 0x1A, cities_screen_up_arrow_picture);
+        Draw_Picture(0x12B, 0x1A, cities_screen_up_arrow_picture);
     } else if (cities_screen_num_cities > 9) {
         Set_Picture_Frame(cities_screen_up_arrow_picture, 0);
-        FUN_13913(0xB, 0x1A, cities_screen_up_arrow_picture);
+        Draw_Picture(0xB, 0x1A, cities_screen_up_arrow_picture);
         Set_Picture_Frame(cities_screen_up_arrow_picture, 0);
-        FUN_13913(0x12B, 0x1A, cities_screen_up_arrow_picture);
+        Draw_Picture(0x12B, 0x1A, cities_screen_up_arrow_picture);
     }
     if (cities_screen_num_cities > 9 && (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities)) {
         Set_Picture_Frame(cities_screen_down_arrow_picture, 1);
-        FUN_13913(0xB, 0x8B, cities_screen_down_arrow_picture);
+        Draw_Picture(0xB, 0x8B, cities_screen_down_arrow_picture);
         Set_Picture_Frame(cities_screen_down_arrow_picture, 1);
-        FUN_13913(0x12B, 0x8B, cities_screen_down_arrow_picture);
+        Draw_Picture(0x12B, 0x8B, cities_screen_down_arrow_picture);
     } else if (cities_screen_num_cities > 9) {
         Set_Picture_Frame(cities_screen_down_arrow_picture, 0);
-        FUN_13913(0xB, 0x8B, cities_screen_down_arrow_picture);
+        Draw_Picture(0xB, 0x8B, cities_screen_down_arrow_picture);
         Set_Picture_Frame(cities_screen_down_arrow_picture, 0);
-        FUN_13913(0x12B, 0x8B, cities_screen_down_arrow_picture);
+        Draw_Picture(0x12B, 0x8B, cities_screen_down_arrow_picture);
     }
     strcpy(text_buf, "The Cities Of ");
     strcat(text_buf, wizard_records[human_player].name);

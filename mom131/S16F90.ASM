@@ -72,7 +72,7 @@ cs_skip         EQU     <word ptr cs:L171E1>    ; Draw_Bitmap_Part: bitmap bytes
 ; its header) into the header of bitmap ([bp+8], a segment), sets word 4 to DE0Ah, word 6 to
 ; frame ([bp+0Ah]) and word 8 to 0 (so the bitmap has no remap flag), and clears its
 ; width * height pixels to 0, rounded up to whole words.
-; FUN_13BBB calls it before decoding the frame into the bitmap.
+; Draw_Picture_To_Bitmap calls it before decoding the frame into the bitmap.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear.
@@ -127,7 +127,7 @@ _Prepare_Frame_Bitmap ENDP
 ; ([bp+8]:[bp+6]) into bitmap ([bp+0Ah], a segment), whose header gives the columns (its width)
 ; and their length (its height): each run's pixels are copied in, repeat codes expanded, and
 ; the gaps leave the bitmap's pixels as they were.
-; FUN_13BBB calls it for the frame, after the frames before it where the picture asks for them.
+; Draw_Picture_To_Bitmap calls it for the frame, after the frames before it where the picture asks for them.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and L16FD8; saves SI, DI, ES and DS.
 ; Expects the direction flag clear.
@@ -246,7 +246,7 @@ ems_bitmap      EQU     <word ptr [bp+0Ah]>     ; segment of the bitmap decoded 
 ; at segment pic ([bp+6]), into bitmap ([bp+0Ah], a segment), as Decode_Frame_To_Bitmap does for a picture in
 ; conventional memory. Maps the picture's first four pages into the EMS page frame (EMM_Map_Four_Pages_Multiple)
 ; to read the frame's offset, then the four pages from the frame's on, and moves the mapping on
-; by three pages (Map_Next_EMM_Frame_Pages) whenever a column starts past the third. FUN_13BBB calls it for
+; by three pages (Map_Next_EMM_Frame_Pages) whenever a column starts past the third. Draw_Picture_To_Bitmap calls it for
 ; pictures whose header has an EMS handle.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, cs_ems_page, cs_ems_handle and

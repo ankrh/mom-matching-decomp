@@ -17,7 +17,7 @@ void far FUN_7C8F0(void)
     FUN_225C1();
     Set_Draw_To_Back_Page();
     picture = FUN_08266("HALOFAM", 0, screen_space);
-    FUN_13913(0, 0, picture);
+    Draw_Picture(0, 0, picture);
     Apply_Palette();
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();

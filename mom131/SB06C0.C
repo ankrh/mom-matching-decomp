@@ -11,7 +11,7 @@ void far FUN_B06C0(void)
     Reset_Map_Draw();
     FUN_44927();
     Draw_Rectangle_Effect(0, 0, 0x13F, 0xC7, 3);
-    FUN_13913(16, 10, spell_book_picture);
+    Draw_Picture(16, 10, spell_book_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
@@ -608,7 +608,7 @@ void far FUN_B1D9F(int x, int y, int z)
         Mark_Time();
         FUN_44927();
         if (i >= 3)
-            FUN_13A01(sx - 0x14, sy - 0x12, spell_animation);
+            Draw_Clipped_Picture(sx - 0x14, sy - 0x12, spell_animation);
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
     }

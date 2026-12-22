@@ -42,7 +42,7 @@ void far FUN_M364B0(void)
     Set_Mouse_Regions(1, &building_worlds_mouse_region);
     Copy_Shown_Page_To_Back_Page();
     Set_Draw_To_Back_Page();
-    FUN_13913(75, 67, building_worlds_picture);
+    Draw_Picture(75, 67, building_worlds_picture);
     Set_Font(3, 3);
     Draw_String(88, 76, "Building The Worlds...");
     Clear_Controls();

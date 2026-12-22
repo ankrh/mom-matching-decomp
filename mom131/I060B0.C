@@ -251,7 +251,7 @@ void far FUN_I06594(void)
     FUN_08C3F("ITEMPOW.LBX", 0, (char *)item_power_records, 0, 0x43, 0x1e);
     temp = FUN_08266("SPELLSCR.LBX", 13, screen_space);
     Set_Draw_To_Back_Page();
-    FUN_13913(0, 0, temp);
+    Draw_Picture(0, 0, temp);
     Apply_Palette();
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
@@ -840,12 +840,12 @@ void far FUN_I08635(void)
     y = 12;
     FUN_I0676A();
     Reset_Picture_Frame(done_button_picture);
-    FUN_13913(281, 180, done_button_picture);
+    Draw_Picture(281, 180, done_button_picture);
     Draw_Rectangle_Effect(0, 0, 319, 199, 3);
-    FUN_13913(7, 6, itemmake_item_pictures[item_picture]);
-    FUN_13913(x, y, spell_list_picture);
-    FUN_13913(42, 16, spell_list_prev_picture);
-    FUN_13913(286, 16, spell_list_next_picture);
+    Draw_Picture(7, 6, itemmake_item_pictures[item_picture]);
+    Draw_Picture(x, y, spell_list_picture);
+    Draw_Picture(42, 16, spell_list_prev_picture);
+    Draw_Picture(286, 16, spell_list_next_picture);
     colors[1] = 0xb1;
     colors[2] = 0xb2;
     colors[3] = 0xb3;
@@ -874,7 +874,7 @@ void far FUN_I08635(void)
         }
         if (chosen_spell_entry == 0)
             row = 1;
-        FUN_13913(x + 155 - col * 140, y + row * 10 - 4, charges_picture);
+        Draw_Picture(x + 155 - col * 140, y + row * 10 - 4, charges_picture);
         Draw_String_Centered(x + 204 - col * 140, y + row * 10 + 1, "Charges");
     }
 }
@@ -1080,7 +1080,7 @@ void far FUN_I08EAD(int p1)
 {
     unsigned long flags;
     register int category;
-    FUN_13BBB(itemmake_item_pictures[shown_item_picture], work_picture_buf);
+    Draw_Picture_To_Bitmap(itemmake_item_pictures[shown_item_picture], work_picture_buf);
     Create_Blank_Bitmap(19, 19, p1);
     Draw_Bitmap_To_Bitmap(2, 2, p1, work_picture_buf);
     flags = shown_item_powers;

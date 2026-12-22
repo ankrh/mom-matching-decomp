@@ -181,14 +181,14 @@ void far FUN_57E31(void)
     Set_Mouse_Regions(1, held_item > -1 ? &standard_mouse_regions[1] : &standard_mouse_regions[0]);
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
-    FUN_13913(hero_items_x, hero_items_y, hero_items_background_picture);
+    Draw_Picture(hero_items_x, hero_items_y, hero_items_background_picture);
     for (i = 0; i < 6; i++) {
         hero = &wizard_records[human_player].heroes[i];
         if (hero->unit_idx > -1) {
             kind = unit_list[hero->unit_idx].unit_type;
             Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
-            FUN_13913(x1, y1, hero_items_row_picture);
-            FUN_13913(x1 + 1, y1 + 1, hero_portrait_pictures[i]);
+            Draw_Picture(x1, y1, hero_items_row_picture);
+            Draw_Picture(x1 + 1, y1 + 1, hero_portrait_pictures[i]);
             colors[0] = 0xe1; colors[1] = 0xb3;
             Set_Font_Colors(1, colors);
             Set_Font_Style_Shadow_Down(1, 15, 0, 0);
@@ -199,7 +199,7 @@ void far FUN_57E31(void)
                     FUN_61AD4(hero->items[j], hero_items_picture_buf);
                     Draw_Bitmap(x1 + j * 29 + 40, y1 + 15, hero_items_picture_buf);
                 } else {
-                    FUN_13913(x1 + j * 29 + 41, y1 + 17, item_slot_pictures[hero->item_slots[j]]);
+                    Draw_Picture(x1 + j * 29 + 41, y1 + 17, item_slot_pictures[hero->item_slots[j]]);
                     help_regions[5 + i * 3 + j].help_entry = hero->item_slots[j] + 0x246;
                 }
             }
@@ -238,9 +238,9 @@ void far FUN_57E31(void)
     Draw_String(hero_items_x + 169, hero_items_y + 164, "GP");
     Draw_String(hero_items_x + 203, hero_items_y + 164, "MP");
     Set_Picture_Frame(hero_alchemy_button_picture, 0);
-    FUN_13913(hero_items_x + 219, hero_items_y + 155, hero_alchemy_button_picture);
+    Draw_Picture(hero_items_x + 219, hero_items_y + 155, hero_alchemy_button_picture);
     Set_Picture_Frame(hero_items_ok_button_picture, 0);
-    FUN_13913(hero_items_x + 219, hero_items_y + 175, hero_items_ok_button_picture);
+    Draw_Picture(hero_items_x + 219, hero_items_y + 175, hero_items_ok_button_picture);
     if (held_item > -1) {
         x = Get_Pointer_X() - 5;
         y = Get_Pointer_Y() - 5;
