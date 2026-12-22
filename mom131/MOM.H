@@ -1907,7 +1907,7 @@ void far Remove_City_Production_Reports(int);
 void far FUN_A1BD0(void);
 void far Draw_Merchant_Offer(void);
 void far FUN_A1D62(void);
-void far FUN_A1EB4(int);
+void far Load_Hire_Screen(int);
 void far Draw_Hero_Offer(void);
 int far FUN_A2144(int, int, int);
 void far Draw_Mercenary_Offer(void);

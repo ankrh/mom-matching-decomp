@@ -1520,7 +1520,7 @@
   "FUN_A1BD0": {"WIZARDS.EXE": "0xA1BD0"},
   "Draw_Merchant_Offer": {"WIZARDS.EXE": "0xA1C40"},
   "FUN_A1D62": {"WIZARDS.EXE": "0xA1D62"},
-  "FUN_A1EB4": {"WIZARDS.EXE": "0xA1EB4"},
+  "Load_Hire_Screen": {"WIZARDS.EXE": "0xA1EB4"},
   "Draw_Hero_Offer": {"WIZARDS.EXE": "0xA1F6E"},
   "FUN_A2144": {"WIZARDS.EXE": "0xA2144"},
   "Draw_Mercenary_Offer": {"WIZARDS.EXE": "0xA26A2"},

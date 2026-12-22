@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1920 of 2221 routines are named, 2171 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1921 of 2221 routines are named, 2172 described.
 
 ## Files
 
@@ -119,7 +119,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 19 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 4 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 3 named
-- [`SA1BD0.C`](#sa1bd0c): 9 routines, 3 named
+- [`SA1BD0.C`](#sa1bd0c): 9 routines, 4 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
 - [`SA4010.C`](#sa4010c): 16 routines, 4 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
@@ -434,7 +434,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="near_allocate_reset"></a>**`Near_Allocate_Reset`**: Frees every near allocation and the mark; the near buffer's first 0x100 bytes stay reserved.  
   `void far Near_Allocate_Reset(void)`  
   WIZARDS.EXE 0x7AC1, MAGIC.EXE 0x6F9D, ITEMMAKE.EXE 0xCF89; also in `I0CF70.C`  
-  Called by [`FUN_A1EB4`](#fun_a1eb4), [`FUN_B57C8`](#fun_b57c8).
+  Called by [`FUN_B57C8`](#fun_b57c8), [`Load_Hire_Screen`](#load_hire_screen).
 - <a id="near_allocate_first"></a>**`Near_Allocate_First`**: Frees every near allocation and allocates the first, of size bytes, just past the near buffer's reserved 0x100 bytes (of its 0x1130); marks the end of it for Near_Allocate_Undo.  
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
@@ -484,7 +484,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Reset_Space(register unsigned space)`  
   WIZARDS.EXE 0x7DE7, MAGIC.EXE 0x72C3, ITEMMAKE.EXE 0xD2AF; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A1EB4`](#fun_a1eb4), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`FUN_B79D0`](#fun_b79d0), [`FUN_B8101`](#fun_b8101).
+  Called by [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`FUN_B79D0`](#fun_b79d0), [`FUN_B8101`](#fun_b8101), [`Load_Hire_Screen`](#load_hire_screen).
 - <a id="allocate_next_space_block"></a>**`Allocate_Next_Space_Block`**: Allocates the space's next free num_blocks blocks after a header of their own, quitting if the space is corrupted or too small; returns the block's segment.  
   `int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)`  
   WIZARDS.EXE 0x7E1C, MAGIC.EXE 0x72F8, ITEMMAKE.EXE 0xD2E4; also in `I0CF70.C`  
@@ -5527,12 +5527,12 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `void far Allocate_Unit_View_Buffers(void)`  
   WIZARDS.EXE 0x6A2A4  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
-  Called by [`FUN_5219F`](#fun_5219f), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A1EB4`](#fun_a1eb4), [`Run_Combat_Unit_View`](#run_combat_unit_view), [`Run_Overland_Unit_View`](#run_overland_unit_view).
+  Called by [`FUN_5219F`](#fun_5219f), [`FUN_9F3E7`](#fun_9f3e7), [`Load_Hire_Screen`](#load_hire_screen), [`Run_Combat_Unit_View`](#run_combat_unit_view), [`Run_Overland_Unit_View`](#run_overland_unit_view).
 - <a id="load_unit_figure_picture"></a>**`Load_Unit_Figure_Picture`**: Loads a unit's figure picture (direction 2) for the unit view and the build screens into unit_figure_picture; with is_unit_type 1, unit_or_type is a unit type, else a unit.  
   `void far Load_Unit_Figure_Picture(int unit_or_type, int is_unit_type)`  
   WIZARDS.EXE 0x6A2D5  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_5219F`](#fun_5219f), [`FUN_A1EB4`](#fun_a1eb4), [`Load_Build_Choice_Figure`](#load_build_choice_figure), [`Load_Producing_Unit_Figure`](#load_producing_unit_figure), [`Run_Combat_Unit_View`](#run_combat_unit_view), [`Run_Overland_Unit_View`](#run_overland_unit_view).
+  Called by [`FUN_5219F`](#fun_5219f), [`Load_Build_Choice_Figure`](#load_build_choice_figure), [`Load_Hire_Screen`](#load_hire_screen), [`Load_Producing_Unit_Figure`](#load_producing_unit_figure), [`Run_Combat_Unit_View`](#run_combat_unit_view), [`Run_Overland_Unit_View`](#run_overland_unit_view).
 - <a id="get_unit_enchantment_names"></a>**`Get_Unit_Enchantment_Names`**: Copies into names the names of a unit's enchantments, then of its Chaos Channels abilities, and stores how many in count.  
   `void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)`  
   WIZARDS.EXE 0x6A390  
@@ -7454,7 +7454,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 
 ## SA1BD0.C
 
-FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold. FUN_A1D62 handles the purchase or rejection of the merchant's item. FUN_A1EB4 loads hire screen resources and a hero's name. FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them. FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired. FUN_A2A35 checks funds and hires a unit, deducting its cost.
+FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold. FUN_A1D62 handles the purchase or rejection of the merchant's item. Load_Hire_Screen loads hire screen resources and a hero's name. FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them. FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired. FUN_A2A35 checks funds and hires a unit, deducting its cost.
 
 - <a id="fun_a1bd0"></a>**`FUN_A1BD0`**: int hire_price; in gold  
   `void far FUN_A1BD0(void)`  
@@ -7471,8 +7471,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA1D62  
   Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Destroy_Item`](#destroy_item), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_B16CC`](#fun_b16cc), [`Get_Input`](#get_input), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Input_Delay`](#set_input_delay) and 5 more.  
   Called by [`FUN_BE267`](#fun_be267).
-- <a id="fun_a1eb4"></a>**`FUN_A1EB4`**: (no description yet)  
-  `void far FUN_A1EB4(int n)`  
+- <a id="load_hire_screen"></a>**`Load_Hire_Screen`**: Loads the hero or mercenary hire screen: its pictures and the unit view's buffers, and for a hero (unit types 0 to 34) its name from NAMES.LBX into hero_name, else the unit's figure.  
+  `void far Load_Hire_Screen(register int unit_type)`  
   WIZARDS.EXE 0xA1EB4  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Unit_Figure_Picture`](#load_unit_figure_picture), [`Near_Allocate_Next`](#near_allocate_next), [`Near_Allocate_Reset`](#near_allocate_reset), [`Reset_Space`](#reset_space), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1).
@@ -7494,7 +7494,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a27a1"></a>**`FUN_A27A1`**: (no description yet)  
   `int far FUN_A27A1(int p1, int p2, int p3, int p4)`  
   WIZARDS.EXE 0xA27A1  
-  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls`](#draw_controls), [`Draw_Mercenary_Offer`](#draw_mercenary_offer), [`FUN_97B30`](#fun_97b30), [`FUN_A1EB4`](#fun_a1eb4), [`FUN_B16B3`](#fun_b16b3), [`Get_Input`](#get_input), [`Init_Hire_View_Abilities`](#init_hire_view_abilities), [`List_Unit_Abilities`](#list_unit_abilities) and 23 more.  
+  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls`](#draw_controls), [`Draw_Mercenary_Offer`](#draw_mercenary_offer), [`FUN_97B30`](#fun_97b30), [`FUN_B16B3`](#fun_b16b3), [`Get_Input`](#get_input), [`Init_Hire_View_Abilities`](#init_hire_view_abilities), [`List_Unit_Abilities`](#list_unit_abilities), [`Load_Battle_Unit`](#load_battle_unit) and 23 more.  
   Called by [`FUN_BE267`](#fun_be267).
 - <a id="fun_a2a35"></a>**`FUN_A2A35`**: (no description yet)  
   `int far FUN_A2A35(int p1, int p2, int p3)`  

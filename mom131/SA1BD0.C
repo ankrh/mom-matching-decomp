@@ -2,7 +2,7 @@
  * FUN_A1BD0 initializes resources for the HIRE screen.
  * Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold.
  * FUN_A1D62 handles the purchase or rejection of the merchant's item.
- * FUN_A1EB4 loads hire screen resources and a hero's name.
+ * Load_Hire_Screen loads hire screen resources and a hero's name.
  * FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them.
  * FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired.
  * FUN_A2A35 checks funds and hires a unit, deducting its cost.
@@ -99,9 +99,10 @@ void far FUN_A1D62(void)
     Disable_Redraw_Routine();
 }
 
-void far FUN_A1EB4(int n)
+/* Loads the hero or mercenary hire screen: its pictures and the unit view's buffers, and for a
+ * hero (unit types 0 to 34) its name from NAMES.LBX into hero_name, else the unit's figure. */
+void far Load_Hire_Screen(register int unit_type)
 {
-    register int i = n;
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Reset_Space(screen_space);
     Near_Allocate_Reset();
@@ -111,10 +112,10 @@ void far FUN_A1EB4(int n)
     item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 30);
     g_C9E4 = Append_LBX_Entry_To_Space("HIRE", 4, screen_space);
     hero_name = Near_Allocate_Next(13);
-    if (i > 34)
-        Load_Unit_Figure_Picture(i, 1);
+    if (unit_type > 34)
+        Load_Unit_Figure_Picture(unit_type, 1);
     else
-        Load_LBX_Records_To_Buffer("NAMES", 0, hero_name, i, 1, 13);
+        Load_LBX_Records_To_Buffer("NAMES", 0, hero_name, unit_type, 1, 13);
 }
 
 /* Draws the hero offer: the hero's unit view on the HIRE panel and its title (for hire with the price
@@ -175,7 +176,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     Load_Pictures_For_Unit_View();
-    FUN_A1EB4(unit);
+    Load_Hire_Screen(unit);
     Set_Redraw_Routine(Draw_Hero_Offer, 2);
     Set_Pressed_Text_Offset(1, 1);
     screen_transition = 0;
@@ -315,7 +316,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_97B30(mercenary_unit_type, 0, wizard_fortresses->x, wizard_fortresses->y, wizard_fortresses->plane, -1);
     unit_list[unit_count - 1].level = p3;
     unit_list[unit_count - 1].experience = level_experience[p3];
-    FUN_A1EB4(unit);
+    Load_Hire_Screen(unit);
     Load_Battle_Unit(unit_count - 1, battle_unit);
     List_Unit_Abilities(unit_count - 1, unit_abilities, &num_abilities);
     Init_Hire_View_Abilities(unit_count - 1, num_abilities);

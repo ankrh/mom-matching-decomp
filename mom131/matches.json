@@ -282,7 +282,7 @@
       "Draw_Combat_Confirm_Box"],
     "S9FE90.C": ["FUN_9FE90", "Draw_Settings_Screen", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "Set_Settings_Screen_Help"],
     "SA09B0.C": ["Draw_Event_Report_Arrows", "Load_Event_Report_Pictures", "FUN_A0A45", "Draw_Turn_Event_Report"],
-    "SA1BD0.C": ["FUN_A1BD0", "Draw_Merchant_Offer", "FUN_A1D62", "FUN_A1EB4", "Draw_Hero_Offer", "FUN_A2144",
+    "SA1BD0.C": ["FUN_A1BD0", "Draw_Merchant_Offer", "FUN_A1D62", "Load_Hire_Screen", "Draw_Hero_Offer", "FUN_A2144",
       "Draw_Mercenary_Offer", "FUN_A27A1", "FUN_A2A35"],
     "SA2C70.C": ["FUN_A2C70", "List_Research_Candidates", "Random_Treasure_Spell", "Wizard_Research_Cost", "List_Exchange_Spells", "City_Attack_Spell_Relations",
       "Enchantment_Spell_Relations", "Sort_Research_Spells", "FUN_A3B11", "FUN_A3CFC", "FUN_A3D26"],
