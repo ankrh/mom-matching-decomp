@@ -2136,11 +2136,13 @@ void far Far_Poke_Byte(unsigned, unsigned, int);
 int far Far_Peek_Byte(unsigned, unsigned);
 void far FUN_096E5(int, int);
 void far FUN_09720(int, int);
-int far FUN_093A1(char *, char *);
-void far FUN_09418();
-int far FUN_09447();
-void far FUN_0948C(int);
-int far FUN_09476();
+int far DOS_Open_File(char *, char *);
+/* Left unprototyped: callers pass the buffer as a far pointer or as offset and segment words,
+   and the seek's position with or without an extra word. */
+void far DOS_Read_File();
+int far DOS_Write_File();
+void far DOS_Close_File(int);
+int far DOS_Seek_File();
 int far *far FUN_23F14(int, int, int);
 extern long sequence_state_table;
 void far FUN_24D5D(int);

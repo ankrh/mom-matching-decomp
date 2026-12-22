@@ -733,9 +733,9 @@ void far FUN_1A069(char *name)
     int result;
 
     if (recorder_ready != 0) {
-        fh = FUN_093A1(name, "rb");
-        FUN_09418(0, recorder_buffer_seg, recorder_max_entries << 2, 1, fh);
-        FUN_0948C(fh);
+        fh = DOS_Open_File(name, "rb");
+        DOS_Read_File(0, recorder_buffer_seg, recorder_max_entries << 2, 1, fh);
+        DOS_Close_File(fh);
         result = FUN_18F6E();
         recorder_mode = 0;
     }
@@ -745,9 +745,9 @@ void far FUN_1A0BD(char *name)
     int fp;
 
     if (recorder_ready != 0) {
-        fp = FUN_093A1(name, "wb");
-        FUN_09447(0, recorder_buffer_seg, recorder_max_entries << 2, 1, fp);
-        FUN_0948C(fp);
+        fp = DOS_Open_File(name, "wb");
+        DOS_Write_File(0, recorder_buffer_seg, recorder_max_entries << 2, 1, fp);
+        DOS_Close_File(fp);
         recorder_mode = 0;
     }
 }

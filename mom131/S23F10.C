@@ -65,18 +65,18 @@ int far *far FUN_23F14(int handle, int b, int a)
     if (handle == 0) {
         return 0;
     }
-    FUN_09476(handle, 0L, 0);
-    /* FUN_09418 is called unprototyped: one call passes a far pointer, another a sixth word */
+    DOS_Seek_File(handle, 0L, 0);
+    /* DOS_Read_File is called unprototyped: one call passes a far pointer, another a sixth word */
     do {
-        ((void (far *)())FUN_09418)((int)&timbre_entry, 0, 6, 1, handle);
+        ((void (far *)())DOS_Read_File)((int)&timbre_entry, 0, 6, 1, handle);
         if (timbre_entry.bank == -1) {
             return 0;
         }
     } while (timbre_entry.bank != b || timbre_entry.patch != a);
-    FUN_09476(handle, timbre_entry.offset, 0, 0);
-    ((void (far *)())FUN_09418)((int)&timbre_size, 0, 2, 1, handle, 0);
+    DOS_Seek_File(handle, timbre_entry.offset, 0, 0);
+    ((void (far *)())DOS_Read_File)((int)&timbre_size, 0, 2, 1, handle, 0);
     *timbre_buffer = timbre_size;
-    ((void (far *)())FUN_09418)(timbre_buffer + 1, timbre_size - 2, 1, handle);
+    ((void (far *)())DOS_Read_File)(timbre_buffer + 1, timbre_size - 2, 1, handle);
     return timbre_buffer;
 }
 
@@ -346,7 +346,7 @@ int far FUN_2467B(int pic)
                 FUN_24D5D(11);
             }
             if (music_driver != 10) {
-                timbre_file = FUN_093A1(timbre_file_name, "rb");
+                timbre_file = DOS_Open_File(timbre_file_name, "rb");
                 while ((entry = FUN_232E4(music_driver_handle, music_sequence)) != 0xFFFF) {
                     cur_timbre = FUN_23F14(timbre_file, entry >> 8, entry & 0xFF);
                     if (cur_timbre != 0) {
@@ -357,7 +357,7 @@ int far FUN_2467B(int pic)
                     }
                 }
                 if (timbre_file != 0) {
-                    FUN_0948C(timbre_file);
+                    DOS_Close_File(timbre_file);
                 }
             }
             FUN_23302(music_driver_handle, music_sequence);

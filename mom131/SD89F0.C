@@ -1363,10 +1363,10 @@ void far FUN_DBAA0(void)
         rest = world_data_space_size - 0x7FF;
     } else
         rest = 0;
-    fp = FUN_093A1("COMBAT.TMP", "rb");
-    FUN_09418(0, world_data_space, n << 4, 1, fp);
-    FUN_09418(n << 4, world_data_space, rest << 4, 1, fp);
-    FUN_0948C(fp);
+    fp = DOS_Open_File("COMBAT.TMP", "rb");
+    DOS_Read_File(0, world_data_space, n << 4, 1, fp);
+    DOS_Read_File(n << 4, world_data_space, rest << 4, 1, fp);
+    DOS_Close_File(fp);
 }
 
 void far FUN_DBB1E(void)
@@ -1381,10 +1381,10 @@ void far FUN_DBB1E(void)
         rest = world_data_space_size - 0x7FF;
     } else
         rest = 0;
-    fp = FUN_093A1("COMBAT.TMP", "wb");
-    FUN_09447(0, world_data_space, n << 4, 1, fp);
-    FUN_09447(n << 4, world_data_space, rest << 4, 1, fp);
-    FUN_0948C(fp);
+    fp = DOS_Open_File("COMBAT.TMP", "wb");
+    DOS_Write_File(0, world_data_space, n << 4, 1, fp);
+    DOS_Write_File(n << 4, world_data_space, rest << 4, 1, fp);
+    DOS_Close_File(fp);
 }
 
 

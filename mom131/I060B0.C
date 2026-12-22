@@ -246,19 +246,19 @@ void far main(void)
     FUN_181FC(1, &standard_mouse_regions[0]);
     item_data = (struct Item_Data far *)Segment_To_Far_Pointer(FUN_07B8F(0x36d));
     FUN_I06594();
-    handle = FUN_093A1("ITEMDATA.LBX", item_picture_ranges + 0x72);
-    FUN_09476(handle, 0x224L, 0);
-    FUN_09418(item_data, 0x38, 0xfa, handle);
-    FUN_0948C(handle);
+    handle = DOS_Open_File("ITEMDATA.LBX", item_picture_ranges + 0x72);
+    DOS_Seek_File(handle, 0x224L, 0);
+    DOS_Read_File(item_data, 0x38, 0xfa, handle);
+    DOS_Close_File(handle);
     for (cur_item = 0; cur_item < 250; cur_item++) {
         FUN_I08202();
         FUN_I07E0F();
     }
     FUN_I0765C();
-    handle = FUN_093A1("ITEMDATA.LBX", "r+");
-    FUN_09476(handle, 0x224L, 0);
-    FUN_09447(item_data, 0x38, 0xfa, handle);
-    FUN_0948C(handle);
+    handle = DOS_Open_File("ITEMDATA.LBX", "r+");
+    DOS_Seek_File(handle, 0x224L, 0);
+    DOS_Write_File(item_data, 0x38, 0xfa, handle);
+    DOS_Close_File(handle);
     FUN_07552();
 }
 
