@@ -3,12 +3,12 @@
 ; The sound drivers' runtime, the Audio Interface Library (AIL 2; its own API version word,
 ; L229C8, says 2.11):
 ; - Timer services. Up to 16 timers call a far routine each at their own period: the PIT is set
-;   to the shortest period, and the INT_TIMER handler FUN_22A1A adds that period to each running
+;   to the shortest period, and the INT_TIMER handler Timer_Interrupt_Handler adds that period to each running
 ;   timer's count. A 17th timer (16) calls the BIOS's old handler 18.2 times a second, so the
 ;   BIOS clock keeps its time.
 ; - Drivers. Up to 16 loaded driver images, each with a table of functions (AIL_* in
 ;   HARDWARE.INC); the API routines (FUN_23181 and on) put a function number in AX and jump
-;   to FUN_22A02, which jumps on into the driver's function.
+;   to Call_Driver_Function, which jumps on into the driver's function.
 ; - A DIGPAK driver (INT_DIGPAK) can be registered as well: L2338C is then its function table,
 ;   and the routines from FUN_2348A on play VOC files and sound buffers through it.
 ;
@@ -34,9 +34,9 @@ _DATA   ENDS
 
 S22610_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         ASSUME  CS:S22610_TEXT, DS:DGROUP
-        PUBLIC  _FUN_229CA, _FUN_22A02, _FUN_22A1A, _FUN_22AEB, _FUN_22B27
-        PUBLIC  _FUN_22B2E, _FUN_22B7A, _FUN_22BAA, _FUN_22BD3, _FUN_22BFD
-        PUBLIC  _FUN_22C48, _FUN_22CDD, _FUN_22D28, _FUN_22D8D, _FUN_22E58
+        PUBLIC  _Find_Driver_Function, _Call_Driver_Function, _Timer_Interrupt_Handler, _Reset_Timer_Tables, _Call_BIOS_Timer_Handler
+        PUBLIC  _Install_Timer_Handler, _Remove_Timer_Handler, _Set_PIT_Divisor, _Set_PIT_Period, _Divide_Unsigned_Long
+        PUBLIC  _Set_PIT_To_Shortest_Period, _AIL_Startup, _AIL_Shutdown, _FUN_22D8D, _FUN_22E58
         PUBLIC  _FUN_22EA1, _FUN_22EBF, _FUN_22F22, _FUN_22F4B, _FUN_22FA0
         PUBLIC  _FUN_23012, _FUN_2301D, _FUN_23031, _FUN_23114, _FUN_23150, _FUN_2315B
         PUBLIC  _FUN_23181, _FUN_23187, _FUN_23239, _FUN_23284, _FUN_2328A
@@ -53,7 +53,7 @@ S22610_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
 ; Timer data. A timer handle 0-16 indexes each table; timer 16 chains to the BIOS
 L22610 LABEL BYTE                       ; timers registered by FUN_22D8D
         db      0, 0
-L22612 LABEL BYTE                       ; depth of FUN_22A1A, the INT_TIMER handler
+L22612 LABEL BYTE                       ; depth of Timer_Interrupt_Handler, the INT_TIMER handler
         db      0, 0
 L22614 LABEL BYTE                       ; each timer's far callback: offset (17 dwords)
         db      0, 0
@@ -111,17 +111,17 @@ L22724 LABEL BYTE                       ; microseconds between IRQ 0s as the PIT
         db      0, 0                    ; low word (0FFFFFFFFh before any)
 L22726 LABEL BYTE                       ; ... high word
         db      0, 0
-L22728 LABEL BYTE                       ; the INT_TIMER vector before FUN_22B2E: offset
+L22728 LABEL BYTE                       ; the INT_TIMER vector before Install_Timer_Handler: offset
         db      0, 0
 L2272A LABEL BYTE                       ; ... and segment
         db      0, 0
-L2272C LABEL BYTE                       ; timer FUN_22A1A is serving; 0FFFFh ends its loop
+L2272C LABEL BYTE                       ; timer Timer_Interrupt_Handler is serving; 0FFFFh ends its loop
         db      0, 0
-L2272E LABEL BYTE                       ; FUN_22C48: shortest period found, low word
+L2272E LABEL BYTE                       ; Set_PIT_To_Shortest_Period: shortest period found, low word
         db      0, 0
 L22730 LABEL BYTE                       ; ... high word
         db      0, 0
-L22732 LABEL BYTE                       ; the PIT divisor last set (FUN_22BAA)
+L22732 LABEL BYTE                       ; the PIT divisor last set (Set_PIT_Divisor)
         db      0, 0
 ; Driver data. A driver handle 0-15 indexes each table
 L22734 LABEL BYTE                       ; each driver's function table: offset (16 dwords;
@@ -150,7 +150,7 @@ L227B8 LABEL BYTE                       ; driver handle of the loops over all dr
         db      0, 0, 0, 0, 0, 0
 L227BE LABEL BYTE                       ; FUN_23187: the service timer just registered
         db      0, 0
-; FUN_22A1A's stack, 200h bytes from L229C4 down. "Test" at its foot shows an overflow
+; Timer_Interrupt_Handler's stack, 200h bytes from L229C4 down. "Test" at its foot shows an overflow
 L227C0 LABEL BYTE
         db      54h, 65h                ; "Te"
 L227C2 LABEL BYTE
@@ -225,14 +225,14 @@ L229C6 LABEL BYTE                       ; ... and SP
         db      0, 0
 L229C8 LABEL BYTE                       ; this runtime's API version, 211 (2.11): a driver
         db      0D3h, 0                 ; asking a later one is refused
-; FUN_229CA (register arguments)
+; Find_Driver_Function (register arguments)
 ;
 ; Finds function AX (AIL_*) in the function table of driver BX.
 ;
 ; Returns DX:AX: the function's far address (the table's segment), or 0:0 if BX is not a
 ; driver handle (16 or more), the handle is free or the table lacks the function. Changes AX,
 ; BX, CX, DX and ES.
-_FUN_229CA PROC FAR
+_Find_Driver_Function PROC FAR
         ; The driver's table, if BX is a handle in use
         cmp     bx, 10h
         jae     short L229F4
@@ -264,13 +264,13 @@ L229FB:
         mov     ax, word ptr es:[bx+2]
         mov     dx, es
         ret
-_FUN_229CA ENDP
+_Find_Driver_Function ENDP
 
-; Stack slots of FUN_22A02, entered by a far call or by a jump from such a call's routine
+; Stack slots of Call_Driver_Function, entered by a far call or by a jump from such a call's routine
 ; (ss:[bx+0] return offset, ss:[bx+2] return segment)
 calldrv_handle  EQU     <word ptr ss:[bx+4]>    ; the driver handle, first argument
 
-; FUN_22A02 (AX = function number; the caller's arguments on the stack)
+; Call_Driver_Function (AX = function number; the caller's arguments on the stack)
 ;
 ; Calls driver function AX (AIL_*) of the driver whose handle is the first argument
 ; (calldrv_handle). The API routines put the number in AX and jump here, so the function is
@@ -279,11 +279,11 @@ calldrv_handle  EQU     <word ptr ss:[bx+4]>    ; the driver handle, first argum
 ;
 ; Returns what the driver function returns, or DX:AX = 0:0 if the driver lacks it. Changes
 ; BX, CX and ES besides, and what the function changes.
-_FUN_22A02 PROC FAR
+_Call_Driver_Function PROC FAR
         ; Look the function up
         mov     bx, sp
         mov     bx, calldrv_handle
-        call    _FUN_229CA
+        call    _Find_Driver_Function
 
         ; Found: jump to it with a far return
         cmp     ax, 0
@@ -296,19 +296,19 @@ L22A16:
         ret
 L22A19:
         ret
-_FUN_22A02 ENDP
+_Call_Driver_Function ENDP
 
-; FUN_22A1A: the INT_TIMER (IRQ 0) handler, installed by FUN_22B2E
+; Timer_Interrupt_Handler: the INT_TIMER (IRQ 0) handler, installed by Install_Timer_Handler
 ;
 ; Adds the time since the last IRQ 0 (L22724, the PIT's period) to the count of each running
 ; timer (0-16), and calls the timer's callback, with the timer's DS, when its count reaches its
 ; period, keeping the rest. Runs the callbacks on its own 200h-byte stack below L229C4. A nested
 ; IRQ 0, from inside a callback, only acknowledges the interrupt. Timer 16 chains to the BIOS's
-; handler (FUN_22B27).
+; handler (Call_BIOS_Timer_Handler).
 ;
 ; Saves every register. If the callbacks overran the stack (its "Test" guard changed), halts
 ; in a loop of breakpoint interrupts (INT_BREAKPOINT) instead of returning.
-_FUN_22A1A PROC NEAR
+_Timer_Interrupt_Handler PROC NEAR
         inc     word ptr cs:L22612
         cld
         push    ax
@@ -406,15 +406,15 @@ L22AE7:
         sti
         int     INT_BREAKPOINT
         jmp     short L22AE7
-_FUN_22A1A ENDP
+_Timer_Interrupt_Handler ENDP
 
-; FUN_22AEB (no arguments)
+; Reset_Timer_Tables (no arguments)
 ;
 ; Resets the timer tables, as the first timer is registered: no PIT period yet (L22724 =
 ; 0FFFFFFFFh), every timer free, its count and period 0.
 ;
 ; Returns nothing. Changes AX, CX and ES; saves DS, SI, DI and the flags.
-_FUN_22AEB PROC FAR
+_Reset_Timer_Tables PROC FAR
         push    ds
         push    si
         push    di
@@ -443,27 +443,27 @@ L22B1C:
         pop     si
         pop     ds
         ret
-_FUN_22AEB ENDP
+_Reset_Timer_Tables ENDP
 
-; FUN_22B27: timer 16's callback, installed by FUN_22B2E
+; Call_BIOS_Timer_Handler: timer 16's callback, installed by Install_Timer_Handler
 ;
-; Calls the INT_TIMER handler FUN_22B2E replaced (the BIOS's), as the interrupt would, so that
+; Calls the INT_TIMER handler Install_Timer_Handler replaced (the BIOS's), as the interrupt would, so that
 ; the BIOS keeps its clock and its own work at 18.2 times a second.
 ;
 ; Returns nothing; changes what that handler changes.
-_FUN_22B27 PROC FAR
+_Call_BIOS_Timer_Handler PROC FAR
         pushf
         call    dword ptr cs:L22728
         ret
-_FUN_22B27 ENDP
+_Call_BIOS_Timer_Handler ENDP
 
-; FUN_22B2E (no arguments)
+; Install_Timer_Handler (no arguments)
 ;
-; Installs FUN_22A1A as the INT_TIMER handler, writing the vector table directly, and keeps
-; the old vector in L22728 for timer 16 (FUN_22B27) and for FUN_22B7A.
+; Installs Timer_Interrupt_Handler as the INT_TIMER handler, writing the vector table directly, and keeps
+; the old vector in L22728 for timer 16 (Call_BIOS_Timer_Handler) and for Remove_Timer_Handler.
 ;
 ; Returns nothing. Changes AX, BX, DX and ES; saves DS, SI, DI and the flags.
-_FUN_22B2E PROC FAR
+_Install_Timer_Handler PROC FAR
         push    ds
         push    si
         push    di
@@ -479,14 +479,14 @@ _FUN_22B2E PROC FAR
         mov     word ptr cs:L2272A, es
 
         ; Timer 16 chains to it
-        mov     bx, offset _FUN_22B27
+        mov     bx, offset _Call_BIOS_Timer_Handler
         mov     word ptr cs:L22654, bx
         mov     word ptr cs:L22656, cs
 
-        ; Point the vector at FUN_22A1A
+        ; Point the vector at Timer_Interrupt_Handler
         mov     ax, cs
         mov     ds, ax
-        mov     dx, offset _FUN_22A1A
+        mov     dx, offset _Timer_Interrupt_Handler
         mov     ax, LOW_MEM_SEGMENT
         mov     es, ax
         mov     word ptr es:[INT_TIMER*4], dx
@@ -501,22 +501,22 @@ L22B6F:
         pop     si
         pop     ds
         ret
-_FUN_22B2E ENDP
+_Install_Timer_Handler ENDP
 
-; FUN_22B7A (no arguments)
+; Remove_Timer_Handler (no arguments)
 ;
-; Puts back the INT_TIMER vector FUN_22B2E kept, and ends the loop of FUN_22A1A if it is
+; Puts back the INT_TIMER vector Install_Timer_Handler kept, and ends the loop of Timer_Interrupt_Handler if it is
 ; running (this may be called from a timer's callback).
 ;
 ; Returns nothing. Changes AX, DX and ES; saves DS, SI, DI and the flags.
-_FUN_22B7A PROC FAR
+_Remove_Timer_Handler PROC FAR
         push    ds
         push    si
         push    di
         pushf
         cli
 
-        ; Make FUN_22A1A call no more timers this interrupt
+        ; Make Timer_Interrupt_Handler call no more timers this interrupt
         mov     word ptr cs:L2272C, 0FFFFh
 
         ; Restore the old vector
@@ -536,18 +536,18 @@ L22B9F:
         pop     si
         pop     ds
         ret
-_FUN_22B7A ENDP
+_Remove_Timer_Handler ENDP
 
-; Stack slots of FUN_22BAA (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Set_PIT_Divisor (far call: [bp+2] return offset, [bp+4] return segment)
 pit_divisor     EQU     <word ptr [bp+6]>       ; PIT input clocks per IRQ 0, 0 = 65536
 
-; void far FUN_22BAA(unsigned pit_divisor)
+; void far Set_PIT_Divisor(unsigned pit_divisor)
 ;
 ; Sets the PIT's channel 0, which raises IRQ 0, to a square wave of pit_divisor ([bp+6])
 ; clocks of 1.193182 MHz, and keeps the divisor in L22732.
 ;
 ; Returns nothing. Changes AX; saves DS, SI, DI and the flags.
-_FUN_22BAA PROC FAR
+_Set_PIT_Divisor PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -581,18 +581,18 @@ L22BC7:
         pop     ds
         pop     bp
         ret
-_FUN_22BAA ENDP
+_Set_PIT_Divisor ENDP
 
-; Stack slots of FUN_22BD3 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Set_PIT_Period (far call: [bp+2] return offset, [bp+4] return segment)
 pit_period_us   EQU     <word ptr [bp+6]>       ; microseconds between IRQ 0s
 
-; void far FUN_22BD3(unsigned pit_period_us)
+; void far Set_PIT_Period(unsigned pit_period_us)
 ;
 ; Sets the PIT to raise IRQ 0 every pit_period_us ([bp+6]) microseconds, or at the slowest
 ; rate (divisor 0, 18.2 a second) for PIT_PERIOD_MAX_US or more.
 ;
 ; Returns nothing. Changes AX, BX, CX and DX; saves DS, SI and DI.
-_FUN_22BD3 PROC FAR
+_Set_PIT_Period PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -614,38 +614,49 @@ _FUN_22BD3 PROC FAR
         ; Program it
 L22BF0:
         push    ax
-        call    _FUN_22BAA
+        call    _Set_PIT_Divisor
         add     sp, 2
         pop     di
         pop     si
         pop     ds
         pop     bp
         ret
-_FUN_22BD3 ENDP
+_Set_PIT_Period ENDP
 
-; unsigned long far FUN_22BFD(unsigned long dividend, unsigned long divisor)
+; Stack slots of Divide_Unsigned_Long (far call: [bp+2] return offset, [bp+4] return segment)
+dividend_lo     EQU     <word ptr [bp+6]>       ; the number divided, low word
+dividend_hi     EQU     <word ptr [bp+8]>       ; ... high word
+divisor_lo      EQU     <word ptr [bp+0Ah]>     ; the number it is divided by, low word
+divisor_hi      EQU     <word ptr [bp+0Ch]>     ; ... high word
+
+; unsigned long far Divide_Unsigned_Long(unsigned long dividend, unsigned long divisor)
 ;
-; Divides the unsigned dword at [bp+6] (low word; high at [bp+8]) by the one at [bp+0Ah]
-; (high at [bp+0Ch]), with a 32-step shift-and-subtract loop, or one div when both fit it. A
-; divisor of 0 raises the divide-error interrupt.
+; Divides the unsigned dword dividend ([bp+6]) by divisor ([bp+0Ah]), with a 32-step
+; shift-and-subtract loop, or one div when both fit 16 bits. A divisor of 0 raises the
+; divide-error interrupt. FUN_22FA0 turns a rate into a period with it.
 ;
 ; Returns DX:AX = the quotient. Changes AX, BX, CX and DX; saves BP, DS, SI and DI.
-_FUN_22BFD PROC FAR
+_Divide_Unsigned_Long PROC FAR
         push    bp
         mov     bp, sp
         push    ds
         push    si
         push    di
-        mov     ax, word ptr [bp+6]
-        mov     dx, word ptr [bp+8]
-        mov     bx, word ptr [bp+0Ah]
-        mov     cx, word ptr [bp+0Ch]
+        mov     ax, dividend_lo
+        mov     dx, dividend_hi
+        mov     bx, divisor_lo
+        mov     cx, divisor_hi
+
+        ; One div when both high words are 0, or when the divisor is 0 (the divide error)
         or      cx, cx
         jne     short L22C1B
         or      dx, dx
         je      short L22C3F
         or      bx, bx
         je      short L22C3F
+
+        ; Shift the dividend left through the remainder DI:SI, 32 times; each time the
+        ; remainder reaches the divisor (BP:BX), subtract it and set the quotient's low bit
 L22C1B:
         mov     bp, cx
         mov     cx, 20h
@@ -677,16 +688,16 @@ L22C43:
         pop     ds
         pop     bp
         ret
-_FUN_22BFD ENDP
+_Divide_Unsigned_Long ENDP
 
-; FUN_22C48 (no arguments)
+; Set_PIT_To_Shortest_Period (no arguments)
 ;
 ; Sets the PIT to the shortest period of the timers in use (registered, running or not). When
-; that changes, it also restarts every timer's count from 0, and ends the loop of FUN_22A1A if
+; that changes, it also restarts every timer's count from 0, and ends the loop of Timer_Interrupt_Handler if
 ; it is running, since the elapsed time it adds is no longer right.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES; saves DS, SI, DI and the flags.
-_FUN_22C48 PROC FAR
+_Set_PIT_To_Shortest_Period PROC FAR
         push    ds
         push    si
         push    di
@@ -727,14 +738,14 @@ L22C90:
         cmp     dx, word ptr cs:L22726
         je      short L22CD2
 
-        ; Stop FUN_22A1A's loop, and program the PIT for the new period (its low word only, so
+        ; Stop Timer_Interrupt_Handler's loop, and program the PIT for the new period (its low word only, so
         ; a period of 65536 microseconds or more is taken modulo 65536)
 L22CAD:
         mov     word ptr cs:L2272C, 0FFFFh
         mov     word ptr cs:L22724, ax
         mov     word ptr cs:L22726, dx
         push    ax
-        call    _FUN_22BD3
+        call    _Set_PIT_Period
         add     sp, 2
 
         ; Zero every timer's count (17 dwords)
@@ -754,15 +765,15 @@ L22CD2:
         pop     si
         pop     ds
         ret
-_FUN_22C48 ENDP
+_Set_PIT_To_Shortest_Period ENDP
 
-; void far FUN_22CDD(void)
+; void far AIL_Startup(void)
 ;
 ; Starts the runtime: no timers, no drivers (every driver handle free, without a service timer
 ; and not initialized), no DIGPAK driver.
 ;
 ; Returns nothing. Changes AX, CX and ES; saves DS, SI, DI and the flags.
-_FUN_22CDD PROC FAR
+_AIL_Startup PROC FAR
         push    ds
         push    si
         push    di
@@ -794,13 +805,13 @@ L22D1D:
         pop     si
         pop     ds
         ret
-_FUN_22CDD ENDP
+_AIL_Startup ENDP
 
-; Stack slots of FUN_22D28 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of AIL_Shutdown (far call: [bp+2] return offset, [bp+4] return segment)
 shut_msg_off    EQU     <word ptr [bp+6]>       ; far address of the sign-off text, or 0:
 shut_msg_seg    EQU     <word ptr [bp+8]>       ; ... its segment
 
-; void far FUN_22D28(char far *shut_msg)
+; void far AIL_Shutdown(char far *shut_msg)
 ;
 ; Shuts the runtime down: for each driver handle in use, releases the driver's service timer
 ; and shuts the driver down (FUN_23239) with the sign-off text at shut_msg ([bp+6]); then
@@ -808,7 +819,7 @@ shut_msg_seg    EQU     <word ptr [bp+8]>       ; ... its segment
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the drivers change; saves DS, SI,
 ; DI and the flags.
-_FUN_22D28 PROC FAR
+_AIL_Shutdown PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -863,7 +874,7 @@ L22D81:
         pop     ds
         pop     bp
         ret
-_FUN_22D28 ENDP
+_AIL_Shutdown ENDP
 
 ; Stack slots of FUN_22D8D (far call: [bp+2] return offset, [bp+4] return segment)
 reg_callback    EQU     <dword ptr [bp+6]>      ; far routine the timer is to call
@@ -872,7 +883,7 @@ reg_callback    EQU     <dword ptr [bp+6]>      ; far routine the timer is to ca
 ;
 ; Registers a timer that is to call reg_callback ([bp+6]), with the caller's DS, once started
 ; (FUN_22EBF) and given a period (FUN_22F4B). The first timer also starts the timer service:
-; resets the tables, installs FUN_22A1A on INT_TIMER and starts timer 16, which calls the
+; resets the tables, installs Timer_Interrupt_Handler on INT_TIMER and starts timer 16, which calls the
 ; BIOS's handler every PIT_PERIOD_MAX_US microseconds.
 ;
 ; Returns AX = the timer handle (0-15), stopped and without a period, or -1 if all 16 are in
@@ -916,9 +927,9 @@ L22DB0:
         cmp     word ptr cs:L22610, 1
         jne     short L22E4C
         push    ax
-        call    _FUN_22AEB
+        call    _Reset_Timer_Tables
         mov     word ptr cs:L2269A, 1
-        call    _FUN_22B2E
+        call    _Install_Timer_Handler
 
         ; Timer 16 runs at the BIOS's own rate: FUN_22F4B(16, PIT_PERIOD_MAX_US)
         push    ax                      ; push 0, the period's high word
@@ -948,7 +959,7 @@ L22DB0:
         call    near ptr _FUN_22EBF
         add     sp, 2
 
-        ; Take the new timer again: FUN_22AEB cleared the tables
+        ; Take the new timer again: Reset_Timer_Tables cleared the tables
         pop     ax
         mov     bx, ax
         shl     bx, 1
@@ -1006,9 +1017,9 @@ _FUN_22E58 PROC FAR
         mov     bp, sp
         mov     word ptr [bp+2], 0
         pop     bp
-        call    _FUN_22BAA
+        call    _Set_PIT_Divisor
         add     sp, 2
-        call    _FUN_22B7A
+        call    _Remove_Timer_Handler
 
         ; Restore the flags
 L22E95:
@@ -1055,7 +1066,7 @@ _FUN_22EA1 ENDP
 
 ; void far FUN_22EBF(int timer)
 ;
-; Starts timer [bp+6]: a stopped timer (state 1) becomes running (2), so that FUN_22A1A counts
+; Starts timer [bp+6]: a stopped timer (state 1) becomes running (2), so that Timer_Interrupt_Handler counts
 ; its time and calls it; a free or running one is left as it is. Its unreferenced neighbours
 ; below start all timers, stop one, and stop all.
 ;
@@ -1116,7 +1127,7 @@ per_us_hi       EQU     <word ptr [bp+0Ah]>     ; ... high word
 ; void far FUN_22F4B(int per_timer, unsigned long per_us)
 ;
 ; Gives timer per_timer ([bp+6]) a period of per_us ([bp+8]) microseconds, its count from 0,
-; and reprograms the PIT if the shortest period changes (FUN_22C48). The timer keeps its state.
+; and reprograms the PIT if the shortest period changes (Set_PIT_To_Shortest_Period). The timer keeps its state.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES; saves DS, SI, DI and the flags.
 _FUN_22F4B PROC FAR
@@ -1128,7 +1139,7 @@ _FUN_22F4B PROC FAR
         pushf
         cli
 
-        ; Keep the timer's state, and count it in use for FUN_22C48
+        ; Keep the timer's state, and count it in use for Set_PIT_To_Shortest_Period
         mov     bx, per_timer
         shl     bx, 1
         mov     ax, word ptr cs:L2267A[bx]
@@ -1145,7 +1156,7 @@ _FUN_22F4B PROC FAR
         mov     word ptr cs:L2269E[bx], 0
 
         ; Set the PIT to the shortest period
-        call    _FUN_22C48
+        call    _Set_PIT_To_Shortest_Period
 
         ; Put the state back
         pop     ax
@@ -1198,7 +1209,7 @@ _FUN_22FA0 PROC FAR
         mov     bp, sp
         mov     word ptr [bp+2], 4240h
         pop     bp
-        call    _FUN_22BFD
+        call    _Divide_Unsigned_Long
         add     sp, 8
 
         ; Set it
@@ -1442,7 +1453,7 @@ _FUN_2315B PROC FAR
         pop     bp
         push    desc_driver
         mov     ax, AIL_DESCRIBE_DRIVER
-        call    _FUN_22A02
+        call    _Call_Driver_Function
         add     sp, 6
         pop     bp
         ret
@@ -1457,7 +1468,7 @@ _FUN_2315B ENDP
 ; and ES, and what the driver changes.
 _FUN_23181 PROC FAR
         mov     ax, AIL_DETECT_DEVICE
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 _FUN_23181 ENDP
 
 ; Stack slots of FUN_23187 (far call: [bp+2] return offset, [bp+4] return segment)
@@ -1504,7 +1515,7 @@ L23198:
         ; Its service routine
         mov     ax, AIL_SERVE_DRIVER
         mov     bx, init_driver
-        call    _FUN_229CA
+        call    _Find_Driver_Function
         mov     bx, ax
         or      bx, dx
         je      short L231F4
@@ -1540,7 +1551,7 @@ L231F4:
         push    init_io
         push    init_driver
         mov     ax, AIL_INIT_DRIVER
-        call    _FUN_22A02
+        call    _Call_Driver_Function
         add     sp, 0Ah
 
         ; Initialized; start its service timer, if any
@@ -1601,17 +1612,17 @@ _FUN_23239 PROC FAR
         ; Hand over to the driver
 L23265:
         mov     ax, AIL_SHUTDOWN_DRIVER
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 L2326B:
         ret
-        ; Unreferenced stubs, each mov ax, n and a jump to FUN_22A02: AIL_INDEX_VOC_BLOCK,
+        ; Unreferenced stubs, each mov ax, n and a jump to Call_Driver_Function: AIL_INDEX_VOC_BLOCK,
         ; AIL_REGISTER_SOUND_BUFFER, AIL_FORMAT_SOUND_BUFFER, AIL_SOUND_BUFFER_STATUS
         db      0B8h, 78h, 0, 0E9h, 90h, 0F7h, 0B8h, 79h
         db      0, 0E9h, 8Ah, 0F7h, 0B8h, 86h, 0, 0E9h
         db      84h, 0F7h, 0B8h, 7Ah, 0, 0E9h, 7Eh, 0F7h
 _FUN_23239 ENDP
 
-; The API routines from here to FUN_23326 call one driver function each, through FUN_22A02:
+; The API routines from here to FUN_23326 call one driver function each, through Call_Driver_Function:
 ; the first argument on the stack is the driver handle, the rest go to the function as they
 ; are. Each returns what the function returns (DX:AX = 0:0 if the driver lacks it), and
 ; changes BX, CX and ES and what the driver changes.
@@ -1622,7 +1633,7 @@ _FUN_23239 ENDP
 ; start), the digital driver's sound to play.
 _FUN_23284 PROC FAR
         mov     ax, AIL_PLAY_VOC_FILE
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 _FUN_23284 ENDP
 
 ; void far FUN_2328A(int driver, void far *voc, int marker)
@@ -1631,7 +1642,7 @@ _FUN_23284 ENDP
 ; marker (-1: from the start), to the card's form, in place.
 _FUN_2328A PROC FAR
         mov     ax, AIL_FORMAT_VOC_FILE
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
         ; Unreferenced stub: AIL_VOC_PLAYBACK_STATUS
         db      0B8h, 7Ch, 0, 0E9h, 6Ch, 0F7h
 _FUN_2328A ENDP
@@ -1641,7 +1652,7 @@ _FUN_2328A ENDP
 ; AIL_START_DIGITAL_PLAYBACK: starts playing the VOC file or the queued sound buffers.
 _FUN_23296 PROC FAR
         mov     ax, AIL_START_DIGITAL_PLAYBACK
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 _FUN_23296 ENDP
 
 ; void far FUN_2329C(int driver)
@@ -1649,7 +1660,7 @@ _FUN_23296 ENDP
 ; AIL_STOP_DIGITAL_PLAYBACK: stops the digitised sound playing.
 _FUN_2329C PROC FAR
         mov     ax, AIL_STOP_DIGITAL_PLAYBACK
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
         ; Unreferenced stubs for driver functions 7Fh to 84h
         db      0B8h, 7Fh, 0, 0E9h, 5Ah, 0F7h, 0B8h, 80h
         db      0, 0E9h, 54h, 0F7h, 0B8h, 81h, 0, 0E9h
@@ -1663,7 +1674,7 @@ _FUN_2329C ENDP
 ; AIL_STATE_TABLE_SIZE: DX:AX = bytes the music driver needs for each sequence's state.
 _FUN_232C6 PROC FAR
         mov     ax, AIL_STATE_TABLE_SIZE
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 _FUN_232C6 ENDP
 
 ; int far FUN_232CC(int driver, void far *xmidi, int sequence, void far *state,
@@ -1673,7 +1684,7 @@ _FUN_232C6 ENDP
 ; xmidi, kept in the state table at state, or -1.
 _FUN_232CC PROC FAR
         mov     ax, AIL_REGISTER_SEQUENCE
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 _FUN_232CC ENDP
 
 ; void far FUN_232D2(int driver, int sequence)
@@ -1681,7 +1692,7 @@ _FUN_232CC ENDP
 ; AIL_RELEASE_SEQUENCE: frees a sequence handle.
 _FUN_232D2 PROC FAR
         mov     ax, AIL_RELEASE_SEQUENCE
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 _FUN_232D2 ENDP
 
 ; unsigned far FUN_232D8(int driver)
@@ -1689,7 +1700,7 @@ _FUN_232D2 ENDP
 ; AIL_TIMBRE_CACHE_SIZE: AX = bytes the music driver's timbre cache should have.
 _FUN_232D8 PROC FAR
         mov     ax, AIL_TIMBRE_CACHE_SIZE
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 _FUN_232D8 ENDP
 
 ; void far FUN_232DE(int driver, void far *cache, unsigned bytes)
@@ -1697,7 +1708,7 @@ _FUN_232D8 ENDP
 ; AIL_DEFINE_TIMBRE_CACHE: gives the music driver its timbre cache.
 _FUN_232DE PROC FAR
         mov     ax, AIL_DEFINE_TIMBRE_CACHE
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 _FUN_232DE ENDP
 
 ; unsigned far FUN_232E4(int driver, int sequence)
@@ -1706,7 +1717,7 @@ _FUN_232DE ENDP
 ; when it has them all.
 _FUN_232E4 PROC FAR
         mov     ax, AIL_TIMBRE_REQUEST
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 _FUN_232E4 ENDP
 
 ; void far FUN_232EA(int driver, int bank, int patch, void far *timbre)
@@ -1714,7 +1725,7 @@ _FUN_232E4 ENDP
 ; AIL_INSTALL_TIMBRE: loads a timbre into the music driver's cache.
 _FUN_232EA PROC FAR
         mov     ax, AIL_INSTALL_TIMBRE
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
         ; Unreferenced stubs for driver functions 9Dh to 9Fh
         db      0B8h, 9Dh, 0, 0E9h, 0Ch, 0F7h, 0B8h, 9Eh
         db      0, 0E9h, 6, 0F7h, 0B8h, 9Fh, 0, 0E9h
@@ -1726,7 +1737,7 @@ _FUN_232EA ENDP
 ; AIL_START_SEQUENCE: plays a sequence.
 _FUN_23302 PROC FAR
         mov     ax, AIL_START_SEQUENCE
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 _FUN_23302 ENDP
 
 ; void far FUN_23308(int driver, int sequence)
@@ -1734,7 +1745,7 @@ _FUN_23302 ENDP
 ; AIL_STOP_SEQUENCE: stops a sequence.
 _FUN_23308 PROC FAR
         mov     ax, AIL_STOP_SEQUENCE
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
         ; Unreferenced stub for driver function 0ADh
         db      0B8h, 0ADh, 0, 0E9h, 0EEh, 0F6h
 _FUN_23308 ENDP
@@ -1744,7 +1755,7 @@ _FUN_23308 ENDP
 ; AIL_SEQUENCE_STATUS: AX = 1 while the sequence plays, 2 once done.
 _FUN_23314 PROC FAR
         mov     ax, AIL_SEQUENCE_STATUS
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
 _FUN_23314 ENDP
 
 ; int far FUN_2331A(int driver, int sequence)
@@ -1752,7 +1763,7 @@ _FUN_23314 ENDP
 ; AIL_RELATIVE_VOLUME: AX = the sequence's volume, percent.
 _FUN_2331A PROC FAR
         mov     ax, AIL_RELATIVE_VOLUME
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
         ; Unreferenced stub for driver function 0B0h
         db      0B8h, 0B0h, 0, 0E9h, 0DCh, 0F6h
 _FUN_2331A ENDP
@@ -1762,7 +1773,7 @@ _FUN_2331A ENDP
 ; AIL_SET_RELATIVE_VOLUME: brings the sequence's volume to percent over milliseconds.
 _FUN_23326 PROC FAR
         mov     ax, AIL_SET_RELATIVE_VOLUME
-        jmp     near ptr _FUN_22A02
+        jmp     near ptr _Call_Driver_Function
         ; Unreferenced stubs for driver functions 0B2h to 0B7h and 0B9h to 0C2h
         db      0B8h, 0B2h, 0, 0E9h, 0D0h, 0F6h, 0B8h, 0B3h
         db      0, 0E9h, 0CAh, 0F6h, 0B8h, 0B4h, 0, 0E9h
@@ -1894,7 +1905,7 @@ L23484 LABEL BYTE                       ; the status word DIGPAK keeps for the s
         db      0, 0
 L23486 LABEL BYTE                       ; the timer the adapter registers (FUN_23A76)
         db      0, 0
-L23488 LABEL BYTE                       ; 1 while FUN_22A1A has INT_TIMER, 0 while DIGPAK
+L23488 LABEL BYTE                       ; 1 while Timer_Interrupt_Handler has INT_TIMER, 0 while DIGPAK
         db      0, 0                    ; has it
 _FUN_23326 ENDP
 
@@ -1902,7 +1913,7 @@ _FUN_23326 ENDP
 ;
 ; Before a DIGPAK sound starts: a DIGPAK driver that uses the timer takes IRQ 0 while it
 ; plays, so while timers are registered this gives INT_TIMER back to the handler before
-; FUN_22B2E (FUN_22B7A). The runtime's timers stop until FUN_234C1.
+; Install_Timer_Handler (Remove_Timer_Handler). The runtime's timers stop until FUN_234C1.
 ;
 ; Returns nothing. Changes AX, DX and ES; saves DS, SI and DI.
 _FUN_2348A PROC FAR
@@ -1910,7 +1921,7 @@ _FUN_2348A PROC FAR
         push    si
         push    di
 
-        ; Only for a driver that uses the timer, while FUN_22A1A has INT_TIMER
+        ; Only for a driver that uses the timer, while Timer_Interrupt_Handler has INT_TIMER
         test    word ptr cs:L23438, DIGPAK_CAP_USES_TIMER
         je      short L234BD
         cmp     word ptr cs:L22610, 0
@@ -1919,7 +1930,7 @@ _FUN_2348A PROC FAR
         je      short L234BD
 
         ; Hand the interrupt over
-        call    _FUN_22B7A
+        call    _Remove_Timer_Handler
         mov     word ptr cs:L23488, 0
         jmp     short L234BD
 
@@ -1937,7 +1948,7 @@ _FUN_2348A ENDP
 ; FUN_234C1 (no arguments)
 ;
 ; After a DIGPAK sound, undoes FUN_2348A: if it handed INT_TIMER over while timers are
-; registered, sets the PIT back to the runtime's divisor and installs FUN_22A1A again.
+; registered, sets the PIT back to the runtime's divisor and installs Timer_Interrupt_Handler again.
 ;
 ; Returns nothing. Changes AX, BX, DX and ES; saves DS, SI and DI.
 _FUN_234C1 PROC FAR
@@ -1956,9 +1967,9 @@ _FUN_234C1 PROC FAR
         ; The runtime's PIT divisor (the driver may have changed it), and its handler
         call    _FUN_2301D
         push    ax
-        call    _FUN_22BAA
+        call    _Set_PIT_Divisor
         add     sp, 2
-        call    _FUN_22B2E
+        call    _Install_Timer_Handler
         mov     word ptr cs:L23488, 1
 L234F4:
         pop     di
@@ -2083,7 +2094,7 @@ _FUN_23565 PROC FAR
         mov     bp, sp
         mov     word ptr [bp+2], 4240h
         pop     bp
-        call    _FUN_22BFD
+        call    _Divide_Unsigned_Long
         add     sp, 8
         pop     di
         pop     si
@@ -2849,7 +2860,7 @@ _FUN_23A76 PROC FAR
         push    di
 
         ; Register a timer with no callback, never started: it keeps the timer service, and
-        ; FUN_22A1A on INT_TIMER, for FUN_2348A and FUN_234C1 to hand over
+        ; Timer_Interrupt_Handler on INT_TIMER, for FUN_2348A and FUN_234C1 to hand over
         push    ax                      ; push 0, the callback's segment
         push    bp
         mov     bp, sp

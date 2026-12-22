@@ -17,7 +17,7 @@
    FUN_24AEF: returns 0 if sound_initialized, music_driver or playback_mode is clear; unless music_driver is 1 or music_sequence is -2,
    calls FUN_23308(music_driver_handle, music_sequence) when FUN_23314 gives 1, then FUN_232D2, and sets music_sequence to -2
    (its tests of digi_driver_handle and digi_driver have empty bodies; the original returns no value there).
-   FUN_24B6C: calls FUN_22D28("") when sound_initialized is set and music_driver or digi_driver is nonzero, then
+   FUN_24B6C: calls AIL_Shutdown("") when sound_initialized is set and music_driver or digi_driver is nonzero, then
    sets music_driver_handle and digi_driver_handle to -1 and clears sound_initialized.
    FUN_24BA4: sets playback_mode by mode: 0 calls FUN_24AEF and clears it if music_driver is set; 1 calls
    FUN_24AEF and sets it to 1 if music_driver is set and digi_driver positive, else 0; 2 sets it to 2, 1 or
@@ -180,7 +180,7 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         digi_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX",
                                                                     (digi_driver - 1) * 2 + 1));
     }
-    FUN_22CDD();
+    AIL_Startup();
     if (music_driver > 1) {
         music_driver_handle = FUN_23031(music_driver_image);
     }
@@ -188,12 +188,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         digi_driver_handle = FUN_23031(digi_driver_image);
     }
     if (music_driver_handle == -1 && music_driver > 1) {
-        FUN_22D28(0L);
+        AIL_Shutdown(0L);
         playback_mode = 0;
         FUN_24D5D(1);
     }
     if (digi_driver_handle == -1 && digi_driver > 0) {
-        FUN_22D28(0L);
+        AIL_Shutdown(0L);
         playback_mode = 0;
         FUN_24D5D(2);
     }
@@ -204,12 +204,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         digi_driver_description = FUN_2315B(digi_driver_handle);
     }
     if (music_driver_description->driver_type != 3 && music_driver > 1) {
-        FUN_22D28(0L);
+        AIL_Shutdown(0L);
         playback_mode = 0;
         FUN_24D5D(3);
     }
     if (digi_driver_description->driver_type != 2 && digi_driver > 0) {
-        FUN_22D28(0L);
+        AIL_Shutdown(0L);
         playback_mode = 0;
         FUN_24D5D(4);
     }
@@ -249,12 +249,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
                 music_driver_description->irq = oldY1;
                 if (FUN_23181(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel,
                               music_driver_description->drq) == 0) {
-                    FUN_22D28(0L);
+                    AIL_Shutdown(0L);
                     playback_mode = 0;
                     FUN_24D5D(5);
                 }
             } else {
-                FUN_22D28(0L);
+                AIL_Shutdown(0L);
                 playback_mode = 0;
                 FUN_24D5D(6);
             }
@@ -268,12 +268,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
                 digi_driver_description->irq = oldY2;
                 if (FUN_23181(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel,
                               digi_driver_description->drq) == 0) {
-                    FUN_22D28(0L);
+                    AIL_Shutdown(0L);
                     playback_mode = 0;
                     FUN_24D5D(7);
                 }
             } else {
-                FUN_22D28(0L);
+                AIL_Shutdown(0L);
                 playback_mode = 0;
                 FUN_24D5D(8);
             }
@@ -327,7 +327,7 @@ int far FUN_2467B(int pic)
     }
     if (playback_mode == 2) {
         if (Far_Peek_Word(pic, 0) != 0xDEAF) {
-            FUN_22D28(0L);
+            AIL_Shutdown(0L);
             FUN_24D5D(9);
         }
         type = Far_Peek_Word(pic, 2);
@@ -339,7 +339,7 @@ int far FUN_2467B(int pic)
             FUN_24AEF();
             music_data = Segment_To_Far_Pointer(pic);
             if (music_data == 0) {
-                FUN_22D28(0L);
+                AIL_Shutdown(0L);
                 FUN_24D5D(10);
             }
             if ((music_sequence = FUN_232CC(music_driver_handle, music_data, 0, sequence_state_table, 0L)) == -1) {
@@ -352,7 +352,7 @@ int far FUN_2467B(int pic)
                     if (cur_timbre != 0) {
                         FUN_232EA(music_driver_handle, entry >> 8, entry & 0xFF, cur_timbre);
                     } else {
-                        FUN_22D28(0L);
+                        AIL_Shutdown(0L);
                         FUN_24D5D(12);
                     }
                 }
@@ -367,7 +367,7 @@ int far FUN_2467B(int pic)
             }
             sound_data = Segment_To_Far_Pointer(pic);
             if (sound_data == 0) {
-                FUN_22D28(0L);
+                AIL_Shutdown(0L);
                 FUN_24D5D(13);
             }
             if (Far_Peek_Word(pic - 1, 4) != 0xDEAD) {
@@ -388,7 +388,7 @@ int far FUN_2467B(int pic)
             return 1;
         }
         if (Far_Peek_Word(pic, 0) != 0xDEAF) {
-            FUN_22D28(0L);
+            AIL_Shutdown(0L);
             FUN_24D5D(15);
         }
         type = Far_Peek_Word(pic, 2);
@@ -396,7 +396,7 @@ int far FUN_2467B(int pic)
         if (type == 2) {
             sound_data = Segment_To_Far_Pointer(pic);
             if (sound_data == 0) {
-                FUN_22D28(0L);
+                AIL_Shutdown(0L);
                 FUN_24D5D(16);
             }
             if (Far_Peek_Word(pic - 1, 4) != 0xDEAD) {
@@ -501,7 +501,7 @@ int far FUN_24AEF(void)
 void far FUN_24B6C(void)
 {
     if ((music_driver != 0 || digi_driver != 0) && sound_initialized != 0) {
-        FUN_22D28("");
+        AIL_Shutdown("");
     }
     music_driver_handle = -1;
     digi_driver_handle = -1;
