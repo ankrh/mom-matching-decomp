@@ -618,7 +618,7 @@ void far FUN_42F20(void)
                             Clear_Help_Regions();
                             x = map_grid_col * 20;
                             y = map_grid_row * 18 + 20;
-                            FUN_5B593(0, x, y);
+                            Run_Outpost_Screen(0, x, y);
                             Set_Redraw_Routine(Redraw_Main_Screen, 1);
                             Allocate_Main_Screen_Minimap();
                             Set_Standard_Cursor();

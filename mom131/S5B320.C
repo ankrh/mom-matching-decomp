@@ -3,15 +3,17 @@ int g_C2A6;
 int outpost_just_founded; /* 1 just founded (no unit controls), 0 viewing an existing outpost */
 int num_outpost_units;
 int outpost_units[10]; /* unit_list indices */
-int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
+/* Settlers' Build: founds an outpost of race for owner on square x, y of plane in place of the
+   settlers unit, which is removed; returns 1 if founded, 0 if the site or the city count forbids. */
+int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers)
 {
     int result, music;
-    int city, i;
+    int city, wizard;
 
     result = City_Site_Problem(x, y, plane);
     if (result == 0) {
         if (Add_City() == 1) {
-            Remove_Unit(unit, 1);
+            Remove_Unit(settlers, 1);
             city = city_count - 1;
             cur_city = city;
             city_list[city].population_tens = 3;
@@ -26,22 +28,22 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
                     music = Load_LBX_Entry_Into_Space("MUSIC", 0x6b, music_buf);
                     Play_Music_Or_Sound(music);
                 }
-                FUN_5B593(1, -1, -1);
+                Run_Outpost_Screen(1, -1, -1);
                 Name_New_Outpost(cur_city, owner);
                 Play_Background_Music();
                 Explore_Scouting_Range(x, y, plane, 2);
             } else {
                 Pick_City_Name(city_list[city].race, &city_list[city]);
             }
-            for (i = 0; i < num_players; i++) {
-                if (wizard_records[i].enchantments[23] > 0) {
-                    if (i == human_player)
+            for (wizard = 0; wizard < num_players; wizard++) {
+                if (wizard_records[wizard].enchantments[23] > 0) {  /* Awareness */
+                    if (wizard == human_player)
                         Explore_Scouting_Range(x, y, plane, 1);
                     else
-                        Far_Set_Bit(i, &city_list[city].known_to_wizards);
+                        Far_Set_Bit(wizard, &city_list[city].known_to_wizards);
                 }
             }
-            city_list[city].x = x;
+            city_list[city].x = x;  /* stored a second time, as the original does */
             city_list[city].y = y;
             city_list[city].plane = plane;
             city_list[city].owner = owner;
@@ -63,11 +65,12 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
     return result;
 }
 
-/* Runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel. */
-void far FUN_5B593(int p1, int p2, int p3)
+/* Runs the outpost screen of cur_city: turning off the human player's city spells, and unless
+   just_founded, selecting its units or viewing one; the callers' zoom origin zoom_x, zoom_y goes unused. */
+void far Run_Outpost_Screen(int just_founded, int zoom_x, int zoom_y)
 {
     int i, input;
-    int done, cancel, x1, y1, x2, y2, x, y, redraw;
+    int done, close_control, x1, y1, x2, y2, x, y, redraw;
 
     redraw = 0;
     screen_transition = 0;
@@ -79,7 +82,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     Save_Back_Page_To_Page_2();
     x = 30;
     y = 50;
-    outpost_just_founded = p1;
+    outpost_just_founded = just_founded;
     num_outpost_units = 0;
     List_City_Garrison(cur_city, &num_outpost_units, outpost_units);
     Allocate_Outpost_Screen_Buffers();
@@ -102,21 +105,21 @@ void far FUN_5B593(int p1, int p2, int p3)
             }
         }
         Add_City_Spell_List_Controls(x + 0x72, y + 0x36);
-        cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
+        close_control = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
         input = Get_Input();
-        if (input == cancel) {
+        if (input == close_control) {
             Play_Click_Sound();
             done = -1;
         }
         for (i = 0; i < num_shown_city_spells; i++) {
-            if (((int *)city_spell_controls)[i] == input && ((int *)city_spell_owners)[first_shown_city_spell + i] == human_player) {
+            if (city_spell_controls[i] == input && city_spell_owners[first_shown_city_spell + i] == human_player) {
                 Play_Click_Sound();
                 Clear_Help_Regions();
                 strcpy(text_buf, "Do you wish to turn off the \002");
-                strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
+                strcat(text_buf, city_spell_names[city_spell_list[first_shown_city_spell + i]]);
                 strcat(text_buf, "\001 spell?");
                 if (Show_Confirm_Box(text_buf) == 1) {
-                    Remove_City_Spell(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
+                    Remove_City_Spell(cur_city, city_spell_list[first_shown_city_spell + i]);
                     List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
                     if (num_city_spells > 6)
@@ -136,6 +139,8 @@ void far FUN_5B593(int p1, int p2, int p3)
         if (input == city_spells_up_control) {
             Play_Click_Sound();
             first_shown_city_spell -= 6;
+            /* BUG: with 12 city spells (any multiple of 6) scrolling up from the first page shows
+               an empty page; the copy in S3A900.C steps back to the last full page */
             if (first_shown_city_spell < 0) first_shown_city_spell = num_city_spells / 6 * 6;
             redraw = 1;
         }
@@ -264,7 +269,7 @@ void far Get_Outpost_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)
 }
 
 /* Lets the human player name a newly founded outpost, city, in the New Outpost dialog: offers a name
-   picked for its race, kept if the player clears it. FUN_5B320 also passes the owner, unused here. */
+   picked for its race, kept if the player clears it. Found_Outpost also passes the owner, unused here. */
 void far Name_New_Outpost(int city)
 {
     int result, x, y;  /* result: Edit_Text's -1 for Esc, unused (Esc keeps the typed name too) */

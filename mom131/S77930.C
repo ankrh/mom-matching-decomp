@@ -95,11 +95,11 @@ int far FUN_77BA1(void)
 
 /*
  * Finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with
- * FUN_5B320.
+ * Found_Outpost.
  */
 int far FUN_77BCA(int count, int *units)
 {
-    int far FUN_5B320();
+    int far Found_Outpost();
     int type, found, x, y, plane, value, owner;
     int unit, i;
 
@@ -116,7 +116,7 @@ int far FUN_77BCA(int count, int *units)
         plane = unit_list[unit].plane;
         owner = unit_list[unit].owner;
         value = unit_types[unit_list[unit].unit_type].race;
-        if (FUN_5B320(x, y, plane, value, owner, unit) == 1) {
+        if (Found_Outpost(x, y, plane, value, owner, unit) == 1) {
             return 1;
         } else {
             goto done;

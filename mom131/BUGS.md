@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (127)
+## Bugs (128)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -19,6 +19,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Mirror_Page`](ROUTINES.md#draw_mirror_page) in `S56D20.C`: the page has help areas 8-13 for six retorts; a wizard with a 7th to 10th retort (found in treasure) has their help take over the Relations, Treaties, Personality and Objective lines' areas, and an 11th or later writes past the page's 18 help areas
 - [`Can_Remove_Item_Without_Drowning`](ROUTINES.md#can_remove_item_without_drowning) in `S578B0.C`: Items_Give_Water_Walking and Items_Give_Flight count the hero's items with the one being removed still among them, so an item with both Flight and Water Walking may be taken from a hero on water without a warning, leaving it there with neither.
 - [`Can_Remove_Item_Without_Drowning`](ROUTINES.md#can_remove_item_without_drowning) in `S578B0.C`: Wraith Form, by spell or by another item, is not looked for, though it carries a hero over water: such a hero on water may give up none of its other items, "This unit will drown".
+- [`Run_Outpost_Screen`](ROUTINES.md#run_outpost_screen) in `S5B320.C`: with 12 city spells (any multiple of 6) scrolling up from the first page shows an empty page; the copy in S3A900.C steps back to the last full page
 - [`Show_Group_List`](ROUTINES.md#show_group_list) in `S5EC80.C`: skip_draw is read before it is ever set, so whether the first frame is redrawn depends on what the stack held; the zoom has already shown the window, so it hardly shows.
 - [`Show_Lair_Treasure`](ROUTINES.md#show_lair_treasure) in `S61F20.C`: > 1, where FUN_62BF2 counts gold > 0: ruins holding just 1 gold of a city's loot leave it out of the list, which then reads "Inside you find ." (the gold is still given)
 - [`Show_Treasure_Box`](ROUTINES.md#show_treasure_box) in `S61F20.C`: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the Yes button when there are buttons, so the test for -1 is never true: Esc enters the lair instead of turning back

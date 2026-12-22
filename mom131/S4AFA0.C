@@ -136,7 +136,7 @@ void far FUN_4AFA0(void)
                 cities_screen_first_row = first_shown_row;
                 cur_city = cities_screen_shown_cities[i];
                 if (city_list[cur_city].size == 0) {
-                    FUN_5B593(0, -1, -1);
+                    Run_Outpost_Screen(0, -1, -1);
                     Set_Redraw_Routine(Draw_Cities_Screen, 1);
                     Load_Cities_Screen();
                     List_Player_Cities();
