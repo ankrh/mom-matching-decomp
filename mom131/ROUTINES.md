@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1762 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1763 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -122,7 +122,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 3 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
 - [`SA4010.C`](#sa4010c): 16 routines, 2 named
-- [`SA66D0.C`](#sa66d0c): 18 routines, 5 named
+- [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 1 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 4 named
 - [`SAE020.C`](#sae020c): 21 routines, 4 named
@@ -474,7 +474,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Undo_Space_To_Mark(register unsigned space)`  
   WIZARDS.EXE 0x7CF0, MAGIC.EXE 0x71CC, ITEMMAKE.EXE 0xD1B8; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77) and 63 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0) and 63 more.
 - <a id="allocate_first_space_block"></a>**`Allocate_First_Space_Block`**: Frees every block of the space and allocates its first, of num_blocks blocks after a header of its own, quitting if the space is corrupted or too small; returns the block's segment.  
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
@@ -3996,7 +3996,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `void far Apply_Nature_Awareness(void)`  
   WIZARDS.EXE 0x45A86  
   Calls [`Reset_Map_Draw`](#reset_map_draw), [`Update_Visible_Squares`](#update_visible_squares).  
-  Called by [`FUN_54860`](#fun_54860), [`FUN_A8ECE`](#fun_a8ece).
+  Called by [`Cast_Nature_Awareness`](#cast_nature_awareness), [`FUN_54860`](#fun_54860).
 - <a id="fun_45b1a"></a>**`FUN_45B1A`**: Empty, and never called.  
   `void far FUN_45B1A(void)`  
   WIZARDS.EXE 0x45B1A
@@ -4051,7 +4051,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
   `void far Update_Wizard_Contacts(void)`  
   WIZARDS.EXE 0x46755  
   Calls [`Update_Visible_Squares`](#update_visible_squares).  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_A8ECE`](#fun_a8ece), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Unit_Turns`](#reset_unit_turns).
+  Called by [`Cast_Nature_Awareness`](#cast_nature_awareness), [`FUN_38820`](#fun_38820), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Unit_Turns`](#reset_unit_turns).
 
 ## S46890.C
 
@@ -4269,7 +4269,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Reset_Screen_Space(void)`  
   WIZARDS.EXE 0x4A5D0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Continue_Unit_Move`](#continue_unit_move), [`FUN_38820`](#fun_38820), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0), [`FUN_7E9E9`](#fun_7e9e9) and 43 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Continue_Unit_Move`](#continue_unit_move), [`FUN_38820`](#fun_38820), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0) and 43 more.
 - <a id="allocate_main_screen_minimap"></a>**`Allocate_Main_Screen_Minimap`**: The same as Reset_Screen_Space: the main screen calls it as it opens and as it comes back from a window or a move, to allocate its minimap_picture first in an emptied screen_space.  
   `void far Allocate_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5E7  
@@ -7722,8 +7722,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   `void far Apply_Subversion(int target)`  
   WIZARDS.EXE 0xA8E11  
   Called by [`FUN_B29D4`](#fun_b29d4), [`FUN_B8101`](#fun_b8101).
-- <a id="fun_a8ece"></a>**`FUN_A8ECE`**: For player 0, calls Reset_Screen_Space, Apply_Nature_Awareness and Update_Wizard_Contacts, then Undo_Space_To_Mark(screen_space).  
-  `void far FUN_A8ECE(int player)`  
+- <a id="cast_nature_awareness"></a>**`Cast_Nature_Awareness`**: Nature Awareness just cast by player: for the human player, explores both planes, has every wizard meet every other and works out contacts and sight anew; for a computer wizard, nothing.  
+  `void far Cast_Nature_Awareness(int player)`  
   WIZARDS.EXE 0xA8ECE  
   Calls [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Update_Wizard_Contacts`](#update_wizard_contacts).  
   Called by [`FUN_B29D4`](#fun_b29d4).

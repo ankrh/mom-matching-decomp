@@ -585,7 +585,7 @@ int far FUN_B29D4(int p)
                 if (id == 0x50)
                     time_stop_player = p + 1;
                 if (id == 0x22)
-                    FUN_A8ECE(p);
+                    Cast_Nature_Awareness(p);
                 if (id == 0x9a)
                     Remove_Holy_Weapon_Enchantments(p);
                 if (id == 0x9e) {

@@ -1023,8 +1023,9 @@ void far Apply_Subversion(int target)
     }
 }
 
-/* For player 0, calls Reset_Screen_Space, Apply_Nature_Awareness and Update_Wizard_Contacts, then Undo_Space_To_Mark(screen_space). */
-void far FUN_A8ECE(int player)
+/* Nature Awareness just cast by player: for the human player, explores both planes, has every
+   wizard meet every other and works out contacts and sight anew; for a computer wizard, nothing. */
+void far Cast_Nature_Awareness(int player)
 {
     if (player == 0) {
         Reset_Screen_Space();
