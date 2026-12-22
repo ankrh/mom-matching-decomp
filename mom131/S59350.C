@@ -627,7 +627,7 @@ void far FUN_5A906(int plane)
                 else {
                     if (unit_list[i].owner == 5)
                         continue;
-                    if (FUN_51E69(i) != 1)
+                    if (Unit_Has_Invisibility(i) != 1)
                         VGA_Draw_Pixel(x, y, colors[wizard_records[unit_list[i].owner].banner]);
                 }
             }

@@ -104,7 +104,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
         for (i = 0; i < 5; i++)
             Replace_Bitmap_Color(unit_picture_buf, i + 0xD6, banner_colors[color][i]);
         if (p4 != 0) {
-            if (FUN_51E69(unit) == 1)
+            if (Unit_Has_Invisibility(unit) == 1)
                 FUN_1387D(unit_picture_buf, 0xE9);
             FUN_49568(unit);
         } else if (unit_types[type].abilities & 0x40)
@@ -234,11 +234,11 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
             if (other == 0) {
                 warn = 1;
                 if (flag & 0x20000L) {
-                    if (Unit_Can_Cross_Water(unit) == 1 || FUN_51DB8(unit) == 1 || self == 1)
+                    if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || self == 1)
                         warn = 0;
                 }
                 if (flag & 0x100L) {
-                    if (Unit_Is_Flying(unit) == 1 || FUN_51E11(unit) == 1 || self == 1)
+                    if (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || self == 1)
                         warn = 0;
                 }
                 if (flag & 0x10000L)
@@ -259,7 +259,7 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
                 FUN_45A73(unit);
             } else {
                 for (i = 0; i < count; i++) {
-                    if (Unit_Is_Flying(list[i]) != 1 && FUN_51E11(list[i]) != 1 && Unit_Can_Cross_Water(list[i]) != 1 && FUN_51DB8(list[i]) != 1)
+                    if (Unit_Is_Flying(list[i]) != 1 && Items_Give_Flight(list[i]) != 1 && Unit_Can_Cross_Water(list[i]) != 1 && Items_Give_Water_Walking(list[i]) != 1)
                         FUN_45A73(list[i]);
                 }
             }
@@ -314,13 +314,13 @@ void far FUN_6ABAE(int unit)
         }
         if (others == 0 && self == 0) {
             doit = 1;
-            if (Unit_Can_Cross_Water(unit) == 1 || FUN_51DB8(unit) == 1 || Unit_Is_Flying(unit) == 1 || FUN_51E11(unit) == 1) doit = 0;
+            if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1) doit = 0;
         }
         if (total > 0) {
             n = 0;
             for (i = 0; i < count; i++) {
                 if (unit_list[units[i]].unit_type <= 0x22 || unit_types[unit_list[units[i]].unit_type].transport_capacity > 0) continue;
-                if (n > total && (Unit_Can_Cross_Water(units[i]) == 1 || FUN_51DB8(units[i]) == 1 || Unit_Is_Flying(units[i]) == 1 || FUN_51E11(units[i]) == 1)) FUN_45A73(units[i]);
+                if (n > total && (Unit_Can_Cross_Water(units[i]) == 1 || Items_Give_Water_Walking(units[i]) == 1 || Unit_Is_Flying(units[i]) == 1 || Items_Give_Flight(units[i]) == 1)) FUN_45A73(units[i]);
                 n++;
             }
         }
@@ -365,7 +365,7 @@ int far FUN_6AEA4(int unit, int *count_out, int *out)
     }
     if (doit == 1) {
         for (i = 0; i < count; i++) {
-            if (Unit_Is_Flying(list[i]) != 1 && FUN_51E11(list[i]) != 1 && Unit_Can_Cross_Water(list[i]) != 1 && FUN_51DB8(list[i]) != 1) {
+            if (Unit_Is_Flying(list[i]) != 1 && Items_Give_Flight(list[i]) != 1 && Unit_Can_Cross_Water(list[i]) != 1 && Items_Give_Water_Walking(list[i]) != 1) {
                 out[n] = list[i];
                 n++;
             }

@@ -3,7 +3,7 @@
  * FUN_E6EF1: sends eligible units in type-0 and type-1 stacks outside the player's target region toward its target tile.
  * FUN_E53DD: refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.
  * FUN_E54D2: for player a on plane b and map region c, lists the player's city_list sites and the plane's free magic_nodes sites (ai_square_threats tile 0x8000) in the region with their remaining capacity, then sends the units of each ai_group_types type 0 or 1 entry not at ai_landmass_target_x/ai_landmass_target_y[c] to the nearest site with room by AI_Order_Go_To, skipping unit types with unit_types f_16 set or f_1E & 0x420.
- * FUN_E5C84: if player a has a (&ai_target_landmass_arcanus)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by Wrapped_Distance), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that Unit_Is_Flying, Unit_Can_Cross_Water or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
+ * FUN_E5C84: if player a has a (&ai_target_landmass_arcanus)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by Wrapped_Distance), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that Unit_Is_Flying, Unit_Can_Cross_Water or Unit_Is_Non_Corporeal accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
  * FUN_E60B6: for player a on plane b, gives each ai_pickup_plane target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with unit_types f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&ai_target_landmass_arcanus)[b][a], (&ai_new_landmass_arcanus)[b][a] for f_1E 0x20 stacks, or one with no own or allied city_list site) and sends the units there by AI_Order_Go_To (f_14 units by AI_Order_Wait), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest ai_pickup_plane target on plane b with room.
  * FUN_E6B00: for each ai_group_types type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by AI_Order_Go_To; if none did and some stack has 8 or more units, finds the free (ai_square_threats 0) region-a tile on plane b nearest the centre of player c's (&ai_target_landmass_arcanus)[b][c] region and sets it as c's ai_landmass_plans region-a target with status 5.
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
@@ -296,7 +296,7 @@ int far FUN_E5C84(int a, int b)
             if (unit_list[i].owner == a && unit_list[i].plane == b &&
                 square_landmass[b][unit_list[i].y][unit_list[i].x] == 0 && unit_list[i].order == 0 &&
                 (unit_types[unit_list[i].unit_type].abilities & 0x400) == 0 && unit_types[unit_list[i].unit_type].transport_capacity == 0) {
-                if (Unit_Is_Flying(i) || Unit_Can_Cross_Water(i) || FUN_51F8A(i)) {
+                if (Unit_Is_Flying(i) || Unit_Can_Cross_Water(i) || Unit_Is_Non_Corporeal(i)) {
                     unit_list[i].order = 3;
                     unit_list[i].dest_x = x;
                     unit_list[i].dest_y = y;
@@ -313,7 +313,7 @@ int far FUN_E5C84(int a, int b)
             v = ai_group_units[n][k];
             if (v == -1)
                 done = 1;
-            else if (Unit_Is_Flying(v) || Unit_Can_Cross_Water(v) || FUN_51F8A(v))
+            else if (Unit_Is_Flying(v) || Unit_Can_Cross_Water(v) || Unit_Is_Non_Corporeal(v))
                 hit = 1;
         }
         if (done == 0 && hit == 0) {

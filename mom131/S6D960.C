@@ -80,7 +80,7 @@ void far FUN_6DA79(void)
                     (unit_list[i].plane == p || unit_list[i].in_tower == 1)) {
                     range = unit_list[i].scouting;
                     if (Unit_Is_Flying(i) == 1 || Unit_Has_Wind_Walking(i) == 1 ||
-                        Items_Give_Wind_Walking(i) == 1 || FUN_51E11(i) == 1) {
+                        Items_Give_Wind_Walking(i) == 1 || Items_Give_Flight(i) == 1) {
                         if (range < 2)
                             range = 2;
                     } else if (unit_list[i].order == 1) {

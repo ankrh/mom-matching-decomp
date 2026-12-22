@@ -553,10 +553,10 @@ int far FUN_58E29(int slot, int item)
             flags = item_list[item].powers;
             ok = 1;
             if (flags & 0x20000L)
-                if (Unit_Can_Cross_Water(unit) == 1 || FUN_51DB8(unit) == 1 || self == 1)
+                if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || self == 1)
                     ok = 0;
             if (flags & 0x100)
-                if (Unit_Is_Flying(unit) == 1 || FUN_51E11(unit) == 1 || self == 1)
+                if (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || self == 1)
                     ok = 0;
             if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1)
                 ok = 0;

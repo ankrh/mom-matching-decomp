@@ -4,7 +4,7 @@
    * FUN_46F75 repeatedly picks the player's next unit with Select_Next_Unit and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position.
    * FUN_473EA resets special_action and runs four checks on the collected unit list.
    * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
-   * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (Unit_Is_Flying..FUN_51E11) or type, and stores the count.
+   * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (Unit_Is_Flying..Items_Give_Flight) or type, and stores the count.
    * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by FUN_72A63's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
    * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
    * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
@@ -380,8 +380,8 @@ void far FUN_4747F(int *count, int *list)
                     }
                 }
                 for (i = 0; i < num_cur_group_units; i++) {
-                    if ((FUN_51E11(cur_group_units[i].unit) == 1 ||
-                         FUN_51DB8(cur_group_units[i].unit) == 1 ||
+                    if ((Items_Give_Flight(cur_group_units[i].unit) == 1 ||
+                         Items_Give_Water_Walking(cur_group_units[i].unit) == 1 ||
                          Unit_Can_Swim(cur_group_units[i].unit) == 1 ||
                          Unit_Has_Wind_Walking(cur_group_units[i].unit) == 1 ||
                          Unit_Is_Flying(cur_group_units[i].unit) == 1) &&
@@ -483,7 +483,7 @@ void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
                     }
                 }
                 for (i = 0; i < cnt; i++) {
-                    if (FUN_51E11(units[i]) == 1 || FUN_51DB8(units[i]) == 1 ||
+                    if (Items_Give_Flight(units[i]) == 1 || Items_Give_Water_Walking(units[i]) == 1 ||
                         Unit_Can_Swim(units[i]) == 1 || Unit_Has_Wind_Walking(units[i]) == 1 ||
                         Unit_Is_Flying(units[i]) == 1) {
                         list[n] = units[i];

@@ -17,7 +17,7 @@
    makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the unit_count limit.
    FUN_AC84E: compares List_Square_Units's unit_list lists for side c and side 1 - c at (a, b): returns 2
    if their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
-   Square_Is_Sailable passes and FUN_515F8's entries 3..5 are all <= 0, else 0.
+   Square_Is_Sailable passes and Get_Group_Move_Types's entries 3..5 are all <= 0, else 0.
    FUN_AC91B: flips f_02 of the unit_list records List_Square_Units lists at (a, b) for side c, redraws
    (FUN_4DCE7, FUN_11317 at Square_To_Map_View_Position's screen position), then flips them back.
    FUN_ACA3D: fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
@@ -396,7 +396,7 @@ int far FUN_AC84E(register int a, int b, int c)
     r = 0;
     other = 1 - c;
     List_Square_Units(a, b, c, &n1, list1);
-    FUN_515F8(res, list1, n1);
+    Get_Group_Move_Types(res, list1, n1);
     if (Square_Is_Sailable(a, b, other)) {
         r = 1;
         if (res[3] > 0 || res[4] > 0 || res[5] > 0)

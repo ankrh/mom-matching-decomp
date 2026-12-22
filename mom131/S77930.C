@@ -418,8 +418,8 @@ int far FUN_785E8(int x, int y, int plane)
             }
             if (!found) {
                 for (i = 0; i < count; i++) {
-                    if (Unit_Is_Flying(units[i]) == 1 || FUN_51E11(units[i]) == 1
-                        || Unit_Can_Swim(units[i]) == 1 || FUN_51DB8(units[i]) == 1)
+                    if (Unit_Is_Flying(units[i]) == 1 || Items_Give_Flight(units[i]) == 1
+                        || Unit_Can_Swim(units[i]) == 1 || Items_Give_Water_Walking(units[i]) == 1)
                         result = 1;
                     else
                         return 0;

@@ -1,6 +1,6 @@
 /* Displays the current player's gold and mana totals.
  * FUN_4948F prepares and draws the main display, including units or resource panels.
- * FUN_49568 picks a row of realm_glow_colors from the first set flag in the unit type's f_18 (none if FUN_51E69 returns 1) and draws with it.
+ * FUN_49568 picks a row of realm_glow_colors from the first set flag in the unit type's f_18 (none if Unit_Has_Invisibility returns 1) and draws with it.
  * Step_Unit_Glow advances the enchanted units' outline glow one frame every second call.
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P).
@@ -71,7 +71,7 @@ void far FUN_49568(int type)
 
     flags = unit_list[type].enchantments;
     result = -1;
-    if (FUN_51E69(type) == 1) {
+    if (Unit_Has_Invisibility(type) == 1) {
         flags = 0;
     }
     if (flags != 0) {
@@ -216,11 +216,11 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
         break;
     }
     if (p4 == 1 || p4 == 0 || p4 == 2 || p4 == 3) {
-        if (FUN_51E69(p3) == 1) {
+        if (Unit_Has_Invisibility(p3) == 1) {
             FUN_1387D(unit_picture_buf, 0xe9);
             Outline_Bitmap(unit_picture_buf, 1);
         }
-        if (p4 != 3 && unit_list[p3].order == 1 && FUN_51E69(p3) == 0 && player == human_player)
+        if (p4 != 3 && unit_list[p3].order == 1 && Unit_Has_Invisibility(p3) == 0 && player == human_player)
             Greyscale_Bitmap(unit_picture_buf, 1);
         FUN_49568(p3);
     } else {
@@ -344,10 +344,10 @@ int far FUN_49F6C(int x, int y, int unit)
     for (i = 0; i < 9; i++)
         flags[i] = 0;
     if (unit == -1)
-        FUN_51540(flags);
+        Get_Selected_Move_Types(flags);
     else {
         selected = unit;
-        FUN_515F8(flags, &selected, 1);
+        Get_Group_Move_Types(flags, &selected, 1);
     }
     if (FUN_4A0CE() == 1)
         flags[6] = 1;
@@ -398,7 +398,7 @@ int far FUN_4A0CE(void)
         if (cur_group_units[i].selected == 1) {
             if ((unit_list[unit].enchantments & 0x10000000L) ||
                 (unit_types[unit_list[unit].unit_type].abilities & 4) ||
-                FUN_51F32(unit) == 1 || check != 0)
+                Items_Give_Planar_Travel(unit) == 1 || check != 0)
                 result = 1;
             else {
                 result = 0;

@@ -214,8 +214,8 @@ int far FUN_74727(int player_idx)
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].status == 0 && battle_units[i].owner == other) {
                             unit = battle_units[i].unit_idx;
-                            if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || FUN_51E11(unit) == 1
-                                || FUN_51DB8(unit) == 1)
+                            if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || Items_Give_Flight(unit) == 1
+                                || Items_Give_Water_Walking(unit) == 1)
                                 battle_units[i].status = 0;
                             else
                                 battle_units[i].status = 2;
@@ -237,8 +237,8 @@ int far FUN_74727(int player_idx)
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].status == 0 && battle_units[i].owner == other && battle_units[i].transport_capacity < 1) {
                             if (unit_list[battle_units[i].unit_idx].unit_type <= 0x22
-                                || FUN_51E11(battle_units[i].unit_idx) == 1
-                                || FUN_51DB8(battle_units[i].unit_idx) == 1
+                                || Items_Give_Flight(battle_units[i].unit_idx) == 1
+                                || Items_Give_Water_Walking(battle_units[i].unit_idx) == 1
                                 || Unit_Can_Swim(battle_units[i].unit_idx) == 1
                                 || Unit_Has_Wind_Walking(battle_units[i].unit_idx) == 1
                                 || Unit_Is_Flying(battle_units[i].unit_idx) == 1)
@@ -385,8 +385,8 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                     unit = battle_units[i].unit_idx;
-                    if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || FUN_51E11(unit) == 1
-                        || FUN_51DB8(unit) == 1) {
+                    if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || Items_Give_Flight(unit) == 1
+                        || Items_Give_Water_Walking(unit) == 1) {
                         if (Move_Unit_If_Room(a, b, c, unit, count) == 1) {
                             count++;
                             battle_units[i].status = 0;

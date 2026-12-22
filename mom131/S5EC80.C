@@ -40,7 +40,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
             (unit_list[i].plane == unit_list[group_list_unit].plane || unit_list[i].in_tower == 1) &&
             unit_list[i].x == unit_list[group_list_unit].x &&
             unit_list[i].y == unit_list[group_list_unit].y) {
-            if (group_list_owner != human_player && FUN_51E69(i) == 1)
+            if (group_list_owner != human_player && Unit_Has_Invisibility(i) == 1)
                 continue;
             group_list_units[group_list_count] = i;
             group_list_count++;

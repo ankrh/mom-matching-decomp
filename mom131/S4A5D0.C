@@ -179,7 +179,7 @@ int far FUN_4AC99(int unit)
     }
     if (count < 1)
         return 0;
-    FUN_515F8(path, units, n);
+    Get_Group_Move_Types(path, units, n);
     result = FUN_72A63(n, units, buf);
     if (unit_list[unit].road_turns_left == -1) {
         num_path_steps = FUN_CE51E(path[0], path[1], path[2], path[3], path[4], path[5],

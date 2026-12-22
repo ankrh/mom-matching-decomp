@@ -368,7 +368,7 @@ void far FUN_4E310(void)
         if (value == 0) value = 1;
         if (unit_types[unit_list[i].unit_type].transport_capacity > 0) value += 50;
         if (unit_list[i].owner == -1) value = -1;
-        if (unit_list[i].owner != human_player && FUN_51E69(i) == 1) value = -1;
+        if (unit_list[i].owner != human_player && Unit_Has_Invisibility(i) == 1) value = -1;
         unit_list[i].draw_priority = value;
     }
 }
