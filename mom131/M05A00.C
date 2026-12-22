@@ -257,7 +257,7 @@ void far FUN_M05E3F(void)
         Clear_Help_Regions();
         fade_in_pending = 0;
         switch (choice) {
-        case 0: Stop_Music(); FUN_M304CF(8); settings_screen_state = -1; break;
+        case 0: Stop_Music(); Start_Game_From_Save(8); settings_screen_state = -1; break;
         case 1: FUN_M30516(); break;
         case 2: FUN_M303A0(); settings_screen_state = -1; break;
         case 3: done = 1; settings_screen_state = -1; break;

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1451 of 2221 routines are named, 2060 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1460 of 2221 routines are named, 2069 described.
 
 ## Files
 
@@ -159,7 +159,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 3 named
 - [`M05A00.C`](#m05a00c): 9 routines, 2 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
-- [`M303A0.C`](#m303a0c): 38 routines, 16 named
+- [`M303A0.C`](#m303a0c): 38 routines, 25 named
 - [`M364B0.C`](#m364b0c): 54 routines, 24 named
 - [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 10 named
@@ -337,7 +337,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Run_Game_Program(char *name, char *arg1, char *arg2, char *arg3)`  
   WIZARDS.EXE 0x76FA, MAGIC.EXE 0x6BD6, ITEMMAKE.EXE 0xCBC2  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Get_Draw_Page`](#get_draw_page), [`Quit_With_Message`](#quit_with_message), [`Release_Reserved_EMM`](#release_reserved_emm), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
-  Called by [`FUN_6E000`](#fun_6e000), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M304CF`](#fun_m304cf).
+  Called by [`FUN_6E000`](#fun_6e000), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`Start_Game_From_Save`](#start_game_from_save).
 - <a id="update_worst_free"></a>**`Update_Worst_Free`**: keeps the memory report's "Worst Free", the low-water mark of DOS's largest free block: lowers worst_free_kb (KB) to Dos_Free_KB's value when that is smaller.  
   `void far Update_Worst_Free(void)`  
   WIZARDS.EXE 0x7795, MAGIC.EXE 0x6C71, ITEMMAKE.EXE 0xCC5D  
@@ -3274,12 +3274,12 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Stop_Music(void)`  
   WIZARDS.EXE 0x24AEF, MAGIC.EXE 0x23031, ITEMMAKE.EXE 0x29545  
   Calls [`AIL_Release_Sequence`](#ail_release_sequence), [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Stop_Sequence`](#ail_stop_sequence).  
-  Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M304CF`](#fun_m304cf), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Set_Playback_Mode`](#set_playback_mode).
+  Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_M05E3F`](#fun_m05e3f), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Set_Playback_Mode`](#set_playback_mode), [`Start_Game_From_Save`](#start_game_from_save).
 - <a id="shutdown_sound_drivers"></a>**`Shutdown_Sound_Drivers`**: Shuts the sound drivers down (AIL_Shutdown) and marks the sound as not started.  
   `void far Shutdown_Sound_Drivers(void)`  
   WIZARDS.EXE 0x24B6C, MAGIC.EXE 0x230AE, ITEMMAKE.EXE 0x295C2  
   Calls [`AIL_Shutdown`](#ail_shutdown).  
-  Called by [`FUN_M304CF`](#fun_m304cf), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Start_Game_From_Save`](#start_game_from_save).
 - <a id="set_playback_mode"></a>**`Set_Playback_Mode`**: Sets playback_mode from mode (0 silent, 1 digitised sound only, 2 music too), as far as the drivers allow; modes 0 and 1 stop the music.  
   `void far Set_Playback_Mode(int mode)`  
   WIZARDS.EXE 0x24BA4, MAGIC.EXE 0x230E6, ITEMMAKE.EXE 0x295FA  
@@ -3302,12 +3302,12 @@ Saved games: the SAVEn.GAM files, written and read whole, table by table in one 
   `void far Save_Game(int slot)`  
   WIZARDS.EXE 0x37F90, MAGIC.EXE 0x2EFF0; also in `M2EFF0.C`  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Write_File`](#dos_write_file), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`FUN_42F20`](#fun_42f20), [`FUN_EBF00`](#fun_ebf00), [`FUN_M303A0`](#fun_m303a0), [`FUN_M304CF`](#fun_m304cf).
+  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`FUN_42F20`](#fun_42f20), [`FUN_EBF00`](#fun_ebf00), [`FUN_M303A0`](#fun_m303a0), [`Start_Game_From_Save`](#start_game_from_save).
 - <a id="load_game"></a>**`Load_Game`**: Loads the game saved in SAVE<slot + 1>.GAM (slot as in Save_Game).  
   `void far Load_Game(int slot)`  
   WIZARDS.EXE 0x38388, MAGIC.EXE 0x2F3E8; also in `M2EFF0.C`  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Read_File`](#dos_read_file), [`Far_Clear`](#far_clear), [`Get_File_Size`](#get_file_size), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_EBF00`](#fun_ebf00), [`FUN_M304CF`](#fun_m304cf), [`main`](#main).
+  Called by [`FUN_EBF00`](#fun_ebf00), [`main`](#main), [`Start_Game_From_Save`](#start_game_from_save).
 
 ## S38820.C
 
@@ -10327,7 +10327,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
 - <a id="fun_m05e3f"></a>**`FUN_M05E3F`**: (no description yet)  
   `void far FUN_M05E3F(void)`  
   MAGIC.EXE 0x5E3F  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M303A0`](#fun_m303a0), [`FUN_M304CF`](#fun_m304cf), [`FUN_M30516`](#fun_m30516), [`FUN_M49B83`](#fun_m49b83), [`Quit_With_Message`](#quit_with_message), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Stop_Music`](#stop_music).
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M303A0`](#fun_m303a0), [`FUN_M30516`](#fun_m30516), [`FUN_M49B83`](#fun_m49b83), [`Quit_With_Message`](#quit_with_message), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Start_Game_From_Save`](#start_game_from_save), [`Stop_Music`](#stop_music).
 - <a id="fun_m05f2a"></a>**`FUN_M05F2A`**: (no description yet)  
   `void far FUN_M05F2A(void)`  
   MAGIC.EXE 0x5F2A  
@@ -10361,15 +10361,15 @@ Saved games: the SAVEn.GAM files, written and read whole, table by table in one 
 
 ## M303A0.C
 
-FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
+MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, name, banner, race, custom picks and spells), and the start of the game in WIZARDS.EXE.
 
 - <a id="fun_m303a0"></a>**`FUN_M303A0`**: int retort_screen_order[18] = {0, 1, 8, 10, 17, 15, 7, 9, 6, 13, 14, 16, 2, 3, 4, 5, 11, 12}; retort at each place on the picks screen, three columns of six  
   `int far FUN_M303A0(void)`  
   MAGIC.EXE 0x303A0  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_M304CF`](#fun_m304cf), [`FUN_M30B4E`](#fun_m30b4e), [`FUN_M31510`](#fun_m31510), [`FUN_M31D36`](#fun_m31d36), [`FUN_M31F20`](#fun_m31f20), [`FUN_M32148`](#fun_m32148), [`FUN_M32550`](#fun_m32550), [`FUN_M32FED`](#fun_m32fed), [`FUN_M343CF`](#fun_m343cf), [`FUN_M364B0`](#fun_m364b0), [`FUN_M45943`](#fun_m45943) and 2 more.  
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_M30B4E`](#fun_m30b4e), [`FUN_M31510`](#fun_m31510), [`FUN_M31D36`](#fun_m31d36), [`FUN_M31F20`](#fun_m31f20), [`FUN_M32148`](#fun_m32148), [`FUN_M32550`](#fun_m32550), [`FUN_M32FED`](#fun_m32fed), [`FUN_M343CF`](#fun_m343cf), [`FUN_M364B0`](#fun_m364b0), [`FUN_M45943`](#fun_m45943), [`Init_Random_Events`](#init_random_events) and 2 more.  
   Called by [`FUN_M05E3F`](#fun_m05e3f).
-- <a id="fun_m304cf"></a>**`FUN_M304CF`**: (no description yet)  
-  `void far FUN_M304CF(int p1)`  
+- <a id="start_game_from_save"></a>**`Start_Game_From_Save`**: Starts the game saved in slot (as in Save_Game) by running WIZARDS.EXE with "JENNY": a slot other than 8 is first loaded and saved again as slot 8, the save that WIZARDS.EXE resumes.  
+  `void far Start_Game_From_Save(register int slot)`  
   MAGIC.EXE 0x304CF  
   Calls [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Load_Game`](#load_game), [`Run_Game_Program`](#run_game_program), [`Save_Game`](#save_game), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
   Called by [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M303A0`](#fun_m303a0), [`FUN_M30516`](#fun_m30516).
@@ -10393,8 +10393,8 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
   MAGIC.EXE 0x30F7E  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_M30B4E`](#fun_m30b4e).
-- <a id="fun_m31442"></a>**`FUN_M31442`**: (no description yet)  
-  `void far FUN_M31442(void)`  
+- <a id="randomize_spell_book_pictures"></a>**`Randomize_Spell_Book_Pictures`**: Chooses at random which of its realm's three pictures each spell book shows on the new-game screens, for the books under the portrait and each realm's row of the picks screen.  
+  `void far Randomize_Spell_Book_Pictures(void)`  
   MAGIC.EXE 0x31442  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_M30B4E`](#fun_m30b4e).
@@ -10489,38 +10489,38 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
   Called by [`FUN_M31510`](#fun_m31510).
 - [`Fade_Out_4_Steps`](#fade_out_4_steps): compiled here too, from the same code as in `S068C0.C`.
 - [`Fade_In_4_Steps`](#fade_in_4_steps): compiled here too, from the same code as in `S068C0.C`.
-- <a id="fun_m35d28"></a>**`FUN_M35D28`**: (no description yet)  
-  `void far FUN_M35D28(void)`  
+- <a id="set_load_screen_help"></a>**`Set_Load_Screen_Help`**: Sets the load screen's help: its 4 regions from HLPENTRY.LBX entry 26.  
+  `void far Set_Load_Screen_Help(void)`  
   MAGIC.EXE 0x35D28  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_M30516`](#fun_m30516).
-- <a id="fun_m35d5b"></a>**`FUN_M35D5B`**: (no description yet)  
-  `void far FUN_M35D5B(void)`  
+- <a id="set_new_game_screen_help"></a>**`Set_New_Game_Screen_Help`**: Sets the new-game options screen's help: its 6 regions from HLPENTRY.LBX entry 29.  
+  `void far Set_New_Game_Screen_Help(void)`  
   MAGIC.EXE 0x35D5B  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_M30B4E`](#fun_m30b4e).
-- <a id="fun_m35d8e"></a>**`FUN_M35D8E`**: (no description yet)  
-  `void far FUN_M35D8E(void)`  
+- <a id="set_select_banner_help"></a>**`Set_Select_Banner_Help`**: Sets the Select Banner screen's help: its one region from HLPENTRY.LBX entry 30.  
+  `void far Set_Select_Banner_Help(void)`  
   MAGIC.EXE 0x35D8E  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_M32148`](#fun_m32148).
-- <a id="fun_m35dc1"></a>**`FUN_M35DC1`**: (no description yet)  
-  `void far FUN_M35DC1(void)`  
+- <a id="set_select_picture_help"></a>**`Set_Select_Picture_Help`**: Sets the Select Picture screen's help: its one region from HLPENTRY.LBX entry 31.  
+  `void far Set_Select_Picture_Help(void)`  
   MAGIC.EXE 0x35DC1  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_M31D36`](#fun_m31d36).
-- <a id="fun_m35df4"></a>**`FUN_M35DF4`**: (no description yet)  
-  `void far FUN_M35DF4(int p)`  
+- <a id="set_select_wizard_help"></a>**`Set_Select_Wizard_Help`**: Sets the Select Wizard screen's help: its 15 regions from HLPENTRY.LBX entry 32, with the last, the Custom button's, set to help record 0x2A1 when custom_shown (Custom is offered above Intro).  
+  `void far Set_Select_Wizard_Help(int custom_shown)`  
   MAGIC.EXE 0x35DF4  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_M31510`](#fun_m31510).
-- <a id="fun_m35e33"></a>**`FUN_M35E33`**: (no description yet)  
-  `void far FUN_M35E33(void)`  
+- <a id="set_custom_picks_help"></a>**`Set_Custom_Picks_Help`**: Sets the custom wizard's picks screen's help: its 25 regions from HLPENTRY.LBX entry 33.  
+  `void far Set_Custom_Picks_Help(void)`  
   MAGIC.EXE 0x35E33  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_M32FED`](#fun_m32fed).
-- <a id="fun_m35e66"></a>**`FUN_M35E66`**: (no description yet)  
-  `void far FUN_M35E66(void)`  
+- <a id="set_select_race_help"></a>**`Set_Select_Race_Help`**: Sets the Select Race screen's help: its 14 regions from HLPENTRY.LBX entry 35.  
+  `void far Set_Select_Race_Help(void)`  
   MAGIC.EXE 0x35E66  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_M32550`](#fun_m32550).

@@ -1,5 +1,6 @@
 /*
- * FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
+ * MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, name, banner,
+ * race, custom picks and spells), and the start of the game in WIZARDS.EXE.
  */
 #include "MOM.H"
 struct Starting_Spells starting_spells[6];
@@ -138,17 +139,18 @@ int far FUN_M303A0(void)
     Init_Random_Events();
     FUN_M45943();
     Save_Game(8);
-    FUN_M304CF(8);
+    Start_Game_From_Save(8);
 }
 
-void far FUN_M304CF(int p1)
+/* Starts the game saved in slot (as in Save_Game) by running WIZARDS.EXE with "JENNY": a slot other
+   than 8 is first loaded and saved again as slot 8, the save that WIZARDS.EXE resumes. */
+void far Start_Game_From_Save(register int slot)
 {
-    register int value = p1;
     Fade_Out_4_Steps();
     Stop_Music();
     Shutdown_Sound_Drivers();
-    if (value != 8) {
-        Load_Game(value);
+    if (slot != 8) {
+        Load_Game(slot);
         Save_Game(8);
     }
     Run_Game_Program(wizards_exe_name, wizards_exe_name + 12, wizards_exe_name + 12, wizards_exe_name + 11);
@@ -219,7 +221,7 @@ void far FUN_M30516(void)
     last_selection = -1;
     done = 0;
     Set_Redraw_Routine(Draw_Load_Screen, 1);
-    FUN_M35D28();
+    Set_Load_Screen_Help();
     while (done == 0) {
         input = FUN_1FC38();
         Mark_Time();
@@ -237,7 +239,7 @@ void far FUN_M30516(void)
         }
         if (input == load_control && last_selection >= 0) {
             Clear_Help_Regions();
-            FUN_M304CF(last_selection);
+            Start_Game_From_Save(last_selection);
             done = 1;
         }
         if (input == load_screen_settings_control) {
@@ -374,7 +376,7 @@ int far FUN_M30B4E(void)
     done = 0;
     faded = 0;
     Set_Redraw_Routine(Draw_New_Game_Screen, 1);
-    FUN_M35D5B();
+    Set_New_Game_Screen_Help();
     while (done == 0) {
         input = FUN_1FC38();
         Mark_Time();
@@ -389,7 +391,7 @@ int far FUN_M30B4E(void)
             fclose(fp);
             Disable_Redraw_Routine();
             Clear_Help_Regions();
-            FUN_M31442();
+            Randomize_Spell_Book_Pictures();
             land_size = setup_land_size;
             game_magic = setup_magic;
             num_players = setup_opponents + 1;
@@ -506,10 +508,13 @@ void far Draw_New_Game_Screen(void)
     }
 }
 
-void far FUN_M31442(void)
+/* Chooses at random which of its realm's three pictures each spell book shows on the new-game
+   screens, for the books under the portrait and each realm's row of the picks screen. */
+void far Randomize_Spell_Book_Pictures(void)
 {
-    long value, i;
-    value = (int)((setup_magic * setup_opponents) * (unsigned)(setup_difficulty * setup_land_size) * 123 + 1234);
+    long unused_seed; /* worked out from the settings but never used */
+    long i;
+    unused_seed = (int)((setup_magic * setup_opponents) * (unsigned)(setup_difficulty * setup_land_size) * 123 + 1234);
     for (i = 0; i < 11; i++) {
         chaos_book_variants[i] = Roll_Die(3) - 1;
         sorcery_book_variants[i] = Roll_Die(3) - 1;
@@ -556,7 +561,7 @@ int far FUN_M31510(void)
         new_game_controls[i + 7] = Add_Click_Area(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(Draw_Select_Wizard_Screen, 1);
-    FUN_M35DF4(setup_difficulty < 1 ? 0 : 1);
+    Set_Select_Wizard_Help(setup_difficulty < 1 ? 0 : 1);
     Set_Input_Delay(2);
     while (done == 0) {
         input = FUN_1FC38();
@@ -711,7 +716,7 @@ int far FUN_M31D36(void)
         new_game_controls[i + 7] = Add_Click_Area(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(Draw_Select_Wizard_Screen, 1);
-    FUN_M35DC1();
+    Set_Select_Picture_Help();
     Set_Input_Delay(2);
     while (done == 0) {
         input = FUN_1FC38();
@@ -820,7 +825,7 @@ int far FUN_M32148(void)
     new_game_controls[4] = Add_Click_Area(0xAF, 0xA3, 0x139, 0xC7, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(Draw_Select_Banner_Screen, 1);
-    FUN_M35D8E();
+    Set_Select_Banner_Help();
     while (done == 0) {
         Mark_Time();
         input = FUN_1FC38();
@@ -943,7 +948,7 @@ int far FUN_M32550(void)
         new_game_controls[i + 9] = Add_Click_Area(0xD3, i * 10 + 0x93, 0x10E, i * 10 + 0x9A, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(Draw_Select_Race_Screen, 1);
-    FUN_M35E66();
+    Set_Select_Race_Help();
     while (done == 0) {
         Mark_Time();
         input = FUN_1FC38();
@@ -1259,7 +1264,7 @@ int far FUN_M32FED(void)
     wizard_records[0].spell_books[3] = 0;
     wizard_records[0].spell_books[4] = 0;
     Set_Redraw_Routine(Draw_Custom_Picks_Screen, 1);
-    FUN_M35E33();
+    Set_Custom_Picks_Help();
     while (done == 0) {
         input = FUN_1FC38();
         Mark_Time();
@@ -2346,45 +2351,53 @@ void far Fade_In_4_Steps(void)
     }
 }
 
-void far FUN_M35D28(void)
+/* Sets the load screen's help: its 4 regions from HLPENTRY.LBX entry 26. */
+void far Set_Load_Screen_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 26, (char *)help_regions, 0, 4, 10);
     Set_Help_Regions(help_regions, 4);
 }
 
-void far FUN_M35D5B(void)
+/* Sets the new-game options screen's help: its 6 regions from HLPENTRY.LBX entry 29. */
+void far Set_New_Game_Screen_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 29, (char *)help_regions, 0, 6, 10);
     Set_Help_Regions(help_regions, 6);
 }
 
-void far FUN_M35D8E(void)
+/* Sets the Select Banner screen's help: its one region from HLPENTRY.LBX entry 30. */
+void far Set_Select_Banner_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 30, (char *)help_regions, 0, 1, 10);
     Set_Help_Regions(help_regions, 1);
 }
 
-void far FUN_M35DC1(void)
+/* Sets the Select Picture screen's help: its one region from HLPENTRY.LBX entry 31. */
+void far Set_Select_Picture_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 31, (char *)help_regions, 0, 1, 10);
     Set_Help_Regions(help_regions, 1);
 }
 
-void far FUN_M35DF4(int p)
+/* Sets the Select Wizard screen's help: its 15 regions from HLPENTRY.LBX entry 32, with the last,
+   the Custom button's, set to help record 0x2A1 when custom_shown (Custom is offered above Intro). */
+void far Set_Select_Wizard_Help(int custom_shown)
 {
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 32, (char *)help_regions, 0, 15, 10);
-    if (p)
+    if (custom_shown)
         help_regions[14].help_entry = 0x2A1;
     Set_Help_Regions(help_regions, 15);
 }
 
-void far FUN_M35E33(void)
+/* Sets the custom wizard's picks screen's help: its 25 regions from HLPENTRY.LBX entry 33. */
+void far Set_Custom_Picks_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 33, (char *)help_regions, 0, 25, 10);
     Set_Help_Regions(help_regions, 25);
 }
 
-void far FUN_M35E66(void)
+/* Sets the Select Race screen's help: its 14 regions from HLPENTRY.LBX entry 35. */
+void far Set_Select_Race_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 35, (char *)help_regions, 0, 14, 10);
     Set_Help_Regions(help_regions, 14);
