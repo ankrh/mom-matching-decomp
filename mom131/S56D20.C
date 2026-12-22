@@ -28,7 +28,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     Compute_Wizards_Power();
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_56E4C, 1);
-    FUN_7B352();
+    Set_Mirror_Help();
     mirror_left = 0x4B;
     mirror_top = 2;
     if (mirror_wizard != human_player) {

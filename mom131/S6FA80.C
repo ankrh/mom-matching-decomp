@@ -42,7 +42,7 @@ void far FUN_6FA80(void)
     Build_Main_Screen_Minimap();
     Set_Input_Delay(1);
     Clear_Help_Regions();
-    FUN_7B5E4();
+    Set_Surveyor_Help();
     done = 0;
     while (done == 0) {
         Mark_Time();

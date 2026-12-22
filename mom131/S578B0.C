@@ -34,7 +34,7 @@ void far FUN_578B0(void)
     Save_Back_Page_To_Page_2();
     Clear_Help_Regions();
     Set_Redraw_Routine(Hero_Items_Redraw, 1);
-    FUN_7B286();
+    Set_Hero_Items_Help();
     done = 0;
     while (done == 0) {
         if (has_pending_items == 1 && held_item == -1) {
@@ -67,7 +67,7 @@ void far FUN_578B0(void)
             Set_Redraw_Routine(Hero_Items_Redraw, 1);
             FUN_58266();
             Clear_Help_Regions();
-            FUN_7B286();
+            Set_Hero_Items_Help();
             screen_transition = 3;
         }
         for (i = 0; i < 6; i++) {
@@ -81,7 +81,7 @@ void far FUN_578B0(void)
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
                 FUN_58266();
                 Clear_Help_Regions();
-                FUN_7B286();
+                Set_Hero_Items_Help();
             }
         }
         for (i = 0; i < 6; i++) {
@@ -98,7 +98,7 @@ void far FUN_578B0(void)
                     Set_Redraw_Routine(Hero_Items_Redraw, 1);
                     FUN_58266();
                     Clear_Help_Regions();
-                    FUN_7B286();
+                    Set_Hero_Items_Help();
                     break;
                 }
             }
@@ -114,7 +114,7 @@ void far FUN_578B0(void)
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
                 FUN_58266();
                 Clear_Help_Regions();
-                FUN_7B286();
+                Set_Hero_Items_Help();
                 break;
             }
         }
@@ -126,7 +126,7 @@ void far FUN_578B0(void)
                     FUN_58724(i, j);
                     Set_Redraw_Routine(Hero_Items_Redraw, 1);
                     Clear_Help_Regions();
-                    FUN_7B286();
+                    Set_Hero_Items_Help();
                     break;
                 }
             }
@@ -138,7 +138,7 @@ void far FUN_578B0(void)
                 FUN_58724(6, i);
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
                 Clear_Help_Regions();
-                FUN_7B286();
+                Set_Hero_Items_Help();
                 break;
             }
         }
@@ -148,7 +148,7 @@ void far FUN_578B0(void)
             Clear_Help_Regions();
             FUN_585CC();
             Clear_Help_Regions();
-            FUN_7B286();
+            Set_Hero_Items_Help();
             Set_Redraw_Routine(Hero_Items_Redraw, 1);
         }
         if (done == 0) {

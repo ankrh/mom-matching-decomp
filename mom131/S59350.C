@@ -190,7 +190,7 @@ void far FUN_599B1(void)
     Build_Shade_Remap_Table();
     Set_Redraw_Routine(Draw_Historian_Screen, 1);
     Clear_Help_Regions();
-    FUN_7B3B8();
+    Set_Historian_Help();
     done = 0;
     while (!done) {
         Mark_Time();
@@ -373,7 +373,7 @@ void far FUN_5A0F5(void)
     Restore_Back_Page_From_Page_2();
     Set_Redraw_Routine(Draw_Astrologer_Screen, 1);
     Clear_Help_Regions();
-    FUN_7B3EB();
+    Set_Astrologer_Help();
     astrologer_screen_x = 20;
     astrologer_screen_y = 11;
     done = 0;
@@ -488,7 +488,7 @@ void far FUN_5A539(void)
     cartographer_plane = map_plane;
     cartographer_map_x = 16;
     cartographer_map_y = 27;
-    FUN_7B385();
+    Set_Cartographer_Help();
     FUN_5A906(0);
     FUN_5A906(1);
     done = 0;

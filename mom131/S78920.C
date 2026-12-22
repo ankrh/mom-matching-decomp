@@ -26,7 +26,7 @@ int far FUN_78920(int p1)
     num_abilities = 0;
     List_Hero_Level_Up_Abilities(p1, unit_abilities, &num_abilities);
     if (num_abilities > 8) num_abilities = 8;
-    Clear_Help_Regions(); FUN_7B504();
+    Clear_Help_Regions(); Set_Hero_Level_Up_Help();
     done = 0;
     while (!done) {
         Mark_Time(); Clear_Controls();

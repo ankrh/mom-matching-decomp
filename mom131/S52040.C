@@ -77,7 +77,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_529D6, 1);
     Clear_Help_Regions();
-    FUN_7B484(mode);
+    Set_Unit_View_Help(mode);
     num_abilities = 0;
     switch (mode) {
     case 1:
@@ -169,7 +169,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                         abilities_scroll = 1;
                     if (num_abilities > 8)
                         abilities_scroll = 1;
-                    FUN_7B484(mode);
+                    Set_Unit_View_Help(mode);
                     Set_Ability_Help(unit_abilities, num_abilities, 0);
                 }
                 break;
@@ -204,7 +204,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                         abilities_scroll = 1;
                     if (num_abilities > 8)
                         abilities_scroll = 1;
-                    FUN_7B484(mode);
+                    Set_Unit_View_Help(mode);
                     Set_Ability_Help(unit_abilities, num_abilities, 0);
                 }
                 break;
@@ -234,7 +234,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             }
             Disable_Redraw_Routine();
             Set_Redraw_Routine(FUN_529D6, 1);
-            FUN_7B484(mode);
+            Set_Unit_View_Help(mode);
             Set_Ability_Help(unit_abilities, num_abilities, 0);
             redraw = 1;
         }

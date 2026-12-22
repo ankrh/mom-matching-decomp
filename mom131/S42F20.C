@@ -150,7 +150,7 @@ void far FUN_42F20(void)
     Set_Input_Delay(1);
     Reset_Color_Cycle();
     Clear_Help_Regions();
-    FUN_7B220();
+    Set_Main_Screen_Help();
     idle = -1;
     FUN_44927();
     Show_Back_Page();
@@ -430,7 +430,7 @@ void far FUN_42F20(void)
                 Build_Main_Screen_Minimap();
                 redraw = 1;
                 Clear_Help_Regions();
-                FUN_7B220();
+                Set_Main_Screen_Help();
                 break;
             }
         }
@@ -603,7 +603,7 @@ void far FUN_42F20(void)
                         Reset_Map_Draw();
                         Build_Main_Screen_Minimap();
                         Clear_Help_Regions();
-                        FUN_7B220();
+                        Set_Main_Screen_Help();
                     }
                     redraw = 1;
                     g_C088 = 1;
@@ -626,7 +626,7 @@ void far FUN_42F20(void)
                             Build_Main_Screen_Minimap();
                             redraw = 1;
                             Clear_Help_Regions();
-                            FUN_7B220();
+                            Set_Main_Screen_Help();
                             g_C088 = 1;
                         } else {
                             screen_transition = 4;
@@ -646,7 +646,7 @@ void far FUN_42F20(void)
                         Build_Main_Screen_Minimap();
                         redraw = 1;
                         Clear_Help_Regions();
-                        FUN_7B220();
+                        Set_Main_Screen_Help();
                         g_C088 = 1;
                     }
                 } else {
@@ -916,7 +916,7 @@ void far FUN_44956(void)
     Set_Redraw_Routine(FUN_44927, 1);
     Reset_Map_Draw();
     Clear_Help_Regions();
-    FUN_7B220();
+    Set_Main_Screen_Help();
     g_C088 = 1;
 }
 

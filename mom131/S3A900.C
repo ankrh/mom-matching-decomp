@@ -197,7 +197,7 @@ void far FUN_3A900(void)
     register int row;
     register int input;
 
-    FUN_7B31F();
+    Set_City_Screen_Help();
     if (screen_transition != 0 && screen_transition != 3)
         screen_transition = 0;
     path_shown = 0;
@@ -261,7 +261,7 @@ void far FUN_3A900(void)
                 redraw = 1;
                 Allocate_City_Screen_Buffers();
                 Clear_Help_Regions();
-                FUN_7B31F();
+                Set_City_Screen_Help();
                 Set_Redraw_Routine(FUN_3BAEF, 1);
                 FUN_3CF93();
                 if (city_list[cur_city].producing >= 100) {
@@ -329,7 +329,7 @@ void far FUN_3A900(void)
             FUN_418B0();
             Allocate_City_Screen_Buffers();
             Clear_Help_Regions();
-            FUN_7B31F();
+            Set_City_Screen_Help();
             Set_Redraw_Routine(FUN_3BAEF, 1);
             FUN_95BA0(cur_city);
             production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
@@ -389,7 +389,7 @@ void far FUN_3A900(void)
             redraw = 1;
             Reset_Map_Draw();
             Clear_Help_Regions();
-            FUN_7B31F();
+            Set_City_Screen_Help();
         }
         for (i = 0; i < num_shown_city_spells; i++) {
             if (((int *)city_spell_controls)[i] == input && ((int *)city_spell_owners)[first_shown_city_spell + i] == human_player) {
@@ -415,7 +415,7 @@ void far FUN_3A900(void)
                 redraw = 1;
                 Reset_Map_Draw();
                 Clear_Help_Regions();
-                FUN_7B31F();
+                Set_City_Screen_Help();
                 break;
             }
         }
@@ -491,7 +491,7 @@ void far FUN_3A900(void)
                 redraw = 1;
                 Reset_Map_Draw();
                 Clear_Help_Regions();
-                FUN_7B31F();
+                Set_City_Screen_Help();
                 break;
             }
         }
@@ -528,7 +528,7 @@ void far FUN_3A900(void)
                 Fill_City_Spell_List();
                 Reset_Map_Draw();
                 Clear_Help_Regions();
-                FUN_7B31F();
+                Set_City_Screen_Help();
                 break;
             }
         }

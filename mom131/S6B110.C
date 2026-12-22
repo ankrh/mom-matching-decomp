@@ -182,7 +182,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Set_Input_Delay(3);
     List_Combat_Enchantment_Icons();
     Clear_Help_Regions();
-    FUN_7B617();
+    Set_Combat_Help();
     g_C79C = 1;
     while (done == 0) {
         Set_Redraw_Routine(FUN_767A0, 1);
@@ -359,7 +359,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             List_Combat_Enchantment_Icons();
                             Draw_Combat_Background();
                             Clear_Help_Regions();
-                            FUN_7B617();
+                            Set_Combat_Help();
                             g_C79C = 1;
                         } else {
                             Set_Active_Battle_Unit(unit);
@@ -385,7 +385,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         List_Combat_Enchantment_Icons();
                         Draw_Combat_Background();
                         Clear_Help_Regions();
-                        FUN_7B617();
+                        Set_Combat_Help();
                         g_C79C = 1;
                     }
                 }
@@ -420,7 +420,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 List_Combat_Enchantment_Icons();
                 Draw_Combat_Background();
                 Clear_Help_Regions();
-                FUN_7B617();
+                Set_Combat_Help();
                 g_C79C = 1;
                 winner = Check_Combat_End();
                 if (winner != -1) {
@@ -447,7 +447,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 List_Combat_Enchantment_Icons();
                 Draw_Combat_Background();
                 Clear_Help_Regions();
-                FUN_7B617();
+                Set_Combat_Help();
                 g_C79C = 1;
             }
             if (key == h18 || key == h20) {
@@ -483,7 +483,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Draw_Combat_Background();
                 List_Combat_Enchantment_Icons();
                 Clear_Help_Regions();
-                FUN_7B617();
+                Set_Combat_Help();
                 g_C79C = 1;
             }
             if (battle_units[active_battle_unit].owner != human_side) {

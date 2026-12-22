@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1577 of 2221 routines are named, 2101 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1597 of 2221 routines are named, 2102 described.
 
 ## Files
 
@@ -96,7 +96,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S788C0.C`](#s788c0c): 1 routines, 0 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
 - [`S799B0.C`](#s799b0c): 14 routines, 9 named
-- [`S7B220.C`](#s7b220c): 24 routines, 4 named
+- [`S7B220.C`](#s7b220c): 24 routines, 24 named
 - [`S7B750.C`](#s7b750c): 13 routines, 13 named
 - [`S7C8F0.C`](#s7c8f0c): 2 routines, 1 named
 - [`S7CDC0.C`](#s7cdc0c): 2 routines, 1 named
@@ -601,7 +601,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)`  
   WIZARDS.EXE 0x8C3F, MAGIC.EXE 0x811B, ITEMMAKE.EXE 0xE00A; also in `I0D6B0.C`  
   Calls [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`Add_Premade_Item`](#add_premade_item), [`Build_Event_Message`](#build_event_message), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_682D9`](#fun_682d9), [`FUN_7B220`](#fun_7b220), [`FUN_7B253`](#fun_7b253), [`FUN_7B286`](#fun_7b286), [`FUN_7B2B9`](#fun_7b2b9) and 79 more.
+  Called by [`Add_Premade_Item`](#add_premade_item), [`Build_Event_Message`](#build_event_message), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_682D9`](#fun_682d9), [`FUN_7DAF0`](#fun_7daf0), [`FUN_83F12`](#fun_83f12), [`FUN_846C8`](#fun_846c8), [`FUN_85BF7`](#fun_85bf7) and 79 more.
 - <a id="open_lbx_entry"></a>**`Open_LBX_Entry`**: Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when second_header is set and g_7392 is not 2), gives an entry's file offset and size, and returns the file handle.  
   `int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)`  
   WIZARDS.EXE 0x8F6E, MAGIC.EXE 0x844A, ITEMMAKE.EXE 0xE2F1; also in `I0D6B0.C`  
@@ -2577,7 +2577,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (FUN_1A15E).  
   `void far Set_Help_Regions(struct Help_Region *regions, int count)`  
   WIZARDS.EXE 0x1A130, MAGIC.EXE 0x18672, ITEMMAKE.EXE 0x1EB87; also in `I1DB90.C`  
-  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`FUN_799B0`](#fun_799b0), [`FUN_7B220`](#fun_7b220), [`FUN_7B253`](#fun_7b253), [`FUN_7B286`](#fun_7b286), [`FUN_7B2B9`](#fun_7b2b9), [`FUN_7B2EC`](#fun_7b2ec), [`FUN_7B31F`](#fun_7b31f), [`FUN_7B352`](#fun_7b352), [`FUN_7B385`](#fun_7b385), [`FUN_7B3B8`](#fun_7b3b8), [`FUN_7B3EB`](#fun_7b3eb) and 34 more.
+  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`FUN_799B0`](#fun_799b0), [`FUN_83F12`](#fun_83f12), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A08C3`](#fun_a08c3), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_EC64B`](#fun_ec64b), [`FUN_M05FEA`](#fun_m05fea) and 34 more.
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
@@ -3876,7 +3876,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_44956"></a>**`FUN_44956`**: Calls a fixed sequence of routines (Fill_Map_View_Squares on map_view_x, map_view_y, map_plane and Set_Redraw_Routine on FUN_44927, 1 among them), then sets g_C088 to 1.  
   `void far FUN_44956(void)`  
   WIZARDS.EXE 0x44956  
-  Calls [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44927`](#fun_44927), [`FUN_7B220`](#fun_7b220), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Standard_Cursor`](#set_standard_cursor) and 2 more.  
+  Calls [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44927`](#fun_44927), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Main_Screen_Help`](#set_main_screen_help), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Standard_Cursor`](#set_standard_cursor) and 2 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0).
 - <a id="fun_449c0"></a>**`FUN_449C0`**: Without word alignment: at its address, -a puts a pad byte before the switch table, which the executable does not have.  
   `void far FUN_449C0(int dir)`  
@@ -4860,7 +4860,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_56d20"></a>**`FUN_56D20`**: Opens wizard a's mirror page (zooming it out of x1,y1-x2,y2 for another wizard) and redraws it each frame until its click area is hit.  
   `void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0x56D20  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_1FC38`](#fun_1fc38), [`FUN_56E4C`](#fun_56e4c), [`FUN_576CB`](#fun_576cb), [`FUN_7B352`](#fun_7b352), [`FUN_D1167`](#fun_d1167), [`Mark_Time`](#mark_time) and 8 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_1FC38`](#fun_1fc38), [`FUN_56E4C`](#fun_56e4c), [`FUN_576CB`](#fun_576cb), [`FUN_D1167`](#fun_d1167), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound) and 8 more.  
   Called by [`FUN_54860`](#fun_54860), [`FUN_59350`](#fun_59350), [`FUN_B8101`](#fun_b8101).
 - <a id="fun_56e4c"></a>**`FUN_56E4C`**: Draws a wizard's mirror page (name, relations, treaty, personality, objective, gold, mana, fame, retorts and heroes) and sets the help areas for each line.  
   `void far FUN_56E4C(void)`  
@@ -4949,7 +4949,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_599b1"></a>**`FUN_599B1`**: Opens the wizard power history screen, redraws it until Escape is pressed, and restores the display.  
   `void far FUN_599B1(void)`  
   WIZARDS.EXE 0x599B1  
-  Calls [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Historian_Screen`](#draw_historian_screen), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`FUN_7B3B8`](#fun_7b3b8), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time) and 8 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Historian_Screen`](#draw_historian_screen), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time), [`Near_Allocate_First`](#near_allocate_first) and 8 more.  
   Called by [`FUN_59350`](#fun_59350).
 - <a id="draw_historian_screen"></a>**`Draw_Historian_Screen`**: The Historian's redraw: the "History Of Wizards Power" graph of the last 24 years, the current month and year, a line per met wizard whose fortress stands, and the names in banner colours.  
   `void far Draw_Historian_Screen(void)`  
@@ -4964,7 +4964,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5a0f5"></a>**`FUN_5A0F5`**: Opens the wizard status screen, redraws it until Escape is pressed, and restores the display.  
   `void far FUN_5A0F5(void)`  
   WIZARDS.EXE 0x5A0F5  
-  Calls [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`FUN_7B3EB`](#fun_7b3eb), [`Load_Picture_Base_Palette`](#load_picture_base_palette) and 11 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time) and 11 more.  
   Called by [`FUN_59350`](#fun_59350).
 - <a id="draw_astrologer_screen"></a>**`Draw_Astrologer_Screen`**: The Astrologer's redraw: the "Current Status Of Wizards" window, with a bar in the wizard's banner colour for each met wizard's Army Strength, Magic Power and Spell Research (capped at 200).  
   `void far Draw_Astrologer_Screen(void)`  
@@ -5002,7 +5002,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b593"></a>**`FUN_5B593`**: Runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.  
   `void far FUN_5B593(int p1, int p2, int p3)`  
   WIZARDS.EXE 0x5B593  
-  Calls [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Click_Area`](#add_click_area), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Outpost_Screen`](#draw_outpost_screen), [`Fill_City_Spell_List`](#fill_city_spell_list), [`FUN_1FC38`](#fun_1fc38), [`FUN_485E9`](#fun_485e9), [`FUN_7B54B`](#fun_7b54b) and 17 more.  
+  Calls [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Click_Area`](#add_click_area), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Outpost_Screen`](#draw_outpost_screen), [`Fill_City_Spell_List`](#fill_city_spell_list), [`FUN_1FC38`](#fun_1fc38), [`FUN_485E9`](#fun_485e9), [`FUN_CF300`](#fun_cf300) and 17 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5B320`](#fun_5b320).
 - <a id="draw_outpost_screen"></a>**`Draw_Outpost_Screen`**: Draws the outpost screen of cur_city: its view, units, houses (full ones for its population), title ("New Outpost Founded" or "Outpost Of" its name), city spells and race.  
   `void far Draw_Outpost_Screen(void)`  
@@ -6216,78 +6216,78 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 
 ## S7B220.C
 
-- <a id="fun_7b220"></a>**`FUN_7B220`**: Loads 25 help entries (records 0..24 of "hlpentry" entry 1) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B220(void)`  
+- <a id="set_main_screen_help"></a>**`Set_Main_Screen_Help`**: Sets the main screen's help:the 25 records of "hlpentry" entry 1, into help_regions.  
+  `void far Set_Main_Screen_Help(void)`  
   WIZARDS.EXE 0x7B220  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956).
-- <a id="fun_7b253"></a>**`FUN_7B253`**: Loads 16 help entries (records 0..15 of "hlpentry" entry 2) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B253(void)`  
+- <a id="set_army_list_help"></a>**`Set_Army_List_Help`**: Sets the army list's help: the 16 records of "hlpentry" entry 2, into help_regions.  
+  `void far Set_Army_List_Help(void)`  
   WIZARDS.EXE 0x7B253  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_4C040`](#fun_4c040).
-- <a id="fun_7b286"></a>**`FUN_7B286`**: Loads 23 help entries (records 0..22 of "hlpentry" entry 3) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B286(void)`  
+- <a id="set_hero_items_help"></a>**`Set_Hero_Items_Help`**: Sets the hero items screen's help: the 23 records of "hlpentry" entry 3, into help_regions.  
+  `void far Set_Hero_Items_Help(void)`  
   WIZARDS.EXE 0x7B286  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_578B0`](#fun_578b0).
-- <a id="fun_7b2b9"></a>**`FUN_7B2B9`**: Loads 10 help entries (records 0..9 of "hlpentry" entry 4) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B2B9(void)`  
+- <a id="set_city_list_help"></a>**`Set_City_List_Help`**: Sets the city list's help:the 10 records of "hlpentry" entry 4, into help_regions.  
+  `void far Set_City_List_Help(void)`  
   WIZARDS.EXE 0x7B2B9  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_4AFA0`](#fun_4afa0).
-- <a id="fun_7b2ec"></a>**`FUN_7B2EC`**: Loads 47 help entries (records 0..46 of "hlpentry" entry 5) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B2EC(void)`  
+- <a id="set_magic_screen_help"></a>**`Set_Magic_Screen_Help`**: Sets the magic screen's help: the 47 records of "hlpentry" entry 5, into help_regions.  
+  `void far Set_Magic_Screen_Help(void)`  
   WIZARDS.EXE 0x7B2EC  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_54860`](#fun_54860).
-- <a id="fun_7b31f"></a>**`FUN_7B31F`**: Loads 22 help entries (records 0..21 of "hlpentry" entry 6) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B31F(void)`  
+- <a id="set_city_screen_help"></a>**`Set_City_Screen_Help`**: Sets the city screen's help: the 22 records of "hlpentry" entry 6, into help_regions.  
+  `void far Set_City_Screen_Help(void)`  
   WIZARDS.EXE 0x7B31F  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_3A900`](#fun_3a900).
-- <a id="fun_7b352"></a>**`FUN_7B352`**: Loads 18 help entries (records 0..17 of "hlpentry" entry 7) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B352(void)`  
+- <a id="set_mirror_help"></a>**`Set_Mirror_Help`**: Sets the mirror page's help: the 18 records of "hlpentry" entry 7, into help_regions.  
+  `void far Set_Mirror_Help(void)`  
   WIZARDS.EXE 0x7B352  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_56D20`](#fun_56d20).
-- <a id="fun_7b385"></a>**`FUN_7B385`**: (no description yet)  
-  `void far FUN_7B385(void)`  
+- <a id="set_cartographer_help"></a>**`Set_Cartographer_Help`**: Sets the Cartographer's map screen's help: the 5 records of "hlpentry" entry 8.  
+  `void far Set_Cartographer_Help(void)`  
   WIZARDS.EXE 0x7B385  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_5A539`](#fun_5a539).
-- <a id="fun_7b3b8"></a>**`FUN_7B3B8`**: Loads one help entry (record 0 of "hlpentry" entry 9) into help_regions and registers it with Set_Help_Regions.  
-  `void far FUN_7B3B8(void)`  
+- <a id="set_historian_help"></a>**`Set_Historian_Help`**: Sets the Historian's screen's help: the one record of "hlpentry" entry 9.  
+  `void far Set_Historian_Help(void)`  
   WIZARDS.EXE 0x7B3B8  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_599B1`](#fun_599b1).
-- <a id="fun_7b3eb"></a>**`FUN_7B3EB`**: Loads one help entry (record 0 of "hlpentry" entry 10) into help_regions and registers it with Set_Help_Regions.  
-  `void far FUN_7B3EB(void)`  
+- <a id="set_astrologer_help"></a>**`Set_Astrologer_Help`**: Sets the Astrologer's screen's help: the one record of "hlpentry" entry 10.  
+  `void far Set_Astrologer_Help(void)`  
   WIZARDS.EXE 0x7B3EB  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_5A0F5`](#fun_5a0f5).
-- <a id="fun_7b41e"></a>**`FUN_7B41E`**: Loads 6 help entries (records 0..5 of "hlpentry" entry 11) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B41E(void)`  
+- <a id="set_alchemy_help"></a>**`Set_Alchemy_Help`**: Sets the alchemy panel's help: the 6 records of "hlpentry" entry 11, into help_regions.  
+  `void far Set_Alchemy_Help(void)`  
   WIZARDS.EXE 0x7B41E  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_56437`](#fun_56437).
-- <a id="fun_7b451"></a>**`FUN_7B451`**: Loads 43 help entries (records 0..42 of "hlpentry" entry 12) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B451(void)`  
+- <a id="set_build_screen_help"></a>**`Set_Build_Screen_Help`**: Sets the city's build screen's help: the 43 records of "hlpentry" entry 12, into help_regions.  
+  `void far Set_Build_Screen_Help(void)`  
   WIZARDS.EXE 0x7B451  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_418B0`](#fun_418b0).
-- <a id="fun_7b484"></a>**`FUN_7B484`**: Loads 23 help entries from "hlpentry" entry 22 if the argument is 2, otherwise entry 13, and registers them with Set_Help_Regions.  
-  `void far FUN_7B484(int p1)`  
+- <a id="set_unit_view_help"></a>**`Set_Unit_View_Help`**: Sets the unit view's help: the 23 records of "hlpentry" entry 13, or of entry 22 in combat (view_mode 2, as unit_view_mode).  
+  `void far Set_Unit_View_Help(int view_mode)`  
   WIZARDS.EXE 0x7B484  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_5219F`](#fun_5219f).
-- <a id="fun_7b4d1"></a>**`FUN_7B4D1`**: Loads 11 help entries (records 0..10 of "hlpentry" entry 14) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B4D1(void)`  
+- <a id="set_city_view_help"></a>**`Set_City_View_Help`**: Sets the city view's help: the 11 records of "hlpentry" entry 14, into help_regions.  
+  `void far Set_City_View_Help(void)`  
   WIZARDS.EXE 0x7B4D1  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_3D460`](#fun_3d460).
-- <a id="fun_7b504"></a>**`FUN_7B504`**: Loads 8 help entries (records 0..7 of "hlpentry" entry 15) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B504(void)`  
+- <a id="set_hero_level_up_help"></a>**`Set_Hero_Level_Up_Help`**: Sets the hero level-up panel's help: the 8 records of "hlpentry" entry 15, into help_regions.  
+  `void far Set_Hero_Level_Up_Help(void)`  
   WIZARDS.EXE 0x7B504  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_78920`](#fun_78920).
@@ -6296,28 +6296,28 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7B537  
   Calls [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_5EC80`](#fun_5ec80).
-- <a id="fun_7b54b"></a>**`FUN_7B54B`**: Loads 4 help entries (records 0..3 of "hlpentry" entry 17) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B54B(void)`  
+- <a id="set_outpost_screen_help"></a>**`Set_Outpost_Screen_Help`**: Sets the new outpost screen's help: the 4 records of "hlpentry" entry 17, into help_regions.  
+  `void far Set_Outpost_Screen_Help(void)`  
   WIZARDS.EXE 0x7B54B  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_5B593`](#fun_5b593).
-- <a id="fun_7b57e"></a>**`FUN_7B57E`**: Loads 12 help entries (records 0..11 of "hlpentry" entry 18) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B57E(void)`  
+- <a id="set_spell_target_help"></a>**`Set_Spell_Target_Help`**: Sets the spell target screen's help: the 12 records of "hlpentry" entry 18, into help_regions.  
+  `void far Set_Spell_Target_Help(void)`  
   WIZARDS.EXE 0x7B57E  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_50200`](#fun_50200).
-- <a id="fun_7b5b1"></a>**`FUN_7B5B1`**: Loads 13 help entries (records 0..12 of "hlpentry" entry 19) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B5B1(void)`  
+- <a id="set_road_building_help"></a>**`Set_Road_Building_Help`**: Sets the road-building screen's help: the 13 records of "hlpentry" entry 19, into help_regions.  
+  `void far Set_Road_Building_Help(void)`  
   WIZARDS.EXE 0x7B5B1  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_4F4F0`](#fun_4f4f0).
-- <a id="fun_7b5e4"></a>**`FUN_7B5E4`**: Loads 12 help entries (records 0..11 of "hlpentry" entry 20) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B5E4(void)`  
+- <a id="set_surveyor_help"></a>**`Set_Surveyor_Help`**: Sets the Surveyor's help: the 12 records of "hlpentry" entry 20, into help_regions.  
+  `void far Set_Surveyor_Help(void)`  
   WIZARDS.EXE 0x7B5E4  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_6FA80`](#fun_6fa80).
-- <a id="fun_7b617"></a>**`FUN_7B617`**: Loads 17 help entries (records 0..16 of "hlpentry" entry 21) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B617(void)`  
+- <a id="set_combat_help"></a>**`Set_Combat_Help`**: Sets the combat screen's help: the 17 records of "hlpentry" entry 21, into help_regions.  
+  `void far Set_Combat_Help(void)`  
   WIZARDS.EXE 0x7B617  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_6B110`](#fun_6b110).

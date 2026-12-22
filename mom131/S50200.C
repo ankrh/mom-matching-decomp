@@ -72,7 +72,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     Reset_Map_Draw();
     Build_Main_Screen_Minimap();
     Clear_Help_Regions();
-    FUN_7B57E();
+    Set_Spell_Target_Help();
     Set_Input_Delay(4);
     done = 0;
     while (done == 0) {
@@ -191,7 +191,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 Set_Redraw_Routine(FUN_50B84, 1);
                                 Set_Spell_Target_Mouse_Regions();
                                 Clear_Help_Regions();
-                                FUN_7B57E();
+                                Set_Spell_Target_Help();
                                 Reset_Map_Draw();
                                 Build_Main_Screen_Minimap();
                                 redraw = 1;
@@ -217,7 +217,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 Reset_Map_Draw();
                                 Build_Main_Screen_Minimap();
                                 Clear_Help_Regions();
-                                FUN_7B57E();
+                                Set_Spell_Target_Help();
                                 redraw = 1;
                             }
                             break;
@@ -267,7 +267,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             Reset_Map_Draw();
                             Build_Main_Screen_Minimap();
                             Clear_Help_Regions();
-                            FUN_7B57E();
+                            Set_Spell_Target_Help();
                             redraw = 1;
                         }
                     } else {
@@ -283,7 +283,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             Reset_Map_Draw();
                             Build_Main_Screen_Minimap();
                             Clear_Help_Regions();
-                            FUN_7B57E();
+                            Set_Spell_Target_Help();
                             redraw = 1;
                         }
                     }
@@ -321,7 +321,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         Reset_Map_Draw();
                         Build_Main_Screen_Minimap();
                         Clear_Help_Regions();
-                        FUN_7B57E();
+                        Set_Spell_Target_Help();
                         redraw = 1;
                     }
                 }

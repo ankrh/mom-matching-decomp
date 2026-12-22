@@ -59,7 +59,7 @@ void far FUN_54860(void)
     int hk_alch;
 
     Clear_Help_Regions();
-    FUN_7B2EC();
+    Set_Magic_Screen_Help();
     redraw = 0;
     for (i = 0; i < 4; i++) {
         help_regions[i].help_entry = 0x106;
@@ -120,7 +120,7 @@ void far FUN_54860(void)
             FUN_CF622("Write it up, give me a save game.");
             Set_Redraw_Routine(Draw_Magic_Screen, 1);
             Clear_Help_Regions();
-            FUN_7B2EC();
+            Set_Magic_Screen_Help();
             redraw = 1;
         }
         if (input == mana_lock_control) {
@@ -158,7 +158,7 @@ void far FUN_54860(void)
                 }
                 Set_Redraw_Routine(Draw_Magic_Screen, 1);
                 Clear_Help_Regions();
-                FUN_7B2EC();
+                Set_Magic_Screen_Help();
                 redraw = 1;
                 Clear_Controls();
                 hk_ok = Add_Key_String("RVL");
@@ -181,7 +181,7 @@ void far FUN_54860(void)
             else
                 casting_limit = 0;
             Clear_Help_Regions();
-            FUN_7B2EC();
+            Set_Magic_Screen_Help();
             screen_transition = 3;
             Clear_Controls();
             hk_ok = Add_Key_String("RVL");
@@ -201,7 +201,7 @@ void far FUN_54860(void)
                 List_Active_Enchantments();
                 Set_Redraw_Routine(Draw_Magic_Screen, 1);
                 Clear_Help_Regions();
-                FUN_7B2EC();
+                Set_Magic_Screen_Help();
                 Clear_Controls();
                 hk_ok = Add_Key_String("RVL");
                 hk_alch = Add_Key_String("PWR");
@@ -656,7 +656,7 @@ void far FUN_56437(int x, int y)
     alchemy_slider = 3;
     Clear_Help_Regions();
     Set_Redraw_Routine(Draw_Alchemy_Panel, 1);
-    FUN_7B41E();
+    Set_Alchemy_Help();
     alchemy_picture_buf = Allocate_First_Space_Block(screen_space, 0x28);
     alchemy_panel_picture = FUN_08283("MAGIC", 0x34, screen_space);
     alchemy_cancel_button_picture = FUN_08283("MAGIC", 0x35, screen_space);

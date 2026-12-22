@@ -45,7 +45,7 @@ void far FUN_4AFA0(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Count_Shown_City_Rows();
     cities_screen_cur_row = 0;
-    FUN_7B2B9();
+    Set_City_List_Help();
     Set_Input_Delay(2);
     redraw = 0;
     done = 0;

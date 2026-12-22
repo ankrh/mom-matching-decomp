@@ -45,7 +45,7 @@ void far FUN_3D460(void)
     city_view_x = 0x3C;
     city_view_y = 0;
     Clear_Help_Regions();
-    FUN_7B4D1();
+    Set_City_View_Help();
     Allocate_City_View_Buffers();
     List_Owner_Units_At(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane,
               city_list[cur_city].owner, &num_city_view_units, (int *)city_view_units);
@@ -131,7 +131,7 @@ void far FUN_3D460(void)
                 redraw = 1;
                 Reset_Map_Draw();
                 Clear_Help_Regions();
-                FUN_7B4D1();
+                Set_City_View_Help();
                 break;
             }
         }

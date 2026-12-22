@@ -67,7 +67,7 @@ int far FUN_4F4F0(void)
     Reset_Map_Draw();
     Build_Main_Screen_Minimap();
     Clear_Help_Regions();
-    FUN_7B5B1();
+    Set_Road_Building_Help();
     Set_Input_Delay(1);
     done = 0;
     while (done == 0) {

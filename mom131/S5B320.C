@@ -87,7 +87,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Outpost_Screen, 1);
     Clear_Help_Regions();
-    FUN_7B54B();
+    Set_Outpost_Screen_Help();
     g_C2A6 = 0;
     Set_Input_Delay(1);
     done = 0;
@@ -129,7 +129,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                 redraw = 1;
                 Reset_Map_Draw();
                 Clear_Help_Regions();
-                FUN_7B54B();
+                Set_Outpost_Screen_Help();
                 break;
             }
         }
@@ -167,7 +167,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                 Disable_Redraw_Routine();
                 Set_Redraw_Routine(Draw_Outpost_Screen, 1);
                 Clear_Help_Regions();
-                FUN_7B54B();
+                Set_Outpost_Screen_Help();
                 redraw = 1;
                 break;
             }

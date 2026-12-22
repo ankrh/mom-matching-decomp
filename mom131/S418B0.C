@@ -65,7 +65,7 @@ void far FUN_418B0(void)
     unit_column_y = build_screen_y + 4;
     building_column_x = build_screen_x;
     building_column_y = build_screen_y + 4;
-    FUN_7B451();
+    Set_Build_Screen_Help();
     Allocate_Build_Screen_Buffers();
     List_Build_Choices(cur_city, &num_build_choices, &num_supported_choices, &num_unit_choices, build_choices);
     List_City_Garrison(cur_city, &count, list);
@@ -151,7 +151,7 @@ void far FUN_418B0(void)
                     Set_Redraw_Routine(FUN_41F9F, 1);
                     redraw = 1;
                 }
-                FUN_7B451();
+                Set_Build_Screen_Help();
                 break;
             }
         }

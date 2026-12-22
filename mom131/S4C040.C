@@ -73,7 +73,7 @@ void far FUN_4C040(void)
     Flag_Palette_Range(0, 0xFF);
     Build_Remap_Table_Range(0, 1);
     Clear_Help_Regions();
-    FUN_7B253();
+    Set_Army_List_Help();
     army_list_selected = 0;
     done = 0;
     while (done == 0) {
@@ -165,7 +165,7 @@ void far FUN_4C040(void)
                 army_mana_upkeep = Total_Mana_Upkeep(human_player);
                 army_food_upkeep = Army_Food_Upkeep(human_player);
                 Clear_Help_Regions();
-                FUN_7B253();
+                Set_Army_List_Help();
                 redraw = 1;
                 Army_List_Set_Shown_Rows();
                 break;
@@ -210,7 +210,7 @@ void far FUN_4C040(void)
                 army_mana_upkeep = Total_Mana_Upkeep(human_player);
                 army_food_upkeep = Army_Food_Upkeep(human_player);
                 Clear_Help_Regions();
-                FUN_7B253();
+                Set_Army_List_Help();
                 Army_List_Set_Shown_Rows();
                 redraw = 1;
                 break;
