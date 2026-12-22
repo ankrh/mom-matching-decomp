@@ -445,7 +445,7 @@ void far FUN_62BF2(int, int, int *, int *, int *, int *, int *, int *, int *);
 int far FUN_62F3C(int, int, char *, int, int, int, int, int);
 void far Draw_Treasure_Box(void);
 void far FUN_6334B(int, int, int, int *, int *);
-int far FUN_635C8(int);
+int far Lair_Spell_Book_Realm(int);
 /* M303A0.C: its routines, in the order of its stub's thunks */
 void far Draw_Load_Screen(void);
 void far Draw_New_Game_Screen(void);

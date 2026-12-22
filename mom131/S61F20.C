@@ -6,13 +6,11 @@
    Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1.
    Indefinite_Article returns the article for a name: "an" before a vowel, else "a".
    FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
-   FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from FUN_635C8 via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n.
+   FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n.
    Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and ").
    Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure.
    Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1.
-   Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
-   Maps the signed byte at +4 of record idx of the 0x18-byte table at lair_sites to 0..4; other
-   values draw Roll_Die(5) - 1. */
+   Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane. */
 #include "MOM.H"
 char *treasure_text;
 int treasure_box_has_buttons;    /* 1 Yes/No buttons, 0 none */
@@ -600,7 +598,7 @@ void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)
         if (owned > 5) chance = 0;
         if (sum > 12) chance = 100;
         if (chance < 75) {
-            realm = FUN_635C8(idx);
+            realm = Lair_Spell_Book_Realm(idx);
             ok = 1;
             if (realm == 3 && wizard_records[player].spell_books[4] > 0) ok = 0;
             if (realm == 4 && wizard_records[player].spell_books[3] > 0) ok = 0;
@@ -643,16 +641,18 @@ void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)
     }
 }
 
-int far FUN_635C8(int idx)
+/* Returns the realm of the spell book that lair_sites[lair] yields (0 Nature, 1 Sorcery, 2 Chaos,
+   3 Life, 4 Death): a node's own, Life from temples, Death from dungeons, keeps and ancient ruins, else random. */
+int far Lair_Spell_Book_Realm(int lair)
 {
-    int r;
-    switch (lair_sites[idx].type) {
-    case 1: r = 2; break;
-    case 2: r = 0; break;
-    case 3: r = 1; break;
-    case 6: case 10: r = 3; break;
-    case 5: case 7: case 9: r = 4; break;
-    default: r = Roll_Die(5) - 1; break;
+    int realm;
+    switch (lair_sites[lair].type) {
+    case 1: realm = 2; break;                       /* chaos node */
+    case 2: realm = 0; break;                       /* nature node */
+    case 3: realm = 1; break;                       /* sorcery node */
+    case 6: case 10: realm = 3; break;              /* ancient and fallen temple */
+    case 5: case 7: case 9: realm = 4; break;       /* dungeon, abandoned keep, ancient ruins */
+    default: realm = Roll_Die(5) - 1; break;
     }
-    return r;
+    return realm;
 }

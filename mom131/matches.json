@@ -194,7 +194,7 @@
       "Advance_Item_Glow"],
     "S61F20.C": ["Find_Lair_At", "Clear_Lair", "FUN_62050", "FUN_62084", "FUN_623EE", "FUN_62617",
       "Award_Lair_Gold_And_Mana", "Add_List_Separator", "Indefinite_Article", "FUN_62BF2", "FUN_62F3C", "Draw_Treasure_Box", "FUN_6334B",
-      "FUN_635C8"],
+      "Lair_Spell_Book_Realm"],
     "S63790.C": ["FUN_63790", "FUN_6395A", "Append_Incentive_Text", "Draw_Diplomacy_Menu_Screen", "FUN_63B23", "FUN_63CC5",
       "FUN_64104", "FUN_6423A", "FUN_643DB", "Draw_Diplomacy_Reply_Screen", "FUN_646A2", "FUN_64A7C", "Draw_Diplomacy_Portrait",
       "FUN_64C83", "FUN_64E3C", "Draw_Relations_Images", "FUN_65006", "FUN_650AD", "Fortress_Landmass_Unit_Costs"],
