@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1448 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1451 of 2221 routines are named, 2059 described.
 
 ## Files
 
@@ -159,7 +159,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 3 named
 - [`M05A00.C`](#m05a00c): 9 routines, 2 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
-- [`M303A0.C`](#m303a0c): 38 routines, 13 named
+- [`M303A0.C`](#m303a0c): 38 routines, 16 named
 - [`M364B0.C`](#m364b0c): 54 routines, 24 named
 - [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 10 named
@@ -942,7 +942,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_fill_rectangle"></a>**`VGA_Fill_Rectangle`**: Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both included, on the page that draw_page_seg points at with colour [bp+0Eh] (low byte).  
   `void far VGA_Fill_Rectangle(int x1, int y1, int x2, int y2, int colour)`  
   WIZARDS.EXE 0xB9E0, MAGIC.EXE 0xAEBC, ITEMMAKE.EXE 0x10D0A  
-  Called by [`Blank_Screen`](#blank_screen), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Controls`](#draw_controls), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Notice_Box`](#draw_notice_box) and 30 more.
+  Called by [`Blank_Screen`](#blank_screen), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_New_Game_Screen`](#draw_new_game_screen) and 30 more.
 - <a id="vga_draw_pixel"></a>**`VGA_Draw_Pixel`**: Sets pixel (x [bp+6], y [bp+8]) of the page that draw_page_seg points at to colour [bp+0Ah] (low byte).  
   `void far VGA_Draw_Pixel(int x, int y, int colour)`  
   WIZARDS.EXE 0xBAE4, MAGIC.EXE 0xAFC0, ITEMMAKE.EXE 0x10E0E  
@@ -1072,7 +1072,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Far_String(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC863, MAGIC.EXE 0xBD3F, ITEMMAKE.EXE 0x11B8D  
   Calls [`Draw_String`](#draw_string), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_41FAE`](#fun_41fae), [`FUN_4B622`](#fun_4b622), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_9D9FC`](#fun_9d9fc), [`FUN_M350DF`](#fun_m350df).
+  Called by [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Spell_Pick_Lists`](#draw_spell_pick_lists), [`FUN_41FAE`](#fun_41fae), [`FUN_4B622`](#fun_4b622), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_9D9FC`](#fun_9d9fc).
 - <a id="draw_far_string_centered"></a>**`Draw_Far_String_Centered`**: The centred Draw_Far_String: draws the far string text centred on x (Draw_String_Centered).  
   `void far Draw_Far_String_Centered(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC88F, MAGIC.EXE 0xBD6B, ITEMMAKE.EXE 0x11BB9  
@@ -1113,7 +1113,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Controls`](#draw_controls), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen) and 50 more.
+  Called by [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame) and 50 more.
 - <a id="draw_number_right"></a>**`Draw_Number_Right`**: The right-aligned Draw_Number: draws value in decimal ending at x; returns the end x.  
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
@@ -1164,7 +1164,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Gold_And_Mana`](#draw_gold_and_mana) and 47 more.
+  Called by [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Final_Score_Screen`](#draw_final_score_screen) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
   `void far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
@@ -1333,7 +1333,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="set_font"></a>**`Set_Font`**: Makes font (0-7) the current one, with its colour blocks 0-2 from colour sets color_set_0-2 (0-15; any other value, or a missing argument's garbage, becomes 0).  
   `void far Set_Font(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xDE88, MAGIC.EXE 0xD364, ITEMMAKE.EXE 0x131B2  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Center_List_Box`](#center_list_box), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Controls`](#draw_controls), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Magic_Screen`](#draw_magic_screen) and 62 more.
+  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Center_List_Box`](#center_list_box), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Disjunction_Screen`](#draw_disjunction_screen) and 62 more.
 - <a id="draw_char"></a>**`Draw_Char`**: Draws character c of the current font on the page that draw_page_seg points at, its top left at (x, y), opaque: the glyph's colour index 0 is drawn too, in current colour 0.  
   `int far Draw_Char(int x, int y, int c)`  
   WIZARDS.EXE 0xDFCE, MAGIC.EXE 0xD4AA, ITEMMAKE.EXE 0x132F8  
@@ -2605,7 +2605,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_pressed_control"></a>**`Get_Pressed_Control`**: The control being pressed, 0 for none.  
   `int far Get_Pressed_Control(void)`  
   WIZARDS.EXE 0x1A2DA, MAGIC.EXE 0x1881C, ITEMMAKE.EXE 0x1ED31; also in `I1DB90.C`  
-  Called by [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Settings_Screen`](#draw_settings_screen), [`FUN_M33830`](#fun_m33830), [`FUN_M34E2B`](#fun_m34e2b).
+  Called by [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Select_Spells_Screen`](#draw_select_spells_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Settings_Screen`](#draw_settings_screen).
 - <a id="fun_1a2e4"></a>**`FUN_1A2E4`**: Handles control keys and text entry, returning the selected control or its value.  
   `int far FUN_1A2E4(void)`  
   WIZARDS.EXE 0x1A2E4, MAGIC.EXE 0x18826, ITEMMAKE.EXE 0x1ED3B; also in `I1DB90.C`  
@@ -10447,7 +10447,7 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
   `void far Draw_Retort_List(void)`  
   MAGIC.EXE 0x32DAA  
   Calls [`Add_List_Separator`](#add_list_separator), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing).  
-  Called by [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`FUN_M33830`](#fun_m33830), [`FUN_M34E2B`](#fun_m34e2b).
+  Called by [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Spells_Screen`](#draw_select_spells_screen), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen).
 - <a id="draw_preset_spell_books"></a>**`Draw_Preset_Spell_Books`**: Draws a preset wizard's spell books under the portrait: those of its first realm, then those of its second. preset is the wizard's index in preset_wizards (also its portrait).  
   `void far Draw_Preset_Spell_Books(int preset)`  
   MAGIC.EXE 0x32EF4  
@@ -10456,33 +10456,33 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
 - <a id="fun_m32fed"></a>**`FUN_M32FED`**: (no description yet)  
   `int far FUN_M32FED(void)`  
   MAGIC.EXE 0x32FED  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Slider_Control`](#add_slider_control), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Cancel`](#disable_cancel), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283) and 9 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Slider_Control`](#add_slider_control), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Cancel`](#disable_cancel), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`FUN_08266`](#fun_08266) and 9 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
-- <a id="fun_m33830"></a>**`FUN_M33830`**: (no description yet)  
-  `void far FUN_M33830(void)`  
+- <a id="draw_custom_picks_screen"></a>**`Draw_Custom_Picks_Screen`**: Draws the custom wizard's picks screen (FUN_M32FED's redraw routine): sets player 0's spell books from the sliders as far as the 11 picks allow, works out which retorts may be picked, drops those no longer allowed (setting pick_error 3), and draws the books, retorts and picks left.  
+  `void far Draw_Custom_Picks_Screen(void)`  
   MAGIC.EXE 0x33830  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_M32FED`](#fun_m32fed).
 - <a id="fun_m343cf"></a>**`FUN_M343CF`**: (no description yet)  
   `int far FUN_M343CF(void)`  
   MAGIC.EXE 0x343CF  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_CF636`](#fun_cf636) and 5 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Spells_Screen`](#draw_select_spells_screen), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 5 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="add_spell_pick_controls"></a>**`Add_Spell_Pick_Controls`**: Adds the Select <realm> Spells screen's controls for spell_pick_realm: for each rarity that player 0's books there give picks in, a block of 2x5 spell-name click areas (new_game_controls) and its 10 spells' help.  
   `void far Add_Spell_Pick_Controls(void)`  
   MAGIC.EXE 0x34B4A  
   Calls [`Add_Click_Area`](#add_click_area), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_M343CF`](#fun_m343cf).
-- <a id="fun_m34e2b"></a>**`FUN_M34E2B`**: (no description yet)  
-  `void far FUN_M34E2B(void)`  
+- <a id="draw_select_spells_screen"></a>**`Draw_Select_Spells_Screen`**: Draws the Select <realm> Spells screen (FUN_M343CF's redraw routine): player 0's name, spell books and retorts, the OK button and picks left, and the realm's spell lists (Draw_Spell_Pick_Lists).  
+  `void far Draw_Select_Spells_Screen(void)`  
   MAGIC.EXE 0x34E2B  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String_Centered`](#draw_string_centered), [`FUN_M350DF`](#fun_m350df), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
+  Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Spell_Pick_Lists`](#draw_spell_pick_lists), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_M343CF`](#fun_m343cf).
-- <a id="fun_m350df"></a>**`FUN_M350DF`**: (no description yet)  
-  `void far FUN_M350DF(void)`  
+- <a id="draw_spell_pick_lists"></a>**`Draw_Spell_Pick_Lists`**: Draws the Select <realm> Spells screen's lists for spell_pick_realm: its title in the realm's colour, the portrait, and for each rarity player 0's books give picks in, a heading with the number of picks and the 10 spells, those picked marked; sets picks_left to the picks unmade.  
+  `void far Draw_Spell_Pick_Lists(void)`  
   MAGIC.EXE 0x350DF  
   Calls [`Draw_Far_String`](#draw_far_string), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down).  
-  Called by [`FUN_M34E2B`](#fun_m34e2b).
+  Called by [`Draw_Select_Spells_Screen`](#draw_select_spells_screen).
 - <a id="set_up_preset_wizard"></a>**`Set_Up_Preset_Wizard`**: Makes player 0 the preset wizard of the given portrait: its spell books (reordered from the preset's realm order), its retort if any, its name, and the default starting spells its books allow.  
   `void far Set_Up_Preset_Wizard(int portrait)`  
   MAGIC.EXE 0x35A14  

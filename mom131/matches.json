@@ -394,7 +394,7 @@
     "M303A0.C": ["FUN_M303A0", "FUN_M304CF", "FUN_M30516", "Draw_Load_Screen", "FUN_M30B4E", "Draw_New_Game_Screen",
       "FUN_M31442", "FUN_M31510", "Draw_Select_Wizard_Screen", "FUN_M31D36", "FUN_M31F20", "Draw_Wizards_Name_Screen",
       "FUN_M32148", "Draw_Select_Banner_Screen", "FUN_M32550", "Draw_Select_Race_Screen", "Draw_Retort_List", "Draw_Preset_Spell_Books",
-      "FUN_M32FED", "FUN_M33830", "FUN_M343CF", "Add_Spell_Pick_Controls", "FUN_M34E2B", "FUN_M350DF",
+      "FUN_M32FED", "Draw_Custom_Picks_Screen", "FUN_M343CF", "Add_Spell_Pick_Controls", "Draw_Select_Spells_Screen", "Draw_Spell_Pick_Lists",
       "Set_Up_Preset_Wizard", "Fade_Out_4_Steps", "Fade_In_4_Steps", "FUN_M35D28", "FUN_M35D5B", "FUN_M35D8E",
       "FUN_M35DC1", "FUN_M35DF4", "FUN_M35E33", "FUN_M35E66", "Add_List_Separator", "FUN_071FA", "FUN_071F5",
       "FUN_06DC3"],
