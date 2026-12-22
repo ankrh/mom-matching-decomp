@@ -548,7 +548,7 @@ apply:
     case 22:
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
         if (spell == 0xA7) {
-            FUN_AE597(unit, damage, caster, strength);
+            Apply_Life_Drain(unit, damage, caster, strength);
         }
         if (spell == 0x53 || spell == 0x0D || spell == 0x5B) {
             value = spell_data[spell].f_20.b;

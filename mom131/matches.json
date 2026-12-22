@@ -297,7 +297,7 @@
     "SAB9F0.C": ["FUN_AB9F0", "FUN_ABC11", "FUN_ABD91", "FUN_ABFDD", "Stream_Of_Life_Heal_Garrison", "FUN_AC2B6",
       "FUN_AC5A0", "Check_Plane_Shift", "FUN_AC91B", "FUN_ACA3D", "Great_Wasting_Corrupt_Land", "Gaias_Blessing_Restore_Land", "Armageddon_Raise_Volcanoes",
       "FUN_AD52E", "Nightshade_Dispel_City_Spells", "FUN_AD83C", "FUN_ADA97", "FUN_ADCA5"],
-    "SAE020.C": ["Apply_Warp_Creature", "FUN_AE126", "FUN_AE3E9", "FUN_AE597", "FUN_AE656", "FUN_AE73A",
+    "SAE020.C": ["Apply_Warp_Creature", "FUN_AE126", "FUN_AE3E9", "Apply_Life_Drain", "FUN_AE656", "FUN_AE73A",
       "Roll_Spell_Fizzle", "FUN_AEAD6", "FUN_AEB40", "FUN_AED48", "FUN_AEDF4", "FUN_AF07F", "FUN_AF380",
       "FUN_AF5D2", "Add_Vortex", "Set_Vortex_Move_Cursor", "FUN_AF8BF", "FUN_AFA31", "FUN_AFBDC", "FUN_AFE51",
       "FUN_B02BC"],

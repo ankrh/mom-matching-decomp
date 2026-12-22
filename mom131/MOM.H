@@ -1720,7 +1720,7 @@ void far FUN_B02BC(int, int *);
 void far Apply_Warp_Creature(int);
 void far FUN_AE126(int);
 void far FUN_AE3E9(int);
-void far FUN_AE597(int, int *, int, int);
+void far Apply_Life_Drain(int, int *, int, int);
 void far FUN_AE656(int, int);
 void far FUN_AE73A(int, int, int, char *);
 int far Roll_Spell_Fizzle(int, int, int, int);

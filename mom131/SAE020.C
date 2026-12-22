@@ -158,32 +158,32 @@ void far FUN_AE3E9(int player)
     Undo_Space_To_Mark(world_data_space);
 }
 /*
- * Clears out[0..2], calls Roll_Resist(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4) and
- * stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for
- * player >= 20 or passing it to Heal_Battle_Unit(player, result, 1) otherwise.
+ * Life Drain on a battle unit: a Death Resist roll, at -1 per 5 mana of strength over the cost; the
+ * margin of failure goes in damage[1] (undead-raising) and heals the casting unit by as much, or, cast
+ * by a wizard (caster 20 + player), adds three times it to the wizard's casting skill points.
  */
-void far FUN_AE597(int unit, int *out, int player, int value)
+void far Apply_Life_Drain(int unit, int *damage, int caster, int strength)
 {
-    int result;
+    int drained;
     int modifier;
     int i;
 
     for (i = 0; i < 3; i++) {
-        out[i] = 0;
+        damage[i] = 0;
     }
-    value = value - spell_data[167].cost;
-    value /= 5;
-    if (value < 0) {
-        value = 0;
+    strength = strength - spell_data[167].cost;    /* not -=, which compiles differently */
+    strength /= 5;
+    if (strength < 0) {
+        strength = 0;
     }
-    modifier = -value;
-    result = Roll_Resist(battle_units[unit], modifier, 4);
-    if (result > 0) {
-        out[1] = result;
-        if (player >= 20) {
-            wizard_records[player - 20].skill_points += result * 3;
+    modifier = -strength;
+    drained = Roll_Resist(battle_units[unit], modifier, 4);
+    if (drained > 0) {
+        damage[1] = drained;
+        if (caster >= 20) {
+            wizard_records[caster - 20].skill_points += drained * 3;
         } else {
-            Heal_Battle_Unit(player, result, 1);
+            Heal_Battle_Unit(caster, drained, 1);
         }
     }
 }
