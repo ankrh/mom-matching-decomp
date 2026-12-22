@@ -489,7 +489,7 @@ int far Calculate_Battle_Unit_Movement(int unit)
 }
 /*
  * Settles city combat_target_idx's capture by the units' owner: the old owner loses the city's
- * f_13 from wizard_records f_24 and FUN_9DF98 from f_356; unless city_razed (city f_14 0, "Do you
+ * f_13 from wizard_records f_24 and Get_City_Loot_Gold from f_356; unless city_razed (city f_14 0, "Do you
  * wish to completely destroy this city?" refused or FUN_9F89B) the new owner gains f_13 - 2, else
  * loses f_13 and gains the buildings' f_2C / 10 via Add_Gold; loads battle_units with owner 5's
  * units if unit_types f_1E bit 1, then sets population_killed-combat_report_heading.
@@ -541,7 +541,7 @@ void far FUN_9F3E7(int count, int *units)
             g_C926 += gold_looted;
         }
         gold_looted = 0;
-        gold_looted = FUN_9DF98(combat_target_idx);
+        gold_looted = Get_City_Loot_Gold(combat_target_idx);
         if (attacker < num_players) {
             Add_Gold(attacker, gold_looted);
         }
@@ -562,7 +562,7 @@ void far FUN_9F3E7(int count, int *units)
                 wizard_records[attacker].fame = 0;
             }
         }
-        gold_looted = FUN_9DF98(combat_target_idx);
+        gold_looted = Get_City_Loot_Gold(combat_target_idx);
         if (defender < num_players) {
             wizard_records[defender].gold -= gold_looted;
             if (wizard_records[defender].gold < 0) {

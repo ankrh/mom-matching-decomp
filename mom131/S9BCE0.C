@@ -181,7 +181,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                     g_C926 += gold_looted;
                 }
                 gold_looted = 0;
-                gold_looted = FUN_9DF98(combat_target_idx);
+                gold_looted = Get_City_Loot_Gold(combat_target_idx);
                 if (player < num_players) {
                     Add_Gold(player, gold_looted);
                 }
@@ -197,7 +197,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 if (wizard_records[player].fame < 0) {
                     wizard_records[player].fame = 0;
                 }
-                gold_looted = FUN_9DF98(combat_target_idx);
+                gold_looted = Get_City_Loot_Gold(combat_target_idx);
                 if (city_list[combat_target_idx].owner < num_players) {
                     wizard_records[combat_defender].gold -= gold_looted;
                 }
@@ -470,19 +470,16 @@ int far Find_Undead_Creator(int player)
     return creator_type;
 }
 
-/*
- * Calls Set_Window on the box (0, 0)-(0x13F, report_view_height + report_scroll_y), puts
- * report_scroll_pic and then report_scroll_bottom_picture at x 0x36 (Draw_Clipped_Picture, Draw_Picture), and
- * draws the FUN_9D9FC text panel.
- */
-void far FUN_9D6C2(void)
+/* Draws the combat report scroll, cut to report_view_height and closed by its bottom
+   picture, and its Draw_Combat_Report_Text text: FUN_9D71C's redraw routine. */
+void far Draw_Combat_Report(void)
 {
     Restore_Back_Page_From_Page_2();
     Set_Window(0, 0, 0x13F, report_view_height + report_scroll_y);
     Draw_Clipped_Picture(0x36, report_scroll_y, report_scroll_pic);
     Reset_Window();
     Draw_Picture(0x36, report_scroll_y + report_view_height, report_scroll_bottom_picture);
-    FUN_9D9FC();
+    Draw_Combat_Report_Text();
 }
 
 /*
@@ -529,16 +526,16 @@ void far FUN_9D71C(void)
     }
     report_scroll_bottom_picture = FUN_08283("help", 1, screen_space);
     Set_Draw_To_Back_Page();
-    report_view_height = FUN_9D9FC();
+    report_view_height = Draw_Combat_Report_Text();
     report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
     Clear_Controls();
     Set_Draw_To_Back_Page();
-    FUN_9D6C2();
+    Draw_Combat_Report();
     screen_transition = 3;
     Show_Back_Page();
     screen_transition = 0;
     Copy_Shown_Page_To_Back_Page();
-    Set_Redraw_Routine(FUN_9D6C2, 1);
+    Set_Redraw_Routine(Draw_Combat_Report, 1);
     done = 0;
     key1 = Add_Hotkey("r");
     key2 = Add_Hotkey("R");
@@ -560,7 +557,7 @@ void far FUN_9D71C(void)
                     }
                 }
                 Add_Gold(0, gold_looted);
-                report_view_height = FUN_9D9FC();
+                report_view_height = Draw_Combat_Report_Text();
                 report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
             }
             Clear_Controls();
@@ -568,65 +565,62 @@ void far FUN_9D71C(void)
         }
         if (done == 0) {
             Set_Draw_To_Back_Page();
-            FUN_9D6C2();
+            Draw_Combat_Report();
             Show_Back_Page();
         }
     }
     Disable_Redraw_Routine();
     Undo_Space_To_Mark(screen_space);
 }
-/*
- * Draws a text panel (a heading chosen by combat_report_heading, status lines by
- * active_battle_unit, values from g_C926, gold_looted and population_killed, and a two-column list
- * of building_data names) and returns its bottom y.
- */
-int far FUN_9D9FC(void)
+/* Draws the combat report's text on the scroll: its heading, the city's fate, the fame gained
+   or lost, the gold looted, the inhabitants killed and the destroyed buildings; returns its bottom y. */
+int far Draw_Combat_Report_Text(void)
 {
     int width;
-    char color4[5];
-    char color1[5];
-    char num[20];
-    char buf[150];
+    char heading_colors[5];
+    char text_colors[5];
+    char number[20];
+    char text[150];
     int i;
     int y;
 
     report_min_bottom = 0;
     for (i = 0; i < 5; i++) {
-        color4[i] = 0x2F;
+        heading_colors[i] = 0x2F;
     }
     for (i = 0; i < 5; i++) {
-        color1[i] = 0x37;
+        text_colors[i] = 0x37;
     }
-    color1[0] = 0xF7;
-    color4[0] = 0xF5;
+    text_colors[0] = 0xF7;
+    heading_colors[0] = 0xF5;
     y = 0x5C;
-    Set_Font_Colors(4, color4);
+    Set_Font_Colors(4, heading_colors);
     switch (combat_report_heading) {
     case 1:
-        Load_LBX_Records_To_Buffer("message", 0, buf, 5, 1, 150);
-        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
+        Load_LBX_Records_To_Buffer("message", 0, text, 5, 1, 150);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, text);
         break;
     case 2:
-        Load_LBX_Records_To_Buffer("message", 0, buf, 6, 1, 150);
-        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
+        Load_LBX_Records_To_Buffer("message", 0, text, 6, 1, 150);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, text);
         break;
     case 3:
-        Load_LBX_Records_To_Buffer("message", 0, buf, 7, 1, 150);
-        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
+        Load_LBX_Records_To_Buffer("message", 0, text, 7, 1, 150);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, text);
         if (message_buffer[0] != 0) {
-            Set_Font_Colors(1, color1);
+            Set_Font_Colors(1, text_colors);
             Set_Font_Space_Width(2);
             Draw_Wrapped_Text(0x4B, y + report_scroll_y, 0xAF, message_buffer, 0);
             y += Get_Wrapped_Text_Height(0xAF, message_buffer, 0) + 2;
         }
         break;
     case 4:
-        Load_LBX_Records_To_Buffer("message", 0, buf, 8, 1, 150);
-        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
+        Load_LBX_Records_To_Buffer("message", 0, text, 8, 1, 150);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, text);
         break;
     case 5:
-        Load_LBX_Records_To_Buffer("message", 0, buf, 9, 1, 150);
-        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
+        Load_LBX_Records_To_Buffer("message", 0, text, 9, 1, 150);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, text);
         break;
     case 12:
         Far_String_Copy(message_buffer, 0, &city_list[combat_target_idx]);
@@ -634,74 +628,76 @@ int far FUN_9D9FC(void)
         Draw_String_Centered(0xA0, report_scroll_y + 0x19, message_buffer);
         break;
     case 6:
-        Load_LBX_Records_To_Buffer("message", 0, buf, 5, 1, 150);
-        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
+        Load_LBX_Records_To_Buffer("message", 0, text, 5, 1, 150);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, text);
         break;
     case 7:
-        Load_LBX_Records_To_Buffer("message", 0, buf, 6, 1, 150);
-        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
+        Load_LBX_Records_To_Buffer("message", 0, text, 6, 1, 150);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, text);
         break;
     }
+    /* active_battle_unit here holds what neutral raiders did with the city they took:
+       FUN_9E087's 0x29A or 0x29C, or 0x29B */
     if (active_battle_unit == 0x29A) {
-        Set_Font_Colors(1, color1);
-        Load_LBX_Records_To_Buffer("message", 0, buf, 10, 1, 150);
-        Draw_Wrapped_Text(0x4B, y + report_scroll_y, 0xAF, buf, 2);
-        y += Get_Wrapped_Text_Height(0xAF, buf, 2) + 2;
+        Set_Font_Colors(1, text_colors);
+        Load_LBX_Records_To_Buffer("message", 0, text, 10, 1, 150);
+        Draw_Wrapped_Text(0x4B, y + report_scroll_y, 0xAF, text, 2);
+        y += Get_Wrapped_Text_Height(0xAF, text, 2) + 2;
     }
     if (active_battle_unit == 0x29C) {
-        Set_Font_Colors(1, color1);
-        Far_String_Copy(buf, 0, &city_list[combat_target_idx]);
-        strcat(buf, " has been reduced to ruins");
-        Draw_Wrapped_Text(0x4B, y + report_scroll_y, 0xAF, buf, 2);
-        y += Get_Wrapped_Text_Height(0xAF, buf, 2) + 2;
+        Set_Font_Colors(1, text_colors);
+        Far_String_Copy(text, 0, &city_list[combat_target_idx]);
+        strcat(text, " has been reduced to ruins");
+        Draw_Wrapped_Text(0x4B, y + report_scroll_y, 0xAF, text, 2);
+        y += Get_Wrapped_Text_Height(0xAF, text, 2) + 2;
     }
     if (active_battle_unit == 0x29B) {
-        Far_String_Copy(buf, 0, &city_list[combat_target_idx]);
-        strcat(buf, " has fallen to raiders");
-        Draw_Wrapped_Text(0x4B, y + report_scroll_y, 0xAF, buf, 2);
-        y += Get_Wrapped_Text_Height(0xAF, buf, 2) + 2;
+        Far_String_Copy(text, 0, &city_list[combat_target_idx]);
+        strcat(text, " has fallen to raiders");
+        Draw_Wrapped_Text(0x4B, y + report_scroll_y, 0xAF, text, 2);
+        y += Get_Wrapped_Text_Height(0xAF, text, 2) + 2;
     }
     if (g_C926 != 0) {
-        Set_Font_Colors(1, color1);
-        strcpy(buf, "You have ");
-        strcat(buf, g_C926 < 0 ? "lost " : "gained ");
-        itoa(abs(g_C926), num, 10);
-        strcat(buf, num);
-        strcat(buf, " fame.");
-        Draw_String_Centered(0xA0, y + report_scroll_y, buf);
+        Set_Font_Colors(1, text_colors);
+        strcpy(text, "You have ");
+        strcat(text, g_C926 < 0 ? "lost " : "gained ");
+        itoa(abs(g_C926), number, 10);
+        strcat(text, number);
+        strcat(text, " fame.");
+        Draw_String_Centered(0xA0, y + report_scroll_y, text);
         y += 9;
     }
     if (gold_looted > 0) {
-        Set_Font_Colors(1, color1);
+        Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
-        itoa(gold_looted, num, 10);
-        strcpy(buf, num);
-        strcat(buf, " gold pieces were looted.");
-        Draw_String_Centered(0xA0, y + report_scroll_y, buf);
+        itoa(gold_looted, number, 10);
+        strcpy(text, number);
+        strcat(text, " gold pieces were looted.");
+        Draw_String_Centered(0xA0, y + report_scroll_y, text);
         y += 9;
     }
     if (city_razed == 1) {
-        Set_Font_Colors(1, color1);
+        Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
         Draw_String_Centered(0xA0, y + report_scroll_y, "The city has been completly destroyed.");
-        y += 7;
+        y += 7; /* line height and gap: two adds in the original */
         y += 2;
     } else {
         if (population_killed > 0) {
-            Set_Font_Colors(1, color1);
+            Set_Font_Colors(1, text_colors);
             Set_Font_Space_Width(2);
-            itoa(population_killed, num, 10);
-            strcpy(buf, num);
-            strcat(buf, " thousand inhabitants killed.");
-            Draw_String_Centered(0xA0, y + report_scroll_y, buf);
+            itoa(population_killed, number, 10);
+            strcpy(text, number);
+            strcat(text, " thousand inhabitants killed.");
+            Draw_String_Centered(0xA0, y + report_scroll_y, text);
             y += 7;
             y += 2;
         }
         if (num_destroyed_buildings > 0) {
-            Set_Font_Colors(4, color4);
+            Set_Font_Colors(4, heading_colors);
             Draw_String_Centered(0xA0, y + report_scroll_y, "Destroyed Buildings");
             y += 11;
-            Set_Font_Colors(1, color1);
+            Set_Font_Colors(1, text_colors);
             Set_Font_Space_Width(2);
             report_text_top = y;
             for (i = 0; i < num_destroyed_buildings; i++) {
@@ -720,31 +716,29 @@ int far FUN_9D9FC(void)
     }
     return y;
 }
-/*
- * For a city_list record with f_12 5, returns the sum of f_14 rolls of Roll_Die(10); otherwise
- * its f_14 share, among the city_count records of the same f_12, of wizard_records[f_12].f_356.
- */
-int far FUN_9DF98(int city)
+/* Returns the gold looted from conquering city: 1d10 per population of a neutral city, else
+   its owner's gold times the city's share of all the owner's population. */
+int far Get_City_Loot_Gold(int city)
 {
-    int result;
-    int total;
+    int gold;
+    int owner_population;
     int i;
 
-    result = 0;
+    gold = 0;
     if (city_list[city].owner == 5) {
         for (i = 0; i < city_list[city].population; i++) {
-            result += Roll_Die(10);
+            gold += Roll_Die(10);
         }
     } else {
-        total = 0;
+        owner_population = 0;
         for (i = 0; i < city_count; i++) {
             if (city_list[i].owner == city_list[city].owner) {
-                total += city_list[i].population;
+                owner_population += city_list[i].population;
             }
         }
-        result = (long)city_list[city].population * wizard_records[city_list[city].owner].gold / total;
+        gold = (long)city_list[city].population * wizard_records[city_list[city].owner].gold / owner_population;
     }
-    return result;
+    return gold;
 }
 /*
  * Returns 0x29A on a 1 in 2 roll, no free lair_sites record or Find_Fortress_City giving
