@@ -180,8 +180,8 @@ void far FUN_4FA0E(void)
     Set_Font_Colors(1, colors);
     Set_Font_Style_Shadow_Down(4, 0, 0, 0);
     Set_Text_Shadow_Color(148);
-    FUN_0CA11(280, 80, "Road");
-    FUN_0CA11(280, 90, "Building");
+    Draw_String_Centered(280, 80, "Road");
+    Draw_String_Centered(280, 90, "Building");
     colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;
     Set_Font_Colors(1, colors);
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);

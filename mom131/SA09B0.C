@@ -196,7 +196,7 @@ void far FUN_A1129(int show_empty)
     y = 0;
     if (n > 0) {
         Set_Font_Colors(4, hdr);
-        FUN_0CB97(0xA5, report_text_top + report_scroll_y + y, "RANDOM EVENTS");
+        Draw_Clipped_String_Centered(0xA5, report_text_top + report_scroll_y + y, "RANDOM EVENTS");
         y += 11;
         Set_Font_Colors(1, txt);
         Set_Font_Space_Width(2);
@@ -238,7 +238,7 @@ void far FUN_A1129(int show_empty)
     }
     if (num_disbanded_units > 0) {
         Set_Font_Colors(4, hdr);
-        FUN_0CB97(0xA5, report_text_top + report_scroll_y + y, "UNITS DISBANDED");
+        Draw_Clipped_String_Centered(0xA5, report_text_top + report_scroll_y + y, "UNITS DISBANDED");
         y += 11;
         Set_Font_Colors(1, txt);
         Set_Font_Space_Width(2);
@@ -267,7 +267,7 @@ void far FUN_A1129(int show_empty)
     }
     if (num_killed_units > 0) {
         Set_Font_Colors(4, hdr);
-        FUN_0CB97(0xA5, report_text_top + report_scroll_y + y, "UNITS KILLED");
+        Draw_Clipped_String_Centered(0xA5, report_text_top + report_scroll_y + y, "UNITS KILLED");
         y += 11;
         Set_Font_Colors(1, txt);
         Set_Font_Space_Width(2);
@@ -291,35 +291,35 @@ void far FUN_A1129(int show_empty)
     }
     if (num_grown_cities > 0) {
         Set_Font_Colors(4, hdr);
-        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "CITY GROWTH");
+        Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "CITY GROWTH");
         y += 11;
         Set_Font_Colors(1, txt);
         Set_Font_Space_Width(1);
         for (i = 0; i < num_grown_cities; i++) {
             x2 = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[grown_cities[i]]);
             x2 = DRAW_TEXT(x2 + 1, report_text_top + report_scroll_y + y, " has grown to a population of ");
-            FUN_0CAF1(x2 + 1, report_text_top + report_scroll_y + y, city_list[grown_cities[i]].population);
+            Draw_Clipped_Number(x2 + 1, report_text_top + report_scroll_y + y, city_list[grown_cities[i]].population);
             y += 7;
         }
         y += 2;
     }
     if (num_city_deaths > 0) {
         Set_Font_Colors(4, hdr);
-        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "CITY DEATHS");
+        Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "CITY DEATHS");
         y += 11;
         Set_Font_Colors(1, txt);
         Set_Font_Space_Width(2);
         for (i = 0; i < num_city_deaths; i++) {
             x2 = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[city_deaths[i]]);
             x2 = DRAW_TEXT(x2 + 1, report_text_top + report_scroll_y + y, " now has a population of ");
-            FUN_0CAF1(x2 + 1, report_text_top + report_scroll_y + y, city_list[city_deaths[i]].population);
+            Draw_Clipped_Number(x2 + 1, report_text_top + report_scroll_y + y, city_list[city_deaths[i]].population);
             y += 7;
         }
         y += 2;
     }
     if (destroyed_buildings_count > 0) {
         Set_Font_Colors(4, hdr);
-        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "Destroyed Buildings");
+        Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "Destroyed Buildings");
         y += 11;
         Set_Font_Colors(1, txt);
         Set_Font_Space_Width(2);
@@ -333,7 +333,7 @@ void far FUN_A1129(int show_empty)
     }
     if (num_unit_spells_dissipated > 0) {
         Set_Font_Colors(4, hdr);
-        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "UNIT SPELLS DISSIPATED");
+        Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "UNIT SPELLS DISSIPATED");
         y += 11;
         Set_Font_Colors(1, txt);
         Set_Font_Space_Width(2);
@@ -345,7 +345,7 @@ void far FUN_A1129(int show_empty)
     }
     if (num_city_spells_dissipated > 0) {
         Set_Font_Colors(4, hdr);
-        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "CITY SPELLS DISSIPATED");
+        Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "CITY SPELLS DISSIPATED");
         y += 11;
         Set_Font_Colors(1, txt);
         Set_Font_Space_Width(2);
@@ -357,12 +357,12 @@ void far FUN_A1129(int show_empty)
     }
     if (global_spells_dissipated > 0) {
         Set_Font_Colors(4, hdr);
-        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "GLOBAL SPELLS DISSIPATED");
+        Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "GLOBAL SPELLS DISSIPATED");
         y += 13;
     }
     if (y == 0 && show_empty == 1) {
         Set_Font_Colors(4, hdr);
-        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "NO EVENTS THIS MONTH");
+        Draw_Clipped_String_Centered(0x9E, report_text_top + report_scroll_y + y, "NO EVENTS THIS MONTH");
         y += 11;
     }
     Reset_Window();

@@ -112,7 +112,7 @@ void far FUN_56E4C(void)
         colors[i] = i + 0xB1;
     Set_Font_Colors(4, colors);
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
-    FUN_0CA11(mirror_left + 0x72, mirror_top + 11, wizard_records[mirror_wizard].name);
+    Draw_String_Centered(mirror_left + 0x72, mirror_top + 11, wizard_records[mirror_wizard].name);
     help_regions[14].help_entry = -1;
     help_regions[15].help_entry = -1;
     help_regions[16].help_entry = -1;
@@ -123,7 +123,7 @@ void far FUN_56E4C(void)
         strcpy(text_buf, "Relations:");
         strcat(text_buf, space);
         strcat(text_buf, relation_treaty_names[relation]);
-        FUN_0CC63(mirror_left + 0x3B, mirror_top + 0x19, text_buf);
+        Draw_String(mirror_left + 0x3B, mirror_top + 0x19, text_buf);
         help_regions[14].help_entry = 0x10F;
         help_regions[14].x1 = mirror_left + 0x3B;
         help_regions[14].y1 = mirror_top + 0x19;
@@ -132,7 +132,7 @@ void far FUN_56E4C(void)
         strcpy(text_buf, "Treaties:");
         strcat(text_buf, space);
         strcat(text_buf, relation_treaty_names[wizard_records[mirror_wizard].treaty[human_player] + 11]);
-        FUN_0CC63(mirror_left + 0x3B, mirror_top + 0x21, text_buf);
+        Draw_String(mirror_left + 0x3B, mirror_top + 0x21, text_buf);
         help_regions[15].help_entry = -1;
         if (wizard_records[mirror_wizard].treaty[human_player] == 1)
             help_regions[15].help_entry = 0x319;
@@ -145,7 +145,7 @@ void far FUN_56E4C(void)
         strcpy(text_buf, "Personality:");
         strcat(text_buf, space);
         strcat(text_buf, (char *)enchantment_upkeep[wizard_records[mirror_wizard].personality + 24]);
-        FUN_0CC63(mirror_left + 0x3B, mirror_top + 0x29, text_buf);
+        Draw_String(mirror_left + 0x3B, mirror_top + 0x29, text_buf);
         help_regions[16].help_entry = wizard_records[mirror_wizard].personality + 0x30E;
         help_regions[16].x1 = mirror_left + 0x3B;
         help_regions[16].y1 = mirror_top + 0x29;
@@ -154,7 +154,7 @@ void far FUN_56E4C(void)
         strcpy(text_buf, "Objective:");
         strcat(text_buf, space);
         strcat(text_buf, (char *)personality_relation_bonus[wizard_records[mirror_wizard].objective + 6]);
-        FUN_0CC63(mirror_left + 0x3B, mirror_top + 0x31, text_buf);
+        Draw_String(mirror_left + 0x3B, mirror_top + 0x31, text_buf);
         help_regions[17].help_entry = wizard_records[mirror_wizard].objective + 0x314;
         help_regions[17].x1 = mirror_left + 0x3B;
         help_regions[17].y1 = mirror_top + 0x31;
@@ -162,11 +162,11 @@ void far FUN_56E4C(void)
         help_regions[17].y2 = mirror_top + 0x38;
     }
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
-    FUN_0CA4C(mirror_left + 0x1F, mirror_top + 0x4B, wizard_records[mirror_wizard].gold);
-    FUN_0CA4C(mirror_left + 0x9F, mirror_top + 0x4B, wizard_records[mirror_wizard].mana);
+    Draw_Number_Right(mirror_left + 0x1F, mirror_top + 0x4B, wizard_records[mirror_wizard].gold);
+    Draw_Number_Right(mirror_left + 0x9F, mirror_top + 0x4B, wizard_records[mirror_wizard].mana);
     Set_Font_Style_Shadow_Down(0, 15, 0, 0);
-    FUN_0CC63(mirror_left + 0x22, mirror_top + 0x4B, "GP");
-    FUN_0CC63(mirror_left + 0xA2, mirror_top + 0x4B, "MP");
+    Draw_String(mirror_left + 0x22, mirror_top + 0x4B, "GP");
+    Draw_String(mirror_left + 0xA2, mirror_top + 0x4B, "MP");
     i = mirror_num_books * 8 / 2;
     left = mirror_left + (90 - i);
     for (i = 0; i < mirror_num_books; i++)
@@ -176,8 +176,8 @@ void far FUN_56E4C(void)
     if (fame > 0) {
         help_regions[7].help_entry = 0x2FD;
         Set_Font_Style_Shadow_Down(2, 15, 0, 0);
-        FUN_0CA4C(mirror_left + 0x4F, mirror_top + 0x60, fame);
-        FUN_0CC63(mirror_left + 0x55, mirror_top + 0x60, "Fame");
+        Draw_Number_Right(mirror_left + 0x4F, mirror_top + 0x60, fame);
+        Draw_String(mirror_left + 0x55, mirror_top + 0x60, "Fame");
     }
     help_regions[8].help_entry = -1;
     help_regions[9].help_entry = -1;
@@ -214,7 +214,7 @@ void far FUN_56E4C(void)
                 x = x0;
                 y += 7;
             }
-            FUN_0CC63(x, y, text_buf);
+            Draw_String(x, y, text_buf);
             help_regions[i + 8].x1 = x;
             help_regions[i + 8].y1 = y;
             help_regions[i + 8].x2 = x + width;
@@ -223,10 +223,10 @@ void far FUN_56E4C(void)
             x = x + width + 1;
             strcpy(text_buf, "");
         }
-        FUN_0CC63(x, y, ".");
+        Draw_String(x, y, ".");
     }
     Set_Font_Style_Shadow_Down(2, 15, 0, 0);
-    FUN_0CC63(mirror_left + 0x4A, mirror_top + 0x83, "Heroes");
+    Draw_String(mirror_left + 0x4A, mirror_top + 0x83, "Heroes");
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
     count = 0;
     for (i = 0; i < 6; i++) {
@@ -237,7 +237,7 @@ void far FUN_56E4C(void)
             strcat(text_buf, "The");
             strcat(text_buf, space);
             strcat(text_buf, unit_types[unit_list[hero].unit_type].name);
-            FUN_0CC63(mirror_left + 13, mirror_top + count * 8 + 0x8E, text_buf);
+            Draw_String(mirror_left + 13, mirror_top + count * 8 + 0x8E, text_buf);
             count++;
         }
     }

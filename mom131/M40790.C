@@ -429,20 +429,20 @@ void far FUN_CFD81(void)
     FUN_13A01(list_box_right - FUN_13DD3(list_box_bottom_right_picture) + 1, list_box_bottom - FUN_13DE7(list_box_bottom_right_picture) + 1, list_box_bottom_right_picture);
     Set_Font_Colors(4, list_box_title_shadow_colors);
     Set_Text_Background_Color(0xFB);
-    FUN_0CA11((list_box_left + list_box_right) / 2 + 1, list_box_top + 5, list_box_title);
+    Draw_String_Centered((list_box_left + list_box_right) / 2 + 1, list_box_top + 5, list_box_title);
     Set_Font_Colors(4, list_box_title_colors);
     Set_Text_Background_Color(0x14);
-    FUN_0CA11((list_box_left + list_box_right) / 2, list_box_top + 4, list_box_title);
+    Draw_String_Centered((list_box_left + list_box_right) / 2, list_box_top + 4, list_box_title);
     Reset_Window();
     ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(4, 1);
     for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
         Set_Text_Background_Color(i == list_box_highlighted_row ? (Set_Text_Shadow_Color(0xB2), 0xB6) : (Set_Text_Shadow_Color(0xB6), 0x35));
         if (list_box_scrolling == 1)
-            FUN_0CC63(list_box_left + FUN_13DD3(list_box_left_picture) + FUN_13DD3(list_box_scroll_bar_picture) + 4,
+            Draw_String(list_box_left + FUN_13DD3(list_box_left_picture) + FUN_13DD3(list_box_scroll_bar_picture) + 4,
                       list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i + 2,
                       list_box_items[i + list_box_first_item]);
         else
-            FUN_0CC63(list_box_left + FUN_13DD3(list_box_left_picture) + 4,
+            Draw_String(list_box_left + FUN_13DD3(list_box_left_picture) + 4,
                       list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i + 2,
                       list_box_items[i + list_box_first_item]);
     }

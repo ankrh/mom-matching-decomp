@@ -638,7 +638,7 @@ void far FUN_512D5(void)
     Set_Font_Colors(1, font);
     Set_Font_Style_Shadow_Down(4, 0, 0, 0);
     Set_Text_Shadow_Color(0x94);
-    FUN_0CA11(280, 80, "Casting");
+    Draw_String_Centered(280, 80, "Casting");
     Set_Font_Style_Shadow_Down(1, 0, 15, 15);
     Set_Text_Shadow_Color(0x94);
     casting_cycle_down--;

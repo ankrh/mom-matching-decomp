@@ -140,20 +140,20 @@ void far FUN_A1F6E(void)
     } else {
         strcpy(message_buffer, "A prisoner asks to join your army");
     }
-    FUN_0CA11(x + 0x67, y - 0x0B, message_buffer);
+    Draw_String_Centered(x + 0x67, y - 0x0B, message_buffer);
     if (merchant_item == 1) {
         Set_Font(4, 4, 4, 4);
         FUN_13913(x + 0x1D, y + 0x37, name_dialog_picture);
-        FUN_0CA11(x + 0x68, y + 0x3D, "Name Your Hero");
+        Draw_String_Centered(x + 0x68, y + 0x3D, "Name Your Hero");
         FUN_13D92(blank_button_picture);
         FUN_13913(x + 0xDD, y + 0x8F, blank_button_picture);
         FUN_13D92(blank_button_picture);
         FUN_13913(x + 0xDD, y + 0xA2, blank_button_picture);
         if (hero_offer_type == 0)
-            FUN_0CA11(x + 0xF6, y + 0x90, "Hire");
+            Draw_String_Centered(x + 0xF6, y + 0x90, "Hire");
         else
-            FUN_0CA11(x + 0xF6, y + 0x90, "Accept");
-        FUN_0CA11(x + 0xF6, y + 0xA3, "Reject");
+            Draw_String_Centered(x + 0xF6, y + 0x90, "Accept");
+        Draw_String_Centered(x + 0xF6, y + 0xA3, "Reject");
     }
 }
 
@@ -289,7 +289,7 @@ void far FUN_A26A2(void)
     itoa(hire_price, buf, 10);
     strcat(message_buffer, buf);
     strcat(message_buffer, " gold");
-    FUN_0CA11(x + 0x67, y - 11, message_buffer);
+    Draw_String_Centered(x + 0x67, y - 11, message_buffer);
 }
 
 int far FUN_A27A1(int p1, int p2, int p3, int p4)

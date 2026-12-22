@@ -188,11 +188,11 @@ void far FUN_79C5B(void)
         if (combat_opponent < 5) {
             strcpy(text_buf, wizard_records[combat_opponent].name);
             strcat(text_buf, spells_suffix);
-            FUN_0CA11(combat_info_left + 0x36, combat_info_top + row, text_buf);
+            Draw_String_Centered(combat_info_left + 0x36, combat_info_top + row, text_buf);
         }
         strcpy(text_buf, wizard_records[human_side].name);
         strcat(text_buf, spells_suffix);
-        FUN_0CA11(combat_info_left + 0xAA, combat_info_top + row, text_buf);
+        Draw_String_Centered(combat_info_left + 0xAA, combat_info_top + row, text_buf);
     }
     if (num_common_effects > 0) {
         row = 0xA;
@@ -212,7 +212,7 @@ void far FUN_79C5B(void)
             continue;
         }
         FUN_13913(x, y, combat_effects[i]->picture);
-        FUN_0CC63(x + 0x14, y + 5, combat_effects[i]->name);
+        Draw_String(x + 0x14, y + 5, combat_effects[i]->name);
         help_regions[i].help_entry = combat_effects[i]->help_entry;
         help_regions[i].x1 = x;
         help_regions[i].y1 = y;

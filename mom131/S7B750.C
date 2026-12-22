@@ -449,23 +449,23 @@ void far FUN_7C326(void)
     } else {
         strcpy(text_buf, unit_types[kind].name);
     }
-    FUN_0CA11(x1 + (x2 - x1) / 2, y1 + 2, text_buf);
+    Draw_String_Centered(x1 + (x2 - x1) / 2, y1 + 2, text_buf);
     n = Battle_Unit_Melee_Icon(mouse_battle_unit);
     if (n != -1) {
         j = battle_units[mouse_battle_unit].melee;
-        FUN_0CA4C(x1 + 9, y1 + 10, j);
+        Draw_Number_Right(x1 + 9, y1 + 10, j);
         FUN_13913(x1 + 11, y1 + 8, combat_stat_icons[n]);
     }
     n = Battle_Unit_Range_Icon(mouse_battle_unit);
     if (n != -1) {
         j = battle_units[mouse_battle_unit].range;
-        FUN_0CA4C(x1 + 9, y1 + 17, j);
+        Draw_Number_Right(x1 + 9, y1 + 17, j);
         FUN_13913(x1 + 11, y1 + 15, combat_stat_icons[n]);
     }
     if (battle_units[mouse_battle_unit].moves != 0) {
         FUN_743C3(x1 + 9, y1 + 24, battle_units[mouse_battle_unit].moves, 1);
     } else {
-        FUN_0CA4C(x1 + 9, y1 + 24, battle_units[mouse_battle_unit].moves);
+        Draw_Number_Right(x1 + 9, y1 + 24, battle_units[mouse_battle_unit].moves);
     }
     r = Get_Move_Kind(mouse_battle_unit);
     n = 11;
@@ -476,22 +476,22 @@ void far FUN_7C326(void)
         n = 13;
     }
     FUN_13913(x1 + 11, y1 + 22, combat_stat_icons[n]);
-    FUN_0CC63(x1 + 3, y1 + 32, "Hits");
+    Draw_String(x1 + 3, y1 + 32, "Hits");
     Draw_Rectangle_Effect(x1 + 19, y1 + 34, x1 + 38, y1 + 34, 3);
     VGA_Draw_Line(x1 + 19, y1 + 35, x1 + 38, y1 + 35, 1);
     FUN_77729(mouse_battle_unit, x1 + 19, y1 + 34);
     v1 = battle_units[mouse_battle_unit].defense;
-    FUN_0CA4C(x1 + 48, y1 + 10, v1);
+    Draw_Number_Right(x1 + 48, y1 + 10, v1);
     FUN_13913(x1 + 50, y1 + 8, combat_stat_icons[9]);
     v2 = battle_units[mouse_battle_unit].resistance;
-    FUN_0CA4C(x1 + 48, y1 + 17, v2);
+    Draw_Number_Right(x1 + 48, y1 + 17, v2);
     FUN_13913(x1 + 50, y1 + 15, combat_stat_icons[14]);
     if (battle_units[mouse_battle_unit].mana > 0) {
-        FUN_0CA4C(x1 + 48, y1 + 24, battle_units[mouse_battle_unit].mana);
-        FUN_0CC63(x1 + 51, y1 + 24, "mp");
+        Draw_Number_Right(x1 + 48, y1 + 24, battle_units[mouse_battle_unit].mana);
+        Draw_String(x1 + 51, y1 + 24, "mp");
     } else if (battle_units[mouse_battle_unit].ammo > 0) {
-        FUN_0CA4C(x1 + 48, y1 + 24, battle_units[mouse_battle_unit].ammo);
-        FUN_0CC63(x1 + 51, y1 + 24, "ammo");
+        Draw_Number_Right(x1 + 48, y1 + 24, battle_units[mouse_battle_unit].ammo);
+        Draw_String(x1 + 51, y1 + 24, "ammo");
     }
     if (unit_list[type].level > 0) {
         if (unit_list[type].level > 6) {

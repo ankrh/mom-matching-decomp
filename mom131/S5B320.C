@@ -227,12 +227,12 @@ void far FUN_5B9BC(void)
     Set_Font_Style_Shadow_Down(5, 5, 0, 0);
     Set_Text_Background_Color(26);
     Set_Text_Shadow_Color(1);
-    if (outpost_just_founded == 1) FUN_0CA11(x + 124, y + 6, "New Outpost Founded");
+    if (outpost_just_founded == 1) Draw_String_Centered(x + 124, y + 6, "New Outpost Founded");
     else {
         strcpy(text_buf, "Outpost Of ");
         Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
         strcat(text_buf, text_part_buf);
-        FUN_0CA11(x + 124, y + 6, text_buf);
+        Draw_String_Centered(x + 124, y + 6, text_buf);
     }
     FUN_3FDDD(x + 114, y + 54);
     colors[0] = 0xbe;
@@ -240,7 +240,7 @@ void far FUN_5B9BC(void)
     Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(19);
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
-    FUN_0CC63(x + 6, y + 23, race_types[city_list[cur_city].race].name);
+    Draw_String(x + 6, y + 23, race_types[city_list[cur_city].race].name);
 }
 
 void far FUN_5BC07(void)
@@ -323,7 +323,7 @@ void far FUN_5BE73(void)
     y = 100;
     FUN_13913(x, y, name_dialog_picture);
     Set_Font(4, 4, 0, 0);
-    FUN_0CC63(x + 10, y + 6, "New Outpost");
+    Draw_String(x + 10, y + 6, "New Outpost");
 }
 
 int far FUN_5BEBE(int p1, int p2, int p3)

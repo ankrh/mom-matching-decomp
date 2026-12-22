@@ -239,13 +239,13 @@ void far FUN_59AA4(void)
     Set_Font_Colors(4,palette);
     Set_Font_Style_Shadow_Down(4,15,0,0);
     Set_Text_Background_Color(0xf6); Set_Text_Shadow_Color(0xfe);
-    FUN_0CA11(160,10,"History Of Wizards Power");
+    Draw_String_Centered(160,10,"History Of Wizards Power");
     year=game_turn/12; month=game_turn%12;
     strcpy(text_buf,months[month]);
     itoa(year+1400,text_part_buf,10);
     strcat(text_buf,space); strcat(text_buf,text_part_buf);
     Set_Font_Style_Shadow_Down(2,15,0,0); Set_Text_Shadow_Color(0xfe);
-    FUN_0C9DC(309,11,text_buf);
+    Draw_String_Right(309,11,text_buf);
     VGA_Draw_Line(16,183,303,183,180);
     Draw_Rectangle_Effect(16,184,303,184,3);
     first=0; start=0;
@@ -272,13 +272,13 @@ void far FUN_59AA4(void)
     palette[2]=colors[wizard_records[0].banner]; palette[3]=colors[wizard_records[0].banner];
     palette[4]=colors[wizard_records[0].banner]; palette[5]=colors[wizard_records[0].banner];
     Set_Font_Colors(3,palette); Set_Font_Style_Shadow_Down(3,15,0,0); Set_Text_Shadow_Color(0xfe);
-    FUN_0CC63(10,23,wizard_records[0].name);
+    Draw_String(10,23,wizard_records[0].name);
     for(i=1;i<num_players;i++) if(wizard_records[human_player].contacted[i]==1) {
         palette[0]=colors[wizard_records[i].banner]; palette[1]=colors[wizard_records[i].banner];
         palette[2]=colors[wizard_records[i].banner]; palette[3]=colors[wizard_records[i].banner];
         palette[4]=colors[wizard_records[i].banner]; palette[5]=colors[wizard_records[i].banner];
         Set_Font_Colors(3,palette); Set_Font_Style_Shadow_Down(3,15,0,0); Set_Text_Shadow_Color(0xfe);
-        FUN_0CC63(10,i*9+23,wizard_records[i].name);
+        Draw_String(10,i*9+23,wizard_records[i].name);
     }
 }
 
@@ -382,22 +382,22 @@ void far FUN_5A213(void)
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
     Set_Text_Background_Color(0xf6);
     Set_Text_Shadow_Color(0xfe);
-    FUN_0CA11(astrologer_screen_x + 0x8a, astrologer_screen_y + 10, "Current Status Of Wizards");
+    Draw_String_Centered(astrologer_screen_x + 0x8a, astrologer_screen_y + 10, "Current Status Of Wizards");
     Set_Font_Style_Shadow_Down(2, 3, 0, 0);
     Set_Text_Background_Color(0xf6);
     Set_Text_Shadow_Color(0xfe);
     strcpy(text_buf, "Army");
     strcat(text_buf, space);
     strcat(text_buf, "Strength");
-    FUN_0CA11(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x17, text_buf);
+    Draw_String_Centered(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x17, text_buf);
     strcpy(text_buf, "Magic");
     strcat(text_buf, space);
     strcat(text_buf, "Power");
-    FUN_0CA11(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x48, text_buf);
+    Draw_String_Centered(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x48, text_buf);
     strcpy(text_buf, "Spell");
     strcat(text_buf, space);
     strcat(text_buf, "Research");
-    FUN_0CA11(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x79, text_buf);
+    Draw_String_Centered(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x79, text_buf);
     Set_Font_Style_Shadow_Down(0, 15, 0, 0);
     Set_Text_Background_Color(0xf6);
     Set_Text_Shadow_Color(0xfe);
@@ -412,7 +412,7 @@ void far FUN_5A213(void)
                 if (vals[j] > 200)
                     vals[j] = 200;
                 y = astrologer_screen_y + x + row * 7;
-                FUN_0CC63(astrologer_screen_x + 0xe, y, wizard_records[i].name);
+                Draw_String(astrologer_screen_x + 0xe, y, wizard_records[i].name);
                 Draw_Rectangle_Effect(astrologer_screen_x + 0x40, y + 2, astrologer_screen_x + vals[j] + 0x41, y + 3, 3);
                 VGA_Fill_Rectangle(astrologer_screen_x + 0x40, y + 1, astrologer_screen_x + vals[j] + 0x40, y + 2,
                           colors[wizard_records[i].banner]);
@@ -571,12 +571,12 @@ void far FUN_5A906(int plane)
     for (i = 0; i < num_players; i++) {
         if (wizard_records[human_player].contacted[i] == 1) {
             FUN_13913(0x104, n * 9 + 0x50, pics[wizard_records[i].banner]);
-            FUN_0CC63(0x10d, n * 9 + 0x52, wizard_records[i].name);
+            Draw_String(0x10d, n * 9 + 0x52, wizard_records[i].name);
             n++;
         }
     }
     FUN_13913(0x104, n * 9 + 0x50, pics[5]);
-    FUN_0CC63(0x10d, n * 9 + 0x52, "Neutral");
+    Draw_String(0x10d, n * 9 + 0x52, "Neutral");
     for (i = 1; i < 13; i++)
         palette[i] = 1;
     Set_Font_Colors(0, palette);
@@ -589,7 +589,7 @@ void far FUN_5A906(int plane)
     else
         strcpy(text_buf, "Myrror");
     strcat(text_buf, " Plane");
-    FUN_0CA11(0xa0, 0xc, text_buf);
+    Draw_String_Centered(0xa0, 0xc, text_buf);
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].plane == plane
             && square_explored[magic_nodes[i].plane][magic_nodes[i].y][magic_nodes[i].x] != 0) {

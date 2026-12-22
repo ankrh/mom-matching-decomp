@@ -74,17 +74,17 @@ void far FUN_78C3C(void)
     Set_Text_Shadow_Color(0xf0);
     strcpy(text_buf, wizard_records[owner].heroes[unit_list[level_up_unit].hero_idx].name);
     strcat(text_buf, " has made a level.");
-    FUN_0CC63(level_up_x + 48, level_up_y + 9, text_buf);
+    Draw_String(level_up_x + 48, level_up_y + 9, text_buf);
     colors[0] = 0xf0; colors[1] = 0xb2; colors[2] = 0xb2; colors[3] = 0xb2; colors[4] = 0xb2;
     Set_Font_Colors(2, colors);
     Set_Font_Style_Shadow_Down(2, 15, 0, 0);
     Set_Text_Shadow_Color(0xf0);
     FUN_13913(level_up_x + 47, level_up_y + 25, row_marker_picture);
-    FUN_0CC63(level_up_x + 55, level_up_y + 24, "+1 Hit Points");
+    Draw_String(level_up_x + 55, level_up_y + 24, "+1 Hit Points");
     FUN_13913(level_up_x + 47, level_up_y + 35, row_marker_picture);
-    FUN_0CC63(level_up_x + 55, level_up_y + 34, "+1 Resistance");
+    Draw_String(level_up_x + 55, level_up_y + 34, "+1 Resistance");
     FUN_13913(level_up_x + 139, level_up_y + 25, row_marker_picture);
-    FUN_0CC63(level_up_x + 147, level_up_y + 24, "+1 Attack");
+    Draw_String(level_up_x + 147, level_up_y + 24, "+1 Attack");
     defense = -1;
     switch (unit_list[level_up_unit].level) {
     case 1: case 3: case 5: case 7: defense = 1; break;
@@ -95,13 +95,13 @@ void far FUN_78C3C(void)
         strcpy(text_buf, "+");
         strcat(text_buf, text);
         strcat(text_buf, " Defense");
-        FUN_0CC63(level_up_x + 147, level_up_y + 34, text_buf);
+        Draw_String(level_up_x + 147, level_up_y + 34, text_buf);
     }
     y = level_up_y + 48;
     x = level_up_x + 13;
     for (i = 0; i < num_abilities; i++) {
         FUN_13913(x, y, unit_abilities->pictures[i]);
-        FUN_0CC63(x + 19, y + 5, unit_abilities->names[i]);
+        Draw_String(x + 19, y + 5, unit_abilities->names[i]);
         x = level_up_x + 13;
         if (i != 0) {
             if (i % 2 == 1) y += 17;

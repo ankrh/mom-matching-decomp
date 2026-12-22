@@ -151,7 +151,7 @@ void far FUN_B6AFF(void)
     } else {
         strcpy(message_buffer, champion_summoned_text);
     }
-    FUN_0CA11(x + 90, y + 117, message_buffer);
+    Draw_String_Centered(x + 90, y + 117, message_buffer);
 }
 
 void far FUN_B6C92(int a, int b, int c)
@@ -215,7 +215,7 @@ void far FUN_B6DD9(int a, int b)
     strcat(message_buffer, of_text);
     Far_String_Copy(name, 0, &city_list[g_CA50]);
     strcat(message_buffer, name);
-    FUN_0CA11(160, 44, message_buffer);
+    Draw_String_Centered(160, 44, message_buffer);
     Set_Text_Shadow_Color(17);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(24);
@@ -227,7 +227,7 @@ void far FUN_B6DD9(int a, int b)
     }
     Far_String_Copy(name, 0, &spell_data[a]);
     strcat(message_buffer, name);
-    FUN_0CA11(160, 164, message_buffer);
+    Draw_String_Centered(160, 164, message_buffer);
     Save_Back_Page_To_Page_2();
     Near_Allocate_Mark();
     city_view_area_controls = FUN_07AD2(144);
@@ -248,11 +248,11 @@ void far FUN_B6F75(void)
             Set_Font_Style_Outline(1, 0, 0, 0);
             Set_Text_Background_Color(8);
             if (city_view_areas[i].building >= 100) {
-                FUN_0CA11(city_view_areas[i].label_x, city_view_areas[i].label_y, city_size_names[city_view_areas[i].building - 94]);
+                Draw_String_Centered(city_view_areas[i].label_x, city_view_areas[i].label_y, city_size_names[city_view_areas[i].building - 94]);
             } else if (city_list[g_CA50].buildings[city_view_areas[i].building] == 2) {
                 Set_Font_Style_Outline(1, 2, 0, 0);
                 Set_Text_Background_Color(166);
-                FUN_0CA11(city_view_areas[i].label_x, city_view_areas[i].label_y, destroyed_text);
+                Draw_String_Centered(city_view_areas[i].label_x, city_view_areas[i].label_y, destroyed_text);
                 Draw_Far_String_Centered(city_view_areas[i].label_x, city_view_areas[i].label_y + 6, &building_data[city_view_areas[i].building]);
             } else {
                 Draw_Far_String_Centered(city_view_areas[i].label_x, city_view_areas[i].label_y, &building_data[city_view_areas[i].building]);
@@ -470,7 +470,7 @@ void far FUN_B76DE(void)
                 strcpy(message_buffer, wizard_records[g_CA50].name);
                 strcat(message_buffer, has_cast_text);
             }
-            FUN_0CA11(x + 62, y + 133, message_buffer);
+            Draw_String_Centered(x + 62, y + 133, message_buffer);
         }
         if (g_CA12 < 14) {
             FUN_13D92(casting_wizard_mood_picture);
@@ -505,7 +505,7 @@ void far FUN_B76DE(void)
             strcpy(message_buffer, wizard_records[g_CA50].name);
             strcat(message_buffer, has_cast_text);
         }
-        FUN_0CA11(x + 62, y + 133, message_buffer);
+        Draw_String_Centered(x + 62, y + 133, message_buffer);
         FUN_13913(x, y, portrait_frame_picture);
         FUN_13913(x + 10, y + 8, spell_animation);
         Draw_Far_String_Centered(x + 62, y + 153, &spell_data[cur_spell]);
@@ -650,14 +650,14 @@ void far FUN_B7D85(void)
         if (wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
             if (cur_spell != 0x3a) {
                 rel = (wizard_records[i + 1].relations[human_player] + 100) / 20;
-                FUN_0CA11(px + 0x15, py + 0x31, relation_treaty_names[rel]);
+                Draw_String_Centered(px + 0x15, py + 0x31, relation_treaty_names[rel]);
             } else {
                 if (opponent_wizards[i] == g_CA2C) {
                     Set_Text_Shadow_Color(0xfe);
                     Set_Font_Colors(4, colors);
                     itoa(wizard_records[i + 1].casting_cost - wizard_records[i + 1].casting_cost_left, text, 10);
                     strcat(text, mp_text);
-                    FUN_0CA11(x + 0x27, y + 0x95, text);
+                    Draw_String_Centered(x + 0x27, y + 0x95, text);
                 }
                 ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
                 Set_Text_Background_Color(0xf9);

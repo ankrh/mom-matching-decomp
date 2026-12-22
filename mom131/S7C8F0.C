@@ -97,7 +97,7 @@ void far FUN_7CA92(void)
     strcat(text_buf, "Of");
     strcat(text_buf, space);
     strcat(text_buf, "Fame");
-    FUN_0CA11(160, 7, text_buf);
+    Draw_String_Centered(160, 7, text_buf);
     for (i = 0; i < 16; i++)
         colors[i] = 0xB3;
     colors[0] = 0xF6;
@@ -109,24 +109,24 @@ void far FUN_7CA92(void)
     for (i = 0; i < 10; i++) {
         if (hall_of_fame_scores[i] > 0) {
             if (i == 0) {
-                FUN_0C9DC(x, y, "Master");
+                Draw_String_Right(x, y, "Master");
             } else {
                 itoa(i + 1, text_part_buf, 10);
                 strcpy(text_buf, text_part_buf);
                 strcat(text_buf, ")");
-                FUN_0C9DC(x, y, text_buf);
+                Draw_String_Right(x, y, text_buf);
             }
             strcpy(text_buf, hall_of_fame_names[i]);
             strcat(text_buf, " of the ");
             strcat(text_buf, hall_of_fame_race_names[hall_of_fame_races[i]]);
-            FUN_0CC63(x + 9, y, text_buf);
-            FUN_0CA4C(x + 170, y, hall_of_fame_scores[i]);
+            Draw_String(x + 9, y, text_buf);
+            Draw_Number_Right(x + 170, y, hall_of_fame_scores[i]);
             pct = (long)hall_of_fame_scores[i] * 100 / 8000;
             itoa(pct, text_part_buf, 10);
             strcpy(text_buf, "(");
             strcat(text_buf, text_part_buf);
             strcat(text_buf, "%)");
-            FUN_0C9DC(x + 198, y, text_buf);
+            Draw_String_Right(x + 198, y, text_buf);
             y += 13;
         }
     }

@@ -600,15 +600,15 @@ int far FUN_9D9FC(void)
     switch (combat_report_heading) {
     case 1:
         FUN_08C3F("message", 0, buf, 5, 1, 150);
-        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 2:
         FUN_08C3F("message", 0, buf, 6, 1, 150);
-        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 3:
         FUN_08C3F("message", 0, buf, 7, 1, 150);
-        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         if (message_buffer[0] != 0) {
             Set_Font_Colors(1, color1);
             Set_Font_Space_Width(2);
@@ -618,24 +618,24 @@ int far FUN_9D9FC(void)
         break;
     case 4:
         FUN_08C3F("message", 0, buf, 8, 1, 150);
-        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 5:
         FUN_08C3F("message", 0, buf, 9, 1, 150);
-        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 12:
         Far_String_Copy(message_buffer, 0, &city_list[combat_target_idx]);
         strcat(message_buffer, " has been conquered");
-        FUN_0CA11(0xA0, report_scroll_y + 0x19, message_buffer);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, message_buffer);
         break;
     case 6:
         FUN_08C3F("message", 0, buf, 5, 1, 150);
-        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 7:
         FUN_08C3F("message", 0, buf, 6, 1, 150);
-        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
+        Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     }
     if (active_battle_unit == 0x29A) {
@@ -664,7 +664,7 @@ int far FUN_9D9FC(void)
         itoa(abs(g_C926), num, 10);
         strcat(buf, num);
         strcat(buf, " fame.");
-        FUN_0CA11(0xA0, y + report_scroll_y, buf);
+        Draw_String_Centered(0xA0, y + report_scroll_y, buf);
         y += 9;
     }
     if (gold_looted > 0) {
@@ -673,13 +673,13 @@ int far FUN_9D9FC(void)
         itoa(gold_looted, num, 10);
         strcpy(buf, num);
         strcat(buf, " gold pieces were looted.");
-        FUN_0CA11(0xA0, y + report_scroll_y, buf);
+        Draw_String_Centered(0xA0, y + report_scroll_y, buf);
         y += 9;
     }
     if (city_razed == 1) {
         Set_Font_Colors(1, color1);
         Set_Font_Space_Width(2);
-        FUN_0CA11(0xA0, y + report_scroll_y, "The city has been completly destroyed.");
+        Draw_String_Centered(0xA0, y + report_scroll_y, "The city has been completly destroyed.");
         y += 7;
         y += 2;
     } else {
@@ -689,13 +689,13 @@ int far FUN_9D9FC(void)
             itoa(population_killed, num, 10);
             strcpy(buf, num);
             strcat(buf, " thousand inhabitants killed.");
-            FUN_0CA11(0xA0, y + report_scroll_y, buf);
+            Draw_String_Centered(0xA0, y + report_scroll_y, buf);
             y += 7;
             y += 2;
         }
         if (num_destroyed_buildings > 0) {
             Set_Font_Colors(4, color4);
-            FUN_0CA11(0xA0, y + report_scroll_y, "Destroyed Buildings");
+            Draw_String_Centered(0xA0, y + report_scroll_y, "Destroyed Buildings");
             y += 11;
             Set_Font_Colors(1, color1);
             Set_Font_Space_Width(2);

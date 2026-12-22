@@ -49,7 +49,7 @@ void far FUN_M48E70(void)
             FUN_15C35();
             if (scene == 2 && frame > 6) {
                 Set_Font_Colors(0, colors);
-                FUN_0CA11(0xA0, 0xC0, "Copyright  Simtex Software, 1995   V1.31");
+                Draw_String_Centered(0xA0, 0xC0, "Copyright  Simtex Software, 1995   V1.31");
             }
             if (scene == 4 && frame == 0 && sound_effects == 1) FUN_2467B(sound_a);
             if (scene == 5 && frame == 10) {

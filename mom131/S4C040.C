@@ -246,35 +246,35 @@ void far FUN_4C732(void)
     for (i = 0; i < 5; i++)
         c1[i] = 0xED;
     Set_Font_Colors(4, c1);
-    FUN_0CA11(0xA2, 9, text_buf);
-    FUN_0CA11(0xA1, 9, text_buf);
-    FUN_0CA11(0xA2, 8, text_buf);
+    Draw_String_Centered(0xA2, 9, text_buf);
+    Draw_String_Centered(0xA1, 9, text_buf);
+    Draw_String_Centered(0xA2, 8, text_buf);
     for (i = 0; i < 5; i++)
         c1[i] = 0xEE;
     Set_Font_Colors(4, c1);
-    FUN_0CA11(0xA1, 7, text_buf);
-    FUN_0CA11(0xA0, 8, text_buf);
+    Draw_String_Centered(0xA1, 7, text_buf);
+    Draw_String_Centered(0xA0, 8, text_buf);
     for (i = 0; i < 5; i++)
         c1[i] = 0xEF;
     Set_Font_Colors(4, c1);
-    FUN_0CA11(0xA1, 8, text_buf);
+    Draw_String_Centered(0xA1, 8, text_buf);
     c2[0] = 0xEC;
     c2[1] = 0xB1;
     c2[2] = 0xB2;
     c2[3] = 0xB1;
     c2[4] = 0xB0;
     Set_Font_Colors(4, c2);
-    FUN_0CA11(0xA0, 7, text_buf);
+    Draw_String_Centered(0xA0, 7, text_buf);
     Set_Text_Shadow_Color(0xE7);
     c2[0] = 0xEC;
     c2[1] = 0x81;
     c2[2] = 0x81;
     Set_Font_Colors(1, c2);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
-    FUN_0CA82(0x2D, 0xAD, army_gold_upkeep);
-    FUN_0CA82(0x2D, 0xB7, army_mana_upkeep);
-    FUN_0CA82(0x2D, 0xC0, army_food_upkeep);
-    FUN_0CA11(0x1E, 0xA2, "UPKEEP");
+    Draw_Number_Centered(0x2D, 0xAD, army_gold_upkeep);
+    Draw_Number_Centered(0x2D, 0xB7, army_mana_upkeep);
+    Draw_Number_Centered(0x2D, 0xC0, army_food_upkeep);
+    Draw_String_Centered(0x1E, 0xA2, "UPKEEP");
     FUN_13D2C(army_list_up_arrow_picture, (first_shown_row == 0 && army_num_groups > 6) ?
         (FUN_13D2C(army_list_up_arrow_picture, 1), FUN_13913(0xFA, 0x1A, army_list_up_arrow_picture), 1) :
         (FUN_13D2C(army_list_up_arrow_picture, 0), FUN_13913(0xFA, 0x1A, army_list_up_arrow_picture), 0));
@@ -305,7 +305,7 @@ void far FUN_4C732(void)
             Set_Font_Style_Shadow_Down(0, 0xF, 0, 0);
             Set_Font_Line_Spacing(0);
             Set_Font_Space_Width(1);
-            FUN_0CA11(x1 + 0xF, y1 + 0x25, wizard_records[human_player].heroes[i].name);
+            Draw_String_Centered(x1 + 0xF, y1 + 0x25, wizard_records[human_player].heroes[i].name);
             help_regions[i + 6].help_entry = -1;
         } else {
             help_regions[i + 6].help_entry = 0xF3;
@@ -347,7 +347,7 @@ void far FUN_4C732(void)
         Set_Font_Colors(1, c2);
         Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
         String_To_Upper(text_buf);
-        FUN_0CA11(0xBC, 0xA1, text_buf);
+        Draw_String_Centered(0xBC, 0xA1, text_buf);
         Get_Unit_Enchantment_Names(unit, army_enchantment_names, &count);
         if (count > 0) {
             Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
@@ -356,9 +356,9 @@ void far FUN_4C732(void)
                 n = 4;
             for (i = 0; i < n; i++) {
                 if (n < 4)
-                    FUN_0CC63(0x90, i * 7 + 0xAC, army_enchantment_names[i]);
+                    Draw_String(0x90, i * 7 + 0xAC, army_enchantment_names[i]);
                 else
-                    FUN_0CC63(0x90, i * 6 + 0xAC, army_enchantment_names[i]);
+                    Draw_String(0x90, i * 6 + 0xAC, army_enchantment_names[i]);
             }
         }
         Set_Text_Shadow_Color(0);

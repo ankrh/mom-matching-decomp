@@ -1986,8 +1986,8 @@ void far FUN_1CC21(int n, char *text)
         break;
     }
     Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
-    FUN_0D04E();
-    FUN_0CC63(control_table[n].x1, control_table[n].y1, buf);
+    Toggle_Color_Block_1();
+    Draw_String(control_table[n].x1, control_table[n].y1, buf);
     Apply_Palette();
     FUN_225C1();
     Wait_Ticks_After_Mark(redraw_ticks);
@@ -3113,7 +3113,7 @@ void far FUN_1FCFF(void)
                 ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                 Set_Font(control_table[i].font, control_table[i].color_set);
                 h = (FUN_0EF1D() - 1) / 2;
-                FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
+                Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                           control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
                           (char *)control_table[i].f_16);
                 break;
@@ -3123,7 +3123,7 @@ void far FUN_1FCFF(void)
                     ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
-                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
+                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
                               (char *)control_table[i].f_16);
                 } else {
@@ -3136,7 +3136,7 @@ void far FUN_1FCFF(void)
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
-                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                               (char *)control_table[i].f_16);
                 }
@@ -3147,7 +3147,7 @@ void far FUN_1FCFF(void)
                     ((void (far *)(int, int, int, int))FUN_13913)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
-                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
+                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
                               (char *)control_table[i].f_16);
                 } else {
@@ -3160,7 +3160,7 @@ void far FUN_1FCFF(void)
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
-                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                               (char *)control_table[i].f_16);
                 }
@@ -3171,7 +3171,7 @@ void far FUN_1FCFF(void)
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
-                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
+                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
                               (char *)control_table[i].f_16);
                 } else {
@@ -3184,7 +3184,7 @@ void far FUN_1FCFF(void)
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
-                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                               control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                               (char *)control_table[i].f_16);
                 }
@@ -3198,16 +3198,16 @@ void far FUN_1FCFF(void)
                 h = FUN_0EF1D();
                 if (*(int *)control_table[i].f_1A != control_table[i].f_18) {
                     if (control_table[i].enabled != 0) {
-                        FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
+                        Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                     } else {
                         Set_Font(control_table[i].font, control_table[i].color_set_2, list_color_set_2);
-                        FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
+                        Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                     }
                 } else {
                     Draw_Rectangle_Effect(control_table[i].x1 - 1, control_table[i].y1 - w + 1, control_table[i].x2,
                               control_table[i].y1 + h + 1, control_table[i].highlight_mode, control_table[i].f_1C,
                               control_table[i].f_1E, control_table[i].f_20, control_table[i].f_22);
-                    FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
+                    Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                 }
                 break;
             case 4:
@@ -3218,9 +3218,9 @@ void far FUN_1FCFF(void)
                                   control_table[i].f_1A);
                     }
                     if (control_table[i].f_1C == 0) {
-                        FUN_0CC63(control_table[i].x1, control_table[i].y1, (char *)control_table[i].f_16);
+                        Draw_String(control_table[i].x1, control_table[i].y1, (char *)control_table[i].f_16);
                     } else {
-                        FUN_0C9DC(control_table[i].x2, control_table[i].y1, (char *)control_table[i].f_16);
+                        Draw_String_Right(control_table[i].x2, control_table[i].y1, (char *)control_table[i].f_16);
                     }
                 }
                 break;
@@ -3269,7 +3269,7 @@ void far FUN_1FCFF(void)
                         VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
                                   control_table[i].f_1A);
                     }
-                    FUN_0CC63(control_table[i].x1 + 10, control_table[i].y1, (char *)control_table[i].f_16);
+                    Draw_String(control_table[i].x1 + 10, control_table[i].y1, (char *)control_table[i].f_16);
                 } else {
                     switch ((int)control_table[i].f_22) {
                     case 0:
@@ -3285,7 +3285,7 @@ void far FUN_1FCFF(void)
                     default:
                         goto focus;
                     }
-                    FUN_0D04E();
+                    Toggle_Color_Block_1();
                     if (control_table[i].f_1A != 0) {
                         VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
                                   control_table[i].f_1A);
@@ -3315,8 +3315,8 @@ void far FUN_1FCFF(void)
                     if (control_table[i].f_18 != 0) {
                         FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_18);
                     }
-                    FUN_0CC63(control_table[i].x1 + 10, control_table[i].y1, text_field_buffer);
-                    FUN_0D040();
+                    Draw_String(control_table[i].x1 + 10, control_table[i].y1, text_field_buffer);
+                    Select_Color_Block_0();
                 }
                 break;
             default:
@@ -3361,7 +3361,7 @@ void far FUN_21202(int n, int state)
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
+            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
                       (char *)control_table[n].f_16);
         } else {
@@ -3374,7 +3374,7 @@ void far FUN_21202(int n, int state)
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
+            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[n].f_16);
         }
@@ -3385,7 +3385,7 @@ void far FUN_21202(int n, int state)
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
+            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
                       (char *)control_table[n].f_16);
         } else {
@@ -3398,7 +3398,7 @@ void far FUN_21202(int n, int state)
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
+            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[n].f_16);
         }
@@ -3409,7 +3409,7 @@ void far FUN_21202(int n, int state)
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
+            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
                       (char *)control_table[n].f_16);
         } else {
@@ -3422,7 +3422,7 @@ void far FUN_21202(int n, int state)
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
+            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[n].f_16);
         }
@@ -3439,7 +3439,7 @@ void far FUN_21202(int n, int state)
             FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
             Set_Font(control_table[i].font, control_table[i].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
+            Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
                       control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
                       (char *)control_table[i].f_16);
         } else {
@@ -3452,7 +3452,7 @@ void far FUN_21202(int n, int state)
             FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
             Set_Font(control_table[i].font, control_table[i].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+            Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
                       control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[i].f_16);
         }
@@ -3472,17 +3472,17 @@ void far FUN_21202(int n, int state)
         h = FUN_0EF1D();
         if (*(int *)control_table[i].f_1A != control_table[i].f_18) {
             if (control_table[i].enabled != 0) {
-                FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
+                Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
             } else {
                 Set_Font(control_table[i].font, control_table[i].color_set_2, list_color_set_2);
-                FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
-                FUN_0D040();
+                Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
+                Select_Color_Block_0();
             }
         } else {
             Draw_Rectangle_Effect(control_table[i].x1 - 1, control_table[i].y1 - w + 1, control_table[i].x2,
                       control_table[i].y1 + h + 1, control_table[i].highlight_mode, control_table[i].f_1C,
                       control_table[i].f_1E, control_table[i].f_20, control_table[i].f_22);
-            FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
+            Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
         }
         break;
     case 12:

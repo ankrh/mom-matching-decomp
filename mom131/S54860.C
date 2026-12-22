@@ -401,49 +401,49 @@ void far FUN_54EF3(void)
     Set_Text_Background_Color(0xb9);
     itoa(a, text_buf, 10);
     strcat(text_buf, " MP");
-    FUN_0C9DC(0x36, 0xa0, text_buf);
+    Draw_String_Right(0x36, 0xa0, text_buf);
     if (wizard_records[human_player].researching_spell == 0)
-        FUN_0CC63(0x43, 0xa0, "No Spell");
+        Draw_String(0x43, 0xa0, "No Spell");
     else {
         itoa(c, text_buf, 10);
         strcat(text_buf, " RP");
-        FUN_0C9DC(0x65, 0xa0, text_buf);
+        Draw_String_Right(0x65, 0xa0, text_buf);
     }
     itoa(b, text_buf, 10);
     strcat(text_buf, " SP");
-    FUN_0C9DC(0x94, 0xa0, text_buf);
+    Draw_String_Right(0x94, 0xa0, text_buf);
     Set_Font_Style_Shadow_Down(1, 3, 0, 0);
     Set_Text_Shadow_Color(0xf0);
     Set_Text_Background_Color(0xe4);
     Set_Font_Space_Width(1);
-    FUN_0CC63(5, 0xb1, "Casting Skill:");
+    Draw_String(5, 0xb1, "Casting Skill:");
     itoa(Calculate_Wizard_Skill(human_player) + FUN_BDED6(human_player), text_buf, 10);
     strcat(text_buf, "(");
     itoa(Calculate_Wizard_Skill(human_player), text_part_buf, 10);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, ")");
-    FUN_0C9DC(0x5a, 0xb1, text_buf);
-    FUN_0CC63(5, 0xb9, "Magic Reserve:");
+    Draw_String_Right(0x5a, 0xb1, text_buf);
+    Draw_String(5, 0xb9, "Magic Reserve:");
     if (wizard_records[0].mana > 19999) {
         Set_Font_Style_Shadow_Down(0, 3, 0, 0);
         Set_Text_Shadow_Color(0xf0);
         Set_Text_Background_Color(0xe4);
         Set_Font_Space_Width(1);
     }
-    FUN_0CA4C(0x5a, 0xb9, wizard_records[0].mana);
+    Draw_Number_Right(0x5a, 0xb9, wizard_records[0].mana);
     Set_Font_Style_Shadow_Down(1, 3, 0, 0);
     Set_Text_Shadow_Color(0xf0);
     Set_Text_Background_Color(0xe4);
     Set_Font_Space_Width(1);
-    FUN_0CC63(5, 0xc1, "Power Base:");
-    FUN_0CA4C(0x5a, 0xc1, wizard_records[0].power);
-    FUN_0CC63(0x64, 0xb1, "Casting:");
+    Draw_String(5, 0xc1, "Power Base:");
+    Draw_Number_Right(0x5a, 0xc1, wizard_records[0].power);
+    Draw_String(0x64, 0xb1, "Casting:");
     Draw_Far_String(0x9c, 0xb1, &spell_data[wizard_records[human_player].casting_spell]);
-    FUN_0CC63(0x64, 0xb9, "Researching:");
+    Draw_String(0x64, 0xb9, "Researching:");
     Draw_Far_String(0x9c, 0xb9, &spell_data[wizard_records[human_player].researching_spell]);
-    FUN_0CC63(0x64, 0xc1, "Summon To:");
+    Draw_String(0x64, 0xc1, "Summon To:");
     if (summoning_circle_city == -1)
-        FUN_0CC63(0x9c, 0xc1, "None");
+        Draw_String(0x9c, 0xc1, "None");
     else
         Draw_Far_String(0x9c, 0xc1, &city_list[summoning_circle_city]);
     Set_Text_Shadow_Color(0);
@@ -464,7 +464,7 @@ void far FUN_54EF3(void)
         default:
             FUN_13913(i * 0x4d + 0x18, 4, wizard_portrait_pictures[i]);
             e = (wizard_records[opponent_wizards[i]].relations[human_player] + 100) / 20;
-            FUN_0CA11(i * 0x4d + 0x2d, 0x35, relation_treaty_names[e]);
+            Draw_String_Centered(i * 0x4d + 0x2d, 0x35, relation_treaty_names[e]);
             k = wizard_records[opponent_wizards[i]].treaty[human_player];
             if (k > 0) {
                 if (k > 2) k = 3;
@@ -540,7 +540,7 @@ next_column:
     }
     ((void (far *)())Set_Font)(0, 13, 0, 0);
     Set_Text_Background_Color(0xb9);
-    if (show_more == 1) FUN_0CC63(0x11e, 0xa3, "More...");
+    if (show_more == 1) Draw_String(0x11e, 0xa3, "More...");
 }
 
 void far FUN_55E9C(void)
@@ -749,20 +749,20 @@ void far FUN_56668(void)
             scale = (int)(wizard_records[0].gold * 50L / 999);
         alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[0].gold / scale);
         if (alchemy_amount > 999) alchemy_amount = 999;
-        FUN_0CA4C(alchemy_x + 0x1c, alchemy_y + 0x1a, alchemy_amount);
-        FUN_0C9DC(alchemy_x + 0x28, alchemy_y + 0x1a, "GP");
-        FUN_0CA4C(alchemy_x + 0x82, alchemy_y + 0x1a, alchemy_amount / alchemy_ratio);
+        Draw_Number_Right(alchemy_x + 0x1c, alchemy_y + 0x1a, alchemy_amount);
+        Draw_String_Right(alchemy_x + 0x28, alchemy_y + 0x1a, "GP");
+        Draw_Number_Right(alchemy_x + 0x82, alchemy_y + 0x1a, alchemy_amount / alchemy_ratio);
     } else {
         scale = 50;
         if ((int)(wizard_records[0].mana * 50L / scale) > 999)
             scale = (int)(wizard_records[0].mana * 50L / 999);
         alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[0].mana / scale);
         if (alchemy_amount > 999) alchemy_amount = 999;
-        FUN_0CA4C(alchemy_x + 0x1c, alchemy_y + 0x1a, alchemy_amount / alchemy_ratio);
-        FUN_0C9DC(alchemy_x + 0x28, alchemy_y + 0x1a, "GP");
-        FUN_0CA4C(alchemy_x + 0x82, alchemy_y + 0x1a, alchemy_amount);
+        Draw_Number_Right(alchemy_x + 0x1c, alchemy_y + 0x1a, alchemy_amount / alchemy_ratio);
+        Draw_String_Right(alchemy_x + 0x28, alchemy_y + 0x1a, "GP");
+        Draw_Number_Right(alchemy_x + 0x82, alchemy_y + 0x1a, alchemy_amount);
     }
-    FUN_0C9DC(alchemy_x + 0x8e, alchemy_y + 0x1a, "PP");
+    Draw_String_Right(alchemy_x + 0x8e, alchemy_y + 0x1a, "PP");
     FUN_13BBB(alchemy_bar_picture, alchemy_picture_buf);
     if (alchemy_gold_to_mana == 0) Flip_Bitmap_Horizontally(alchemy_picture_buf);
     Set_Window(alchemy_x + 0x32, 0, alchemy_x + alchemy_slider + 0x32, 199);

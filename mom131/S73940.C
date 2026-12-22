@@ -344,8 +344,8 @@ void far FUN_743C3(int p1, int p2, int p3, int p4)
     if (value % 2)
         strcat(text, ".5");
     switch (p4) {
-    case 0: FUN_0CC63(p1, p2, text); break;
-    case 1: FUN_0C9DC(p1, p2, text); break;
+    case 0: Draw_String(p1, p2, text); break;
+    case 1: Draw_String_Right(p1, p2, text); break;
     }
 }
 

@@ -672,7 +672,7 @@ void far FUN_3BE07(void)
     Set_Font_Style_Shadow_Down(5, 5, 0, 0);
     Set_Text_Background_Color(0x1A);
     Set_Text_Shadow_Color(0);
-    FUN_0CA11(0x69, 3, text_buf);
+    Draw_String_Centered(0x69, 3, text_buf);
     colors[0] = 0xBE;
     colors[1] = 0xB3;
     Set_Font_Colors(0, colors);
@@ -687,7 +687,7 @@ void far FUN_3BE07(void)
         help_region14_entry = 0x301;
         strcat(text_buf, " (Pop. Boom)");
     }
-    FUN_0CC63(6, 0x13, text_buf);
+    Draw_String(6, 0x13, text_buf);
     n = city_list[cur_city].population * 1000 + city_list[cur_city].population_tens * 10;
     strcpy(text_buf, "Population: ");
     if (n > 999) {
@@ -713,7 +713,7 @@ void far FUN_3BE07(void)
     strcat(text_buf, text_part_buf);
     strcat(text_buf, ")");
     Set_Font_Space_Width(1);
-    FUN_0C9DC(0xD0, 0x13, text_buf);
+    Draw_String_Right(0xD0, 0x13, text_buf);
     FUN_3FFED(cur_city, 4, 0x1B);
     FUN_3F5E1(cur_city, 6, 0x34);
     FUN_3FDDD(0x8B, 0x33);
@@ -724,12 +724,12 @@ void far FUN_3BE07(void)
     Set_Text_Shadow_Color(0x13);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     if (production_turns_left > 0 && city_list[cur_city].producing != 2 && city_list[cur_city].producing != 1) {
-        FUN_0CA4C(0x11E, 0x8C, production_turns_left);
+        Draw_Number_Right(0x11E, 0x8C, production_turns_left);
         if (production_turns_left > 1)
             strcpy(text_buf, "Turns");
         else
             strcpy(text_buf, "Turn");
-        FUN_0CC63(0x123, 0x8C, text_buf);
+        Draw_String(0x123, 0x8C, text_buf);
     }
     type = city_list[cur_city].producing;
     if (type >= 100) {
@@ -772,7 +772,7 @@ void far FUN_3BE07(void)
     Set_Text_Shadow_Color(4);
     k = FUN_0ECA8(0x2C, producing_name);
     if (k <= 0) {
-        FUN_0CC63(0xD8, 0xB3, producing_name);
+        Draw_String(0xD8, 0xB3, producing_name);
     } else {
         k = 0xB3 - (k - 6);
         FUN_0E3D1(0xD8, k, 0x2C, producing_name, 2);
@@ -943,7 +943,7 @@ void far FUN_3CADB(void)
     Restore_Back_Page_From_Page_2();
     FUN_13913(x, y, name_dialog_picture);
     Set_Font(4, 4, 0, 0);
-    FUN_0CC63(x + 10, y + 6, "Name Starting City");
+    Draw_String(x + 10, y + 6, "Name Starting City");
 }
 
 void far FUN_3CB30(int city)

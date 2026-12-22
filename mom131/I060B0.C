@@ -338,32 +338,32 @@ void far FUN_I0676A(void)
                 Set_Font_Style_Shadow_Up(3, 15, 0, 0);
                 if (listed_powers[i + base] == 0x41) {
                     Far_String_Copy(name, 0, &spelldat_records[item_data[cur_item].spell]);
-                    n = FUN_0CC63(x, y, name);
-                    n = FUN_0CC63(n, y, " x");
+                    n = Draw_String(x, y, name);
+                    n = Draw_String(n, y, " x");
                     Draw_Number(n, y, item_data[cur_item].charges);
                 } else if (row != 2) {
                     item_power_records[listed_powers[i + base]].name[3] = 0;
-                    FUN_0C9DC(x + 10, y, item_power_records[listed_powers[i + base]].name);
-                    FUN_0CC63(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
+                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
                     item_power_records[listed_powers[i + base]].name[3] = ' ';
                 } else {
-                    FUN_0CC63(x, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x, y, item_power_records[listed_powers[i + base]].name);
                 }
                 Set_Text_Shadow_Color(16);
                 Set_Font_Colors(3, on);
                 Set_Font_Style_Shadow_Down(3, 15, 0, 0);
                 if (listed_powers[i + base] == 0x41) {
                     Far_String_Copy(name, 0, &spelldat_records[item_data[cur_item].spell]);
-                    n = FUN_0CC63(x, y, name);
-                    n = FUN_0CC63(n, y, " x");
+                    n = Draw_String(x, y, name);
+                    n = Draw_String(n, y, " x");
                     Draw_Number(n, y, item_data[cur_item].charges);
                 } else if (row != 2) {
                     item_power_records[listed_powers[i + base]].name[3] = 0;
-                    FUN_0C9DC(x + 10, y, item_power_records[listed_powers[i + base]].name);
-                    FUN_0CC63(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
+                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
                     item_power_records[listed_powers[i + base]].name[3] = ' ';
                 } else {
-                    FUN_0CC63(x, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x, y, item_power_records[listed_powers[i + base]].name);
                 }
             } else {
                 Set_Text_Shadow_Color(18);
@@ -371,22 +371,22 @@ void far FUN_I0676A(void)
                 Set_Font_Style_Shadow_Up(3, 15, 0, 0);
                 if (row != 2) {
                     item_power_records[listed_powers[i + base]].name[3] = 0;
-                    FUN_0C9DC(x + 10, y, item_power_records[listed_powers[i + base]].name);
-                    FUN_0CC63(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
+                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
                     item_power_records[listed_powers[i + base]].name[3] = ' ';
                 } else {
-                    FUN_0CC63(x, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x, y, item_power_records[listed_powers[i + base]].name);
                 }
                 Set_Text_Shadow_Color(16);
                 Set_Font_Colors(3, off);
                 Set_Font_Style_Shadow_Down(3, 15, 0, 0);
                 if (row != 2) {
                     item_power_records[listed_powers[i + base]].name[3] = 0;
-                    FUN_0C9DC(x + 10, y, item_power_records[listed_powers[i + base]].name);
-                    FUN_0CC63(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
+                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
                     item_power_records[listed_powers[i + base]].name[3] = ' ';
                 } else {
-                    FUN_0CC63(x, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x, y, item_power_records[listed_powers[i + base]].name);
                 }
             }
             y += 11;
@@ -395,12 +395,12 @@ void far FUN_I0676A(void)
     Set_Font_Colors(3, item_editor_text_colors);
     Set_Font_Style_Shadow_Down(3, 15, 4, 4);
     Set_Text_Shadow_Color(17);
-    x = FUN_0CC63(198, 185, "Cost: ");
+    x = Draw_String(198, 185, "Cost: ");
     x = Draw_Number(x - 1, 185, item_cost);
     strcpy(text, "Item #");
     itoa(cur_item + 1, num, 10);
     strcat(text, num);
-    FUN_0CA11(85, 23, text);
+    Draw_String_Centered(85, 23, text);
     Far_Copy(shown_item_name, &item_data[cur_item], 50);
     FUN_I08EAD(item_picture_buf);
     FUN_152D2(6, 5, item_picture_buf);
@@ -874,7 +874,7 @@ void far FUN_I08635(void)
     Set_Font_Colors(4, colors);
     Set_Font_Style_Shadow_Down(4, 15);
     Set_Text_Background_Color(19);
-    FUN_0CA11(160, 2, "Choose a spell to embed in this item");
+    Draw_String_Centered(160, 2, "Choose a spell to embed in this item");
     for (i = 1; i < 5; i++)
         colors[i] = 0x27;
     Set_Text_Shadow_Color(192);
@@ -882,7 +882,7 @@ void far FUN_I08635(void)
     Set_Font_Style_Shadow_Down(3, 15);
     for (i = first_spell_entry; first_spell_entry + 26 > i && i < num_embeddable_spells; i++) {
         Far_String_Copy(name, 0, &spelldat_records[((unsigned char *)embeddable_spells)[i]]);
-        FUN_0CC63(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, name);
+        Draw_String(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, name);
     }
     if (chosen_spell_entry >= 0) {
         if (chosen_spell_entry > 12) {
@@ -895,7 +895,7 @@ void far FUN_I08635(void)
         if (chosen_spell_entry == 0)
             row = 1;
         FUN_13913(x + 155 - col * 140, y + row * 10 - 4, charges_picture);
-        FUN_0CA11(x + 204 - col * 140, y + row * 10 + 1, "Charges");
+        Draw_String_Centered(x + 204 - col * 140, y + row * 10 + 1, "Charges");
     }
 }
 

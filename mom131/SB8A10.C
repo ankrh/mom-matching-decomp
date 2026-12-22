@@ -4,7 +4,7 @@
    FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter animation_frame: titles, then g_CA5A, a growing wave over work_picture_buf1 and losing_wizard_animation, then losing_wizard_animation alone, and familiar_picture.
    FUN_B8F98: plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.
    FUN_B90A3: calls FUN_15F2C(0) and Set_Draw_To_Back_Page, runs FUN_15C35 FUN_15F16() + 1 times, then draws message_buffer
-   (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments combat_x.
+   (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.
    FUN_B9123: shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.
    FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
    FUN_B93AB: draws the Spell of Mastery screen images and animates the wizard image according to animation_frame.
@@ -63,8 +63,8 @@ void far FUN_B8AF2(void)
     Set_Font_Colors(5, colors);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 0xF, 0, 0);
-    ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 5, message_buffer, 2);
-    FUN_0CA11(0xA0, 0x19, "Spell of Mastery");
+    ((int (far *)(int, int, char *, int))Draw_String_Centered)(0xA0, 5, message_buffer, 2);
+    Draw_String_Centered(0xA0, 0x19, "Spell of Mastery");
     if (animation_frame < 0xC) {
         FUN_13913(0x3D, 0x44, wizard_picture);
         FUN_13D2C(g_CA5A, animation_frame / 2);
@@ -151,8 +151,8 @@ void far FUN_B90A3(void)
         FUN_15C35();
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 5, 0, 0);
-    ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 0xA0, message_buffer, 2);
-    FUN_0CA11(0xA0, 0xB4, "Spell of Mastery");
+    ((int (far *)(int, int, char *, int))Draw_String_Centered)(0xA0, 0xA0, message_buffer, 2);
+    Draw_String_Centered(0xA0, 0xB4, "Spell of Mastery");
     combat_x++;
 }
 

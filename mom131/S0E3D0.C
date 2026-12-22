@@ -1,9 +1,9 @@
 /*
-   FUN_0E3D1: lays out a string with FUN_0E978 and draws each line left-aligned (0, FUN_0CC63),
-   right-aligned (1, FUN_0C9DC), centred (2, FUN_0CA11) or justified (3, FUN_0CC41, last line
+   FUN_0E3D1: lays out a string with FUN_0E978 and draws each line left-aligned (0, Draw_String),
+   right-aligned (1, Draw_String_Right), centred (2, Draw_String_Centered) or justified (3, Draw_Justified_String, last line
    left-aligned), then restores the string's spaces (Restore_Wrapped_Spaces) and clears the box count num_wrap_boxes.
    FUN_0E565: like FUN_0E3D1, draws each laid-out line left-aligned (0, FUN_0D400),
-   right-aligned (1, FUN_0CB62) or centred (2, FUN_0CB97).
+   right-aligned (1, Draw_Clipped_String_Right) or centred (2, Draw_Clipped_String_Centered).
    FUN_0E665: lays out a string with FUN_0E978 and, measuring each line as aligned left, right,
    centred or justified, passes each span between a pair of 0x04 marks to Add_Set_Value_Area.
    FUN_0E978: lays out a text string into lines (left, right, y and start position of each in
@@ -48,21 +48,21 @@ void far FUN_0E3D1(int x, int y, int w, char *s, int align)
     for (i = 0; i < num_text_lines; i++) {
         switch (align) {
         case 0:
-            FUN_0CC63(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
+            Draw_String(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
             break;
         case 1:
-            /* the target pushes w as a fourth argument to FUN_0C9DC and FUN_0CA11, whose
+            /* the target pushes w as a fourth argument to Draw_String_Right and Draw_String_Centered, whose
                prototypes (used by other files) take three */
-            ((int (far *)(int, int, char *, int))FUN_0C9DC)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w);
+            ((int (far *)(int, int, char *, int))Draw_String_Right)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w);
             break;
         case 2:
-            ((int (far *)(int, int, char *, int))FUN_0CA11)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w);
+            ((int (far *)(int, int, char *, int))Draw_String_Centered)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w);
             break;
         case 3:
             if (num_text_lines - 1 != i) {
-                FUN_0CC41(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], text_line_rights[i] - text_line_lefts[i]);
+                Draw_Justified_String(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], text_line_rights[i] - text_line_lefts[i]);
             } else {
-                FUN_0CC63(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
+                Draw_String(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
             }
             break;
         }
@@ -81,12 +81,12 @@ void far FUN_0E565(int x, int y, int w, char *s, int align)
             FUN_0D400(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
             break;
         case 1:
-            /* the target pushes w as a fourth argument to FUN_0CB62 and FUN_0CB97, whose
+            /* the target pushes w as a fourth argument to Draw_Clipped_String_Right and Draw_Clipped_String_Centered, whose
                prototypes (used by other files) take three */
-            ((int (far *)(int, int, char *, int))FUN_0CB62)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w);
+            ((int (far *)(int, int, char *, int))Draw_Clipped_String_Right)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w);
             break;
         case 2:
-            ((int (far *)(int, int, char *, int))FUN_0CB97)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w);
+            ((int (far *)(int, int, char *, int))Draw_Clipped_String_Centered)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w);
             break;
         }
     }

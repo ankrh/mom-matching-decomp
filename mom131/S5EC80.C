@@ -131,7 +131,7 @@ void far FUN_5EF82(void)
     }
     Set_Font_Style_Outline(4, 15, 0, 0);
     Set_Text_Shadow_Color(252);
-    FUN_0CA11(group_list_left + 118, group_list_top + 7, text_buf);
+    Draw_String_Centered(group_list_left + 118, group_list_top + 7, text_buf);
     x = group_list_left + group_list_rows_left;
     y = group_list_top + group_list_rows_top;
     for (i = 0; i < group_list_count; i++) {
@@ -150,7 +150,7 @@ void far FUN_5EF82(void)
         Set_Font_Colors(2, colors);
         Set_Font_Style_Outline(2, 15, 0, 0);
         Set_Text_Shadow_Color(251);
-        FUN_0CC63(x + 24, y + 5, text_buf);
+        Draw_String(x + 24, y + 5, text_buf);
         saved = unit_list[group_list_units[i]].unit_type;
         FUN_8EAB9(group_list_units[i], battle_unit);
         unit_list[group_list_units[i]].unit_type = saved;
@@ -172,7 +172,7 @@ void far FUN_5EF82(void)
         values[4] = battle_unit->moves / 2;
         for (j = 0; j < 5; j++) {
             if (values[j] > 0) {
-                FUN_0CA4C(px, py, values[j]);
+                Draw_Number_Right(px, py, values[j]);
                 help_regions[i * 5 + j].x1 = px - 9;
                 help_regions[i * 5 + j].y1 = py - 2;
                 help_regions[i * 5 + j].x2 = px + 9;

@@ -137,7 +137,7 @@ void far FUN_6FE21(void)
     y = Get_Pointer_Y();
     Set_Font_Style_Shadow_Down(4, 0, 0, 0);
     Set_Text_Shadow_Color(0x94);
-    FUN_0CA11(280, 80, "Surveyor");
+    Draw_String_Centered(280, 80, "Surveyor");
     if (x < 240 && y > 20) {
         x = (x / 20 + map_view_x) % 60;
         y = y / 18 + map_view_y - 1;
@@ -156,22 +156,22 @@ void far FUN_6FE21(void)
             case 0:
                 FUN_C2746(x, y, map_plane, &pop, &prod, &gold, &v4, &v5, &v6, &v7, &v8, &v9, &v10, &v11);
                 FUN_70E12();
-                FUN_0CA11(280, 143, "City Resources");
+                Draw_String_Centered(280, 143, "City Resources");
                 FUN_70E6B();
-                FUN_0CC63(245, 151, "Maximum Pop");
-                FUN_0CA4C(306, 151, pop);
-                FUN_0CC63(245, 158, "Prod Bonus");
+                Draw_String(245, 151, "Maximum Pop");
+                Draw_Number_Right(306, 151, pop);
+                Draw_String(245, 158, "Prod Bonus");
                 itoa(prod, text_buf, 10);
                 strcpy(text_part_buf, "+");
                 strcat(text_part_buf, text_buf);
                 strcat(text_part_buf, "%");
-                FUN_0C9DC(312, 158, text_part_buf);
-                FUN_0CC63(245, 165, "Gold Bonus");
+                Draw_String_Right(312, 158, text_part_buf);
+                Draw_String(245, 165, "Gold Bonus");
                 itoa(gold, text_buf, 10);
                 strcpy(text_part_buf, "+");
                 strcat(text_part_buf, text_buf);
                 strcat(text_part_buf, "%");
-                FUN_0C9DC(312, 165, text_part_buf);
+                Draw_String_Right(312, 165, text_part_buf);
                 break;
             case 1:
                 strcpy(text_buf, "on water.");
@@ -250,61 +250,61 @@ void far FUN_703E4(int terrain, int special)
     strcpy(text_part_buf, "");
     switch (terrain) {
     case 12:
-        FUN_0CA11(280, 91, "River");
+        Draw_String_Centered(280, 91, "River");
         strcpy(text_buf, "2 food");
         strcpy(text_part_buf, "+20% gold");
         break;
     case 8:
-        FUN_0CA11(280, 91, "River Mouth");
+        Draw_String_Centered(280, 91, "River Mouth");
         strcpy(text_buf, "1/2 food");
         strcpy(text_part_buf, "+30% gold");
         break;
     case 1:
-        FUN_0CA11(280, 91, "Grasslands");
+        Draw_String_Centered(280, 91, "Grasslands");
         strcpy(text_buf, "1   1/2 food");
         break;
     case 2:
-        FUN_0CA11(280, 91, "Forest");
+        Draw_String_Centered(280, 91, "Forest");
         strcpy(text_buf, "1/2 food");
         strcpy(text_part_buf, "+3% production");
         break;
     case 3:
-        FUN_0CA11(280, 91, "Mountain");
+        Draw_String_Centered(280, 91, "Mountain");
         strcpy(text_buf, "+5% production");
         break;
     case 4:
-        FUN_0CA11(280, 91, "Desert");
+        Draw_String_Centered(280, 91, "Desert");
         strcpy(text_buf, "+3% production");
         break;
     case 5:
-        FUN_0CA11(280, 91, "Swamp");
+        Draw_String_Centered(280, 91, "Swamp");
         strcpy(text_buf, "1/2 food");
         break;
     case 6:
-        FUN_0CA11(280, 91, "Tundra");
+        Draw_String_Centered(280, 91, "Tundra");
         strcpy(text_buf, "");
         break;
     case 10:
-        FUN_0CA11(280, 91, "Hills");
+        Draw_String_Centered(280, 91, "Hills");
         strcpy(text_buf, "1/2 food");
         strcpy(text_part_buf, "+3% production");
         break;
     case 11:
-        FUN_0CA11(280, 91, "Plains");
+        Draw_String_Centered(280, 91, "Plains");
         strcpy(text_buf, "1 food");
         break;
     case 0:
-        FUN_0CA11(280, 91, "Ocean");
+        Draw_String_Centered(280, 91, "Ocean");
         strcpy(text_buf, "");
         strcpy(text_part_buf, "");
         break;
     case 7:
-        FUN_0CA11(280, 91, "Shore");
+        Draw_String_Centered(280, 91, "Shore");
         strcpy(text_buf, "1/2 food");
         strcpy(text_part_buf, "+10% gold");
         break;
     case 13:
-        FUN_0CA11(280, 91, "Volcano");
+        Draw_String_Centered(280, 91, "Volcano");
         strcpy(text_buf, "");
         break;
     }
@@ -315,62 +315,62 @@ void far FUN_703E4(int terrain, int special)
         if (special > 1000)
             special = special - 1032;
     }
-    FUN_0CA11(280, 98, text_buf);
-    FUN_0CA11(280, 105, text_part_buf);
+    Draw_String_Centered(280, 98, text_buf);
+    Draw_String_Centered(280, 105, text_part_buf);
     FUN_70E12();
     if (special >= 300) {
         special -= 300;
         strcpy(text_buf, city_size_names[city_list[special].size]);
         strcat(text_buf, " of");
-        FUN_0CA11(280, 114, text_buf);
+        Draw_String_Centered(280, 114, text_buf);
         Far_String_Copy(text_buf, 0, &city_list[special]);
-        FUN_0CA11(280, 121, text_buf);
+        Draw_String_Centered(280, 121, text_buf);
         return;
     }
     strcpy(text_buf, "");
     switch (special) {
     case 4:
-        FUN_0CA11(280, 114, "Gold Ore");
+        Draw_String_Centered(280, 114, "Gold Ore");
         strcpy(text_buf, "+3 gold");
         break;
     case 3:
-        FUN_0CA11(280, 114, "Silver Ore");
+        Draw_String_Centered(280, 114, "Silver Ore");
         strcpy(text_buf, "+2 gold");
         break;
     case 5:
-        FUN_0CA11(280, 114, "Gems");
+        Draw_String_Centered(280, 114, "Gems");
         strcpy(text_buf, "+5 gold");
         break;
     case 6:
-        FUN_0CA11(280, 114, "Mithril Ore");
+        Draw_String_Centered(280, 114, "Mithril Ore");
         strcpy(text_buf, "+1 power");
         break;
     case 7:
-        FUN_0CA11(280, 114, "Adamantium Ore");
+        Draw_String_Centered(280, 114, "Adamantium Ore");
         strcpy(text_buf, "+2 power");
         break;
     case 8:
-        FUN_0CA11(280, 114, "Quork Crystals");
+        Draw_String_Centered(280, 114, "Quork Crystals");
         strcpy(text_buf, "+3 power");
         break;
     case 9:
-        FUN_0CA11(280, 114, "Crysx Crystals");
+        Draw_String_Centered(280, 114, "Crysx Crystals");
         strcpy(text_buf, "+5 power");
         break;
     case 1:
-        FUN_0CA11(280, 114, "Iron Ore");
+        Draw_String_Centered(280, 114, "Iron Ore");
         strcpy(text_buf, "Reduces normal unit cost by 5%");
         break;
     case 2:
-        FUN_0CA11(280, 114, "Coal");
+        Draw_String_Centered(280, 114, "Coal");
         strcpy(text_buf, "Reduces normal unit cost by 10%");
         break;
     case 64:
-        FUN_0CA11(280, 114, "Wild Game");
+        Draw_String_Centered(280, 114, "Wild Game");
         strcpy(text_buf, "+2 food");
         break;
     case 128:
-        FUN_0CA11(280, 114, "Nightshade");
+        Draw_String_Centered(280, 114, "Nightshade");
         strcpy(text_buf, "Protects city from spells");
         break;
     case 100:
@@ -381,18 +381,18 @@ void far FUN_703E4(int terrain, int special)
     case 108:
     case 109:
     case 110:
-        FUN_0CA11(280, 114, surveyor_site_name);
+        Draw_String_Centered(280, 114, surveyor_site_name);
         FUN_70E6B();
-        FUN_0CA11(280, 121, surveyor_guard1_text);
-        FUN_0CA11(280, 128, surveyor_guard2_name);
+        Draw_String_Centered(280, 121, surveyor_guard1_text);
+        Draw_String_Centered(280, 128, surveyor_guard2_name);
         FUN_70E12();
         break;
     }
     if (special >= 200) {
-        FUN_0CA11(280, 114, surveyor_site_name);
+        Draw_String_Centered(280, 114, surveyor_site_name);
         FUN_70E6B();
-        FUN_0CA11(280, 121, surveyor_guard1_text);
-        FUN_0CA11(280, 128, surveyor_guard2_name);
+        Draw_String_Centered(280, 121, surveyor_guard1_text);
+        Draw_String_Centered(280, 128, surveyor_guard2_name);
     }
     FUN_70E6B();
     FUN_0E3D1(247, 121, 66, text_buf, 2);

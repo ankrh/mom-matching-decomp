@@ -343,7 +343,7 @@ void far FUN_41FAE(void)
         Set_Font_Space_Width(1);
         if (((int *)build_choices)[i] >= 100) {
             n = ((int *)build_choices)[i] - 100;
-            FUN_0CC63(x + 3, y + 1, unit_types[n].name);
+            Draw_String(x + 3, y + 1, unit_types[n].name);
         } else {
             Draw_Far_String(x + 2, y + 1, &building_data[((int *)build_choices)[i]]);
         }

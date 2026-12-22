@@ -189,31 +189,31 @@ void far FUN_A0248(void)
         FUN_13913(0x10B, 0xB1, ok_button);
     else
         FUN_13913(0x10A, 0xB0, ok_button);
-    FUN_0CC63(0x2F, 0x36, "Sound Effects");
-    FUN_0CC63(0x2F, 0x41, "Background Music");
-    FUN_0CC63(0x2F, 0x4C, "Event Music");
-    FUN_0CC63(0x2F, 0x67, "City Spell Events");
-    FUN_0CC63(0x2F, 0x72, "Overland Spell Events");
-    FUN_0CC63(0x2F, 0x7D, "Summoning Events");
-    FUN_0CC63(0x2F, 0x88, "End of Turn Summary");
-    FUN_0CC63(0x2F, 0x93, "Raze City");
-    FUN_0CC63(0x2F, 0xA5, "Random Events");
-    FUN_0CC63(0x2F, 0xB0, "End of Turn Wait");
-    FUN_0CC63(0xD0, 0x36, "Strategic Combat Only");
-    FUN_0CC63(0xD0, 0x41, "Auto Unit Information");
-    FUN_0CC63(0xD0, 0x4C, "Movement Animations");
-    FUN_0CC63(0xD0, 0x67, "Enemy Moves");
-    FUN_0CC63(0xD0, 0x72, "Enemy Spells");
-    FUN_0CC63(0xD0, 0x7D, "Spell Book Ordering");
-    FUN_0CC63(0xD0, 0x88, "Spell Animations");
-    FUN_0CC63(0xD0, 0x93, "Show Node Owners");
-    FUN_0CC63(0xD0, 0x9E, "Expanding Help");
+    Draw_String(0x2F, 0x36, "Sound Effects");
+    Draw_String(0x2F, 0x41, "Background Music");
+    Draw_String(0x2F, 0x4C, "Event Music");
+    Draw_String(0x2F, 0x67, "City Spell Events");
+    Draw_String(0x2F, 0x72, "Overland Spell Events");
+    Draw_String(0x2F, 0x7D, "Summoning Events");
+    Draw_String(0x2F, 0x88, "End of Turn Summary");
+    Draw_String(0x2F, 0x93, "Raze City");
+    Draw_String(0x2F, 0xA5, "Random Events");
+    Draw_String(0x2F, 0xB0, "End of Turn Wait");
+    Draw_String(0xD0, 0x36, "Strategic Combat Only");
+    Draw_String(0xD0, 0x41, "Auto Unit Information");
+    Draw_String(0xD0, 0x4C, "Movement Animations");
+    Draw_String(0xD0, 0x67, "Enemy Moves");
+    Draw_String(0xD0, 0x72, "Enemy Spells");
+    Draw_String(0xD0, 0x7D, "Spell Book Ordering");
+    Draw_String(0xD0, 0x88, "Spell Animations");
+    Draw_String(0xD0, 0x93, "Show Node Owners");
+    Draw_String(0xD0, 0x9E, "Expanding Help");
     Set_Font_Colors(3, colors);
     ((void (far *)(int, int, int))Set_Font_Style_Shadow_Down)(3, 0xF, 0x2D);
-    FUN_0CC63(0x1F, 0x2A, "Sound and Music");
-    FUN_0CC63(0x1F, 0x5C, "Messages");
-    FUN_0CC63(0xC0, 0x2A, "Combat");
-    FUN_0CC63(0xC0, 0x5C, "Display");
+    Draw_String(0x1F, 0x2A, "Sound and Music");
+    Draw_String(0x1F, 0x5C, "Messages");
+    Draw_String(0xC0, 0x2A, "Combat");
+    Draw_String(0xC0, 0x5C, "Display");
 }
 
 void far FUN_A06B7(void)

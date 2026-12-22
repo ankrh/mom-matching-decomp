@@ -49,7 +49,7 @@ char plane_masks[4] = {1, 2, 4, 8};          /* map-mask bit of plane n */
 char color_cycle[64] = {0};
 char random_table[256] = ")$?\005bmW/S\021Jrr<jl3'\\=\010\015?\032%_\016\035\0078H_3\023NID<\014' \004[~\0129& ]UL}\027vF<\024\016\012\013\035\\/3 \033QoAy7~\023J3w\037~J]-P\025sEAgQlE183<\"#v#\022\036b\014 [1K\032\003:s\036J,\001\177F\032Vj\0003kJMT@hW?\025W\177.]\017g\004pXJb\177j\020aNR\037\036\035\027ssg\036q\005PKx\002Xi:-TLJ\023\0374u\037\015uVT U%Z\1776P3#uMPT\021.HT\020vgZ\036+fAx,y\002\010E\016`Q\001Ub\016?|\006\026\010<4\003 \030q\023[eUO2\006?j\026yGk\005\026t\017Z\0270hiUxKKQXiw";
 int text_shadow_color = 0;         /* colour of the style's shadow and outline copies */
-int text_background_transparent = 0;         /* nonzero: FUN_0CE6D draws with Draw_Char_Transparent (colour index 0 transparent) */
+int text_background_transparent = 0;         /* nonzero: Draw_Unstyled_String draws with Draw_Char_Transparent (colour index 0 transparent) */
 
 /*
  * Makes font current with its three colour sets (Set_Font) and gives it style 1, a shadow one
@@ -214,33 +214,33 @@ void far Restore_Text_Background_Colors(void)
 }
 
 /*
- * Draws the far string text at (x, y) (FUN_0CC63), copied first into near_buffer; callers pass
+ * Draws the far string text at (x, y) (Draw_String), copied first into near_buffer; callers pass
  * a record whose name comes first (a spell, building or city). Returns the end x.
  */
 int far Draw_Far_String(int x, int y, void far *text)
 {
     Far_String_Copy(near_buffer, 0, text);
-    /* no return statement (one adds a jump): callers take FUN_0CC63's AX, the end x */
-    FUN_0CC63(x, y, near_buffer);
+    /* no return statement (one adds a jump): callers take Draw_String's AX, the end x */
+    Draw_String(x, y, near_buffer);
 }
 
 /*
- * The centred Draw_Far_String: draws the far string text centred on x (FUN_0CA11).
+ * The centred Draw_Far_String: draws the far string text centred on x (Draw_String_Centered).
  */
 void far Draw_Far_String_Centered(int x, int y, void far *text)
 {
     Far_String_Copy(near_buffer, 0, text);
-    FUN_0CA11(x, y, near_buffer);
+    Draw_String_Centered(x, y, near_buffer);
 }
 
 /*
- * The right-aligned Draw_Far_String: draws the far string text so that it ends at x (FUN_0C9DC).
+ * The right-aligned Draw_Far_String: draws the far string text so that it ends at x (Draw_String_Right).
  */
 int far Draw_Far_String_Right(int x, int y, void far *text)
 {
     Far_String_Copy(near_buffer, 0, text);
-    /* no return statement (one adds a jump): callers take FUN_0C9DC's AX, the end x */
-    FUN_0C9DC(x, y, near_buffer);
+    /* no return statement (one adds a jump): callers take Draw_String_Right's AX, the end x */
+    Draw_String_Right(x, y, near_buffer);
 }
 
 /*
@@ -255,22 +255,22 @@ void far Draw_Far_String_Clipped(int x, int y, void far *text)
 
 /*
  * The clipped Draw_Far_String_Centered: draws the far string text centred on x inside the clip window
- * (FUN_0CB97).
+ * (Draw_Clipped_String_Centered).
  */
 void far Draw_Far_String_Centered_Clipped(int x, int y, void far *text)
 {
     Far_String_Copy(near_buffer, 0, text);
-    FUN_0CB97(x, y, near_buffer);
+    Draw_Clipped_String_Centered(x, y, near_buffer);
 }
 
 /*
  * The clipped Draw_Far_String_Right: draws the far string text ending at x inside the clip window
- * (FUN_0CB62).
+ * (Draw_Clipped_String_Right).
  */
 void far Draw_Far_String_Right_Clipped(int x, int y, void far *text)
 {
     Far_String_Copy(near_buffer, 0, text);
-    FUN_0CB62(x, y, near_buffer);
+    Draw_Clipped_String_Right(x, y, near_buffer);
 }
 
 /*
@@ -282,213 +282,213 @@ int far Draw_Number(int x, int y, int value)
     int end_x;
 
     itoa(value, number, 10);
-    end_x = FUN_0CC63(x, y, number);
+    end_x = Draw_String(x, y, number);
     return end_x;
 }
 
 /*
- * FUN_0C9A2: game logic. The long Draw_Number: draws a long value in decimal at (x, y); returns
+ * Draw_Long_Number: game logic. The long Draw_Number: draws a long value in decimal at (x, y); returns
  * the end x.
  */
-int far FUN_0C9A2(int x, int y, long value)
+int far Draw_Long_Number(int x, int y, long value)
 {
     char number[10];
-    int end;
+    int end_x;
 
     ltoa(value, number, 10);
-    end = FUN_0CC63(x, y, number);
-    return end;
+    end_x = Draw_String(x, y, number);
+    return end_x;
 }
 
 /*
- * FUN_0C9DC: game logic. Draws text (near, DS) so that its last pixel column is x: starts it at
- * x - (width - 1), the width from Get_String_Width. Returns the end x.
+ * Draw_String_Right: game logic. Draws text (near, DS) so that its last pixel column is x; returns
  */
-int far FUN_0C9DC(int x, int y, char *text)
+int far Draw_String_Right(int x, int y, char *text)
 {
-    int w;
-    int end;
+    int width_less_1;
+    int end_x;
 
-    w = Get_String_Width(text) - 1;
-    end = FUN_0CC63(x - w, y, text);
-    return end;
+    width_less_1 = Get_String_Width(text) - 1;
+    end_x = Draw_String(x - width_less_1, y, text);
+    return end_x;
 }
 
 /*
- * FUN_0CA11: game logic. Draws text (near, DS) centred on x: starts it at x - width / 2.
- * Returns the end x.
+ * Draw_String_Centered: game logic. Draws text (near, DS) centred on x, starting it at x - width / 2;
  * Returns the end x.
  */
-int far FUN_0CA11(int x, int y, char *text)
+int far Draw_String_Centered(int x, int y, char *text)
 {
-    int w;
-    int end;
+    int width;
+    int end_x;
 
-    w = Get_String_Width(text);
-    end = FUN_0CC63(x - w / 2, y, text);
-    return end;
+    width = Get_String_Width(text);
+    end_x = Draw_String(x - width / 2, y, text);
+    return end_x;
 }
 
 /*
- * FUN_0CA4C: game logic. The right-aligned Draw_Number: draws value in decimal ending at x;
+ * Draw_Number_Right: game logic. The right-aligned Draw_Number: draws value in decimal ending at x;
  * returns the end x.
  */
-int far FUN_0CA4C(int x, int y, int value)
+int far Draw_Number_Right(int x, int y, int value)
 {
     char number[10];
-    int end;
+    int end_x;
 
     itoa(value, number, 10);
-    end = FUN_0C9DC(x, y, number);
-    return end;
+    end_x = Draw_String_Right(x, y, number);
+    return end_x;
 }
 
 /*
- * FUN_0CA82: game logic. The centred Draw_Number: draws value in decimal centred on x; returns
+ * the end x.
+ * Draw_Number_Centered: game logic. The centred Draw_Number: draws value in decimal centred on x; returns
  * the end x.
  */
-int far FUN_0CA82(int x, int y, int value)
+int far Draw_Number_Centered(int x, int y, int value)
 {
     char number[10];
-    int end;
+    int end_x;
 
     itoa(value, number, 10);
-    end = FUN_0CA11(x, y, number);
-    return end;
+    end_x = Draw_String_Centered(x, y, number);
+    return end_x;
 }
 
 /*
- * FUN_0CAB8: game logic. The right-aligned FUN_0C9A2: draws a long value in decimal ending at
+ * Draw_Long_Number_Right: game logic. The right-aligned Draw_Long_Number: draws a long value in decimal ending at
  * x; returns the end x.
  */
-int far FUN_0CAB8(int x, int y, long value)
+int far Draw_Long_Number_Right(int x, int y, long value)
 {
     char number[10];
-    int end;
+    int end_x;
 
     ltoa(value, number, 10);
-    end = FUN_0C9DC(x, y, number);
-    return end;
+    end_x = Draw_String_Right(x, y, number);
+    return end_x;
 }
 
 /*
- * FUN_0CAF1: game logic. The clipped Draw_Number: draws value in decimal at (x, y) inside the
+ * Draw_Clipped_Number: game logic. The clipped Draw_Number: draws value in decimal at (x, y) inside the
  * clip window (FUN_0D400); returns the end x.
  */
-int far FUN_0CAF1(int x, int y, int value)
+int far Draw_Clipped_Number(int x, int y, int value)
 {
     char number[10];
-    int end;
+    int end_x;
 
     itoa(value, number, 10);
     /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
-    end = ((int (far *)(int, int, char *))FUN_0D400)(x, y, number);
-    return end;
+    end_x = ((int (far *)(int, int, char *))FUN_0D400)(x, y, number);
+    return end_x;
 }
 
 /*
- * FUN_0CB28: game logic. The clipped FUN_0C9A2: draws a long value in decimal at (x, y) inside
+ * Draw_Clipped_Long_Number: game logic. The clipped Draw_Long_Number: draws a long value in decimal at (x, y) inside
  * the clip window; returns the end x.
  */
-int far FUN_0CB28(int x, int y, long value)
+int far Draw_Clipped_Long_Number(int x, int y, long value)
 {
     char number[10];
-    int end;
+    int end_x;
 
     ltoa(value, number, 10);
     /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
-    end = ((int (far *)(int, int, char *))FUN_0D400)(x, y, number);
-    return end;
+    end_x = ((int (far *)(int, int, char *))FUN_0D400)(x, y, number);
+    return end_x;
 }
 
 /*
- * FUN_0CB62: game logic. The clipped FUN_0C9DC: draws text ending at x inside the clip window;
+ * Draw_Clipped_String_Right: game logic. The clipped Draw_String_Right: draws text ending at x inside the clip window;
  * returns the end x.
  */
-int far FUN_0CB62(int x, int y, char *text)
+int far Draw_Clipped_String_Right(int x, int y, char *text)
 {
-    int w;
-    int end;
+    int width_less_1;
+    int end_x;
 
-    w = Get_String_Width(text) - 1;
+    width_less_1 = Get_String_Width(text) - 1;
     /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
-    end = ((int (far *)(int, int, char *))FUN_0D400)(x - w, y, text);
-    return end;
+    end_x = ((int (far *)(int, int, char *))FUN_0D400)(x - width_less_1, y, text);
+    return end_x;
 }
 
 /*
- * FUN_0CB97: game logic. The clipped FUN_0CA11: draws text centred on x inside the clip window;
+ * Draw_Clipped_String_Centered: game logic. The clipped Draw_String_Centered: draws text centred on x inside the clip window;
+ * returns the end x.
  * returns the end x.
  */
-int far FUN_0CB97(int x, int y, char *text)
+int far Draw_Clipped_String_Centered(int x, int y, char *text)
 {
-    int w;
-    int end;
+    int width;
+    int end_x;
 
-    w = Get_String_Width(text);
+    width = Get_String_Width(text);
     /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
-    end = ((int (far *)(int, int, char *))FUN_0D400)(x - w / 2, y, text);
-    return end;
+    end_x = ((int (far *)(int, int, char *))FUN_0D400)(x - width / 2, y, text);
+    return end_x;
 }
 
 /*
- * FUN_0CBD2: game logic. The clipped FUN_0CA4C: draws value in decimal ending at x inside the
+ * Draw_Clipped_Number_Right: game logic. The clipped Draw_Number_Right: draws value in decimal ending at x inside the
  * clip window; returns the end x.
  */
-int far FUN_0CBD2(int x, int y, int value)
+int far Draw_Clipped_Number_Right(int x, int y, int value)
 {
     char number[10];
-    int end;
+    int end_x;
 
     itoa(value, number, 10);
-    end = FUN_0CB62(x, y, number);
-    return end;
+    end_x = Draw_Clipped_String_Right(x, y, number);
+    return end_x;
 }
 
 /*
- * FUN_0CC08: game logic. The clipped FUN_0CAB8: draws a long value in decimal ending at x
+ * Draw_Clipped_Long_Number_Right: game logic. The clipped Draw_Long_Number_Right: draws a long value in decimal ending at x
  * inside the clip window; returns the end x.
  */
-int far FUN_0CC08(int x, int y, long value)
+int far Draw_Clipped_Long_Number_Right(int x, int y, long value)
 {
     char number[10];
-    int end;
+    int end_x;
 
     ltoa(value, number, 10);
-    end = FUN_0CB62(x, y, number);
-    return end;
+    end_x = Draw_Clipped_String_Right(x, y, number);
+    return end_x;
 }
 
 /*
- * FUN_0CC41: game logic. Draws text at (x, y) justified to width pixels (FUN_0CC7C), a
+ * Draw_Justified_String: game logic. Draws text at (x, y) justified to width pixels (Draw_Styled_String), a
  * negative width taken as 0 (not justified).
  */
-void far FUN_0CC41(int x, int y, char *text, int width)
+void far Draw_Justified_String(int x, int y, char *text, int width)
 {
     if (width < 0) {
         width = 0;
     }
-    FUN_0CC7C(x, y, text, width);
+    Draw_Styled_String(x, y, text, width);
 }
 
 /*
- * FUN_0CC63: game logic. Draws text (near, DS) at (x, y), not justified. Returns in AX the end
- * x that FUN_0CC7C leaves there (FUN_0CE6D's).
+ * Draw_String: game logic. Draws text (near, DS) at (x, y) in the current font and style, not
+ * justified. Returns in AX the end x that Draw_Styled_String leaves there (Draw_Unstyled_String's).
  */
-int far FUN_0CC63(int x, int y, char *text)
+int far Draw_String(int x, int y, char *text)
 {
-    /* no return statement: callers take FUN_0CC7C's AX (FUN_0CE6D's end x) as the result */
-    FUN_0CC7C(x, y, text, 0);
+    /* no return statement: callers take Draw_Styled_String's AX (Draw_Unstyled_String's end x) as the result */
+    Draw_Styled_String(x, y, text, 0);
 }
 
 /*
- * FUN_0CC7C: game logic. Draws text (near, DS) at (x, y) in the current font with its style,
+ * Draw_Styled_String: game logic. Draws text (near, DS) at (x, y) in the current font with its style,
  * justified to width pixels unless width is 0: first, if the font has a style, the style's
- * copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1),
- * after which it restores the colour block in use; then the text itself, opaque, its colour
- * codes obeyed. Leaves FUN_0CE6D's end x in AX.
+ * copies with every current colour set to text_shadow_color and colour index 0 transparent
+ * (text_background_transparent = 1), after which it restores the colour block in use; then the
+ * text itself, opaque, its colour codes obeyed. Leaves Draw_Unstyled_String's end x in AX.
  */
-void far FUN_0CC7C(int x, int y, char *text, int width)
+void far Draw_Styled_String(int x, int y, char *text, int width)
 {
     int style;
     int i;
@@ -500,122 +500,128 @@ void far FUN_0CC7C(int x, int y, char *text, int width)
         }
         text_background_transparent = 1;
         if (style != 2) {
-            FUN_0CE6D(x + 1, y + 1, text, 0, width);
-            FUN_0CE6D(x, y + 1, text, 0, width);
-            FUN_0CE6D(x + 1, y, text, 0, width);
+            Draw_Unstyled_String(x + 1, y + 1, text, 0, width);
+            Draw_Unstyled_String(x, y + 1, text, 0, width);
+            Draw_Unstyled_String(x + 1, y, text, 0, width);
         }
         if (style != 1 && style != 3) {
-            FUN_0CE6D(x - 1, y, text, 0, width);
-            FUN_0CE6D(x - 1, y - 1, text, 0, width);
-            FUN_0CE6D(x, y - 1, text, 0, width);
+            Draw_Unstyled_String(x - 1, y, text, 0, width);
+            Draw_Unstyled_String(x - 1, y - 1, text, 0, width);
+            Draw_Unstyled_String(x, y - 1, text, 0, width);
         }
         if (style == 3 || style == 5) {
-            FUN_0CE6D(x + 2, y + 2, text, 0, width);
-            FUN_0CE6D(x + 1, y + 2, text, 0, width);
-            FUN_0CE6D(x + 2, y + 1, text, 0, width);
+            Draw_Unstyled_String(x + 2, y + 2, text, 0, width);
+            Draw_Unstyled_String(x + 1, y + 2, text, 0, width);
+            Draw_Unstyled_String(x + 2, y + 1, text, 0, width);
         }
         if (style > 3) {
-            FUN_0CE6D(x + 1, y - 1, text, 0, width);
-            FUN_0CE6D(x - 1, y + 1, text, 0, width);
+            Draw_Unstyled_String(x + 1, y - 1, text, 0, width);
+            Draw_Unstyled_String(x - 1, y + 1, text, 0, width);
         }
         if (style == 5) {
-            FUN_0CE6D(x + 2, y, text, 0, width);
-            FUN_0CE6D(x, y + 2, text, 0, width);
+            Draw_Unstyled_String(x + 2, y, text, 0, width);
+            Draw_Unstyled_String(x, y + 2, text, 0, width);
         }
-        FUN_0D09C(Far_Peek_Byte(fonts_seg, 0x13));
+        Select_Color_Block(Far_Peek_Byte(fonts_seg, 0x13));
     }
     text_background_transparent = 0;
-    FUN_0CE6D(x, y, text, 1, width);
+    Draw_Unstyled_String(x, y, text, 1, width);
 }
 
 /*
- * FUN_0CE6D: game logic. Draws text (near, DS) at (x, y) a character at a time with Draw_Char,
- * or with Draw_Char_Transparent (colour index 0 transparent) while text_background_transparent is set; the glyphs must lie on
- * the screen. Obeys the text codes, the colour codes only when flag is nonzero. A nonzero width
+ * Draw_Unstyled_String: game logic. Draws one copy of text (near, DS) at (x, y), without the font's style,
+ * a character at a time with Draw_Char, or with Draw_Char_Transparent (colour index 0
+ * transparent) while text_background_transparent is set; the glyphs must lie on the screen.
+ * Obeys the text codes, the colour codes only when use_color_codes is nonzero. A nonzero width
  * justifies the first line to width pixels, spreading the pixels left over among its spaces.
  * Returns the x after the last character, the pen's x (pen_x).
  */
-int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
+int far Draw_Unstyled_String(int x, int y, char *text, int use_color_codes, int width)
 {
-    int i;
-    int c;
-    int spaces;
-    int k;
-    int rem;
-    int extra;
-    int j;
+    int pos;
+    int ch;
+    int space_count;
+    int spaces_drawn;
+    int leftover;
+    int extra_per_space;
+    int scan;
 
-    i = 0;
+    pos = 0;
     pen_x = x;
     pen_y = y;
     if (width != 0) {
-        k = 0;
-        rem = 0;
-        j = 0;
-        spaces = 0;
-        for (; text[j] != 0 && text[j] != 0x0D && text[j] != 0x14 && text[j] != 0x19 &&
-               text[j] != 0x15 && text[j] != 0x1D; j++) {
-            if (text[j] == ' ') {
-                spaces++;
+        spaces_drawn = 0;
+        leftover = 0;
+        scan = 0;
+        space_count = 0;
+        /* count the spaces of the first line */
+        for (; text[scan] != 0 && text[scan] != 0x0D && text[scan] != 0x14 && text[scan] != 0x19 &&
+               text[scan] != 0x15 && text[scan] != 0x1D; scan++) {
+            if (text[scan] == ' ') {
+                space_count++;
             }
         }
-        if (spaces == 0) {
+        if (space_count == 0) {
             width = 0;
         }
+        /* the pixels to spread among the spaces */
         width -= Get_String_Width(text);
         if (width <= 0) {
             width = 0;
         } else {
-            rem = width % spaces;
-            extra = width / spaces;
+            leftover = width % space_count;
+            extra_per_space = width / space_count;
         }
     }
-    for (; (c = text[i]) != 0; i++) {
-        switch (c) {
+    for (; (ch = text[pos]) != 0; pos++) {
+        switch (ch) {
         case 1:
-            if (flag) {
-                FUN_0D040();
+            if (use_color_codes) {
+                Select_Color_Block_0();
             }
             break;
         case 2:
-            if (flag) {
-                FUN_0D04E();
+            if (use_color_codes) {
+                Toggle_Color_Block_1();
             }
             break;
         case 3:
-            if (flag) {
-                FUN_0D075();
+            if (use_color_codes) {
+                Toggle_Color_Block_2();
             }
             break;
         case 4:
-            if (flag) {
-                FUN_0D04E();
+            if (use_color_codes) {
+                Toggle_Color_Block_1();
             }
             break;
         case 0x0D:
         case 0x14:
+            /* new line */
             pen_y += Far_Peek_Word(fonts_seg, 0x44);
             pen_x = x;
             break;
         case 0x19:
         case 0x1D:
-            pen_x = x + (unsigned char)text[i + 1];
-            i++;
+            /* tab: x to the line's start plus the next byte */
+            pen_x = x + (unsigned char)text[pos + 1];
+            pos++;
             break;
         case 0x15:
             return pen_x;
         default:
             if (text_background_transparent == 0) {
-                pen_x = Draw_Char(pen_x, pen_y, c);
+                pen_x = Draw_Char(pen_x, pen_y, ch);
             } else {
-                pen_x = Draw_Char_Transparent(pen_x, pen_y, c);
+                pen_x = Draw_Char_Transparent(pen_x, pen_y, ch);
             }
-            if (width != 0 && c == ' ') {
-                pen_x += extra;
-                if (k < rem) {
+            /* justified: widen each space, the first leftover ones by a pixel more */
+            if (width != 0 && ch == ' ') {
+                pen_x += extra_per_space;
+                if (spaces_drawn < leftover) {
                     pen_x++;
                 }
-                k++;
+                spaces_drawn++;
             }
             break;
         }
@@ -624,7 +630,7 @@ int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
 }
 
 /*
- * Set_Text_Background_Transparent: game logic. Sets text_background_transparent, so that FUN_0CE6D draws text with
+ * Set_Text_Background_Transparent: game logic. Sets text_background_transparent, so that Draw_Unstyled_String draws text with
  * colour index 0 transparent (Draw_Char_Transparent). Nothing in the game calls it.
  */
 void far Set_Text_Background_Transparent(void)
@@ -633,44 +639,44 @@ void far Set_Text_Background_Transparent(void)
 }
 
 /*
- * FUN_0D040: game logic. Text code 1: colour block 0.
+ * Select_Color_Block_0: game logic. Text code 1: colour block 0.
  */
-void far FUN_0D040(void)
+void far Select_Color_Block_0(void)
 {
-    FUN_0D09C(0);
+    Select_Color_Block(0);
 }
 
 /*
- * FUN_0D04E: game logic. Text codes 2 and 4: colour block 1, or back to block 0 if block 1 is
+ * Toggle_Color_Block_1: game logic. Text codes 2 and 4: colour block 1, or back to block 0 if block 1 is
  * in use.
  */
-void far FUN_0D04E(void)
+void far Toggle_Color_Block_1(void)
 {
-    FUN_0D09C(Far_Peek_Byte(fonts_seg, 0x13) == 1 ? 0 : 1);
+    Select_Color_Block(Far_Peek_Byte(fonts_seg, 0x13) == 1 ? 0 : 1);
 }
 
 /*
- * FUN_0D075: game logic. Text code 3: colour block 2, or back to block 0 if block 2 is in use.
+ * Toggle_Color_Block_2: game logic. Text code 3: colour block 2, or back to block 0 if block 2 is in use.
  */
-void far FUN_0D075(void)
+void far Toggle_Color_Block_2(void)
 {
-    FUN_0D09C(Far_Peek_Byte(fonts_seg, 0x13) == 2 ? 0 : 2);
+    Select_Color_Block(Far_Peek_Byte(fonts_seg, 0x13) == 2 ? 0 : 2);
 }
 
 /*
- * FUN_0D09C: game logic. Makes colour block n (0-2) the current colours: copies its 16 bytes
- * (14h + 16n) to 00h-0Fh as eight words, and records n as the block in use (13h).
+ * Select_Color_Block: game logic. Makes colour block 0-2 the current colours: copies its 16 bytes
+ * (14h + 16 * block) to 00h-0Fh as eight words, and records it as the block in use (13h).
  */
-void far FUN_0D09C(int n)
+void far Select_Color_Block(int block)
 {
-    int base;
+    int block_offset;
     int i;
 
-    base = n * 16 + 0x14;
+    block_offset = block * 16 + 0x14;
     for (i = 0; i < 0x10; i += 2) {
-        Far_Poke_Word(fonts_seg, i, Far_Peek_Word(fonts_seg, i + base));
+        Far_Poke_Word(fonts_seg, i, Far_Peek_Word(fonts_seg, i + block_offset));
     }
-    Far_Poke_Byte(fonts_seg, 0x13, n);
+    Far_Poke_Byte(fonts_seg, 0x13, block);
 }
 
 /*
@@ -819,7 +825,7 @@ void far FUN_0D2B8(int x, int y, char *text)
 }
 
 /*
- * FUN_0D400: game logic. The clipped FUN_0CC7C, not justified: draws the style's copies of
+ * FUN_0D400: game logic. The clipped Draw_Styled_String, not justified: draws the style's copies of
  * text (near, DS) in colour text_shadow_color and then the text at (x, y), each with FUN_0D5BA, inside the
  * clip window. Colour index 0 is drawn in the copies too. Leaves FUN_0D5BA's end x in AX.
  */
@@ -856,13 +862,13 @@ void far FUN_0D400(int x, int y, char *text)
             FUN_0D5BA(x + 2, y, text, 0);
             FUN_0D5BA(x, y + 2, text, 0);
         }
-        FUN_0D09C(Far_Peek_Byte(fonts_seg, 0x13));
+        Select_Color_Block(Far_Peek_Byte(fonts_seg, 0x13));
     }
     FUN_0D5BA(x, y, text, 1);
 }
 
 /*
- * FUN_0D5BA: game logic. The clipped FUN_0CE6D, one line only: draws text (near, DS) at
+ * FUN_0D5BA: game logic. The clipped Draw_Unstyled_String, one line only: draws text (near, DS) at
  * (x, y) a character at a time with FUN_0D6D3, which clips each to the window, obeying the
  * colour codes when flag is nonzero and stopping at the end or at any other text code.
  * Returns the x after the last character; for a line wholly outside the window it draws
@@ -896,22 +902,22 @@ int far FUN_0D5BA(int x, int y, char *text, int flag)
         switch (c) {
         case 1:
             if (flag) {
-                FUN_0D040();
+                Select_Color_Block_0();
             }
             break;
         case 2:
             if (flag) {
-                FUN_0D04E();
+                Toggle_Color_Block_1();
             }
             break;
         case 3:
             if (flag) {
-                FUN_0D075();
+                Toggle_Color_Block_2();
             }
             break;
         case 4:
             if (flag) {
-                FUN_0D04E();
+                Toggle_Color_Block_1();
             }
             break;
         case 0x0D:
@@ -1114,7 +1120,7 @@ void far FUN_0D8F9(int x, int y, char *text, int colour)
 }
 
 /*
- * FUN_0D915: game logic. FUN_0CC7C into a bitmap: draws the style's copies of text in colour
+ * FUN_0D915: game logic. Draw_Styled_String into a bitmap: draws the style's copies of text in colour
  * text_shadow_color and then the text at (x, y), justified to width unless 0, with FUN_0DB23 into the
  * bitmap at segment colour.
  */
@@ -1151,13 +1157,13 @@ void far FUN_0D915(int x, int y, char *text, int width, int colour)
             FUN_0DB23(x + 2, y, text, 0, width, colour);
             FUN_0DB23(x, y + 2, text, 0, width, colour);
         }
-        FUN_0D09C(Far_Peek_Byte(fonts_seg, 0x13));
+        Select_Color_Block(Far_Peek_Byte(fonts_seg, 0x13));
     }
     FUN_0DB23(x, y, text, 1, width, colour);
 }
 
 /*
- * FUN_0DB23: game logic. FUN_0CE6D into a bitmap: draws each character with
+ * FUN_0DB23: game logic. Draw_Unstyled_String into a bitmap: draws each character with
  * Draw_Char_To_Bitmap(x, y, c, colour), colour being the bitmap's segment. Obeys the same codes except
  * 19h, which it draws as a character. Returns the x after the last character.
  */
@@ -1200,22 +1206,22 @@ int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
         switch (c) {
         case 1:
             if (flag) {
-                FUN_0D040();
+                Select_Color_Block_0();
             }
             break;
         case 2:
             if (flag) {
-                FUN_0D04E();
+                Toggle_Color_Block_1();
             }
             break;
         case 3:
             if (flag) {
-                FUN_0D075();
+                Toggle_Color_Block_2();
             }
             break;
         case 4:
             if (flag) {
-                FUN_0D04E();
+                Toggle_Color_Block_1();
             }
             break;
         case 0x0D:

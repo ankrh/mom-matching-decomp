@@ -91,10 +91,10 @@ void far FUN_767A0(void)
         Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
         Set_Text_Shadow_Color(0xF1);
         if (combat_opponent != 5) {
-            FUN_0CA11(0x28, 0xA8, wizard_records[combat_opponent].name);
+            Draw_String_Centered(0x28, 0xA8, wizard_records[combat_opponent].name);
         } else {
             do {
-                FUN_0CA11(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
+                Draw_String_Centered(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
             } while (0);
         }
     } else {
@@ -107,12 +107,12 @@ void far FUN_767A0(void)
             Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
             Set_Text_Shadow_Color(0xF1);
             if (combat_opponent != 5) {
-                FUN_0CA11(0x28, 0xA8, wizard_records[combat_opponent].name);
+                Draw_String_Centered(0x28, 0xA8, wizard_records[combat_opponent].name);
             } else if (side != 0 && combat_attacker == 5) {
-                FUN_0CA11(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
+                Draw_String_Centered(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
             } else {
                 do {
-                    FUN_0CA11(0x28, 0xA8, combat_city_name);
+                    Draw_String_Centered(0x28, 0xA8, combat_city_name);
                 } while (0);
             }
             break;
@@ -137,7 +137,7 @@ void far FUN_767A0(void)
             Set_Font_Colors(4, colors);
             Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
             Set_Text_Shadow_Color(0xF1);
-            FUN_0CA11(0x28, 0xA7, text_buf + pos);
+            Draw_String_Centered(0x28, 0xA7, text_buf + pos);
             break;
         }
     }
@@ -147,7 +147,7 @@ void far FUN_767A0(void)
     Set_Font_Colors(4, colors);
     Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
     Set_Text_Shadow_Color(0xF1);
-    FUN_0CA11(0x116, 0xA7, wizard_records[human_player].name);
+    Draw_String_Centered(0x116, 0xA7, wizard_records[human_player].name);
     FUN_7724C();
     if (auto_unit_information == 1) {
         FUN_7C326();
@@ -228,7 +228,7 @@ void far FUN_76D57(void)
         } else {
             strcpy(text_buf, unit_types[kind].name);
         }
-        FUN_0CA11(0x70, 0xA7, text_buf);
+        Draw_String_Centered(0x70, 0xA7, text_buf);
         FUN_13913(0x75, 0xC2, damage_bar_picture);
         FUN_77729(active_battle_unit, 0x76, 0xC3);
     } else {
@@ -247,10 +247,10 @@ void far FUN_76D57(void)
         Set_Text_Shadow_Color(0xE3);
         Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
         Set_Font_Space_Width(1);
-        FUN_0CC63(0x73, 0xAC, "Move");
-        FUN_0CC63(0x73, 0xB2, "Magic");
-        FUN_0CC63(0x73, 0xB8, "Vortex");
-        FUN_0CC63(0x73, 0xBE, "1 Space");
+        Draw_String(0x73, 0xAC, "Move");
+        Draw_String(0x73, 0xB2, "Magic");
+        Draw_String(0x73, 0xB8, "Vortex");
+        Draw_String(0x73, 0xBE, "1 Space");
     }
 }
 void far FUN_77093(void)
@@ -302,13 +302,13 @@ void far FUN_7724C(void)
     Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(0xE3);
     Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
-    FUN_0CA4C(0xEC, 0xAC, wizard_records[human_player].combat_skill_left);
-    FUN_0CC63(0xC8, 0xAC, "Skill:");
-    FUN_0CA4C(0xEC, 0xB5, wizard_records[human_player].mana);
-    FUN_0CC63(0xC8, 0xB5, "Mana:");
+    Draw_Number_Right(0xEC, 0xAC, wizard_records[human_player].combat_skill_left);
+    Draw_String(0xC8, 0xAC, "Skill:");
+    Draw_Number_Right(0xEC, 0xB5, wizard_records[human_player].mana);
+    Draw_String(0xC8, 0xB5, "Mana:");
     value = Combat_Cost_Multiplier(human_player);
     itoa(value, num, 10);
-    FUN_0CC63(0xC8, 0xBE, "Range:");
+    Draw_String(0xC8, 0xBE, "Range:");
     if (value < 10) {
         text[0] = '0';
         text[1] = '.';
@@ -326,7 +326,7 @@ void far FUN_7724C(void)
             text[4] = 0;
         }
     }
-    FUN_0C9DC(0xEC, 0xBE, text);
+    Draw_String_Right(0xEC, 0xBE, text);
 }
 
 void far FUN_77379(void)
@@ -344,19 +344,19 @@ void far FUN_77379(void)
     kind = Battle_Unit_Melee_Icon(active_battle_unit);
     if (kind != -1) {
         value = battle_units[active_battle_unit].melee;
-        FUN_0CA4C(0x7E, 0xAE, value);
+        Draw_Number_Right(0x7E, 0xAE, value);
         FUN_13913(0x80, 0xAC, active_unit_attack_icons[kind]);
     }
     kind = Battle_Unit_Range_Icon(active_battle_unit);
     if (kind != -1) {
         value = battle_units[active_battle_unit].range;
-        FUN_0CA4C(0x7E, 0xB5, value);
+        Draw_Number_Right(0x7E, 0xB5, value);
         FUN_13913(0x80, 0xB3, active_unit_attack_icons[kind]);
     }
     if (battle_units[active_battle_unit].moves != 0) {
         FUN_743C3(0x7E, 0xBC, battle_units[active_battle_unit].moves, 1);
     } else {
-        FUN_0CA4C(0x7E, 0xBC, battle_units[active_battle_unit].moves);
+        Draw_Number_Right(0x7E, 0xBC, battle_units[active_battle_unit].moves);
     }
     state = Get_Move_Kind(active_battle_unit);
     kind = 0;

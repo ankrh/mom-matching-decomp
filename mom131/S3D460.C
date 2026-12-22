@@ -238,14 +238,14 @@ void far FUN_3D97D(void)
     strcat(text_buf, " of ");
     Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
     strcat(text_buf, text_part_buf);
-    FUN_0CA11(city_view_x + 0x6A, city_view_y + 3, text_buf);
+    Draw_String_Centered(city_view_x + 0x6A, city_view_y + 3, text_buf);
     buf[0] = 0xBE;
     buf[1] = 0xB3;
     Set_Font_Colors(0, buf);
     Set_Text_Shadow_Color(0x13);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
-    FUN_0CC63(city_view_x + 6, city_view_y + 0x13, race_types[city_list[cur_city].race].name);
-    FUN_0CC63(city_view_x + 6, 0x2B, "Units");
+    Draw_String(city_view_x + 6, city_view_y + 0x13, race_types[city_list[cur_city].race].name);
+    Draw_String(city_view_x + 6, 0x2B, "Units");
     FUN_3FFED(cur_city, city_view_x + 4, city_view_y + 0x1B);
     help_regions[4].help_entry = 0x1F6;
     Set_Font_Space_Width(1);
@@ -253,7 +253,7 @@ void far FUN_3D97D(void)
         for (i = 0; i < num_city_view_units; i++) {
             if (((int *)city_view_unit_controls)[i] == hovered_city_control) {
                 t = unit_list[((int *)city_view_units)[i]].unit_type;
-                FUN_0CC63(city_view_x + 0x24, 0x2B, unit_types[t].name);
+                Draw_String(city_view_x + 0x24, 0x2B, unit_types[t].name);
             }
         }
         x = city_view_x + 5;
@@ -264,7 +264,7 @@ void far FUN_3D97D(void)
         Step_Unit_Glow();
     } else {
         help_regions[4].help_entry = 0x31B;
-        FUN_0CC63(city_view_x + 0x36, city_view_y + 0x40, "No Report");
+        Draw_String(city_view_x + 0x36, city_view_y + 0x40, "No Report");
     }
     FUN_3FDDD(city_view_x + 0x8B, city_view_y + 0x33);
     FUN_C60EB(cur_city, city_view_x + 4, city_view_y + 0x65, 0, -1);
@@ -318,10 +318,10 @@ int far FUN_3DDE0(int a, int b, int c)
             if (city_view_areas[i].building == 0x68) {
                 strcpy(buf, wizard_records[c].name);
                 Append_Possessive(buf);
-                FUN_0CA11(city_view_areas[i].label_x + 1, city_view_areas[i].label_y - 4, buf);
-                FUN_0CA11(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 3, city_size_names[city_view_areas[i].building - 94]);
+                Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y - 4, buf);
+                Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 3, city_size_names[city_view_areas[i].building - 94]);
             } else {
-                FUN_0CA11(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, city_size_names[city_view_areas[i].building - 94]);
+                Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, city_size_names[city_view_areas[i].building - 94]);
             }
         } else if (city_list[cur_city].buildings[city_view_areas[i].building] == 2) {
             if (city_view_areas[i].label_x <= lo || city_view_areas[i].label_x > hi) {
@@ -332,7 +332,7 @@ int far FUN_3DDE0(int a, int b, int c)
             }
             Set_Text_Background_Color(0xA6);
             Set_Text_Shadow_Color(0);
-            FUN_0CA11(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, "Destroyed");
+            Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, "Destroyed");
             Draw_Far_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 6, &building_data[city_view_areas[i].building]);
         } else {
             if (city_view_areas[i].label_x <= lo || city_view_areas[i].label_x > hi) {
@@ -551,7 +551,7 @@ void far FUN_3E8CB(int a, int b, int *names, int *owners, int n)
         }
         Set_Font_Space_Width(1);
         Set_Text_Background_Color(2);
-        FUN_0CC63(x, y, city_spell_names[names[i]]);
+        Draw_String(x, y, city_spell_names[names[i]]);
     }
     Set_Text_Shadow_Color(0);
 }
@@ -1106,7 +1106,7 @@ void far FUN_3FDDD(int a, int b)
         Set_Text_Shadow_Color(6);
         Set_Text_Background_Color(7);
         Set_Font_Space_Width(1);
-        FUN_0CC63(a, b + i * 7, city_spell_names[((int *)city_spell_list)[i + first_shown_city_spell]]);
+        Draw_String(a, b + i * 7, city_spell_names[((int *)city_spell_list)[i + first_shown_city_spell]]);
     }
 }
 
@@ -1549,7 +1549,7 @@ void far FUN_40A89(void)
     switch (breakdown_page) {
     case 0:
     case 1:
-        FUN_0CA11(x + 0x67, row, "Food");
+        Draw_String_Centered(x + 0x67, row, "Food");
         row += 0xC;
         Set_Font_Colors(1, help_text_colors);
         cur = 0;
@@ -1587,13 +1587,13 @@ void far FUN_40A89(void)
                 if (i == 4 && city_list[cur_city].buildings[0x3E - 0x1F] == 0) {
                     strcat(text_buf, " (Replaced)");
                 }
-                FUN_0CC63(px, row, text_buf);
+                Draw_String(px, row, text_buf);
                 row += 8;
             }
         }
         break;
     case 2:
-        FUN_0CA11(x + 0x67, row, "Production");
+        Draw_String_Centered(x + 0x67, row, "Production");
         row += 0xC;
         Set_Font_Colors(1, help_text_colors);
         cur = 0;
@@ -1627,18 +1627,18 @@ void far FUN_40A89(void)
                 if (i == 6 && city_list[cur_city].buildings[0x40 - 0x1F] == 0) {
                     strcat(text_buf, " (Replaced)");
                 }
-                FUN_0CC63(px, row, text_buf);
+                Draw_String(px, row, text_buf);
                 row += 8;
             }
         }
         break;
     case 3:
-        FUN_0CA11(x + 0x67, row, "Building Maintenance");
+        Draw_String_Centered(x + 0x67, row, "Building Maintenance");
         row += 0xC;
         Set_Font_Colors(1, help_text_colors);
         n = num_breakdown_rows;
         if (n > 0x11) {
-            FUN_0CC63(0xD9, 0xA7, "More");
+            Draw_String(0xD9, 0xA7, "More");
             n = 0x11;
         }
         cur = 0;
@@ -1661,12 +1661,12 @@ void far FUN_40A89(void)
             if (city_list[cur_city].buildings[breakdown_amounts[breakdown_first_row + i]] == 0) {
                 strcat(text_buf, " (Replaced)");
             }
-            FUN_0CC63(px, row, text_buf);
+            Draw_String(px, row, text_buf);
             row += 8;
         }
         break;
     case 4:
-        FUN_0CA11(x + 0x67, row, "Gold");
+        Draw_String_Centered(x + 0x67, row, "Gold");
         row += 0xC;
         Set_Font_Colors(1, help_text_colors);
         cur = 0;
@@ -1700,13 +1700,13 @@ void far FUN_40A89(void)
                 if (i == 9 && city_list[cur_city].buildings[0x3B - 0x1F] == 0) {
                     strcat(text_buf, " (Replaced)");
                 }
-                FUN_0CC63(px, row, text_buf);
+                Draw_String(px, row, text_buf);
                 row += 8;
             }
         }
         break;
     case 5:
-        FUN_0CA11(x + 0x67, row, "Magical Power");
+        Draw_String_Centered(x + 0x67, row, "Magical Power");
         row += 0xC;
         Set_Font_Colors(1, help_text_colors);
         cur = 0;
@@ -1717,7 +1717,7 @@ void far FUN_40A89(void)
                 px = x + 0x14;
                 if (i == 7 && (city_list[cur_city].buildings[0x34 - 0x1F] == 0 ||
                                city_list[cur_city].buildings[0x34 - 0x1F] == 1)) {
-                    FUN_0CC63(px - 4, row, "-");
+                    Draw_String(px - 4, row, "-");
                 }
                 n = abs(breakdown_amounts[i]);
                 cur = FUN_41577(px, row - 1, n, resource_one_pictures[3], resource_ten_pictures[3]);
@@ -1753,13 +1753,13 @@ void far FUN_40A89(void)
                 if (i == 0xC && city_list[cur_city].buildings[0x41 - 0x1F] == 0) {
                     strcat(text_buf, " (Replaced)");
                 }
-                FUN_0CC63(px, row, text_buf);
+                Draw_String(px, row, text_buf);
                 row += 8;
             }
         }
         break;
     case 6:
-        FUN_0CA11(x + 0x67, row, "Spell Research");
+        Draw_String_Centered(x + 0x67, row, "Spell Research");
         row += 0xC;
         Set_Font_Colors(1, help_text_colors);
         cur = 0;
@@ -1793,7 +1793,7 @@ void far FUN_40A89(void)
                 if (i == 3 && city_list[cur_city].buildings[0x34 - 0x1F] == 0) {
                     strcat(text_buf, " (Replaced)");
                 }
-                FUN_0CC63(px, row, text_buf);
+                Draw_String(px, row, text_buf);
                 row += 8;
             }
         }

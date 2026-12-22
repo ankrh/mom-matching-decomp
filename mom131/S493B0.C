@@ -30,11 +30,11 @@ void far FUN_493B0(void)
     else
         Set_Font_Style_Shadow_Down(1, 0, 0, 0);
     Set_Text_Background_Color(8);
-    FUN_0CA4C(0x109, 0x44, wizard_records[human_player].gold);
-    FUN_0CA4C(0x12f, 0x44, wizard_records[human_player].mana);
+    Draw_Number_Right(0x109, 0x44, wizard_records[human_player].gold);
+    Draw_Number_Right(0x12f, 0x44, wizard_records[human_player].mana);
     Set_Font_Style_Shadow_Down(0, 0, 0, 0);
-    FUN_0CC63(0x10c, 0x44, "GP");
-    FUN_0CC63(0x132, 0x44, "MP");
+    Draw_String(0x10c, 0x44, "GP");
+    Draw_String(0x132, 0x44, "MP");
     Set_Text_Shadow_Color(0);
 }
 
@@ -235,17 +235,17 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
         Set_Font_Style_Shadow_Down(0, 0xf, 0, 0);
         switch (unit_list[p3].order) {
         case 2:
-            FUN_0CC63(p1 + 2, p2 + 2, "B");
+            Draw_String(p1 + 2, p2 + 2, "B");
             break;
         case 8:
-            FUN_0CC63(p1 + 2, p2 + 2, "GP" + 1);
+            Draw_String(p1 + 2, p2 + 2, "GP" + 1);
             break;
         case 3:
-            FUN_0CC63(p1 + 2, p2 + 2, unit_list[p3].road_turns_left != -1 ? "B" : "G");
+            Draw_String(p1 + 2, p2 + 2, unit_list[p3].road_turns_left != -1 ? "B" : "G");
             return;
         case 6:
         case 7:
-            FUN_0CC63(p1 + 4, p2 + 5, "C");
+            Draw_String(p1 + 4, p2 + 5, "C");
             break;
         }
     }
@@ -319,16 +319,16 @@ void far FUN_49E47(void)
     Set_Font_Style_Shadow_Down(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(0);
-    FUN_0CC63(0xf6, 0xa7, "Moves:");
+    Draw_String(0xf6, 0xa7, "Moves:");
     FUN_743C3(0x113, 0xa7, moves, 0);
     Set_Font(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(0);
-    FUN_0CC63(0xf6, 0xa8, "Moves:");
+    Draw_String(0xf6, 0xa8, "Moves:");
     FUN_743C3(0x113, 0xa8, moves, 0);
     Set_Font(1, 0, 0, 0);
     Set_Text_Background_Color(0);
-    FUN_0CC63(0xf6, 0xa7, "Moves:");
+    Draw_String(0xf6, 0xa7, "Moves:");
     FUN_743C3(0x113, 0xa7, moves, 0);
     FUN_49F6C(0x11e, 0xa7, -1);
 }

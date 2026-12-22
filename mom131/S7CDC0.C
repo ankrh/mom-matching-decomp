@@ -120,7 +120,7 @@ void far FUN_7D1A1(void)
     Set_Font_Style_Shadow_Down(3, 4, 0, 0);
     Set_Text_Shadow_Color(250);
     Set_Text_Background_Color(246);
-    FUN_0CA11(160, 3, wizard_records[human_player].name);
+    Draw_String_Centered(160, 3, wizard_records[human_player].name);
     total = 0;
     value = 0;
     for (j = 0; j < 6; j++)
@@ -136,7 +136,7 @@ void far FUN_7D1A1(void)
     strcat(text_buf, "Spells");
     strcat(text_buf, colon);
     strcat(text_buf, text_part_buf);
-    FUN_0CC63(base, 15, text_buf);
+    Draw_String(base, 15, text_buf);
     x = base;
     y = 25;
     for (i = 0; i < value && i < 50; i++) {
@@ -158,7 +158,7 @@ void far FUN_7D1A1(void)
     value /= 2;
     itoa(value, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    FUN_0CC63(base, 37, text_buf);
+    Draw_String(base, 37, text_buf);
     total += value;
     x = base;
     y = 46;
@@ -188,7 +188,7 @@ void far FUN_7D1A1(void)
     value = value * 50;
     itoa(value, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    FUN_0CC63(base, 78, text_buf);
+    Draw_String(base, 78, text_buf);
     total += value;
     x = base;
     y = 87;
@@ -206,7 +206,7 @@ void far FUN_7D1A1(void)
     itoa(value, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
     FUN_13913(base, 123, score_fame_picture);
-    FUN_0CC63(base + 18, 128, text_buf);
+    Draw_String(base + 18, 128, text_buf);
     total += value;
     value = game_turn / 12 + 1400;
     strcpy(text_buf, "Year");
@@ -223,7 +223,7 @@ void far FUN_7D1A1(void)
     itoa(value, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
     FUN_13913(base, 142, score_year_picture);
-    FUN_0CC63(base + 18, 147, text_buf);
+    Draw_String(base + 18, 147, text_buf);
     total = total + value;
     strcpy(text_buf, "Spell");
     strcat(text_buf, space);
@@ -236,7 +236,7 @@ void far FUN_7D1A1(void)
     itoa(value, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
     FUN_13913(base, 161, score_spell_of_mastery_picture);
-    FUN_0CC63(base + 18, 166, text_buf);
+    Draw_String(base + 18, 166, text_buf);
     total += value;
     switch (game_difficulty) {
     case 0: total = total / 2; break;
@@ -249,7 +249,7 @@ void far FUN_7D1A1(void)
     strcat(text_buf, space);
     itoa(total, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
-    FUN_0CC63(base, 180, text_buf);
+    Draw_String(base, 180, text_buf);
     value = total / 40;
     if (value > 200) value = 200;
     Draw_Rectangle_Effect(47, 189, 251, 189, 3);

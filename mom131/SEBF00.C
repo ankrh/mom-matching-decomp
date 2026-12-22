@@ -166,7 +166,7 @@ void far FUN_EC474(void)
     if (selected == ok_control) FUN_13913(0xe8, 0xac, ok_button);
     else FUN_13913(0xe7, 0xab, ok_button);
     Set_Font_Colors(0, colors);
-    FUN_0CA11(0xa0, 0xc1, "Copyright  Simtex Software, 1995   V1.31");
+    Draw_String_Centered(0xa0, 0xc1, "Copyright  Simtex Software, 1995   V1.31");
 }
 
 void far FUN_EC64B(void)

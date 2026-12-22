@@ -304,7 +304,7 @@ void far FUN_6E80F(void)
     }
     Set_Font_Style_Outline_Heavy(5, 5, 0, 0);
     Set_Text_Shadow_Color(1);
-    FUN_0CA11(0xA0, 6, text_buf);
+    Draw_String_Centered(0xA0, 6, text_buf);
     scene_frame++;
 }
 
@@ -591,7 +591,7 @@ void far FUN_6F0F9(void)
     } else if (scene_frame < 60) {
         strcpy(text_buf, "and true Master of Magic.");
     }
-    FUN_0CA11(0xA0, 0xB4, text_buf);
+    Draw_String_Centered(0xA0, 0xB4, text_buf);
     scene_frame++;
 }
 

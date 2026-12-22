@@ -151,30 +151,30 @@ void far FUN_8B5BD(void)
                 Set_Font_Style_Shadow_Up(3, 0xF, 0, 0);
                 if (listed_item_powers[j + base] == 0x41) {
                     k = Draw_Far_String(x, y, &spell_data[item_list[0x89].spell]);
-                    k = FUN_0CC63(k, y, " x");
+                    k = Draw_String(k, y, " x");
                     Draw_Number(k, y, item_list[0x89].charges);
                 } else if (row != 2) {
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = 0;
-                    FUN_0C9DC(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
-                    FUN_0CC63(x + 0xE, y, itempow_records + listed_item_powers[j + base] * 0x1E + 4);
+                    Draw_String_Right(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
+                    Draw_String(x + 0xE, y, itempow_records + listed_item_powers[j + base] * 0x1E + 4);
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = ' ';
                 } else {
-                    FUN_0CC63(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
+                    Draw_String(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, colors_on);
                 Set_Font_Style_Shadow_Down(3, 0xF, 0, 0);
                 if (listed_item_powers[j + base] == 0x41) {
                     k = Draw_Far_String(x, y, &spell_data[item_list[0x89].spell]);
-                    k = FUN_0CC63(k, y, " x");
+                    k = Draw_String(k, y, " x");
                     Draw_Number(k, y, item_list[0x89].charges);
                 } else if (row != 2) {
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = 0;
-                    FUN_0C9DC(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
-                    FUN_0CC63(x + 0xE, y, itempow_records + listed_item_powers[j + base] * 0x1E + 4);
+                    Draw_String_Right(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
+                    Draw_String(x + 0xE, y, itempow_records + listed_item_powers[j + base] * 0x1E + 4);
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = ' ';
                 } else {
-                    FUN_0CC63(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
+                    Draw_String(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
                 }
             } else {
                 Set_Text_Shadow_Color(0x12);
@@ -182,22 +182,22 @@ void far FUN_8B5BD(void)
                 Set_Font_Style_Shadow_Up(3, 0xF, 0, 0);
                 if (row != 2) {
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = 0;
-                    FUN_0C9DC(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
-                    FUN_0CC63(x + 0xE, y, itempow_records + listed_item_powers[j + base] * 0x1E + 4);
+                    Draw_String_Right(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
+                    Draw_String(x + 0xE, y, itempow_records + listed_item_powers[j + base] * 0x1E + 4);
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = ' ';
                 } else {
-                    FUN_0CC63(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
+                    Draw_String(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, colors_off);
                 Set_Font_Style_Shadow_Down(3, 0xF, 0, 0);
                 if (row != 2) {
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = 0;
-                    FUN_0C9DC(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
-                    FUN_0CC63(x + 0xE, y, itempow_records + listed_item_powers[j + base] * 0x1E + 4);
+                    Draw_String_Right(x + 10, y, itempow_records + listed_item_powers[j + base] * 0x1E);
+                    Draw_String(x + 0xE, y, itempow_records + listed_item_powers[j + base] * 0x1E + 4);
                     (itempow_records + listed_item_powers[j + base] * 0x1E)[3] = ' ';
                 } else {
-                    FUN_0CC63(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
+                    Draw_String(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
                 }
             }
             y += 0xB;
@@ -206,7 +206,7 @@ void far FUN_8B5BD(void)
     Set_Font_Colors(3, item_text_colors);
     Set_Font_Style_Shadow_Down(3, 0xF, 4, 4);
     Set_Text_Shadow_Color(0x11);
-    x = FUN_0CC63(0xC6, 0xB9, "Cost: ");
+    x = Draw_String(0xC6, 0xB9, "Cost: ");
     percent = Spell_Cost_Reduction(0, 0xCF);
     total = new_item_cost;
     total -= (long)total * percent / 100;
@@ -824,7 +824,7 @@ void far FUN_8D0D2(void)
     /* called with two arguments; MOM.H's prototype, which another file uses, has four */
     ((void (far *)(int, int))Set_Font_Style_Outline)(4, 0xF);
     FUN_08C3F("message", 0, message_buffer, 2, 1, 0x96);
-    FUN_0CA11(0xA0, 2, message_buffer);
+    Draw_String_Centered(0xA0, 2, message_buffer);
     for (i = 1; i < 5; i++) {
         colors[i] = 0x27;
     }
@@ -870,7 +870,7 @@ void far FUN_8D0D2(void)
     Set_Text_Shadow_Color(0xC0);
     Set_Font_Colors(3, colors);
     ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(3, 0xF);
-    FUN_0CA11(left + 0xCC - col * 0x8C, top + row * 10 + 1, "Charges");
+    Draw_String_Centered(left + 0xCC - col * 0x8C, top + row * 10 + 1, "Charges");
 }
 
 char far FUN_8D364(void)

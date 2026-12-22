@@ -210,7 +210,7 @@ void far FUN_57E31(void)
             Set_Font_Colors(1, colors);
             Set_Font_Style_Shadow_Down(1, 15, 0, 0);
             Set_Text_Shadow_Color(0);
-            FUN_0CC63(x1 + 37, y1, hero->name);
+            Draw_String(x1 + 37, y1, hero->name);
             for (j = 0; j < 3; j++) {
                 if (hero->items[j] > -1) {
                     FUN_61AD4(hero->items[j], hero_items_picture_buf);
@@ -226,11 +226,11 @@ void far FUN_57E31(void)
                     Set_Font_Colors(1, colors);
                     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
                     Set_Text_Shadow_Color(0);
-                    FUN_0CC63(x1 + 37, y1 + 7, "Same Location");
+                    Draw_String(x1 + 37, y1 + 7, "Same Location");
                 } else {
                     Set_Font_Style_Shadow_Down(1, 2, 0, 0);
                     Set_Text_Background_Color(0xe1);
-                    FUN_0CC63(x1 + 37, y1 + 7, "Item Teleport");
+                    Draw_String(x1 + 37, y1 + 7, "Item Teleport");
                 }
             }
         }
@@ -248,12 +248,12 @@ void far FUN_57E31(void)
     else Set_Font_Style_Shadow_Down(1, 0, 0, 0);
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(0xe1);
-    FUN_0CA4C(hero_items_x + 166, hero_items_y + 164, wizard_records[0].gold);
-    FUN_0CA4C(hero_items_x + 200, hero_items_y + 164, wizard_records[0].mana);
+    Draw_Number_Right(hero_items_x + 166, hero_items_y + 164, wizard_records[0].gold);
+    Draw_Number_Right(hero_items_x + 200, hero_items_y + 164, wizard_records[0].mana);
     Set_Font_Style_Shadow_Down(0, 0, 0, 0);
     Set_Text_Shadow_Color(0);
-    FUN_0CC63(hero_items_x + 169, hero_items_y + 164, "GP");
-    FUN_0CC63(hero_items_x + 203, hero_items_y + 164, "MP");
+    Draw_String(hero_items_x + 169, hero_items_y + 164, "GP");
+    Draw_String(hero_items_x + 203, hero_items_y + 164, "MP");
     FUN_13D2C(hero_alchemy_button_picture, 0);
     FUN_13913(hero_items_x + 219, hero_items_y + 155, hero_alchemy_button_picture);
     FUN_13D2C(hero_items_ok_button_picture, 0);
@@ -321,7 +321,7 @@ void far FUN_58567(int x, int y, int item)
     FUN_61AD4(item, hero_items_picture_buf);
     FUN_1530B(x, y, hero_items_picture_buf);
     Far_String_Copy(text_buf, 0, &item_list[item]);
-    FUN_0CB97(x + 12, y + 19, text_buf);
+    Draw_Clipped_String_Centered(x + 12, y + 19, text_buf);
 }
 
 void far FUN_585CC(void)

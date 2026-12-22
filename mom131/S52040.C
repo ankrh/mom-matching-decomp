@@ -339,7 +339,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         cost = FUN_C1257(cur_city);
         city_list[cur_city].producing = w;
         xoff = 4;
-        FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0x22, "Cost");
+        Draw_String(xoff + unit_view_x + 0x33, unit_view_y + 0x22, "Cost");
         itoa(cost, message_buffer, 10);
         if (kind == 1) {
             strcat(message_buffer, "(");
@@ -347,7 +347,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
             strcat(message_buffer, buf);
             strcat(message_buffer, ")");
         }
-        FUN_0CC63(xoff + unit_view_x + 0x49, unit_view_y + 0x22, message_buffer);
+        Draw_String(xoff + unit_view_x + 0x49, unit_view_y + 0x22, message_buffer);
     }
     switch (kind) {
     case 1:
@@ -364,9 +364,9 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
             owner = unit_list[u].owner;
             FUN_13913(unit_view_x + 9, unit_view_y + 7, hero_portrait_pic);
             FUN_13913(unit_view_x + 8, unit_view_y + 6, hero_portrait_frame_picture);
-            FUN_0CC63(unit_view_x + 0x33, unit_view_y + 6, wizard_records[owner].heroes[unit_list[u].hero_idx].name);
-            FUN_0CC63(unit_view_x + 0x33, unit_view_y + 0x11, "The");
-            FUN_0CC63(unit_view_x + 0x4b, unit_view_y + 0x11, unit_types[type].name);
+            Draw_String(unit_view_x + 0x33, unit_view_y + 6, wizard_records[owner].heroes[unit_list[u].hero_idx].name);
+            Draw_String(unit_view_x + 0x33, unit_view_y + 0x11, "The");
+            Draw_String(unit_view_x + 0x4b, unit_view_y + 0x11, unit_types[type].name);
         } else {
             if (battle_unit->transport_capacity > 0 || (m == 1 &&
                 Square_Is_Sailable(unit_list[u].x, unit_list[u].y, unit_list[u].plane) == 1))
@@ -380,20 +380,20 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
                 race = battle_unit->race;
                 t = type;
                 if (race >= 15) {
-                    FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0xb, city_spell_names[race - 21]);
+                    Draw_String(xoff + unit_view_x + 0x33, unit_view_y + 0xb, city_spell_names[race - 21]);
                     w = Get_String_Width(city_spell_names[race - 21]);
                 } else {
-                    FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0xb, race_types[race].name);
+                    Draw_String(xoff + unit_view_x + 0x33, unit_view_y + 0xb, race_types[race].name);
                     w = Get_String_Width(race_types[race].name);
                 }
-                FUN_0CC63(xoff + unit_view_x + w + 0x38, unit_view_y + 0xb, unit_types[t].name);
+                Draw_String(xoff + unit_view_x + w + 0x38, unit_view_y + 0xb, unit_types[t].name);
             } else {
                 w = type;
                 if (m != 0) {}
                 off = 0;
                 if (m == 0)
                     off = -4;
-                FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + off + 0xb, unit_types[w].name);
+                Draw_String(xoff + unit_view_x + 0x33, unit_view_y + off + 0xb, unit_types[w].name);
             }
         }
         colors[0] = 0xc5;
@@ -404,7 +404,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         off = 0;
         if (m == 0)
             off = -7;
-        FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + off + 0x1b, "Moves");
+        Draw_String(xoff + unit_view_x + 0x33, unit_view_y + off + 0x1b, "Moves");
         Get_Movement_Icon((signed char)battle_unit->movement_flags, &w);
         t = 0;
         for (i = 0; i < battle_unit->moves / 2; i++) {
@@ -414,21 +414,21 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         if (m != 0) {
             w = type;
             if (spell_data[111].f_20.w == w) {
-                FUN_0CC63(xoff + unit_view_x + 0x79, unit_view_y + 0x1b, "Heads");
-                FUN_0CA4C(xoff + unit_view_x + 0x99, unit_view_y + 0x1b, battle_unit->figures);
+                Draw_String(xoff + unit_view_x + 0x79, unit_view_y + 0x1b, "Heads");
+                Draw_Number_Right(xoff + unit_view_x + 0x99, unit_view_y + 0x1b, battle_unit->figures);
             }
         }
         switch (m) {
         case 2:
-            FUN_0CC63(unit_view_x + 0x33, unit_view_y + 0x22, "Damage");
-            FUN_0CA4C(unit_view_x + 0x5a, unit_view_y + 0x22, battle_unit->front_figure_damage);
+            Draw_String(unit_view_x + 0x33, unit_view_y + 0x22, "Damage");
+            Draw_Number_Right(unit_view_x + 0x5a, unit_view_y + 0x22, battle_unit->front_figure_damage);
             break;
         case 0:
         case 1:
             off = 0;
             if (m == 0)
                 off = -7;
-            FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + off + 0x22, "Upkeep");
+            Draw_String(xoff + unit_view_x + 0x33, unit_view_y + off + 0x22, "Upkeep");
             if (m == 0)
                 FUN_538A9(xoff + unit_view_x + 0x55, unit_view_y + off + 0x21, -type);
             else
@@ -443,27 +443,27 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Font_Colors(4, colors);
         Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
-        FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Melee");
+        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Melee");
         Get_Melee_Icon(battle_unit->weapon_quality, &icon);
         color = 0xf;
         if (m == 0)
             color = 10;
         FUN_539B1(xoff + unit_view_x + 0x31, unit_view_y + 0x2f, icon, battle_unit->melee, color,
                   battle_unit->melee_bonus, battle_unit->melee_penalty);
-        FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x3a, "Range");
+        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x3a, "Range");
         if (battle_unit->ranged_attack_type != -1 && (battle_unit->ranged_attack_type / 10 == 1 ||
             battle_unit->ranged_attack_type / 10 == 2 || battle_unit->ranged_attack_type / 10 == 3)) {
             Get_Range_Icon(battle_unit->ranged_attack_type, &icon);
             FUN_539B1(xoff + unit_view_x + 0x31, unit_view_y + 0x3a, icon, battle_unit->range, color,
                       battle_unit->range_bonus, battle_unit->range_penalty);
         }
-        FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x44, "Armor");
+        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x44, "Armor");
         FUN_539B1(xoff + unit_view_x + 0x31, unit_view_y + 0x44, 9, battle_unit->defense, color,
                   battle_unit->defense_bonus, battle_unit->defense_penalty);
-        FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x4f, "Resist");
+        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x4f, "Resist");
         FUN_539B1(xoff + unit_view_x + 0x31, unit_view_y + 0x4f, 0xe, battle_unit->resistance, color,
                   battle_unit->resistance_bonus, battle_unit->resistance_penalty);
-        FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x5a, "Hits");
+        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x5a, "Hits");
         FUN_53B82(xoff + unit_view_x + 0x31, unit_view_y + 0x5a, 10, battle_unit->hit_points, battle_unit->front_figure_damage,
                   color, battle_unit->hit_points_bonus);
         FUN_53E75(xoff + unit_view_x + 8, unit_view_y + 0x6c, a, b, first_shown_ability, c);
@@ -492,15 +492,15 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         if (Get_String_Width(message_buffer) > 100)
             FUN_0E3D1(xoff + unit_view_x + 0x33, unit_view_y + 7, 100, message_buffer, 0);
         else
-            FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0xb, message_buffer);
-        FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Maintenance");
+            Draw_String(xoff + unit_view_x + 0x33, unit_view_y + 0xb, message_buffer);
+        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Maintenance");
         colors[0] = 0xc5;
         colors[1] = 0xff;
         Set_Font_Colors(2, colors);
         Set_Font_Style_Outline(2, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
         if (building_data[u2].maintenance == 0)
-            FUN_0CA4C(xoff + unit_view_x + 0x5c, unit_view_y + 0x30, building_data[u2].maintenance);
+            Draw_Number_Right(xoff + unit_view_x + 0x5c, unit_view_y + 0x30, building_data[u2].maintenance);
         else {
             n = abs(building_data[u2].maintenance);
             for (i = 0; i < n; i++)
@@ -515,7 +515,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Font_Colors(4, colors);
         Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
-        FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x3a, "Allows");
+        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x3a, "Allows");
         ax = xoff + unit_view_x + 0x3c;
         ay = unit_view_y + 0x3b;
         colors[0] = 0xc5;
@@ -788,7 +788,7 @@ void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start
             } else
                 FUN_13913(px, py, list->pictures[i + s]);
         }
-        FUN_0CC63(px + 0x13, py + 5, list->names[i + s]);
+        Draw_String(px + 0x13, py + 5, list->names[i + s]);
         py += 0x11;
     }
     Advance_Item_Glow();

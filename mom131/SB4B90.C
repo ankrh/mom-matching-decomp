@@ -146,13 +146,13 @@ void far FUN_B4D64(void)
     Set_Text_Shadow_Color(0xF6);
     Set_Font_Style_Shadow_Up(4, 4, 4, 4);
     Set_Text_Background_Color(6);
-    FUN_0CC63(x + 4, y + 8, additional_power_text);
-    FUN_0C9DC(x + 0x90, y + 8, text);
+    Draw_String(x + 4, y + 8, additional_power_text);
+    Draw_String_Right(x + 0x90, y + 8, text);
     Set_Text_Shadow_Color(0xFB);
     Set_Font_Style_Shadow_Down(4, 4, 4, 4);
     Set_Text_Background_Color(6);
-    FUN_0CC63(x + 4, y + 8, additional_power_text);
-    FUN_0C9DC(x + 0x90, y + 8, text);
+    Draw_String(x + 4, y + 8, additional_power_text);
+    Draw_String_Right(x + 0x90, y + 8, text);
     g_CA12 += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = g_CA12;
     wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
@@ -252,13 +252,13 @@ void far FUN_B525C(void)
     Set_Text_Shadow_Color(0xF6);
     Set_Font_Style_Shadow_Up(4, 4, 4, 4);
     Set_Text_Background_Color(6);
-    FUN_0CC63(x + 4, y + 8, additional_power_text);
-    FUN_0C9DC(x + 0x90, y + 8, text);
+    Draw_String(x + 4, y + 8, additional_power_text);
+    Draw_String_Right(x + 0x90, y + 8, text);
     Set_Text_Shadow_Color(0xFB);
     Set_Font_Style_Shadow_Down(4, 4, 4, 4);
     Set_Text_Background_Color(6);
-    FUN_0CC63(x + 4, y + 8, additional_power_text);
-    FUN_0C9DC(x + 0x90, y + 8, text);
+    Draw_String(x + 4, y + 8, additional_power_text);
+    Draw_String_Right(x + 0x90, y + 8, text);
     g_CA12 += spell_data[cur_spell].cost;
     if (g_CA28 > 0x13) {
         wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
@@ -442,7 +442,7 @@ void far FUN_B5AE5(void)
                 ((void (far *)(int, int, int, int))Set_Font)(2, 1, 0, 0);
                 Set_Text_Background_Color(0xBA);
                 Far_String_Copy(name, 0, &spell_data[(&wizard1_enchantments)[i - 1][j + enchantment_list_scroll[i - 1]]]);
-                FUN_0CC63(x2, y2 + j * 0xD, name);
+                Draw_String(x2, y2 + j * 0xD, name);
             }
         }
     }
@@ -458,7 +458,7 @@ void far FUN_B5AE5(void)
     } else {
         strcpy(message_buffer, cur_spell != 0x4C ? disjunction_failed_text : spell_binding_failed_text);
     }
-    FUN_0CA11(x + 0x69, y + 3, message_buffer);
+    Draw_String_Centered(x + 0x69, y + 3, message_buffer);
 }
 
 int far FUN_B5DC0(int spell, int player)
