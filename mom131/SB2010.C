@@ -617,17 +617,17 @@ int far FUN_B29D4(int p)
                 if (id == 0xf)
                     ok = FUN_A70B8(p);
                 if (id == 0x44)
-                    ok = FUN_A52C7(p);
+                    ok = Cast_Stasis(p);
                 if (id == 0x13)
-                    ok = FUN_A5602(p);
+                    ok = Cast_Natures_Cures(p);
                 if (id == 0x1c)
-                    ok = FUN_A57CE(p);
+                    ok = Cast_Move_Fortress(p);
                 if (id == 0x12)
                     ok = FUN_A7AA2(p);
                 if (id == 3)
                     ok = FUN_ADA97(p);
                 if (id == 0x1a)
-                    ok = FUN_A5B60(p);
+                    ok = Cast_Earthquake(p);
                 if (id == 0x2f)
                     ok = FUN_A8518(p);
                 if (id == 0x37)
@@ -637,13 +637,13 @@ int far FUN_B29D4(int p)
                 if (id == 0x4c)
                     ok = Cast_Spell_Binding(p);
                 if (id == 0x5d)
-                    ok = FUN_A4EEE(p);
+                    ok = Cast_Chaos_Channels(p);
                 if (id == 0xba)
-                    ok = FUN_A5052(p);
+                    ok = Cast_Warp_Node(p);
                 if (id == 0x62)
                     ok = FUN_A7607(p);
                 if (id == 0x77)
-                    ok = FUN_A471B(p);
+                    ok = Cast_Call_The_Void(p);
                 if (id == 0x84)
                     ok = FUN_ACA3D(p);
                 if (id == 0x85)

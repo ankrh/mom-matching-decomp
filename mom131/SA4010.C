@@ -167,38 +167,38 @@ void far Apply_Black_Wind(int x, int y, int plane, int spell)
 }
 
 /*
- * Picks a city (Pick_Spell_Target for player 0, else AI_Pick_City_Spell_Target) for spell 0x77; if Spell_Passes_City_Defenses allows it,
- * shows Play_Overland_Spell_Animation at the city where seen, runs Apply_Call_The_Void, City_Attack_Spell_Relations.
+ * Casts Call the Void for player on an enemy city (the human picks it) that its defenses do not stop,
+ * shown where the human has explored. Returns 1 if cast, 0 if cancelled, no target or stopped.
  */
-int far FUN_A471B(int p)
+int far Cast_Call_The_Void(int player)
 {
-    int c;
-    int a;
-    int b;
-    int r;
-    int d;
-    int e;
+    int city;
+    int target_y;
+    int target_plane;
+    int ok;
+    int left;
+    int top;
 
     ai_refresh_needed = 1;
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (p == 0) r = Pick_Spell_Target(6, &c, &a, &b, &d, &e, "Call the Void");
-    else r = AI_Pick_City_Spell_Target(6, &c, 0x77, p);
-    if (r == 1) r = Spell_Passes_City_Defenses(0x77, c, p, 1);
-    if (r == 1) {
-        if (p == 0 || city_list[c].owner == 0 ||
-            square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0) {
+    if (player == 0) ok = Pick_Spell_Target(6, &city, &target_y, &target_plane, &left, &top, "Call the Void");
+    else ok = AI_Pick_City_Spell_Target(6, &city, 0x77, player);
+    if (ok == 1) ok = Spell_Passes_City_Defenses(0x77, city, player, 1);
+    if (ok == 1) {
+        if (player == 0 || city_list[city].owner == 0 ||
+            square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0) {
             ai_refresh_needed = 1;
             Load_Spell_Sound(0x77);
             Load_Spell_Animation(0x77);
-            Play_Overland_Spell_Animation(city_list[c].x, city_list[c].y, city_list[c].plane);
+            Play_Overland_Spell_Animation(city_list[city].x, city_list[city].y, city_list[city].plane);
         }
         Undo_Space_To_Mark(screen_space);
-        Apply_Call_The_Void(c);
+        Apply_Call_The_Void(city);
         Redraw_And_Show_Main_Screen();
-        City_Attack_Spell_Relations(p, 0x77, c);
+        City_Attack_Spell_Relations(player, 0x77, city);
     }
-    return r;
+    return ok;
 }
 /*
  * Call the Void (and the Meteor event) strikes a city: Corruption on half the land within 2
@@ -329,38 +329,36 @@ void far Apply_Chaos_Channels(int unit)
 }
 
 /*
- * Picks a unit for spell 0x5D (Pick_Spell_Target for player 0, re-asking with message 0x1D while its
- * type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else AI_Pick_Unit_Spell_Target), then Apply_Chaos_Channels.
+ * Casts Chaos Channels for player on one of its units that is neither fantastic, undead nor already
+ * changed by Chaos Channels (the human picks it). Returns 1 if cast, 0 if cancelled or no target.
  */
-int far FUN_A4EEE(int p)
+int far Cast_Chaos_Channels(int player)
 {
     int again;
     int unit;
-    int a;
-    int b;
-    int c;
-    int d;
-    int r;
+    int target_y;
+    int target_plane;
+    int left;
+    int top;
+    int ok;
 
-    if (p == 0) {
+    if (player == 0) {
         again = 0;
-    retry:
-        if (again == 1) {
-            Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1D, 1, 0x96);
-            Show_Warning(message_buffer);
-        }
-        again = 1;
-        r = Pick_Spell_Target(0, &unit, &a, &b, &c, &d, "Chaos Channels");
-        if (r == 1) {
-            if (unit_types[unit_list[unit].unit_type].abilities & 1) goto retry;
-            if (unit_list[unit].mutations & 0x3C) goto retry;
-        }
+        do {
+            if (again == 1) {
+                Redraw_And_Show_Main_Screen();
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1D, 1, 0x96);
+                Show_Warning(message_buffer);
+            }
+            again = 1;
+            ok = Pick_Spell_Target(0, &unit, &target_y, &target_plane, &left, &top, "Chaos Channels");
+            /* abilities bit 0: fantastic; mutations 4/8/0x10 Chaos Channels, 0x20 undead */
+        } while (ok == 1 && ((unit_types[unit_list[unit].unit_type].abilities & 1) || (unit_list[unit].mutations & 0x3C)));
     } else {
-        r = AI_Pick_Unit_Spell_Target(0, &unit, 0x5D, p);
+        ok = AI_Pick_Unit_Spell_Target(0, &unit, 0x5D, player);
     }
-    if (r == 1) {
-        if (p == 0) {
+    if (ok == 1) {
+        if (player == 0) {
             Reset_Screen_Space();
             Mark_Space(screen_space);
             ai_refresh_needed = 1;
@@ -372,32 +370,32 @@ int far FUN_A4EEE(int p)
         }
         Apply_Chaos_Channels(unit);
     }
-    return r;
+    return ok;
 }
 
 /*
- * Picks a magic_nodes node for spell 0xBA (Pick_Spell_Target for player 0, re-asking with message
- * 0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else AI_Pick_Warp_Node_Target), shows it if seen, sets f_2E bit
- * 1.
+ * Casts Warp Node for player on a node another wizard holds and that is not yet warped (the human
+ * picks it, warned off any other). Returns 1 if cast, 0 if cancelled or no target.
  */
-int far FUN_A5052(int p)
+int far Cast_Warp_Node(int player)
 {
     int node;
-    int d;
-    int c;
-    int b;
-    int a;
+    int target_y;
+    int target_plane;
+    int left;
+    int top;
     int done;
-    int r;
+    int ok;
 
-    if (p == 0) {
+    if (player == 0) {
         Reset_Screen_Space();
         Mark_Space(screen_space);
         done = 0;
-        r = 1;
-        while (done == 0 && r == 1) {
-            r = Pick_Spell_Target(7, &node, &d, &c, &b, &a, "Warp Node");
-            if (r == 1) {
+        ok = 1;
+        while (done == 0 && ok == 1) {
+            ok = Pick_Spell_Target(7, &node, &target_y, &target_plane, &left, &top, "Warp Node");
+            if (ok == 1) {
+                /* f_2E bit 0: warped already */
                 if (magic_nodes[node].f_2E & 1) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1E, 1, 0x96);
                     Show_Warning(message_buffer);
@@ -413,10 +411,11 @@ int far FUN_A5052(int p)
             }
         }
     } else {
-        r = AI_Pick_Warp_Node_Target(&node, 0xBA);
+        ok = AI_Pick_Warp_Node_Target(&node, 0xBA);
     }
-    if (r == 1) {
-        if (p == 0 || magic_nodes[node].owner == 0 ||
+    if (ok == 1) {
+        /* shown to the human when theirs, or with enemy spells shown, explored and under Detect Magic (22) */
+        if (player == 0 || magic_nodes[node].owner == 0 ||
             (enemy_spells == 1 &&
              square_explored[magic_nodes[node].plane][magic_nodes[node].y][magic_nodes[node].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
@@ -428,46 +427,48 @@ int far FUN_A5052(int p)
             Play_Overland_Spell_Animation(magic_nodes[node].x, magic_nodes[node].y, magic_nodes[node].plane);
             Undo_Space_To_Mark(screen_space);
         }
-        magic_nodes[node].f_2E = magic_nodes[node].f_2E | 1;
+        magic_nodes[node].f_2E = magic_nodes[node].f_2E | 1;  /* warped */
         Redraw_And_Show_Main_Screen();
     }
-    return r;
+    return ok;
 }
 
 /*
- * Picks a stack for spell 0x44 (Pick_Spell_Target for player 0, until one unit lacks f_17 0xC0; else
- * AI_Pick_Square_Spell_Target); if no city there blocks it via Spell_Passes_City_Defenses, sets f_17 0x40, f_08 = 0, f_07 = 1.
+ * Casts Stasis for player on an enemy group (the human picks it), unless a city's defenses there stop
+ * it: each unit of the group is put in Stasis, its turn over. Returns 1 if cast, 0 if cancelled, no target or stopped.
  */
-int far FUN_A52C7(int p)
+int far Cast_Stasis(int player)
 {
-    int x;
+    int x;              /* the human's pick: first a unit, then its map column */
     int y;
     int plane;
-    int d;
-    int e;
-    int own;
-    int ok;
-    int hit;
+    int left;
+    int top;
+    int own_units;      /* 1 if the group is the human's; set, never read */
+    int valid;
+    int checked;
     int i;
-    int r;
+    int ok;
 
-    own = 0;
-    if (p == 0) {
-        ok = 0;
-        r = 1;
-        while (r == 1 && ok == 0) {
-            r = Pick_Spell_Target(3, &x, &y, &plane, &d, &e, "Stasis");
-            if (r == 1) {
-                hit = 0;
+    own_units = 0;
+    if (player == 0) {
+        valid = 0;
+        ok = 1;
+        while (ok == 1 && valid == 0) {
+            ok = Pick_Spell_Target(3, &x, &y, &plane, &left, &top, "Stasis");
+            if (ok == 1) {
+                /* mutations 0x40/0x80: in Stasis; with the picked unit in Stasis, the first unit
+                   listed on its square decides */
+                checked = 0;
                 if ((unit_list[x].mutations & 0xC0) == 0) {
-                    ok = 1;
+                    valid = 1;
                 } else {
-                    for (i = 0; i < unit_count && hit == 0; i++) {
+                    for (i = 0; i < unit_count && checked == 0; i++) {
                         if (unit_list[i].x == unit_list[x].x &&
                             unit_list[i].y == unit_list[x].y &&
                             unit_list[i].plane == unit_list[x].plane) {
-                            if ((unit_list[i].mutations & 0xC0) == 0) ok = 1;
-                            hit = 1;
+                            if ((unit_list[i].mutations & 0xC0) == 0) valid = 1;
+                            checked = 1;
                         }
                     }
                 }
@@ -477,21 +478,21 @@ int far FUN_A52C7(int p)
         plane = unit_list[x].plane;
         x = unit_list[x].x;
     } else {
-        r = AI_Pick_Square_Spell_Target(3, &x, &y, &plane, 0x44, p);
+        ok = AI_Pick_Square_Spell_Target(3, &x, &y, &plane, 0x44, player);
     }
-    if (r == 1) {
+    if (ok == 1) {
         for (i = 0; i < city_count; i++) {
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane)
-                r = Spell_Passes_City_Defenses(0x44, i, p, 1);
+                ok = Spell_Passes_City_Defenses(0x44, i, player, 1);
         }
-        if (r == 1) {
+        if (ok == 1) {
             Reset_Screen_Space();
             ai_refresh_needed = 1;
             Mark_Space(screen_space);
             battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 8));
             for (i = 0; i < unit_count; i++) {
                 if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-                    if (unit_list[i].owner == 0) own = 1;
+                    if (unit_list[i].owner == 0) own_units = 1;
                     unit_list[i].mutations = unit_list[i].mutations | 0x40;
                     unit_list[i].moves = 0;
                     unit_list[i].finished = 1;
@@ -499,37 +500,45 @@ int far FUN_A52C7(int p)
             }
             Undo_Space_To_Mark(screen_space);
         }
-        if (p == 0 || unit_list[x].owner == 0 || Square_Is_Visible(x, y, plane) == 0) {
+        /* BUG: the animation plays even when a city's defenses stopped the spell. */
+        /* BUG: x is the map column by now, not a unit, and the test is the wrong way round: a
+           computer wizard's Stasis shows when unit number x is the human's or the square is out of
+           the human's sight, and not for a group the human sees. */
+        if (player == 0 || unit_list[x].owner == 0 || Square_Is_Visible(x, y, plane) == 0) {
             Load_Spell_Sound(0x44);
             Load_Spell_Animation(0x44);
             Play_Overland_Spell_Animation(x, y, plane);
             Redraw_And_Show_Main_Screen();
         }
     }
-    return r;
+    return ok;
 }
 
 /*
- * Picks a stack for spell 0x13 (Pick_Spell_Target for player 0, else AI_Pick_Square_Spell_Target), shows it if seen, and
- * clears f_11 of each unit there whose unit_types f_0D is not 20 and f_17 lacks 0x20.
+ * Casts Nature's Cures for player on one of its groups (the human picks it): heals every unit there
+ * but Death creatures and undead. Returns 1 if cast, 0 if cancelled or no target.
  */
-int far FUN_A5602(int p)
+int far Cast_Natures_Cures(int player)
 {
-    int x;
+    int x;              /* the human's pick: first a unit, then its map column */
     int y;
     int plane;
-    int d;
-    int e;
-    int r;
+    int left;
+    int top;
+    int ok;
     int i;
 
-    if (p == 0) r = Pick_Spell_Target(1, &x, &y, &plane, &d, &e, "Nature's Cures");
-    else r = AI_Pick_Square_Spell_Target(1, &x, &y, &plane, 0x13, p);
+    if (player == 0) ok = Pick_Spell_Target(1, &x, &y, &plane, &left, &top, "Nature's Cures");
+    else ok = AI_Pick_Square_Spell_Target(1, &x, &y, &plane, 0x13, player);
+    /* BUG: for a computer wizard x, y and plane are already a square, so x is taken as a unit
+       here too: its Nature's Cures heals the group of unit number x (the column) instead. */
     y = unit_list[x].y;
     plane = unit_list[x].plane;
     x = unit_list[x].x;
-    if (r == 1) {
-        if (p == 0 || Square_Is_Visible(unit_list[x].x, unit_list[x].y, unit_list[x].plane) != 0) {
+    if (ok == 1) {
+        /* BUG: x is a map column by now, not a unit: whether the human sees the spell depends on
+           the square of unit number x, not on the group healed. */
+        if (player == 0 || Square_Is_Visible(unit_list[x].x, unit_list[x].y, unit_list[x].plane) != 0) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
@@ -541,36 +550,36 @@ int far FUN_A5602(int p)
         }
         for (i = 0; i < unit_count; i++) {
             if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
-                unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & 0x20) == 0)
+                unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & 0x20) == 0)  /* Death, undead */
                 unit_list[i].damage = 0;
         }
     }
-    return r;
+    return ok;
 }
 
 /*
- * Picks a city for spell 0x1C (Pick_Spell_Target for player 0, re-asking with message 0x21 at the
- * wizard_fortresses spot; else AI_Pick_City_Spell_Target), moves p's wizard_fortresses spot (and wizard_records
- * f_2E..f_32 if equal) there.
+ * Casts Move Fortress for player to one of its cities other than its capital (the human picks it): the
+ * fortress moves there, the summoning circle with it if it was at the fortress, and the city's race
+ * becomes the capital race. Returns 1 if cast, 0 if cancelled or no target.
  */
-int far FUN_A57CE(int p)
+int far Cast_Move_Fortress(int player)
 {
-    int c;
-    int a;
-    int b;
-    int d;
-    int e;
-    int r;
+    int city;
+    int target_y;
+    int target_plane;
+    int left;
+    int top;
+    int ok;
     int done;
 
-    if (p == 0) {
+    if (player == 0) {
         done = 0;
-        r = 1;
-        while (done == 0 && r == 1) {
-            r = Pick_Spell_Target(5, &c, &a, &b, &d, &e, "Move Fortress");
-            if (r == 1) {
-                if (city_list[c].x == wizard_fortresses->x && wizard_fortresses->y == city_list[c].y &&
-                    wizard_fortresses->plane == city_list[c].plane) {
+        ok = 1;
+        while (done == 0 && ok == 1) {
+            ok = Pick_Spell_Target(5, &city, &target_y, &target_plane, &left, &top, "Move Fortress");
+            if (ok == 1) {
+                if (city_list[city].x == wizard_fortresses[0].x && wizard_fortresses[0].y == city_list[city].y &&
+                    wizard_fortresses[0].plane == city_list[city].plane) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x21, 1, 0x96);
                     Show_Warning(message_buffer);
                 } else {
@@ -579,86 +588,90 @@ int far FUN_A57CE(int p)
             }
         }
     } else {
-        r = AI_Pick_City_Spell_Target(5, &c, 0x1C, p);
+        ok = AI_Pick_City_Spell_Target(5, &city, 0x1C, player);
     }
-    if (r == 1) {
-        if (p == 0 || city_list[c].owner == 0 ||
+    if (ok == 1) {
+        /* shown to the human when theirs, or with enemy spells shown, explored and under Detect Magic (22) */
+        if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 &&
-             square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
+             square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             ai_refresh_needed = 1;
-            Open_City_Spell_View(c, 0x1C, p);
+            Open_City_Spell_View(city, 0x1C, player);
         }
-        if (wizard_fortresses[p].x == wizard_records[p].summoning_circle_x && wizard_fortresses[p].y == wizard_records[p].summoning_circle_y &&
-            wizard_fortresses[p].plane == wizard_records[p].summoning_circle_plane) {
-            wizard_records[p].summoning_circle_x = city_list[c].x;
-            wizard_records[p].summoning_circle_y = city_list[c].y;
-            wizard_records[p].summoning_circle_plane = city_list[c].plane;
+        if (wizard_fortresses[player].x == wizard_records[player].summoning_circle_x &&
+            wizard_fortresses[player].y == wizard_records[player].summoning_circle_y &&
+            wizard_fortresses[player].plane == wizard_records[player].summoning_circle_plane) {
+            wizard_records[player].summoning_circle_x = city_list[city].x;
+            wizard_records[player].summoning_circle_y = city_list[city].y;
+            wizard_records[player].summoning_circle_plane = city_list[city].plane;
         }
-        wizard_fortresses[p].x = city_list[c].x;
-        wizard_fortresses[p].y = city_list[c].y;
-        wizard_fortresses[p].plane = city_list[c].plane;
-        wizard_records[p].capital_race = city_list[c].race;
-        if (p == 0 || city_list[c].owner == 0 ||
+        wizard_fortresses[player].x = city_list[city].x;
+        wizard_fortresses[player].y = city_list[city].y;
+        wizard_fortresses[player].plane = city_list[city].plane;
+        wizard_records[player].capital_race = city_list[city].race;
+        if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 &&
-             square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
+             square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
-            Run_City_Spell_View(c, 0x1C, p);
+            Run_City_Spell_View(city, 0x1C, player);
             Undo_Space_To_Mark(screen_space);
         }
     }
-    return r;
+    return ok;
 }
 
 /*
- * Picks a city for spell 0x1A (Pick_Spell_Target for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it
- * between Open_City_Spell_View/Run_City_Spell_View where seen (f_14 held at its old value meanwhile), then Give_Slain_Hero_Items.
+ * Casts Earthquake for player on an enemy city (the human picks it), shown where the human may see it;
+ * the slain heroes' items go to the city's owner. Returns 1 if cast, 0 if cancelled or no target.
  */
-int far FUN_A5B60(int p)
+int far Cast_Earthquake(int player)
 {
-    int c;
-    int a;
-    int b;
-    int d;
-    int e;
-    int r;
-    int count;
-    int pop;
+    int city;
+    int target_y;
+    int target_plane;
     int left;
-    int list[18];
+    int top;
+    int ok;
+    int num_items;
+    int old_population;
+    int new_population;
+    int items[18];
 
-    if (p == 0) r = Pick_Spell_Target(6, &c, &a, &b, &d, &e, "Earthquake");
-    else r = AI_Pick_City_Spell_Target(6, &c, 0x1A, p);
-    if (r == 1) {
-        if (p == 0 || city_list[c].owner == 0 ||
+    if (player == 0) ok = Pick_Spell_Target(6, &city, &target_y, &target_plane, &left, &top, "Earthquake");
+    else ok = AI_Pick_City_Spell_Target(6, &city, 0x1A, player);
+    if (ok == 1) {
+        /* shown to the human when theirs, or with enemy spells shown, explored and under Detect Magic (22) */
+        if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 &&
-             square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
+             square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            Open_City_Spell_View(c, 0x1A, p);
+            Open_City_Spell_View(city, 0x1A, player);
         }
-        pop = city_list[c].population;
-        Apply_Earthquake(c, &count, list);
-        left = city_list[c].population;
-        city_list[c].population = pop;
-        City_Attack_Spell_Relations(p, 0x1A, c);
-        if (p == 0 || city_list[c].owner == 0 ||
+        /* the view shows the city with its population as before the quake */
+        old_population = city_list[city].population;
+        Apply_Earthquake(city, &num_items, items);
+        new_population = city_list[city].population;
+        city_list[city].population = old_population;
+        City_Attack_Spell_Relations(player, 0x1A, city);
+        if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 &&
-             square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
+             square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
-            Run_City_Spell_View(c, 0x1A, p);
+            Run_City_Spell_View(city, 0x1A, player);
             Undo_Space_To_Mark(screen_space);
         }
-        city_list[c].population = left;
+        city_list[city].population = new_population;
         found_items_at_square = 1;
-        found_items_x = city_list[c].x;
-        found_items_y = city_list[c].y;
-        found_items_plane = city_list[c].plane;
-        Give_Slain_Hero_Items(city_list[c].owner, count, list);
+        found_items_x = city_list[city].x;
+        found_items_y = city_list[city].y;
+        found_items_plane = city_list[city].plane;
+        Give_Slain_Hero_Items(city_list[city].owner, num_items, items);
     }
-    return r;
+    return ok;
 }
 /*
  * Earthquake strikes a city: each garrison unit that neither flies nor is Non-Corporeal dies on a

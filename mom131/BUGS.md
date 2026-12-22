@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (170)
+## Bugs (174)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -74,6 +74,10 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Black_Wind`](ROUTINES.md#apply_black_wind) in `SA4010.C`: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
 - [`Apply_Call_The_Void`](ROUTINES.md#apply_call_the_void) in `SA4010.C`: should be i >= 60; for a city in the last two columns, column 60 is left unwrapped and corrupts the westmost square of the row below instead
 - [`Apply_Call_The_Void`](ROUTINES.md#apply_call_the_void) in `SA4010.C`: should be j >= 40; for a city in the two southmost rows, row 40 lies past the plane, so Myrror's north edge (from Arcanus) or memory past the map gets corrupted
+- [`Cast_Stasis`](ROUTINES.md#cast_stasis) in `SA4010.C`: the animation plays even when a city's defenses stopped the spell.
+- [`Cast_Stasis`](ROUTINES.md#cast_stasis) in `SA4010.C`: x is the map column by now, not a unit, and the test is the wrong way round: a computer wizard's Stasis shows when unit number x is the human's or the square is out of the human's sight, and not for a group the human sees.
+- [`Cast_Natures_Cures`](ROUTINES.md#cast_natures_cures) in `SA4010.C`: for a computer wizard x, y and plane are already a square, so x is taken as a unit here too: its Nature's Cures heals the group of unit number x (the column) instead.
+- [`Cast_Natures_Cures`](ROUTINES.md#cast_natures_cures) in `SA4010.C`: x is a map column by now, not a unit: whether the human sees the spell depends on the square of unit number x, not on the group healed.
 - [`Apply_Natures_Wrath`](ROUTINES.md#apply_natures_wrath) in `SA4010.C`: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
 - [`Cast_Death_Wish`](ROUTINES.md#cast_death_wish) in `SA66D0.C`: 0 is an item, not an empty slot (-1); when Death Wish slays the Chosen, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
 - [`Cast_Death_Wish`](ROUTINES.md#cast_death_wish) in `SA66D0.C`: returns no value, so the caster's ok is whatever is left in AX, and Nature's Wrath strikes back at a Death Wish only when that happens to be 1
