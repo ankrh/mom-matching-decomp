@@ -1822,7 +1822,7 @@ char *far Make_New_Item_Name(int);
 int far Calc_Item_Cost(int);
 void far List_Known_Embeddable_Spells(void);
 void far Add_New_Item_Controls(void);
-int far FUN_8C445(int, int);
+int far Run_New_Item_Screen(int, int);
 void far Store_New_Item(int);
 int far List_Available_Item_Powers(int, int);
 void far Draw_Spell_Charges_Screen(void);

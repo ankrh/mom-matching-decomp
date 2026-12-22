@@ -445,40 +445,38 @@ void far Add_New_Item_Controls(void)
     }
 }
 
-/*
- * Runs the screen that builds item_list[0x89] (kind buttons, level arrows, up to four entries of
- * distinct groups, entry 0x41 picking a city with Choose_Spell_Charges) until done, confirming an empty
- * choice; returns its total less a percentage.
- */
-int far FUN_8C445(int player, int full)
+/* Runs the new-item screen of Enchant Item (artifact 0: powers of at most 200 mana) or Create Artifact (1)
+   into item_list[0x89]; returns the item's cost less the wizard's reduction, 0 for one without powers. */
+int far Run_New_Item_Screen(int player, int artifact)
 {
-    int limit;
+    int max_power_cost;
     int i;
     int group;
     int input;
     int done;
-    int named;
-    int toggled;
-    int percent;
+    int name_edited;
+    int removed;   /* the clicked power was chosen and is now removed */
+    int reduction;   /* percent */
     int j;
-    int count;
+    int item_type;
     char text[150];
-    int levels[10][2] = { { 0, 9 }, { 9, 0xB }, { 0x14, 9 }, { 0x1D, 9 }, { 0x26, 9 },
-                          { 0x6B, 9 }, { 0x48, 0x23 }, { 0x3E, 0xA }, { 0x2F, 8 }, { 0x37, 7 } };
+    /* each item type's first picture and number of pictures */
+    int type_pictures[10][2] = { { 0, 9 }, { 9, 11 }, { 20, 9 }, { 29, 9 }, { 38, 9 },
+                                 { 107, 9 }, { 72, 35 }, { 62, 10 }, { 47, 8 }, { 55, 7 } };
     register int k;
 
-    Far_Clear(&item_list[0x89], 0x32);
-    if (full != 0) {
-        limit = 10000;
+    Far_Clear(&item_list[0x89], sizeof(struct Item_Record));
+    if (artifact != 0) {
+        max_power_cost = 10000;
     } else {
-        limit = 200;
+        max_power_cost = 200;
     }
     new_item_picture = 0;
-    count = 0;
+    item_type = 0;
     item_type_bit = 1;
-    named = 0;
+    name_edited = 0;
     Load_New_Item_Screen();
-    List_Available_Item_Powers(player, limit);
+    List_Available_Item_Powers(player, max_power_cost);
     Set_Redraw_Routine(Draw_New_Item_Screen, 2);
     num_chosen_item_powers = 0;
     for (k = 0; k < 4; k++) {
@@ -486,7 +484,7 @@ int far FUN_8C445(int player, int full)
     }
     screen_transition = 3;
     done = 0;
-    for (j = 0; j < 0x36; j++) {
+    for (j = 0; j < 54; j++) {
         listed_power_chosen[j] = 0;
     }
     new_item_cost = Calc_Item_Cost(0x89);
@@ -504,11 +502,16 @@ again:
             if (item_power_fields[i] != input) {
                 continue;
             }
-            if ((itempow_records + listed_item_powers[i] * 0x1E)[0x16] != 9) {
-                group = (itempow_records + listed_item_powers[i] * 0x1E)[0x16];
-                for (j = 0; (itempow_records + listed_item_powers[j] * 0x1E)[0x16] != group; j++) {
+            /* unchoose the other powers of its group; group 9's do not exclude each other */
+            if (((struct Item_Power_Record *)itempow_records)[listed_item_powers[i]].group != 9) {
+                group = ((struct Item_Power_Record *)itempow_records)[listed_item_powers[i]].group;
+                /* LATENT BUG: a gap's -1 reads the group of itempow_records[-1], a byte of the near
+                   buffer's message text, a 0 or a character, so the search passes the gaps. Were it
+                   the clicked power's group, the search would stop at an earlier gap and leave two
+                   powers of that group chosen. */
+                for (j = 0; ((struct Item_Power_Record *)itempow_records)[listed_item_powers[j]].group != group; j++) {
                 }
-                for (; (itempow_records + listed_item_powers[j] * 0x1E)[0x16] == group; j++) {
+                for (; ((struct Item_Power_Record *)itempow_records)[listed_item_powers[j]].group == group; j++) {
                     if (i == j) {
                         continue;
                     }
@@ -517,7 +520,7 @@ again:
                         for (k = 0; k < 4; k++) {
                             if (chosen_item_powers[k] == listed_item_powers[j]) {
                                 item_list[0x89].powers = item_list[0x89].powers
-                                    ^ *(long *)(itempow_records + listed_item_powers[j] * 0x1E + 0x1A);
+                                    ^ ((struct Item_Power_Record *)itempow_records)[listed_item_powers[j]].power_bit;
                                 Near_Delete_Record(k, chosen_item_powers, 2, 4);
                                 chosen_item_powers[3] = -2;
                             }
@@ -526,59 +529,67 @@ again:
                     listed_power_chosen[j] = 0;
                 }
             }
+            /* a chosen power clicked again is removed */
             for (k = 0; k < 4; k++) {
                 if (chosen_item_powers[k] == listed_item_powers[i]) {
+                    /* BUG: removing Spell Charges leaves the item's spell and charges, so the item is
+                       made with them at no cost and its hero casts the spell in combat */
                     item_list[0x89].powers = item_list[0x89].powers
-                        ^ *(long *)(itempow_records + listed_item_powers[i] * 0x1E + 0x1A);
+                        ^ ((struct Item_Power_Record *)itempow_records)[listed_item_powers[i]].power_bit;
                     Near_Delete_Record(k, chosen_item_powers, 2, 4);
                     chosen_item_powers[3] = -2;
                     num_chosen_item_powers--;
                     listed_power_chosen[i] = 1 - listed_power_chosen[i];
-                    toggled = 1;
+                    removed = 1;
                 }
             }
+            /* BUG: removed is read below before it is first set: on the screen's first power click,
+               whatever the stack holds there decides, and a 1 leaves the power unchosen */
             if (num_chosen_item_powers == 4) {
                 Clear_Controls();
-                Load_LBX_Records_To_Buffer("message", 0, text, 0, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, text, 0, 1, 150);   /* only four powers */
                 Show_Warning(text);
-            } else if (toggled == 1) {
-            } else if (listed_item_powers[i] == 0x41) {
-                List_Known_Embeddable_Spells();
-                j = (unsigned char)Choose_Spell_Charges();
-                if (j > 0) {
-                    item_list[0x89].spell = j;
-                    item_spell_embedded = 1;
+            } else if (removed != 1) {
+                if (listed_item_powers[i] == 65) {   /* Spell Charges */
+                    List_Known_Embeddable_Spells();
+                    j = (unsigned char)Choose_Spell_Charges();
+                    if (j > 0) {
+                        item_list[0x89].spell = j;
+                        item_spell_embedded = 1;
+                        chosen_item_powers[num_chosen_item_powers] = listed_item_powers[i];
+                        num_chosen_item_powers++;
+                        listed_power_chosen[i] = 1 - listed_power_chosen[i];
+                    } else {
+                        item_list[0x89].charges = 0;
+                        item_list[0x89].spell = 0;
+                        item_spell_embedded = 0;
+                    }
+                    Set_Redraw_Routine(Draw_New_Item_Screen, 2);
+                } else {
                     chosen_item_powers[num_chosen_item_powers] = listed_item_powers[i];
                     num_chosen_item_powers++;
                     listed_power_chosen[i] = 1 - listed_power_chosen[i];
-                } else {
-                    item_list[0x89].charges = 0;
-                    item_list[0x89].spell = 0;
-                    item_spell_embedded = 0;
                 }
-                Set_Redraw_Routine(Draw_New_Item_Screen, 2);
-            } else {
-                chosen_item_powers[num_chosen_item_powers] = listed_item_powers[i];
-                num_chosen_item_powers++;
-                listed_power_chosen[i] = 1 - listed_power_chosen[i];
             }
-            toggled = 0;
+            removed = 0;
             new_item_cost = Calc_Item_Cost(0x89);
         }
+        /* a new item type: its first picture, its powers listed, the chosen powers it allows kept */
         for (i = 0; i < 10; i++) {
             if (item_type_buttons[i] != input) {
                 continue;
             }
             item_type_bit = 1 << i;
             j = item_type_bit;
-            count = 0;
+            item_type = 0;
             while (j > 1) {
-                count++;
+                item_type++;
                 j = j >> 1;
             }
-            new_item_picture = levels[count][0];
+            new_item_picture = type_pictures[item_type][0];
             item_list[0x89].picture = new_item_picture;
-            List_Available_Item_Powers(player, limit);
+            List_Available_Item_Powers(player, max_power_cost);
+            /* a chosen power still listed is marked by adding 100 */
             for (j = 0; j < power_column_lengths[0] + power_column_lengths[1] + power_column_lengths[2]; j++) {
                 listed_power_chosen[j] = 0;
                 for (k = 0; k < 4; k++) {
@@ -591,12 +602,12 @@ again:
             for (k = 0; k < 4; k++) {
                 if (chosen_item_powers[k] < 100) {
                     if (chosen_item_powers[k] > -1) {
-                        if (chosen_item_powers[k] == 0x41) {
+                        if (chosen_item_powers[k] == 65) {   /* Spell Charges */
                             item_list[0x89].charges = 0;
                             item_list[0x89].spell = 0;
                         }
                         item_list[0x89].powers = item_list[0x89].powers
-                            ^ *(long *)(itempow_records + chosen_item_powers[k] * 0x1E + 0x1A);
+                            ^ ((struct Item_Power_Record *)itempow_records)[chosen_item_powers[k]].power_bit;
                         Near_Delete_Record(k, chosen_item_powers, 2, 4);
                         k--;
                         chosen_item_powers[3] = -2;
@@ -610,23 +621,24 @@ again:
             break;
         }
         if (input == item_name_field) {
-            named = 1;
+            name_edited = 1;
         }
+        /* the picture arrows cycle through the item type's pictures */
         if (input == prev_item_picture_button) {
             new_item_picture--;
-            if (levels[count][0] > new_item_picture) {
-                new_item_picture = new_item_picture + levels[count][1];
+            if (type_pictures[item_type][0] > new_item_picture) {
+                new_item_picture = new_item_picture + type_pictures[item_type][1];
             }
         }
         if (input == next_item_picture_button) {
             new_item_picture++;
-            if (levels[count][0] + levels[count][1] == new_item_picture) {
-                new_item_picture = levels[count][0];
+            if (type_pictures[item_type][0] + type_pictures[item_type][1] == new_item_picture) {
+                new_item_picture = type_pictures[item_type][0];
             }
         }
         Add_New_Item_Controls();
         Store_New_Item(0x89);
-        if (named == 0) {
+        if (name_edited == 0) {
             ((void (far *)(char *, char *, int))strcpy)(message_buffer, Make_New_Item_Name(0x89), 0);
         }
         if (done == 0) {
@@ -637,14 +649,15 @@ again:
             screen_transition = 0;
         }
     }
-    percent = Spell_Cost_Reduction(0, 0xCF);
-    new_item_cost -= (long)new_item_cost * percent / 100;
+    reduction = Spell_Cost_Reduction(0, 207);   /* Enchant Item's, for Create Artifact too */
+    new_item_cost -= (long)new_item_cost * reduction / 100;
+    /* an item without powers is confirmed, and then costs nothing */
     if (num_chosen_item_powers == 0) {
-        Load_LBX_Records_To_Buffer("message", 0, text, 1, 1, 0x96);
+        Load_LBX_Records_To_Buffer("message", 0, text, 1, 1, 150);
         done = Show_Confirm_Box(text);
         new_item_cost = 0;
         if (done == 0) {
-            goto again;
+            goto again;   /* back to the screen; a do-while loop gives other bytes */
         }
     }
     Clear_Controls();
@@ -1017,7 +1030,7 @@ void far Build_Random_Item(int mode, int budget)
     int more;
     int max_powers;
     int tries;
-    /* each item type's first picture and number of pictures, as FUN_8C445 has them */
+    /* each item type's first picture and number of pictures, as Run_New_Item_Screen has them */
     int type_pictures[10][2] = { { 0, 9 }, { 9, 11 }, { 20, 9 }, { 29, 9 }, { 38, 9 },
                                  { 107, 9 }, { 72, 35 }, { 62, 10 }, { 47, 8 }, { 55, 7 } };
     register int i;

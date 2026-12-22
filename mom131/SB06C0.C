@@ -250,7 +250,7 @@ int far FUN_B0F84(int player, int spell, int arg)
     } else if (spell_data[spell].type == 0x0B) {
         if (spell == 0xCF) {
             if (player == 0) {
-                wizard_records[player].casting_cost_left = FUN_8C445(0, 0);
+                wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 0);
                 wizard_records[player].casting_cost = item_list[136].cost;
                 Reset_Screen_Space();
             } else {
@@ -264,7 +264,7 @@ int far FUN_B0F84(int player, int spell, int arg)
         }
         if (spell == 0xD3) {
             if (player == 0) {
-                wizard_records[player].casting_cost_left = FUN_8C445(0, 1);
+                wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 1);
                 wizard_records[player].casting_cost = item_list[136].cost;
                 Reset_Screen_Space();
             } else {
