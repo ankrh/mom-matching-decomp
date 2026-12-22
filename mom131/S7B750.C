@@ -5,7 +5,7 @@
    FUN_7BD5E: unless the row it is given is -1, calls Outline_Bitmap_Skip_Remaps(work_picture_buf, 0xFF), then passes Replace_Bitmap_Color_Scattered the 8-byte realm_glow_colors entry for that row and column glow_step, with 0xFF.
    FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its unit_list type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is combat_defender with attacker_sees_invisible set, combat_attacker with defender_sees_invisible set, or human_side, or when Battle_Unit_Distance gives under 2 for some enemy unit still in play; otherwise to 5.
    FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to Battle_Unit_Has_Flying_Movement(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its unit_list type equals the f_20 word of spell_data record 39 or 90.
-   FUN_7C326: unless mouse_battle_unit is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the combat_stat_icons icons that Battle_Unit_Melee_Icon and Battle_Unit_Range_Icon pick, the f_07 byte, an icon for Get_Move_Kind's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
+   FUN_7C326: unless mouse_battle_unit is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the combat_stat_icons icons that Battle_Unit_Melee_Icon and Battle_Unit_Range_Icon pick, the f_07 byte, an icon for Get_Move_Kind's result, Draw_Damage_Bar's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
    Set_Enchantment_Outline: sets a battle unit's enchantment_outline to the realm_glow_colors row of its first unit enchantment (or Haste) in a fixed order, or -1 if it has none or is invisible.
    Set_Sees_Invisible: sets attacker_sees_invisible or defender_sees_invisible when a unit of that side still in play has Illusions Immunity.
    Set_Combat_Spell_Effect: sets a battle unit's picture_effect for Black Sleep or Warp Creature and returns the combat_spell_pictures index of the first combat spell shown over it, or -1.
@@ -479,7 +479,7 @@ void far FUN_7C326(void)
     Draw_String(x1 + 3, y1 + 32, "Hits");
     Draw_Rectangle_Effect(x1 + 19, y1 + 34, x1 + 38, y1 + 34, 3);
     VGA_Draw_Line(x1 + 19, y1 + 35, x1 + 38, y1 + 35, 1);
-    FUN_77729(mouse_battle_unit, x1 + 19, y1 + 34);
+    Draw_Damage_Bar(mouse_battle_unit, x1 + 19, y1 + 34);
     v1 = battle_units[mouse_battle_unit].defense;
     Draw_Number_Right(x1 + 48, y1 + 10, v1);
     FUN_13913(x1 + 50, y1 + 8, combat_stat_icons[9]);

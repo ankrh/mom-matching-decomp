@@ -1647,7 +1647,7 @@ void far FUN_77093(void);
 void far FUN_7724C(void);
 void far FUN_77379(void);
 void far FUN_774FB(void);
-void far FUN_77729(int, int, int);
+void far Draw_Damage_Bar(int, int, int);
 int far FUN_78920(int);
 void far FUN_78C3C(void);
 void far List_Hero_Level_Up_Abilities(int, struct Ability_List *, int *);

@@ -15,9 +15,6 @@
    FUN_774FB: for each of the num_battle_units units with f_34 == 0, resets f_60, runs the Set_Enchantment_Outline/
               FUN_7C12F/Set_Combat_Spell_Effect/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
               times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to FUN_D7D7F.
-   FUN_77729: draws a damage bar for unit `unit` at (x, y) with VGA_Draw_Line, its length the
-              lost share of f_10 * f_13 (f_13 - f_0D figures, plus f_39) in twentieths, its
-              color by length.
  */
 #include "MOM.H"
 char banner_font_colors[24] = "abcdBCDE!\"#$\311\312\313\246\240\241\242\243\034\033\032\031";  /* [banner * 4 + n]: font colours 1-4 for a name in the combat status bar; banner 5 neutral */
@@ -230,7 +227,7 @@ void far FUN_76D57(void)
         }
         Draw_String_Centered(0x70, 0xA7, text_buf);
         FUN_13913(0x75, 0xC2, damage_bar_picture);
-        FUN_77729(active_battle_unit, 0x76, 0xC3);
+        Draw_Damage_Bar(active_battle_unit, 0x76, 0xC3);
     } else {
         FUN_13D2C(vortex_picture, 1);
         FUN_13BBB(vortex_picture, work_picture_buf);
@@ -413,30 +410,33 @@ void far FUN_774FB(void)
     Step_Unit_Glow();
 }
 
-void far FUN_77729(int unit, int x, int y)
+/* Draws battle unit `battle_unit`'s damage bar: a line from (x, y) up to 20 pixels long for the
+   share of its figures' Hit Points it has left, coloured by that length. */
+void far Draw_Damage_Bar(int battle_unit, int x, int y)
 {
-    int len;
-    int full;
-    int lost;
-    int left;
+    int bar_length;
+    int max_hits;
+    int hits_left;
+    int damage;
     int color;
 
-    full = battle_units[unit].hit_points * battle_units[unit].max_figures;
-    left = (battle_units[unit].max_figures - battle_units[unit].figures) * battle_units[unit].hit_points;
-    if (battle_units[unit].front_figure_damage > 0) {
-        left += battle_units[unit].front_figure_damage;
+    max_hits = battle_units[battle_unit].hit_points * battle_units[battle_unit].max_figures;
+    /* the figures lost, plus the damage the front figure has taken */
+    damage = (battle_units[battle_unit].max_figures - battle_units[battle_unit].figures) * battle_units[battle_unit].hit_points;
+    if (battle_units[battle_unit].front_figure_damage > 0) {
+        damage += battle_units[battle_unit].front_figure_damage;
     }
-    lost = full - left;
-    if (lost > 0) {
-        len = lost * 20 / full - 1;
-        if (len >= 13) {
+    hits_left = max_hits - damage;
+    if (hits_left > 0) {
+        bar_length = hits_left * 20 / max_hits - 1;
+        if (bar_length >= 13) {
             color = 0xD9;
-        } else if (len >= 6) {
+        } else if (bar_length >= 6) {
             color = 0xD3;
         } else {
             color = 0xCA;
         }
-        VGA_Draw_Line(x, y, x + len, y, color);
+        VGA_Draw_Line(x, y, x + bar_length, y, color);
     }
 }
 

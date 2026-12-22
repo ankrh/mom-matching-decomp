@@ -226,7 +226,7 @@
       "FUN_75BE4", "FUN_75C69", "FUN_75D93", "Battle_Unit_Has_Flying_Movement", "Battle_Unit_Is_Flying", "Attacker_Can_Reach_Target", "FUN_764C5",
       "FUN_76505", "FUN_7651F"],
     "S767A0.C": ["FUN_767A0", "FUN_76D57", "FUN_77093", "FUN_7724C", "FUN_77379", "FUN_774FB",
-      "FUN_77729"],
+      "Draw_Damage_Bar"],
     "S77930.C": ["FUN_77930", "FUN_77A15", "FUN_77ADB", "FUN_77BA1", "FUN_77BCA", "FUN_77CDA",
       "FUN_77DBA", "FUN_77EB7", "FUN_77F8D", "FUN_7813D", "FUN_782C4", "FUN_783B3", "FUN_785E8"],
     "S788C0.C": ["FUN_788C0"],
