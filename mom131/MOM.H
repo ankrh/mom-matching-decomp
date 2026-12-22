@@ -2400,7 +2400,7 @@ void far EMM_Write(unsigned, unsigned, long, unsigned, int);
    which the routine reads as a plain parameter. */
 void far FUN_0919A();
 extern char lbx_extension[];
-int far FUN_07C78(unsigned);
+int far Allocate_Entry_Space(unsigned);
 int far Check_Space_Signature(unsigned);
 unsigned far Space_Free_Blocks(unsigned);
 int far FUN_09FCB(int, int, int, int, int);
@@ -2466,7 +2466,7 @@ void far FUN_0975B(void);
 extern int lbx_header_allocated;
 extern int lbx_file_handle;
 extern int g_7392;
-int far FUN_07C2E(int);
+int far Allocate_Space_No_Header(unsigned);
 long far Far_Peek_Dword(unsigned, unsigned);
 int far LBX_Read_Buffer(void *, unsigned, int);
 void far Update_Worst_Free(void);

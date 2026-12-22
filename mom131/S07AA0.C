@@ -78,28 +78,30 @@ int far FUN_07B8F(int p1)
     return result;
 }
 
-/* Allocates paragraphs plus one, records the pointer and returns its segment plus one. */
-int far FUN_07C2E(int p1)
+/* Allocates a space of num_blocks paragraphs with no space header (the LBX loaders' header buffer);
+   returns its segment, or 0 if there is not enough memory. */
+int far Allocate_Space_No_Header(unsigned num_blocks)
 {
-    int result;
-    last_far_alloc = farmalloc(((unsigned long)(unsigned)p1 << 4) + 16);
+    int segment;
+    last_far_alloc = farmalloc(((unsigned long)num_blocks << 4) + 16);
     if (last_far_alloc == 0)
         return 0;
-    result = FP_SEG(last_far_alloc) + 1;
+    segment = FP_SEG(last_far_alloc) + 1;
     Update_Worst_Free();
-    return result;
+    return segment;
 }
 
-/* Allocates paragraphs plus one, records the pointer and returns its segment plus one. */
-int far FUN_07C78(unsigned p1)
+/* Allocates a space of num_blocks paragraphs with no space header, for an LBX entry being loaded;
+   returns its segment, or 0 if there is not enough memory. */
+int far Allocate_Entry_Space(unsigned num_blocks)
 {
-    int result;
-    last_far_alloc = farmalloc(((unsigned long)p1 << 4) + 16);
+    int segment;
+    last_far_alloc = farmalloc(((unsigned long)num_blocks << 4) + 16);
     if (last_far_alloc == 0)
         return 0;
-    result = FP_SEG(last_far_alloc) + 1;
+    segment = FP_SEG(last_far_alloc) + 1;
     Update_Worst_Free();
-    return result;
+    return segment;
 }
 
 /* Marks how many blocks of the space (its header word 10) are used, in its header word 14,
@@ -201,7 +203,7 @@ unsigned long far Make_Far_Address(unsigned segment, unsigned offset)
     return result;
 }
 
-/* Frees a space that FUN_07B8F, FUN_07C2E or FUN_07C78 allocated, given by its segment:
+/* Frees a space that FUN_07B8F, Allocate_Space_No_Header or Allocate_Entry_Space allocated, given by its segment:
    farmalloc's block starts a paragraph before it, at offset 4. */
 void far Release_Space(int segment)
 {

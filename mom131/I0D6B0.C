@@ -86,7 +86,7 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
     }
     if (lbx_header_allocated == 0) {
         lbx_header_allocated = 1;
-        lbx_header_seg = FUN_07C2E(32);
+        lbx_header_seg = Allocate_Space_No_Header(32);
     }
     Normalize_LBX_Name(name);
     if (flag == 0 || g_7392 == 2) {
@@ -136,7 +136,7 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
         paras = size / 16 + 1;
         switch (mode) {
         case 0:
-            result = FUN_07C78(paras);
+            result = Allocate_Entry_Space(paras);
             if (result == 0) {
                 FUN_0919A(name, 3, entry);
             }
@@ -208,7 +208,7 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
     }
     if (lbx_header_allocated == 0) {
         lbx_header_allocated = 1;
-        lbx_header_seg = FUN_07C2E(32);
+        lbx_header_seg = Allocate_Space_No_Header(32);
     }
     Normalize_LBX_Name(name);
     result = FUN_0A46A((int)name, entry, seg, mode, first, count, recsize);
@@ -263,7 +263,7 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
         paras = size / 16 + 1;
         switch (mode) {
         case 0:
-            result = FUN_07C78(paras);
+            result = Allocate_Entry_Space(paras);
             if (result == 0) {
                 FUN_0919A(name, 3, entry);
             }
@@ -333,7 +333,7 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
     }
     if (lbx_header_allocated == 0) {
         lbx_header_allocated = 1;
-        lbx_header_seg = FUN_07C2E(32);
+        lbx_header_seg = Allocate_Space_No_Header(32);
     }
     Normalize_LBX_Name(name);
     result = Read_EMM_LBX_Records((int)name, entry, (int)buf, first, count, recsize);
@@ -412,7 +412,7 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
     }
     if (lbx_header_allocated == 0) {
         lbx_header_allocated = 1;
-        lbx_header_seg = FUN_07C2E(32);
+        lbx_header_seg = Allocate_Space_No_Header(32);
     }
     Normalize_LBX_Name(name);
     if (flag == 0 || g_7392 == 2) {

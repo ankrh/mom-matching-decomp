@@ -349,7 +349,7 @@ int far FUN_09FCB(int a, int b, int c, int d, int e)
             paras++;
         switch (d) {
         case 0:
-            result = FUN_07C78(paras);
+            result = Allocate_Entry_Space(paras);
             if (result == 0)
                 return 0;
             break;
@@ -412,7 +412,7 @@ int far FUN_0A269(int h, int a, int b, int c, int d, int e)
     paras = 1;
     switch (d) {
     case 0:
-        result = FUN_07C78(paras);
+        result = Allocate_Entry_Space(paras);
         if (result == 0)
             FUN_0919A(a, 3, b);
         break;
@@ -484,7 +484,7 @@ fail:
             paras = len / 16 + 1;
             switch (d) {
             case 0:
-                result = FUN_07C78(paras);
+                result = Allocate_Entry_Space(paras);
                 if (result == 0)
                     goto fail;
                 break;
