@@ -73,7 +73,7 @@ void far FUN_CAB1F(void)
                 wizard_records[p].peace_turns[i] = wizard_records[p].peace_turns[i] - 1;
         FUN_E3F00(p);
         AI_Build_Square_Threats(p);
-        FUN_F0AB2(p);
+        AI_Update_Landmass_Plans(p);
         AI_Give_Unit_Orders(p);
         Map_EMM_Data();
         AI_Trim_Settlers_And_Engineers(p);

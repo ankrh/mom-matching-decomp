@@ -2172,7 +2172,7 @@ int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)
 }
 
 /*
- * Replans the player's landmass `landmass` of `plane` at once, as FUN_F0AB2 replans them all:
+ * Replans the player's landmass `landmass` of `plane` at once, as AI_Update_Landmass_Plans replans them all:
  * clears its units' orders, rates it held, contested, to settle or to avoid (status 1 to 4) by
  * the cities and the cost of the units on it, and picks a free target square for it anew.
  */
@@ -2225,7 +2225,7 @@ void far AI_Replan_Landmass(int player, int landmass, register int plane)
         ai_landmass_plans[plane].target_x[player * 180 + landmass] = own_strength / num_cities;
         ai_landmass_plans[plane].target_y[player * 180 + landmass] = enemy_strength / num_cities;
     }
-    /* BUG: the sums of the cities' x and y are not cleared first (FUN_F0AB2 clears them), so
+    /* BUG: the sums of the cities' x and y are not cleared first (AI_Update_Landmass_Plans clears them), so
        each city's column counts toward the player's strength and its row toward the enemy's */
     for (i = 0; i < unit_count; i++) {
         type = unit_list[i].unit_type;

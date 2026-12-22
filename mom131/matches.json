@@ -381,8 +381,8 @@
       "AI_Group_Send_Settlers", "AI_Group_Send_Some_Patrol_Rest", "AI_Group_Send_Water_Crossers", "AI_Group_Send_Escorted_Settlers", "AI_Group_Send_Combat_Units", "AI_Group_Attack", "AI_Group_Send_Engineers",
       "AI_Group_Send_Non_Transports", "AI_Group_Send_To_Join", "AI_Group_Send_Melders", "AI_Group_Build_Road", "AI_Group_Send_Non_Settlers", "AI_Group_Send_Transports", "Nearest_Human_Unit_Distance",
       "AI_Nearest_Coastal_Square", "Nearest_Landmass_Square", "AI_Free_Land_Square_Near", "AI_Nearest_New_Landmass_Square", "AI_Square_Threat", "Enemy_Group_On_Landmass", "AI_Find_Free_Node_City",
-      "AI_Landmass_Has_Node_To_Meld", "AI_Free_Square_On_Weak_Landmass", "AI_Count_Group_Units", "Count_Units_Near_Square", "Find_Empty_Adjacent_Land_Square", "FUN_F086F", "AI_Group_May_Leave_City",
-      "FUN_F0AB2", "AI_Build_Square_Threats", "FUN_F1EA4", "AI_Clear_Unit_Orders"],
+      "AI_Landmass_Has_Node_To_Meld", "AI_Free_Square_On_Weak_Landmass", "AI_Count_Group_Units", "Count_Units_Near_Square", "Find_Empty_Adjacent_Land_Square", "Pick_Random_Monsters", "AI_Group_May_Leave_City",
+      "AI_Update_Landmass_Plans", "AI_Build_Square_Threats", "FUN_F1EA4", "AI_Clear_Unit_Orders"],
     "SF2710.C": ["FUN_F2710", "Draw_Combat_Background", "FUN_F2A2D", "Allocate_Combat_Buffers", "Start_Ranged_Attack_Missiles", "FUN_F2D72"],
     "SF2EF0.C": ["AI_Trim_Neutral_Garrisons", "FUN_F3092", "FUN_F34EA", "AI_Send_Neutral_Groups", "FUN_F3E70", "FUN_F3F51",
       "FUN_F419C", "Find_Neutral_Groups"]

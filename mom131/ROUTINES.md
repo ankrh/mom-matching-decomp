@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1690 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1692 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -154,7 +154,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
 - [`SEBF00.C`](#sebf00c): 4 routines, 2 named
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
-- [`SEDF90.C`](#sedf90c): 38 routines, 35 named
+- [`SEDF90.C`](#sedf90c): 38 routines, 37 named
 - [`SF2710.C`](#sf2710c): 6 routines, 3 named
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 3 named
 - [`M05A00.C`](#m05a00c): 9 routines, 3 named
@@ -815,7 +815,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Map_EMM_Data(void)`  
   WIZARDS.EXE 0xAD61, MAGIC.EXE 0xA23D, ITEMMAKE.EXE 0x1008B  
   Calls [`EMM_Map_Four_Pages`](#emm_map_four_pages).  
-  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Build_Road`](#build_road), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Power_Breakdown`](#city_power_breakdown) and 26 more.
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Update_Landmass_Plans`](#ai_update_landmass_plans), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Build_Road`](#build_road), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Minimum_Farmers`](#city_minimum_farmers) and 26 more.
 - <a id="allocate_first_emm_block"></a>**`Allocate_First_EMM_Block`**: Frees every EMMDATAH block and allocates its first, of num_blocks paragraphs after a block header of its own, quitting if EMMDATAH is too small; returns the block's segment in the page frame.  
   `int far Allocate_First_EMM_Block(int num_blocks)`  
   WIZARDS.EXE 0xAD74, MAGIC.EXE 0xA250, ITEMMAKE.EXE 0x1009E  
@@ -8853,7 +8853,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Map_AI_Tables(void)`  
   WIZARDS.EXE 0xCD58D  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Replan_Landmass`](#ai_replan_landmass), [`AI_Send_Settlers`](#ai_send_settlers), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_F0AB2`](#fun_f0ab2), [`FUN_F1EA4`](#fun_f1ea4).
+  Called by [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Replan_Landmass`](#ai_replan_landmass), [`AI_Send_Settlers`](#ai_send_settlers), [`AI_Update_Landmass_Plans`](#ai_update_landmass_plans), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_F1EA4`](#fun_f1ea4).
 - <a id="build_landmass_square_lists"></a>**`Build_Landmass_Square_Lists`**: Lists, in the AI's EMM tables, the land squares of each landmass of both planes: a chain per landmass from landmass_square_heads through landmass_square_next (-1 ends it), each square's x and y in landmass_square_x and landmass_square_y.  
   `void far Build_Landmass_Square_Lists(void)`  
   WIZARDS.EXE 0xCD798  
@@ -9860,7 +9860,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)`  
   WIZARDS.EXE 0xEABBF  
   Called by [`AI_List_Landmass_Targets`](#ai_list_landmass_targets).
-- <a id="ai_replan_landmass"></a>**`AI_Replan_Landmass`**: Replans the player's landmass `landmass` of `plane` at once, as FUN_F0AB2 replans them all: clears its units' orders, rates it held, contested, to settle or to avoid (status 1 to 4) by the cities and the cost of the units on it, and picks a free target square for it anew.  
+- <a id="ai_replan_landmass"></a>**`AI_Replan_Landmass`**: Replans the player's landmass `landmass` of `plane` at once, as AI_Update_Landmass_Plans replans them all: clears its units' orders, rates it held, contested, to settle or to avoid (status 1 to 4) by the cities and the cost of the units on it, and picks a free target square for it anew.  
   `void far AI_Replan_Landmass(int player, int landmass, register int plane)`  
   WIZARDS.EXE 0xEAD51  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
@@ -10213,8 +10213,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   WIZARDS.EXE 0xF05E0  
   Calls [`Square_Is_Land`](#square_is_land).  
   Called by [`AI_Send_Noncombat_Units_Out`](#ai_send_noncombat_units_out), [`FUN_F3092`](#fun_f3092), [`FUN_F34EA`](#fun_f34ea).
-- <a id="fun_f086f"></a>**`FUN_F086F`**: Selects up to nine random records matching a type within a budget, returning their indices and count.  
-  `int far FUN_F086F(int p1, int p2, int * p3)`  
+- <a id="pick_random_monsters"></a>**`Pick_Random_Monsters`**: Picks up to nine random monsters (unit types 151-197, no transports) of race `race` whose costs fit in `strength`, stores their unit types in unit_types_out and returns how many.  
+  `int far Pick_Random_Monsters(int strength, int race, int *unit_types_out)`  
   WIZARDS.EXE 0xF086F  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_F3092`](#fun_f3092).
@@ -10222,8 +10222,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far AI_Group_May_Leave_City(int group, int x, int y, int plane)`  
   WIZARDS.EXE 0xF0909  
   Called by [`AI_Group_Attack`](#ai_group_attack), [`AI_Group_Build_Road`](#ai_group_build_road), [`AI_Group_Send_Combat_Units`](#ai_group_send_combat_units), [`AI_Group_Send_Engineers`](#ai_group_send_engineers), [`AI_Group_Send_Escorted_Settlers`](#ai_group_send_escorted_settlers), [`AI_Group_Send_Melders`](#ai_group_send_melders), [`AI_Group_Send_Non_Settlers`](#ai_group_send_non_settlers), [`AI_Group_Send_Settlers`](#ai_group_send_settlers), [`AI_Group_Send_Some_Patrol_Rest`](#ai_group_send_some_patrol_rest), [`AI_Group_Send_To_Join`](#ai_group_send_to_join), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Group_Wait`](#ai_group_wait).
-- <a id="fun_f0ab2"></a>**`FUN_F0AB2`**: Counts down player n's ai_landmass_plan_countdown timer and, when it runs out, rebuilds n's ai_landmass_plans per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the landmass_square_heads and coastal_square_heads tile lists.  
-  `int far FUN_F0AB2(int n)`  
+- <a id="ai_update_landmass_plans"></a>**`AI_Update_Landmass_Plans`**: Every 27-45 turns, or at once when a landmass it means to settle is threatened, rebuilds AI wizard `player`'s landmass plans on both planes: each landmass's status and target square, and the free landmass to settle.  
+  `int far AI_Update_Landmass_Plans(int player)`  
   WIZARDS.EXE 0xF0AB2  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Map_EMM_Data`](#map_emm_data), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
@@ -10285,7 +10285,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_f3092"></a>**`FUN_F3092`**: Selects an eligible lair_sites location near a non-5 city_list record and creates a randomly sized group there when its timing and other conditions permit.  
   `int far FUN_F3092(void)`  
   WIZARDS.EXE 0xF3092  
-  Calls [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`FUN_97B30`](#fun_97b30), [`FUN_F086F`](#fun_f086f), [`Roll_Die`](#roll_die).  
+  Calls [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`FUN_97B30`](#fun_97b30), [`Pick_Random_Monsters`](#pick_random_monsters), [`Roll_Die`](#roll_die).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="fun_f34ea"></a>**`FUN_F34EA`**: Selects a type-5 city_list location sharing a region with another type and creates units drawn from its existing units.  
   `int far FUN_F34EA(void)`  

@@ -89,7 +89,7 @@ int far FUN_F3092(void)
     if (!Find_Empty_Adjacent_Land_Square(x, y, plane, &tx, &ty)) return 0;
     strength = (Roll_Die(game_difficulty + 1) + Roll_Die(game_difficulty + 1)) * game_turn / 5;
     if (nearby == 1) strength /= 2;
-    n = FUN_F086F(strength, kind, units);
+    n = Pick_Random_Monsters(strength, kind, units);
     for (i = 0; i < n; i++) FUN_97B30(units[i], 5, tx, ty, plane, -1);
 }
 
