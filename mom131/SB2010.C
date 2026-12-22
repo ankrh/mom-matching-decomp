@@ -331,7 +331,7 @@ int far FUN_B29D4(int p)
                         Redraw_And_Show_Main_Screen();
                     }
                     Change_Relations(-3, p, unit_list[v1].owner, 8, 0, v1);
-                    FUN_A40CE(v1, id);
+                    Strike_Group_With_Spell(v1, id);
                 }
                 break;
             case 1:
@@ -810,7 +810,7 @@ int far FUN_B29D4(int p)
         }
         if (flag >= 0 && (spell_data[id].realm == 2 || spell_data[id].realm == 4)) {
             ai_refresh_needed = 1;
-            FUN_A6061(p);
+            Apply_Natures_Wrath(p);
         }
     }
     wizard_records[p].casting_cost_left = 0;

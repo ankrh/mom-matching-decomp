@@ -251,7 +251,7 @@ void far FUN_600E7(void)
             random_events->meteor_status = 0;
             List_City_Garrison(event_city, &before, units);
             old_size = city_list[event_city].population;
-            event_buildings_destroyed = FUN_A48A2(event_city);
+            event_buildings_destroyed = Apply_Call_The_Void(event_city);
             event_population_lost = old_size - city_list[event_city].population;
             List_City_Garrison(event_city, &count, units);
             event_units_lost = before - count;

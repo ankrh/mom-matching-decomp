@@ -142,7 +142,7 @@ int far FUN_A697D(int player)
 /*
  * Spell 0xBB: picks a location (player 0 via Pick_Spell_Target and the chosen city's unit_list
  * coordinates, else AI_Pick_Square_Spell_Target), runs Spell_Passes_City_Defenses on each city_list unit there, and on success shows
- * the effect (if visible) and applies it via FUN_A44A0 and Change_Relations.
+ * the effect (if visible) and applies it via Apply_Black_Wind and Change_Relations.
  */
 int far FUN_A6BD1(int player)
 {
@@ -180,7 +180,7 @@ int far FUN_A6BD1(int player)
             Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         }
-        FUN_A44A0(x, y, p, 0xBB);
+        Apply_Black_Wind(x, y, p, 0xBB);
         Change_Relations(-3, player, unit_list[x].owner, 8, 0, x);
     }
     return ok;

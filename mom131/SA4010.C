@@ -33,24 +33,23 @@ int far Apply_Cruel_Unminding(int player)
 }
 
 /*
- * Stores unit's unit_list f_00..f_02 in found_items_x/found_items_y/found_items_plane
- * (found_items_at_square = 1), runs Strike_Unit_With_Spell with e on every unit of unit_list at that same spot,
- * then calls Give_Slain_Hero_Items on the list.
+ * Strikes the whole group on unit's square with an overland damage spell at its own strength
+ * (Strike_Unit_With_Spell on each unit), then gives the slain heroes' items to their owner.
  */
-void far FUN_A40CE(int unit, int e)
+void far Strike_Group_With_Spell(int unit, int spell)
 {
     int owner;
     int x;
     int y;
     int plane;
-    int count;
-    int list[18];
+    int num_items;
+    int items[18];
     int i;
 
     x = unit_list[unit].x;
     y = unit_list[unit].y;
     plane = unit_list[unit].plane;
-    count = 0;
+    num_items = 0;
     found_items_at_square = 1;
     found_items_x = x;
     found_items_y = y;
@@ -58,10 +57,10 @@ void far FUN_A40CE(int unit, int e)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             owner = unit_list[i].owner;
-            Strike_Unit_With_Spell(i, e, &count, list, 0);
+            Strike_Unit_With_Spell(i, spell, &num_items, items, 0);
         }
     }
-    Give_Slain_Hero_Items(owner, count, list);
+    Give_Slain_Hero_Items(owner, num_items, items);
 }
 /*
  * Strikes an overland unit with a damage spell, as Call the Void, Chaos Rift or Meteor Storm do, at
@@ -111,47 +110,49 @@ void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items,
 }
 
 /*
- * For each unit of unit_list at (x, y, plane), adds f_10 to f_11 per Roll_Resist hit on its figures
- * (flag -1 when e is 0xBB); if its f_34 > 0, moves its slot's f_10 items into a list and calls
- * Remove_Unit; then calls Give_Slain_Hero_Items on the list.
+ * Black Wind: each figure of each unit of the group at (x, y, plane) dies if it fails a Resist roll
+ * against the spell (at -1 for Black Wind); units left with no figures die, their heroes' items going to their owner.
  */
-void far FUN_A44A0(int x, int y, int plane, int e)
+void far Apply_Black_Wind(int x, int y, int plane, int spell)
 {
-    int r;
+    int failed_by;
     int owner;
-    int count;
-    int flag;
-    int dmg[3];
-    int list[18];
+    int num_items;
+    int resist_modifier;
+    int damage[3];
+    int items[18];
     int i;
     int j;
 
     ai_refresh_needed = 1;
     Mark_Space(screen_space);
+    /* a lone battle unit in the scratch memory, so that the combat routines can roll its resistance */
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 8));
-    count = 0;
-    flag = 0;
-    if (e == 0xBB) flag = -1;
+    num_items = 0;
+    resist_modifier = 0;
+    if (spell == 0xBB) resist_modifier = -1;  /* Black Wind */
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x != x) continue;
         if (unit_list[i].y != y) continue;
         if (unit_list[i].plane != plane) continue;
         owner = unit_list[i].owner;
-        for (j = 0; j < 3; j++) dmg[j] = 0;
+        for (j = 0; j < 3; j++) damage[j] = 0;
         Load_Battle_Unit(i, battle_units);
         for (j = 0; j < battle_units->figures; j++) {
-            r = Roll_Resist(*battle_units, flag, spell_data[e].realm);
-            if (r > 0) dmg[0] += battle_units->hit_points;
+            failed_by = Roll_Resist(*battle_units, resist_modifier, spell_data[spell].realm);
+            if (failed_by > 0) damage[0] += battle_units->hit_points;
         }
-        Apply_Battle_Unit_Damage(0, dmg);
-        unit_list[i].damage = unit_list[i].damage + dmg[0];
-        if (battle_units->status <= 0) continue;
+        Apply_Battle_Unit_Damage(0, damage);
+        unit_list[i].damage = unit_list[i].damage + damage[0];
+        if (battle_units->status <= 0) continue;  /* still alive */
         if (unit_list[i].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
                 if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {
-                    list[count] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
-                    count++;
+                    items[num_items] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
+                    num_items++;
                 }
+                /* BUG: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys
+                   its "items" and so wipes out item 0, whoever holds it */
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
         }
@@ -162,12 +163,12 @@ void far FUN_A44A0(int x, int y, int plane, int e)
     found_items_x = x;
     found_items_y = y;
     found_items_plane = plane;
-    Give_Slain_Hero_Items(owner, count, list);
+    Give_Slain_Hero_Items(owner, num_items, items);
 }
 
 /*
  * Picks a city (Pick_Spell_Target for player 0, else AI_Pick_City_Spell_Target) for spell 0x77; if Spell_Passes_City_Defenses allows it,
- * shows Play_Overland_Spell_Animation at the city where seen, runs FUN_A48A2, City_Attack_Spell_Relations.
+ * shows Play_Overland_Spell_Animation at the city where seen, runs Apply_Call_The_Void, City_Attack_Spell_Relations.
  */
 int far FUN_A471B(int p)
 {
@@ -193,61 +194,64 @@ int far FUN_A471B(int p)
             Play_Overland_Spell_Animation(city_list[c].x, city_list[c].y, city_list[c].plane);
         }
         Undo_Space_To_Mark(screen_space);
-        FUN_A48A2(c);
+        Apply_Call_The_Void(c);
         Redraw_And_Show_Main_Screen();
         City_Attack_Spell_Relations(p, 0x77, c);
     }
     return r;
 }
 /*
- * Sets bit 0x20 in square_flags on a random half of the tiles within 2 of city c (x wrapping) that
- * fail Square_Is_Sailable, hits List_City_Garrison's first unit with FUN_A40CE(.., 0x77), fills 36
- * counts via Damage_City, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12,
- * returns how many.
+ * Call the Void (and the Meteor event) strikes a city: Corruption on half the land within 2
+ * squares, the spell on its garrison, half its people beyond one and half its buildings lost,
+ * listed in destroyed_buildings for the report if it is the human player's. Returns how many buildings fell.
  */
-int far FUN_A48A2(int c)
+int far Apply_Call_The_Void(int city)
 {
-    int count;
-    int n;
-    int wx;
-    int list[9];
-    int a[36];
+    int garrison_count;
+    int num_destroyed;
+    int wrapped_x;
+    int garrison[9];
+    int destroyed[36];
     int i;
     int j;
 
-    for (i = city_list[c].x - 2; i <= city_list[c].x + 2; i++) {
-        if (i < 0) wx = i + 60;
-        else if (i > 60) wx = i - 60;
-        else wx = i;
-        for (j = city_list[c].y - 2; j <= city_list[c].y + 2; j++) {
+    for (i = city_list[city].x - 2; i <= city_list[city].x + 2; i++) {
+        if (i < 0) wrapped_x = i + 60;
+        /* BUG: should be i >= 60; for a city in the last two columns, column 60 is left
+           unwrapped and corrupts the westmost square of the row below instead */
+        else if (i > 60) wrapped_x = i - 60;
+        else wrapped_x = i;
+        for (j = city_list[city].y - 2; j <= city_list[city].y + 2; j++) {
+            /* BUG: should be j >= 40; for a city in the two southmost rows, row 40 lies past the
+               plane, so Myrror's north edge (from Arcanus) or memory past the map gets corrupted */
             if (j < 0 || j > 40) continue;
             if (Roll_Die(2) != 1) continue;
-            if (Square_Is_Sailable(wx, j, city_list[c].plane) != 1)
-                square_flags[city_list[c].plane][j][wx] = square_flags[city_list[c].plane][j][wx] | 0x20;
+            if (Square_Is_Sailable(wrapped_x, j, city_list[city].plane) != 1)
+                square_flags[city_list[city].plane][j][wrapped_x] = square_flags[city_list[city].plane][j][wrapped_x] | 0x20;  /* Corruption */
         }
     }
-    List_City_Garrison(c, &count, list);
-    if (count > 0) FUN_A40CE(list[0], 0x77);
-    for (i = 0; i < 36; i++) a[i] = 0;
-    j = 0;
-    for (i = 0; i < city_list[c].population - 1; i++) {
+    List_City_Garrison(city, &garrison_count, garrison);
+    if (garrison_count > 0) Strike_Group_With_Spell(garrison[0], 0x77);  /* Call the Void */
+    for (i = 0; i < 36; i++) destroyed[i] = 0;
+    j = 0;  /* the people lost */
+    for (i = 0; i < city_list[city].population - 1; i++) {
         if (Roll_Die(2) == 1) j++;
     }
-    Damage_City(c, j, 50, a);
-    n = 0;
+    Damage_City(city, j, 50, destroyed);
+    num_destroyed = 0;
     for (i = 0; i < 36; i++) {
-        if (a[i] > 0) n++;
+        if (destroyed[i] > 0) num_destroyed++;
     }
-    if (city_list[c].owner == 0) {
+    if (city_list[city].owner == 0) {
         for (j = 0; j < 36; j++) {
-            if (a[j] > 0 && destroyed_buildings_count < 20) {
-                destroyed_buildings[destroyed_buildings_count].city = c;
-                destroyed_buildings[destroyed_buildings_count].building = a[j];
+            if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
+                destroyed_buildings[destroyed_buildings_count].city = city;
+                destroyed_buildings[destroyed_buildings_count].building = destroyed[j];
                 destroyed_buildings_count++;
             }
         }
     }
-    return n;
+    return num_destroyed;
 }
 
 /*
@@ -714,17 +718,18 @@ int far Apply_Earthquake(int city, int *item_count, int *items)
 }
 
 /*
- * Plays a message animation naming p (up to 120 frames, 16 Draw_Screen_Shake_Frame flashes first),
- * then in each of p's cities kills unprotected units on a 15% roll and queues Damage_City(c, 0, 5).
+ * Nature's Wrath strikes caster, who cast a Chaos or Death spell: after a shaking "Nature's Wrath
+ * strikes" message, each garrison unit of its cities that neither flies nor is Non-Corporeal dies
+ * on a 15% roll, its hero's items going back to caster, and each building falls on a 5% roll.
  */
-void far FUN_A6061(int p)
+void far Apply_Natures_Wrath(int caster)
 {
     int i;
-    int count;
-    int n;
-    int units[9];
-    int a[36];
-    int list[18];
+    int garrison_count;
+    int num_items;
+    int garrison[9];
+    int destroyed[36];
+    int items[18];
     int k;
     int j;
 
@@ -733,7 +738,7 @@ void far FUN_A6061(int p)
     spell_music = Load_LBX_Entry_Into_Space("music", 0x1B, music_buf);
     if (background_music == 1) Play_Music_Or_Sound(spell_music);
     strcpy(message_buffer, "Nature's Wrath strikes ");
-    strcat(message_buffer, p == 0 ? "you" : wizard_records[p].name);
+    strcat(message_buffer, caster == 0 ? "you" : wizard_records[caster].name);
     Reset_Screen_Space();
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 8));
     spell_animation = Append_LBX_Entry_To_Space("Specfx", 0x17, screen_space);
@@ -751,9 +756,9 @@ void far FUN_A6061(int p)
     Save_Back_Page_To_Page_2();
     Show_Back_Page();
     Clear_Controls();
-    k = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
+    k = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);  /* a click anywhere ends the message */
     for (i = 0; i < 120 && Get_Input() == 0; i++) {
-        if (i < 16) {
+        if (i < 16) {  /* the screen shakes for the first 16 frames */
             Draw_Screen_Shake_Frame(Roll_Die(4) + 1, Roll_Die(3) + 1);
         } else {
             Set_Draw_To_Back_Page();
@@ -768,41 +773,45 @@ void far FUN_A6061(int p)
         Show_Back_Page();
     }
     for (i = 0; i < city_count; i++) {
-        n = 0;
-        if (city_list[i].owner == p) {
-            List_City_Garrison(i, &count, units);
-            for (k = 0; k < count; k++) {
-                Load_Battle_Unit(units[k], battle_units);
+        num_items = 0;
+        if (city_list[i].owner == caster) {
+            List_City_Garrison(i, &garrison_count, garrison);
+            for (k = 0; k < garrison_count; k++) {
+                Load_Battle_Unit(garrison[k], battle_units);
+                /* flying (movement flag 8) or Non-Corporeal (ability 0x800) units are spared */
                 if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
                 if (Roll_Die(100) > 15) continue;
-                if (unit_list[units[k]].hero_idx > -1) {
+                if (unit_list[garrison[k]].hero_idx > -1) {
                     for (j = 0; j < 3; j++) {
-                        if (wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].items[j] > -1) {
-                            list[n] = wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].items[j];
-                            n++;
+                        if (wizard_records[unit_list[garrison[k]].owner].heroes[unit_list[garrison[k]].hero_idx].items[j] > -1) {
+                            items[num_items] = wizard_records[unit_list[garrison[k]].owner].heroes[unit_list[garrison[k]].hero_idx].items[j];
+                            num_items++;
                         }
-                        wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].items[j] = 0;
+                        /* BUG: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys
+                           its "items" and so wipes out item 0, whoever holds it */
+                        wizard_records[unit_list[garrison[k]].owner].heroes[unit_list[garrison[k]].hero_idx].items[j] = 0;
                     }
                 }
-                Remove_Unit(units[k], 0);
+                Remove_Unit(garrison[k], 0);
             }
-            for (k = 0; k < 36; k++) a[k] = 0;
-            Damage_City(i, 0, 5, a);
+            for (k = 0; k < 36; k++) destroyed[k] = 0;
+            Damage_City(i, 0, 5, destroyed);
             if (city_list[i].owner == 0) {
                 for (j = 0; j < 36; j++) {
-                    if (a[j] > 0 && destroyed_buildings_count < 20) {
+                    if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
                         destroyed_buildings[destroyed_buildings_count].city = i;
-                        destroyed_buildings[destroyed_buildings_count].building = a[j];
+                        destroyed_buildings[destroyed_buildings_count].building = destroyed[j];
                         destroyed_buildings_count++;
                     }
                 }
             }
         }
+        /* for every city, the caster's or not: with no items Give_Slain_Hero_Items does nothing */
         found_items_at_square = 1;
         found_items_x = city_list[i].x;
         found_items_y = city_list[i].y;
         found_items_plane = city_list[i].plane;
-        Give_Slain_Hero_Items(p, n, list);
+        Give_Slain_Hero_Items(caster, num_items, items);
     }
     Fade_Music_And_Stop_Sound();
     Play_Background_Music();
