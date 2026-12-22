@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1976 of 2221 routines are named, 2190 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1977 of 2221 routines are named, 2190 described.
 
 ## Files
 
@@ -95,7 +95,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S77930.C`](#s77930c): 13 routines, 9 named
 - [`S788C0.C`](#s788c0c): 1 routines, 1 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
-- [`S799B0.C`](#s799b0c): 14 routines, 11 named
+- [`S799B0.C`](#s799b0c): 14 routines, 12 named
 - [`S7B220.C`](#s7b220c): 24 routines, 24 named
 - [`S7B750.C`](#s7b750c): 13 routines, 13 named
 - [`S7C8F0.C`](#s7c8f0c): 2 routines, 1 named
@@ -2577,7 +2577,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer).  
   `void far Set_Help_Regions(struct Help_Region *regions, int count)`  
   WIZARDS.EXE 0x1A130, MAGIC.EXE 0x18672, ITEMMAKE.EXE 0x1EB87; also in `I1DB90.C`  
-  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_799B0`](#fun_799b0), [`FUN_83F12`](#fun_83f12), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_M066EE`](#fun_m066ee), [`Run_Main_Menu`](#run_main_menu) and 34 more.
+  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_83F12`](#fun_83f12), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_M066EE`](#fun_m066ee), [`Run_Main_Menu`](#run_main_menu), [`Select_Race`](#select_race) and 34 more.
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
@@ -6148,8 +6148,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 
 ## S799B0.C
 
-- <a id="fun_799b0"></a>**`FUN_799B0`**: Loads the panel's pictures and entries, centres the panel, then redraws it with Draw_Combat_Info_Panel until Add_Click_Area's field is the one Get_Input returns, and releases them.  
-  `void far FUN_799B0(void)`  
+- <a id="show_combat_info_panel"></a>**`Show_Combat_Info_Panel`**: Shows the combat info panel of the combat screen's Info button: the effects in play for both sides and each wizard's own combat enchantments, centred over the battlefield, until the player clicks anywhere or presses Esc.  
+  `void far Show_Combat_Info_Panel(void)`  
   WIZARDS.EXE 0x799B0  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Fill_Combat_Effects`](#fill_combat_effects), [`Get_Input`](#get_input), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 10 more.  
   Called by [`FUN_6B110`](#fun_6b110).
@@ -6157,17 +6157,17 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Draw_Combat_Info_Panel(void)`  
   WIZARDS.EXE 0x79C5B  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Set_Window`](#set_window).  
-  Called by [`FUN_799B0`](#fun_799b0).
+  Called by [`Show_Combat_Info_Panel`](#show_combat_info_panel).
 - <a id="fill_combat_effects"></a>**`Fill_Combat_Effects`**: Fills combat_effects for the combat info panel: the common effects, then each wizard's own enchantments that act in combat, two to a row (the opponent's on the left, the human player's on the right); num_enchantment_rows gets the longer column's length.  
   `void far Fill_Combat_Effects(void)`  
   WIZARDS.EXE 0x79F7B  
   Calls [`Fill_Common_Combat_Effects`](#fill_common_combat_effects).  
-  Called by [`FUN_799B0`](#fun_799b0).
+  Called by [`Show_Combat_Info_Panel`](#show_combat_info_panel).
 - <a id="fill_common_combat_effects"></a>**`Fill_Common_Combat_Effects`**: Empties combat_effects and fills it with the effects in play for both sides: the node's dispelling, its aura, the city's Cloud Of Shadow and Heavenly Light (shown as "Cloud Of Darkness" and "Holy Light"), Chaos Surge and Eternal Night, padded to even.  
   `void far Fill_Common_Combat_Effects(void)`  
   WIZARDS.EXE 0x7A10C  
   Called by [`Fill_Combat_Effects`](#fill_combat_effects).
-- <a id="count_combat_effects"></a>**`Count_Combat_Effects`**: Returns how many effects are in play in this combat: the ones Fill_Common_Combat_Effects and Fill_Combat_Effects list, without the padding, read from combat_map since FUN_799B0's copies may not be set yet.  
+- <a id="count_combat_effects"></a>**`Count_Combat_Effects`**: Returns how many effects are in play in this combat: the ones Fill_Common_Combat_Effects and Fill_Combat_Effects list, without the padding, read from combat_map since Show_Combat_Info_Panel's copies may not be set yet.  
   `int far Count_Combat_Effects(void)`  
   WIZARDS.EXE 0x7A36B  
   Called by [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_6B110`](#fun_6b110).

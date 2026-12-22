@@ -33,10 +33,10 @@ char nature_node_aura_name[17] = "Nature Node Aura";
 char chaos_node_aura_name[16] = "Chaos Node Aura";
 
 /*
- * Loads the panel's pictures and entries, centres the panel, then redraws it with Draw_Combat_Info_Panel until
- * Add_Click_Area's field is the one Get_Input returns, and releases them.
+ * Shows the combat info panel of the combat screen's Info button: the effects in play for both sides and each
+ * wizard's own combat enchantments, centred over the battlefield, until the player clicks anywhere or presses Esc.
  */
-void far FUN_799B0(void)
+void far Show_Combat_Info_Panel(void)
 {
     int done;
     int key;
@@ -63,7 +63,7 @@ void far FUN_799B0(void)
     combat_info_bottom_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x38, world_data_space);
     combat_info_middle_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x39, world_data_space);
     effect_frame_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x3B, world_data_space);
-    for (i = 0; i < 14; i++) {
+    for (i = 0; i < 14; i++) {  /* the 14 effect pictures lie in memory one after another from crusade_picture */
         (&crusade_picture)[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 0x2A, world_data_space);
     }
     combat_info_top_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x3A, screen_space);
@@ -80,8 +80,8 @@ void far FUN_799B0(void)
     } else {
         height = combat_info_top + num_enchantment_rows * 20 + height;
     }
-    combat_info_top = 100 - height / 2;
-    height = combat_info_top + height;
+    combat_info_top = 100 - height / 2;  /* centred on the screen, the starting top taken as a margin */
+    height = combat_info_top + height;   /* the panel's bottom, not used further */
     Clear_Help_Regions();
     for (i = 0; i < 20; i++) {
         help_regions[i].help_entry = -1;
@@ -351,7 +351,7 @@ void far Fill_Common_Combat_Effects(void)
 }
 
 /* Returns how many effects are in play in this combat: the ones Fill_Common_Combat_Effects and Fill_Combat_Effects list,
-   without the padding, read from combat_map since FUN_799B0's copies may not be set yet. */
+   without the padding, read from combat_map since Show_Combat_Info_Panel's copies may not be set yet. */
 int far Count_Combat_Effects(void)
 {
     int count;

@@ -440,7 +440,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 units_immobilized = 0;
                 Play_Click_Sound();
                 Clear_Help_Regions();
-                FUN_799B0();
+                Show_Combat_Info_Panel();
                 Allocate_Combat_Near_Buffers();
                 Set_Redraw_Routine(Draw_Combat_Screen, 1);
                 Fill_Combat_Grid();
