@@ -154,7 +154,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     done = 0;
     combat_turn_started = 1;
     auto_combat = 0;
-    FUN_6C5C7();
+    Start_Combat_Turn();
     units_immobilized = 0;
     Set_Active_Battle_Unit(combat_attacker == human_player ? 0 : num_battle_units - n32);
     active_tile_shown = 0;
@@ -165,7 +165,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     computer_side_moved = 0;
     if (combat_defender == computer_side) {
         FUN_7464F(combat_defender);
-        FUN_6C5C7();
+        Start_Combat_Turn();
         computer_side_moved = 1;
     }
     winner = Check_Combat_End();
@@ -324,7 +324,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 units_immobilized = 0;
                 mouse_tile_x = Screen_To_Combat_Square_X(x + 4, y + 4);
                 mouse_tile_y = Screen_To_Combat_Square_Y(x + 4, y + 4);
-                FUN_6D1AB(active_battle_unit, mouse_tile_x, mouse_tile_y);
+                Battle_Unit_Move_Or_Attack(active_battle_unit, mouse_tile_x, mouse_tile_y);
                 for (i = 0; i < num_battle_units; i++) Set_Invisibility_Effect(i);
                 Fill_Combat_Grid();
                 g_C79C = 1;

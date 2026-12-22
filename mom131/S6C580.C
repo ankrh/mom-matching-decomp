@@ -8,14 +8,13 @@ void far Load_Battle_Unit_Figures(int unit)
 }
 
 /*
- * Starts a combat turn: sets turn globals, runs per-side spell effects, then for each live unit
- * resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner swap on Roll_Die(4) ==
- * 3) and calls Heal_Battle_Unit for units with flag 0x40 or f_1C 0x2000.
+ * Starts a combat turn: Mana Leak, Call Lightning, Wrack and the Magic Vortexes act, then each battle
+ * unit in play gets its moves back and meets Terror, Entangle, Web, Black Sleep, Confusion and Regeneration.
  */
-void far FUN_6C5C7(void)
+void far Start_Combat_Turn(void)
 {
-    int r;
-    int saved;
+    int roll;       /* also the strength a unit tears at a Web with */
+    int saved_active_unit;
     int i;
 
     units_immobilized = 1;
@@ -25,17 +24,17 @@ void far FUN_6C5C7(void)
     mouse_battle_unit = -1;
     computer_side_moved = 0;
     Apply_Mana_Leak();
-    if (combat_wide_enchantments[0x12])
+    if (combat_wide_enchantments[0x12])     /* the attacker's Call Lightning */
         Apply_Call_Lightning(combat_attacker);
-    if (combat_wide_enchantments[0x13])
+    if (combat_wide_enchantments[0x13])     /* the defender's */
         Apply_Call_Lightning(combat_defender);
-    if (combat_wide_enchantments[0x08])
+    if (combat_wide_enchantments[0x08])     /* the attacker's Wrack */
         Apply_Wrack(combat_attacker);
-    if (combat_wide_enchantments[0x09])
+    if (combat_wide_enchantments[0x09])     /* the defender's */
         Apply_Wrack(combat_defender);
-    saved = active_battle_unit;
+    saved_active_unit = active_battle_unit;
     Move_Vortexes();
-    active_battle_unit = saved;
+    active_battle_unit = saved_active_unit;
     Calc_Combat_Bonuses(combat_terrain);
     Add_Collateral_Damage();
     for (i = 0; i < num_battle_units; i++) {
@@ -46,29 +45,35 @@ void far FUN_6C5C7(void)
         Apply_Combat_Effects(&battle_units[i]);
         battle_units[i].moves = Calculate_Battle_Unit_Movement(i);
         battle_units[i].action = 0;
+        /* Terror, cast by the other side: a unit that fails a Death Resist roll at +1 is Done this turn.
+           BUG: Apply_Combat_Effects has already put its side's Resistance To All bonus (Prayermaster,
+           Holy Bonus) in its resistance, so against Terror the bonus counts twice */
         if ((combat_wide_enchantments[0x10] && battle_units[i].owner == combat_defender) ||
             (combat_wide_enchantments[0x11] && battle_units[i].owner == combat_attacker)) {
-            r = Roll_Resist(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[168].realm);
-            if (r > 0) {
+            roll = Roll_Resist(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[168].realm);
+            if (roll > 0) {
                 battle_units[i].action = 4;
                 battle_units[i].moves = 0;
             }
         }
+        /* Entangle, cast by the other side: one move (two half moves) less */
         if ((combat_wide_enchantments[0x18] && battle_units[i].owner == combat_defender) ||
             (combat_wide_enchantments[0x19] && battle_units[i].owner == combat_attacker)) {
             if (battle_units[i].moves > 0)
-                battle_units[i].moves = battle_units[i].moves - 2;
+                battle_units[i].moves -= 2;
             if (battle_units[i].moves < 1)
                 battle_units[i].moves = 0;
         }
+        /* Web: the unit tears at it with its melee, the better of melee and a missile attack, or
+           melee and a breath or gaze together; while the Web holds, it is Done */
         if (battle_units[i].web_hit_points > 0) {
             if (battle_units[i].ranged_attack_type / 10 == 2)
-                r = battle_units[i].melee > battle_units[i].range ? battle_units[i].melee : battle_units[i].range;
+                roll = battle_units[i].melee > battle_units[i].range ? battle_units[i].melee : battle_units[i].range;
             else if (battle_units[i].ranged_attack_type > 100)
-                r = battle_units[i].melee + battle_units[i].range;
+                roll = battle_units[i].melee + battle_units[i].range;
             else
-                r = battle_units[i].melee;
-            battle_units[i].web_hit_points = battle_units[i].web_hit_points - r;
+                roll = battle_units[i].melee;
+            battle_units[i].web_hit_points -= roll;
             if (battle_units[i].web_hit_points <= 0) {
                 battle_units[i].web_hit_points = 0;
             } else {
@@ -76,20 +81,20 @@ void far FUN_6C5C7(void)
                 battle_units[i].moves = 0;
             }
         }
-        if (battle_units[i].combat_spells & 0x40) {
+        if (battle_units[i].combat_spells & 0x40) {     /* Black Sleep */
             battle_units[i].action = 4;
             battle_units[i].moves = 0;
         }
         battle_units[i].confusion = 0;
-        if (battle_units[i].combat_spells & 2) {
-            r = Roll_Die(4);
-            if (r == 1) {
+        if (battle_units[i].combat_spells & 2) {        /* Confusion */
+            roll = Roll_Die(4);
+            if (roll == 1) {        /* stands still */
                 battle_units[i].action = 4;
                 battle_units[i].moves = 0;
             }
-            if (r == 2)
+            if (roll == 2)          /* moves at random */
                 battle_units[i].confusion = 1;
-            if (r == 3) {
+            if (roll == 3) {        /* fights for the other side this turn */
                 battle_units[i].confusion = 2;
                 if (battle_units[i].owner == combat_attacker)
                     battle_units[i].owner = combat_defender;
@@ -97,6 +102,7 @@ void far FUN_6C5C7(void)
                     battle_units[i].owner = combat_attacker;
             }
         }
+        /* Regeneration, as a spell, an item power or an ability: heals 1 */
         if ((battle_units[i].combat_enchantments & 0x40) || (battle_units[i].item_enchantments & 0x40) ||
             (unit_list[battle_units[i].unit_idx].enchantments & 0x40) || (battle_units[i].abilities & 0x2000)) {
             if (battle_units[i].status == 0)
@@ -259,58 +265,59 @@ void far Set_Active_Battle_Unit(int unit)
 }
 
 /*
- * Acts on square (x, y) from combat_grid: attacks via Battle_Unit_Attack a target (99 or a live enemy unit)
- * if adjacent or the unit's f_02 / 10 is 1-3, else moves there via Move_Battle_Unit if empty.
+ * Carries out the battle unit's order for the combat square (x, y) the player clicked, by combat_grid:
+ * it attacks the enemy unit or city wall there, in melee if next to it and no City Walls stand between
+ * them, else with a ranged attack; or it moves to the square if it can reach it.
  */
-void far FUN_6D1AB(int unit, int x, int y)
+void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
 {
     int dx;
     int dy;
-    int r;
-    int kind;
-    int tx;
-    int ty;
-    int other;
+    int result;     /* unused, as in the original */
+    int ranged_kind;
+    int target_x;
+    int target_y;
+    int target;     /* a battle unit's index, 99 a city wall, -1 a square it can reach */
 
-    other = combat_grid[y][x];
-    if (other == 99 || (other >= 0 && battle_units[other].owner != battle_units[unit].owner &&
-                        battle_units[other].status == 0)) {
-        if (other == 99) {
-            tx = x;
-            ty = y;
+    target = combat_grid[y][x];
+    if (target == 99 || (target >= 0 && battle_units[target].owner != battle_units[unit].owner &&
+                         battle_units[target].status == 0)) {
+        if (target == 99) {
+            target_x = x;
+            target_y = y;
         } else {
-            tx = battle_units[other].x;
-            ty = battle_units[other].y;
+            target_x = battle_units[target].x;
+            target_y = battle_units[target].y;
         }
-        dx = abs(tx - battle_units[unit].x);
-        dy = abs(ty - battle_units[unit].y);
-        r = -2;
+        dx = abs(target_x - battle_units[unit].x);
+        dy = abs(target_y - battle_units[unit].y);
+        result = -2;
         if (battle_units[unit].moves > 0) {
-            if (other == 99) {
+            if (target == 99) {
                 if (dx <= 1 && dy <= 1) {
-                    Battle_Unit_Attack(unit, other, tx, ty);
+                    Battle_Unit_Attack(unit, target, target_x, target_y);
                 } else {
-                    kind = battle_units[unit].ranged_attack_type / 10;
-                    if (kind == 1 || kind == 2 || kind == 3)
-                        Battle_Unit_Attack(unit, other, tx, ty);
+                    ranged_kind = battle_units[unit].ranged_attack_type / 10;
+                    if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3)     /* rocks, missiles or magic */
+                        Battle_Unit_Attack(unit, target, target_x, target_y);
                 }
-            } else if (Attacker_Can_Reach_Target(unit, other) == 1) {
+            } else if (Attacker_Can_Reach_Target(unit, target) == 1) {
                 if (dx <= 1 && dy <= 1) {
-                    if (City_Walls_Allow_Melee(unit, other) == 1) {
-                        Battle_Unit_Attack(unit, other, tx, ty);
+                    if (City_Walls_Allow_Melee(unit, target) == 1) {
+                        Battle_Unit_Attack(unit, target, target_x, target_y);
                     } else {
-                        kind = battle_units[unit].ranged_attack_type / 10;
-                        if (kind == 1 || kind == 2 || kind == 3)
-                            Battle_Unit_Attack(unit, other, tx, ty);
+                        ranged_kind = battle_units[unit].ranged_attack_type / 10;
+                        if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3)
+                            Battle_Unit_Attack(unit, target, target_x, target_y);
                     }
                 } else {
-                    kind = battle_units[unit].ranged_attack_type / 10;
-                    if (kind == 1 || kind == 2 || kind == 3)
-                        Battle_Unit_Attack(unit, other, tx, ty);
+                    ranged_kind = battle_units[unit].ranged_attack_type / 10;
+                    if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3)
+                        Battle_Unit_Attack(unit, target, target_x, target_y);
                 }
             }
         }
-    } else if (other == -1 && battle_units[unit].moves > 0) {
+    } else if (target == -1 && battle_units[unit].moves > 0) {
         Move_Battle_Unit(unit, x, y);
     }
 }

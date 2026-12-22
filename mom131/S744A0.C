@@ -4,7 +4,7 @@
    FUN_7464F(idx): unless idx is human_side, calls FUN_831CB(idx + 20, combat_x, combat_y, combat_plane); then if
    Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx).
    FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if
-   computer_side_moved is 0; if Check_Combat_End() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
+   computer_side_moved is 0; if Check_Combat_End() is -1, calls Start_Combat_Turn, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
    Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1.
    Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room
    (under 9); else 0.
@@ -113,7 +113,7 @@ void far FUN_74699(void)
     }
     r = Check_Combat_End();
     if (r == -1) {
-        FUN_6C5C7();
+        Start_Combat_Turn();
         if (combat_defender == computer_side) {
             FUN_7464F(combat_defender);
             computer_side_moved = 1;
