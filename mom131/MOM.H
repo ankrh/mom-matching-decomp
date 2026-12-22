@@ -251,7 +251,7 @@ void far FUN_395EF(void);
 void far FUN_3961C(void);
 void far FUN_39649(void);
 void far FUN_395BD(void);
-void far FUN_38BA0(void);
+void far Set_Unit_Type_Upkeep(void);
 void far FUN_392B5(void);
 void far FUN_395A9(void);
 int far FUN_39665(void);

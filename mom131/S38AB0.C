@@ -1,6 +1,6 @@
 /*
  * FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data tables.
- * FUN_38BA0 scales each table entry's word into its byte field, using a divisor based on its index.
+ * Set_Unit_Type_Upkeep sets the gold upkeep of the hero and normal unit types from their cost.
  * FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals.
  * FUN_38F16 does nothing.
  * FUN_38F1B loads MAIN and BACKGRND pictures into their globals.
@@ -353,17 +353,20 @@ void far FUN_38AB0(void)
     FUN_3961C();
     FUN_39649();
     FUN_395BD();
-    FUN_38BA0();
+    Set_Unit_Type_Upkeep();
 }
 
-void far FUN_38BA0(void)
+/* Sets the gold upkeep of every hero and normal unit type from its cost: a hero's (the first
+   35 types) is cost / 100, a normal unit's cost / 50. Fantastic units keep their own. */
+void far Set_Unit_Type_Upkeep(void)
 {
-    register int i;
-    for (i = 0; i < spell_data[201].f_20.w; i++) {
-        if (i < 35)
-            unit_types[i].upkeep = unit_types[i].cost / 100;
+    register int unit_type;
+    /* spell 201, Magic Spirit, summons the first fantastic unit type */
+    for (unit_type = 0; unit_type < spell_data[201].f_20.w; unit_type++) {
+        if (unit_type < 35)
+            unit_types[unit_type].upkeep = unit_types[unit_type].cost / 100;
         else
-            unit_types[i].upkeep = unit_types[i].cost / 50;
+            unit_types[unit_type].upkeep = unit_types[unit_type].cost / 50;
     }
 }
 
@@ -420,6 +423,7 @@ void far FUN_38BEE(void)
     warped_node_picture = LBX_LOAD("MAPBACK", 93);
 }
 
+/* Empty: one of FUN_38AB0's loading steps, left with no body. */
 void far FUN_38F16(void)
 {
 }
@@ -519,26 +523,32 @@ void far FUN_392B5(void)
     shared_square_picture = FUN_08283("BACKGRND", 0, picture_space);
 }
 
+/* Empty: one of FUN_38AB0's loading steps, left with no body. */
 void far FUN_3959F(void)
 {
 }
 
+/* Empty: one of FUN_38AB0's loading steps, left with no body. */
 void far FUN_395A4(void)
 {
 }
 
+/* Empty, and called nowhere. */
 void far FUN_395A9(void)
 {
 }
 
+/* Empty: one of FUN_38AB0's loading steps, left with no body. */
 void far FUN_395AE(void)
 {
 }
 
+/* Empty: one of FUN_38AB0's loading steps, left with no body. */
 void far FUN_395B3(void)
 {
 }
 
+/* Empty: one of FUN_38AB0's loading steps, left with no body. */
 void far FUN_395B8(void)
 {
 }
@@ -549,10 +559,12 @@ void far FUN_395BD(void)
     button_click_sound = LBX_LOAD("SOUNDFX", 2);
 }
 
+/* Empty: one of FUN_38AB0's loading steps, left with no body. */
 void far FUN_395E5(void)
 {
 }
 
+/* Empty: one of FUN_38AB0's loading steps, left with no body. */
 void far FUN_395EA(void)
 {
 }
@@ -567,6 +579,7 @@ void far FUN_3961C(void)
     building_data = (struct Building_Type far *)Segment_To_Far_Pointer(FUN_082A0("BUILDDAT.LBX", 0, 0, 36, 52));
 }
 
+/* Empty: one of FUN_38AB0's loading steps, left with no body. */
 void far FUN_39649(void)
 {
 }
@@ -649,6 +662,7 @@ void far FUN_396EF(void)
         combat_spell_pictures[i] = FUN_08283("CHRIVER", i + 16, picture_space);
 }
 
+/* Empty, and called nowhere. */
 void far FUN_39AF6(void)
 {
 }
@@ -728,6 +742,7 @@ void far FUN_39AFB(void)
     gold_deficit_one_picture = FUN_08283("BACKGRND", 0x49, picture_space);
 }
 
+/* Empty: FUN_3A674's only loading step after FUN_39665, left with no body. */
 void far FUN_3A11B(void)
 {
 }
