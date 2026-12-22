@@ -357,7 +357,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             Fill_Combat_Grid();
                             Set_Redraw_Routine(FUN_767A0, 1);
                             List_Combat_Enchantment_Icons();
-                            FUN_F2840();
+                            Draw_Combat_Background();
                             Clear_Help_Regions();
                             FUN_7B617();
                             g_C79C = 1;
@@ -383,7 +383,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         Fill_Combat_Grid();
                         Set_Redraw_Routine(FUN_767A0, 1);
                         List_Combat_Enchantment_Icons();
-                        FUN_F2840();
+                        Draw_Combat_Background();
                         Clear_Help_Regions();
                         FUN_7B617();
                         g_C79C = 1;
@@ -418,7 +418,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Set_Redraw_Routine(FUN_767A0, 1);
                 Fill_Combat_Grid();
                 List_Combat_Enchantment_Icons();
-                FUN_F2840();
+                Draw_Combat_Background();
                 Clear_Help_Regions();
                 FUN_7B617();
                 g_C79C = 1;
@@ -445,7 +445,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Set_Redraw_Routine(FUN_767A0, 1);
                 Fill_Combat_Grid();
                 List_Combat_Enchantment_Icons();
-                FUN_F2840();
+                Draw_Combat_Background();
                 Clear_Help_Regions();
                 FUN_7B617();
                 g_C79C = 1;
@@ -480,7 +480,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_7AF70();
                 Fill_Combat_Grid();
                 Set_Redraw_Routine(FUN_767A0, 1);
-                FUN_F2840();
+                Draw_Combat_Background();
                 List_Combat_Enchantment_Icons();
                 Clear_Help_Regions();
                 FUN_7B617();

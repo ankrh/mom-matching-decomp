@@ -2296,7 +2296,7 @@ int far More_Myrror_Cities_Than_Human(int);
 int far Square_Takes_Floating_Island(int, int, int);
 int far Summoning_Circle_At_Fortress(int);
 int far FUN_F2710(int, int);
-void far FUN_F2840(void);
+void far Draw_Combat_Background(void);
 void far FUN_F2A2D(int);
 void far FUN_F2B08(void);
 void far Start_Ranged_Attack_Missiles(int, int, int, int, int, int, int);

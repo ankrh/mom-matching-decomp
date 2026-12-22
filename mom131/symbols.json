@@ -2091,7 +2091,7 @@
   "FUN_F1EA4": {"WIZARDS.EXE": "0xF1EA4"},
   "AI_Clear_Unit_Orders": {"WIZARDS.EXE": "0xF2632"},
   "FUN_F2710": {"WIZARDS.EXE": "0xF2710"},
-  "FUN_F2840": {"WIZARDS.EXE": "0xF2840"},
+  "Draw_Combat_Background": {"WIZARDS.EXE": "0xF2840"},
   "FUN_F2A2D": {"WIZARDS.EXE": "0xF2A2D"},
   "FUN_F2B08": {"WIZARDS.EXE": "0xF2B08"},
   "Start_Ranged_Attack_Missiles": {"WIZARDS.EXE": "0xF2BC2"},

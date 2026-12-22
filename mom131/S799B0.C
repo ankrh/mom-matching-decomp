@@ -797,7 +797,7 @@ void far FUN_7AF70(void)
 /*
  * If wizard_can_cast is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
  * FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it
- * for the unit; reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840.
+ * for the unit; reports a 0 result with FUN_7AAAE(2), then calls Draw_Combat_Background.
  */
 void far FUN_7AFEE(int unit)
 {
@@ -833,7 +833,7 @@ void far FUN_7AFEE(int unit)
     if (result == 0) {
         FUN_7AAAE(2);
     }
-    FUN_F2840();
+    Draw_Combat_Background();
 }
 
 

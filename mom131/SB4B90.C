@@ -338,7 +338,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     Clear_Controls();
     Disable_Redraw_Routine();
     Undo_Space_To_Mark(screen_space);
-    FUN_F2840();
+    Draw_Combat_Background();
     return g_CA12;
 }
 

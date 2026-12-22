@@ -1,4 +1,4 @@
-/* FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2.
+/* FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2.
    FUN_831AD(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
@@ -21,7 +21,7 @@
 
 void far FUN_83180(void)
 {
-    FUN_F2840();
+    Draw_Combat_Background();
     Set_Draw_To_Back_Page();
     FUN_767A0();
     Draw_Picture(16, 10, spell_book_picture);
@@ -81,7 +81,7 @@ int far FUN_831CB(int unit)
                 }
             } while (FUN_846C8(spell) != 0);
             if (spell_data[spell].type < 0x11 || flag == 1) {
-                FUN_F2840();
+                Draw_Combat_Background();
                 Set_Draw_To_Back_Page();
                 FUN_767A0();
                 FUN_06DC3();
@@ -117,7 +117,7 @@ int far FUN_831CB(int unit)
                     v6 = amt;
                 wizard_records[0].casting_cost_left = v2;
                 wizard_records[0].casting_spell = v4;
-                FUN_F2840();
+                Draw_Combat_Background();
                 Set_Draw_To_Back_Page();
                 FUN_767A0();
                 FUN_06DC3();
@@ -431,7 +431,7 @@ int far FUN_83F12(int unit, int *slot)
     Undo_Space_To_Mark(screen_space);
     Clear_Controls();
     *slot = idx;
-    FUN_F2840();
+    Draw_Combat_Background();
     return result;
 }
 int far FUN_846C8(int spell)

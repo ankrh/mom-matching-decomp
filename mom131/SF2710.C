@@ -32,38 +32,37 @@ int far FUN_F2710(int kind, int alt)
 }
 
 /*
- * Draws the 22x11 diamond grid of combat_map->f_0 tiles with combat_tile_pictures, steps the
- * animation counters wall_frame_toggle-defender_melee_frame, draws the f_14F2 == 10 overlay and
- * the bottom bar, then flips.
+ * Draws the combat screen's background (the squares' ground, a Chaos Node's picture, the combat
+ * panel) and saves it as page 2; steps the combat animations' frames. River squares get plain ground.
  */
-void far FUN_F2840(void)
+void far Draw_Combat_Background(void)
 {
-    int half;
-    int half2;
-    int x;
-    int y;
-    int col;
-    int row;
+    int first_x;
+    int first_y;
+    int screen_x;
+    int screen_y;
+    int square_x;
+    int square_y;
     int tile;
-    int i;
-    int j;
+    int screen_row;
+    int screen_col;
 
     Set_Draw_To_Back_Page();
     Reset_Window();
     Reset_Combat_Tile_EMM_Space();
-    for (i = 0; i < 0x16; i++) {
-        half = i / 2;
-        half2 = (i + 1) / 2 + 9;
-        for (j = 0; j < 0xB; j++) {
-            col = half + j;
-            row = half2 - j;
-            x = j * 32 - (i & 1) * 16;
-            y = i * 8 - 8;
-            tile = combat_map->tiles[row][col];
+    for (screen_row = 0; screen_row < 22; screen_row++) {
+        first_x = screen_row / 2;
+        first_y = (screen_row + 1) / 2 + 9;
+        for (screen_col = 0; screen_col < 11; screen_col++) {
+            square_x = first_x + screen_col;
+            square_y = first_y - screen_col;
+            screen_x = screen_col * 32 - (screen_row & 1) * 16;
+            screen_y = screen_row * 8 - 8;
+            tile = combat_map->tiles[square_y][square_x];
             if (tile >= 0x38)
-                tile = (col + row) & 3;
+                tile = (square_x + square_y) & 3;
             if (tile < 0x30)
-                Draw_Clipped_Picture(x, y, combat_tile_pictures[tile]);
+                Draw_Clipped_Picture(screen_x, screen_y, combat_tile_pictures[tile]);
         }
     }
     road_frame = (road_frame + 1) % 5;
@@ -76,10 +75,10 @@ void far FUN_F2840(void)
     if (combat_spell_frame > 30000)
         combat_spell_frame = 0;
     if (combat_map->structure == 10) {
-        Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
-        x -= 0x2E;
-        y -= 0xD;
-        Draw_Picture(x, y, combat_chaos_node_still_picture);
+        Combat_Square_To_Screen(6, 11, 0, 0, &screen_x, &screen_y);
+        screen_x -= 46;
+        screen_y -= 13;
+        Draw_Picture(screen_x, screen_y, combat_chaos_node_still_picture);
     }
     if (walk_frame_falling == 0) {
         walk_frame++;
@@ -103,7 +102,7 @@ void far FUN_F2840(void)
         defender_melee_frame = 3;
     else
         defender_melee_frame = 1;
-    Draw_Picture(0, 0xA4, combat_panel_picture);
+    Draw_Picture(0, 164, combat_panel_picture);
     Save_Back_Page_To_Page_2();
 }
 

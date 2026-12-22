@@ -383,7 +383,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
         }
     }
     Near_Allocate_Undo();
-    FUN_F2840();
+    Draw_Combat_Background();
 }
 /*
  * At map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in f_1C) a 1-in-4
@@ -704,7 +704,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
     int i;
     int u;
 
-    FUN_F2840();
+    Draw_Combat_Background();
     Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
@@ -792,7 +792,7 @@ void far FUN_AB474(int side, int c)
     int u;
 
     count = 0;
-    FUN_F2840();
+    Draw_Combat_Background();
     Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();

@@ -132,7 +132,7 @@ void far FUN_D89F0(int x, int y, int plane)
         FUN_D8FC8(a, b, c, d, e, f, g, attacker_floating_island, defender_floating_island, j, n, flags);
     num_vortexes = 0;
     Set_Random_Seed(saved);
-    FUN_F2840();
+    Draw_Combat_Background();
 }
 /*
  * Sets combat_map->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells with

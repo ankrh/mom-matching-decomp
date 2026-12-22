@@ -457,7 +457,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
         }
     }
     Undo_Space_To_Mark(screen_space);
-    FUN_F2840();
+    Draw_Combat_Background();
 }
 
 /*
@@ -983,7 +983,7 @@ int far FUN_AFE51(int unit, int animate)
             delays[i] = -1;
         }
     }
-    FUN_F2840();
+    Draw_Combat_Background();
     Set_Draw_To_Back_Page();
     FUN_767A0();
     FUN_06DC3();
@@ -1053,7 +1053,7 @@ int far FUN_AFE51(int unit, int animate)
         Wait_Ticks_After_Mark(2);
     }
     Restore_Screen_Space_From_EMM();
-    FUN_F2840();
+    Draw_Combat_Background();
 }
 /*
  * For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit,
