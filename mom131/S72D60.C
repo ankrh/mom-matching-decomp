@@ -1,33 +1,34 @@
 #include "MOM.H"
 /*
- * Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair
- * combat_target_idx by combat_target_type): asks before breaking a treaty, fights via Run_Combat
- * (human player) or Resolve_Strategic_Combat, moves the winners, updates relations and city ownership, and
- * returns 1 if the attacker won. Create_Lair_Guards creates units from two unit types, up to a total of
- * nine. FUN_73718 gathers the human player's units at a unit's location and resolves their attack
- * on another unit's owner. Show_Combat_Square_Briefly temporarily centers the view on combat_x, combat_y,
- * combat_plane, updates the display, and restores the previous coordinates.
+ * Overland attacks: a group's attack on another group, a city or a lair, fought on the combat map
+ * or as a strategic combat and its outcome settled on the map; the lair's guards put on the map for
+ * the combat; and showing the combat's square.
  */
-int far FUN_72D60(int p1, int p2, int count, int *units)
+
+/* Resolves player's group of count units attacking target (combat_target_type: 0 a unit_list index,
+   whose group it attacks; 1 a city's owner; 5 the neutral player at a lair); returns 1 if it won. */
+int far Resolve_Group_Attack(int player, int target, int count, int *units)
 {
     int result;
     int attacker;
-    int stacks;
-    int l8;
-    int flag;
-    int buf[18];
+    int num_defenders;  /* the city's owner's units in the city */
+    int num_items;
+    int empty_city;     /* 1 if the city fought over is left with no population: it is removed */
+    int items[18];      /* the slain heroes' items, at most 18 */
     register int i;
     register int defender;
 
-    flag = 0;
+    empty_city = 0;
     city_razed = 0;
     num_cur_group_units = 0;
-    attacker = p1;
-    defender = p2;
+    attacker = player;
+    defender = target;
+    /* the group fights from the square it attacks from */
     for (i = 0; i < count; i++) {
         unit_list[units[i]].x = attack_from_x;
         unit_list[units[i]].y = attack_from_y;
     }
+    /* the neutral player attacks neither its own units or cities nor a lair */
     if (attacker == 5) {
         switch (combat_target_type) {
         case 0:
@@ -69,11 +70,11 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         combat_x = city_list[combat_target_idx].x;
         combat_y = city_list[combat_target_idx].y;
         combat_plane = city_list[combat_target_idx].plane;
-        stacks = 0;
+        num_defenders = 0;
         for (i = 0; i < unit_count; i++) {
             if (unit_list[i].x == combat_x && unit_list[i].y == combat_y &&
                 unit_list[i].plane == combat_plane && unit_list[i].owner == defender)
-                stacks++;
+                num_defenders++;
         }
         break;
     case 5:
@@ -84,6 +85,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         combat_plane = lair_sites[combat_target_idx].plane;
         break;
     }
+    /* a wizard pact (1) or alliance (2): the human player may break it, a computer wizard backs off */
     if (attacker < 5 && defender < 5 && (combat_target_type == 1 || combat_target_type == 0) &&
         (wizard_records[defender].treaty[attacker] == 2 || wizard_records[defender].treaty[attacker] == 1)) {
         if (attacker == human_player) {
@@ -106,20 +108,24 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
             return 0;
         }
     }
-    if (combat_target_type == 1 && stacks < 1) {
+    if (combat_target_type == 1 && num_defenders < 1) {
         result = 1;
-        l8 = 0;
+        num_items = 0;
         Conquer_Undefended_City(count, units);
     } else if ((attacker == human_player || defender == human_player) && strategic_combat_only == 0) {
         Fade_Music_And_Stop_Sound();
-        result = Run_Combat(attacker, defender, units, count, combat_x, combat_y, combat_plane, (int)&l8,
-            (int)buf);
+        result = Run_Combat(attacker, defender, units, count, combat_x, combat_y, combat_plane,
+            (int)&num_items, (int)items);
         Play_Background_Music();
     } else {
-        result = Resolve_Strategic_Combat(units, count, combat_x, combat_y, combat_plane, (int)&l8, (int)buf);
-        l8 = 0;
+        result = Resolve_Strategic_Combat(units, count, combat_x, combat_y, combat_plane, (int)&num_items,
+            (int)items);
+        /* the items of heroes slain in a strategic combat go to no one: they are lost */
+        num_items = 0;
     }
     if (result == 1) {
+        /* units recalled to the summoning circle during the combat (marked owner 100) stay there,
+           done for the turn; the rest move onto the square won */
         for (i = 0; i < count; i++) {
             if (unit_list[units[i]].owner == 100) {
                 unit_list[units[i]].owner = attacker;
@@ -134,12 +140,14 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         found_items_x = combat_x;
         found_items_y = combat_y;
         found_items_plane = combat_plane;
-        Give_Slain_Hero_Items(attacker, l8, buf);
+        Give_Slain_Hero_Items(attacker, num_items, items);
         found_items_at_square = 0;
+        /* a city taken: kept unless razed; neutral monsters (a fantastic lead unit) take no city */
         if (combat_target_type == 1 && city_list[combat_target_idx].owner != attacker) {
             if (city_list[combat_target_idx].size != 0) {
                 if (attacker < 6 && defender < 6)
                     Change_Relations(-40, attacker, defender, 9, combat_target_idx, 0);
+                /* the empty "then"s here are the original's: the tests inverted compile differently */
                 if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
                 } else {
                     if (attacker < 6 && defender < 6)
@@ -150,22 +158,22 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                             city_list[combat_target_idx].producing = -4;
                     }
                 }
-            } else {
-                if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
-                } else
-                    flag = 1;
-            }
+            } else if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
+            } else
+                empty_city = 1;
         }
     } else {
-        Give_Slain_Hero_Items(defender, l8, buf);
+        Give_Slain_Hero_Items(defender, num_items, items);
         found_items_at_square = 0;
+        /* a city the defender held: back to it if the combat left it in other hands; else a failed
+           attack angers it, the more if the city holds its fortress */
         if (combat_target_type == 1) {
             if (city_list[combat_target_idx].owner != defender) {
                 if (city_list[combat_target_idx].size != 0) {
                     if (city_razed == 0)
                         Change_City_Owner(combat_target_idx, defender);
                 } else
-                    flag = 1;
+                    empty_city = 1;
             } else if (attacker < 6 && defender < 6 && city_list[combat_target_idx].size != 0) {
                 if (Find_Fortress_City(defender) == combat_target_idx)
                     Change_Relations(-60, attacker, defender, 9, combat_target_idx, 0);
@@ -175,7 +183,8 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         }
     }
     Provoke_Hostility(attacker, defender);
-    if (flag == 1) {
+    /* a city left without people, or razed, is removed from the map */
+    if (empty_city == 1) {
         Change_City_Owner(combat_target_idx, attacker);
         Remove_City(combat_target_idx);
         city_razed = 0;
@@ -234,26 +243,31 @@ int far Attack_Lair(register int lair, register int player)
 
     List_Owner_Units_At(lair_sites[lair].x, lair_sites[lair].y, lair_sites[lair].plane,
         player, &num_units, units);
-    won = FUN_72D60(player, 5, num_units, units);
+    won = Resolve_Group_Attack(player, 5, num_units, units);
     return won;
 }
 
-int far FUN_73718(int attacker, int unit, int plane)
+/* Makes the human player's group on unit's square (on plane) attack target_unit's group, from that
+   square. Nothing in the game calls it. */
+void far Attack_Unit_With_Human_Group(int target_unit, int unit, int plane)
 {
-    int count, y, z, defender;
+    int num_units, y, on_plane, defender;
     int units[9];
     register int u, x;
 
     u = unit;
     x = unit_list[u].x;
     y = unit_list[u].y;
-    z = plane;
-    defender = unit_list[attacker].owner;
+    on_plane = plane;
+    defender = unit_list[target_unit].owner;
     attack_from_x = x;
     attack_from_y = y;
     combat_target_type = 0;
-    List_Owner_Units_At(x, y, z, human_player, &count, units);
-    FUN_72D60(human_player, defender, count, units);
+    List_Owner_Units_At(x, y, on_plane, human_player, &num_units, units);
+    /* LATENT BUG: an attack on a group (combat_target_type 0) takes a unit_list index as its target,
+       but this passes the target's owner: the attack would go against whatever group holds unit 0..5,
+       on that unit's square. Nothing in the game calls this routine. */
+    Resolve_Group_Attack(human_player, defender, num_units, units);
 }
 
 /* After an attack, makes the defender hostile toward the attacker (war if they are at war, none

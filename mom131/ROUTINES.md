@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2156 of 2221 routines are named, 2211 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2158 of 2221 routines are named, 2212 described.
 
 ## Files
 
@@ -88,7 +88,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6E000.C`](#s6e000c): 16 routines, 16 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 11 named
 - [`S710D0.C`](#s710d0c): 6 routines, 6 named
-- [`S72D60.C`](#s72d60c): 6 routines, 4 named
+- [`S72D60.C`](#s72d60c): 6 routines, 6 named
 - [`S73940.C`](#s73940c): 8 routines, 8 named
 - [`S744A0.C`](#s744a0c): 22 routines, 22 named
 - [`S767A0.C`](#s767a0c): 7 routines, 7 named
@@ -3264,7 +3264,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Fade_Music_And_Stop_Sound(void)`  
   WIZARDS.EXE 0x24A57, MAGIC.EXE 0x22F99, ITEMMAKE.EXE 0x294AD  
   Calls [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Set_Relative_Volume`](#ail_set_relative_volume), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Found_Outpost`](#found_outpost), [`FUN_72D60`](#fun_72d60), [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Open_City_Spell_View`](#open_city_spell_view), [`Play_Background_Music`](#play_background_music), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Combat`](#run_combat) and 14 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Found_Outpost`](#found_outpost), [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Open_City_Spell_View`](#open_city_spell_view), [`Play_Background_Music`](#play_background_music), [`Resolve_Group_Attack`](#resolve_group_attack), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Combat`](#run_combat) and 14 more.
 - <a id="get_music_status"></a>**`Get_Music_Status`**: Returns the music's AIL sequence status (0 stopped, 1 playing, 2 done); 2 when the sound is not started or plays no music.  
   `int far Get_Music_Status(void)`  
   WIZARDS.EXE 0x24ABB, MAGIC.EXE 0x22FFD, ITEMMAKE.EXE 0x29511  
@@ -3612,7 +3612,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Change_City_Owner(int city, int new_owner)`  
   WIZARDS.EXE 0x3E4F9  
   Calls [`Defeat_Wizard`](#defeat_wizard), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_BFDD7`](#fun_bfdd7), [`Update_City_Areas`](#update_city_areas), [`Update_City_Economy`](#update_city_economy), [`Update_Road_Connections`](#update_road_connections).  
-  Called by [`Apply_Random_Events`](#apply_random_events), [`FUN_72D60`](#fun_72d60), [`Turn_City_Into_Ruins`](#turn_city_into_ruins).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Resolve_Group_Attack`](#resolve_group_attack), [`Turn_City_Into_Ruins`](#turn_city_into_ruins).
 - <a id="damage_city"></a>**`Damage_City`**: Damages a city: destroys each of its buildings on a destroy_chance percent roll, listing them in destroyed (which the caller zeroes), kills population_lost of its people, resizes it, and removes it if none are left.  
   `void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)`  
   WIZARDS.EXE 0x3E6F2  
@@ -3622,7 +3622,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Remove_City(int city)`  
   WIZARDS.EXE 0x3E82A  
   Calls [`Far_Delete_Record`](#far_delete_record), [`Remove_City_Production_Reports`](#remove_city_production_reports), [`Remove_Road`](#remove_road), [`Update_City_Areas`](#update_city_areas), [`Update_Road_Connections`](#update_road_connections).  
-  Called by [`Add_Unit`](#add_unit), [`Advance_Cities`](#advance_cities), [`Damage_City`](#damage_city), [`FUN_72D60`](#fun_72d60), [`Turn_City_Into_Ruins`](#turn_city_into_ruins).
+  Called by [`Add_Unit`](#add_unit), [`Advance_Cities`](#advance_cities), [`Damage_City`](#damage_city), [`Resolve_Group_Attack`](#resolve_group_attack), [`Turn_City_Into_Ruins`](#turn_city_into_ruins).
 - <a id="draw_city_spell_columns"></a>**`Draw_City_Spell_Columns`**: Draws count city spells (city_spell_names indices, with their casters in owners, 10 for Nightshade) in two columns of four from (left, top), each in its caster's banner colour; the cities screen's list for the selected city.  
   `void far Draw_City_Spell_Columns(int left, int top, int *spells, int *owners, int count)`  
   WIZARDS.EXE 0x3E8CB  
@@ -3918,7 +3918,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Play_Background_Music(void)`  
   WIZARDS.EXE 0x45064  
   Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Lair`](#enter_lair), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`FUN_72D60`](#fun_72d60), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell), [`Run_City_Spell_View`](#run_city_spell_view) and 14 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Lair`](#enter_lair), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell), [`Resolve_Group_Attack`](#resolve_group_attack), [`Run_City_Spell_View`](#run_city_spell_view) and 14 more.
 - <a id="select_group_of_unit"></a>**`Select_Group_Of_Unit`**: Selects the human player's group on the unit's square, brings it into the map view and starts it blinking.  
   `void far Select_Group_Of_Unit(int unit)`  
   WIZARDS.EXE 0x450AA  
@@ -3935,7 +3935,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="find_fortress_city"></a>**`Find_Fortress_City`**: The city_list index of the city where wizard player's fortress stands; -1 if it has fallen, or for the neutral player (5).  
   `int far Find_Fortress_City(register int player)`  
   WIZARDS.EXE 0x451E0  
-  Called by [`Change_City_Owner`](#change_city_owner), [`FUN_72D60`](#fun_72d60), [`Roll_Random_Event`](#roll_random_event), [`Turn_City_Into_Ruins`](#turn_city_into_ruins).
+  Called by [`Change_City_Owner`](#change_city_owner), [`Resolve_Group_Attack`](#resolve_group_attack), [`Roll_Random_Event`](#roll_random_event), [`Turn_City_Into_Ruins`](#turn_city_into_ruins).
 - <a id="find_summoning_circle_city"></a>**`Find_Summoning_Circle_City`**: The city_list index of the city where wizard player's summoning circle stands; -1 if none, or for the neutral player (5).  
   `int far Find_Summoning_Circle_City(register int player)`  
   WIZARDS.EXE 0x452A0  
@@ -3947,7 +3947,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
-  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Attack_Lair`](#attack_lair), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Carry_Out_Create_Outpost_Order`](#carry_out_create_outpost_order), [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_73718`](#fun_73718) and 6 more.
+  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Attack_Lair`](#attack_lair), [`Attack_Unit_With_Human_Group`](#attack_unit_with_human_group), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Carry_Out_Create_Outpost_Order`](#carry_out_create_outpost_order), [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit) and 6 more.
 - <a id="list_enemy_units_at"></a>**`List_Enemy_Units_At`**: Lists in units[] the unit_list indices of the units of any owner but owner on square (x, y) of plane, or in a tower there, skipping removed units (owner -1); *count gets their number.  
   `void far List_Enemy_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x4548C  
@@ -4468,7 +4468,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Fill_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DCE7  
   Calls [`Square_Is_Visible`](#square_is_visible).  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Plane_Shift`](#cast_plane_shift), [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_46209`](#fun_46209), [`FUN_72D60`](#fun_72d60), [`FUN_957C0`](#fun_957c0), [`Init_Loaded_Game`](#init_loaded_game) and 19 more.
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Plane_Shift`](#cast_plane_shift), [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_46209`](#fun_46209), [`FUN_957C0`](#fun_957c0), [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_Along_Path`](#move_group_along_path) and 19 more.
 - <a id="add_nodes_to_map_view_squares"></a>**`Add_Nodes_To_Map_View_Squares`**: Marks each explored node on the plane within the 12x10 map view at (view_x, view_y) in map_view_squares, as 1100 + its node index; x wraps round the 60 columns.  
   `void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4E10C  
@@ -5380,17 +5380,17 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Change_Relations(int change, int wizard, int other_wizard, int message, int city, int subject)`  
   WIZARDS.EXE 0x65F71  
   Calls [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
-  Called by [`Banish_Wizard`](#banish_wizard), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Overland_Spell`](#cast_overland_spell), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Defeat_Wizard`](#defeat_wizard), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Exchange_Spells`](#exchange_spells), [`FUN_72D60`](#fun_72d60), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Settle_Combat_Results`](#settle_combat_results) and 1 more.
+  Called by [`Banish_Wizard`](#banish_wizard), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Overland_Spell`](#cast_overland_spell), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Defeat_Wizard`](#defeat_wizard), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Exchange_Spells`](#exchange_spells), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Resolve_Group_Attack`](#resolve_group_attack), [`Settle_Combat_Results`](#settle_combat_results) and 1 more.
 - <a id="declare_war"></a>**`Declare_War`**: wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all interest in talks ends; returns 0 when they are already at war.  
   `int far Declare_War(int wizard, int enemy)`  
   WIZARDS.EXE 0x6652C  
   Calls [`Break_Treaty`](#break_treaty), [`Roll_Die`](#roll_die).  
-  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Change_Relations`](#change_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`FUN_72D60`](#fun_72d60), [`Propose_Treaty`](#propose_treaty), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
+  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Change_Relations`](#change_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Propose_Treaty`](#propose_treaty), [`Resolve_Group_Attack`](#resolve_group_attack), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
 - <a id="break_treaty"></a>**`Break_Treaty`**: wizard breaks its wizard pact or alliance with other_wizard: the treaty ends both ways, is remembered as broken, and relations sour; returns 0 when the two are already at war.  
   `int far Break_Treaty(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x66736  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Declare_War`](#declare_war), [`FUN_72D60`](#fun_72d60), [`Propose_Treaty`](#propose_treaty), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
+  Called by [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Declare_War`](#declare_war), [`Propose_Treaty`](#propose_treaty), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Resolve_Group_Attack`](#resolve_group_attack), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
 - <a id="list_exchange_spells_and_costs"></a>**`List_Exchange_Spells_And_Costs`**: Lists in tradable_spells up to ten spells giver knows and receiver lacks, costing receiver at least min_cost to research, with each one's cost to receiver; returns 0 if none, else nothing.  
   `int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)`  
   WIZARDS.EXE 0x66A49  
@@ -5571,7 +5571,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `int far Run_Combat(int attacker, int defender, int *attacker_units, int num_attackers, int x, int y,`  
   WIZARDS.EXE 0x6B110  
   Calls [`Activate_Next_Battle_Unit`](#activate_next_battle_unit), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Combat_Enchantment_Controls`](#add_combat_enchantment_controls), [`Add_Grid_Control`](#add_grid_control), [`Add_Hotkey`](#add_hotkey), [`AI_Cast_Then_Take_Combat_Turn`](#ai_cast_then_take_combat_turn), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette) and 67 more.  
-  Called by [`FUN_72D60`](#fun_72d60).
+  Called by [`Resolve_Group_Attack`](#resolve_group_attack).
 
 ## S6C580.C
 
@@ -5811,7 +5811,7 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
 - <a id="move_group_toward"></a>**`Move_Group_Toward`**: Moves a player's group of num_units units toward (dest_x, dest_y) as far as its moves go (path_mode 0 or 3: the cheapest path; 2: one square along the road its Engineers build), fighting the lair, city or units met at the end, charging the moves and setting go-to orders; *view_x, *view_y: the map view.  
   `int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int *view_x, int *view_y, int plane,`  
   WIZARDS.EXE 0x710D0  
-  Calls [`Build_Road`](#build_road), [`Cut_Group_Path`](#cut_group_path), [`Enter_Lair`](#enter_lair), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Group_Path`](#find_group_path), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_72D60`](#fun_72d60), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`Listed_Units_Moves`](#listed_units_moves) and 10 more.  
+  Calls [`Build_Road`](#build_road), [`Cut_Group_Path`](#cut_group_path), [`Enter_Lair`](#enter_lair), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Group_Path`](#find_group_path), [`Find_Road_Building_Path`](#find_road_building_path), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`Listed_Units_Moves`](#listed_units_moves), [`Move_Group_Along_Path`](#move_group_along_path) and 10 more.  
   Called by [`Continue_Group_Move`](#continue_group_move), [`Move_Group_To_Square`](#move_group_to_square).
 - <a id="move_group_along_path"></a>**`Move_Group_Along_Path`**: Moves a player's group of num_units units along the first path_length squares of the path (path_x, path_y), sliding its top unit across the map view (top left square *view_x, *view_y) square by square when the human player can see it, exploring and making contacts on the way.  
   `void far Move_Group_Along_Path(int player, int plane, int path_length, int *view_x, int *view_y, int *units,`  
@@ -5841,30 +5841,30 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
 
 ## S72D60.C
 
-- <a id="fun_72d60"></a>**`FUN_72D60`**: Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair combat_target_idx by combat_target_type): asks before breaking a treaty, fights via Run_Combat (human player) or Resolve_Strategic_Combat, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.  
-  `int far FUN_72D60(int p1, int p2, int count, int *units)`  
+- <a id="resolve_group_attack"></a>**`Resolve_Group_Attack`**: Resolves player's group of count units attacking target (combat_target_type: 0 a unit_list index, whose group it attacks; 1 a city's owner; 5 the neutral player at a lair); returns 1 if it won.  
+  `int far Resolve_Group_Attack(int player, int target, int count, int *units)`  
   WIZARDS.EXE 0x72D60  
   Calls [`Break_Treaty`](#break_treaty), [`Change_City_Owner`](#change_city_owner), [`Change_Relations`](#change_relations), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_D887C`](#fun_d887c), [`Give_Slain_Hero_Items`](#give_slain_hero_items) and 8 more.  
-  Called by [`Attack_Lair`](#attack_lair), [`FUN_73718`](#fun_73718), [`Move_Group_Toward`](#move_group_toward).
+  Called by [`Attack_Lair`](#attack_lair), [`Attack_Unit_With_Human_Group`](#attack_unit_with_human_group), [`Move_Group_Toward`](#move_group_toward).
 - <a id="create_lair_guards"></a>**`Create_Lair_Guards`**: Puts the guards left in lair_sites[lair] on the map as the neutral player's units for a combat, first guards then second, at most nine; guards of a normal unit type (below 154) are undead.  
   `void far Create_Lair_Guards(int lair)`  
   WIZARDS.EXE 0x734F2  
   Calls [`Add_Unit`](#add_unit).  
-  Called by [`FUN_72D60`](#fun_72d60).
+  Called by [`Resolve_Group_Attack`](#resolve_group_attack).
 - <a id="attack_lair"></a>**`Attack_Lair`**: Sends a player's units standing at lair_sites[lair] against its guardians (the neutral player 5); returns 1 if the player won.  
   `int far Attack_Lair(register int lair, register int player)`  
   WIZARDS.EXE 0x736A0  
-  Calls [`FUN_72D60`](#fun_72d60), [`List_Owner_Units_At`](#list_owner_units_at).  
+  Calls [`List_Owner_Units_At`](#list_owner_units_at), [`Resolve_Group_Attack`](#resolve_group_attack).  
   Called by [`Enter_Lair`](#enter_lair).
-- <a id="fun_73718"></a>**`FUN_73718`**: (no description yet)  
-  `int far FUN_73718(int attacker, int unit, int plane)`  
+- <a id="attack_unit_with_human_group"></a>**`Attack_Unit_With_Human_Group`**: Makes the human player's group on unit's square (on plane) attack target_unit's group, from that square.  
+  `void far Attack_Unit_With_Human_Group(int target_unit, int unit, int plane)`  
   WIZARDS.EXE 0x73718  
-  Calls [`FUN_72D60`](#fun_72d60), [`List_Owner_Units_At`](#list_owner_units_at).
+  Calls [`List_Owner_Units_At`](#list_owner_units_at), [`Resolve_Group_Attack`](#resolve_group_attack).
 - <a id="provoke_hostility"></a>**`Provoke_Hostility`**: After an attack, makes the defender hostile toward the attacker (war if they are at war, none if allied) and restarts the defender's hostility timer at 16..25 turns.  
   `void far Provoke_Hostility(int attacker, int defender)`  
   WIZARDS.EXE 0x737AA  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_72D60`](#fun_72d60).
+  Called by [`Resolve_Group_Attack`](#resolve_group_attack).
 - <a id="show_combat_square_briefly"></a>**`Show_Combat_Square_Briefly`**: Briefly shows the combat's square (combat_x, combat_y, combat_plane) on the overland main screen, drawn and held for 6 ticks, then puts the map view's position back as it was.  
   `void far Show_Combat_Square_Briefly(void)`  
   WIZARDS.EXE 0x73838  
@@ -6452,7 +6452,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `void far Give_Slain_Hero_Items(register int player, register int num_items, int *items)`  
   WIZARDS.EXE 0x7DAF0  
   Calls [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning).  
-  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Random_Events`](#apply_random_events), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Cast_Overland_Spell`](#cast_overland_spell), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`FUN_72D60`](#fun_72d60), [`Meteor_Storm_Strike`](#meteor_storm_strike), [`Strike_Group_With_Spell`](#strike_group_with_spell).
+  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Random_Events`](#apply_random_events), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Cast_Overland_Spell`](#cast_overland_spell), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`Meteor_Storm_Strike`](#meteor_storm_strike), [`Resolve_Group_Attack`](#resolve_group_attack), [`Strike_Group_With_Spell`](#strike_group_with_spell).
 - <a id="destroy_item"></a>**`Destroy_Item`**: Destroys an item: a cost of 0 marks its item_list record unused.  
   `void far Destroy_Item(int item_idx)`  
   WIZARDS.EXE 0x7DB64  
@@ -6484,7 +6484,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, int plane, int num_items, int items)`  
   WIZARDS.EXE 0x7E9E9  
   Calls [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Defense_Rating`](#defense_rating), [`Get_Combat_Terrain`](#get_combat_terrain), [`Keep_Units_Aboard_Ships`](#keep_units_aboard_ships), [`Load_Battle_Unit`](#load_battle_unit), [`Melee_Attack_Rating`](#melee_attack_rating), [`Pick_By_Weight`](#pick_by_weight) and 7 more.  
-  Called by [`FUN_72D60`](#fun_72d60).
+  Called by [`Resolve_Group_Attack`](#resolve_group_attack).
 - <a id="heal_battle_unit"></a>**`Heal_Battle_Unit`**: Heals a battle unit by amount (Healing, Mass Healing, Regeneration, Life Steal, Life Drain): it removes normal and undead-raising damage, never irreversible damage, and brings back fallen figures.  
   `void far Heal_Battle_Unit(int unit, int amount, int life_steal)`  
   WIZARDS.EXE 0x7FCBA  
@@ -7380,7 +7380,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Conquer_Undefended_City(int count, int *units)`  
   WIZARDS.EXE 0x9F3E7  
   Calls [`Add_Gold`](#add_gold), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Ask_Raze_City`](#ask_raze_city), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Redraw_Main_Screen`](#redraw_main_screen), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Combat_Report`](#show_combat_report) and 1 more.  
-  Called by [`FUN_72D60`](#fun_72d60).
+  Called by [`Resolve_Group_Attack`](#resolve_group_attack).
 - <a id="computer_should_flee_combat"></a>**`Computer_Should_Flee_Combat`**: Returns 1 if the computer player should flee the combat: its side is far the weaker (Rate_Combat_Odds 0) and it has a hero there, or all its units there (aboard ship too) are Settlers or Engineers; else 0.  
   `int far Computer_Should_Flee_Combat(int player)`  
   WIZARDS.EXE 0x9F7B8  
@@ -8944,7 +8944,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Show_Confirm_Box(char *question)`  
   WIZARDS.EXE 0xCF300, MAGIC.EXE 0x40790, ITEMMAKE.EXE 0x933B; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Confirm_Box`](#draw_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
-  Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Banish_Wizard`](#banish_wizard), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_72D60`](#fun_72d60), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Combat`](#run_combat), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_New_Item_Screen`](#run_new_item_screen) and 4 more.
+  Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Banish_Wizard`](#banish_wizard), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Resolve_Group_Attack`](#resolve_group_attack), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Combat`](#run_combat), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_New_Item_Screen`](#run_new_item_screen) and 4 more.
 - <a id="draw_confirm_box"></a>**`Draw_Confirm_Box`**: Draws Show_Confirm_Box's Yes/No confirmation box on the back page: its frame cut to the height of message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.  
   `void far Draw_Confirm_Box(void)`  
   WIZARDS.EXE 0xCF4F1, MAGIC.EXE 0x40981, ITEMMAKE.EXE 0x952C; also in `M40790.C`  
@@ -9291,7 +9291,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="fun_d887c"></a>**`FUN_D887C`**: Does nothing: a stub, called once as a combat ends.  
   `void far FUN_D887C(void)`  
   WIZARDS.EXE 0xD887C  
-  Called by [`FUN_72D60`](#fun_72d60).
+  Called by [`Resolve_Group_Attack`](#resolve_group_attack).
 
 ## SD89F0.C
 

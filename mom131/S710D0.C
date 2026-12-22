@@ -190,7 +190,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
                 }
                 break;
             }
-        } else if (FUN_72D60(player, defender, num_units, units) == 1)
+        } else if (Resolve_Group_Attack(player, defender, num_units, units) == 1)
             List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &num_units, units);
     }
     combat_x = -1;
