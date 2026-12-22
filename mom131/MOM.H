@@ -1505,7 +1505,7 @@ void far FUN_4B56E(void);
 void far FUN_4B622(void);
 void far List_Player_Cities(void);
 void far List_Shown_Cities(void);
-void far FUN_4BE79(void);
+void far Add_City_Row_Controls(void);
 void far Count_Shown_City_Rows(void);
 int far Get_Click_Button(void);
 int far Get_Click_X(void);

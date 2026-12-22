@@ -5,7 +5,7 @@
  * FUN_4B622: draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per listed city (highlighting cities_screen_cur_row's) and the selected city's name and units.
  * List_Player_Cities: lists the human player's cities in cities_screen_cities, setting any producing nothing to Housing.
  * List_Shown_Cities: copies the page of cities from first_shown_row on into cities_screen_shown_cities.
- * FUN_4BE79: creates a click area for each displayed city row and stores its handle in cities_screen_row_controls.
+ * Add_City_Row_Controls: adds a click area over each shown city row, keeping its control in cities_screen_row_controls.
  * Count_Shown_City_Rows: sets num_shown_rows, the rows the city list shows: 9, or fewer if the player has fewer cities.
  */
 #include "MOM.H"
@@ -62,7 +62,7 @@ void far FUN_4AFA0(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        FUN_4BE79();
+        Add_City_Row_Controls();
         Set_Font(0, 0, 6, 0xF);
         ok = FUN_1DB79(0xEF, 0xB6, "", cities_screen_ok_button_picture, "O", -1);
         esc = Add_Hotkey("\033");
@@ -372,19 +372,21 @@ void far List_Shown_Cities(void)
         cities_screen_shown_cities[row] = cities_screen_cities[row + first_shown_row];
 }
 
-void far FUN_4BE79(void)
+/* Adds a click area over each shown row of the city list, keeping its control in
+   cities_screen_row_controls. */
+void far Add_City_Row_Controls(void)
 {
-    int i, x;
-    int y, x2, y2;
+    int row, left;
+    int top, right, bottom;
 
     num_cities_screen_row_controls = 0;
     Count_Shown_City_Rows();
-    for (i = 0; i < num_shown_rows; i++) {
-        x = 30;
-        y = i * 14 + 26;
-        x2 = x + 0x103;
-        y2 = y + 8;
-        cities_screen_row_controls[num_cities_screen_row_controls] = Add_Click_Area(x, y, x2, y2, "", -1);
+    for (row = 0; row < num_shown_rows; row++) {
+        left = 30;
+        top = row * 14 + 26;
+        right = left + 259;
+        bottom = top + 8;
+        cities_screen_row_controls[num_cities_screen_row_controls] = Add_Click_Area(left, top, right, bottom, "", -1);
         num_cities_screen_row_controls++;
     }
 }

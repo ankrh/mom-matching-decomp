@@ -158,7 +158,7 @@
     "S4A5D0.C": ["FUN_4A5D0", "FUN_4A5E7", "FUN_4A5FE", "FUN_4A662", "FUN_4AB36", "Stop_Shortage_Flash",
       "Start_Shortage_Flash", "FUN_4AB9F", "Get_Group_Unit_Box", "FUN_4AC99", "FUN_4AEA5"],
     "S4AFA0.C": ["FUN_4AFA0", "FUN_4B4E3", "FUN_4B56E", "FUN_4B622", "List_Player_Cities", "List_Shown_Cities",
-      "FUN_4BE79", "Count_Shown_City_Rows"],
+      "Add_City_Row_Controls", "Count_Shown_City_Rows"],
     "S4C040.C": ["FUN_4C040", "FUN_4C732", "FUN_4CDFE", "Army_List_Unit_Rect", "FUN_4D060", "Army_List_Scroll_To_Unit",
       "Army_List_Find_Groups", "Army_List_Fill_Rows", "Army_List_Set_Shown_Rows", "FUN_4D351", "FUN_4D509", "Army_List_Hero_Rect"],
     "S4D7A0.C": ["FUN_4D7A0", "Clamp_Map_View_Target", "FUN_4D9C7", "Stop_Group_Blink", "Hide_Active_Group", "FUN_4D9ED",
