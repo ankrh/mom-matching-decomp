@@ -4,7 +4,7 @@
    FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls FUN_6A2D5(entry - 100, 1).
    Add_Build_Screen_Controls adds the build screen's controls: a click area and help for each choice, the chosen unit's ability icons, and the Cancel and Ok buttons.
    FUN_41F9F calls Set_Draw_To_Back_Page followed by FUN_41FAE.
-   FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each build_choices entry's row with its colors and name.
+   FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls Draw_Unit_View, and draws each build_choices entry's row with its colors and name.
    List_Building_Allows lists what a building allows in city cur_city, for the building view's "Allows": buildings needing it that the city's race may build, then unit types (+ 100) needing it.
    List_Build_Choices lists what a city may build, for the build screen and the computer players: up to 12 unit types (+ 100), then up to 12 buildings; it also recounts the city's num_buildings.
    City_Has_Building_Terrain returns 1 if a city has the terrain a building needs (110: ocean or shore on or next to its square; else on an uncorrupted square of its area).
@@ -309,7 +309,7 @@ void far FUN_41FAE(void)
         help_regions[42].help_entry = -1;
         Init_Build_View_Abilities(0);
     }
-    FUN_52AB9(build_screen_x + build_row_width, build_screen_y, 0, value, build_abilities, num_abilities, build_item_picture_buf);
+    Draw_Unit_View(build_screen_x + build_row_width, build_screen_y, 0, value, build_abilities, num_abilities, build_item_picture_buf);
     m = 0;
     k = 0;
     for (i = 0; i < num_build_choices; i++) {

@@ -124,7 +124,7 @@ void far FUN_A1F6E(void)
     x = 0x19;
     y = 0x11;
     Restore_Back_Page_From_Page_2();
-    FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
+    Draw_Unit_View(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     Draw_Picture(x - 0x19, 0, hire_background);
     Set_Text_Background_Color(0xA3);
     Set_Font(4, 4, 4, 4);
@@ -275,7 +275,7 @@ void far FUN_A26A2(void)
     char buf[10];
     register int x = 25, y = 17;
     Restore_Back_Page_From_Page_2();
-    FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
+    Draw_Unit_View(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     Draw_Picture(x - 25, 0, hire_background);
     Set_Text_Background_Color(0xa3);
     Set_Font(4, 4, 0, 0);

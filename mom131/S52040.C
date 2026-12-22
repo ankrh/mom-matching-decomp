@@ -262,7 +262,7 @@ void far FUN_529D6()
 {
     if (unit_view_no_zoom == 0)
         FUN_D1503();
-    FUN_52AB9(unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_abilities, num_abilities, unit_item_picture_buf);
+    Draw_Unit_View(unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_abilities, num_abilities, unit_item_picture_buf);
     if (unit_view_mode != 2) {
         Set_Picture_Frame(blank_button_picture, 0);
         Draw_Picture(unit_view_x + 0xde, unit_view_y + 0xa2, blank_button_picture);
@@ -278,68 +278,73 @@ void far FUN_529D6()
 }
 
 /*
- * Draws the information panel for a unit (name, moves, upkeep, combat stats) or, in mode 0, for a
- * city's build choice (cost, maintenance and what a building allows).
+ * Draws the unit view's panel: a unit's picture or hero portrait, name, Moves, Upkeep, stats and
+ * abilities (mode 1 overland, 2 combat, as unit_view_mode), or in mode 0 a city's build choice
+ * (unit is a building, or 100 + a unit type) with its Cost and, for a building, Maintenance and
+ * what it Allows. list and count are its abilities; item_picture_buf the bitmap a hero's items glow in.
  */
-void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int b, int c)
+void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_List *list, int count, unsigned item_picture_buf)
 {
-    int i, k, icon;
-    unsigned w;
-    int ax, ay, cost, owner, u, u2, count, kind, race, n, px, py;
+    int i, num_listed, icon;
+    unsigned temp;  /* the city's producing, a name's width, the Moves icon, the unit type */
+    int allows_x, allows_y, cost, owner, who, building, num_allows, kind, race, num_coins, picture_x, picture_y;
     char colors[5];
-    int color, type, t, off, pw, ph, pic;
-    int list[9];
-    char buf[20];
-    register int xoff;
-    register int m = mode;
+    int icons_per_row, type, dx, dy, picture_width, picture_height;
+    unsigned bitmap;
+    int allows[9];
+    char text[20];
+    register int indent;
+    register int mode = view_mode;
     unit_view_x = x;
     unit_view_y = y;
-    u = unit;
-    u2 = unit;
+    who = unit;
+    building = unit;
     Set_Draw_To_Back_Page();
     if (unit_view_first_draw == 1)
         VGA_Fill_Rectangle(unit_view_x, unit_view_y, unit_view_x + 0x119, unit_view_y + 0xb7, 0);
-    if (m == 0)
+    if (mode == 0)
         Draw_Picture(unit_view_x, unit_view_y, build_view_background_picture);
     else {
         Draw_Picture(unit_view_x, unit_view_y, unit_view_background_picture);
-        if (m != 2)
+        if (mode != 2)
             Draw_Picture(unit_view_x + 0xd5, unit_view_y + 0x85, unit_view_button_panel_picture);
     }
-    kind = m;
-    if (m == 0) {
-        if (u >= 100) {
-            u = u - 100;
-            type = u;
+    /* kind 0 a building to build; else a unit, or a unit type to build (who then the type) */
+    kind = mode;
+    if (mode == 0) {
+        if (who >= 100) {
+            who = who - 100;  /* not -=, which compiles shorter */
+            type = who;
             kind = 1;
         } else
             kind = 0;
     } else
-        type = unit_list[u].unit_type;
+        type = unit_list[who].unit_type;
     unit_view_is_hero = 0;
-    if (m != 0 && unit_list[u].hero_idx != -1)
+    if (mode != 0 && unit_list[who].hero_idx != -1)
         unit_view_is_hero = 1;
     colors[0] = 0xc5;
     colors[1] = 0xff;
     Set_Font_Colors(1, colors);
     Set_Font_Style_Outline(1, 0xf, 0, 0);
     Set_Text_Shadow_Color(0xfb);
-    xoff = 0;
-    if (m == 0) {
-        w = city_list[cur_city].producing;
+    indent = 0;
+    if (mode == 0) {
+        /* the choice's cost in this city, as if it were producing it */
+        temp = city_list[cur_city].producing;
         city_list[cur_city].producing = unit;
         cost = City_Production_Cost(cur_city);
-        city_list[cur_city].producing = w;
-        xoff = 4;
-        Draw_String(xoff + unit_view_x + 0x33, unit_view_y + 0x22, "Cost");
+        city_list[cur_city].producing = temp;
+        indent = 4;
+        Draw_String(indent + unit_view_x + 0x33, unit_view_y + 0x22, "Cost");
         itoa(cost, message_buffer, 10);
         if (kind == 1) {
             strcat(message_buffer, "(");
-            itoa(unit_types[type].cost, buf, 10);
-            strcat(message_buffer, buf);
+            itoa(unit_types[type].cost, text, 10);
+            strcat(message_buffer, text);
             strcat(message_buffer, ")");
         }
-        Draw_String(xoff + unit_view_x + 0x49, unit_view_y + 0x22, message_buffer);
+        Draw_String(indent + unit_view_x + 0x49, unit_view_y + 0x22, message_buffer);
     }
     switch (kind) {
     case 1:
@@ -352,40 +357,42 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Font_Colors(4, colors);
         Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
-        if (m != 0 && unit_list[u].hero_idx != -1) {
-            owner = unit_list[u].owner;
+        if (mode != 0 && unit_list[who].hero_idx != -1) {
+            owner = unit_list[who].owner;
             Draw_Picture(unit_view_x + 9, unit_view_y + 7, hero_portrait_pic);
             Draw_Picture(unit_view_x + 8, unit_view_y + 6, hero_portrait_frame_picture);
-            Draw_String(unit_view_x + 0x33, unit_view_y + 6, wizard_records[owner].heroes[unit_list[u].hero_idx].name);
+            Draw_String(unit_view_x + 0x33, unit_view_y + 6, wizard_records[owner].heroes[unit_list[who].hero_idx].name);
             Draw_String(unit_view_x + 0x33, unit_view_y + 0x11, "The");
             Draw_String(unit_view_x + 0x4b, unit_view_y + 0x11, unit_types[type].name);
         } else {
-            if (battle_unit->transport_capacity > 0 || (m == 1 &&
-                Square_Is_Sailable(unit_list[u].x, unit_list[u].y, unit_list[u].plane) == 1))
-                Draw_Picture(xoff + unit_view_x + 6, unit_view_y + 0x12, unit_water_backdrop);
+            if (battle_unit->transport_capacity > 0 || (mode == 1 &&
+                Square_Is_Sailable(unit_list[who].x, unit_list[who].y, unit_list[who].plane) == 1))
+                Draw_Picture(indent + unit_view_x + 6, unit_view_y + 0x12, unit_water_backdrop);
             else {
                 Set_Picture_Frame(unit_land_backdrop, 0);
-                Draw_Picture(xoff + unit_view_x + 5, unit_view_y + 5, unit_land_backdrop);
+                Draw_Picture(indent + unit_view_x + 5, unit_view_y + 5, unit_land_backdrop);
             }
-            Draw_Unit_Figures(xoff + unit_view_x + 0xb, unit_view_y - 3, u, m);
-            if (m != 0 && (battle_unit->immunities & 0x8000)) {
+            Draw_Unit_Figures(indent + unit_view_x + 0xb, unit_view_y - 3, who, mode);
+            if (mode != 0 && (battle_unit->immunities & 0x8000)) {
+                /* the race's adjective before the name; races 15-20 (Arcane and the realms) take
+                   the names that lie just before city_spell_names, race - 21 back */
                 race = battle_unit->race;
-                t = type;
+                dx = type;  /* a copy of type the game's code makes */
                 if (race >= 15) {
-                    Draw_String(xoff + unit_view_x + 0x33, unit_view_y + 0xb, city_spell_names[race - 21]);
-                    w = Get_String_Width(city_spell_names[race - 21]);
+                    Draw_String(indent + unit_view_x + 0x33, unit_view_y + 0xb, city_spell_names[race - 21]);
+                    temp = Get_String_Width(city_spell_names[race - 21]);
                 } else {
-                    Draw_String(xoff + unit_view_x + 0x33, unit_view_y + 0xb, race_types[race].name);
-                    w = Get_String_Width(race_types[race].name);
+                    Draw_String(indent + unit_view_x + 0x33, unit_view_y + 0xb, race_types[race].name);
+                    temp = Get_String_Width(race_types[race].name);
                 }
-                Draw_String(xoff + unit_view_x + w + 0x38, unit_view_y + 0xb, unit_types[t].name);
+                Draw_String(indent + unit_view_x + temp + 0x38, unit_view_y + 0xb, unit_types[dx].name);
             } else {
-                w = type;
-                if (m != 0) {}
-                off = 0;
-                if (m == 0)
-                    off = -4;
-                Draw_String(xoff + unit_view_x + 0x33, unit_view_y + off + 0xb, unit_types[w].name);
+                temp = type;
+                if (mode != 0) {}  /* an empty test the game's code has */
+                dy = 0;
+                if (mode == 0)
+                    dy = -4;
+                Draw_String(indent + unit_view_x + 0x33, unit_view_y + dy + 0xb, unit_types[temp].name);
             }
         }
         colors[0] = 0xc5;
@@ -393,38 +400,39 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Font_Colors(1, colors);
         Set_Font_Style_Outline(1, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
-        off = 0;
-        if (m == 0)
-            off = -7;
-        Draw_String(xoff + unit_view_x + 0x33, unit_view_y + off + 0x1b, "Moves");
-        Get_Movement_Icon((signed char)battle_unit->movement_flags, &w);
-        t = 0;
+        dy = 0;
+        if (mode == 0)
+            dy = -7;
+        Draw_String(indent + unit_view_x + 0x33, unit_view_y + dy + 0x1b, "Moves");
+        Get_Movement_Icon((signed char)battle_unit->movement_flags, &temp);
+        dx = 0;
         for (i = 0; i < battle_unit->moves / 2; i++) {
-            Draw_Picture(xoff + unit_view_x + t + 0x54, unit_view_y + off + 0x19, stat_icon_pictures[w]);
-            t += 8;
+            Draw_Picture(indent + unit_view_x + dx + 0x54, unit_view_y + dy + 0x19, stat_icon_pictures[temp]);
+            dx += 8;
         }
-        if (m != 0) {
-            w = type;
-            if (spell_data[111].f_20.w == w) {
-                Draw_String(xoff + unit_view_x + 0x79, unit_view_y + 0x1b, "Heads");
-                Draw_Number_Right(xoff + unit_view_x + 0x99, unit_view_y + 0x1b, battle_unit->figures);
+        if (mode != 0) {
+            temp = type;
+            /* spell 111, Hydra: the unit it summons shows its heads, its figures */
+            if (spell_data[111].f_20.w == temp) {
+                Draw_String(indent + unit_view_x + 0x79, unit_view_y + 0x1b, "Heads");
+                Draw_Number_Right(indent + unit_view_x + 0x99, unit_view_y + 0x1b, battle_unit->figures);
             }
         }
-        switch (m) {
+        switch (mode) {
         case 2:
             Draw_String(unit_view_x + 0x33, unit_view_y + 0x22, "Damage");
             Draw_Number_Right(unit_view_x + 0x5a, unit_view_y + 0x22, battle_unit->front_figure_damage);
             break;
         case 0:
         case 1:
-            off = 0;
-            if (m == 0)
-                off = -7;
-            Draw_String(xoff + unit_view_x + 0x33, unit_view_y + off + 0x22, "Upkeep");
-            if (m == 0)
-                FUN_538A9(xoff + unit_view_x + 0x55, unit_view_y + off + 0x21, -type);
+            dy = 0;
+            if (mode == 0)
+                dy = -7;
+            Draw_String(indent + unit_view_x + 0x33, unit_view_y + dy + 0x22, "Upkeep");
+            if (mode == 0)
+                Draw_Unit_Upkeep(indent + unit_view_x + 0x55, unit_view_y + dy + 0x21, -type);
             else
-                FUN_538A9(xoff + unit_view_x + 0x55, unit_view_y + off + 0x21, u);
+                Draw_Unit_Upkeep(indent + unit_view_x + 0x55, unit_view_y + dy + 0x21, who);
             break;
         }
         colors[0] = 0xc5;
@@ -435,42 +443,45 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Font_Colors(4, colors);
         Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
-        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Melee");
+        Draw_String(indent + unit_view_x + 8, unit_view_y + 0x2f, "Melee");
         Get_Melee_Icon(battle_unit->weapon_quality, &icon);
-        color = 0xf;
-        if (m == 0)
-            color = 10;
-        Draw_Stat_Icons(xoff + unit_view_x + 0x31, unit_view_y + 0x2f, icon, battle_unit->melee, color,
+        icons_per_row = 0xf;
+        if (mode == 0)
+            icons_per_row = 10;
+        Draw_Stat_Icons(indent + unit_view_x + 0x31, unit_view_y + 0x2f, icon, battle_unit->melee, icons_per_row,
                   battle_unit->melee_bonus, battle_unit->melee_penalty);
-        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x3a, "Range");
+        Draw_String(indent + unit_view_x + 8, unit_view_y + 0x3a, "Range");
+        /* only rocks (10s), missiles (20s) and magical attacks (30s) show icons */
         if (battle_unit->ranged_attack_type != -1 && (battle_unit->ranged_attack_type / 10 == 1 ||
             battle_unit->ranged_attack_type / 10 == 2 || battle_unit->ranged_attack_type / 10 == 3)) {
             Get_Range_Icon(battle_unit->ranged_attack_type, &icon);
-            Draw_Stat_Icons(xoff + unit_view_x + 0x31, unit_view_y + 0x3a, icon, battle_unit->range, color,
+            Draw_Stat_Icons(indent + unit_view_x + 0x31, unit_view_y + 0x3a, icon, battle_unit->range, icons_per_row,
                       battle_unit->range_bonus, battle_unit->range_penalty);
         }
-        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x44, "Armor");
-        Draw_Stat_Icons(xoff + unit_view_x + 0x31, unit_view_y + 0x44, 9, battle_unit->defense, color,
+        Draw_String(indent + unit_view_x + 8, unit_view_y + 0x44, "Armor");
+        Draw_Stat_Icons(indent + unit_view_x + 0x31, unit_view_y + 0x44, 9, battle_unit->defense, icons_per_row,
                   battle_unit->defense_bonus, battle_unit->defense_penalty);
-        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x4f, "Resist");
-        Draw_Stat_Icons(xoff + unit_view_x + 0x31, unit_view_y + 0x4f, 0xe, battle_unit->resistance, color,
+        Draw_String(indent + unit_view_x + 8, unit_view_y + 0x4f, "Resist");
+        Draw_Stat_Icons(indent + unit_view_x + 0x31, unit_view_y + 0x4f, 0xe, battle_unit->resistance, icons_per_row,
                   battle_unit->resistance_bonus, battle_unit->resistance_penalty);
-        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x5a, "Hits");
-        Draw_Hit_Points_Icons(xoff + unit_view_x + 0x31, unit_view_y + 0x5a, 10, battle_unit->hit_points, battle_unit->front_figure_damage,
-                  color, battle_unit->hit_points_bonus);
-        FUN_53E75(xoff + unit_view_x + 8, unit_view_y + 0x6c, a, b, first_shown_ability, c);
+        Draw_String(indent + unit_view_x + 8, unit_view_y + 0x5a, "Hits");
+        Draw_Hit_Points_Icons(indent + unit_view_x + 0x31, unit_view_y + 0x5a, 10, battle_unit->hit_points, battle_unit->front_figure_damage,
+                  icons_per_row, battle_unit->hit_points_bonus);
+        Draw_Unit_Abilities(indent + unit_view_x + 8, unit_view_y + 0x6c, list, count, first_shown_ability, item_picture_buf);
         break;
     case 0:
-        px = unit_view_x + 6;
-        py = unit_view_y + 4;
+        /* the building's picture, centred in the 0x2C by 0x24 picture box */
+        picture_x = unit_view_x + 6;
+        picture_y = unit_view_y + 4;
         Mark_Space(screen_space);
-        pic = Allocate_Next_Space_Block(screen_space, 500);
+        bitmap = Allocate_Next_Space_Block(screen_space, 500);
         Undo_Space_To_Mark(screen_space);
-        Draw_Building_To_Bitmap(cur_city, u2, &t, &off, &pw, &ph, pic);
-        px = px + ((0x2c - pw) / 2 - t);
-        py = py + ((0x24 - ph) / 2 - off);
-        Set_Bitmap_Remap_Flag(pic);
-        Draw_Bitmap(px, py, pic);
+        Draw_Building_To_Bitmap(cur_city, building, &dx, &dy, &picture_width, &picture_height, bitmap);
+        /* not +=, which compiles shorter */
+        picture_x = picture_x + ((0x2c - picture_width) / 2 - dx);
+        picture_y = picture_y + ((0x24 - picture_height) / 2 - dy);
+        Set_Bitmap_Remap_Flag(bitmap);
+        Draw_Bitmap(picture_x, picture_y, bitmap);
         colors[0] = 0xc5;
         colors[1] = 0x0e;
         colors[2] = 0xff;
@@ -480,25 +491,25 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
         Set_Font_Space_Width(1);
-        Far_String_Copy(message_buffer, 0, &building_data[u2]);
+        Far_String_Copy(message_buffer, 0, &building_data[building]);
         if (Get_String_Width(message_buffer) > 100)
-            Draw_Wrapped_Text(xoff + unit_view_x + 0x33, unit_view_y + 7, 100, message_buffer, 0);
+            Draw_Wrapped_Text(indent + unit_view_x + 0x33, unit_view_y + 7, 100, message_buffer, 0);
         else
-            Draw_String(xoff + unit_view_x + 0x33, unit_view_y + 0xb, message_buffer);
-        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Maintenance");
+            Draw_String(indent + unit_view_x + 0x33, unit_view_y + 0xb, message_buffer);
+        Draw_String(indent + unit_view_x + 8, unit_view_y + 0x2f, "Maintenance");
         colors[0] = 0xc5;
         colors[1] = 0xff;
         Set_Font_Colors(2, colors);
         Set_Font_Style_Outline(2, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
-        if (building_data[u2].maintenance == 0)
-            Draw_Number_Right(xoff + unit_view_x + 0x5c, unit_view_y + 0x30, building_data[u2].maintenance);
+        if (building_data[building].maintenance == 0)
+            Draw_Number_Right(indent + unit_view_x + 0x5c, unit_view_y + 0x30, building_data[building].maintenance);
         else {
-            n = abs(building_data[u2].maintenance);
-            for (i = 0; i < n; i++)
-                Draw_Picture(xoff + unit_view_x + i * 9 + 0x59, unit_view_y + 0x31, maintenance_gold_picture);
+            num_coins = abs(building_data[building].maintenance);
+            for (i = 0; i < num_coins; i++)
+                Draw_Picture(indent + unit_view_x + i * 9 + 0x59, unit_view_y + 0x31, maintenance_gold_picture);
         }
-        List_Building_Allows(u2, &count, list);
+        List_Building_Allows(building, &num_allows, allows);
         colors[0] = 0xc5;
         colors[1] = 0x0e;
         colors[2] = 0xff;
@@ -507,28 +518,29 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Font_Colors(4, colors);
         Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
-        Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x3a, "Allows");
-        ax = xoff + unit_view_x + 0x3c;
-        ay = unit_view_y + 0x3b;
+        Draw_String(indent + unit_view_x + 8, unit_view_y + 0x3a, "Allows");
+        allows_x = indent + unit_view_x + 0x3c;
+        allows_y = unit_view_y + 0x3b;
         colors[0] = 0xc5;
         colors[1] = 0xff;
         Set_Font_Colors(2, colors);
         Set_Font_Style_Outline(2, 0xf, 0, 0);
         Set_Font_Space_Width(1);
         Set_Font_Line_Spacing(1);
+        /* the buildings and unit types (100 + type) it allows, as one sentence */
         strcpy(message_buffer, "");
-        k = 0;
-        for (i = 0; i < count; i++) {
-            Add_List_Separator(&k, count, message_buffer);
-            if (list[i] < 100) {
-                Far_String_Copy(buf, 0, &building_data[list[i]]);
-                strcat(message_buffer, buf);
+        num_listed = 0;
+        for (i = 0; i < num_allows; i++) {
+            Add_List_Separator(&num_listed, num_allows, message_buffer);
+            if (allows[i] < 100) {
+                Far_String_Copy(text, 0, &building_data[allows[i]]);
+                strcat(message_buffer, text);
             } else
-                strcat(message_buffer, unit_types[list[i] - 100].name);
+                strcat(message_buffer, unit_types[allows[i] - 100].name);
         }
-        if (count > 0)
+        if (num_allows > 0)
             strcat(message_buffer, ".");
-        Draw_Wrapped_Text(ax, ay, 100, message_buffer, 0);
+        Draw_Wrapped_Text(allows_x, allows_y, 100, message_buffer, 0);
         colors[0] = 0xc5;
         colors[1] = 0x0e;
         colors[2] = 0xff;
@@ -538,37 +550,41 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
         Set_Font_Space_Width(2);
-        Draw_Wrapped_Text(xoff + unit_view_x + 9, unit_view_y + 0x6b, 0x93, building_description, 0);
+        Draw_Wrapped_Text(indent + unit_view_x + 9, unit_view_y + 0x6b, 0x93, building_description, 0);
         break;
     }
 }
 
-/* Draws three components of a unit's upkeep using their combined total. */
-void far FUN_538A9(int x, int y, int unit)
+/*
+ * Draws the unit view's Upkeep as gold, mana and food icons in a row, for a unit, or for a unit
+ * type that a city can build when unit is the type negated.
+ */
+void far Draw_Unit_Upkeep(int x, int y, int unit)
 {
-    int xpos, ypos, total, base, extra;
-    register int i = unit;
-    register int bonus;
-    if (i > -1) {
-        base = Unit_Gold_Upkeep(i);
-        extra = Unit_Mana_Upkeep(i);
-        bonus = 0;
-        if (!(unit_types[unit_list[i].unit_type].abilities & 1) && unit_list[i].unit_type > 0x23)
-            bonus = 1;
-        if (unit_list[i].mutations & 0x20)
-            bonus = 0;
+    int icon_x, icon_y, total, gold, mana;
+    register int who = unit;
+    register int food;
+    if (who > -1) {
+        gold = Unit_Gold_Upkeep(who);
+        mana = Unit_Mana_Upkeep(who);
+        /* a normal unit (not fantastic, past the Trireme, 0x23) eats 1 food, unless undead */
+        food = 0;
+        if (!(unit_types[unit_list[who].unit_type].abilities & 1) && unit_list[who].unit_type > 0x23)
+            food = 1;
+        if (unit_list[who].mutations & 0x20)
+            food = 0;
     } else {
-        i = abs(i);
-        base = unit_types[i].upkeep;
-        extra = 0;
-        bonus = 1;
+        who = abs(who);
+        gold = unit_types[who].upkeep;
+        mana = 0;
+        food = 1;
     }
-    total = base + extra + bonus;
-    ypos = y;
-    xpos = x;
-    Draw_Resource_Icons(&xpos, ypos, total, base, resource_ten_pictures[2], resource_one_pictures[2]);
-    Draw_Resource_Icons(&xpos, ypos, total, extra, resource_ten_pictures[3], resource_one_pictures[3]);
-    Draw_Resource_Icons(&xpos, ypos, total, bonus, resource_ten_pictures[0], resource_one_pictures[0]);
+    total = gold + mana + food;
+    icon_y = y;
+    icon_x = x;
+    Draw_Resource_Icons(&icon_x, icon_y, total, gold, resource_ten_pictures[2], resource_one_pictures[2]);
+    Draw_Resource_Icons(&icon_x, icon_y, total, mana, resource_ten_pictures[3], resource_one_pictures[3]);
+    Draw_Resource_Icons(&icon_x, icon_y, total, food, resource_ten_pictures[0], resource_one_pictures[0]);
 }
 
 /*
@@ -750,24 +766,23 @@ void far Get_Movement_Icon(int movement_flags, register int *icon)
 }
 
 /*
- * Draws up to 8 entries (4 on the first page when unit_view_is_hero is 1) of an Ability_List list
- * from start in two columns of four: each entry's ability_frame_pictures frame and icon (an item
- * picture via Draw_Glowing_Item/Draw_Bitmap_Clipped for -99 entries) and its name.
+ * Draws the unit view's page of abilities from start, up to 8 in two columns of four (4 on a hero's
+ * first page): each one's frame, picture and name, a hero's item glowing, drawn in item_picture_buf.
  */
-void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start, int p6)
+void far Draw_Unit_Abilities(int x, int y, struct Ability_List *list, int count, int start, unsigned item_picture_buf)
 {
-    int n;
-    int px;
-    int py;
+    int num_shown;
+    int entry_x;
+    int entry_y;
     char colors[5];
     register int i;
-    register int s = start;
+    register int first = start;
 
-    n = 8;
-    if (s + n > count)
-        n = count - s;
-    if (s == 0 && unit_view_is_hero == 1)
-        n = 4;
+    num_shown = 8;
+    if (first + num_shown > count)
+        num_shown = count - first;
+    if (first == 0 && unit_view_is_hero == 1)
+        num_shown = 4;
     colors[0] = 0xc5;
     colors[1] = 0xff;
     colors[2] = 0x50;
@@ -776,34 +791,37 @@ void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start
     Set_Font_Style_Outline(2, 0xf, 0, 0);
     Set_Text_Shadow_Color(0xfb);
     Set_Font_Space_Width(1);
-    py = y;
-    for (i = 0; i < n; i++) {
-        px = x;
-        if (n > 4 && i > 3) {
-            px += 0x6b;
+    entry_y = y;
+    for (i = 0; i < num_shown; i++) {
+        entry_x = x;
+        if (num_shown > 4 && i > 3) {
+            /* the second column of four */
+            entry_x += 0x6b;
             if (i == 4)
-                py = y;
+                entry_y = y;
         }
-        if (list->pictures[i + s] != -1) {
-            Draw_Picture(px - 1, py - 1, ability_frame_pictures[i]);
-            if (list->enchantments[i + s] == -99L) {
-                Draw_Picture(px, py, ability_icon_pictures[3]);
-                if (list->help_entries[i + s] > 0) {
-                    Draw_Glowing_Item(list->help_entries[i + s], p6);
-                    Draw_Bitmap_Clipped(px - 2, py - 2, p6);
+        if (list->pictures[i + first] != -1) {
+            Draw_Picture(entry_x - 1, entry_y - 1, ability_frame_pictures[i]);
+            if (list->enchantments[i + first] == -99L) {
+                /* a hero's item slot: its item (help_entries holds it) glows over the slot's
+                   picture; an empty slot shows its own picture */
+                Draw_Picture(entry_x, entry_y, ability_icon_pictures[3]);
+                if (list->help_entries[i + first] > 0) {
+                    Draw_Glowing_Item(list->help_entries[i + first], item_picture_buf);
+                    Draw_Bitmap_Clipped(entry_x - 2, entry_y - 2, item_picture_buf);
                 } else
-                    Draw_Picture(px, py, list->pictures[i + s]);
+                    Draw_Picture(entry_x, entry_y, list->pictures[i + first]);
             } else
-                Draw_Picture(px, py, list->pictures[i + s]);
+                Draw_Picture(entry_x, entry_y, list->pictures[i + first]);
         }
-        Draw_String(px + 0x13, py + 5, list->names[i + s]);
-        py += 0x11;
+        Draw_String(entry_x + 0x13, entry_y + 5, list->names[i + first]);
+        entry_y += 0x11;
     }
     Advance_Item_Glow();
 }
 
 /*
- * Adds the unit view's controls for the abilities page from start that FUN_53E75 draws, and its
+ * Adds the unit view's controls for the abilities page from start that Draw_Unit_Abilities draws, and its
  * up and down arrows: an item's picture and name controls, or an ability's with its enchantment.
  */
 void far Add_Ability_Controls(int x, int y, struct Ability_List *list, int count, int start)
