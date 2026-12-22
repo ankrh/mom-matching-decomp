@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1712 of 2221 routines are named, 2109 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1714 of 2221 routines are named, 2111 described.
 
 ## Files
 
@@ -44,7 +44,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S23F10.C`](#s23f10c): 12 routines, 11 named
 - [`S37F90.C`](#s37f90c): 2 routines, 2 named
 - [`S38820.C`](#s38820c): 2 routines, 0 named
-- [`S38AB0.C`](#s38ab0c): 34 routines, 4 named
+- [`S38AB0.C`](#s38ab0c): 34 routines, 6 named
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
 - [`S3A900.C`](#s3a900c): 17 routines, 8 named
 - [`S3D460.C`](#s3d460c): 40 routines, 33 named
@@ -157,7 +157,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEDF90.C`](#sedf90c): 38 routines, 37 named
 - [`SF2710.C`](#sf2710c): 6 routines, 3 named
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 6 named
-- [`M05A00.C`](#m05a00c): 9 routines, 3 named
+- [`M05A00.C`](#m05a00c): 9 routines, 4 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 26 named
 - [`M364B0.C`](#m364b0c): 54 routines, 49 named
@@ -566,7 +566,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
   Calls [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).  
-  Called by [`FUN_38BEE`](#fun_38bee), [`FUN_395EF`](#fun_395ef), [`FUN_3961C`](#fun_3961c), [`FUN_M06694`](#fun_m06694), [`FUN_M364B0`](#fun_m364b0).
+  Called by [`FUN_38BEE`](#fun_38bee), [`FUN_M06694`](#fun_m06694), [`FUN_M364B0`](#fun_m364b0), [`Load_Building_Data`](#load_building_data), [`Load_Spell_Data`](#load_spell_data).
 - <a id="load_lbx_records_into_space"></a>**`Load_LBX_Records_Into_Space`**: Loads count records, from record first, of an LBX data entry into the start of the given space, replacing what it held; returns the records' segment.  
   `int far Load_LBX_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x82C2, MAGIC.EXE 0x779E, ITEMMAKE.EXE 0xD734; also in `I0D6B0.C`  
@@ -3326,12 +3326,12 @@ FUN_38820 initializes state, updates entries, and prepares the current position.
 
 ## S38AB0.C
 
-FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data tables. Set_Unit_Type_Upkeep sets the gold upkeep of the hero and normal unit types from their cost. FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals. FUN_38F16 does nothing. FUN_38F1B loads MAIN and BACKGRND pictures into their globals. FUN_392B5 loads the BACKGRND.LBX pictures (entries 0, 6-16, 24-27, 32-72, 74-95) into their globals and tables. FUN_3959F does nothing. FUN_395A4 does nothing. FUN_395A9 does nothing. FUN_395AE does nothing. FUN_395B3 does nothing. FUN_395B8 does nothing. FUN_395BD loads SOUNDFX entries 0 and 2 into their globals. FUN_395E5 does nothing. FUN_395EA does nothing. FUN_395EF loads the SPELLDAT.LBX records into spell_data. FUN_3961C loads the BUILDDAT.LBX records into building_data. FUN_39649 does nothing. FUN_3964E loads BACKGRND entry 3 into combat_panel_picture. FUN_3968D loads UNITS1 and UNITS2 entries into unit_types. FUN_396EF loads the CMBMAGIC, CMBTCITY, CHRIVER and CITYWALL combat pictures into their globals and tables. FUN_39AF6 does nothing. FUN_39AFB loads the CITYSCAP.LBX city-screen pictures, UNITVIEW entry 34 and BACKGRND entry 73 into their globals and tables. FUN_3A11B does nothing. FUN_3A120 loads the SPECIAL, SPECIAL2 and UNITVIEW pictures and some BACKGRND and CITYSCAP pictures into their globals and tables. FUN_3A3D2 loads the ITEMS.LBX pictures and the ITEMISC.LBX pictures (entries 0-35) into their globals and tables. FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals. FUN_3A631 initializes a block and loads unit, item, city, background and special graphics. FUN_3A64E initializes a block and loads special, item and city graphics. FUN_3A663 initializes a block and loads unit and special graphics. FUN_3A681 initializes a block, calls FUN_396EF, and loads SPECIAL2 graphics.
+FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data tables. Set_Unit_Type_Upkeep sets the gold upkeep of the hero and normal unit types from their cost. FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals. FUN_38F16 does nothing. FUN_38F1B loads MAIN and BACKGRND pictures into their globals. FUN_392B5 loads the BACKGRND.LBX pictures (entries 0, 6-16, 24-27, 32-72, 74-95) into their globals and tables. FUN_3959F does nothing. FUN_395A4 does nothing. FUN_395A9 does nothing. FUN_395AE does nothing. FUN_395B3 does nothing. FUN_395B8 does nothing. FUN_395BD loads SOUNDFX entries 0 and 2 into their globals. FUN_395E5 does nothing. FUN_395EA does nothing. Load_Spell_Data loads the SPELLDAT.LBX records into spell_data. Load_Building_Data loads the BUILDDAT.LBX records into building_data. FUN_39649 does nothing. FUN_3964E loads BACKGRND entry 3 into combat_panel_picture. FUN_3968D loads UNITS1 and UNITS2 entries into unit_types. FUN_396EF loads the CMBMAGIC, CMBTCITY, CHRIVER and CITYWALL combat pictures into their globals and tables. FUN_39AF6 does nothing. FUN_39AFB loads the CITYSCAP.LBX city-screen pictures, UNITVIEW entry 34 and BACKGRND entry 73 into their globals and tables. FUN_3A11B does nothing. FUN_3A120 loads the SPECIAL, SPECIAL2 and UNITVIEW pictures and some BACKGRND and CITYSCAP pictures into their globals and tables. FUN_3A3D2 loads the ITEMS.LBX pictures and the ITEMISC.LBX pictures (entries 0-35) into their globals and tables. FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals. FUN_3A631 initializes a block and loads unit, item, city, background and special graphics. FUN_3A64E initializes a block and loads special, item and city graphics. FUN_3A663 initializes a block and loads unit and special graphics. FUN_3A681 initializes a block, calls FUN_396EF, and loads SPECIAL2 graphics.
 
 - <a id="fun_38ab0"></a>**`FUN_38AB0`**: (no description yet)  
   `void far FUN_38AB0(void)`  
   WIZARDS.EXE 0x38AB0  
-  Calls [`FUN_38BEE`](#fun_38bee), [`FUN_38F16`](#fun_38f16), [`FUN_38F1B`](#fun_38f1b), [`FUN_3959F`](#fun_3959f), [`FUN_395A4`](#fun_395a4), [`FUN_395AE`](#fun_395ae), [`FUN_395B3`](#fun_395b3), [`FUN_395B8`](#fun_395b8), [`FUN_395BD`](#fun_395bd), [`FUN_395E5`](#fun_395e5), [`FUN_395EA`](#fun_395ea), [`FUN_395EF`](#fun_395ef) and 6 more.  
+  Calls [`FUN_38BEE`](#fun_38bee), [`FUN_38F16`](#fun_38f16), [`FUN_38F1B`](#fun_38f1b), [`FUN_3959F`](#fun_3959f), [`FUN_395A4`](#fun_395a4), [`FUN_395AE`](#fun_395ae), [`FUN_395B3`](#fun_395b3), [`FUN_395B8`](#fun_395b8), [`FUN_395BD`](#fun_395bd), [`FUN_395E5`](#fun_395e5), [`FUN_395EA`](#fun_395ea), [`FUN_39649`](#fun_39649) and 6 more.  
   Called by [`main`](#main).
 - <a id="set_unit_type_upkeep"></a>**`Set_Unit_Type_Upkeep`**: Sets the gold upkeep of every hero and normal unit type from its cost: a hero's (the first 35 types) is cost / 100, a normal unit's cost / 50.  
   `void far Set_Unit_Type_Upkeep(void)`  
@@ -3391,13 +3391,13 @@ FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data 
   `void far FUN_395EA(void)`  
   WIZARDS.EXE 0x395EA  
   Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_395ef"></a>**`FUN_395EF`**: (no description yet)  
-  `void far FUN_395EF(void)`  
+- <a id="load_spell_data"></a>**`Load_Spell_Data`**: Loads the 215 spell records (36 bytes each) of SPELLDAT.LBX entry 0 into spell_data.  
+  `void far Load_Spell_Data(void)`  
   WIZARDS.EXE 0x395EF, MAGIC.EXE 0x66C1; also in `M05A00.C`  
   Calls [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_3961c"></a>**`FUN_3961C`**: (no description yet)  
-  `void far FUN_3961C(void)`  
+- <a id="load_building_data"></a>**`Load_Building_Data`**: Loads the 36 building records (52 bytes each) of BUILDDAT.LBX entry 0 into building_data.  
+  `void far Load_Building_Data(void)`  
   WIZARDS.EXE 0x3961C  
   Calls [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_38AB0`](#fun_38ab0).
@@ -10346,7 +10346,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
   `void far FUN_M06694(void)`  
   MAGIC.EXE 0x6694  
   Calls [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).
-- [`FUN_395EF`](#fun_395ef): compiled here too, from the same code as in `S38AB0.C`.
+- [`Load_Spell_Data`](#load_spell_data): compiled here too, from the same code as in `S38AB0.C`.
 - <a id="fun_m066ee"></a>**`FUN_M066EE`**: Loads 4 help entries (records 0..3 of "hlpentry" entry 25) into help_regions and registers them with Set_Help_Regions; nothing calls it, so the screen they belong to is unknown.  
   `void far FUN_M066EE(void)`  
   MAGIC.EXE 0x66EE  

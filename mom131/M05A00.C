@@ -213,7 +213,7 @@ void far main(int argc, char **argv)
     }
     FUN_M05F2A();
     FUN_M06694();
-    FUN_395EF();
+    Load_Spell_Data();
     Init_Credits();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Shown_Page();
@@ -522,9 +522,10 @@ void far FUN_M06694(void)
     terrain_move_costs = Segment_To_Far_Pointer(Load_LBX_Records("TERRSTAT", 0, 0, 0x302, 6));
 }
 
-void far FUN_395EF(void)
+/* Loads the 215 spell records (36 bytes each) of SPELLDAT.LBX entry 0 into spell_data. */
+void far Load_Spell_Data(void)
 {
-    spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT", 0, 0, 0xD7, 0x24));
+    spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT", 0, 0, 215, 36));
 }
 
 /* Loads 4 help entries (records 0..3 of "hlpentry" entry 25) into help_regions and registers them

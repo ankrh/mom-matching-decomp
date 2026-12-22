@@ -14,8 +14,8 @@
  * FUN_395BD loads SOUNDFX entries 0 and 2 into their globals.
  * FUN_395E5 does nothing.
  * FUN_395EA does nothing.
- * FUN_395EF loads the SPELLDAT.LBX records into spell_data.
- * FUN_3961C loads the BUILDDAT.LBX records into building_data.
+ * Load_Spell_Data loads the SPELLDAT.LBX records into spell_data.
+ * Load_Building_Data loads the BUILDDAT.LBX records into building_data.
  * FUN_39649 does nothing.
  * FUN_3964E loads BACKGRND entry 3 into combat_panel_picture.
  * FUN_3968D loads UNITS1 and UNITS2 entries into unit_types.
@@ -346,8 +346,8 @@ void far FUN_38AB0(void)
     FUN_395B8();
     FUN_395E5();
     FUN_395EA();
-    FUN_395EF();
-    FUN_3961C();
+    Load_Spell_Data();
+    Load_Building_Data();
     FUN_39649();
     FUN_395BD();
     Set_Unit_Type_Upkeep();
@@ -566,12 +566,14 @@ void far FUN_395EA(void)
 {
 }
 
-void far FUN_395EF(void)
+/* Loads the 215 spell records (36 bytes each) of SPELLDAT.LBX entry 0 into spell_data. */
+void far Load_Spell_Data(void)
 {
     spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX", 0, 0, 215, 36));
 }
 
-void far FUN_3961C(void)
+/* Loads the 36 building records (52 bytes each) of BUILDDAT.LBX entry 0 into building_data. */
+void far Load_Building_Data(void)
 {
     building_data = (struct Building_Type far *)Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT.LBX", 0, 0, 36, 52));
 }
