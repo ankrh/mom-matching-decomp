@@ -111,93 +111,101 @@ unsigned char itemmake_realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+
 int itemmake_item_type_bit = 1;   /* 1 << the edited item's type (sword 0 ... plate mail 9) */
 char item_editor_text_colors[4] = {17, 9, 8, 8};   /* font colours of the name field, cost and item number */
 char item_name_cursor_colors[16] = {-79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76};   /* one colour per row of the name field's cursor */
+/* ITEMMAKE.EXE's start: reads CONFIG.MOM and MAGIC.SET, starts the sound drivers, loads ITEMDATA.LBX's
+   250 premade items through the item editor, runs the editor and writes the items back. */
 void far main(void)
 {
-    int j;
-    int handle;
-    int fp;
-    int i;
-    int io;
-    int irq;
-    int midi;
-    int midi_io;
-    int midi_irq;
-    int midi_dma;
-    char name[40];
-    char buf[30];
-    register int drv;
-    register int dma;
+    int picture;
+    int itemdata_file;
+    int file;
+    int save_number;
+    int music_io;
+    int music_irq;
+    int digi_drv;
+    int digi_io;
+    int digi_irq;
+    int digi_dma;
+    char file_name[40];
+    char found_name[30];  /* also the save number's digits */
+    register int music_drv;
+    register int music_dma;
 
     reserved_emm_left = 0x9e;
-    if (!Find_File("CONFIG.MOM", buf))
+    if (!Find_File("CONFIG.MOM", found_name))
         Quit_With_Message("Run INSTALL to configure MASTER OF MAGIC.\n\n");
-    fp = fopen("CONFIG.MOM", "rb");
-    fread(&itemmake_config_digi_io, 0x12, 1, fp);
-    fclose(fp);
+    file = fopen("CONFIG.MOM", "rb");
+    fread(&itemmake_config_digi_io, 0x12, 1, file);
+    fclose(file);
     Load_Game_Settings();
-    io = itemmake_config_digi_io;
-    irq = itemmake_config_digi_irq;
-    dma = -1;
+    /* CONFIG.MOM's first card, in itemmake_config_digi_*, goes to the music driver (Init_Sound_Drivers'
+       order), the second, in itemmake_config_midi_*, to the digi driver. Each INSTALL card code becomes a
+       SNDDRV.LBX driver number; a -1 setting lets the driver find its own. LATENT BUG: a code not listed
+       leaves music_drv (and below, digi_drv) unset; INSTALL writes none. */
+    music_io = itemmake_config_digi_io;
+    music_irq = itemmake_config_digi_irq;
+    music_dma = -1;
     switch (itemmake_config_digi_driver) {
-    case 0: drv = 0; io = -1; irq = -1; dma = -1; break;
-    case 1: drv = 1; io = -1; irq = -1; dma = -1; break;
-    case 0x10: drv = 2; io = -1; irq = -1; dma = -1; break;
-    case 0x12: drv = 3; irq = -1; dma = -1; break;
-    case 0x18: drv = 4; irq = -1; dma = -1; break;
-    case 0x20: drv = 5; irq = -1; dma = -1; break;
-    case 0x19: drv = 6; io = -1; irq = -1; dma = -1; break;
-    case 0x21: drv = 7; io = -1; irq = -1; dma = -1; break;
-    case 0x22: drv = 8; io = -1; irq = -1; dma = -1; break;
-    case 0x30: drv = 9; dma = -1; break;
-    case 0x31: drv = 9; dma = -1; break;
-    case 0x38: drv = 10; dma = -1; break;
+    case 0: music_drv = 0; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 1: music_drv = 1; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 0x10: music_drv = 2; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 0x12: music_drv = 3; music_irq = -1; music_dma = -1; break;
+    case 0x18: music_drv = 4; music_irq = -1; music_dma = -1; break;
+    case 0x20: music_drv = 5; music_irq = -1; music_dma = -1; break;
+    case 0x19: music_drv = 6; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 0x21: music_drv = 7; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 0x22: music_drv = 8; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 0x30: music_drv = 9; music_dma = -1; break;
+    case 0x31: music_drv = 9; music_dma = -1; break;
+    case 0x38: music_drv = 10; music_dma = -1; break;
     }
-    if (drv >= 9) {
+    if (music_drv >= 9) {
         DOS_Print_String("Initializing Roland Drivers...$");
         Mark_Time();
         Wait_Ticks_After_Mark(2);
     }
-    midi_io = itemmake_config_midi_io;
-    midi_irq = itemmake_config_midi_irq;
-    midi_dma = itemmake_config_midi_dma;
+    digi_io = itemmake_config_midi_io;
+    digi_irq = itemmake_config_midi_irq;
+    digi_dma = itemmake_config_midi_dma;
     switch (itemmake_config_midi_driver) {
-    case 0: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
-    case 1: midi = 1; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
-    case 0x10: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
-    case 0x12: midi = 3; break;
-    case 0x18: midi = 4; break;
-    case 0x20: midi = 5; irq = midi_irq; dma = midi_dma; break;
-    case 0x19: midi = 6; midi_io = -1; break;
-    case 0x21: midi = 7; midi_io = -1; break;
-    case 0x22: midi = 8; break;
-    case 0x30: midi = 9; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
-    case 0x31: midi = 9; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
-    case 0x38: midi = 10; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0: digi_drv = 0; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case 1: digi_drv = 1; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case 0x10: digi_drv = 0; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case 0x12: digi_drv = 3; break;
+    case 0x18: digi_drv = 4; break;
+    case 0x20: digi_drv = 5; music_irq = digi_irq; music_dma = digi_dma; break;  /* the music driver gets this card's IRQ and DMA */
+    case 0x19: digi_drv = 6; digi_io = -1; break;
+    case 0x21: digi_drv = 7; digi_io = -1; break;
+    case 0x22: digi_drv = 8; break;
+    case 0x30: digi_drv = 9; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case 0x31: digi_drv = 9; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case 0x38: digi_drv = 10; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
     }
-    if (drv == 2)
-        midi = 2;
-    if (itemmake_sound_mode > 2 || itemmake_sound_mode < 0)
+    if (music_drv == 2)
+        digi_drv = 2;
+    if (itemmake_sound_mode > 2 || itemmake_sound_mode < 0)  /* moot: itemmake_sound_mode is set to 2 below */
         itemmake_sound_mode = 0;
     itemmake_input_mode = 1;
-    for (i = 1; i < 9; i++) {
-        if (itemmake_save_slot_used[i - 1] != 0) {
-            itoa(i, buf, 10);
-            strcpy(name, "SAVE");
-            strcat(name, buf);
-            strcat(name, ".GAM");
-            Find_File(name, buf);
-            if (buf[0] == 0) {
-                itemmake_save_slot_used[i - 1] = 0;
-                strcpy(itemmake_save_game_names[i - 1], item_picture_ranges + 0x2F);
-                fp = fopen("MAGIC.SET", "wb");
-                fwrite(&itemmake_sound_effects, 0x1d2, 1, fp);
-                fclose(fp);
+    /* A save slot whose SAVEn.GAM is gone is freed and its name cleared, in MAGIC.SET too. */
+    for (save_number = 1; save_number < 9; save_number++) {
+        if (itemmake_save_slot_used[save_number - 1] != 0) {
+            itoa(save_number, found_name, 10);
+            strcpy(file_name, "SAVE");
+            strcat(file_name, found_name);
+            strcat(file_name, ".GAM");
+            Find_File(file_name, found_name);
+            if (found_name[0] == 0) {
+                itemmake_save_slot_used[save_number - 1] = 0;
+                strcpy(itemmake_save_game_names[save_number - 1], item_picture_ranges + 0x2F);
+                file = fopen("MAGIC.SET", "wb");
+                fwrite(&itemmake_sound_effects, 0x1d2, 1, file);
+                fclose(file);
             }
         }
     }
     itemmake_input_mode = 1;
     itemmake_sound_mode = 2;
-    Init_Graphics_Sound_And_Input(itemmake_input_mode, itemmake_sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
+    Init_Graphics_Sound_And_Input(itemmake_input_mode, itemmake_sound_mode, "FONTS.LBX", music_drv, music_io,
+        music_irq, music_dma, digi_drv, digi_io, digi_irq, digi_dma);
     Disable_Cancel();
     Load_LBX_To_Reserved_EMM("RESOURCE.LBX");
     Load_LBX_To_Reserved_EMM("SPEcial2.LBX");
@@ -208,24 +216,24 @@ void far main(void)
     work_picture_buf = Allocate_Far_Space(100);
     Load_Palette(0, -1);
     Build_Remap_Tables();
-    for (j = 0; j < 0x74; j++)
-        itemmake_item_pictures[j] = ((int (far *)(char *, int))Load_LBX_Entry)("ITEMS.LBX", j);
+    for (picture = 0; picture < 0x74; picture++)
+        itemmake_item_pictures[picture] = ((int (far *)(char *, int))Load_LBX_Entry)("ITEMS.LBX", picture);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     item_data = (struct Item_Data far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x36d));
     Init_Item_Editor();
-    handle = DOS_Open_File("ITEMDATA.LBX", item_picture_ranges + 0x72);
-    DOS_Seek_File(handle, 0x224L, 0);
-    DOS_Read_File(item_data, 0x38, 0xfa, handle);
-    DOS_Close_File(handle);
+    itemdata_file = DOS_Open_File("ITEMDATA.LBX", item_picture_ranges + 0x72);
+    DOS_Seek_File(itemdata_file, 0x224L, 0);
+    DOS_Read_File(item_data, 0x38, 0xfa, itemdata_file);
+    DOS_Close_File(itemdata_file);
     for (cur_item = 0; cur_item < 250; cur_item++) {
         Load_Edited_Item();
         Store_Edited_Item();
     }
     Run_Item_Editor();
-    handle = DOS_Open_File("ITEMDATA.LBX", "r+");
-    DOS_Seek_File(handle, 0x224L, 0);
-    DOS_Write_File(item_data, 0x38, 0xfa, handle);
-    DOS_Close_File(handle);
+    itemdata_file = DOS_Open_File("ITEMDATA.LBX", "r+");
+    DOS_Seek_File(itemdata_file, 0x224L, 0);
+    DOS_Write_File(item_data, 0x38, 0xfa, itemdata_file);
+    DOS_Close_File(itemdata_file);
     Quit_With_Memory_Report();
 }
 

@@ -113,86 +113,93 @@ int main_menu_frame = 0; /* steps 0-19 with each main menu redraw; nothing reads
 unsigned _ovrbuffer = 0x1000;
 char magic_exe_outpost_name[7] = "Outpost"; /* "Outpost" with magic_exe_empty_name's first byte: city size 0's name */
 char magic_exe_empty_name[1725] = "\000Hamlet\000Village\000Town\000City\000Capital\000Summoning Circle\000Earth Gate\000Stream Of Life\000Astral Gate\000Fortress\000Dark Rituals\000Altar of Battle\000Wall of Fire\000Chaos Rift\000Evil Presence\000Cursed Lands\000Pestilence\000Cloud of Shadow\000Famine\000Flying\000Nature Ward\000Sorcery Ward\000Chaos Ward\000Life Ward\000Death Ward\000Nature's Eye\000Stream of Life\000Gaia's Blessing\000Inspirations\000Prosperity\000Heavenly Light\000Consecration\000Wall of Darkness\000Nightshade\000Dwarf\000Barbarian\000Sage\000Dervish\000Beastmaster\000Bard\000Orc Warrior\000Healer\000Huntress\000Thief\000Druid\000War Monk\000Warrior Mage\000Magician\000Assassin\000Wind Mage\000Ranger\000Draconian\000Witch\000Golden One\000Ninja\000Rogue\000Amazon\000Warlock\000Unknown\000Illusionist\000Swordsman\000Priestess\000Paladin\000Black Knight\000Elven Archer\000Necromancer\000Chaos Warrior\000Chosen\000Trireme\000Galley\000Catapult\000Warship\000Spearmen\000Swordsmen\000Bowmen\000Cavalry\000Shaman\000Settlers\000Berserkers\000Halberdiers\000Priests\000Magicians\000Engineers\000Centaurs\000Manticores\000Minotaurs\000Nightblades\000Warlocks\000Nightmares\000Doom Drakes\000Air Ship\000Hammerhands\000Steam Cannon\000Golem\000Wolf Riders\000Slingers\000Longbowmen\000Elven Lords\000Pegasai\000Pikemen\000Paladins\000Stag Beetle\000Javelineers\000Dragon Turtle\000Horsebowmen\000Rangers\000Griffins\000Wyvern Riders\000War Trolls\000War Mammoths\000Magic Spirit\000Hell Hounds\000Gargoyles\000Fire Giant\000Fire Elemental\000Chaos Spawn\000Chimera\000Doom Bat\000Efreet\000Hydra\000Great Drake\000Skeletons\000Ghouls\000Night Stalker\000Werewolves\000Demon\000Wraiths\000Shadow Demons\000Death Knights\000Demon Lord\000Zombies\000Unicorns\000Guardian Spirit\000Angel\000Arch Angel\000War Bears\000Sprites\000Cockatrices\000Basilisk\000Giant Spiders\000Stone Giant\000Colossus\000Gorgons\000Earth Elemental\000Behemoth\000Great Wyrm\000Floating Island\000Phantom Beast\000Phantom Warriors\000Storm Giant\000Air Elemental\000Djinn\000Sky Drake\000Nagas\000Beastmen\000Dark Elf\000Dwarven\000Gnoll\000Halfling\000High Elf\000High Men\000Klackon\000Lizardman\000Nomad\000Orc\000Troll\000Arcane\000Nature\000Sorcery\000Chaos\000Death"; /* "", then the city size, city spell, unit, race and realm names */
+/* MAGIC.EXE's start: reads CONFIG.MOM and MAGIC.SET, starts the sound drivers, plays the intro unless
+   WIZARDS.EXE ran it with "JENNY", and runs the main menu; on Quit saves SAVE9.GAM. */
 void far main(int argc, char **argv)
 {
-    int music;
-    int fp;
-    int i;
-    int io;
-    int irq;
-    int midi;
-    int midi_io;
-    int midi_irq;
-    int midi_dma;
-    char name[40];
-    char buf[30];
-    register int drv;
-    register int dma;
+    int menu_music;
+    int file;
+    int save_number;
+    int music_io;
+    int music_irq;
+    int digi_drv;
+    int digi_io;
+    int digi_irq;
+    int digi_dma;
+    char file_name[40];
+    char found_name[30];  /* also the save number's digits */
+    register int music_drv;
+    register int music_dma;
 
     reserved_emm_left = 0x9e;
-    if (!Find_File("CONFIG.MOM", buf))
+    if (!Find_File("CONFIG.MOM", found_name))
         Quit_With_Message("Run INSTALL to configure MASTER OF MAGIC.\n\n");
-    fp = fopen("CONFIG.MOM", "rb");
-    fread(&config_digi_io, 0x12, 1, fp);
-    fclose(fp);
+    file = fopen("CONFIG.MOM", "rb");
+    fread(&config_digi_io, 0x12, 1, file);
+    fclose(file);
     Load_Settings_File();
-    io = config_digi_io;
-    irq = config_digi_irq;
-    dma = -1;
+    /* CONFIG.MOM's first card, in config_digi_*, goes to the music driver (Init_Sound_Drivers' order), the
+       second, in config_midi_*, to the digi driver. Each INSTALL card code becomes a SNDDRV.LBX driver number;
+       a -1 setting lets the driver find its own. LATENT BUG: a code not listed leaves music_drv (and below,
+       digi_drv) unset; INSTALL writes none. */
+    music_io = config_digi_io;
+    music_irq = config_digi_irq;
+    music_dma = -1;
     switch (config_digi_driver) {
-    case 0: drv = 0; io = -1; irq = -1; dma = -1; break;
-    case 1: drv = 1; io = -1; irq = -1; dma = -1; break;
-    case 0x10: drv = 2; io = -1; irq = -1; dma = -1; break;
-    case 0x12: drv = 3; irq = -1; dma = -1; break;
-    case 0x18: drv = 4; irq = -1; dma = -1; break;
-    case 0x20: drv = 5; irq = -1; dma = -1; break;
-    case 0x19: drv = 6; io = -1; irq = -1; dma = -1; break;
-    case 0x21: drv = 7; io = -1; irq = -1; dma = -1; break;
-    case 0x22: drv = 8; io = -1; irq = -1; dma = -1; break;
-    case 0x30: drv = 9; dma = -1; break;
-    case 0x31: drv = 9; dma = -1; break;
-    case 0x38: drv = 10; dma = -1; break;
+    case 0: music_drv = 0; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 1: music_drv = 1; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 0x10: music_drv = 2; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 0x12: music_drv = 3; music_irq = -1; music_dma = -1; break;
+    case 0x18: music_drv = 4; music_irq = -1; music_dma = -1; break;
+    case 0x20: music_drv = 5; music_irq = -1; music_dma = -1; break;
+    case 0x19: music_drv = 6; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 0x21: music_drv = 7; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 0x22: music_drv = 8; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case 0x30: music_drv = 9; music_dma = -1; break;
+    case 0x31: music_drv = 9; music_dma = -1; break;
+    case 0x38: music_drv = 10; music_dma = -1; break;
     }
-    if (drv >= 9) {
+    if (music_drv >= 9) {
         DOS_Print_String("Initializing Roland Drivers...$");
         Mark_Time();
         Wait_Ticks_After_Mark(2);
     }
-    midi_io = config_midi_io;
-    midi_irq = config_midi_irq;
-    midi_dma = config_midi_dma;
+    digi_io = config_midi_io;
+    digi_irq = config_midi_irq;
+    digi_dma = config_midi_dma;
     switch (config_midi_driver) {
-    case 0: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
-    case 1: midi = 1; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
-    case 0x10: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
-    case 0x12: midi = 3; break;
-    case 0x18: midi = 4; break;
-    case 0x20: midi = 5; irq = midi_irq; dma = midi_dma; break;
-    case 0x19: midi = 6; midi_io = -1; break;
-    case 0x21: midi = 7; midi_io = -1; break;
-    case 0x22: midi = 8; break;
-    case 0x30: midi = 9; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
-    case 0x31: midi = 9; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
-    case 0x38: midi = 10; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0: digi_drv = 0; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case 1: digi_drv = 1; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case 0x10: digi_drv = 0; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case 0x12: digi_drv = 3; break;
+    case 0x18: digi_drv = 4; break;
+    case 0x20: digi_drv = 5; music_irq = digi_irq; music_dma = digi_dma; break;  /* the music driver gets this card's IRQ and DMA */
+    case 0x19: digi_drv = 6; digi_io = -1; break;
+    case 0x21: digi_drv = 7; digi_io = -1; break;
+    case 0x22: digi_drv = 8; break;
+    case 0x30: digi_drv = 9; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case 0x31: digi_drv = 9; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case 0x38: digi_drv = 10; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
     }
-    if (drv == 2)
-        midi = 2;
-    if (sound_mode > 2 || sound_mode < 0)
+    if (music_drv == 2)
+        digi_drv = 2;
+    if (sound_mode > 2 || sound_mode < 0)  /* moot: sound_mode is set to 2 below */
         sound_mode = 0;
     input_mode = 1;
-    for (i = 1; i < 9; i++) {
-        if (save_slot_used[i - 1] != 0) {
-            itoa(i, buf, 10);
-            strcpy(name, "SAVE");
-            strcat(name, buf);
-            strcat(name, ".GAM");
-            Find_File(name, buf);
-            if (buf[0] == 0) {
-                save_slot_used[i - 1] = 0;
-                strcpy(save_game_names[i - 1], magic_exe_empty_name);
-                fp = fopen("MAGIC.SET", "wb");
-                fwrite(&sound_effects, 0x1d2, 1, fp);
-                fclose(fp);
+    /* A save slot whose SAVEn.GAM is gone is freed and its name cleared, in MAGIC.SET too. */
+    for (save_number = 1; save_number < 9; save_number++) {
+        if (save_slot_used[save_number - 1] != 0) {
+            itoa(save_number, found_name, 10);
+            strcpy(file_name, "SAVE");
+            strcat(file_name, found_name);
+            strcat(file_name, ".GAM");
+            Find_File(file_name, found_name);
+            if (found_name[0] == 0) {
+                save_slot_used[save_number - 1] = 0;
+                strcpy(save_game_names[save_number - 1], magic_exe_empty_name);
+                file = fopen("MAGIC.SET", "wb");
+                fwrite(&sound_effects, 0x1d2, 1, file);
+                fclose(file);
             }
         }
     }
@@ -200,12 +207,15 @@ void far main(int argc, char **argv)
     Set_Required_Free_Memory(0x247);
     input_mode = 1;
     sound_mode = 2;
-    Init_Graphics_Sound_And_Input(input_mode, sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
+    Init_Graphics_Sound_And_Input(input_mode, sound_mode, "FONTS.LBX", music_drv, music_io, music_irq, music_dma,
+        digi_drv, digi_io, digi_irq, digi_dma);
     Disable_Debug();
     Allocate_Game_Data(0x17d4);
     Disable_Cancel();
     Load_Palette(0, -1);
     Apply_Palette();
+    /* LATENT BUG: argc goes unchecked; run with no argument, argv[1] is NULL and this reads DS:0, where
+       Borland's null-pointer check area holds zeros, so the intro plays as meant. */
     if (argv[1][0] == 'J' && argv[1][1] == 'E' && argv[1][2] == 'N' && argv[1][3] == 'N' &&
         argv[1][4] == 'Y') {
     } else {
@@ -220,9 +230,9 @@ void far main(int argc, char **argv)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Back_Page();
     Stop_Music();
-    music = ((int (far *)(char *, int))Load_LBX_Entry)("music", 0x68);
+    menu_music = ((int (far *)(char *, int))Load_LBX_Entry)("music", 0x68);
     if (background_music == 1)
-        Play_Music_Or_Sound(music);
+        Play_Music_Or_Sound(menu_music);
     Load_Palette(0, -1);
     Apply_Palette();
     Run_Main_Menu_Until_Quit();

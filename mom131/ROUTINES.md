@@ -174,7 +174,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 
 ## S068C0.C
 
-- <a id="main"></a>**`main`**: char empty_name[2040] = "\000Warlord\000Chaos Mastery\000Nature Mastery\000Sorcery Mastery\000Infernal Power\000Divine Power\000Sage Master\000Channeler\000Myrran\000Archmage\000Mana Focusing\000Node Mastery\000Famous\000Runemaster\000Conjurer\000Charismatic\000Artificer\000Outpost\000Hamlet\000Village\000Town\000City\000Capital\000Summoning Circle\000Earth Gate\000Stream Of Life\000Astral Gate\00  
+- <a id="main"></a>**`main`**: WIZARDS.EXE's start: reads CONFIG.MOM and MAGIC.SET, starts the sound drivers, resumes the game MAGIC.EXE left in SAVE9.GAM, gives the overlays the free EMS and runs the game's screens until it quits.  
   `void far main(void)`  
   WIZARDS.EXE 0x68C7, MAGIC.EXE 0x5A09, ITEMMAKE.EXE 0x60BB; also in `M05A00.C`, `I060B0.C`  
   Calls [`Allocate_Game_Data`](#allocate_game_data), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Cancel`](#disable_cancel), [`Disable_Debug`](#disable_debug), [`DOS_Print_String`](#dos_print_string), [`EMM_Allocate_Named_Handle`](#emm_allocate_named_handle), [`EMM_Release_Handle`](#emm_release_handle), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Find_File`](#find_file) and 15 more.
