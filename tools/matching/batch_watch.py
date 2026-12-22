@@ -335,7 +335,12 @@ def main():
     for tag, colour in (('matched', '#d7f5d7'), ('failed', '#f8d7d7'), ('running', '#fff3c4'),
                         ('waiting', '#ffffff')):
         tree.tag_configure(tag, background=colour)
-    tree.pack(fill='both', expand=True, padx=8)
+    body = ttk.Frame(root)
+    body.pack(fill='both', expand=True, padx=8)
+    bar = ttk.Scrollbar(body, orient='vertical', command=tree.yview)
+    tree.configure(yscrollcommand=bar.set)
+    bar.pack(side='right', fill='y')
+    tree.pack(in_=body, side='left', fill='both', expand=True)
 
     turned = {'delta': 0}                   # wheel turn not yet scrolled: Windows counts 120 a notch
 
