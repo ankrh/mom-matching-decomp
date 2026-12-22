@@ -6,7 +6,6 @@
  * Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares.
  * Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number.
  * Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1).
- * FUN_M3A177 selects a random magic_exe_unit_types record of the given kind and threshold, relaxing the threshold after repeated attempts.
  * Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3).
  * Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node.
  * Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress.
@@ -17,7 +16,6 @@
  * Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start.
  * Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1.
  * FUN_M37BEB(plane): on square_terrain map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the scatter_direction_dx/scatter_direction_dy offset tables.
- * FUN_M38A72(count, xs, ys, x, y): fills xs/ys with count distinct points, the first (x, y), the next up to 9 one step away by the map_direction_dx/map_direction_dy offset tables, the rest up to two steps, each inside the 60 by 40 map edges.
  * Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura.
  * FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
  * Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it.
@@ -76,7 +74,7 @@ void far FUN_M364B0(void)
     Draw_Building_Worlds_Progress(60);
     FUN_M367F4(0);
     FUN_M367F4(1);
-    FUN_M39336();
+    Generate_Lairs();
     Draw_Building_Worlds_Progress(65);
     unit_count = 0;
     FUN_M36D7F();
@@ -89,7 +87,7 @@ void far FUN_M364B0(void)
     Build_Neutral_City_Roads(0);
     Build_Neutral_City_Roads(1);
     Draw_Building_Worlds_Progress(80);
-    FUN_M3A56F();
+    Fit_Shore_Mountain_Tundra_Hills();
     Draw_Building_Worlds_Progress(85);
     for (pass = 0; pass < 10; pass++) {
         for (tries = 0; Try_Lay_River(0) == 0 && tries < 2000; tries++)
@@ -99,9 +97,9 @@ void far FUN_M364B0(void)
     }
     Set_River_And_Mouth_Tiles(0);
     Set_River_And_Mouth_Tiles(1);
-    FUN_M3A1F7();
+    Fit_Desert_Tiles();
     Draw_Building_Worlds_Progress(85);
-    FUN_M3B751();
+    Vary_Terrain_Tiles();
     Set_Square_Movement_Costs(0);
     Set_Square_Movement_Costs(1);
     Draw_Building_Worlds_Progress(90);
@@ -220,10 +218,7 @@ void far FUN_M367F4(int plane)
  * random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29
  * steps by the map_direction_dx/map_direction_dy tables, repeating a direction ever less often and
  * staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with
- * Set_Square_Landmass. FUN_M38CF9(count, xs, ys, plane, kind): counts the square_terrain plane's
- * tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls
- * 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1)
- * and joins its regions with Set_Square_Landmass. Set_Square_Explored sets a square's
+ * Set_Square_Landmass. Set_Square_Explored sets a square's
  * square_explored bits, if the square is on the 60 by 40 map.
  */
 void far FUN_M36BC5(void)
@@ -775,7 +770,7 @@ void far FUN_M382B9(int plane)
  * Places magic_nodes records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around
  * a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from
  * earlier records (on plane 1 only those of plane 1), sizes 4+Roll_Die(6) / 9+Roll_Die(11)
- * points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where Node_Aura_Overlaps finds a
+ * points laid out by Place_Node_Aura and typed by Choose_Node_Realm, retrying where Node_Aura_Overlaps finds a
  * clash. FUN_M3F9DF returns whether the square is one of the shore tiles 0x62-0xA1, which a new
  * river may not end beside.
  */
@@ -816,10 +811,10 @@ void far FUN_M38575(void)
         magic_nodes[i].f_2E = 0;
         magic_nodes[i].owner = -1;
         magic_nodes[i].power = Roll_Die(6) + 4;
-        FUN_M38A72(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
+        Place_Node_Aura(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
         if (Node_Aura_Overlaps(i) == 1)
             goto retry0;
-        FUN_M38CF9(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, magic_nodes[i].plane, &magic_nodes[i].type);
+        Choose_Node_Realm(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, magic_nodes[i].plane, &magic_nodes[i].type);
     }
     for (i = 16; i < 30; i++) {
     retry1:
@@ -855,54 +850,57 @@ void far FUN_M38575(void)
         magic_nodes[i].f_2E = 0;
         magic_nodes[i].owner = -1;
         magic_nodes[i].power = Roll_Die(11) + 9;
-        FUN_M38A72(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
+        Place_Node_Aura(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
         if (Node_Aura_Overlaps(i) == 1)
             goto retry1;
-        FUN_M38CF9(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, magic_nodes[i].plane, &magic_nodes[i].type);
+        Choose_Node_Realm(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, magic_nodes[i].plane, &magic_nodes[i].type);
     }
 }
 
-void far FUN_M38A72(int count, char far *xs, char far *ys, int x, int y)
+/* Lays out a node's num_squares aura squares in aura_x/aura_y: the node's own square (x, y), then up to 8
+   distinct squares one step away and the rest up to two steps away, none on the map's edge rows or columns. */
+void far Place_Node_Aura(int num_squares, signed char far *aura_x, signed char far *aura_y, int x, int y)
 {
-    int nx;
-    int ny;
-    int dx;
-    int dy;
+    int new_x;
+    int new_y;
+    int dir_x;   /* the x step and the y step come from separate random map directions */
+    int dir_y;
     int taken;
     register int i;
     register int j;
 
-    xs[0] = x;
-    ys[0] = y;
-    for (i = 1; i < count && i < 9; i++) {
+    aura_x[0] = x;
+    aura_y[0] = y;
+    for (i = 1; i < num_squares && i < 9; i++) {
         do {
-            dx = Roll_Die(4) - 1;
-            dy = Roll_Die(4) - 1;
-            nx = map_direction_dx[dx] + x;
-            ny = map_direction_dy[dy] + y;
+            dir_x = Roll_Die(4) - 1;
+            dir_y = Roll_Die(4) - 1;
+            new_x = map_direction_dx[dir_x] + x;
+            new_y = map_direction_dy[dir_y] + y;
             taken = 0;
             for (j = 0; j < i; j++) {
-                if (xs[j] == (char)nx && ys[j] == (char)ny) taken = 1;
+                if (aura_x[j] == (char)new_x && aura_y[j] == (char)new_y) taken = 1;
             }
-            if (nx <= 0 || ny <= 0 || nx >= 59 || ny >= 39) taken = 1;
+            if (new_x <= 0 || new_y <= 0 || new_x >= 59 || new_y >= 39) taken = 1;
         } while (taken == 1);
-        xs[i] = nx;
-        ys[i] = ny;
+        aura_x[i] = new_x;
+        aura_y[i] = new_y;
     }
-    for (i = 9; i < count; i++) {
+    for (i = 9; i < num_squares; i++) {
         do {
-            dx = Roll_Die(4) - 1;
-            dy = Roll_Die(4) - 1;
-            nx = Roll_Die(2) * map_direction_dx[dx] + x;
-            ny = Roll_Die(2) * map_direction_dy[dy] + y;
+            dir_x = Roll_Die(4) - 1;
+            dir_y = Roll_Die(4) - 1;
+            new_x = Roll_Die(2) * map_direction_dx[dir_x] + x;
+            new_y = Roll_Die(2) * map_direction_dy[dir_y] + y;
             taken = 0;
             for (j = 0; j < i; j++) {
-                if (xs[j] == (char)nx && ys[j] == (char)ny) taken = 1;
+                if (aura_x[j] == (char)new_x && aura_y[j] == (char)new_y) taken = 1;
             }
-            if (nx <= 0 || ny <= 0 || (char)nx >= 59 || (char)ny >= 39) taken = 1;
+            /* the casts, unlike the first loop's, give the original's byte compares */
+            if (new_x <= 0 || new_y <= 0 || (char)new_x >= 59 || (char)new_y >= 39) taken = 1;
         } while (taken == 1);
-        xs[i] = nx;
-        ys[i] = ny;
+        aura_x[i] = new_x;
+        aura_y[i] = new_y;
     }
 }
 
@@ -928,36 +926,40 @@ int far Node_Aura_Overlaps(int node_idx)
     return 0;
 }
 
-void far FUN_M38CF9(int count, char far *xs, char far *ys, int plane, char far *kind)
+/* Chooses a node's realm at random (Sorcery 3 in 5, Nature and Chaos 1 in 5 each), stores it in
+   *node_type (0 Sorcery, 1 Nature, 2 Chaos) and gives the node's own square its node tile and landmass. */
+void far Choose_Node_Realm(int num_squares, signed char far *aura_x, signed char far *aura_y, int plane, signed char far *node_type)
 {
-    int a;
-    int b;
-    int c;
+    int sorcery;
+    int chaos;
+    int nature;
     int i;
 
-    a = 0;
-    b = 0;
-    c = 0;
-    for (i = 0; i < count; i++) {
-        if (square_terrain[plane][ys[i]][xs[i]] == 0) a++;
-        if (square_terrain[plane][ys[i]][xs[i]] == 0xA4 || square_terrain[plane][ys[i]][xs[i]] == 0xA5) b++;
-        if (square_terrain[plane][ys[i]][xs[i]] == 0xA2 || square_terrain[plane][ys[i]][xs[i]] == 0xA3) c++;
+    /* the aura's Ocean, Mountain or Desert, and Grasslands or Forest squares are counted, but the
+       original then overwrites the counts with plain rolls */
+    sorcery = 0;
+    chaos = 0;
+    nature = 0;
+    for (i = 0; i < num_squares; i++) {
+        if (square_terrain[plane][aura_y[i]][aura_x[i]] == 0) sorcery++;
+        if (square_terrain[plane][aura_y[i]][aura_x[i]] == 0xA4 || square_terrain[plane][aura_y[i]][aura_x[i]] == 0xA5) chaos++;
+        if (square_terrain[plane][aura_y[i]][aura_x[i]] == 0xA2 || square_terrain[plane][aura_y[i]][aura_x[i]] == 0xA3) nature++;
     }
-    a = Roll_Die(25);
-    b = Roll_Die(15);
-    c = Roll_Die(15);
-    if (b > a && b > c) {
-        square_terrain[plane][ys[0]][xs[0]] = 0xAA;
-        *kind = 2;
-        Set_Square_Landmass(plane, xs[0], ys[0]);
-    } else if (a > c) {
-        square_terrain[plane][ys[0]][xs[0]] = 0xA8;
-        *kind = 0;
-        Set_Square_Landmass(plane, xs[0], ys[0]);
+    sorcery = Roll_Die(25);
+    chaos = Roll_Die(15);
+    nature = Roll_Die(15);
+    if (chaos > sorcery && chaos > nature) {
+        square_terrain[plane][aura_y[0]][aura_x[0]] = 0xAA;
+        *node_type = 2;
+        Set_Square_Landmass(plane, aura_x[0], aura_y[0]);
+    } else if (sorcery > nature) {
+        square_terrain[plane][aura_y[0]][aura_x[0]] = 0xA8;
+        *node_type = 0;
+        Set_Square_Landmass(plane, aura_x[0], aura_y[0]);
     } else {
-        square_terrain[plane][ys[0]][xs[0]] = 0xA9;
-        *kind = 1;
-        Set_Square_Landmass(plane, xs[0], ys[0]);
+        square_terrain[plane][aura_y[0]][aura_x[0]] = 0xA9;
+        *node_type = 1;
+        Set_Square_Landmass(plane, aura_x[0], aura_y[0]);
     }
 }
 
@@ -1004,12 +1006,7 @@ void far Set_Square_Landmass(int plane, int x, int y)
 }
 
 /*
- * Sets up the lair_sites records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150),
- * 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and
- * game_magic, kind f_2D+1), then 25 kind-4 records on random squares that fail
- * Square_Is_Ocean_Or_Shore and lie at least 2 from all earlier records (budget 100-1450 / 200-2400
- * by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101. FUN_M4000F
- * returns whether the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or
+ * FUN_M4000F returns whether the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or
  * 0x1D9-0x258; no routine calls it. Set_Square_Movement_Costs(plane): fills the 6 square_movement_costs layers of
  * the plane from each square_terrain tile's 6-byte terrain_move_costs (TERRSTAT) record; where
  * square_flags has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
@@ -1022,21 +1019,24 @@ void far Set_Square_Landmass(int plane, int x, int y)
  * is Hills (tiles 0xAB, 0x113-0x123). Is_Swamp_Square returns whether the square is Swamp (tiles
  * 0xA6, 0xB1, 0xB2).
  */
-void far FUN_M39336(void)
+
+/* Fills the 102 lair_sites records: the 6 towers on Arcanus (0-5) and their Myrror copies (6-11), the 30
+   nodes (12-41), 25 lairs (42-66) and 32 weaker ones (67-98) on random land squares; 99-101 stay empty. */
+void far Generate_Lairs(void)
 {
-    int n;
+    int num_strong_lairs;
     int plane;
     int j;
     int x;
     int y;
     int i;
-    int level;
+    int level;  /* a lair's level, which Generate_Lair ignores; the random lairs pass their budget */
 
-    n = 25;
+    num_strong_lairs = 25;
     for (i = 0; i < 6; i++)
-        FUN_M396D7(i, 0, tower_sites[i].x, tower_sites[i].y, 3, 0, Roll_Die(11) * 50 + 650);
+        Generate_Lair(i, 0, tower_sites[i].x, tower_sites[i].y, 3, 0, Roll_Die(11) * 50 + 650);
     for (i = 6; i < 12; i++) {
-        Far_Copy(&lair_sites[i], &lair_sites[i - 6], 24);
+        Far_Copy(&lair_sites[i], &lair_sites[i - 6], sizeof(struct Lair_Site));
         lair_sites[i].plane = 1;
     }
     for (i = 0; i < 30; i++) {
@@ -1045,317 +1045,326 @@ void far FUN_M39336(void)
             level = 4;
         if (level < 1)
             level = 1;
-        FUN_M396D7(i + 12, magic_nodes[i].plane, magic_nodes[i].x, magic_nodes[i].y, level, magic_nodes[i].type + 1,
+        Generate_Lair(i + 12, magic_nodes[i].plane, magic_nodes[i].x, magic_nodes[i].y, level, magic_nodes[i].type + 1,
                    magic_nodes[i].power * magic_nodes[i].power * (Roll_Die(11) + 4) * (game_magic + 1) / 2);
     }
-    for (i = 0; i < n; i++) {
-    retry1:
+    for (i = 0; i < num_strong_lairs; i++) {
+    retry_strong:
         plane = Roll_Die(2) - 1;
         x = Roll_Die(54) + 2;
         y = Roll_Die(34) + 2;
         if (Square_Is_Ocean_Or_Shore(x, y, plane) == 1)
-            goto retry1;
+            goto retry_strong;
         for (j = 0; j < i + 42; j++)
             if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
-                goto retry1;
+                goto retry_strong;
         if (plane == 0)
             level = Roll_Die(29) * 50 + 50;
         else
             level = Roll_Die(24) * 100 + 100;
-        FUN_M396D7(i + 42, plane, x, y, level, 4, level);
+        Generate_Lair(i + 42, plane, x, y, level, 4, level);
     }
     for (i = 0; i < 32; i++) {
-    retry2:
+    retry_weak:
         plane = Roll_Die(2) - 1;
         x = Roll_Die(54) + 2;
         y = Roll_Die(34) + 2;
         if (Square_Is_Ocean_Or_Shore(x, y, plane) == 1)
-            goto retry2;
-        for (j = 0; j < n + i + 42; j++)
+            goto retry_weak;
+        for (j = 0; j < num_strong_lairs + i + 42; j++)
             if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
-                goto retry2;
+                goto retry_weak;
         if (plane == 0)
             level = Roll_Die(10) * 10;
         else
             level = Roll_Die(20) * 10;
-        FUN_M396D7(i + n + 42, plane, x, y, level, 4, level);
+        Generate_Lair(i + num_strong_lairs + 42, plane, x, y, level, 4, level);
     }
-    for (i = n + 74; i < n + 77; i++)
+    for (i = num_strong_lairs + 74; i < num_strong_lairs + 77; i++)
         lair_sites[i].active = 0;
 }
 
-void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int budget)
+/* Sets up lair_sites record lair_idx at the square: kind 0 tower, 1-3 Sorcery, Nature or Chaos node, 4 a
+   random other lair; picks up to two monster guards worth the budget, then treasure worth about as much. */
+void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, int kind, int budget)
 {
     int i;
-    int type;
+    int guard_race;  /* the guards' realm: 16 Nature, 17 Sorcery, 18 Chaos, 19 Life, 20 Death */
     int roll;
-    int best;
-    int bestval;
-    int limit;
+    int best_type;
+    int best_cost;
+    int max_cost;
     int tries;
-    int left;
+    int treasure;
 
-    budget =(long)budget * (game_difficulty + 1) / 4;
-    lair_sites[idx].x = x;
-    lair_sites[idx].y = y;
-    lair_sites[idx].plane = plane;
-    lair_sites[idx].active = 1;
+    budget = (long)budget * (game_difficulty + 1) / 4;
+    lair_sites[lair_idx].x = x;
+    lair_sites[lair_idx].y = y;
+    lair_sites[lair_idx].plane = plane;
+    lair_sites[lair_idx].active = 1;
     switch (kind) {
     case 0:
-        lair_sites[idx].type = 0;
+        lair_sites[lair_idx].type = 0;
         break;
     case 3:
-        lair_sites[idx].type = 1;
+        lair_sites[lair_idx].type = 1;
         break;
     case 2:
-        lair_sites[idx].type = 2;
+        lair_sites[lair_idx].type = 2;
         break;
     case 1:
-        lair_sites[idx].type = 3;
+        lair_sites[lair_idx].type = 3;
         break;
     case 4:
-        lair_sites[idx].type = Roll_Die(7) + 3;
+        lair_sites[lair_idx].type = Roll_Die(7) + 3;
         break;
     }
-    lair_sites[idx].gold = 0;
-    lair_sites[idx].mana = 0;
-    lair_sites[idx].spell_or_special = 0;
-    lair_sites[idx].num_items = 0;
-    lair_sites[idx].flags = 0;
-    lair_sites[idx].guard1_unit_type = 0;
-    lair_sites[idx].guard2_unit_type = 0;
-    lair_sites[idx].guard1_count = 0;
-    lair_sites[idx].guard2_count = 0;
+    lair_sites[lair_idx].gold = 0;
+    lair_sites[lair_idx].mana = 0;
+    lair_sites[lair_idx].spell_or_special = 0;
+    lair_sites[lair_idx].num_items = 0;
+    lair_sites[lair_idx].flags = 0;
+    lair_sites[lair_idx].guard1_unit_type = 0;
+    lair_sites[lair_idx].guard2_unit_type = 0;
+    lair_sites[lair_idx].guard1_count = 0;
+    lair_sites[lair_idx].guard2_count = 0;
     if (kind == 1) {
-        type = 0x11;
+        guard_race = 0x11;
     } else if (kind == 3) {
-        type = 0x12;
+        guard_race = 0x12;
     } else if (kind == 2) {
-        type = 0x10;
+        guard_race = 0x10;
     } else if (kind == 0) {
+        /* the gotos, not shared case labels, give the original's code: its repeated cases jump to
+           the first */
         switch (Roll_Die(6) - 1) {
         case 0:
-        t14a:
-            type = 0x14;
+        death_tower:
+            guard_race = 0x14;
             break;
         case 1:
-            goto t14a;
+            goto death_tower;
         case 2:
-            type = 0x12;
+            guard_race = 0x12;
             break;
         case 3:
-            type = 0x13;
+            guard_race = 0x13;
             break;
         case 4:
-            type = 0x10;
+            guard_race = 0x10;
             break;
         case 5:
-            type = 0x11;
+            guard_race = 0x11;
             break;
         }
-    } else if (lair_sites[idx].type == 6 || lair_sites[idx].type == 9 || lair_sites[idx].type == 10) {
+    } else if (lair_sites[lair_idx].type == 6 || lair_sites[lair_idx].type == 9 || lair_sites[lair_idx].type == 10) {
         switch (Roll_Die(4) - 1) {
         case 0:
-        t14b:
-            type = 0x14;
+        death_temple:
+            guard_race = 0x14;
             break;
         case 1:
-            goto t14b;
+            goto death_temple;
         case 2:
-            goto t14b;
+            goto death_temple;
         case 3:
-            type = 0x13;
+            guard_race = 0x13;
             break;
         }
     } else {
+        /* the original has no breaks here, so every other lair gets Nature guards */
         switch (Roll_Die(5) - 1) {
         case 0:
-            type = 0x14;
+            guard_race = 0x14;
         case 1:
-            type = 0x14;
+            guard_race = 0x14;
         case 2:
-            type = 0x12;
+            guard_race = 0x12;
         case 3:
-            type = 0x12;
+            guard_race = 0x12;
         case 4:
-            type = 0x10;
+            guard_race = 0x10;
         }
     }
+    /* the first guard: the dearest monster of the realm costing less than a random share of the budget */
     tries = 0;
     do {
-        limit = budget / Roll_Die(4);
-        bestval = 0;
-        best = -1;
+        max_cost = budget / Roll_Die(4);
+        best_cost = 0;
+        best_type = -1;
         for (i = 150; i < 198; i++) {
-            if (magic_exe_unit_types[i].race == type && magic_exe_unit_types[i].transport_capacity == 0
-                && magic_exe_unit_types[i].cost > bestval && magic_exe_unit_types[i].cost < limit) {
-                bestval = magic_exe_unit_types[i].cost;
-                best = i;
+            if (magic_exe_unit_types[i].race == guard_race && magic_exe_unit_types[i].transport_capacity == 0
+                && magic_exe_unit_types[i].cost > best_cost && magic_exe_unit_types[i].cost < max_cost) {
+                best_cost = magic_exe_unit_types[i].cost;
+                best_type = i;
             }
         }
         tries++;
-    } while (best == -1 && tries < 200);
+    } while (best_type == -1 && tries < 200);
     if (tries < 200) {
-        lair_sites[idx].guard1_unit_type = best;
-        lair_sites[idx].guard1_count = budget / magic_exe_unit_types[lair_sites[idx].guard1_unit_type].cost;
-        if (lair_sites[idx].guard1_count > 1 && Roll_Die(2) == 1)
-            lair_sites[idx].guard1_count = lair_sites[idx].guard1_count - 1;
-        if (lair_sites[idx].guard1_count > 8)
-            lair_sites[idx].guard1_count = 8;
-        budget -= magic_exe_unit_types[lair_sites[idx].guard1_unit_type].cost * lair_sites[idx].guard1_count;
+        lair_sites[lair_idx].guard1_unit_type = best_type;
+        lair_sites[lair_idx].guard1_count = budget / magic_exe_unit_types[lair_sites[lair_idx].guard1_unit_type].cost;
+        if (lair_sites[lair_idx].guard1_count > 1 && Roll_Die(2) == 1)
+            lair_sites[lair_idx].guard1_count = lair_sites[lair_idx].guard1_count - 1;
+        if (lair_sites[lair_idx].guard1_count > 8)
+            lair_sites[lair_idx].guard1_count = 8;
+        budget -= magic_exe_unit_types[lair_sites[lair_idx].guard1_unit_type].cost * lair_sites[lair_idx].guard1_count;
     }
+    /* the second guard, another monster of the realm, from what is left; at most 9 guards in all */
     tries = 0;
-    if (lair_sites[idx].guard1_count != 9 && lair_sites[idx].guard1_count != 0) {
+    if (lair_sites[lair_idx].guard1_count != 9 && lair_sites[lair_idx].guard1_count != 0) {
         do {
-            limit = budget / Roll_Die(10 - lair_sites[idx].guard1_count);
-            bestval = 0;
-            best = -1;
+            max_cost = budget / Roll_Die(10 - lair_sites[lair_idx].guard1_count);
+            best_cost = 0;
+            best_type = -1;
             for (i = 150; i < 198; i++) {
-                if (magic_exe_unit_types[i].race == type && magic_exe_unit_types[i].transport_capacity == 0
-                    && magic_exe_unit_types[i].cost > bestval && magic_exe_unit_types[i].cost < limit
-                    && lair_sites[idx].guard1_unit_type != i) {
-                    bestval = magic_exe_unit_types[i].cost;
-                    best = i;
+                if (magic_exe_unit_types[i].race == guard_race && magic_exe_unit_types[i].transport_capacity == 0
+                    && magic_exe_unit_types[i].cost > best_cost && magic_exe_unit_types[i].cost < max_cost
+                    && lair_sites[lair_idx].guard1_unit_type != i) {
+                    best_cost = magic_exe_unit_types[i].cost;
+                    best_type = i;
                 }
             }
             tries++;
-        } while (best == -1 && tries < 200);
+        } while (best_type == -1 && tries < 200);
         if (tries < 200) {
-            lair_sites[idx].guard2_unit_type = best;
-            lair_sites[idx].guard2_count = budget / magic_exe_unit_types[lair_sites[idx].guard2_unit_type].cost;
-            if (lair_sites[idx].guard1_count + lair_sites[idx].guard2_count > 9)
-                lair_sites[idx].guard2_count = 9 - lair_sites[idx].guard1_count;
+            lair_sites[lair_idx].guard2_unit_type = best_type;
+            lair_sites[lair_idx].guard2_count = budget / magic_exe_unit_types[lair_sites[lair_idx].guard2_unit_type].cost;
+            if (lair_sites[lair_idx].guard1_count + lair_sites[lair_idx].guard2_count > 9)
+                lair_sites[lair_idx].guard2_count = 9 - lair_sites[lair_idx].guard1_count;
         }
     }
-    if (lair_sites[idx].guard1_unit_type == 0)
-        lair_sites[idx].guard1_count = 0;
-    if (lair_sites[idx].guard2_unit_type == 0)
-        lair_sites[idx].guard2_count = 0;
-    left = magic_exe_unit_types[lair_sites[idx].guard1_unit_type].cost * lair_sites[idx].guard1_count
-         + magic_exe_unit_types[lair_sites[idx].guard2_unit_type].cost * lair_sites[idx].guard2_count / 2;
+    if (lair_sites[lair_idx].guard1_unit_type == 0)
+        lair_sites[lair_idx].guard1_count = 0;
+    if (lair_sites[lair_idx].guard2_unit_type == 0)
+        lair_sites[lair_idx].guard2_count = 0;
+    /* the treasure's worth: the first guards' cost and half the second's, scaled by difficulty and a
+       random percent (more on Myrror) */
+    treasure = magic_exe_unit_types[lair_sites[lair_idx].guard1_unit_type].cost * lair_sites[lair_idx].guard1_count
+         + magic_exe_unit_types[lair_sites[lair_idx].guard2_unit_type].cost * lair_sites[lair_idx].guard2_count / 2;
     if (game_difficulty != 4)
-        left = ((long)left << 2) / (game_difficulty + 1);
+        treasure = ((long)treasure << 2) / (game_difficulty + 1);
     if (plane == 0)
-        left = (long)left * (Roll_Die(76) + 49) / 100;
+        treasure = (long)treasure * (Roll_Die(76) + 49) / 100;
     else
-        left = (long)left * (Roll_Die(100) + 75) / 100;
-    if (left < 50)
-        left = 50;
+        treasure = (long)treasure * (Roll_Die(100) + 75) / 100;
+    if (treasure < 50)
+        treasure = 50;
     if (kind == 0) {
         roll = Roll_Die(4);
-        left -= roll * roll * 50 - 100;
-        lair_sites[idx].spell_or_special = roll;
+        treasure -= roll * roll * 50 - 100;
+        lair_sites[lair_idx].spell_or_special = roll;
     }
-    while (left >= 50) {
+    while (treasure >= 50) {
         switch (Roll_Die(15) - 1) {
         case 0:
         case 1:
             roll = Roll_Die(20) * 10;
-            if (roll > left)
-                roll = left;
+            if (roll > treasure)
+                roll = treasure;
             roll = roll / 10 * 10;
-            left -= 200;
-            lair_sites[idx].gold += roll;
+            treasure -= 200;
+            lair_sites[lair_idx].gold += roll;
             break;
         case 2:
         case 3:
             roll = Roll_Die(20) * 10;
-            if (roll > left)
-                roll = left;
+            if (roll > treasure)
+                roll = treasure;
             roll = roll / 10 * 10;
-            left -= 200;
-            lair_sites[idx].mana += roll;
+            treasure -= 200;
+            lair_sites[lair_idx].mana += roll;
             break;
         case 4:
         case 5:
         case 6:
         case 7:
         case 8:
-            if (lair_sites[idx].num_items < 3 && left >= 300) {
+            if (lair_sites[lair_idx].num_items < 3 && treasure >= 300) {
                 roll = Roll_Die(27) * 100 + 300;
-                if (roll > left)
-                    roll = left;
+                if (roll > treasure)
+                    roll = treasure;
                 roll = roll / 10 * 10;
-                left -= roll;
-                (&lair_sites[idx].item_value_1)[lair_sites[idx].num_items] = roll;
-                lair_sites[idx].num_items = lair_sites[idx].num_items + 1;
+                treasure -= roll;
+                (&lair_sites[lair_idx].item_value_1)[lair_sites[lair_idx].num_items] = roll;
+                lair_sites[lair_idx].num_items = lair_sites[lair_idx].num_items + 1;
             }
             break;
         case 9:
-            if (left >= 400 && lair_sites[idx].flags == 0) {
-                lair_sites[idx].flags = 1;
-                left -= 1000;
+            if (treasure >= 400 && lair_sites[lair_idx].flags == 0) {
+                lair_sites[lair_idx].flags = 1;  /* a prisoner */
+                treasure -= 1000;
             }
             break;
         case 10:
         case 11:
         case 12:
             roll = Roll_Die(4);
-            if (roll * roll * 50 <= left && lair_sites[idx].spell_or_special < 4) {
-                left -= roll * roll * 50;
-                lair_sites[idx].spell_or_special = lair_sites[idx].spell_or_special + roll;
-                if (lair_sites[idx].spell_or_special > 4)
-                    lair_sites[idx].spell_or_special = 4;
+            if (roll * roll * 50 <= treasure && lair_sites[lair_idx].spell_or_special < 4) {
+                treasure -= roll * roll * 50;
+                lair_sites[lair_idx].spell_or_special = lair_sites[lair_idx].spell_or_special + roll;
+                if (lair_sites[lair_idx].spell_or_special > 4)
+                    lair_sites[lair_idx].spell_or_special = 4;
             }
             break;
         case 13:
         case 14:
+            /* 6 two spell books or retorts, 5 one */
             roll = Roll_Die(4);
-            if (roll == 1 && left >= 3000) {
-                lair_sites[idx].spell_or_special = 6;
-                left -= 3000;
-            } else if (left >= 2000) {
-                lair_sites[idx].spell_or_special = 6;
-                left -= 3000;
-            } else if (left >= 1000) {
-                lair_sites[idx].spell_or_special = 5;
-                left -= 3000;
+            if (roll == 1 && treasure >= 3000) {
+                lair_sites[lair_idx].spell_or_special = 6;
+                treasure -= 3000;
+            } else if (treasure >= 2000) {
+                lair_sites[lair_idx].spell_or_special = 6;
+                treasure -= 3000;
+            } else if (treasure >= 1000) {
+                lair_sites[lair_idx].spell_or_special = 5;
+                treasure -= 3000;
             }
             break;
         }
     }
-    if (lair_sites[idx].spell_or_special > 4) {
-        lair_sites[idx].gold = 0;
-        lair_sites[idx].mana = 0;
-        lair_sites[idx].num_items = 0;
-        lair_sites[idx].flags = 0;
+    /* spell books or retorts are the whole treasure */
+    if (lair_sites[lair_idx].spell_or_special > 4) {
+        lair_sites[lair_idx].gold = 0;
+        lair_sites[lair_idx].mana = 0;
+        lair_sites[lair_idx].num_items = 0;
+        lair_sites[lair_idx].flags = 0;
     }
 }
 
-int far FUN_M3A177(int kind, int limit)
+/* Returns a random unit type of the race with melee and an upkeep of at most max_upkeep, the limit
+   dropping every 10 tries after 50; 0 if 500 tries find none. Nothing calls it. */
+int far Random_Unit_Type_Of_Race(int race, int max_upkeep)
 {
-    int candidate;
-    register int i, threshold;
-    threshold = limit;
+    int unit_type;
+    register int i, upkeep_limit;
+    upkeep_limit = max_upkeep;
     for (i = 0; i < 500; i++) {
-        candidate = Roll_Die(197);
-        if (magic_exe_unit_types[candidate].race == kind &&
-            magic_exe_unit_types[candidate].upkeep <= threshold &&
-            magic_exe_unit_types[candidate].melee != 0)
-            return candidate;
-        if (i > 50 && i % 10 == 0 && threshold > 0)
-            threshold--;
+        unit_type = Roll_Die(197);
+        if (magic_exe_unit_types[unit_type].race == race &&
+            magic_exe_unit_types[unit_type].upkeep <= upkeep_limit &&
+            magic_exe_unit_types[unit_type].melee != 0)
+            return unit_type;
+        if (i > 50 && i % 10 == 0 && upkeep_limit > 0)
+            upkeep_limit--;
     }
     return 0;
 }
 
-/*
- * Loads the 5 TERRTYPE records; on both planes gives each 0x134 square of square_terrain the
- * nonzero square_landmass region of a neighbour (or itself), then retiles each
- * 0xA5/0xAE-0xB0/0x134 square by an 8-neighbour mask of in-map squares failing Is_Desert_Square
- * (table 0 + 0x122), or 0xA5 when the mask is 0.
- */
-void far FUN_M3A1F7(void)
+/* On both planes puts each 0x134 Desert square on a neighbouring landmass, then gives each plain Desert
+   square (0xA5, 0xAE-0xB0, 0x134) the TERRTYPE edge tile for its non-Desert neighbours (0xA5 with none). */
+void far Fit_Desert_Tiles(void)
 {
     int plane;
-    int mask;
+    int mask;  /* one bit per non-Desert neighbour, clockwise from the northwest */
     int dx;
     int dy;
-    int *tbl;
+    int *terrain_types;  /* the TERRTYPE records; this uses the first, the Shore, Desert and Tundra one */
     register int col, row;
 
-    tbl = (int *)Near_Allocate_First(0xA00);
-    Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)tbl, 0, 5, 0x200);
+    terrain_types = (int *)Near_Allocate_First(0xA00);
+    Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)terrain_types, 0, 5, 0x200);
     for (plane = 0; plane < 2; plane++) {
         for (row = 0; row < 40; row++) {
             for (col = 0; col < 60; col++) {
@@ -1387,7 +1396,7 @@ void far FUN_M3A1F7(void)
                     if (Is_Desert_Square(col - 1, row + 1, plane) == 0 && col - 1 >= 0 && row + 1 < 40) mask += 64;
                     if (Is_Desert_Square(col - 1, row, plane) == 0 && col - 1 >= 0) mask += 128;
                     if (mask > 0) {
-                        square_terrain[plane][row][col] = tbl[mask] + 0x122;
+                        square_terrain[plane][row][col] = terrain_types[mask] + 0x122;
                     } else {
                         square_terrain[plane][row][col] = 0xA5;
                     }
@@ -1398,61 +1407,56 @@ void far FUN_M3A1F7(void)
 }
 
 /*
- * Loads the 5 TERRTYPE records (256-word tables) and, on both square_terrain planes, retiles by an
- * 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0),
- * 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA
- * (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10). FUN_M396D7(idx,
- * plane, x, y, unused, kind, budget): sets up lair_sites record idx at (x, y, plane) with a type
- * by kind (4: random 4-10), scales the budget by game_difficulty, picks up to two
- * magic_exe_unit_types units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the
- * budget, then spends the rest (scaled by game_difficulty and a random percent, at least 50) on
- * random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing
- * those rewards when f_0E passes 4). FUN_M3FD65 randomly replaces map values 0 and 0x2FA with
- * 0x259 and 0x553 across both planes.
+ * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
  */
-void far FUN_M3A56F(void)
+
+/* On both planes gives Ocean squares their Shore tiles, then Mountain, Tundra and Hills squares their
+   edge tiles, each by a mask of its eight neighbours and the TERRTYPE records. */
+void far Fit_Shore_Mountain_Tundra_Hills(void)
 {
     int col;
     int plane;
-    int mask;
-    int c;
-    int (*tbl)[256];
+    int mask;        /* one bit per neighbour, clockwise from the northwest */
+    int wrapped_col;
+    int (*terrain_types)[256];  /* the TERRTYPE records: 0 Shore, Desert and Tundra, 1 Mountain and Hills */
     register int row;
 
-    tbl = (int (*)[256])Near_Allocate_First(0xA00);
-    Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)tbl, 0, 5, 0x200);
+    /* Ocean and Tundra wrap the columns and Mountain and Hills do not; the original checks
+       row < 40 where it means row + 1 < 40 */
+    terrain_types = (int (*)[256])Near_Allocate_First(0xA00);
+    Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)terrain_types, 0, 5, 0x200);
     for (plane = 0; plane < 2; plane++) {
         for (row = 0; row < 40; row++) {
             for (col = 0; col < 60; col++) {
                 if (square_terrain[plane][row][col] == 0) {
                     mask = 0;
-                    c = col - 1;
-                    if (c < 0) c += 60;
-                    if (square_terrain[plane][row - 1][c] >= 0xA2 && square_terrain[plane][row - 1][c] <= 0xAB
+                    wrapped_col = col - 1;
+                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (square_terrain[plane][row - 1][wrapped_col] >= 0xA2 && square_terrain[plane][row - 1][wrapped_col] <= 0xAB
                         && row - 1 >= 0) mask++;
                     if (square_terrain[plane][row - 1][col] >= 0xA2 && square_terrain[plane][row - 1][col] <= 0xAB
                         && row - 1 >= 0) mask += 2;
-                    c = col + 1;
-                    if (c >= 60) c -= 60;
-                    if (square_terrain[plane][row - 1][c] >= 0xA2 && square_terrain[plane][row - 1][c] <= 0xAB
+                    wrapped_col = col + 1;
+                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (square_terrain[plane][row - 1][wrapped_col] >= 0xA2 && square_terrain[plane][row - 1][wrapped_col] <= 0xAB
                         && row - 1 >= 0) mask += 4;
-                    c = col + 1;
-                    if (c >= 60) c -= 60;
-                    if (square_terrain[plane][row][c] >= 0xA2 && square_terrain[plane][row][c] <= 0xAB) mask += 8;
-                    c = col + 1;
-                    if (c >= 60) c -= 60;
-                    if (square_terrain[plane][row + 1][c] >= 0xA2 && square_terrain[plane][row + 1][c] <= 0xAB
+                    wrapped_col = col + 1;
+                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (square_terrain[plane][row][wrapped_col] >= 0xA2 && square_terrain[plane][row][wrapped_col] <= 0xAB) mask += 8;
+                    wrapped_col = col + 1;
+                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (square_terrain[plane][row + 1][wrapped_col] >= 0xA2 && square_terrain[plane][row + 1][wrapped_col] <= 0xAB
                         && row < 40) mask += 16;
                     if (square_terrain[plane][row + 1][col] >= 0xA2 && square_terrain[plane][row + 1][col] <= 0xAB
                         && row < 40) mask += 32;
-                    c = col - 1;
-                    if (c < 0) c += 60;
-                    if (square_terrain[plane][row + 1][c] >= 0xA2 && square_terrain[plane][row + 1][c] <= 0xAB
+                    wrapped_col = col - 1;
+                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (square_terrain[plane][row + 1][wrapped_col] >= 0xA2 && square_terrain[plane][row + 1][wrapped_col] <= 0xAB
                         && row < 40) mask += 64;
-                    c = col - 1;
-                    if (c < 0) c += 60;
-                    if (square_terrain[plane][row][c] >= 0xA2 && square_terrain[plane][row][c] <= 0xAB) mask += 128;
-                    if (mask > 0) square_terrain[plane][row][col] = tbl[0][mask];
+                    wrapped_col = col - 1;
+                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (square_terrain[plane][row][wrapped_col] >= 0xA2 && square_terrain[plane][row][wrapped_col] <= 0xAB) mask += 128;
+                    if (mask > 0) square_terrain[plane][row][col] = terrain_types[0][mask];
                 }
             }
         }
@@ -1486,7 +1490,7 @@ void far FUN_M3A56F(void)
                     if ((square_terrain[plane][row][col - 1] == 0xA4
                          || (square_terrain[plane][row][col - 1] >= 0x103 && square_terrain[plane][row][col - 1] <= 0x112))
                         && col - 1 >= 0) mask += 128;
-                    if (mask > 0) square_terrain[plane][row][col] = tbl[1][mask];
+                    if (mask > 0) square_terrain[plane][row][col] = terrain_types[1][mask];
                 }
             }
         }
@@ -1496,42 +1500,42 @@ void far FUN_M3A56F(void)
             for (col = 0; col < 60; col++) {
                 if (square_terrain[plane][row][col] == 0xA7) {
                     mask = 0;
-                    c = col - 1;
-                    if (c < 0) c += 60;
-                    if (square_terrain[plane][row - 1][c] != 0xA7
-                        && (square_terrain[plane][row - 1][c] < 0x25A || square_terrain[plane][row - 1][c] > 0x2FA)
+                    wrapped_col = col - 1;
+                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (square_terrain[plane][row - 1][wrapped_col] != 0xA7
+                        && (square_terrain[plane][row - 1][wrapped_col] < 0x25A || square_terrain[plane][row - 1][wrapped_col] > 0x2FA)
                         && row - 1 >= 0) mask++;
                     if (square_terrain[plane][row - 1][col] != 0xA7
                         && (square_terrain[plane][row - 1][col] < 0x25A || square_terrain[plane][row - 1][col] > 0x2FA)
                         && row - 1 >= 0) mask += 2;
-                    c = col + 1;
-                    if (c >= 60) c -= 60;
-                    if (square_terrain[plane][row - 1][c] != 0xA7
-                        && (square_terrain[plane][row - 1][c] < 0x25A || square_terrain[plane][row - 1][c] > 0x2FA)
+                    wrapped_col = col + 1;
+                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (square_terrain[plane][row - 1][wrapped_col] != 0xA7
+                        && (square_terrain[plane][row - 1][wrapped_col] < 0x25A || square_terrain[plane][row - 1][wrapped_col] > 0x2FA)
                         && row - 1 >= 0) mask += 4;
-                    c = col + 1;
-                    if (c >= 60) c -= 60;
-                    if (square_terrain[plane][row][c] != 0xA7
-                        && (square_terrain[plane][row][c] < 0x25A || square_terrain[plane][row][c] > 0x2FA)
+                    wrapped_col = col + 1;
+                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (square_terrain[plane][row][wrapped_col] != 0xA7
+                        && (square_terrain[plane][row][wrapped_col] < 0x25A || square_terrain[plane][row][wrapped_col] > 0x2FA)
                         && col + 1 < 60) mask += 8;
-                    c = col + 1;
-                    if (c >= 60) c -= 60;
-                    if (square_terrain[plane][row + 1][c] != 0xA7
-                        && (square_terrain[plane][row + 1][c] < 0x25A || square_terrain[plane][row + 1][c] > 0x2FA)
+                    wrapped_col = col + 1;
+                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (square_terrain[plane][row + 1][wrapped_col] != 0xA7
+                        && (square_terrain[plane][row + 1][wrapped_col] < 0x25A || square_terrain[plane][row + 1][wrapped_col] > 0x2FA)
                         && row < 40) mask += 16;
                     if (square_terrain[plane][row + 1][col] != 0xA7
                         && (square_terrain[plane][row + 1][col] < 0x25A || square_terrain[plane][row + 1][col] > 0x2FA)
                         && row < 40) mask += 32;
-                    c = col - 1;
-                    if (c < 0) c += 60;
-                    if (square_terrain[plane][row + 1][c] != 0xA7
-                        && (square_terrain[plane][row + 1][c] < 0x25A || square_terrain[plane][row + 1][c] > 0x2FA)
+                    wrapped_col = col - 1;
+                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (square_terrain[plane][row + 1][wrapped_col] != 0xA7
+                        && (square_terrain[plane][row + 1][wrapped_col] < 0x25A || square_terrain[plane][row + 1][wrapped_col] > 0x2FA)
                         && row < 40) mask += 64;
-                    c = col - 1;
-                    if (c < 0) c += 60;
-                    if (square_terrain[plane][row][c] != 0xA7
-                        && (square_terrain[plane][row][c] < 0x25A || square_terrain[plane][row][c] > 0x2FA)) mask += 128;
-                    if (mask > 0) square_terrain[plane][row][col] = tbl[0][mask] + 0x258;
+                    wrapped_col = col - 1;
+                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (square_terrain[plane][row][wrapped_col] != 0xA7
+                        && (square_terrain[plane][row][wrapped_col] < 0x25A || square_terrain[plane][row][wrapped_col] > 0x2FA)) mask += 128;
+                    if (mask > 0) square_terrain[plane][row][col] = terrain_types[0][mask] + 0x258;
                 }
             }
         }
@@ -1565,7 +1569,7 @@ void far FUN_M3A56F(void)
                     if ((square_terrain[plane][row][col - 1] == 0xAB
                          || (square_terrain[plane][row][col - 1] >= 0x113 && square_terrain[plane][row][col - 1] <= 0x123))
                         && col - 1 >= 0) mask += 128;
-                    if (mask > 0) square_terrain[plane][row][col] = tbl[1][mask] + 0x10;
+                    if (mask > 0) square_terrain[plane][row][col] = terrain_types[1][mask] + 0x10;
                 }
             }
         }
@@ -1573,9 +1577,6 @@ void far FUN_M3A56F(void)
 }
 
 /*
- * Loads the TERRTYPE records (unused) and, on both square_terrain planes, randomly varies terrain
- * tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to
- * 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
  * Square_Is_Ocean_Or_Shore checks whether a square is ocean or shore: its map tile modulo 0x2FA in
  * 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, excluding 1. Build_Neutral_City_Roads(plane):
  * clears the plane's square_flags, then joins each two neutral cities of the plane on the same
@@ -1592,16 +1593,19 @@ void far FUN_M3A56F(void)
  * returns whether the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8) or 1000, the
  * mark of a river being laid.
  */
-void far FUN_M3B751(void)
+
+/* On both planes gives plain Grasslands, Forest, Desert, Swamp and Tundra squares one of their tiles at
+   random; the Tundra switch has a case 4 for a roll of 1-3, so its tile 0xB6 never comes up. */
+void far Vary_Terrain_Tiles(void)
 {
     int plane;
     int roll;
-    char *tbl;
+    char *terrain_types;  /* the TERRTYPE records, loaded but not used */
     register int col;
     register int row;
 
-    tbl = Near_Allocate_First(0xA00);
-    Load_LBX_Records_To_Buffer("TERRTYPE", 0, tbl, 0, 5, 0x200);
+    terrain_types = Near_Allocate_First(0xA00);
+    Load_LBX_Records_To_Buffer("TERRTYPE", 0, terrain_types, 0, 5, 0x200);
     for (plane = 0; plane < 2; plane++) {
         for (row = 0; row < 40; row++) {
             for (col = 0; col < 60; col++) {
