@@ -145,14 +145,13 @@ void far Draw_Overland_Additional_Power(void)
 }
 
 /*
- * Sets up the panel of Draw_Overland_Additional_Power for a spell at slot, with a additional_power_slider slider (from
- * 3) and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and
- * wizard_records[0].f_50/f_4E.
+ * Runs the overland Additional Power panel over the spell book for spell at slot (0..11, 6.. the
+ * right page) until OK is picked, leaving its strength in wizard_records[0].casting_cost.
  */
-void far FUN_B4FCD(int spell, int slot)
+void far Run_Overland_Additional_Power(int spell, int slot)
 {
-    int key;
-    int done_key;
+    int input;
+    int ok_button;
     int y;
     int x;
 
@@ -170,7 +169,7 @@ void far FUN_B4FCD(int spell, int slot)
     cur_spell = spell;
     Clear_Controls();
     Add_Slider_Control(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
-    done_key = Add_Button(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
+    ok_button = Add_Button(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
     Set_Redraw_Routine(Draw_Overland_Additional_Power, 2);
     leave_screen = 0;
     g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
@@ -179,8 +178,8 @@ void far FUN_B4FCD(int spell, int slot)
     wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
     while (leave_screen == 0) {
         Mark_Time();
-        key = Get_Input();
-        if (key == done_key) {
+        input = Get_Input();
+        if (input == ok_button) {
             leave_screen = 1;
         }
         if (leave_screen == 0) {
@@ -192,6 +191,8 @@ void far FUN_B4FCD(int spell, int slot)
     }
     Clear_Controls();
     Disable_Redraw_Routine();
+    /* BUG: called without screen_space: it undoes the mark of whatever segment number the stack
+       holds there, writing a stray word into memory, and leaves the panel's pictures in screen_space */
     ((void (far *)(void))Undo_Space_To_Mark)();
 }
 
@@ -269,23 +270,23 @@ void far Draw_Combat_Additional_Power(void)
 }
 
 /*
- * Caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C
- * and Calculate_Spell_Cost past unit 0x13, else by battle_units[unit].f_40), runs the Draw_Combat_Additional_Power
- * panel until its button is picked, and returns g_CA12.
+ * Runs the combat Additional Power panel for spell at slot, cast by battle unit caster (over 0x13:
+ * the wizard), until OK is picked; returns the spell's cost plus the extra power picked.
  */
-int far FUN_B54BD(int spell, int slot, int unit)
+int far Run_Combat_Additional_Power(int spell, int slot, int caster)
 {
-    int key;
-    int done_key;
+    int input;
+    int ok_button;
     int y;
-    int x;
+    int x;  /* also the wizard's cost reduction percent, then their combat cost multiplier */
 
     g_CA50 = slot;
-    g_CA28 = unit;
+    g_CA28 = caster;
     cur_spell = spell;
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    if (unit > 0x13) {
+    /* the extra power: at most 4 times the cost, and what the casting skill and mana left allow */
+    if (caster > 0x13) {
         x = Spell_Cost_Reduction(0, cur_spell);
         max_additional_power = spell_data[cur_spell].cost << 2;
         if ((int)(wizard_records[0].combat_skill_left * (x + 100L) / 100) < max_additional_power) {
@@ -300,7 +301,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
             max_additional_power = (int)(wizard_records[0].mana * 10L / x) - Calculate_Spell_Cost(0, spell, 1);
         }
     } else {
-        max_additional_power = battle_units[unit].mana - spell_data[cur_spell].cost;
+        max_additional_power = battle_units[caster].mana - spell_data[cur_spell].cost;
         if (spell_data[cur_spell].cost << 2 < max_additional_power) {
             max_additional_power = spell_data[cur_spell].cost << 2;
         }
@@ -317,13 +318,13 @@ int far FUN_B54BD(int spell, int slot, int unit)
     additional_power_slider = 3;
     Clear_Controls();
     Add_Slider_Control(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
-    done_key = Add_Button(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
+    ok_button = Add_Button(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
     Set_Redraw_Routine(Draw_Combat_Additional_Power, 2);
     leave_screen = 0;
     while (leave_screen == 0) {
         Mark_Time();
-        key = Get_Input();
-        if (key == done_key) {
+        input = Get_Input();
+        if (input == ok_button) {
             leave_screen = 1;
         }
         if (leave_screen == 0) {
@@ -341,19 +342,16 @@ int far FUN_B54BD(int spell, int slot, int unit)
 }
 
 /*
- * Allocates active_enchantment_spells/active_enchantment_owners, draws a backdrop sized by
- * num_players, loads g_CA30, selection_highlight, wizard_portrait_pictures[1..] (from
- * wizard_records[i]), wizard_gem_picture/2, work_picture_buf1/6 and list_box_down_button/4, then
- * counts active_enchantment_owners into num_wizard_enchantments, points
- * wizard1_enchantments..wizard4_enchantments at the running sums in active_enchantment_spells and
- * clears enchantment_list_scroll.
+ * Sets up the Disjunction or Spell Binding screen for spell: draws its frame, one row per rival
+ * wizard, over the main screen into page 2, loads its pictures, and lists each wizard's global
+ * enchantments.
  */
-void far FUN_B57C8(int arg)
+void far Load_Disjunction_Screen(int spell)
 {
+    int wizard;
+    int left;
+    int top;
     int i;
-    int x;
-    int y;
-    int j;
 
     Near_Allocate_Reset();
     Reset_Screen_Space();
@@ -362,27 +360,28 @@ void far FUN_B57C8(int arg)
     active_enchantment_owners = Near_Allocate_Next(0x90);
     Mark_Space(screen_space);
     g_CA30 = Append_LBX_Entry_To_Space(spellscr_lbx, 1, screen_space);
-    x = 0x32;
-    y = (5 - num_players) * 0x17;
+    left = 0x32;
+    top = (5 - num_players) * 0x17;
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
-    Set_Window(0, 0, 0x13F, y + (num_players - 2) * 0x2E + 0x38);
-    Draw_Clipped_Picture(x, y, g_CA30);
-    Set_Window(0, y + (num_players - 2) * 0x2E + 0x38, 0x13F, 0xC7);
-    Draw_Clipped_Picture(x, y + (num_players - 2) * 0x2E - 0x8A, g_CA30);
-    if (y > 0) {
-        VGA_Draw_Line(x, y - 1, x + 0xD0, y - 1, 1);
-        VGA_Draw_Line(x, y + (num_players - 2) * 0x2E + 0x3E, x + 0xD0,
-                  y + (num_players - 2) * 0x2E + 0x3E, 1);
+    /* the frame's top, then its bottom moved up to close it after the last wizard's row */
+    Set_Window(0, 0, 0x13F, top + (num_players - 2) * 0x2E + 0x38);
+    Draw_Clipped_Picture(left, top, g_CA30);
+    Set_Window(0, top + (num_players - 2) * 0x2E + 0x38, 0x13F, 0xC7);
+    Draw_Clipped_Picture(left, top + (num_players - 2) * 0x2E - 0x8A, g_CA30);
+    if (top > 0) {
+        VGA_Draw_Line(left, top - 1, left + 0xD0, top - 1, 1);
+        VGA_Draw_Line(left, top + (num_players - 2) * 0x2E + 0x3E, left + 0xD0,
+                  top + (num_players - 2) * 0x2E + 0x3E, 1);
     }
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     Undo_Space_To_Mark(screen_space);
     Mark_Space(screen_space);
     selection_highlight = Append_LBX_Entry_To_Space(spellscr_lbx, 7, screen_space);
-    Load_Spell_Animation(arg);
-    for (i = 1; i < num_players; i++) {
-        wizard_portrait_pictures[i] = Append_LBX_Entry_To_Space(lilwiz_lbx, wizard_records[i].portrait * 5 + wizard_records[i].banner, screen_space);
+    Load_Spell_Animation(spell);
+    for (wizard = 1; wizard < num_players; wizard++) {
+        wizard_portrait_pictures[wizard] = Append_LBX_Entry_To_Space(lilwiz_lbx, wizard_records[wizard].portrait * 5 + wizard_records[wizard].banner, screen_space);
     }
     wizard_gem_picture = Append_LBX_Entry_To_Space(magic_lbx, 6, screen_space);
     defeated_wizard_gem_picture = Append_LBX_Entry_To_Space(magic_lbx, 0x33, screen_space);
@@ -390,22 +389,23 @@ void far FUN_B57C8(int arg)
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x64);
     list_box_up_button = Append_LBX_Entry_To_Space(resource_lbx, 0x20, screen_space);
     list_box_down_button = Append_LBX_Entry_To_Space(resource_lbx, 0x21, screen_space);
-    for (j = 0; j < num_players; j++) {
-        num_wizard_enchantments[j] = 0;
+    for (i = 0; i < num_players; i++) {
+        num_wizard_enchantments[i] = 0;
     }
-    for (j = 0; j < 0x90; j++) {
-        active_enchantment_spells[j] = -1;
+    for (i = 0; i < 0x90; i++) {
+        active_enchantment_spells[i] = -1;
     }
     List_Active_Enchantments();
-    for (j = 0; j < num_active_enchantments; j++) {
-        num_wizard_enchantments[active_enchantment_owners[j]]++;
+    for (i = 0; i < num_active_enchantments; i++) {
+        num_wizard_enchantments[active_enchantment_owners[i]]++;
     }
+    /* the list runs by wizard, so each rival's enchantments start after those before them */
     wizard1_enchantments = active_enchantment_spells + num_wizard_enchantments[0];
     wizard2_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1]);
     wizard3_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2]);
     wizard4_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2] + num_wizard_enchantments[3]);
-    for (j = 0; j < num_players - 1; j++) {
-        enchantment_list_scroll[j] = 0;
+    for (i = 0; i < num_players - 1; i++) {
+        enchantment_list_scroll[i] = 0;
     }
 }
 
@@ -478,10 +478,10 @@ void far Draw_Disjunction_Screen(void)
 }
 
 /*
- * Sets up the FUN_B57C8 screen for spell; with no entries outside num_wizard_enchantments[0] shows
+ * Sets up the Load_Disjunction_Screen screen for spell; with no entries outside num_wizard_enchantments[0] shows
  * a no_global_spells_text message, else lets the player pick a name field (scrolling rows with the
- * list_box_up_button/list_box_down_button buttons via enchantment_list_scroll) and runs FUN_B6276
- * (spell 0x4C) or FUN_B6576 on the pick.
+ * list_box_up_button/list_box_down_button buttons via enchantment_list_scroll) and runs Apply_Spell_Binding
+ * (spell 0x4C) or Apply_Disjunction on the pick.
  */
 int far FUN_B5DC0(int spell, int player)
 {
@@ -503,7 +503,7 @@ int far FUN_B5DC0(int spell, int player)
     showing_prompt = 1;
     g_CA52 = 0;
     cur_spell = spell;
-    FUN_B57C8(spell);
+    Load_Disjunction_Screen(spell);
     if (num_active_enchantments - num_wizard_enchantments[0] <= 0) {
         strcpy(message_buffer, no_global_spells_text);
         strcat(message_buffer, spell != 0x4C ? disjunct_text : bind_text);
@@ -585,9 +585,9 @@ int far FUN_B5DC0(int spell, int player)
     fields[0] = Add_Click_Area(0, 0, 0x13F, 0xC7, blank_text, -1);
     if (picked > -1) {
         if (spell != 0x4C) {
-            FUN_B6576(pos, player, spell, row);
+            Apply_Disjunction(pos, player, spell, row);
         } else {
-            FUN_B6276(pos, player, spell, row);
+            Apply_Spell_Binding(pos, player, spell, row);
         }
     }
     Dissolve_To_Main_Screen();
@@ -595,137 +595,145 @@ int far FUN_B5DC0(int spell, int player)
     Near_Allocate_Undo();
 }
 /*
- * Multiplies wizard_records[player].f_50 by 20, rolls it against the spell_data cost of the entry
- * at pos of row (via Cost_Against_Dispel); on success moves that entry's wizard_records f_482 mark
- * from row to player; sets g_CA50 to the result, then animates the Draw_Disjunction_Screen screen for up to 0x36
- * frames.
+ * Resolves the human player's Spell Binding on the enchantment at line (3 * (wizard - 1) + its
+ * row on screen) of wizard's list: on success it becomes player's; then shows it on the screen.
+ * spell is the binding spell.
  */
-void far FUN_B6276(int pos, int player, int other, int row)
+void far Apply_Spell_Binding(int line, int player, int spell, int wizard)
 {
-    int flag;
-    signed char *p;
-    int x;
-    int x2;
-    int y;
-    int y2;
-    int x3;
-    int key;
-    int spell;
+    int success;
+    signed char *enchantments;
+    int left;
+    int line_x;
+    int top;
+    int line_y;
+    int animation_x;
+    int input;
+    int enchantment;
     char name[20];
-    int i;
-    int n;
+    int frame;
+    int chance;  /* later half the spell name's width in pixels */
 
-    x = 0x32;
-    y = (5 - num_players) * 0x17;
+    left = 0x32;
+    top = (5 - num_players) * 0x17;
     Build_Remap_Table_Range(9, 10);
-    spell = (&wizard1_enchantments)[row - 1][pos % 3 + enchantment_list_scroll[row - 1]];
+    enchantment = (&wizard1_enchantments)[wizard - 1][line % 3 + enchantment_list_scroll[wizard - 1]];
+    /* the computer's Spell Binding (FUN_A6F8F) has no such 20 times strength */
     wizard_records[player].casting_cost *= 0x14;
-    flag = 0;
-    n = spell_data[spell].cost + wizard_records[player].casting_cost;
-    n = wizard_records[player].casting_cost * 250L / n;
-    n = Cost_Against_Dispel(n, row, spell_data[other].realm);
-    if (Roll_Die(0xFA) <= n) {
-        flag = 1;
-        p = wizard_records[row].enchantments;
-        p[spell_data[spell].f_20.w] = 0;
-        p = wizard_records[player].enchantments;
-        p[spell_data[spell].f_20.w] = player + 1;
+    success = 0;
+    /* BUG: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and
+       Archmage, as the computer's Spell Binding does; here it multiplies the chance itself, by the
+       target's Archmage and Mastery of Spell Binding's realm, so their enchantments are easier to take */
+    chance = spell_data[enchantment].cost + wizard_records[player].casting_cost;
+    chance = wizard_records[player].casting_cost * 250L / chance;
+    chance = Cost_Against_Dispel(chance, wizard, spell_data[spell].realm);
+    if (Roll_Die(0xFA) <= chance) {
+        success = 1;
+        enchantments = wizard_records[wizard].enchantments;
+        enchantments[spell_data[enchantment].f_20.w] = 0;
+        enchantments = wizard_records[player].enchantments;
+        enchantments[spell_data[enchantment].f_20.w] = player + 1;
     }
-    g_CA50 = flag;
-    x2 = x + 0x49;
-    y2 = y + pos * 0xD + pos / 3 * 7 + 0x10;
-    Far_String_Copy(name, 0, &spell_data[spell]);
-    n = strlen(name);
-    n = n * 5 / 2;
-    x3 = x2 + n - 0x12;
-    key = 0;
-    for (i = 0; i < 0x36 && key == 0; i++) {
-        key = Get_Input();
+    g_CA50 = success;
+    line_x = left + 0x49;
+    line_y = top + line * 0xD + line / 3 * 7 + 0x10;
+    Far_String_Copy(name, 0, &spell_data[enchantment]);
+    chance = strlen(name);
+    chance = chance * 5 / 2;
+    animation_x = line_x + chance - 0x12;
+    /* the spell's animation over the name; on success the name then shrinks away, and the
+       animation flies off to the left */
+    input = 0;
+    for (frame = 0; frame < 0x36 && input == 0; frame++) {
+        input = Get_Input();
         Mark_Time();
         Set_Draw_To_Back_Page();
         Draw_Disjunction_Screen();
-        if (i > 0x17) {
+        if (frame > 0x17) {
             showing_prompt = 0;
         }
-        if (flag == 1) {
+        if (success == 1) {
             Create_Blank_Bitmap(0x7E, 0xC, work_picture_buf2);
-            if (i > 0x17 && i < 0x24) {
+            if (frame > 0x17 && frame < 0x24) {
                 g_CA52 = 1;
-                ((void (far *)(int, int, int, int))Set_Font)(2, 1, 0, 0);
+                Set_Font(2, 1, 0, 0);
                 Draw_String_To_Bitmap(3, 2, name, work_picture_buf2);
-                Scale_Bitmap(work_picture_buf2, 100 - (i - 0x17) * 8, 100);
-                Draw_Bitmap(x2 + (i - 0x17) * n * 8 / 100, y2, work_picture_buf2);
+                Scale_Bitmap(work_picture_buf2, 100 - (frame - 0x17) * 8, 100);
+                Draw_Bitmap(line_x + (frame - 0x17) * chance * 8 / 100, line_y, work_picture_buf2);
             }
         }
         Reset_Window();
-        if (i < 0x24) {
-            Draw_Picture(x3, y2 - 1, spell_animation);
+        if (frame < 0x24) {
+            Draw_Picture(animation_x, line_y - 1, spell_animation);
         } else {
-            Draw_Clipped_Picture(x3 - x3 / 12 * (i - 0x23), y2, spell_animation);
+            Draw_Clipped_Picture(animation_x - animation_x / 12 * (frame - 0x23), line_y, spell_animation);
         }
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
-    if (flag == 1) {
+    if (success == 1) {
         g_CA52 = 1;
     }
     Wait_For_Input();
 }
 
 /*
- * Like FUN_B6276 (f_50 tripled when other is 0x3D), but on success only clears row's f_482 mark;
- * then animates the Draw_Disjunction_Screen screen for up to 0x18 frames, drawing selection_highlight through
- * work_picture_buf1 (Dissolve_Bitmap by (i - 11) * 10 while under 100) after frame 10, and sets
- * g_CA52.
+ * Resolves the human player's Disjunction or Disjunction True (spell) on the enchantment at line
+ * (3 * (wizard - 1) + its row on screen) of wizard's list: on success it ends; then shows it.
  */
-void far FUN_B6576(int pos, int player, int other, int row)
+void far Apply_Disjunction(int line, int player, int spell, int wizard)
 {
-    int flag;
-    signed char *p;
-    int x;
-    int x2;
-    int y;
-    int y2;
-    int key;
-    int spell;
-    int i;
-    int n;
+    int success;
+    signed char *enchantments;
+    int left;
+    int line_x;
+    int top;
+    int line_y;
+    int input;
+    int enchantment;
+    int frame;
+    int chance;
 
-    x = 0x32;
-    y = (5 - num_players) * 0x17;
-    spell = (&wizard1_enchantments)[row - 1][pos % 3 + enchantment_list_scroll[row - 1]];
-    if (other == 0x3D) {
+    left = 0x32;
+    top = (5 - num_players) * 0x17;
+    enchantment = (&wizard1_enchantments)[wizard - 1][line % 3 + enchantment_list_scroll[wizard - 1]];
+    /* BUG: Runemaster does not double the strength here, as it does for the computer's Disjunction */
+    if (spell == 0x3D) {  /* Disjunction True */
         wizard_records[player].casting_cost *= 3;
     }
-    flag = 0;
-    n = spell_data[spell].cost + wizard_records[player].casting_cost;
-    n = wizard_records[player].casting_cost * 250L / n;
-    n = Cost_Against_Dispel(n, row, spell_data[other].realm);
-    if (Roll_Die(0xFA) <= n) {
-        flag = 1;
-        p = wizard_records[row].enchantments;
-        p[spell_data[spell].f_20.w] = 0;
+    success = 0;
+    /* BUG: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and
+       Archmage, as the computer's Disjunction does; here it multiplies the chance itself, by the
+       target's Archmage and Mastery of spell's realm, so their enchantments are easier to end */
+    chance = spell_data[enchantment].cost + wizard_records[player].casting_cost;
+    chance = wizard_records[player].casting_cost * 250L / chance;
+    chance = Cost_Against_Dispel(chance, wizard, spell_data[spell].realm);
+    if (Roll_Die(0xFA) <= chance) {
+        success = 1;
+        enchantments = wizard_records[wizard].enchantments;
+        enchantments[spell_data[enchantment].f_20.w] = 0;
     }
-    g_CA50 = flag;
-    x2 = x + 0x49;
-    y2 = y + pos * 0xD + pos / 3 * 7 + 0x10;
-    key = 0;
-    for (i = 0; i < 0x18 && key == 0; i++) {
-        key = Get_Input();
+    g_CA50 = success;
+    line_x = left + 0x49;
+    line_y = top + line * 0xD + line / 3 * 7 + 0x10;
+    /* the spell's animation over the line; on success the highlight fades in over it */
+    input = 0;
+    for (frame = 0; frame < 0x18 && input == 0; frame++) {
+        input = Get_Input();
         Mark_Time();
         Set_Draw_To_Back_Page();
         Draw_Disjunction_Screen();
-        if (i > 10) {
+        if (frame > 10) {
             showing_prompt = 0;
         }
-        if (flag == 1 && i > 10) {
+        if (success == 1 && frame > 10) {
             Draw_Picture_To_Bitmap(selection_highlight, work_picture_buf1);
-            if ((i - 11) * 10 < 100) {
-                Dissolve_Bitmap(work_picture_buf1, (i - 11) * 10);
+            if ((frame - 11) * 10 < 100) {
+                Dissolve_Bitmap(work_picture_buf1, (frame - 11) * 10);
             }
-            Draw_Bitmap(x2, y2, work_picture_buf1);
+            Draw_Bitmap(line_x, line_y, work_picture_buf1);
         }
-        Draw_Picture(x2 - 4, y2 - 0xC, spell_animation);
+        Draw_Picture(line_x - 4, line_y - 0xC, spell_animation);
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }

@@ -246,7 +246,7 @@ int far FUN_B0F84(int player, int spell, int arg)
                                                       : wizard_records[player].skill_left;
     if (spell_data[spell].type >= 0x11 && player == 0) {
         wizard_records[player].casting_cost_left = Calculate_Spell_Cost(0, spell, 0);
-        FUN_B4FCD(spell, arg);
+        Run_Overland_Additional_Power(spell, arg);
     } else if (spell_data[spell].type == 0x0B) {
         if (spell == 0xCF) {
             if (player == 0) {

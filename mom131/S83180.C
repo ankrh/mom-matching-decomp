@@ -111,7 +111,7 @@ int far FUN_831CB(int unit)
                     wizard_records[0].casting_cost_left = Calculate_Spell_Cost(0, spell, 1);
                 else
                     wizard_records[0].casting_cost_left = spell_data[spell].cost;
-                amt = FUN_B54BD(spell, v8, unit);
+                amt = Run_Combat_Additional_Power(spell, v8, unit);
                 if (unit > 19)
                     v6 = amt - (int)(amt * (long)Spell_Cost_Reduction(pl, spell) / 100);
                 else
