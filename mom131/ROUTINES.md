@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1763 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1764 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -121,7 +121,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA09B0.C`](#sa09b0c): 4 routines, 2 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 3 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
-- [`SA4010.C`](#sa4010c): 16 routines, 2 named
+- [`SA4010.C`](#sa4010c): 16 routines, 3 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 1 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 4 named
@@ -469,12 +469,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Mark_Space(register unsigned space)`  
   WIZARDS.EXE 0x7CC2, MAGIC.EXE 0x719E, ITEMMAKE.EXE 0xD18A; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77) and 53 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0) and 53 more.
 - <a id="undo_space_to_mark"></a>**`Undo_Space_To_Mark`**: Frees the blocks allocated from the space since Mark_Space marked it.  
   `void far Undo_Space_To_Mark(register unsigned space)`  
   WIZARDS.EXE 0x7CF0, MAGIC.EXE 0x71CC, ITEMMAKE.EXE 0xD1B8; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0) and 63 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5) and 63 more.
 - <a id="allocate_first_space_block"></a>**`Allocate_First_Space_Block`**: Frees every block of the space and allocates its first, of num_blocks blocks after a header of its own, quitting if the space is corrupted or too small; returns the block's segment.  
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
@@ -489,7 +489,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)`  
   WIZARDS.EXE 0x7E1C, MAGIC.EXE 0x72F8, ITEMMAKE.EXE 0xD2E4; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Space_Free_Blocks`](#space_free_blocks).  
-  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_4D351`](#fun_4d351), [`FUN_616D0`](#fun_616d0) and 29 more.
+  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_4D351`](#fun_4d351) and 29 more.
 - <a id="space_free_blocks"></a>**`Space_Free_Blocks`**: Returns how many blocks (paragraphs) of the space are still free: its size less those used.  
   `unsigned far Space_Free_Blocks(register unsigned space)`  
   WIZARDS.EXE 0x7EED, MAGIC.EXE 0x73C9, ITEMMAKE.EXE 0xD3B5; also in `I0CF70.C`  
@@ -498,7 +498,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_City_View`](#draw_city_view), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap) and 33 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Apply_Earthquake`](#apply_earthquake), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_City_View`](#draw_city_view) and 33 more.
 - <a id="make_far_address"></a>**`Make_Far_Address`**: Returns the far address segment:offset as a long.  
   `unsigned long far Make_Far_Address(unsigned segment, unsigned offset)`  
   WIZARDS.EXE 0x7F43, MAGIC.EXE 0x741F, ITEMMAKE.EXE 0xD40B; also in `I0CF70.C`
@@ -3615,7 +3615,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)`  
   WIZARDS.EXE 0x3E6F2  
   Calls [`Check_Producing_Buildings`](#check_producing_buildings), [`Destroy_Building`](#destroy_building), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_A48A2`](#fun_a48a2), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061), [`FUN_A7607`](#fun_a7607), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd).
+  Called by [`Apply_Earthquake`](#apply_earthquake), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A48A2`](#fun_a48a2), [`FUN_A6061`](#fun_a6061), [`FUN_A7607`](#fun_a7607), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd).
 - <a id="remove_city"></a>**`Remove_City`**: Removes a city from the game, razed or emptied: its road goes, the later cities move down in city_list, and its production reports go with it.  
   `void far Remove_City(int city)`  
   WIZARDS.EXE 0x3E82A  
@@ -3941,7 +3941,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="list_city_garrison"></a>**`List_City_Garrison`**: Lists in units[] the unit_list indices of the garrison of city_list[city], its owner's units on its square (at most 9), and stores their number in *count.  
   `void far List_City_Garrison(int city, int *count, int *units)`  
   WIZARDS.EXE 0x4533A  
-  Called by [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5B593`](#fun_5b593), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`FUN_A48A2`](#fun_a48a2), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d) and 7 more.
+  Called by [`Apply_Earthquake`](#apply_earthquake), [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5B593`](#fun_5b593), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`FUN_A48A2`](#fun_a48a2), [`FUN_A6061`](#fun_a6061), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d) and 7 more.
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
@@ -5086,7 +5086,7 @@ Random events: rolling for a new one at the end of a turn, carrying out the new 
 - <a id="fun_600e7"></a>**`FUN_600E7`**: (no description yet)  
   `void far FUN_600E7(void)`  
   WIZARDS.EXE 0x600E7  
-  Calls [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Depletion_Square`](#find_depletion_square), [`Find_New_Mine_Square`](#find_new_mine_square), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_44927`](#fun_44927), [`FUN_61010`](#fun_61010), [`FUN_7DAF0`](#fun_7daf0) and 16 more.  
+  Calls [`Apply_Earthquake`](#apply_earthquake), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Depletion_Square`](#find_depletion_square), [`Find_New_Mine_Square`](#find_new_mine_square), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_44927`](#fun_44927), [`FUN_61010`](#fun_61010) and 16 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="any_enchantment_active"></a>**`Any_Enchantment_Active`**: Returns 1 if any wizard has an Enchantment in play, else 0: a Disjunction event needs one.  
   `int far Any_Enchantment_Active(void)`  
@@ -6840,7 +6840,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EAB9  
   Calls [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Far_Copy`](#far_copy), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
-  Called by [`Draw_Group_List`](#draw_group_list), [`FUN_5219F`](#fun_5219f), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_78920`](#fun_78920), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061) and 7 more.
+  Called by [`Apply_Earthquake`](#apply_earthquake), [`Draw_Group_List`](#draw_group_list), [`FUN_5219F`](#fun_5219f), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_78920`](#fun_78920), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0), [`FUN_A6061`](#fun_a6061) and 7 more.
 - <a id="calculate_battle_unit_stats"></a>**`Calculate_Battle_Unit_Stats`**: Calculates the battle unit's stats afresh from its unit type: Caster, level, Lucky, hero abilities and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points.  
   `void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EDFD  
@@ -7070,7 +7070,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Remove_Unit(int unit, int mode)`  
   WIZARDS.EXE 0x96984  
   Calls [`Calc_Unit_Base_Level`](#calc_unit_base_level), [`Destroy_Item`](#destroy_item), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Cheap_Units`](#disband_cheap_units), [`Disband_Unit`](#disband_unit), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units), [`FUN_47FF7`](#fun_47ff7) and 15 more.
+  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Apply_Earthquake`](#apply_earthquake), [`Disband_Cheap_Units`](#disband_cheap_units), [`Disband_Unit`](#disband_unit), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units) and 15 more.
 - <a id="sort_bytes_descending"></a>**`Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first.  
   `void far Sort_Bytes_Descending(signed char *bytes, int count)`  
   WIZARDS.EXE 0x96E07
@@ -7622,13 +7622,13 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA57CE  
   Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a5b60"></a>**`FUN_A5B60`**: Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs FUN_A5DDF on it between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.  
+- <a id="fun_a5b60"></a>**`FUN_A5B60`**: Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.  
   `int far FUN_A5B60(int p)`  
   WIZARDS.EXE 0xA5B60  
-  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_50200`](#fun_50200), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`Apply_Earthquake`](#apply_earthquake), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_50200`](#fun_50200), [`FUN_7DAF0`](#fun_7daf0), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a5ddf"></a>**`FUN_A5DDF`**: Kills each of city c's List_City_Garrison units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4 roll, moving its slot's f_10 items into list[*count]; then queues Damage_City(c, 0, 15) counts like FUN_A48A2.  
-  `int far FUN_A5DDF(int c, int *count, int *list)`  
+- <a id="apply_earthquake"></a>**`Apply_Earthquake`**: Earthquake strikes a city: each garrison unit that neither flies nor is Non-Corporeal dies on a 1-in-4 roll, its hero's items going into items[*item_count]; each building falls on a 15% roll, listed in destroyed_buildings for the report if the city is the human player's.  
+  `int far Apply_Earthquake(int city, int *item_count, int *items)`  
   WIZARDS.EXE 0xA5DDF  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Damage_City`](#damage_city), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Mark_Space`](#mark_space), [`Remove_Unit`](#remove_unit), [`Roll_Die`](#roll_die), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_600E7`](#fun_600e7), [`FUN_A5B60`](#fun_a5b60).

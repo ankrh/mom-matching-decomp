@@ -335,7 +335,7 @@ void far FUN_600E7(void)
         else event_message_variant = 4;
         List_City_Garrison(event_city, &before, units);
         old_size = city_list[event_city].population;
-        event_buildings_destroyed = FUN_A5DDF(event_city, &amount, other);
+        event_buildings_destroyed = Apply_Earthquake(event_city, &amount, other);
         event_population_lost = old_size - city_list[event_city].population;
         List_City_Garrison(event_city, &count, units);
         event_units_lost = before - count;

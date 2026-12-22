@@ -602,7 +602,7 @@ int far FUN_A57CE(int p)
 }
 
 /*
- * Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs FUN_A5DDF on it
+ * Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it
  * between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
  */
 int far FUN_A5B60(int p)
@@ -631,7 +631,7 @@ int far FUN_A5B60(int p)
             FUN_B7148(c, 0x1A, p);
         }
         pop = city_list[c].population;
-        FUN_A5DDF(c, &count, list);
+        Apply_Earthquake(c, &count, list);
         left = city_list[c].population;
         city_list[c].population = pop;
         City_Attack_Spell_Relations(p, 0x1A, c);
@@ -652,59 +652,60 @@ int far FUN_A5B60(int p)
     return r;
 }
 /*
- * Kills each of city c's List_City_Garrison units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
- * roll, moving its slot's f_10 items into list[*count]; then queues Damage_City(c, 0, 15) counts
- * like FUN_A48A2.
+ * Earthquake strikes a city: each garrison unit that neither flies nor is Non-Corporeal dies on a
+ * 1-in-4 roll, its hero's items going into items[*item_count]; each building falls on a 15% roll,
+ * listed in destroyed_buildings for the report if the city is the human player's. Returns how many fell.
  */
-int far FUN_A5DDF(int c, int *count, int *list)
+int far Apply_Earthquake(int city, int *item_count, int *items)
 {
     int unit;
-    int n;
-    int k;
-    int units[9];
-    int a[36];
+    int garrison_count;
+    int num_destroyed;
+    int garrison[9];
+    int destroyed[36];
     int i;
     int j;
 
     ai_refresh_needed = 1;
     Mark_Space(screen_space);
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 8));
-    List_City_Garrison(c, &n, units);
-    *count = 0;
-    for (i = 0; i < n; i++) {
-        Load_Battle_Unit(units[i], battle_units);
+    List_City_Garrison(city, &garrison_count, garrison);
+    *item_count = 0;
+    for (i = 0; i < garrison_count; i++) {
+        Load_Battle_Unit(garrison[i], battle_units);
+        /* flying (movement flag 8) or Non-Corporeal (ability 0x800) units are spared */
         if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
         if (Roll_Die(4) == 1) {
-            unit = units[i];
+            unit = garrison[i];
             if (unit_list[unit].hero_idx > -1) {
                 for (j = 0; j < 3; j++) {
                     if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] > -1) {
-                        list[*count] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j];
-                        *count = *count + 1;
+                        items[*item_count] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j];
+                        *item_count = *item_count + 1;
                     }
                     wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] = -1;
                 }
             }
-            Remove_Unit(units[i], 0);
+            Remove_Unit(garrison[i], 0);
         }
     }
     Undo_Space_To_Mark(screen_space);
-    for (i = 0; i < 36; i++) a[i] = 0;
-    Damage_City(c, 0, 15, a);
-    k = 0;
+    for (i = 0; i < 36; i++) destroyed[i] = 0;
+    Damage_City(city, 0, 15, destroyed);
+    num_destroyed = 0;
     for (i = 0; i < 36; i++) {
-        if (a[i] > 0) k++;
+        if (destroyed[i] > 0) num_destroyed++;
     }
-    if (city_list[c].owner == 0) {
+    if (city_list[city].owner == 0) {
         for (j = 0; j < 36; j++) {
-            if (a[j] > 0 && destroyed_buildings_count < 20) {
-                destroyed_buildings[destroyed_buildings_count].city = c;
-                destroyed_buildings[destroyed_buildings_count].building = a[j];
+            if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
+                destroyed_buildings[destroyed_buildings_count].city = city;
+                destroyed_buildings[destroyed_buildings_count].building = destroyed[j];
                 destroyed_buildings_count++;
             }
         }
     }
-    return k;
+    return num_destroyed;
 }
 
 /*
