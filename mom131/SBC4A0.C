@@ -794,7 +794,7 @@ void far FUN_BE267(void)
                 chance = 10;
             }
             if (Roll_Die(100) <= chance) {
-                merchant_item = FUN_8D987(0, weights, 0);
+                merchant_item = Create_Random_Item(0, weights, 0);
                 price = item_list[merchant_item].cost * 3;
                 if (wizard_records[0].gold >= price) {
                     if (wizard_records[0].charismatic > 0) {

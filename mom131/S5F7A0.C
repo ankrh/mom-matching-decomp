@@ -152,7 +152,7 @@ int far FUN_5F7A0(void)
     case 2:
         random_events->gift_status = 1;
         random_events->gift_player = player;
-        random_events->gift_item = FUN_8D987(2, wizard_records[player].spell_books, 0);
+        random_events->gift_item = Create_Random_Item(2, wizard_records[player].spell_books, 0);
         break;
     case 3:
         random_events->disjunction_status = 1;

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1603 of 2221 routines are named, 2103 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1608 of 2221 routines are named, 2103 described.
 
 ## Files
 
@@ -107,7 +107,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S83180.C`](#s83180c): 12 routines, 7 named
 - [`S858B0.C`](#s858b0c): 16 routines, 10 named
 - [`S886A0.C`](#s886a0c): 9 routines, 3 named
-- [`S8B3D0.C`](#s8b3d0c): 16 routines, 8 named
+- [`S8B3D0.C`](#s8b3d0c): 16 routines, 13 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
 - [`S90C20.C`](#s90c20c): 13 routines, 12 named
 - [`S932C0.C`](#s932c0c): 12 routines, 5 named
@@ -439,7 +439,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a) and 39 more.
+  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Random_Item`](#build_random_item), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1) and 39 more.
 - <a id="near_allocate_next"></a>**`Near_Allocate_Next`**: Allocates the next size bytes of the near buffer and returns them.  
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
@@ -601,7 +601,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)`  
   WIZARDS.EXE 0x8C3F, MAGIC.EXE 0x811B, ITEMMAKE.EXE 0xE00A; also in `I0D6B0.C`  
   Calls [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`Add_Premade_Item`](#add_premade_item), [`Build_Event_Message`](#build_event_message), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_682D9`](#fun_682d9), [`FUN_7DAF0`](#fun_7daf0), [`FUN_83F12`](#fun_83f12), [`FUN_846C8`](#fun_846c8), [`FUN_85BF7`](#fun_85bf7) and 79 more.
+  Called by [`Add_Premade_Item`](#add_premade_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Build_Event_Message`](#build_event_message), [`Build_Random_Item`](#build_random_item), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Create_Random_Item`](#create_random_item), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_682D9`](#fun_682d9) and 79 more.
 - <a id="open_lbx_entry"></a>**`Open_LBX_Entry`**: Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when second_header is set and g_7392 is not 2), gives an entry's file offset and size, and returns the file handle.  
   `int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)`  
   WIZARDS.EXE 0x8F6E, MAGIC.EXE 0x844A, ITEMMAKE.EXE 0xE2F1; also in `I0D6B0.C`  
@@ -1010,7 +1010,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_B4D64`](#fun_b4d64), [`FUN_B525C`](#fun_b525c).
+  Called by [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_B4D64`](#fun_b4d64), [`FUN_B525C`](#fun_b525c).
 - <a id="set_font_style_shadow_heavy"></a>**`Set_Font_Style_Shadow_Heavy`**: Set_Font_Style_Shadow_Down with style 3, a shadow two pixels down-right.  
   `void far Set_Font_Style_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5A8, MAGIC.EXE 0xBA84, ITEMMAKE.EXE 0x118D2  
@@ -1019,7 +1019,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Outline(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5D5, MAGIC.EXE 0xBAB1, ITEMMAKE.EXE 0x118FF  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`Draw_Unit_View`](#draw_unit_view), [`FUN_5A906`](#fun_5a906), [`FUN_5EF82`](#fun_5ef82), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_A6061`](#fun_a6061), [`FUN_B6F75`](#fun_b6f75) and 2 more.
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`Draw_Unit_View`](#draw_unit_view), [`FUN_5A906`](#fun_5a906), [`FUN_5EF82`](#fun_5ef82), [`FUN_A6061`](#fun_a6061), [`FUN_B6F75`](#fun_b6f75) and 2 more.
 - <a id="set_font_style_outline_heavy"></a>**`Set_Font_Style_Outline_Heavy`**: Set_Font_Style_Shadow_Down with style 5, the outline and a shadow two pixels down-right.  
   `void far Set_Font_Style_Outline_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC602, MAGIC.EXE 0xBADE, ITEMMAKE.EXE 0x1192C  
@@ -1072,7 +1072,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Far_String(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC863, MAGIC.EXE 0xBD3F, ITEMMAKE.EXE 0x11B8D  
   Calls [`Draw_String`](#draw_string), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Spell_Pick_Lists`](#draw_spell_pick_lists), [`FUN_41FAE`](#fun_41fae), [`FUN_4B622`](#fun_4b622), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_9D9FC`](#fun_9d9fc).
+  Called by [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Pick_Lists`](#draw_spell_pick_lists), [`FUN_41FAE`](#fun_41fae), [`FUN_4B622`](#fun_4b622), [`FUN_9D9FC`](#fun_9d9fc).
 - <a id="draw_far_string_centered"></a>**`Draw_Far_String_Centered`**: The centred Draw_Far_String: draws the far string text centred on x (Draw_String_Centered).  
   `void far Draw_Far_String_Centered(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC88F, MAGIC.EXE 0xBD6B, ITEMMAKE.EXE 0x11BB9  
@@ -1099,7 +1099,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Number(int x, int y, int value)`  
   WIZARDS.EXE 0xC96B, MAGIC.EXE 0xBE47, ITEMMAKE.EXE 0x11C95  
   Calls [`Draw_String`](#draw_string).  
-  Called by [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_8B5BD`](#fun_8b5bd).
+  Called by [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_New_Item_Screen`](#draw_new_item_screen).
 - <a id="draw_long_number"></a>**`Draw_Long_Number`**: The long Draw_Number: draws a long value in decimal at (x, y); returns the end x.  
   `int far Draw_Long_Number(int x, int y, long value)`  
   WIZARDS.EXE 0xC9A2, MAGIC.EXE 0xBE7E, ITEMMAKE.EXE 0x11CCC  
@@ -1108,7 +1108,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Right(int x, int y, char *text)`  
   WIZARDS.EXE 0xC9DC, MAGIC.EXE 0xBEB8, ITEMMAKE.EXE 0x11D06  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Number_Right`](#draw_number_right), [`Draw_Surveyor_Panel`](#draw_surveyor_panel) and 5 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Number_Right`](#draw_number_right) and 5 more.
 - <a id="draw_string_centered"></a>**`Draw_String_Centered`**: Draws text (near, DS) centred on x, starting it at x - width / 2; Returns the end x.  
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Damage_City`](#damage_city), [`Declare_War`](#declare_war), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0) and 173 more.
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Create_Random_Item`](#create_random_item), [`Damage_City`](#damage_city), [`Declare_War`](#declare_war), [`FUN_42F20`](#fun_42f20) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -1630,7 +1630,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_copy"></a>**`Far_Copy`**: Copies n bytes from the far pointer src to the far pointer dst (segment 0 in either means DS), by words when n is even.  
   `int far Far_Copy(void far *dst, void far *src, unsigned n)`  
   WIZARDS.EXE 0x10336, MAGIC.EXE 0xF812, ITEMMAKE.EXE 0x15660  
-  Called by [`Add_Item`](#add_item), [`Add_New_Item`](#add_new_item), [`Add_Premade_Item`](#add_premade_item), [`Cache_Group_Path`](#cache_group_path), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Find_Group_Path`](#find_group_path), [`FUN_6B110`](#fun_6b110), [`FUN_8D69B`](#fun_8d69b) and 14 more.
+  Called by [`Add_Item`](#add_item), [`Add_New_Item`](#add_new_item), [`Add_Premade_Item`](#add_premade_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Cache_Group_Path`](#cache_group_path), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Find_Group_Path`](#find_group_path), [`FUN_6B110`](#fun_6b110) and 14 more.
 - <a id="far_test_bit"></a>**`Far_Test_Bit`**: Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a visible square.  
   `int far Far_Test_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103A4, MAGIC.EXE 0xF880, ITEMMAKE.EXE 0x156CE  
@@ -2024,7 +2024,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_8D0D2`](#fun_8d0d2), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de) and 6 more.
+  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de) and 6 more.
 - <a id="get_picture_frame"></a>**`Get_Picture_Frame`**: returns the frame picture draws next, from 0.  
   `int far Get_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13DA9, MAGIC.EXE 0x122EB, ITEMMAKE.EXE 0x188D1  
@@ -2068,7 +2068,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Bitmap(int x, int y, register unsigned bitmap)`  
   WIZARDS.EXE 0x152D2, MAGIC.EXE 0x13814, ITEMMAKE.EXE 0x19DFA  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book) and 22 more.
+  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Notice_Box`](#draw_notice_box) and 22 more.
 - <a id="draw_bitmap_clipped"></a>**`Draw_Bitmap_Clipped`**: draws bitmap with its top left at screen column x, row y of the page at draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom (Draw_Bitmap_Part).  
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
@@ -5081,7 +5081,7 @@ FUN_5F7A0 resets the random_events random-event states when random_events_on is 
 - <a id="fun_5f7a0"></a>**`FUN_5F7A0`**: int turns_since_last_event = 0; counts up to 5; no event until it reaches 5  
   `int far FUN_5F7A0(void)`  
   WIZARDS.EXE 0x5F7A0  
-  Calls [`Any_Enchantment_Active`](#any_enchantment_active), [`Find_Fortress_City`](#find_fortress_city), [`FUN_8D987`](#fun_8d987), [`FUN_C5309`](#fun_c5309), [`FUN_C54B8`](#fun_c54b8), [`List_City_Garrison`](#list_city_garrison), [`Pick_Event_City`](#pick_event_city), [`Pick_Event_Wizard`](#pick_event_wizard), [`Roll_Die`](#roll_die).  
+  Calls [`Any_Enchantment_Active`](#any_enchantment_active), [`Create_Random_Item`](#create_random_item), [`Find_Fortress_City`](#find_fortress_city), [`FUN_C5309`](#fun_c5309), [`FUN_C54B8`](#fun_c54b8), [`List_City_Garrison`](#list_city_garrison), [`Pick_Event_City`](#pick_event_city), [`Pick_Event_Wizard`](#pick_event_wizard), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_600e7"></a>**`FUN_600E7`**: (no description yet)  
   `void far FUN_600E7(void)`  
@@ -5149,15 +5149,15 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
   `void far Draw_Glowing_Item(int item, unsigned bitmap)`  
   WIZARDS.EXE 0x61AD4  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Outline_Bitmap`](#outline_bitmap), [`Replace_Bitmap_Color_Scattered`](#replace_bitmap_color_scattered).  
-  Called by [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`FUN_8B5BD`](#fun_8b5bd), [`Hero_Items_Draw`](#hero_items_draw), [`Hero_Items_Draw_Held_Item`](#hero_items_draw_held_item).
+  Called by [`Draw_Item_Popup`](#draw_item_popup), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`Hero_Items_Draw`](#hero_items_draw), [`Hero_Items_Draw_Held_Item`](#hero_items_draw_held_item).
 - <a id="advance_item_glow"></a>**`Advance_Item_Glow`**: Advances the item picture's glow, item_glow_step, one frame every second call.  
   `void far Advance_Item_Glow(void)`  
   WIZARDS.EXE 0x61E5C  
-  Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_A1C40`](#fun_a1c40), [`Hero_Items_Draw`](#hero_items_draw).
+  Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`FUN_A1C40`](#fun_a1c40), [`Hero_Items_Draw`](#hero_items_draw).
 
 ## S61F20.C
 
-FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744. FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded. FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via Draw_Treasure_Box until a click or key, and returns 1 for yes, 0 for no/escape. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
+FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744. FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded. FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via Draw_Treasure_Box until a click or key, and returns 1 for yes, 0 for no/escape. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
 
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
@@ -5202,7 +5202,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_62bf2"></a>**`FUN_62BF2`**: (no description yet)  
   `void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9)`  
   WIZARDS.EXE 0x62BF2  
-  Calls [`Far_Test_Bit`](#far_test_bit), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_6334B`](#fun_6334b), [`FUN_8D987`](#fun_8d987), [`FUN_98369`](#fun_98369), [`FUN_A2F89`](#fun_a2f89), [`List_Owner_Units_At`](#list_owner_units_at).  
+  Calls [`Create_Random_Item`](#create_random_item), [`Far_Test_Bit`](#far_test_bit), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_6334B`](#fun_6334b), [`FUN_98369`](#fun_98369), [`FUN_A2F89`](#fun_a2f89), [`List_Owner_Units_At`](#list_owner_units_at).  
   Called by [`FUN_62084`](#fun_62084).
 - <a id="fun_62f3c"></a>**`FUN_62F3C`**: (no description yet)  
   `int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8)`  
@@ -6739,11 +6739,11 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
   WIZARDS.EXE 0x8B3D0  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_8C445`](#fun_8c445).
-- <a id="fun_8b5bd"></a>**`FUN_8B5BD`**: Draws the screen's three columns of entries, each twice (shadow and face) in one of two color sets, then a total less a percentage, and shows the result.  
-  `void far FUN_8B5BD(void)`  
+- <a id="draw_new_item_screen"></a>**`Draw_New_Item_Screen`**: Draws the new-item screen of Enchant Item and Create Artifact: the listed item powers in three columns, the chosen ones lit (Spell Charges as the spell and its charges), the cost less the caster's reduction, and the item's picture.  
+  `void far Draw_New_Item_Screen(void)`  
   WIZARDS.EXE 0x8B5BD  
   Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Far_String`](#draw_far_string), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Number`](#draw_number), [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 1 more.  
-  Called by [`FUN_8C445`](#fun_8c445), [`FUN_8D0D2`](#fun_8d0d2).
+  Called by [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`FUN_8C445`](#fun_8c445).
 - <a id="get_item_type_name"></a>**`Get_Item_Type_Name`**: Returns the name of item_list[item_idx]'s item type; a Misc item's is its kind, which its picture shows.  
   `char *far Get_Item_Type_Name(int item_idx)`  
   WIZARDS.EXE 0x8BC18  
@@ -6752,11 +6752,11 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
   `char *far Make_New_Item_Name(int item_idx)`  
   WIZARDS.EXE 0x8BD00  
   Calls [`Far_String_Copy`](#far_string_copy), [`Get_Item_Type_Name`](#get_item_type_name), [`Near_Delete_Record`](#near_delete_record).  
-  Called by [`FUN_8C445`](#fun_8c445), [`FUN_8D76F`](#fun_8d76f).
+  Called by [`Build_Random_Item`](#build_random_item), [`FUN_8C445`](#fun_8c445).
 - <a id="calc_item_cost"></a>**`Calc_Item_Cost`**: Returns the mana cost of the item being made, item_list[item_idx], from the item type and the chosen item powers; spell charges (power 0x41) cost 20 times the spell's cost per charge.  
   `int far Calc_Item_Cost(int item_idx)`  
   WIZARDS.EXE 0x8C045  
-  Called by [`FUN_8C445`](#fun_8c445), [`FUN_8D76F`](#fun_8d76f).
+  Called by [`Build_Random_Item`](#build_random_item), [`FUN_8C445`](#fun_8c445).
 - <a id="list_known_embeddable_spells"></a>**`List_Known_Embeddable_Spells`**: Lists into known_embeddable_spells, counting them in g_C926, the spells the human wizard knows that may be embedded in an item as charges: those whose eligibility is neither 1 nor 5.  
   `void far List_Known_Embeddable_Spells(void)`  
   WIZARDS.EXE 0x8C142  
@@ -6769,46 +6769,46 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
 - <a id="fun_8c445"></a>**`FUN_8C445`**: Runs the screen that builds item_list[0x89] (kind buttons, level arrows, up to four entries of distinct groups, entry 0x41 picking a city with FUN_8D364) until done, confirming an empty choice; returns its total less a percentage.  
   `int far FUN_8C445(int player, int full)`  
   WIZARDS.EXE 0x8C445  
-  Calls [`Add_New_Item_Controls`](#add_new_item_controls), [`Calc_Item_Cost`](#calc_item_cost), [`Clear_Controls`](#clear_controls), [`Draw_Controls`](#draw_controls), [`Far_Clear`](#far_clear), [`FUN_1FC38`](#fun_1fc38), [`FUN_8B3D0`](#fun_8b3d0), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_8D364`](#fun_8d364), [`FUN_CF300`](#fun_cf300), [`FUN_CF636`](#fun_cf636), [`List_Available_Item_Powers`](#list_available_item_powers) and 9 more.  
+  Calls [`Add_New_Item_Controls`](#add_new_item_controls), [`Calc_Item_Cost`](#calc_item_cost), [`Clear_Controls`](#clear_controls), [`Draw_Controls`](#draw_controls), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Far_Clear`](#far_clear), [`FUN_1FC38`](#fun_1fc38), [`FUN_8B3D0`](#fun_8b3d0), [`FUN_8D364`](#fun_8d364), [`FUN_CF300`](#fun_cf300), [`FUN_CF636`](#fun_cf636), [`List_Available_Item_Powers`](#list_available_item_powers) and 9 more.  
   Called by [`FUN_B0F84`](#fun_b0f84).
 - <a id="store_new_item"></a>**`Store_New_Item`**: Writes the item being made into item_list[item_idx]: its name from message_buffer, picture, type and slot, cost, the bonuses and other chosen item powers; its embedded spell and charges are kept.  
   `void far Store_New_Item(register int item_idx)`  
   WIZARDS.EXE 0x8CB9C  
   Calls [`Far_Clear`](#far_clear), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`FUN_8C445`](#fun_8c445), [`FUN_8D76F`](#fun_8d76f).
+  Called by [`Build_Random_Item`](#build_random_item), [`FUN_8C445`](#fun_8c445).
 - <a id="list_available_item_powers"></a>**`List_Available_Item_Powers`**: Lists into listed_item_powers, by column, the item powers the item type (item_type_bit) allows that cost at most limit mana: the bonuses (powers below 0x21) in columns 0 and 1, a -1 gap between groups and a new column past 16 rows; then in column 2 the other powers whose spell books the player has.  
   `int far List_Available_Item_Powers(int player, int limit)`  
   WIZARDS.EXE 0x8CF0D  
   Called by [`FUN_8C445`](#fun_8c445).
-- <a id="fun_8d0d2"></a>**`FUN_8D0D2`**: Draws the screen over FUN_8B5BD's: a title, scroll arrows, up to 28 spell_data names from known_embeddable_spells (from first_shown_spell_entry on) in two columns of 14 with the chosen_spell_list_entry entry highlighted, and a marker and label beside that entry.  
-  `void far FUN_8D0D2(void)`  
+- <a id="draw_spell_charges_screen"></a>**`Draw_Spell_Charges_Screen`**: Draws, over the new-item screen, the spell book of spells to embed as Spell Charges: a page of 28 of known_embeddable_spells in two columns, the chosen one lit, and the Charges label beside it.  
+  `void far Draw_Spell_Charges_Screen(void)`  
   WIZARDS.EXE 0x8D0D2  
-  Calls [`Draw_Far_String`](#draw_far_string), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`FUN_8B5BD`](#fun_8b5bd), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_Far_String`](#draw_far_string), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_8D364`](#fun_8d364).
 - <a id="fun_8d364"></a>**`FUN_8D364`**: Runs the screen's city list (scroll arrows, 28 entry controls, a done button) until a city is picked, then four choice buttons beside it into item_list[0x89].f_2C; returns the spell_data number picked, or 0 if done.  
   `char far FUN_8D364(void)`  
   WIZARDS.EXE 0x8D364  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`FUN_1FC38`](#fun_1fc38), [`FUN_8D0D2`](#fun_8d0d2), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page).  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`FUN_1FC38`](#fun_1fc38), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page).  
   Called by [`FUN_8C445`](#fun_8c445).
-- <a id="fun_8d69b"></a>**`FUN_8D69B`**: Unless n is -1, marks premade_items_used[n], loads record n of an LBX file (0x38 bytes), doubles its f_27 and copies it into item_list[0x88]; then returns Add_New_Item(0x88).  
-  `int far FUN_8D69B(int n)`  
+- <a id="add_premade_or_random_item"></a>**`Add_Premade_Or_Random_Item`**: Adds to the item list premade item premade_item, marking it given out, or with -1 the item Build_Random_Item built in the scratch record item_list[0x88]; returns the new item's index, or -1.  
+  `int far Add_Premade_Or_Random_Item(int premade_item)`  
   WIZARDS.EXE 0x8D69B  
   Calls [`Add_New_Item`](#add_new_item), [`Far_Copy`](#far_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).  
-  Called by [`FUN_8D987`](#fun_8d987).
+  Called by [`Create_Random_Item`](#create_random_item).
 - <a id="add_new_item"></a>**`Add_New_Item`**: Copies item item_idx (one of the scratch records past 131) into the first unused item_list record of 0-131; returns the new item's index, or -1 if none is free.  
   `int far Add_New_Item(int item_idx)`  
   WIZARDS.EXE 0x8D70B  
   Calls [`Far_Copy`](#far_copy).  
-  Called by [`FUN_8D69B`](#fun_8d69b), [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_8d76f"></a>**`FUN_8D76F`**: Builds a random item_list[0x88] record: a random kind (item_type_bit) and f_1E from a ten-entry range table, then random itempow_records entries of distinct groups into chosen_item_powers until the count limit, the budget (700-1600 if 0) or 50 tries is passed (it reads the kind before setting it).  
-  `void far FUN_8D76F(int mode, int budget)`  
+  Called by [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`FUN_B29D4`](#fun_b29d4).
+- <a id="build_random_item"></a>**`Build_Random_Item`**: Builds a random item in the scratch record item_list[0x88]: a random item type and picture, then random bonuses of different groups until it has its most powers, costs over budget mana (0: 700 to 1600) or 50 tries have passed.  
+  `void far Build_Random_Item(int mode, int budget)`  
   WIZARDS.EXE 0x8D76F  
   Calls [`Calc_Item_Cost`](#calc_item_cost), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_New_Item_Name`](#make_new_item_name), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die), [`Store_New_Item`](#store_new_item).  
-  Called by [`FUN_8D987`](#fun_8d987).
-- <a id="fun_8d987"></a>**`FUN_8D987`**: Up to 50 times picks a random LBX record (1-250) not marked in premade_items_used, within the five limits, fitting the mode (1: byte 0x37 not positive, 2: nonzero) and the budget (f_22 from half to all of it, unless 0); if none, builds one with FUN_8D76F; returns FUN_8D69B's result.  
-  `int far FUN_8D987(int mode, int *limits, int budget)`  
+  Called by [`Create_Random_Item`](#create_random_item).
+- <a id="create_random_item"></a>**`Create_Random_Item`**: Adds a random item to the item list: a premade one not yet given out, within spell_books (by realm), costing half of budget to budget (0: any), mode 1 no artifact, mode 2 an artifact (as Enchant Item and Create Artifact); else after 50 tries one Build_Random_Item builds.  
+  `int far Create_Random_Item(int mode, int *spell_books, int budget)`  
   WIZARDS.EXE 0x8D987  
-  Calls [`FUN_8D69B`](#fun_8d69b), [`FUN_8D76F`](#fun_8d76f), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die).  
+  Calls [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Build_Random_Item`](#build_random_item), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die).  
   Called by [`FUN_5F7A0`](#fun_5f7a0), [`FUN_62BF2`](#fun_62bf2), [`FUN_B0F84`](#fun_b0f84), [`FUN_BE267`](#fun_be267).
 
 ## S8DBD0.C
@@ -7144,7 +7144,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="spell_cost_reduction"></a>**`Spell_Cost_Reduction`**: Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost.  
   `int far Spell_Cost_Reduction(int player, int spell)`  
   WIZARDS.EXE 0x98189  
-  Called by [`Calculate_Spell_Cost`](#calculate_spell_cost), [`FUN_831CB`](#fun_831cb), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_8C445`](#fun_8c445), [`FUN_B4D64`](#fun_b4d64), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B525C`](#fun_b525c), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9C1D`](#fun_b9c1d).
+  Called by [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`FUN_831CB`](#fun_831cb), [`FUN_8C445`](#fun_8c445), [`FUN_B4D64`](#fun_b4d64), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B525C`](#fun_b525c), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9C1D`](#fun_b9c1d).
 - <a id="count_wizard_heroes"></a>**`Count_Wizard_Heroes`**: Returns how many of its six hero places the wizard has filled.  
   `int far Count_Wizard_Heroes(int player)`  
   WIZARDS.EXE 0x982E9  
@@ -8001,7 +8001,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_b0f84"></a>**`FUN_B0F84`**: Sets up spell `spell` for player `player` in wizard_records (f_4E from Calculate_Spell_Cost or the 0xCF/0xD3 special cases, f_50, f_52); for player 0, when f_4E fits within the smaller of f_54 and f_25C, takes it from both and returns 1, otherwise 0.  
   `int far FUN_B0F84(int player, int spell, int arg)`  
   WIZARDS.EXE 0xB0F84  
-  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Destroy_Item`](#destroy_item), [`Far_Copy`](#far_copy), [`FUN_8C445`](#fun_8c445), [`FUN_8D987`](#fun_8d987), [`FUN_A34FB`](#fun_a34fb), [`FUN_B16CC`](#fun_b16cc), [`FUN_B29D4`](#fun_b29d4), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B9123`](#fun_b9123), [`Reset_Screen_Space`](#reset_screen_space).  
+  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`Far_Copy`](#far_copy), [`FUN_8C445`](#fun_8c445), [`FUN_A34FB`](#fun_a34fb), [`FUN_B16CC`](#fun_b16cc), [`FUN_B29D4`](#fun_b29d4), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B9123`](#fun_b9123), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`FUN_B0748`](#fun_b0748), [`FUN_DCD26`](#fun_dcd26).
 - <a id="fun_b1427"></a>**`FUN_B1427`**: Checks a spell against its preconditions; when one fails, loads message 12-17 into message_buffer with Load_LBX_Records_To_Buffer, shows it and replaces *result with its answer (with 0 for spell 0x7C).  
   `void far FUN_B1427(int spell, int *result)`  
@@ -8388,7 +8388,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_be267"></a>**`FUN_BE267`**: For each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list offer (player 0), for buying FUN_C173B's units with f_356, and for First_Empty_Hero_Slot's event.  
   `void far FUN_BE267(void)`  
   WIZARDS.EXE 0xBE267  
-  Calls [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Destroy_Item`](#destroy_item), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_485E0`](#fun_485e0), [`FUN_8D987`](#fun_8d987), [`FUN_97B30`](#fun_97b30), [`FUN_98369`](#fun_98369), [`FUN_A1D62`](#fun_a1d62), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A2A35`](#fun_a2a35), [`FUN_C173B`](#fun_c173b) and 4 more.  
+  Calls [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_485E0`](#fun_485e0), [`FUN_97B30`](#fun_97b30), [`FUN_98369`](#fun_98369), [`FUN_A1D62`](#fun_a1d62), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A2A35`](#fun_a2a35), [`FUN_C173B`](#fun_c173b) and 4 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_be657"></a>**`FUN_BE657`**: For each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0, then if f_262 < 0 (or 0 with game_turn < 2) picks a new spell (FUN_95103 for player 0, FUN_DC440 for others) and sets f_25A to its cost (f_22 for 0xD5).  
   `void far FUN_BE657(void)`  

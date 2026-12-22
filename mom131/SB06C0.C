@@ -255,7 +255,7 @@ int far FUN_B0F84(int player, int spell, int arg)
                 wizard_records[player].casting_cost = item_list[136].cost;
                 Reset_Screen_Space();
             } else {
-                idx = FUN_8D987(1, wizard_records[player].spell_books, 1000);
+                idx = Create_Random_Item(1, wizard_records[player].spell_books, 1000);
                 wizard_records[player].casting_cost = item_list[idx].cost;
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * pct / 100);
@@ -269,7 +269,7 @@ int far FUN_B0F84(int player, int spell, int arg)
                 wizard_records[player].casting_cost = item_list[136].cost;
                 Reset_Screen_Space();
             } else {
-                idx = FUN_8D987(2, wizard_records[player].spell_books, 30000);
+                idx = Create_Random_Item(2, wizard_records[player].spell_books, 30000);
                 wizard_records[player].casting_cost = item_list[idx].cost;
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * pct / 100);
