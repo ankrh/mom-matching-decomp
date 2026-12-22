@@ -95,7 +95,7 @@ void far Show_Mastery_Started_Screen(int);
 void far Load_Spell_Of_Mastery_Screen(void);
 void far Draw_Spell_Of_Mastery_Frame(void);
 void far FUN_B94AC(int);
-void far FUN_3D460(void);
+void far Run_City_View_Screen(void);
 void far Draw_City_View_Screen(void);
 void far Allocate_City_View_Buffers(void);
 int far Draw_Hovered_Building_Label(int, int, int);

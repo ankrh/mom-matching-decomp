@@ -747,7 +747,7 @@
   "Draw_Building_To_Bitmap": {"WIZARDS.EXE": "0x3CCCF"},
   "Set_City_Buy_Disabled": {"WIZARDS.EXE": "0x3CF93"},
   "Draw_City_Map_Overlays": {"WIZARDS.EXE": "0x3D00C"},
-  "FUN_3D460": {"WIZARDS.EXE": "0x3D460"},
+  "Run_City_View_Screen": {"WIZARDS.EXE": "0x3D460"},
   "Draw_City_View_Screen": {"WIZARDS.EXE": "0x3D97D"},
   "Allocate_City_View_Buffers": {"WIZARDS.EXE": "0x3DD5A"},
   "Draw_Hovered_Building_Label": {"WIZARDS.EXE": "0x3DDE0"},

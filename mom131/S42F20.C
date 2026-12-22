@@ -638,7 +638,7 @@ void far FUN_42F20(void)
                         }
                     } else {
                         Clear_Help_Regions();
-                        FUN_3D460();
+                        Run_City_View_Screen();
                         Set_Redraw_Routine(Redraw_Main_Screen, 1);
                         Allocate_Main_Screen_Minimap();
                         Set_Standard_Cursor();

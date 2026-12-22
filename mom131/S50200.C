@@ -313,7 +313,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                     if (ok == 1) {
                         cur_city = id;
                         Clear_Help_Regions();
-                        FUN_3D460();
+                        Run_City_View_Screen();
                         Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                         Allocate_Spell_Target_Buffers();
                         Build_Spell_Target_Prompt(spell_target_kind, spell);

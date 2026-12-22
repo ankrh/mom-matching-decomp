@@ -15,20 +15,16 @@ int city_view_y;
 int city_view_x;
 
 /*
- * Runs the screen of city city_list[cur_city] at (0x3C, 0): fills the city_view_units list via
- * List_Owner_Units_At (dropping entries Unit_Has_Invisibility rejects), then loops until input
- * hits the full-screen area (via abs) or a city_view_unit_controls/city_view_area_controls area:
- * dumps fields via Draw_Debug_Labeled_Number/Draw_Debug_Number on hotkey "X", clears via Remove_City_Spell a clicked list
- * name owned by human_player once Show_Confirm_Box confirms, scrolls the list by 6 on
- * city_spells_up_control/city_spells_down_control and otherwise redraws via Draw_City_View_Screen; finally
- * sets screen_transition to 3.
+ * Runs the city view of cur_city (another wizard's from the main screen, any city from the spell
+ * target screen): its visible units, city spells (the player's own can be turned off) and map.
+ * Any other click closes it; "X" shows a debug dump of the city.
  */
-void far FUN_3D460(void)
+void far Run_City_View_Screen(void)
 {
     int done;
     int redraw;
-    int cancel;
-    int key;
+    int close_control;
+    int debug_hotkey;
     int x;
     int y;
     int input;
@@ -48,11 +44,11 @@ void far FUN_3D460(void)
     Set_City_View_Help();
     Allocate_City_View_Buffers();
     List_Owner_Units_At(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane,
-              city_list[cur_city].owner, &num_city_view_units, (int *)city_view_units);
+              city_list[cur_city].owner, &num_city_view_units, city_view_units);
     i = 0;
     while (i < num_city_view_units) {
-        if (Unit_Has_Invisibility(((int *)city_view_units)[i]) == 1) {
-            Near_Delete_Record(i, (int *)city_view_units, 2, num_city_view_units);
+        if (Unit_Has_Invisibility(city_view_units[i]) == 1) {
+            Near_Delete_Record(i, (char *)city_view_units, 2, num_city_view_units);
             num_city_view_units--;
         } else {
             i++;
@@ -75,13 +71,13 @@ void far FUN_3D460(void)
         for (i = 0; i < num_city_view_units; i++) {
             x = city_view_x + (i % 6) * 0x16 + 5;
             y = city_view_y + (i / 6) * 0x14 + 0x34;
-            ((int *)city_view_unit_controls)[i] = Add_Click_Area(x, y, x + 0x13, y + 0x12, "", -1);
+            city_view_unit_controls[i] = Add_Click_Area(x, y, x + 0x13, y + 0x12, "", -1);
         }
-        cancel = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-        key = Add_Hotkey("X");
+        close_control = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        debug_hotkey = Add_Hotkey("X");
         input = Get_Input();
         hovered_city_control = Get_Hovered_Control();
-        if (input == key) {
+        if (input == debug_hotkey) {
             Draw_Debug_Labeled_Number(0, 0, cur_city, "city");
             Draw_Debug_Labeled_Number(0, 1, city_list[cur_city].x, "X");
             Draw_Debug_Labeled_Number(0, 2, city_list[cur_city].y, "Y");
@@ -93,31 +89,31 @@ void far FUN_3D460(void)
                 Draw_Debug_Number(i - 0x14, 5, city_list[cur_city].buildings[i]);
             }
         }
-        if (abs(input) == cancel) {
+        if (abs(input) == close_control) {
             Play_Click_Sound();
             done = 1;
         }
         for (i = 0; i < num_city_view_units; i++) {
-            if (((int *)city_view_unit_controls)[i] == input) {
+            if (city_view_unit_controls[i] == input) {
                 Play_Click_Sound();
                 done = -1;
             }
         }
         for (i = 0; i < num_city_view_area_controls; i++) {
-            if (((int *)city_view_area_controls)[i] == input) {
+            if (city_view_area_controls[i] == input) {
                 Play_Click_Sound();
                 done = -1;
             }
         }
         for (i = 0; i < num_shown_city_spells; i++) {
-            if (((int *)city_spell_controls)[i] == input && ((int *)city_spell_owners)[first_shown_city_spell + i] == human_player) {
+            if (city_spell_controls[i] == input && city_spell_owners[first_shown_city_spell + i] == human_player) {
                 Play_Click_Sound();
                 Clear_Help_Regions();
                 strcpy(text_buf, "Do you wish to turn off the \002");
-                strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
+                strcat(text_buf, city_spell_names[city_spell_list[first_shown_city_spell + i]]);
                 strcat(text_buf, "\001 spell?");
                 if (Show_Confirm_Box(text_buf) == 1) {
-                    Remove_City_Spell(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
+                    Remove_City_Spell(cur_city, city_spell_list[first_shown_city_spell + i]);
                     List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
                     if (num_city_spells > 6) {
@@ -166,7 +162,7 @@ void far FUN_3D460(void)
     Clear_Controls();
 }
 /*
- * Draws FUN_3D460's view of city cur_city, mostly another wizard's, and sets its help: its size and
+ * Draws Run_City_View_Screen's view of city cur_city, mostly another wizard's, and sets its help: its size and
  * name, race, townsfolk, the units in it (or "No Report" if its square is not seen), city spells and map.
  */
 void far Draw_City_View_Screen(void)
@@ -217,7 +213,7 @@ void far Draw_City_View_Screen(void)
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     Draw_String(city_view_x + 6, city_view_y + 0x13, race_types[city_list[cur_city].race].name);
     /* LATENT BUG: "Units" and the hovered unit's name are drawn at a fixed row, not below
-       city_view_y like the rest; they would be misplaced if FUN_3D460 set city_view_y other than 0. */
+       city_view_y like the rest; they would be misplaced if Run_City_View_Screen set city_view_y other than 0. */
     Draw_String(city_view_x + 6, 0x2B, "Units");
     Draw_Townsfolk(cur_city, city_view_x + 4, city_view_y + 0x1B);
     help_regions[4].help_entry = 0x1F6;
