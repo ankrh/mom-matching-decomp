@@ -261,7 +261,7 @@
       "Calculate_Battle_Unit_Stats", "Apply_Unit_Enchantments", "Apply_Level_Bonuses", "Apply_Hero_Abilities", "Apply_Combat_Effects", "Unit_Has_Spell_Enchantment"],
     "S90C20.C": ["List_Wizard_Spells", "List_Realm_Combat_Spells", "Count_Spell_Book_Groups", "Build_Overland_Spell_Book", "Turns_To_Cast_Spell", "Build_Combat_Spell_Book",
       "Draw_Overland_Spell_Book_Page", "Draw_Combat_Spell_Book_Page", "Draw_Overland_Spell_Book", "Draw_Combat_Spell_Book", "Animate_Casting_Book_Page_Turn", "Add_Spell_Book_Pages", "Build_Spell_Book_Pages"],
-    "S932C0.C": ["FUN_932C0", "FUN_93854", "Draw_Wizlab_Frame", "Blank_Screen", "FUN_93A35", "FUN_93B00",
+    "S932C0.C": ["Animate_Spell_Book_Page_Turn", "Draw_Spell_Book_Screen", "Draw_Wizlab_Frame", "Blank_Screen", "Load_Wizlab_Pictures", "FUN_93B00",
       "Draw_Learned_Spell_Frame", "Load_Spell_Descriptions", "FUN_946DC", "Draw_Spell_Book_Page", "FUN_95103", "FUN_9545B"],
     "S957C0.C": ["FUN_957C0", "Update_All_Cities", "Update_Wizard_Cities"],
     "S95BA0.C": ["Update_City_Economy", "Compute_Wizards_Power", "Unit_Gold_Upkeep", "Army_Gold_Upkeep", "Army_Food_Upkeep", "All_Armies_Food_Upkeep",

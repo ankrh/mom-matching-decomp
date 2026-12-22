@@ -1265,10 +1265,10 @@ int far Load_LBX_Records_Into_Space(char *, int, unsigned, unsigned, unsigned, u
 int far Append_LBX_Records_To_Space(char *, int, unsigned, unsigned, unsigned, unsigned);
 /* Callers pass far pointers either as pointers or as separate offset and segment words. */
 void far Far_String_Copy();
-void far FUN_932C0(int);
-void far FUN_93854(void);
+void far Animate_Spell_Book_Page_Turn(int);
+void far Draw_Spell_Book_Screen(void);
 void far Draw_Wizlab_Frame(void);
-void far FUN_93A35(void);
+void far Load_Wizlab_Pictures(void);
 void far Blank_Screen(void);
 int far FUN_93B00(int, int);
 void far Draw_Learned_Spell_Frame(void);
