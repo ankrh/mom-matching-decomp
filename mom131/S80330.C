@@ -810,14 +810,14 @@ apply:
         }
         break;
     case 2:
-        FUN_AE656(spell, caster);
+        Cast_Wall_Spell(spell, caster);
         break;
     case 5:
         if (spell != 3 && spell != 0x89 && spell != 0xC3) {
             FUN_AAE11(x, y, spell, owner, arg_12, caster);
         }
         if (spell == 3) {
-            FUN_AE656(3, caster);
+            Cast_Wall_Spell(3, caster);
         }
         if (spell == 0x51) {
             battle_units[unit].ammo = 0;
@@ -898,7 +898,7 @@ apply:
             spell_data[spell].f_20.w, owner, 0, 0, 9, 2000);
         if (count == 1) {
             Add_Summoned_Battle_Unit(owner, unit_count - 1, x, y);
-            FUN_AF380(num_battle_units - 1, x, y, spell, caster);
+            Animate_Unit_Appearing(num_battle_units - 1, x, y, spell, caster);
         }
         break;
     }

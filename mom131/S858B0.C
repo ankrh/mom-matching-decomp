@@ -884,7 +884,7 @@ void far Deploy_Battle_Units(int side)
  * Cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled),
  * calls Add_Unit for its side, picks a random empty square (x = 14 - Roll_Die(3) if its side is
  * combat_attacker, else Roll_Die(3) + 7; y = Roll_Die(3) + 8), and places it there (Add_Summoned_Battle_Unit,
- * FUN_AF380).
+ * Animate_Unit_Appearing).
  */
 void far FUN_87BAA(int unit)
 {
@@ -910,7 +910,7 @@ void far FUN_87BAA(int unit)
         y = Roll_Die(3) + 8;
     } while (combat_grid[y][x] >= 0);
     Add_Summoned_Battle_Unit(battle_units[unit].owner, unit_count - 1, x, y);
-    FUN_AF380(num_battle_units - 1, x, y, 0, unit);
+    Animate_Unit_Appearing(num_battle_units - 1, x, y, 0, unit);
 }
 
 /* Returns 1 if an attacker may melee a target next to it, 0 if the City Walls stand between

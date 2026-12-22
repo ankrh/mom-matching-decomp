@@ -173,7 +173,7 @@ int far FUN_831CB(int unit)
                     Draw_Combat_Screen();
                     Show_Back_Page();
                     Copy_Shown_Page_To_Back_Page();
-                    FUN_AE73A(unit, v16, spell, "Counter Magic");
+                    Show_Spell_Fizzle_Message(unit, v16, spell, "Counter Magic");
                     if (unit > 19) {
                         vc = Combat_Cost_Multiplier(unit - 20);
                         wizard_records[unit - 20].combat_skill_left -= v6;
@@ -221,7 +221,7 @@ int far FUN_831CB(int unit)
                     Draw_Combat_Screen();
                     Show_Back_Page();
                     Copy_Shown_Page_To_Back_Page();
-                    FUN_AE73A(unit, 5, spell, "");
+                    Show_Spell_Fizzle_Message(unit, 5, spell, "");
                     if (unit > 19) {
                         vc = Combat_Cost_Multiplier(unit - 20);
                         wizard_records[unit - 20].combat_skill_left -= amt;

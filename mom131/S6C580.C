@@ -26,13 +26,13 @@ void far FUN_6C5C7(void)
     computer_side_moved = 0;
     Apply_Mana_Leak();
     if (combat_wide_enchantments[0x12])
-        FUN_AE3E9(combat_attacker);
+        Apply_Call_Lightning(combat_attacker);
     if (combat_wide_enchantments[0x13])
-        FUN_AE3E9(combat_defender);
+        Apply_Call_Lightning(combat_defender);
     if (combat_wide_enchantments[0x08])
-        FUN_AE126(combat_attacker);
+        Apply_Wrack(combat_attacker);
     if (combat_wide_enchantments[0x09])
-        FUN_AE126(combat_defender);
+        Apply_Wrack(combat_defender);
     saved = active_battle_unit;
     FUN_AFA31();
     active_battle_unit = saved;

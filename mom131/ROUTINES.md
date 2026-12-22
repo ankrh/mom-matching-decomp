@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1929 of 2221 routines are named, 2172 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1936 of 2221 routines are named, 2172 described.
 
 ## Files
 
@@ -125,7 +125,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 6 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 6 named
-- [`SAE020.C`](#sae020c): 21 routines, 12 named
+- [`SAE020.C`](#sae020c): 21 routines, 19 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 4 named
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 5 named
@@ -187,7 +187,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Show_Back_Page(void)`  
   WIZARDS.EXE 0x6DC3, MAGIC.EXE 0x35EE2, ITEMMAKE.EXE 0x8D63; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Palette`](#apply_palette), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Left_To_Right_Wipe_To_Back_Page`](#left_to_right_wipe_to_back_page), [`Zoom_To_Back_Page`](#zoom_to_back_page).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20) and 99 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Wrack`](#apply_wrack), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Wall_Spell`](#cast_wall_spell) and 99 more.
 - <a id="fade_out_4_steps"></a>**`Fade_Out_4_Steps`**: Fades the whole screen to black in four steps of 25%, one tick each.  
   `void far Fade_Out_4_Steps(void)`  
   WIZARDS.EXE 0x6E38, MAGIC.EXE 0x35CB9, ITEMMAKE.EXE 0x8DEE; also in `M303A0.C`, `I060B0.C`  
@@ -238,7 +238,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Warning_Sound(void)`  
   WIZARDS.EXE 0x7215, MAGIC.EXE 0x5E3A, ITEMMAKE.EXE 0x8D45; also in `M05A00.C`, `I060B0.C`  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_AE73A`](#fun_ae73a), [`FUN_M30516`](#fun_m30516), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`FUN_M30516`](#fun_m30516), [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message), [`Show_Warning_Box`](#show_warning_box).
 - <a id="play_click_sound_2"></a>**`Play_Click_Sound_2`**: Plays the button click sound, the same as Play_Click_Sound; used for page turns, scrolling and picking a unit or item.  
   `void far Play_Click_Sound_2(void)`  
   WIZARDS.EXE 0x722B  
@@ -256,14 +256,14 @@ Segment at file offset 0x7240, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="mark_time"></a>**`Mark_Time`**: Takes the mark: copies the BIOS timer's tick count (ticks since midnight, 18.2 a second) into timer_mark_lo (low word) and timer_mark_hi (high word).  
   `void far Mark_Time(void)`  
   WIZARDS.EXE 0x7246, MAGIC.EXE 0x6722, ITEMMAKE.EXE 0xC70E  
-  Called by [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Draw_Text_Entry`](#draw_text_entry), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_3A900`](#fun_3a900) and 85 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Cast_Call_Chaos`](#cast_call_chaos), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Draw_Text_Entry`](#draw_text_entry), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps) and 85 more.
 - <a id="ticks_since_mark"></a>**`Ticks_Since_Mark`**: Returns in AX the timer ticks since the mark (Mark_Time), from the low words only, so modulo 65536.  
   `int far Ticks_Since_Mark(void)`  
   WIZARDS.EXE 0x725C, MAGIC.EXE 0x6738, ITEMMAKE.EXE 0xC724
 - <a id="wait_ticks_after_mark"></a>**`Wait_Ticks_After_Mark`**: Waits until delay_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), so that a frame begun at the mark lasts that long.  
   `void far Wait_Ticks_After_Mark(int delay_ticks)`  
   WIZARDS.EXE 0x726C, MAGIC.EXE 0x6748, ITEMMAKE.EXE 0xC734  
-  Called by [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Draw_Text_Entry`](#draw_text_entry), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_3A900`](#fun_3a900) and 85 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Cast_Call_Chaos`](#cast_call_chaos), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Draw_Text_Entry`](#draw_text_entry), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps) and 85 more.
 - <a id="pause_until_ticks_or_input"></a>**`Pause_Until_Ticks_Or_Input`**: Pauses until pause_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), or until the player presses a key, holds a mouse button or clicks.  
   `int far Pause_Until_Ticks_Or_Input(int pause_ticks)`  
   WIZARDS.EXE 0x72A2, MAGIC.EXE 0x677E, ITEMMAKE.EXE 0xC76A  
@@ -469,12 +469,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Mark_Space(register unsigned space)`  
   WIZARDS.EXE 0x7CC2, MAGIC.EXE 0x719E, ITEMMAKE.EXE 0xD18A; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen) and 53 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Wrack`](#apply_wrack) and 53 more.
 - <a id="undo_space_to_mark"></a>**`Undo_Space_To_Mark`**: Frees the blocks allocated from the space since Mark_Space marked it.  
   `void far Undo_Space_To_Mark(register unsigned space)`  
   WIZARDS.EXE 0x7CF0, MAGIC.EXE 0x71CC, ITEMMAKE.EXE 0xD1B8; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view) and 63 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Wrack`](#apply_wrack) and 63 more.
 - <a id="allocate_first_space_block"></a>**`Allocate_First_Space_Block`**: Frees every block of the space and allocates its first, of num_blocks blocks after a header of its own, quitting if the space is corrupted or too small; returns the block's segment.  
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
@@ -556,12 +556,12 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_623EE`](#fun_623ee) and 49 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084) and 49 more.
 - <a id="append_lbx_entry_to_space"></a>**`Append_LBX_Entry_To_Space`**: Loads an LBX entry into the given space after the blocks it already uses; returns the entry's segment.  
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_5219F`](#fun_5219f) and 83 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen), [`Enter_Wizards_Name`](#enter_wizards_name) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -866,11 +866,11 @@ The start-up of the screen, fonts, palette tables, sound and input; the clip win
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Group_List`](#draw_group_list) and 23 more.
+  Called by [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_City_Screen`](#draw_city_screen), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conquest_Scene_Frame`](#draw_conquest_scene_frame) and 60 more.
+  Called by [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_City_Screen`](#draw_city_screen), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Confirm_Box`](#draw_confirm_box) and 60 more.
 - <a id="fill_clipped_rectangle"></a>**`Fill_Clipped_Rectangle`**: Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.  
   `int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)`  
   WIZARDS.EXE 0xB2C4, MAGIC.EXE 0xA7A0, ITEMMAKE.EXE 0x105EE  
@@ -1869,7 +1869,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="set_draw_to_back_page"></a>**`Set_Draw_To_Back_Page`**: Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.  
   `void far Set_Draw_To_Back_Page(void)`  
   WIZARDS.EXE 0x1278A, MAGIC.EXE 0x10CCC, ITEMMAKE.EXE 0x172B2  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Clear_Both_Pages`](#clear_both_pages), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen) and 165 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Wrack`](#apply_wrack), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos) and 165 more.
 - <a id="get_draw_page"></a>**`Get_Draw_Page`**: Returns in AX the screen page drawing goes to: 0 if draw_page_seg is page 0's segment, else 1.  
   `int far Get_Draw_Page(void)`  
   WIZARDS.EXE 0x127A0, MAGIC.EXE 0x10CE2, ITEMMAKE.EXE 0x172C8  
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Build_The_Worlds`](#build_the_worlds), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437) and 57 more.
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -1897,11 +1897,11 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_2"></a>**`Save_Back_Page_To_Page_2`**: Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_2(void)`  
   WIZARDS.EXE 0x1291A, MAGIC.EXE 0x10E5C, ITEMMAKE.EXE 0x17442  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_578B0`](#fun_578b0), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5B593`](#fun_5b593) and 44 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_578B0`](#fun_578b0) and 44 more.
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Army_List_Draw`](#army_list_draw), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_Conquest_Scene_Frame`](#draw_conquest_scene_frame), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen) and 42 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Army_List_Draw`](#army_list_draw), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_Conquest_Scene_Frame`](#draw_conquest_scene_frame) and 42 more.
 - <a id="save_back_page_to_page_3"></a>**`Save_Back_Page_To_Page_3`**: Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_3(void)`  
   WIZARDS.EXE 0x129A0, MAGIC.EXE 0x10EE2, ITEMMAKE.EXE 0x174C8  
@@ -1956,12 +1956,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Copy_Bitmap(unsigned dest, unsigned source)`  
   WIZARDS.EXE 0x1312F, MAGIC.EXE 0x11671, ITEMMAKE.EXE 0x17C57  
   Calls [`Far_Copy`](#far_copy), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`FUN_ACA3D`](#fun_aca3d), [`FUN_AF380`](#fun_af380), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting).
+  Called by [`Animate_Unit_Appearing`](#animate_unit_appearing), [`FUN_ACA3D`](#fun_aca3d), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting).
 - <a id="create_blank_bitmap"></a>**`Create_Blank_Bitmap`**: makes the space at segment bitmap a blank bitmap of width by height, all colour 0 (header words 4, 6 and 8 DE0Ah, 0, 0, so no remap flag).  
   `void far Create_Blank_Bitmap(register int width, int height, unsigned bitmap)`  
   WIZARDS.EXE 0x13176, MAGIC.EXE 0x116B8, ITEMMAKE.EXE 0x17C9E  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Cartographer_Map`](#build_cartographer_map), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_93B00`](#fun_93b00), [`FUN_AF380`](#fun_af380), [`FUN_B6276`](#fun_b6276), [`Init_Credits`](#init_credits) and 5 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Build_Cartographer_Map`](#build_cartographer_map), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_93B00`](#fun_93b00), [`FUN_B6276`](#fun_b6276), [`Init_Credits`](#init_credits) and 5 more.
 - <a id="shear_bitmap_columns"></a>**`Shear_Bitmap_Columns`**: moves each column of bitmap from x1 to x2 down by an offset stepped evenly from y1 at x1 to y2 at x2 (up where it is negative), filling what it uncovers with colour 0.  
   `void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)`  
   WIZARDS.EXE 0x131FA, MAGIC.EXE 0x1173C, ITEMMAKE.EXE 0x17D22  
@@ -2009,7 +2009,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
   Calls [`Draw_Clipped_EMM_Frame`](#draw_clipped_emm_frame), [`Draw_Clipped_Frame`](#draw_clipped_frame), [`Draw_Clipped_Remap_Frame`](#draw_clipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Animation`](#draw_conquest_animation) and 27 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Apply_Wrack`](#apply_wrack), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box) and 27 more.
 - <a id="draw_picture_to_bitmap"></a>**`Draw_Picture_To_Bitmap`**: draws picture's next frame into bitmap instead of onto the screen, decoding the frames before it too when each only draws its changes, and moves the picture on a frame.  
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
@@ -2019,7 +2019,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_City_View_Spells`](#draw_city_view_spells) and 37 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Apply_Wrack`](#apply_wrack), [`Army_List_Draw`](#army_list_draw), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads) and 37 more.
 - <a id="reset_picture_frame"></a>**`Reset_Picture_Frame`**: rewinds picture to draw its frame 0 next.  
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
@@ -2034,7 +2034,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Get_Picture_Frame_Count(unsigned picture)`  
   WIZARDS.EXE 0x13DBE, MAGIC.EXE 0x12300, ITEMMAKE.EXE 0x188E6  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AE126`](#fun_ae126), [`FUN_AFE51`](#fun_afe51), [`FUN_B1D9F`](#fun_b1d9f).
+  Called by [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Apply_Wrack`](#apply_wrack), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_B1D9F`](#fun_b1d9f).
 - <a id="get_bitmap_width"></a>**`Get_Bitmap_Width`**: returns the width of bitmap, or of a picture's frames.  
   `int far Get_Bitmap_Width(unsigned bitmap)`  
   WIZARDS.EXE 0x13DD3, MAGIC.EXE 0x12315, ITEMMAKE.EXE 0x188FB  
@@ -2073,7 +2073,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen) and 5 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power) and 5 more.
 - <a id="draw_bitmap_to_bitmap"></a>**`Draw_Bitmap_To_Bitmap`**: draws bitmap src onto bitmap dst, colour 0 transparent, with src's top left at column x, row y of dst, clipped to dst (Copy_Bitmap_Part).  
   `int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)`  
   WIZARDS.EXE 0x15438, MAGIC.EXE 0x1397A, ITEMMAKE.EXE 0x19F60  
@@ -2150,7 +2150,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Bitmap_Remap_Flag(unsigned bitmap)`  
   WIZARDS.EXE 0x15FD4, MAGIC.EXE 0x14516, ITEMMAKE.EXE 0x1AAFC  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_AF380`](#fun_af380), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting), [`Show_Help`](#show_help).
+  Called by [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`Draw_Unit_View`](#draw_unit_view), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting), [`Show_Help`](#show_help).
 - <a id="outline_bitmap"></a>**`Outline_Bitmap`**: outlines bitmap in color: every transparent (0) pixel next to a solid one, above or below it in its column and then left or right of it in its row, becomes color.  
   `void far Outline_Bitmap(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x15FEC, MAGIC.EXE 0x1452E, ITEMMAKE.EXE 0x1AB14  
@@ -2281,7 +2281,7 @@ A bitmap is a header paragraph, then its pixels column by column from offset BMP
   `void far Dissolve_Bitmap(unsigned bitmap, int percent)`  
   WIZARDS.EXE 0x17775, MAGIC.EXE 0x15CB7, ITEMMAKE.EXE 0x1C29D  
   Calls [`Next_Random_Register`](#next_random_register), [`Random_Number`](#random_number).  
-  Called by [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AF380`](#fun_af380), [`FUN_B6576`](#fun_b6576), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting).
+  Called by [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B6576`](#fun_b6576), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting).
 - <a id="greyscale_bitmap"></a>**`Greyscale_Bitmap`**: void far Greyscale_Bitmap(unsigned bitmap, int base)  
   `Game logic (no hardware). As Greyscale_Bitmap (bitmap [bp+6], base [bp+8]), but each colour's byte`  
   WIZARDS.EXE 0x177E5, MAGIC.EXE 0x15D27, ITEMMAKE.EXE 0x1C30D  
@@ -3251,7 +3251,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Play_Music_Or_Sound(int entry_seg)`  
   WIZARDS.EXE 0x2467B, MAGIC.EXE 0x22BBD, ITEMMAKE.EXE 0x290D1  
   Calls [`AIL_Format_VOC_File`](#ail_format_voc_file), [`AIL_Install_Timbre`](#ail_install_timbre), [`AIL_Play_VOC_File`](#ail_play_voc_file), [`AIL_Register_Sequence`](#ail_register_sequence), [`AIL_Shutdown`](#ail_shutdown), [`AIL_Start_Digital_Playback`](#ail_start_digital_playback), [`AIL_Start_Sequence`](#ail_start_sequence), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback), [`AIL_Timbre_Request`](#ail_timbre_request), [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`Far_Peek_Word`](#far_peek_word) and 5 more.  
-  Called by [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Draw_Conquest_Scene_Frame`](#draw_conquest_scene_frame), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110), [`FUN_6CC78`](#fun_6cc78) and 41 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Conquest_Scene_Frame`](#draw_conquest_scene_frame), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010) and 41 more.
 - <a id="set_music_volume"></a>**`Set_Music_Volume`**: Sets the loaded music's volume, percent (clamped to 0..100), at once; returns 0 if the sound is not started (the original returns no value otherwise).  
   `int far Set_Music_Volume(int percent)`  
   WIZARDS.EXE 0x249D8, MAGIC.EXE 0x22F1A, ITEMMAKE.EXE 0x2942E  
@@ -5582,7 +5582,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
 - <a id="fun_6c5c7"></a>**`FUN_6C5C7`**: Starts a combat turn: sets turn globals, runs per-side spell effects, then for each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner swap on Roll_Die(4) == 3) and calls Heal_Battle_Unit for units with flag 0x40 or f_1C 0x2000.  
   `void far FUN_6C5C7(void)`  
   WIZARDS.EXE 0x6C5C7  
-  Calls [`Add_Collateral_Damage`](#add_collateral_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Mana_Leak`](#apply_mana_leak), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_AE126`](#fun_ae126), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFA31`](#fun_afa31), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Die`](#roll_die), [`Roll_Resist`](#roll_resist).  
+  Calls [`Add_Collateral_Damage`](#add_collateral_damage), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Mana_Leak`](#apply_mana_leak), [`Apply_Wrack`](#apply_wrack), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_AFA31`](#fun_afa31), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Die`](#roll_die), [`Roll_Resist`](#roll_resist).  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_74699`](#fun_74699).
 - <a id="load_combat_move_costs"></a>**`Load_Combat_Move_Costs`**: Fills combat_move_costs with the combat map's costs for how the battle unit moves: walking, flying (also Teleporting and Merging), sailing, or for swimming the cheaper of walking and sailing.  
   `void far Load_Combat_Move_Costs(int unit)`  
@@ -6022,7 +6022,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Draw_Combat_Screen(void)`  
   WIZARDS.EXE 0x767A0  
   Calls [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Count_Combat_Effects`](#count_combat_effects), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Reset_Window`](#reset_window) and 5 more.  
-  Called by [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`FUN_6B110`](#fun_6b110), [`FUN_6CC78`](#fun_6cc78), [`FUN_81DBE`](#fun_81dbe), [`FUN_831CB`](#fun_831cb), [`FUN_85BF7`](#fun_85bf7), [`FUN_8A90D`](#fun_8a90d) and 16 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Wrack`](#apply_wrack), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Wall_Spell`](#cast_wall_spell), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`FUN_6B110`](#fun_6b110) and 16 more.
 - <a id="draw_active_unit_panel"></a>**`Draw_Active_Unit_Panel`**: Draws the active unit's panel in the combat status bar: its figure centred in a 32x25 box, its Melee, Range and Moves, its hero or unit type name and its damage bar; with no active unit (a Magic Vortex being moved) the vortex and "Move Magic Vortex 1 Space".  
   `void far Draw_Active_Unit_Panel(void)`  
   WIZARDS.EXE 0x76D57  
@@ -6179,7 +6179,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Draw_Unit_Figures_Picture(int unit)`  
   WIZARDS.EXE 0x7A50E  
   Calls [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Picture_Effect`](#apply_picture_effect), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Combat_Figure_Position`](#get_combat_figure_position), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Battle_Unit_Animation`](#set_battle_unit_animation) and 3 more.  
-  Called by [`FUN_AF380`](#fun_af380), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting).
+  Called by [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting).
 - <a id="activate_next_battle_unit"></a>**`Activate_Next_Battle_Unit`**: Makes the owner's next unit with moves left the active one, setting no_unit_can_move if none has any; then, if the active unit is not human_side's, makes the attacker's first unit active.  
   `void far Activate_Next_Battle_Unit(int owner)`  
   WIZARDS.EXE 0x7A80A  
@@ -6540,7 +6540,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="fun_81dbe"></a>**`FUN_81DBE`**: Applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.  
   `void far FUN_81DBE(register int spell, register int unit, int caster, int x, int y,`  
   WIZARDS.EXE 0x81DBE  
-  Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`Add_Vortex`](#add_vortex), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Apply_Life_Drain`](#apply_life_drain), [`Apply_Warp_Creature`](#apply_warp_creature), [`Battle_Unit_Resistance`](#battle_unit_resistance) and 14 more.  
+  Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`Add_Vortex`](#add_vortex), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Apply_Life_Drain`](#apply_life_drain), [`Apply_Warp_Creature`](#apply_warp_creature) and 14 more.  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_889E4`](#fun_889e4).
 - <a id="pick_holy_word_target"></a>**`Pick_Holy_Word_Target`**: The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without the 0x4000 enchantment.  
   `int far Pick_Holy_Word_Target(int owner)`  
@@ -6638,12 +6638,12 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)`  
   WIZARDS.EXE 0x87036  
   Calls [`Battle_Unit_Defense`](#battle_unit_defense), [`Roll_Attack_Hits`](#roll_attack_hits), [`Roll_Defense_Blocks`](#roll_defense_blocks).  
-  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`FUN_81DBE`](#fun_81dbe), [`FUN_AE3E9`](#fun_ae3e9), [`Move_Vortex`](#move_vortex), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Attack_Damage`](#roll_attack_damage), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`FUN_81DBE`](#fun_81dbe), [`Move_Vortex`](#move_vortex), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Attack_Damage`](#roll_attack_damage), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).
 - <a id="apply_battle_unit_damage"></a>**`Apply_Battle_Unit_Damage`**: Deals damage to a battle unit in play: new_damage[3] by kind (0 normal, 1 raising undead, 2 irreversible) is added to its tallies and kills whole figures.  
   `void far Apply_Battle_Unit_Damage(int unit, int *new_damage)`  
   WIZARDS.EXE 0x87389  
   Calls [`Battle_Unit_Is_Combat_Summon`](#battle_unit_is_combat_summon), [`Get_Combat_Winner`](#get_combat_winner), [`Set_Sees_Invisible`](#set_sees_invisible).  
-  Called by [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_81DBE`](#fun_81dbe), [`FUN_9AD04`](#fun_9ad04), [`FUN_A44A0`](#fun_a44a0), [`FUN_AE126`](#fun_ae126), [`FUN_AE3E9`](#fun_ae3e9) and 1 more.
+  Called by [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Apply_Wrack`](#apply_wrack), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_81DBE`](#fun_81dbe), [`FUN_9AD04`](#fun_9ad04), [`FUN_A44A0`](#fun_a44a0) and 1 more.
 - <a id="target_hidden_from_attacker"></a>**`Target_Hidden_From_Attacker`**: Whether an attacker can see its target to shoot at it: 0 it can, 1 the target is invisible (Invisibility, unless the attacker has True Sight or Illusions Immunity), 2 the target stands behind a Wall of Darkness, seen from outside without True Sight.  
   `int far Target_Hidden_From_Attacker(int attacker, int target)`  
   WIZARDS.EXE 0x876C0  
@@ -6654,10 +6654,10 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   WIZARDS.EXE 0x87823  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Keep_Units_Aboard_Ships`](#keep_units_aboard_ships), [`Near_Delete_Record`](#near_delete_record).  
   Called by [`Set_Up_Battle_Units`](#set_up_battle_units).
-- <a id="fun_87baa"></a>**`FUN_87BAA`**: Cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls Add_Unit for its side, picks a random empty square (x = 14 - Roll_Die(3) if its side is combat_attacker, else Roll_Die(3) + 7; y = Roll_Die(3) + 8), and places it there (Add_Summoned_Battle_Unit, FUN_AF380).  
+- <a id="fun_87baa"></a>**`FUN_87BAA`**: Cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls Add_Unit for its side, picks a random empty square (x = 14 - Roll_Die(3) if its side is combat_attacker, else Roll_Die(3) + 7; y = Roll_Die(3) + 8), and places it there (Add_Summoned_Battle_Unit, Animate_Unit_Appearing).  
   `void far FUN_87BAA(int unit)`  
   WIZARDS.EXE 0x87BAA  
-  Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`FUN_AF380`](#fun_af380), [`Roll_Die`](#roll_die).  
+  Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Roll_Die`](#roll_die).  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_889E4`](#fun_889e4).
 - <a id="city_walls_allow_melee"></a>**`City_Walls_Allow_Melee`**: Returns 1 if an attacker may melee a target next to it, 0 if the City Walls stand between them: the target inside on a standing wall section other than the gate (8,12), the attacker outside and not flying, teleporting, merging or non corporeal.  
   `int far City_Walls_Allow_Melee(int attacker, int target)`  
@@ -6672,12 +6672,12 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `void far Draw_Combat_Message(void)`  
   WIZARDS.EXE 0x88041  
   Calls [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`VGA_Draw_Line`](#vga_draw_line).  
-  Called by [`FUN_AE73A`](#fun_ae73a).
+  Called by [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message).
 - <a id="draw_spell_cast_message"></a>**`Draw_Spell_Cast_Message`**: Draws the "<caster> has cast <spell>" message in a box at the top of the combat screen, while a spell is shown; caster is a battle unit, or 20 + the casting wizard, and spell 0 is "summon demon".  
   `void far Draw_Spell_Cast_Message(int caster, int spell)`  
   WIZARDS.EXE 0x88174  
   Calls [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`Get_String_Width`](#get_string_width), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`VGA_Draw_Line`](#vga_draw_line).  
-  Called by [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AAE11`](#fun_aae11), [`FUN_AE656`](#fun_ae656), [`FUN_AEB40`](#fun_aeb40), [`FUN_AF380`](#fun_af380), [`FUN_AFE51`](#fun_afe51).
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Wall_Spell`](#cast_wall_spell), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AAE11`](#fun_aae11).
 - <a id="get_free_figure_pictures_idx"></a>**`Get_Free_Figure_Pictures_Idx`**: Returns the first of the 18 figure picture sets that no battle unit in play is using.  
   `int far Get_Free_Figure_Pictures_Idx(void)`  
   WIZARDS.EXE 0x883E4  
@@ -7208,7 +7208,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Roll_Resist(struct Battle_Unit battle_unit, int modifier, int realm)`  
   WIZARDS.EXE 0x98FCB  
   Calls [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Roll_Die`](#roll_die).  
-  Called by [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Life_Drain`](#apply_life_drain), [`Count_Feared_Figures`](#count_feared_figures), [`FUN_6C5C7`](#fun_6c5c7), [`FUN_81DBE`](#fun_81dbe), [`FUN_A44A0`](#fun_a44a0), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_AE126`](#fun_ae126), [`FUN_BF11F`](#fun_bf11f) and 1 more.
+  Called by [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Life_Drain`](#apply_life_drain), [`Apply_Wrack`](#apply_wrack), [`Count_Feared_Figures`](#count_feared_figures), [`FUN_6C5C7`](#fun_6c5c7), [`FUN_81DBE`](#fun_81dbe), [`FUN_A44A0`](#fun_a44a0), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_BF11F`](#fun_bf11f) and 1 more.
 - <a id="battle_unit_resistance"></a>**`Battle_Unit_Resistance`**: Battle unit u's resistance against a spell or effect of realm realm (-1 for one of no realm, such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist Elements, Bless and Resist Magic added.  
   `int far Battle_Unit_Resistance(struct Battle_Unit u, int realm)`  
   WIZARDS.EXE 0x9900D  
@@ -7345,7 +7345,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Load_Combat_Spell_Sound(int spell)`  
   WIZARDS.EXE 0x9ED16  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
-  Called by [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AAE11`](#fun_aae11), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFE51`](#fun_afe51).
+  Called by [`Apply_Call_Lightning`](#apply_call_lightning), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AAE11`](#fun_aae11).
 - <a id="apply_wall_of_fire_damage"></a>**`Apply_Wall_Of_Fire_Damage`**: Burns a battle unit with Wall of Fire as it moves or attacks from outside the city walls' block into it (its facing square within columns 5-8, rows 10-13), unless it flies, teleports or merges: spell 0x60's damage.  
   `void far Apply_Wall_Of_Fire_Damage(int unit)`  
   WIZARDS.EXE 0x9EDAA  
@@ -7747,10 +7747,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAA5F3  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Roll_Die`](#roll_die), [`Square_Has_Standing_City_Wall`](#square_has_standing_city_wall).  
   Called by [`FUN_81DBE`](#fun_81dbe).
-- <a id="fun_aa6dd"></a>**`FUN_AA6DD`**: Plays spell's combat animation over the target units (side's own for 0x95, else the others; 0x73 goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.  
+- <a id="fun_aa6dd"></a>**`FUN_AA6DD`**: Plays spell's combat animation over the target units (side's own for 0x95, else the others; 0x73 goes to Cast_Call_Chaos), applying 0xC2/0x96/0x6D/0x95 effects midway.  
   `int far FUN_AA6DD(int side, int spell, int c, int d)`  
   WIZARDS.EXE 0xAA6DD  
-  Calls [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Holy_Word`](#apply_holy_word), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_AFE51`](#fun_afe51), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Heal_Battle_Unit`](#heal_battle_unit), [`Load_Combat_Spell_Sound`](#load_combat_spell_sound), [`Load_Spell_Animation`](#load_spell_animation) and 9 more.  
+  Calls [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Holy_Word`](#apply_holy_word), [`Cast_Call_Chaos`](#cast_call_chaos), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Heal_Battle_Unit`](#heal_battle_unit), [`Load_Combat_Spell_Sound`](#load_combat_spell_sound), [`Load_Spell_Animation`](#load_spell_animation) and 9 more.  
   Called by [`FUN_AAE11`](#fun_aae11).
 - <a id="apply_flame_strike"></a>**`Apply_Flame_Strike`**: Flame Strike's effect: every enemy unit in play without Wraith Form or Righteousness takes the spell's fire attack.  
   `void far Apply_Flame_Strike(int side)`  
@@ -7767,20 +7767,20 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAACBE  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Roll_Resist`](#roll_resist).  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
-- <a id="fun_aae11"></a>**`FUN_AAE11`**: Casts a combat spell's effect: by spell, FUN_AEB40/AF5D2/AEAD6/AED48 for ordinary ones, FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps Apply_Tinted_Palette from 0 to 38 and 40 to 0 in an RGB chosen by the spell's f_17.  
+- <a id="fun_aae11"></a>**`FUN_AAE11`**: Casts a combat spell's effect: by spell, Animate_Bolt_Spell/AF5D2/AEAD6/AED48 for ordinary ones, FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps Apply_Tinted_Palette from 0 to 38 and 40 to 0 in an RGB chosen by the spell's f_17.  
   `int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)`  
   WIZARDS.EXE 0xAAE11  
-  Calls [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AEB40`](#fun_aeb40), [`Load_Combat_Spell_Sound`](#load_combat_spell_sound), [`Load_Spell_Animation`](#load_spell_animation), [`Mark_Space`](#mark_space) and 3 more.  
+  Calls [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_AA6DD`](#fun_aa6dd), [`Load_Combat_Spell_Sound`](#load_combat_spell_sound), [`Load_Spell_Animation`](#load_spell_animation), [`Mark_Space`](#mark_space) and 3 more.  
   Called by [`FUN_81DBE`](#fun_81dbe).
-- <a id="fun_ab04d"></a>**`FUN_AB04D`**: Brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02 not 9), picked through FUN_CF89D for side 0 or the first one otherwise, at a random free square for side != 0, resetting its state and placing it with FUN_AF380 spell 0x89.  
+- <a id="fun_ab04d"></a>**`FUN_AB04D`**: Brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02 not 9), picked through FUN_CF89D for side 0 or the first one otherwise, at a random free square for side != 0, resetting its state and placing it with Animate_Unit_Appearing spell 0x89.  
   `void far FUN_AB04D(int side, int c, int x, int y)`  
   WIZARDS.EXE 0xAB04D  
-  Calls [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_AF380`](#fun_af380), [`FUN_CF89D`](#fun_cf89d), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Figure_Picture_Set`](#load_figure_picture_set), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
+  Calls [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_CF89D`](#fun_cf89d), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Figure_Picture_Set`](#load_figure_picture_set), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
   Called by [`FUN_81DBE`](#fun_81dbe).
-- <a id="fun_ab474"></a>**`FUN_AB474`**: Raises a fallen unit (not 6, f_0B not 20, unit_list f_06 -1, f_02 not 9) for the side, picked through FUN_CF89D, at a random free square, resetting its state, flagging unit_list f_17 0x20 and placing it with FUN_AF380 spell 0xC3.  
+- <a id="fun_ab474"></a>**`FUN_AB474`**: Raises a fallen unit (not 6, f_0B not 20, unit_list f_06 -1, f_02 not 9) for the side, picked through FUN_CF89D, at a random free square, resetting its state, flagging unit_list f_17 0x20 and placing it with Animate_Unit_Appearing spell 0xC3.  
   `void far FUN_AB474(int side, int c)`  
   WIZARDS.EXE 0xAB474  
-  Calls [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_AF380`](#fun_af380), [`FUN_CF89D`](#fun_cf89d), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Figure_Picture_Set`](#load_figure_picture_set), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
+  Calls [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_CF89D`](#fun_cf89d), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Figure_Picture_Set`](#load_figure_picture_set), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
   Called by [`FUN_81DBE`](#fun_81dbe).
 
 ## SAB9F0.C
@@ -7883,13 +7883,13 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAE020  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Apply_Call_Chaos`](#apply_call_chaos), [`FUN_81DBE`](#fun_81dbe).
-- <a id="fun_ae126"></a>**`FUN_AE126`**: Collects the figures of other players' units that Roll_Resist(unit, 1, 4) affects and plays an animation over each, calling Apply_Battle_Unit_Damage on the units halfway through.  
-  `void far FUN_AE126(int player)`  
+- <a id="apply_wrack"></a>**`Apply_Wrack`**: Wrack's turn: each figure of player's foes in play, but for Wraith Form or Death Immunity, makes a Death Resist roll, with 1 added to its resistance, or takes 1 damage; Wrack's animation plays over each hit in turn.  
+  `void far Apply_Wrack(int player)`  
   WIZARDS.EXE 0xAE126  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Screen`](#draw_combat_screen), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Load_Spell_Animation`](#load_spell_animation), [`Mark_Space`](#mark_space), [`Roll_Resist`](#roll_resist), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`Show_Back_Page`](#show_back_page), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6C5C7`](#fun_6c5c7).
-- <a id="fun_ae3e9"></a>**`FUN_AE3E9`**: For Roll_Die(3) + 2 hits, in at most 30 tries each, picks a random unit of another player that is not hidden or flagged 0x20 and, on a coin flip, strikes it via Roll_Spell_Damage(3, ...), Animate_Lightning_Bolt at its tile and Apply_Battle_Unit_Damage, then waits Roll_Die(10) + 3 ticks.  
-  `void far FUN_AE3E9(int player)`  
+- <a id="apply_call_lightning"></a>**`Apply_Call_Lightning`**: Call Lightning's turn: 3-5 bolts, each striking a random unit of player's foes in play without Wraith Form (giving up after 30 picks in a row strike none), with the bolt's animation and sound.  
+  `void far Apply_Call_Lightning(int player)`  
   WIZARDS.EXE 0xAE3E9  
   Calls [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Load_Combat_Spell_Sound`](#load_combat_spell_sound), [`Load_Spell_Animation`](#load_spell_animation), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die), [`Roll_Spell_Damage`](#roll_spell_damage), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_6C5C7`](#fun_6c5c7).
@@ -7898,13 +7898,13 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAE597  
   Calls [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Resist`](#roll_resist).  
   Called by [`FUN_81DBE`](#fun_81dbe).
-- <a id="fun_ae656"></a>**`FUN_AE656`**: Picks a kind 0/1/2 for spell 3 / 0x57 / other, calls Load_Wall_Rise_Pictures(kind), sets the matching combat_map flags and plays 10 frames (8 for kind 1) of Draw_Spell_Cast_Message(arg, spell), counting in wall_spell_frame.  
-  `void far FUN_AE656(int spell, int arg)`  
+- <a id="cast_wall_spell"></a>**`Cast_Wall_Spell`**: Raises the wall of Wall of Stone, Wall of Fire or Wall of Darkness (spell) around the city in combat, showing it rise with the message that caster (a battle unit or 20 + the wizard) cast it.  
+  `void far Cast_Wall_Spell(int spell, int caster)`  
   WIZARDS.EXE 0xAE656  
   Calls [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Load_Wall_Rise_Pictures`](#load_wall_rise_pictures), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
   Called by [`FUN_81DBE`](#fun_81dbe).
-- <a id="fun_ae73a"></a>**`FUN_AE73A`**: Builds in message_buffer a message naming the owner (player, or the node for player 5), what, the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with Show_Alt_Warning or, when auto_combat is set, for 30 frames.  
-  `void far FUN_AE73A(int unit, int player, int item, char *what)`  
+- <a id="show_spell_fizzle_message"></a>**`Show_Spell_Fizzle_Message`**: Tells that caster's (a battle unit, or 20 + the wizard) spell fizzled: by counter_spell of counter_player, or by the node's power for counter_player 5; a warning box, or under auto combat a message at the top of the combat screen for 30 frames.  
+  `void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)`  
   WIZARDS.EXE 0xAE73A  
   Calls [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Screen`](#draw_combat_screen), [`Far_String_Copy`](#far_string_copy), [`Mark_Time`](#mark_time), [`Play_Warning_Sound`](#play_warning_sound), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Alt_Warning`](#show_alt_warning), [`Show_Back_Page`](#show_back_page), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_831CB`](#fun_831cb).
@@ -7918,8 +7918,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAEAD6  
   Calls [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
   Called by [`FUN_AAE11`](#fun_aae11).
-- <a id="fun_aeb40"></a>**`FUN_AEB40`**: For spell 0x60/0x53/0x0D/0x68 picks a start, step and frame count from the tile's screen position and draws spell_animation over Draw_Spell_Cast_Message(arg, spell), moving it each frame until frame 10.  
-  `void far FUN_AEB40(int x, int y, int spell, int arg)`  
+- <a id="animate_bolt_spell"></a>**`Animate_Bolt_Spell`**: Plays a Fireball, Fire Bolt, Ice Bolt or Doom Bolt (spell) flying onto combat square (x, y), with its sound and the message that caster (a battle unit or 20 + the wizard) cast it.  
+  `void far Animate_Bolt_Spell(int x, int y, int spell, int caster)`  
   WIZARDS.EXE 0xAEB40  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Load_Spell_Animation`](#load_spell_animation), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 4 more.  
   Called by [`FUN_AAE11`](#fun_aae11).
@@ -7938,8 +7938,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAF07F  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Window`](#reset_window) and 6 more.  
   Called by [`FUN_6CC78`](#fun_6cc78), [`FUN_8A90D`](#fun_8a90d).
-- <a id="fun_af380"></a>**`FUN_AF380`**: Plays the unit's arrival at (x, y) over 16 frames of Draw_Spell_Cast_Message(b, a), with sound 0x6B when sound_effects is 1, drawing work_picture_buf rising into the tile in frames 7-13 and unhiding it at 14.  
-  `void far FUN_AF380(int unit, int x, int y, int a, int b)`  
+- <a id="animate_unit_appearing"></a>**`Animate_Unit_Appearing`**: Plays a unit summoned, raised or animated in combat appearing on its combat square (x, y): the summoning animation and sound, the unit rising out of it facing the foe, and the message that caster (a battle unit or 20 + the wizard) cast spell (0: summoned a demon).  
+  `void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)`  
   WIZARDS.EXE 0xAF380  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Load_Spell_Animation`](#load_spell_animation), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 8 more.  
   Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_87BAA`](#fun_87baa), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474).
@@ -7947,7 +7947,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   `void far Animate_Lightning_Bolt(int x, int y, int caster)`  
   WIZARDS.EXE 0xAF5D2  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Roll_Die`](#roll_die), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`Show_Back_Page`](#show_back_page).  
-  Called by [`FUN_AAE11`](#fun_aae11), [`FUN_AE3E9`](#fun_ae3e9).
+  Called by [`Apply_Call_Lightning`](#apply_call_lightning), [`FUN_AAE11`](#fun_aae11).
 - <a id="add_vortex"></a>**`Add_Vortex`**: Magic Vortex: adds a vortex belonging to player owner at combat tile (x, y).  
   `void far Add_Vortex(int owner, int x, int y)`  
   WIZARDS.EXE 0xAF6CA  
@@ -7972,8 +7972,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAFBDC  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Draw_Combat_Screen`](#draw_combat_screen), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Roll_Die`](#roll_die), [`Roll_Spell_Damage`](#roll_spell_damage), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
   Called by [`FUN_AF8BF`](#fun_af8bf), [`FUN_AFA31`](#fun_afa31).
-- <a id="fun_afe51"></a>**`FUN_AFE51`**: Picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0, plays its picture over each unit with random delays, applying them via Apply_Call_Chaos halfway through.  
-  `int far FUN_AFE51(int unit, int animate)`  
+- <a id="cast_call_chaos"></a>**`Cast_Call_Chaos`**: Casts Call Chaos for caster (a battle unit or 20 + the wizard): a random effect on each unit of the caster's foes in play, each with its animation, starting a random 0-4 frames late, the effects dealt halfway through; animate 0 deals them unseen.  
+  `int far Cast_Call_Chaos(int caster, int animate)`  
   WIZARDS.EXE 0xAFE51  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Call_Chaos`](#apply_call_chaos), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Load_Combat_Spell_Sound`](#load_combat_spell_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Time`](#mark_time) and 10 more.  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
@@ -7981,7 +7981,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   `void far Apply_Call_Chaos(int player, int *effects)`  
   WIZARDS.EXE 0xB02BC  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Warp_Creature`](#apply_warp_creature), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Resist`](#roll_resist), [`Roll_Spell_Damage`](#roll_spell_damage), [`Unit_Not_Fantastic_Or_Undead`](#unit_not_fantastic_or_undead).  
-  Called by [`FUN_AFE51`](#fun_afe51).
+  Called by [`Cast_Call_Chaos`](#cast_call_chaos).
 
 ## SB06C0.C
 
@@ -8034,7 +8034,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   `int far Load_Spell_Animation(int spell)`  
   WIZARDS.EXE 0xB1A03  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8017`](#fun_a8017), [`FUN_A8518`](#fun_a8518), [`FUN_AA6DD`](#fun_aa6dd) and 11 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Wrack`](#apply_wrack), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607) and 11 more.
 - <a id="load_spell_sound"></a>**`Load_Spell_Sound`**: Loads spell's sound (SOUNDFX, or NEWSOUND for a negative entry) into spell_sound when Sound Effects are on, else sets spell_sound to -1 (none); the overland copy of Load_Combat_Spell_Sound.  
   `void far Load_Spell_Sound(int spell)`  
   WIZARDS.EXE 0xB1D29  
@@ -8954,7 +8954,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Alt_Warning(char *msg)`  
   WIZARDS.EXE 0xCF622, MAGIC.EXE 0x40AB2, ITEMMAKE.EXE 0x965D; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`FUN_418B0`](#fun_418b0), [`FUN_54860`](#fun_54860), [`FUN_58724`](#fun_58724), [`FUN_85BF7`](#fun_85bf7), [`FUN_9AD04`](#fun_9ad04), [`FUN_AE73A`](#fun_ae73a), [`FUN_B8101`](#fun_b8101), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Warn_Combat_Spell_Not_Castable`](#warn_combat_spell_not_castable).
+  Called by [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`FUN_418B0`](#fun_418b0), [`FUN_54860`](#fun_54860), [`FUN_58724`](#fun_58724), [`FUN_85BF7`](#fun_85bf7), [`FUN_9AD04`](#fun_9ad04), [`FUN_B8101`](#fun_b8101), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message), [`Warn_Combat_Spell_Not_Castable`](#warn_combat_spell_not_castable).
 - <a id="show_warning"></a>**`Show_Warning`**: Shows the message in the plain warning box until a key or click.  
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
@@ -9043,12 +9043,12 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Save_Screen_Space_To_EMM(void)`  
   WIZARDS.EXE 0xD20A6, MAGIC.EXE 0x43536, ITEMMAKE.EXE 0xC0E1; also in `M40790.C`  
   Calls [`Far_Copy`](#far_copy), [`Map_VGA_File_Pages`](#map_vga_file_pages).  
-  Called by [`FUN_623EE`](#fun_623ee), [`FUN_9FACE`](#fun_9face), [`FUN_AFE51`](#fun_afe51), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Load_Notice_Pictures`](#load_notice_pictures), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_623EE`](#fun_623ee), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Load_Notice_Pictures`](#load_notice_pictures), [`Show_Warning_Box`](#show_warning_box).
 - <a id="restore_screen_space_from_emm"></a>**`Restore_Screen_Space_From_EMM`**: Restores the 64K of screen_space that Save_Screen_Space_To_EMM saved to the VGA file's EMM pages.  
   `void far Restore_Screen_Space_From_EMM(void)`  
   WIZARDS.EXE 0xD20F0, MAGIC.EXE 0x43580, ITEMMAKE.EXE 0xC12B; also in `M40790.C`  
   Calls [`Far_Copy`](#far_copy), [`Map_VGA_File_Pages`](#map_vga_file_pages).  
-  Called by [`FUN_623EE`](#fun_623ee), [`FUN_9FACE`](#fun_9face), [`FUN_AFE51`](#fun_afe51), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_623EE`](#fun_623ee), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box).
 
 ## SD24E0.C
 
@@ -9350,7 +9350,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="combat_square_to_screen"></a>**`Combat_Square_To_Screen`**: Gives the screen position of combat square (x, y), offset by (sub_x, sub_y) eighths of a square along its sides: the squares are 32x16-pixel diamonds, (0, 0) at the top.  
   `void far Combat_Square_To_Screen(int x, int y, int sub_x, int sub_y, int *screen_x, int *screen_y)`  
   WIZARDS.EXE 0xDB8CE  
-  Called by [`Add_Combat_City_Walls`](#add_combat_city_walls), [`Add_Combat_Figure`](#add_combat_figure), [`Add_Combat_Spell_Effect`](#add_combat_spell_effect), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Add_Combat_Wall_Of_Darkness`](#add_combat_wall_of_darkness), [`Add_Combat_Wall_Of_Fire`](#add_combat_wall_of_fire), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Map`](#draw_combat_map), [`FUN_AA6DD`](#fun_aa6dd) and 9 more.
+  Called by [`Add_Combat_City_Walls`](#add_combat_city_walls), [`Add_Combat_Figure`](#add_combat_figure), [`Add_Combat_Spell_Effect`](#add_combat_spell_effect), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Add_Combat_Wall_Of_Darkness`](#add_combat_wall_of_darkness), [`Add_Combat_Wall_Of_Fire`](#add_combat_wall_of_fire), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Wrack`](#apply_wrack) and 9 more.
 - <a id="apply_earth_to_mud"></a>**`Apply_Earth_To_Mud`**: Earth to Mud: turns the squares of terrain 0 or 2 in the 5x5 around combat square (x, y) to mud, which costs 12 to cross except in flight.  
   `void far Apply_Earth_To_Mud(int x, int y)`  
   WIZARDS.EXE 0xDB912  
@@ -10257,12 +10257,12 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far Draw_Combat_Background(void)`  
   WIZARDS.EXE 0xF2840  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space), [`Reset_Window`](#reset_window), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_AEB40`](#fun_aeb40), [`FUN_AFE51`](#fun_afe51), [`FUN_B54BD`](#fun_b54bd), [`FUN_D89F0`](#fun_d89f0), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen).
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_B54BD`](#fun_b54bd), [`FUN_D89F0`](#fun_d89f0), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen).
 - <a id="load_wall_rise_pictures"></a>**`Load_Wall_Rise_Pictures`**: Loads into wall_rise_pictures the WALLRISE frames of the wall a combat spell raises, wall_kind (0 Wall of Stone, in the city walls' style, 1 Wall of Fire, 2 Wall of Darkness), past figure_pictures' 18 work bitmaps as Allocate_Combat_Tables_And_Icons places them, in space it then undoes to its mark.  
   `void far Load_Wall_Rise_Pictures(int wall_kind)`  
   WIZARDS.EXE 0xF2A2D  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
-  Called by [`FUN_AE656`](#fun_ae656).
+  Called by [`Cast_Wall_Spell`](#cast_wall_spell).
 - <a id="allocate_combat_buffers"></a>**`Allocate_Combat_Buffers`**: Allocates a battle's combat map, draw list, missiles and vortexes at the start of screen_space, and its movement and path tables at the start of the near heap (Allocate_Combat_Near_Buffers redoes these).  
   `void far Allocate_Combat_Buffers(void)`  
   WIZARDS.EXE 0xF2B08  

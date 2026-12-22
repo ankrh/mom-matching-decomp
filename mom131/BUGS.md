@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (91)
+## Bugs (93)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -45,6 +45,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: tests the caster's Holy Arms, not the unit owner's: while the caster has Holy Arms an enemy unit's Holy Weapon is never dispelled, and the one the enemy's Holy Arms gives may be
 - [`Gaias_Blessing_Restore_Land`](ROUTINES.md#gaias_blessing_restore_land) in `SAB9F0.C`: should be x >= 60: for a city at x 58 or 59, column 60 stays unwrapped, so the blessing skips the square at x 0 and acts on the next row's x 0 instead (or, on the bottom row, past the end of the plane's map)
 - [`Gaias_Blessing_Restore_Land`](ROUTINES.md#gaias_blessing_restore_land) in `SAB9F0.C`: Square_Is_Volcano also counts a Chaos Node, so a Chaos Node near the city can turn into Hills
+- [`Apply_Wrack`](ROUTINES.md#apply_wrack) in `SAE020.C`: hit_units holds 36 hits, one per figure that fails, but an army of many-figure units can fail more often: the rest write past it over the other locals
+- [`Apply_Wrack`](ROUTINES.md#apply_wrack) in `SAE020.C`: this runs once for each of the unit's hits and deals all its hits each time: a unit whose n figures fail takes n * n damage, not n
 - [`Apply_Call_Chaos`](ROUTINES.md#apply_call_chaos) in `SAE020.C`: a unit that resists Disintegrate is still dealt damage[], left as it was: it takes again the hits an earlier unit took from this Call Chaos, or whatever the stack held
 - [`Draw_Spell_Of_Mastery_Frame`](ROUTINES.md#draw_spell_of_mastery_frame) in `SB8A10.C`: this counts banished wizards too, which FUN_B94AC skips. With any banished, the last 6 frames, over the final picture, still play the animation FUN_B94AC opened for the wizard record after the players', a stray portrait, with its flash.
 - [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (a road), not City Walls (35), so new City Walls never dissolve in
@@ -96,7 +98,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (27)
+## Latent bugs (29)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -115,6 +117,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Up_Battle_Units`](ROUTINES.md#set_up_battle_units) in `S744A0.C`: record 6 lies past the neutral player's: a combat with no defending player (combat_defender -1, made 6 above) would zero a word of the data after the wizard records.
 - [`Roll_Spell_Damage`](ROUTINES.md#roll_spell_damage) in `S858B0.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last calculation left
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: returns no value here and at the returns above but the first; no caller reads it, but one that did would get whatever the last calculation left
+- [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: effects[] is not yet rolled here, so the units would get whatever effects the stack held; every caller animates
+- [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last call left
 - [`Show_Realm_Notice`](ROUTINES.md#show_realm_notice) in `SCF300.C`: draws Show_Notice's box, without the realm picture and with its text and side misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1
 - [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which FUN_D89F0 never sets, would set it off.
 - [`Set_Combat_Map_Tiles`](ROUTINES.md#set_combat_map_tiles) in `SD89F0.C`: a river square with river on one side only, such as the first one Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.

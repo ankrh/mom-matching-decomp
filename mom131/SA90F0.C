@@ -450,7 +450,7 @@ void far Apply_Cracks_Call(int x, int y)
 }
 /*
  * Plays spell's combat animation over the target units (side's own for 0x95, else the others; 0x73
- * goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.
+ * goes to Cast_Call_Chaos), applying 0xC2/0x96/0x6D/0x95 effects midway.
  */
 int far FUN_AA6DD(int side, int spell, int c, int d)
 {
@@ -463,7 +463,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
     int i;
 
     if (spell == 0x73) {
-        FUN_AFE51(d, c);
+        Cast_Call_Chaos(d, c);
     } else {
         if (c == 0) {
             if (spell == 0xC2 && (frames + 4) / 2 == frame) {
@@ -637,7 +637,7 @@ void far Apply_Death_Spell(int side)
     }
 }
 /*
- * Casts a combat spell's effect: by spell, FUN_AEB40/AF5D2/AEAD6/AED48 for ordinary ones,
+ * Casts a combat spell's effect: by spell, Animate_Bolt_Spell/AF5D2/AEAD6/AED48 for ordinary ones,
  * FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps Apply_Tinted_Palette from 0 to 38 and 40 to 0
  * in an RGB chosen by the spell's f_17.
  */
@@ -656,7 +656,7 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
         }
         Load_Combat_Spell_Sound(spell);
         if (spell == 0x60 || spell == 0x53 || spell == 0x0D || spell == 0x68) {
-            FUN_AEB40(a, b, spell, d);
+            Animate_Bolt_Spell(a, b, spell, d);
         } else if (spell == 0x5B) {
             Load_Spell_Animation(0x23);
             Animate_Lightning_Bolt(a, b, d);
@@ -727,7 +727,7 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
 /*
  * Brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02 not 9),
  * picked through FUN_CF89D for side 0 or the first one otherwise, at a random free square for side
- * != 0, resetting its state and placing it with FUN_AF380 spell 0x89.
+ * != 0, resetting its state and placing it with Animate_Unit_Appearing spell 0x89.
  */
 void far FUN_AB04D(int side, int c, int x, int y)
 {
@@ -803,7 +803,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
         battle_units[u].status = 0;
         Calculate_Battle_Unit_Stats(&battle_units[u]);
         Apply_Combat_Effects(&battle_units[u]);
-        FUN_AF380(u, x, y, 0x89, c);
+        Animate_Unit_Appearing(u, x, y, 0x89, c);
     }
     Set_Draw_To_Back_Page();
     Draw_Combat_Screen();
@@ -812,7 +812,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
 /*
  * Raises a fallen unit (not 6, f_0B not 20, unit_list f_06 -1, f_02 not 9) for the side, picked
  * through FUN_CF89D, at a random free square, resetting its state, flagging unit_list f_17 0x20
- * and placing it with FUN_AF380 spell 0xC3.
+ * and placing it with Animate_Unit_Appearing spell 0xC3.
  */
 void far FUN_AB474(int side, int c)
 {
@@ -876,6 +876,6 @@ void far FUN_AB474(int side, int c)
     battle_units[u].status = 0;
     Calculate_Battle_Unit_Stats(&battle_units[u]);
     Apply_Combat_Effects(&battle_units[u]);
-    FUN_AF380(u, x, y, 0xC3, c);
+    Animate_Unit_Appearing(u, x, y, 0xC3, c);
 }
 
