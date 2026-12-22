@@ -74,16 +74,16 @@ void far FUN_59350(int p1)
         FUN_6FA80();
         break;
     case 1:
-        FUN_5A539();
+        Run_Cartographer_Screen();
         break;
     case 2:
         FUN_946DC();
         break;
     case 3:
-        FUN_599B1();
+        Run_Historian_Screen();
         break;
     case 4:
-        FUN_5A0F5();
+        Run_Astrologer_Screen();
         break;
     case 5:
         FUN_A0A45(1);
@@ -172,13 +172,11 @@ void far FUN_596A8(void)
     Update_All_City_Economies();
 }
 
-/*
- * Opens the wizard power history screen, redraws it until Escape is pressed, and restores the
- * display.
- */
-void far FUN_599B1(void)
+/* The Historian's screen: loads its background (RELOAD 0) and shows the History Of Wizards Power
+   graph until Esc or a click anywhere on the screen. */
+void far Run_Historian_Screen(void)
 {
-    int cancel, input;
+    int leave_area, input;
     register int done;
 
     text_buf = Near_Allocate_First(100);
@@ -195,9 +193,9 @@ void far FUN_599B1(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
+        leave_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         input = Get_Input();
-        if (input == cancel) {
+        if (input == leave_area) {
             Play_Click_Sound();
             done = 1;
         }
@@ -352,10 +350,11 @@ void far Draw_Historian_Graph_Line(int player, int end, int first_turn)
     }
 }
 
-/* Opens the wizard status screen, redraws it until Escape is pressed, and restores the display. */
-void far FUN_5A0F5(void)
+/* The Astrologer's screen: loads its window (RELOAD 1) over the shown screen and shows the
+   Current Status Of Wizards until Esc or a click anywhere on the screen. */
+void far Run_Astrologer_Screen(void)
 {
-    int cancel, input;
+    int leave_area, input;
     register int done;
 
     text_buf = Near_Allocate_First(100);
@@ -380,9 +379,9 @@ void far FUN_5A0F5(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
+        leave_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         input = Get_Input();
-        if (input == cancel) {
+        if (input == leave_area) {
             Play_Click_Sound();
             done = 1;
         }
@@ -468,18 +467,17 @@ void far Draw_Astrologer_Screen(void)
 }
 
 /*
- * The Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips
- * the shown plane cartographer_plane, "C" or Esc leaves, a click on the map moves the view
- * (map_plane/map_view_x/map_view_y) there and leaves; between inputs it redraws via Draw_Cartographer_Screen.
+ * The Cartographer's screen: draws both planes' maps, then "N" flips the shown plane, "C" or Esc
+ * leaves, and a click on the map centres the main map's view on that square of that plane and leaves.
  */
-void far FUN_5A539(void)
+void far Run_Cartographer_Screen(void)
 {
-    int cancel;
-    int plane;
-    int x;
-    int y;
-    int map;
-    int esc;
+    int close_button;
+    int plane_button;
+    int map_x;
+    int map_y;
+    int map_grid;
+    int esc_key;
     register int done, input;
 
     text_buf = Near_Allocate_First(100);
@@ -495,26 +493,27 @@ void far FUN_5A539(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        plane = Add_Click_Area(0x11d, 0xb4, 0x13a, 0xc7, "N", -1);
-        cancel = Add_Click_Area(0x109, 0x8f, 0x12b, 0xa9, "C", -1);
-        esc = Add_Hotkey("\033");
-        map = Add_Grid_Control(cartographer_map_x, cartographer_map_y, 4, 4, 0x3c, 0x28, &x, &y, -1);
+        plane_button = Add_Click_Area(285, 180, 314, 199, "N", -1);
+        close_button = Add_Click_Area(265, 143, 299, 169, "C", -1);
+        esc_key = Add_Hotkey("\033");
+        /* the map: 60 by 40 squares of 4 by 4 pixels */
+        map_grid = Add_Grid_Control(cartographer_map_x, cartographer_map_y, 4, 4, 60, 40, &map_x, &map_y, -1);
         input = Get_Input();
-        if (input == plane) {
+        if (input == plane_button) {
             Play_Click_Sound();
             cartographer_plane = 1 - cartographer_plane;
         }
-        if (input == cancel || input == esc) {
+        if (input == close_button || input == esc_key) {
             Play_Click_Sound();
             done = 1;
         }
-        if (input == map) {
+        if (input == map_grid) {
             done = 1;
             map_plane = cartographer_plane;
-            map_view_x = x;
-            map_view_y = y;
+            map_view_x = map_x;
+            map_view_y = map_y;
             num_cur_group_units = 0;
-            Center_Map_View(&map_view_x, &map_view_y, x, y, map_plane);
+            Center_Map_View(&map_view_x, &map_view_y, map_x, map_y, map_plane);
             Stop_Group_Blink();
             Set_Unit_Draw_Priorities();
             Clear_Group_Draw_Priority();
