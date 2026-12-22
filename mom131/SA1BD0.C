@@ -200,7 +200,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     if (wizard_records[0].charismatic > 0) hire_price /= 2;
     Load_Battle_Unit(unit_count - 1, battle_unit);
     List_Unit_Abilities(unit_count - 1, unit_abilities, &num_abilities);
-    FUN_5458B(unit_count - 1, num_abilities);
+    Init_Hire_View_Abilities(unit_count - 1, num_abilities);
     Clear_Controls();
     Set_Font(4, 4, 0, 0);
     if (hero_offer_type == 0)
@@ -318,7 +318,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_A1EB4(unit);
     Load_Battle_Unit(unit_count - 1, battle_unit);
     List_Unit_Abilities(unit_count - 1, unit_abilities, &num_abilities);
-    FUN_5458B(unit_count - 1, num_abilities);
+    Init_Hire_View_Abilities(unit_count - 1, num_abilities);
     Set_Redraw_Routine(Draw_Mercenary_Offer, 2);
     Clear_Controls();
     Set_Font(4, 4, 0, 0);

@@ -889,7 +889,7 @@ void far Clear_Ability_Controls(void);
 void far Scroll_Unit_Abilities(int, int *);
 void far Get_Melee_Icon(int, int *);
 void far Get_Range_Icon(int, int *);
-void far FUN_5458B(int, int);
+void far Init_Hire_View_Abilities(int, int);
 void far Init_Build_View_Abilities(int);
 void far Allocate_Game_Data(unsigned);
 extern int num_war_targets;

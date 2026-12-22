@@ -996,7 +996,7 @@
   "Scroll_Unit_Abilities": {"WIZARDS.EXE": "0x543D4"},
   "Get_Melee_Icon": {"WIZARDS.EXE": "0x544B9"},
   "Get_Range_Icon": {"WIZARDS.EXE": "0x544FB"},
-  "FUN_5458B": {"WIZARDS.EXE": "0x5458B"},
+  "Init_Hire_View_Abilities": {"WIZARDS.EXE": "0x5458B"},
   "Init_Build_View_Abilities": {"WIZARDS.EXE": "0x54626"},
   "FUN_54860": {"WIZARDS.EXE": "0x54860"},
   "Draw_Magic_Screen": {"WIZARDS.EXE": "0x54EF3"},

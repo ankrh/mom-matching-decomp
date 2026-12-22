@@ -990,18 +990,18 @@ void far Get_Range_Icon(int ranged_attack_type, int *icon)
       }
 }
 
-/* Initializes unit information state and loads a portrait when the unit has one. */
-void far FUN_5458B(int unit, int count)
+/* Sets up the HIRE panel's unit view of a hero or mercenary on offer: ability_count abilities, scrolling
+   if they need it; a hero's portrait is loaded and its list starts past the level and item slots. */
+void far Init_Hire_View_Abilities(register int unit, int ability_count)
 {
-    register int i = unit;
     first_shown_ability = 0;
     abilities_scroll = 0;
-    num_abilities = count;
+    num_abilities = ability_count;
     unit_view_is_hero = 0;
-    if (unit_list[i].hero_idx != -1) {
+    if (unit_list[unit].hero_idx != -1) {
         unit_view_is_hero = 1;
         first_shown_ability = 4;
-        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, screen_space);
+        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     }
     if (unit_view_is_hero == 1 && num_abilities > 4)
         abilities_scroll = 1;
@@ -1011,7 +1011,7 @@ void far FUN_5458B(int unit, int count)
 }
 
 /* Sets up the unit view's abilities list for a build choice, no unit (so no hero): count abilities,
-   first page, no scrolling; FUN_5458B does it for a unit. */
+   first page, no scrolling; Init_Hire_View_Abilities does it for a unit. */
 void far Init_Build_View_Abilities(int ability_count)
 {
     first_shown_ability = 0;

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1831 of 2221 routines are named, 2149 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1832 of 2221 routines are named, 2149 described.
 
 ## Files
 
@@ -64,7 +64,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S4F4F0.C`](#s4f4f0c): 9 routines, 8 named
 - [`S50200.C`](#s50200c): 15 routines, 14 named
 - [`S51540.C`](#s51540c): 14 routines, 14 named
-- [`S52040.C`](#s52040c): 19 routines, 15 named
+- [`S52040.C`](#s52040c): 19 routines, 16 named
 - [`S54860.C`](#s54860c): 8 routines, 5 named
 - [`S56D20.C`](#s56d20c): 3 routines, 2 named
 - [`S578B0.C`](#s578b0c): 12 routines, 7 named
@@ -561,7 +561,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_5458B`](#fun_5458b), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_58266`](#fun_58266), [`FUN_5A906`](#fun_5a906), [`FUN_623EE`](#fun_623ee) and 83 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_58266`](#fun_58266), [`FUN_5A906`](#fun_5a906), [`FUN_623EE`](#fun_623ee), [`FUN_64C83`](#fun_64c83) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -4803,12 +4803,12 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far Get_Range_Icon(int ranged_attack_type, int *icon)`  
   WIZARDS.EXE 0x544FB  
   Called by [`Draw_Group_List`](#draw_group_list), [`Draw_Unit_View`](#draw_unit_view).
-- <a id="fun_5458b"></a>**`FUN_5458B`**: Initializes unit information state and loads a portrait when the unit has one.  
-  `void far FUN_5458B(int unit, int count)`  
+- <a id="init_hire_view_abilities"></a>**`Init_Hire_View_Abilities`**: Sets up the HIRE panel's unit view of a hero or mercenary on offer: ability_count abilities, scrolling if they need it; a hero's portrait is loaded and its list starts past the level and item slots.  
+  `void far Init_Hire_View_Abilities(register int unit, int ability_count)`  
   WIZARDS.EXE 0x5458B  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1).
-- <a id="init_build_view_abilities"></a>**`Init_Build_View_Abilities`**: Sets up the unit view's abilities list for a build choice, no unit (so no hero): count abilities, first page, no scrolling; FUN_5458B does it for a unit.  
+- <a id="init_build_view_abilities"></a>**`Init_Build_View_Abilities`**: Sets up the unit view's abilities list for a build choice, no unit (so no hero): count abilities, first page, no scrolling; Init_Hire_View_Abilities does it for a unit.  
   `void far Init_Build_View_Abilities(int ability_count)`  
   WIZARDS.EXE 0x54626  
   Called by [`Draw_Build_Screen_Contents`](#draw_build_screen_contents).
@@ -7494,7 +7494,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a27a1"></a>**`FUN_A27A1`**: (no description yet)  
   `int far FUN_A27A1(int p1, int p2, int p3, int p4)`  
   WIZARDS.EXE 0xA27A1  
-  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls`](#draw_controls), [`Draw_Mercenary_Offer`](#draw_mercenary_offer), [`FUN_44927`](#fun_44927), [`FUN_5458B`](#fun_5458b), [`FUN_97B30`](#fun_97b30), [`FUN_A1EB4`](#fun_a1eb4), [`FUN_B16B3`](#fun_b16b3), [`Get_Input`](#get_input) and 23 more.  
+  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls`](#draw_controls), [`Draw_Mercenary_Offer`](#draw_mercenary_offer), [`FUN_44927`](#fun_44927), [`FUN_97B30`](#fun_97b30), [`FUN_A1EB4`](#fun_a1eb4), [`FUN_B16B3`](#fun_b16b3), [`Get_Input`](#get_input), [`Init_Hire_View_Abilities`](#init_hire_view_abilities) and 23 more.  
   Called by [`FUN_BE267`](#fun_be267).
 - <a id="fun_a2a35"></a>**`FUN_A2A35`**: (no description yet)  
   `int far FUN_A2A35(int p1, int p2, int p3)`  

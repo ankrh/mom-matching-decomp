@@ -176,7 +176,7 @@
       "Unit_Is_Non_Corporeal"],
     "S52040.C": ["FUN_52040", "FUN_520E4", "FUN_5219F", "Draw_Unit_View_Screen", "Draw_Unit_View", "Draw_Unit_Upkeep",
       "Draw_Stat_Icons", "Draw_Hit_Points_Icons", "Get_Movement_Icon", "Draw_Unit_Abilities", "Add_Ability_Controls", "Set_Ability_Help", "Add_Ability_Arrow_Buttons",
-      "Clear_Ability_Controls", "Scroll_Unit_Abilities", "Get_Melee_Icon", "Get_Range_Icon", "FUN_5458B", "Init_Build_View_Abilities"],
+      "Clear_Ability_Controls", "Scroll_Unit_Abilities", "Get_Melee_Icon", "Get_Range_Icon", "Init_Hire_View_Abilities", "Init_Build_View_Abilities"],
     "S54860.C": ["FUN_54860", "Draw_Magic_Screen", "Add_Magic_Screen_Controls", "List_Active_Enchantments", "FUN_561EE", "FUN_56437",
       "Draw_Alchemy_Panel", "Add_Alchemy_Panel_Controls"],
     "S56D20.C": ["FUN_56D20", "Draw_Mirror_Page", "Load_Mirror_Pictures"],
