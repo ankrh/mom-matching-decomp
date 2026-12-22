@@ -271,7 +271,7 @@ void far FUN_3A674(void);
 void far FUN_3A681(void);
 int cdecl far _OvrInitEms(unsigned, unsigned, unsigned);
 void far DOS_Print_String(char *);
-void far FUN_6A210(int, struct Battle_Unit far *);
+void far Load_Battle_Unit_From_Unit_Type(int, struct Battle_Unit far *);
 void far FUN_6A2A4(void);
 void far FUN_6A2D5(int, int);
 void far Get_Unit_Enchantment_Names(int, char **, int *);

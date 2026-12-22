@@ -83,7 +83,7 @@ void far FUN_418B0(void)
     num_abilities = 0;
     if (((int *)build_choices)[build_choice_idx] >= 100) {
         n = ((int *)build_choices)[build_choice_idx] - 100;
-        FUN_6A210(n, battle_unit);
+        Load_Battle_Unit_From_Unit_Type(n, battle_unit);
         List_Unit_Type_Abilities(n, build_abilities, &num_abilities);
     } else {
         FUN_08C3F("BUILDESC", 0, building_description, ((int *)build_choices)[build_choice_idx], 1, 200);
@@ -285,7 +285,7 @@ void far FUN_41FAE(void)
         help_regions[41].help_entry = -1;
         help_regions[42].help_entry = 0x1f0;
         n = value - 100;
-        FUN_6A210(n, battle_unit);
+        Load_Battle_Unit_From_Unit_Type(n, battle_unit);
         List_Unit_Type_Abilities(n, build_abilities, &num_abilities);
         Init_Build_View_Abilities(num_abilities);
     } else {

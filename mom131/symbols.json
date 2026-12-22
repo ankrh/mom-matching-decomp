@@ -1132,7 +1132,7 @@
   "FUN_69FAF": {"WIZARDS.EXE": "0x69FAF"},
   "FUN_69FB8": {"WIZARDS.EXE": "0x69FB8"},
   "FUN_6A0CA": {"WIZARDS.EXE": "0x6A0CA"},
-  "FUN_6A210": {"WIZARDS.EXE": "0x6A210"},
+  "Load_Battle_Unit_From_Unit_Type": {"WIZARDS.EXE": "0x6A210"},
   "FUN_6A2A4": {"WIZARDS.EXE": "0x6A2A4"},
   "FUN_6A2D5": {"WIZARDS.EXE": "0x6A2D5"},
   "Get_Unit_Enchantment_Names": {"WIZARDS.EXE": "0x6A390"},

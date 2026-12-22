@@ -1,5 +1,5 @@
 /*
- * FUN_6A210: fills a battle unit record from unit type unit_types[type] (0x24 bytes), clears its per-battle flags and sets f_42 from the type's f_17.
+ * Load_Battle_Unit_From_Unit_Type: fills a battle unit record with a unit type's own stats, without bonuses or penalties (the build screen's unit view).
  * FUN_6A2A4: allocates buffers text_buf and unit_abilities and a block from screen_space in unit_item_picture_buf.
  * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into unit_figure_picture.
  * Get_Unit_Enchantment_Names: copies the names of a unit's enchantments and Chaos Channels abilities into a list and stores the count.
@@ -11,21 +11,24 @@
  * FUN_6AEA4: if a unit passes the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, Square_Is_Sailable and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of Unit_Is_Flying/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.
  */
 #include "MOM.H"
-void far FUN_6A210(int type, struct Battle_Unit far *p)
+/* Fills a battle unit record with a unit type's own stats, without bonuses or penalties, for
+   the city's build screen to show a unit it can build. */
+void far Load_Battle_Unit_From_Unit_Type(int unit_type, struct Battle_Unit far *record)
 {
-    Far_Copy(p, &unit_types[type].melee, 0x24);
-    p->front_figure_damage = 0;
-    p->weapon_quality = 0;
-    p->melee_bonus = 0;
-    p->range_bonus = 0;
-    p->defense_bonus = 0;
-    p->resistance_bonus = 0;
-    p->hit_points_bonus = 0;
-    p->melee_penalty = 0;
-    p->range_penalty = 0;
-    p->defense_penalty = 0;
-    p->resistance_penalty = 0;
-    p->poison_strength = unit_types[type].ability_strength;
+    /* A battle unit's first 0x24 bytes take the unit type's stats from melee on. */
+    Far_Copy(record, &unit_types[unit_type].melee, 0x24);
+    record->front_figure_damage = 0;
+    record->weapon_quality = 0;
+    record->melee_bonus = 0;
+    record->range_bonus = 0;
+    record->defense_bonus = 0;
+    record->resistance_bonus = 0;
+    record->hit_points_bonus = 0;
+    record->melee_penalty = 0;
+    record->range_penalty = 0;
+    record->defense_penalty = 0;
+    record->resistance_penalty = 0;
+    record->poison_strength = unit_types[unit_type].ability_strength;
 }
 
 void far FUN_6A2A4(void)
