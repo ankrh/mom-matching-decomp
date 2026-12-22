@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1631 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1632 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -128,7 +128,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SAE020.C`](#sae020c): 21 routines, 4 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 0 named
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
-- [`SB4B90.C`](#sb4b90c): 12 routines, 1 named
+- [`SB4B90.C`](#sb4b90c): 12 routines, 2 named
 - [`SB6960.C`](#sb6960c): 13 routines, 2 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 2 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
@@ -866,11 +866,11 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_List_Box`](#draw_list_box), [`Draw_Magic_Screen`](#draw_magic_screen) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_List_Box`](#draw_list_box) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_List_Box`](#draw_list_box), [`Draw_Magic_Screen`](#draw_magic_screen) and 60 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_List_Box`](#draw_list_box) and 60 more.
 - <a id="fill_clipped_rectangle"></a>**`Fill_Clipped_Rectangle`**: Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.  
   `int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)`  
   WIZARDS.EXE 0xB2C4, MAGIC.EXE 0xA7A0, ITEMMAKE.EXE 0x105EE  
@@ -1005,12 +1005,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen) and 51 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_B4D64`](#fun_b4d64), [`FUN_B525C`](#fun_b525c).
+  Called by [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_B4D64`](#fun_b4d64).
 - <a id="set_font_style_shadow_heavy"></a>**`Set_Font_Style_Shadow_Heavy`**: Set_Font_Style_Shadow_Down with style 3, a shadow two pixels down-right.  
   `void far Set_Font_Style_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5A8, MAGIC.EXE 0xBA84, ITEMMAKE.EXE 0x118D2  
@@ -1028,7 +1028,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
 - <a id="set_text_shadow_color"></a>**`Set_Text_Shadow_Color`**: Sets the colour (a DAC entry) of the font style's shadow and outline copies (text_shadow_color).  
   `void far Set_Text_Shadow_Color(int color)`  
   WIZARDS.EXE 0xC62F, MAGIC.EXE 0xBB0B, ITEMMAKE.EXE 0x11959  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Message`](#draw_combat_message) and 64 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel) and 64 more.
 - <a id="set_font_line_spacing"></a>**`Set_Font_Line_Spacing`**: Sets the current font's line advance (44h) to its height plus gap.  
   `void far Set_Font_Line_Spacing(int gap)`  
   WIZARDS.EXE 0xC63A, MAGIC.EXE 0xBB16, ITEMMAKE.EXE 0x11964  
@@ -1057,7 +1057,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen) and 47 more.
+  Called by [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen) and 47 more.
 - <a id="save_text_background_colors"></a>**`Save_Text_Background_Colors`**: Saves the background colours that Set_Text_Background_Color sets: colour 0 of the 16 colour sets in saved_color_set_backgrounds, of the current colours and blocks 0-2 in saved_font_backgrounds.  
   `void far Save_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC778, MAGIC.EXE 0xBC54, ITEMMAKE.EXE 0x11AA2  
@@ -1108,7 +1108,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Right(int x, int y, char *text)`  
   WIZARDS.EXE 0xC9DC, MAGIC.EXE 0xBEB8, ITEMMAKE.EXE 0x11D06  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Number_Right`](#draw_number_right) and 5 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen) and 5 more.
 - <a id="draw_string_centered"></a>**`Draw_String_Centered`**: Draws text (near, DS) centred on x, starting it at x - width / 2; Returns the end x.  
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
@@ -1164,7 +1164,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String`](#draw_far_string) and 47 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
   `void far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
@@ -1901,7 +1901,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame) and 42 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor) and 42 more.
 - <a id="save_back_page_to_page_3"></a>**`Save_Back_Page_To_Page_3`**: Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_3(void)`  
   WIZARDS.EXE 0x129A0, MAGIC.EXE 0x10EE2, ITEMMAKE.EXE 0x174C8  
@@ -2004,7 +2004,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Buttons`](#draw_combat_buttons) and 134 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Background`](#draw_combat_background) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
@@ -2014,7 +2014,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
   Calls [`Decode_EMM_Frame_To_Bitmap`](#decode_emm_frame_to_bitmap), [`Decode_Frame_To_Bitmap`](#decode_frame_to_bitmap), [`Far_Copy`](#far_copy), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette), [`Prepare_Frame_Bitmap`](#prepare_frame_bitmap).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Map_View_Cities`](#draw_map_view_cities) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_Towers`](#draw_map_towers) and 23 more.
 - <a id="set_picture_frame"></a>**`Set_Picture_Frame`**: sets the frame picture draws next (bit 15 of frame ignored); a frame past the last wraps round into the loop from the loop frame to the last.  
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
@@ -2073,7 +2073,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`FUN_76D57`](#fun_76d57), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854), [`FUN_AEDF4`](#fun_aedf4) and 5 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`FUN_76D57`](#fun_76d57), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854) and 5 more.
 - <a id="draw_bitmap_to_bitmap"></a>**`Draw_Bitmap_To_Bitmap`**: draws bitmap src onto bitmap dst, colour 0 transparent, with src's top left at column x, row y of dst, clipped to dst (Copy_Bitmap_Part).  
   `int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)`  
   WIZARDS.EXE 0x15438, MAGIC.EXE 0x1397A, ITEMMAKE.EXE 0x19F60  
@@ -6915,7 +6915,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Draw_Combat_Spell_Book(register int x, int y, int caster)`  
   WIZARDS.EXE 0x923B5  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Set_Font_Colors`](#set_font_colors).  
-  Called by [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`FUN_B525C`](#fun_b525c).
+  Called by [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen).
 - <a id="fun_92548"></a>**`FUN_92548`**: Animates in four frames the spell_book_pages record pages turning forward (dir 1) or back, drawing records with Draw_Overland_Spell_Book_Page (mode 0) or Draw_Combat_Spell_Book_Page for column p and a page edge.  
   `void far FUN_92548(int dir, int mode, int p)`  
   WIZARDS.EXE 0x92548  
@@ -7144,7 +7144,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="spell_cost_reduction"></a>**`Spell_Cost_Reduction`**: Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost.  
   `int far Spell_Cost_Reduction(int player, int spell)`  
   WIZARDS.EXE 0x98189  
-  Called by [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`FUN_831CB`](#fun_831cb), [`FUN_8C445`](#fun_8c445), [`FUN_B4D64`](#fun_b4d64), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B525C`](#fun_b525c), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9C1D`](#fun_b9c1d).
+  Called by [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`FUN_831CB`](#fun_831cb), [`FUN_8C445`](#fun_8c445), [`FUN_B4D64`](#fun_b4d64), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9C1D`](#fun_b9c1d).
 - <a id="count_wizard_heroes"></a>**`Count_Wizard_Heroes`**: Returns how many of its six hero places the wizard has filled.  
   `int far Count_Wizard_Heroes(int player)`  
   WIZARDS.EXE 0x982E9  
@@ -8102,15 +8102,15 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB518E  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_08283`](#fun_08283), [`Mark_Space`](#mark_space), [`Reset_Color_Cycle`](#reset_color_cycle).  
   Called by [`FUN_B54BD`](#fun_b54bd).
-- <a id="fun_b525c"></a>**`FUN_B525C`**: Draws the FUN_B4D64 panel with Draw_Combat_Spell_Book(g_CA28), g_CA12 from additional_power_slider and max_additional_power, and wizard_records[0].f_4E reduced by Spell_Cost_Reduction only when g_CA28 is over 0x13.  
-  `void far FUN_B525C(void)`  
+- <a id="draw_combat_additional_power"></a>**`Draw_Combat_Additional_Power`**: Draws the combat spell book of caster g_CA28 with the Additional Power slider over spell slot g_CA50: sets g_CA12 to the spell's cost plus the extra power picked (up to max_additional_power) and wizard_records[0].casting_cost_left to it, less the wizard's spell cost reduction only when the wizard casts (g_CA28 over 0x13, past the battle units).  
+  `void far Draw_Combat_Additional_Power(void)`  
   WIZARDS.EXE 0xB525C  
   Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 2 more.  
   Called by [`FUN_B54BD`](#fun_b54bd).
-- <a id="fun_b54bd"></a>**`FUN_B54BD`**: Caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C and Calculate_Spell_Cost past unit 0x13, else by battle_units[unit].f_40), runs the FUN_B525C panel until its button is picked, and returns g_CA12.  
+- <a id="fun_b54bd"></a>**`FUN_B54BD`**: Caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C and Calculate_Spell_Cost past unit 0x13, else by battle_units[unit].f_40), runs the Draw_Combat_Additional_Power panel until its button is picked, and returns g_CA12.  
   `int far FUN_B54BD(int spell, int slot, int unit)`  
   WIZARDS.EXE 0xB54BD  
-  Calls [`Add_Button`](#add_button), [`Add_Slider_Control`](#add_slider_control), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_1FC38`](#fun_1fc38), [`FUN_B518E`](#fun_b518e), [`FUN_B525C`](#fun_b525c), [`Mark_Time`](#mark_time) and 7 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Slider_Control`](#add_slider_control), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_1FC38`](#fun_1fc38), [`FUN_B518E`](#fun_b518e), [`Mark_Time`](#mark_time) and 7 more.  
   Called by [`FUN_831CB`](#fun_831cb).
 - <a id="fun_b57c8"></a>**`FUN_B57C8`**: Allocates active_enchantment_spells/active_enchantment_owners, draws a backdrop sized by num_players, loads g_CA30, selection_highlight, wizard_portrait_pictures[1..] (from wizard_records[i]), wizard_gem_picture/2, work_picture_buf1/6 and list_box_down_button/4, then counts active_enchantment_owners into num_wizard_enchantments, points wizard1_enchantments..wizard4_enchantments at the running sums  
   `void far FUN_B57C8(int arg)`  

@@ -2071,7 +2071,7 @@ void far FUN_B4CDD(void);
 void far FUN_B4D64(void);
 void far FUN_B4FCD(int, int);
 void far FUN_B518E(void);
-void far FUN_B525C(void);
+void far Draw_Combat_Additional_Power(void);
 int far FUN_B54BD(int, int, int);
 void far FUN_B57C8(int);
 void far Draw_Disjunction_Screen(void);

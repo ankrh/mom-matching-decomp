@@ -221,14 +221,15 @@ void far FUN_B518E(void)
 }
 
 /*
- * Draws the FUN_B4D64 panel with Draw_Combat_Spell_Book(g_CA28), g_CA12 from additional_power_slider and
- * max_additional_power, and wizard_records[0].f_4E reduced by Spell_Cost_Reduction only when
- * g_CA28 is over 0x13.
+ * Draws the combat spell book of caster g_CA28 with the Additional Power slider over spell slot
+ * g_CA50: sets g_CA12 to the spell's cost plus the extra power picked (up to max_additional_power)
+ * and wizard_records[0].casting_cost_left to it, less the wizard's spell cost reduction only when
+ * the wizard casts (g_CA28 over 0x13, past the battle units).
  */
-void far FUN_B525C(void)
+void far Draw_Combat_Additional_Power(void)
 {
-    char text[10];
-    char num[10];
+    char power_text[10];   /* "+" and the extra power */
+    char digits[10];
     int x;
     int y;
 
@@ -243,19 +244,19 @@ void far FUN_B525C(void)
     Draw_Combat_Spell_Book(0x10, 0xA, g_CA28);
     Draw_Picture(x - 4, y + 1, background_picture);
     g_CA12 = (additional_power_slider - 3L) * max_additional_power / 100;
-    strcpy(text, plus_text);
-    itoa(g_CA12, num, 10);
-    strcat(text, num);
+    strcpy(power_text, plus_text);
+    itoa(g_CA12, digits, 10);
+    strcat(power_text, digits);
     Set_Text_Shadow_Color(0xF6);
     Set_Font_Style_Shadow_Up(4, 4, 4, 4);
     Set_Text_Background_Color(6);
     Draw_String(x + 4, y + 8, additional_power_text);
-    Draw_String_Right(x + 0x90, y + 8, text);
+    Draw_String_Right(x + 0x90, y + 8, power_text);
     Set_Text_Shadow_Color(0xFB);
     Set_Font_Style_Shadow_Down(4, 4, 4, 4);
     Set_Text_Background_Color(6);
     Draw_String(x + 4, y + 8, additional_power_text);
-    Draw_String_Right(x + 0x90, y + 8, text);
+    Draw_String_Right(x + 0x90, y + 8, power_text);
     g_CA12 += spell_data[cur_spell].cost;
     if (g_CA28 > 0x13) {
         wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
@@ -272,7 +273,7 @@ void far FUN_B525C(void)
 
 /*
  * Caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C
- * and Calculate_Spell_Cost past unit 0x13, else by battle_units[unit].f_40), runs the FUN_B525C
+ * and Calculate_Spell_Cost past unit 0x13, else by battle_units[unit].f_40), runs the Draw_Combat_Additional_Power
  * panel until its button is picked, and returns g_CA12.
  */
 int far FUN_B54BD(int spell, int slot, int unit)
@@ -320,7 +321,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     Clear_Controls();
     Add_Slider_Control(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
     done_key = Add_Button(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
-    Set_Redraw_Routine(FUN_B525C, 2);
+    Set_Redraw_Routine(Draw_Combat_Additional_Power, 2);
     leave_screen = 0;
     while (leave_screen == 0) {
         Mark_Time();
@@ -330,7 +331,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
         }
         if (leave_screen == 0) {
             Set_Draw_To_Back_Page();
-            FUN_B525C();
+            Draw_Combat_Additional_Power();
             Show_Back_Page();
         }
         Wait_Ticks_After_Mark(2);
