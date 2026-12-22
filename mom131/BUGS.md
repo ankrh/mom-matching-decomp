@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (45)
+## Bugs (49)
 
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.
 - [`Scroll_Unit_Abilities`](ROUTINES.md#scroll_unit_abilities) in `S52040.C`: a list of 16, 24, 32 or 40 abilities wraps from its first page to an empty page past its last; the hero's wrap above steps back for this case
@@ -39,6 +39,10 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: status was cleared above and now counts the player's cities, so this test for 6 (no targets) only catches a landmass with exactly six of the player's cities and no other units, which then stays 6 instead of becoming held.
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: threatened is still 1 when a threatened landmass forced this rebuild, and then no square is looked at: the wizard is left with no new landmass to settle.
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: center_x, center_y are not set yet (they hold whatever the stack held), so the landmass chosen is nearest no square in particular.
+- [`AI_Choose_Target_Landmass`](ROUTINES.md#ai_choose_target_landmass) in `SEDF90.C`: the city's plane is not tested, so a city on the other plane under a square of the target landmass counts as on it and can keep the target.
+- [`AI_Choose_Target_Landmass`](ROUTINES.md#ai_choose_target_landmass) in `SEDF90.C`: unlike elsewhere in the AI, the landmass is not checked to be below 60: a city on a landmass numbered 60 or more (numbers are not reused when landmasses merge) adds to a count past the end of cities[], into this routine's other locals.
+- [`AI_Choose_Target_Landmass`](ROUTINES.md#ai_choose_target_landmass) in `SEDF90.C`: only an unthreatened square's distance is measured, but the test below is made for every square: a threatened one counts at the last distance measured (at first the player's city count), so a guarded coast can seem next door.
+- [`AI_Choose_Target_Landmass`](ROUTINES.md#ai_choose_target_landmass) in `SEDF90.C`: the fortress's plane is not tested, so on the plane without it the landmass under the fortress's square is never chosen.
 - [`AI_Set_Mode`](ROUTINES.md#ai_set_mode) in `SF2EF0.C`: the second test compares the wizard's spell count with itself and is never true; it likely meant the human's (as the skill test below), so falling behind the human in spells known never makes a computer wizard turn to research (mode 1)
 - [`Place_Towers`](ROUTINES.md#place_towers) in `M364B0.C`: tries is never set to 0, so it starts at whatever the stack holds: from more than 500 the towers may stand closer than 10 squares at once, and from a large negative number the distance never shrinks.
 - [`Place_Fortresses_And_Capitals`](ROUTINES.md#place_fortresses_and_capitals) in `M364B0.C`: a High Elf capital is meant only in Forest, but x, y and plane are the last fortress's square, not this player's, and the goto re-enters the fortress loop with wizard at 6: it places a seventh fortress past the six, then founds every capital anew with new rolls, so High Elf capitals still stand outside Forest.

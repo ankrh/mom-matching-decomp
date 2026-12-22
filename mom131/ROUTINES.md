@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1783 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1784 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -154,7 +154,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
 - [`SEBF00.C`](#sebf00c): 4 routines, 2 named
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
-- [`SEDF90.C`](#sedf90c): 38 routines, 37 named
+- [`SEDF90.C`](#sedf90c): 38 routines, 38 named
 - [`SF2710.C`](#sf2710c): 6 routines, 3 named
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 6 named
 - [`M05A00.C`](#m05a00c): 9 routines, 5 named
@@ -207,7 +207,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `int far Pick_By_Weight(int *weight_list, int count)`  
   WIZARDS.EXE 0x6F96, MAGIC.EXE 0x488B5; also in `M45880.C`  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`Create_Computer_Wizards`](#create_computer_wizards), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_DCE25`](#fun_dce25), [`FUN_DDDD5`](#fun_dddd5), [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c), [`FUN_E4ACD`](#fun_e4acd) and 1 more.
+  Called by [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`Create_Computer_Wizards`](#create_computer_wizards), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_DCE25`](#fun_dce25), [`FUN_DDDD5`](#fun_dddd5), [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c) and 1 more.
 - <a id="pick_by_long_weight"></a>**`Pick_By_Long_Weight`**: Pick_By_Weight for long weights: picks one of count choices at random, each as likely as its weight; returns 0 if all weigh nothing.  
   `int far Pick_By_Long_Weight(long *weight_list, int count)`  
   WIZARDS.EXE 0x702B  
@@ -1684,7 +1684,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="wrapped_distance"></a>**`Wrapped_Distance`**: Distance in squares from (x1, y1) to (x2, y2), the longer axis distance, going the shorter way round a map that wraps east-west every width squares (60 overland).  
   `int far Wrapped_Distance(int x1, int y1, int x2, int y2, int width)`  
   WIZARDS.EXE 0x10A48, MAGIC.EXE 0xFF24  
-  Called by [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit), [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Nearest_Coastal_Square`](#ai_nearest_coastal_square), [`AI_Nearest_Enemy_Group_Square`](#ai_nearest_enemy_group_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Replan_Landmass`](#ai_replan_landmass), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets) and 15 more.
+  Called by [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Nearest_Coastal_Square`](#ai_nearest_coastal_square), [`AI_Nearest_Enemy_Group_Square`](#ai_nearest_enemy_group_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Replan_Landmass`](#ai_replan_landmass), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons) and 15 more.
 - <a id="get_line_path"></a>**`Get_Line_Path`**: Writes into path_xs/path_ys the squares of a straight line from (x1, y1) to (x2, y2), not counting the start, without wrap, and returns their count.  
   `int far Get_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys)`  
   WIZARDS.EXE 0x10AA9, MAGIC.EXE 0xFF85
@@ -8789,7 +8789,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (AI_Set_Hostility ..  
   `void far FUN_CAB1F(void)`  
   WIZARDS.EXE 0xCAB1F  
-  Calls [`AI_Allocate_Tables`](#ai_allocate_tables), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Set_Hostility`](#ai_set_hostility), [`AI_Set_Mode`](#ai_set_mode), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers) and 14 more.  
+  Calls [`AI_Allocate_Tables`](#ai_allocate_tables), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Set_Hostility`](#ai_set_hostility), [`AI_Set_Mode`](#ai_set_mode) and 14 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
@@ -8853,7 +8853,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Map_AI_Tables(void)`  
   WIZARDS.EXE 0xCD58D  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Replan_Landmass`](#ai_replan_landmass), [`AI_Send_Settlers`](#ai_send_settlers), [`AI_Update_Landmass_Plans`](#ai_update_landmass_plans), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_F1EA4`](#fun_f1ea4).
+  Called by [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Replan_Landmass`](#ai_replan_landmass), [`AI_Send_Settlers`](#ai_send_settlers), [`AI_Update_Landmass_Plans`](#ai_update_landmass_plans), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Draw_Map_Terrain`](#draw_map_terrain).
 - <a id="build_landmass_square_lists"></a>**`Build_Landmass_Square_Lists`**: Lists, in the AI's EMM tables, the land squares of each landmass of both planes: a chain per landmass from landmass_square_heads through landmass_square_next (-1 ends it), each square's x and y in landmass_square_x and landmass_square_y.  
   `void far Build_Landmass_Square_Lists(void)`  
   WIZARDS.EXE 0xCD798  
@@ -10234,8 +10234,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   WIZARDS.EXE 0xF1A3B  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_f1ea4"></a>**`FUN_F1EA4`**: For each plane, checks player n's ai_target_landmass_arcanus target region against its ai_landmass_plans status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and Wrapped_Distance distance from n's centre (else by free landmass_square_heads tiles) and picks a new one with Pick_By_Weight.  
-  `void far FUN_F1EA4(int n)`  
+- <a id="ai_choose_target_landmass"></a>**`AI_Choose_Target_Landmass`**: Chooses, on each plane, the landmass AI wizard `player` attacks (ai_target_landmass_arcanus, _myrror) when it has none or the old one no longer serves: at random, weighted toward near ones with cities of its war enemy (else neutral cities), failing that toward large landmasses.  
+  `void far AI_Choose_Target_Landmass(int player)`  
   WIZARDS.EXE 0xF1EA4  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Pick_By_Weight`](#pick_by_weight), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_CAB1F`](#fun_cab1f).

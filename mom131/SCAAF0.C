@@ -48,7 +48,7 @@ void far FUN_CAB1F(void)
         AI_List_Hostile_Wizards(p);
         AI_Survey_Cities_And_Groups(p);
         AI_Evaluate_Landmasses(p);
-        FUN_F1EA4(p);
+        AI_Choose_Target_Landmass(p);
         if (wizard_records[p].casting_cost_left <= 0 && wizard_records[p].casting_spell != 0) {
             FUN_B29D4(p);
             Map_EMM_Data();

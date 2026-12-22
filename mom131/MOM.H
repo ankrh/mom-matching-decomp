@@ -317,7 +317,7 @@ int far Pick_Random_Monsters(int, int, int *);
 int far AI_Group_May_Leave_City(int, int, int, int);
 void far AI_Build_Square_Threats(int);
 int far AI_Update_Landmass_Plans(int);
-void far FUN_F1EA4(int);
+void far AI_Choose_Target_Landmass(int);
 int far AI_Clear_Unit_Orders(int);
 void far Recolor_Bitmap_By_Brightness(unsigned, unsigned char *, int);
 void far Recolor_Bitmap_Brightness_Range(unsigned, unsigned char *, int, int, int);

@@ -2088,7 +2088,7 @@
   "AI_Group_May_Leave_City": {"WIZARDS.EXE": "0xF0909"},
   "AI_Update_Landmass_Plans": {"WIZARDS.EXE": "0xF0AB2"},
   "AI_Build_Square_Threats": {"WIZARDS.EXE": "0xF1A3B"},
-  "FUN_F1EA4": {"WIZARDS.EXE": "0xF1EA4"},
+  "AI_Choose_Target_Landmass": {"WIZARDS.EXE": "0xF1EA4"},
   "AI_Clear_Unit_Orders": {"WIZARDS.EXE": "0xF2632"},
   "FUN_F2710": {"WIZARDS.EXE": "0xF2710"},
   "Draw_Combat_Background": {"WIZARDS.EXE": "0xF2840"},
