@@ -37,9 +37,9 @@ PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
-        PUBLIC  _g_78A0
+        PUBLIC  _frame_plane_masks
         db      0, 0                            ; two bytes before the table, unused here
-_g_78A0 db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
+_frame_plane_masks db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
         EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
         EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
@@ -95,7 +95,7 @@ _FUN_12A6A PROC FAR
         shr     bx, 1
         mov     di, bx
         and     ax, VGA_PLANES - 1
-        mov     si, offset DGROUP:_g_78A0
+        mov     si, offset DGROUP:_frame_plane_masks
         add     si, ax
         lodsb
         mov     ah, al
@@ -285,7 +285,7 @@ _FUN_12B6A PROC FAR
         shl     bl, 1
         shl     bl, 1
         shl     bl, 1
-        mov     si, offset DGROUP:_g_78A0
+        mov     si, offset DGROUP:_frame_plane_masks
         add     si, ax
         lodsb
         mov     ah, al
@@ -725,7 +725,7 @@ L12E1B:
         shr     bx, 1
         mov     di, bx
         and     ax, VGA_PLANES - 1
-        mov     bx, offset DGROUP:_g_78A0
+        mov     bx, offset DGROUP:_frame_plane_masks
         add     bx, ax
         mov     ah, byte ptr [bx]
 
@@ -950,7 +950,7 @@ _FUN_12F46 PROC FAR
         shl     cl, 1
         shl     cl, 1
         shl     cl, 1
-        mov     bx, offset DGROUP:_g_78A0
+        mov     bx, offset DGROUP:_frame_plane_masks
         add     bx, ax
         mov     al, byte ptr [bx]
         mov     ah, al
