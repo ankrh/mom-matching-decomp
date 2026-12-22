@@ -252,20 +252,20 @@ int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
 void far City_Attack_Spell_Relations(int caster, register int spell, register int city)
 {
     switch (spell) {
-    case 0x6e: FUN_65F71(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Chaos Rift */
-    case 0xb7: FUN_65F71(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Evil Presence */
-    case 0xbe: FUN_65F71(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Cursed Lands */
-    case 0xc4: FUN_65F71(-8, caster, city_list[city].owner, 13, city, spell); break;   /* Pestilence */
-    case 0xbd: FUN_65F71(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Famine */
-    case 0x1a: FUN_65F71(-9, caster, city_list[city].owner, 13, city, spell); break;   /* Earthquake */
-    case 0x77: FUN_65F71(-20, caster, city_list[city].owner, 13, city, spell); break;  /* Call the Void */
-    case 0x55: FUN_65F71(-25, caster, city_list[city].owner, 13, city, spell); break;  /* Corruption */
-    case 0x62: FUN_65F71(-50, caster, city_list[city].owner, 13, city, spell); break;  /* Raise Volcano */
+    case 0x6e: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Chaos Rift */
+    case 0xb7: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Evil Presence */
+    case 0xbe: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Cursed Lands */
+    case 0xc4: Change_Relations(-8, caster, city_list[city].owner, 13, city, spell); break;   /* Pestilence */
+    case 0xbd: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Famine */
+    case 0x1a: Change_Relations(-9, caster, city_list[city].owner, 13, city, spell); break;   /* Earthquake */
+    case 0x77: Change_Relations(-20, caster, city_list[city].owner, 13, city, spell); break;  /* Call the Void */
+    case 0x55: Change_Relations(-25, caster, city_list[city].owner, 13, city, spell); break;  /* Corruption */
+    case 0x62: Change_Relations(-50, caster, city_list[city].owner, 13, city, spell); break;  /* Raise Volcano */
     }
 }
 
 /*
- * For spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount
+ * For spell p2 cast by player p1, calls Change_Relations on every other player with a per-spell amount
  * divided by p3 (some spells only if that player's f_5A entries are set).
  */
 void far FUN_A34FB(int p1, int p2, int p3)
@@ -277,67 +277,67 @@ void far FUN_A34FB(int p1, int p2, int p3)
             continue;
         }
         if (p2 == 0xD5) {
-            FUN_65F71(-50 / p3, p1, i, 10, 0, p2);
+            Change_Relations(-50 / p3, p1, i, 10, 0, p2);
         }
         if (p2 == 0xC5) {
-            FUN_65F71(-12 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-12 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0xC6 && (wizard_records[i].spell_books[3] > 0 || wizard_records[i].spell_books[0] > 0)) {
-            FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-20 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0xBC) {
-            FUN_65F71(-14 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-14 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x3B) {
-            FUN_65F71(10 / p3, p1, i, 0, 0, p2);
+            Change_Relations(10 / p3, p1, i, 0, 0, p2);
         }
         if (p2 == 0x39) {
-            FUN_65F71(-4 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-4 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x4F) {
-            FUN_65F71(-25 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-25 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x50) {
-            FUN_65F71(0 / p3, p1, i, 12, 0, p2);
+            Change_Relations(0 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x22) {
-            FUN_65F71(0 / p3, p1, i, 12, 0, p2);
+            Change_Relations(0 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x28 && (wizard_records[i].spell_books[2] > 0 || wizard_records[i].spell_books[4] > 0)) {
-            FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-20 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x26) {
-            FUN_65F71(0 / p3, p1, i, 12, 0, p2);
+            Change_Relations(0 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x74 && wizard_records[i].spell_books[2] == 0) {
-            FUN_65F71(-10 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-10 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x75) {
-            FUN_65F71(-8 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-8 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x72) {
-            FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-20 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x71) {
-            FUN_65F71(-15 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-15 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x78) {
-            FUN_65F71(-25 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-25 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x9D && wizard_records[i].spell_books[2] > 0) {
-            FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-20 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x9C && wizard_records[i].spell_books[4] > 0) {
-            FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-20 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x9E) {
-            FUN_65F71(-10 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-10 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x7F) {
-            FUN_65F71(0 / p3, p1, i, 12, 0, p2);
+            Change_Relations(0 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x9A) {
-            FUN_65F71(-5 / p3, p1, i, 12, 0, p2);
+            Change_Relations(-5 / p3, p1, i, 12, 0, p2);
         }
     }
 }

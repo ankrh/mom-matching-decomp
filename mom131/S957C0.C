@@ -50,7 +50,7 @@ void far FUN_957C0(void)
         FUN_BE267();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         Count_Nightshade_In_Cities();
-        FUN_6551B();
+        Update_Relations();
         Queue_New_Contact_Greetings();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         FUN_67A20();

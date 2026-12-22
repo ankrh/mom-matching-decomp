@@ -255,23 +255,23 @@ void far FUN_63CC5(void)
     choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
     switch (choice) {
     case 0:
-        if (wizard_records[0].relations[diplomacy_wizard] > 10) result = FUN_65A1E(75, 0);
+        if (wizard_records[0].relations[diplomacy_wizard] > 10) result = Roll_Proposal_Acceptance(75, 0);
         else result = 0;
         if (result == 1 || result == 2) result = FUN_643DB(result);
         if (result == 3) Set_Treaty(0, diplomacy_wizard, 1);
         msg = 51;
         break;
     case 1:
-        if (wizard_records[0].relations[diplomacy_wizard] > 50) result = FUN_65A1E(125, 0);
+        if (wizard_records[0].relations[diplomacy_wizard] > 50) result = Roll_Proposal_Acceptance(125, 0);
         else result = 0;
         if (result == 1 || result == 2) result = FUN_643DB(result);
         if (result == 3) Set_Treaty(0, diplomacy_wizard, 2);
         msg = 52;
         break;
     case 2:
-        result = FUN_65A1E(60, 0);
+        result = Roll_Proposal_Acceptance(60, 0);
         if (result == 1 || result == 2) result = FUN_643DB(result);
-        if (result == 3) FUN_65DE2(0, diplomacy_wizard);
+        if (result == 3) Make_Peace_Treaty(0, diplomacy_wizard);
         Lower_Diplomacy_Interest(0, diplomacy_wizard);
         Lower_Diplomacy_Interest(0, diplomacy_wizard);
         msg = 53;
@@ -286,10 +286,10 @@ void far FUN_63CC5(void)
                 else result = 2;
             } else {
                 unused = wizard_records[diplomacy_wizard].treaty[war_target] * 30 + 150;
-                result = FUN_65A1E(wizard_records[diplomacy_wizard].relations[war_target] + 150, 0);
+                result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[war_target] + 150, 0);
             }
             if (result == 1 || result == 2) result = FUN_643DB(result);
-            if (result == 3) FUN_6652C(diplomacy_wizard, war_target);
+            if (result == 3) Declare_War(diplomacy_wizard, war_target);
             msg = 56;
         } else choice = -1;
         break;
@@ -297,9 +297,9 @@ void far FUN_63CC5(void)
         requested_target = FUN_64104(1);
         if (requested_target != 0) {
             if (wizard_records[diplomacy_wizard].relations[0] > 24) {
-                result = FUN_65A1E(wizard_records[diplomacy_wizard].relations[requested_target] + 175, 0);
+                result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[requested_target] + 175, 0);
                 if (result == 1 || result == 2) result = FUN_643DB(result);
-                if (result == 3) FUN_66736(diplomacy_wizard, requested_target);
+                if (result == 3) Break_Treaty(diplomacy_wizard, requested_target);
             } else result = 2;
             msg = 55;
         } else choice = -1;
@@ -482,7 +482,7 @@ void far FUN_646A2(void)
     switch (choice) {
     case 0:
     case 1:
-        FUN_66736(0, diplomacy_wizard);
+        Break_Treaty(0, diplomacy_wizard);
         msg = 5;
         choice = 0;
         break;
@@ -505,7 +505,7 @@ void far FUN_646A2(void)
         wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
         if (roll < 90) {
             if (roll < 0) {
-                FUN_6652C(0, diplomacy_wizard);
+                Declare_War(0, diplomacy_wizard);
                 msg = 39;
             } else msg = 67;
         } else {

@@ -96,8 +96,8 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                 combat_target_type = -1;
                 return 0;
             } else if (attacker < 6 && defender < 6) {
-                FUN_65F71(-40, attacker, defender, 5, 0, 0);
-                FUN_66736(defender, attacker);
+                Change_Relations(-40, attacker, defender, 5, 0, 0);
+                Break_Treaty(defender, attacker);
             }
         } else {
             for (i = 0; i < count; i++)
@@ -140,11 +140,11 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         if (combat_target_type == 1 && city_list[combat_target_idx].owner != attacker) {
             if (city_list[combat_target_idx].size != 0) {
                 if (attacker < 6 && defender < 6)
-                    FUN_65F71(-40, attacker, defender, 9, combat_target_idx, 0);
+                    Change_Relations(-40, attacker, defender, 9, combat_target_idx, 0);
                 if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
                 } else {
                     if (attacker < 6 && defender < 6)
-                        FUN_6652C(attacker, defender);
+                        Declare_War(attacker, defender);
                     if (city_razed == 0) {
                         FUN_3E4F9(combat_target_idx, attacker);
                         if (attacker != human_player)
@@ -169,9 +169,9 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                     flag = 1;
             } else if (attacker < 6 && defender < 6 && city_list[combat_target_idx].size != 0) {
                 if (Find_Fortress_City(defender) == combat_target_idx)
-                    FUN_65F71(-60, attacker, defender, 9, combat_target_idx, 0);
+                    Change_Relations(-60, attacker, defender, 9, combat_target_idx, 0);
                 else
-                    FUN_65F71(-20, attacker, defender, 9, combat_target_idx, 0);
+                    Change_Relations(-20, attacker, defender, 9, combat_target_idx, 0);
             }
         }
     }

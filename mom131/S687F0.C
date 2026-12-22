@@ -95,7 +95,7 @@ int far FUN_68A41(int a, int b)
     if (wizard_records[b].personality == 3 && Roll_Die(300) <= game_difficulty && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
         wizard_records[a].diplomacy_message[b] = 40;
         wizard_records[a].diplomacy_reaction[b] = 2000;
-        FUN_6652C(b, a);
+        Declare_War(b, a);
     } else {
         if (Roll_Die(20) == 1 && (wizard_records[b].objective == 1 || wizard_records[b].objective == 4) && wizard_records[b].personality != 4 && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
             x = 0; x = 0;
@@ -139,9 +139,9 @@ int far FUN_68A41(int a, int b)
 
 /*
  * When wizard_records[a].f_158[b] is 1 or 2 (returns 0 if game_difficulty < 2), on a Roll_Die
- * roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps
- * f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41,
- * then FUN_6652C(b, a).
+ * roll (or b's f_1A of 4) calls Change_Relations(-10000, a, b, 30, 0, 0) and Break_Treaty(b, a) and caps
+ * f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls Change_Relations with 39 (f_152[b] < 0) or 41,
+ * then Declare_War(b, a).
  */
 int far FUN_68EE4(int a, int b)
 {
@@ -151,8 +151,8 @@ int far FUN_68EE4(int a, int b)
              (Roll_Die(4) == 1 || (Roll_Die(2) == 1 && wizard_records[b].objective == 4))) ||
             (wizard_records[a].treaty[b] == 1 &&
              (Roll_Die(2) == 1 || wizard_records[b].objective == 4))) {
-            FUN_65F71(-10000, a, b, 30, 0, 0);
-            FUN_66736(b, a);
+            Change_Relations(-10000, a, b, 30, 0, 0);
+            Break_Treaty(b, a);
             if (wizard_records[a].relations[b] > 30) {
                 wizard_records[a].relations[b] = 30;
                 wizard_records[b].relations[a] = 30;
@@ -160,11 +160,11 @@ int far FUN_68EE4(int a, int b)
         }
     } else if (wizard_records[a].peace_turns[b] < 1) {
         if (wizard_records[a].relations[b] < 0) {
-            FUN_65F71(-10000, a, b, 39, 0, 0);
+            Change_Relations(-10000, a, b, 39, 0, 0);
         } else {
-            FUN_65F71(-10000, a, b, 41, 0, 0);
+            Change_Relations(-10000, a, b, 41, 0, 0);
         }
-        FUN_6652C(b, a);
+        Declare_War(b, a);
     }
 }
 
@@ -198,8 +198,8 @@ void far Choose_War_Request_Target(register int wizard)
  * Unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each
  * other player. FUN_6911D(a, b): unless wizard_records[b].f_158[a] is 3 (returns 0), finds a unit
  * of a within distance 3 of an eligible city of b; if found, by f_158 1/2 steps f_254[a]
- * 0->1->2->0 with FUN_65F71 calls (73, then 5 plus FUN_66736 both ways), otherwise clears f_254
- * and on a 5-in-100 roll calls FUN_65F71 with 73 or 0; with no unit clears f_254.
+ * 0->1->2->0 with Change_Relations calls (73, then 5 plus Break_Treaty both ways), otherwise clears f_254
+ * and on a 5-in-100 roll calls Change_Relations with 73 or 0; with no unit clears f_254.
  */
 int far FUN_690DF(void)
 {
@@ -241,24 +241,24 @@ int far FUN_6911D(int a, int b)
         if (wizard_records[b].treaty[a] == 2 || wizard_records[b].treaty[a] == 1) {
             if (wizard_records[b].border_warnings[a] == 0) {
                 roll = Roll_Die(5);
-                FUN_65F71(-roll, b, a, 0x49, unit, 0);
+                Change_Relations(-roll, b, a, 0x49, unit, 0);
                 wizard_records[b].border_warnings[a] = 1;
             } else if (wizard_records[b].border_warnings[a] == 1) {
                 wizard_records[b].border_warnings[a] = 2;
             } else {
                 wizard_records[b].border_warnings[a] = 0;
-                FUN_65F71(-5, b, a, 5, unit, 0);
-                FUN_66736(a, b);
-                FUN_66736(b, a);
+                Change_Relations(-5, b, a, 5, unit, 0);
+                Break_Treaty(a, b);
+                Break_Treaty(b, a);
             }
         } else {
             wizard_records[b].border_warnings[a] = 0;
             if (Roll_Die(100) < 6) {
                 roll = Roll_Die(5);
                 if (Roll_Die(5) == 1)
-                    FUN_65F71(-roll, b, a, 0x49, unit, 0);
+                    Change_Relations(-roll, b, a, 0x49, unit, 0);
                 else
-                    FUN_65F71(-roll, b, a, 0, unit, 0);
+                    Change_Relations(-roll, b, a, 0, unit, 0);
             }
         }
     } else {

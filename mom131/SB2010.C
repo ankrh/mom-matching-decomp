@@ -322,7 +322,7 @@ int far FUN_B29D4(int p)
                         FUN_B1D9F(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
                         FUN_B16B3();
                     }
-                    FUN_65F71(-3, p, unit_list[v1].owner, 8, 0, v1);
+                    Change_Relations(-3, p, unit_list[v1].owner, 8, 0, v1);
                     FUN_A40CE(v1, id);
                 }
                 break;

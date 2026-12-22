@@ -110,7 +110,7 @@ int far FUN_69AFD(int player)
         personality_relation_bonus[wizard_records[player].personality];
     if (wizard_records[0].treaty[player] < 3) {
         if (wizard_records[0].relations[player] <= -75) {
-            FUN_6652C(player, 0);
+            Declare_War(player, 0);
             wizard_records[0].diplomacy_message[player] = 39;
         } else {
             roll = score - Roll_Die(100) + wizard_records[0].treaty_interest[player];
@@ -119,12 +119,12 @@ int far FUN_69AFD(int player)
                     wizard_records[0].threats[player] = wizard_records[0].threats[player] + 1;
                     if (wizard_records[0].threats[player] > 2 || wizard_records[0].treaty[player] == 0) {
                         if (Roll_Die(100) < -(wizard_records[0].diplomacy_reaction[player] + personality_relation_bonus[wizard_records[player].personality] / 2)) {
-                            FUN_6652C(player, 0);
+                            Declare_War(player, 0);
                             wizard_records[0].diplomacy_message[player] = 39;
                             wizard_records[0].threats[player] = 1;
                         }
                     } else {
-                        FUN_66736(player, 0);
+                        Break_Treaty(player, 0);
                     }
                 } else {
                     wizard_records[0].threats[player] = 1;

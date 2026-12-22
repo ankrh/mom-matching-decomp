@@ -142,7 +142,7 @@ int far FUN_A697D(int player)
 /*
  * Spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list
  * coordinates, else FUN_E25A2), runs FUN_A4AEA on each city_list unit there, and on success shows
- * the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
+ * the effect (if visible) and applies it via FUN_A44A0 and Change_Relations.
  */
 int far FUN_A6BD1(int player)
 {
@@ -181,7 +181,7 @@ int far FUN_A6BD1(int player)
             Undo_Space_To_Mark(screen_space);
         }
         FUN_A44A0(x, y, p, 0xBB);
-        FUN_65F71(-3, player, unit_list[x].owner, 8, 0, x);
+        Change_Relations(-3, player, unit_list[x].owner, 8, 0, x);
     }
     return ok;
 }

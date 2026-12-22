@@ -361,7 +361,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         }
     }
     if (combat_defender != 0 && combat_defender != 5 && combat_attacker != 5) {
-        FUN_65F71(-loss, combat_attacker, combat_defender, 8, 0, 0);
+        Change_Relations(-loss, combat_attacker, combat_defender, 8, 0, 0);
     }
     if (combat_target_type == 5 && player == 5) {
         if ((lair_sites[combat_target_idx].guard1_count & 0xF) == 0 && (lair_sites[combat_target_idx].guard2_count & 0xF) > 0) {

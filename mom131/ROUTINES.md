@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1558 of 2221 routines are named, 2097 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1565 of 2221 routines are named, 2097 described.
 
 ## Files
 
@@ -77,7 +77,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S616D0.C`](#s616d0c): 7 routines, 5 named
 - [`S61F20.C`](#s61f20c): 14 routines, 7 named
 - [`S63790.C`](#s63790c): 19 routines, 7 named
-- [`S65490.C`](#s65490c): 18 routines, 6 named
+- [`S65490.C`](#s65490c): 18 routines, 13 named
 - [`S67690.C`](#s67690c): 5 routines, 1 named
 - [`S687F0.C`](#s687f0c): 9 routines, 4 named
 - [`S695A0.C`](#s695a0c): 6 routines, 3 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Damage_City`](#damage_city), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_6334B`](#fun_6334b), [`FUN_63CC5`](#fun_63cc5), [`FUN_6423A`](#fun_6423a) and 173 more.
+  Called by [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Damage_City`](#damage_city), [`Declare_War`](#declare_war), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -5255,7 +5255,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_63cc5"></a>**`FUN_63CC5`**: Shows a six-option diplomacy menu, greying out options by the wizards' relations, resolves the chosen proposal, and shows the reply.  
   `void far FUN_63CC5(void)`  
   WIZARDS.EXE 0x63CC5  
-  Calls [`FUN_1F4B7`](#fun_1f4b7), [`FUN_64104`](#fun_64104), [`FUN_6423A`](#fun_6423a), [`FUN_643DB`](#fun_643db), [`FUN_65A1E`](#fun_65a1e), [`FUN_65DE2`](#fun_65de2), [`FUN_6652C`](#fun_6652c), [`FUN_66736`](#fun_66736), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Font_Line_Spacing`](#set_font_line_spacing) and 2 more.  
+  Calls [`Break_Treaty`](#break_treaty), [`Declare_War`](#declare_war), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_64104`](#fun_64104), [`FUN_6423A`](#fun_6423a), [`FUN_643DB`](#fun_643db), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Make_Peace_Treaty`](#make_peace_treaty), [`Roll_Die`](#roll_die), [`Roll_Proposal_Acceptance`](#roll_proposal_acceptance), [`Set_Font`](#set_font), [`Set_Font_Line_Spacing`](#set_font_line_spacing) and 2 more.  
   Called by [`FUN_63B23`](#fun_63b23).
 - <a id="fun_64104"></a>**`FUN_64104`**: Prompts for a wizard to declare war on or break a treaty with and returns the selection.  
   `int far FUN_64104(int mode)`  
@@ -5280,7 +5280,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_646a2"></a>**`FUN_646A2`**: Shows the treaty-breaking/threat menu; breaks the pact, or rolls a threat whose outcome may declare war, cede a spell or pay gold, then shows the reply.  
   `void far FUN_646A2(void)`  
   WIZARDS.EXE 0x646A2  
-  Calls [`Add_Gold`](#add_gold), [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`FUN_6652C`](#fun_6652c), [`FUN_66736`](#fun_66736), [`FUN_66A49`](#fun_66a49), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
+  Calls [`Add_Gold`](#add_gold), [`Break_Treaty`](#break_treaty), [`Declare_War`](#declare_war), [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`FUN_66A49`](#fun_66a49), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_63B23`](#fun_63b23).
 - <a id="play_diplomacy_music"></a>**`Play_Diplomacy_Music`**: Plays the diplomacy wizard's Music for a diplomacy message's music_mode (DIPLOMSG): 0 or 1 its first MUSIC piece, 2 its second, if Background Music is on; does nothing if that mode already plays.  
   `int far Play_Diplomacy_Music(int music_mode)`  
@@ -5318,7 +5318,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fortress_landmass_unit_costs"></a>**`Fortress_Landmass_Unit_Costs`**: Sums the production cost of wizard's and fortress_wizard's units on the landmass of fortress_wizard's fortress into *wizard_cost and *fortress_wizard_cost; returns 0 if either is the neutral player (5).  
   `int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long * wizard_cost, long * fortress_wizard_cost)`  
   WIZARDS.EXE 0x650B2  
-  Called by [`FUN_646A2`](#fun_646a2), [`FUN_65A1E`](#fun_65a1e), [`FUN_68A41`](#fun_68a41).
+  Called by [`FUN_646A2`](#fun_646a2), [`FUN_68A41`](#fun_68a41), [`Roll_Proposal_Acceptance`](#roll_proposal_acceptance).
 
 ## S65490.C
 
@@ -5327,18 +5327,18 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   WIZARDS.EXE 0x65490  
   Calls [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest).  
   Called by [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690).
-- <a id="fun_6551b"></a>**`FUN_6551B`**: Per turn, randomly calls FUN_65F71 to nudge pairs with wizard_records f_158 1 or 2, penalizes entries whose wizard_records f_35E is below player 0's, and (on even game_turn) all wizard_records f_128 pairs when unowned city_list records exceed (land_size+1)*3; drifts wizard_records f_152 of pairs with wizard_records f_15E 0 toward wizard_records f_182 by 0..1 (down only every 10th game_turn), clamp  
-  `void far FUN_6551B(void)`  
+- <a id="update_relations"></a>**`Update_Relations`**: Each turn's change of relations: pacts and alliances warm them, the human player's army outstripping a wizard's and (every other turn) the human player's too many cities sour them, and every mood drifts toward its base relations; then both sides of each pair are made equal.  
+  `void far Update_Relations(void)`  
   WIZARDS.EXE 0x6551B  
-  Calls [`FUN_65F71`](#fun_65f71), [`Roll_Die`](#roll_die).  
+  Calls [`Change_Relations`](#change_relations), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_6593a"></a>**`FUN_6593A`**: Picks the last i (1..num_players-1, not diplomacy_wizard) with wizard_records f_158 of diplomacy_wizard/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets cur_message to 0x2F, wizard_records f_1A6 of diplomacy_wizard to i and message_variant to -1; if FUN_67DB6 succeeds lowers wizard_records f_152 of diplomacy_wizard by 6..11, sets it both ways to -100 and returns 0, else ca  
   `int far FUN_6593A(void)`  
   WIZARDS.EXE 0x6593A  
-  Calls [`FUN_66736`](#fun_66736), [`FUN_67DB6`](#fun_67db6), [`Roll_Die`](#roll_die).  
+  Calls [`Break_Treaty`](#break_treaty), [`FUN_67DB6`](#fun_67db6), [`Roll_Die`](#roll_die).  
   Called by [`FUN_67690`](#fun_67690).
-- <a id="fun_65a1e"></a>**`FUN_65A1E`**: Sums wizard_records f_12E/f_13A/f_146 (by k), wizard_records f_1A0, f_152, personality_relation_bonus, Roll_Die(100) and a Fortress_Landmass_Unit_Costs ratio term, minus p, for entry diplomacy_wizard; lowers the k value, stores the sum in last_acceptance_score and returns 0..3 by how low it is.  
-  `int far FUN_65A1E(int p, int k)`  
+- <a id="roll_proposal_acceptance"></a>**`Roll_Proposal_Acceptance`**: Rolls diplomacy_wizard's answer to the player's proposal: difficulty is what the proposal asks, interest_kind the interest it uses up (0 treaty, 2 peace, 3 exchange); returns 0..3, 3 accepted.  
+  `int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)`  
   WIZARDS.EXE 0x65A1E  
   Calls [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die).  
   Called by [`FUN_63CC5`](#fun_63cc5).
@@ -5355,40 +5355,40 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   WIZARDS.EXE 0x65CBF  
   Calls [`FUN_64E3C`](#fun_64e3c), [`FUN_BE765`](#fun_be765).  
   Called by [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20).
-- <a id="fun_65ce3"></a>**`FUN_65CE3`**: For every i (1..num_players-1) and j, k above i where wizard_records f_158 of j/k is 3 and of i/j and i/k is 2, calls FUN_66736(i, j) and FUN_66736(i, k).  
-  `void far FUN_65CE3(void)`  
+- <a id="break_conflicting_alliances"></a>**`Break_Conflicting_Alliances`**: A computer wizard allied with two wizards at war with each other breaks both alliances (only for allies numbered above it).  
+  `void far Break_Conflicting_Alliances(void)`  
   WIZARDS.EXE 0x65CE3  
-  Calls [`FUN_66736`](#fun_66736).  
+  Calls [`Break_Treaty`](#break_treaty).  
   Called by [`FUN_67A20`](#fun_67a20).
 - <a id="set_treaty"></a>**`Set_Treaty`**: Sets the treaty between two wizards both ways (0 none, 1 wizard pact, 2 alliance), ends their hostility, and clears both wizards' unit orders when the player is one of them.  
   `void far Set_Treaty(int wizard, int other_wizard, int treaty)`  
   WIZARDS.EXE 0x65D6B  
   Calls [`AI_Clear_Unit_Orders`](#ai_clear_unit_orders).  
-  Called by [`FUN_63CC5`](#fun_63cc5), [`FUN_65DE2`](#fun_65de2), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20).
-- <a id="fun_65de2"></a>**`FUN_65DE2`**: Makes peace between a and b: Set_Treaty(a, b, 0), raises wizard_records f_152 of a/b by 40 (capped at 100, mirrored), sets wizard_records f_4B0 of player 0 toward the other to 7..12, calls Remove_City_Spells_Between(a, b), clears f_49E both ways, sets f_4AA of a and b to 15..24 and calls AI_Clear_Unit_Orders on both when either is human_player.  
-  `void far FUN_65DE2(int a, int b)`  
+  Called by [`FUN_63CC5`](#fun_63cc5), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`Make_Peace_Treaty`](#make_peace_treaty).
+- <a id="make_peace_treaty"></a>**`Make_Peace_Treaty`**: Makes a peace treaty between two wizards: ends the war, improves their relations by 40, gives the player 8..13 turns of peace and ends their city spells on each other's cities.  
+  `void far Make_Peace_Treaty(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x65DE2  
   Calls [`AI_Clear_Unit_Orders`](#ai_clear_unit_orders), [`Remove_City_Spells_Between`](#remove_city_spells_between), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
   Called by [`FUN_63CC5`](#fun_63cc5), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20).
 - <a id="lower_diplomacy_interest"></a>**`Lower_Diplomacy_Interest`**: Lowers wizard's treaty, exchange and peace interest with other_wizard by 10 each, after a proposal, tribute or exchange.  
   `void far Lower_Diplomacy_Interest(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x65F28  
-  Called by [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_65A1E`](#fun_65a1e), [`FUN_67051`](#fun_67051), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20).
-- <a id="fun_65f71"></a>**`FUN_65F71`**: Unless wizard_records f_128 of a/b is 0, changes b's wizard_records f_152 opinion of a by v (scaled by that opinion, wizard_records f_18 of b, f_74 of a and game_turn/game_difficulty, clamped to -100..100), adds it to wizard_records f_12E/f_146 and f_13A of the pair, maybe calls FUN_6652C(a, b) when e is 10, records the largest change toward player 0 in wizard_records f_15E/f_16A/f_170/f_17C (v -1  
-  `int far FUN_65F71(int v, int a, int b, int c, int d, int e)`  
+  Called by [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_67051`](#fun_67051), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`Roll_Proposal_Acceptance`](#roll_proposal_acceptance).
+- <a id="change_relations"></a>**`Change_Relations`**: Changes other_wizard's relations with wizard by change, for something wizard did, scaled by the mood, personalities and treaty; for the player, the largest change queues the DIPLOMSG message (naming city and subject) the wizard opens with next. -10000 only queues it; early exits return 0.  
+  `int far Change_Relations(int change, int wizard, int other_wizard, int message, int city, int subject)`  
   WIZARDS.EXE 0x65F71  
-  Calls [`FUN_6652C`](#fun_6652c), [`Roll_Die`](#roll_die).  
-  Called by [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_6551B`](#fun_6551b), [`FUN_67051`](#fun_67051), [`FUN_67A20`](#fun_67a20), [`FUN_68EE4`](#fun_68ee4), [`FUN_6911D`](#fun_6911d), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A34FB`](#fun_a34fb), [`FUN_A6BD1`](#fun_a6bd1) and 1 more.
-- <a id="fun_6652c"></a>**`FUN_6652C`**: Sets wizard_records f_188 of a/b (b/a) to 1 when a (b) is 0; unless a or b is above 5 or wizard_records f_158 of a/b is 3 or more (returns 0), calls FUN_66736(a, b), then both ways lowers wizard_records f_182 by 5, sets wizard_records f_152 to -75 minus 0..24, wizard_records f_158 and f_49E to 3, wizard_records f_12E and f_146 to -200, wizard_records f_13A to -130, and wizard_records f_4AA of b an  
-  `int far FUN_6652C(int a, int b)`  
+  Calls [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
+  Called by [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_67051`](#fun_67051), [`FUN_67A20`](#fun_67a20), [`FUN_68EE4`](#fun_68ee4), [`FUN_6911D`](#fun_6911d), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A34FB`](#fun_a34fb), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_B29D4`](#fun_b29d4) and 1 more.
+- <a id="declare_war"></a>**`Declare_War`**: wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all interest in talks ends; returns 0 when they are already at war.  
+  `int far Declare_War(int wizard, int enemy)`  
   WIZARDS.EXE 0x6652C  
-  Calls [`FUN_66736`](#fun_66736), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_65F71`](#fun_65f71), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`FUN_68A41`](#fun_68a41), [`FUN_68EE4`](#fun_68ee4), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60).
-- <a id="fun_66736"></a>**`FUN_66736`**: Unless a or b is above 5 or wizard_records f_158 of b/a is 3 or more (returns 0), lowers wizard_records f_1A0 of a/b by a wizard_records f_158-based penalty (doubled when wizard_records f_18 of a is 4) and of every other i/b by 5, saves wizard_records f_158 in wizard_records f_18E and clears wizard_records f_158 and f_194 both ways, floors wizard_records f_182/f_152 at -100, sets wizard_records f_  
-  `int far FUN_66736(int a, int b)`  
+  Calls [`Break_Treaty`](#break_treaty), [`Roll_Die`](#roll_die).  
+  Called by [`Change_Relations`](#change_relations), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`FUN_68A41`](#fun_68a41), [`FUN_68EE4`](#fun_68ee4), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60).
+- <a id="break_treaty"></a>**`Break_Treaty`**: wizard breaks its wizard pact or alliance with other_wizard: the treaty ends both ways, is remembered as broken, and relations sour; returns 0 when the two are already at war.  
+  `int far Break_Treaty(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x66736  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_6593A`](#fun_6593a), [`FUN_65CE3`](#fun_65ce3), [`FUN_6652C`](#fun_6652c), [`FUN_67690`](#fun_67690), [`FUN_68EE4`](#fun_68ee4), [`FUN_6911D`](#fun_6911d), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60).
+  Called by [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Declare_War`](#declare_war), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690), [`FUN_68EE4`](#fun_68ee4), [`FUN_6911D`](#fun_6911d), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60).
 - <a id="fun_66a49"></a>**`FUN_66A49`**: Stores the count FUN_A3252(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns 0 when below 1), then sets each tradable_spell_costs[i] to Wizard_Research_Cost(b, tradable_spells[i]).  
   `int far FUN_66A49(int a, int b, int c)`  
   WIZARDS.EXE 0x66A49  
@@ -5399,27 +5399,27 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   WIZARDS.EXE 0x66AB0  
   Calls [`Add_Gold`](#add_gold), [`Far_String_Copy`](#far_string_copy), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`FUN_66A49`](#fun_66a49), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_63B23`](#fun_63b23).
-- <a id="fun_67051"></a>**`FUN_67051`**: Groups FUN_66A49's items for entry diplomacy_wizard by each of their own FUN_66A49 lists (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player human_player pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower spell_data f_1C, lowers relations twice and calls FUN_65F71(5, 0, diplomacy_wizard); else FUN_6423A(0  
+- <a id="fun_67051"></a>**`FUN_67051`**: Groups FUN_66A49's items for entry diplomacy_wizard by each of their own FUN_66A49 lists (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player human_player pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower spell_data f_1C, lowers relations twice and calls Change_Relations(5, 0, diplomacy_wizard); else FUN_  
   `void far FUN_67051(void)`  
   WIZARDS.EXE 0x67051  
-  Calls [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Far_String_Copy`](#far_string_copy), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`FUN_65F71`](#fun_65f71), [`FUN_66A49`](#fun_66a49), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Text_Background_Color`](#set_text_background_color).  
+  Calls [`Change_Relations`](#change_relations), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Far_String_Copy`](#far_string_copy), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`FUN_66A49`](#fun_66a49), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_63B23`](#fun_63b23).
 - <a id="remove_city_spells_between"></a>**`Remove_City_Spells_Between`**: On making peace: ends every city spell either wizard has on the other's cities.  
   `void far Remove_City_Spells_Between(int wizard_a, int wizard_b)`  
   WIZARDS.EXE 0x674E3  
-  Called by [`FUN_65DE2`](#fun_65de2).
+  Called by [`Make_Peace_Treaty`](#make_peace_treaty).
 
 ## S67690.C
 
 - <a id="fun_67690"></a>**`FUN_67690`**: Runs the diplomacy screen with player diplomacy_wizard for its pending message wizard_records f_16A (none for 54 or 1), redirecting treaty/exchange proposals to FUN_67DB6 and applying the reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.  
   `int far FUN_67690(void)`  
   WIZARDS.EXE 0x67690  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_6395A`](#fun_6395a) and 18 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631) and 18 more.  
   Called by [`FUN_690DF`](#fun_690df).
-- <a id="fun_67a20"></a>**`FUN_67A20`**: Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then Lower_Diplomacy_Interest x3, FUN_65CE3, FUN_68A41 and FUN_691  
+- <a id="fun_67a20"></a>**`FUN_67A20`**: Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or trades via FUN_A3252/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest x3, Break_Conflicting  
   `int far FUN_67A20(void)`  
   WIZARDS.EXE 0x67A20  
-  Calls [`FUN_65CBF`](#fun_65cbf), [`FUN_65CE3`](#fun_65ce3), [`FUN_65DE2`](#fun_65de2), [`FUN_65F71`](#fun_65f71), [`FUN_6652C`](#fun_6652c), [`FUN_68A41`](#fun_68a41), [`FUN_6911D`](#fun_6911d), [`FUN_A3252`](#fun_a3252), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
+  Calls [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Change_Relations`](#change_relations), [`Declare_War`](#declare_war), [`FUN_65CBF`](#fun_65cbf), [`FUN_68A41`](#fun_68a41), [`FUN_6911D`](#fun_6911d), [`FUN_A3252`](#fun_a3252), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Make_Peace_Treaty`](#make_peace_treaty), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_67db6"></a>**`FUN_67DB6`**: Shows the diplomacy message cur_message for player diplomacy_wizard with its reply choices (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer, and returns the chosen reply or -1 for cancel.  
   `int far FUN_67DB6(void)`  
@@ -5451,12 +5451,12 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_68a41"></a>**`FUN_68A41`**: Evaluates relations between two players and may trigger diplomatic actions based on their status, relative strength and random rolls.  
   `int far FUN_68A41(int a, int b)`  
   WIZARDS.EXE 0x68A41  
-  Calls [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`FUN_6652C`](#fun_6652c), [`FUN_68EE4`](#fun_68ee4), [`Roll_Die`](#roll_die).  
+  Calls [`Declare_War`](#declare_war), [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`FUN_68EE4`](#fun_68ee4), [`Roll_Die`](#roll_die).  
   Called by [`FUN_67A20`](#fun_67a20), [`FUN_6885B`](#fun_6885b).
-- <a id="fun_68ee4"></a>**`FUN_68EE4`**: When wizard_records[a].f_158[b] is 1 or 2 (returns 0 if game_difficulty < 2), on a Roll_Die roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41, then FUN_6652C(b, a).  
+- <a id="fun_68ee4"></a>**`FUN_68EE4`**: When wizard_records[a].f_158[b] is 1 or 2 (returns 0 if game_difficulty < 2), on a Roll_Die roll (or b's f_1A of 4) calls Change_Relations(-10000, a, b, 30, 0, 0) and Break_Treaty(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls Change_Relations with 39 (f_152[b] < 0) or 41, then Declare_War(b, a).  
   `int far FUN_68EE4(int a, int b)`  
   WIZARDS.EXE 0x68EE4  
-  Calls [`FUN_65F71`](#fun_65f71), [`FUN_6652C`](#fun_6652c), [`FUN_66736`](#fun_66736), [`Roll_Die`](#roll_die).  
+  Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
   Called by [`FUN_68A41`](#fun_68a41).
 - <a id="choose_war_request_target"></a>**`Choose_War_Request_Target`**: If allied with the human, on a 1 in 10 roll the wizard picks the last wizard at war with it that the human has met and is not at war with (-1 none) as its war request; then clears its diplomacy message.  
   `void far Choose_War_Request_Target(register int wizard)`  
@@ -5471,7 +5471,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_6911d"></a>**`FUN_6911D`**: (no description yet)  
   `int far FUN_6911D(int a, int b)`  
   WIZARDS.EXE 0x6911D  
-  Calls [`FUN_65F71`](#fun_65f71), [`FUN_66736`](#fun_66736), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
+  Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_67A20`](#fun_67a20), [`FUN_6885B`](#fun_6885b).
 - <a id="count_down_peace_turns"></a>**`Count_Down_Peace_Turns`**: Each turn, counts down every wizard's peace treaty turns toward each other wizard, to no less than 0.  
   `void far Count_Down_Peace_Turns(void)`  
@@ -5494,7 +5494,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
 - <a id="fun_69afd"></a>**`FUN_69AFD`**: (no description yet)  
   `int far FUN_69AFD(int player)`  
   WIZARDS.EXE 0x69AFD  
-  Calls [`FUN_6652C`](#fun_6652c), [`FUN_66736`](#fun_66736), [`FUN_66A49`](#fun_66a49), [`Roll_Die`](#roll_die).  
+  Calls [`Break_Treaty`](#break_treaty), [`Declare_War`](#declare_war), [`FUN_66A49`](#fun_66a49), [`Roll_Die`](#roll_die).  
   Called by [`FUN_6885B`](#fun_6885b).
 - <a id="recover_interests_clear_messages"></a>**`Recover_Interests_Clear_Messages`**: At each turn's end, raises every wizard's treaty, spell exchange and peace interest toward each computer wizard, short of final war, by 1-5 below 50 (twice below 0), then clears all pending messages and offers.  
   `void far Recover_Interests_Clear_Messages(void)`  
@@ -5668,7 +5668,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6e000"></a>**`FUN_6E000`**: (no description yet)  
   `void far FUN_6E000(int loser, int winner, int city)`  
   WIZARDS.EXE 0x6E000  
-  Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana), [`All_Opponents_Defeated`](#all_opponents_defeated), [`FUN_07241`](#fun_07241), [`FUN_65F71`](#fun_65f71), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_6F48A`](#fun_6f48a), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_A3D26`](#fun_a3d26), [`List_City_Garrison`](#list_city_garrison) and 2 more.  
+  Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana), [`All_Opponents_Defeated`](#all_opponents_defeated), [`Change_Relations`](#change_relations), [`FUN_07241`](#fun_07241), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_6F48A`](#fun_6f48a), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_A3D26`](#fun_a3d26), [`List_City_Garrison`](#list_city_garrison) and 2 more.  
   Called by [`FUN_3E4F9`](#fun_3e4f9).
 - <a id="fun_6e3dc"></a>**`FUN_6E3DC`**: (no description yet)  
   `int far FUN_6E3DC(int winner, int loser)`  
@@ -5732,7 +5732,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6f48a"></a>**`FUN_6F48A`**: (no description yet)  
   `int far FUN_6F48A(int player, int winner)`  
   WIZARDS.EXE 0x6F48A  
-  Calls [`Add_Mana`](#add_mana), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_65F71`](#fun_65f71), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6F66A`](#fun_6f66a), [`FUN_A3D26`](#fun_a3d26), [`FUN_B16B3`](#fun_b16b3), [`FUN_CF300`](#fun_cf300), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Reset_Screen_Space`](#reset_screen_space) and 1 more.  
+  Calls [`Add_Mana`](#add_mana), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6F66A`](#fun_6f66a), [`FUN_A3D26`](#fun_a3d26), [`FUN_B16B3`](#fun_b16b3), [`FUN_CF300`](#fun_cf300), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Reset_Screen_Space`](#reset_screen_space) and 1 more.  
   Called by [`FUN_6E000`](#fun_6e000).
 - <a id="fun_6f66a"></a>**`FUN_6F66A`**: Displays the Spell of Return casting animation until a key press or 40 frames pass.  
   `void far FUN_6F66A(int player)`  
@@ -5842,7 +5842,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_72d60"></a>**`FUN_72D60`**: Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair combat_target_idx by combat_target_type): asks before breaking a treaty, fights via FUN_6B110 (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.  
   `int far FUN_72D60(int p1, int p2, int count, int *units)`  
   WIZARDS.EXE 0x72D60  
-  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_45064`](#fun_45064), [`FUN_65F71`](#fun_65f71), [`FUN_6652C`](#fun_6652c), [`FUN_66736`](#fun_66736), [`FUN_6B110`](#fun_6b110), [`FUN_734F2`](#fun_734f2), [`FUN_737AA`](#fun_737aa) and 8 more.  
+  Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_45064`](#fun_45064), [`FUN_6B110`](#fun_6b110), [`FUN_734F2`](#fun_734f2), [`FUN_737AA`](#fun_737aa) and 8 more.  
   Called by [`Attack_Lair`](#attack_lair), [`FUN_710D0`](#fun_710d0), [`FUN_73718`](#fun_73718).
 - <a id="fun_734f2"></a>**`FUN_734F2`**: (no description yet)  
   `void far FUN_734F2(int unit)`  
@@ -7266,7 +7266,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_9bce0"></a>**`FUN_9BCE0`**: Settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5 units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city, removes the dead (their heroes go to the count/list arrays or Destroy_Item), recomputes survivors' f_11, adds experience to f_0E, then shows FUN_9D71C and the message_buffer report texts.  
   `void far FUN_9BCE0(int player, int count, int list, int heading)`  
   WIZARDS.EXE 0x9BCE0  
-  Calls [`Add_Gold`](#add_gold), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_65F71`](#fun_65f71), [`FUN_74727`](#fun_74727), [`FUN_9D71C`](#fun_9d71c), [`FUN_9DF98`](#fun_9df98), [`FUN_9E087`](#fun_9e087), [`FUN_9F89B`](#fun_9f89b), [`FUN_9FACE`](#fun_9face) and 5 more.  
+  Calls [`Add_Gold`](#add_gold), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Change_Relations`](#change_relations), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_74727`](#fun_74727), [`FUN_9D71C`](#fun_9d71c), [`FUN_9DF98`](#fun_9df98), [`FUN_9E087`](#fun_9e087), [`FUN_9F89B`](#fun_9f89b), [`FUN_9FACE`](#fun_9face) and 5 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9).
 - <a id="find_undead_creator"></a>**`Find_Undead_Creator`**: Returns the unit type whose picture shows with "units rise from the dead": player's highest-upkeep non-hero unit with Life Steal or Create Undead, else 10 (with or without a hero's Vampiric item).  
   `int far Find_Undead_Creator(int player)`  
@@ -7528,12 +7528,12 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="city_attack_spell_relations"></a>**`City_Attack_Spell_Relations`**: After the caster casts a spell on or near a city, lowers the city owner's relations toward the caster (diplomacy message 13) if it is a curse (Chaos Rift, Evil Presence, Cursed Lands, Pestilence, Famine) or a destructive spell (Earthquake, Call the Void, Corruption, Raise Volcano).  
   `void far City_Attack_Spell_Relations(int caster, register int spell, register int city)`  
   WIZARDS.EXE 0xA33CE  
-  Calls [`FUN_65F71`](#fun_65f71).  
+  Calls [`Change_Relations`](#change_relations).  
   Called by [`FUN_A471B`](#fun_a471b), [`FUN_A5B60`](#fun_a5b60), [`FUN_A7607`](#fun_a7607), [`FUN_A8017`](#fun_a8017), [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a34fb"></a>**`FUN_A34FB`**: For spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).  
+- <a id="fun_a34fb"></a>**`FUN_A34FB`**: For spell p2 cast by player p1, calls Change_Relations on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).  
   `void far FUN_A34FB(int p1, int p2, int p3)`  
   WIZARDS.EXE 0xA34FB  
-  Calls [`FUN_65F71`](#fun_65f71).  
+  Calls [`Change_Relations`](#change_relations).  
   Called by [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`FUN_BEE1F`](#fun_bee1f).
 - <a id="sort_research_spells"></a>**`Sort_Research_Spells`**: Insertion-sorts the wizard's first count research choices by the turns each takes to learn: its research cost over the wizard's research per turn with the realm's bonus (the cost itself where that is 0).  
   `void far Sort_Research_Spells(int player, int count)`  
@@ -7654,10 +7654,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xA697D  
   Calls [`FUN_7DAF0`](#fun_7daf0), [`FUN_98FCB`](#fun_98fcb), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B79D0`](#fun_b79d0), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a6bd1"></a>**`FUN_A6BD1`**: Spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list coordinates, else FUN_E25A2), runs FUN_A4AEA on each city_list unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.  
+- <a id="fun_a6bd1"></a>**`FUN_A6BD1`**: Spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list coordinates, else FUN_E25A2), runs FUN_A4AEA on each city_list unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and Change_Relations.  
   `int far FUN_A6BD1(int player)`  
   WIZARDS.EXE 0xA6BD1  
-  Calls [`FUN_50200`](#fun_50200), [`FUN_65F71`](#fun_65f71), [`FUN_A44A0`](#fun_a44a0), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_E25A2`](#fun_e25a2), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Square_Is_Visible`](#square_is_visible) and 1 more.  
+  Calls [`Change_Relations`](#change_relations), [`FUN_50200`](#fun_50200), [`FUN_A44A0`](#fun_a44a0), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_E25A2`](#fun_e25a2), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Square_Is_Visible`](#square_is_visible) and 1 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a6dba"></a>**`FUN_A6DBA`**: Rolls ten Roll_Die(20) and subtracts the sum, capped at what is left, from player's wizard_records f_25C; returns the amount taken.  
   `int far FUN_A6DBA(int player)`  
@@ -8068,7 +8068,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b29d4"></a>**`FUN_B29D4`**: Returns 1 if map square x,y,plane is a target for Disenchant Area: it holds a city, a warped node (f_2E bit 0) or a unit; else 0.  
   `int far FUN_B29D4(int p)`  
   WIZARDS.EXE 0xB29D4  
-  Calls [`Add_New_Item`](#add_new_item), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`Apply_Consecration`](#apply_consecration), [`Apply_Subversion`](#apply_subversion), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Calc_Unit_Level`](#calc_unit_level), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Cost_Against_Dispel`](#cost_against_dispel), [`Enchantment_To_Spell`](#enchantment_to_spell) and 68 more.  
+  Calls [`Add_New_Item`](#add_new_item), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`Apply_Consecration`](#apply_consecration), [`Apply_Subversion`](#apply_subversion), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Calc_Unit_Level`](#calc_unit_level), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Change_Relations`](#change_relations), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Cost_Against_Dispel`](#cost_against_dispel) and 68 more.  
   Called by [`FUN_46209`](#fun_46209), [`FUN_B0F84`](#fun_b0f84), [`FUN_CAB1F`](#fun_cab1f).
 - <a id="enchantment_to_spell"></a>**`Enchantment_To_Spell`**: Returns the spell (spell_data index) of an enchantment slot 0..23 of a wizard's enchantments.  
   `int far Enchantment_To_Spell(int slot)`  
@@ -10240,7 +10240,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="ai_clear_unit_orders"></a>**`AI_Clear_Unit_Orders`**: Clears the orders of every unit of the AI player but its Engineers', so that they are given new ones after a treaty with the human player changes; does nothing for the human player.  
   `int far AI_Clear_Unit_Orders(register int player)`  
   WIZARDS.EXE 0xF2632  
-  Called by [`FUN_65DE2`](#fun_65de2), [`Set_Treaty`](#set_treaty).
+  Called by [`Make_Peace_Treaty`](#make_peace_treaty), [`Set_Treaty`](#set_treaty).
 
 ## SF2710.C
 

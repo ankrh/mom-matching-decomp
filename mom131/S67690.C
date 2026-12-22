@@ -81,7 +81,7 @@ int far FUN_67690(void)
                         if (cur_message == 46)
                             Set_Treaty(0, diplomacy_wizard, 2);
                         if (cur_message == 49) {
-                            FUN_65DE2(0, diplomacy_wizard);
+                            Make_Peace_Treaty(0, diplomacy_wizard);
                             if (wizard_records[0].relations[diplomacy_wizard] < 80)
                                 wizard_records[0].relations[diplomacy_wizard] += 20;
                             wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
@@ -89,7 +89,7 @@ int far FUN_67690(void)
                             Lower_Diplomacy_Interest(0, diplomacy_wizard);
                         }
                         if (cur_message == 47)
-                            FUN_6652C(0, requested_target);
+                            Declare_War(0, requested_target);
                         if (cur_message == 45 || cur_message == 46 || cur_message == 49) {
                             Add_Gold(human_player, wizard_records[0].incentive_gold[diplomacy_wizard]);
                             if (wizard_records[0].incentive_spell[diplomacy_wizard] != 0)
@@ -97,7 +97,7 @@ int far FUN_67690(void)
                         }
                     } else {
                         if (cur_message == 47)
-                            FUN_66736(diplomacy_wizard, 0);
+                            Break_Treaty(diplomacy_wizard, 0);
                     }
                     if (input > -1 && cur_message == 48)
                         FUN_65CBF(0, wizard_records[0].exchange_spells[diplomacy_wizard][input]);
@@ -153,8 +153,8 @@ int far FUN_67690(void)
  * Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j
  * (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores
  * f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or
- * trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then Lower_Diplomacy_Interest
- * x3, FUN_65CE3, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls FUN_6652C(j, k) for each
+ * trades via FUN_A3252/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest
+ * x3, Break_Conflicting_Alliances, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls Declare_War(j, k) for each
  * third k at f_158 3 with i but not with j.
  */
 int far FUN_67A20(void)
@@ -200,13 +200,13 @@ int far FUN_67A20(void)
                 }
             }
             if (Roll_Die(20) == 1)
-                FUN_65F71(Roll_Die(5) + 5, i, j, 1, 0, 0);
+                Change_Relations(Roll_Die(5) + 5, i, j, 1, 0, 0);
             if (wizard_records[i].treaty[j] == 3 && message_variant + wizard_records[i].peace_interest[j] > 100)
-                FUN_65DE2(i, j);
+                Make_Peace_Treaty(i, j);
             Lower_Diplomacy_Interest(i, j);
             Lower_Diplomacy_Interest(i, j);
             Lower_Diplomacy_Interest(i, j);
-            FUN_65CE3();
+            Break_Conflicting_Alliances();
             FUN_68A41(i, j);
             if (wizard_records[i].diplomacy_message[j] == 0)
                 FUN_6911D(j, i);
@@ -219,7 +219,7 @@ int far FUN_67A20(void)
                 for (k = 1; k < num_players; k++) {
                     if (wizard_fortresses[k].active == 1 && k != i && k != j
                         && wizard_records[k].treaty[i] == 3 && wizard_records[k].treaty[j] != 3)
-                        FUN_6652C(j, k);
+                        Declare_War(j, k);
                 }
             }
         }

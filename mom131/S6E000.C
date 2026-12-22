@@ -109,7 +109,7 @@ void far FUN_6E000(int loser, int winner, int city)
         wizard_records[i].contacted[loser] = 0;
         wizard_records[loser].contacted[i] = 0;
         if (i != loser && i != winner) {
-            FUN_65F71(-40, winner, i, 7, 0, 0);
+            Change_Relations(-40, winner, i, 7, 0, 0);
         }
     }
     FUN_A3D26(winner, loser);
@@ -347,7 +347,7 @@ void far Draw_Conqueror_Approaching(void)
  * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via Calculate_Spell_Cost; a
  * non-human player with Calculate_Wizard_Skill + Hero_Caster_Skill_Bonus below 40 or f_25C below 1 returns 99;
  * otherwise clears wizard_fortresses f_03, gives winner 5 f_24, halves player's f_25C and gives it
- * via Add_Mana, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then
+ * via Add_Mana, plays the FUN_6E3DC scene, sours relations (Change_Relations -20) with the rest, then
  * asks the human player whether to resign ("There are at least N turns remaining...") and returns
  * the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26)
  * and returns 0.
@@ -745,7 +745,7 @@ int far FUN_6F48A(int player, int winner)
     FUN_6E3DC(player, winner);
     for (i = 0; i < num_players; i++) {
         if (i != player && i != winner) {
-            FUN_65F71(-20, winner, i, 7, 0, 0);
+            Change_Relations(-20, winner, i, 7, 0, 0);
         }
     }
     r = 0;
