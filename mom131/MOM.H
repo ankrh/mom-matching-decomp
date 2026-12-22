@@ -1083,7 +1083,7 @@ extern int road_columns[];
 extern int road_rows[];
 extern int city_view_area_boxes[][3][4];
 extern unsigned near_buffer_used;
-void far FUN_EB900(int);
+void far Show_Help(int);
 void far Help_Redraw_Nothing(void);
 int far Map_VGA_File_Pages(void);
 void far Near_Allocation_Error(int);

@@ -666,7 +666,7 @@ void far Clear_Help_Regions(void)
 }
 /*
  * Finds the first of the help_region_count records at cur_help_regions whose rectangle holds the
- * point (Get_Pointer_X, Get_Pointer_Y), calls FUN_EB900 with its id and returns 0; else returns 1.
+ * point (Get_Pointer_X, Get_Pointer_Y), calls Show_Help with its id and returns 0; else returns 1.
  */
 int far FUN_1A15E(void)
 {
@@ -687,7 +687,7 @@ int far FUN_1A15E(void)
         if (((int *)cur_help_regions)[j] != -1 && ((int *)cur_help_regions)[j + 1] <= x
             && ((int *)cur_help_regions)[j + 3] >= x && ((int *)cur_help_regions)[j + 2] <= y
             && ((int *)cur_help_regions)[j + 4] >= y) {
-            FUN_EB900(((int *)cur_help_regions)[j]);
+            Show_Help(((int *)cur_help_regions)[j]);
             i = help_region_count;
             return 0;
         }

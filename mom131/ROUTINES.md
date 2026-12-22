@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1888 of 2221 routines are named, 2160 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1889 of 2221 routines are named, 2160 described.
 
 ## Files
 
@@ -151,7 +151,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SDC440.C`](#sdc440c): 59 routines, 58 named
 - [`SE3F00.C`](#se3f00c): 5 routines, 5 named
 - [`SE51D0.C`](#se51d0c): 38 routines, 38 named
-- [`SEB900.C`](#seb900c): 3 routines, 2 named
+- [`SEB900.C`](#seb900c): 3 routines, 3 named
 - [`SEBF00.C`](#sebf00c): 4 routines, 2 named
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
 - [`SEDF90.C`](#sedf90c): 38 routines, 38 named
@@ -426,11 +426,11 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="near_allocate_mark"></a>**`Near_Allocate_Mark`**: Marks how far the near buffer is used, for Near_Allocate_Undo to return to.  
   `void far Near_Allocate_Mark(void)`  
   WIZARDS.EXE 0x7AAB, MAGIC.EXE 0x6F87, ITEMMAKE.EXE 0xCF73; also in `I0CF70.C`  
-  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`FUN_A9746`](#fun_a9746), [`FUN_B57C8`](#fun_b57c8), [`FUN_EB900`](#fun_eb900), [`Load_City_Spell_View`](#load_city_spell_view).
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`FUN_A9746`](#fun_a9746), [`FUN_B57C8`](#fun_b57c8), [`Load_City_Spell_View`](#load_city_spell_view), [`Show_Help`](#show_help).
 - <a id="near_allocate_undo"></a>**`Near_Allocate_Undo`**: Frees every near allocation made since the mark (set by Near_Allocate_Mark or Near_Allocate_First).  
   `void far Near_Allocate_Undo(void)`  
   WIZARDS.EXE 0x7AB6, MAGIC.EXE 0x6F92, ITEMMAKE.EXE 0xCF7E; also in `I0CF70.C`  
-  Called by [`FUN_83F12`](#fun_83f12), [`FUN_A27A1`](#fun_a27a1), [`FUN_A9746`](#fun_a9746), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`FUN_EB900`](#fun_eb900).
+  Called by [`FUN_83F12`](#fun_83f12), [`FUN_A27A1`](#fun_a27a1), [`FUN_A9746`](#fun_a9746), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`Show_Help`](#show_help).
 - <a id="near_allocate_reset"></a>**`Near_Allocate_Reset`**: Frees every near allocation and the mark; the near buffer's first 0x100 bytes stay reserved.  
   `void far Near_Allocate_Reset(void)`  
   WIZARDS.EXE 0x7AC1, MAGIC.EXE 0x6F9D, ITEMMAKE.EXE 0xCF89; also in `I0CF70.C`  
@@ -2150,7 +2150,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Bitmap_Remap_Flag(unsigned bitmap)`  
   WIZARDS.EXE 0x15FD4, MAGIC.EXE 0x14516, ITEMMAKE.EXE 0x1AAFC  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_AF380`](#fun_af380), [`FUN_EB900`](#fun_eb900), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting).
+  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_AF380`](#fun_af380), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting), [`Show_Help`](#show_help).
 - <a id="outline_bitmap"></a>**`Outline_Bitmap`**: outlines bitmap in color: every transparent (0) pixel next to a solid one, above or below it in its column and then left or right of it in its row, becomes color.  
   `void far Outline_Bitmap(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x15FEC, MAGIC.EXE 0x1452E, ITEMMAKE.EXE 0x1AB14  
@@ -2174,7 +2174,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Get_Bitmap_Solid_Bounds(unsigned bitmap, int *left, int *top, int *box_width, int *box_height)`  
   WIZARDS.EXE 0x16368, MAGIC.EXE 0x148AA, ITEMMAKE.EXE 0x1AE90  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_EB900`](#fun_eb900).
+  Called by [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_3C6F1`](#fun_3c6f1), [`Show_Help`](#show_help).
 
 ## S16440.ASM
 
@@ -2582,10 +2582,10 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437) and 35 more.
-- <a id="fun_1a15e"></a>**`FUN_1A15E`**: Finds the first of the help_region_count records at cur_help_regions whose rectangle holds the point (Get_Pointer_X, Get_Pointer_Y), calls FUN_EB900 with its id and returns 0; else returns 1.  
+- <a id="fun_1a15e"></a>**`FUN_1A15E`**: Finds the first of the help_region_count records at cur_help_regions whose rectangle holds the point (Get_Pointer_X, Get_Pointer_Y), calls Show_Help with its id and returns 0; else returns 1.  
   `int far FUN_1A15E(void)`  
   WIZARDS.EXE 0x1A15E, MAGIC.EXE 0x186A0, ITEMMAKE.EXE 0x1EBB5; also in `I1DB90.C`  
-  Calls [`FUN_EB900`](#fun_eb900), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y).  
+  Calls [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Show_Help`](#show_help).  
   Called by [`FUN_1906C`](#fun_1906c).
 - <a id="get_control_width"></a>**`Get_Control_Width`**: Width in pixels of control |control| (as FUN_1906C returns it, negated for a right-click); 0 if there is no such control.  
   `int far Get_Control_Width(int control)`  
@@ -2648,7 +2648,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Wait_For_Input(void)`  
   WIZARDS.EXE 0x1BF7E, MAGIC.EXE 0x1A4C0, ITEMMAKE.EXE 0x209D4; also in `I1DB90.C`  
   Calls [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Flush_Input`](#flush_input), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Key_Waiting`](#key_waiting), [`Mouse_Buttons`](#mouse_buttons), [`Mouse_Moves_And_Clicks`](#mouse_moves_and_clicks), [`Mouse_Moves_Only`](#mouse_moves_only), [`Read_Game_Key`](#read_game_key), [`Redraw_Screen`](#redraw_screen) and 7 more.  
-  Called by [`Debug_List_Known_Spells`](#debug_list_known_spells), [`FUN_B6276`](#fun_b6276), [`FUN_B6576`](#fun_b6576), [`FUN_CF64A`](#fun_cf64a), [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4), [`FUN_EB900`](#fun_eb900).
+  Called by [`Debug_List_Known_Spells`](#debug_list_known_spells), [`FUN_B6276`](#fun_b6276), [`FUN_B6576`](#fun_b6576), [`FUN_CF64A`](#fun_cf64a), [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4), [`Show_Help`](#show_help).
 - <a id="move_to_control_in_direction"></a>**`Move_To_Control_In_Direction`**: For a direction (L, R, U, D, or W X Y Z for up-left, up-right, down-left, down-right) moves the keyboard pointer to the nearest control that way from the one under it (up and down in a list step along its entries, Move_To_Adjacent_List_Entry) and returns that control, else the one under the pointer.  
   `int far Move_To_Control_In_Direction(char direction)`  
   WIZARDS.EXE 0x1C109, MAGIC.EXE 0x1A64B, ITEMMAKE.EXE 0x20B5F; also in `I1DB90.C`  
@@ -2852,11 +2852,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="save_redraw_routine"></a>**`Save_Redraw_Routine`**: Remembers the redraw routine, so a pop-up can set its own and Restore_Redraw_Routine bring it back.  
   `void far Save_Redraw_Routine(void)`  
   WIZARDS.EXE 0x224E9, MAGIC.EXE 0x20A2B, ITEMMAKE.EXE 0x26F3F; also in `I1DB90.C`  
-  Called by [`FUN_CF64A`](#fun_cf64a), [`FUN_EB900`](#fun_eb900).
+  Called by [`FUN_CF64A`](#fun_cf64a), [`Show_Help`](#show_help).
 - <a id="restore_redraw_routine"></a>**`Restore_Redraw_Routine`**: Brings back the redraw routine Save_Redraw_Routine remembered and turns it on.  
   `void far Restore_Redraw_Routine(void)`  
   WIZARDS.EXE 0x224FC, MAGIC.EXE 0x20A3E, ITEMMAKE.EXE 0x26F52; also in `I1DB90.C`  
-  Called by [`FUN_CF64A`](#fun_cf64a), [`FUN_EB900`](#fun_eb900).
+  Called by [`FUN_CF64A`](#fun_cf64a), [`Show_Help`](#show_help).
 - <a id="disable_redraw_routine"></a>**`Disable_Redraw_Routine`**: Stops the redraw routine being called.  
   `void far Disable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22515, MAGIC.EXE 0x20A57, ITEMMAKE.EXE 0x26F6B; also in `I1DB90.C`  
@@ -9872,20 +9872,20 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 
 ## SEB900.C
 
-- <a id="fun_eb900"></a>**`FUN_EB900`**: Shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes each entry's picture and text, draws them in a framed box and waits, then restores the screen.  
-  `void far FUN_EB900(int entry)`  
+- <a id="show_help"></a>**`Show_Help`**: Shows the help for a control: the chain of HELP.LBX entry 2 records from first_record, each with its picture, title and text, in a box until a key or click; screen_space and controls are kept.  
+  `void far Show_Help(int first_record)`  
   WIZARDS.EXE 0xEB900, MAGIC.EXE 0x493B0, ITEMMAKE.EXE 0xC175  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_Copy`](#far_copy), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds) and 18 more.  
   Called by [`FUN_1A15E`](#fun_1a15e).
-- <a id="help_redraw_nothing"></a>**`Help_Redraw_Nothing`**: The redraw routine FUN_EB900 sets while it waits on the help box: draws nothing, since the box was drawn once before the wait and stays on the screen.  
+- <a id="help_redraw_nothing"></a>**`Help_Redraw_Nothing`**: The redraw routine Show_Help sets while it waits on the help box: draws nothing, since the box was drawn once before the wait and stays on the screen.  
   `void far Help_Redraw_Nothing(void)`  
   WIZARDS.EXE 0xEBE7B, MAGIC.EXE 0x4992B, ITEMMAKE.EXE 0xC6F0  
-  Called by [`FUN_EB900`](#fun_eb900).
-- <a id="map_vga_file_pages"></a>**`Map_VGA_File_Pages`**: Maps pages 1 to 4 of the VGAFILEH EMS handle into the page frame and returns the frame's segment: the 64K where FUN_EB900, Save_Screen_Space_To_EMM and Restore_Screen_Space_From_EMM save and restore screen_space.  
+  Called by [`Show_Help`](#show_help).
+- <a id="map_vga_file_pages"></a>**`Map_VGA_File_Pages`**: Maps pages 1 to 4 of the VGAFILEH EMS handle into the page frame and returns the frame's segment: the 64K where Show_Help, Save_Screen_Space_To_EMM and Restore_Screen_Space_From_EMM save and restore screen_space.  
   `int far Map_VGA_File_Pages(void)`  
   WIZARDS.EXE 0xEBE80, MAGIC.EXE 0x49930, ITEMMAKE.EXE 0xC6F5  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple).  
-  Called by [`FUN_EB900`](#fun_eb900), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm).
+  Called by [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm), [`Show_Help`](#show_help).
 
 ## SEBF00.C
 

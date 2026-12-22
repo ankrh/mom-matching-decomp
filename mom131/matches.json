@@ -369,7 +369,7 @@
       "AI_Add_Strongest_Of_Group", "AI_Send_Melders", "AI_Send_Settlers", "AI_Send_Purifiers", "AI_Send_Engineers", "AI_Order_Go_To", "AI_Order_Settle",
       "AI_Order_Build_Road", "AI_Order_Wait", "AI_Order_Meld", "AI_Order_Purify", "Other_Unit_Nearby", "Other_Unit_Nearby_On_Landmass", "AI_Find_Crossing_Tower",
       "AI_Send_Settlers_To_New_Landmass", "AI_Add_Pickup_Point", "AI_Tower_Worth_Crossing", "AI_Replan_Landmass"],
-    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "Map_VGA_File_Pages"],
+    "SEB900.C": ["Show_Help", "Help_Redraw_Nothing", "Map_VGA_File_Pages"],
     "SEBF00.C": ["FUN_EBF00", "Draw_Load_Save_Screen", "Set_Load_Save_Screen_Help", "FUN_EC67E"],
     "SEC810.C": ["Remove_Corruption", "Square_Is_Node", "Square_Food_In_Quarters", "Square_Production_Bonus", "Square_Gold_Bonus", "Road_Gold_Bonus",
       "Square_Is_River", "Square_Terrain_Special_Gold", "Square_Silver_Ore_Gold", "Square_Gold_Ore_Gold", "Square_Gems_Gold", "Square_Terrain_Special_Power", "Square_Mithril_Ore_Power",
@@ -531,7 +531,7 @@
     "S9FE90.C": ["FUN_9FE90", "Draw_Settings_Screen", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "Set_Settings_Screen_Help"],
     "SD4040.C": ["Find_Cheapest_Grid_Path", "Find_Map_Path", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
     "SD5540.C": ["Allocate_Game_Data"],
-    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "Map_VGA_File_Pages"]
+    "SEB900.C": ["Show_Help", "Help_Redraw_Nothing", "Map_VGA_File_Pages"]
   },
   "ITEMMAKE.EXE": {
     "I060B0.C": ["main", "Load_Spell_List_Pictures", "Init_Item_Editor", "Draw_Item_Editor", "Make_Item_Name", "Calculate_Item_Cost",
@@ -655,6 +655,6 @@
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
     "S23F10.C": ["Load_Timbre", "Init_Sound_Drivers", "Play_Music_Or_Sound", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
       "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "Quit_With_Sound_Error"],
-    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "Map_VGA_File_Pages"]
+    "SEB900.C": ["Show_Help", "Help_Redraw_Nothing", "Map_VGA_File_Pages"]
   }
 }

@@ -74,7 +74,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (18)
+## Latent bugs (19)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -93,4 +93,5 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Debug_List_Known_Spells`](ROUTINES.md#debug_list_known_spells) in `SDC440.C`: stops before spell 0xD3, so Create Artifact, Summon Champion, Spell of Mastery and Spell of Return are never listed; only a debugging build calling this would show it.
 - [`AI_Pick_Enemy_Flat_Land_Square`](ROUTINES.md#ai_pick_enemy_flat_land_square) in `SDC440.C`: plane, not best_plane, as in AI_Pick_Enemy_Land_Square; a caller would get the plane of the last city tried, not of the square found.
 - [`AI_Send_Settlers`](ROUTINES.md#ai_send_settlers) in `SE51D0.C`: every group holds at least the unit that made it, so this test is never true and the settlers are never held back for it
+- [`Show_Help`](ROUTINES.md#show_help) in `SEB900.C`: nothing checks record_count against the 10 entries of pictures; a help chain of more than 10 records would write past it.
 - [`Add_Tundra_Desert_And_Swamp`](ROUTINES.md#add_tundra_desert_and_swamp) in `M364B0.C`: y is 11-30, so this test of rows 35-45 (the map ends at row 39) is never true; it would act only if y could reach row 35.

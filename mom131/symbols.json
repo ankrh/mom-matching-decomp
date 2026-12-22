@@ -2004,7 +2004,7 @@
   "AI_Add_Pickup_Point": {"WIZARDS.EXE": "0xEAB55"},
   "AI_Tower_Worth_Crossing": {"WIZARDS.EXE": "0xEABBF"},
   "AI_Replan_Landmass": {"WIZARDS.EXE": "0xEAD51"},
-  "FUN_EB900": {"WIZARDS.EXE": "0xEB900", "MAGIC.EXE": "0x493B0", "ITEMMAKE.EXE": "0xC175"},
+  "Show_Help": {"WIZARDS.EXE": "0xEB900", "MAGIC.EXE": "0x493B0", "ITEMMAKE.EXE": "0xC175"},
   "Help_Redraw_Nothing": {"WIZARDS.EXE": "0xEBE7B", "MAGIC.EXE": "0x4992B", "ITEMMAKE.EXE": "0xC6F0"},
   "Map_VGA_File_Pages": {"WIZARDS.EXE": "0xEBE80", "MAGIC.EXE": "0x49930", "ITEMMAKE.EXE": "0xC6F5"},
   "FUN_EBF00": {"WIZARDS.EXE": "0xEBF00"},

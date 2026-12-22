@@ -4,114 +4,125 @@ char help_title_colors[5] = "\271////";
 char help_text_colors[5] = "\2707777";
 
 /*
- * Shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes
- * each entry's picture and text, draws them in a framed box and waits, then restores the screen.
+ * Shows the help for a control: the chain of HELP.LBX entry 2 records from first_record, each with
+ * its picture, title and text, in a box until a key or click; screen_space and controls are kept.
  */
-void far FUN_EB900(int entry)
+void far Show_Help(int first_record)
 {
-    int pic1, pic2, height, seg, i, padT, padB, x, top, bottom, count;
-    int textX, textDy, lineH, next, maxW, maxH, ox, picDy, fontH, save, cur;
-    int h, w, savedE8A2, oy, pic;
-    int pics[10];
+    int top_picture, bottom_picture, text_height, page_frame, i, top_margin, bottom_margin, box_x, box_top, box_bottom, record_count;
+    int title_x, title_dy, line_height, next_record, max_picture_width, max_picture_height, picture_left, picture_dy, font_height, near_buffer_copy, this_record;
+    int picture_height, picture_width, old_control_count, picture_top, bitmap;
+    int pictures[10];
     register int y;
-    register int e;
+    register int record;
 
     Copy_Shown_Page_To_Back_Page();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    seg = Map_VGA_File_Pages();
+    /* Saves screen_space to EMM, as Save_Screen_Space_To_EMM does; the count goes on the stack
+       as a long, hence the cast. */
+    page_frame = Map_VGA_File_Pages();
     ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)seg + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
+        (void _seg *)page_frame + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)(seg + 0x800) + (void near *)0,
+        (void _seg *)(page_frame + 0x800) + (void near *)0,
         (void _seg *)(screen_space + 0x800) + (void near *)0, 0x8000L);
-    savedE8A2 = control_count;
+    old_control_count = control_count;
     control_count = 0;
-    save = Allocate_First_Space_Block(screen_space, 0xfc);
-    Far_Copy((void _seg *)save + (void near *)0, (void _seg *)0 + (void near *)near_buffer, 0xfa0);
-    pic = Allocate_Next_Space_Block(screen_space, 0xfa);
+    near_buffer_copy = Allocate_First_Space_Block(screen_space, 0xfc);
+    Far_Copy((void _seg *)near_buffer_copy + (void near *)0, (void _seg *)0 + (void near *)near_buffer, 0xfa0);
+    bitmap = Allocate_Next_Space_Block(screen_space, 0xfa);
     Near_Allocate_Mark();
-    help_record = Near_Allocate_First(0x418);
-    count = 0;
-    next = 1;
-    maxW = 0;
-    maxH = 0;
-    for (e = entry; next != 0; count++) {
-        Load_LBX_Records_To_Buffer("HELP", 2, (char *)help_record, e, 1, 0x418);
-        next = help_record->next_record;
-        if (next == -1) e++;
-        else e = next;
+    help_record = Near_Allocate_First(sizeof(struct Help_Record));
+    /* Counts the chain's records and finds the size of the largest picture. */
+    record_count = 0;
+    next_record = 1;
+    max_picture_width = 0;
+    max_picture_height = 0;
+    /* LATENT BUG: nothing checks record_count against the 10 entries of pictures; a help chain
+       of more than 10 records would write past it. */
+    for (record = first_record; next_record != 0; record_count++) {
+        Load_LBX_Records_To_Buffer("HELP", 2, (char *)help_record, record, 1, sizeof(struct Help_Record));
+        next_record = help_record->next_record;
+        if (next_record == -1) record++;
+        else record = next_record;
         if (help_record->picture_lbx[0] != 0) {
-            pics[count] = Append_LBX_Entry_To_Space(help_record->picture_lbx, help_record->picture_entry, screen_space);
-            Reset_Picture_Frame(pics[count]);
-            Draw_Picture_To_Bitmap(pics[count], pic);
-            Get_Bitmap_Solid_Bounds(pic, &ox, &picDy, &w, &h);
-            if (w > maxW) maxW = w;
-            if (h > maxH) maxH = h;
+            pictures[record_count] = Append_LBX_Entry_To_Space(help_record->picture_lbx, help_record->picture_entry, screen_space);
+            Reset_Picture_Frame(pictures[record_count]);
+            Draw_Picture_To_Bitmap(pictures[record_count], bitmap);
+            Get_Bitmap_Solid_Bounds(bitmap, &picture_left, &picture_dy, &picture_width, &picture_height);
+            if (picture_width > max_picture_width) max_picture_width = picture_width;
+            if (picture_height > max_picture_height) max_picture_height = picture_height;
         } else {
-            pics[count] = 0;
+            pictures[record_count] = 0;
         }
     }
-    if (maxW != 0) maxW += 6;
-    fontH = 9;
-    if (maxH > fontH) {
-        textDy = (maxH - fontH) / 2;
-        picDy = 0;
-        lineH = maxH + 2;
+    if (max_picture_width != 0) max_picture_width += 6;
+    /* Each title line is as high as the larger of the font and the pictures; the smaller is
+       centred in it. */
+    font_height = 9;
+    if (max_picture_height > font_height) {
+        title_dy = (max_picture_height - font_height) / 2;
+        picture_dy = 0;
+        line_height = max_picture_height + 2;
     } else {
-        picDy = (fontH - maxH) / 2;
-        textDy = 0;
-        lineH = fontH + 2;
+        picture_dy = (font_height - max_picture_height) / 2;
+        title_dy = 0;
+        line_height = font_height + 2;
     }
-    textX = maxW;
-    pic1 = Append_LBX_Entry_To_Space("help", 0, screen_space);
-    pic2 = Append_LBX_Entry_To_Space("help", 1, screen_space);
+    title_x = max_picture_width;
+    top_picture = Append_LBX_Entry_To_Space("help", 0, screen_space);
+    bottom_picture = Append_LBX_Entry_To_Space("help", 1, screen_space);
+    /* Measures the height of all the records' titles and texts. */
     y = 2;
-    e = entry;
-    for (i = 0; i < count; i++) {
+    record = first_record;
+    for (i = 0; i < record_count; i++) {
         Set_Font_Colors(1, help_text_colors);
-        Load_LBX_Records_To_Buffer("help", 2, (char *)help_record, e, 1, 0x418);
-        if (help_record->text[0] == 0) y += lineH + 4;
-        else y += lineH + Get_Wrapped_Text_Height(0xb4, help_record->text) + 6;
-        next = help_record->next_record;
-        if (next == -1) e++;
-        else e = next;
+        Load_LBX_Records_To_Buffer("help", 2, (char *)help_record, record, 1, sizeof(struct Help_Record));
+        if (help_record->text[0] == 0) y += line_height + 4;
+        else y += line_height + Get_Wrapped_Text_Height(180, help_record->text) + 6;
+        next_record = help_record->next_record;
+        if (next_record == -1) record++;
+        else record = next_record;
     }
     y -= 5;
-    height = y;
-    padT = 0x18;
-    padB = 0x18;
-    x = 0x32;
-    top = 100 - (height + padT + padB) / 2;
-    bottom = top + padT + height - 1;
+    text_height = y;
+    top_margin = 24;
+    bottom_margin = 24;
+    box_x = 50;
+    box_top = 100 - (text_height + top_margin + bottom_margin) / 2;
+    box_bottom = box_top + top_margin + text_height - 1;
+    /* The box's top picture, cut off at the text's bottom, and its bottom edge below that. */
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, 0x13f, bottom);
-    Draw_Clipped_Picture(x, top, pic1);
+    Set_Window(0, 0, 319, box_bottom);
+    Draw_Clipped_Picture(box_x, box_top, top_picture);
     Reset_Window();
-    Draw_Clipped_Picture(x, top + padT + height, pic2);
+    Draw_Clipped_Picture(box_x, box_top + top_margin + text_height, bottom_picture);
     Reset_Window();
-    y = top + padT + 2;
-    e = entry;
-    for (i = 0; i < count; i++) {
-        cur = e;
-        Load_LBX_Records_To_Buffer("help", 2, (char *)help_record, e, 1, 0x418);
-        next = help_record->next_record;
-        if (next == -1) e++;
-        else e = next;
-        if (pics[i] != 0) {
-            pics[i] = Append_LBX_Entry_To_Space(help_record->picture_lbx, help_record->picture_entry, screen_space);
-            Reset_Picture_Frame(pics[i]);
-            Draw_Picture_To_Bitmap(pics[i], pic);
-            Get_Bitmap_Solid_Bounds(pic, &ox, &oy, &w, &h);
-            if (cur < 0xfa) Set_Bitmap_Remap_Flag(pic);
-            Draw_Bitmap(x + (maxW - w - 6) / 2 + 20 - ox, y + picDy - oy, pic);
+    /* Draws each record: its picture, centred left of its title, then its text below. */
+    y = box_top + top_margin + 2;
+    record = first_record;
+    for (i = 0; i < record_count; i++) {
+        this_record = record;
+        Load_LBX_Records_To_Buffer("help", 2, (char *)help_record, record, 1, sizeof(struct Help_Record));
+        next_record = help_record->next_record;
+        if (next_record == -1) record++;
+        else record = next_record;
+        if (pictures[i] != 0) {
+            pictures[i] = Append_LBX_Entry_To_Space(help_record->picture_lbx, help_record->picture_entry, screen_space);
+            Reset_Picture_Frame(pictures[i]);
+            Draw_Picture_To_Bitmap(pictures[i], bitmap);
+            Get_Bitmap_Solid_Bounds(bitmap, &picture_left, &picture_top, &picture_width, &picture_height);
+            if (this_record < 250) Set_Bitmap_Remap_Flag(bitmap);
+            Draw_Bitmap(box_x + (max_picture_width - picture_width - 6) / 2 + 20 - picture_left,
+                        y + picture_dy - picture_top, bitmap);
         }
         Set_Font_Colors(4, help_title_colors);
-        Draw_String(textX + x + 0x12, y + textDy, (char *)help_record);
+        Draw_String(title_x + box_x + 18, y + title_dy, help_record->title);
         Set_Font_Colors(1, help_text_colors);
-        y += lineH;
-        Draw_Wrapped_Text(x + 0x14, y, 0xb4, help_record->text, 0);
+        y += line_height;
+        Draw_Wrapped_Text(box_x + 20, y, 180, help_record->text, 0);
         if (help_record->text[0] == 0) y += 4;
-        else y += Get_Wrapped_Text_Height(0xb4, help_record->text) + 6;
+        else y += Get_Wrapped_Text_Height(180, help_record->text) + 6;
     }
     y -= 5;
     Draw_Controls_And_Flip();
@@ -120,28 +131,28 @@ void far FUN_EB900(int entry)
     Set_Redraw_Routine(Help_Redraw_Nothing, 1);
     Wait_For_Input();
     Restore_Redraw_Routine();
-    Far_Copy((void _seg *)0 + (void near *)near_buffer, (void _seg *)save + (void near *)0, 0xfa0);
+    Far_Copy((void _seg *)0 + (void near *)near_buffer, (void _seg *)near_buffer_copy + (void near *)0, 0xfa0);
     Near_Allocate_Undo();
-    seg = Map_VGA_File_Pages();
+    /* Restores screen_space from EMM, as Restore_Screen_Space_From_EMM does. */
+    page_frame = Map_VGA_File_Pages();
     ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)screen_space + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);
+        (void _seg *)screen_space + (void near *)0, (void _seg *)page_frame + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)(screen_space + 0x800) + (void near *)0,
-        (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
-    control_count = savedE8A2;
+        (void _seg *)(page_frame + 0x800) + (void near *)0, 0x8000L);
+    control_count = old_control_count;
 }
 
-/* The redraw routine FUN_EB900 sets while it waits on the help box: draws nothing, since
+/* The redraw routine Show_Help sets while it waits on the help box: draws nothing, since
    the box was drawn once before the wait and stays on the screen. */
 void far Help_Redraw_Nothing(void)
 {
 }
 
 /* Maps pages 1 to 4 of the VGAFILEH EMS handle into the page frame and returns the frame's segment:
-   the 64K where FUN_EB900, Save_Screen_Space_To_EMM and Restore_Screen_Space_From_EMM save and restore screen_space. */
+   the 64K where Show_Help, Save_Screen_Space_To_EMM and Restore_Screen_Space_From_EMM save and restore screen_space. */
 int far Map_VGA_File_Pages(void)
 {
     EMM_Map_Four_Pages_Multiple(1, vga_file_handle);
     return emm_page_frame;
 }
-
