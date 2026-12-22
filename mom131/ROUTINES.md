@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1253 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1261 of 2221 routines are named, 2021 described.
 
 ## Files
 
@@ -159,7 +159,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 3 named
 - [`M05A00.C`](#m05a00c): 9 routines, 2 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
-- [`M303A0.C`](#m303a0c): 38 routines, 5 named
+- [`M303A0.C`](#m303a0c): 38 routines, 13 named
 - [`M364B0.C`](#m364b0c): 54 routines, 23 named
 - [`M40720.C`](#m40720c): 1 routines, 0 named
 - [`M40790.C`](#m40790c): 22 routines, 5 named
@@ -942,7 +942,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_fill_rectangle"></a>**`VGA_Fill_Rectangle`**: Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both included, on the page that draw_page_seg points at with colour [bp+0Eh] (low byte).  
   `void far VGA_Fill_Rectangle(int x1, int y1, int x2, int y2, int colour)`  
   WIZARDS.EXE 0xB9E0, MAGIC.EXE 0xAEBC, ITEMMAKE.EXE 0x10D0A  
-  Called by [`Blank_Screen`](#blank_screen), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Text_Entry`](#draw_text_entry), [`Fill_Clipped_Rectangle`](#fill_clipped_rectangle), [`FUN_104D9`](#fun_104d9), [`FUN_1FCFF`](#fun_1fcff), [`FUN_52AB9`](#fun_52ab9), [`FUN_5A213`](#fun_5a213) and 30 more.
+  Called by [`Blank_Screen`](#blank_screen), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Text_Entry`](#draw_text_entry), [`Fill_Clipped_Rectangle`](#fill_clipped_rectangle), [`FUN_104D9`](#fun_104d9) and 30 more.
 - <a id="vga_draw_pixel"></a>**`VGA_Draw_Pixel`**: Sets pixel (x [bp+6], y [bp+8]) of the page that draw_page_seg points at to colour [bp+0Ah] (low byte).  
   `void far VGA_Draw_Pixel(int x, int y, int colour)`  
   WIZARDS.EXE 0xBAE4, MAGIC.EXE 0xAFC0, ITEMMAKE.EXE 0x10E0E  
@@ -1005,12 +1005,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_49959`](#fun_49959), [`FUN_49E47`](#fun_49e47) and 51 more.
+  Called by [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Item_Editor`](#draw_item_editor), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_B4D64`](#fun_b4d64), [`FUN_B525C`](#fun_b525c), [`FUN_M308FC`](#fun_m308fc).
+  Called by [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_B4D64`](#fun_b4d64), [`FUN_B525C`](#fun_b525c).
 - <a id="set_font_style_shadow_heavy"></a>**`Set_Font_Style_Shadow_Heavy`**: Set_Font_Style_Shadow_Down with style 3, a shadow two pixels down-right.  
   `void far Set_Font_Style_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5A8, MAGIC.EXE 0xBA84, ITEMMAKE.EXE 0x118D2  
@@ -1033,7 +1033,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Line_Spacing(int gap)`  
   WIZARDS.EXE 0xC63A, MAGIC.EXE 0xBB16, ITEMMAKE.EXE 0x11964  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_4C732`](#fun_4c732), [`FUN_52AB9`](#fun_52ab9), [`FUN_63138`](#fun_63138), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_63CC5`](#fun_63cc5), [`FUN_643DB`](#fun_643db), [`FUN_6462E`](#fun_6462e), [`FUN_66AB0`](#fun_66ab0), [`FUN_67DB6`](#fun_67db6) and 8 more.
+  Called by [`Draw_Retort_List`](#draw_retort_list), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_4C732`](#fun_4c732), [`FUN_52AB9`](#fun_52ab9), [`FUN_63138`](#fun_63138), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_63CC5`](#fun_63cc5), [`FUN_643DB`](#fun_643db), [`FUN_6462E`](#fun_6462e), [`FUN_66AB0`](#fun_66ab0) and 8 more.
 - <a id="set_font_space_width"></a>**`Set_Font_Space_Width`**: Sets the width of the space, character 20h (byte 4Ah), in the current font.  
   `void far Set_Font_Space_Width(int width)`  
   WIZARDS.EXE 0xC662, MAGIC.EXE 0xBB3E, ITEMMAKE.EXE 0x1198C  
@@ -1052,7 +1052,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Colors(int font, char *colors)`  
   WIZARDS.EXE 0xC6BD, MAGIC.EXE 0xBB99, ITEMMAKE.EXE 0x119E7  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_3BE07`](#fun_3be07) and 69 more.
+  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Retort_List`](#draw_retort_list) and 69 more.
 - <a id="set_text_background_color"></a>**`Set_Text_Background_Color`**: Sets the text's background colour, colour index 0, to color: in all 16 colour sets, in the current colours and in colour blocks 0, 1 and 2.  
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
@@ -1113,7 +1113,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Number_Centered`](#draw_number_centered), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_104D9`](#fun_104d9), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07) and 50 more.
+  Called by [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Number_Centered`](#draw_number_centered), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message) and 50 more.
 - <a id="draw_number_right"></a>**`Draw_Number_Right`**: The right-aligned Draw_Number: draws value in decimal ending at x; returns the end x.  
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
@@ -1164,7 +1164,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number`](#draw_long_number), [`Draw_Number`](#draw_number), [`Draw_String_Centered`](#draw_string_centered) and 47 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Long_Number`](#draw_long_number), [`Draw_Number`](#draw_number) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
   `void far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
@@ -1333,7 +1333,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="set_font"></a>**`Set_Font`**: Makes font (0-7) the current one, with its colour blocks 0-2 from colour sets color_set_0-2 (0-15; any other value, or a missing argument's garbage, becomes 0).  
   `void far Set_Font(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xDE88, MAGIC.EXE 0xD364, ITEMMAKE.EXE 0x131B2  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Center_List_Box`](#center_list_box), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Text_Entry`](#draw_text_entry), [`Edit_Text_Entry`](#edit_text_entry), [`FUN_0F19E`](#fun_0f19e), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7) and 62 more.
+  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Center_List_Box`](#center_list_box), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Text_Entry`](#draw_text_entry) and 62 more.
 - <a id="draw_char"></a>**`Draw_Char`**: Draws character c of the current font on the page that draw_page_seg points at, its top left at (x, y), opaque: the glyph's colour index 0 is drawn too, in current colour 0.  
   `int far Draw_Char(int x, int y, int c)`  
   WIZARDS.EXE 0xDFCE, MAGIC.EXE 0xD4AA, ITEMMAKE.EXE 0x132F8  
@@ -1376,7 +1376,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_4D509`](#fun_4d509), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_512D5`](#fun_512d5), [`FUN_52AB9`](#fun_52ab9), [`FUN_63138`](#fun_63138), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_6462E`](#fun_6462e), [`FUN_6823F`](#fun_6823f), [`FUN_6F78B`](#fun_6f78b) and 17 more.
+  Called by [`Draw_Retort_List`](#draw_retort_list), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_4D509`](#fun_4d509), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_512D5`](#fun_512d5), [`FUN_52AB9`](#fun_52ab9), [`FUN_63138`](#fun_63138), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_6462E`](#fun_6462e), [`FUN_6823F`](#fun_6823f) and 17 more.
 - <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
   `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
@@ -1869,7 +1869,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="set_draw_to_back_page"></a>**`Set_Draw_To_Back_Page`**: Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.  
   `void far Set_Draw_To_Back_Page(void)`  
   WIZARDS.EXE 0x1278A, MAGIC.EXE 0x10CCC, ITEMMAKE.EXE 0x172B2  
-  Called by [`Clear_Both_Pages`](#clear_both_pages), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Text_Entry`](#draw_text_entry), [`Flip_Screen_Pages`](#flip_screen_pages), [`FUN_0B091`](#fun_0b091), [`FUN_104D9`](#fun_104d9), [`FUN_10731`](#fun_10731), [`FUN_1FC38`](#fun_1fc38) and 165 more.
+  Called by [`Clear_Both_Pages`](#clear_both_pages), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Text_Entry`](#draw_text_entry), [`Flip_Screen_Pages`](#flip_screen_pages), [`FUN_0B091`](#fun_0b091), [`FUN_104D9`](#fun_104d9), [`FUN_10731`](#fun_10731) and 165 more.
 - <a id="get_draw_page"></a>**`Get_Draw_Page`**: Returns in AX the screen page drawing goes to: 0 if draw_page_seg is page 0's segment, else 1.  
   `int far Get_Draw_Page(void)`  
   WIZARDS.EXE 0x127A0, MAGIC.EXE 0x10CE2, ITEMMAKE.EXE 0x172C8  
@@ -2004,7 +2004,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Main_Menu`](#draw_main_menu), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3C62E`](#fun_3c62e), [`FUN_3CADB`](#fun_3cadb), [`FUN_3D00C`](#fun_3d00c), [`FUN_3D97D`](#fun_3d97d), [`FUN_3FA07`](#fun_3fa07), [`FUN_3FB79`](#fun_3fb79) and 134 more.
+  Called by [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BAEF`](#fun_3baef) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
@@ -2605,7 +2605,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_pressed_control"></a>**`Get_Pressed_Control`**: The control being pressed, 0 for none.  
   `int far Get_Pressed_Control(void)`  
   WIZARDS.EXE 0x1A2DA, MAGIC.EXE 0x1881C, ITEMMAKE.EXE 0x1ED31; also in `I1DB90.C`  
-  Called by [`FUN_A0248`](#fun_a0248), [`FUN_EC474`](#fun_ec474), [`FUN_M308FC`](#fun_m308fc), [`FUN_M30F7E`](#fun_m30f7e), [`FUN_M31741`](#fun_m31741), [`FUN_M33830`](#fun_m33830), [`FUN_M34E2B`](#fun_m34e2b).
+  Called by [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_A0248`](#fun_a0248), [`FUN_EC474`](#fun_ec474), [`FUN_M33830`](#fun_m33830), [`FUN_M34E2B`](#fun_m34e2b).
 - <a id="fun_1a2e4"></a>**`FUN_1A2E4`**: Handles control keys and text entry, returning the selected control or its value.  
   `int far FUN_1A2E4(void)`  
   WIZARDS.EXE 0x1A2E4, MAGIC.EXE 0x18826, ITEMMAKE.EXE 0x1ED3B; also in `I1DB90.C`  
@@ -2634,7 +2634,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Get_Hovered_Control(void)`  
   WIZARDS.EXE 0x1BDB9, MAGIC.EXE 0x1A2FB, ITEMMAKE.EXE 0x2080F; also in `I1DB90.C`  
   Calls [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Draw_Main_Menu`](#draw_main_menu), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0) and 9 more.
+  Called by [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200) and 9 more.
 - <a id="wait_for_key"></a>**`Wait_For_Key`**: Waits for a key and returns the game's code for it (Read_Game_Key).  
   `int far Wait_For_Key(void)`  
   WIZARDS.EXE 0x1BF2B, MAGIC.EXE 0x1A46D, ITEMMAKE.EXE 0x20981; also in `I1DB90.C`  
@@ -5194,7 +5194,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="add_list_separator"></a>**`Add_List_Separator`**: Counts one more entry of a list of total entries into *listed and appends to text the separator that goes before it: none before the first, " and " before the last, ", " otherwise.  
   `void far Add_List_Separator(int *listed_count, int total, char *list_text)`  
   WIZARDS.EXE 0x62B5C, MAGIC.EXE 0x35E99; also in `M303A0.C`  
-  Called by [`Build_Flee_Losses_Message`](#build_flee_losses_message), [`FUN_52AB9`](#fun_52ab9), [`FUN_62617`](#fun_62617), [`FUN_7433F`](#fun_7433f), [`FUN_M32DAA`](#fun_m32daa).
+  Called by [`Build_Flee_Losses_Message`](#build_flee_losses_message), [`Draw_Retort_List`](#draw_retort_list), [`FUN_52AB9`](#fun_52ab9), [`FUN_62617`](#fun_62617), [`FUN_7433F`](#fun_7433f).
 - <a id="indefinite_article"></a>**`Indefinite_Article`**: Returns the article for the name at name_address (a string's address, as the callers pass it), "an" before a vowel, else "a".  
   `char *far Indefinite_Article(int name_address)`  
   WIZARDS.EXE 0x62B9B  
@@ -10376,20 +10376,20 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
 - <a id="fun_m30516"></a>**`FUN_M30516`**: (no description yet)  
   `void far FUN_M30516(void)`  
   MAGIC.EXE 0x30516  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file), [`FUN_07215`](#fun_07215), [`FUN_08266`](#fun_08266) and 14 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Load_Screen`](#draw_load_screen), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file), [`FUN_07215`](#fun_07215) and 14 more.  
   Called by [`FUN_M05E3F`](#fun_m05e3f).
-- <a id="fun_m308fc"></a>**`FUN_M308FC`**: Draws the main menu screen: background, a highlighted or plain entry for each available menu item, the selected item's button frames, and the copyright line.  
-  `void far FUN_M308FC(void)`  
+- <a id="draw_load_screen"></a>**`Draw_Load_Screen`**: Draws the load-game screen (FUN_M30516's redraw routine): the save slots with their names, the chosen one marked, the Quit, Settings and Load buttons (Load greyed until a slot is chosen), the greyed OK and Save buttons, and the copyright line.  
+  `void far Draw_Load_Screen(void)`  
   MAGIC.EXE 0x308FC  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_M30516`](#fun_m30516).
 - <a id="fun_m30b4e"></a>**`FUN_M30B4E`**: (no description yet)  
   `int far FUN_M30B4E(void)`  
   MAGIC.EXE 0x30B4E  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283) and 14 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file), [`FUN_08266`](#fun_08266) and 14 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
-- <a id="fun_m30f7e"></a>**`FUN_M30F7E`**: (no description yet)  
-  `void far FUN_M30F7E(void)`  
+- <a id="draw_new_game_screen"></a>**`Draw_New_Game_Screen`**: Draws the new-game options screen (FUN_M30B4E's redraw routine): a button with the shadowed setting for difficulty, opponents, land size and magic, each shown pressed while clicked.  
+  `void far Draw_New_Game_Screen(void)`  
   MAGIC.EXE 0x30F7E  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_M30B4E`](#fun_m30b4e).
@@ -10401,58 +10401,58 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
 - <a id="fun_m31510"></a>**`FUN_M31510`**: (no description yet)  
   `int far FUN_M31510(void)`  
   MAGIC.EXE 0x31510  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_M31741`](#fun_m31741) and 7 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 7 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
-- <a id="fun_m31741"></a>**`FUN_M31741`**: (no description yet)  
-  `void far FUN_M31741(void)`  
+- <a id="draw_select_wizard_screen"></a>**`Draw_Select_Wizard_Screen`**: Draws the Select Wizard screen, or with wizard_screen_mode 7 the Select Picture screen: the 14 portraits' name buttons (and Custom), the hovered wizard's portrait and name, and on Select Wizard its retort and spell books.  
+  `void far Draw_Select_Wizard_Screen(void)`  
   MAGIC.EXE 0x31741  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_M32EF4`](#fun_m32ef4), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
+  Calls [`Draw_Picture`](#draw_picture), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_M31510`](#fun_m31510), [`FUN_M31D36`](#fun_m31d36).
 - <a id="fun_m31d36"></a>**`FUN_M31D36`**: (no description yet)  
   `int far FUN_M31D36(void)`  
   MAGIC.EXE 0x31D36  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_M31741`](#fun_m31741) and 6 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 6 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="fun_m31f20"></a>**`FUN_M31F20`**: (no description yet)  
   `int far FUN_M31F20(void)`  
   MAGIC.EXE 0x31F20  
-  Calls [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Edit_Text`](#edit_text), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_M3202F`](#fun_m3202f), [`Set_Font`](#set_font), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Redraw_Routine`](#set_redraw_routine), [`Trim_String`](#trim_string).  
+  Calls [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`Edit_Text`](#edit_text), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Set_Font`](#set_font), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Redraw_Routine`](#set_redraw_routine), [`Trim_String`](#trim_string).  
   Called by [`FUN_M303A0`](#fun_m303a0).
-- <a id="fun_m3202f"></a>**`FUN_M3202F`**: (no description yet)  
-  `void far FUN_M3202F(void)`  
+- <a id="draw_wizards_name_screen"></a>**`Draw_Wizards_Name_Screen`**: Draws the Wizard's Name screen (FUN_M31F20's redraw routine): player 0's portrait and name and, for a preset wizard rather than a Custom one, its spell books and retorts.  
+  `void far Draw_Wizards_Name_Screen(void)`  
   MAGIC.EXE 0x3202F  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`FUN_M32DAA`](#fun_m32daa), [`FUN_M32EF4`](#fun_m32ef4), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down).  
+  Calls [`Draw_Picture`](#draw_picture), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String_Centered`](#draw_string_centered), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down).  
   Called by [`FUN_M31F20`](#fun_m31f20).
 - <a id="fun_m32148"></a>**`FUN_M32148`**: (no description yet)  
   `int far FUN_M32148(void)`  
   MAGIC.EXE 0x32148  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_M3237C`](#fun_m3237c) and 5 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 5 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
-- <a id="fun_m3237c"></a>**`FUN_M3237C`**: (no description yet)  
-  `void far FUN_M3237C(void)`  
+- <a id="draw_select_banner_screen"></a>**`Draw_Select_Banner_Screen`**: Draws the Select Banner screen (FUN_M32148's redraw routine): player 0's portrait, name, spell books (Life, Sorcery, Nature, Death, Chaos in turn) and retorts beside the banner panel.  
+  `void far Draw_Select_Banner_Screen(void)`  
   MAGIC.EXE 0x3237C  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`FUN_M32DAA`](#fun_m32daa), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down).  
+  Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String_Centered`](#draw_string_centered), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down).  
   Called by [`FUN_M32148`](#fun_m32148).
 - <a id="fun_m32550"></a>**`FUN_M32550`**: (no description yet)  
   `int far FUN_M32550(void)`  
   MAGIC.EXE 0x32550  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_String`](#draw_string), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 9 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_String`](#draw_string), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283) and 9 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
-- <a id="fun_m329a7"></a>**`FUN_M329A7`**: (no description yet)  
-  `void far FUN_M329A7(void)`  
+- <a id="draw_select_race_screen"></a>**`Draw_Select_Race_Screen`**: Draws the Select Race screen (FUN_M32550's redraw routine): player 0's portrait, name, spell books and retorts, and the Arcanian and Myrran race names, the Myrran ones greyed without the Myrran retort.  
+  `void far Draw_Select_Race_Screen(void)`  
   MAGIC.EXE 0x329A7  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_M32DAA`](#fun_m32daa), [`Get_Hovered_Control`](#get_hovered_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down).  
+  Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Hovered_Control`](#get_hovered_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down).  
   Called by [`FUN_M32550`](#fun_m32550).
-- <a id="fun_m32daa"></a>**`FUN_M32DAA`**: (no description yet)  
-  `void far FUN_M32DAA(void)`  
+- <a id="draw_retort_list"></a>**`Draw_Retort_List`**: Draws player 0's retorts as a shadowed list under the portrait, "A, B and C.", starting two pixels higher when there are more than five.  
+  `void far Draw_Retort_List(void)`  
   MAGIC.EXE 0x32DAA  
   Calls [`Add_List_Separator`](#add_list_separator), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing).  
-  Called by [`FUN_M3202F`](#fun_m3202f), [`FUN_M3237C`](#fun_m3237c), [`FUN_M329A7`](#fun_m329a7), [`FUN_M33830`](#fun_m33830), [`FUN_M34E2B`](#fun_m34e2b).
-- <a id="fun_m32ef4"></a>**`FUN_M32EF4`**: (no description yet)  
-  `void far FUN_M32EF4(int p)`  
+  Called by [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`FUN_M33830`](#fun_m33830), [`FUN_M34E2B`](#fun_m34e2b).
+- <a id="draw_preset_spell_books"></a>**`Draw_Preset_Spell_Books`**: Draws a preset wizard's spell books under the portrait: those of its first realm, then those of its second. preset is the wizard's index in preset_wizards (also its portrait).  
+  `void far Draw_Preset_Spell_Books(int preset)`  
   MAGIC.EXE 0x32EF4  
   Calls [`Draw_Picture`](#draw_picture).  
-  Called by [`FUN_M31741`](#fun_m31741), [`FUN_M3202F`](#fun_m3202f).
+  Called by [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen).
 - <a id="fun_m32fed"></a>**`FUN_M32FED`**: (no description yet)  
   `int far FUN_M32FED(void)`  
   MAGIC.EXE 0x32FED  
@@ -10461,7 +10461,7 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
 - <a id="fun_m33830"></a>**`FUN_M33830`**: (no description yet)  
   `void far FUN_M33830(void)`  
   MAGIC.EXE 0x33830  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_M32DAA`](#fun_m32daa), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
+  Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_M32FED`](#fun_m32fed).
 - <a id="fun_m343cf"></a>**`FUN_M343CF`**: (no description yet)  
   `int far FUN_M343CF(void)`  
@@ -10476,7 +10476,7 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
 - <a id="fun_m34e2b"></a>**`FUN_M34E2B`**: (no description yet)  
   `void far FUN_M34E2B(void)`  
   MAGIC.EXE 0x34E2B  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`FUN_M32DAA`](#fun_m32daa), [`FUN_M350DF`](#fun_m350df), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
+  Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String_Centered`](#draw_string_centered), [`FUN_M350DF`](#fun_m350df), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_M343CF`](#fun_m343cf).
 - <a id="fun_m350df"></a>**`FUN_M350DF`**: (no description yet)  
   `void far FUN_M350DF(void)`  

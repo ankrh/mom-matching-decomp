@@ -218,7 +218,7 @@ void far FUN_M30516(void)
     load_screen_settings_control = Add_Click_Area(0xAC, y, 0xE5, y + 13, wizards_exe_name + 11, -1);
     last_selection = -1;
     done = 0;
-    Set_Redraw_Routine(FUN_M308FC, 1);
+    Set_Redraw_Routine(Draw_Load_Screen, 1);
     FUN_M35D28();
     while (done == 0) {
         input = FUN_1FC38();
@@ -247,7 +247,7 @@ void far FUN_M30516(void)
             done = 1;
         }
         if (done == 0) {
-            FUN_M308FC();
+            Draw_Load_Screen();
             Draw_Controls_And_Flip();
             if (fade_in_pending != 0 && faded == 0) {
                 Copy_Shown_Page_To_Back_Page();
@@ -262,84 +262,21 @@ void far FUN_M30516(void)
 }
 
 /*
- * Draws the main menu screen: background, a highlighted or plain entry for each available menu
- * item, the selected item's button frames, and the copyright line. FUN_M31442 computes a value and
- * fills six arrays with random values from 0 to 2. FUN_M32EF4 draws icons for the positive entries
- * in a selected record. FUN_M3237C draws the Select Banner screen: background, portrait, wizard
- * name, one icon per realm book of player 0, and the special abilities text. Fade_Out_4_Steps runs four
- * updates with values from 25 through 100 in steps of 25. Fade_In_4_Steps runs four updates with values
- * from 75 down to 0 in steps of 25. FUN_M35D28 loads and registers four help entries from
- * hlpentry.lbx entry 26. FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry
- * 29. Set_Up_Preset_Wizard makes player 0 the preset wizard of a portrait: its name, spell books,
- * its retort if any, and the starting_spells copied from default_starting_spells by each realm's
- * spell pick counts. FUN_M350DF draws the Select <realm> Spells screen for realm spell_pick_realm:
- * title, portrait, and for each of the common_spell_picks/C40/C54 pick counts that is set, a
- * rarity heading and a 2x5 grid of spell names, marking the spells player 0 already knows in
- * starting_spells and counting the picks left in picks_left. FUN_M35D8E loads and registers one
- * help entry from hlpentry.lbx entry 30. FUN_M35DC1 loads and registers one help entry from
- * hlpentry.lbx entry 31. FUN_M35DF4 loads 15 help entries from hlpentry.lbx entry 32, optionally
- * updates one, and registers them. FUN_M303A0 runs the new-game screens as a state loop (0-7, -1
- * returns 0, 99 finishes), then runs the closing updates and FUN_M304CF(8). FUN_M329A7 draws the
- * Select Race screen: background, portrait, wizard name, realm book icons, special abilities, and
- * the 9 Arcanian and 5 Myrran race names (selected highlighted; Myrran greyed without the Myrran
- * special). FUN_M35E33 loads and registers 25 help entries from hlpentry.lbx entry 33. FUN_M35E66
- * loads and registers 14 help entries from hlpentry.lbx entry 35. FUN_M30516 runs the load-game
- * screen: loads LOAD.LBX images, finds SAVE1-8.GAM, makes a field per save, then loops on input
- * until Esc/cancel, loading the chosen save, or FUN_9FE90. FUN_M32DAA lists player 0's special
- * abilities (flags of wizard_records[0] from f_64, names from magic_exe_retort_names), comma-
- * separated and ending in ".", and draws the list twice as a shadowed text block. FUN_M31741 draws
- * the select-wizard/picture screen: background, button frames, the 14 preset names (the selected
- * one pressed), the chosen wizard's portrait, special ability and name. Add_List_Separator counts
- * one more list entry and appends the separator before it ("", ", " or " and "). FUN_071FA is
- * empty; called by the help box's zoom before its steps. FUN_071F5 is empty; called by the help
- * box's zoom when expanding_help is off. FUN_M30B4E runs the game-options screen: loads
- * NEWGAME.LBX images and MAGIC.SET (or defaults), clamps the four settings, cycles them on clicks,
- * and on OK saves MAGIC.SET and returns 1 (-1 on Esc). FUN_06DC3 calls Draw_Controls_And_Flip. FUN_M31D36 runs
- * the select-wizard screen: loads NEWGAME.LBX images, makes 14 preset-wizard fields, and loops
- * until Esc (returns 1) or a pick, which sets player 0's preset and name (returns 3). FUN_M31510
- * runs the wizard-select screen: 14 preset fields, plus a custom field when setup_difficulty >= 1;
- * Esc returns 0, a preset sets up that wizard via Set_Up_Preset_Wizard (returns 3), custom returns
- * 2. FUN_M30F7E draws the game-options screen: background, button frames, and each setting's
- * button image and shadowed name (difficulty, opponents, land size, magic), pressed when hovered.
- * FUN_M3202F draws the wizard's-name screen: background, title, player 0's portrait and shadowed
- * name, and (unless wizard_screen_mode is 7) resets wizard_screen_mode and draws the portrait
- * icons and special abilities. FUN_M31F20 runs the wizard's-name screen: loads NEWGAME.LBX images,
- * edits player 0's name in a text field (an empty entry keeps the old name), stores it, and
- * returns -1 on Esc, else 0. FUN_M32148 runs the Select Banner screen: loads NEWGAME.LBX images,
- * makes 5 banner fields, and loops until Esc (returns 6) or a pick, which sets player 0's banner
- * wizard_records[0].f_16 (returns 99). FUN_M33830 draws the picks screen: works out the picks left
- * (picks_left), applies a clicked realm's book count, draws the realm book rows, marks which of
- * the 18 special abilities can be chosen and draws them (clearing ones no longer allowed), and
- * shows the picks left, the wizard name and FUN_M32DAA's list. FUN_M32FED runs the picks screen:
- * loads NEWGAME.LBX images, clears player 0's specials and realm books, makes the realm-book,
- * special-ability and OK fields, then loops until Esc (returns 3) or OK with all picks made
- * (returns 5), toggling clicked specials within the picks left and showing an error message
- * (pick_error) when a pick is not allowed. FUN_M32550 runs the Select Race screen: loads
- * NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a
- * pick (Myrran only with the Myrran special, else a message) stored in starting_race, flashes the
- * chosen race name four times and returns 7. FUN_M343CF runs the spell-picks screens: loads
- * NEWGAME.LBX images, clears player 0's starting_spells spells, loads 30 help entries, then for
- * each realm in the order 3,4,2,0,1 with more than one book copies the preset picks from
- * default_starting_spells and loops until Esc (returns 4) or OK with all picks made, toggling
- * clicked spells within each rarity's pick count and showing an error message (pick_error);
- * returns 6 when done. Add_Spell_Pick_Controls adds the Select <realm> Spells screen's controls
- * for spell_pick_realm: for each rarity that player 0's books there give picks in, a block of 2x5
- * spell-name click areas (new_game_controls) and its 10 spells' help. FUN_M34E2B draws the spell-
- * picks screen: background, portrait, the wizard's shadowed name, the realm book icons, the OK
- * button (pressed or greyed, setting pick_error when clicked with picks left), the shadowed picks-
- * left count, then FUN_M32DAA's abilities list and FUN_M350DF's spell grid.
+ * Draws the load-game screen (FUN_M30516's redraw routine): the save slots with their names, the
+ * chosen one marked, the Quit, Settings and Load buttons (Load greyed until a slot is chosen),
+ * the greyed OK and Save buttons, and the copyright line.
  */
-void far FUN_M308FC(void)
+void far Draw_Load_Screen(void)
 {
-    char on[4] = { 0x66, 0x66, 0x66, 0x66 };
-    char off[4] = { 0x60, 0x61, 0x60, 0x61 };
-    int y;
-    char colors[2];
+    char chosen_colors[4] = { 0x66, 0x66, 0x66, 0x66 };
+    char slot_colors[4] = { 0x60, 0x61, 0x60, 0x61 };
+    int y; /* set and never read */
+    char copyright_colors[2];
     register int i;
     register int x;
 
-    colors[0] = 0x22;
-    colors[1] = 0x2B;
+    copyright_colors[0] = 0x22;
+    copyright_colors[1] = 0x2B;
     menu_selection = Get_Pressed_Control();
     x = 0x2B;
     y = 0xAB;
@@ -351,11 +288,12 @@ void far FUN_M308FC(void)
     for (i = 0; i < num_saved_games; i++) {
         Draw_Picture(x, saved_game_slots[i] * 15 + 0x2F, save_slot_box);
         if (saved_game_slots[i] == last_selection) {
-            Set_Font_Colors(3, on);
+            Set_Font_Colors(3, chosen_colors);
+            /* the original passes only two of the routine's four arguments */
             ((void (far *)(int, int))Set_Font_Style_Shadow_Up)(3, 15);
             Draw_Picture(x, saved_game_slots[i] * 15 + 0x2E, selection_mark);
         } else {
-            Set_Font_Colors(3, off);
+            Set_Font_Colors(3, slot_colors);
             ((void (far *)(int, int))Set_Font_Style_Shadow_Up)(3, 15);
         }
         Draw_String(x + 10, saved_game_slots[i] * 15 + 0x2F, save_game_names[saved_game_slots[i]]);
@@ -378,7 +316,7 @@ void far FUN_M308FC(void)
     }
     Draw_Picture(0xE7, 0xAB, ok_button_disabled);
     Draw_Picture(0x7A, 0xAB, save_button_disabled);
-    Set_Font_Colors(0, colors);
+    Set_Font_Colors(0, copyright_colors);
     Draw_String_Centered(0xA0, 0xC1, "Copyright  Simtex Software, 1995   V1.31");
 }
 
@@ -435,7 +373,7 @@ int far FUN_M30B4E(void)
     magic_setting_control = Add_Click_Area(0xFA, 0x77, 0x13B, 0x87, wizards_exe_name + 11, -1);
     done = 0;
     faded = 0;
-    Set_Redraw_Routine(FUN_M30F7E, 1);
+    Set_Redraw_Routine(Draw_New_Game_Screen, 1);
     FUN_M35D5B();
     while (done == 0) {
         input = FUN_1FC38();
@@ -479,7 +417,7 @@ int far FUN_M30B4E(void)
                 setup_magic = 0;
         }
         if (done == 0) {
-            FUN_M30F7E();
+            Draw_New_Game_Screen();
             Draw_Controls_And_Flip();
             if (fade_in_pending != 0 && faded == 0) {
                 Copy_Shown_Page_To_Back_Page();
@@ -491,14 +429,18 @@ int far FUN_M30B4E(void)
     }
 }
 
-void far FUN_M30F7E(void)
+/*
+ * Draws the new-game options screen (FUN_M30B4E's redraw routine): a button with the shadowed
+ * setting for difficulty, opponents, land size and magic, each shown pressed while clicked.
+ */
+void far Draw_New_Game_Screen(void)
 {
-    char on[4] = { 0x1F, 0x1F, 0x1F, 0x1F };
-    char off[4] = { 0xBB, 0xBB, 0xBB, 0xBB };
-    char difficulty[5][11] = { "Intro", "Easy", "Normal", "Hard", "Impossible" };
-    char land[3][7] = { "Small", "Medium", "Large" };
-    char magic[3][9] = { "Weak", "Normal", "Powerful" };
-    char opponents[4][8] = { "One", "Two", "Three", "Four" };
+    char shadow_colors[4] = { 0x1F, 0x1F, 0x1F, 0x1F };
+    char text_colors[4] = { 0xBB, 0xBB, 0xBB, 0xBB };
+    char difficulty_names[5][11] = { "Intro", "Easy", "Normal", "Hard", "Impossible" };
+    char land_size_names[3][7] = { "Small", "Medium", "Large" };
+    char magic_names[3][9] = { "Weak", "Normal", "Powerful" };
+    char opponents_names[4][8] = { "One", "Two", "Three", "Four" };
 
     Draw_Picture(0, 0, screen_background);
     VGA_Fill_Rectangle(0xFA, 0x26, 0x13B, 0x36, 0);
@@ -512,55 +454,55 @@ void far FUN_M30F7E(void)
     Set_Font(3, 15);
     if (menu_selection != difficulty_setting_control) {
         Draw_Picture(0xFB, 0x27, new_game_pictures);
-        Set_Font_Colors(3, on);
-        Draw_String_Centered(0x11B, 0x2B, difficulty[setup_difficulty]);
-        Set_Font_Colors(3, off);
-        Draw_String_Centered(0x11A, 0x2A, difficulty[setup_difficulty]);
+        Set_Font_Colors(3, shadow_colors);
+        Draw_String_Centered(0x11B, 0x2B, difficulty_names[setup_difficulty]);
+        Set_Font_Colors(3, text_colors);
+        Draw_String_Centered(0x11A, 0x2A, difficulty_names[setup_difficulty]);
     } else {
         Draw_Picture(0xFC, 0x28, new_game_pictures);
-        Set_Font_Colors(3, on);
-        Draw_String_Centered(0x11C, 0x2C, difficulty[setup_difficulty]);
-        Set_Font_Colors(3, off);
-        Draw_String_Centered(0x11B, 0x2B, difficulty[setup_difficulty]);
+        Set_Font_Colors(3, shadow_colors);
+        Draw_String_Centered(0x11C, 0x2C, difficulty_names[setup_difficulty]);
+        Set_Font_Colors(3, text_colors);
+        Draw_String_Centered(0x11B, 0x2B, difficulty_names[setup_difficulty]);
     }
     if (menu_selection != opponents_setting_control) {
         Draw_Picture(0xFB, 0x42, opponents_setting_button);
-        Set_Font_Colors(3, on);
-        Draw_String_Centered(0x11B, 0x47, opponents[setup_opponents - 1]);
-        Set_Font_Colors(3, off);
-        Draw_String_Centered(0x11A, 0x46, opponents[setup_opponents - 1]);
+        Set_Font_Colors(3, shadow_colors);
+        Draw_String_Centered(0x11B, 0x47, opponents_names[setup_opponents - 1]);
+        Set_Font_Colors(3, text_colors);
+        Draw_String_Centered(0x11A, 0x46, opponents_names[setup_opponents - 1]);
     } else {
         Draw_Picture(0xFC, 0x43, opponents_setting_button);
-        Set_Font_Colors(3, on);
-        Draw_String_Centered(0x11C, 0x48, opponents[setup_opponents - 1]);
-        Set_Font_Colors(3, off);
-        Draw_String_Centered(0x11B, 0x47, opponents[setup_opponents - 1]);
+        Set_Font_Colors(3, shadow_colors);
+        Draw_String_Centered(0x11C, 0x48, opponents_names[setup_opponents - 1]);
+        Set_Font_Colors(3, text_colors);
+        Draw_String_Centered(0x11B, 0x47, opponents_names[setup_opponents - 1]);
     }
     if (menu_selection != land_size_setting_control) {
         Draw_Picture(0xFB, 0x5D, land_size_setting_button);
-        Set_Font_Colors(3, on);
-        Draw_String_Centered(0x11B, 0x61, land[setup_land_size]);
-        Set_Font_Colors(3, off);
-        Draw_String_Centered(0x11A, 0x60, land[setup_land_size]);
+        Set_Font_Colors(3, shadow_colors);
+        Draw_String_Centered(0x11B, 0x61, land_size_names[setup_land_size]);
+        Set_Font_Colors(3, text_colors);
+        Draw_String_Centered(0x11A, 0x60, land_size_names[setup_land_size]);
     } else {
         Draw_Picture(0xFC, 0x5E, land_size_setting_button);
-        Set_Font_Colors(3, on);
-        Draw_String_Centered(0x11C, 0x62, land[setup_land_size]);
-        Set_Font_Colors(3, off);
-        Draw_String_Centered(0x11B, 0x61, land[setup_land_size]);
+        Set_Font_Colors(3, shadow_colors);
+        Draw_String_Centered(0x11C, 0x62, land_size_names[setup_land_size]);
+        Set_Font_Colors(3, text_colors);
+        Draw_String_Centered(0x11B, 0x61, land_size_names[setup_land_size]);
     }
     if (menu_selection != magic_setting_control) {
         Draw_Picture(0xFB, 0x78, magic_setting_button);
-        Set_Font_Colors(3, on);
-        Draw_String_Centered(0x11B, 0x7C, magic[setup_magic]);
-        Set_Font_Colors(3, off);
-        Draw_String_Centered(0x11A, 0x7B, magic[setup_magic]);
+        Set_Font_Colors(3, shadow_colors);
+        Draw_String_Centered(0x11B, 0x7C, magic_names[setup_magic]);
+        Set_Font_Colors(3, text_colors);
+        Draw_String_Centered(0x11A, 0x7B, magic_names[setup_magic]);
     } else {
         Draw_Picture(0xFC, 0x79, magic_setting_button);
-        Set_Font_Colors(3, on);
-        Draw_String_Centered(0x11C, 0x7D, magic[setup_magic]);
-        Set_Font_Colors(3, off);
-        Draw_String_Centered(0x11B, 0x7C, magic[setup_magic]);
+        Set_Font_Colors(3, shadow_colors);
+        Draw_String_Centered(0x11C, 0x7D, magic_names[setup_magic]);
+        Set_Font_Colors(3, text_colors);
+        Draw_String_Centered(0x11B, 0x7C, magic_names[setup_magic]);
     }
 }
 
@@ -613,7 +555,7 @@ int far FUN_M31510(void)
     for (i = 0; i < count; i++)
         new_game_controls[i + 7] = Add_Click_Area(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
-    Set_Redraw_Routine(FUN_M31741, 1);
+    Set_Redraw_Routine(Draw_Select_Wizard_Screen, 1);
     FUN_M35DF4(setup_difficulty < 1 ? 0 : 1);
     Set_Input_Delay(2);
     while (done == 0) {
@@ -635,7 +577,7 @@ int far FUN_M31510(void)
             return 2;
         }
         if (done == 0) {
-            FUN_M31741();
+            Draw_Select_Wizard_Screen();
             Apply_Palette();
             Draw_Controls_And_Flip();
             if (faded == 0) {
@@ -647,17 +589,22 @@ int far FUN_M31510(void)
     }
 }
 
-void far FUN_M31741(void)
+/*
+ * Draws the Select Wizard screen, or with wizard_screen_mode 7 the Select Picture screen: the 14
+ * portraits' name buttons (and Custom), the hovered wizard's portrait and name, and on Select
+ * Wizard its retort and spell books.
+ */
+void far Draw_Select_Wizard_Screen(void)
 {
-    int n;
-    char hi[8] = { 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x00 };
-    char lo[8] = { 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB };
-    char name_col[2] = { 0xB7, 0xB2 };
-    char name[30];
+    int right_column_buttons; /* 7 portraits, or 8 with Custom */
+    char shadow_colors[8] = { 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x00 };
+    char text_colors[8] = { 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB };
+    char retort_colors[2] = { 0xB7, 0xB2 };
+    char retort_text[30];
     register int i;
-    register int sel;
+    register int pressed_control;
 
-    sel = Get_Pressed_Control();
+    pressed_control = Get_Pressed_Control();
     if (Get_Hovered_Control())
         shown_wizard = Get_Hovered_Control() - 1;
     Draw_Picture(0, 0, screen_background);
@@ -687,55 +634,55 @@ void far FUN_M31741(void)
         Draw_Picture(0x18, 0x0A, wizard_portraits[shown_wizard]);
     Set_Font(3, 15);
     for (i = 0; i < 7; i++) {
-        if (new_game_controls[i] != sel) {
+        if (new_game_controls[i] != pressed_control) {
             Draw_Picture(0xA9, i * 0x16 + 0x1B, (&new_game_pictures)[i]);
-            Set_Font_Colors(3, hi);
+            Set_Font_Colors(3, shadow_colors);
             Draw_String_Centered(0xCB, i * 0x16 + 0x1F, preset_wizards[i].name);
-            Set_Font_Colors(3, lo);
+            Set_Font_Colors(3, text_colors);
             Draw_String_Centered(0xCA, i * 0x16 + 0x1E, preset_wizards[i].name);
         } else {
             Draw_Picture(0xAA, i * 0x16 + 0x1C, (&new_game_pictures)[i]);
-            Set_Font_Colors(3, hi);
+            Set_Font_Colors(3, shadow_colors);
             Draw_String_Centered(0xCC, i * 0x16 + 0x20, preset_wizards[i].name);
-            Set_Font_Colors(3, lo);
+            Set_Font_Colors(3, text_colors);
             Draw_String_Centered(0xCB, i * 0x16 + 0x1F, preset_wizards[i].name);
         }
     }
-    n = wizard_screen_mode;
+    right_column_buttons = wizard_screen_mode;
     if (setup_difficulty < 1)
-        n = 7;
-    for (i = 0; i < n; i++) {
-        if (new_game_controls[i + 7] != sel) {
+        right_column_buttons = 7;
+    for (i = 0; i < right_column_buttons; i++) {
+        if (new_game_controls[i + 7] != pressed_control) {
             Draw_Picture(0xF5, i * 0x16 + 0x1B, (&new_game_pictures)[i + 7]);
-            Set_Font_Colors(3, hi);
+            Set_Font_Colors(3, shadow_colors);
             Draw_String_Centered(0x117, i * 0x16 + 0x1F, preset_wizards[i + 7].name);
-            Set_Font_Colors(3, lo);
+            Set_Font_Colors(3, text_colors);
             Draw_String_Centered(0x116, i * 0x16 + 0x1E, preset_wizards[i + 7].name);
         } else {
             Draw_Picture(0xF6, i * 0x16 + 0x1C, (&new_game_pictures)[i + 7]);
-            Set_Font_Colors(3, hi);
+            Set_Font_Colors(3, shadow_colors);
             Draw_String_Centered(0x118, i * 0x16 + 0x20, preset_wizards[i + 7].name);
-            Set_Font_Colors(3, lo);
+            Set_Font_Colors(3, text_colors);
             Draw_String_Centered(0x117, i * 0x16 + 0x1F, preset_wizards[i + 7].name);
         }
     }
     if (preset_wizards[shown_wizard].retort != -1 && wizard_screen_mode == 8 && shown_wizard < 14) {
         Set_Font(0, 15);
-        Set_Font_Colors(0, lo);
-        strcpy(name, magic_exe_retort_names[preset_wizards[shown_wizard].retort]);
-        strcat(name, ".");
-        Draw_String(0x0D, 0xB5, name);
-        Set_Font_Colors(0, name_col);
-        Draw_String(0x0C, 0xB4, name);
+        Set_Font_Colors(0, text_colors);
+        strcpy(retort_text, magic_exe_retort_names[preset_wizards[shown_wizard].retort]);
+        strcat(retort_text, ".");
+        Draw_String(0x0D, 0xB5, retort_text);
+        Set_Font_Colors(0, retort_colors);
+        Draw_String(0x0C, 0xB4, retort_text);
     }
     if (wizard_screen_mode == 8)
-        FUN_M32EF4(shown_wizard);
+        Draw_Preset_Spell_Books(shown_wizard);
     if (shown_wizard < 14) {
         Set_Font(4, 15);
-        Set_Font_Colors(4, hi);
+        Set_Font_Colors(4, shadow_colors);
         Draw_String_Centered(0x4E, 0x78, preset_wizards[shown_wizard].name);
         Draw_String_Centered(0x4D, 0x78, preset_wizards[shown_wizard].name);
-        Set_Font_Colors(4, lo);
+        Set_Font_Colors(4, text_colors);
         Draw_String_Centered(0x4D, 0x77, preset_wizards[shown_wizard].name);
     }
 }
@@ -763,7 +710,7 @@ int far FUN_M31D36(void)
     for (i = 0; i < 7; i++)
         new_game_controls[i + 7] = Add_Click_Area(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
-    Set_Redraw_Routine(FUN_M31741, 1);
+    Set_Redraw_Routine(Draw_Select_Wizard_Screen, 1);
     FUN_M35DC1();
     Set_Input_Delay(2);
     while (done == 0) {
@@ -781,7 +728,7 @@ int far FUN_M31D36(void)
             }
         }
         if (done == 0) {
-            FUN_M31741();
+            Draw_Select_Wizard_Screen();
             Apply_Palette();
             Draw_Controls_And_Flip();
             if (faded == 0) {
@@ -803,8 +750,8 @@ int far FUN_M31F20(void)
     new_game_panel = FUN_08283("NEWGAME.LBX", 0x28, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
-    Set_Redraw_Routine(FUN_M3202F, 1);
-    FUN_M3202F();
+    Set_Redraw_Routine(Draw_Wizards_Name_Screen, 1);
+    Draw_Wizards_Name_Screen();
     Apply_Palette();
     Draw_Controls_And_Flip();
     Set_Font(3, 8, 8);
@@ -821,10 +768,14 @@ int far FUN_M31F20(void)
         return 0;
 }
 
-void far FUN_M3202F(void)
+/*
+ * Draws the Wizard's Name screen (FUN_M31F20's redraw routine): player 0's portrait and name and,
+ * for a preset wizard rather than a Custom one, its spell books and retorts.
+ */
+void far Draw_Wizards_Name_Screen(void)
 {
-    char hi[8] = { 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x00 };
-    char lo[8] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
+    char shadow_colors[8] = { 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x00 };
+    char text_colors[8] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
 
     Draw_Picture(0, 0, screen_background);
     Draw_Picture(0xB5, 0x11, new_game_panel);
@@ -832,15 +783,15 @@ void far FUN_M3202F(void)
     Draw_String_Centered(0xF2, 1, "Wizard's Name");
     Draw_Picture(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
-    Set_Font_Colors(4, hi);
+    Set_Font_Colors(4, shadow_colors);
     Draw_String_Centered(0x4E, 0x78, wizard_records[0].name);
     Draw_String_Centered(0x4D, 0x78, wizard_records[0].name);
-    Set_Font_Colors(4, lo);
+    Set_Font_Colors(4, text_colors);
     Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
     if (wizard_screen_mode != 7) {
         wizard_screen_mode = 0;
-        FUN_M32EF4(wizard_records[0].portrait);
-        FUN_M32DAA();
+        Draw_Preset_Spell_Books(wizard_records[0].portrait);
+        Draw_Retort_List();
     }
 }
 
@@ -868,7 +819,7 @@ int far FUN_M32148(void)
     new_game_controls[3] = Add_Click_Area(0xAF, 0x81, 0x139, 0xA2, wizards_exe_name + 11, -1);
     new_game_controls[4] = Add_Click_Area(0xAF, 0xA3, 0x139, 0xC7, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
-    Set_Redraw_Routine(FUN_M3237C, 1);
+    Set_Redraw_Routine(Draw_Select_Banner_Screen, 1);
     FUN_M35D8E();
     while (done == 0) {
         Mark_Time();
@@ -898,7 +849,7 @@ int far FUN_M32148(void)
             }
         }
         if (done == 0) {
-            FUN_M3237C();
+            Draw_Select_Banner_Screen();
             Apply_Palette();
             Draw_Controls_And_Flip();
             if (faded == 0) {
@@ -913,10 +864,14 @@ int far FUN_M32148(void)
     return 99;
 }
 
-void far FUN_M3237C(void)
+/*
+ * Draws the Select Banner screen (FUN_M32148's redraw routine): player 0's portrait, name, spell
+ * books (Life, Sorcery, Nature, Death, Chaos in turn) and retorts beside the banner panel.
+ */
+void far Draw_Select_Banner_Screen(void)
 {
-    char hi[5] = { 0x1f, 0x1f, 0x1f, 0x1f, 0x1f };
-    char lo[5] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
+    char shadow_colors[5] = { 0x1f, 0x1f, 0x1f, 0x1f, 0x1f };
+    char text_colors[5] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
     register int i, x;
 
     Draw_Picture(0, 0, screen_background);
@@ -925,11 +880,12 @@ void far FUN_M3237C(void)
     Draw_String_Centered(0xF2, 1, "Select Banner");
     Draw_Picture(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
-    Set_Font_Colors(4, hi);
+    Set_Font_Colors(4, shadow_colors);
     Draw_String_Centered(0x4E, 0x78, wizard_records[0].name);
     Draw_String_Centered(0x4D, 0x78, wizard_records[0].name);
-    Set_Font_Colors(4, lo);
+    Set_Font_Colors(4, text_colors);
     Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
+    /* new_game_book_pictures holds 3 pictures each of Life, Sorcery, Nature, Death, Chaos */
     x = 0x24;
     for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
         Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
@@ -951,7 +907,7 @@ void far FUN_M3237C(void)
         Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
         x += 8;
     }
-    FUN_M32DAA();
+    Draw_Retort_List();
 }
 
 int far FUN_M32550(void)
@@ -986,7 +942,7 @@ int far FUN_M32550(void)
     for (i = 0; i < 5; i++)
         new_game_controls[i + 9] = Add_Click_Area(0xD3, i * 10 + 0x93, 0x10E, i * 10 + 0x9A, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
-    Set_Redraw_Routine(FUN_M329A7, 1);
+    Set_Redraw_Routine(Draw_Select_Race_Screen, 1);
     FUN_M35E66();
     while (done == 0) {
         Mark_Time();
@@ -1009,12 +965,12 @@ int far FUN_M32550(void)
                 Disable_Redraw_Routine();
                 Clear_Help_Regions();
                 FUN_CF636("You can not select a Myrran race unless you have the Myrran special.");
-                Set_Redraw_Routine(FUN_M329A7, 1);
+                Set_Redraw_Routine(Draw_Select_Race_Screen, 1);
                 Set_Help_Regions(help_regions, 14);
             }
         }
         if (done == 0) {
-            FUN_M329A7();
+            Draw_Select_Race_Screen();
             Apply_Palette();
             Draw_Controls_And_Flip();
             if (faded == 0) {
@@ -1063,20 +1019,25 @@ int far FUN_M32550(void)
     return 7;
 }
 
-void far FUN_M329A7(void)
+/*
+ * Draws the Select Race screen (FUN_M32550's redraw routine): player 0's portrait, name, spell
+ * books and retorts, and the Arcanian and Myrran race names, the Myrran ones greyed without the
+ * Myrran retort.
+ */
+void far Draw_Select_Race_Screen(void)
 {
-    int arcanian[9] = { 0, 5, 6, 7, 8, 9, 10, 11, 12 };
+    int arcanian_races[9] = { 0, 5, 6, 7, 8, 9, 10, 11, 12 };
     int x;
-    int sel;
-    int myrran[5] = { 1, 2, 3, 4, 13 };
-    char hi[5] = { 0x1f, 0x1f, 0x1f, 0x1f, 0x1f };
-    char lo[5] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
-    char title[5] = { 0xb4, 0xb4, 0xb4, 0xb4, 0xb4 };
-    char selected[2] = { 0x14, 0xb0 };
-    char normal[2] = { 0x19, 0x32 };
-    char disabled[2] = { 0x19, 0x16 };
-    char shadow[2] = { 0x02, 0x02 };
-    signed char *abilities;
+    int hovered_control;
+    int myrran_races[5] = { 1, 2, 3, 4, 13 };
+    char shadow_colors[5] = { 0x1f, 0x1f, 0x1f, 0x1f, 0x1f };
+    char text_colors[5] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
+    char heading_colors[5] = { 0xb4, 0xb4, 0xb4, 0xb4, 0xb4 };
+    char hovered_colors[2] = { 0x14, 0xb0 };
+    char race_colors[2] = { 0x19, 0x32 };
+    char disabled_colors[2] = { 0x19, 0x16 };
+    char race_shadow_colors[2] = { 0x02, 0x02 };
+    signed char *retorts; /* player 0's, from alchemy on, in RETORT_ order */
     register int i, j;
 
     Draw_Picture(0, 0, screen_background);
@@ -1086,13 +1047,14 @@ void far FUN_M329A7(void)
     Draw_String_Centered(0xF2, 1, "Select Race");
     Draw_Picture(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
-    Set_Font_Colors(4, hi);
+    Set_Font_Colors(4, shadow_colors);
     Draw_String_Centered(0x4E, 0x78, wizard_records[0].name);
     Draw_String_Centered(0x4D, 0x78, wizard_records[0].name);
-    Set_Font_Colors(4, lo);
+    Set_Font_Colors(4, text_colors);
     Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
-    sel = Get_Hovered_Control();
-    abilities = &wizard_records[0].alchemy;
+    hovered_control = Get_Hovered_Control();
+    retorts = &wizard_records[0].alchemy;
+    /* new_game_book_pictures holds 3 pictures each of Life, Sorcery, Nature, Death, Chaos */
     x = 0x24;
     for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
         Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
@@ -1114,113 +1076,123 @@ void far FUN_M329A7(void)
         Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
         x += 8;
     }
-    FUN_M32DAA();
-    Set_Font_Colors(3, title);
+    Draw_Retort_List();
+    Set_Font_Colors(3, heading_colors);
     Set_Font_Style_Shadow_Down(3, 15);
     Draw_String(0xC6, 0x19, "Arcanian Races:");
     for (j = 0; j < 9; j++) {
-        Set_Font_Colors(2, shadow);
-        Draw_String(0xDD, j * 10 + 0x27, magic_exe_race_types[arcanian[j]].name);
-        if (new_game_controls[j] == sel)
-            Set_Font_Colors(2, selected);
+        Set_Font_Colors(2, race_shadow_colors);
+        Draw_String(0xDD, j * 10 + 0x27, magic_exe_race_types[arcanian_races[j]].name);
+        if (new_game_controls[j] == hovered_control)
+            Set_Font_Colors(2, hovered_colors);
         else
-            Set_Font_Colors(2, normal);
-        Draw_String(0xDC, j * 10 + 0x26, magic_exe_race_types[arcanian[j]].name);
+            Set_Font_Colors(2, race_colors);
+        Draw_String(0xDC, j * 10 + 0x26, magic_exe_race_types[arcanian_races[j]].name);
     }
-    Set_Font_Colors(3, title);
+    Set_Font_Colors(3, heading_colors);
     Set_Font_Style_Shadow_Down(3, 15);
     Draw_String(0xCA, 0x86, "Myrran Races:");
     for (j = 0; j < 5; j++) {
-        Set_Font_Colors(2, shadow);
-        Draw_String(0xDD, j * 10 + 0x94, magic_exe_race_types[myrran[j]].name);
-        if (abilities[9] == 1) {
-            if (new_game_controls[j + 9] == sel)
-                Set_Font_Colors(2, selected);
+        Set_Font_Colors(2, race_shadow_colors);
+        Draw_String(0xDD, j * 10 + 0x94, magic_exe_race_types[myrran_races[j]].name);
+        if (retorts[9] == 1) { /* Myrran */
+            if (new_game_controls[j + 9] == hovered_control)
+                Set_Font_Colors(2, hovered_colors);
             else
-                Set_Font_Colors(2, normal);
-        } else
-            Set_Font_Colors(2, disabled);
-        Draw_String(0xDC, j * 10 + 0x93, magic_exe_race_types[myrran[j]].name);
+                Set_Font_Colors(2, race_colors);
+        } else {
+            Set_Font_Colors(2, disabled_colors);
+        }
+        Draw_String(0xDC, j * 10 + 0x93, magic_exe_race_types[myrran_races[j]].name);
     }
 }
 
-void far FUN_M32DAA(void)
+/*
+ * Draws player 0's retorts as a shadowed list under the portrait, "A, B and C.", starting two
+ * pixels higher when there are more than five.
+ */
+void far Draw_Retort_List(void)
 {
-    char colors[4] = { 0xBB, 0xBB, 0xBB, 0xBB };
-    char shadow[2] = { 0xB7, 0xB2 };
-    signed char *abilities;
+    char shadow_colors[4] = { 0xBB, 0xBB, 0xBB, 0xBB };
+    char text_colors[2] = { 0xB7, 0xB2 };
+    signed char *retorts; /* player 0's, from alchemy on, in RETORT_ order */
     int unused;
-    int n;
+    int listed;
     int y;
     char text[126];
-    int unused2[6] = { -1, -1, -1, -1, -1, -1 };
-    register int i, count;
+    int unused_list[6] = { -1, -1, -1, -1, -1, -1 };
+    register int i, num_retorts;
 
     unused = 0;
-    n = 0;
+    listed = 0;
     text[0] = 0;
-    abilities = &wizard_records[0].alchemy;
-    count = 0;
+    retorts = &wizard_records[0].alchemy;
+    num_retorts = 0;
     for (i = 0; i < 18; i++)
-        if (abilities[i] == 1)
-            count++;
-    strcpy(text, wizards_exe_name + 11);
-    n = 0;
+        if (retorts[i] == 1)
+            num_retorts++;
+    strcpy(text, wizards_exe_name + 11); /* the empty string */
+    listed = 0;
     for (i = 0; i < 18; i++) {
-        if (abilities[i] == 1) {
-            Add_List_Separator(&n, count, text);
+        if (retorts[i] == 1) {
+            Add_List_Separator(&listed, num_retorts, text);
             strcat(text, magic_exe_retort_names[i]);
         }
     }
-    if (count > 0)
+    if (num_retorts > 0)
         strcat(text, ".");
-    if (count > 5)
+    if (num_retorts > 5)
         y = 0xB2;
     else
         y = 0xB4;
     Set_Font(0, 15);
-    Set_Font_Colors(0, colors);
+    Set_Font_Colors(0, shadow_colors);
     Set_Font_Line_Spacing(1);
     Draw_Wrapped_Text(13, y + 1, 0x8A, text, 0);
-    Set_Font_Colors(0, shadow);
+    Set_Font_Colors(0, text_colors);
     Set_Font_Line_Spacing(1);
     Draw_Wrapped_Text(12, y, 0x8A, text, 0);
 }
 
-void far FUN_M32EF4(int p)
+/*
+ * Draws a preset wizard's spell books under the portrait: those of its first realm, then those
+ * of its second. preset is the wizard's index in preset_wizards (also its portrait).
+ */
+void far Draw_Preset_Spell_Books(int preset)
 {
-    int a, b, *values, count1, count2, first, second;
+    int first_realm_pictures, second_realm_pictures, *spell_books, first_realm_books, second_realm_books, first_realm, second_realm;
     register int i, x;
-    a = -1;
-    b = -1;
-    count1 = 0;
-    count2 = 0;
+    /* new_game_book_pictures holds 3 pictures of each realm in the order of spell_books */
+    first_realm_pictures = -1;
+    second_realm_pictures = -1;
+    first_realm_books = 0;
+    second_realm_books = 0;
     x = 0x24;
-    first = -1;
-    second = -1;
-    values = preset_wizards[p].spell_books;
+    first_realm = -1;
+    second_realm = -1;
+    spell_books = preset_wizards[preset].spell_books;
     for (i = 0; i < 5; i++) {
-        if (values[i] > 0) {
-            if (a == -1) {
-                a = i * 3;
-                count1 += values[i];
-                first = i;
+        if (spell_books[i] > 0) {
+            if (first_realm_pictures == -1) {
+                first_realm_pictures = i * 3;
+                first_realm_books += spell_books[i];
+                first_realm = i;
             } else {
-                b = i * 3;
-                count2 += values[i];
-                second = i;
+                second_realm_pictures = i * 3;
+                second_realm_books += spell_books[i];
+                second_realm = i;
             }
         }
     }
-    if (a != -1) {
-        for (i = 0; i < count1; i++) {
-            Draw_Picture(x, 0x87, new_game_book_pictures[a + portrait_book_variants[i]]);
+    if (first_realm_pictures != -1) {
+        for (i = 0; i < first_realm_books; i++) {
+            Draw_Picture(x, 0x87, new_game_book_pictures[first_realm_pictures + portrait_book_variants[i]]);
             x += 8;
         }
     }
-    if (b != -1) {
-        for (i = 0; i < count2; i++) {
-            Draw_Picture(x, 0x87, new_game_book_pictures[b + portrait_book_variants[i]]);
+    if (second_realm_pictures != -1) {
+        for (i = 0; i < second_realm_books; i++) {
+            Draw_Picture(x, 0x87, new_game_book_pictures[second_realm_pictures + portrait_book_variants[i]]);
             x += 8;
         }
     }
@@ -1691,7 +1663,7 @@ void far FUN_M33830(void)
     Draw_String_Centered(0x4D, 0x78, wizard_records[0].name);
     Set_Font_Colors(4, lo);
     Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
-    FUN_M32DAA();
+    Draw_Retort_List();
 }
 
 int far FUN_M343CF(void)
@@ -2033,7 +2005,7 @@ void far FUN_M34E2B(void)
     Draw_String_Centered(0xDE, 0xBA, text);
     Set_Font_Colors(3, hi);
     Draw_String_Centered(0xDD, 0xB9, text);
-    FUN_M32DAA();
+    Draw_Retort_List();
     FUN_M350DF();
 }
 
