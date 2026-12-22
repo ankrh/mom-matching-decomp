@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2020 of 2221 routines are named, 2193 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2021 of 2221 routines are named, 2193 described.
 
 ## Files
 
@@ -73,7 +73,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
 - [`S5EC80.C`](#s5ec80c): 3 routines, 3 named
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 2 named
-- [`S61010.C`](#s61010c): 4 routines, 3 named
+- [`S61010.C`](#s61010c): 4 routines, 4 named
 - [`S616D0.C`](#s616d0c): 7 routines, 7 named
 - [`S61F20.C`](#s61f20c): 14 routines, 10 named
 - [`S63790.C`](#s63790c): 19 routines, 13 named
@@ -1451,7 +1451,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
   Calls [`Build_Remap_Table`](#build_remap_table).  
-  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Show_Notice`](#show_notice) and 2 more.
+  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Show_Notice`](#show_notice), [`Show_Pending_Item_Popup`](#show_pending_item_popup) and 2 more.
 - <a id="build_remap_tables"></a>**`Build_Remap_Tables`**: Builds all 24 colour-remap tables for the loaded palette: table 0 the shade (50% black), tables 1-23 tinted by their specification in remap_specs_seg, 4 bytes each: red, green, blue, percent.  
   `void far Build_Remap_Tables(void)`  
   WIZARDS.EXE 0xF29D, MAGIC.EXE 0xE779, ITEMMAKE.EXE 0x145C7  
@@ -1471,7 +1471,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Unflag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3DE, MAGIC.EXE 0xE8BA, ITEMMAKE.EXE 0x14708  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene) and 3 more.
+  Called by [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Notice`](#show_notice) and 3 more.
 - <a id="blacken_palette_range"></a>**`Blacken_Palette_Range`**: Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC.  
   `void far Blacken_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF400, MAGIC.EXE 0xE8DC, ITEMMAKE.EXE 0x1472A
@@ -2814,7 +2814,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Set_Input_Delay(int delay)`  
   WIZARDS.EXE 0x1FC82, MAGIC.EXE 0x1E1C4, ITEMMAKE.EXE 0x246D8; also in `I1DB90.C`  
   Calls [`Take_Click`](#take_click), [`Take_Click_Point`](#take_click_point).  
-  Called by [`Edit_Text`](#edit_text), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_5B593`](#fun_5b593), [`FUN_61010`](#fun_61010), [`FUN_63790`](#fun_63790), [`FUN_63B23`](#fun_63b23) and 25 more.
+  Called by [`Edit_Text`](#edit_text), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_5B593`](#fun_5b593), [`FUN_63790`](#fun_63790), [`FUN_63B23`](#fun_63b23), [`FUN_643DB`](#fun_643db) and 25 more.
 - <a id="get_input_delay"></a>**`Get_Input_Delay`**: Returns input_delay, the calls to Get_Input left before it reads input again.  
   `int far Get_Input_Delay(void)`  
   WIZARDS.EXE 0x1FC97, MAGIC.EXE 0x1E1D9, ITEMMAKE.EXE 0x246ED; also in `I1DB90.C`
@@ -3264,7 +3264,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Fade_Music_And_Stop_Sound(void)`  
   WIZARDS.EXE 0x24A57, MAGIC.EXE 0x22F99, ITEMMAKE.EXE 0x294AD  
   Calls [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Set_Relative_Volume`](#ail_set_relative_volume), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback).  
-  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_A6061`](#fun_a6061), [`FUN_B6C92`](#fun_b6c92), [`FUN_B73AF`](#fun_b73af) and 14 more.
+  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_A6061`](#fun_a6061), [`FUN_B6C92`](#fun_b6c92), [`FUN_B73AF`](#fun_b73af), [`FUN_B79D0`](#fun_b79d0) and 14 more.
 - <a id="get_music_status"></a>**`Get_Music_Status`**: Returns the music's AIL sequence status (0 stopped, 1 playing, 2 done); 2 when the sound is not started or plays no music.  
   `int far Get_Music_Status(void)`  
   WIZARDS.EXE 0x24ABB, MAGIC.EXE 0x22FFD, ITEMMAKE.EXE 0x29511  
@@ -3918,7 +3918,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Play_Background_Music(void)`  
   WIZARDS.EXE 0x45064  
   Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`Check_Background_Music`](#check_background_music), [`FUN_06CCF`](#fun_06ccf), [`FUN_06EA7`](#fun_06ea7), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920) and 14 more.
+  Called by [`Check_Background_Music`](#check_background_music), [`FUN_06CCF`](#fun_06ccf), [`FUN_06EA7`](#fun_06ea7), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_62084`](#fun_62084), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_A6061`](#fun_a6061) and 14 more.
 - <a id="select_group_of_unit"></a>**`Select_Group_Of_Unit`**: Selects the human player's group on the unit's square, brings it into the map view and starts it blinking.  
   `void far Select_Group_Of_Unit(int unit)`  
   WIZARDS.EXE 0x450AA  
@@ -4271,7 +4271,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Reset_Screen_Space(void)`  
   WIZARDS.EXE 0x4A5D0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Continue_Unit_Move`](#continue_unit_move), [`FUN_38820`](#fun_38820), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0) and 43 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Continue_Unit_Move`](#continue_unit_move), [`FUN_38820`](#fun_38820), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0), [`FUN_7E9E9`](#fun_7e9e9) and 43 more.
 - <a id="allocate_main_screen_minimap"></a>**`Allocate_Main_Screen_Minimap`**: The same as Reset_Screen_Space: the main screen calls it as it opens and as it comes back from a window or a move, to allocate its minimap_picture first in an emptied screen_space.  
   `void far Allocate_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5E7  
@@ -4440,7 +4440,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
 - <a id="stop_group_blink"></a>**`Stop_Group_Blink`**: Stops the active group blinking: it is drawn steadily on the map view (group_blink_frame -1).  
   `void far Stop_Group_Blink(void)`  
   WIZARDS.EXE 0x4D9D7  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_50200`](#fun_50200), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`Move_Group_Toward`](#move_group_toward), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen).
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_50200`](#fun_50200), [`FUN_62084`](#fun_62084), [`Move_Group_Toward`](#move_group_toward), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Show_Random_Event`](#show_random_event).
 - <a id="hide_active_group"></a>**`Hide_Active_Group`**: Hides the active group: neither the blink nor the map view draws it (group_blink_frame -2).  
   `void far Hide_Active_Group(void)`  
   WIZARDS.EXE 0x4D9E2  
@@ -4482,7 +4482,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Set_Unit_Draw_Priorities(void)`  
   WIZARDS.EXE 0x4E310  
   Calls [`Unit_Has_Invisibility`](#unit_has_invisibility).  
-  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_61010`](#fun_61010), [`FUN_957C0`](#fun_957c0), [`Move_Group_Along_Path`](#move_group_along_path) and 10 more.
+  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_957C0`](#fun_957c0), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_To_Square`](#move_group_to_square) and 10 more.
 - <a id="clear_group_draw_priority"></a>**`Clear_Group_Draw_Priority`**: Gives the active group's units draw priority 0, so the map view leaves them to the group blink.  
   `void far Clear_Group_Draw_Priority(void)`  
   WIZARDS.EXE 0x4E3F2  
@@ -5088,7 +5088,7 @@ Random events: rolling for a new one at the end of a turn, carrying out the new 
 - <a id="fun_600e7"></a>**`FUN_600E7`**: (no description yet)  
   `void far FUN_600E7(void)`  
   WIZARDS.EXE 0x600E7  
-  Calls [`Apply_Earthquake`](#apply_earthquake), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Depletion_Square`](#find_depletion_square), [`Find_New_Mine_Square`](#find_new_mine_square), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_61010`](#fun_61010), [`FUN_7DAF0`](#fun_7daf0) and 16 more.  
+  Calls [`Apply_Earthquake`](#apply_earthquake), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Depletion_Square`](#find_depletion_square), [`Find_New_Mine_Square`](#find_new_mine_square), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A48A2`](#fun_a48a2) and 16 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="any_enchantment_active"></a>**`Any_Enchantment_Active`**: Returns 1 if any wizard has an Enchantment in play, else 0: a Disjunction event needs one.  
   `int far Any_Enchantment_Active(void)`  
@@ -5097,8 +5097,8 @@ Random events: rolling for a new one at the end of a turn, carrying out the new 
 
 ## S61010.C
 
-- <a id="fun_61010"></a>**`FUN_61010`**: Shows event event_type (if it concerns player human_player or a wizard they have met): allocates the message buffers, builds the text with Build_Event_Message, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.  
-  `int far FUN_61010(void)`  
+- <a id="show_random_event"></a>**`Show_Random_Event`**: Shows the random event event_type to the human player, with its EVENTS picture, message and Event Music, unless it strikes a wizard they have not met; returns 0 then, else nothing.  
+  `int far Show_Random_Event(void)`  
   WIZARDS.EXE 0x61010  
   Calls [`Build_Event_Message`](#build_event_message), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Flag_Palette_Range`](#flag_palette_range), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Play_Background_Music`](#play_background_music) and 8 more.  
   Called by [`FUN_600E7`](#fun_600e7).
@@ -5106,7 +5106,7 @@ Random events: rolling for a new one at the end of a turn, carrying out the new 
   `void far Build_Event_Message(void)`  
   WIZARDS.EXE 0x6118C  
   Calls [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).  
-  Called by [`FUN_61010`](#fun_61010).
+  Called by [`Show_Random_Event`](#show_random_event).
 - <a id="pick_event_wizard"></a>**`Pick_Event_Wizard`**: Picks the wizard a random event strikes, weighted by Astrologer power (magic power, spell research, army strength); a good event favours the weaker.  
   `int far Pick_Event_Wizard(int good_event)`  
   WIZARDS.EXE 0x61475  
@@ -8014,12 +8014,12 @@ Load_Merchant_Screen initializes resources for the HIRE screen. Draw_Merchant_Of
   `void far Redraw_And_Show_Main_Screen(void)`  
   WIZARDS.EXE 0xB16B3  
   Calls [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
-  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_61010`](#fun_61010), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A3D26`](#fun_a3d26), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee) and 15 more.
+  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A3D26`](#fun_a3d26), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052) and 15 more.
 - <a id="dissolve_to_main_screen"></a>**`Dissolve_To_Main_Screen`**: Redraws the overland main screen on the back page and dissolves the shown page into it.  
   `void far Dissolve_To_Main_Screen(void)`  
   WIZARDS.EXE 0xB16CC  
   Calls [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_61010`](#fun_61010), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A1D62`](#fun_a1d62), [`FUN_A6E16`](#fun_a6e16), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8690`](#fun_a8690), [`FUN_B0748`](#fun_b0748), [`FUN_B0F84`](#fun_b0f84), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B6C92`](#fun_b6c92), [`FUN_B73AF`](#fun_b73af) and 2 more.
+  Called by [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A1D62`](#fun_a1d62), [`FUN_A6E16`](#fun_a6e16), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8690`](#fun_a8690), [`FUN_B0748`](#fun_b0748), [`FUN_B0F84`](#fun_b0f84), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B6C92`](#fun_b6c92), [`FUN_B73AF`](#fun_b73af), [`FUN_B79D0`](#fun_b79d0) and 2 more.
 - <a id="show_overland_fizzle_message"></a>**`Show_Overland_Fizzle_Message`**: Tells the human player, with a picture and music, that counter_player's counter_spell (a ward, Consecration, Suppress Magic and the like) made caster's overland spell fizzle; nothing when neither wizard is the human player (player 0).  
   `int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)`  
   WIZARDS.EXE 0xB16E5  
@@ -9004,7 +9004,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_side, int picture1, int picture1_x,`  
   WIZARDS.EXE 0xD0CC4, MAGIC.EXE 0x42154, ITEMMAKE.EXE 0xACFF; also in `M40790.C`  
   Calls [`Apply_Palette`](#apply_palette), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Flag_Palette_Range`](#flag_palette_range), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Load_Notice_Pictures`](#load_notice_pictures), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Reset_Window`](#reset_window) and 9 more.  
-  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_61010`](#fun_61010), [`FUN_A3D26`](#fun_a3d26), [`Show_Learned_Spell`](#show_learned_spell), [`Show_Overland_Fizzle_Message`](#show_overland_fizzle_message).
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_A3D26`](#fun_a3d26), [`Show_Learned_Spell`](#show_learned_spell), [`Show_Overland_Fizzle_Message`](#show_overland_fizzle_message), [`Show_Random_Event`](#show_random_event).
 - <a id="draw_realm_notice_box"></a>**`Draw_Realm_Notice_Box`**: Draws Show_Realm_Notice's notice box over the saved screen, as Draw_Notice_Box does, with the notice_realm picture and the text placed by notice_realm's entries of notice_realm_picture_x, _y and notice_realm_text_x.  
   `void far Draw_Realm_Notice_Box(void)`  
   WIZARDS.EXE 0xD0EFB, MAGIC.EXE 0x4238B, ITEMMAKE.EXE 0xAF36; also in `M40790.C`  

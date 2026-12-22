@@ -3,16 +3,16 @@ char *event_message_record;
 char *event_message_text;
 char *mineral_names[10] = {"", "n iron", " coal", " silver", " gold", " gem", " mithril", "n adamantium", " quork", " crysx"};
 /*
- * Shows event event_type (if it concerns player human_player or a wizard they have met): allocates
- * the message buffers, builds the text with Build_Event_Message, plays its MUSIC track if music is on, and
- * draws the EVENTS picture with the message; returns 0 if skipped.
+ * Shows the random event event_type to the human player, with its EVENTS picture, message and
+ * Event Music, unless it strikes a wizard they have not met; returns 0 then, else nothing.
  */
-int far FUN_61010(void)
+int far Show_Random_Event(void)
 {
-    int pic;
+    int event_picture;
     int music;
-    int song;
+    int music_track;
 
+    /* event_player 99: the event strikes every wizard */
     if (event_player != 99 && event_player != human_player && wizard_records[human_player].contacted[event_player] != 1)
         return 0;
     Fade_Music_And_Stop_Sound();
@@ -29,25 +29,27 @@ int far FUN_61010(void)
     Set_Input_Delay(1);
     if (event_music == 1) {
         if (event_is_good[event_type] == 1)
-            song = 0x6A;
+            music_track = 106; /* good news */
         else
-            song = 0x72;
+            music_track = 114; /* bad news */
+        /* the human player is wizard 0; a Good Moon is bad news to a Death wizard */
         if (event_type == 13 && wizard_records[0].spell_books[4] > 0)
-            song = 0x72;
+            music_track = 114;
+        /* and a Bad Moon to a Life wizard */
         if (event_type == 14 && wizard_records[0].spell_books[3] > 0)
-            song = 0x72;
-        music = Load_LBX_Entry_Into_Space("MUSIC", song, music_buf);
+            music_track = 114;
+        music = Load_LBX_Entry_Into_Space("MUSIC", music_track, music_buf);
         Play_Music_Or_Sound(music);
     }
-    pic = Load_LBX_Entry_Into_Space("EVENTS", event_type - 1, screen_space);
-    Show_Realm_Notice(0xA0, 0x46, 2, event_message_text, 1, pic, 0, 8, 0, 0, 0, 1, 1);
+    event_picture = Load_LBX_Entry_Into_Space("EVENTS", event_type - 1, screen_space);
+    Show_Realm_Notice(160, 70, 2, event_message_text, 1, event_picture, 0, 8, 0, 0, 0, 1, 1);
     Fade_Music_And_Stop_Sound();
-    Unflag_Palette_Range(0, 0xFF);
-    Flag_Palette_Range(0, 0xDF);
+    Unflag_Palette_Range(0, 255);
+    Flag_Palette_Range(0, 223);
     Build_Shade_Remap_Table();
     Play_Background_Music();
     Reset_Screen_Space();
-    if (event_type != 2)
+    if (event_type != 2) /* after The Gift the caller shows the item first */
         Dissolve_To_Main_Screen();
 }
 

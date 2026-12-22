@@ -588,7 +588,7 @@ extern char *mineral_names[];
 int far Roll_Random_Event(void);
 void far FUN_600E7(void);
 int far Any_Enchantment_Active(void);
-int far FUN_61010(void);
+int far Show_Random_Event(void);
 void far Build_Event_Message(void);
 int far Pick_Event_Wizard(int);
 int far Pick_Event_City(int);
