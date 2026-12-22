@@ -73,7 +73,7 @@ int far FUN_4F4F0(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        FUN_4F897();
+        Add_Road_Building_Controls();
         input = FUN_1FC38();
         scroll = Get_Hovered_Control();
         if (input == map_cancel_control) {
@@ -132,8 +132,9 @@ int far FUN_4F4F0(void)
     Reset_Window();
 }
 
-/* Resets control IDs, conditionally creates two controls, and creates two labeled controls. */
-void far FUN_4F897(void)
+/* Adds the road-building screen's controls: the map and minimap click grids while the view is not
+   scrolling, and the Cancel (C) and OK (O) buttons; the other main-screen controls are cleared. */
+void far Add_Road_Building_Controls(void)
 {
     map_grid_control = -1000;
     minimap_control = -1000;
@@ -142,6 +143,7 @@ void far FUN_4F897(void)
     g_C04A = -1000;
     g_C048 = -1000;
     g_C046 = -1000;
+    /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
         map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
@@ -161,12 +163,13 @@ void far FUN_4F98D(void)
     Draw_Minimap(251, 21, 58, 30);
     Draw_Menu_Bar_Buttons();
     Draw_Gold_And_Mana();
-    FUN_4FA0E();
+    Draw_Road_Building_Panel();
     Draw_Road_Path();
 }
 
-/* Draws road construction controls and displays the time remaining or a blocked message. */
-void far FUN_4FA0E(void)
+/* Draws the Road Building panel beside the map: its title, the OK/Cancel backdrop, and the turns the
+   road will take to build or, if road_turns is -1, that water blocks it. */
+void far Draw_Road_Building_Panel(void)
 {
     char colors[3];
     Draw_Picture(242, 173, bottom_panel_backdrop_picture);
