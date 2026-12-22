@@ -20,7 +20,7 @@ int city_view_x;
  * hits the full-screen area (via abs) or a city_view_unit_controls/city_view_area_controls area:
  * dumps fields via Draw_Debug_Labeled_Number/Draw_Debug_Number on hotkey "X", clears via Remove_City_Spell a clicked list
  * name owned by human_player once FUN_CF300 confirms, scrolls the list by 6 on
- * city_spells_up_control/city_spells_down_control and otherwise redraws via FUN_3D97D; finally
+ * city_spells_up_control/city_spells_down_control and otherwise redraws via Draw_City_View_Screen; finally
  * sets screen_transition to 3.
  */
 void far FUN_3D460(void)
@@ -41,7 +41,7 @@ void far FUN_3D460(void)
     Show_Back_Page();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_3D97D, 1);
+    Set_Redraw_Routine(Draw_City_View_Screen, 1);
     city_view_x = 0x3C;
     city_view_y = 0;
     Clear_Help_Regions();
@@ -127,7 +127,7 @@ void far FUN_3D460(void)
                     }
                 }
                 Disable_Redraw_Routine();
-                Set_Redraw_Routine(FUN_3D97D, 1);
+                Set_Redraw_Routine(Draw_City_View_Screen, 1);
                 redraw = 1;
                 Reset_Map_Draw();
                 Clear_Help_Regions();
@@ -153,7 +153,7 @@ void far FUN_3D460(void)
         }
         if (done == 0 && redraw == 0) {
             Restore_Back_Page_From_Page_2();
-            FUN_3D97D();
+            Draw_City_View_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
@@ -166,26 +166,22 @@ void far FUN_3D460(void)
     Clear_Controls();
 }
 /*
- * Sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the
- * city_view_areas label of hovered_city_control, 5.. from Get_City_Spell_Help_Entry of the listed
- * names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in
- * text_buf, Far_String_Copy text, race_types race name, Draw_Townsfolk icons, the city_view_units
- * entries of hovered_city_control via Draw_Unit_Picture when Square_Is_Visible(f_0F, f_10, f_11) is 1
- * (else "No Report"), the Draw_City_Spell_List list, Draw_City_View and Draw_Hovered_Building_Label labels.
+ * Draws FUN_3D460's view of city cur_city, mostly another wizard's, and sets its help: its size and
+ * name, race, townsfolk, the units in it (or "No Report" if its square is not seen), city spells and map.
  */
-void far FUN_3D97D(void)
+void far Draw_City_View_Screen(void)
 {
-    int t;
-    char buf[6];
-    int x;
-    int y;
+    int unit_type;
+    char font_colors[6];
+    int units_x;
+    int units_y;
     register int i;
 
     help_regions[1].help_entry = city_list[cur_city].race + 0x117;
     help_regions[2].help_entry = 0x12D;
     help_regions[3].help_entry = 0x1F5;
     for (i = 0; i < num_city_view_area_controls; i++) {
-        if (((int *)city_view_area_controls)[i] == hovered_city_control) {
+        if (city_view_area_controls[i] == hovered_city_control) {
             if (city_view_areas[i].building >= 100) {
                 help_regions[3].help_entry = city_view_areas[i].building + 0x289;
             } else {
@@ -200,7 +196,7 @@ void far FUN_3D97D(void)
     if (num_shown_city_spells > 0) {
         help_regions[2].help_entry = -1;
         for (i = 0; i < num_shown_city_spells; i++) {
-            help_regions[i + 5].help_entry = Get_City_Spell_Help_Entry(((int *)city_spell_list)[first_shown_city_spell + i]);
+            help_regions[i + 5].help_entry = Get_City_Spell_Help_Entry(city_spell_list[first_shown_city_spell + i]);
         }
     }
     Reset_Window();
@@ -214,27 +210,29 @@ void far FUN_3D97D(void)
     Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
     strcat(text_buf, text_part_buf);
     Draw_String_Centered(city_view_x + 0x6A, city_view_y + 3, text_buf);
-    buf[0] = 0xBE;
-    buf[1] = 0xB3;
-    Set_Font_Colors(0, buf);
+    font_colors[0] = 0xBE;
+    font_colors[1] = 0xB3;
+    Set_Font_Colors(0, font_colors);
     Set_Text_Shadow_Color(0x13);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     Draw_String(city_view_x + 6, city_view_y + 0x13, race_types[city_list[cur_city].race].name);
+    /* LATENT BUG: "Units" and the hovered unit's name are drawn at a fixed row, not below
+       city_view_y like the rest; they would be misplaced if FUN_3D460 set city_view_y other than 0. */
     Draw_String(city_view_x + 6, 0x2B, "Units");
     Draw_Townsfolk(cur_city, city_view_x + 4, city_view_y + 0x1B);
     help_regions[4].help_entry = 0x1F6;
     Set_Font_Space_Width(1);
     if (Square_Is_Visible(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane) == 1) {
         for (i = 0; i < num_city_view_units; i++) {
-            if (((int *)city_view_unit_controls)[i] == hovered_city_control) {
-                t = unit_list[((int *)city_view_units)[i]].unit_type;
-                Draw_String(city_view_x + 0x24, 0x2B, unit_types[t].name);
+            if (city_view_unit_controls[i] == hovered_city_control) {
+                unit_type = unit_list[city_view_units[i]].unit_type;
+                Draw_String(city_view_x + 0x24, 0x2B, unit_types[unit_type].name);
             }
         }
-        x = city_view_x + 5;
-        y = city_view_y + 0x34;
+        units_x = city_view_x + 5;
+        units_y = city_view_y + 0x34;
         for (i = 0; i < num_city_view_units; i++) {
-            Draw_Unit_Picture(x + (i % 6) * 0x16, y + (i / 6) * 0x14, ((int *)city_view_units)[i], 1);
+            Draw_Unit_Picture(units_x + (i % 6) * 0x16, units_y + (i / 6) * 0x14, city_view_units[i], 1);
         }
         Step_Unit_Glow();
     } else {
@@ -728,52 +726,51 @@ int far Get_Building_Sell_Price(int building)
     return price;
 }
 
-/* Returns 1 if City_Production_Left(city_list[b].f_1C, b) is at most wizard_records[a].f_356, else 0. */
-int far FUN_3EF60(int a, int b)
+/* Returns 1 if the player has at least as much gold as the production the city still needs, else 0.
+   Nothing calls it; it compares with the production left, not the Buy price of Get_Buy_Price. */
+int far Can_Afford_Production_Left(int player, int city)
 {
-    int v;
-    int limit;
-    int ok;
+    int production_left;
+    int gold;
+    int can_afford;
 
-    v = City_Production_Left(city_list[b].producing, b);
-    limit = wizard_records[a].gold;
-    if (v <= limit) {
-        ok = 1;
+    production_left = City_Production_Left(city_list[city].producing, city);
+    gold = wizard_records[player].gold;
+    if (production_left <= gold) {
+        can_afford = 1;
     } else {
-        ok = 0;
+        can_afford = 0;
     }
-    return ok;
+    return can_afford;
 }
 
-/*
- * Subtracts FUN_3F007(b) from wizard_records[a].f_356 and adds City_Production_Left(city_list[b].f_1C, b) to
- * city_list[b]'s int at 0x5E.
- */
-void far FUN_3EFB1(int a, int b)
+/* Buys what the city is producing: the player pays the Buy price in gold and the city gains the
+   production it still needs, to finish it next turn. */
+void far Buy_Production(int player, int city)
 {
-    int cost;
+    int price;
 
-    cost = FUN_3F007(b);
-    wizard_records[a].gold -= cost;
-    city_list[b].production_accumulated += City_Production_Left(city_list[b].producing, b);
+    price = Get_Buy_Price(city);
+    wizard_records[player].gold -= price;
+    city_list[city].production_accumulated += City_Production_Left(city_list[city].producing, city);
 }
 /*
- * Returns v = City_Production_Left(city_list[a].f_1C, a) times 4 if its int at 0x5E is below 1, times 2 if
- * that is at least v / 2, else times 3.
+ * Returns the gold it costs to Buy what the city is producing: the production it still needs times
+ * 4 if it has none accumulated yet, times 2 if what it has is at least half what is left, else times 3.
  */
-int far FUN_3F007(int a)
+int far Get_Buy_Price(int city)
 {
-    int v;
+    int price;
 
-    v = City_Production_Left(city_list[a].producing, a);
-    if (city_list[a].production_accumulated < 1) {
-        v = v * 4;
-    } else if (city_list[a].production_accumulated >= v / 2) {
-        v = v * 2;
+    price = City_Production_Left(city_list[city].producing, city);
+    if (city_list[city].production_accumulated < 1) {
+        price = price * 4;
+    } else if (city_list[city].production_accumulated >= price / 2) {
+        price = price * 2;
     } else {
-        v = v * 3;
+        price = price * 3;
     }
-    return v;
+    return price;
 }
 
 /*

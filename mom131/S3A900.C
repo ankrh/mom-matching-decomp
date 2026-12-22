@@ -362,11 +362,11 @@ void far FUN_3A900(void)
         if (input == city_buy_control) {
             Play_Click_Sound();
             cost = wizard_records[human_player].gold;
-            if (production_turns_left > 1 && FUN_3F007(cur_city) <= cost) {
+            if (production_turns_left > 1 && Get_Buy_Price(cur_city) <= cost) {
                 Clear_Help_Regions();
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 strcpy(text_buf, "Do you wish to spend \002");
-                itoa(FUN_3F007(cur_city), text_part_buf, 10);
+                itoa(Get_Buy_Price(cur_city), text_part_buf, 10);
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, " Gold");
                 strcat(text_buf, "\001 by purchasing ");
@@ -375,7 +375,7 @@ void far FUN_3A900(void)
                 strcat(text_buf, producing_name);
                 strcat(text_buf, "?");
                 if (FUN_CF300(text_buf) == 1)
-                    FUN_3EFB1(human_player, cur_city);
+                    Buy_Production(human_player, cur_city);
                 Disable_Redraw_Routine();
                 Set_Redraw_Routine(FUN_3BAEF, 1);
                 Update_City_Economy(cur_city);
@@ -1102,7 +1102,7 @@ void far FUN_3CF93(void)
         city_buy_disabled = 1;
     if (city_list[cur_city].producing == 2 || city_list[cur_city].producing == 1)
         city_buy_disabled = 1;
-    else if (FUN_3F007(cur_city) > wizard_records[human_player].gold)
+    else if (Get_Buy_Price(cur_city) > wizard_records[human_player].gold)
         city_buy_disabled = 1;
     if (production_left == 0)
         city_buy_disabled = 1;

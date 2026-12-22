@@ -2,7 +2,7 @@
    FUN_E3F00 visits a player's units, choosing new orders or considering their costs based on their current orders.
    FUN_E3FE8 picks a new city_list f_1C order for `player`'s unit `unit`: a fixed order by Count_Units_At's value or chance, else a weighted pick (Pick_By_Weight) among List_Build_Choices's candidates.
    FUN_E475C selects a unit's order from weighted candidates, filtering by their properties and a random threshold.
-   FUN_E4A28 compares a randomized unit cost with a player's funds and calls FUN_3EFB1 when funds exceed it.
+   FUN_E4A28 compares a randomized unit cost with a player's funds and calls Buy_Production when funds exceed it.
    FUN_E4ACD picks a new city_list f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing Roll_Die(15) against Count_Units_At's value (never when game_turn < 20 and the value is over 1), and weighing unit_types f_14 candidates by game_turn / 30 against ai_num_transports, the count of such units on its tile.
  */
 #include "MOM.H"
@@ -235,13 +235,13 @@ void far FUN_E4A28(int player, int unit)
 
     if (city_list[u].producing >= 100) {
         if (unit_types[city_list[u].producing - 100].abilities & 0x20)
-            cost = Roll_Die(4) * FUN_3F007(u);
+            cost = Roll_Die(4) * Get_Buy_Price(u);
         else
-            cost = (Roll_Die(5) + 3) * FUN_3F007(u);
+            cost = (Roll_Die(5) + 3) * Get_Buy_Price(u);
     } else
-        cost = (Roll_Die(4) + 1) * FUN_3F007(u);
+        cost = (Roll_Die(4) + 1) * Get_Buy_Price(u);
     if (wizard_records[player].gold > cost)
-        FUN_3EFB1(player, u);
+        Buy_Production(player, u);
 }
 
 int far FUN_E4ACD(int unit)
