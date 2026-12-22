@@ -364,7 +364,7 @@ int far Same_Location_As_Item_Source(int, int);
 void far FUN_58567(int, int, int);
 void far FUN_585CC(void);
 void far FUN_58724(int, int);
-void far FUN_58B3D(void);
+void far Hero_Items_Add_Controls(void);
 void far Hero_Items_Place_New_Items(int, int *);
 void far Hero_Items_Hero_Rect(int, int *, int *, int *, int *);
 int far FUN_58E29(int, int);

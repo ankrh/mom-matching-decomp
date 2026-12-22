@@ -52,7 +52,7 @@ void far FUN_578B0(void)
         }
         Mark_Time();
         Clear_Controls();
-        FUN_58B3D();
+        Hero_Items_Add_Controls();
         esc = Add_Hotkey("\033");
         input = FUN_1FC38();
         mouse = Get_Hovered_Control();
@@ -438,11 +438,9 @@ void far FUN_58724(int slot, int idx)
     }
 }
 
-/*
- * Sets up the hero item screen's click fields (heroes, their item slots, vault slots, two buttons
- * with hotkeys "A" and "O" when no item is held, alchemy, screen and full-screen).
- */
-void far FUN_58B3D(void)
+/* Adds the hero item screen's controls: each hero's portrait and item slots, the vault, the Alchemy
+   ("A") and OK ("O") buttons while no item is held, the destroy-item area, the window and the screen. */
+void far Hero_Items_Add_Controls(void)
 {
     int x, y, x1, y1, x2, y2;
     int i, j;

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1331 of 2221 routines are named, 2043 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1332 of 2221 routines are named, 2043 described.
 
 ## Files
 
@@ -67,7 +67,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S52040.C`](#s52040c): 19 routines, 6 named
 - [`S54860.C`](#s54860c): 8 routines, 1 named
 - [`S56D20.C`](#s56d20c): 3 routines, 0 named
-- [`S578B0.C`](#s578b0c): 12 routines, 3 named
+- [`S578B0.C`](#s578b0c): 12 routines, 4 named
 - [`S59350.C`](#s59350c): 11 routines, 2 named
 - [`S5B320.C`](#s5b320c): 9 routines, 3 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
@@ -4914,8 +4914,8 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   WIZARDS.EXE 0x58724  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_06DC3`](#fun_06dc3), [`FUN_58E29`](#fun_58e29), [`FUN_CF300`](#fun_cf300), [`FUN_CF622`](#fun_cf622), [`Same_Location_As_Item_Source`](#same_location_as_item_source), [`Set_Mouse_Regions`](#set_mouse_regions), [`Swap_Ints`](#swap_ints).  
   Called by [`FUN_578B0`](#fun_578b0).
-- <a id="fun_58b3d"></a>**`FUN_58B3D`**: Sets up the hero item screen's click fields (heroes, their item slots, vault slots, two buttons with hotkeys "A" and "O" when no item is held, alchemy, screen and full-screen).  
-  `void far FUN_58B3D(void)`  
+- <a id="hero_items_add_controls"></a>**`Hero_Items_Add_Controls`**: Adds the hero item screen's controls: each hero's portrait and item slots, the vault, the Alchemy ("A") and OK ("O") buttons while no item is held, the destroy-item area, the window and the screen.  
+  `void far Hero_Items_Add_Controls(void)`  
   WIZARDS.EXE 0x58B3D  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Hero_Items_Hero_Rect`](#hero_items_hero_rect).  
   Called by [`FUN_578B0`](#fun_578b0).
@@ -4927,7 +4927,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="hero_items_hero_rect"></a>**`Hero_Items_Hero_Rect`**: Gives the 32 by 32 rectangle of one of the hero item screen's six hero portraits, two to a row.  
   `void far Hero_Items_Hero_Rect(int hero, int *x1, int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x58DD2  
-  Called by [`FUN_578B0`](#fun_578b0), [`FUN_57E31`](#fun_57e31), [`FUN_58B3D`](#fun_58b3d).
+  Called by [`FUN_578B0`](#fun_578b0), [`FUN_57E31`](#fun_57e31), [`Hero_Items_Add_Controls`](#hero_items_add_controls).
 - <a id="fun_58e29"></a>**`FUN_58E29`**: Checks whether removing item from hero slot's unit would leave it on water with nothing to keep it afloat; if so warns "This unit will drown..." and returns 0, else 1.  
   `int far FUN_58E29(int slot, int item)`  
   WIZARDS.EXE 0x58E29  
