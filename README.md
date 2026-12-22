@@ -53,10 +53,12 @@ The repository holds none of the game's files. To check the work you need:
 python tools/setup_toolchain.py setup --borland PATH/TO/BORLANDC --game PATH/TO/GAME
 python tools/matching/match_dos.py verify mom131
 python tools/matching/link_dos.py mom131
+python tools/matching/link_dos.py mom131 --exe MAGIC.EXE
+python tools/matching/link_dos.py mom131 --exe ITEMMAKE.EXE
 ```
 
-The second command checks every routine against the game; the third relinks WIZARDS.EXE from the
-source and compares it with the game's file byte for byte.
+The second command checks every routine against the game; the last three relink WIZARDS.EXE,
+MAGIC.EXE and ITEMMAKE.EXE from the source and compare each with the game's file byte for byte.
 
 ## Licence and legal notice
 
