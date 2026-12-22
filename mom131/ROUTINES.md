@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1921 of 2221 routines are named, 2172 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1923 of 2221 routines are named, 2172 described.
 
 ## Files
 
@@ -106,7 +106,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S80330.C`](#s80330c): 9 routines, 8 named
 - [`S83180.C`](#s83180c): 12 routines, 9 named
 - [`S858B0.C`](#s858b0c): 16 routines, 14 named
-- [`S886A0.C`](#s886a0c): 9 routines, 3 named
+- [`S886A0.C`](#s886a0c): 9 routines, 5 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 14 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
 - [`S90C20.C`](#s90c20c): 13 routines, 13 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Add_Tundra_Desert_And_Swamp`](#add_tundra_desert_and_swamp), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Consider_Buy_Production`](#ai_consider_buy_production), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square) and 173 more.
+  Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Add_Tundra_Desert_And_Swamp`](#add_tundra_desert_and_swamp), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Consider_Buy_Production`](#ai_consider_buy_production), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -5612,7 +5612,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `int far Battle_Unit_Is_Visible(int unit)`  
   WIZARDS.EXE 0x6D74C  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance).  
-  Called by [`FUN_89ED6`](#fun_89ed6), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Pick_Warp_Wood_Target`](#pick_warp_wood_target).
+  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Pick_Warp_Wood_Target`](#pick_warp_wood_target).
 - <a id="add_collateral_damage"></a>**`Add_Collateral_Damage`**: In a city combat, adds to collateral_damage one for each live attacking unit within the city walls' block.  
   `int far Add_Collateral_Damage(void)`  
   WIZARDS.EXE 0x6D85B  
@@ -6509,7 +6509,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `int far Pick_Combat_Spell_Target(int spell, int player, int *x, int *y)`  
   WIZARDS.EXE 0x80330  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Disrupt_Target`](#pick_disrupt_target), [`Pick_Earth_To_Mud_Target`](#pick_earth_to_mud_target), [`Pick_Healing_Target`](#pick_healing_target), [`Pick_Holy_Word_Target`](#pick_holy_word_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Pick_True_Light_Darkness_Target`](#pick_true_light_darkness_target) and 5 more.  
-  Called by [`FUN_831CB`](#fun_831cb), [`FUN_89ED6`](#fun_89ed6), [`FUN_B9C1D`](#fun_b9c1d).
+  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`FUN_831CB`](#fun_831cb), [`FUN_B9C1D`](#fun_b9c1d).
 - <a id="pick_true_light_darkness_target"></a>**`Pick_True_Light_Darkness_Target`**: The computer's target for True Light (spell 0x80) or Darkness: 0x63, cast with no unit target, if any live battle unit is a Life (race 19) or Death (race 20) creature, else -1.  
   `int far Pick_True_Light_Darkness_Target(int spell)`  
   WIZARDS.EXE 0x81353  
@@ -6694,10 +6694,10 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   WIZARDS.EXE 0x886A0  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Rate_Combat_Odds`](#rate_combat_odds), [`Roll_Die`](#roll_die).  
   Called by [`FUN_8972C`](#fun_8972c).
-- <a id="fun_889e4"></a>**`FUN_889E4`**: Carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (FUN_9AD04) its f_43 target while f_07 lasts, retargeting (FUN_89AED) when the target dies, or casts a special.  
+- <a id="fun_889e4"></a>**`FUN_889E4`**: Carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (FUN_9AD04) its f_43 target while f_07 lasts, retargeting (AI_Set_Battle_Unit_Target) when the target dies, or casts a special.  
   `void far FUN_889E4(int unit, int x, int y)`  
   WIZARDS.EXE 0x889E4  
-  Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`FUN_81DBE`](#fun_81dbe), [`FUN_831CB`](#fun_831cb), [`FUN_87BAA`](#fun_87baa), [`FUN_89AED`](#fun_89aed), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_9AD04`](#fun_9ad04), [`Set_Active_Battle_Unit`](#set_active_battle_unit).  
+  Calls [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Distance`](#battle_unit_distance), [`FUN_81DBE`](#fun_81dbe), [`FUN_831CB`](#fun_831cb), [`FUN_87BAA`](#fun_87baa), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_9AD04`](#fun_9ad04), [`Set_Active_Battle_Unit`](#set_active_battle_unit).  
   Called by [`FUN_8972C`](#fun_8972c).
 - <a id="sort_battle_units_by_moves"></a>**`Sort_Battle_Units_By_Moves`**: Insertion-sorts count battle unit indices in list by the units' moves left, fewest first.  
   `void far Sort_Battle_Units_By_Moves(int *list, int count)`  
@@ -6708,21 +6708,21 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   WIZARDS.EXE 0x89505  
   Calls [`Find_Combat_Path`](#find_combat_path), [`Load_Combat_Move_Costs`](#load_combat_move_costs).  
   Called by [`FUN_8972C`](#fun_8972c).
-- <a id="fun_8972c"></a>**`FUN_8972C`**: Runs a player's turn: sets ai_wall_flags flags, orders units (AI_Set_Battle_Unit_Orders), then targets (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.  
+- <a id="fun_8972c"></a>**`FUN_8972C`**: Runs a player's turn: sets ai_wall_flags flags, orders units (AI_Set_Battle_Unit_Orders), then targets (AI_Set_Battle_Unit_Target) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.  
   `void far FUN_8972C(int player)`  
   WIZARDS.EXE 0x8972C  
-  Calls [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Fill_Combat_Grid`](#fill_combat_grid), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`FUN_889E4`](#fun_889e4), [`FUN_89AED`](#fun_89aed), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Sort_Battle_Units_By_Moves`](#sort_battle_units_by_moves).  
+  Calls [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Fill_Combat_Grid`](#fill_combat_grid), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`FUN_889E4`](#fun_889e4), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Sort_Battle_Units_By_Moves`](#sort_battle_units_by_moves).  
   Called by [`FUN_7464F`](#fun_7464f).
-- <a id="fun_89aed"></a>**`FUN_89AED`**: Sets a unit's f_54 order and f_43 target via FUN_89ED6, then retargets to a nearer (Battle_Unit_Distance) enemy of the same kind or to an earlier ally's target of the same kind.  
-  `int far FUN_89AED(int unit, int mode)`  
+- <a id="ai_set_battle_unit_target"></a>**`AI_Set_Battle_Unit_Target`**: Gives a computer battle unit its order and target_idx: AI_Pick_Battle_Unit_Target's pick, in melee when its ranged attack finds none, then a nearer enemy or an earlier ally's target of the same unit type and Defense. has_cast 1: it has just cast, so no order 0x6C to cast again.  
+  `int far AI_Set_Battle_Unit_Target(int unit, int has_cast)`  
   WIZARDS.EXE 0x89AED  
-  Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`FUN_89ED6`](#fun_89ed6).  
+  Calls [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack).  
   Called by [`FUN_889E4`](#fun_889e4), [`FUN_8972C`](#fun_8972c).
-- <a id="fun_89ed6"></a>**`FUN_89ED6`**: Picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities via Pick_Combat_Spell_Target, else the opposing unit with the best AI_Rate_Attack_Target score (ties by f_0D*f_10-f_39).  
-  `int far FUN_89ED6(int unit, int *order, int mode)`  
+- <a id="ai_pick_battle_unit_target"></a>**`AI_Pick_Battle_Unit_Target`**: Picks a computer battle unit's order and its target: Summon Demons, a Doombolt, Fire Ball, Healing or Web Spell, its hero's item spell or a cast (*order 0x6D, 0x68-0x6C, 0x6E), else the enemy AI_Rate_Attack_Target rates best for a ranged (ranged 1) or melee attack (*order 0).  
+  `int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)`  
   WIZARDS.EXE 0x89ED6  
   Calls [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_89AED`](#fun_89aed).
+  Called by [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target).
 - <a id="fun_8a6f6"></a>**`FUN_8A6F6`**: Moves a unit via FUN_8A90D, first (for player combat_attacker, if the destination is blocked or there is no target) to the nearest reachable square of x 5-8, y 10-13 by Find_Combat_Path path.  
   `void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)`  
   WIZARDS.EXE 0x8A6F6  
@@ -7230,7 +7230,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_defense"></a>**`Battle_Unit_Defense`**: Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee), subject to Attack_Immunity_Flags's immunities, with attack flags attack_flags and of realm realm: 0 against an illusion, at least 10 with Weapon Immunity, 50 when immune.  
   `int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attack_flags, int realm)`  
   WIZARDS.EXE 0x9A587  
-  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`FUN_89ED6`](#fun_89ed6), [`Roll_Attack_Damage`](#roll_attack_damage), [`Roll_Spell_Damage`](#roll_spell_damage).
+  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Roll_Attack_Damage`](#roll_attack_damage), [`Roll_Spell_Damage`](#roll_spell_damage).
 - <a id="attack_realm"></a>**`Attack_Realm`**: The realm (0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death, 5 Arcane, -1 none) of an attack of ranged attack type attack_type by battle unit unit; a melee attack (0) has its race's realm.  
   `int far Attack_Realm(int attack_type, int unit)`  
   WIZARDS.EXE 0x9A79E  
@@ -7247,16 +7247,16 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_distance"></a>**`Battle_Unit_Distance`**: The distance in squares between battle units unit and other: the larger of |dx| and |dy|.  
   `int far Battle_Unit_Distance(int unit, int other)`  
   WIZARDS.EXE 0x9B50C  
-  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`FUN_889E4`](#fun_889e4), [`FUN_89AED`](#fun_89aed), [`FUN_89ED6`](#fun_89ed6), [`FUN_9AD04`](#fun_9ad04), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Attack_Damage`](#roll_attack_damage), [`Set_Invisibility_Effect`](#set_invisibility_effect).
+  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`FUN_889E4`](#fun_889e4), [`FUN_9AD04`](#fun_9ad04), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Attack_Damage`](#roll_attack_damage), [`Set_Invisibility_Effect`](#set_invisibility_effect).
 - <a id="ai_rate_attack_target"></a>**`AI_Rate_Attack_Target`**: The computer's rating of battle unit target as the target of a melee (ranged 0) or ranged (ranged 1) attack by battle unit unit: its strength less the target's defense, adjusted by the target's threat and state and by the walls; -200 for a flier it cannot reach, -20 to avoid.  
   `int far AI_Rate_Attack_Target(int unit, int target, int ranged)`  
   WIZARDS.EXE 0x9B590  
   Calls [`Attack_Immunity_Flags`](#attack_immunity_flags), [`Attack_Realm`](#attack_realm), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Roll_Spell_Damage`](#roll_spell_damage), [`Square_Has_Standing_City_Wall`](#square_has_standing_city_wall).  
-  Called by [`FUN_89ED6`](#fun_89ed6).
+  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target).
 - <a id="battle_unit_has_ranged_attack"></a>**`Battle_Unit_Has_Ranged_Attack`**: 1 when battle unit unit has a missile or magical ranged attack (type 1 to 99; Thrown, breath and gaze are 100 and up), else 0.  
   `int far Battle_Unit_Has_Ranged_Attack(int unit)`  
   WIZARDS.EXE 0x9BB03  
-  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_89AED`](#fun_89aed), [`FUN_9AD04`](#fun_9ad04), [`FUN_B9C1D`](#fun_b9c1d), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Roll_Attack_Damage`](#roll_attack_damage).
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9AD04`](#fun_9ad04), [`FUN_B9C1D`](#fun_b9c1d), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Roll_Attack_Damage`](#roll_attack_damage).
 - <a id="count_feared_figures"></a>**`Count_Feared_Figures`**: The figures of battle unit target that Fear stops from attacking: when battle unit unit causes fear (Cause Fear Spell or Cloak of Fear) and target lacks Death Immunity, each figure that fails a Resist roll against Death.  
   `int far Count_Feared_Figures(int unit, int target)`  
   WIZARDS.EXE 0x9BB3E  
@@ -7363,7 +7363,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_within_city_walls"></a>**`Battle_Unit_Within_City_Walls`**: Returns 1 if a battle unit stands within the city walls' block (columns 5-8, rows 10-13), else 0.  
   `int far Battle_Unit_Within_City_Walls(int unit)`  
   WIZARDS.EXE 0x9EFE3  
-  Called by [`Add_Collateral_Damage`](#add_collateral_damage), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`FUN_8972C`](#fun_8972c), [`FUN_89ED6`](#fun_89ed6), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d), [`Roll_Attack_Damage`](#roll_attack_damage), [`Target_Hidden_From_Attacker`](#target_hidden_from_attacker).
+  Called by [`Add_Collateral_Damage`](#add_collateral_damage), [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`FUN_8972C`](#fun_8972c), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d), [`Roll_Attack_Damage`](#roll_attack_damage), [`Target_Hidden_From_Attacker`](#target_hidden_from_attacker).
 - <a id="square_has_standing_city_wall"></a>**`Square_Has_Standing_City_Wall`**: Returns 1 if the city walls stand and combat square (x, y) is one of their sections, still standing (the block's ring, not its inner 2x2), else 0.  
   `int far Square_Has_Standing_City_Wall(int x, int y)`  
   WIZARDS.EXE 0x9F046  

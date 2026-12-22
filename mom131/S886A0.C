@@ -94,7 +94,7 @@ int far AI_Set_Battle_Unit_Orders(int player)
 
 /*
  * Carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (FUN_9AD04) its f_43 target
- * while f_07 lasts, retargeting (FUN_89AED) when the target dies, or casts a special.
+ * while f_07 lasts, retargeting (AI_Set_Battle_Unit_Target) when the target dies, or casts a special.
  */
 void far FUN_889E4(int unit, int x, int y)
 {
@@ -140,7 +140,7 @@ void far FUN_889E4(int unit, int x, int y)
                             FUN_8A6F6(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
                                       battle_units[unit].target_idx, x, y);
                         if (battle_units[battle_units[unit].target_idx].status != 0)
-                            FUN_89AED(unit, 0);
+                            AI_Set_Battle_Unit_Target(unit, 0);
                     }
                 }
             }
@@ -159,7 +159,7 @@ void far FUN_889E4(int unit, int x, int y)
             while (battle_units[unit].moves > 0 && battle_units[unit].target_idx > -1) {
                 FUN_9AD04(unit, battle_units[unit].target_idx, 0, 0);
                 if (battle_units[battle_units[unit].target_idx].status != 0)
-                    FUN_89AED(unit, 0);
+                    AI_Set_Battle_Unit_Target(unit, 0);
             }
         }
         battle_units[unit].action = 4;
@@ -169,7 +169,7 @@ void far FUN_889E4(int unit, int x, int y)
             FUN_8A6F6(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
                       battle_units[unit].target_idx, x, y);
             if (battle_units[battle_units[unit].target_idx].status != 0)
-                FUN_89AED(unit, 0);
+                AI_Set_Battle_Unit_Target(unit, 0);
         }
         battle_units[unit].action = 4;
         break;
@@ -185,7 +185,7 @@ void far FUN_889E4(int unit, int x, int y)
                 else
                     FUN_9AD04(unit, battle_units[unit].target_idx, 0, 0);
                 if (battle_units[battle_units[unit].target_idx].status != 0)
-                    FUN_89AED(unit, 0);
+                    AI_Set_Battle_Unit_Target(unit, 0);
             }
         }
         battle_units[unit].action = 4;
@@ -216,7 +216,7 @@ void far FUN_889E4(int unit, int x, int y)
     case 0x6C:
         result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, combat_x, combat_y, combat_plane);
         if (result == 1) {
-            FUN_89AED(unit, 1);
+            AI_Set_Battle_Unit_Target(unit, 1);
             if (battle_units[unit].target_idx >= 0) {
                 moves = 220;
                 while (battle_units[unit].moves < moves && battle_units[unit].target_idx > -1 && battle_units[unit].moves > 0) {
@@ -227,7 +227,7 @@ void far FUN_889E4(int unit, int x, int y)
                     else
                         FUN_9AD04(unit, battle_units[unit].target_idx, 0, 0);
                     if (battle_units[battle_units[unit].target_idx].status != 0)
-                        FUN_89AED(unit, 0);
+                        AI_Set_Battle_Unit_Target(unit, 0);
                 }
             }
         } else
@@ -295,7 +295,7 @@ int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)
 
 /*
  * Runs a player's turn: sets ai_wall_flags flags, orders units (AI_Set_Battle_Unit_Orders), then targets
- * (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.
+ * (AI_Set_Battle_Unit_Target) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.
  */
 void far FUN_8972C(int player)
 {
@@ -370,7 +370,7 @@ void far FUN_8972C(int player)
             && !(battle_units[i].combat_spells & 0x40)) {
             Set_Active_Battle_Unit(i);
             Fill_Combat_Grid();
-            FUN_89AED(i, 0);
+            AI_Set_Battle_Unit_Target(i, 0);
             if (battle_units[i].owner == combat_defender && ai_wall_flags > 0 && Battle_Unit_Within_City_Walls(i) == 0)
                 FUN_889E4(i, 0, 0);
             else
@@ -386,7 +386,7 @@ void far FUN_8972C(int player)
             && unit_list[battle_units[i].unit_idx].hero_idx > -1 && !(battle_units[i].combat_spells & 0x40)) {
             Set_Active_Battle_Unit(i);
             Fill_Combat_Grid();
-            FUN_89AED(i, 0);
+            AI_Set_Battle_Unit_Target(i, 0);
             FUN_889E4(i, x, y);
         }
         if (combat_winner != -1)
@@ -394,39 +394,42 @@ void far FUN_8972C(int player)
     }
 }
 /*
- * Sets a unit's f_54 order and f_43 target via FUN_89ED6, then retargets to a nearer
- * (Battle_Unit_Distance) enemy of the same kind or to an earlier ally's target of the same kind.
+ * Gives a computer battle unit its order and target_idx: AI_Pick_Battle_Unit_Target's pick, in melee when its ranged attack
+ * finds none, then a nearer enemy or an earlier ally's target of the same unit type and Defense.
+ * has_cast 1: it has just cast, so no order 0x6C to cast again. Returns -1 for a unit out of the combat, else no value.
  */
-int far FUN_89AED(int unit, int mode)
+int far AI_Set_Battle_Unit_Target(int unit, int has_cast)
 {
     int target;
-    int order;
-    int fresh;
-    int player;
+    int order;                  /* AI_Pick_Battle_Unit_Target's: 0 attack target, 0x14D the same but no order 0x6C, else a special order */
+    int ranged;
+    int player;                 /* set, never read */
     int i;
 
     if (battle_units[unit].status != 0)
         return -1;
-    if (mode == 1)
+    if (has_cast == 1)
         order = 0x14D;
     else
         order = 0;
     player = battle_units[unit].owner;
     target = -1;
-    fresh = Battle_Unit_Has_Ranged_Attack(unit);
-    target = FUN_89ED6(unit, &order, fresh);
-    if (target > -1 && fresh == 1 && battle_units[unit].ranged_attack_type / 10 == 2 && (battle_units[target].immunities & 4)
+    ranged = Battle_Unit_Has_Ranged_Attack(unit);
+    target = AI_Pick_Battle_Unit_Target(unit, &order, ranged);
+    /* missiles against Missiles Immunity: rather melee, if that is at least 2/3 as strong */
+    if (target > -1 && ranged == 1 && battle_units[unit].ranged_attack_type / 10 == 2 && (battle_units[target].immunities & 4)
         && battle_units[unit].melee * 3 >= battle_units[unit].range * 2)
         target = -1;
-    if (fresh == 1 && target == -1
+    if (ranged == 1 && target == -1
         && (order == 0 || order == 0x14D || order == 0x65 || order == 0x66)) {
-        fresh = 0;
-        target = FUN_89ED6(unit, &order, fresh);
+        ranged = 0;
+        target = AI_Pick_Battle_Unit_Target(unit, &order, ranged);
+        /* never true: AI_Pick_Battle_Unit_Target gives no order 0x65 or 0x66 */
         if (order == 0x65 || order == 0x66)
             order = 0x64;
     }
     if (order == 0 || order == 0x14D) {
-        if (fresh == 1)
+        if (ranged == 1)
             battle_units[unit].action = 0x65;
         else
             battle_units[unit].action = 0x64;
@@ -446,12 +449,16 @@ int far FUN_89AED(int unit, int mode)
                     target = i;
             }
         }
-        if (fresh == 0) {
+        if (ranged == 0) {
             for (i = 0; i < unit; i++) {
                 if (battle_units[i].status != 0)
                     continue;
                 if (battle_units[i].owner != battle_units[unit].owner)
                     continue;
+                /* BUG: target is -1 when the unit found no enemy to fight (as a hero shunning stronger
+                   ones does), and an ally's target_idx may be -1, or 99 after Summon Demons: these read
+                   outside battle_units, so whether the unit joins an ally's target (even -1) is left to chance;
+                   the check above has target > -1 && target < 36 */
                 if (unit_list[battle_units[battle_units[i].target_idx].unit_idx].unit_type == unit_list[battle_units[target].unit_idx].unit_type
                     && battle_units[battle_units[i].target_idx].status == 0
                     && battle_units[battle_units[i].target_idx].defense == battle_units[target].defense)
@@ -462,20 +469,21 @@ int far FUN_89AED(int unit, int mode)
     battle_units[unit].target_idx = target;
 }
 /*
- * Picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities via Pick_Combat_Spell_Target,
- * else the opposing unit with the best AI_Rate_Attack_Target score (ties by f_0D*f_10-f_39).
+ * Picks a computer battle unit's order and its target: Summon Demons, a Doombolt, Fire Ball, Healing or Web
+ * Spell, its hero's item spell or a cast (*order 0x6D, 0x68-0x6C, 0x6E), else the enemy AI_Rate_Attack_Target
+ * rates best for a ranged (ranged 1) or melee attack (*order 0). Returns the target, 99 to summon, else -1.
  */
-int far FUN_89ED6(int unit, int *order, int mode)
+int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
 {
-    int own_val;
-    int other_val;
+    int hits;                   /* a candidate's hit points left; first the hero's slot */
+    int target_hits;
     int best;
     int target;
-    int val;
+    int value;                  /* own live units, the item's spell, then a candidate's rating */
     int done;
-    int kind;
-    int x;
-    int y;
+    int spell;
+    int spell_x;                /* the spell's square, unused */
+    int spell_y;
     int i;
 
     best = -100;
@@ -483,63 +491,72 @@ int far FUN_89ED6(int unit, int *order, int mode)
     done = 0;
     if (combat_winner != -1)
         return -1;
+    /* Summon Demons, while its side has fewer than 9 units alive and there is room for one more */
     if ((battle_units[unit].immunities & 0x1800) && num_battle_units < 36 && unit_count < 1000) {
-        val = 0;
+        value = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == battle_units[unit].owner && battle_units[i].status == 0)
-                val++;
+                value++;
         }
-        if (val < 9) {
+        if (value < 9) {
             *order = 0x6D;
             done = 1;
             target = 99;
         }
     }
+    /* Doombolt Spell, rated 30 against the attack targets below */
     if ((battle_units[unit].spell_abilities & 4) && !done) {
-        kind = 0x68;
-        target = Pick_Combat_Spell_Target(kind, battle_units[unit].owner, &x, &y);
+        spell = 0x68;
+        target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
             best = 30;
             *order = 0x68;
         }
     }
+    /* Fire Ball Spell, rated 16 less the target's Defense against it */
     if ((battle_units[unit].spell_abilities & 2) && !done) {
-        kind = 0x60;
-        target = Pick_Combat_Spell_Target(kind, battle_units[unit].owner, &x, &y);
+        spell = 0x60;
+        target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
             best = 16 - Battle_Unit_Defense(target, 31, 33, 0, 2);
             *order = 0x69;
         }
     }
+    /* Healing Spell */
     if ((battle_units[unit].spell_abilities & 1) && !done) {
-        kind = 0x7D;
-        target = Pick_Combat_Spell_Target(kind, battle_units[unit].owner, &x, &y);
+        spell = 0x7D;
+        target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
             done = 1;
+            /* BUG: FUN_889E4 carries out no order 0x6A, so a computer unit with Healing Spell (as
+               Priests have) spends it here, heals no one and does nothing else this turn */
             battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 1;
             *order = 0x6A;
         }
     }
+    /* Web Spell */
     if ((battle_units[unit].spell_abilities & 0x10) && !done) {
-        kind = 5;
-        target = Pick_Combat_Spell_Target(kind, battle_units[unit].owner, &x, &y);
+        spell = 5;
+        target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
             done = 1;
             *order = 0x6E;
         }
     }
+    /* a hero's spell from the item in its first slot, while it has charges */
     if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && !done) {
-        own_val = unit_list[battle_units[unit].unit_idx].hero_idx;
-        val = item_list[wizard_records[battle_units[unit].owner].heroes[own_val].items[0]].spell;
-        if (val > 0 && battle_units[unit].charges > 0) {
-            kind = val;
-            target = Pick_Combat_Spell_Target(kind, battle_units[unit].owner, &x, &y);
+        hits = unit_list[battle_units[unit].unit_idx].hero_idx;
+        value = item_list[wizard_records[battle_units[unit].owner].heroes[hits].items[0]].spell;
+        if (value > 0 && battle_units[unit].charges > 0) {
+            spell = value;
+            target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
             if (target > -1) {
                 done = 1;
                 *order = 0x6B;
             }
         }
     }
+    /* a caster casts, the likelier the weaker its Range */
     if (battle_units[unit].mana > 2 && !done && *order != 0x14D && battle_units[unit].range - 5 <= Roll_Die(15)) {
         *order = 0x6C;
         done = 1;
@@ -550,52 +567,58 @@ int far FUN_89ED6(int unit, int *order, int mode)
                 continue;
             if (battle_units[i].status != 0)
                 continue;
-            if (mode == 1 && ((battle_units[i].combat_enchantments & 0x8000) || (battle_units[i].item_enchantments & 0x8000)
+            /* no ranged attack on an invisible unit (Invisibility) */
+            if (ranged == 1 && ((battle_units[i].combat_enchantments & 0x8000) || (battle_units[i].item_enchantments & 0x8000)
                 || (unit_list[battle_units[i].unit_idx].enchantments & 0x8000) || (battle_units[i].abilities & 0x40)))
                 continue;
-            if (mode == 1 && ((signed char far *)combat_map)[0x1595] > 0 && !(battle_units[unit].immunities & 8)
+            /* none through Wall of Darkness without Illusions Immunity */
+            if (ranged == 1 && combat_map->city_enchantments[23] > 0 && !(battle_units[unit].immunities & 8)
                 && Battle_Unit_Within_City_Walls(unit) == 0 && Battle_Unit_Within_City_Walls(i) == 1)
                 continue;
             if (Battle_Unit_Is_Visible(i) == 0 && !(battle_units[i].x == 8 && battle_units[i].y == 12))
                 continue;
-            if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && mode == 0 && ai_heroes_attack_all != 1) {
+            /* a hero shuns melee with enemies stronger than itself, until ai_heroes_attack_all */
+            if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && ranged == 0 && ai_heroes_attack_all != 1) {
                 if (battle_units[unit].melee < battle_units[i].defense
                     || battle_units[unit].defense < battle_units[i].melee * 2 / 3
                     || (battle_units[i].ranged_attack_type >= 100 && battle_units[unit].defense < battle_units[i].range * 2 / 3))
                     continue;
             }
-            if (ai_wall_flags > 0 && mode == 0 && Battle_Unit_Distance(unit, i) != 1 && battle_units[unit].owner == combat_defender
+            /* a defender within its walls leaves them only to fight next to it */
+            if (ai_wall_flags > 0 && ranged == 0 && Battle_Unit_Distance(unit, i) != 1 && battle_units[unit].owner == combat_defender
                 && Battle_Unit_Within_City_Walls(unit) == 1
                 && ((battle_units[unit].x == 8 && battle_units[unit].y == 12 && (ai_wall_flags & 1))
                     || Battle_Unit_Within_City_Walls(i) == 0))
                 continue;
-            val = AI_Rate_Attack_Target(unit, i, mode);
-            if (mode == 1) {
-                if (best - 3 <= val && val - 3 <= best && target > -1) {
-                    own_val = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
-                    other_val = battle_units[target].figures * battle_units[target].hit_points - battle_units[target].front_figure_damage;
-                    if (own_val < other_val) {
-                        if (best < val)
-                            best = val;
+            value = AI_Rate_Attack_Target(unit, i, ranged);
+            if (ranged == 1) {
+                /* within 3 of the best: shoot the one with fewer hit points left */
+                if (best - 3 <= value && value - 3 <= best && target > -1) {
+                    hits = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
+                    target_hits = battle_units[target].figures * battle_units[target].hit_points - battle_units[target].front_figure_damage;
+                    if (hits < target_hits) {
+                        if (best < value)
+                            best = value;
                         target = i;
                         *order = 0;
                     }
-                } else if (best < val) {
-                    best = val;
+                } else if (best < value) {
+                    best = value;
                     target = i;
                     *order = 0;
                 }
-            } else if (val >= best) {
-                if (val == best) {
-                    own_val = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
-                    other_val = battle_units[target].figures * battle_units[target].hit_points - battle_units[target].front_figure_damage;
-                    if (own_val > other_val) {
-                        best = val;
+            } else if (value >= best) {
+                /* a tie: fight the one with more hit points left */
+                if (value == best) {
+                    hits = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
+                    target_hits = battle_units[target].figures * battle_units[target].hit_points - battle_units[target].front_figure_damage;
+                    if (hits > target_hits) {
+                        best = value;
                         target = i;
                         *order = 0;
                     }
                 } else {
-                    best = val;
+                    best = value;
                     target = i;
                     *order = 0;
                 }
