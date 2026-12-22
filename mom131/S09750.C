@@ -380,20 +380,20 @@ int far FUN_09FCB(int a, int b, int c, int d, int e)
                 return 0;
             break;
         case 1:
-            if (FUN_07A02(s) == 0)
+            if (Check_Space_Signature(s) == 0)
                 return 0;
-            if (FUN_07A3D(s, 8) - 1 < paras)
+            if (Far_Peek_Word(s, 8) - 1 < paras)
                 return 0;
             result = s + 1;
-            FUN_07A7D(s, 10, paras + 1);
+            Far_Poke_Word(s, 10, paras + 1);
             break;
         case 2:
-            if (FUN_07A02(s == 0 ? 1 : 0) != 0)
+            if (Check_Space_Signature(s == 0 ? 1 : 0) != 0)
                 return 0;
             if (FUN_07EED(s) < paras)
                 return 0;
-            result = s + FUN_07A3D(s, 10);
-            FUN_07A7D(s, 10, paras + FUN_07A3D(s, 10));
+            result = s + Far_Peek_Word(s, 10);
+            Far_Poke_Word(s, 10, paras + Far_Peek_Word(s, 10));
             break;
         }
         if (result != 0) {
@@ -438,28 +438,28 @@ int far FUN_0A269(int h, int a, int b, int c, int d, int e)
             FUN_0919A(a, 3, b);
         break;
     case 1:
-        if (FUN_07A02(s) == 0)
+        if (Check_Space_Signature(s) == 0)
             FUN_0919A(a, 4, b);
-        if (FUN_07A3D(s, 8) - 1 < paras)
+        if (Far_Peek_Word(s, 8) - 1 < paras)
             FUN_0919A(a, 5, b, 1);
         result = s + 1;
-        FUN_07A7D(s, 10, paras + 1);
+        Far_Poke_Word(s, 10, paras + 1);
         break;
     case 2:
-        if (FUN_07A02(s == 0 ? 1 : 0) != 0)
+        if (Check_Space_Signature(s == 0 ? 1 : 0) != 0)
             FUN_0919A(a, 4, b);
         if (FUN_07EED(s) < paras)
             FUN_0919A(a, 5, b, 1);
-        result = s + FUN_07A3D(s, 10);
-        FUN_07A7D(s, 10, paras + FUN_07A3D(s, 10));
+        result = s + Far_Peek_Word(s, 10);
+        Far_Poke_Word(s, 10, paras + Far_Peek_Word(s, 10));
         break;
     }
     quot = start / 0x4000L;
     rem = start % 0x4000L;
     FUN_095DC(0, result, start, 16, h);
-    FUN_07A68(result, 10, h);
-    FUN_07A68(result, 11, quot);
-    FUN_07A7D(result, 12, rem);
+    Far_Poke_Byte(result, 10, h);
+    Far_Poke_Byte(result, 11, quot);
+    Far_Poke_Word(result, 12, rem);
     return result;
 }
 int far FUN_0A46A(int a, int b, int c, int d, int e, int f, int g)
@@ -506,20 +506,20 @@ fail:
                     goto fail;
                 break;
             case 1:
-                if (FUN_07A02(c) == 0)
+                if (Check_Space_Signature(c) == 0)
                     goto fail;
-                if (FUN_07A3D(c, 8) - 1 < paras)
+                if (Far_Peek_Word(c, 8) - 1 < paras)
                     goto fail;
                 result = c + 1;
-                FUN_07A7D(c, 10, paras + 1);
+                Far_Poke_Word(c, 10, paras + 1);
                 break;
             case 2:
-                if (FUN_07A02(c == 0) != 0)
+                if (Check_Space_Signature(c == 0) != 0)
                     goto fail;
                 if (FUN_07EED(c) < paras)
                     goto fail;
-                result = c + FUN_07A3D(c, 10);
-                FUN_07A7D(c, 10, paras + FUN_07A3D(c, 10));
+                result = c + Far_Peek_Word(c, 10);
+                Far_Poke_Word(c, 10, paras + Far_Peek_Word(c, 10));
                 break;
             }
             if (result != 0) {
@@ -759,11 +759,11 @@ int far FUN_0AD74(int n)
     room = 0xFFA - emm_data_used;
     if (room < n)
         FUN_07F93(4, n - room);
-    FUN_07A7D(seg, 4, 0x12FA);
-    FUN_07A7D(seg, 6, 0x4ECF);
-    FUN_07A7D(seg, 8, n - 1);
-    FUN_07A7D(seg, 10, 1);
-    FUN_07A7D(seg, 14, 1);
+    Far_Poke_Word(seg, 4, 0x12FA);
+    Far_Poke_Word(seg, 6, 0x4ECF);
+    Far_Poke_Word(seg, 8, n - 1);
+    Far_Poke_Word(seg, 10, 1);
+    Far_Poke_Word(seg, 14, 1);
     emm_data_used += n + 1;
     return seg + 1;
 }
@@ -780,11 +780,11 @@ int far FUN_0AE1E(int n)
     room = 0xFFA - emm_data_used;
     if (room < n)
         FUN_07F93(4, n - room);
-    FUN_07A7D(seg, 4, 0x12FA);
-    FUN_07A7D(seg, 6, 0x4ECF);
-    FUN_07A7D(seg, 8, n - 1);
-    FUN_07A7D(seg, 10, 1);
-    FUN_07A7D(seg, 14, 1);
+    Far_Poke_Word(seg, 4, 0x12FA);
+    Far_Poke_Word(seg, 6, 0x4ECF);
+    Far_Poke_Word(seg, 8, n - 1);
+    Far_Poke_Word(seg, 10, 1);
+    Far_Poke_Word(seg, 14, 1);
     emm_data_used += n + 1;
     return seg + 1;
 }

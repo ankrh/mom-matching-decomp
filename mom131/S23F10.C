@@ -326,11 +326,11 @@ int far FUN_2467B(int pic)
         return 1;
     }
     if (playback_mode == 2) {
-        if (FUN_07A3D(pic, 0) != 0xDEAF) {
+        if (Far_Peek_Word(pic, 0) != 0xDEAF) {
             FUN_22D28(0L);
             FUN_24D5D(9);
         }
-        type = FUN_07A3D(pic, 2);
+        type = Far_Peek_Word(pic, 2);
         pic++;
         if (type == 1) {
             if (music_driver < 2) {
@@ -370,11 +370,11 @@ int far FUN_2467B(int pic)
                 FUN_22D28(0L);
                 FUN_24D5D(13);
             }
-            if (FUN_07A3D(pic - 1, 4) != 0xDEAD) {
+            if (Far_Peek_Word(pic - 1, 4) != 0xDEAD) {
                 if (digi_driver_handle != -1 && digi_driver > 0) {
                     FUN_2329C(digi_driver_handle);
                 }
-                FUN_07A7D(pic - 1, 4, 0xDEAD);
+                Far_Poke_Word(pic - 1, 4, 0xDEAD);
                 FUN_2328A(digi_driver_handle, sound_data, -1);
             }
             FUN_23284(digi_driver_handle, sound_data, -1);
@@ -387,11 +387,11 @@ int far FUN_2467B(int pic)
         if (digi_driver == 0) {
             return 1;
         }
-        if (FUN_07A3D(pic, 0) != 0xDEAF) {
+        if (Far_Peek_Word(pic, 0) != 0xDEAF) {
             FUN_22D28(0L);
             FUN_24D5D(15);
         }
-        type = FUN_07A3D(pic, 2);
+        type = Far_Peek_Word(pic, 2);
         pic++;
         if (type == 2) {
             sound_data = FUN_07F20(pic);
@@ -399,12 +399,12 @@ int far FUN_2467B(int pic)
                 FUN_22D28(0L);
                 FUN_24D5D(16);
             }
-            if (FUN_07A3D(pic - 1, 4) != 0xDEAD) {
+            if (Far_Peek_Word(pic - 1, 4) != 0xDEAD) {
                 if (digi_driver_handle != -1 && digi_driver > 0) {
                     FUN_2329C(digi_driver_handle);
                 }
                 FUN_2328A(digi_driver_handle, sound_data, -1);
-                FUN_07A7D(pic - 1, 4, 0xDEAD);
+                Far_Poke_Word(pic - 1, 4, 0xDEAD);
             }
             FUN_23284(digi_driver_handle, sound_data, -1);
             FUN_23296(digi_driver_handle);

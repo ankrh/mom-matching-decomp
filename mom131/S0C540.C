@@ -6,7 +6,7 @@
  * Every routine here is game logic. None touches a port, an interrupt or video memory itself:
  * the characters are drawn by S0DE20.ASM's routines (FUN_0DFCE, FUN_0E042, FUN_0E0B6,
  * FUN_0E2BF) on the screen page that draw_page_seg points at, and the font is read and written through
- * FUN_07A29, FUN_07A3D, FUN_07A68 and FUN_07A7D (byte and word at segment:offset). The one
+ * Far_Peek_Byte, Far_Peek_Word, Far_Poke_Byte and Far_Poke_Word (byte and word at segment:offset). The one
  * piece of inline assembly, in FUN_0D6D3, reads the font with DS switched to its segment.
  *
  * The current font lives at segment fonts_seg (S0DE20.ASM gives the whole layout):
@@ -60,7 +60,7 @@ void far FUN_0C54E(int a, int b, int c, int d)
 {
     /* the call pushes four words, MOM.H declares three */
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
-    FUN_07A68(fonts_seg, 0x12, 1);
+    Far_Poke_Byte(fonts_seg, 0x12, 1);
 }
 
 /*
@@ -69,7 +69,7 @@ void far FUN_0C54E(int a, int b, int c, int d)
 void far FUN_0C57B(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
-    FUN_07A68(fonts_seg, 0x12, 2);
+    Far_Poke_Byte(fonts_seg, 0x12, 2);
 }
 
 /*
@@ -78,7 +78,7 @@ void far FUN_0C57B(int a, int b, int c, int d)
 void far FUN_0C5A8(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
-    FUN_07A68(fonts_seg, 0x12, 3);
+    Far_Poke_Byte(fonts_seg, 0x12, 3);
 }
 
 /*
@@ -87,7 +87,7 @@ void far FUN_0C5A8(int a, int b, int c, int d)
 void far FUN_0C5D5(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
-    FUN_07A68(fonts_seg, 0x12, 4);
+    Far_Poke_Byte(fonts_seg, 0x12, 4);
 }
 
 /*
@@ -97,7 +97,7 @@ void far FUN_0C5D5(int a, int b, int c, int d)
 void far FUN_0C602(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
-    FUN_07A68(fonts_seg, 0x12, 5);
+    Far_Poke_Byte(fonts_seg, 0x12, 5);
 }
 
 /*
@@ -113,7 +113,7 @@ void far FUN_0C62F(int value)
  */
 void far FUN_0C63A(int value)
 {
-    FUN_07A7D(fonts_seg, 0x44, FUN_07A3D(fonts_seg, 0x10) + value);
+    Far_Poke_Word(fonts_seg, 0x44, Far_Peek_Word(fonts_seg, 0x10) + value);
 }
 
 /*
@@ -122,7 +122,7 @@ void far FUN_0C63A(int value)
  */
 void far FUN_0C662(int value)
 {
-    FUN_07A68(fonts_seg, 0x4A, value);
+    Far_Poke_Byte(fonts_seg, 0x4A, value);
 }
 
 /*
@@ -130,7 +130,7 @@ void far FUN_0C662(int value)
  */
 void far FUN_0C67A(int value)
 {
-    FUN_07A7D(fonts_seg, 0x48, value);
+    Far_Poke_Word(fonts_seg, 0x48, value);
 }
 
 /*
@@ -142,7 +142,7 @@ void far FUN_0C692(char *values)
     int i;
 
     for (i = 0; i < 8; i++) {
-        FUN_07A7D(fonts_seg, i + i, values[i]);
+        Far_Poke_Word(fonts_seg, i + i, values[i]);
     }
 }
 
@@ -158,7 +158,7 @@ void far FUN_0C6BD(int a, char *values)
 
     base = 0xF0;
     for (i = 0; i < 0x10; i++) {
-        FUN_07A68(color_sets_seg, base + i, values[i]);
+        Far_Poke_Byte(color_sets_seg, base + i, values[i]);
     }
     /* the call pushes two words, MOM.H declares three */
     ((void (far *)(int, int))FUN_0DE88)(a, 0xF);
@@ -176,12 +176,12 @@ void far FUN_0C701(int value)
 
     base = 0xF0;
     for (i = 0; i < 0x10; i++) {
-        FUN_07A68(color_sets_seg, i * 16, value);
+        Far_Poke_Byte(color_sets_seg, i * 16, value);
     }
-    FUN_07A68(fonts_seg, 0, value);
-    FUN_07A68(fonts_seg, 0x14, value);
-    FUN_07A68(fonts_seg, 0x24, value);
-    FUN_07A68(fonts_seg, 0x34, value);
+    Far_Poke_Byte(fonts_seg, 0, value);
+    Far_Poke_Byte(fonts_seg, 0x14, value);
+    Far_Poke_Byte(fonts_seg, 0x24, value);
+    Far_Poke_Byte(fonts_seg, 0x34, value);
 }
 
 /*
@@ -193,12 +193,12 @@ void far FUN_0C778(void)
     int i;
 
     for (i = 0; i < 0x10; i++) {
-        saved_color_set_backgrounds[i] = FUN_07A29(color_sets_seg, i * 16);
+        saved_color_set_backgrounds[i] = Far_Peek_Byte(color_sets_seg, i * 16);
     }
-    saved_font_backgrounds[0] = FUN_07A29(fonts_seg, 0);
-    saved_font_backgrounds[1] = FUN_07A29(fonts_seg, 0x14);
-    saved_font_backgrounds[2] = FUN_07A29(fonts_seg, 0x24);
-    saved_font_backgrounds[3] = FUN_07A29(fonts_seg, 0x34);
+    saved_font_backgrounds[0] = Far_Peek_Byte(fonts_seg, 0);
+    saved_font_backgrounds[1] = Far_Peek_Byte(fonts_seg, 0x14);
+    saved_font_backgrounds[2] = Far_Peek_Byte(fonts_seg, 0x24);
+    saved_font_backgrounds[3] = Far_Peek_Byte(fonts_seg, 0x34);
 }
 
 /*
@@ -209,12 +209,12 @@ void far FUN_0C7E6(void)
     int i;
 
     for (i = 0; i < 0x10; i++) {
-        FUN_07A68(color_sets_seg, i * 16, saved_color_set_backgrounds[i]);
+        Far_Poke_Byte(color_sets_seg, i * 16, saved_color_set_backgrounds[i]);
     }
-    FUN_07A68(fonts_seg, 0, saved_font_backgrounds[0]);
-    FUN_07A68(fonts_seg, 0x14, saved_font_backgrounds[1]);
-    FUN_07A68(fonts_seg, 0x24, saved_font_backgrounds[2]);
-    FUN_07A68(fonts_seg, 0x34, saved_font_backgrounds[3]);
+    Far_Poke_Byte(fonts_seg, 0, saved_font_backgrounds[0]);
+    Far_Poke_Byte(fonts_seg, 0x14, saved_font_backgrounds[1]);
+    Far_Poke_Byte(fonts_seg, 0x24, saved_font_backgrounds[2]);
+    Far_Poke_Byte(fonts_seg, 0x34, saved_font_backgrounds[3]);
 }
 
 /*
@@ -497,10 +497,10 @@ void far FUN_0CC7C(int x, int y, char *text, int width)
     int style;
     int i;
 
-    style = FUN_07A29(fonts_seg, 0x12);
+    style = Far_Peek_Byte(fonts_seg, 0x12);
     if (style != 0) {
         for (i = 0; i < 0x10; i++) {
-            FUN_07A68(fonts_seg, i, text_shadow_color);
+            Far_Poke_Byte(fonts_seg, i, text_shadow_color);
         }
         text_background_transparent = 1;
         if (style != 2) {
@@ -526,7 +526,7 @@ void far FUN_0CC7C(int x, int y, char *text, int width)
             FUN_0CE6D(x + 2, y, text, 0, width);
             FUN_0CE6D(x, y + 2, text, 0, width);
         }
-        FUN_0D09C(FUN_07A29(fonts_seg, 0x13));
+        FUN_0D09C(Far_Peek_Byte(fonts_seg, 0x13));
     }
     text_background_transparent = 0;
     FUN_0CE6D(x, y, text, 1, width);
@@ -598,7 +598,7 @@ int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
             break;
         case 0x0D:
         case 0x14:
-            pen_y += FUN_07A3D(fonts_seg, 0x44);
+            pen_y += Far_Peek_Word(fonts_seg, 0x44);
             pen_x = x;
             break;
         case 0x19:
@@ -649,7 +649,7 @@ void far FUN_0D040(void)
  */
 void far FUN_0D04E(void)
 {
-    FUN_0D09C(FUN_07A29(fonts_seg, 0x13) == 1 ? 0 : 1);
+    FUN_0D09C(Far_Peek_Byte(fonts_seg, 0x13) == 1 ? 0 : 1);
 }
 
 /*
@@ -657,7 +657,7 @@ void far FUN_0D04E(void)
  */
 void far FUN_0D075(void)
 {
-    FUN_0D09C(FUN_07A29(fonts_seg, 0x13) == 2 ? 0 : 2);
+    FUN_0D09C(Far_Peek_Byte(fonts_seg, 0x13) == 2 ? 0 : 2);
 }
 
 /*
@@ -671,9 +671,9 @@ void far FUN_0D09C(int n)
 
     base = n * 16 + 0x14;
     for (i = 0; i < 0x10; i += 2) {
-        FUN_07A7D(fonts_seg, i, FUN_07A3D(fonts_seg, i + base));
+        Far_Poke_Word(fonts_seg, i, Far_Peek_Word(fonts_seg, i + base));
     }
-    FUN_07A68(fonts_seg, 0x13, n);
+    Far_Poke_Byte(fonts_seg, 0x13, n);
 }
 
 /*
@@ -810,11 +810,11 @@ void far FUN_0D2B8(int x, int y, char *text)
     ((void (far *)(int, int))FUN_0DE88)(0, 0);
     /* draw on the page being shown ... */
     FUN_12778();
-    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + FUN_07A29(fonts_seg, 0x10) + 5, 0);
+    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
     /* ... and on the back page */
     FUN_1278A();
-    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + FUN_07A29(fonts_seg, 0x10) + 5, 0);
+    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
     FUN_0B250(left, top, right, bottom);
     ((void (far *)(int, int))FUN_0DE88)(saved_E81A, saved_E818);
@@ -831,10 +831,10 @@ void far FUN_0D400(int x, int y, char *text)
     int style;
     int i;
 
-    style = FUN_07A29(fonts_seg, 0x12);
+    style = Far_Peek_Byte(fonts_seg, 0x12);
     if (style != 0) {
         for (i = 0; i < 0x10; i++) {
-            FUN_07A68(fonts_seg, i, text_shadow_color);
+            Far_Poke_Byte(fonts_seg, i, text_shadow_color);
         }
         if (style != 2) {
             FUN_0D5BA(x + 1, y + 1, text, 0);
@@ -859,7 +859,7 @@ void far FUN_0D400(int x, int y, char *text)
             FUN_0D5BA(x + 2, y, text, 0);
             FUN_0D5BA(x, y + 2, text, 0);
         }
-        FUN_0D09C(FUN_07A29(fonts_seg, 0x13));
+        FUN_0D09C(Far_Peek_Byte(fonts_seg, 0x13));
     }
     FUN_0D5BA(x, y, text, 1);
 }
@@ -881,7 +881,7 @@ int far FUN_0D5BA(int x, int y, char *text, int flag)
     i = 0;
     pen_x = x;
     pen_y = y;
-    h = FUN_07A3D(fonts_seg, 0x10);
+    h = Far_Peek_Word(fonts_seg, 0x10);
     if (y > clip_bottom) {
         return 0;
     }
@@ -1072,7 +1072,7 @@ int far FUN_0D866(void)
 {
     int value;
 
-    value = FUN_07A29(fonts_seg, 0x44) - FUN_07A3D(fonts_seg, 0x10);
+    value = Far_Peek_Byte(fonts_seg, 0x44) - Far_Peek_Word(fonts_seg, 0x10);
     return value;
 }
 
@@ -1118,10 +1118,10 @@ void far FUN_0D915(int x, int y, char *text, int width, int colour)
     int style;
     int i;
 
-    style = FUN_07A29(fonts_seg, 0x12);
+    style = Far_Peek_Byte(fonts_seg, 0x12);
     if (style != 0) {
         for (i = 0; i < 0x10; i++) {
-            FUN_07A68(fonts_seg, i, text_shadow_color);
+            Far_Poke_Byte(fonts_seg, i, text_shadow_color);
         }
         if (style != 2) {
             FUN_0DB23(x + 1, y + 1, text, 0, width, colour);
@@ -1146,7 +1146,7 @@ void far FUN_0D915(int x, int y, char *text, int width, int colour)
             FUN_0DB23(x + 2, y, text, 0, width, colour);
             FUN_0DB23(x, y + 2, text, 0, width, colour);
         }
-        FUN_0D09C(FUN_07A29(fonts_seg, 0x13));
+        FUN_0D09C(Far_Peek_Byte(fonts_seg, 0x13));
     }
     FUN_0DB23(x, y, text, 1, width, colour);
 }
@@ -1215,7 +1215,7 @@ int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
             break;
         case 0x0D:
         case 0x14:
-            pen_y += FUN_07A3D(fonts_seg, 0x44);
+            pen_y += Far_Peek_Word(fonts_seg, 0x44);
             pen_x = x;
             break;
         case 0x1D:

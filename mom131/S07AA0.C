@@ -83,10 +83,10 @@ int far FUN_07B8F(int p1)
     if (last_far_alloc == 0)
         FUN_07F93(1, size);
     result = FP_SEG(last_far_alloc) + 1;
-    FUN_07A7D(result, 4, 0x12fa);
-    FUN_07A7D(result, 6, 0x4ecf);
-    FUN_07A7D(result, 8, size);
-    FUN_07A7D(result, 10, 1);
+    Far_Poke_Word(result, 4, 0x12fa);
+    Far_Poke_Word(result, 6, 0x4ecf);
+    Far_Poke_Word(result, 8, size);
+    Far_Poke_Word(result, 10, 1);
     FUN_07795();
     return result;
 }
@@ -117,16 +117,16 @@ void far FUN_07CC2(int p1)
 {
     register int value = p1;
     int result;
-    result = FUN_07A3D(value, 10);
-    FUN_07A7D(value, 14, result);
+    result = Far_Peek_Word(value, 10);
+    Far_Poke_Word(value, 14, result);
 }
 
 void far FUN_07CF0(int p1)
 {
     register int value = p1;
     int result;
-    result = FUN_07A3D(value, 14);
-    FUN_07A7D(value, 10, result);
+    result = Far_Peek_Word(value, 14);
+    Far_Poke_Word(value, 10, result);
 }
 
 int far FUN_07D1E(int p1, int p2)
@@ -136,17 +136,17 @@ int far FUN_07D1E(int p1, int p2)
     unsigned available;
     size = size + 1;
     next = p1 + 1;
-    available = FUN_07A3D(p1, 8);
-    if (!FUN_07A02(p1))
+    available = Far_Peek_Word(p1, 8);
+    if (!Check_Space_Signature(p1))
         FUN_07F93(3, size);
     if (available < size)
         FUN_07F93(2, size - available);
-    FUN_07A7D(p1, 10, size + 1);
-    FUN_07A7D(next, 4, 0x12fa);
-    FUN_07A7D(next, 6, 0x4ecf);
-    FUN_07A7D(next, 8, size - 1);
-    FUN_07A7D(next, 10, 1);
-    FUN_07A7D(next, 14, 1);
+    Far_Poke_Word(p1, 10, size + 1);
+    Far_Poke_Word(next, 4, 0x12fa);
+    Far_Poke_Word(next, 6, 0x4ecf);
+    Far_Poke_Word(next, 8, size - 1);
+    Far_Poke_Word(next, 10, 1);
+    Far_Poke_Word(next, 14, 1);
     return next + 1;
 }
 
@@ -155,8 +155,8 @@ void far FUN_07DE7(int p1)
     register int value = p1;
     int result, next;
     next = value + 1;
-    result = FUN_07A3D(value, 8);
-    FUN_07A7D(value, 10, 1);
+    result = Far_Peek_Word(value, 8);
+    Far_Poke_Word(value, 10, 1);
 }
 
 int far FUN_07E1C(int p1, int p2)
@@ -165,16 +165,16 @@ int far FUN_07E1C(int p1, int p2)
     register unsigned size = p2;
     int next;
     size = size + 1;
-    if (!FUN_07A02(value))
+    if (!Check_Space_Signature(value))
         FUN_07F93(3, size);
     if (FUN_07EED(value) < size)
         FUN_07F93(2, size - FUN_07EED(value));
-    next = FUN_07A3D(value, 10) + value;
-    FUN_07A7D(value, 10, FUN_07A3D(value, 10) + size);
-    FUN_07A7D(next, 4, 0x12fa);
-    FUN_07A7D(next, 6, 0x4ecf);
-    FUN_07A7D(next, 8, size - 1);
-    FUN_07A7D(next, 10, 1);
+    next = Far_Peek_Word(value, 10) + value;
+    Far_Poke_Word(value, 10, Far_Peek_Word(value, 10) + size);
+    Far_Poke_Word(next, 4, 0x12fa);
+    Far_Poke_Word(next, 6, 0x4ecf);
+    Far_Poke_Word(next, 8, size - 1);
+    Far_Poke_Word(next, 10, 1);
     return next + 1;
 }
 
@@ -182,7 +182,7 @@ unsigned far FUN_07EED(int p1)
 {
     register int value = p1;
     unsigned result;
-    result = FUN_07A3D(value, 8) - FUN_07A3D(value, 10);
+    result = Far_Peek_Word(value, 8) - Far_Peek_Word(value, 10);
     return result;
 }
 

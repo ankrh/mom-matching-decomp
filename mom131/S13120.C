@@ -42,7 +42,7 @@
    FUN_15F16: reads the word at offset 4 in the picture referenced by emm_animation_seg.
    FUN_15F2C: writes the word at offset 4 in the picture referenced by emm_animation_seg.
    FUN_15F44: reads a word from a picture header or from its associated file.
-   FUN_15FD4: calls FUN_07A68 with offset 8 and value 1.
+   FUN_15FD4: calls Far_Poke_Byte with offset 8 and value 1.
    FUN_15FEC: outlines a picture in colour p2: each transparent (0) pixel next to a solid one along its column, then along its row, is set to p2.
    FUN_160C6: like FUN_15FEC, outlines a picture in colour p2, but treats pixels above 0xDF as transparent too.
    FUN_161A8: replaces every pixel of colour p2 in a picture with a colour from the 8-byte table p3, stepping through the table in a triangular-number pattern.
@@ -87,7 +87,7 @@ int emm_animation_entry;
 void far FUN_1312F(int p1, int p2)
 {
     int size;
-    size = FUN_07A3D(p2, 0) * FUN_07A3D(p2, 2) + 16;
+    size = Far_Peek_Word(p2, 0) * Far_Peek_Word(p2, 2) + 16;
     FUN_10336((void _seg *)p1 + (void near *)0, (void _seg *)p2 + (void near *)0, size);
 }
 
@@ -100,11 +100,11 @@ void far FUN_1312F(int p1, int p2)
 void far FUN_13176(register int p1, int p2, int p3)
 {
     int count;
-    FUN_07A7D(p3, 0, p1);
-    FUN_07A7D(p3, 2, p2);
-    FUN_07A7D(p3, 4, 0xDE0A);
-    FUN_07A7D(p3, 6, 0);
-    FUN_07A7D(p3, 8, 0);
+    Far_Poke_Word(p3, 0, p1);
+    Far_Poke_Word(p3, 2, p2);
+    Far_Poke_Word(p3, 4, 0xDE0A);
+    Far_Poke_Word(p3, 6, 0);
+    Far_Poke_Word(p3, 8, 0);
     count = p1 * p2;
     /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
     asm push es
@@ -139,8 +139,8 @@ void far FUN_131FA(int p1, int p2, int p3, int p4, int p5)
     register int i;
     register int col;
 
-    width = FUN_07A3D(p5, 0);
-    height = FUN_07A3D(p5, 2);
+    width = Far_Peek_Word(p5, 0);
+    height = Far_Peek_Word(p5, 2);
     if (p1 < 0) p1 = 0;
     if (p3 > width) p3 = width;
     if (p1 > p3) {
@@ -197,8 +197,8 @@ void far FUN_133FD(signed char * p1, int p2)
     register int i;
     register int col;
 
-    width = FUN_07A3D(p2, 0);
-    height = FUN_07A3D(p2, 2);
+    width = Far_Peek_Word(p2, 0);
+    height = Far_Peek_Word(p2, 2);
     pix = (char far *)FUN_07F20(p2 + 1);
     col = 0;
     for (x = 0; x < width; x++) {
@@ -238,8 +238,8 @@ void far FUN_1354E(signed char * p1, int p2)
     int total;
     register int i, height;
 
-    width = FUN_07A3D(p2, 0);
-    height = FUN_07A3D(p2, 2);
+    width = Far_Peek_Word(p2, 0);
+    height = Far_Peek_Word(p2, 2);
     pix = (char far *)FUN_07F20(p2 + 1);
     zero = 0;
     total = width * height;
@@ -278,11 +278,11 @@ void far FUN_1354E(signed char * p1, int p2)
 void far FUN_136B6(register int p1, int p2, int p3, int p4)
 {
     int count;
-    FUN_07A7D(p3, 0, p1);
-    FUN_07A7D(p3, 2, p2);
-    FUN_07A7D(p3, 4, 0xDE0A);
-    FUN_07A7D(p3, 6, 0);
-    FUN_07A7D(p3, 8, 0);
+    Far_Poke_Word(p3, 0, p1);
+    Far_Poke_Word(p3, 2, p2);
+    Far_Poke_Word(p3, 4, 0xDE0A);
+    Far_Poke_Word(p3, 6, 0);
+    Far_Poke_Word(p3, 8, 0);
     count = p1 * p2;
     /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
     asm push es
@@ -307,8 +307,8 @@ void far FUN_136B6(register int p1, int p2, int p3, int p4)
 void far FUN_1373B(int p1, int p2, int p3, int p4, int p5, int p6)
 {
     int height, width, start, rows, columns, skip, value;
-    width = FUN_07A3D(p5, 0);
-    height = FUN_07A3D(p5, 2);
+    width = Far_Peek_Word(p5, 0);
+    height = Far_Peek_Word(p5, 2);
     rows = p4 - p2 + 1;
     /* start: one column's skip before the rectangle's first pixel, p1 * height + p2 + 10h. */
     start = p1 * height + 16 - height + rows + p2;
@@ -362,8 +362,8 @@ inner_loop:
 void far FUN_137D9(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
     int height, width, start, rows, columns, skip;
-    width = FUN_07A3D(p5, 0);
-    height = FUN_07A3D(p5, 2);
+    width = Far_Peek_Word(p5, 0);
+    height = Far_Peek_Word(p5, 2);
     rows = p4 - p2 + 1;
     /* start: one column's skip before the rectangle's first pixel, p1 * height + p2 + 10h. */
     start = p1 * height + 16 - height + rows + p2;
@@ -424,8 +424,8 @@ replace_next:
 void far FUN_1387D(int p1, int p2)
 {
     int height, width, count;
-    width = FUN_07A3D(p1, 0);
-    height = FUN_07A3D(p1, 2);
+    width = Far_Peek_Word(p1, 0);
+    height = Far_Peek_Word(p1, 2);
     count = width * height;
     /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push ds
@@ -486,9 +486,9 @@ void far FUN_13913(register int p1, register int p2, int p3)
     frame = header.next_frame;
     header.next_frame++;
     if (header.next_frame >= header.num_frames)
-        FUN_07A7D(p3, 4, header.loop_frame);
+        Far_Poke_Word(p3, 4, header.loop_frame);
     else
-        FUN_07A7D(p3, 4, header.next_frame);
+        Far_Poke_Word(p3, 4, header.next_frame);
     if (header.palette_offset != 0)
         FUN_0FE29(p3, frame);
     if (header.emm_handle == 0) {
@@ -575,9 +575,9 @@ int far FUN_13A01(int p1, int p2, int p3)
     frame = header.next_frame;
     header.next_frame++;
     if (header.next_frame >= header.num_frames)
-        FUN_07A7D(p3, 4, header.loop_frame);
+        Far_Poke_Word(p3, 4, header.loop_frame);
     else
-        FUN_07A7D(p3, 4, header.next_frame);
+        Far_Poke_Word(p3, 4, header.next_frame);
     if (header.palette_offset != 0)
         FUN_0FE29(p3, frame);
     if (header.emm_handle == 0) {
@@ -643,12 +643,12 @@ void far FUN_13BBB(int p1, int p2)
     FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p1 + (void near *)0, 16);
     frame = header.next_frame;
     header.next_frame++;
-    if (header.next_frame >= header.num_frames) FUN_07A7D(p1, 4, header.loop_frame);
-    else FUN_07A7D(p1, 4, header.next_frame);
+    if (header.next_frame >= header.num_frames) Far_Poke_Word(p1, 4, header.loop_frame);
+    else Far_Poke_Word(p1, 4, header.next_frame);
     if (header.palette_offset != 0) FUN_0FE29(p1, frame);
     FUN_16F96(p1, p2, frame);
     if (header.emm_handle == 0) {
-        value = FUN_07A29(p1, 16);
+        value = Far_Peek_Byte(p1, 16);
         if (value == 0) start = 0; else start = frame;
         end = frame;
         for (i = start; i <= end; i++) {
@@ -729,12 +729,12 @@ void far FUN_13D2C(register int p1, register unsigned p2)
 {
     unsigned end, start, span;
     p2 = p2 & 0x7fff;
-    end = FUN_07A3D(p1, 6);
-    start = FUN_07A3D(p1, 8);
+    end = Far_Peek_Word(p1, 6);
+    start = Far_Peek_Word(p1, 8);
     span = end - start;
     if (p2 >= end)
         p2 = start + (p2 - end) % span;
-    FUN_07A7D(p1, 4, p2);
+    Far_Poke_Word(p1, 4, p2);
 }
 
 /*
@@ -743,7 +743,7 @@ void far FUN_13D2C(register int p1, register unsigned p2)
  */
 void far FUN_13D92(int p1)
 {
-    FUN_07A7D(p1, 4, 0);
+    Far_Poke_Word(p1, 4, 0);
 }
 
 /*
@@ -752,7 +752,7 @@ void far FUN_13D92(int p1)
  */
 int far FUN_13DA9(int p1)
 {
-    return FUN_07A3D(p1, 4);
+    return Far_Peek_Word(p1, 4);
 }
 
 /*
@@ -761,7 +761,7 @@ int far FUN_13DA9(int p1)
  */
 int far FUN_13DBE(int p1)
 {
-    return FUN_07A3D(p1, 6);
+    return Far_Peek_Word(p1, 6);
 }
 
 /*
@@ -770,7 +770,7 @@ int far FUN_13DBE(int p1)
  */
 int far FUN_13DD3(int p1)
 {
-    return FUN_07A3D(p1, 0);
+    return Far_Peek_Word(p1, 0);
 }
 
 /*
@@ -779,7 +779,7 @@ int far FUN_13DD3(int p1)
  */
 int far FUN_13DE7(int p1)
 {
-    return FUN_07A3D(p1, 2);
+    return Far_Peek_Word(p1, 2);
 }
 
 /*
@@ -793,8 +793,8 @@ void far FUN_13DFC(int p1, int p2, int p3, int p4)
     int a, b, c, d, e, f, width;
     register int picture, height;
     picture = p4;
-    width = FUN_07A3D(picture, 0);
-    height = FUN_07A3D(picture, 2);
+    width = Far_Peek_Word(picture, 0);
+    height = Far_Peek_Word(picture, 2);
     FUN_15073(p3, width, height, &p1, &p2, &a, &b, &c, &d, &e, &f);
     FUN_13E7D(p1, p2, a, b, c, d, e, f, picture, height, width);
 }
@@ -824,7 +824,7 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
     register int t;
 
     h = p10;
-    mono = FUN_07A29(p9, 8);
+    mono = Far_Peek_Byte(p9, 8);
     x[0] = p1;
     x[1] = p3;
     x[2] = p5;
@@ -1212,9 +1212,9 @@ void far FUN_14F38(register int p1, int p2, int p3, int p4, int p5)
 {
     int a, b, c, d, dy, dx, width, angle, flag, turn, ox, oy;
     register int height;
-    width = FUN_07A3D(p5, 0);
-    height = FUN_07A3D(p5, 2);
-    flag = FUN_07A3D(p5, 8);
+    width = Far_Peek_Word(p5, 0);
+    height = Far_Peek_Word(p5, 2);
+    flag = Far_Peek_Word(p5, 8);
     dx = p3 - p1;
     dy = p4 - p2;
     angle = FUN_17BF5(dx, dy);
@@ -1275,7 +1275,7 @@ void far FUN_15073(int p1, int p2, int p3, int *p4, int *p5, int *p6, int *p7, i
  */
 void far FUN_152D2(int p1, int p2, register int p3)
 {
-    FUN_171E3(p1, p2, 16, p3, FUN_07A3D(p3, 0), FUN_07A3D(p3, 2), 0);
+    FUN_171E3(p1, p2, 16, p3, Far_Peek_Word(p3, 0), Far_Peek_Word(p3, 2), 0);
 }
 
 /*
@@ -1289,8 +1289,8 @@ int far FUN_1530B(register int p1, register int p2, int p3)
     int x2, y2, skip, width, height, skipx, skipy, x, y, h, w, start;
     if (p1 > clip_right) return 0;
     if (p2 > clip_bottom) return 0;
-    width = FUN_07A3D(p3, 0);
-    height = FUN_07A3D(p3, 2);
+    width = Far_Peek_Word(p3, 0);
+    height = Far_Peek_Word(p3, 2);
     x2 = p1 + width - 1;
     if (x2 < clip_left) return 0;
     y2 = p2 + height - 1;
@@ -1318,13 +1318,13 @@ int far FUN_15438(int p1, int p2, int p3, int p4)
 {
     int x2, y2, srcskip, dstskip, width, sx, sy, dx, dy, w, srcoff, dstoff;
     register int height, h;
-    width = FUN_07A3D(p3, 0);
-    height = FUN_07A3D(p3, 2);
+    width = Far_Peek_Word(p3, 0);
+    height = Far_Peek_Word(p3, 2);
     if (width - 1 < p1) return 0;
     if (height - 1 < p2) return 0;
-    x2 = p1 + FUN_07A3D(p4, 0) - 1;
+    x2 = p1 + Far_Peek_Word(p4, 0) - 1;
     if (x2 < 0) return 0;
-    y2 = p2 + FUN_07A3D(p4, 2) - 1;
+    y2 = p2 + Far_Peek_Word(p4, 2) - 1;
     if (y2 < 0) return 0;
     if (p1 >= 0) { sx = 0; dx = p1; }
     else { sx = -p1; dx = 0; }
@@ -1336,8 +1336,8 @@ int far FUN_15438(int p1, int p2, int p3, int p4)
     if (h > height) h = height;
     dstoff = dx * height + dy + 16;
     dstskip = height - h;
-    srcoff = FUN_07A3D(p4, 2) * sx + sy + 16;
-    srcskip = FUN_07A3D(p4, 2) - h;
+    srcoff = Far_Peek_Word(p4, 2) * sx + sy + 16;
+    srcskip = Far_Peek_Word(p4, 2) - h;
     FUN_1735A(dstoff, p3, srcoff, p4, dstskip, srcskip, w, h);
 }
 
@@ -1351,13 +1351,13 @@ int far FUN_155A0(int p1, int p2, int p3, int p4)
 {
     int x2, y2, srcskip, dstskip, width, sx, sy, dx, dy, w, srcoff, dstoff;
     register int height, h;
-    width = FUN_07A3D(p3, 0);
-    height = FUN_07A3D(p3, 2);
+    width = Far_Peek_Word(p3, 0);
+    height = Far_Peek_Word(p3, 2);
     if (width - 1 < p1) return 0;
     if (height - 1 < p2) return 0;
-    x2 = p1 + FUN_07A3D(p4, 0) - 1;
+    x2 = p1 + Far_Peek_Word(p4, 0) - 1;
     if (x2 < 0) return 0;
-    y2 = p2 + FUN_07A3D(p4, 2) - 1;
+    y2 = p2 + Far_Peek_Word(p4, 2) - 1;
     if (y2 < 0) return 0;
     if (p1 >= 0) { sx = 0; dx = p1; }
     else { sx = -p1; dx = 0; }
@@ -1369,8 +1369,8 @@ int far FUN_155A0(int p1, int p2, int p3, int p4)
     if (h > height) h = height;
     dstoff = dx * height + dy + 16;
     dstskip = height - h;
-    srcoff = FUN_07A3D(p4, 2) * sx + sy + 16;
-    srcskip = FUN_07A3D(p4, 2) - h;
+    srcoff = Far_Peek_Word(p4, 2) * sx + sy + 16;
+    srcskip = Far_Peek_Word(p4, 2) - h;
     FUN_17494(dstoff, p3, srcoff, p4, dstskip, srcskip, w, h);
 }
 
@@ -1382,8 +1382,8 @@ int far FUN_155A0(int p1, int p2, int p3, int p4)
 void far FUN_15708(int p1, int p2, int p3)
 {
     int count, width, height;
-    width = FUN_07A3D(p1, 0);
-    height = FUN_07A3D(p1, 2);
+    width = Far_Peek_Word(p1, 0);
+    height = Far_Peek_Word(p1, 2);
     count = width * height;
     /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push ds
@@ -1431,8 +1431,8 @@ int far FUN_1576E(int p1, int p2, register int p3, int p4, int p5)
 {
     int width, x, remaining;
     register int height;
-    width = FUN_07A3D(p5, 0);
-    height = FUN_07A3D(p5, 2);
+    width = Far_Peek_Word(p5, 0);
+    height = Far_Peek_Word(p5, 2);
     if (p1 >= width || p2 >= height || p3 < 0 || p4 < 0) {
         FUN_174DF(16, p5, height * width);
         return 0;
@@ -1460,8 +1460,8 @@ int far FUN_1576E(int p1, int p2, register int p3, int p4, int p5)
 int far FUN_15896(int p1, int p2, int p3, int p4, int p5)
 {
     int width, height, skip, start, columns, rows;
-    width = FUN_07A3D(p5, 0);
-    height = FUN_07A3D(p5, 2);
+    width = Far_Peek_Word(p5, 0);
+    height = Far_Peek_Word(p5, 2);
     if (p1 >= width || p2 >= height || p3 < 0 || p4 < 0) {
         FUN_174DF(16, p5, height * width);
         return 0;
@@ -1577,8 +1577,8 @@ int far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
 void far FUN_15AE7(int p1, register int p2, register int p3)
 {
     int a, b, width, height;
-    width = FUN_07A3D(p1, 0);
-    height = FUN_07A3D(p1, 2);
+    width = Far_Peek_Word(p1, 0);
+    height = Far_Peek_Word(p1, 2);
     if (p2 <= 0 || p3 <= 0 || width * p2 / 100 < 1 || height * p3 / 100 < 1) {
         FUN_13176(width, height, p1);
     } else {
@@ -1606,8 +1606,8 @@ void far FUN_15BC0(char * p1, int p2)
     emm_animation_entry = p2;
     FUN_15DA3(0L, 0x3facL, 0);
     FUN_095DC(0, emm_animation_seg, 0L, 16, vga_file_handle);
-    FUN_07A7D(emm_animation_seg, 10, vga_file_handle);
-    FUN_07A7D(emm_animation_seg, 12, 0);
+    Far_Poke_Word(emm_animation_seg, 10, vga_file_handle);
+    Far_Poke_Word(emm_animation_seg, 12, 0);
 }
 
 /*
@@ -1629,13 +1629,13 @@ void far FUN_15C35(void)
     long end;
     long size;
 
-    frame = FUN_07A3D(emm_animation_seg, 4);
+    frame = Far_Peek_Word(emm_animation_seg, 4);
     next = frame + 1;
-    if (FUN_07A3D(emm_animation_seg, 6) <= next)
-        FUN_07A7D(emm_animation_seg, 4, FUN_07A3D(emm_animation_seg, 8));
+    if (Far_Peek_Word(emm_animation_seg, 6) <= next)
+        Far_Poke_Word(emm_animation_seg, 4, Far_Peek_Word(emm_animation_seg, 8));
     else
-        FUN_07A7D(emm_animation_seg, 4, next);
-    if (FUN_07A3D(emm_animation_seg, 14))
+        Far_Poke_Word(emm_animation_seg, 4, next);
+    if (Far_Peek_Word(emm_animation_seg, 14))
         FUN_0FE29(emm_animation_seg, frame);
     FUN_095DC(&start, 0, (long)(frame * 4 + 0x12), 4, vga_file_handle);
     FUN_095DC(&end, 0, (long)(frame * 4 + 0x16), 4, vga_file_handle);
@@ -1709,7 +1709,7 @@ void far FUN_15DA3(long skip, long max_size, int first_page)
  */
 int far FUN_15F16(void)
 {
-    return FUN_07A3D(emm_animation_seg, 4);
+    return Far_Peek_Word(emm_animation_seg, 4);
 }
 
 /*
@@ -1718,7 +1718,7 @@ int far FUN_15F16(void)
  */
 void far FUN_15F2C(int p1)
 {
-    FUN_07A7D(emm_animation_seg, 4, p1);
+    Far_Poke_Word(emm_animation_seg, 4, p1);
 }
 
 /*
@@ -1733,12 +1733,12 @@ int far FUN_15F44(int p1)
     unsigned long position;
     int count;
 
-    count = FUN_07A29(p1, 10);
+    count = Far_Peek_Byte(p1, 10);
     result = 0;
     if (!count)
-        result = FUN_07A29(p1, 16);
+        result = Far_Peek_Byte(p1, 16);
     else {
-        position = ((unsigned long)(unsigned)FUN_07A29(p1, 11) << 14) + (unsigned)FUN_07A3D(p1, 12);
+        position = ((unsigned long)(unsigned)Far_Peek_Byte(p1, 11) << 14) + (unsigned)Far_Peek_Word(p1, 12);
         FUN_095DC(&result, 0, position + 16, 1, count);
     }
     return result;
@@ -1751,7 +1751,7 @@ int far FUN_15F44(int p1)
  */
 void far FUN_15FD4(int p1)
 {
-    FUN_07A68(p1, 8, 1);
+    Far_Poke_Byte(p1, 8, 1);
 }
 
 /*
@@ -1764,8 +1764,8 @@ void far FUN_15FD4(int p1)
 void far FUN_15FEC(int p1, int p2)
 {
     int height, width, count;
-    width = FUN_07A3D(p1, 0);
-    height = FUN_07A3D(p1, 2);
+    width = Far_Peek_Word(p1, 0);
+    height = Far_Peek_Word(p1, 2);
     count = width * height;
     /* Assembly: DS switched, and string moves (ASSEMBLY.md). */
     asm push ds
@@ -1883,8 +1883,8 @@ outline_row_loop:
 void far FUN_160C6(int p1, int p2)
 {
     int height, width, count;
-    width = FUN_07A3D(p1, 0);
-    height = FUN_07A3D(p1, 2);
+    width = Far_Peek_Word(p1, 0);
+    height = Far_Peek_Word(p1, 2);
     count = width * height;
     /* Assembly: DS switched, and string moves (ASSEMBLY.md). */
     asm push ds
@@ -2006,8 +2006,8 @@ edge_row_loop:
 void far FUN_161A8(int p1, int p2, unsigned char * p3)
 {
     int width, count, height;
-    width = FUN_07A3D(p1, 0);
-    height = FUN_07A3D(p1, 2);
+    width = Far_Peek_Word(p1, 0);
+    height = Far_Peek_Word(p1, 2);
     count = width * height;
     /* Assembly: ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push es
@@ -2058,8 +2058,8 @@ void far FUN_16217(int p1, int p2, int p3, int p4, int p5, int p6)
     char far *pixels;
     int x, y;
 
-    width = FUN_07A3D(p1, 0);
-    height = FUN_07A3D(p1, 2);
+    width = Far_Peek_Word(p1, 0);
+    height = Far_Peek_Word(p1, 2);
     size = height * width;
     pixels = (char far *)FUN_07F20(p1);
     if (p2 < width && p2 > 0) {
@@ -2099,8 +2099,8 @@ void far FUN_16368(int p1, int * p2, int * p3, int * p4, int * p5)
     int height, width, max_y, max_x, size, x, y, pos;
     char far *pixels;
 
-    width = FUN_07A3D(p1, 0);
-    height = FUN_07A3D(p1, 2);
+    width = Far_Peek_Word(p1, 0);
+    height = Far_Peek_Word(p1, 2);
     size = height * width;
     pixels = (char far *)FUN_07F20(p1);
     *p2 = 1000;

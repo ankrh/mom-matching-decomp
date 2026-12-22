@@ -80,9 +80,9 @@ void far FUN_0B188(char *name)
     grey_remap_seg = FUN_07B8F(0x60);
     FUN_0F129();
     for (i = 0; i < 0x300; i++)
-        FUN_07A68(palette_seg, i, 0);
+        Far_Poke_Byte(palette_seg, i, 0);
     for (i = 0; i < 0x100; i++)
-        FUN_07A68(palette_flags_seg, i, 1);
+        Far_Poke_Byte(palette_flags_seg, i, 1);
 }
 
 void far FUN_0B250(int a, int b, int c, int d)

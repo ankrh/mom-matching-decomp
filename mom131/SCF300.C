@@ -482,7 +482,7 @@ void far FUN_D05B4(int style, unsigned need)
     int i;
 
     FUN_D20A6();
-    FUN_07A7D(screen_space, 10, screen_space + 0x5DC < need ? 1 : 0x5DC);
+    Far_Poke_Word(screen_space, 10, screen_space + 0x5DC < need ? 1 : 0x5DC);
     switch (style) {
     case 0:
         notice_box_pictures[0] = FUN_08283("RESOURCE", 0x2E, screen_space);
@@ -1018,8 +1018,8 @@ void far FUN_D1F53(int x, int y, int pic, int steps, int *outX, int *outY)
     int bottom;
     int pct;
 
-    w = FUN_07A3D(pic, 0);
-    h = FUN_07A3D(pic, 2);
+    w = Far_Peek_Word(pic, 0);
+    h = Far_Peek_Word(pic, 2);
     left = x - w / 2;
     top = y - h;
     right = left + w - 1;

@@ -130,17 +130,17 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
             } else {
                 FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
             }
-            if (FUN_07A3D(lbx_header_seg, 2) != (int)0xFEAD) {
+            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
                 FUN_0919A(name, 7, entry);
             }
-            lbx_num_entries = FUN_07A3D(lbx_header_seg, 0);
+            lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
         }
         if (entry >= lbx_num_entries) {
             FUN_0919A(name, 8, entry);
         }
         offs = entry * 4 + 8;
-        start = FUN_07A4F(lbx_header_seg, offs);
-        end = FUN_07A4F(lbx_header_seg, offs + 4);
+        start = Far_Peek_Dword(lbx_header_seg, offs);
+        end = Far_Peek_Dword(lbx_header_seg, offs + 4);
         size = end - start;
         if (!FUN_0816A(start, lbx_file_handle)) {
             FUN_0919A(lbx_open_name, 2, entry);
@@ -154,24 +154,24 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
             }
             break;
         case 1:
-            if (!FUN_07A02(seg)) {
+            if (!Check_Space_Signature(seg)) {
                 FUN_0919A(name, 2, entry);
             }
-            if (FUN_07A3D(seg, 8) - 1 < paras) {
-                FUN_0919A(name, 4, entry, paras - FUN_07A3D(seg, 8) + 1);
+            if (Far_Peek_Word(seg, 8) - 1 < paras) {
+                FUN_0919A(name, 4, entry, paras - Far_Peek_Word(seg, 8) + 1);
             }
             result = seg + 1;
-            FUN_07A7D(seg, 10, paras + 1);
+            Far_Poke_Word(seg, 10, paras + 1);
             break;
         case 2:
-            if (!FUN_07A02(seg)) {
+            if (!Check_Space_Signature(seg)) {
                 FUN_0919A(name, 2, entry);
             }
             if (FUN_07EED(seg) < paras) {
                 FUN_0919A(name, 5, entry, paras - FUN_07EED(seg));
             }
-            result = seg + FUN_07A3D(seg, 10);
-            FUN_07A7D(seg, 10, paras + FUN_07A3D(seg, 10));
+            result = seg + Far_Peek_Word(seg, 10);
+            Far_Poke_Word(seg, 10, paras + Far_Peek_Word(seg, 10));
             break;
         }
         dst = result;
@@ -239,17 +239,17 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
             } else {
                 FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
             }
-            if (FUN_07A3D(lbx_header_seg, 2) != (int)0xFEAD) {
+            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
                 FUN_0919A(name, 7, entry);
             }
-            lbx_num_entries = FUN_07A3D(lbx_header_seg, 0);
+            lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
         }
         if (entry >= lbx_num_entries) {
             FUN_0919A(name, 8, entry);
         }
         offs = entry * 4 + 8;
-        start = FUN_07A4F(lbx_header_seg, offs);
-        end = FUN_07A4F(lbx_header_seg, offs + 4);
+        start = Far_Peek_Dword(lbx_header_seg, offs);
+        end = Far_Peek_Dword(lbx_header_seg, offs + 4);
         size = end - start;
         if (!FUN_0816A(start, lbx_file_handle)) {
             FUN_0919A(lbx_open_name, 2, entry);
@@ -276,24 +276,24 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
             }
             break;
         case 1:
-            if (!FUN_07A02(seg)) {
+            if (!Check_Space_Signature(seg)) {
                 FUN_0919A(name, 2, entry);
             }
-            if (FUN_07A3D(seg, 8) - 1 < paras) {
-                FUN_0919A(name, 4, entry, paras - FUN_07A3D(seg, 8) + 1);
+            if (Far_Peek_Word(seg, 8) - 1 < paras) {
+                FUN_0919A(name, 4, entry, paras - Far_Peek_Word(seg, 8) + 1);
             }
             result = seg + 1;
-            FUN_07A7D(seg, 10, paras + 1);
+            Far_Poke_Word(seg, 10, paras + 1);
             break;
         case 2:
-            if (!FUN_07A02(seg)) {
+            if (!Check_Space_Signature(seg)) {
                 FUN_0919A(name, 2, entry);
             }
             if (FUN_07EED(seg) < paras) {
                 FUN_0919A(name, 5, entry, paras - FUN_07EED(seg));
             }
-            result = seg + FUN_07A3D(seg, 10);
-            FUN_07A7D(seg, 10, paras + FUN_07A3D(seg, 10));
+            result = seg + Far_Peek_Word(seg, 10);
+            Far_Poke_Word(seg, 10, paras + Far_Peek_Word(seg, 10));
             break;
         }
         dst = result;
@@ -359,17 +359,17 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
             } else {
                 FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
             }
-            if (FUN_07A3D(lbx_header_seg, 2) != (int)0xFEAD) {
+            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
                 FUN_0919A(name, 7, entry);
             }
-            lbx_num_entries = FUN_07A3D(lbx_header_seg, 0);
+            lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
         }
         if (entry >= lbx_num_entries) {
             FUN_0919A(name, 8, entry);
         }
         offs = entry * 4 + 8;
-        start = FUN_07A4F(lbx_header_seg, offs);
-        end = FUN_07A4F(lbx_header_seg, offs + 4);
+        start = Far_Peek_Dword(lbx_header_seg, offs);
+        end = Far_Peek_Dword(lbx_header_seg, offs + 4);
         size = end - start;
         if (!FUN_0816A(start, lbx_file_handle)) {
             FUN_0919A(lbx_open_name, 2, entry);
@@ -438,17 +438,17 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
         } else {
             FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
         }
-        if (FUN_07A3D(lbx_header_seg, 2) != (int)0xFEAD) {
+        if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
             FUN_0919A(name, 7, entry);
         }
-        lbx_num_entries = FUN_07A3D(lbx_header_seg, 0);
+        lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
     }
     if (entry >= lbx_num_entries) {
         FUN_0919A(name, 8, entry);
     }
     offs = entry * 4 + 8;
-    *start = FUN_07A4F(lbx_header_seg, offs);
-    end = FUN_07A4F(lbx_header_seg, offs + 4);
+    *start = Far_Peek_Dword(lbx_header_seg, offs);
+    end = Far_Peek_Dword(lbx_header_seg, offs + 4);
     *size = end - *start;
     return lbx_file_handle;
 }

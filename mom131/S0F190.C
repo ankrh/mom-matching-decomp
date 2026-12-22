@@ -12,10 +12,10 @@
  * FUN_0F19E: loads palette data, marks changed colors, and updates the selected range.
  * FUN_0F280: calls FUN_0FBF9 with entry 0 and values 0, 0, 0, 0x32.
  * FUN_0F29D: calls FUN_0FBF9(0, 0, 0, 0, 0x32), then for i = 1..23 FUN_0FBF9(i, ...) with the four
- *   words FUN_07A29(remap_specs_seg, 4*i + 0..3).
+ *   words Far_Peek_Byte(remap_specs_seg, 4*i + 0..3).
  * FUN_0F31B: same as FUN_0F29D for entries first..last only (swapped into order, entry 0 set to 0x32).
- * FUN_0F3BB: calls FUN_07A68(palette_flags_seg, i, 1) for each index from first through last.
- * FUN_0F3DE: calls FUN_07A68(palette_flags_seg, i, 0) for each index from first through last.
+ * FUN_0F3BB: calls Far_Poke_Byte(palette_flags_seg, i, 1) for each index from first through last.
+ * FUN_0F3DE: calls Far_Poke_Byte(palette_flags_seg, i, 0) for each index from first through last.
  * Blacken_Palette_Range: sets shadow palette entries first..last to black, without flagging them.
  * FUN_0F435: copies 0x300 bytes from segment palette_seg to segment saved_palette_seg.
  * FUN_0F454: copies 0x300 bytes from segment saved_palette_seg to palette_seg and updates all palette entries.
@@ -131,8 +131,8 @@ void far FUN_0F29D(void)
     FUN_0FBF9(0, 0, 0, 0, 0x32);
     for (i = 1; i < 24; i++) {
         j = i * 4;
-        FUN_0FBF9(i, FUN_07A29(remap_specs_seg, j), FUN_07A29(remap_specs_seg, j + 1),
-                  FUN_07A29(remap_specs_seg, j + 2), FUN_07A29(remap_specs_seg, j + 3));
+        FUN_0FBF9(i, Far_Peek_Byte(remap_specs_seg, j), Far_Peek_Byte(remap_specs_seg, j + 1),
+                  Far_Peek_Byte(remap_specs_seg, j + 2), Far_Peek_Byte(remap_specs_seg, j + 3));
     }
 }
 
@@ -155,8 +155,8 @@ void far FUN_0F31B(int first, int last)
     }
     for (i = first; i <= last; i++) {
         j = i * 4;
-        FUN_0FBF9(i, FUN_07A29(remap_specs_seg, j), FUN_07A29(remap_specs_seg, j + 1),
-                  FUN_07A29(remap_specs_seg, j + 2), FUN_07A29(remap_specs_seg, j + 3));
+        FUN_0FBF9(i, Far_Peek_Byte(remap_specs_seg, j), Far_Peek_Byte(remap_specs_seg, j + 1),
+                  Far_Peek_Byte(remap_specs_seg, j + 2), Far_Peek_Byte(remap_specs_seg, j + 3));
     }
 }
 
@@ -169,7 +169,7 @@ void far FUN_0F3BB(int first, int last)
 {
     int i;
     for (i = first; i <= last; i++)
-        FUN_07A68(palette_flags_seg, i, 1);
+        Far_Poke_Byte(palette_flags_seg, i, 1);
 }
 
 /*
@@ -181,7 +181,7 @@ void far FUN_0F3DE(int first, int last)
 {
     int i;
     for (i = first; i <= last; i++)
-        FUN_07A68(palette_flags_seg, i, 0);
+        Far_Poke_Byte(palette_flags_seg, i, 0);
 }
 
 /* Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC. */
@@ -379,9 +379,9 @@ void far FUN_0F733(int first, register int count, int r1, int g1, int b1, int r2
         green = (g2 - g1) * i / (count - 1) + g1;
         blue = (b2 - b1) * i / (count - 1) + b1;
         pos = (first + i) * 3;
-        FUN_07A68(palette_seg, pos, red);
-        FUN_07A68(palette_seg, pos + 1, green);
-        FUN_07A68(palette_seg, pos + 2, blue);
+        Far_Poke_Byte(palette_seg, pos, red);
+        Far_Poke_Byte(palette_seg, pos + 1, green);
+        Far_Poke_Byte(palette_seg, pos + 2, blue);
     }
     FUN_0F3BB(first, first + count - 1);
 }
