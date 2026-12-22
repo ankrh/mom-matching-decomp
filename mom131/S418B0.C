@@ -1,7 +1,6 @@
 /*
    FUN_418B0 runs the city cur_city build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click.
    Allocate_Build_Screen_Buffers allocates the build screen's buffers from the near heap.
-   FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls Load_Unit_Figure_Picture(entry - 100, 1).
    Add_Build_Screen_Controls adds the build screen's controls: a click area and help for each choice, the chosen unit's ability icons, and the Cancel and Ok buttons.
    Draw_Build_Screen is the build screen's redraw routine: it draws the build screen on the back page.
    Draw_Build_Screen_Contents draws the build screen: the chosen choice in the unit view, then each choice's row with its name.
@@ -94,7 +93,7 @@ void far FUN_418B0(void)
         abilities_scroll = 1;
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Build_Screen, 1);
-    FUN_41D9F();
+    Load_Build_Choice_Figure();
     g_C004 = 0;
     redraw = 0;
     first = 1;
@@ -141,7 +140,7 @@ void far FUN_418B0(void)
                         build_choice_idx = i;
                         value = ((int *)build_choices)[build_choice_idx];
                         redraw = 1;
-                        FUN_41D9F();
+                        Load_Build_Choice_Figure();
                         if (value < 100)
                             Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, ((int *)build_choices)[build_choice_idx], 1, 200);
                     }
@@ -199,14 +198,16 @@ void far Allocate_Build_Screen_Buffers(void)
     building_description = Near_Allocate_Next(200);
 }
 
-void far FUN_41D9F(void)
+/* Empties screen_space down to a fresh build_item_picture_buf block and, when the build screen's
+   chosen choice is a unit, loads that unit type's figure picture for the unit view to show. */
+void far Load_Build_Choice_Figure(void)
 {
-    int n;
+    int unit_type;
 
     build_item_picture_buf = Allocate_First_Space_Block(screen_space, 30);
-    if (((int *)build_choices)[build_choice_idx] >= 100) {
-        n = ((int *)build_choices)[build_choice_idx] - 100;
-        Load_Unit_Figure_Picture(n, 1);
+    if (build_choices[build_choice_idx] >= 100) {
+        unit_type = build_choices[build_choice_idx] - 100;
+        Load_Unit_Figure_Picture(unit_type, 1);
     }
 }
 

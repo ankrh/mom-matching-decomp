@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1863 of 2221 routines are named, 2156 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1864 of 2221 routines are named, 2157 described.
 
 ## Files
 
@@ -48,7 +48,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
 - [`S3A900.C`](#s3a900c): 17 routines, 15 named
 - [`S3D460.C`](#s3d460c): 40 routines, 37 named
-- [`S418B0.C`](#s418b0c): 12 routines, 10 named
+- [`S418B0.C`](#s418b0c): 12 routines, 11 named
 - [`S42F20.C`](#s42f20c): 10 routines, 8 named
 - [`S44E70.C`](#s44e70c): 9 routines, 7 named
 - [`S451E0.C`](#s451e0c): 20 routines, 16 named
@@ -3771,7 +3771,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 
 ## S418B0.C
 
-FUN_418B0 runs the city cur_city build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click. Allocate_Build_Screen_Buffers allocates the build screen's buffers from the near heap. FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls Load_Unit_Figure_Picture(entry - 100, 1). Add_Build_Screen_Controls adds the build screen's controls: a click area and help for each choice, the chosen unit's ability icons, and the Cancel and Ok buttons. Draw_Build_Screen is the build screen's redraw routine: it draws the build screen on the back page. Draw_Build_Screen_Contents draws the build screen: the chosen choice in the unit view, then each choice's row with its name. List_Building_Allows lists what a building allows in city cur_city, for the building view's "Allows": buildings needing it that the city's race may build, then unit types (+ 100) needing it. List_Build_Choices lists what a city may build, for the build screen and the computer players: up to 12 unit types (+ 100), then up to 12 buildings; it also recounts the city's num_buildings. City_Has_Building_Terrain returns 1 if a city has the terrain a building needs (110: ocean or shore on or next to its square; else on an uncorrupted square of its area). City_Production_Left returns the production a city still needs to finish a building or unit. City_Production_Turns returns the turns a city needs for that production, at least 1; 999 when it has no production. Race_May_Build returns `building` if city cur_city's race may build it (neither it nor any building it needs, however indirectly, is forbidden to the race), else -1, also -1 when the city has already built both buildings it needs.
+FUN_418B0 runs the city cur_city build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click. Allocate_Build_Screen_Buffers allocates the build screen's buffers from the near heap. Add_Build_Screen_Controls adds the build screen's controls: a click area and help for each choice, the chosen unit's ability icons, and the Cancel and Ok buttons. Draw_Build_Screen is the build screen's redraw routine: it draws the build screen on the back page. Draw_Build_Screen_Contents draws the build screen: the chosen choice in the unit view, then each choice's row with its name. List_Building_Allows lists what a building allows in city cur_city, for the building view's "Allows": buildings needing it that the city's race may build, then unit types (+ 100) needing it. List_Build_Choices lists what a city may build, for the build screen and the computer players: up to 12 unit types (+ 100), then up to 12 buildings; it also recounts the city's num_buildings. City_Has_Building_Terrain returns 1 if a city has the terrain a building needs (110: ocean or shore on or next to its square; else on an uncorrupted square of its area). City_Production_Left returns the production a city still needs to finish a building or unit. City_Production_Turns returns the turns a city needs for that production, at least 1; 999 when it has no production. Race_May_Build returns `building` if city cur_city's race may build it (neither it nor any building it needs, however indirectly, is forbidden to the race), else -1, also -1 when the city has already built both buildings it needs.
 
 - <a id="fun_418b0"></a>**`FUN_418B0`**: (no description yet)  
   `void far FUN_418B0(void)`  
@@ -3783,8 +3783,8 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   WIZARDS.EXE 0x41D4C  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_418B0`](#fun_418b0).
-- <a id="fun_41d9f"></a>**`FUN_41D9F`**: (no description yet)  
-  `void far FUN_41D9F(void)`  
+- <a id="load_build_choice_figure"></a>**`Load_Build_Choice_Figure`**: Empties screen_space down to a fresh build_item_picture_buf block and, when the build screen's chosen choice is a unit, loads that unit type's figure picture for the unit view to show.  
+  `void far Load_Build_Choice_Figure(void)`  
   WIZARDS.EXE 0x41D9F  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Load_Unit_Figure_Picture`](#load_unit_figure_picture).  
   Called by [`FUN_418B0`](#fun_418b0).
@@ -5532,7 +5532,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `void far Load_Unit_Figure_Picture(int unit_or_type, int is_unit_type)`  
   WIZARDS.EXE 0x6A2D5  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_41D9F`](#fun_41d9f), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_A1EB4`](#fun_a1eb4), [`Load_Producing_Unit_Figure`](#load_producing_unit_figure).
+  Called by [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_A1EB4`](#fun_a1eb4), [`Load_Build_Choice_Figure`](#load_build_choice_figure), [`Load_Producing_Unit_Figure`](#load_producing_unit_figure).
 - <a id="get_unit_enchantment_names"></a>**`Get_Unit_Enchantment_Names`**: Copies into names the names of a unit's enchantments, then of its Chaos Channels abilities, and stores how many in count.  
   `void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)`  
   WIZARDS.EXE 0x6A390  

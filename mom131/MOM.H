@@ -710,7 +710,7 @@ extern unsigned _ovrbuffer;
 extern char alchemy_name[];
 void far FUN_418B0(void);
 void far Allocate_Build_Screen_Buffers(void);
-void far FUN_41D9F(void);
+void far Load_Build_Choice_Figure(void);
 void far Add_Build_Screen_Controls(void);
 void far Draw_Build_Screen(void);
 void far Draw_Build_Screen_Contents(void);
