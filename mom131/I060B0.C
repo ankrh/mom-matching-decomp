@@ -271,92 +271,99 @@ void far FUN_I06594(void)
     spell_embedded = 0;
 }
 
-/* Draws the item editor's three columns of powers (selected or not), its cost and item number. */
-void far FUN_I0676A(void)
+/*
+ * Draws the item editor screen: the three columns of item powers, chosen ones lit, a bonus as
+ * "+n" right-aligned before its word, the embedded spell with its charges; the cost, the item
+ * number and the item's glowing picture.
+ */
+void far Draw_Item_Editor(void)
 {
-    int row, n, y, x;
-    char on[4] = {0, 0xb1, 0xb2, 0xb3};
-    char off[4] = {0, 0x1f, 0x1d, 0x1c};
-    char num[6];
-    int start;
-    char text[20];
-    char name[20];
-    register int i, base;
+    int column, n, y, x;   /* n: first a column counter, then the x after a drawn string */
+    char chosen_colors[4] = {0, 0xb1, 0xb2, 0xb3};
+    char unchosen_colors[4] = {0, 0x1f, 0x1d, 0x1c};
+    char number_text[6];
+    int first_shown;
+    char item_number_text[20];
+    char spell_name[20];
+    register int i, first;   /* first: listed_powers index of the column's first entry */
     Restore_Back_Page_From_Page_2();
-    for (row = 0; row < 3; row++) {
-        base = 0;
-        for (n = 0; n < row; n++)
-            base += column_lengths[n];
-        if (listed_powers[base] == -1 && row != 2)
+    for (column = 0; column < 3; column++) {
+        first = 0;
+        for (n = 0; n < column; n++)
+            first += column_lengths[n];
+        if (listed_powers[first] == -1 && column != 2)
             y = 36;
         else
             y = 41;
-        x = row * 85 + 10;
-        start = 0;
-        if (row == 2) {
+        x = column * 85 + 10;
+        first_shown = 0;
+        if (column == 2) {
             x += 17;
-            start = third_column_scroll;
+            first_shown = third_column_scroll;
         }
-        for (i = start; column_lengths[row] > i && (i - start < 12 || row != 2); i++) {
-            if (listed_powers[i + base] == -1) {
+        /* the third column shows 12 powers from third_column_scroll on */
+        for (i = first_shown; column_lengths[column] > i && (i - first_shown < 12 || column != 2); i++) {
+            if (listed_powers[i + first] == -1) {
                 y += 3;
                 continue;
             }
-            if (listed_power_selected[i + base] == 1) {
+            /* each name is drawn twice, with the shadow up and then down */
+            if (listed_power_selected[i + first] == 1) {
                 Set_Text_Shadow_Color(18);
-                Set_Font_Colors(3, on);
+                Set_Font_Colors(3, chosen_colors);
                 Set_Font_Style_Shadow_Up(3, 15, 0, 0);
-                if (listed_powers[i + base] == 0x41) {
-                    Far_String_Copy(name, 0, &spelldat_records[item_data[cur_item].spell]);
-                    n = Draw_String(x, y, name);
+                if (listed_powers[i + first] == 65) {
+                    Far_String_Copy(spell_name, 0, &spelldat_records[item_data[cur_item].spell]);
+                    n = Draw_String(x, y, spell_name);
                     n = Draw_String(n, y, " x");
                     Draw_Number(n, y, item_data[cur_item].charges);
-                } else if (row != 2) {
-                    item_power_records[listed_powers[i + base]].name[3] = 0;
-                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + base]].name);
-                    Draw_String(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
-                    item_power_records[listed_powers[i + base]].name[3] = ' ';
+                } else if (column != 2) {
+                    /* a bonus: its "+n" (characters 0-2) right-aligned, then the rest */
+                    item_power_records[listed_powers[i + first]].name[3] = 0;
+                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + first]].name);
+                    Draw_String(x + 14, y, item_power_records[listed_powers[i + first]].name + 4);
+                    item_power_records[listed_powers[i + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x, y, item_power_records[listed_powers[i + first]].name);
                 }
                 Set_Text_Shadow_Color(16);
-                Set_Font_Colors(3, on);
+                Set_Font_Colors(3, chosen_colors);
                 Set_Font_Style_Shadow_Down(3, 15, 0, 0);
-                if (listed_powers[i + base] == 0x41) {
-                    Far_String_Copy(name, 0, &spelldat_records[item_data[cur_item].spell]);
-                    n = Draw_String(x, y, name);
+                if (listed_powers[i + first] == 65) {
+                    Far_String_Copy(spell_name, 0, &spelldat_records[item_data[cur_item].spell]);
+                    n = Draw_String(x, y, spell_name);
                     n = Draw_String(n, y, " x");
                     Draw_Number(n, y, item_data[cur_item].charges);
-                } else if (row != 2) {
-                    item_power_records[listed_powers[i + base]].name[3] = 0;
-                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + base]].name);
-                    Draw_String(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
-                    item_power_records[listed_powers[i + base]].name[3] = ' ';
+                } else if (column != 2) {
+                    item_power_records[listed_powers[i + first]].name[3] = 0;
+                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + first]].name);
+                    Draw_String(x + 14, y, item_power_records[listed_powers[i + first]].name + 4);
+                    item_power_records[listed_powers[i + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x, y, item_power_records[listed_powers[i + first]].name);
                 }
             } else {
                 Set_Text_Shadow_Color(18);
-                Set_Font_Colors(3, off);
+                Set_Font_Colors(3, unchosen_colors);
                 Set_Font_Style_Shadow_Up(3, 15, 0, 0);
-                if (row != 2) {
-                    item_power_records[listed_powers[i + base]].name[3] = 0;
-                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + base]].name);
-                    Draw_String(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
-                    item_power_records[listed_powers[i + base]].name[3] = ' ';
+                if (column != 2) {
+                    item_power_records[listed_powers[i + first]].name[3] = 0;
+                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + first]].name);
+                    Draw_String(x + 14, y, item_power_records[listed_powers[i + first]].name + 4);
+                    item_power_records[listed_powers[i + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x, y, item_power_records[listed_powers[i + first]].name);
                 }
                 Set_Text_Shadow_Color(16);
-                Set_Font_Colors(3, off);
+                Set_Font_Colors(3, unchosen_colors);
                 Set_Font_Style_Shadow_Down(3, 15, 0, 0);
-                if (row != 2) {
-                    item_power_records[listed_powers[i + base]].name[3] = 0;
-                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + base]].name);
-                    Draw_String(x + 14, y, item_power_records[listed_powers[i + base]].name + 4);
-                    item_power_records[listed_powers[i + base]].name[3] = ' ';
+                if (column != 2) {
+                    item_power_records[listed_powers[i + first]].name[3] = 0;
+                    Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + first]].name);
+                    Draw_String(x + 14, y, item_power_records[listed_powers[i + first]].name + 4);
+                    item_power_records[listed_powers[i + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, item_power_records[listed_powers[i + base]].name);
+                    Draw_String(x, y, item_power_records[listed_powers[i + first]].name);
                 }
             }
             y += 11;
@@ -367,12 +374,13 @@ void far FUN_I0676A(void)
     Set_Text_Shadow_Color(17);
     x = Draw_String(198, 185, "Cost: ");
     x = Draw_Number(x - 1, 185, item_cost);
-    strcpy(text, "Item #");
-    itoa(cur_item + 1, num, 10);
-    strcat(text, num);
-    Draw_String_Centered(85, 23, text);
+    strcpy(item_number_text, "Item #");
+    itoa(cur_item + 1, number_text, 10);
+    strcat(item_number_text, number_text);
+    Draw_String_Centered(85, 23, item_number_text);
+    /* the record's name through powers into shown_item_name ... shown_item_powers */
     Far_Copy(shown_item_name, &item_data[cur_item], 50);
-    FUN_I08EAD(item_picture_buf);
+    Draw_Glowing_Item_Picture(item_picture_buf);
     Draw_Bitmap(6, 5, item_picture_buf);
     Step_Item_Glow();
 }
@@ -495,15 +503,17 @@ void far List_Embeddable_Spells(void)
     }
 }
 
-/* Creates item editor controls and lays out the available powers. */
-void far FUN_I07364(void)
+/* Sets up the item editor's controls: the name field, the ten item type buttons (the edited
+   type's lit), Done, the picture and item arrows, the scroll arrows and a click area per power. */
+void far Add_Item_Editor_Controls(void)
 {
-    int i, base, x, y, width;
-    register int group, j;
+    int i, first, x, y, width;   /* first: listed_powers index of the column's first entry */
+    register int column, j;
     Clear_Controls();
     Set_Font_Colors(1, item_editor_text_colors);
     Set_Font(1, 15, 4, 4);
     Set_Text_Background_Color(17);
+    /* item_picture_ranges + 0x2F: "", the end of "Alchemy"; Done's hotkey is Esc */
     name_field = Add_Text_Entry(30, 13, 118, item_name, 26, 0, 0, 0, item_name_cursor_colors, item_picture_ranges + 0x2F, -1);
     for (i = 0; i < 10; i++) {
         if ((1 << i) == itemmake_item_type_bit)
@@ -519,19 +529,21 @@ void far FUN_I07364(void)
     scroll_up_button = Add_Button(305, 40, item_picture_ranges + 0x2F, up_arrow_picture, item_picture_ranges + 0x2F, -1);
     scroll_down_button = Add_Button(305, 165, item_picture_ranges + 0x2F, down_arrow_picture, item_picture_ranges + 0x2F, -1);
     for (j = 0; j < 67; j++) power_fields[j] = -1000;
-    for (group = 0; group < 3; group++) {
-        base = 0;
-        for (j = 0; j < group; j++) base += column_lengths[j];
-        if (listed_powers[base] == -1 && group != 2) y = 36; else y = 41;
-        x = group * 85 + 10;
-        if (group == 2) x += 17;
-        for (i = 0; i < column_lengths[group] && (i < 12 || group != 2); i++) {
-            if (listed_powers[i + base] == -1) {
-                power_fields[i + base] = -1000;
+    /* laid out as Draw_Item_Editor draws them; the third column's 12 areas stand for whichever
+       powers it shows scrolled */
+    for (column = 0; column < 3; column++) {
+        first = 0;
+        for (j = 0; j < column; j++) first += column_lengths[j];
+        if (listed_powers[first] == -1 && column != 2) y = 36; else y = 41;
+        x = column * 85 + 10;
+        if (column == 2) x += 17;
+        for (i = 0; i < column_lengths[column] && (i < 12 || column != 2); i++) {
+            if (listed_powers[i + first] == -1) {
+                power_fields[i + first] = -1000;
                 y += 3;
             } else {
-                if (group != 2) width = 78; else width = 98;
-                power_fields[i + base] = Add_Click_Area(x, y - 2, x + width, y + 7, item_picture_ranges + 0x2F, -1);
+                if (column != 2) width = 78; else width = 98;
+                power_fields[i + first] = Add_Click_Area(x, y - 2, x + width, y + 7, item_picture_ranges + 0x2F, -1);
                 y += 11;
             }
         }
@@ -560,11 +572,11 @@ int far FUN_I0765C(void)
     value = itemmake_item_type_bit;
     category = 0;
     while (value > 1) { category++; value = value >> 1; }
-    Set_Redraw_Routine(FUN_I0676A, 2);
+    Set_Redraw_Routine(Draw_Item_Editor, 2);
     itemmake_screen_transition = 3;
     done = 0;
     item_cost = Calculate_Item_Cost();
-    FUN_I07364();
+    Add_Item_Editor_Controls();
     while (done == 0) {
         input = FUN_1FC38();
         if (input == done_button) done = 1;
@@ -626,7 +638,7 @@ int far FUN_I0765C(void)
                             item_data[cur_item].spell = 0;
                             spell_embedded = 0;
                         }
-                        Set_Redraw_Routine(FUN_I0676A, 2);
+                        Set_Redraw_Routine(Draw_Item_Editor, 2);
                     } else {
                         chosen_powers[num_chosen_powers] = listed_powers[i + offset];
                         num_chosen_powers++;
@@ -690,11 +702,11 @@ int far FUN_I0765C(void)
                 item_picture = ranges.r[category].first;
             if (itemmake_item_type_bit == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
         }
-        FUN_I07364();
+        Add_Item_Editor_Controls();
         Store_Edited_Item();
         if (done == 0) {
             Set_Draw_To_Back_Page();
-            FUN_I0676A();
+            Draw_Item_Editor();
             FUN_1FCFF();
             FUN_06DC3();
             itemmake_screen_transition = 0;
@@ -827,18 +839,19 @@ int far List_Item_Powers(void)
 }
 
 /*
- * Draws the item editor's spell-choice screen: up to 26 spell names in two columns of 13 from
- * first_spell_entry on, and the "Charges" label beside the selected entry chosen_spell_entry.
+ * Draws the item editor's spell list for an embedded spell, over the dimmed editor: up to 26
+ * spell names in two columns of 13 from first_spell_entry on, and the Charges box beside the
+ * chosen entry, chosen_spell_entry.
  */
-void far FUN_I08635(void)
+void far Draw_Embed_Spell_List(void)
 {
-    int y, col, row;
-    char colors[5];
-    char name[20];
+    int y, column, row;
+    char font_colors[5];
+    char spell_name[20];
     register int i, x;
     x = 28;
     y = 12;
-    FUN_I0676A();
+    Draw_Item_Editor();
     Reset_Picture_Frame(done_button_picture);
     Draw_Picture(281, 180, done_button_picture);
     Draw_Rectangle_Effect(0, 0, 319, 199, 3);
@@ -846,36 +859,38 @@ void far FUN_I08635(void)
     Draw_Picture(x, y, spell_list_picture);
     Draw_Picture(42, 16, spell_list_prev_picture);
     Draw_Picture(286, 16, spell_list_next_picture);
-    colors[1] = 0xb1;
-    colors[2] = 0xb2;
-    colors[3] = 0xb3;
-    colors[4] = 0xb3;
+    font_colors[1] = 0xb1;
+    font_colors[2] = 0xb2;
+    font_colors[3] = 0xb3;
+    font_colors[4] = 0xb3;
     Set_Text_Shadow_Color(19);
-    Set_Font_Colors(4, colors);
+    Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 15);
     Set_Text_Background_Color(19);
     Draw_String_Centered(160, 2, "Choose a spell to embed in this item");
     for (i = 1; i < 5; i++)
-        colors[i] = 0x27;
+        font_colors[i] = 0x27;
     Set_Text_Shadow_Color(192);
-    Set_Font_Colors(3, colors);
+    Set_Font_Colors(3, font_colors);
     Set_Font_Style_Shadow_Down(3, 15);
     for (i = first_spell_entry; first_spell_entry + 26 > i && i < num_embeddable_spells; i++) {
-        Far_String_Copy(name, 0, &spelldat_records[((unsigned char *)embeddable_spells)[i]]);
-        Draw_String(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, name);
+        Far_String_Copy(spell_name, 0, &spelldat_records[((unsigned char *)embeddable_spells)[i]]);
+        Draw_String(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, spell_name);
     }
+    /* the Charges box goes in the other column, level with the chosen spell (row 1 for row 0,
+       as FUN_I08875 puts its buttons) */
     if (chosen_spell_entry >= 0) {
         if (chosen_spell_entry > 12) {
             row = chosen_spell_entry - 13;
-            col = 1;
+            column = 1;
         } else {
             row = chosen_spell_entry;
-            col = 0;
+            column = 0;
         }
         if (chosen_spell_entry == 0)
             row = 1;
-        Draw_Picture(x + 155 - col * 140, y + row * 10 - 4, charges_picture);
-        Draw_String_Centered(x + 204 - col * 140, y + row * 10 + 1, "Charges");
+        Draw_Picture(x + 155 - column * 140, y + row * 10 - 4, charges_picture);
+        Draw_String_Centered(x + 204 - column * 140, y + row * 10 + 1, "Charges");
     }
 }
 
@@ -895,7 +910,7 @@ char far FUN_I08875(void)
     Build_Shade_Remap_Table();
     chosen_spell_entry = -1;
     Clear_Controls();
-    Set_Redraw_Routine(FUN_I08635, 2);
+    Set_Redraw_Routine(Draw_Embed_Spell_List, 2);
     cancel = Add_Click_Area(187, 168, 205, 199, (char *)-1, -1);
     up = Add_Click_Area(42, 16, 57, 31, (char *)-1, -1);
     down = Add_Click_Area(286, 16, 301, 31, (char *)-1, -1);
@@ -930,7 +945,7 @@ char far FUN_I08875(void)
                         if (fields[j] == input) item_data[cur_item].charges = j + 1;
                     if (item_data[cur_item].charges == 0) {
                         Set_Draw_To_Back_Page();
-                        FUN_I08635();
+                        Draw_Embed_Spell_List();
                         FUN_06DC3();
                     }
                 }
@@ -940,7 +955,7 @@ char far FUN_I08875(void)
         }
         if (done == 0) {
             Set_Draw_To_Back_Page();
-            FUN_I08635();
+            Draw_Embed_Spell_List();
             FUN_06DC3();
         }
     }
@@ -1072,56 +1087,56 @@ void far Step_Item_Glow(void)
 }
 
 /*
- * Draws the item picture itemmake_item_pictures[shown_item_picture] into a 19x19 picture and, when
- * a shown_item_powers power flag is set, outlines it in the colour category of the first flag
- * found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).
+ * Draws the shown item's picture, itemmake_item_pictures[shown_item_picture], into the 19x19 bitmap
+ * and, if it has a power of shown_item_powers, outlines it in the glow of the realm of the first
+ * power found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).
  */
-void far FUN_I08EAD(int p1)
+void far Draw_Glowing_Item_Picture(unsigned bitmap)
 {
-    unsigned long flags;
-    register int category;
+    unsigned long powers;
+    register int realm;   /* 0 Chaos, 1 Death, 2 Life, 3 Nature, 4 Sorcery; -1 no glow */
     Draw_Picture_To_Bitmap(itemmake_item_pictures[shown_item_picture], work_picture_buf);
-    Create_Blank_Bitmap(19, 19, p1);
-    Draw_Bitmap_To_Bitmap(2, 2, p1, work_picture_buf);
-    flags = shown_item_powers;
-    category = -1;
-    if (flags != 0) {
-    if (flags & 0x4000UL) category = 4;
-    else if (flags & 0x800000UL) category = 4;
-    else if (flags & 0x800UL) category = 0;
-    else if (flags & 0x400000UL) category = 2;
-    else if (flags & 0x4000000UL) category = 2;
-    else if (flags & 0x40UL) category = 3;
-    else if (flags & 0x8000UL) category = 4;
-    else if (flags & 0x20UL) category = 1;
-    else if (flags & 0x10000000UL) category = 2;
-    else if (flags & 0x80000000UL) category = 2;
-    else if (flags & 1UL) category = 0;
-    else if (flags & 4UL) category = 0;
-    else if (flags & 0x10UL) category = 0;
-    else if (flags & 0x1000000UL) category = 1;
-    else if (flags & 0x400UL) category = 3;
-    else if (flags & 0x80000UL) category = 4;
-    else if (flags & 0x40000000UL) category = 2;
-    else if (flags & 0x20000000UL) category = 3;
-    else if (flags & 0x20000UL) category = 4;
-    else if (flags & 0x80UL) category = 3;
-    else if (flags & 0x8000000UL) category = 3;
-    else if (flags & 0x200000UL) category = 2;
-    else if (flags & 0x10000UL) category = 1;
-    else if (flags & 0x100000UL) category = 0;
-    else if (flags & 2UL) category = 4;
-    else if (flags & 0x200UL) category = 3;
-    else if (flags & 0x1000UL) category = 3;
-    else if (flags & 0x40000UL) category = 4;
-    else if (flags & 8UL) category = 1;
-    else if (flags & 0x2000000UL) category = 2;
-    else if (flags & 0x2000UL) category = 2;
-    else if (flags & 0x100UL) category = 3;
+    Create_Blank_Bitmap(19, 19, bitmap);
+    Draw_Bitmap_To_Bitmap(2, 2, bitmap, work_picture_buf);
+    powers = shown_item_powers;
+    realm = -1;
+    if (powers != 0) {
+        if (powers & 0x4000UL) realm = 4;
+        else if (powers & 0x800000UL) realm = 4;
+        else if (powers & 0x800UL) realm = 0;
+        else if (powers & 0x400000UL) realm = 2;
+        else if (powers & 0x4000000UL) realm = 2;
+        else if (powers & 0x40UL) realm = 3;
+        else if (powers & 0x8000UL) realm = 4;
+        else if (powers & 0x20UL) realm = 1;
+        else if (powers & 0x10000000UL) realm = 2;
+        else if (powers & 0x80000000UL) realm = 2;
+        else if (powers & 1UL) realm = 0;
+        else if (powers & 4UL) realm = 0;
+        else if (powers & 0x10UL) realm = 0;
+        else if (powers & 0x1000000UL) realm = 1;
+        else if (powers & 0x400UL) realm = 3;
+        else if (powers & 0x80000UL) realm = 4;
+        else if (powers & 0x40000000UL) realm = 2;
+        else if (powers & 0x20000000UL) realm = 3;
+        else if (powers & 0x20000UL) realm = 4;
+        else if (powers & 0x80UL) realm = 3;
+        else if (powers & 0x8000000UL) realm = 3;
+        else if (powers & 0x200000UL) realm = 2;
+        else if (powers & 0x10000UL) realm = 1;
+        else if (powers & 0x100000UL) realm = 0;
+        else if (powers & 2UL) realm = 4;
+        else if (powers & 0x200UL) realm = 3;
+        else if (powers & 0x1000UL) realm = 3;
+        else if (powers & 0x40000UL) realm = 4;
+        else if (powers & 8UL) realm = 1;
+        else if (powers & 0x2000000UL) realm = 2;
+        else if (powers & 0x2000UL) realm = 2;
+        else if (powers & 0x100UL) realm = 3;
     }
-    if (category != -1) {
-        Outline_Bitmap(p1, 255);
-        Replace_Bitmap_Color_Scattered(p1, 255, itemmake_realm_glow_colors[category][itemmake_item_glow_step]);
+    if (realm != -1) {
+        Outline_Bitmap(bitmap, 255);
+        Replace_Bitmap_Color_Scattered(bitmap, 255, itemmake_realm_glow_colors[realm][itemmake_item_glow_step]);
     }
 }
 
