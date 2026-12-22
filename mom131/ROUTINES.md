@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1905 of 2221 routines are named, 2163 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1906 of 2221 routines are named, 2163 described.
 
 ## Files
 
@@ -83,7 +83,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S695A0.C`](#s695a0c): 6 routines, 5 named
 - [`S6A210.C`](#s6a210c): 10 routines, 9 named
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
-- [`S6C580.C`](#s6c580c): 10 routines, 6 named
+- [`S6C580.C`](#s6c580c): 10 routines, 7 named
 - [`S6D960.C`](#s6d960c): 8 routines, 8 named
 - [`S6E000.C`](#s6e000c): 16 routines, 10 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 10 named
@@ -5575,8 +5575,8 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
 
 ## S6C580.C
 
-- <a id="fun_6c580"></a>**`FUN_6C580`**: Sets unit's f_0E to Load_Figure_Picture_Set of its type record's f_05 and the unit.  
-  `void far FUN_6C580(int unit)`  
+- <a id="load_battle_unit_figures"></a>**`Load_Battle_Unit_Figures`**: Loads the battle unit's unit type figure pictures into the figure picture set numbered by the battle unit's own index, and records that set in it.  
+  `void far Load_Battle_Unit_Figures(int unit)`  
   WIZARDS.EXE 0x6C580  
   Calls [`Load_Figure_Picture_Set`](#load_figure_picture_set).
 - <a id="fun_6c5c7"></a>**`FUN_6C5C7`**: Starts a combat turn: sets turn globals, runs per-side spell effects, then for each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner swap on Roll_Die(4) == 3) and calls Heal_Battle_Unit for units with flag 0x40 or f_1C 0x2000.  
@@ -10277,7 +10277,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Load_Figure_Picture_Set(int unit_type, int figure_pictures_idx)`  
   WIZARDS.EXE 0xF2D72  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`FUN_6C580`](#fun_6c580), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474).
+  Called by [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`Load_Battle_Unit_Figures`](#load_battle_unit_figures).
 
 ## SF2EF0.C
 

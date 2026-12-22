@@ -1609,7 +1609,7 @@ void far FUN_A3CFC(int);
 int far FUN_A3D26(int, int);
 extern char *realm_names[];
 int far Run_List_Menu(int, int, int, char *, char *, int, int *, int *, int, int, int, int, int, int);
-void far FUN_6C580(int);
+void far Load_Battle_Unit_Figures(int);
 void far FUN_6C5C7(void);
 void far Load_Combat_Move_Costs(int);
 int far FUN_6CC78(int, int, int);

@@ -1,7 +1,8 @@
 #include "MOM.H"
 
-/* Sets unit's f_0E to Load_Figure_Picture_Set of its type record's f_05 and the unit. */
-void far FUN_6C580(int unit)
+/* Loads the battle unit's unit type figure pictures into the figure picture set numbered by the
+   battle unit's own index, and records that set in it. */
+void far Load_Battle_Unit_Figures(int unit)
 {
     battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, unit);
 }

@@ -1143,7 +1143,7 @@
   "Disband_Stranded_Unit": {"WIZARDS.EXE": "0x6ABAE"},
   "List_Wind_Walking_Passengers": {"WIZARDS.EXE": "0x6AEA4"},
   "FUN_6B110": {"WIZARDS.EXE": "0x6B110"},
-  "FUN_6C580": {"WIZARDS.EXE": "0x6C580"},
+  "Load_Battle_Unit_Figures": {"WIZARDS.EXE": "0x6C580"},
   "FUN_6C5C7": {"WIZARDS.EXE": "0x6C5C7"},
   "Load_Combat_Move_Costs": {"WIZARDS.EXE": "0x6CB64"},
   "FUN_6CC78": {"WIZARDS.EXE": "0x6CC78"},
