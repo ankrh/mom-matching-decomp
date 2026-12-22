@@ -3,13 +3,13 @@
  * FUN_3BAEF: fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
  * FUN_3BE07: draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in producing_name.
  * FUN_3C421: clears the input areas, resets map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a Get_City_Unit_Box grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.
- * FUN_3C507: registers an input area for each city_view_areas rectangle and stores its handle in city_view_area_controls.
+ * Add_City_View_Area_Controls: makes each area of the city view (city_view_areas: its buildings and features) clickable, its control in city_view_area_controls.
  * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
  * FUN_3C62E: draws the buttons city_buy_button_picture (city_buy_disabled_picture when city_buy_disabled), city_change_button_picture and city_ok_button_picture along row 0xBC, and the scroll arrows city_spells_up_arrow_picture/city_spells_down_arrow_picture at x 0xC9 when city_spells_scroll is 1 (FUN_13D2C, FUN_13913).
  * FUN_3C6F1: displays a city's completed construction message and illustration.
  * FUN_3C94E: generates and edits a city name, retaining the generated name if the edit is empty.
  * FUN_3CADB: draws the background and title for naming the starting city.
- * FUN_3CB30: sets buildings_sellable entries 1 through 0x23, clearing each whose positive city f_1F entry passes Can_Sell_Building.
+ * Set_Buildings_Sellable: fills buildings_sellable for a city: 0 for each building it has that it cannot sell back (Can_Sell_Building), else 1.
  * FUN_3CB90: draws each unit in cur_group_units at its grid position and advances the animation counter when cur_unit is not -1.
  * FUN_3CBF2: allocates buffers for city interface data and text.
  * FUN_3CC78: loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100.
@@ -232,7 +232,7 @@ void far FUN_3A900(void)
     Stop_Group_Blink();
     FUN_4DCE7(city_map_x, city_map_y, map_plane);
     Reset_Map_Draw();
-    FUN_3CB30(cur_city);
+    Set_Buildings_Sellable(cur_city);
     FUN_3FDA8();
     minpop = FUN_C1A99(cur_city);
     if (city_list[cur_city].farmers < minpop)
@@ -471,7 +471,7 @@ void far FUN_3A900(void)
                             Sell_Building(bld, cur_city, cost);
                             if (k == 1)
                                 city_list[cur_city].producing = 2;
-                            FUN_3CB30(cur_city);
+                            Set_Buildings_Sellable(cur_city);
                             FUN_95BA0(cur_city);
                             production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
                             production_turns_left = FUN_42C28(production_left, cur_city);
@@ -527,7 +527,7 @@ void far FUN_3A900(void)
                 FUN_49323(cur_group_units[i].unit, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 Set_Redraw_Routine(FUN_3BAEF, 1);
                 FUN_3CBF2();
-                FUN_3CB30(cur_city);
+                Set_Buildings_Sellable(cur_city);
                 if (city_list[cur_city].producing >= 100) {
                     k = city_list[cur_city].producing - 100;
                     strcpy(producing_name, unit_types[k].name);
@@ -801,13 +801,15 @@ void far FUN_3C421(void)
         group_unit_controls[i] = Add_Click_Area(x1 + 1, y1 + 1, x2 + 1, y2 + 1, "", -1);
     }
     FUN_3FEF6(0x8B, 0x33);
-    FUN_3C507();
+    Add_City_View_Area_Controls();
     FUN_3C5A6();
     FUN_401DF(cur_city, 4, 0x1B);
     FUN_3F079(cur_city, 6, 0x34);
 }
 
-void far FUN_3C507(void)
+/* Makes each area of the city view (its buildings and features) clickable:
+   city_view_area_controls[i] is the control of city_view_areas[i]. */
+void far Add_City_View_Area_Controls(void)
 {
     int x1, y1, x2, y2;
     int i;
@@ -818,7 +820,7 @@ void far FUN_3C507(void)
         y1 = city_view_areas[i].y1;
         x2 = city_view_areas[i].x2;
         y2 = city_view_areas[i].y2;
-        ((int *)city_view_area_controls)[num_city_view_area_controls] = Add_Click_Area(x1, y1, x2, y2, "", -1);
+        city_view_area_controls[num_city_view_area_controls] = Add_Click_Area(x1, y1, x2, y2, "", -1);
         num_city_view_area_controls++;
     }
 }
@@ -946,14 +948,16 @@ void far FUN_3CADB(void)
     Draw_String(x + 10, y + 6, "Name Starting City");
 }
 
-void far FUN_3CB30(int city)
+/* Fills buildings_sellable for the city: 0 for each building it has (standing, or sold or
+   destroyed this turn) that it cannot sell back, 1 for the rest. */
+void far Set_Buildings_Sellable(int city)
 {
     register int i;
-    int out;
+    int needed_by;
 
     for (i = 1; i < 0x24; i++) {
         buildings_sellable[i] = 1;
-        if (city_list[city].buildings[i] >= 1 && Can_Sell_Building(i, city, &out) == 0)
+        if (city_list[city].buildings[i] >= 1 && Can_Sell_Building(i, city, &needed_by) == 0)
             buildings_sellable[i] = 0;
     }
 }

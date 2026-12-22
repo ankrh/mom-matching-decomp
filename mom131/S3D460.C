@@ -104,7 +104,7 @@ void far FUN_3D460(void)
         Mark_Time();
         Clear_Controls();
         FUN_3FEF6(city_view_x + 0x8B, city_view_y + 0x33);
-        FUN_3C507();
+        Add_City_View_Area_Controls();
         for (i = 0; i < num_city_view_units; i++) {
             x = city_view_x + (i % 6) * 0x16 + 5;
             y = city_view_y + (i / 6) * 0x14 + 0x34;

@@ -139,13 +139,13 @@ void far FUN_3A900(void);
 void far FUN_3BAEF(void);
 void far FUN_3BE07(void);
 void far FUN_3C421(void);
-void far FUN_3C507(void);
+void far Add_City_View_Area_Controls(void);
 void far FUN_3C5A6(void);
 void far FUN_3C62E(void);
 void far FUN_3C6F1(int, int, int, int);
 void far FUN_3C94E(int);
 void far FUN_3CADB(void);
-void far FUN_3CB30(int);
+void far Set_Buildings_Sellable(int);
 /* FUN_3BE07 passes two words although FUN_3CB90 reads no parameters. */
 int far FUN_3CB90();
 void far FUN_3CBF2(void);
