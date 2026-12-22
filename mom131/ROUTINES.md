@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1573 of 2221 routines are named, 2101 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1576 of 2221 routines are named, 2101 described.
 
 ## Files
 
@@ -96,7 +96,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S788C0.C`](#s788c0c): 1 routines, 0 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
 - [`S799B0.C`](#s799b0c): 14 routines, 9 named
-- [`S7B220.C`](#s7b220c): 24 routines, 1 named
+- [`S7B220.C`](#s7b220c): 24 routines, 4 named
 - [`S7B750.C`](#s7b750c): 13 routines, 13 named
 - [`S7C8F0.C`](#s7c8f0c): 2 routines, 1 named
 - [`S7CDC0.C`](#s7cdc0c): 2 routines, 1 named
@@ -4939,12 +4939,12 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_59350"></a>**`FUN_59350`**: The advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when grand_vizier is 1) in FUN_CF89D titled "Select An Advisor", then opens the chosen advisor's screen and sets screen_transition to 3 and cur_screen to 5.  
   `void far FUN_59350(int p1)`  
   WIZARDS.EXE 0x59350  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_56D20`](#fun_56d20), [`FUN_596A8`](#fun_596a8), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A539`](#fun_5a539), [`FUN_5B0A0`](#fun_5b0a0), [`FUN_6FA80`](#fun_6fa80), [`FUN_7B67D`](#fun_7b67d), [`FUN_946DC`](#fun_946dc), [`FUN_A0A45`](#fun_a0a45), [`FUN_CF89D`](#fun_cf89d).  
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_56D20`](#fun_56d20), [`FUN_596A8`](#fun_596a8), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A539`](#fun_5a539), [`FUN_5B0A0`](#fun_5b0a0), [`FUN_6FA80`](#fun_6fa80), [`FUN_946DC`](#fun_946dc), [`FUN_A0A45`](#fun_a0a45), [`FUN_CF89D`](#fun_cf89d), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help).  
   Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_42F20`](#fun_42f20).
 - <a id="fun_596a8"></a>**`FUN_596A8`**: Builds the seven tax-rate rows ("0 gold, 0% unrest" ..  
   `void far FUN_596A8(void)`  
   WIZARDS.EXE 0x596A8  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_7B64A`](#fun_7b64a), [`FUN_BC4A0`](#fun_bc4a0), [`FUN_CF89D`](#fun_cf89d).  
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_BC4A0`](#fun_bc4a0), [`FUN_CF89D`](#fun_cf89d), [`Set_Tax_Collector_Help`](#set_tax_collector_help).  
   Called by [`FUN_59350`](#fun_59350).
 - <a id="fun_599b1"></a>**`FUN_599B1`**: Opens the wizard power history screen, redraws it until Escape is pressed, and restores the display.  
   `void far FUN_599B1(void)`  
@@ -6321,18 +6321,18 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7B617  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_6B110`](#fun_6b110).
-- <a id="fun_7b64a"></a>**`FUN_7B64A`**: Loads one help entry (record 0 of "hlpentry" entry 38) into help_regions and registers it with Set_Help_Regions.  
-  `void far FUN_7B64A(void)`  
+- <a id="set_tax_collector_help"></a>**`Set_Tax_Collector_Help`**: Sets the Tax Collector's tax rate menu help: its one region from HLPENTRY.LBX entry 38.  
+  `void far Set_Tax_Collector_Help(void)`  
   WIZARDS.EXE 0x7B64A  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_596A8`](#fun_596a8).
-- <a id="fun_7b67d"></a>**`FUN_7B67D`**: Loads one help entry (record 0 of "hlpentry" entry 39) into help_regions and registers it with Set_Help_Regions.  
-  `void far FUN_7B67D(void)`  
+- <a id="set_advisor_menu_help"></a>**`Set_Advisor_Menu_Help`**: Sets the advisor menu's help ("Select An Advisor"): its one region from HLPENTRY.LBX entry 39.  
+  `void far Set_Advisor_Menu_Help(void)`  
   WIZARDS.EXE 0x7B67D  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_59350`](#fun_59350).
-- <a id="fun_7b6b0"></a>**`FUN_7B6B0`**: Loads 7 help entries (records 0..6 of "hlpentry" entry 40) into help_regions and registers them with Set_Help_Regions.  
-  `void far FUN_7B6B0(void)`  
+- <a id="set_final_score_help"></a>**`Set_Final_Score_Help`**: Sets the final score screen's help: its 7 regions from HLPENTRY.LBX entry 40.  
+  `void far Set_Final_Score_Help(void)`  
   WIZARDS.EXE 0x7B6B0  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`FUN_7CDC0`](#fun_7cdc0).

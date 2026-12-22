@@ -52,7 +52,7 @@ void far FUN_7CDC0(void)
             count++;
         }
     Clear_Help_Regions();
-    FUN_7B6B0();
+    Set_Final_Score_Help();
     done = 0;
     while (done == 0) {
         Mark_Time();

@@ -205,31 +205,22 @@ void far FUN_7B617(void)
     Set_Help_Regions(help_regions, 17);
 }
 
-/*
- * Loads one help entry (record 0 of "hlpentry" entry 38) into help_regions and registers it with
- * Set_Help_Regions.
- */
-void far FUN_7B64A(void)
+/* Sets the Tax Collector's tax rate menu help: its one region from HLPENTRY.LBX entry 38. */
+void far Set_Tax_Collector_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry", 38, (char *)help_regions, 0, 1, 10);
     Set_Help_Regions(help_regions, 1);
 }
 
-/*
- * Loads one help entry (record 0 of "hlpentry" entry 39) into help_regions and registers it with
- * Set_Help_Regions.
- */
-void far FUN_7B67D(void)
+/* Sets the advisor menu's help ("Select An Advisor"): its one region from HLPENTRY.LBX entry 39. */
+void far Set_Advisor_Menu_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry", 39, (char *)help_regions, 0, 1, 10);
     Set_Help_Regions(help_regions, 1);
 }
 
-/*
- * Loads 7 help entries (records 0..6 of "hlpentry" entry 40) into help_regions and registers them
- * with Set_Help_Regions.
- */
-void far FUN_7B6B0(void)
+/* Sets the final score screen's help: its 7 regions from HLPENTRY.LBX entry 40. */
+void far Set_Final_Score_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry", 40, (char *)help_regions, 0, 7, 10);
     Set_Help_Regions(help_regions, 7);

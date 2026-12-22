@@ -675,9 +675,9 @@ void far FUN_7B57E(void);
 void far FUN_7B5B1(void);
 void far FUN_7B5E4(void);
 void far FUN_7B617(void);
-void far FUN_7B64A(void);
-void far FUN_7B67D(void);
-void far FUN_7B6B0();
+void far Set_Tax_Collector_Help(void);
+void far Set_Advisor_Menu_Help(void);
+void far Set_Final_Score_Help(void);
 
 extern unsigned char banner_colors[][5];
 extern unsigned char neutral_banner_color;

@@ -63,7 +63,7 @@ void far FUN_59350(int p1)
         strcpy(names[9], "");
         for (i = 0; i < 10; i++)
             labels[i] = names[i];
-        FUN_7B67D();
+        Set_Advisor_Menu_Help();
         choice = FUN_CF89D(9, labels, 0, "Select An Advisor");
         Clear_Help_Regions();
     } else {
@@ -164,7 +164,7 @@ void far FUN_596A8(void)
     }
     strcpy(buf[7], "");
     labels[7] = buf[7];
-    FUN_7B64A();
+    Set_Tax_Collector_Help();
     choice = FUN_CF89D(7, labels, 0, " Tax Per Population ");
     Clear_Help_Regions();
     if (choice != -1)
