@@ -1624,7 +1624,7 @@
   "Draw_Overland_Spell_Book_Screen": {"WIZARDS.EXE": "0xB072F"},
   "FUN_B0748": {"WIZARDS.EXE": "0xB0748"},
   "FUN_B0F84": {"WIZARDS.EXE": "0xB0F84"},
-  "FUN_B1427": {"WIZARDS.EXE": "0xB1427"},
+  "Confirm_Overland_Spell_Choice": {"WIZARDS.EXE": "0xB1427"},
   "Redraw_And_Show_Main_Screen": {"WIZARDS.EXE": "0xB16B3"},
   "Dissolve_To_Main_Screen": {"WIZARDS.EXE": "0xB16CC"},
   "Show_Overland_Fizzle_Message": {"WIZARDS.EXE": "0xB16E5"},

@@ -2058,7 +2058,7 @@ void far Save_Overland_Spell_Book_Screen(void);
 void far Draw_Overland_Spell_Book_Screen(void);
 void far FUN_B0748(void);
 int far FUN_B0F84(int, int, int);
-void far FUN_B1427(int, int *);
+void far Confirm_Overland_Spell_Choice(int, int *);
 void far Redraw_And_Show_Main_Screen(void);
 void far Dissolve_To_Main_Screen(void);
 int far Show_Overland_Fizzle_Message(int, int, int, char *);

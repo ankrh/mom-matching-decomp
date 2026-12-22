@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (137)
+## Bugs (138)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -68,6 +68,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Wrack`](ROUTINES.md#apply_wrack) in `SAE020.C`: hit_units holds 36 hits, one per figure that fails, but an army of many-figure units can fail more often: the rest write past it over the other locals
 - [`Apply_Wrack`](ROUTINES.md#apply_wrack) in `SAE020.C`: this runs once for each of the unit's hits and deals all its hits each time: a unit whose n figures fail takes n * n damage, not n
 - [`Apply_Call_Chaos`](ROUTINES.md#apply_call_chaos) in `SAE020.C`: a unit that resists Disintegrate is still dealt damage[], left as it was: it takes again the hits an earlier unit took from this Call Chaos, or whatever the stack held
+- [`Confirm_Overland_Spell_Choice`](ROUTINES.md#confirm_overland_spell_choice) in `SB06C0.C`: FUN_B0748 also calls this with spell -1, once the player has chosen to keep the spell in progress; the type tests below then read the bytes before spell_data's first record, so a stray warning can come up, and a yes to it makes FUN_B0748 cast spell -1.
 - [`Apply_Overland_Disenchant_Area`](ROUTINES.md#apply_overland_disenchant_area) in `SB2010.C`: stops before bit 31, so Invulnerability is never dispelled; and as enchantments is signed, the > 0 test below would miss that bit anyway.
 - [`Apply_Overland_Disenchant_Area`](ROUTINES.md#apply_overland_disenchant_area) in `SB2010.C`: tests mutations == 0x40, not & 0x40: a unit in its first turn of Stasis that also has magic weapons, Chaos Channels or is undead gets 0x80 set and stays in Stasis.
 - [`Pick_Hero_To_Resurrect`](ROUTINES.md#pick_hero_to_resurrect) in `SB4B90.C`: room for only 30 heroes and the closing blank line: with 31 or more dead heroes the labels run past labels[] and the near buffer, overwriting the stack and near memory

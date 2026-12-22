@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2054 of 2221 routines are named, 2197 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2055 of 2221 routines are named, 2197 described.
 
 ## Files
 
@@ -126,7 +126,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA90F0.C`](#sa90f0c): 10 routines, 8 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 8 named
 - [`SAE020.C`](#sae020c): 21 routines, 21 named
-- [`SB06C0.C`](#sb06c0c): 12 routines, 9 named
+- [`SB06C0.C`](#sb06c0c): 12 routines, 10 named
 - [`SB2010.C`](#sb2010c): 6 routines, 5 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 12 named
 - [`SB6960.C`](#sb6960c): 13 routines, 9 named
@@ -7103,7 +7103,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="first_empty_hero_slot"></a>**`First_Empty_Hero_Slot`**: The first of a wizard's six hero slots with no unit, or -1 if all are taken.  
   `int far First_Empty_Hero_Slot(int player)`  
   WIZARDS.EXE 0x97575  
-  Called by [`FUN_62BF2`](#fun_62bf2), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_B1427`](#fun_b1427), [`FUN_BE267`](#fun_be267).
+  Called by [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_62BF2`](#fun_62bf2), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_BE267`](#fun_be267).
 - <a id="city_building_maintenance"></a>**`City_Building_Maintenance`**: The gold maintenance per turn of a city's buildings, built (1) or replaced (0).  
   `int far City_Building_Maintenance(int city)`  
   WIZARDS.EXE 0x975AB  
@@ -7995,18 +7995,18 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xB072F  
   Calls [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2).  
   Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`FUN_B0748`](#fun_b0748).
-- <a id="fun_b0748"></a>**`FUN_B0748`**: Runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets the player page through with the arrows, confirms replacing the spell in progress, checks the choice with FUN_B1427 and on a cast calls FUN_B0F84 for player 0.  
+- <a id="fun_b0748"></a>**`FUN_B0748`**: Runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets the player page through with the arrows, confirms replacing the spell in progress, checks the choice with Confirm_Overland_Spell_Choice and on a cast calls FUN_B0F84 for player 0.  
   `void far FUN_B0748(void)`  
   WIZARDS.EXE 0xB0748  
-  Calls [`Add_Click_Area`](#add_click_area), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen), [`Far_String_Copy`](#far_string_copy), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_B0F84`](#fun_b0f84) and 17 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen), [`Far_String_Copy`](#far_string_copy), [`Flag_Palette_Range`](#flag_palette_range) and 17 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
 - <a id="fun_b0f84"></a>**`FUN_B0F84`**: Sets up spell `spell` for player `player` in wizard_records (f_4E from Calculate_Spell_Cost or the 0xCF/0xD3 special cases, f_50, f_52); for player 0, when f_4E fits within the smaller of f_54 and f_25C, takes it from both and returns 1, otherwise 0.  
   `int far FUN_B0F84(int player, int spell, int arg)`  
   WIZARDS.EXE 0xB0F84  
   Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Far_Copy`](#far_copy), [`FUN_B29D4`](#fun_b29d4), [`Reset_Screen_Space`](#reset_screen_space), [`Run_New_Item_Screen`](#run_new_item_screen), [`Run_Overland_Additional_Power`](#run_overland_additional_power), [`Show_Mastery_Started_Screen`](#show_mastery_started_screen).  
   Called by [`FUN_B0748`](#fun_b0748), [`FUN_DCD26`](#fun_dcd26).
-- <a id="fun_b1427"></a>**`FUN_B1427`**: Checks a spell against its preconditions; when one fails, loads message 12-17 into message_buffer with Load_LBX_Records_To_Buffer, shows it and replaces *result with its answer (with 0 for spell 0x7C).  
-  `void far FUN_B1427(int spell, int *result)`  
+- <a id="confirm_overland_spell_choice"></a>**`Confirm_Overland_Spell_Choice`**: Warns the human player when the overland spell picked from the spell book would do nothing (MESSAGE.LBX 12-17) and asks whether to cast it anyway; *answer (1 to cast) becomes the reply, or 0 for Holy Weapon under Holy Arms, and stays as it was when there is nothing to warn of.  
+  `void far Confirm_Overland_Spell_Choice(int spell, int *answer)`  
   WIZARDS.EXE 0xB1427  
   Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Show_Confirm_Box`](#show_confirm_box), [`Show_Warning`](#show_warning).  
   Called by [`FUN_B0748`](#fun_b0748).
@@ -8944,7 +8944,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Show_Confirm_Box(char *question)`  
   WIZARDS.EXE 0xCF300, MAGIC.EXE 0x40790, ITEMMAKE.EXE 0x933B; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Confirm_Box`](#draw_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
-  Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`FUN_42F20`](#fun_42f20), [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_B0748`](#fun_b0748), [`FUN_B1427`](#fun_b1427), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen) and 4 more.
+  Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_42F20`](#fun_42f20), [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_B0748`](#fun_b0748), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen) and 4 more.
 - <a id="draw_confirm_box"></a>**`Draw_Confirm_Box`**: Draws Show_Confirm_Box's Yes/No confirmation box on the back page: its frame cut to the height of message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.  
   `void far Draw_Confirm_Box(void)`  
   WIZARDS.EXE 0xCF4F1, MAGIC.EXE 0x40981, ITEMMAKE.EXE 0x952C; also in `M40790.C`  
@@ -8959,7 +8959,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Change_Planes`](#change_planes), [`Choose_Custom_Picks`](#choose_custom_picks), [`Found_Outpost`](#found_outpost), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A57CE`](#fun_a57ce), [`FUN_A70B8`](#fun_a70b8) and 23 more.
+  Called by [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Change_Planes`](#change_planes), [`Choose_Custom_Picks`](#choose_custom_picks), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`Found_Outpost`](#found_outpost), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A57CE`](#fun_a57ce) and 23 more.
 - <a id="show_warning_box"></a>**`Show_Warning_Box`**: Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centred on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.  
   `void far Show_Warning_Box(char *msg)`  
   WIZARDS.EXE 0xCF64A, MAGIC.EXE 0x40ADA, ITEMMAKE.EXE 0x9685; also in `M40790.C`  

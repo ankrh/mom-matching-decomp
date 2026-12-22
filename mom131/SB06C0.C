@@ -26,7 +26,7 @@ void far Draw_Overland_Spell_Book_Screen(void)
 /*
  * Runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets
  * the player page through with the arrows, confirms replacing the spell in progress, checks the
- * choice with FUN_B1427 and on a cast calls FUN_B0F84 for player 0.
+ * choice with Confirm_Overland_Spell_Choice and on a cast calls FUN_B0F84 for player 0.
  */
 void far FUN_B0748(void)
 {
@@ -190,7 +190,7 @@ void far FUN_B0748(void)
                 } else {
                     answer = 1;
                 }
-                FUN_B1427(spell, &answer);
+                Confirm_Overland_Spell_Choice(spell, &answer);
                 if (answer == 1) {
                     done = 1;
                     cast = 1;
@@ -317,20 +317,20 @@ int far FUN_B0F84(int player, int spell, int arg)
     return done;
 }
 /*
- * Checks a spell against its preconditions; when one fails, loads message 12-17 into
- * message_buffer with Load_LBX_Records_To_Buffer, shows it and replaces *result with its answer (with 0 for spell
- * 0x7C).
+ * Warns the human player when the overland spell picked from the spell book would do nothing
+ * (MESSAGE.LBX 12-17) and asks whether to cast it anyway; *answer (1 to cast) becomes the reply,
+ * or 0 for Holy Weapon under Holy Arms, and stays as it was when there is nothing to warn of.
  */
-void far FUN_B1427(int spell, int *result)
+void far Confirm_Overland_Spell_Choice(int spell, int *answer)
 {
     int i;
-    int value;
-    int j;
-    unsigned char far *p;
+    int cast;
+    int player;
+    unsigned char far *enchantments;    /* unsigned and far, unlike the field: the bytes need both */
     int found;
 
-    value = *result;
-    if (spell == 0x84) {
+    cast = *answer;
+    if (spell == 0x84) {                                /* Plane Shift: any wizard's Planar Seal */
         found = 0;
         for (i = 0; i < num_players; i++) {
             if (wizard_records[i].enchantments[20] > 0)
@@ -338,54 +338,57 @@ void far FUN_B1427(int spell, int *result)
         }
         if (found == 1) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 12, 1, 150);
-            value = Show_Confirm_Box(message_buffer);
+            cast = Show_Confirm_Box(message_buffer);
         }
     }
-    if (spell == 0x8E || spell == 0xD0 || spell == 0xD4) {
+    if (spell == 0x8E || spell == 0xD0 || spell == 0xD4) {      /* Incarnation, Summon Hero, Summon Champion */
         found = First_Empty_Hero_Slot(0);
-        if (found == -1) {
+        if (found == -1) {                              /* no room for another hero */
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 13, 1, 150);
-            value = Show_Confirm_Box(message_buffer);
+            cast = Show_Confirm_Box(message_buffer);
         }
     }
-    if (spell == 0x3D || spell == 0xD2 || spell == 0x4C) {
-        found = 0;
-        for (j = 1; j < num_players && found == 0; j++) {
-            p = (unsigned char far *)wizard_records[j].enchantments;
+    if (spell == 0x3D || spell == 0xD2 || spell == 0x4C) {      /* Disjunction True, Disjunction, Spell Binding */
+        found = 0;                                      /* no other wizard has an enchantment */
+        for (player = 1; player < num_players && found == 0; player++) {
+            enchantments = (unsigned char far *)wizard_records[player].enchantments;
             for (i = 0; i < 24 && found == 0; i++) {
-                if (p[i] > 0)
+                if (enchantments[i] > 0)
                     found++;
             }
         }
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 14, 1, 150);
-            value = Show_Confirm_Box(message_buffer);
+            cast = Show_Confirm_Box(message_buffer);
         }
     }
-    if (spell_data[spell].type == 6 || spell_data[spell].type == 0x11) {
-        found = 0;
-        for (j = 1; j < num_players; j++) {
-            if (wizard_records[0].contacted[j] == 1 && wizard_fortresses[j].active == 1)
+    /* BUG: FUN_B0748 also calls this with spell -1, once the player has chosen to keep the spell in
+       progress; the type tests below then read the bytes before spell_data's first record, so a stray
+       warning can come up, and a yes to it makes FUN_B0748 cast spell -1. */
+    if (spell_data[spell].type == 6 || spell_data[spell].type == 0x11) {   /* aimed at another wizard */
+        found = 0;                                      /* none met with a fortress standing */
+        for (player = 1; player < num_players; player++) {
+            if (wizard_records[0].contacted[player] == 1 && wizard_fortresses[player].active == 1)
                 found = 1;
         }
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 15, 1, 150);
-            value = Show_Confirm_Box(message_buffer);
+            cast = Show_Confirm_Box(message_buffer);
         }
     }
-    if (spell_data[spell].type == 9) {
-        p = (unsigned char far *)wizard_records[0].enchantments;
-        if (p[spell_data[spell].f_20.w] > 0) {
+    if (spell_data[spell].type == 9) {                  /* an Enchantment: does the player have it already? */
+        enchantments = (unsigned char far *)wizard_records[0].enchantments;
+        if (enchantments[spell_data[spell].f_20.w] > 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 16, 1, 150);
-            value = Show_Confirm_Box(message_buffer);
+            cast = Show_Confirm_Box(message_buffer);
         }
     }
-    if (spell == 0x7C && wizard_records[0].enchantments[19] > 0) {
+    if (spell == 0x7C && wizard_records[0].enchantments[19] > 0) {     /* Holy Weapon under Holy Arms */
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 17, 1, 150);
         Show_Warning(message_buffer);
-        value = 0;
+        cast = 0;
     }
-    *result = value;
+    *answer = cast;
 }
 
 /* Redraws the overland main screen on the back page and shows it. */
