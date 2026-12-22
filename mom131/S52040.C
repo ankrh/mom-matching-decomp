@@ -506,7 +506,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
             for (i = 0; i < n; i++)
                 FUN_13913(xoff + unit_view_x + i * 9 + 0x59, unit_view_y + 0x31, maintenance_gold_picture);
         }
-        FUN_422A0(u2, &count, list);
+        List_Building_Allows(u2, &count, list);
         colors[0] = 0xc5;
         colors[1] = 0x0e;
         colors[2] = 0xff;

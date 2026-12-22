@@ -5,9 +5,9 @@
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls Set_Draw_To_Back_Page followed by FUN_41FAE.
    FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each build_choices entry's row with its colors and name.
-   FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city cur_city: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else Race_May_Build), then unit_types units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
-   FUN_424B4 counts city `city`'s city_list f_1F buildings into f_1E, lists into `list` up to 12 unit_types units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
-   FUN_42A30 checks whether a city has a matching terrain type nearby, with a special check for type 110.
+   List_Building_Allows lists what a building allows in city cur_city, for the building view's "Allows": buildings needing it that the city's race may build, then unit types (+ 100) needing it.
+   List_Build_Choices lists what a city may build, for the build screen and the computer players: up to 12 unit types (+ 100), then up to 12 buildings; it also recounts the city's num_buildings.
+   City_Has_Building_Terrain returns 1 if a city has the terrain a building needs (110: ocean or shore on or next to its square; else on an uncorrupted square of its area).
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
    Race_May_Build returns `building` if city cur_city's race may build it (neither it nor any building it needs, however indirectly, is forbidden to the race), else -1, also -1 when the city has already built both buildings it needs.
@@ -67,7 +67,7 @@ void far FUN_418B0(void)
     building_column_y = build_screen_y + 4;
     FUN_7B451();
     FUN_41D4C();
-    FUN_424B4(cur_city, &num_build_choices, &num_supported_choices, &num_unit_choices, build_choices);
+    List_Build_Choices(cur_city, &num_build_choices, &num_supported_choices, &num_unit_choices, build_choices);
     List_City_Garrison(cur_city, &count, list);
     city_garrison_full = 0;
     if (count == 9)
@@ -350,43 +350,47 @@ void far FUN_41FAE(void)
     }
 }
 
-void far FUN_422A0(int need_of, register int *count, int *list)
+/* Lists in `list` (*count entries) what `building` allows in city cur_city, for the building view's
+   "Allows": buildings needing it that the city's race may build, then unit types (+ 100) of its race or race 14. */
+void far List_Building_Allows(int building, register int *count, int *list)
 {
-    int k, race, found, need, r;
+    int k, race, forbidden, terrain, allowed;
     register int i;
 
     *count = 0;
     race = city_list[cur_city].race;
     for (i = 0; i < 0x24; i++) {
-        found = 0;
-        if (building_data[i].building_1_or_terrain == need_of || building_data[i].building_2 == need_of) {
+        forbidden = 0;
+        if (building_data[i].building_1_or_terrain == building || building_data[i].building_2 == building) {
             for (k = 0; k < race_types[race].num_forbidden_buildings; k++) {
                 if (race_types[race].forbidden_buildings[k] == i) {
-                    found = 1;
+                    forbidden = 1;
                     break;
                 }
             }
-            if (found == 0) {
+            if (forbidden == 0) {
                 if (building_data[i].building_1_or_terrain > 100) {
-                    need = building_data[i].building_1_or_terrain;
-                    if (FUN_42A30(cur_city, need) == 1
+                    /* needs a terrain: listed if the city has it and has not built `building` */
+                    terrain = building_data[i].building_1_or_terrain;
+                    if (City_Has_Building_Terrain(cur_city, terrain) == 1
                         && city_list[cur_city].buildings[building_data[i].building_2] != 1) {
                         list[*count] = i;
-                        *count = *count + 1;
+                        *count = *count + 1;  /* (*count)++ compiles differently */
                     }
                 } else {
-                    r = Race_May_Build(need_of, i);
-                    if (r != -1) {
-                        list[*count] = r;
+                    allowed = Race_May_Build(building, i);
+                    if (allowed != -1) {
+                        list[*count] = allowed;
                         *count = *count + 1;
                     }
                 }
             }
         }
     }
+    /* units needing it, if the city has (in any state) one of the two buildings they need */
     for (i = 0x23; i < 0xc6; i++) {
         if ((unit_types[i].race == race || unit_types[i].race == 14)
-            && (unit_types[i].building_1_or_portrait == need_of || unit_types[i].building_2_or_slots == need_of)
+            && (unit_types[i].building_1_or_portrait == building || unit_types[i].building_2_or_slots == building)
             && (city_list[cur_city].buildings[unit_types[i].building_1_or_portrait] != -1
                 || city_list[cur_city].buildings[unit_types[i].building_2_or_slots] != -1)) {
             list[*count] = i + 100;
@@ -395,20 +399,24 @@ void far FUN_422A0(int need_of, register int *count, int *list)
     }
 }
 
-void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
+/* Lists in `list` what the city may build: up to 12 unit types (+ 100) of its race or race 14 whose two
+   buildings it has, then up to 12 buildings it lacks that its race may build and whose needs it meets.
+   Recounts num_buildings. */
+void far List_Build_Choices(int city, int *num_choices, int *num_supported, int *num_units, int *list)
 {
-    int k, need, found, race, built, first;
+    int k, terrain, forbidden, race, num_built, first_building;
     register int i, n;
 
     race = city_list[city].race;
     n = 0;
     city_list[city].num_buildings = 0;
-    built = 0;
+    num_built = 0;  /* counted but not used */
+    /* a building's state: -1 not built, 0 replaced, 1 built, 2 sold or destroyed this turn */
     for (i = 1; i < 0x24; i++) {
         if (city_list[city].buildings[i] != -1)
-            city_list[city].num_buildings = city_list[city].num_buildings + 1;
+            city_list[city].num_buildings = city_list[city].num_buildings + 1;  /* ++ compiles differently */
         if (city_list[city].buildings[i] == 1)
-            built++;
+            num_built++;
     }
     for (i = 0x23; i < 0xc6 && n < 12; i++) {
         if ((unit_types[i].race == race || unit_types[i].race == 14)
@@ -418,10 +426,10 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
             && city_list[city].buildings[unit_types[i].building_2_or_slots] != -1
             && city_list[city].buildings[unit_types[i].building_2_or_slots] != 2) {
             list[n] = i + 100;
-            n = n + 1;
+            n = n + 1;  /* n++ compiles differently */
         }
     }
-    if (n > 11) {
+    if (n > 11) {  /* 12 or more: list them again without Spearmen and Swordsmen */
         for (i = 0; i < n; i++)
             list[i] = 0;
         n = 0;
@@ -440,22 +448,22 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
             }
         }
     }
-    *units = n;
-    *total = n;
-    first = n;
+    *num_supported = n;
+    *num_units = n;
+    first_building = n;
     for (i = 1; i < 0x24 && n < 20; i++) {
-        found = 0;
+        forbidden = 0;
         if (city_list[city].buildings[i] == -1 || city_list[city].buildings[i] == 2) {
             for (k = 0; k < race_types[race].num_forbidden_buildings; k++) {
                 if (race_types[race].forbidden_buildings[k] == i) {
-                    found = 1;
+                    forbidden = 1;
                     break;
                 }
             }
-            if (found == 0) {
+            if (forbidden == 0) {
                 if (building_data[i].building_1_or_terrain > 100) {
-                    need = building_data[i].building_1_or_terrain;
-                    if (FUN_42A30(city, need) == 1
+                    terrain = building_data[i].building_1_or_terrain;
+                    if (City_Has_Building_Terrain(city, terrain) == 1
                         && city_list[city].buildings[building_data[i].building_2] != -1
                         && city_list[city].buildings[building_data[i].building_2] != 2) {
                         list[n] = i;
@@ -473,50 +481,52 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
             }
         }
     }
-    *units = *units + 2;
-    first = n - first;
-    if (first > 12) {
-        first = first - 12;
-        n = n - first;
+    *num_supported = *num_supported + 2;  /* overwritten below: every choice is supported */
+    first_building = n - first_building;  /* now the number of buildings listed */
+    if (first_building > 12) {
+        first_building = first_building - 12;
+        n = n - first_building;
     }
-    *units = n;
-    *count = n;
+    *num_supported = n;
+    *num_choices = n;
 }
 
-int far FUN_42A30(int a, int b)
+/* Returns 1 if the city has the terrain a building needs (building_1_or_terrain over 100): for 110,
+   ocean or shore on or next to its square; else that terrain on an uncorrupted square of its area. */
+int far City_Has_Building_Terrain(register int city, int terrain)
 {
-    int y, terrain, x, result, x2, y2, count, startx, starty;
+    int y, square_terrain, x, found, square_x, square_y, num_squares, first_x, first_y;
     int xs[25], ys[25];
-    register int i, city;
-    city = a;
-    result = 0;
-    if (b == 110) {
-        starty = city_list[city].y - 1;
-        if (starty < 0) starty = 0;
-        startx = city_list[city].x - 1;
-        if (startx < 0) startx = startx + 60;
-        for (y = starty; y < starty + 3; y++) {
+    register int i;
+
+    found = 0;
+    if (terrain == 110) {
+        first_y = city_list[city].y - 1;
+        if (first_y < 0) first_y = 0;
+        first_x = city_list[city].x - 1;
+        if (first_x < 0) first_x = first_x + 60;
+        for (y = first_y; y < first_y + 3; y++) {
             if (y < 40) {
-                for (i = startx; i < startx + 3; i++) {
+                for (i = first_x; i < first_x + 3; i++) {
                     if (i >= 60) x = i - 60;
                     else x = i;
                     if (Wrapped_Square_Is_Ocean_Or_Shore(x, y, city_list[city].plane) == 1) {
-                        result = 1;
-                        break;
+                        found = 1;
+                        break;  /* leaves only this row's loop */
                     }
                 }
             }
         }
     } else {
-        count = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, city_list[city].plane, xs, ys);
-        for (i = 0; i < count && result == 0; i++) {
-            x2 = xs[i];
-            y2 = ys[i];
-            terrain = Square_Building_Terrain(x2, y2, city_list[city].plane);
-            if (terrain == b) result = 1;
+        num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, city_list[city].plane, xs, ys);
+        for (i = 0; i < num_squares && found == 0; i++) {
+            square_x = xs[i];
+            square_y = ys[i];
+            square_terrain = Square_Building_Terrain(square_x, square_y, city_list[city].plane);
+            if (square_terrain == terrain) found = 1;
         }
     }
-    return result;
+    return found;
 }
 
 int far FUN_42BB1(int p1, int p2)
