@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1949 of 2221 routines are named, 2179 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1950 of 2221 routines are named, 2179 described.
 
 ## Files
 
@@ -165,7 +165,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M40790.C`](#m40790c): 22 routines, 20 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
 - [`M45880.C`](#m45880c): 17 routines, 17 named
-- [`M48E70.C`](#m48e70c): 6 routines, 5 named
+- [`M48E70.C`](#m48e70c): 6 routines, 6 named
 - [`M499B0.C`](#m499b0c): 2 routines, 2 named
 - [`I060B0.C`](#i060b0c): 34 routines, 29 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 19 named
@@ -2120,12 +2120,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Open_EMM_Animation(char *lbx_name, int entry)`  
   WIZARDS.EXE 0x15BC0, MAGIC.EXE 0x14102, ITEMMAKE.EXE 0x1A6E8  
   Calls [`EMM_Read`](#emm_read), [`Far_Poke_Word`](#far_poke_word), [`Load_EMM_Animation_Data`](#load_emm_animation_data).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_M48E70`](#fun_m48e70).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`Play_Intro_Animation`](#play_intro_animation).
 - <a id="draw_emm_animation"></a>**`Draw_EMM_Animation`**: draws the next frame of the animation Open_EMM_Animation opened at (0, 0), loading its palette first if it carries one, and moves the animation on a frame.  
   `void far Draw_EMM_Animation(void)`  
   WIZARDS.EXE 0x15C35, MAGIC.EXE 0x14177, ITEMMAKE.EXE 0x1A75D  
   Calls [`Draw_EMM_Animation_Frame`](#draw_emm_animation_frame), [`EMM_Read`](#emm_read), [`EMM_Write`](#emm_write), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Picture_Palette`](#load_picture_palette), [`Quit_With_LBX_Error`](#quit_with_lbx_error).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Draw_Conquest_Animation`](#draw_conquest_animation), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Draw_Victory_Scene_Frame`](#draw_victory_scene_frame), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`FUN_M48E70`](#fun_m48e70).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Draw_Conquest_Animation`](#draw_conquest_animation), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Draw_Victory_Scene_Frame`](#draw_victory_scene_frame), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`Play_Intro_Animation`](#play_intro_animation).
 - <a id="load_emm_animation_data"></a>**`Load_EMM_Animation_Data`**: reads up to max_size bytes, from offset skip on, of the animation Open_EMM_Animation opened into EMS handle vga_file_handle, 16K page by page from first_page.  
   `void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)`  
   WIZARDS.EXE 0x15DA3, MAGIC.EXE 0x142E5, ITEMMAKE.EXE 0x1A8CB  
@@ -10886,35 +10886,37 @@ FUN_M40465 is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) 
 
 ## M48E70.C
 
-- <a id="fun_m48e70"></a>**`FUN_M48E70`**: int intro_scene_frame_counts[13] = {15, 12, 30, 18, 25, 32, 24, 32, 30, 37, 30, 11, 32}; frames shown of each INTRO.LBX scene of the opening animation  
-  `void far FUN_M48E70(void)`  
+MAGIC.EXE's opening animation, played at start-up, and the palette fades it uses.
+
+- <a id="play_intro_animation"></a>**`Play_Intro_Animation`**: Plays the opening animation, INTRO.LBX's 13 scenes with their music and sound effects and the copyright line; a click anywhere or Esc skips the rest.  
+  `void far Play_Intro_Animation(void)`  
   MAGIC.EXE 0x48E70  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_String_Centered`](#draw_string_centered), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps) and 13 more.
 - <a id="fade_out_2_steps"></a>**`Fade_Out_2_Steps`**: Fades the whole screen to black in two steps (50% and 100%), one tick each; the intro's quick fade-out.  
   `void far Fade_Out_2_Steps(void)`  
   MAGIC.EXE 0x4920F  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_M48E70`](#fun_m48e70).
+  Called by [`Play_Intro_Animation`](#play_intro_animation).
 - <a id="fade_out_10_steps"></a>**`Fade_Out_10_Steps`**: Fades the whole screen to black in ten steps of 10%, one tick each.  
   `void far Fade_Out_10_Steps(void)`  
   MAGIC.EXE 0x49247  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_M48E70`](#fun_m48e70).
+  Called by [`Play_Intro_Animation`](#play_intro_animation).
 - <a id="fade_out_20_steps"></a>**`Fade_Out_20_Steps`**: Fades the whole screen to black in twenty steps of 5%, one tick each.  
   `void far Fade_Out_20_Steps(void)`  
   MAGIC.EXE 0x4927F  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_M48E70`](#fun_m48e70).
+  Called by [`Play_Intro_Animation`](#play_intro_animation).
 - <a id="fade_in_3_steps"></a>**`Fade_In_3_Steps`**: Fades the whole screen in from black in three steps (100%, 50%, 0% faded), one tick each.  
   `void far Fade_In_3_Steps(void)`  
   MAGIC.EXE 0x492B7  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_M48E70`](#fun_m48e70).
+  Called by [`Play_Intro_Animation`](#play_intro_animation).
 - <a id="fade_in_51_steps"></a>**`Fade_In_51_Steps`**: Fades the whole screen in from black in 51 steps of 2%, one tick each; the intro's slow fade-in.  
   `void far Fade_In_51_Steps(void)`  
   MAGIC.EXE 0x492EE  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_M48E70`](#fun_m48e70).
+  Called by [`Play_Intro_Animation`](#play_intro_animation).
 
 ## M499B0.C
 

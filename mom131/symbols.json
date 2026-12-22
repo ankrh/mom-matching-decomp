@@ -4079,7 +4079,7 @@
   "Get_Hero_Item_Slots": {"MAGIC.EXE": "0x483A0"},
   "Concentrate_Spell_Books": {"MAGIC.EXE": "0x48411"},
   "Calculate_Skill": {"MAGIC.EXE": "0x48853"},
-  "FUN_M48E70": {"MAGIC.EXE": "0x48E70"},
+  "Play_Intro_Animation": {"MAGIC.EXE": "0x48E70"},
   "Fade_Out_2_Steps": {"MAGIC.EXE": "0x4920F"},
   "Fade_Out_10_Steps": {"MAGIC.EXE": "0x49247"},
   "Fade_Out_20_Steps": {"MAGIC.EXE": "0x4927F"},

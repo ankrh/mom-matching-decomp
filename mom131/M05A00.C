@@ -209,7 +209,7 @@ void far main(int argc, char **argv)
     if (argv[1][0] == 'J' && argv[1][1] == 'E' && argv[1][2] == 'N' && argv[1][3] == 'N' &&
         argv[1][4] == 'Y') {
     } else {
-        FUN_M48E70();
+        Play_Intro_Animation();
     }
     Load_Main_Menu_And_Portraits();
     Load_Terrain_Move_Costs();
