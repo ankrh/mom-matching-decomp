@@ -35,7 +35,7 @@
    FUN_F0909: returns 1 if no city_list city is at x, y, p; else returns 0 if fewer than 1-3 (by game_difficulty) units there lack type flag 0x20 and f_16/f_14, or the last unit's wizard_fortresses home is that city and game_turn > 120, else 1.
    FUN_F0AB2: counts down player n's ai_landmass_plan_countdown timer and, when it runs out, rebuilds n's ai_landmass_plans per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the landmass_square_heads and coastal_square_heads tile lists.
    FUN_F1A3B: rebuilds the ai_square_threats tile maps of both planes for player p: adds FUN_98918(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each lair_sites site, sets 0x8000 on every city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.
-   FUN_F1EA4: for each plane, checks player n's ai_target_landmass_arcanus target region against its ai_landmass_plans status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and FUN_10A48 distance from n's centre (else by free landmass_square_heads tiles) and picks a new one with FUN_06F96.
+   FUN_F1EA4: for each plane, checks player n's ai_target_landmass_arcanus target region against its ai_landmass_plans status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and Wrapped_Distance distance from n's centre (else by free landmass_square_heads tiles) and picks a new one with FUN_06F96.
    FUN_F2632: clears f_0B for units belonging to the given nonzero owner whose type has f_16 zero.
  */
 #include "MOM.H"
@@ -530,7 +530,7 @@ void far FUN_EF84A(int p1, int p2, int p3, int * p4, int * p5)
             }
         }
         if (found == 1) {
-            dist = FUN_10A48(x, y, p1, p2, 60);
+            dist = Wrapped_Distance(x, y, p1, p2, 60);
             if (dist < best) {
                 best = dist;
                 bestx = x;
@@ -1063,7 +1063,7 @@ int far FUN_F0AB2(int n)
                     sy = landmass_square_y[p][k];
                     idx = sy * 60 + sx;
                     if (ai_square_threats[p][idx] == 0) {
-                        d = FUN_10A48(sx, sy, cx, cy, 60) + FUN_0FFA8(20);
+                        d = Wrapped_Distance(sx, sy, cx, cy, 60) + FUN_0FFA8(20);
                         if (d < best) {
                             best = d;
                             bx = landmass_square_x[p][k];
@@ -1092,7 +1092,7 @@ int far FUN_F0AB2(int n)
                     continue;
                 best = 1000;
                 for (k = landmass_square_heads[p][j]; k != -1; k = landmass_square_next[p][k]) {
-                    d = FUN_10A48(landmass_square_x[p][k], landmass_square_y[p][k], x, y, 60);
+                    d = Wrapped_Distance(landmass_square_x[p][k], landmass_square_y[p][k], x, y, 60);
                     if (d < best) {
                         sx = landmass_square_x[p][k];
                         sy = landmass_square_y[p][k];
@@ -1126,7 +1126,7 @@ int far FUN_F0AB2(int n)
                     sx = coastal_square_x[p][k];
                     sy = coastal_square_y[p][k];
                     if (ai_square_threats[p][sy * 60 + sx] == 0) {
-                        d = FUN_10A48(sx, sy, x, y, 60) + FUN_0FFA8(20);
+                        d = Wrapped_Distance(sx, sy, x, y, 60) + FUN_0FFA8(20);
                         if (d < best) {
                             best = d;
                             bx = coastal_square_x[p][k];
@@ -1163,7 +1163,7 @@ int far FUN_F0AB2(int n)
                 cy /= idx;
                 best = 1000;
                 for (k = coastal_square_heads[p][j]; k != -1; k = coastal_square_next[p][k]) {
-                    d = FUN_10A48(coastal_square_x[p][k], coastal_square_y[p][k], cx, cy, 60);
+                    d = Wrapped_Distance(coastal_square_x[p][k], coastal_square_y[p][k], cx, cy, 60);
                     if (d < best) {
                         sx = coastal_square_x[p][k];
                         sy = coastal_square_y[p][k];
@@ -1355,7 +1355,7 @@ void far FUN_F1EA4(int n)
                     x = coastal_square_x[p][k];
                     y = coastal_square_y[p][k];
                     if (ai_square_threats[p][y * 60 + x] == 0)
-                        d = FUN_10A48(x, y, sx, sy, 60);
+                        d = Wrapped_Distance(x, y, sx, sy, 60);
                     if (d < best)
                         best = d;
                     k = coastal_square_next[p][k];

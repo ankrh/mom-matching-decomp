@@ -251,10 +251,10 @@ void far FUN_M36BC5(void)
         if (square_terrain[0][y][x] == 0 && square_terrain[1][y][x] == 0 && FUN_0FFA8(40) > 1)
             goto retry;
         for (i = 0; i < n; i++)
-            if (FUN_10A48(x, y, tower_sites[i].x, tower_sites[i].y, 60) < dist)
+            if (Wrapped_Distance(x, y, tower_sites[i].x, tower_sites[i].y, 60) < dist)
                 goto retry;
         for (i = 0; i < 30; i++)
-            if (FUN_10A48(x, y, magic_nodes[i].x, magic_nodes[i].y, 60) < 4)
+            if (Wrapped_Distance(x, y, magic_nodes[i].x, magic_nodes[i].y, 60) < 4)
                 goto retry;
         tower_sites[n].x = x;
         tower_sites[n].y = y;
@@ -297,18 +297,18 @@ again:
             bad = 1;
         for (k = 0; k < i; k++)
             if (wizard_fortresses[k].plane == plane &&
-                FUN_10A48(x, y, wizard_fortresses[k].x, wizard_fortresses[k].y, 60) < dist)
+                Wrapped_Distance(x, y, wizard_fortresses[k].x, wizard_fortresses[k].y, 60) < dist)
                 bad = 1;
         for (k = 0; k < 30; k++)
             if (magic_nodes[k].plane == plane &&
-                FUN_10A48(x, y, magic_nodes[k].x, magic_nodes[k].y, 60) < dist2 / 2)
+                Wrapped_Distance(x, y, magic_nodes[k].x, magic_nodes[k].y, 60) < dist2 / 2)
                 bad = 1;
         for (k = 0; k < 6; k++)
-            if (FUN_109FD(x, y, tower_sites[k].x, tower_sites[k].y) < dist2 / 2)
+            if (Approximate_Distance(x, y, tower_sites[k].x, tower_sites[k].y) < dist2 / 2)
                 bad = 1;
         for (k = 0; k < 102; k++)
             if (lair_sites[k].plane == plane &&
-                FUN_10A48(x, y, lair_sites[k].x, lair_sites[k].y, 60) < dist2 / 2)
+                Wrapped_Distance(x, y, lair_sites[k].x, lair_sites[k].y, 60) < dist2 / 2)
                 bad = 1;
         if (tries < 1000 && bad == 1)
             goto retry;
@@ -798,7 +798,7 @@ void far FUN_M38575(void)
         if (square_terrain[0][y][x] == 0 && FUN_0FFA8(40) != 1)
             goto retry0;
         for (j = 0; j < i; j++)
-            if (FUN_10A48(x, y, magic_nodes[j].x, magic_nodes[j].y, 60) < 3)
+            if (Wrapped_Distance(x, y, magic_nodes[j].x, magic_nodes[j].y, 60) < 3)
                 goto retry0;
         magic_nodes[i].x = x;
         magic_nodes[i].y = y;
@@ -837,7 +837,7 @@ void far FUN_M38575(void)
             goto retry1;
         for (j = 0; j < i; j++)
             if (magic_nodes[j].plane == 1)
-                if (FUN_10A48(x, y, magic_nodes[j].x, magic_nodes[j].y, 60) < 3)
+                if (Wrapped_Distance(x, y, magic_nodes[j].x, magic_nodes[j].y, 60) < 3)
                     goto retry1;
         magic_nodes[i].x = x;
         magic_nodes[i].y = y;
@@ -1022,7 +1022,7 @@ void far FUN_M39336(void)
         if (FUN_D3F24(x, y, plane) == 1)
             goto retry1;
         for (j = 0; j < i + 42; j++)
-            if (FUN_10A48(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
+            if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
                 goto retry1;
         if (plane == 0)
             level = FUN_0FFA8(29) * 50 + 50;
@@ -1038,7 +1038,7 @@ void far FUN_M39336(void)
         if (FUN_D3F24(x, y, plane) == 1)
             goto retry2;
         for (j = 0; j < n + i + 42; j++)
-            if (FUN_10A48(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
+            if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
                 goto retry2;
         if (plane == 0)
             level = FUN_0FFA8(10) * 10;
@@ -2184,22 +2184,22 @@ int far FUN_M3D872(int plane)
         if (square_terrain[plane][y][x] >= 2 && square_terrain[plane][y][x] <= 0xA1)
             bad = 1;
         for (i = 0; i < num_players; i++)
-            if (FUN_109FD(x, y, wizard_fortresses[i].x, wizard_fortresses[i].y) < 5)
+            if (Approximate_Distance(x, y, wizard_fortresses[i].x, wizard_fortresses[i].y) < 5)
                 bad = 1;
         for (i = 0; i < city_count; i++)
             if (city_list[i].plane == plane &&
-                FUN_10A48(x, y, city_list[i].x, city_list[i].y, 60) < 4)
+                Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60) < 4)
                 bad = 1;
         for (i = 0; i < 30; i++)
             if (magic_nodes[i].plane == plane &&
-                FUN_109FD(x, y, magic_nodes[i].x, magic_nodes[i].y) < 4)
+                Approximate_Distance(x, y, magic_nodes[i].x, magic_nodes[i].y) < 4)
                 bad = 1;
         for (i = 0; i < 6; i++)
-            if (FUN_109FD(x, y, tower_sites[i].x, tower_sites[i].y) < 4)
+            if (Approximate_Distance(x, y, tower_sites[i].x, tower_sites[i].y) < 4)
                 bad = 1;
         for (i = 0; i < 102; i++)
             if (lair_sites[i].plane == plane &&
-                FUN_109FD(x, y, lair_sites[i].x, lair_sites[i].y) < 4)
+                Approximate_Distance(x, y, lair_sites[i].x, lair_sites[i].y) < 4)
                 bad = 1;
         if (tries < 1000 && bad == 1)
             goto retry;
@@ -2454,9 +2454,9 @@ void far FUN_M3E983(int plane)
                 continue;
             if (square_landmass[plane][y1][x1] != square_landmass[plane][y2][x2])
                 continue;
-            if (FUN_109FD(x1, y1, x2, y2) >= 11)
+            if (Approximate_Distance(x1, y1, x2, y2) >= 11)
                 continue;
-            n = FUN_10C2A(x1, y1, x2, y2, xs, ys, 60);
+            n = Get_Wrapped_Line_Path(x1, y1, x2, y2, xs, ys, 60);
             blocked = 0;
             for (k = 0; k < n - 1 && blocked == 0; k++) {
                 x = xs[k];

@@ -2,7 +2,7 @@
  * FUN_D4040: finds the cheapest path from (x1, y1) to (x2, y2) on a w x h grid of step costs
  *   (0xFF impassable) by relaxing every cell against its neighbours until nothing changes, writes
  *   the path's cells to outx/outy from the start, and returns its length (0 if unreachable).
- * FUN_D4766: paths from (x1, y1) to (x2, y2) on the 60 x 40 map, directly with FUN_D4A96 inside one 5 x 5 block, else block by block along a 12 x 8 block route (FUN_10C2A if mode is 1, else FUN_D4D44 on grid), writing each step's cost from map to costs until moves + 6 run out, and returns the steps written (0 if unreachable).
+ * FUN_D4766: paths from (x1, y1) to (x2, y2) on the 60 x 40 map, directly with FUN_D4A96 inside one 5 x 5 block, else block by block along a 12 x 8 block route (Get_Wrapped_Line_Path if mode is 1, else FUN_D4D44 on grid), writing each step's cost from map to costs until moves + 6 run out, and returns the steps written (0 if unreachable).
  * FUN_D4A96: paths from (x1, y1) to (x2, y2) on the 60 x 40 map through a 15 x 15 window around the start (wrapping east-west, rows off the poles 0xFF) with FUN_D4040, and returns the path's length.
  * FUN_D4D44: paths from (x1, y1) to (x2, y2) on a 12 x 8 grid whose cells' bits 1/4/8/2 open the moves north/south/west/east (west and east wrapping within the row), opening the goal's moves from its bits 0x10-0x80 for the search, writes the path to outx/outy from the start and returns its length (1 if already there, 0 if unreachable).
  * FUN_D538F: lists in xs/ys the passable map cells (not 0xFF) on the edge of 5 x 5 block (bx, by) facing the next block (nx, ny) (west/east by nx, west across the wrap from block 0 to 11, else south or north), in the order edge_square_order gives, and returns how many.
@@ -184,7 +184,7 @@ int far FUN_D4766(int x1, int y1, int x2, int y2, unsigned char far *map,
         }
     }
     if (mode == 1)
-        len = FUN_10C2A(cx1, cy1, cx2, cy2, px, py, 12);
+        len = Get_Wrapped_Line_Path(cx1, cy1, cx2, cy2, px, py, 12);
     else
         len = FUN_D4D44(cx1, cy1, cx2, cy2, px, py, grid);
     if (len == 0) return 0;

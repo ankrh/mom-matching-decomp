@@ -634,7 +634,7 @@ void far FUN_AD0C0(int arg)
             plane = FUN_0FFA8(2) - 1;
             for (i = 0; i < city_count; i++) {
                 if (city_list[i].plane == plane && city_list[i].owner == arg
-                    && FUN_10A48(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
+                    && Wrapped_Distance(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
                     ok = 0;
             }
             if (FUN_ED6A5(x, y, plane))
@@ -708,7 +708,7 @@ void far FUN_AD395(int arg)
                 ok = 0;
             for (i = 0; i < city_count; i++) {
                 if (city_list[i].plane == plane && city_list[i].owner == arg
-                    && FUN_10A48(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
+                    && Wrapped_Distance(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
                     ok = 0;
             }
             if (ok == 1)

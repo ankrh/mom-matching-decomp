@@ -12,7 +12,7 @@
    table) and its f_0D figures at the FUN_D808B positions for its f_13.
    FUN_7A80A: picks the owner's next unit with FUN_7A8C7 (setting no_unit_can_move if none, else clearing
    units_immobilized), then makes active_battle_unit the first unit owned by combat_attacker if active_battle_unit is not human_side's.
-   FUN_7A8C7: passes to FUN_6D18C the owner's live unit nearest unit active_battle_unit by FUN_10A48, preferring
+   FUN_7A8C7: passes to FUN_6D18C the owner's live unit nearest unit active_battle_unit by Wrapped_Distance, preferring
    ones whose f_54 is not 5 (else clearing every f_54 of 5); returns 1 if there is none.
    FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.
    FUN_7AAD8: tries up to 600 random squares for one whose combat_grid entry is -1 and moves the unit
@@ -615,7 +615,7 @@ int far FUN_7A8C7(int owner)
         unit = next;
         if (battle_units[unit].status == 0 && battle_units[unit].owner == owner) {
             if (battle_units[unit].moves > 0) {
-                dist = FUN_10A48(x, y, battle_units[unit].x, battle_units[unit].y, 0x3C);
+                dist = Wrapped_Distance(x, y, battle_units[unit].x, battle_units[unit].y, 0x3C);
                 switch (battle_units[unit].action) {
                 case 5:
                     if (best5 > dist) {

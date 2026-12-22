@@ -212,7 +212,7 @@ int far FUN_6911D(int a, int b)
         for (k = 0; k < city_count && !found; k++) {
             if (city_list[k].owner != a) continue;
             if (unit_list[i].plane == city_list[k].plane || unit_list[i].in_tower == 1) {
-                dist = FUN_10A48(unit_list[i].x, unit_list[i].y, city_list[k].x, city_list[k].y, 60);
+                dist = Wrapped_Distance(unit_list[i].x, unit_list[i].y, city_list[k].x, city_list[k].y, 60);
                 if (dist < 3) {
                     unit = k;
                     found = 1;

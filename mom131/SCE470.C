@@ -3,7 +3,7 @@
  * FUN_CE47A: prepares the map, finds a path if the destination is reachable, and copies its tile values to the output array.
  * FUN_CE51E: returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from FUN_CDC64 into p12/p13/p14, first confined to the FUN_CEA78 box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).
  * FUN_CEA78: widens the span between (x1, y1) and (x2, y2) into a box: top/bottom extend the y range by a quarter of its size (top clamped to 0..39); left/right extend the x range by a quarter of its size, or by 5 when it spans over 30, wrapping on a 60-wide world.
- * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls FUN_10C2A and marks its entries with 2.
+ * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls Get_Wrapped_Line_Path and marks its entries with 2.
  * FUN_CEC7F: after FUN_0AD61, builds the path_map movement map of plane p7: with p6, fills it with 2 and clears tiles whose square_flags bits 0x18 are both set; with p5, copies square_movement_costs layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via Far_Min_Bytes.
  * FUN_CF036: marks the selected path_cache record with -1 when its index is between 1 and 139.
  * FUN_CF05D: when p1 is set, finds (p2, p3) and a later (p4, p5) among the first 35 entries of the path p7/p8, picks a free path_cache record into path_cache_idx and, unless a record already holds that start and end, stores them, plane p6, the length and the path steps after the start (p7, p8, p9) there; returns 0 on failure.
@@ -23,7 +23,7 @@ int far FUN_CE47A(int a, int b, int x, int y, int mode, signed char *xs, signed 
     FUN_0AD61();
     FUN_CEC7F(p9, p10, p11, p12, p13, p14, mode);
     if (path_map->move_cost[y][x] == -1) return 0;
-    count = FUN_10C2A(a, b, x, y, xs, ys, 60);
+    count = Get_Wrapped_Line_Path(a, b, x, y, xs, ys, 60);
     for (i = 0; i < count; i++)
         out[i] = path_map->move_cost[(unsigned char)ys[i]][(unsigned char)xs[i]];
     return count;
@@ -176,7 +176,7 @@ int far FUN_CEB6B(int mode, int a, int b, int x, int y, signed char *xs, signed 
     FUN_0AD61();
     n = 0;
     if (mode) {
-        count = FUN_10C2A(a, b, x, y, xs, ys, 60);
+        count = Get_Wrapped_Line_Path(a, b, x, y, xs, ys, 60);
         for (i = 0; i < count; i++) out[i] = 2;
         return count;
     }

@@ -3,14 +3,14 @@
  * FUN_E6EF1: sends eligible units in type-0 and type-1 stacks outside the player's target region toward its target tile.
  * FUN_E53DD: refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.
  * FUN_E54D2: for player a on plane b and map region c, lists the player's city_list sites and the plane's free magic_nodes sites (ai_square_threats tile 0x8000) in the region with their remaining capacity, then sends the units of each ai_group_types type 0 or 1 entry not at ai_landmass_target_x/ai_landmass_target_y[c] to the nearest site with room by FUN_EA19B, skipping unit types with unit_types f_16 set or f_1E & 0x420.
- * FUN_E5C84: if player a has a (&ai_target_landmass_arcanus)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by FUN_10A48), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that FUN_51BBC, FUN_51C9B or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
+ * FUN_E5C84: if player a has a (&ai_target_landmass_arcanus)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by Wrapped_Distance), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that FUN_51BBC, FUN_51C9B or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
  * FUN_E60B6: for player a on plane b, gives each ai_pickup_plane target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with unit_types f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&ai_target_landmass_arcanus)[b][a], (&ai_new_landmass_arcanus)[b][a] for f_1E 0x20 stacks, or one with no own or allied city_list site) and sends the units there by FUN_EA19B (f_14 units by FUN_EA33D), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest ai_pickup_plane target on plane b with room.
  * FUN_E6B00: for each ai_group_types type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by FUN_EA19B; if none did and some stack has 8 or more units, finds the free (ai_square_threats 0) region-a tile on plane b nearest the centre of player c's (&ai_target_landmass_arcanus)[b][c] region and sets it as c's ai_landmass_plans region-a target with status 5.
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
  * FUN_E7074: registers by FUN_EAB55 a free (square_landmass region 0) tile around (u, v) on plane `plane`, moves up to `count` units of ai_group_units stack idx (if it is not already at (u, v)) there by FUN_EA19B, probes the stack's surroundings with FUN_ED75E, then counts owner's units on free tiles next to the stack (giving unit_types f_14 > 0 units status 3 with their own tile as destination and summing their f_14 as a budget) and sends the stack's units to the last of them by FUN_EA19B, or by FUN_EA33D if there are none, while room (9 less those units) and budget remain.
  * FUN_E7440: for player p, map region r and plane `plane`, clears the ai_num_targets target list and adds to it by FUN_E7D55 the region's targets with their ai_square_threats tile value and a weight: allied (wizard_records f_49E 3) wizard_fortresses homes, neutral (owner 5) and enemy city_list sites by f_14 + f_1E (tenfold for f_158 3 owners), occupied landmass_square_heads/landmass_square_next tiles (a third unless p's home is in the region), enemy or free magic_nodes sites by f_04, f_03 1 lair_sites entries, and, if p's home is on the plane, tower_sites entries FUN_EABBF accepts; with none found it sets p's ai_landmass_plans f_78[r] status to 6.
  * FUN_E7D55: while ai_num_targets < 25, appends (a, b, c, d) to ai_target_x/ai_target_y/ai_target_strength/ai_target_value and counts it in ai_num_targets.
- * FUN_E7D99: sums FUN_98918(v) / 10 over the ai_group_sizes[idx] entries v of ai_group_units[idx]; among the ai_num_targets targets with ai_target_value > 0 and ai_target_strength * 3 / 4 below that sum, picks the one with the highest ai_target_value / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its ai_target_x/ai_target_y in *outA/*outB, clears its ai_target_value and returns 1, or returns 0 if none.
+ * FUN_E7D99: sums FUN_98918(v) / 10 over the ai_group_sizes[idx] entries v of ai_group_units[idx]; among the ai_num_targets targets with ai_target_value > 0 and ai_target_strength * 3 / 4 below that sum, picks the one with the highest ai_target_value / (4 * Wrapped_Distance distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its ai_target_x/ai_target_y in *outA/*outB, clears its ai_target_value and returns 1, or returns 0 if none.
  * FUN_E7F76: for player a, map region b and plane c, groups the player's unit_list units in the region into up to 80 stacks by tile (ai_group_x/ai_group_y/ai_group_plane, units in ai_group_units, count in ai_group_sizes, type in ai_group_types: 1 free tile, 3 occupied, 4 the player's wizard_fortresses home), counting units at the region's ai_landmass_target_x/ai_landmass_target_y point in ai_units_at_target and those with status 2, 3 or 8 headed there in ai_units_to_target; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
  * FUN_E83F5: finds the nearest tile in a region whose ai_square_threats value has owner bits set and neither 0x4000 nor 0x8000 set, returning its coordinates.
  * FUN_E8501: for each ai_own_groups entry with f_09 3 at (x, y, plane), looks for a city_list site of player a (f_12 not b) within one tile of it holding fewer than 4 unit_list units; if one exists, clears f_0B of every unit_list unit at the entry's location and sets the entry's f_09 to 0.
@@ -20,10 +20,10 @@
  * FUN_E8E27: for each ai_group_types type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by FUN_EA19B.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible ai_group_units entries according to their type and count.
  * FUN_E90C2: picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the ai_strongest_slots lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the ai_water_crosser_slots lists), each sorted by cost.
- * FUN_E956F: for each ai_group_units unit whose type has unit_types f_1E & 0x400, finds the nearest (by FUN_10A48) of the first 30 magic_nodes sites on its plane not owned by player a, on a ai_square_threats 0x8000 tile, whose square_landmass region has a's ai_landmass_plans status 1 or 5+ or where a unit_list unit of a stands; at distance 0 calls FUN_EA38C, else sends the unit there by FUN_EA19B.
- * FUN_E9831: returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over FUN_109FD distance) in the landmass_square_heads/landmass_square_next list of region `region`, or hands it to FUN_EA86D if there is none.
+ * FUN_E956F: for each ai_group_units unit whose type has unit_types f_1E & 0x400, finds the nearest (by Wrapped_Distance) of the first 30 magic_nodes sites on its plane not owned by player a, on a ai_square_threats 0x8000 tile, whose square_landmass region has a's ai_landmass_plans status 1 or 5+ or where a unit_list unit of a stands; at distance 0 calls FUN_EA38C, else sends the unit there by FUN_EA19B.
+ * FUN_E9831: returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over Approximate_Distance distance) in the landmass_square_heads/landmass_square_next list of region `region`, or hands it to FUN_EA86D if there is none.
  * FUN_E9BF0: walks the landmass_square_heads/landmass_square_next list of region `region` on plane `plane` for a tile with square_flags bit 0x20 and no ai_square_threats owner bits (0x3FFF) that has a ai_square_threats 0x8000 tile within 2 (stopping at the first); returns 0 if there is none, else sends each unit_types f_1E 0x4000 unit of each type-0 ai_group_types stack there by FUN_EA19B, or by FUN_EA3CA if the unit already stands on a 0x20 tile.
- * FUN_E9DF8: for each ai_group_units stack's units whose type has unit_types f_16 > 0, finds the nearest city_list site on the unit's plane (in square_landmass region `land` unless the stack's ai_own_groups f_03 has 0x08) by FUN_10A48; if it is more than 1 away sends the unit there by FUN_EA19B, else sends it by FUN_EA297 to the nearest other site in that site's region that Far_Test_Bit rejects for the site's f_65.
+ * FUN_E9DF8: for each ai_group_units stack's units whose type has unit_types f_16 > 0, finds the nearest city_list site on the unit's plane (in square_landmass region `land` unless the stack's ai_own_groups f_03 has 0x08) by Wrapped_Distance; if it is more than 1 away sends the unit there by FUN_EA19B, else sends it by FUN_EA297 to the nearest other site in that site's region that Far_Test_Bit rejects for the site's f_65.
  * FUN_EA19B: updates an entry's coordinates and status from the map, then clears a ai_group_units slot.
  * FUN_EA259: for an index from 0 to 999, sets its unit_list field f_0B to 10 and clears a ai_group_units entry to -1; otherwise returns 0.
  * FUN_EA297: saves an entry's coordinates, sets its status and two fields, and clears a ai_group_units slot; rejects indices outside 0 to 999.
@@ -32,7 +32,7 @@
  * FUN_EA3CA: sets an entry's status to 8 and f_09 to 20, then clears a ai_group_units slot; rejects indices outside 0 to 999.
  * FUN_EA419: checks for an entry within a coordinate range on the given plane, excluding one owner.
  * FUN_EA4E5: checks for a unit within a coordinate range on the given plane and region, excluding one owner.
- * FUN_EA600: returns 0 if any of the num_players players has f_482[20] set, if `plane` is the plane opposite player's wizard_fortresses home, or if unit's unit_list tile holds a tower_sites entry; else finds player's tower_sites entry nearest the unit (FUN_10A48) in its square_landmass region and, unless player's ai_landmass_plans f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
+ * FUN_EA600: returns 0 if any of the num_players players has f_482[20] set, if `plane` is the plane opposite player's wizard_fortresses home, or if unit's unit_list tile holds a tower_sites entry; else finds player's tower_sites entry nearest the unit (Wrapped_Distance) in its square_landmass region and, unless player's ai_landmass_plans f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
  * FUN_EA86D: returns 0 if player has no (&ai_new_landmass_arcanus)[plane] target; else sends the unit there by FUN_EA19B if FUN_51BBC or FUN_51C9B holds, or, when no tile around x, y passes FUN_ED75E, to the FUN_EF84A/FUN_EFACC free tile; otherwise to a ai_own_groups entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by FUN_EA33D and queues the last FUN_ED75E tile in ai_pickup_x/ai_pickup_y/ai_pickup_plane.
  * FUN_EAB55: adds a unique triple to the list if it has fewer than 15 entries.
  * FUN_EABBF: for player p and tile x, y on plane `plane`, takes the square_landmass region of x, y on the opposite plane; returns 1 if, unless p's ai_landmass_plans f_78 status of that region is 1 or 4, a city_list site lies in it whose owner f_12 is 5 or has p's wizard_records f_49E 2+, or if, unless the status is 3, its landmass_square_heads/landmass_square_next tile list has more than 10 entries; else 0.
@@ -222,7 +222,7 @@ void far FUN_E54D2(int a, int b, int c)
             best = 1000;
             for (i = 0; i < n1; i++) {
                 if (val1[i] > 0) {
-                    d = FUN_10A48(sx, sy, city_list[list1[i]].x, city_list[list1[i]].y, 60) - val1[i];
+                    d = Wrapped_Distance(sx, sy, city_list[list1[i]].x, city_list[list1[i]].y, 60) - val1[i];
                     if (d < best) {
                         best = d;
                         tx = city_list[list1[i]].x;
@@ -236,7 +236,7 @@ void far FUN_E54D2(int a, int b, int c)
             if (best == 1000) {
                 for (i = 0; i < n2; i++) {
                     if (val2[i] > 0) {
-                        d = FUN_10A48(sx, sy, magic_nodes[list2[i]].x, magic_nodes[list2[i]].y, 60) - val2[i];
+                        d = Wrapped_Distance(sx, sy, magic_nodes[list2[i]].x, magic_nodes[list2[i]].y, 60) - val2[i];
                         if (d < best) {
                             best = d;
                             tx = magic_nodes[list2[i]].x;
@@ -282,7 +282,7 @@ int far FUN_E5C84(int a, int b)
         best = 1000;
         for (i = 0; i < 60; i++) {
             if (ai_landmass_plans[b].status[a * 180 + i] == 2 || ai_landmass_plans[b].status[a * 180 + i] == 3) {
-                d = FUN_10A48(hx, hy, ai_landmass_plans[b].target_x[a * 180 + i], ai_landmass_plans[b].target_y[a * 180 + i], 60);
+                d = Wrapped_Distance(hx, hy, ai_landmass_plans[b].target_x[a * 180 + i], ai_landmass_plans[b].target_y[a * 180 + i], 60);
                 if (d < best) {
                     best = d;
                     x = ai_landmass_plans[b].target_x[a * 180 + i];
@@ -471,7 +471,7 @@ void far FUN_E60B6(int a, int b)
                         node = coastal_square_heads[b][(&ai_target_landmass_arcanus)[b][a]];
                         best = 1000;
                         while (node != -1) {
-                            d = FUN_10A48(coastal_square_x[b][node], coastal_square_y[b][node], tx, ty, 60);
+                            d = Wrapped_Distance(coastal_square_x[b][node], coastal_square_y[b][node], tx, ty, 60);
                             if (d < best) {
                                 dx = coastal_square_x[b][node];
                                 dy = coastal_square_y[b][node];
@@ -503,7 +503,7 @@ void far FUN_E60B6(int a, int b)
                 best = 10000;
                 for (i = 0; i < ai_num_pickup_points; i++) {
                     if (ai_pickup_plane[i] == b) {
-                        d = FUN_10A48(x, y, ai_pickup_x[i], ai_pickup_y[i], 60);
+                        d = Wrapped_Distance(x, y, ai_pickup_x[i], ai_pickup_y[i], 60);
                         if (d < best) {
                             best = d;
                             bx_ = ai_pickup_x[i];
@@ -597,7 +597,7 @@ void far FUN_E6B00(int a, int plane, int c)
             tx = coastal_square_x[b][k];
             ty = coastal_square_y[b][k];
             if (ai_square_threats[b][ty * 60 + tx] == 0) {
-                n = FUN_10A48(sx, sy, tx, ty, 60);
+                n = Wrapped_Distance(sx, sy, tx, ty, 60);
                 if (n < best) {
                     best = n;
                     bestX = tx;
@@ -936,7 +936,7 @@ int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
     bestIdx = -1;
     for (i = 0; i < ai_num_targets; i++) {
         if (ai_target_value[i] > 0 && ai_target_strength[i] * 3 / 4 < sum) {
-            dist = FUN_10A48(ai_target_x[i], ai_target_y[i], a, b, 60);
+            dist = Wrapped_Distance(ai_target_x[i], ai_target_y[i], a, b, 60);
             if (dist < 1) dist = 1;
             ratio = ai_target_value[i] / (dist * 4);
             if (ratio < 1) ratio = 1;
@@ -1060,7 +1060,7 @@ int far FUN_E83F5(int a, int b, int *c, int *d, int e)
         y = landmass_square_y[plane][node];
         tile = ai_square_threats[plane][y * 60 + x];
         if ((tile & 0x3fff) && !(tile & 0x4000) && !(tile & 0x8000)) {
-            dist = FUN_10A48(sx, sy, x, y, 60);
+            dist = Wrapped_Distance(sx, sy, x, y, 60);
             if (dist < best) {
                 best = dist;
                 bx = x;
@@ -1507,7 +1507,7 @@ void far FUN_E956F(int a)
                 }
                 if (ai_landmass_plans[plane].status[a * 180 + region] == 1 ||
                     ai_landmass_plans[plane].status[a * 180 + region] >= 5 || found == 1) {
-                    dist = FUN_10A48(sx, sy, x, y, 60);
+                    dist = Wrapped_Distance(sx, sy, x, y, 60);
                     if (dist < bestDist) {
                         bestDist = dist;
                         best = k;
@@ -1597,7 +1597,7 @@ int far FUN_E9831(int player, int region)
                     continue;
                 if (ai_square_threats[plane][ty * 60 + tx] & 0x3fff)
                     continue;
-                dist = FUN_109FD(x, y, tx, ty);
+                dist = Approximate_Distance(x, y, tx, ty);
                 if (dist == 0)
                     continue;
                 FUN_C2746(tx, ty, extra, &n20, &n22, &n24, &n26, &n28, &n2A, &n2C, &n30, &n32,
@@ -1714,7 +1714,7 @@ void far FUN_E9DF8(int land)
                     continue;
                 if ((ai_own_groups[i].flags & 8)
                     || square_landmass[plane][city_list[k].y][city_list[k].x] == want) {
-                    dist = FUN_10A48(x, y, city_list[k].x, city_list[k].y, 60);
+                    dist = Wrapped_Distance(x, y, city_list[k].x, city_list[k].y, 60);
                     if (dist < best) {
                         best = dist;
                         bestIdx = k;
@@ -1738,7 +1738,7 @@ void far FUN_E9DF8(int land)
                 if (Far_Test_Bit(k, city_list[bestIdx].road_connections))
                     continue;
                 if (square_landmass[plane][city_list[k].y][city_list[k].x] == area) {
-                    dist = FUN_10A48(city_list[bestIdx].x, city_list[bestIdx].y,
+                    dist = Wrapped_Distance(city_list[bestIdx].x, city_list[bestIdx].y,
                                      city_list[k].x, city_list[k].y, 60);
                     if (dist < best) {
                         best = dist;
@@ -1877,7 +1877,7 @@ int far FUN_EA600(int player, int unit, int *outX, int *outY, int plane)
         if (tower_sites[i].owner != player)
             continue;
         if (square_landmass[pl][tower_sites[i].y][tower_sites[i].x] == region) {
-            dist = FUN_10A48(x, y, tower_sites[i].x, tower_sites[i].y, 60);
+            dist = Wrapped_Distance(x, y, tower_sites[i].x, tower_sites[i].y, 60);
             if (dist < best) {
                 best = dist;
                 bestX = tower_sites[i].x;
@@ -2110,7 +2110,7 @@ void far FUN_EAD51(int n, int j, register int p)
         y = ai_landmass_plans[p].target_y[n * 180 + j];
         best = 1000;
         for (k = landmass_square_heads[p][j]; k != -1; k = landmass_square_next[p][k]) {
-            d = FUN_10A48(landmass_square_x[p][k], landmass_square_y[p][k], x, y, 60) + FUN_0FFA8(5);
+            d = Wrapped_Distance(landmass_square_x[p][k], landmass_square_y[p][k], x, y, 60) + FUN_0FFA8(5);
             if (d < best) {
                 sx = landmass_square_x[p][k];
                 sy = landmass_square_y[p][k];
@@ -2139,7 +2139,7 @@ void far FUN_EAD51(int n, int j, register int p)
             sx = coastal_square_x[p][k];
             sy = coastal_square_y[p][k];
             if (ai_square_threats[p][sy * 60 + sx] == 0) {
-                d = FUN_10A48(sx, sy, x, y, 60) + FUN_0FFA8(20);
+                d = Wrapped_Distance(sx, sy, x, y, 60) + FUN_0FFA8(20);
                 if (d < best) {
                     best = d;
                     bx = coastal_square_x[p][k];
@@ -2169,7 +2169,7 @@ void far FUN_EAD51(int n, int j, register int p)
         cy /= sx;
         best = 1000;
         for (k = coastal_square_heads[p][j]; k != -1; k = coastal_square_next[p][k]) {
-            d = FUN_10A48(coastal_square_x[p][k], coastal_square_y[p][k], cx, cy, 60) + FUN_0FFA8(5);
+            d = Wrapped_Distance(coastal_square_x[p][k], coastal_square_y[p][k], cx, cy, 60) + FUN_0FFA8(5);
             if (d < best) {
                 sx = coastal_square_x[p][k];
                 sy = coastal_square_y[p][k];

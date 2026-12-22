@@ -251,7 +251,7 @@ int far FUN_4716D(int p1, int *p2)
         if (unit_list[current].owner == p1 &&
             (unit_list[current].plane == plane || unit_list[current].in_tower == 1) &&
             unit_list[current].owner != -1 && unit_list[current].finished == 0) {
-            distance = FUN_10A48(map_focus_x, map_focus_y, unit_list[current].x, unit_list[current].y, 60);
+            distance = Wrapped_Distance(map_focus_x, map_focus_y, unit_list[current].x, unit_list[current].y, 60);
             switch (unit_list[current].order) {
             case 8: break;
             case 5:

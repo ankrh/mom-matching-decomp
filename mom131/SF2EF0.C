@@ -180,11 +180,11 @@ void far FUN_F3877(void)
             }
             if (best != city) {
                 FUN_96E87(city_list[city].x, city_list[city].y, city_list[city].plane, &n, units);
-                score = 10 - n - FUN_10A48(city_list[city].x, city_list[city].y, x, y, 60);
+                score = 10 - n - Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, 60);
                 if (game_difficulty > 2 && city_list[city].owner == 0) score += 5;
                 if (game_difficulty > 3 && city_list[city].owner == 0) score += 5;
                 FUN_96E87(ex, ey, plane, &n, units);
-                score2 = 10 - n - FUN_10A48(ex, ey, x, y, 60);
+                score2 = 10 - n - Wrapped_Distance(ex, ey, x, y, 60);
                 if (game_difficulty > 2 && city_list[best].owner == 0) score2 += 5;
                 if (game_difficulty > 3 && city_list[best].owner == 0) score2 += 5;
                 if (score > score2) {
@@ -204,7 +204,7 @@ void far FUN_F3877(void)
             if ((ai_own_groups[i].flags & 8) ||
                 square_landmass[city_list[k].plane][city_list[k].y][city_list[k].x] == region) {
                 FUN_96E87(city_list[k].x, city_list[k].y, city_list[k].plane, &n, units);
-                score2 = 10 - n - FUN_10A48(city_list[k].x, city_list[k].y, x, y, 60);
+                score2 = 10 - n - Wrapped_Distance(city_list[k].x, city_list[k].y, x, y, 60);
                 if (game_difficulty > 2 && city_list[k].owner == 0) score2 += 5;
                 if (game_difficulty > 3 && city_list[k].owner == 0) score2 += 5;
                 if (score2 > score) {

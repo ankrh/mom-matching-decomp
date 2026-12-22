@@ -79,7 +79,7 @@
    returns 1 (0 if none); for other spells calls FUN_E0C7A(type).
    FUN_E25A2: picks a target square for spell type by calling that type's search (FUN_DFDED ..
    FUN_E3652) with owner and the out pointers and returns its result; else calls FUN_E0C7A(type).
-   FUN_E26C4: of the enemy_groups sites, takes the one with the highest f_04 that FUN_10A48 puts near an
+   FUN_E26C4: of the enemy_groups sites, takes the one with the highest f_04 that Wrapped_Distance puts near an
    owner's city_list or unit_list record on its plane (indexed by the site's i, a quirk of the code), stores
    its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E2904: picks a random city_list record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r
@@ -2443,7 +2443,7 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
                     lim = 3;
                 if (city_list[j].buildings[0x31 - 0x1F] == 1)
                     lim = 5;
-                if (FUN_10A48(x, y, city_list[i].x, city_list[i].y, 0x3C) <= lim) {
+                if (Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 0x3C) <= lim) {
                     best = enemy_groups[i].strength;
                     best_x = x;
                     best_y = y;
@@ -2455,7 +2455,7 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
                 lim = 2;
                 for (j = 0; j < unit_count && found == 0; j++)
                     if (unit_list[j].owner == owner && unit_list[j].plane == plane
-                        && FUN_10A48(x, y, unit_list[i].x, unit_list[i].y, 0x3C) <= lim) {
+                        && Wrapped_Distance(x, y, unit_list[i].x, unit_list[i].y, 0x3C) <= lim) {
                         best = enemy_groups[i].strength;
                         best_x = x;
                         best_y = y;

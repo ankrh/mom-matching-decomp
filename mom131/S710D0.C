@@ -79,7 +79,7 @@ fail:
         tx = unit_list[unit].road_from_x;
         ty = unit_list[unit].road_from_y;
         if (player == human_player)
-            n = FUN_10C2A(tx, ty, x, y, path_x, path_y, 60);
+            n = Get_Wrapped_Line_Path(tx, ty, x, y, path_x, path_y, 60);
         else
             n = FUN_C5E36(tx, ty, x, y, plane, path_x, path_y);
         idx = -1;
@@ -470,7 +470,7 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
             continue;
         if (unit_list[i].plane != plane && unit_list[i].in_tower != 1)
             continue;
-        dist = FUN_10A48(x, y, unit_list[i].x, unit_list[i].y, 60);
+        dist = Wrapped_Distance(x, y, unit_list[i].x, unit_list[i].y, 60);
         if (dist <= lim) {
             if (a != human_player && unit_list[i].owner != human_player) {
                 wizard_records[a].contacted[unit_list[i].owner] = 1;
@@ -486,7 +486,7 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
             continue;
         if (city_list[i].plane != plane && city_list[i].plane != 2)
             continue;
-        dist = FUN_10A48(x, y, city_list[i].x, city_list[i].y, 60);
+        dist = Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60);
         if (dist > lim && dist > 3)
             continue;
         FUN_103D1(a, &city_list[i].known_to_wizards);

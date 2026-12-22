@@ -337,7 +337,7 @@ int far FUN_5BEBE(int p1, int p2, int p3)
         if (lair_sites[i].plane == p3 && lair_sites[i].active == 1 && lair_sites[i].y == p2 && lair_sites[i].x == p1) return 2;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].plane == p3) {
-            distance = FUN_10A48(p1, p2, city_list[i].x, city_list[i].y, 60);
+            distance = Wrapped_Distance(p1, p2, city_list[i].x, city_list[i].y, 60);
             if (distance <= 3) return 5;
         }
     }

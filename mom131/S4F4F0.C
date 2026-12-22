@@ -247,7 +247,7 @@ int far FUN_4FD24(int x, int y)
     int status, lowest, copy;
     register int turns, i;
     if (square_explored[map_plane][y][x] == 0) return 0;
-    road_path_length = FUN_10C2A(road_start_x, road_start_y, x, y, path_x, path_y, 60);
+    road_path_length = Get_Wrapped_Line_Path(road_start_x, road_start_y, x, y, path_x, path_y, 60);
     if (road_path_length > 10) road_path_length = 10;
     if (road_path_length > 0) {
         road_dest_x = path_x[road_path_length - 1];
@@ -327,7 +327,7 @@ int far FUN_4FF70(int count, int *units, int x, int y)
     register int unit;
     x0 = unit_list[units[0]].x;
     y0 = unit_list[units[0]].y;
-    dist = FUN_10C2A(x0, y0, x, y, path_x, path_y, 60);
+    dist = Get_Wrapped_Line_Path(x0, y0, x, y, path_x, path_y, 60);
     if (FUN_ED6A5(x0, y0, map_plane) == 1)
         return 0;
     for (i = 0; i < count; i++) {
