@@ -15,6 +15,8 @@ match into the version's source.
     batch_dos.py sweep KIND SUBJECTS.json [--plan] [--only NAME,...] [--jobs N] [--commit] [--judge-only]
                                            one agent per subject over the matched source
                                            (uncontort, asm_hw, names_data, names_code): see SWEEPS
+    batch_dos.py sweep-integrate KIND RUN_DIR... [--commit]
+                                           integrate judged sweep runs again, logged as they were
 
 SEGS is a comma list of segment starts (S80330, M0A2B0 or 0x80330), or `combat`: the segments where at
 least three routines address the battle-unit table g_922A directly. Each segment's unmatched
@@ -1503,6 +1505,30 @@ def sweep_one(a, lock, kind, subject, agent):
     return row
 
 
+def sweep_integrate(a):
+    """Integrate judged sweep runs again (a judge-only run, or one whose merge failed because the
+    version had moved on), each logged in KIND.jsonl as its run was, with the new outcome."""
+    log = os.path.join(a.runs_dir, f'{a.kind}.jsonl')
+    rows = {}
+    for ln in open(log, encoding='utf-8'):
+        r = json.loads(ln)
+        rows[os.path.normcase(os.path.normpath(r['run_dir']))] = r
+    with VersionLock():
+        for d in a.dirs:
+            r = rows.get(os.path.normcase(os.path.normpath(d)))
+            if r is None:
+                print(f'{d}: not in {log}', flush=True)
+                continue
+            outcome, detail = integrate_all(d, a.exe, a.commit, r['agent'],
+                                            f'{os.path.basename(VERSION)}: {a.kind.replace("_", "-")} '
+                                            f'{r["subject"]}', a.kind)
+            r = dict(r, outcome=outcome, detail=detail, replayed=dt.datetime.now().strftime('%Y%m%d-%H%M%S'))
+            with open(log, 'a', encoding='utf-8') as f:
+                f.write(json.dumps(r) + '\n')
+            print(f"{dt.datetime.now():%H:%M} {r['subject']}: {outcome} {detail}", flush=True)
+    return 0
+
+
 def run_diff(run_dir):
     """A unified diff of what a run changed in its version copy, and its names.txt."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
@@ -1752,6 +1778,12 @@ def main():
         p.add_argument('--commit', action='store_true', help='commit each integrated subject')
         p.add_argument('--judge-only', action='store_true',
                        help='judge each run and keep it, integrating none (to compare agents)')
+    p = sub.add_parser('sweep-integrate')
+    p.add_argument('kind', choices=SWEEPS)
+    p.add_argument('dirs', nargs='+', help='run directories of the kind, judged')
+    p.add_argument('--exe', help="the executable the merges' checks start from (default: the main one)")
+    p.add_argument('--runs-dir', default=DEFAULT_RUNS)
+    p.add_argument('--commit', action='store_true', help='commit each integrated run')
     p = sub.add_parser('prepare')
     p.add_argument('routine')
     p.add_argument('dir')
@@ -1786,6 +1818,8 @@ def main():
         return repair(a)
     if a.cmd == 'sweep':
         return sweep(a)
+    if a.cmd == 'sweep-integrate':
+        return sweep_integrate(a)
 
     inv = Inventory(a.exe)
     inv.run()

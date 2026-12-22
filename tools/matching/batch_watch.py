@@ -1,12 +1,17 @@
-"""Instrument: a window that shows a matching batch's progress live, for the user to watch.
+"""Instrument: a window that shows a matching batch's or a sweep's progress live, for the user to
+watch.
 
     batch_watch.py [--runs-dir DIR]
+    batch_watch.py --sweep KIND SUBJECTS.json [SUBJECTS.json ...] [--runs-dir DIR]
 
 It only reads what batch_dos.py writes to --runs-dir: plan.json (the batch's routines), holds.json
 (until when an agent waits for its usage window), each run's directory (its checks in
 attempts.jsonl, its nudge rounds) and batch.jsonl (each finished run).
-Without plan.json it shows the runs of the last six hours. Clicking a column's header sorts the
-rows by it, numbers as numbers and empty cells last; clicking it again reverses the order.
+Without plan.json it shows the runs of the last six hours. With --sweep it shows instead the
+subjects of the subjects files (batch_dos.py sweep), each with the newest run of each agent: its
+directory under --runs-dir/KIND and its row in KIND.jsonl, and each file's tally. Clicking a
+column's header sorts the rows by it, numbers as numbers and empty cells last; clicking it again
+reverses the order.
 """
 import argparse
 import datetime as dt
@@ -29,6 +34,12 @@ COLUMNS = [('routine', 'Routine', 100), ('agent', 'Agent', 80), ('bytes', 'Bytes
            ('time', 'Time', 70), ('checks', 'Checks', 60), ('last', 'Last check', 220),
            ('best', 'Best in place', 110),
            ('cost', 'List cost', 75)]
+
+
+SWEEP_COLUMNS = [('subject', 'Subject', 230), ('agent', 'Agent', 90), ('lines', 'Lines', 55),
+                 ('state', 'State', 190), ('time', 'Time', 70), ('cost', 'List cost', 75),
+                 ('detail', 'Detail', 380)]
+RUN = re.compile(r'^(.*)-([a-z0-9]+-[a-z]+)-(\d{8}-\d{6})$')    # SUBJECT-AGENT-STAMP
 
 
 NUMBER = re.compile(r'-?\d+(\.\d+)?')
@@ -178,29 +189,123 @@ def snapshot(runs_dir):
     return heading, rows, totals
 
 
+def sweep_rows(runs_dir, kind):
+    """{run directory: its KIND.jsonl row}"""
+    rows = {}
+    try:
+        with open(os.path.join(runs_dir, f'{kind}.jsonl'), encoding='utf-8') as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                rows[os.path.normcase(os.path.normpath(r['run_dir']))] = r
+    except OSError:
+        pass
+    return rows
+
+
+def sweep_state(d):
+    """What a sweep run without a log row is doing, from the files its directory has so far."""
+    def mtime(name):
+        p = os.path.join(d, name)
+        return os.path.getmtime(p) if os.path.exists(p) else None
+    review, first, judged = mtime('transcript_review.jsonl'), mtime('transcript.jsonl'), mtime('_verify')
+    last_agent = review or first
+    if judged and last_agent and judged >= last_agent:
+        return 'judging or merging'
+    if review:
+        return 'reviewing'
+    return 'working' if first else 'starting'
+
+
+def sweep_snapshot(runs_dir, kind, files):
+    """(heading, [row values], totals line) of a sweep over the subjects files."""
+    latest = {}                             # (subject's directory key, agent): newest run directory
+    for d in glob.glob(os.path.join(runs_dir, kind, '*')):
+        m = RUN.match(os.path.basename(d))
+        if m:
+            k = (m.group(1), m.group(2))
+            if k not in latest or m.group(3) > RUN.match(os.path.basename(latest[k])).group(3):
+                latest[k] = d
+    by_key = {}
+    for (key, agent), d in latest.items():
+        by_key.setdefault(key, []).append((agent, d))
+    done = sweep_rows(runs_dir, kind)
+    rows, spent, tally, per_file = [], 0.0, {'integrated': 0, 'failed': 0, 'running': 0, 'waiting': 0}, []
+    for path in files:
+        subjects = read_json(path, [])
+        ft = {'integrated': 0, 'failed': 0, 'running': 0}
+        for s in subjects:
+            key = re.sub(r'\W+', '_', s['name'])
+            runs = by_key.get(key, [])
+            if not runs:
+                rows.append(((s['name'], '', s.get('lines', ''), 'waiting', '', '', ''), 'waiting'))
+                tally['waiting'] += 1
+                continue
+            for agent, d in sorted(runs):
+                r = done.get(os.path.normcase(os.path.normpath(d)))
+                if r and r['outcome'] == 'agent_error':
+                    rows.append(((s['name'], agent, s.get('lines', ''), 'waiting to run again', '', '',
+                                  (r.get('detail') or '')[:200]), 'waiting'))
+                    tally['waiting'] += 1
+                elif r:
+                    ok = r['outcome'] in ('integrated', 'pass', 'no_change')
+                    tally['integrated' if ok else 'failed'] += 1
+                    ft['integrated' if ok else 'failed'] += 1
+                    cost = float(r.get('cost_usd') or 0)
+                    spent += cost
+                    rows.append(((s['name'], agent, s.get('lines', ''), r['outcome'].replace('_', ' '),
+                                  f"{float(r.get('wall_s') or 0) / 60:.1f} min", f'${cost:.2f}',
+                                  (r.get('detail') or '')[:200]), 'matched' if ok else 'failed'))
+                else:
+                    secs = (dt.datetime.now() - when(RUN.match(os.path.basename(d)).group(3))).total_seconds()
+                    tally['running'] += 1
+                    ft['running'] += 1
+                    rows.append(((s['name'], agent, s.get('lines', ''), sweep_state(d),
+                                  f'{secs / 60:.1f} min', '', ''), 'running'))
+        if any(ft.values()):
+            name = os.path.splitext(os.path.basename(path))[0]
+            per_file.append(f"{name} {ft['integrated']}/{len(subjects)}"
+                            + (f", {ft['failed']} failed" if ft['failed'] else '')
+                            + (f", {ft['running']} running" if ft['running'] else ''))
+    heading = f'{kind} sweep: ' + ('; '.join(per_file) if per_file else 'no run yet')
+    totals = (f"{tally['integrated']} passed, {tally['failed']} failed, {tally['running']} running, "
+              f"{tally['waiting']} waiting; spent ${spent:.2f} at list prices")
+    return heading, rows, totals
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     p.add_argument('--runs-dir', default=DEFAULT_RUNS)
+    p.add_argument('--sweep', nargs='+', metavar=('KIND', 'SUBJECTS'),
+                   help='a sweep kind and its subjects files, instead of a matching batch')
     a = p.parse_args()
     if not os.path.isdir(a.runs_dir):
         sys.exit(f'{a.runs_dir}: no such directory')
+    if a.sweep and len(a.sweep) < 2:
+        sys.exit('--sweep KIND SUBJECTS.json [...]')
+    columns = SWEEP_COLUMNS if a.sweep else COLUMNS
+
+    def snap():
+        return sweep_snapshot(a.runs_dir, a.sweep[0], a.sweep[1:]) if a.sweep else snapshot(a.runs_dir)
 
     root = tk.Tk()
-    root.title('Matching batch')
+    root.title(f'Sweep: {a.sweep[0]}' if a.sweep else 'Matching batch')
     head = ttk.Label(root, font=('Segoe UI', 10, 'bold'))
     head.pack(anchor='w', padx=8, pady=(8, 4))
-    tree = ttk.Treeview(root, columns=[c[0] for c in COLUMNS], show='headings', height=14)
+    tree = ttk.Treeview(root, columns=[c[0] for c in columns], show='headings', height=24)
     order = {'key': None, 'reverse': False}     # None: the plan's order
 
     def sort_by(key):
         order['reverse'] = not order['reverse'] if order['key'] == key else False
         order['key'] = key
-        for k, title, _w in COLUMNS:
+        for k, title, _w in columns:
             arrow = (' \u25bc' if order['reverse'] else ' \u25b2') if k == key else ''
             tree.heading(k, text=title + arrow)
         refresh(again=False)
 
-    for key, title, width in COLUMNS:
+    for key, title, width in columns:
         tree.heading(key, text=title, command=lambda k=key: sort_by(k))
         tree.column(key, width=width, anchor='w')
     for tag, colour in (('matched', '#d7f5d7'), ('failed', '#f8d7d7'), ('running', '#fff3c4'),
@@ -212,12 +317,12 @@ def main():
 
     def refresh(again=True):
         try:
-            heading, rows, totals = snapshot(a.runs_dir)
+            heading, rows, totals = snap()
         except Exception as e:              # a file caught mid-write: try again next time
             foot.config(text=f'read error: {e!r}')
         else:
             if order['key']:
-                i = [c[0] for c in COLUMNS].index(order['key'])
+                i = [c[0] for c in columns].index(order['key'])
                 rows.sort(key=lambda r: sort_key(r[0][i]), reverse=order['reverse'])
                 if order['reverse']:        # empty cells last either way
                     rows.sort(key=lambda r: sort_key(r[0][i])[0] == 2)
