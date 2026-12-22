@@ -510,8 +510,8 @@ int far FUN_5A6F0(void)
         Restore_Back_Page_From_Page_3();
         break;
     }
-    x = FUN_187EA();
-    y = FUN_187F5();
+    x = Get_Pointer_X();
+    y = Get_Pointer_Y();
     if (x < cartographer_map_x)
         return 0;
     if (y < cartographer_map_y)

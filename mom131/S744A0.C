@@ -448,8 +448,8 @@ void far FUN_755BB(void)
         }
     }
     combat_mouse_region->cursor = 1;
-    mx = FUN_187EA() + 4;
-    my = FUN_187F5() + 4;
+    mx = Get_Pointer_X() + 4;
+    my = Get_Pointer_Y() + 4;
     mouse_tile_shown = 0;
     if (my < 0xA8) {
         tx = FUN_DB9DC(mx, my);

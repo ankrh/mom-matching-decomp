@@ -35,11 +35,11 @@ _pointer_x dw      9Eh             ; pointer x, 0-319 (158 at the start)
 _pointer_y dw      64h             ; pointer y, 0-199 (100 at the start)
 _mouse_region_count dw      1               ; number of cursor regions at cur_mouse_regions
 _region_hotspot dw      0               ; f_02 of the cursor's region, an offset callers add to the point
-_click_waiting dw      0               ; nonzero: a click waits (FUN_18862 takes it)
+_click_waiting dw      0               ; nonzero: a click waits (Take_Click takes it)
 _last_click_x dw      0               ; x of the last click
 _last_click_y dw      0               ; y of the last click
 _last_click_buttons dw      0               ; buttons of the last click (MOUSE_BUTTON_*)
-_click_point_waiting dw      0               ; nonzero: a click or a set point waits (FUN_18873 takes it)
+_click_point_waiting dw      0               ; nonzero: a click or a set point waits (Take_Click_Point takes it)
 _mouse_handler_busy dw      0               ; nonzero: the mouse handler is running, so does not run again
 _background_saved_once dw      0               ; nonzero: a background was saved once with no cursor shape
 _kept_pointer_x dw      9Eh             ; pointer x kept while the driver is shut down (Shutdown_Mouse)
@@ -62,15 +62,15 @@ S18190_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _Set_Mouse_Regions, _Set_Cursor_For_Point, _Get_Cursor_Shape, _Get_Cursor_Hotspot, _Mouse_Buttons
         PUBLIC  _Wait_Mouse_Buttons_Up, _Init_Mouse, _Assume_Mouse, _Shutdown_Mouse, _Mouse_Moves_Only
         PUBLIC  _Mouse_Moves_And_Clicks, _Mouse_Event_Handler, _Hold_Cursor_Drawing, _Resume_Cursor_Drawing, _Mouse_Present
-        PUBLIC  _Key_Waiting, _FUN_1858B, _FUN_187EA, _FUN_187F5, _FUN_18800
-        PUBLIC  _FUN_1882B, _FUN_18841, _FUN_1884C, _FUN_18857, _FUN_18862
-        PUBLIC  _FUN_18873, _FUN_18884, _FUN_188A2, _FUN_188CC, _Save_Under_Cursor
+        PUBLIC  _Key_Waiting, _Read_Game_Key, _Get_Pointer_X, _Get_Pointer_Y, _Set_Pointer_Position
+        PUBLIC  _Set_Mouse_Driver_Position, _Get_Last_Click_X, _Get_Last_Click_Y, _Get_Last_Click_Buttons, _Take_Click
+        PUBLIC  _Take_Click_Point, _Set_Click_Point, _Set_Click, _Set_Click_If_Button_Down, _Save_Under_Cursor
         PUBLIC  _Save_Back_Page_Under_Cursor, _Save_Under_Cursor_Always, _Copy_Back_Page_Under_Cursor, _Restore_Under_Cursor, _Restore_Back_Page_Under_Cursor
         PUBLIC  _FUN_18CAD, _FUN_18D32, _FUN_18D58, _FUN_18D7E, _FUN_18E4F
         PUBLIC  _FUN_18F24, _FUN_18F42, _FUN_18F49, _FUN_18F50, _FUN_18F6E
         PUBLIC  _FUN_18FA5, _FUN_18FF3
 
-; FUN_1858B's table of Alt+letter keystrokes, read through CS: each entry the BIOS keystroke word
+; Read_Game_Key's table of Alt+letter keystrokes, read through CS: each entry the BIOS keystroke word
 ; (scan code, ASCII 0) and the game's key code for it, A0h to B9h for Alt+A to Alt+Z
 L18194 LABEL BYTE
         db      0, 1Eh, 0A0h, 0, 0, 30h, 0A1h, 0        ; Alt+A, Alt+B
@@ -413,9 +413,9 @@ _Shutdown_Mouse PROC FAR
         mov     word ptr _click_point_waiting, 0
 
         ; Keep the pointer's position
-        call    far ptr _FUN_187EA
+        call    far ptr _Get_Pointer_X
         mov     word ptr _kept_pointer_x, ax
-        call    far ptr _FUN_187F5
+        call    far ptr _Get_Pointer_Y
         mov     word ptr _kept_pointer_y, ax
 
         ; Reset the driver's state, its handler with it
@@ -529,7 +529,7 @@ mh_gc_index     EQU     <word ptr [bp-0Ah]>     ; graphics controller index
 ; AX = the events (MOUSE_EV_*), BX = the buttons down, CX = x in half pixels (0-638) and DX = y.
 ;
 ; Stores the pointer's position (pointer_x, pointer_y). Unless it is already running (mouse_handler_busy), it
-; records the buttons as a click if any is down (FUN_188CC) and, while cursor_drawing_on allows, moves the
+; records the buttons as a click if any is down (Set_Click_If_Button_Down) and, while cursor_drawing_on allows, moves the
 ; cursor on the shown page: picks the shape for the new point if there are several regions
 ; (Set_Cursor_For_Point), puts back the background under the old cursor (Restore_Under_Cursor), saves the background
 ; under the new one (Save_Under_Cursor) and draws it (FUN_18D32). Around the drawing it saves the VGA
@@ -573,7 +573,7 @@ L18471:
         push    dx
         shr     cx, 1                                   ; x / MOUSE_X_SCALE
         push    cx
-        call    far ptr _FUN_188CC
+        call    far ptr _Set_Click_If_Button_Down
         add     sp, 6
 
         ; Cursor drawing off: done
@@ -755,7 +755,7 @@ L18581:
         ret
 _Key_Waiting ENDP
 
-; int far FUN_1858B(void)
+; int far Read_Game_Key(void)
 ;
 ; Waits for a keystroke (BIOS, enhanced keyboard) and returns in AX the game's code for it:
 ;   1Bh Esc; 1, 2, 3, 4 Left, Right, Up, Down (grey or keypad); 5, 6, 7, 8, 9, 0Ah grey PgUp, PgDn,
@@ -767,7 +767,7 @@ _Key_Waiting ENDP
 ;
 ; Takes no arguments. Changes AX, and BX, CX and DX for a keystroke not in the list above, and
 ; the flags; saves ES and DS.
-_FUN_1858B PROC FAR
+_Read_Game_Key PROC FAR
         push    es
         push    ds
 
@@ -1184,46 +1184,46 @@ L187E7:
         pop     ds
         pop     es
         ret
-_FUN_1858B ENDP
+_Read_Game_Key ENDP
 
-; int far FUN_187EA(void)
+; int far Get_Pointer_X(void)
 ;
 ; Game logic: returns the pointer's x (pointer_x), 0-319, in AX. Changes AX; saves DS.
-_FUN_187EA PROC FAR
+_Get_Pointer_X PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, word ptr _pointer_x
         pop     ds
         ret
-_FUN_187EA ENDP
+_Get_Pointer_X ENDP
 
-; int far FUN_187F5(void)
+; int far Get_Pointer_Y(void)
 ;
 ; Game logic: returns the pointer's y (pointer_y), 0-199, in AX. Changes AX; saves DS.
-_FUN_187F5 PROC FAR
+_Get_Pointer_Y PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, word ptr _pointer_y
         pop     ds
         ret
-_FUN_187F5 ENDP
+_Get_Pointer_Y ENDP
 
-; Stack slots of FUN_18800, after its push bp; mov bp, sp
+; Stack slots of Set_Pointer_Position, after its push bp; mov bp, sp
 setpos_x        EQU     <word ptr [bp+6]>       ; x, 0-319
 setpos_y        EQU     <word ptr [bp+8]>       ; y, 0-199
 
-; void far FUN_18800(int x, int y)
+; void far Set_Pointer_Position(int x, int y)
 ;
 ; Moves the pointer: stores its position (pointer_x, pointer_y) and, with a mouse, moves the driver's
-; pointer there too (FUN_1882B). Does not redraw the cursor.
+; pointer there too (Set_Mouse_Driver_Position). Does not redraw the cursor.
 ;
 ; x, at [bp+6], and y, at [bp+8]: the new position in pixels.
 ;
 ; Returns nothing. Changes AX, and CX and DX with a mouse, and the flags, and then leaves
 ; interrupts enabled; saves DS.
-_FUN_18800 PROC FAR
+_Set_Pointer_Position PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1241,26 +1241,26 @@ _FUN_18800 PROC FAR
         je      L18828
         push    ax
         push    setpos_x
-        call    far ptr _FUN_1882B
+        call    far ptr _Set_Mouse_Driver_Position
         add     sp, 4
 L18828:
         pop     ds
         pop     bp
         ret
-_FUN_18800 ENDP
+_Set_Pointer_Position ENDP
 
-; Stack slots of FUN_1882B, after its push bp; mov bp, sp
+; Stack slots of Set_Mouse_Driver_Position, after its push bp; mov bp, sp
 drvpos_x        EQU     <word ptr [bp+6]>       ; x in pixels, 0-319
 drvpos_y        EQU     <word ptr [bp+8]>       ; y, 0-199
 
-; void far FUN_1882B(int x, int y)
+; void far Set_Mouse_Driver_Position(int x, int y)
 ;
 ; Moves the mouse driver's pointer to a point of the screen. A driver must be installed.
 ;
 ; x, at [bp+6], and y, at [bp+8]: the point in pixels.
 ;
 ; Returns nothing. Changes AX, CX, DX and the flags, and leaves interrupts enabled; saves DS.
-_FUN_1882B PROC FAR
+_Set_Mouse_Driver_Position PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1277,50 +1277,50 @@ _FUN_1882B PROC FAR
         pop     ds
         pop     bp
         ret
-_FUN_1882B ENDP
+_Set_Mouse_Driver_Position ENDP
 
-; int far FUN_18841(void)
+; int far Get_Last_Click_X(void)
 ;
 ; Game logic: returns the last click's x (last_click_x) in AX. Changes AX; saves DS.
-_FUN_18841 PROC FAR
+_Get_Last_Click_X PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, word ptr _last_click_x
         pop     ds
         ret
-_FUN_18841 ENDP
+_Get_Last_Click_X ENDP
 
-; int far FUN_1884C(void)
+; int far Get_Last_Click_Y(void)
 ;
 ; Game logic: returns the last click's y (last_click_y) in AX. Changes AX; saves DS.
-_FUN_1884C PROC FAR
+_Get_Last_Click_Y PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, word ptr _last_click_y
         pop     ds
         ret
-_FUN_1884C ENDP
+_Get_Last_Click_Y ENDP
 
-; int far FUN_18857(void)
+; int far Get_Last_Click_Buttons(void)
 ;
 ; Game logic: returns the last click's buttons (last_click_buttons: 1 left, 2 right, 3 both) in AX. Changes
 ; AX; saves DS.
-_FUN_18857 PROC FAR
+_Get_Last_Click_Buttons PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, word ptr _last_click_buttons
         pop     ds
         ret
-_FUN_18857 ENDP
+_Get_Last_Click_Buttons ENDP
 
-; int far FUN_18862(void)
+; int far Take_Click(void)
 ;
 ; Game logic: takes the waiting click: returns click_waiting in AX (nonzero if a click waited) and
 ; clears it. Changes AX, BX (0); saves DS.
-_FUN_18862 PROC FAR
+_Take_Click PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
@@ -1329,13 +1329,13 @@ _FUN_18862 PROC FAR
         mov     word ptr _click_waiting, bx
         pop     ds
         ret
-_FUN_18862 ENDP
+_Take_Click ENDP
 
-; int far FUN_18873(void)
+; int far Take_Click_Point(void)
 ;
-; Game logic: returns click_point_waiting in AX (nonzero if a click or a point set by FUN_18884 waited) and
+; Game logic: returns click_point_waiting in AX (nonzero if a click or a point set by Set_Click_Point waited) and
 ; clears it. Changes AX, BX (0); saves DS.
-_FUN_18873 PROC FAR
+_Take_Click_Point PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
@@ -1344,13 +1344,13 @@ _FUN_18873 PROC FAR
         mov     word ptr _click_point_waiting, bx
         pop     ds
         ret
-_FUN_18873 ENDP
+_Take_Click_Point ENDP
 
-; void far FUN_18884(int x, int y)
+; void far Set_Click_Point(int x, int y)
 ;
 ; Game logic: stores (x [bp+6], y [bp+8]) as the last click's point (last_click_x, last_click_y) and flags it
 ; waiting (click_point_waiting), without a click (click_waiting). Changes AX; saves DS.
-_FUN_18884 PROC FAR
+_Set_Click_Point PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1364,13 +1364,13 @@ _FUN_18884 PROC FAR
         pop     ds
         pop     bp
         ret
-_FUN_18884 ENDP
+_Set_Click_Point ENDP
 
-; void far FUN_188A2(int x, int y, int buttons)
+; void far Set_Click(int x, int y, int buttons)
 ;
-; Game logic: records a click at (x [bp+6], y [bp+8]) with buttons [bp+0Ah] (last_click_x, last_click_y,
+; Game logic: stores a click at (x [bp+6], y [bp+8]) with buttons [bp+0Ah] (last_click_x, last_click_y,
 ; last_click_buttons) and flags it waiting (click_waiting, click_point_waiting). Changes AX; saves DS.
-_FUN_188A2 PROC FAR
+_Set_Click PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1387,14 +1387,14 @@ _FUN_188A2 PROC FAR
         pop     ds
         pop     bp
         ret
-_FUN_188A2 ENDP
+_Set_Click ENDP
 
-; int far FUN_188CC(int x, int y, int buttons)
+; int far Set_Click_If_Button_Down(int x, int y, int buttons)
 ;
-; Game logic: for the mouse handler, records a click at (x [bp+6], y [bp+8]) as FUN_188A2 does if
+; Game logic: for the mouse handler, stores a click at (x [bp+6], y [bp+8]) as Set_Click does if
 ; the left or right button is down in buttons [bp+0Ah] (its other bits are dropped). Returns
 ; AX = 0. Changes the flags; saves DS.
-_FUN_188CC PROC FAR
+_Set_Click_If_Button_Down PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1422,7 +1422,7 @@ L188E5:
         pop     ds
         pop     bp
         ret
-_FUN_188CC ENDP
+_Set_Click_If_Button_Down ENDP
 
 ; Stack slots of Save_Under_Cursor, after its push bp; mov bp, sp; sub sp, 6
 savs_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
@@ -2718,8 +2718,8 @@ _FUN_18FA5 ENDP
 ; void far FUN_18FF3(void)
 ;
 ;
-; Game logic: plays back the entry at playback_offset and advances it: records its click (FUN_188A2, the
-; click dropped again with no buttons, FUN_18862), moves the pointer there (FUN_18800) and
+; Game logic: plays back the entry at playback_offset and advances it: records its click (Set_Click, the
+; click dropped again with no buttons, Take_Click), moves the pointer there (Set_Pointer_Position) and
 ; redraws the cursor on the shown page (Set_Cursor_For_Point, Restore_Under_Cursor, Save_Under_Cursor, FUN_18D32). At the end
 ; of the recording (playback_offset reaching record_offset, or an x of FFFFh) it stops the recorder instead
 ; (FUN_18F50). Changes AX, BX, CX, DX and the flags; saves DS, ES, SI and DI.
@@ -2758,12 +2758,12 @@ L19010:
         push    cx
         push    bx
         push    ax
-        call    _FUN_188A2
+        call    _Set_Click
         cmp     cl, 0
         jne     L19042
-        call    _FUN_18862
+        call    _Take_Click
 L19042:
-        call    _FUN_18800
+        call    _Set_Pointer_Position
         mov     ax, word ptr _mouse_region_count
         cmp     ax, 2
         jb      L19052

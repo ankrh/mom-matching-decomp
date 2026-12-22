@@ -6,7 +6,7 @@
 
         EXTRN   _Mouse_Buttons:FAR                  ; mouse: buttons held, 0 if none
         EXTRN   _Key_Waiting:FAR                  ; keyboard: nonzero if a key is waiting
-        EXTRN   _FUN_18873:FAR                  ; mouse: pending click flag, cleared; leaves BX 0
+        EXTRN   _Take_Click_Point:FAR                  ; mouse: pending click flag, cleared; leaves BX 0
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -163,7 +163,7 @@ L072BD:
         call    _Mouse_Buttons
         cmp     ax, 0
         jne     L072D1
-        call    _FUN_18873
+        call    _Take_Click_Point
         cmp     ax, 0
         je      L072D4
 L072D1:
@@ -172,7 +172,7 @@ L072D1:
         ret
 
         ; Ticks since the mark, 32 bits, from the BIOS data area. ES is loaded from BX,
-        ; not from the AX just set: it gets segment 0 only because FUN_18873 returns BX 0
+        ; not from the AX just set: it gets segment 0 only because Take_Click_Point returns BX 0
 L072D4:
         mov     ax, LOW_MEM_SEGMENT
         mov     es, bx

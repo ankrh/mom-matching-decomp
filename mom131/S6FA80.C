@@ -133,8 +133,8 @@ void far FUN_6FE21(void)
     register int x;
     register int special;
 
-    x = FUN_187EA();
-    y = FUN_187F5();
+    x = Get_Pointer_X();
+    y = Get_Pointer_Y();
     FUN_0C54E(4, 0, 0, 0);
     FUN_0C62F(0x94);
     FUN_0CA11(280, 80, "Surveyor");

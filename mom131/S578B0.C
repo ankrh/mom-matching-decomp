@@ -258,8 +258,8 @@ void far FUN_57E31(void)
     FUN_13D2C(hero_items_ok_button_picture, 0);
     FUN_13913(hero_items_x + 219, hero_items_y + 175, hero_items_ok_button_picture);
     if (held_item > -1) {
-        x = FUN_187EA() - 5;
-        y = FUN_187F5() - 5;
+        x = Get_Pointer_X() - 5;
+        y = Get_Pointer_Y() - 5;
         FUN_58567(x, y, held_item);
     }
     FUN_61E5C();

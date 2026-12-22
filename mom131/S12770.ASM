@@ -13,9 +13,9 @@
         EXTRN   _Get_Cursor_Shape:FAR                  ; mouse: cursor shape, 0 if none is shown
         EXTRN   _Hold_Cursor_Drawing:FAR                  ; mouse: hold off the handler's cursor redraw
         EXTRN   _Resume_Cursor_Drawing:FAR                  ; mouse: restore the handler's cursor redraw
-        EXTRN   _FUN_187EA:FAR                  ; mouse: pointer x
-        EXTRN   _FUN_187F5:FAR                  ; mouse: pointer y
-        EXTRN   _FUN_18800:FAR                  ; mouse: set the pointer's position (x, y)
+        EXTRN   _Get_Pointer_X:FAR                  ; mouse: pointer x
+        EXTRN   _Get_Pointer_Y:FAR                  ; mouse: pointer y
+        EXTRN   _Set_Pointer_Position:FAR                  ; mouse: set the pointer's position (x, y)
         EXTRN   _Save_Under_Cursor:FAR                  ; mouse: save the shown page under the cursor at (x, y)
         EXTRN   _Restore_Under_Cursor:FAR                  ; mouse: put the saved background back on the shown page
         EXTRN   _Restore_Back_Page_Under_Cursor:FAR                  ; mouse: put the saved background on the back page
@@ -193,9 +193,9 @@ _FUN_12805 PROC FAR
 
         ; Hold off the handler's cursor redraw; note where the pointer is
         call    _Hold_Cursor_Drawing
-        call    _FUN_187EA
+        call    _Get_Pointer_X
         mov     cc_start_x, ax
-        call    _FUN_187F5
+        call    _Get_Pointer_Y
         mov     cc_start_y, ax
 
         ; DS = shown page, the source
@@ -247,9 +247,9 @@ L1284B:
         call    _Restore_Back_Page_Under_Cursor
 
         ; Pointer still where it was when the copy began: nothing to redraw
-        call    _FUN_187F5
+        call    _Get_Pointer_Y
         push    ax                              ; y
-        call    _FUN_187EA
+        call    _Get_Pointer_X
         cmp     ax, cc_start_x
         jne     L12889
         pop     bx
@@ -266,7 +266,7 @@ L12889:
         call    _Save_Under_Cursor
         call    _Set_Cursor_For_Point
         call    _FUN_18D32
-        call    _FUN_18800
+        call    _Set_Pointer_Position
         add     sp, 4
 
         ; Next slice, until the whole screen is copied

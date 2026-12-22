@@ -756,8 +756,8 @@ void far FUN_AF74B(int index)
 
     combat_mouse_region->cursor = 3;
     off = 4;
-    mx = FUN_187EA() + off;
-    my = FUN_187F5() + off;
+    mx = Get_Pointer_X() + off;
+    my = Get_Pointer_Y() + off;
     active_tile_shown = 1;
     active_tile_x = vortexes[index].x;
     active_tile_y = vortexes[index].y;

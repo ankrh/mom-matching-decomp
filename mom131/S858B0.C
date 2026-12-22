@@ -32,8 +32,8 @@ void far FUN_858B0(void)
     combat_mouse_region->cursor = 1;
     mouse_battle_unit = -1;
     margin = 4;
-    mx = FUN_187EA() + margin;
-    my = FUN_187F5() + margin;
+    mx = Get_Pointer_X() + margin;
+    my = Get_Pointer_Y() + margin;
     mouse_tile_shown = 0;
     if (margin + 0xA8 > my) {
         x = FUN_DB9DC(mx, my);

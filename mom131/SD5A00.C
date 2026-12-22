@@ -368,8 +368,8 @@ void far FUN_D612C(void)
                       combat_draw_entries[n].picture);
         }
     }
-    FUN_DBA32(FUN_187EA(), FUN_187F5(), &x0, &x1);
-    FUN_DBA68(FUN_187EA(), FUN_187F5(), &y0, &y1);
+    FUN_DBA32(Get_Pointer_X(), Get_Pointer_Y(), &x0, &x1);
+    FUN_DBA68(Get_Pointer_X(), Get_Pointer_Y(), &y0, &y1);
 }
 
 void far FUN_D65A6(void)

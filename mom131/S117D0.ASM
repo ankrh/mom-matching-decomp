@@ -18,8 +18,8 @@
         EXTRN   _Set_Cursor_For_Point:FAR                  ; mouse: pick the cursor shape for (x, y)
         EXTRN   _Hold_Cursor_Drawing:FAR                  ; mouse: hold off the handler's cursor redraw
         EXTRN   _Resume_Cursor_Drawing:FAR                  ; mouse: restore the handler's cursor redraw
-        EXTRN   _FUN_187EA:FAR                  ; mouse: pointer x
-        EXTRN   _FUN_187F5:FAR                  ; mouse: pointer y
+        EXTRN   _Get_Pointer_X:FAR                  ; mouse: pointer x
+        EXTRN   _Get_Pointer_Y:FAR                  ; mouse: pointer y
         EXTRN   _Save_Back_Page_Under_Cursor:FAR                  ; mouse: save the back page under the cursor at (x, y)
         EXTRN   _Copy_Back_Page_Under_Cursor:FAR                  ; mouse: make the back page's saved background the shown page's
         EXTRN   _Restore_Back_Page_Under_Cursor:FAR                  ; mouse: put the saved background on the back page
@@ -1496,9 +1496,9 @@ _FUN_1229E PROC FAR
         mov     ds, ax
 
         ; At the pointer (x, y): pick the cursor shape, save the back page under it, draw it there
-        call    _FUN_187F5
+        call    _Get_Pointer_Y
         push    ax                              ; y
-        call    _FUN_187EA
+        call    _Get_Pointer_X
         push    ax                              ; x
         call    _Set_Cursor_For_Point
         call    _Save_Back_Page_Under_Cursor

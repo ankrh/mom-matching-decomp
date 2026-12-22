@@ -29,7 +29,7 @@
    * FUN_1A130: stores a record pointer in cur_help_regions and a count in help_region_count, and sets flag help_regions_on to 1.
    * FUN_1A147: clears help_regions_on, help_region_count and the record pointer cur_help_regions.
    * FUN_1A15E: finds the first of the help_region_count records at cur_help_regions whose rectangle holds the point
-   *            (FUN_187EA, FUN_187F5), calls FUN_EB900 with its id and returns 0; else returns 1.
+   *            (Get_Pointer_X, Get_Pointer_Y), calls FUN_EB900 with its id and returns 0; else returns 1.
    FUN_1A221: for entry |n| of the far table control_table (control_count entries), returns f_04 - f_00 + 1,
    or 0 if n is out of range.
    FUN_1A26E: for entry |n| of the far table control_table (control_count entries), returns f_06 - f_02 + 1,
@@ -43,15 +43,15 @@
    skipping cur, and returns its index (cur if none, 0 if no entry is enabled).
    FUN_1BBD1: unless mouse_input is set, takes the centre of entry n of control_table and, if it is on the
    320x200 screen, stores it in keyboard_pointer_x/keyboard_pointer_y, offsets it by Get_Cursor_Hotspot's result (cursor_hotspot) and
-   passes it to Set_Cursor_For_Point, FUN_18800, Restore_Under_Cursor, Save_Under_Cursor and FUN_18D32.
-   * FUN_1BCE9: reads the point (FUN_187EA, FUN_187F5), passes it to Set_Cursor_For_Point, stores Get_Cursor_Hotspot's
+   passes it to Set_Cursor_For_Point, Set_Pointer_Position, Restore_Under_Cursor, Save_Under_Cursor and FUN_18D32.
+   * FUN_1BCE9: reads the point (Get_Pointer_X, Get_Pointer_Y), passes it to Set_Cursor_For_Point, stores Get_Cursor_Hotspot's
    offset in cursor_hotspot and returns the first entry of control_table (from 1) whose rectangle holds the
    offset point, or 0.
    FUN_1BDB9: finds the entry of control_table under the point (FUN_1BCE9); for type 9 stores f_18 at
    pointer f_1A and returns f_16; for type 10 with f_12 clear returns 0; for type 12 (unless
    highlighted_control is also a type 12 entry) stores the point's cell (offset / f_18, / f_1A) at f_1C and
    f_1E; otherwise returns the entry's index.
-   FUN_1BF2B: waits until Key_Waiting returns nonzero, then returns FUN_1858B's result.
+   FUN_1BF2B: waits until Key_Waiting returns nonzero, then returns Read_Game_Key's result.
    FUN_1BF42: clears pressed_control, drains input, and when mouse_input is set waits for release and clears state.
    FUN_1BF7E: waits for input while handling special keys, restores the control count and returns -1.
    FUN_1C109: maps a direction key (L R U D, diagonals W X Y Z) to a step, hands vertical steps
@@ -111,7 +111,7 @@
    FUN_1FB6F: allocates the control table control_table, sets mouse_input by mode (0/2: 0 and pointer to
    158,100; 1: Set_Mouse_Regions(1, mouse_setup_region) then Init_Mouse's result as a flag), then resets the table.
    FUN_1FC38: counts down input_delay or handles a control using the selected input mode.
-   FUN_1FC82: sets input_delay to its argument, then calls FUN_18862 and FUN_18873.
+   FUN_1FC82: sets input_delay to its argument, then calls Take_Click and Take_Click_Point.
    FUN_1FC97: returns input_delay, the value FUN_1FC82 sets.
    FUN_1FCA1: clears f_12 of entry n of control_table if it is a type 10 entry.
    FUN_1FCD0: sets f_12 of entry n of control_table to 1 if it is a type 10 entry.
@@ -197,8 +197,8 @@ int far FUN_1906C(void)
     highlighted_control = -1;
     state = 0;
     pressed_control = 0;
-    mx = FUN_187EA();
-    my = FUN_187F5();
+    mx = Get_Pointer_X();
+    my = Get_Pointer_Y();
     cursor_hotspot = Get_Cursor_Hotspot();
     if (Key_Waiting() != 0) {
         key = FUN_1A959(&field);
@@ -213,9 +213,9 @@ int far FUN_1906C(void)
             Hold_Cursor_Drawing();
             Restore_Under_Cursor();
             FUN_10E7B();
-            Save_Under_Cursor(FUN_187EA(), FUN_187F5());
-            FUN_18D32(FUN_187EA(), FUN_187F5());
-            FUN_18800(FUN_187EA(), FUN_187F5());
+            Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
+            FUN_18D32(Get_Pointer_X(), Get_Pointer_Y());
+            Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
             Resume_Cursor_Drawing();
         }
         if (key == 0x1B && cancel_disabled == 0) {
@@ -425,25 +425,25 @@ int far FUN_1906C(void)
     }
     Mouse_Moves_Only();
     if (Mouse_Buttons() == 0) {
-        if (FUN_18862() == 0) {
+        if (Take_Click() == 0) {
             Mouse_Moves_And_Clicks();
             return 0;
         } else {
-            state = FUN_18857();
+            state = Get_Last_Click_Buttons();
             if (state == 2) {
                 if (help_regions_on != 0 && FUN_1A15E() == 0) {
-                    FUN_18862();
-                    FUN_18873();
+                    Take_Click();
+                    Take_Click_Point();
                     return 0;
                 }
                 if (cancel_disabled == 0) {
-                    FUN_18862();
-                    FUN_18873();
+                    Take_Click();
+                    Take_Click_Point();
                     return -1;
                 }
             }
-            mx = FUN_18841();
-            my = FUN_1884C();
+            mx = Get_Last_Click_X();
+            my = Get_Last_Click_Y();
             field = 0;
             unused = -1;
             key = 0;
@@ -503,7 +503,7 @@ int far FUN_1906C(void)
             }
             highlighted_control = -1;
             if (field != 0) {
-                FUN_18873();
+                Take_Click_Point();
                 click_x = mx;
                 click_y = my;
                 click_button = state;
@@ -524,22 +524,22 @@ int far FUN_1906C(void)
         state = Mouse_Buttons();
         if (state == 2) {
             if (help_regions_on != 0 && FUN_1A15E() == 0) {
-                FUN_18862();
-                FUN_18873();
+                Take_Click();
+                Take_Click_Point();
                 return 0;
             }
             if (cancel_disabled == 0) {
                 while (Mouse_Buttons() == 2) {
                     FUN_2253B();
                 }
-                FUN_18862();
-                FUN_18873();
+                Take_Click();
+                Take_Click_Point();
                 return -1;
             }
         }
         while (Mouse_Buttons() != 0) {
-            mx = FUN_187EA();
-            my = FUN_187F5();
+            mx = Get_Pointer_X();
+            my = Get_Pointer_Y();
             cursor_hotspot = Get_Cursor_Hotspot();
             field = 0;
             unused = -1;
@@ -557,12 +557,12 @@ int far FUN_1906C(void)
                         FUN_21202(highlighted_control, 0);
                         Save_Under_Cursor(mx, my);
                         FUN_18D32(mx, my);
-                        FUN_18800(mx, my);
+                        Set_Pointer_Position(mx, my);
                         Resume_Cursor_Drawing();
                     }
                     highlighted_control = -1;
                 }
-                FUN_18884(mx, my);
+                Set_Click_Point(mx, my);
                 break;
             }
             if (field != highlighted_control && control_table[field].type != 4 && control_table[field].type != 11
@@ -612,8 +612,8 @@ int far FUN_1906C(void)
     }
     pressed_control = 0;
     if (field != 0) {
-        FUN_18862();
-        FUN_18873();
+        Take_Click();
+        Take_Click_Point();
         click_x = mx;
         click_y = my;
         click_button = state;
@@ -756,8 +756,8 @@ int far FUN_1A15E(void)
     int j;
 
     unused = 0;
-    x = FUN_187EA();
-    y = FUN_187F5();
+    x = Get_Pointer_X();
+    y = Get_Pointer_Y();
     if (help_region_count == 0) {
         return 1;
     }
@@ -830,9 +830,9 @@ int far FUN_1A2E4(void)
         if (key == (char)0x92) {
             Restore_Under_Cursor();
             FUN_10E7B();
-            Save_Under_Cursor(FUN_187EA(), FUN_187F5());
-            FUN_18D32(FUN_187EA(), FUN_187F5());
-            FUN_18800(FUN_187EA(), FUN_187F5());
+            Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
+            FUN_18D32(Get_Pointer_X(), Get_Pointer_Y());
+            Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
         }
         if (key == 0x1b) return -1;
         if (control_table[field].hotkey == key) {
@@ -934,8 +934,8 @@ int far FUN_1A2E4(void)
             }
         }
     }
-    keyboard_pointer_x = FUN_187EA();
-    keyboard_pointer_y = FUN_187F5();
+    keyboard_pointer_x = Get_Pointer_X();
+    keyboard_pointer_y = Get_Pointer_Y();
     return 0;
 }
 
@@ -949,7 +949,7 @@ int far FUN_1A959(int *field)
     char orig;
     int i;
 
-    key = FUN_1858B();
+    key = Read_Game_Key();
     if (last_hotkey_control >= control_count) {
         last_hotkey_control = 0;
     }
@@ -1018,7 +1018,7 @@ int far FUN_1A959(int *field)
                 cursor_hotspot = Get_Cursor_Hotspot();
                 keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
                 keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
-                FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
+                Set_Pointer_Position(keyboard_pointer_x, keyboard_pointer_y);
                 Restore_Under_Cursor();
                 Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
                 FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
@@ -1304,7 +1304,7 @@ void far FUN_1BBD1(int n)
             cursor_hotspot = Get_Cursor_Hotspot();
             keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
             keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
-            FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
+            Set_Pointer_Position(keyboard_pointer_x, keyboard_pointer_y);
             Restore_Under_Cursor();
             Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
             FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
@@ -1322,8 +1322,8 @@ int far FUN_1BCE9(void)
     int x2;
     int y2;
 
-    x = FUN_187EA();
-    y = FUN_187F5();
+    x = Get_Pointer_X();
+    y = Get_Pointer_Y();
     result = 0;
     Set_Cursor_For_Point(x, y);
     cursor_hotspot = Get_Cursor_Hotspot();
@@ -1346,8 +1346,8 @@ int far FUN_1BDB9(void)
     int y;
     int i;
 
-    x = FUN_187EA();
-    y = FUN_187F5();
+    x = Get_Pointer_X();
+    y = Get_Pointer_Y();
     i = 0;
     Set_Cursor_For_Point(x, y);
     cursor_hotspot = Get_Cursor_Hotspot();
@@ -1361,8 +1361,8 @@ int far FUN_1BDB9(void)
         }
         if (control_table[i].type == 12
             && (highlighted_control == -1 || control_table[highlighted_control].type != 12)) {
-            *control_table[i].f_1C = (FUN_187EA() - control_table[i].x1) / control_table[i].f_18;
-            *control_table[i].f_1E = (FUN_187F5() - control_table[i].y1) / control_table[i].f_1A;
+            *control_table[i].f_1C = (Get_Pointer_X() - control_table[i].x1) / control_table[i].f_18;
+            *control_table[i].f_1E = (Get_Pointer_Y() - control_table[i].y1) / control_table[i].f_1A;
         }
         return i;
     }
@@ -1371,20 +1371,20 @@ int far FUN_1BF2B(void)
 {
     while (!Key_Waiting()) {
     }
-    return FUN_1858B();
+    return Read_Game_Key();
 }
 void far FUN_1BF42(void)
 {
     pressed_control = 0;
     while (Key_Waiting()) {
-        FUN_1858B();
+        Read_Game_Key();
     }
     if (mouse_input != 0) {
         while (Mouse_Buttons()) {
             FUN_22575();
         }
-        FUN_18862();
-        FUN_18873();
+        Take_Click();
+        Take_Click_Point();
     }
 }
 
@@ -1402,12 +1402,12 @@ int far FUN_1BF7E(void)
     while (!done) {
         if (mouse_input != 0) {
             Mouse_Moves_Only();
-            if (Mouse_Buttons() || FUN_18862()) {
+            if (Mouse_Buttons() || Take_Click()) {
                 release = 1;
                 done = 1;
             }
             if (Key_Waiting()) {
-                key = FUN_1858B();
+                key = Read_Game_Key();
                 switch (key) {
                 case (char)0x91:
                     FUN_10E66();
@@ -1416,19 +1416,19 @@ int far FUN_1BF7E(void)
                     Hold_Cursor_Drawing();
                     Restore_Under_Cursor();
                     FUN_10E7B();
-                    Save_Under_Cursor(FUN_187EA(), FUN_187F5());
-                    FUN_18D32(FUN_187EA(), FUN_187F5());
-                    FUN_18800(FUN_187EA(), FUN_187F5());
+                    Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
+                    FUN_18D32(Get_Pointer_X(), Get_Pointer_Y());
+                    Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
                     Resume_Cursor_Drawing();
                     break;
                 default:
-                    FUN_18862();
+                    Take_Click();
                     done = 1;
                 }
             }
         } else {
             if (Key_Waiting()) {
-                key = FUN_1858B();
+                key = Read_Game_Key();
                 switch (key) {
                 case (char)0x91:
                     FUN_10E66();
@@ -1437,9 +1437,9 @@ int far FUN_1BF7E(void)
                     Hold_Cursor_Drawing();
                     Restore_Under_Cursor();
                     FUN_10E7B();
-                    Save_Under_Cursor(FUN_187EA(), FUN_187F5());
-                    FUN_18D32(FUN_187EA(), FUN_187F5());
-                    FUN_18800(FUN_187EA(), FUN_187F5());
+                    Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
+                    FUN_18D32(Get_Pointer_X(), Get_Pointer_Y());
+                    Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
                     Resume_Cursor_Drawing();
                     break;
                 default:
@@ -1458,8 +1458,8 @@ int far FUN_1BF7E(void)
     }
     control_count = saved_control_count;
     Mouse_Moves_And_Clicks();
-    FUN_18862();
-    FUN_18873();
+    Take_Click();
+    Take_Click_Point();
     return -1;
 }
 
@@ -1517,8 +1517,8 @@ int far FUN_1C109(char key)
         return result;
     }
     if (mouse_input != 0) {
-        x = FUN_187EA();
-        y = FUN_187F5();
+        x = Get_Pointer_X();
+        y = Get_Pointer_Y();
     } else {
         x = keyboard_pointer_x;
         y = keyboard_pointer_y;
@@ -1551,7 +1551,7 @@ int far FUN_1C109(char key)
                 Restore_Under_Cursor();
                 Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
                 FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
-                FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
+                Set_Pointer_Position(keyboard_pointer_x, keyboard_pointer_y);
             } else {
                 result = best;
                 keyboard_pointer_x = x;
@@ -1605,7 +1605,7 @@ void far FUN_1C3FF(int n)
         while (Key_Waiting() == 0 && done == 0) {
             if (recorder_mode == -1) tries--;
             if (tries == 0) break;
-            if (mouse_input != 0 && (Mouse_Buttons() != 0 || FUN_18862() != 0)) {
+            if (mouse_input != 0 && (Mouse_Buttons() != 0 || Take_Click() != 0)) {
                 done = 1;
                 break;
             }
@@ -1615,7 +1615,7 @@ void far FUN_1C3FF(int n)
         }
         if (tries == 0) break;
         if (done != 0) break;
-        key = FUN_1858B();
+        key = Read_Game_Key();
         switch (key) {
         case 11:
             if (edited == 0) {
@@ -1732,8 +1732,8 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
     FUN_1E9D3();
     if (mouse_input != 0) {
         while (Mouse_Buttons() != 0) ;
-        FUN_18862();
-        FUN_18873();
+        Take_Click();
+        Take_Click_Point();
     }
     FUN_1FC82(1);
     n = FUN_1D008(x, y, w, text, maxlen, a6, a7, a8, colors, "", a10);
@@ -1759,7 +1759,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
         while (Key_Waiting() == 0 && done == 0) {
             if (recorder_mode == -1) tries--;
             if (tries == 0) break;
-            if (mouse_input != 0 && (Mouse_Buttons() != 0 || FUN_18862() != 0)) {
+            if (mouse_input != 0 && (Mouse_Buttons() != 0 || Take_Click() != 0)) {
                 done = 1;
                 break;
             }
@@ -1769,7 +1769,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
         }
         if (tries == 0) break;
         if (done != 0) break;
-        key = FUN_1858B();
+        key = Read_Game_Key();
         switch (key) {
         case 11:
             if (edited == 0) {
@@ -1863,8 +1863,8 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
     }
     highlighted_control = -1;
     FUN_1E9D3();
-    FUN_18862();
-    FUN_18873();
+    Take_Click();
+    Take_Click_Point();
     text_entry_cursor = 0;
     cursor_blink_count = 0;
     if (done == 2) return -1;
@@ -2316,7 +2316,7 @@ void far FUN_1E4F3(int n)
 
     if (control_table[n].f_20 == 0) {
         w = control_table[n].x2 - control_table[n].x1;
-        pos = FUN_187EA() + cursor_hotspot;
+        pos = Get_Pointer_X() + cursor_hotspot;
         t = (long)(pos - control_table[n].x1)
             * (long)((int)control_table[n].f_1E - (int)control_table[n].f_1C) / (long)w;
         if (control_table[n].x2 <= pos) {
@@ -2328,7 +2328,7 @@ void far FUN_1E4F3(int n)
         }
     } else {
         w = control_table[n].y2 - control_table[n].y1;
-        pos = FUN_187F5() + cursor_hotspot;
+        pos = Get_Pointer_Y() + cursor_hotspot;
         t = (long)(control_table[n].y2 - pos)
             * (long)((int)control_table[n].f_1E - (int)control_table[n].f_1C) / (long)w;
         if (control_table[n].y2 <= pos) {
@@ -2715,8 +2715,8 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     list_active = 0;
     list_hover_selects = 1;
     list_scrolls = 0;
-    FUN_18862();
-    FUN_18873();
+    Take_Click();
+    Take_Click_Point();
     if (r < 0) {
         *sel = saved;
         return -1;
@@ -2806,8 +2806,8 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     FUN_1E9D3();
     list_active = 0;
     list_hover_selects = 1;
-    FUN_18862();
-    FUN_18873();
+    Take_Click();
+    Take_Click_Point();
     if (r < 0) return -1;
     return r - 1;
 }
@@ -2907,7 +2907,7 @@ int far FUN_1F72E(int dir)
     if (i > 0) {
         keyboard_pointer_x = control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2;
         keyboard_pointer_y = control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2;
-        if (FUN_187EA() != keyboard_pointer_x || FUN_187F5() != keyboard_pointer_y) {
+        if (Get_Pointer_X() != keyboard_pointer_x || Get_Pointer_Y() != keyboard_pointer_y) {
             Hold_Cursor_Drawing();
             Set_Cursor_For_Point(keyboard_pointer_x, keyboard_pointer_y);
             cursor_hotspot = Get_Cursor_Hotspot();
@@ -2916,7 +2916,7 @@ int far FUN_1F72E(int dir)
             Restore_Under_Cursor();
             Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
             FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
-            FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
+            Set_Pointer_Position(keyboard_pointer_x, keyboard_pointer_y);
             *(int *)control_table[i].f_1A = control_table[i].f_18;
             Resume_Cursor_Drawing();
         }
@@ -2942,7 +2942,7 @@ void far FUN_1FB6F(int mode)
         mouse_input = 0;
         keyboard_pointer_x = 158;
         keyboard_pointer_y = 100;
-        FUN_18800(158, 100);
+        Set_Pointer_Position(158, 100);
         break;
     case 1:
         Set_Mouse_Regions(1, &mouse_setup_region);
@@ -2951,7 +2951,7 @@ void far FUN_1FB6F(int mode)
             Assume_Mouse();
             keyboard_pointer_x = 158;
             keyboard_pointer_y = 100;
-            FUN_18800(158, 100);
+            Set_Pointer_Position(158, 100);
         } else {
             mouse_input = 1;
         }
@@ -2992,8 +2992,8 @@ int far FUN_1FC38(void)
 void far FUN_1FC82(int n)
 {
     input_delay = n;
-    FUN_18862();
-    FUN_18873();
+    Take_Click();
+    Take_Click_Point();
 }
 int far FUN_1FC97(void)
 {
@@ -3412,8 +3412,8 @@ void far FUN_21202(int n, int state)
         break;
     case 12:
         if (state == 1) {
-            *control_table[n].f_1C = (FUN_187EA() - control_table[n].x1) / control_table[n].f_18;
-            *control_table[n].f_1E = (FUN_187F5() - control_table[n].y1) / control_table[n].f_1A;
+            *control_table[n].f_1C = (Get_Pointer_X() - control_table[n].x1) / control_table[n].f_18;
+            *control_table[n].f_1E = (Get_Pointer_Y() - control_table[n].y1) / control_table[n].f_1A;
             if ((control_table[n].x2 - control_table[n].x1) / control_table[n].f_18 < *control_table[n].f_1C) {
                 *control_table[n].f_1C = (control_table[n].x2 - control_table[n].x1) / control_table[n].f_18;
             }
@@ -3457,12 +3457,12 @@ void far FUN_222C8(int n, int x, int y)
                     highlighted_control = n;
                     FUN_21202(n, 1);
                     if (control_table[n].type == 4) {
-                        x = FUN_187EA();
-                        y = FUN_187F5();
+                        x = Get_Pointer_X();
+                        y = Get_Pointer_Y();
                     }
                     Save_Under_Cursor(x, y);
                     FUN_18D32(x, y);
-                    FUN_18800(x, y);
+                    Set_Pointer_Position(x, y);
                 } else if (highlighted_control != n) {
                     Restore_Under_Cursor();
                     if (control_table[highlighted_control].type != 3 || control_table[n].type == 3) {
@@ -3477,12 +3477,12 @@ void far FUN_222C8(int n, int x, int y)
                     highlighted_control = n;
                     FUN_21202(n, 1);
                     if (control_table[n].type == 4) {
-                        x = FUN_187EA();
-                        y = FUN_187F5();
+                        x = Get_Pointer_X();
+                        y = Get_Pointer_Y();
                     }
                     Save_Under_Cursor(x, y);
                     FUN_18D32(x, y);
-                    FUN_18800(x, y);
+                    Set_Pointer_Position(x, y);
                 }
             }
             Resume_Cursor_Drawing();
@@ -3495,7 +3495,7 @@ void far FUN_222C8(int n, int x, int y)
             Set_Draw_To_Back_Page();
             Save_Under_Cursor(x, y);
             FUN_18D32(x, y);
-            FUN_18800(x, y);
+            Set_Pointer_Position(x, y);
         }
     }
 }
@@ -3586,8 +3586,8 @@ void far FUN_225C1(void)
 {
     int x, y;
     Hold_Cursor_Drawing();
-    x = FUN_187EA();
-    y = FUN_187F5();
+    x = Get_Pointer_X();
+    y = Get_Pointer_Y();
     FUN_1FCFF();
     Set_Cursor_For_Point(x, y);
     Save_Back_Page_Under_Cursor(x, y);
