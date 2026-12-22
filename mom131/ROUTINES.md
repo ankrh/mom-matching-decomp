@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2129 of 2221 routines are named, 2205 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2131 of 2221 routines are named, 2207 described.
 
 ## Files
 
@@ -85,7 +85,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
 - [`S6C580.C`](#s6c580c): 10 routines, 10 named
 - [`S6D960.C`](#s6d960c): 8 routines, 8 named
-- [`S6E000.C`](#s6e000c): 16 routines, 14 named
+- [`S6E000.C`](#s6e000c): 16 routines, 16 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 11 named
 - [`S710D0.C`](#s710d0c): 6 routines, 6 named
 - [`S72D60.C`](#s72d60c): 6 routines, 4 named
@@ -247,7 +247,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_07241"></a>**`FUN_07241`**: Empty: called each time WIZARDS.EXE is left, at the end of main and before running MAGIC.EXE on quitting, winning or losing.  
   `void far FUN_07241(void)`  
   WIZARDS.EXE 0x7241  
-  Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6E000`](#fun_6e000), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`main`](#main), [`Run_Load_Save_Screen`](#run_load_save_screen).
+  Called by [`Defeat_Wizard`](#defeat_wizard), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`main`](#main), [`Run_Load_Save_Screen`](#run_load_save_screen).
 
 ## S07240.ASM
 
@@ -337,7 +337,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Run_Game_Program(char *name, char *arg1, char *arg2, char *arg3)`  
   WIZARDS.EXE 0x76FA, MAGIC.EXE 0x6BD6, ITEMMAKE.EXE 0xCBC2  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Get_Draw_Page`](#get_draw_page), [`Quit_With_Message`](#quit_with_message), [`Release_Reserved_EMM`](#release_reserved_emm), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
-  Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6E000`](#fun_6e000), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Start_Game_From_Save`](#start_game_from_save).
+  Called by [`Defeat_Wizard`](#defeat_wizard), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Start_Game_From_Save`](#start_game_from_save).
 - <a id="update_worst_free"></a>**`Update_Worst_Free`**: keeps the memory report's "Worst Free", the low-water mark of DOS's largest free block: lowers worst_free_kb (KB) to Dos_Free_KB's value when that is smaller.  
   `void far Update_Worst_Free(void)`  
   WIZARDS.EXE 0x7795, MAGIC.EXE 0x6C71, ITEMMAKE.EXE 0xCC5D  
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Raise_Dead`](#apply_raise_dead), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Combat_Spell`](#cast_combat_spell), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows) and 57 more.
+  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Raise_Dead`](#apply_raise_dead), [`Ask_Raze_City`](#ask_raze_city), [`Banish_Wizard`](#banish_wizard), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Combat_Spell`](#cast_combat_spell), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -1897,7 +1897,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_2"></a>**`Save_Back_Page_To_Page_2`**: Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_2(void)`  
   WIZARDS.EXE 0x1291A, MAGIC.EXE 0x10E5C, ITEMMAKE.EXE 0x17442  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Raise_Dead`](#apply_raise_dead), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Research_Spell`](#choose_research_spell), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a), [`FUN_7E9E9`](#fun_7e9e9) and 44 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Raise_Dead`](#apply_raise_dead), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Banish_Wizard`](#banish_wizard), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Research_Spell`](#choose_research_spell), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9) and 44 more.
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
@@ -3608,10 +3608,10 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `int far Add_City(void)`  
   WIZARDS.EXE 0x3E165  
   Called by [`Found_Outpost`](#found_outpost).
-- <a id="fun_3e4f9"></a>**`FUN_3E4F9`**: Moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/Explore_Scouting_Range/Update_City_Economy.  
+- <a id="fun_3e4f9"></a>**`FUN_3E4F9`**: Moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via Defeat_Wizard/Explore_Scouting_Range/Update_City_Economy.  
   `void far FUN_3E4F9(int a, int b)`  
   WIZARDS.EXE 0x3E4F9  
-  Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_6E000`](#fun_6e000), [`FUN_BFDD7`](#fun_bfdd7), [`Update_City_Areas`](#update_city_areas), [`Update_City_Economy`](#update_city_economy), [`Update_Road_Connections`](#update_road_connections).  
+  Calls [`Defeat_Wizard`](#defeat_wizard), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_BFDD7`](#fun_bfdd7), [`Update_City_Areas`](#update_city_areas), [`Update_City_Economy`](#update_city_economy), [`Update_Road_Connections`](#update_road_connections).  
   Called by [`FUN_600E7`](#fun_600e7), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087).
 - <a id="damage_city"></a>**`Damage_City`**: Damages a city: destroys each of its buildings on a destroy_chance percent roll, listing them in destroyed (which the caller zeroes), kills population_lost of its people, resizes it, and removes it if none are left.  
   `void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)`  
@@ -3740,11 +3740,11 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="add_gold"></a>**`Add_Gold`**: Adds amount (or takes away, when negative) to the player's gold, up to 30000.  
   `void far Add_Gold(int player, int amount)`  
   WIZARDS.EXE 0x40478  
-  Called by [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_6E000`](#fun_6e000), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`Offer_Tribute`](#offer_tribute), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Sell_Building`](#sell_building), [`Show_Combat_Report`](#show_combat_report).
+  Called by [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Defeat_Wizard`](#defeat_wizard), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`Offer_Tribute`](#offer_tribute), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Sell_Building`](#sell_building), [`Show_Combat_Report`](#show_combat_report).
 - <a id="add_mana"></a>**`Add_Mana`**: Adds amount (or takes away, when negative) to the player's mana, up to 30000.  
   `void far Add_Mana(int player, int amount)`  
   WIZARDS.EXE 0x404EC  
-  Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_Alchemy_Panel`](#run_alchemy_panel).
+  Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Banish_Wizard`](#banish_wizard), [`Defeat_Wizard`](#defeat_wizard), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_Alchemy_Panel`](#run_alchemy_panel).
 - <a id="get_city_spell_help_entry"></a>**`Get_City_Spell_Help_Entry`**: Returns the help entry (a record of HELP.LBX entry 2) for a city spell, a city_spells index; -1 for none.  
   `int far Get_City_Spell_Help_Entry(int city_spell)`  
   WIZARDS.EXE 0x40560  
@@ -3943,7 +3943,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_city_garrison"></a>**`List_City_Garrison`**: Lists in units[] the unit_list indices of the garrison of city_list[city], its owner's units on its square (at most 9), and stores their number in *count.  
   `void far List_City_Garrison(int city, int *count, int *units)`  
   WIZARDS.EXE 0x4533A  
-  Called by [`Advance_City_Production`](#advance_city_production), [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`Heal_All_Units`](#heal_all_units), [`Meteor_Storm_Strike`](#meteor_storm_strike) and 7 more.
+  Called by [`Advance_City_Production`](#advance_city_production), [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`Defeat_Wizard`](#defeat_wizard), [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_600E7`](#fun_600e7), [`Heal_All_Units`](#heal_all_units), [`Meteor_Storm_Strike`](#meteor_storm_strike) and 7 more.
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
@@ -4271,7 +4271,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Reset_Screen_Space(void)`  
   WIZARDS.EXE 0x4A5D0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Incarnation`](#cast_incarnation) and 43 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Banish_Wizard`](#banish_wizard), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Floating_Island`](#cast_floating_island) and 43 more.
 - <a id="allocate_main_screen_minimap"></a>**`Allocate_Main_Screen_Minimap`**: The same as Reset_Screen_Space: the main screen calls it as it opens and as it comes back from a window or a move, to allocate its minimap_picture first in an emptied screen_space.  
   `void far Allocate_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5E7  
@@ -5380,7 +5380,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Change_Relations(int change, int wizard, int other_wizard, int message, int city, int subject)`  
   WIZARDS.EXE 0x65F71  
   Calls [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
-  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Cast_Black_Wind`](#cast_black_wind), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Exchange_Spells`](#exchange_spells), [`FUN_67A20`](#fun_67a20), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_B29D4`](#fun_b29d4), [`React_To_Units_Near_Cities`](#react_to_units_near_cities) and 1 more.
+  Called by [`Banish_Wizard`](#banish_wizard), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Cast_Black_Wind`](#cast_black_wind), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Defeat_Wizard`](#defeat_wizard), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Exchange_Spells`](#exchange_spells), [`FUN_67A20`](#fun_67a20), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_B29D4`](#fun_b29d4), [`React_To_Units_Near_Cities`](#react_to_units_near_cities) and 1 more.
 - <a id="declare_war"></a>**`Declare_War`**: wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all interest in talks ends; returns 0 when they are already at war.  
   `int far Declare_War(int wizard, int enemy)`  
   WIZARDS.EXE 0x6652C  
@@ -5667,16 +5667,16 @@ The human player's sight on the overland map: which squares of each plane its un
 
 ## S6E000.C
 
-- <a id="fun_6e000"></a>**`FUN_6E000`**: (no description yet)  
-  `void far FUN_6E000(int loser, int winner, int city)`  
+- <a id="defeat_wizard"></a>**`Defeat_Wizard`**: defeated has lost their fortress or their last city (city, -1 none) to conqueror (5: raiders).  
+  `void far Defeat_Wizard(int defeated, int conqueror, int city)`  
   WIZARDS.EXE 0x6E000  
-  Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana), [`All_Opponents_Defeated`](#all_opponents_defeated), [`Change_Relations`](#change_relations), [`FUN_07241`](#fun_07241), [`FUN_6F48A`](#fun_6f48a), [`List_City_Garrison`](#list_city_garrison), [`Remove_Unit`](#remove_unit), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Game_Program`](#run_game_program), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene) and 2 more.  
+  Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana), [`All_Opponents_Defeated`](#all_opponents_defeated), [`Banish_Wizard`](#banish_wizard), [`Change_Relations`](#change_relations), [`FUN_07241`](#fun_07241), [`List_City_Garrison`](#list_city_garrison), [`Remove_Unit`](#remove_unit), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Game_Program`](#run_game_program), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene) and 2 more.  
   Called by [`FUN_3E4F9`](#fun_3e4f9).
 - <a id="show_conquest_scene"></a>**`Show_Conquest_Scene`**: Shows the conquest scene of conqueror (5: raiders) taking defeated's fortress: "X banishes Y" if defeated holds more than one city, else "X defeats Y"; a click, Esc or 31 frames end it.  
   `int far Show_Conquest_Scene(int defeated, int conqueror)`  
   WIZARDS.EXE 0x6E3DC  
   Calls [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Append_Possessive`](#append_possessive), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Conquest_Scene_Frame`](#draw_conquest_scene_frame), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps) and 23 more.  
-  Called by [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a).
+  Called by [`Banish_Wizard`](#banish_wizard), [`Defeat_Wizard`](#defeat_wizard).
 - <a id="draw_conquest_scene_frame"></a>**`Draw_Conquest_Scene_Frame`**: Draws the conquest scene's frame scene_frame over the saved background: the conqueror sliding in, then their effect and the conquest animation (raiders: just arrived), under text_buf; advances scene_frame.  
   `void far Draw_Conquest_Scene_Frame(void)`  
   WIZARDS.EXE 0x6E80F  
@@ -5710,12 +5710,12 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="all_opponents_defeated"></a>**`All_Opponents_Defeated`**: Returns 1 if every opponent of the human player (players 1 to num_players - 1) is defeated: none still has an active fortress or holds a city; otherwise 0.  
   `int far All_Opponents_Defeated(void)`  
   WIZARDS.EXE 0x6EDAF  
-  Called by [`FUN_6E000`](#fun_6e000).
+  Called by [`Defeat_Wizard`](#defeat_wizard).
 - <a id="show_victory_scene"></a>**`Show_Victory_Scene`**: Shows the victory scene of player, who has won the game: their portrait over the WIN background with the victory speech; a click, Esc or 91 frames end it.  
   `void far Show_Victory_Scene(int player)`  
   WIZARDS.EXE 0x6EE2F  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Draw_Victory_Scene_Frame`](#draw_victory_scene_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range) and 22 more.  
-  Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6E000`](#fun_6e000).
+  Called by [`Defeat_Wizard`](#defeat_wizard), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery).
 - <a id="draw_victory_scene_frame"></a>**`Draw_Victory_Scene_Frame`**: Draws one frame of the victory scene over the saved background: the winning wizard's animated portrait, the WIN overlay and animation, and the line of the victory speech for scene_frame; advances it.  
   `void far Draw_Victory_Scene_Frame(void)`  
   WIZARDS.EXE 0x6F0F9  
@@ -5725,22 +5725,22 @@ The human player's sight on the overland map: which squares of each plane its un
   `void far Show_Defeat_Scene(int player)`  
   WIZARDS.EXE 0x6F208  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`Get_Input`](#get_input) and 16 more.  
-  Called by [`FUN_6E000`](#fun_6e000), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery).
+  Called by [`Defeat_Wizard`](#defeat_wizard), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery).
 - <a id="draw_defeat_scene_frame"></a>**`Draw_Defeat_Scene_Frame`**: Draws one frame of the defeat scene: the next frame of the LOSE animation and, for its first 27 frames, the losing wizard's portrait spinning and shrinking away by defeat_frames; advances scene_frame.  
   `void far Draw_Defeat_Scene_Frame(void)`  
   WIZARDS.EXE 0x6F3F4  
   Calls [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_Rotated_Bitmap`](#draw_rotated_bitmap), [`Scale_Bitmap`](#scale_bitmap), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`Show_Defeat_Scene`](#show_defeat_scene).
-- <a id="fun_6f48a"></a>**`FUN_6F48A`**: (no description yet)  
-  `int far FUN_6F48A(int player, int winner)`  
+- <a id="banish_wizard"></a>**`Banish_Wizard`**: Banishes defeated, whose fortress conqueror took: they start casting the Spell of Return and lose half their mana to conqueror.  
+  `int far Banish_Wizard(int defeated, int conqueror)`  
   WIZARDS.EXE 0x6F48A  
   Calls [`Add_Mana`](#add_mana), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Show_Confirm_Box`](#show_confirm_box), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Spell_Of_Return_Scene`](#show_spell_of_return_scene) and 1 more.  
-  Called by [`FUN_6E000`](#fun_6e000).
+  Called by [`Defeat_Wizard`](#defeat_wizard).
 - <a id="show_spell_of_return_scene"></a>**`Show_Spell_Of_Return_Scene`**: Shows player, a banished computer wizard, beginning to cast the Spell of Return in a box over the saved screen; a click, Esc or 41 frames end it.  
   `void far Show_Spell_Of_Return_Scene(int player)`  
   WIZARDS.EXE 0x6F66A  
   Calls [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Time`](#mark_time), [`Near_Allocate_First`](#near_allocate_first), [`Reset_Window`](#reset_window), [`Set_Input_Delay`](#set_input_delay), [`Set_Redraw_Routine`](#set_redraw_routine) and 2 more.  
-  Called by [`FUN_6F48A`](#fun_6f48a).
+  Called by [`Banish_Wizard`](#banish_wizard).
 - <a id="draw_spell_of_return_frame"></a>**`Draw_Spell_Of_Return_Frame`**: Draws one frame of the Spell of Return scene over the saved screen: the CMBTFX box with the VORTEX animation in it and the "begins casting" text in text_buf below; advances scene_frame.  
   `void far Draw_Spell_Of_Return_Frame(void)`  
   WIZARDS.EXE 0x6F78B  
@@ -6423,7 +6423,7 @@ The end of the game: the Final Score screen, and the entry of the score into the
   `void far Run_Final_Score_Screen(void)`  
   WIZARDS.EXE 0x7CDC0  
   Calls [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Picture`](#draw_picture), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps) and 22 more.  
-  Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6E000`](#fun_6e000), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery).
+  Called by [`Defeat_Wizard`](#defeat_wizard), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery).
 - <a id="draw_final_score_screen"></a>**`Draw_Final_Score_Screen`**: Redraws the final score screen: the player's known spells, townsfolk, banished wizards, fame, year and Spell of Mastery, each with its points, and the Final Score, scaled by difficulty, into final_score.  
   `void far Draw_Final_Score_Screen(void)`  
   WIZARDS.EXE 0x7D1A1  
@@ -7137,12 +7137,12 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
-  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Set_Mode`](#ai_set_mode), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_6F48A`](#fun_6f48a), [`Init_Loaded_Game`](#init_loaded_game), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
+  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Set_Mode`](#ai_set_mode), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Banish_Wizard`](#banish_wizard), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`Init_Loaded_Game`](#init_loaded_game), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
 - <a id="calculate_spell_cost"></a>**`Calculate_Spell_Cost`**: Returns the wizard's casting cost for spell, in combat (in_combat 1) or overland (0): half again for Nature and Life spells under any wizard's Evil Omens, five times overland for eligibility 0, 2 and 3, less Spell_Cost_Reduction's percent.  
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
   Calls [`Spell_Cost_Reduction`](#spell_cost_reduction).  
-  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Combat_Spell`](#cast_combat_spell), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_6F48A`](#fun_6f48a), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen) and 2 more.
+  Called by [`Banish_Wizard`](#banish_wizard), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Combat_Spell`](#cast_combat_spell), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen) and 2 more.
 - <a id="spell_cost_reduction"></a>**`Spell_Cost_Reduction`**: Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost.  
   `int far Spell_Cost_Reduction(int player, int spell)`  
   WIZARDS.EXE 0x98189  
@@ -7555,7 +7555,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)`  
   WIZARDS.EXE 0xA3D26  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_String_Copy`](#far_string_copy), [`Learn_Spell`](#learn_spell), [`List_Exchange_Spells`](#list_exchange_spells), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Show_Realm_Notice`](#show_realm_notice).  
-  Called by [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a).
+  Called by [`Banish_Wizard`](#banish_wizard), [`Defeat_Wizard`](#defeat_wizard).
 
 ## SA4010.C
 
@@ -8014,7 +8014,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Redraw_And_Show_Main_Screen(void)`  
   WIZARDS.EXE 0xB16B3  
   Calls [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
-  Called by [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Stasis`](#cast_stasis) and 15 more.
+  Called by [`Banish_Wizard`](#banish_wizard), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Corruption`](#cast_corruption), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Cast_Resurrection`](#cast_resurrection) and 15 more.
 - <a id="dissolve_to_main_screen"></a>**`Dissolve_To_Main_Screen`**: Redraws the overland main screen on the back page and dissolves the shown page into it.  
   `void far Dissolve_To_Main_Screen(void)`  
   WIZARDS.EXE 0xB16CC  
@@ -8381,7 +8381,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Hero_Caster_Skill_Bonus(int player)`  
   WIZARDS.EXE 0xBDED6  
   Calls [`Load_Battle_Unit`](#load_battle_unit).  
-  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_6F48A`](#fun_6f48a).
+  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`Banish_Wizard`](#banish_wizard), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen).
 - <a id="advance_spell_casting"></a>**`Advance_Spell_Casting`**: At turn's end puts each wizard's unspent casting skill and mana into the spell being cast (only the Time Stop caster's while it lasts), finishing it early from next turn's skill, then refills skill.  
   `void far Advance_Spell_Casting(void)`  
   WIZARDS.EXE 0xBE001  
@@ -8944,7 +8944,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Show_Confirm_Box(char *question)`  
   WIZARDS.EXE 0xCF300, MAGIC.EXE 0x40790, ITEMMAKE.EXE 0x933B; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Confirm_Box`](#draw_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
-  Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_B0748`](#fun_b0748), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Main_Screen`](#run_main_screen) and 4 more.
+  Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Banish_Wizard`](#banish_wizard), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_B0748`](#fun_b0748), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Main_Screen`](#run_main_screen) and 4 more.
 - <a id="draw_confirm_box"></a>**`Draw_Confirm_Box`**: Draws Show_Confirm_Box's Yes/No confirmation box on the back page: its frame cut to the height of message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.  
   `void far Draw_Confirm_Box(void)`  
   WIZARDS.EXE 0xCF4F1, MAGIC.EXE 0x40981, ITEMMAKE.EXE 0x952C; also in `M40790.C`  

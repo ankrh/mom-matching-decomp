@@ -29,52 +29,59 @@ int conquest_front_picture; /* CONQUEST 0xE, then 0x20, drawn in front of conque
 int conquest_conqueror_picture;
 int conquest_lab_picture;
 struct Defeat_Frame defeat_frames[27] = {{0, 90, 0, 100, 0}, {12, 73, 10, 100, 0}, {25, 57, 20, 100, 0}, {32, 45, 30, 100, 0}, {40, 29, 40, 100, 0}, {42, 15, 50, 100, 0}, {55, 3, 60, 100, 0}, {77, -4, 70, 100, 0}, {119, -10, 80, 95, 0}, {147, -8, 90, 90, 0}, {170, -5, 100, 85, 0}, {190, 7, 110, 80, 0}, {212, 19, 120, 75, 0}, {218, 40, 130, 70, 0}, {227, 59, 140, 65, 0}, {217, 79, 150, 60, 0}, {212, 97, 160, 55, 0}, {196, 106, 170, 50, 0}, {179, 113, 180, 45, 0}, {160, 109, 190, 40, 0}, {145, 105, 200, 35, 0}, {135, 100, 210, 30, 0}, {130, 94, 220, 25, 0}, {135, 87, 230, 20, 0}, {147, 87, 240, 15, 0}, {152, 89, 250, 10, 0}, {159, 98, 0x104, 5, 0}};
-void far FUN_6E000(int loser, int winner, int city)
+/*
+ * defeated has lost their fortress or their last city (city, -1 none) to conqueror (5: raiders). One who
+ * holds another city is banished (Banish_Wizard); one who cannot return, or a human who resigns, is
+ * defeated: their cities go neutral, their fantastic units and heroes there and all their units
+ * elsewhere are gone, and their nodes, enchantments and treaties end; then the game may end.
+ */
+void far Defeat_Wizard(int defeated, int conqueror, int city)
 {
     int k;
-    int n;
-    signed char *q;
-    signed char far *p;
-    int count;
-    int r;
-    int units[9];
+    int garrison_count;
+    signed char *enchantments;
+    signed char far *city_spells;
+    int cities_held;
+    int banishment; /* Banish_Wizard's result: 0 banished, 1 the human resigns, 99 cannot return */
+    int garrison[9];
     register int i;
 
-    count = 0;
-    for (i = 0; i < city_count && count < 2; i++) {
-        if (city_list[i].owner == loser) {
-            count++;
+    cities_held = 0;
+    for (i = 0; i < city_count && cities_held < 2; i++) {
+        if (city_list[i].owner == defeated) {
+            cities_held++;
         }
     }
-    r = 0;
-    if (count > 1) {
-        r = FUN_6F48A(loser, winner);
+    banishment = 0;
+    if (cities_held > 1) {
+        banishment = Banish_Wizard(defeated, conqueror);
     }
-    if (count >= 2 && r < 1) {
+    if (cities_held >= 2 && banishment < 1) {  /* banished: the test stays apart from the call above, as the bytes need */
         return;
     }
     if (city != -1) {
-        city_list[city].owner = winner;
+        city_list[city].owner = conqueror;
     }
-    wizard_fortresses[loser].active = 0;
-    wizard_records[winner].fame += 5;
+    wizard_fortresses[defeated].active = 0;
+    wizard_records[conqueror].fame += 5;
     for (i = 0; i < city_count; i++) {
-        p = (signed char far *)city_list[i].city_spells;
+        /* the city spells defeated cast end; read as signed, as the bytes need */
+        city_spells = (signed char far *)city_list[i].city_spells;
         for (k = 0; k < 26; k++) {
-            if (p[k] > 0 && p[k] - 1 == loser) {
-                p[k] = 0;
+            if (city_spells[k] > 0 && city_spells[k] - 1 == defeated) {
+                city_spells[k] = 0;
             }
         }
-        if (city_list[i].owner == loser) {
-            List_City_Garrison(i, &n, units);
-            for (k = 0; k < n; k++) {
-                if (unit_list[units[k]].owner == loser) {
-                    if (unit_types[unit_list[units[k]].unit_type].abilities & 1) {
-                        Remove_Unit(units[k], 1);
-                    } else if (unit_list[units[k]].hero_idx != -1) {
-                        Remove_Unit(units[k], 1);
-                    } else {
-                        unit_list[units[k]].owner = 5;
+        if (city_list[i].owner == defeated) {
+            List_City_Garrison(i, &garrison_count, garrison);
+            for (k = 0; k < garrison_count; k++) {
+                if (unit_list[garrison[k]].owner == defeated) {
+                    if (unit_types[unit_list[garrison[k]].unit_type].abilities & 1) {  /* fantastic */
+                        Remove_Unit(garrison[k], 1);
+                    } else if (unit_list[garrison[k]].hero_idx != -1) {
+                        Remove_Unit(garrison[k], 1);
+                    } else {  /* normal units stay, neutral */
+                        unit_list[garrison[k]].owner = 5;
                     }
                 }
             }
@@ -84,37 +91,37 @@ void far FUN_6E000(int loser, int winner, int city)
         }
     }
     for (i = 0; i < 30; i++) {
-        if (magic_nodes[i].owner == loser) {
+        if (magic_nodes[i].owner == defeated) {
             magic_nodes[i].owner = -1;
             magic_nodes[i].f_2E = 0;
         }
     }
-    Add_Gold(winner, wizard_records[loser].gold / 2);
-    Add_Mana(winner, wizard_records[loser].mana / 2);
+    Add_Gold(conqueror, wizard_records[defeated].gold / 2);
+    Add_Mana(conqueror, wizard_records[defeated].mana / 2);
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == loser) {
+        if (unit_list[i].owner == defeated) {
             Remove_Unit(i, 1);
         }
     }
-    q = wizard_records[loser].enchantments;
+    enchantments = wizard_records[defeated].enchantments;  /* their overland enchantments */
     for (i = 0; i < 24; i++) {
-        q[i] = 0;
+        enchantments[i] = 0;
     }
-    if (r != 1) {
-        Show_Conquest_Scene(loser, winner);
+    if (banishment != 1) {  /* a resigning human has seen it already */
+        Show_Conquest_Scene(defeated, conqueror);
     }
     for (i = 0; i < num_players; i++) {
-        wizard_records[i].treaty[loser] = 0;
-        wizard_records[loser].treaty[i] = 0;
-        wizard_records[i].contacted[loser] = 0;
-        wizard_records[loser].contacted[i] = 0;
-        if (i != loser && i != winner) {
-            Change_Relations(-40, winner, i, 7, 0, 0);
+        wizard_records[i].treaty[defeated] = 0;
+        wizard_records[defeated].treaty[i] = 0;
+        wizard_records[i].contacted[defeated] = 0;
+        wizard_records[defeated].contacted[i] = 0;
+        if (i != defeated && i != conqueror) {
+            Change_Relations(-40, conqueror, i, 7, 0, 0);
         }
     }
-    Take_Fallen_Wizard_Spells(winner, loser);
-    if (loser == human_player) {
-        Show_Defeat_Scene(loser);
+    Take_Fallen_Wizard_Spells(conqueror, defeated);
+    if (defeated == human_player) {
+        Show_Defeat_Scene(defeated);
         Run_Final_Score_Screen();
         FUN_07241();
         Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
@@ -711,50 +718,55 @@ void far Draw_Defeat_Scene_Frame(void)
     defeat_frame_idx++;
 }
 
-int far FUN_6F48A(int player, int winner)
+/*
+ * Banishes defeated, whose fortress conqueror took: they start casting the Spell of Return and lose
+ * half their mana to conqueror. Returns 99, doing no more, for a computer wizard too weak to return
+ * (skill under 40 or no mana); else 1 if the human resigns, else 0.
+ */
+int far Banish_Wizard(int defeated, int conqueror)
 {
     int i;
-    int r;
-    int turns;
-    char buf[4];
-    char num[50];
+    int resigned;
+    int turns;      /* the Spell of Return's cost over the casting skill */
+    char space[4];  /* unused */
+    char turns_text[50];
 
-    strcpy(buf, " ");
-    wizard_records[player].casting_spell = 0xD6;
-    wizard_records[player].casting_cost_left = Calculate_Spell_Cost(player, 0xD6, 0);
-    wizard_records[player].casting_cost = Calculate_Spell_Cost(player, 0xD6, 0);
-    turns = wizard_records[player].casting_cost_left / wizard_records[player].skill;
-    if (player != human_player) {
-        if (Calculate_Wizard_Skill(player) + Hero_Caster_Skill_Bonus(player) < 40 || wizard_records[player].mana < 1) {
+    strcpy(space, " ");
+    wizard_records[defeated].casting_spell = 0xD6;  /* Spell of Return */
+    wizard_records[defeated].casting_cost_left = Calculate_Spell_Cost(defeated, 0xD6, 0);
+    wizard_records[defeated].casting_cost = Calculate_Spell_Cost(defeated, 0xD6, 0);
+    turns = wizard_records[defeated].casting_cost_left / wizard_records[defeated].skill;
+    if (defeated != human_player) {
+        if (Calculate_Wizard_Skill(defeated) + Hero_Caster_Skill_Bonus(defeated) < 40 || wizard_records[defeated].mana < 1) {
             return 99;
         }
     }
-    wizard_fortresses[player].active = 0;
-    wizard_records[winner].fame += 5;
-    wizard_records[player].mana = wizard_records[player].mana / 2;
-    Add_Mana(winner, wizard_records[player].mana);
-    Show_Conquest_Scene(player, winner);
+    wizard_fortresses[defeated].active = 0;
+    wizard_records[conqueror].fame += 5;
+    wizard_records[defeated].mana = wizard_records[defeated].mana / 2;
+    Add_Mana(conqueror, wizard_records[defeated].mana);
+    Show_Conquest_Scene(defeated, conqueror);
     for (i = 0; i < num_players; i++) {
-        if (i != player && i != winner) {
-            Change_Relations(-20, winner, i, 7, 0, 0);
+        if (i != defeated && i != conqueror) {
+            Change_Relations(-20, conqueror, i, 7, 0, 0);
         }
     }
-    r = 0;
+    resigned = 0;
     Reset_Screen_Space();
     Redraw_And_Show_Main_Screen();
     Copy_Shown_Page_To_Back_Page();
-    if (player == human_player) {
-        itoa(turns, num, 10);
+    if (defeated == human_player) {
+        itoa(turns, turns_text, 10);
         strcpy(message_buffer, "There are at least ");
-        strcat(message_buffer, num);
+        strcat(message_buffer, turns_text);
         strcat(message_buffer, " turns remaining until you may return. Do you wish to resign?");
-        r = Show_Confirm_Box(message_buffer);
-    } else if (player != 5) {
+        resigned = Show_Confirm_Box(message_buffer);
+    } else if (defeated != 5) {
         Save_Back_Page_To_Page_2();
-        Show_Spell_Of_Return_Scene(player);
-        Take_Fallen_Wizard_Spells(winner, player);
+        Show_Spell_Of_Return_Scene(defeated);
+        Take_Fallen_Wizard_Spells(conqueror, defeated);
     }
-    return r;
+    return resigned;
 }
 
 /*

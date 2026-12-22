@@ -52,7 +52,7 @@ int far Surveyor_Node_At(int, int, int);
 int far Surveyor_City_At(int, int, int);
 void far Set_Surveyor_Title_Font(void);
 void far Set_Surveyor_Detail_Font(void);
-void far FUN_6E000(int, int, int);
+void far Defeat_Wizard(int, int, int);
 int far Show_Conquest_Scene(int, int);
 void far Draw_Conquest_Scene_Frame(void);
 void far Draw_Conqueror_Approaching(void);
@@ -65,7 +65,7 @@ void far Show_Victory_Scene(int);
 void far Draw_Victory_Scene_Frame(void);
 void far Show_Defeat_Scene(int);
 void far Draw_Defeat_Scene_Frame(void);
-int far FUN_6F48A(int, int);
+int far Banish_Wizard(int, int);
 void far Show_Spell_Of_Return_Scene(int);
 void far Draw_Spell_Of_Return_Frame(void);
 /* Zero bytes that tools/matching/layout_dos.py gives a placeholder, so that it is as long as its

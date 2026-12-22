@@ -391,7 +391,7 @@ int far Add_City(void)
 /*
  * Moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner,
  * updating the old owner's wizard_records record and refreshing via
- * FUN_6E000/Explore_Scouting_Range/Update_City_Economy.
+ * Defeat_Wizard/Explore_Scouting_Range/Update_City_Economy.
  */
 void far FUN_3E4F9(int a, int b)
 {
@@ -418,7 +418,7 @@ void far FUN_3E4F9(int a, int b)
         }
     }
     if (old != 5 && (a == x || n < 2)) {
-        FUN_6E000(old, b, a);
+        Defeat_Wizard(old, b, a);
     }
     if (a == y && x != -1) {
         wizard_records[old].summoning_circle_plane = city_list[x].plane;
