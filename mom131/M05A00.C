@@ -1,6 +1,6 @@
 /*
- * FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices.
- * Load_Main_Menu_And_Portraits loads main screen and vortex assets, fourteen wizard assets, and opens SPELLDAT.
+ * MAGIC.EXE's start and main menu: reading CONFIG.MOM and the settings, starting the drivers, loading
+ * the menu's pictures and the wizard portraits, and running the menu until the player quits.
  */
 #include "MOM.H"
 void *text_part_buf;
@@ -225,7 +225,7 @@ void far main(int argc, char **argv)
         Play_Music_Or_Sound(music);
     Load_Palette(0, -1);
     Apply_Palette();
-    FUN_M05E3F();
+    Run_Main_Menu_Until_Quit();
     Save_Game(8);
     Quit_With_Memory_Report();
 }
@@ -235,23 +235,27 @@ void far Play_Warning_Sound(void)
 {
 }
 
-void far FUN_M05E3F(void)
+/*
+ * Runs the main menu until the player quits: Continue starts SAVE9.GAM in WIZARDS.EXE, Load, New Game and
+ * Hall of Fame run their screens and come back here; Quit ends the game. Rereads CONFIG.MOM first, as main did.
+ */
+void far Run_Main_Menu_Until_Quit(void)
 {
-    register int fp;
-    register int done;
-    int choice;
-    char buf[30];
+    register int config_file;
+    register int quit;
+    int choice; /* as menu_selection */
+    char found[30];
 
-    if (!Find_File("CONFIG.MOM", buf))
+    if (!Find_File("CONFIG.MOM", found))
         Quit_With_Message("Run INSTALL to configure MASTER OF MAGIC.\n\n");
-    fp = fopen("CONFIG.MOM", "rb");
-    fread(&config_digi_io, 0x12, 1, fp);
-    fclose(fp);
-    done = 0;
+    config_file = fopen("CONFIG.MOM", "rb");
+    fread(&config_digi_io, 0x12, 1, config_file);
+    fclose(config_file);
+    quit = 0;
     fade_in_pending = 1;
     pending_menu_choice = -1;
     Disable_Cancel();
-    while (!done) {
+    while (!quit) {
         Set_Text_Shadow_Color(0);
         Clear_Help_Regions();
         choice = Run_Main_Menu();
@@ -261,7 +265,7 @@ void far FUN_M05E3F(void)
         case 0: Stop_Music(); Start_Game_From_Save(8); settings_screen_state = -1; break;
         case 1: Run_Load_Screen(); break;
         case 2: Run_New_Game_Screens(); settings_screen_state = -1; break;
-        case 3: done = 1; settings_screen_state = -1; break;
+        case 3: quit = 1; settings_screen_state = -1; break;
         case 4: Run_Hall_Of_Fame_Screen(); Init_Credits(); break;
         }
     }

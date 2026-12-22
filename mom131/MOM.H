@@ -2511,7 +2511,7 @@ extern char not_in_use_text[];
 extern char g_82B4[];
 extern char g_82BA[];
 
-void far FUN_M05E3F(void);
+void far Run_Main_Menu_Until_Quit(void);
 void far Load_Main_Menu_And_Portraits(void);
 void far Load_Terrain_Move_Costs(void);
 extern int scatter_direction_dx[], scatter_direction_dy[];

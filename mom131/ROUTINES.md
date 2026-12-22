@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2055 of 2221 routines are named, 2197 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2056 of 2221 routines are named, 2198 described.
 
 ## Files
 
@@ -157,7 +157,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEDF90.C`](#sedf90c): 38 routines, 38 named
 - [`SF2710.C`](#sf2710c): 6 routines, 6 named
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 8 named
-- [`M05A00.C`](#m05a00c): 9 routines, 7 named
+- [`M05A00.C`](#m05a00c): 9 routines, 8 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 36 named
 - [`M364B0.C`](#m364b0c): 54 routines, 50 named
@@ -312,7 +312,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Find_File(char *pattern, char *found)`  
   WIZARDS.EXE 0x74B0, MAGIC.EXE 0x698C, ITEMMAKE.EXE 0xC978  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Run_Settings_Screen`](#run_settings_screen), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_EBF00`](#fun_ebf00), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit), [`Run_Settings_Screen`](#run_settings_screen), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="get_free_disk_space"></a>**`Get_Free_Disk_Space`**: Returns in DX:AX the free disk space, in bytes, on the current drive, or -1 (0FFFFFFFFh) if DOS reports the drive invalid.  
   `long far Get_Free_Disk_Space(void)`  
   WIZARDS.EXE 0x7530, MAGIC.EXE 0x6A0C, ITEMMAKE.EXE 0xC9F8
@@ -328,7 +328,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Quit_With_Message(char *message)`  
   WIZARDS.EXE 0x7689, MAGIC.EXE 0x6B65, ITEMMAKE.EXE 0xCB51  
   Calls [`Exit_With_Message`](#exit_with_message), [`Release_EMM_Handles`](#release_emm_handles), [`Set_Text_Mode`](#set_text_mode), [`Shutdown_Hook`](#shutdown_hook), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
-  Called by [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Allocate_EMM_Handle`](#allocate_emm_handle), [`Allocation_Error`](#allocation_error), [`FUN_M05E3F`](#fun_m05e3f), [`Init_EMM`](#init_emm), [`main`](#main), [`Near_Allocation_Error`](#near_allocation_error), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Quit_With_Memory_Report`](#quit_with_memory_report), [`Quit_With_Sound_Error`](#quit_with_sound_error), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm) and 2 more.
+  Called by [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Allocate_EMM_Handle`](#allocate_emm_handle), [`Allocation_Error`](#allocation_error), [`Init_EMM`](#init_emm), [`main`](#main), [`Near_Allocation_Error`](#near_allocation_error), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Quit_With_Memory_Report`](#quit_with_memory_report), [`Quit_With_Sound_Error`](#quit_with_sound_error), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm), [`Roll_Die`](#roll_die) and 2 more.
 - <a id="quit_with_number"></a>**`Quit_With_Number`**: Leaves the game as Quit_With_Message does, with value in decimal as its message.  
   `void far Quit_With_Number(int value)`  
   WIZARDS.EXE 0x76B5, MAGIC.EXE 0x6B91, ITEMMAKE.EXE 0xCB7D  
@@ -2564,7 +2564,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_cancel"></a>**`Disable_Cancel`**: Esc and a right-click no longer cancel the controls (Get_Mouse_Input does not return -1 for them).  
   `void far Disable_Cancel(void)`  
   WIZARDS.EXE 0x1A104, MAGIC.EXE 0x18646, ITEMMAKE.EXE 0x1EB5B; also in `I1DB90.C`  
-  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_M05E3F`](#fun_m05e3f), [`main`](#main).
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`main`](#main), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit).
 - <a id="enable_cancel"></a>**`Enable_Cancel`**: Esc and a right-click cancel the controls again.  
   `void far Enable_Cancel(void)`  
   WIZARDS.EXE 0x1A10F, MAGIC.EXE 0x18651, ITEMMAKE.EXE 0x1EB66; also in `I1DB90.C`
@@ -3274,7 +3274,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Stop_Music(void)`  
   WIZARDS.EXE 0x24AEF, MAGIC.EXE 0x23031, ITEMMAKE.EXE 0x29545  
   Calls [`AIL_Release_Sequence`](#ail_release_sequence), [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Stop_Sequence`](#ail_stop_sequence).  
-  Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_M05E3F`](#fun_m05e3f), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Set_Playback_Mode`](#set_playback_mode), [`Start_Game_From_Save`](#start_game_from_save).
+  Called by [`FUN_06CCF`](#fun_06ccf), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit), [`Set_Playback_Mode`](#set_playback_mode), [`Start_Game_From_Save`](#start_game_from_save).
 - <a id="shutdown_sound_drivers"></a>**`Shutdown_Sound_Drivers`**: Shuts the sound drivers down (AIL_Shutdown) and marks the sound as not started.  
   `void far Shutdown_Sound_Drivers(void)`  
   WIZARDS.EXE 0x24B6C, MAGIC.EXE 0x230AE, ITEMMAKE.EXE 0x295C2  
@@ -6408,7 +6408,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Run_Hall_Of_Fame_Screen(void)`  
   WIZARDS.EXE 0x7C8F0, MAGIC.EXE 0x49BD0  
   Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Picture`](#draw_picture), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`Get_Input`](#get_input) and 16 more.  
-  Called by [`FUN_M05E3F`](#fun_m05e3f), [`Run_Final_Score_Screen`](#run_final_score_screen).
+  Called by [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit).
 - <a id="draw_hall_of_fame"></a>**`Draw_Hall_Of_Fame`**: Draws the Hall of Fame screen: its title, then for each entry with a score its rank, the wizard's name and race, the score, and the score as a percentage of 8000.  
   `void far Draw_Hall_Of_Fame(void)`  
   WIZARDS.EXE 0x7CA92, MAGIC.EXE 0x49D72  
@@ -10324,12 +10324,12 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 
 ## M05A00.C
 
-FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices. Load_Main_Menu_And_Portraits loads main screen and vortex assets, fourteen wizard assets, and opens SPELLDAT.
+MAGIC.EXE's start and main menu: reading CONFIG.MOM and the settings, starting the drivers, loading the menu's pictures and the wizard portraits, and running the menu until the player quits.
 
 - [`main`](#main): compiled here too, from the same code as in `S068C0.C`.
 - [`Play_Warning_Sound`](#play_warning_sound): compiled here too, from the same code as in `S068C0.C`.
-- <a id="fun_m05e3f"></a>**`FUN_M05E3F`**: (no description yet)  
-  `void far FUN_M05E3F(void)`  
+- <a id="run_main_menu_until_quit"></a>**`Run_Main_Menu_Until_Quit`**: Runs the main menu until the player quits: Continue starts SAVE9.GAM in WIZARDS.EXE, Load, New Game and Hall of Fame run their screens and come back here; Quit ends the game.  
+  `void far Run_Main_Menu_Until_Quit(void)`  
   MAGIC.EXE 0x5E3F  
   Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`Init_Credits`](#init_credits), [`Quit_With_Message`](#quit_with_message), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Run_New_Game_Screens`](#run_new_game_screens), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Start_Game_From_Save`](#start_game_from_save), [`Stop_Music`](#stop_music).
 - <a id="load_main_menu_and_portraits"></a>**`Load_Main_Menu_And_Portraits`**: Loads the main menu's pictures (MAINSCRN's title animation and background, VORTEX's five buttons) and the fourteen wizard portraits, and puts MAINSCRN, WIZARDS and SPELLDAT in reserved EMM.  
@@ -10340,7 +10340,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
   `int far Run_Main_Menu(void)`  
   MAGIC.EXE 0x5FEA  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Main_Menu`](#draw_main_menu), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file), [`Get_Input`](#get_input) and 16 more.  
-  Called by [`FUN_M05E3F`](#fun_m05e3f).
+  Called by [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit).
 - <a id="draw_main_menu"></a>**`Draw_Main_Menu`**: Draws one frame of the main menu: the animated title, the background, the credits once faded in, and the Continue, Load, New Game, Hall of Fame and Quit buttons, the hovered one lit (frame 0).  
   `void far Draw_Main_Menu(void)`  
   MAGIC.EXE 0x64BA  
@@ -10371,17 +10371,17 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   `int far Run_New_Game_Screens(void)`  
   MAGIC.EXE 0x303A0  
   Calls [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Help_Regions`](#clear_help_regions), [`Enter_Wizards_Name`](#enter_wizards_name), [`Init_New_Game`](#init_new_game), [`Init_Random_Events`](#init_random_events), [`Save_Game`](#save_game), [`Select_Banner`](#select_banner), [`Select_Custom_Portrait`](#select_custom_portrait), [`Select_Race`](#select_race), [`Select_Starting_Spells`](#select_starting_spells) and 2 more.  
-  Called by [`FUN_M05E3F`](#fun_m05e3f).
+  Called by [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit).
 - <a id="start_game_from_save"></a>**`Start_Game_From_Save`**: Starts the game saved in slot (as in Save_Game) by running WIZARDS.EXE with "JENNY": a slot other than 8 is first loaded and saved again as slot 8, the save that WIZARDS.EXE resumes.  
   `void far Start_Game_From_Save(register int slot)`  
   MAGIC.EXE 0x304CF  
   Calls [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Load_Game`](#load_game), [`Run_Game_Program`](#run_game_program), [`Save_Game`](#save_game), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
-  Called by [`FUN_M05E3F`](#fun_m05e3f), [`Run_Load_Screen`](#run_load_screen), [`Run_New_Game_Screens`](#run_new_game_screens).
+  Called by [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit), [`Run_New_Game_Screens`](#run_new_game_screens).
 - <a id="run_load_screen"></a>**`Run_Load_Screen`**: Runs MAGIC.EXE's load-game screen, from the main menu: lists the saves SAVE1-8.GAM; Load starts the chosen one in WIZARDS.EXE, Settings opens the settings screen and comes back here by way of the main menu, Quit or Esc goes back to the main menu.  
   `void far Run_Load_Screen(void)`  
   MAGIC.EXE 0x30516  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Load_Screen`](#draw_load_screen), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file) and 14 more.  
-  Called by [`FUN_M05E3F`](#fun_m05e3f).
+  Called by [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit).
 - <a id="draw_load_screen"></a>**`Draw_Load_Screen`**: Draws the load-game screen (Run_Load_Screen's redraw routine): the save slots with their names, the chosen one marked, the Quit, Settings and Load buttons (Load greyed until a slot is chosen), the greyed OK and Save buttons, and the copyright line.  
   `void far Draw_Load_Screen(void)`  
   MAGIC.EXE 0x308FC  
@@ -10931,7 +10931,7 @@ The game's credits, which scroll up through a window of the main menu: their lin
   `void far Init_Credits(void)`  
   MAGIC.EXE 0x49B83  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap).  
-  Called by [`FUN_M05E3F`](#fun_m05e3f).
+  Called by [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit).
 
 ## I060B0.C
 
