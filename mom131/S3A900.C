@@ -1113,7 +1113,7 @@ void far FUN_3D00C(void)
             }
             if (skip == 0) {
                 Map_EMM_Data();
-                if (FUN_C2F24(worldx, worldy, plane) == 1)
+                if (Square_Is_Shared(worldx, worldy, plane) == 1)
                     FUN_13913(x + 7, y + 4, shared_square_picture);
             }
             x += 20;

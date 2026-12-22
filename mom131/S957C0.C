@@ -79,7 +79,7 @@ void far FUN_957C0(void)
     Clear_Sold_Buildings();
     FUN_BF11F();
     FUN_BEAC2();
-    FUN_C1E32();
+    Update_Astrologer_And_Historian();
     FUN_44F3E();
     game_turn++;
     for (i = 0; i < num_players; i++) {

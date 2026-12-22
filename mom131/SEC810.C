@@ -1,5 +1,5 @@
-/* * FUN_EC8B1: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
-   * FUN_EC9EA: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
+/* * FUN_EC8B1: returns a tile-dependent cost, halved when Square_Is_Shared succeeds.
+   * FUN_EC9EA: returns a tile-dependent cost, halved when Square_Is_Shared succeeds.
    * FUN_ECB6F: sums selected other records' f_14 values, halving those with matching f_0E, capped at three times its own f_14.
    * FUN_ECD1F: returns a modified cost based on the tile's square_terrain_specials low nibble.
    * FUN_ECDAC: returns a modified cost for tiles with square_terrain_specials low nibble 3.
@@ -18,7 +18,7 @@
    * FUN_EDB58: for each populated city_list entry, stores in f_5C how many of its List_Uncorrupted_City_Squares tiles have bit 0x80 set in square_terrain_specials.
    * Square_Is_Land: returns whether the square is land, not ocean or shore.
    * Wrapped_Square_Is_Ocean_Or_Shore: returns whether the square, x wrapping and off-map rows giving 0, is ocean or shore (not tile 0x12).
-   * FUN_EDE68: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
+   * FUN_EDE68: returns a tile-dependent cost, halved when Square_Is_Shared succeeds.
    * Remove_Corruption: lifts Corruption from a square (square_flags bit 0x20).
    * Square_Is_Node: returns whether the square is a Sorcery, Nature or Chaos node.
    * Square_Gold_Bonus: returns a city square's gold bonus in percent: 20 on a river, 10 beside ocean or shore, 30 for both.
@@ -87,7 +87,7 @@ int far FUN_EC8B1(int p1, int p2, int p3)
     case 0xAB: cost = 1; break;
     }
     cost = cost + cost;
-    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
     return cost;
 }
 
@@ -113,7 +113,7 @@ int far FUN_EC9EA(int p1, int p2, int p3, int p4)
         cost = 3;
     else
         return 0;
-    if (FUN_C2F24(p1, p2, p3))
+    if (Square_Is_Shared(p1, p2, p3))
         cost /= 2;
     return cost;
 }
@@ -200,7 +200,7 @@ int far FUN_ECD1F(int p1, int p2, int p3, int p4, int p5)
     if (value == 5) cost = 5;
     if (p5) cost *= 2;
     if (p4) cost = cost * 3 / 2;
-    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
     return cost;
 }
 
@@ -213,7 +213,7 @@ int far FUN_ECDAC(register int p1, int p2, int p3, int p4, int p5)
     if (value == 3) cost = 2;
     if (p5) cost *= 2;
     if (p4) cost = cost * 3 / 2;
-    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
     return cost;
 }
 
@@ -226,7 +226,7 @@ int far FUN_ECE30(register int p1, int p2, int p3, int p4, int p5)
     if (value == 4) cost = 3;
     if (p5) cost *= 2;
     if (p4) cost = cost * 3 / 2;
-    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
     return cost;
 }
 
@@ -239,7 +239,7 @@ int far FUN_ECEB4(register int p1, int p2, int p3, int p4, int p5)
     if (value == 5) cost = 5;
     if (p5) cost *= 2;
     if (p4) cost = cost * 3 / 2;
-    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
     return cost;
 }
 
@@ -255,7 +255,7 @@ int far FUN_ECF38(int p1, int p2, int p3, int p4, int p5)
     if (value == 9) cost = 5;
     if (p5) cost *= 2;
     if (p4) cost = cost * 3 / 2;
-    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
     return cost;
 }
 
@@ -267,7 +267,7 @@ int far FUN_ECFCD(register int p1, int p2, int p3, int p4, int p5)
     cost = 0;
     if (value == 6) cost = 1;
     if (p5) cost *= 2;
-    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
     return cost;
 }
 
@@ -279,7 +279,7 @@ int far FUN_ED03D(register int p1, int p2, int p3, int p4, int p5)
     cost = 0;
     if (value == 7) cost = 2;
     if (p5) cost *= 2;
-    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
     return cost;
 }
 
@@ -291,7 +291,7 @@ int far FUN_ED0AD(register int p1, int p2, int p3, int p4, int p5)
     cost = 0;
     if (value == 8) cost = 3;
     if (p5) cost *= 2;
-    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
     return cost;
 }
 
@@ -303,7 +303,7 @@ int far FUN_ED11D(register int p1, int p2, int p3, int p4, int p5)
     cost = 0;
     if (value == 9) cost = 5;
     if (p5) cost *= 2;
-    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
     return cost;
 }
 
@@ -342,7 +342,7 @@ int far FUN_ED20B(register int p1, int p2, int p3, int p4, int p5)
         else cost = 10;
     }
     if (p5 == 1) cost = cost << 1;
-    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
     return cost;
 }
 
@@ -731,7 +731,7 @@ int far FUN_EDE68(int x, int y, int p)
     case 0xB3: cost = 0; break;
     case 0xAB: cost = 0; break;
     }
-    if (FUN_C2F24(x, y, p)) cost /= 2;
+    if (Square_Is_Shared(x, y, p)) cost /= 2;
     return cost;
 }
 
