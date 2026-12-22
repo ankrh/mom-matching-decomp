@@ -1,36 +1,3 @@
-/*
- * FUN_0824A: calls FUN_08361 with the given name and entry and three zero arguments.
- * FUN_08266: loads the given LBX entry into the given segment via FUN_08361 (arguments 1, 0)
- *   and returns its result.
- * FUN_08283: like FUN_08266 but with arguments 2, 0 to FUN_08361; returns its result.
- * FUN_082A0: loads records of an LBX entry into new memory via FUN_08777 (mode 0) and returns
- *   its result.
- * FUN_082C2: loads records of an LBX entry into the given block via FUN_08777 (mode 1) and
- *   returns its result.
- * FUN_082E5: appends records of an LBX entry to the end of the given block via FUN_08777
- *   (mode 2) and returns its result.
- * FUN_08308: calls FUN_08361 with the given name and entry and arguments 0, 0, 1.
- * FUN_08325: like FUN_08266 but with arguments 1, 1 to FUN_08361; returns its result.
- * FUN_08343: like FUN_08266 but with arguments 2, 1 to FUN_08361; returns its result.
- * FUN_08361: loads an LBX entry into new memory, a given block, or the end of a block.
- *   Unlike WIZARDS.EXE's copy, it fails at once when NAME.LBX does not open (no lbx_fallback_path path retry).
- * FUN_08777: loads records first..first+count-1 of an LBX entry (opening NAME.LBX and reading
- *   its header if needed) into new memory, a given block or the end of a given block (mode 0, 1,
- *   2), checking record size and count; returns the segment, or FUN_0A46A's result if nonzero.
- * FUN_08C3F: like FUN_08777, but reads records first..first+count-1 of an LBX entry into the
- *   given near buffer (count * record size, modulo 60000 bytes), unless Read_EMM_LBX_Records handles it;
- *   checks record size and count, and exits via FUN_0919A on any error.
- * FUN_08F6E: opens NAME.LBX (reading its header at offset 0, or 0x200 when flag is set and
- *   g_7392 is not 2) if needed, stores an entry's file offset and size in *start and *size, and
- *   returns the file handle lbx_file_handle.
- *   Matched: same open/header code as FUN_08361 without the cache check or the load itself.
- * FUN_0919A: builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code
- *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
- *   Same text as WIZARDS.EXE's copy; ITEMMAKE.EXE has no lbx_fallback_path path buffer, so this file omits it.
- * Normalize_LBX_Name: upper-cases an LBX file name in place and ends it before its extension.
- * Set_Required_Free_Memory: sets required_free_memory, the free memory in K that FUN_0919A's "Insufficient
- *   memory" message asks for.
- */
 #include "MOM.H"
 int required_free_memory;  /* in K */
 int lbx_num_entries;
@@ -42,42 +9,64 @@ int lbx_file_handle = -1;  /* -1 when no LBX is open */
 int g_7392 = 0;
 
 char lbx_extension[] = ".LBX";
+/* Calls FUN_08361 with the given name and entry and three zero arguments. */
 void far FUN_0824A(char *name, int entry)
 {
     FUN_08361(name, entry, 0, 0, 0);
 }
+/*
+ * Loads the given LBX entry into the given segment via FUN_08361 (arguments 1, 0) and returns its
+ * result.
+ */
 int far FUN_08266(char *name, int entry, int seg)
 {
     FUN_08361(name, entry, seg, 1, 0);  /* result stays in AX: no return, no jmp to the epilogue */
 }
+/* Like FUN_08266 but with arguments 2, 0 to FUN_08361; returns its result. */
 int far FUN_08283(char *name, int entry, int seg)
 {
     FUN_08361(name, entry, seg, 2, 0);  /* result stays in AX: no return, no jmp to the epilogue */
 }
+/* Loads records of an LBX entry into new memory via FUN_08777 (mode 0) and returns its result. */
 int far FUN_082A0(char *name, int entry, unsigned first, unsigned count, int recsize)
 {
     FUN_08777(name, entry, 0, 0, first, count, recsize);  /* result stays in AX: no return */
 }
+/*
+ * Loads records of an LBX entry into the given block via FUN_08777 (mode 1) and returns its
+ * result.
+ */
 int far FUN_082C2(char *name, int entry, int seg, unsigned first, unsigned count, int recsize)
 {
     FUN_08777(name, entry, seg, 1, first, count, recsize);  /* result stays in AX: no return */
 }
+/*
+ * Appends records of an LBX entry to the end of the given block via FUN_08777 (mode 2) and returns
+ * its result.
+ */
 int far FUN_082E5(char *name, int entry, int seg, unsigned first, unsigned count, int recsize)
 {
     FUN_08777(name, entry, seg, 2, first, count, recsize);  /* result stays in AX: no return */
 }
+/* Calls FUN_08361 with the given name and entry and arguments 0, 0, 1. */
 void far FUN_08308(char *name, int entry)
 {
     FUN_08361(name, entry, 0, 0, 1);
 }
+/* Like FUN_08266 but with arguments 1, 1 to FUN_08361; returns its result. */
 int far FUN_08325(char *name, int entry, int seg)
 {
     FUN_08361(name, entry, seg, 1, 1);  /* result stays in AX: no return, no jmp to the epilogue */
 }
+/* Like FUN_08266 but with arguments 2, 1 to FUN_08361; returns its result. */
 int far FUN_08343(char *name, int entry, int seg)
 {
     FUN_08361(name, entry, seg, 2, 1);  /* result stays in AX: no return, no jmp to the epilogue */
 }
+/*
+ * Loads an LBX entry into new memory, a given block, or the end of a block. Unlike WIZARDS.EXE's
+ * copy, it fails at once when NAME.LBX does not open (no lbx_fallback_path path retry).
+ */
 int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
 {
     int result;
@@ -193,6 +182,11 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
     return result;
 }
 
+/*
+ * Loads records first..first+count-1 of an LBX entry (opening NAME.LBX and reading its header if
+ * needed) into new memory, a given block or the end of a given block (mode 0, 1, 2), checking
+ * record size and count; returns the segment, or FUN_0A46A's result if nonzero.
+ */
 int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsigned count, int recsize)
 {
     int result;
@@ -315,6 +309,11 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
     return result;
 }
 
+/*
+ * Like FUN_08777, but reads records first..first+count-1 of an LBX entry into the given near
+ * buffer (count * record size, modulo 60000 bytes), unless Read_EMM_LBX_Records handles it; checks
+ * record size and count, and exits via FUN_0919A on any error.
+ */
 void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int recsize)
 {
     int result;
@@ -394,6 +393,12 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
     Update_Worst_Free();
 }
 
+/*
+ * Opens NAME.LBX (reading its header at offset 0, or 0x200 when flag is set and g_7392 is not 2)
+ * if needed, stores an entry's file offset and size in *start and *size, and returns the file
+ * handle lbx_file_handle. Matched: same open/header code as FUN_08361 without the cache check or
+ * the load itself.
+ */
 int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
 {
     int hdr;
@@ -452,6 +457,11 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
     return lbx_file_handle;
 }
 
+/*
+ * Builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code 1..16, some with
+ * free memory or missing pages) and exits with it via FUN_07689. Same text as WIZARDS.EXE's copy;
+ * ITEMMAKE.EXE has no lbx_fallback_path path buffer, so this file omits it.
+ */
 void far FUN_0919A(char *name, int code, int entry, int extra)
 {
     char msg[120];

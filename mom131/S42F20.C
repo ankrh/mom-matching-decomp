@@ -1,25 +1,3 @@
-/*
- * FUN_42F20: the overland map's input loop: until done, re-creates the controls and hotkeys and
- *   handles the key or control FUN_1FC38 returns (screens, stack moves, map scrolling, turn end).
- * FUN_44287: sets its controls and group_unit_controls[0..8] to -1000, re-creates them via Add_Group_Unit_Controls (or
- *   next_turn_control via Add_Click_Area if all_units_moved is 1), Add_Grid_Control at map_view_x/map_view_y == map_view_target_x/map_view_target_y,
- *   FUN_446DA and FUN_443D1.
- * FUN_443D1: sets done_control..special_action_control from FUN_1DB79 calls while num_cur_group_units > 0 (special_action_control's
- *   by special_action), else sets them to -1000 and, if all_units_moved is 0, sets wait_control again from FUN_1DB79.
- * FUN_444EF: draws four images at 0xF6/0x118, 0xB0/0xBA via FUN_13D2C and FUN_13913 and sets
- *   help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by special_action), else to -1.
- * FUN_446DA: sets game_control..plane_control from seven FUN_1DB79 calls along the row y = 4.
- * FUN_447D4: draws the seven images game_button_picture..plane_button_picture along the row y = 4 via FUN_13D2C and FUN_13913.
- * Add_Group_Unit_Controls: adds a click area over each unit of the selected group, into group_unit_controls.
- * FUN_44927: calls Reset_Window and Set_Draw_To_Back_Page, then FUN_4948F on &map_view_x, &map_view_y, map_plane,
- *   map_view_target_x, map_view_target_y and human_player.
- * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on map_view_x, map_view_y, map_plane and
- *   Set_Redraw_Routine on FUN_44927, 1 among them), then sets g_C088 to 1.
- * FUN_449C0: if num_cur_group_units, Selected_Units_Moves() > 0 and all_units_moved == 0, steps from unit_list[cur_group_units[0].f_00]'s x, y in
- *   the numpad direction dir (x wrapping by % 60, y clamped to 0..39) and, unless FUN_4A0CE is
- *   set and the record is on another plane (f_02 != map_plane, f_14 != 1, which shows "The selected units cannot move on this plane." via
- *   FUN_CF636), moves there via FUN_46AAC; then calls FUN_44956.
- */
 #include "MOM.H"
 int g_C03E;
 int g_C040;
@@ -79,6 +57,10 @@ char cartographer_hotkey[2] = {15, 0};
 char apprentice_hotkey[2] = {16, 0};
 char historian_hotkey[2] = {17, 0};
 
+/*
+ * The overland map's input loop: until done, re-creates the controls and hotkeys and handles the
+ * key or control FUN_1FC38 returns (screens, stack moves, map scrolling, turn end).
+ */
 void far FUN_42F20(void)
 {
     int done;
@@ -721,6 +703,12 @@ void far FUN_42F20(void)
     Clear_Help_Regions();
     Reset_Window();
 }
+/*
+ * Sets its controls and group_unit_controls[0..8] to -1000, re-creates them via
+ * Add_Group_Unit_Controls (or next_turn_control via Add_Click_Area if all_units_moved is 1),
+ * Add_Grid_Control at map_view_x/map_view_y == map_view_target_x/map_view_target_y, FUN_446DA and
+ * FUN_443D1.
+ */
 void far FUN_44287(void)
 {
     int i;
@@ -761,6 +749,11 @@ void far FUN_44287(void)
     FUN_443D1();
 }
 
+/*
+ * Sets done_control..special_action_control from FUN_1DB79 calls while num_cur_group_units > 0
+ * (special_action_control's by special_action), else sets them to -1000 and, if all_units_moved is
+ * 0, sets wait_control again from FUN_1DB79.
+ */
 void far FUN_443D1(void)
 {
     if (num_cur_group_units > 0) {
@@ -792,6 +785,11 @@ void far FUN_443D1(void)
         }
     }
 }
+/*
+ * Draws four images at 0xF6/0x118, 0xB0/0xBA via FUN_13D2C and FUN_13913 and sets
+ * help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by
+ * special_action), else to -1.
+ */
 void far FUN_444EF(void)
 {
     if (num_cur_group_units > 0) {
@@ -843,6 +841,7 @@ void far FUN_444EF(void)
     }
 }
 
+/* Sets game_control..plane_control from seven FUN_1DB79 calls along the row y = 4. */
 void far FUN_446DA(void)
 {
     game_control = FUN_1DB79(7, 4, no_label, game_button_picture, "G", -1);
@@ -854,6 +853,10 @@ void far FUN_446DA(void)
     plane_control = FUN_1DB79(0x10E, 4, no_label, plane_button_picture, plane_hotkey, -1);
 }
 
+/*
+ * Draws the seven images game_button_picture..plane_button_picture along the row y = 4 via
+ * FUN_13D2C and FUN_13913.
+ */
 void far FUN_447D4(void)
 {
     FUN_13D2C(game_button_picture, 0);
@@ -888,6 +891,10 @@ void far Add_Group_Unit_Controls(void)
     }
 }
 
+/*
+ * Calls Reset_Window and Set_Draw_To_Back_Page, then FUN_4948F on &map_view_x, &map_view_y,
+ * map_plane, map_view_target_x, map_view_target_y and human_player.
+ */
 void far FUN_44927(void)
 {
     Reset_Window();
@@ -895,6 +902,10 @@ void far FUN_44927(void)
     FUN_4948F(&map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
 }
 
+/*
+ * Calls a fixed sequence of routines (FUN_4DCE7 on map_view_x, map_view_y, map_plane and
+ * Set_Redraw_Routine on FUN_44927, 1 among them), then sets g_C088 to 1.
+ */
 void far FUN_44956(void)
 {
     FUN_4A5E7();

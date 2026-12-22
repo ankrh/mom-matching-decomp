@@ -1,22 +1,3 @@
-/*
- * FUN_3A900: runs the city screen of city cur_city: sets it up, then loops on input (production, debug dump, spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until it is closed.
- * FUN_3BAEF: fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
- * FUN_3BE07: draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in producing_name.
- * FUN_3C421: clears the input areas, resets map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a Get_City_Unit_Box grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.
- * Add_City_View_Area_Controls: makes each area of the city view (city_view_areas: its buildings and features) clickable, its control in city_view_area_controls.
- * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
- * FUN_3C62E: draws the buttons city_buy_button_picture (city_buy_disabled_picture when city_buy_disabled), city_change_button_picture and city_ok_button_picture along row 0xBC, and the scroll arrows city_spells_up_arrow_picture/city_spells_down_arrow_picture at x 0xC9 when city_spells_scroll is 1 (FUN_13D2C, FUN_13913).
- * FUN_3C6F1: displays a city's completed construction message and illustration.
- * FUN_3C94E: generates and edits a city name, retaining the generated name if the edit is empty.
- * FUN_3CADB: draws the background and title for naming the starting city.
- * Set_Buildings_Sellable: fills buildings_sellable for a city: 0 for each building it has that it cannot sell back (Can_Sell_Building), else 1.
- * FUN_3CB90: draws each unit in cur_group_units at its grid position and advances the animation counter when cur_unit is not -1.
- * FUN_3CBF2: allocates buffers for city interface data and text.
- * FUN_3CC78: loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100.
- * FUN_3CCCF: draws each frame of a city picture (building_pictures by type, the race's picture for type 2, city_walls_build_picture for 35) into p7, returns the box of the frame reaching farthest, then restores the starting frame.
- * FUN_3CF93: sets city_buy_disabled when city or player conditions restrict the current city.
- * FUN_3D00C: draws a five-by-five city map, masking its corners and marking qualifying tiles, then draws its overlays.
- */
 #include "MOM.H"
 int work_picture_buf;
 int screen_space;
@@ -205,6 +186,11 @@ int production_turns_left;    /* turns to finish it; 999 when it never will */
 int city_screen_new_building;    /* building_data index just completed, which the city screen dissolves in; -1 none */
 int build_screen_caller;    /* screen that opened the build screen: 1 cities screen, 2 city screen */
 char g_BFB8[2];
+/*
+ * Runs the city screen of city cur_city: sets it up, then loops on input (production, debug dump,
+ * spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until
+ * it is closed.
+ */
 void far FUN_3A900(void)
 {
     int done, redraw, i, k, x, y, esc, cost, bld, x1, y1, x2, y2, minpop, used, empty;
@@ -588,6 +574,11 @@ void far FUN_3A900(void)
     Start_Group_Blink();
 }
 
+/*
+ * Fills the city screen's help entries in help_regions from city cur_city's race, buildings and
+ * list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or
+ * FUN_3FB79's icons.
+ */
 void far FUN_3BAEF(void)
 {
     register int i;
@@ -658,6 +649,11 @@ void far FUN_3BAEF(void)
     }
 }
 
+/*
+ * Draws the city screen header (race, name, plague/population boom, population with growth), the
+ * turns-to-complete count, the current production's picture and the scrolling text in
+ * producing_name.
+ */
 void far FUN_3BE07(void)
 {
     int type, image, x1, y1, x2, y2, x, y;
@@ -780,6 +776,13 @@ void far FUN_3BE07(void)
     Set_Text_Shadow_Color(0);
 }
 
+/*
+ * Clears the input areas, resets
+ * map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to
+ * -1000 and group_unit_controls[0..8] to -100, registers a Get_City_Unit_Box grid cell area for
+ * each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label,
+ * button and icon areas of city cur_city.
+ */
 void far FUN_3C421(void)
 {
     int x1, y1, x2, y2;
@@ -825,6 +828,7 @@ void far Add_City_View_Area_Controls(void)
     }
 }
 
+/* Registers button input areas and an escape key handler, storing their handles. */
 void far FUN_3C5A6(void)
 {
     city_buy_control = -1000;
@@ -835,6 +839,12 @@ void far FUN_3C5A6(void)
     city_escape_control = Add_Hotkey("\033");
 }
 
+/*
+ * Draws the buttons city_buy_button_picture (city_buy_disabled_picture when city_buy_disabled),
+ * city_change_button_picture and city_ok_button_picture along row 0xBC, and the scroll arrows
+ * city_spells_up_arrow_picture/city_spells_down_arrow_picture at x 0xC9 when city_spells_scroll is
+ * 1 (FUN_13D2C, FUN_13913).
+ */
 void far FUN_3C62E(void)
 {
     if (city_buy_disabled == 0) {
@@ -855,6 +865,7 @@ void far FUN_3C62E(void)
     }
 }
 
+/* Displays a city's completed construction message and illustration. */
 void far FUN_3C6F1(int p1, int p2, int p3, int p4)
 {
     int x1, y1, y2, x2, music, len, image;
@@ -906,6 +917,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     city_screen_new_building = p4;
 }
 
+/* Generates and edits a city name, retaining the generated name if the edit is empty. */
 void far FUN_3C94E(int p1)
 {
     int result, x, y;
@@ -937,6 +949,7 @@ void far FUN_3C94E(int p1)
     screen_transition = 3;
 }
 
+/* Draws the background and title for naming the starting city. */
 void far FUN_3CADB(void)
 {
     register int x = 60, y = 30;
@@ -962,6 +975,10 @@ void far Set_Buildings_Sellable(int city)
     }
 }
 
+/*
+ * Draws each unit in cur_group_units at its grid position and advances the animation counter when
+ * cur_unit is not -1.
+ */
 int far FUN_3CB90(void)
 {
     int unit, x1, y1, x2, y2;
@@ -977,6 +994,7 @@ int far FUN_3CB90(void)
     Step_Unit_Glow();
 }
 
+/* Allocates buffers for city interface data and text. */
 void far FUN_3CBF2(void)
 {
     int count;
@@ -992,6 +1010,7 @@ void far FUN_3CBF2(void)
     townsfolk_controls = FUN_07B09(40);
 }
 
+/* Loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100. */
 void far FUN_3CC78(void)
 {
     int value;
@@ -1003,6 +1022,11 @@ void far FUN_3CC78(void)
     }
 }
 
+/*
+ * Draws each frame of a city picture (building_pictures by type, the race's picture for type 2,
+ * city_walls_build_picture for 35) into p7, returns the box of the frame reaching farthest, then
+ * restores the starting frame.
+ */
 void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p7)
 {
     int frame0, frames, bx1, by1, best, bend, x1, y1, y2, x2, i;
@@ -1082,6 +1106,7 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
     }
 }
 
+/* Sets city_buy_disabled when city or player conditions restrict the current city. */
 void far FUN_3CF93(void)
 {
     city_buy_disabled = 0;
@@ -1095,6 +1120,10 @@ void far FUN_3CF93(void)
         city_buy_disabled = 1;
 }
 
+/*
+ * Draws a five-by-five city map, masking its corners and marking qualifying tiles, then draws its
+ * overlays.
+ */
 void far FUN_3D00C(void)
 {
     int x, y, worldx, worldy, plane, skip;

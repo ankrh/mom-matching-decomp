@@ -1,24 +1,3 @@
-/*
- * FUN_63790: runs the diplomacy session with the wizard diplomacy_wizard: returns 0 at once for messages 54 and 1; otherwise opens the screen, shows the pending message or the main menu until done, then restores the game screen.
- * FUN_6395A: draws the diplomacy screen and displays the current message for modes 0 through 2.
- * Append_Incentive_Text: appends a diplomacy incentive, a spell's name and " spell" or an amount and " gold", to message_text.
- * FUN_63A7D: draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall.
- * FUN_63B23: runs the diplomacy main menu loop, greying out options by relations, ending with a reply if the wizard is too hostile, and dispatching to the proposal, threat and other submenus until the player leaves.
- * FUN_63CC5: shows a six-option diplomacy menu, greying out options by the wizards' relations, resolves the chosen proposal, and shows the reply.
- * FUN_64104: prompts for a wizard to declare war on or break a treaty with and returns the selection.
- * FUN_6423A: picks the reply message (a stored or random variant for proposal messages by result), shows it, and waits until the player dismisses it.
- * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
- * FUN_6462E: draws the diplomacy screen and displays the current message.
- * FUN_646A2: shows the treaty-breaking/threat menu; breaks the pact, or rolls a threat whose outcome may declare war, cede a spell or pay gold, then shows the reply.
- * FUN_64A7C: returns 0 if mode is already cur_music_mode; else, when background_music is 1, plays sound wizard_music_1 (mode 0 or 1) or wizard_music_2 (mode 2), and stores mode in cur_music_mode.
- * FUN_64AC1: updates and draws the image at (107, 13) according to portrait_mood and the frame count, advancing states 0-2 when the count reaches 24.
- * FUN_64C83: opens the diplomacy screen: loads the wizard's two MUSIC entries and the DIPLOMAC images, draws the background and relation images twice, runs FUN_65006 unless diplomacy_mode is 1, then calls FUN_64E3C.
- * FUN_64E3C: allocates diplomacy buffers and loads the wizard, background, and diplomacy images.
- * FUN_64FAD: draws two diplomacy images selected by the current wizard's relation value.
- * FUN_65006: loads and draws a wizard-specific diplomacy image over five frames.
- * FUN_650AD: an empty routine; nothing calls it.
- * Fortress_Landmass_Unit_Costs: sums the production cost of two wizards' units on the landmass of the second one's fortress; returns 0 if either is the neutral player.
- */
 #include "MOM.H"
 int num_allies;
 int *ally_list; /* wizard indexes of the diplomacy wizard's allies */
@@ -36,6 +15,11 @@ char agree_options[48] = {91, 32, 65, 103, 114, 101, 101, 32, 32, 32, 32, 0, 91,
 char *serve_prompt = "How may I serve you:";
 char *propose_treaty_prompt = "You propose a treaty: ";
 char *your_actions_prompt = "Your actions: ";
+/*
+ * Runs the diplomacy session with the wizard diplomacy_wizard: returns 0 at once for messages 54
+ * and 1; otherwise opens the screen, shows the pending message or the main menu until done, then
+ * restores the game screen.
+ */
 int far FUN_63790(void)
 {
     int key;
@@ -112,6 +96,7 @@ int far FUN_63790(void)
     FUN_45064();
 }
 
+/* Draws the diplomacy screen and displays the current message for modes 0 through 2. */
 void far FUN_6395A(void)
 {
     Set_Draw_To_Back_Page();
@@ -153,6 +138,7 @@ int far Append_Incentive_Text(int spell, int gold)
     }
 }
 
+/* Draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall. */
 void far FUN_63A7D(void)
 {
     register int height;
@@ -173,6 +159,11 @@ void far FUN_63A7D(void)
     FUN_0E3D1(38, 138, 245, message_text, 0);
 }
 
+/*
+ * Runs the diplomacy main menu loop, greying out options by relations, ending with a reply if the
+ * wizard is too hostile, and dispatching to the proposal, threat and other submenus until the
+ * player leaves.
+ */
 void far FUN_63B23(void)
 {
     int choice;
@@ -224,6 +215,10 @@ void far FUN_63B23(void)
     Set_Input_Delay(1);
 }
 
+/*
+ * Shows a six-option diplomacy menu, greying out options by the wizards' relations, resolves the
+ * chosen proposal, and shows the reply.
+ */
 void far FUN_63CC5(void)
 {
     int choice, msg, unused;
@@ -315,6 +310,7 @@ void far FUN_63CC5(void)
     if (choice != -1 && result != 1) FUN_6423A(msg, result);
 }
 
+/* Prompts for a wizard to declare war on or break a treaty with and returns the selection. */
 int far FUN_64104(int mode)
 {
     int choice, count;
@@ -337,6 +333,10 @@ int far FUN_64104(int mode)
     else return ally_list[choice];
 }
 
+/*
+ * Picks the reply message (a stored or random variant for proposal messages by result), shows it,
+ * and waits until the player dismisses it.
+ */
 void far FUN_6423A(int msg, int result)
 {
     int done, handle;
@@ -388,6 +388,7 @@ void far FUN_6423A(int msg, int result)
     Clear_Controls();
 }
 
+/* Offers a spell or gold as an additional bargaining condition and applies the accepted payment. */
 int far FUN_643DB(int mode)
 {
     register int amount, available;
@@ -439,6 +440,7 @@ int far FUN_643DB(int mode)
     return 3;
 }
 
+/* Draws the diplomacy screen and displays the current message. */
 void far FUN_6462E(void)
 {
     Set_Draw_To_Back_Page();
@@ -453,6 +455,10 @@ void far FUN_6462E(void)
     FUN_0E3D1(38, 140, 245, message_text, 0);
 }
 
+/*
+ * Shows the treaty-breaking/threat menu; breaks the pact, or rolls a threat whose outcome may
+ * declare war, cede a spell or pay gold, then shows the reply.
+ */
 void far FUN_646A2(void)
 {
     int choice, result, roll, amount;
@@ -532,6 +538,10 @@ void far FUN_646A2(void)
     if (choice != -1 && result != 1 && choice != 3) FUN_6423A(msg, result);
 }
 
+/*
+ * Returns 0 if mode is already cur_music_mode; else, when background_music is 1, plays sound
+ * wizard_music_1 (mode 0 or 1) or wizard_music_2 (mode 2), and stores mode in cur_music_mode.
+ */
 int far FUN_64A7C(int mode)
 {
     if (mode == cur_music_mode) return 0;
@@ -551,6 +561,10 @@ int far FUN_64A7C(int mode)
     cur_music_mode = mode;
 }
 
+/*
+ * Updates and draws the image at (107, 13) according to portrait_mood and the frame count,
+ * advancing states 0-2 when the count reaches 24.
+ */
 void far FUN_64AC1(void)
 {
     register int x, y;
@@ -614,6 +628,11 @@ void far FUN_64AC1(void)
     drawn_portrait_mood = portrait_mood;
 }
 
+/*
+ * Opens the diplomacy screen: loads the wizard's two MUSIC entries and the DIPLOMAC images, draws
+ * the background and relation images twice, runs FUN_65006 unless diplomacy_mode is 1, then calls
+ * FUN_64E3C.
+ */
 void far FUN_64C83(void)
 {
     int unused;
@@ -647,6 +666,7 @@ void far FUN_64C83(void)
     FUN_64E3C();
 }
 
+/* Allocates diplomacy buffers and loads the wizard, background, and diplomacy images. */
 void far FUN_64E3C(void)
 {
     int mood, unused;
@@ -669,6 +689,7 @@ void far FUN_64E3C(void)
     for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, screen_space);
 }
 
+/* Draws two diplomacy images selected by the current wizard's relation value. */
 void far FUN_64FAD(void)
 {
     register int mood;
@@ -677,6 +698,7 @@ void far FUN_64FAD(void)
     FUN_13913(233, 58, right_relation_images[mood]);
 }
 
+/* Loads and draws a wizard-specific diplomacy image over five frames. */
 void far FUN_65006(void)
 {
     int mood, image;

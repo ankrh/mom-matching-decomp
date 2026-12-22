@@ -1,123 +1,3 @@
-/* FUN_1906C: polls keyboard and mouse once for the control table control_table: handles hotkeys, text
-   entry fields, toggles, sliders and clicks, and returns the chosen control (negated for a right
-   click), its f_16 value for type 9, 0 for none or -1 for Esc/cancel.
-   FUN_1F4B7: draws every entry of a list (records of `stride` bytes) as controls under a title
-   control, waits for a click on an enabled entry and returns its index (-1 if cancelled).
-   FUN_21202(n, state): redraws control n of control_table by its type f_08 and the given state: picture and
-   centred text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls FUN_1C3FF/Set_Slider_From_Pointer.
-   FUN_222C8(n, x, y): for an on-screen point, makes control n of control_table the highlighted one (highlighted_control), redrawing the old one unhighlighted and the new one highlighted, and redraws the pointer at (x, y) (the current point for type 4); with mouse_input clear, draws n highlighted once between Set_Draw_To_Shown_Page and Set_Draw_To_Back_Page.
-   FUN_225C1: reads two coordinates and passes them through three routines, then calls cleanup routines.
-   Reset_Controls: empties the control table and drops any pending click, skipping input once (Set_Input_Delay(1)).
-   FUN_22575: calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set, using redraw_ticks.
-   FUN_2253B: calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set.
-   Call_Redraw_Routine: draws the current screen with the routine Set_Redraw_Routine set (redraw_routine), if redraw_on is set.
-   Enable_Redraw_Routine: sets redraw_on to 1.
-   Disable_Redraw_Routine: clears redraw_on.
-   Start_Recording: starts recording the pointer and buttons into an emptied recorder buffer (recorder_mode 1).
-   * Start_Playback: starts playing back the recording from its start (recorder_mode -1).
-   * Stop_Recording_Or_Playback: stops recording or playing back (recorder_mode 0, Stop_Recorder).
-   FUN_1A038: calls FUN_07B8F with a*4/16+1, stores the result in recorder_buffer_seg, sets recorder_ready to 1,
-   g_8292 to b and recorder_max_entries to a.
-   * Load_Recording: loads a recording from the named file into the recorder buffer and finds its end (Find_Recording_End).
-   * Save_Recording: saves the whole recorder buffer to the named file.
-   * FUN_1A15E: finds the first of the help_region_count records at cur_help_regions whose rectangle holds the point
-   *            (Get_Pointer_X, Get_Pointer_Y), calls FUN_EB900 with its id and returns 0; else returns 1.
-   FUN_1A2E4: handles control keys and text entry, returning the selected control or its value.
-   Move_Pointer_To_Control: without a mouse, moves the keyboard pointer to the centre of control n, if that is on the screen.
-   * Find_Control_At_Pointer: returns the first control whose rectangle holds the pointer's hot spot, or 0.
-   Get_Hovered_Control: returns the control under the pointer as a screen shows it hovered: a set-value area (type 9)
-   stores its value and gives its return value, a list entry that cannot be selected gives 0, and a grid
-   (type 12) stores the cell under the pointer.
-   Wait_For_Key: waits for a key and returns the game's code for it.
-   FUN_1BF42: clears pressed_control, drains input, and when mouse_input is set waits for release and clears state.
-   FUN_1BF7E: waits for input while handling special keys, restores the control count and returns -1.
-   Move_To_Control_In_Direction: for a direction (L R U D, diagonals W X Y Z) moves the keyboard pointer to the nearest control
-   that way (Find_Control_In_Direction; in a list, up and down step along it with Move_To_Adjacent_List_Entry) and returns it.
-   FUN_1C3FF: runs the text-entry edit loop for field n of control_table (cursor keys, delete, backspace,
-   typed chars up to f_20 chars and the field's width) until Enter, Esc or a click, then stores the text.
-   FUN_1C841: adds a text-entry field (FUN_1D008) at x, y of width w and runs its edit loop on text
-   (up to maxlen chars), copies the result back to text and returns -1 if Esc ended it, else 0.
-   FUN_1CC21: redraws text-entry field n of control_table with text: its background (f_1A), the text, and
-   the cursor at char text_entry_cursor (f_1E 0: lines of the f_22 pattern by cursor_blink_count; 1: blinking by cursor_blink_count % 3).
-   FUN_1D008: appends a type 4 entry to control_table (rectangle x, y to x+w, y+Get_Font_Height(), its
-   arguments, upper-cased key char) and returns its index.
-   FUN_1D1D7: appends a type 11 entry with no key to control_table (rectangle x, y to x+w, y+Get_Font_Height(),
-   its arguments) and returns its index.
-   FUN_1D367: appends a type 10 entry to control_table (rectangle x, y-1 to x+w, y+Get_Font_Height()+1, its
-   arguments, upper-cased key char) and returns its index.
-   FUN_1D6C7: appends a type 5 picture entry to control_table (rectangle x, y sized by FUN_13DD3 and
-   FUN_13DE7 of pic, f_0A and pic, upper-cased key char) and returns its index.
-   FUN_1D80E: like FUN_1D6C7 but clips the rectangle to the clip box clip_left..clip_bottom, returning
-   -10000 without adding an entry if the picture lies wholly outside it.
-   FUN_1D9EF: fills entry control_count of control_table (without appending it) with a picture rectangle x, y
-   to x+FUN_13DD3(pic)-1, y+FUN_13DE7(pic)-1, f_16, f_0C/f_0E from Get_Current_Font/Get_Font_Color_Set_0, f_0A,
-   pic, f_1C from Get_Picture_Full_Frames_Flag(pic) and the upper-cased key char.
-   FUN_1DB79: fills entry control_count of control_table with FUN_1D9EF, sets its type f_08 to 0, appends it
-   and returns its index.
-   FUN_1DBB8: like FUN_1DB79 but sets the type f_08 to 1 and f_1A to its fifth argument.
-   FUN_1DC0C: like FUN_1DBB8 but sets the type f_08 to 2.
-   FUN_1DC60: like FUN_1DBB8 but sets the type f_08 to 3 and also f_18 to its sixth argument.
-   *key, uppercased if a lowercase letter) and returns its index.
-   Add_Clipped_Click_Area: like Add_Click_Area but returns -10000 if the rectangle misses the clip box clip_left..clip_bottom
-   and otherwise clips it to that box.
-   Set_List_Color_Set_2: sets list_color_set_2 to its argument if it is 1 to 14, otherwise to 0.
-   FUN_1EA13: runs a scrolling list of vis type 10 entries (records of stride bytes at list, flags
-   enabling them) with up/down arrow buttons, scrolling by page or line until a pick or Esc; stores
-   the selection at *sel and returns the picked row (or -1 after restoring *sel).
-   Move_To_Adjacent_List_Entry: steps the keyboard selection in a list to the next (direction 1) or previous selectable entry,
-   wrapping round or, for a scrolling list, setting list_scroll at an end; moves the pointer there, selects it and returns it.
-   Get_Control_Count: returns control_count, the number of entries in the control table control_table.
-   FUN_1FB6F: allocates the control table control_table, sets mouse_input by mode (0/2: 0 and pointer to
-   158,100; 1: Set_Mouse_Regions(1, mouse_setup_region) then Init_Mouse's result as a flag), then resets the table.
-   FUN_1FC38: counts down input_delay or handles a control using the selected input mode.
-   Set_Input_Delay: makes FUN_1FC38 skip input for its next `delay` calls (input_delay) and drops any pending click.
-   Get_Input_Delay: returns input_delay, the value Set_Input_Delay sets.
-   FUN_1FCFF: redraws every entry of control_table by its type (the focused one via FUN_21202), clamping slider values, blinking the text-entry cursor, outlining entries when show_control_outlines is set and the cur_help_regions rectangles when show_help_outlines is set, then restores the clip window.
-   Set_List_Title_Help: stores its argument in list_title_help_entry.
-   Clear_List_Title_Help: resets list_title_help_entry to -1.
-   Set_Slider_From_Pointer: sets slider control n's value from the pointer's place along it (horizontal if f_20 is 0,
-   else vertical), scaled to its range f_1C..f_1E and kept within f_16..f_18, at far f_1A:f_22.
-   f_1C..f_1E (to f_16 when below 0 percent), not below f_16, using inline asm for the far access.
-   f_1C..f_1E (to f_18 when above 100 percent), not above f_18, using inline asm for the far access.
-   key char) and returns its index.
-   * Disable_Cancel: stops Esc and a right-click cancelling the controls (cancel_disabled).
-   * Enable_Cancel: lets Esc and a right-click cancel the controls again.
-   * Enable_Return_On_Press: makes FUN_1906C return a control as soon as it is pressed (return_on_press).
-   * Disable_Return_On_Press: makes FUN_1906C wait again for a pressed control's release.
-   * Set_Help_Regions: sets the help regions (cur_help_regions, help_region_count) a right-click shows help for.
-   * Clear_Help_Regions: removes the help regions.
-   Get_Control_Width: returns the width of control |n| of control_table, or 0 if there is no such control.
-   Get_Control_Height: returns the height of control |n| of control_table, or 0 if there is no such control.
-   * Get_Click_X: returns the pointer x of the last click on a control (click_x).
-   Get_Click_Y: returns the pointer y of the last click on a control (click_y).
-   Get_Click_Button: returns the mouse buttons of the last click on a control (click_button).
-   Get_Pressed_Control: returns the control being pressed (pressed_control), 0 for none.
-   Find_Control_In_Direction: from point (x, y) finds the nearest selectable control in direction (dir_x, dir_y),
-   skipping from_control, and returns its index (from_control if none, 0 if no control is selectable).
-   Shorten_Control: moves the bottom edge (y2) of control n of control_table up one pixel.
-   Add_Key_String: appends a type 8 key string control to control_table (off screen at 500, picked by typing
-   the keys of its string in turn) and returns its index.
-   Set_Pressed_Text_Offset: sets the offset of a pressed button's text (pressed_text_x_offset, pressed_text_y_offset).
-   Add_Click_Area: appends a type 7 click area to control_table (rectangle x1, y1 to x2, y2, help entry, and the key
-   Add_Hotkey: appends a type 7 click area off screen (at 500), picked only by its key, and returns its index.
-   Add_Set_Value_Area: appends a type 9 click area to control_table (rectangle x1, y1 to x2, y2) that stores a value in
-   a variable and returns return_value when picked, and returns its index.
-   Add_Grid_Control: adds a grid control of cols x rows cells at x, y (type 12), whose click stores the cell's
-   column and row at *col and *row, and returns its index.
-   Add_Slider_Control: adds a slider control for an int in the data segment (Add_Far_Slider_Control with segment 0).
-   Clear_Controls: empties the control table (control_count = 1) and resets highlighted_control, pressed_control,
-   text_field_active and text_field_control.
-   Disable_List_Hover_Select: clears list_hover_selects for the next list.
-   Clear_Controls_After: drops every control after control n (control_count = n + 1) and resets highlighted_control.
-   Disable_List_Entry: makes list entry control n (type 10) unselectable (enabled = 0).
-   Enable_List_Entry: makes list entry control n (type 10) selectable (enabled = 1).
-   Set_Redraw_Routine: makes draw the redraw routine (redraw_routine), turns it on and sets redraw_ticks to ticks (2 unless it is 1 to 9).
-   Save_Redraw_Routine: remembers the redraw routine in saved_redraw_routine.
-   Restore_Redraw_Routine: brings back saved_redraw_routine as the redraw routine and turns it on.
-   Lower_Slider_Value: the '-' key on slider control n: lowers the int at far f_1A:f_22 by 5 percent of the range
-   Raise_Slider_Value: the '+' key on slider control n: raises the int at far f_1A:f_22 by 5 percent of the range
-   Add_Far_Slider_Control: adds a slider control (type 6: rectangle x, y to x+w, y+h, value limits f_16/f_18, range
-   f_1C/f_1E, help f_0A, f_20 0 if w > h else 1, value offset f_22 and segment f_1A (DS if 0), upper-cased */
 #include "MOM.H"
 struct Help_Region *cur_help_regions;
 int click_button;   /* 1 left, 2 right */
@@ -165,6 +45,11 @@ int help_regions_on = 0;
 int help_region_count = 0;
 int key_string_control = 0;   /* 0 none */
 
+/*
+ * Polls keyboard and mouse once for the control table control_table: handles hotkeys, text entry
+ * fields, toggles, sliders and clicks, and returns the chosen control (negated for a right click),
+ * its f_16 value for type 9, 0 for none or -1 for Esc/cancel.
+ */
 int far FUN_1906C(void)
 {
     int i;
@@ -679,6 +564,10 @@ void far Stop_Recording_Or_Playback(void)
     recorder_mode = 0;
     Stop_Recorder();
 }
+/*
+ * Calls FUN_07B8F with a*4/16+1, stores the result in recorder_buffer_seg, sets recorder_ready to
+ * 1, g_8292 to b and recorder_max_entries to a.
+ */
 void far FUN_1A038(int a, int b)
 {
     recorder_buffer_seg = FUN_07B8F(a * 4 / 16 + 1);
@@ -747,6 +636,10 @@ void far Clear_Help_Regions(void)
     help_region_count = 0;
     cur_help_regions = 0;
 }
+/*
+ * Finds the first of the help_region_count records at cur_help_regions whose rectangle holds the
+ * point (Get_Pointer_X, Get_Pointer_Y), calls FUN_EB900 with its id and returns 0; else returns 1.
+ */
 int far FUN_1A15E(void)
 {
     int unused;
@@ -798,10 +691,12 @@ int far Get_Click_X(void)
 {
     return click_x;
 }
+/* Returns the pointer y of the last click on a control (click_y). */
 int far Get_Click_Y(void)
 {
     return click_y;
 }
+/* Returns the mouse buttons of the last click on a control (click_button). */
 int far Get_Click_Button(void)
 {
     return click_button;
@@ -811,6 +706,7 @@ int far Get_Pressed_Control(void)
 {
     return pressed_control;
 }
+/* Handles control keys and text entry, returning the selected control or its value. */
 int far FUN_1A2E4(void)
 {
     int i, j;
@@ -1394,6 +1290,10 @@ int far Wait_For_Key(void)
     }
     return Read_Game_Key();
 }
+/*
+ * Clears pressed_control, drains input, and when mouse_input is set waits for release and clears
+ * state.
+ */
 void far FUN_1BF42(void)
 {
     pressed_control = 0;
@@ -1409,6 +1309,7 @@ void far FUN_1BF42(void)
     }
 }
 
+/* Waits for input while handling special keys, restores the control count and returns -1. */
 int far FUN_1BF7E(void)
 {
     char key;
@@ -1586,6 +1487,11 @@ int far Move_To_Control_In_Direction(char direction)
     }
     return control;
 }
+/*
+ * Runs the text-entry edit loop for field n of control_table (cursor keys, delete, backspace,
+ * typed chars up to f_20 chars and the field's width) until Enter, Esc or a click, then stores the
+ * text.
+ */
 void far FUN_1C3FF(int n)
 {
     int ok;
@@ -1897,6 +1803,11 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
     return 0;
 }
 
+/*
+ * Redraws text-entry field n of control_table with text: its background (f_1A), the text, and the
+ * cursor at char text_entry_cursor (f_1E 0: lines of the f_22 pattern by cursor_blink_count; 1:
+ * blinking by cursor_blink_count % 3).
+ */
 void far FUN_1CC21(int n, char *text)
 {
     char ch[2];
@@ -2003,6 +1914,10 @@ int far FUN_1D008(int x, int y, int w, char *a4, int a5, int a6, int a7, int a8,
     control_count = control_count + 1;
     return control_count - 1;
 }
+/*
+ * Appends a type 11 entry with no key to control_table (rectangle x, y to x+w,
+ * y+Get_Font_Height(), its arguments) and returns its index.
+ */
 int far FUN_1D1D7(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, char *a9)
 {
     control_table[control_count].x1 = x;
@@ -2028,6 +1943,10 @@ void far Shorten_Control(int control)
 {
     control_table[control].y2 = control_table[control].y2 - 1;
 }
+/*
+ * Appends a type 10 entry to control_table (rectangle x, y-1 to x+w, y+Get_Font_Height()+1, its
+ * arguments, upper-cased key char) and returns its index.
+ */
 int far FUN_1D367(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, int *a9,
                   int *a10, int a11, char *a12, char *key, int a14)
 {
@@ -2082,6 +2001,10 @@ int far Add_Key_String(char *keys)
     control_count = control_count + 1;
     return control_count - 1;
 }
+/*
+ * Appends a type 5 picture entry to control_table (rectangle x, y sized by FUN_13DD3 and FUN_13DE7
+ * of pic, f_0A and pic, upper-cased key char) and returns its index.
+ */
 int far FUN_1D6C7(int x, int y, int pic, char *key, int a5)
 {
     control_table[control_count].x1 = x;
@@ -2098,6 +2021,10 @@ int far FUN_1D6C7(int x, int y, int pic, char *key, int a5)
     control_count = control_count + 1;
     return control_count - 1;
 }
+/*
+ * Like FUN_1D6C7 but clips the rectangle to the clip box clip_left..clip_bottom, returning -10000
+ * without adding an entry if the picture lies wholly outside it.
+ */
 int far FUN_1D80E(int x, int y, int pic, char *key, int a5)
 {
     int x2;
@@ -2147,6 +2074,12 @@ void far Set_Pressed_Text_Offset(int x_offset, int y_offset)
     pressed_text_x_offset = x_offset;
     pressed_text_y_offset = y_offset;
 }
+/*
+ * Fills entry control_count of control_table (without appending it) with a picture rectangle x, y
+ * to x+FUN_13DD3(pic)-1, y+FUN_13DE7(pic)-1, f_16, f_0C/f_0E from
+ * Get_Current_Font/Get_Font_Color_Set_0, f_0A, pic, f_1C from Get_Picture_Full_Frames_Flag(pic)
+ * and the upper-cased key char.
+ */
 void far FUN_1D9EF(int x, int y, int a3, int pic, char *key, int a6)
 {
     control_table[control_count].x1 = x;
@@ -2164,6 +2097,10 @@ void far FUN_1D9EF(int x, int y, int a3, int pic, char *key, int a6)
         control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
 }
+/*
+ * Fills entry control_count of control_table with FUN_1D9EF, sets its type f_08 to 0, appends it
+ * and returns its index.
+ */
 int far FUN_1DB79(int x, int y, char *a3, int pic, char *key, int a6)
 {
     FUN_1D9EF(x, y, (int)a3, pic, key, a6);
@@ -2171,6 +2108,7 @@ int far FUN_1DB79(int x, int y, char *a3, int pic, char *key, int a6)
     control_count = control_count + 1;
     return control_count - 1;
 }
+/* Like FUN_1DB79 but sets the type f_08 to 1 and f_1A to its fifth argument. */
 int far FUN_1DBB8(int x, int y, char *a3, int pic, int a5, char *key, int a6)
 {
     FUN_1D9EF(x, y, (int)a3, pic, key, a6);
@@ -2179,6 +2117,7 @@ int far FUN_1DBB8(int x, int y, char *a3, int pic, int a5, char *key, int a6)
     control_count = control_count + 1;
     return control_count - 1;
 }
+/* Like FUN_1DBB8 but sets the type f_08 to 2. */
 int far FUN_1DC0C(int x, int y, char *a3, int pic, int a5, char *key, int a6)
 {
     FUN_1D9EF(x, y, (int)a3, pic, key, a6);
@@ -2187,6 +2126,10 @@ int far FUN_1DC0C(int x, int y, char *a3, int pic, int a5, char *key, int a6)
     control_count = control_count + 1;
     return control_count - 1;
 }
+/*
+ * Like FUN_1DBB8 but sets the type f_08 to 3 and also f_18 to its sixth argument. key, uppercased
+ * if a lowercase letter) and returns its index.
+ */
 int far FUN_1DC60(int x, int y, char *a3, int pic, int a5, int a6, char *key, int a8)
 {
     FUN_1D9EF(x, y, (int)a3, pic, key, a8);
@@ -2290,6 +2233,10 @@ int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, in
     control_count = control_count + 1;
     return control_count - 1;
 }
+/*
+ * Adds a grid control of cols x rows cells at x, y (type 12), whose click stores the cell's column
+ * and row at *col and *row, and returns its index.
+ */
 int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols, int rows, int *col, int *row,
                   int help_entry)
 {
@@ -2447,6 +2394,7 @@ void far Raise_Slider_Value(int n)
     asm pop es
 }
 
+/* The '-' key on slider control n: lowers the int at far f_1A:f_22 by 5 percent of the range */
 void far Lower_Slider_Value(int n)
 {
     int percent;
@@ -2506,6 +2454,11 @@ void far Set_List_Color_Set_2(int color_set)
         list_color_set_2 = 0;
     }
 }
+/*
+ * Runs a scrolling list of vis type 10 entries (records of stride bytes at list, flags enabling
+ * them) with up/down arrow buttons, scrolling by page or line until a pick or Esc; stores the
+ * selection at *sel and returns the picked row (or -1 after restoring *sel).
+ */
 int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel, int *flags,
                   int vis, int ux, int uy, int upic, int dx, int dy, int dpic, int a24, int *a26,
                   int *a28, int a2A, char *a2C, int a2E)
@@ -2779,6 +2732,17 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     return r + top - 1;
 }
 
+/*
+ * Draws every entry of a list (records of `stride` bytes) as controls under a title control, waits
+ * for a click on an enabled entry and returns its index (-1 if cancelled). FUN_21202(n, state):
+ * redraws control n of control_table by its type f_08 and the given state: picture and centred
+ * text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls
+ * FUN_1C3FF/Set_Slider_From_Pointer. FUN_222C8(n, x, y): for an on-screen point, makes control n
+ * of control_table the highlighted one (highlighted_control), redrawing the old one unhighlighted
+ * and the new one highlighted, and redraws the pointer at (x, y) (the current point for type 4);
+ * with mouse_input clear, draws n highlighted once between Set_Draw_To_Shown_Page and
+ * Set_Draw_To_Back_Page.
+ */
 int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *sel, int *flags,
                   int a16, int a18, int a1A, int a1C, int a1E, int a20)
 {
@@ -2867,6 +2831,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     return r - 1;
 }
 
+/* Clears list_hover_selects for the next list. */
 void far Disable_List_Hover_Select(void)
 {
     list_hover_selects = 0;
@@ -2996,6 +2961,11 @@ int far Get_Control_Count(void)
 {
     return control_count;
 }
+/*
+ * Allocates the control table control_table, sets mouse_input by mode (0/2: 0 and pointer to
+ * 158,100; 1: Set_Mouse_Regions(1, mouse_setup_region) then Init_Mouse's result as a flag), then
+ * resets the table.
+ */
 void far FUN_1FB6F(int mode)
 {
     control_table = (struct Control far *)Segment_To_Far_Pointer(FUN_07B8F(0x165));
@@ -3031,6 +3001,7 @@ void far FUN_1FB6F(int mode)
     cancel_disabled = 0;
     Clear_Controls();
 }
+/* Counts down input_delay or handles a control using the selected input mode. */
 int far FUN_1FC38(void)
 {
     int result;
@@ -3076,6 +3047,12 @@ void far Enable_List_Entry(int n)
 {
     if (control_table[n].type == 10) control_table[n].enabled = 1;
 }
+/*
+ * Redraws every entry of control_table by its type (the focused one via FUN_21202), clamping
+ * slider values, blinking the text-entry cursor, outlining entries when show_control_outlines is
+ * set and the cur_help_regions rectangles when show_help_outlines is set, then restores the clip
+ * window.
+ */
 void far FUN_1FCFF(void)
 {
     int i;
@@ -3624,6 +3601,7 @@ void far Call_Redraw_Routine(void)
         (*(void (far **)(void))&redraw_routine)();  /* redraw_routine is held as a long */
 }
 
+/* Calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set. */
 void far FUN_2253B(void)
 {
     if (redraw_on) {
@@ -3639,6 +3617,10 @@ void far FUN_2253B(void)
     }
 }
 
+/*
+ * Calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set, using
+ * redraw_ticks.
+ */
 void far FUN_22575(void)
 {
     if (redraw_on) {
@@ -3661,6 +3643,7 @@ void far Reset_Controls(void)
     Set_Input_Delay(1);
 }
 
+/* Reads two coordinates and passes them through three routines, then calls cleanup routines. */
 void far FUN_225C1(void)
 {
     int x, y;

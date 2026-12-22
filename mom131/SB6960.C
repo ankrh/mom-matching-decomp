@@ -1,37 +1,3 @@
-/*
-   FUN_B6960: loads a screen's pictures from the spellscr_capitalized_lbx/monster_lbx files (background, a picture by
-   record a's f_03 or a's special value, one by wizard_records[b].f_00), draws it and shows it.
-   FUN_B6AFF: draws that screen's pictures (summoned_picture raised by animation_frame while it is below 30) and
-   prints a caption by g_CA2C: a unit type's name with summoned_text, or one of three fixed texts.
-   FUN_B6C92: plays item b + 13 of the music_lbx file, sets that screen up for a and c and redraws
-   it for 130 or 40 frames (by spell_animations) or until the key Add_Click_Area set up is pressed.
-   FUN_B6DD9: draws picture 73 of the spellscr_lower_lbx file and two captions: city_size_names's text by
-   city_list[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or you_cast_text) with spell_data[a]'s.
-   FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each city_view_areas entry whose city_view_area_controls
-   value is g_CA2C: a city_size_names text (f_00 >= 100), or building_data[f_00], with destroyed_text first if
-   city_list[g_CA50].f_1F[f_00] is 2.
-   FUN_B7148: shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws
-   the FUN_B6DD9/FUN_B6F75 screen, returns 0 if spell_animations is 0, else calls FUN_D1167 at city a's map
-   position and redraws 8 frames, or for spell 0x1A 30 frames offset by FUN_0FFA8(i) / 5.
-   FUN_B73AF: shows that screen for city a (FUN_B1D29(b) first unless b is 0x1A), sets a click
-   area per city_view_areas entry into city_view_area_controls and redraws it with g_CA2C = Get_Hovered_Control() for up to 250
-   frames or until a key.
-   FUN_B753F: loads pictures for unit type a and record b: moodwiz_lbx by wizard_records[b].f_00, backgrnd_lbx 18,
-   two 0x302 buffers, then by g_CA12/spell_animations the specfx_capitalized_lbx picture f_20 + 15 (23/24/41 for 199/75/209)
-   or diplomac_lbx 1, and specfx_capitalized_lbx 54 or 55, passed to FUN_13D92 except when g_CA12 < 10.
-   FUN_B76DE: unless leave_screen is 1, draws that unit screen's frame by stage g_CA12 (if spell_animations), with
-   a caption completed_casting_text or wizard_records[g_CA50]'s name + has_cast_text, and from g_CA12 34 spell_data[cur_spell]'s name.
-   FUN_B79D0: plays the music_lbx item for unit type b (40, or its f_20 + 19), loads FUN_B753F's
-   pictures for b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30)
-   or until the key Add_Click_Area set up is pressed.
-   FUN_B7BA5: draws a four-slot panel (spellscr_caps_lbx picture 72 if a is 0x3A, else 0), one lilwiz_capitalized_lbx
-   picture per wizard_records record by f_00 * 5 + f_16, or magic_caps_lbx 6/51 by wizard_fortresses[i + 1].f_03, then FUN_08C3F.
-   FUN_B7D85: labels that panel's slots with relation_treaty_names's relation text for wizard_records[i + 1] (or, when
-   cur_spell is 0x3A, unit spell_data[f_52]'s name and f_50 - f_4E), then prints the caption choose_target_text +
-   spell_data[cur_spell]'s name, or wizard_records[g_CA50]'s name + a text by that unit's f_20 and g_CA12.
-   FUN_B8101: lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of
-   wizard_records[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates spell_animation there.
- */
 #include "MOM.H"
 int wizard_target_background;
 int work_picture_buf1; /* scratch picture buffer, allocated anew by each screen that uses it */
@@ -78,6 +44,11 @@ char spell_blasted_text[24] = " has been spell blasted";
 char loses_text[8] = " loses ";
 char casting_ability_points_text[27] = " points of casting ability";
 
+/*
+ * Loads a screen's pictures from the spellscr_capitalized_lbx/monster_lbx files (background, a
+ * picture by record a's f_03 or a's special value, one by wizard_records[b].f_00), draws it and
+ * shows it.
+ */
 void far FUN_B6960(int a, int b)
 {
     int pic;
@@ -120,6 +91,11 @@ void far FUN_B6960(int a, int b)
     Apply_Palette();
 }
 
+/*
+ * Draws that screen's pictures (summoned_picture raised by animation_frame while it is below 30)
+ * and prints a caption by g_CA2C: a unit type's name with summoned_text, or one of three fixed
+ * texts.
+ */
 void far FUN_B6AFF(void)
 {
     register int x;
@@ -154,6 +130,10 @@ void far FUN_B6AFF(void)
     Draw_String_Centered(x + 90, y + 117, message_buffer);
 }
 
+/*
+ * Plays item b + 13 of the music_lbx file, sets that screen up for a and c and redraws it for 130
+ * or 40 frames (by spell_animations) or until the key Add_Click_Area set up is pressed.
+ */
 void far FUN_B6C92(int a, int b, int c)
 {
     int done_key;
@@ -201,6 +181,11 @@ void far FUN_B6C92(int a, int b, int c)
     Set_Mouse_Regions(1, c == 0 ? &standard_mouse_regions[0] : &standard_mouse_regions[2]);
 }
 
+/*
+ * Draws picture 73 of the spellscr_lower_lbx file and two captions: city_size_names's text by
+ * city_list[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or you_cast_text)
+ * with spell_data[a]'s.
+ */
 void far FUN_B6DD9(int a, int b)
 {
     char name[26];
@@ -233,6 +218,11 @@ void far FUN_B6DD9(int a, int b)
     city_view_area_controls = FUN_07AD2(144);
 }
 
+/*
+ * Draws FUN_C60EB's picture for g_CA50, then labels each city_view_areas entry whose
+ * city_view_area_controls value is g_CA2C: a city_size_names text (f_00 >= 100), or
+ * building_data[f_00], with destroyed_text first if city_list[g_CA50].f_1F[f_00] is 2.
+ */
 void far FUN_B6F75(void)
 {
     int x;
@@ -261,6 +251,11 @@ void far FUN_B6F75(void)
     }
 }
 
+/*
+ * Shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws the
+ * FUN_B6DD9/FUN_B6F75 screen, returns 0 if spell_animations is 0, else calls FUN_D1167 at city a's
+ * map position and redraws 8 frames, or for spell 0x1A 30 frames offset by FUN_0FFA8(i) / 5.
+ */
 int far FUN_B7148(int a, int b, int c)
 {
     int x;
@@ -360,6 +355,11 @@ int far FUN_B7148(int a, int b, int c)
     Start_Building_Dissolve();
 }
 
+/*
+ * Shows that screen for city a (FUN_B1D29(b) first unless b is 0x1A), sets a click area per
+ * city_view_areas entry into city_view_area_controls and redraws it with g_CA2C =
+ * Get_Hovered_Control() for up to 250 frames or until a key.
+ */
 void far FUN_B73AF(int a, int b, int c)
 {
     int key;
@@ -412,6 +412,12 @@ void far FUN_B73AF(int a, int b, int c)
     FUN_B16CC();
 }
 
+/*
+ * Loads pictures for unit type a and record b: moodwiz_lbx by wizard_records[b].f_00, backgrnd_lbx
+ * 18, two 0x302 buffers, then by g_CA12/spell_animations the specfx_capitalized_lbx picture f_20 +
+ * 15 (23/24/41 for 199/75/209) or diplomac_lbx 1, and specfx_capitalized_lbx 54 or 55, passed to
+ * FUN_13D92 except when g_CA12 < 10.
+ */
 void far FUN_B753F(int a, int b)
 {
     register int pic;
@@ -449,6 +455,11 @@ void far FUN_B753F(int a, int b)
     }
 }
 
+/*
+ * Unless leave_screen is 1, draws that unit screen's frame by stage g_CA12 (if spell_animations),
+ * with a caption completed_casting_text or wizard_records[g_CA50]'s name + has_cast_text, and from
+ * g_CA12 34 spell_data[cur_spell]'s name.
+ */
 void far FUN_B76DE(void)
 {
     register int x;
@@ -512,6 +523,11 @@ void far FUN_B76DE(void)
     }
 }
 
+/*
+ * Plays the music_lbx item for unit type b (40, or its f_20 + 19), loads FUN_B753F's pictures for
+ * b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30) or until the
+ * key Add_Click_Area set up is pressed.
+ */
 void far FUN_B79D0(int a, int b)
 {
     int key;
@@ -579,6 +595,11 @@ void far FUN_B79D0(int a, int b)
     FUN_B16CC();
 }
 
+/*
+ * Draws a four-slot panel (spellscr_caps_lbx picture 72 if a is 0x3A, else 0), one
+ * lilwiz_capitalized_lbx picture per wizard_records record by f_00 * 5 + f_16, or magic_caps_lbx
+ * 6/51 by wizard_fortresses[i + 1].f_03, then FUN_08C3F.
+ */
 void far FUN_B7BA5(int a)
 {
     int x;
@@ -623,6 +644,12 @@ void far FUN_B7BA5(int a)
     FUN_08C3F(hlpentry_lbx, 0x25, (char *)help_regions, 0, 7, 10);
 }
 
+/*
+ * Labels that panel's slots with relation_treaty_names's relation text for wizard_records[i + 1]
+ * (or, when cur_spell is 0x3A, unit spell_data[f_52]'s name and f_50 - f_4E), then prints the
+ * caption choose_target_text + spell_data[cur_spell]'s name, or wizard_records[g_CA50]'s name + a
+ * text by that unit's f_20 and g_CA12.
+ */
 void far FUN_B7D85(void)
 {
     register int x;
@@ -701,6 +728,11 @@ void far FUN_B7D85(void)
     FUN_0E3D1(x + 5, y - 1, 0x90, message_buffer, 2);
 }
 
+/*
+ * Lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of
+ * wizard_records[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it
+ * and animates spell_animation there.
+ */
 int far FUN_B8101(int a)
 {
     int x;

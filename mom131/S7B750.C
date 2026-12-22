@@ -1,14 +1,10 @@
-/* FUN_7B750: counts the units still in play on the combat_attacker and combat_defender sides and returns the side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units and marks them retreating), or -1 if the battle goes on.
-   FUN_7B90E: calls Set_Bitmap_Remap_Flag on work_picture_buf, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by Greyscale_Bitmap(1), Tint_Bitmap(0x68), Tint_Bitmap(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
-   FUN_7BD5E: unless the row it is given is -1, calls Outline_Bitmap_Skip_Remaps(work_picture_buf, 0xFF), then passes Replace_Bitmap_Color_Scattered the 8-byte realm_glow_colors entry for that row and column glow_step, with 0xFF.
-   FUN_7C326: unless mouse_battle_unit is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the combat_stat_icons icons that Battle_Unit_Melee_Icon and Battle_Unit_Range_Icon pick, the f_07 byte, an icon for Get_Move_Kind's result, Draw_Damage_Bar's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
-   Set_Enchantment_Outline: sets a battle unit's enchantment_outline to the realm_glow_colors row of its first unit enchantment (or Haste) in a fixed order, or -1 if it has none or is invisible.
-   Set_Sees_Invisible: sets attacker_sees_invisible or defender_sees_invisible when a unit of that side still in play has Illusions Immunity.
-   Set_Combat_Spell_Effect: sets a battle unit's picture_effect for Black Sleep or Warp Creature and returns the combat_spell_pictures index of the first combat spell shown over it, or -1.
-   Battle_Unit_Melee_Icon: returns the combat_stat_icons index of a battle unit's Melee icon by its weapon_quality, or -1 if it has no melee attack.
-   Battle_Unit_Range_Icon: returns the combat_stat_icons index of a battle unit's Range icon by its ranged_attack_type, or -1 unless that is 10-39. */
 #include "MOM.H"
 
+/*
+ * Counts the units still in play on the combat_attacker and combat_defender sides and returns the
+ * side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units
+ * and marks them retreating), or -1 if the battle goes on.
+ */
 int far FUN_7B750(void)
 {
     int i;
@@ -80,6 +76,12 @@ void far Highlight_Mouse_Battle_Unit(int unit)
     }
 }
 
+/*
+ * Calls Set_Bitmap_Remap_Flag on work_picture_buf, then for modes 1-5 calls FUN_15708 on it with
+ * (0xE8, 0xE8), followed by Greyscale_Bitmap(1), Tint_Bitmap(0x68), Tint_Bitmap(0x28) or
+ * FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with
+ * -a, which word-aligns its jump table.
+ */
 void far FUN_7B90E(int mode)
 {
     Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -193,6 +195,11 @@ void far Set_Enchantment_Outline(int unit)
     battle_units[unit].enchantment_outline = outline;
 }
 
+/*
+ * Unless the row it is given is -1, calls Outline_Bitmap_Skip_Remaps(work_picture_buf, 0xFF), then
+ * passes Replace_Bitmap_Color_Scattered the 8-byte realm_glow_colors entry for that row and column
+ * glow_step, with 0xFF.
+ */
 void far FUN_7BD5E(int row)
 {
     if (row != -1) {
@@ -408,6 +415,14 @@ int far Battle_Unit_Range_Icon(int unit)
     return icon;
 }
 
+/*
+ * Unless mouse_battle_unit is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E,
+ * 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the
+ * f_00 and f_01 bytes with the combat_stat_icons icons that Battle_Unit_Melee_Icon and
+ * Battle_Unit_Range_Icon pick, the f_07 byte, an icon for Get_Move_Kind's result,
+ * Draw_Damage_Bar's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one
+ * combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
+ */
 void far FUN_7C326(void)
 {
     int x1;

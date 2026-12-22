@@ -1,22 +1,3 @@
-/*
- * AI_Will_Hire_Mercenary: whether a computer wizard hires a mercenary at a cost: from turn 50, for at most half its gold.
- * FUN_CAB1F: the AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (FUN_F419C .. FUN_CD376, re-choosing f_52 via FUN_B29D4/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units (FUN_77930) and then the neutral player 5's, and finishes with FUN_F34EA, FUN_F3092, FUN_F2EF0 and FUN_CD52A.
- * AI_Evaluate_Landmasses: rates each landmass for a wizard: own and enemy strength and value, and own strength's surplus (ai_landmass_*).
- * FUN_CB353: counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and game_turn < 30, with f_2B the remainder of 100.
- * Wizard_Knows_Spell: whether a wizard knows a spell.
- * Count_Known_Spells: counts the spells a wizard knows.
- * FUN_CB7C7: for wizard p, scores city_list entries (own in ai_city_own_value, allied/owner-5 in ai_city_enemy_value), groups p's unit_list units by location into ai_own_groups stacks (flags, strength, area) adding their value to ai_city_own_strength, groups other units into enemy_groups adding value to ai_city_enemy_strength for matching/nearby entries, then counts p's units with f_14 > 0 in ai_num_transports.
- * AI_List_Hostile_Wizards: lists in ai_hostile_wizards the other wizards a wizard is hostile to, with no peace turns left.
- * AI_Find_Weakest_Landmass: finds the landmass holding something of the wizard's with the lowest ai_landmass_surplus below 10000.
- * Count_Units_At: counts the units on a square.
- * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once game_turn reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
- * FUN_CD083: adjusts wizard p's f_58 based on Wizard_Net_Income, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.
- * FUN_CD1DD: for each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus Count_Units_At of its f_0F/f_10/f_11, capped at f_14.
- * FUN_CD376: for wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling Remove_Unit(i, 0) on each unit beyond the first in a cell (cell values 1..59).
- * FUN_CD52A: calls Remove_Unit for active flagged entries whose type's f_08 is below 7.
- * FUN_CD798: calls Map_AI_Tables, then for each plane links the square_landmass map squares of each nonzero type into lists: landmass_square_heads[plane][type] heads each list, landmass_square_next chains the entries (-1 ends a list), and landmass_square_x/landmass_square_y hold each entry's x/y; ends with Map_EMM_Data.
- * FUN_CD965: like FUN_CD798, but links only the square_landmass squares of each nonzero type for which Square_Is_Sea(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: coastal_square_heads heads each list, coastal_square_next chains the entries, coastal_square_x/coastal_square_y hold each entry's x/y; ends with Map_EMM_Data.
- */
 #include "MOM.H"
 int g_6F60 = 0;
 char g_6F62[20] = {2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 10, 0, 10, 0, 50, 0, 50, 0};
@@ -29,6 +10,14 @@ int far AI_Will_Hire_Mercenary(int player, int cost)
     return 1;
 }
 
+/*
+ * The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03
+ * = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to
+ * time_stop_player - 1 when set) planning chain (FUN_F419C .. FUN_CD376, re-choosing f_52 via
+ * FUN_B29D4/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units
+ * (FUN_77930) and then the neutral player 5's, and finishes with FUN_F34EA, FUN_F3092, FUN_F2EF0
+ * and FUN_CD52A.
+ */
 void far FUN_CAB1F(void)
 {
     register int p;
@@ -170,6 +159,12 @@ void far AI_Evaluate_Landmasses(int player)
     }
 }
 
+/*
+ * Counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-
+ * rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else
+ * five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and game_turn < 30,
+ * with f_2B the remainder of 100.
+ */
 int far FUN_CB353(int p)
 {
     int j;
@@ -281,6 +276,13 @@ int far Count_Known_Spells(int player)
     return count;
 }
 
+/*
+ * For wizard p, scores city_list entries (own in ai_city_own_value, allied/owner-5 in
+ * ai_city_enemy_value), groups p's unit_list units by location into ai_own_groups stacks (flags,
+ * strength, area) adding their value to ai_city_own_strength, groups other units into enemy_groups
+ * adding value to ai_city_enemy_strength for matching/nearby entries, then counts p's units with
+ * f_14 > 0 in ai_num_transports.
+ */
 void far FUN_CB7C7(int p)
 {
     int i;
@@ -560,6 +562,12 @@ int far Count_Units_At(int x, int y, int plane)
     return count;
 }
 
+/*
+ * Rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1)
+ * into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once game_turn reaches 150); else seeds
+ * an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each
+ * capped at 30000.
+ */
 void far FUN_CCBB3(int p)
 {
     long sum;
@@ -632,6 +640,10 @@ void far FUN_CCBB3(int p)
     }
 }
 
+/*
+ * Adjusts wizard p's f_58 based on Wizard_Net_Income, then attempts to reduce a deficit by
+ * increasing f_15 in randomly selected owned cities.
+ */
 void far FUN_CD083(int p1)
 {
     register int p = p1;
@@ -662,6 +674,10 @@ void far FUN_CD083(int p1)
     }
 }
 
+/*
+ * For each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 ==
+ * 1) or half of FUN_C1A99(i) plus Count_Units_At of its f_0F/f_10/f_11, capped at f_14.
+ */
 void far FUN_CD1DD(void)
 {
     int a;
@@ -690,6 +706,11 @@ void far FUN_CD1DD(void)
     }
 }
 
+/*
+ * For wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E
+ * & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling Remove_Unit(i, 0)
+ * on each unit beyond the first in a cell (cell values 1..59).
+ */
 void far FUN_CD376(int p1)
 {
     int v;
@@ -720,6 +741,7 @@ void far FUN_CD376(int p1)
     }
 }
 
+/* Calls Remove_Unit for active flagged entries whose type's f_08 is below 7. */
 void far FUN_CD52A(void)
 {
     register int i;
@@ -765,6 +787,12 @@ void far Map_AI_Tables(void)
     }
 }
 
+/*
+ * Calls Map_AI_Tables, then for each plane links the square_landmass map squares of each nonzero
+ * type into lists: landmass_square_heads[plane][type] heads each list, landmass_square_next chains
+ * the entries (-1 ends a list), and landmass_square_x/landmass_square_y hold each entry's x/y;
+ * ends with Map_EMM_Data.
+ */
 void far FUN_CD798(void)
 {
     int x;
@@ -812,6 +840,12 @@ void far FUN_CD798(void)
     Map_EMM_Data();
 }
 
+/*
+ * Like FUN_CD798, but links only the square_landmass squares of each nonzero type for which
+ * Square_Is_Sea(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them:
+ * coastal_square_heads heads each list, coastal_square_next chains the entries,
+ * coastal_square_x/coastal_square_y hold each entry's x/y; ends with Map_EMM_Data.
+ */
 void far FUN_CD965(void)
 {
     int x;

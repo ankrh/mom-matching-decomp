@@ -8,21 +8,6 @@
  * writes the flagged entries to the DAC during vertical retrace and clears the flags, so most
  * routines here only change the shadow and flag what they changed. saved_palette_seg holds a saved copy of
  * the 300h colour bytes.
- *
- * FUN_0F19E: loads palette data, marks changed colors, and updates the selected range.
- * Build_Shade_Remap_Table: builds colour-remap table 0, the palette shaded halfway to black.
- * Build_Remap_Tables: builds all 24 colour-remap tables: table 0 the shade, 1-23 from the loaded palette's specifications.
- * Build_Remap_Table_Range: builds colour-remap tables first..last only, as Build_Remap_Tables does.
- * Flag_Palette_Range: flags shadow palette entries first..last as changed, for the DAC.
- * Unflag_Palette_Range: clears the changed flags of shadow palette entries first..last.
- * Blacken_Palette_Range: sets shadow palette entries first..last to black, without flagging them.
- * Save_Palette: saves the shadow palette's colours in saved_palette_seg.
- * Restore_Palette: restores the shadow palette's colours from saved_palette_seg and flags all 256 entries.
- * Set_Palette_Colors: copies colours from a buffer into a range of shadow palette entries and flags them.
- * Reset_Color_Cycle: restarts colour cycling at the first colour of the next gradient cycled.
- * Cycle_Palette_Color: sets one DAC entry to the next colour of a gradient cycled back and forth (BIOS int 10h).
- * Step_Color_Cycle: steps the colour-cycling position toward one end of the gradient, turning round at each end.
- * Fill_Palette_Gradient: fills a range of shadow palette entries with an even colour gradient and flags them.
  */
 #include "MOM.H"
 

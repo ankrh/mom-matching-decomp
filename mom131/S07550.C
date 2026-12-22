@@ -1,11 +1,3 @@
-/* FUN_07552: builds a "Data Free / Memory Free / Worst Free / EMM" memory report (coreleft,
-   Dos_Free_KB, worst_free_kb, reserved_emm_left) and exits with it through FUN_07689.
-   FUN_07689: calls cleanup routines, switches to text mode, prints a message and exits.
-   FUN_076B5: converts an integer to decimal, cleans up, and exits with the resulting text.
-   FUN_076FA: cleans up, attempts to run a game program, and reports a missing file on failure.
-   Update_Worst_Free: lowers worst_free_kb, the report's "Worst Free", to DOS's largest free block now.
-   FUN_077AD: reads text records from a file and displays them with their attributes.
-   Text_Mode_Print: prints text in a colour straight into text-mode screen memory. */
 #include "MOM.H"
 
 #include "HARDWARE.H"

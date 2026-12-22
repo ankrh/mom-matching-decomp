@@ -1,10 +1,3 @@
-/* * FUN_CE47A: prepares the map, finds a path if the destination is reachable, and copies its tile values to the output array.
-   * FUN_CE51E: returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from Find_Cheapest_Paths into p12/p13/p14, first confined to the Get_Path_Search_Box box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).
-   * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls Get_Wrapped_Line_Path and marks its entries with 2.
-   * FUN_CEC7F: after Map_EMM_Data, builds the path_map movement map of plane p7: with p6, fills it with 2 and clears tiles whose square_flags bits 0x18 are both set; with p5, copies square_movement_costs layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via Far_Min_Bytes.
-   * FUN_CE470: returns 2; uncalled.
-   * Get_Path_Search_Box: gives the box a path from start to destination is first searched in: the span widened by a quarter each way (top clamped to 0..39), or, over 30 columns apart, the short way round the 60-wide world by 5.
-   * Free_Cached_Path: frees the path_cache record path_cache_idx (start_x -1) when it is between 1 and 139. */
 #include "MOM.H"
 int path_cache_hits;
 int path_cache_misses;
@@ -15,6 +8,10 @@ int far FUN_CE470(void)
     return 2;
 }
 
+/*
+ * Prepares the map, finds a path if the destination is reachable, and copies its tile values to
+ * the output array.
+ */
 int far FUN_CE47A(int a, int b, int x, int y, int mode, signed char *xs, signed char *ys, signed char *out, int p9, int p10, int p11, int p12, int p13, int p14)
 {
     int count, i;
@@ -27,6 +24,12 @@ int far FUN_CE47A(int a, int b, int x, int y, int mode, signed char *xs, signed 
     return count;
 }
 
+/*
+ * Returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else
+ * builds the movement map, marks reachable tiles, and traces the path from Find_Cheapest_Paths
+ * into p12/p13/p14, first confined to the Get_Path_Search_Box box and, if that finds none, again
+ * over the whole map; returns its length (0 if the destination is blocked).
+ */
 int far FUN_CE51E(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, signed char * p12, signed char * p13, signed char * p14, int p15, int p16, int p17, int p18, int p19)
 {
     int x, y, pos, left, top, right, bottom;
@@ -169,6 +172,10 @@ void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, i
     if (*right >= 60) *right -= 60;
 }
 
+/*
+ * Fills coordinate and value arrays from a computed path, or calls Get_Wrapped_Line_Path and marks
+ * its entries with 2.
+ */
 int far FUN_CEB6B(int mode, int a, int b, int x, int y, signed char *xs, signed char *ys, signed char *out)
 {
     int pos, count, px, py;
@@ -196,6 +203,13 @@ int far FUN_CEB6B(int mode, int a, int b, int x, int y, signed char *xs, signed 
     return n;
 }
 
+/*
+ * After Map_EMM_Data, builds the path_map movement map of plane p7: with p6, fills it with 2 and
+ * clears tiles whose square_flags bits 0x18 are both set; with p5, copies square_movement_costs
+ * layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1)
+ * or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower
+ * bytes of layers 4, 2 and 3 for the flags set after it via Far_Min_Bytes.
+ */
 void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
     int x;

@@ -1,22 +1,3 @@
-/*
-   FUN_9BCE0: settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5
-   units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city,
-   removes the dead (their heroes go to the count/list arrays or Destroy_Item), recomputes survivors'
-   f_11, adds experience to f_0E, then shows FUN_9D71C and the message_buffer report texts.
-   Find_Undead_Creator: returns the unit type of a player's highest-upkeep Life Steal or Create Undead unit,
-   shown with the raised undead; 10 by default or for a hero's Vampiric item.
-   FUN_9D6C2: calls Set_Window on the box (0, 0)-(0x13F, report_view_height + report_scroll_y), puts report_scroll_pic and then
-   report_scroll_bottom_picture at x 0x36 (FUN_13A01, FUN_13913), and draws the FUN_9D9FC text panel.
-   FUN_9D71C: loads the report_scroll_pic picture chosen by combat_report_heading, combat_target_type and combat_attacker, shows the panel for
-   up to 400 input polls or until clicked, and on a confirmed "r"/"R" key (picture 9 only)
-   pays city_list[combat_target_idx].f_13 + 1 from wizard_records[0].f_24 and g_C926, adding building_data f_2C / 10 to gold_looted.
-   FUN_9D9FC: draws a text panel (a heading chosen by combat_report_heading, status lines by active_battle_unit, values from
-   g_C926, gold_looted and population_killed, and a two-column list of building_data names) and returns its bottom y.
-   FUN_9DF98: for a city_list record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
-   otherwise its f_14 share, among the city_count records of the same f_12, of wizard_records[f_12].f_356.
-   FUN_9E087: returns 0x29A on a 1 in 2 roll, no free lair_sites record or Find_Fortress_City giving combat_target_idx;
-   else sets f_34 4 on f_35 5 units and fills the record with their two top races (by unit_types f_0A).
- */
 #include "MOM.H"
 int combat_winner; /* the winning player, -1 while the combat goes on */
 int city_razed; /* 1 if the city is razed */
@@ -26,6 +7,13 @@ int *destroyed_building_list; /* building indices, 0 where none */
 int population_killed; /* in thousands */
 int combat_report_heading; /* which heading the combat report shows: 1-7, 12 city conquered */
 
+/*
+ * Settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5 units
+ * and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a
+ * combat_target_type 1 city, removes the dead (their heroes go to the count/list arrays or
+ * Destroy_Item), recomputes survivors' f_11, adds experience to f_0E, then shows FUN_9D71C and the
+ * message_buffer report texts.
+ */
 void far FUN_9BCE0(int player, int count, int list, int heading)
 {
     long flags;
@@ -482,6 +470,11 @@ int far Find_Undead_Creator(int player)
     return creator_type;
 }
 
+/*
+ * Calls Set_Window on the box (0, 0)-(0x13F, report_view_height + report_scroll_y), puts
+ * report_scroll_pic and then report_scroll_bottom_picture at x 0x36 (FUN_13A01, FUN_13913), and
+ * draws the FUN_9D9FC text panel.
+ */
 void far FUN_9D6C2(void)
 {
     Restore_Back_Page_From_Page_2();
@@ -492,6 +485,12 @@ void far FUN_9D6C2(void)
     FUN_9D9FC();
 }
 
+/*
+ * Loads the report_scroll_pic picture chosen by combat_report_heading, combat_target_type and
+ * combat_attacker, shows the panel for up to 400 input polls or until clicked, and on a confirmed
+ * "r"/"R" key (picture 9 only) pays city_list[combat_target_idx].f_13 + 1 from
+ * wizard_records[0].f_24 and g_C926, adding building_data f_2C / 10 to gold_looted.
+ */
 void far FUN_9D71C(void)
 {
     int result;
@@ -576,6 +575,11 @@ void far FUN_9D71C(void)
     Disable_Redraw_Routine();
     Undo_Space_To_Mark(screen_space);
 }
+/*
+ * Draws a text panel (a heading chosen by combat_report_heading, status lines by
+ * active_battle_unit, values from g_C926, gold_looted and population_killed, and a two-column list
+ * of building_data names) and returns its bottom y.
+ */
 int far FUN_9D9FC(void)
 {
     int width;
@@ -716,6 +720,10 @@ int far FUN_9D9FC(void)
     }
     return y;
 }
+/*
+ * For a city_list record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10); otherwise
+ * its f_14 share, among the city_count records of the same f_12, of wizard_records[f_12].f_356.
+ */
 int far FUN_9DF98(int city)
 {
     int result;
@@ -738,6 +746,11 @@ int far FUN_9DF98(int city)
     }
     return result;
 }
+/*
+ * Returns 0x29A on a 1 in 2 roll, no free lair_sites record or Find_Fortress_City giving
+ * combat_target_idx; else sets f_34 4 on f_35 5 units and fills the record with their two top
+ * races (by unit_types f_0A).
+ */
 int far FUN_9E087(void)
 {
     int count1;

@@ -1,9 +1,6 @@
-/*
- * FUN_7DAF0: displays a message and processes a list for player zero, or delegates for another player.
- * Destroy_Item: destroys an item, marking its record unused with a cost of 0.
- */
 #include "MOM.H"
 char message_buffer[154];
+/* Displays a message and processes a list for player zero, or delegates for another player. */
 void far FUN_7DAF0(int p1, int p2, int * p3)
 {
     register int a = p1;

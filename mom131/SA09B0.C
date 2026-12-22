@@ -1,12 +1,3 @@
-/*
-   FUN_A09B0: calls Copy_Shown_Page_To_Back_Page, then draws scroll_up_arrow_pic at (0x9C, 0x0D) when report_scroll_y is negative and
-   scroll_down_arrow_pic at (0x9C, 0xAC) when report_scroll_y exceeds 0x7F - report_text_height (FUN_13913).
-   FUN_A09F7: calls FUN_4A5D0 and loads three Scroll resources into report_scroll_pic, scroll_up_arrow_pic and scroll_down_arrow_pic.
-   FUN_A0A45: prepares and displays the month's event report in a scrollable window.
-   FUN_A1129: draws the month's event report at report_text_top + report_scroll_y, section by section (random
-   events from random_events, then the disbanded_units, killed_units, grown_cities, city_deaths, destroyed_buildings, unit_spells_dissipated, city_spells_dissipated and
-   global_spells_dissipated logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then Reset_Window.
- */
 #include "MOM.H"
 int scroll_down_arrow_pic;
 int scroll_up_arrow_pic;
@@ -17,6 +8,11 @@ int report_view_height;
 int report_text_top;
 int report_text_height;
 int report_scroll_y;
+/*
+ * Calls Copy_Shown_Page_To_Back_Page, then draws scroll_up_arrow_pic at (0x9C, 0x0D) when
+ * report_scroll_y is negative and scroll_down_arrow_pic at (0x9C, 0xAC) when report_scroll_y
+ * exceeds 0x7F - report_text_height (FUN_13913).
+ */
 void far FUN_A09B0(void)
 {
     Copy_Shown_Page_To_Back_Page();
@@ -24,6 +20,10 @@ void far FUN_A09B0(void)
     if (-report_text_height + 0x7F < report_scroll_y) FUN_13913(0x9C, 0xAC, scroll_down_arrow_pic);
 }
 
+/*
+ * Calls FUN_4A5D0 and loads three Scroll resources into report_scroll_pic, scroll_up_arrow_pic and
+ * scroll_down_arrow_pic.
+ */
 void far FUN_A09F7(void)
 {
     FUN_4A5D0();
@@ -32,6 +32,7 @@ void far FUN_A09F7(void)
     scroll_down_arrow_pic = FUN_08283("Scroll", 1, screen_space);
 }
 
+/* Prepares and displays the month's event report in a scrollable window. */
 int far FUN_A0A45(int show_empty)
 {
     int j, total, key, done, all, up, down, random;
@@ -167,6 +168,12 @@ int far FUN_A0A45(int show_empty)
 #define DRAW_TEXT ((int (far *)(int, int, char *))FUN_0D400)
 #define DRAW_UNIT ((int (far *)(int, int, void far *))Draw_Far_String_Clipped)
 
+/*
+ * Draws the month's event report at report_text_top + report_scroll_y, section by section (random
+ * events from random_events, then the disbanded_units, killed_units, grown_cities, city_deaths,
+ * destroyed_buildings, unit_spells_dissipated, city_spells_dissipated and global_spells_dissipated
+ * logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then Reset_Window.
+ */
 void far FUN_A1129(int show_empty)
 {
     int x2;

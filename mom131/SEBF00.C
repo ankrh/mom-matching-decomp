@@ -1,10 +1,9 @@
-/* FUN_EBF00: runs the load-game screen: lists SAVE1-8.GAM slots, then loads a save, quits to MAGIC.EXE, opens settings or starts a new game.
- * FUN_EC474: draws the screen and highlights the selected control.
- * FUN_EC64B: loads help entry 27 of hlpentry.lbx into help_regions and shows it.
- * FUN_EC67E: initializes game state and clears per-player and record entries.
- */
 #include "MOM.H"
 int save_game_button;
+/*
+ * Runs the load-game screen: lists SAVE1-8.GAM slots, then loads a save, quits to MAGIC.EXE, opens
+ * settings or starts a new game.
+ */
 void far FUN_EBF00(void)
 {
     int done, j, esc, input, x, drawn, load;
@@ -134,6 +133,7 @@ void far FUN_EBF00(void)
     if (load == 1) FUN_EC67E();
 }
 
+/* Draws the screen and highlights the selected control. */
 void far FUN_EC474(void)
 {
     int x, y;
@@ -169,12 +169,14 @@ void far FUN_EC474(void)
     Draw_String_Centered(0xa0, 0xc1, "Copyright  Simtex Software, 1995   V1.31");
 }
 
+/* Loads help entry 27 of hlpentry.lbx into help_regions and shows it. */
 void far FUN_EC64B(void)
 {
     FUN_08C3F("hlpentry.lbx", 27, (char *)help_regions, 0, 6, 10);
     Set_Help_Regions(help_regions, 27);
 }
 
+/* Initializes game state and clears per-player and record entries. */
 void far FUN_EC67E(void)
 {
     int i;

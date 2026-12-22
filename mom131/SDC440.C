@@ -1,124 +1,11 @@
-/* FUN_DC440: weighs player p's candidate unit types (wizard_records[p].f_34) by adjusted cost and
-   type and picks one by weighted chance into wizard_records[p].f_262; with none, clears it and returns 0.
-   FUN_DCD26: lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice FUN_DCE25
-   returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 .. AI_Pick_Disjunction), drops it to 0 if its spell_data f_1A/50
-   exceeds f_25C/10 plus Wizard_Net_Income's third value, and passes it to FUN_B0F84(p, type, unset local).
-   FUN_DCE25: weighs 11 choices for player p (index 1 by Count_Wizard_Heroes, enemy nodes and Summoning_Circle_At_Fortress; 4 and
-   5 by own/other players' cities, nodes, units and f_482[0..21] flags; 7 by wizard_records[p].f_4BA, the
-   wizard FUN_06F96 picks from wizard_records f_152/f_1A0/f_158; 2, 3, 8, 9, 6, 10 by ai_known_spell_groups kinds and spells
-   p has) and returns the index FUN_06F96 picks, choice 0 weighted 1.
-   FUN_DDDD5: weighs 42 unit types player p has (f_236 == 2) in ai_spell_weights, mostly by squared cost/10,
-   damped when other players have certain settings, and returns the type FUN_06F96 picks (0 if none).
-   AI_List_Known_Spells: lists in ai_known_spells the spells the player knows, but for those of a fixed set of
-   AI groups, and marks each listed spell's group in ai_known_spell_groups (count in ai_num_known_spells).
-   FUN_DE6E2: gives fixed weights in ai_spell_weights to 40 unit types player p has (f_236 == 2), some only
-   while certain flags are clear, damps them when other players have certain settings, and returns
-   the type FUN_06F96 picks (0 if none).
-   FUN_DECC8: weighs 4 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10, damped when other
-   players have certain settings, and returns the type FUN_06F96 picks (0 if none).
-   FUN_DEE53: weighs 20 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10 (0x87 by cost/20
-   and only if More_Myrror_Cities_Than_Human(p)), most only while a flag f_482[0..23] is clear, damps them when other
-   players have certain settings, and returns the type FUN_06F96 picks (0 if none).
-   FUN_DF35C: weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights by cost/2..10 (two also need
-   f_25C >= 3000 or f_482[14] clear), zeroes ten of them unless Wizard_Knows_Any_City(p), damps them when other
-   players have certain settings, and returns the type FUN_06F96 picks (0 if none).
-   FUN_DF758: weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights, each only when its target
-   search (AI_Find_Wall_Of_Stone_City .. FUN_E0B51) finds one, damps them when other players have certain settings,
-   and returns the type FUN_06F96 picks (0 if none).
-   AI_Life_Spells_Opposed: returns 1 if any wizard has Evil Omens, which hinders Life spells, else 0.
-   AI_Chaos_Spells_Opposed: returns 1 if any wizard has Tranquility or Nature's Wrath, which hinder Chaos spells, else 0.
-   AI_Death_Spells_Opposed: returns 1 if any wizard has Life Force or Nature's Wrath, which hinder Death spells, else 0.
-   AI_Nature_Spells_Opposed: returns 1 if any wizard has Evil Omens, which hinders Nature spells, else 0 (same as AI_Life_Spells_Opposed).
-   AI_Pick_Disenchant: returns Disenchant True if the player knows it, else Disenchant Area if known, else 0.
-   AI_Pick_Disjunction: returns Disjunction True if the player knows it, else Disjunction if known, else 0.
-   AI_Find_Wall_Of_Stone_City: stores in *city the player's most valuable city (ai_city_own_value) without City Walls,
-   for Wall of Stone, and returns 1; returns 0 if there is none.
-   AI_Find_Transmute_Square: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal or Silver Ore
-   by the most valuable city, for Transmute, stores its x, y and plane and returns 1; else 0.
-   AI_Find_Change_Terrain_Square: as AI_Find_Transmute_Square, but takes squares for which Square_Is_Desert or Square_Is_Swamp returns 1.
-   AI_Find_Flying_Fortress_City: for Flying Fortress, stores in *city the player's fortress city and returns 1 if that city
-   already has Flying Fortress (a quirk of the code), else returns 0.
-   AI_Find_Earth_Gate_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Earth Gate.
-   AI_Find_Gaias_Blessing_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Gaia's Blessing.
-   AI_Find_Wall_Of_Fire_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Wall of Fire.
-   AI_Find_Wall_Of_Darkness_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Wall of Darkness.
-   AI_Find_Heavenly_Light_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Heavenly Light.
-   AI_Find_Altar_Of_Battle_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Altar of Battle.
-   AI_Find_Stream_Of_Life_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Stream of Life.
-   AI_Find_Inspirations_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Inspirations.
-   AI_Find_Prosperity_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Prosperity.
-   AI_Pick_Astral_Gate_City: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_57 == 0.
-   AI_Pick_Dark_Rituals_City: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_45 == 0 and f_36 of 0 or 1.
-   AI_Pick_Cloud_Of_Shadow_City: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_49 == 0.
-   FUN_E08AD: of owner's records with ai_city_own_value[i] above the best so far, takes one whose flag
-   (f_4C..f_50) for kind wizard_records[0].f_4C4, else for kind wizard_records[0].f_4C6, is clear, else one in 10 at random with a
-   random kind 0-4; stores the last taken index in *out and its kind in *kind_out and returns 1, else 0.
-   FUN_E0B51: when kind wizard_records[0].f_4C4 or wizard_records[0].f_4C6 is 4 or 2, else one time in 10 at random, does as AI_Find_Wall_Of_Stone_City
-   for owner's records with f_59 == 0; else returns 0.
-   FUN_E0C05: for each unit type player p has (f_236 == 2), calls Far_String_Copy(near_buffer, 0, its spell_data
-   record) and FUN_0D192(0x14, n, near_buffer), n counting 0, 1, ...; then calls Copy_Shown_Page_To_Back_Page, Disable_Redraw_Routine
-   and FUN_1BF7E.
-   FUN_E0C7A: unless Is_Debug_Disabled returns 1 (then returns 0), calls Far_String_Copy(near_buffer, 0, spell_data record
-   type), strcat(near_buffer, " could not be found for CP." at ds:0x70F8) and FUN_07689(near_buffer).
-   FUN_E0F89: for kind 5 runs the target search (AI_Find_Wall_Of_Stone_City .. FUN_E38DE) for unit type `type`; for
-   kind 6 takes the city_list record with the highest ai_city_enemy_value[i] that Far_Test_Bit accepts and whose flags
-   for that type are clear, stores it in *out and returns 1 (0 if none); else calls FUN_E0C7A(type).
-   Wizard_Knows_Any_City: returns 1 if Far_Test_Bit(p, &f_1A) accepts any of the first city_count city_list records, else 0.
-   FUN_E1330: for kind 0, maps 33 unit spell types to a 32-bit flag mask (one bit each, 0 for 0x5D
-   and 0xAD) and option flags and returns AI_Pick_Unit_Enchantment_Target(p, mask, out, ...); type 0x33 returns 0; else
-   calls FUN_E0C7A(type) and returns 0.
-   FUN_E1AEB: for spell 0xBA with ai_num_hostile_wizards set, picks owner 0 (1 in 2) or FUN_0FFA8(ai_num_hostile_wizards), stores in
-   *out the magic_nodes node of that f_03 with f_2E bit 1 and the highest f_04 (> 0) and returns 1; else 0.
-   FUN_E1BB3: for spell 0x4C or 0xD2/0x3D, weighs each other wizard's flags f_482[0..23] (some by the
-   player's f_4C4/f_4C6), stores the wizard and flag with the highest weight in *target and *item and
-   returns 1 (0 if none); for other spells calls FUN_E0C7A(type).
-   FUN_E25A2: picks a target square for spell type by calling that type's search (AI_Find_Transmute_Square ..
-   AI_Pick_Natures_Cures_Square) with owner and the out pointers and returns its result; else calls FUN_E0C7A(type).
-   AI_Pick_Enemy_Group_Square: of the enemy_groups sites, takes the one with the highest f_04 that Wrapped_Distance puts near an
-   owner's city_list or unit_list record on its plane (indexed by the site's i, a quirk of the code), stores
-   its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
-   FUN_E2904: picks a random city_list record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r
-   around its square for r up to 9 until Square_Takes_Floating_Island returns 1 there, stores that x, y and the plane in
-   *out_x, *out_y, *out_plane and returns 1; else 0.
-   FUN_E2C5F: stores in *out_x, *out_y, *out_plane the square of a city_list record of owner 0 with f_4B (1 in 2
-   each), else owner's best f_2E-bit-1 magic_nodes node, else owner's city_list record with f_44/46/47/4A and
-   the highest ai_city_own_value[i], else (if an owner-0 unit stands on wizard_fortresses[owner]'s terrain) unit_list at that
-   last index (a quirk of the code), and returns 1; else 0.
-   FUN_E3016: of the city_list records not owned by owner or 5, with ai_city_enemy_value[i] above the best so far and
-   Far_Test_Bit(owner, &f_1A) accepting, tries up to 25 random non-corner squares within 2 that pass
-   Square_Is_Land and fail Square_Is_Volcano/EDAF6 (and, unless mode is 0x55, Square_Is_Mountain/ED8B7/ECC94/EC85C); stores
-   the last found square's x, y and the last record's plane in *out_x, *out_y, *out_plane, returns 1; else 0.
-   FUN_E3269: as FUN_E3016 with no mode, testing Far_Test_Bit before ai_city_enemy_value[i] and always requiring the
-   square to fail Square_Is_Hills/ED904/EC85C (not Square_Is_River).
-   AI_Pick_Plane_Shift_Square: of the plane-0 ai_own_groups sites with f_03 bit 0x80 and no city_list record on their x, y, takes
-   the one with the highest f_04 that Square_Is_Sailable (f_03 bit 1) returns 1 for, else Wrapped_Square_Is_Ocean_Or_Shore returns 0
-   for, stores its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
-   FUN_E36FC: returns 0 if ai_num_hostile_wizards is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out ai_hostile_wizards[0]
-   (1 in 2) or ai_hostile_wizards[FUN_0FFA8(ai_num_hostile_wizards) - 1] and returns 1 if that player's f_52 is set and
-   spell_data[f_52].f_1A - f_4E <= player p's f_25C - 50, else 0; for other spells calls FUN_E0C7A(type).
-   FUN_E37BE: returns FUN_E08AD(p, out, kind_out).
-   FUN_E38DE: finds the city_list record on wizard_fortresses[owner]'s square (returns 0 if none); if it is not also
-   on wizard_records[owner]'s f_2E/f_30/f_32 square, sets summoning_circle_countdown[owner] to 2d50 and stores it in *out; else
-   sets summoning_circle_countdown[owner] to 20 + d30, picks owner's square_landmass region with the most other-owner minus own
-   records, and stores in *out owner's record there with the highest f_14 (other than that record).
-   AI_Find_Move_Fortress_City: for Move Fortress, stores in *city the player's city with the strongest own units
-   (ai_city_own_strength), if stronger than the fortress city, and returns 1; returns 0 if there is none.
-   AI_Pick_Astral_Gate_City: the AI's Astral Gate target: owner's city without it with the highest ai_city_own_value.
-   AI_Pick_Dark_Rituals_City: the AI's Dark Rituals target: owner's city with a Temple and without it, highest ai_city_own_value.
-   AI_Pick_Cloud_Of_Shadow_City: the AI's Cloud of Shadow target: owner's city without it with the highest ai_city_own_value.
-   AI_Cancel_Harmful_Enchantments: cancels a computer wizard's Enchantments that work against its realms, and all of them at 0 mana.
-   AI_Pick_Unit_Enchantment_Target: the AI's unit enchantment target: the unit with the highest upkeep, lacking the enchantment, in
-   its strongest group outside its cities (else the group at its fortress).
-   AI_Pick_Enchant_Road_Square: the AI's Enchant Road target: the square of the city with the highest ai_city_own_strength
-   whose square has a road but no enchanted road.
-   AI_Pick_Natures_Cures_Square: the AI's Nature's Cures target: the square of owner's most damaged unit.
-   More_Myrror_Cities_Than_Human: whether owner has more cities on Myrror than the human player (whose counts start unset).
-   Square_Takes_Floating_Island: whether the AI may summon a Floating Island on a square: ocean or shore, save tiles 18 and 197-200.
-   Summoning_Circle_At_Fortress: whether owner's Summoning Circle stands in its fortress city. */
 #include "MOM.H"
 int ai_spell_weights[50]; /* chance weight of each candidate spell, by its slot in the picking routine */
 int ai_needs_melder; /* 1 if a node on the summoning circle's plane is not the AI's and it has no Meld With Node unit there, else 0 */
 
+/*
+ * Weighs player p's candidate unit types (wizard_records[p].f_34) by adjusted cost and type and
+ * picks one by weighted chance into wizard_records[p].f_262; with none, clears it and returns 0.
+ */
 int far FUN_DC440(int p)
 {
     int *units;
@@ -237,6 +124,12 @@ int far FUN_DC440(int p)
     wizard_records[p].researching_spell = units[sel];
 }
 
+/*
+ * Lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice FUN_DCE25
+ * returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 .. AI_Pick_Disjunction), drops it to 0 if its
+ * spell_data f_1A/50 exceeds f_25C/10 plus Wizard_Net_Income's third value, and passes it to
+ * FUN_B0F84(p, type, unset local).
+ */
 void far FUN_DCD26(int p)
 {
     int choice;
@@ -292,6 +185,13 @@ void far FUN_DCD26(int p)
         type = 0;
     FUN_B0F84(p, type, x);
 }
+/*
+ * Weighs 11 choices for player p (index 1 by Count_Wizard_Heroes, enemy nodes and
+ * Summoning_Circle_At_Fortress; 4 and 5 by own/other players' cities, nodes, units and
+ * f_482[0..21] flags; 7 by wizard_records[p].f_4BA, the wizard FUN_06F96 picks from wizard_records
+ * f_152/f_1A0/f_158; 2, 3, 8, 9, 6, 10 by ai_known_spell_groups kinds and spells p has) and
+ * returns the index FUN_06F96 picks, choice 0 weighted 1.
+ */
 int far FUN_DCE25(int p)
 {
     int region;
@@ -579,6 +479,11 @@ void far AI_List_Known_Spells(int player)
             }
         }
 }
+/*
+ * Weighs 42 unit types player p has (f_236 == 2) in ai_spell_weights, mostly by squared cost/10,
+ * damped when other players have certain settings, and returns the type FUN_06F96 picks (0 if
+ * none).
+ */
 int far FUN_DDDD5(int p)
 {
     char *has;
@@ -810,6 +715,11 @@ int far FUN_DDDD5(int p)
     }
     return 0;
 }
+/*
+ * Gives fixed weights in ai_spell_weights to 40 unit types player p has (f_236 == 2), some only
+ * while certain flags are clear, damps them when other players have certain settings, and returns
+ * the type FUN_06F96 picks (0 if none).
+ */
 int far FUN_DE6E2(int p)
 {
     char *has;
@@ -987,6 +897,10 @@ int far FUN_DE6E2(int p)
     return 0;
 }
 
+/*
+ * Weighs 4 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10, damped when other
+ * players have certain settings, and returns the type FUN_06F96 picks (0 if none).
+ */
 int far FUN_DECC8(int p)
 {
     char *has;
@@ -1026,6 +940,12 @@ int far FUN_DECC8(int p)
     }
     return 0;
 }
+/*
+ * Weighs 20 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10 (0x87 by cost/20
+ * and only if More_Myrror_Cities_Than_Human(p)), most only while a flag f_482[0..23] is clear,
+ * damps them when other players have certain settings, and returns the type FUN_06F96 picks (0 if
+ * none).
+ */
 int far FUN_DEE53(int p)
 {
     char *has;
@@ -1120,6 +1040,11 @@ int far FUN_DEE53(int p)
     }
     return 0;
 }
+/*
+ * Weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights by cost/2..10 (two also need
+ * f_25C >= 3000 or f_482[14] clear), zeroes ten of them unless Wizard_Knows_Any_City(p), damps
+ * them when other players have certain settings, and returns the type FUN_06F96 picks (0 if none).
+ */
 int far FUN_DF35C(int p)
 {
     char *has;
@@ -1220,6 +1145,11 @@ int far FUN_DF35C(int p)
     }
     return 0;
 }
+/*
+ * Weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights, each only when its target
+ * search (AI_Find_Wall_Of_Stone_City .. FUN_E0B51) finds one, damps them when other players have
+ * certain settings, and returns the type FUN_06F96 picks (0 if none).
+ */
 int far FUN_DF758(int p)
 {
     int x;
@@ -1789,6 +1719,7 @@ int far AI_Find_Prosperity_City(int player, int *city)
     return 1;
 }
 
+/* The AI's Astral Gate target: owner's city without it with the highest ai_city_own_value. */
 int far AI_Pick_Astral_Gate_City(int owner, int *city)
 {
     int best;
@@ -1809,6 +1740,10 @@ int far AI_Pick_Astral_Gate_City(int owner, int *city)
     return 1;
 }
 
+/*
+ * The AI's Dark Rituals target: owner's city with a Temple and without it, highest
+ * ai_city_own_value.
+ */
 int far AI_Pick_Dark_Rituals_City(int owner, int *city)
 {
     int best;
@@ -1830,6 +1765,7 @@ int far AI_Pick_Dark_Rituals_City(int owner, int *city)
     return 1;
 }
 
+/* The AI's Cloud of Shadow target: owner's city without it with the highest ai_city_own_value. */
 int far AI_Pick_Cloud_Of_Shadow_City(int owner, int *city)
 {
     int best;
@@ -1850,6 +1786,12 @@ int far AI_Pick_Cloud_Of_Shadow_City(int owner, int *city)
     return 1;
 }
 
+/*
+ * Of owner's records with ai_city_own_value[i] above the best so far, takes one whose flag
+ * (f_4C..f_50) for kind wizard_records[0].f_4C4, else for kind wizard_records[0].f_4C6, is clear,
+ * else one in 10 at random with a random kind 0-4; stores the last taken index in *out and its
+ * kind in *kind_out and returns 1, else 0.
+ */
 int far FUN_E08AD(int owner, int *out, int *kind_out)
 {
     int max;
@@ -1921,6 +1863,10 @@ int far FUN_E08AD(int owner, int *out, int *kind_out)
     return 1;
 }
 
+/*
+ * When kind wizard_records[0].f_4C4 or wizard_records[0].f_4C6 is 4 or 2, else one time in 10 at
+ * random, does as AI_Find_Wall_Of_Stone_City for owner's records with f_59 == 0; else returns 0.
+ */
 int far FUN_E0B51(int owner, int *out)
 {
     int max;
@@ -1945,6 +1891,11 @@ int far FUN_E0B51(int owner, int *out)
     return 1;
 }
 
+/*
+ * For each unit type player p has (f_236 == 2), calls Far_String_Copy(near_buffer, 0, its
+ * spell_data record) and FUN_0D192(0x14, n, near_buffer), n counting 0, 1, ...; then calls
+ * Copy_Shown_Page_To_Back_Page, Disable_Redraw_Routine and FUN_1BF7E.
+ */
 void far FUN_E0C05(int p)
 {
     char *has;
@@ -1965,6 +1916,11 @@ void far FUN_E0C05(int p)
     FUN_1BF7E();
 }
 
+/*
+ * Unless Is_Debug_Disabled returns 1 (then returns 0), calls Far_String_Copy(near_buffer, 0,
+ * spell_data record type), strcat(near_buffer, " could not be found for CP." at ds:0x70F8) and
+ * FUN_07689(near_buffer).
+ */
 int far FUN_E0C7A(int type)
 {
     if (Is_Debug_Disabled() == 1)
@@ -1974,6 +1930,10 @@ int far FUN_E0C7A(int type)
     FUN_07689(near_buffer);
 }
 
+/*
+ * Cancels a computer wizard's Enchantments that work against its realms, and all of them at 0
+ * mana.
+ */
 void far AI_Cancel_Harmful_Enchantments(int player)
 {
     /* Eternal Night */
@@ -2022,6 +1982,12 @@ void far AI_Cancel_Harmful_Enchantments(int player)
     }
 }
 
+/*
+ * For kind 5 runs the target search (AI_Find_Wall_Of_Stone_City .. FUN_E38DE) for unit type
+ * `type`; for kind 6 takes the city_list record with the highest ai_city_enemy_value[i] that
+ * Far_Test_Bit accepts and whose flags for that type are clear, stores it in *out and returns 1 (0
+ * if none); else calls FUN_E0C7A(type).
+ */
 int far FUN_E0F89(int kind, int *out, int type, int p)
 {
     int mode;
@@ -2115,6 +2081,11 @@ int far Wizard_Knows_Any_City(int player)
             return 1;
     return 0;
 }
+/*
+ * For kind 0, maps 33 unit spell types to a 32-bit flag mask (one bit each, 0 for 0x5D and 0xAD)
+ * and option flags and returns AI_Pick_Unit_Enchantment_Target(p, mask, out, ...); type 0x33
+ * returns 0; else calls FUN_E0C7A(type) and returns 0.
+ */
 int far FUN_E1330(int kind, int *out, int type, int p)
 {
     if (kind == 0) {
@@ -2160,6 +2131,10 @@ int far FUN_E1330(int kind, int *out, int type, int p)
     return 0;
 }
 
+/*
+ * The AI's unit enchantment target: the unit with the highest upkeep, lacking the enchantment, in
+ * its strongest group outside its cities (else the group at its fortress).
+ */
 int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic, int fantastic_only,
                   int above_type_28, int movement_spell, int unused)
 {
@@ -2234,6 +2209,11 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
     *unit = best;
     return 1;
 }
+/*
+ * For spell 0xBA with ai_num_hostile_wizards set, picks owner 0 (1 in 2) or
+ * FUN_0FFA8(ai_num_hostile_wizards), stores in out the magic_nodes node of that f_03 with f_2E bit
+ * 1 and the highest f_04 (> 0) and returns 1; else 0.
+ */
 int far FUN_E1AEB(int *out, int spell)
 {
     int plane;
@@ -2259,6 +2239,11 @@ int far FUN_E1AEB(int *out, int spell)
     *out = best;
     return 1;
 }
+/*
+ * For spell 0x4C or 0xD2/0x3D, weighs each other wizard's flags f_482[0..23] (some by the player's
+ * f_4C4/f_4C6), stores the wizard and flag with the highest weight in *target and *item and
+ * returns 1 (0 if none); for other spells calls FUN_E0C7A(type).
+ */
 int far FUN_E1BB3(int *target, int *item, int type, int player)
 {
     int p;
@@ -2545,6 +2530,11 @@ int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_p
     *out_plane = best_plane;
     return 1;
 }
+/*
+ * Picks a random city_list record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r around
+ * its square for r up to 9 until Square_Takes_Floating_Island returns 1 there, stores that x, y
+ * and the plane in out_x, *out_y, *out_plane and returns 1; else 0.
+ */
 int far FUN_E2904(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int x;
@@ -2930,6 +2920,12 @@ int far AI_Pick_Natures_Cures_Square(int owner, int *out_x, int *out_y, int *out
     *out_plane = unit_list[best].plane;
     return 1;
 }
+/*
+ * Returns 0 if ai_num_hostile_wizards is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out
+ * ai_hostile_wizards[0] (1 in 2) or ai_hostile_wizards[FUN_0FFA8(ai_num_hostile_wizards) - 1] and
+ * returns 1 if that player's f_52 is set and spell_data[f_52].f_1A - f_4E <= player p's f_25C -
+ * 50, else 0; for other spells calls FUN_E0C7A(type).
+ */
 int far FUN_E36FC(int *out, int type, int p)
 {
     if (ai_num_hostile_wizards == 0)
@@ -2944,6 +2940,7 @@ int far FUN_E36FC(int *out, int type, int p)
     } else
         FUN_E0C7A(type);
 }
+/* Returns FUN_E08AD(p, out, kind_out). */
 int far FUN_E37BE(int *out, int *kind_out, int p)
 {
     return FUN_E08AD(p, out, kind_out);
@@ -3005,6 +3002,14 @@ int far Square_Takes_Floating_Island(int x, int y, int plane)
     return 1;
 }
 
+/*
+ * Finds the city_list record on wizard_fortresses[owner]'s square (returns 0 if none); if it is
+ * not also on wizard_records[owner]'s f_2E/f_30/f_32 square, sets
+ * summoning_circle_countdown[owner] to 2d50 and stores it in *out; else sets
+ * summoning_circle_countdown[owner] to 20 + d30, picks owner's square_landmass region with the
+ * most other-owner minus own records, and stores in *out owner's record there with the highest
+ * f_14 (other than that record).
+ */
 int far FUN_E38DE(int owner, int *out)
 {
     int best_unit;
@@ -3088,6 +3093,7 @@ int far FUN_E38DE(int owner, int *out)
     }
 }
 
+/* Whether owner's Summoning Circle stands in its fortress city. */
 int far Summoning_Circle_At_Fortress(int owner)
 {
     int fortress_city;

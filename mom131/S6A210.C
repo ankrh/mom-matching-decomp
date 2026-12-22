@@ -1,15 +1,3 @@
-/*
- * Load_Battle_Unit_From_Unit_Type: fills a battle unit record with a unit type's own stats, without bonuses or penalties (the build screen's unit view).
- * FUN_6A2A4: allocates buffers text_buf and unit_abilities and a block from screen_space in unit_item_picture_buf.
- * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into unit_figure_picture.
- * Get_Unit_Enchantment_Names: copies the names of a unit's enchantments and Chaos Channels abilities into a list and stores the count.
- * FUN_6A454: draws a unit's figures at positions in its formation, applying its colors and effects.
- * Get_Figure_Position: gets the x/y offset at which one figure of a unit with 1-8 figures is drawn.
- * FUN_6A7C0: asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.
- * Toggle_Unit_Enchantment: turns a unit's enchantment on if off, off if on.
- * FUN_6ABAE: checks a unit's stack for units whose type has f_14 > 0 and the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, and calls FUN_45A73 on the unit or on stack members past the f_14 total that pass the Unit_Can_Cross_Water/51DB8/51BBC/51E11 tests.
- * FUN_6AEA4: if a unit passes the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, Square_Is_Sailable and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of Unit_Is_Flying/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.
- */
 #include "MOM.H"
 /* Fills a battle unit record with a unit type's own stats, without bonuses or penalties, for
    the city's build screen to show a unit it can build. */
@@ -31,6 +19,10 @@ void far Load_Battle_Unit_From_Unit_Type(int unit_type, struct Battle_Unit far *
     record->poison_strength = unit_types[unit_type].ability_strength;
 }
 
+/*
+ * Allocates buffers text_buf and unit_abilities and a block from screen_space in
+ * unit_item_picture_buf.
+ */
 void far FUN_6A2A4(void)
 {
     text_buf = FUN_07AD2(100);
@@ -38,6 +30,7 @@ void far FUN_6A2A4(void)
     unit_item_picture_buf = FUN_07E1C(screen_space, 30);
 }
 
+/* Loads a figure from its numbered FIGURES LBX file into unit_figure_picture. */
 void far FUN_6A2D5(int p1, int p2)
 {
     int item;
@@ -83,6 +76,7 @@ void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)
     *count = n;
 }
 
+/* Draws a unit's figures at positions in its formation, applying its colors and effects. */
 void far FUN_6A454(int p1, int p2, int p3, int p4)
 {
     int n, count, unused, type, owner, color, x, y;
@@ -185,6 +179,10 @@ void far Get_Figure_Position(int figures, int figure, int *x_out, int *y_out)
     *y_out = y;
 }
 
+/*
+ * Asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it
+ * and kills those units; returns 1 if the unit's f_03 is -1.
+ */
 int far FUN_6A7C0(int unit, long flag, char *msg)
 {
     int found;
@@ -281,6 +279,11 @@ void far Toggle_Unit_Enchantment(int unit, long enchantment)
     unit_list[unit].enchantments = unit_list[unit].enchantments ^ enchantment;
 }
 
+/*
+ * Checks a unit's stack for units whose type has f_14 > 0 and the
+ * Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, and calls FUN_45A73 on the unit or on stack
+ * members past the f_14 total that pass the Unit_Can_Cross_Water/51DB8/51BBC/51E11 tests.
+ */
 void far FUN_6ABAE(int unit)
 {
     int doit;
@@ -331,6 +334,12 @@ void far FUN_6ABAE(int unit)
     if (doit == 1) FUN_45A73(unit);
 }
 
+/*
+ * If a unit passes the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, Square_Is_Sailable and
+ * has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those
+ * tests, lists into out the list members that fail all of Unit_Is_Flying/51E11/51C9B/51DB8 and
+ * stores the count; returns 0 for a unit with no owner.
+ */
 int far FUN_6AEA4(int unit, int *count_out, int *out)
 {
     int count;

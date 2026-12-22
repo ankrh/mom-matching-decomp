@@ -1,13 +1,3 @@
-/*
- * FUN_10E66: invokes the memory report unless debug_disabled is 1.
- * FUN_10E7B: saves the VGA screen and palette as a numbered FLI file.
- * Read_Palette_Quarter: reads a quarter of the VGA palette, 64 colours, through the BIOS.
- * Read_Screen_Row: reads one row of the screen's pixels out of the four planes.
- * Disable_Debug: turns debug mode (debug keys, debug output, fixed random seed) off.
- * Is_Debug_Disabled: returns 1 while debug mode is off.
- * FUN_11317: computes absolute inclusive dimensions, sets them up, and passes the rectangle on.
- * Read_Screen_Rectangle: reads a rectangle of the screen's pixels, column by column, into a picture's pixels.
- */
 #include "MOM.H"
 
 #include "HARDWARE.H"

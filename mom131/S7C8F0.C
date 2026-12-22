@@ -1,9 +1,6 @@
-/*
-   FUN_7C8F0: displays the Hall of Fame screen until the exit key is pressed.
-   FUN_7CA92: draws the Hall of Fame screen: title, then each ranked wizard's name, race, score and percentage.
- */
 #include "MOM.H"
 char *hall_of_fame_race_names[14] = {"Barbarians", "Beastmen", "Dark Elves", "Draconians", "Dwarves", "Gnolls", "Halflings", "High Elves", "High Men", "Klackons", "Lizardmen", "Nomads", "Orcs", "Trolls"};
+/* Displays the Hall of Fame screen until the exit key is pressed. */
 void far FUN_7C8F0(void)
 {
     int picture;
@@ -60,6 +57,10 @@ void far FUN_7C8F0(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }
 
+/*
+ * Draws the Hall of Fame screen: title, then each ranked wizard's name, race, score and
+ * percentage.
+ */
 void far FUN_7CA92(void)
 {
     int x;

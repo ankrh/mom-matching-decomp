@@ -1,6 +1,3 @@
-/*
- * Build_Block_Exits: builds the 12 x 8 grid of block exits from a plane's 60 x 40 square costs: for each 5 x 5 block sets bits 1/4/8/2 (north/south/west/east) where a passable square borders the next block and Find_Cheapest_Grid_Path finds a path across the edge (0x10/0x40/0x80/0x20 where the edge is open at all), then opens each set exit from the neighbour's side too.
- */
 #include "MOM.H"
 int tilexxx_emm_handle;
 int figurex_emm_handle;

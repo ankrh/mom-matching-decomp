@@ -1,34 +1,3 @@
-/* FUN_EE3D2: if FUN_785E8 permits, clears f_0B and switches the plane of units at ai_own_groups[n]'s x, y, plane, then sets ai_own_groups[n].f_04 to -1.
-   FUN_EFDBD: sums the strength at x, y, plane: FUN_98918(f_05) / 10 for each unit_list unit there not owned by skip, plus Unit_Type_Rating / 10 times the low-nibble counts of both guard groups of each f_03 == 1 lair_sites site there.
-   FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
-   FUN_F0AB2: counts down player n's ai_landmass_plan_countdown timer and, when it runs out, rebuilds n's ai_landmass_plans per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the landmass_square_heads and coastal_square_heads tile lists.
-   FUN_F1A3B: rebuilds the ai_square_threats tile maps of both planes for player p: adds FUN_98918(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the Unit_Type_Rating / 10 guard strength of each lair_sites site, sets 0x8000 on every city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.
-   FUN_F1EA4: for each plane, checks player n's ai_target_landmass_arcanus target region against its ai_landmass_plans status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and Wrapped_Distance distance from n's centre (else by free landmass_square_heads tiles) and picks a new one with FUN_06F96.
-   AI_Group_Settle: orders the AI group's Create Outpost units to settle and the rest to patrol.
-   AI_Group_Purify: orders every unit of the AI group to purify.
-   AI_Group_Wait: unless AI_Group_May_Leave_City keeps the group in its city, orders its units to wait 10 turns.
-   AI_Group_Meld: orders the AI group's Meld With Node units to meld and the rest to patrol.
-   AI_Group_Patrol: orders every unit of the AI group to patrol.
-   AI_Group_Send_Settlers: unless AI_Group_May_Leave_City keeps the group in its city, sends its Create Outpost units to x, y while two limits last, each settler spending them twice, and sets the rest to patrol.
-   AI_Group_Send_Some_Patrol_Rest: unless AI_Group_May_Leave_City keeps the group in its city, sends its units to x, y while two limits last and sets the rest to patrol.
-   AI_Group_Send_Escorted_Settlers: unless AI_Group_May_Leave_City keeps the group in its city, sends its Create Outpost units to x, y with up to a third of its non-transport units as escort.
-   AI_Group_Send_Combat_Units: unless AI_Group_May_Leave_City keeps the group in its city, sends up to count of its units that are no settler, engineer, transport or melder to x, y.
-   AI_Group_Attack: sends the AI group's units but its Create Outpost ones to attack x, y, unless the first unit there is of a wizard `player` has a treaty or peace with, or AI_Group_May_Leave_City keeps the group in its city.
-   AI_Group_Send_Engineers: unless AI_Group_May_Leave_City keeps the group in its city, sends its engineers to x, y.
-   AI_Group_Send_Non_Transports: sends the AI group's non-transport units to x, y.
-   AI_Group_Send_To_Join: unless AI_Group_May_Leave_City keeps the group in its city, sends its units but its Create Outpost ones to x, y, as many as the square's nine places leave room for.
-   AI_Group_Send_Melders: unless AI_Group_May_Leave_City keeps the group in its city, sends its Meld With Node units to x, y, with one non-transport escort unless that would leave a small city garrison.
-   AI_Group_Build_Road: unless AI_Group_May_Leave_City keeps the group in its city, orders its engineers to build a road from its square to x, y.
-   AI_Group_Send_Non_Settlers: unless AI_Group_May_Leave_City keeps the group in its city, sends up to count of its units but its Create Outpost ones to x, y.
-   AI_Group_Send_Transports: sends the AI group's transports to x, y.
-   Nearest_Human_Unit_Distance: returns the least distance (the larger of x and y difference, not wrapping) from x, y to a unit of the human player on the plane, at most 100.
-   Enemy_Group_On_Landmass: returns 1 if an enemy group stands on the landmass, else 0.
-   AI_Find_Free_Node_City: finds a city of the wizard from which AI_Landmass_Has_Node_To_Meld sees a free node on its landmass, the summoning circle's first.
-   AI_Landmass_Has_Node_To_Meld: returns 1 if the city's landmass holds a node not the player's, unguarded and free of enemy groups, and the player has no Meld With Node unit there.
-   AI_Count_Group_Units: counts the units on the square of one of the AI's own groups.
-   Count_Units_Near_Square: counts the units on a square and the eight around it.
-   AI_Group_May_Leave_City: returns 1 if units may leave the square: no city there, or the city has 1-3 fighting units there (by game_difficulty) and is not their wizard's fortress after turn 120.
-   AI_Clear_Unit_Orders: clears the orders of an AI player's units but its Engineers'. */
 #include "MOM.H"
 /* Orders the Create Outpost units of AI group `group` to settle (order 10) and its other units to
    patrol (1), and marks the group as given orders (strength -1). */
@@ -130,6 +99,10 @@ void far AI_Group_Patrol(int group)
     }
 }
 
+/*
+ * If FUN_785E8 permits, clears f_0B and switches the plane of units at ai_own_groups[n]'s x, y,
+ * plane, then sets ai_own_groups[n].f_04 to -1.
+ */
 void far FUN_EE3D2(register int n)
 {
     int x, y, p;
@@ -720,6 +693,11 @@ int far AI_Nearest_New_Landmass_Square(int player, int x, int y, int plane, int 
     }
 }
 
+/*
+ * Sums the strength at x, y, plane: FUN_98918(f_05) / 10 for each unit_list unit there not owned
+ * by skip, plus Unit_Type_Rating / 10 times the low-nibble counts of both guard groups of each
+ * f_03 == 1 lair_sites site there.
+ */
 int far FUN_EFDBD(int skip, int x, int y, int plane)
 {
     int total;
@@ -780,6 +758,10 @@ int far AI_Find_Free_Node_City(int player, int *city_out)
     return 0;
 }
 
+/*
+ * Returns 1 if the city's landmass holds a node not the player's, unguarded and free of enemy
+ * groups, and the player has no Meld With Node unit there.
+ */
 int far AI_Landmass_Has_Node_To_Meld(int player, int city)
 {
     int unused;  /* set and never read, but the original's code stores to it */
@@ -884,6 +866,7 @@ int far AI_Count_Group_Units(register int group)
     return count;
 }
 
+/* Counts the units on a square and the eight around it. */
 int far Count_Units_Near_Square(int x, int y, int plane)
 {
     int count;
@@ -957,6 +940,10 @@ int far Find_Empty_Adjacent_Land_Square(int x, int y, int plane, int *out_x, int
     return 0;
 }
 
+/*
+ * Selects up to nine random records matching a type within a budget, returning their indices and
+ * count.
+ */
 int far FUN_F086F(int p1, int p2, int * p3)
 {
     int i, n;
@@ -975,6 +962,10 @@ int far FUN_F086F(int p1, int p2, int * p3)
     return count;
 }
 
+/*
+ * Returns 1 if units may leave the square: no city there, or the city has 1-3 fighting units there
+ * (by game_difficulty) and is not their wizard's fortress after turn 120.
+ */
 int far AI_Group_May_Leave_City(int group, int x, int y, int plane)
 {
     int is_city;
@@ -1018,6 +1009,12 @@ int far AI_Group_May_Leave_City(int group, int x, int y, int plane)
     return 1;
 }
 
+/*
+ * Counts down player n's ai_landmass_plan_countdown timer and, when it runs out, rebuilds n's
+ * ai_landmass_plans per-region status and target x, y on both planes from city_list and unit_list
+ * strengths, then picks free target tiles from the landmass_square_heads and coastal_square_heads
+ * tile lists.
+ */
 int far FUN_F0AB2(int n)
 {
     int j;
@@ -1263,6 +1260,12 @@ int far FUN_F0AB2(int n)
     Map_EMM_Data();
 }
 
+/*
+ * Rebuilds the ai_square_threats tile maps of both planes for player p: adds FUN_98918(i) / 10 for
+ * each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E)
+ * and the Unit_Type_Rating / 10 guard strength of each lair_sites site, sets 0x8000 on every
+ * city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.
+ */
 void far FUN_F1A3B(int p)
 {
     int n;
@@ -1325,6 +1328,12 @@ void far FUN_F1A3B(int p)
     }
 }
 
+/*
+ * For each plane, checks player n's ai_target_landmass_arcanus target region against its
+ * ai_landmass_plans status and a hostile player, and if it must be replaced, weights every region
+ * by enemy city_list presence and Wrapped_Distance distance from n's centre (else by free
+ * landmass_square_heads tiles) and picks a new one with FUN_06F96.
+ */
 void far FUN_F1EA4(int n)
 {
     int sx;

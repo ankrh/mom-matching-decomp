@@ -1,11 +1,3 @@
-/*
- * Find_Combat_Path: finds the cheapest combat path from (from_x, from_y) to (to_x, to_y) over the 21-wide
- *   combat_move_costs map (none if the destination is 0xFF, impassable): relaxes combat_path_costs/
- *   combat_path_from_cells until stable, then writes the path's squares to combat_path_x/combat_path_y
- *   and its length to combat_path_length.
- * Mark_Combat_Reach: finds the move costs from (from_x, from_y) the same way (diagonals at no extra cost),
- *   then turns combat_path_from_cells into a reach map: 1 where a unit with moves can still enter the square.
- */
 #include "MOM.H"
 int *combat_path_reverse_cells; /* path cells from destination back to start; reuses combat_move_costs's memory */
 int combat_path_neighbor_offsets[8] = {-20, 20, 22, -22, -21, 21, -1, 1}; /* cell index offsets: 4 diagonals, then 4 straight */

@@ -1,13 +1,3 @@
-/*
- * FUN_4AFA0: runs the city list screen loop: scroll buttons/keys page through the player's cities, clicking a city centers the map on it, a negative (right-click) hit opens it, OK/Esc leave.
- * FUN_4B4E3: calls FUN_4F428(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city city_list[cities_screen_shown_cities[cities_screen_cur_row]].
- * FUN_4B56E: allocates buffers and loads RELOAD and ARMYLIST resources.
- * FUN_4B622: draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per listed city (highlighting cities_screen_cur_row's) and the selected city's name and units.
- * List_Player_Cities: lists the human player's cities in cities_screen_cities, setting any producing nothing to Housing.
- * List_Shown_Cities: copies the page of cities from first_shown_row on into cities_screen_shown_cities.
- * Add_City_Row_Controls: adds a click area over each shown city row, keeping its control in cities_screen_row_controls.
- * Count_Shown_City_Rows: sets num_shown_rows, the rows the city list shows: 9, or fewer if the player has fewer cities.
- */
 #include "MOM.H"
 int cities_screen_cur_row; /* shown row (0-8) under the mouse, drawn highlighted */
 int cities_screen_first_row; /* first_shown_row kept while a city's screen is open */
@@ -184,6 +174,10 @@ void far FUN_4AFA0(void)
     Build_Shade_Remap_Table();
 }
 
+/*
+ * Calls FUN_4F428(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city
+ * city_list[cities_screen_shown_cities[cities_screen_cur_row]].
+ */
 void far FUN_4B4E3(void)
 {
     int a;
@@ -196,6 +190,7 @@ void far FUN_4B4E3(void)
     FUN_4F428(0x2A, 0xA2, 0x31, 0x21, c, a, b);
 }
 
+/* Allocates buffers and loads RELOAD and ARMYLIST resources. */
 void far FUN_4B56E(void)
 {
     cities_screen_cities = FUN_07AD2(200);
@@ -210,6 +205,10 @@ void far FUN_4B56E(void)
     cities_screen_down_arrow_picture = FUN_08283("ARMYLIST", 2, screen_space);
 }
 
+/*
+ * Draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per
+ * listed city (highlighting cities_screen_cur_row's) and the selected city's name and units.
+ */
 void far FUN_4B622(void)
 {
     int city;

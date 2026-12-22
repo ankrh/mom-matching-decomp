@@ -1,43 +1,14 @@
-/*
- * FUN_C4570: sets a square's square_terrain tile to 0xB3, ORs player + 1 into its square_flags value, re-picks
- *   it and its neighbours with FUN_C4992, clears its square_terrain_specials byte and lets FUN_C5146 roll a new one.
- * Count_Volcanoes: recounts each wizard's volcanoes: the squares of both planes whose square_flags low
- *   three bits name that wizard as owner (player + 1), stored in wizard_records' volcanoes.
- * FUN_C46FA: sets a square's square_terrain tile to one of grasslands_terrains picked by FUN_0FFA8(2), re-picks it and
- *   its neighbours with FUN_C4992, and clears the low three (owner) bits of its square_flags value.
- * FUN_C4786: like FUN_C46FA, but picks the square's tile from forest_terrains by FUN_0FFA8(3).
- * FUN_C4812: like FUN_C46FA, but picks the square's tile from desert_terrains by FUN_0FFA8(3).
- * FUN_C489E: like FUN_C46FA, but sets the square's tile to 0xA4 (terrain class 5).
- * FUN_C4918: like FUN_C46FA, but sets the square's tile to 0xAB (terrain class 4).
- * FUN_C4992: allocates terrain_type_tables and loads five 512-byte records of the "TERRTYPE" file into it, then
- *   re-picks the tiles of a square and its eight neighbours with FUN_C4A65.
- * FUN_C4A65: for a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight
- *   neighbours share (or, for 3 and 6, differ from) that class and picks its square_terrain tile from terrain_type_tables.
- * Terrain_Class: the terrain class of a square (x wrapping round the 60-wide map; 0 off its top or bottom):
- *   0 node or volcano, 1 ocean or shore, 2 other land (rivers too), 3 desert, 4 hills, 5 mountain, 6 tundra.
- * FUN_C5146: with a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it
- *   to the square's square_terrain_specials byte and keeps only the top three bits (& 0xE0); otherwise returns 0.
- * FUN_C5229: loads record `record` of 20 14-byte names from the "CITYNAME" file, picks one at random
- *   that no city_list record (of city_count) already uses (after 200 tries it loads a random record instead), and copies it to dst.
- * FUN_C5309: looks for a random city_list record of `player` (f_12) and a square within two of it (corners excluded)
- *   whose square_terrain_specials low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
- * FUN_C54B8: like FUN_C5309, but wants a square of terrain class 4 or 5 whose square_terrain_specials low nibble is 0, and sets
- *   value to 2 (1 in 4) or FUN_0FFA8(4) + 3; it too returns -1 at once as written.
- * Set_Terrain_Special: puts terrain special `special` (the low nibble of square_terrain_specials) on a square,
- *   as the New Mine event does; the byte's top four bits stay.
- * Remove_Terrain_Special: removes a square's terrain special (the low nibble), as the Depletion event does.
- * FUN_C56FA: clears each city_list record's f_65 bits, then for each record next to a square_flags bit-8 square marks those squares
- *   of its square_landmass type in path_map, runs Find_Cheapest_Paths from it and Far_Set_Bit-links it with each later same-type record it reaches.
- * FUN_C5A51: like FUN_C56FA, but only for the city_list records whose square_landmass type equals that of square (x, y, plane).
- * FUN_C5E36: if squares (x1, y1) and (x2, y2) share a nonzero square_landmass type, marks that type's squares in path_map, runs
- *   Find_Cheapest_Paths from (x1, y1), and writes the path it links back from (x2, y2) to xs/ys; returns its length (0 if none).
- */
 #include "MOM.H"
 int (*terrain_type_tables)[256];    /* TERRTYPE records: square_terrain value by neighbour mask; 0 desert/tundra, 1 mountain/hills */
 int grasslands_terrains[3] = {75, 162, 172};    /* read at 1-2 by a FUN_0FFA8(2) roll */
 int forest_terrains[3] = {173, 163, 183};    /* read at 1-3 by a FUN_0FFA8(3) roll; [3] is the next array's 184 */
 int desert_terrains[4] = {184, 174, 175, 175};    /* read at 1-3 by a FUN_0FFA8(3) roll */
 
+/*
+ * Sets a square's square_terrain tile to 0xB3, ORs player + 1 into its square_flags value, re-
+ * picks it and its neighbours with FUN_C4992, clears its square_terrain_specials byte and lets
+ * FUN_C5146 roll a new one.
+ */
 void far FUN_C4570(int x, int y, int plane, int player)
 {
     square_terrain[plane][y][x] = 0xB3;
@@ -75,36 +46,49 @@ void far Count_Volcanoes(void)
         wizard_records[player].volcanoes = volcanoes[player];
     }
 }
+/*
+ * Sets a square's square_terrain tile to one of grasslands_terrains picked by FUN_0FFA8(2), re-
+ * picks it and its neighbours with FUN_C4992, and clears the low three (owner) bits of its
+ * square_flags value.
+ */
 void far FUN_C46FA(int x, int y, int plane)
 {
     square_terrain[plane][y][x] = grasslands_terrains[FUN_0FFA8(2)];
     FUN_C4992(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
+/* Like FUN_C46FA, but picks the square's tile from forest_terrains by FUN_0FFA8(3). */
 void far FUN_C4786(int x, int y, int plane)
 {
     square_terrain[plane][y][x] = forest_terrains[FUN_0FFA8(3)];
     FUN_C4992(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
+/* Like FUN_C46FA, but picks the square's tile from desert_terrains by FUN_0FFA8(3). */
 void far FUN_C4812(int x, int y, int plane)
 {
     square_terrain[plane][y][x] = desert_terrains[FUN_0FFA8(3)];
     FUN_C4992(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
+/* Like FUN_C46FA, but sets the square's tile to 0xA4 (terrain class 5). */
 void far FUN_C489E(int x, int y, int plane)
 {
     square_terrain[plane][y][x] = 0xA4;
     FUN_C4992(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
+/* Like FUN_C46FA, but sets the square's tile to 0xAB (terrain class 4). */
 void far FUN_C4918(int x, int y, int plane)
 {
     square_terrain[plane][y][x] = 0xAB;
     FUN_C4992(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
+/*
+ * Allocates terrain_type_tables and loads five 512-byte records of the "TERRTYPE" file into it,
+ * then re-picks the tiles of a square and its eight neighbours with FUN_C4A65.
+ */
 void far FUN_C4992(int x, int y, int plane)
 {
     terrain_type_tables = FUN_07AD2(0xA00);
@@ -119,6 +103,11 @@ void far FUN_C4992(int x, int y, int plane)
     FUN_C4A65(x, y + 1, plane);
     FUN_C4A65(x + 1, y + 1, plane);
 }
+/*
+ * For a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight neighbours share
+ * (or, for 3 and 6, differ from) that class and picks its square_terrain tile from
+ * terrain_type_tables.
+ */
 int far FUN_C4A65(int x, int y, int plane)
 {
     register int mask;
@@ -261,6 +250,11 @@ int far Terrain_Class(int x, int y, int plane)
     }
     return 0;
 }
+/*
+ * With a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it to the
+ * square's square_terrain_specials byte and keeps only the top three bits (& 0xE0); otherwise
+ * returns 0.
+ */
 int far FUN_C5146(int x, int y, int plane)
 {
     int bonus;
@@ -296,6 +290,11 @@ int far FUN_C5146(int x, int y, int plane)
     }
     square_terrain_specials[plane][y][x] = (bonus + square_terrain_specials[plane][y][x]) & 0xE0;
 }
+/*
+ * Loads record `record` of 20 14-byte names from the "CITYNAME" file, picks one at random that no
+ * city_list record (of city_count) already uses (after 200 tries it loads a random record
+ * instead), and copies it to dst.
+ */
 void far FUN_C5229(int record, char *dst, int dst_seg)
 {
     int tries;
@@ -322,6 +321,11 @@ retry:
     }
     Far_String_Copy(dst, dst_seg, (struct Spell_Data _seg *)0 + (struct Spell_Data near *)(names + pick * 14));
 }
+/*
+ * Looks for a random city_list record of `player` (f_12) and a square within two of it (corners
+ * excluded) whose square_terrain_specials low nibble is 1-7; returns the record and sets x, y,
+ * plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
+ */
 int far FUN_C5309(int player, register int *x, register int *y, int *plane, int *value)
 {
     int tries;
@@ -366,6 +370,11 @@ int far FUN_C5309(int player, register int *x, register int *y, int *plane, int 
     }
     return found;
 }
+/*
+ * Like FUN_C5309, but wants a square of terrain class 4 or 5 whose square_terrain_specials low
+ * nibble is 0, and sets value to 2 (1 in 4) or FUN_0FFA8(4) + 3; it too returns -1 at once as
+ * written.
+ */
 int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int *value)
 {
     int tries;
@@ -424,6 +433,11 @@ void far Remove_Terrain_Special(int x, int y, int plane)
 {
     square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0xF0;
 }
+/*
+ * Clears each city_list record's f_65 bits, then for each record next to a square_flags bit-8
+ * square marks those squares of its square_landmass type in path_map, runs Find_Cheapest_Paths
+ * from it and Far_Set_Bit-links it with each later same-type record it reaches.
+ */
 void far FUN_C56FA(void)
 {
     int j;
@@ -499,6 +513,10 @@ void far FUN_C56FA(void)
         }
     }
 }
+/*
+ * Like FUN_C56FA, but only for the city_list records whose square_landmass type equals that of
+ * square (x, y, plane).
+ */
 void far FUN_C5A51(int x, int y, int plane)
 {
     int j;
@@ -582,6 +600,11 @@ void far FUN_C5A51(int x, int y, int plane)
         }
     }
 }
+/*
+ * If squares (x1, y1) and (x2, y2) share a nonzero square_landmass type, marks that type's squares
+ * in path_map, runs Find_Cheapest_Paths from (x1, y1), and writes the path it links back from (x2,
+ * y2) to xs/ys; returns its length (0 if none).
+ */
 int far FUN_C5E36(int x1, int y1, int x2, int y2, int plane, signed char *xs, signed char *ys)
 {
     int type;

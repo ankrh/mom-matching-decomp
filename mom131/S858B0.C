@@ -1,17 +1,3 @@
-/*
-   FUN_85B59: builds a value from a string of this file's data with screen_space and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws message_buffer at (0xF1,0xA8), then refreshes the combat cursor (Set_Spell_Target_Cursor).
-   FUN_85BF7: picks the combat target mode (spell_target_mode) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
-   FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (Start_Ranged_Attack_Missiles), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, Clear_Figures_Hit).
-   FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with silent_sound and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls Clear_Figures_Hit on both and clears f_5E.
-   FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
-   FUN_87823: deploys a side's units on the combat grid: splits them by Battle_Unit_Has_Ranged_Attack, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
-   FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is combat_attacker, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
-   Apply_Mana_Leak: Mana Leak at the start of a combat turn: the units of the side it was cast against lose 5 mana and a shot of a magical ranged attack, and their wizard 5 mana.
-   FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures message_buffer with Get_Wrapped_Text_Width/Get_Wrapped_Text_Height, draws a box centred at the top of the screen sized to it (Draw_Rectangle_Effect) with a two-tone border (VGA_Draw_Line), and draws message_buffer inside it (FUN_0E3D1).
-   FUN_88174: builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (Far_String_Copy), then draws it in a two-tone bordered box centred at the top of the screen (Draw_Rectangle_Effect, VGA_Draw_Line, Draw_String_Centered).
-   Get_Free_Figure_Pictures_Idx: returns the first of the 18 figure picture sets that no battle unit in play is using (no return value if all are).
-   Get_Combat_Winner: returns the side that has won the combat, the other having no units left in play (counting Confusion's turned units for the enemy), or -1.
- */
 #include "MOM.H"
 int spell_target_mode; /* 1 empty square, 2 any unit or empty square, 3 standing city wall section, 4/5 empty square on left/right half, 10 enemy unit, 11 enemy normal unit, 20 own unit, 21 own normal unit, 23 own hero, 30 any unit or vortex */
 
@@ -102,6 +88,11 @@ void far Set_Spell_Target_Cursor(void)
     Set_Mouse_Regions(1, combat_mouse_region);
 }
 
+/*
+ * Builds a value from a string of this file's data with screen_space and passes it to FUN_13913 at
+ * (0xEE,0xA4), sets up drawing state, draws message_buffer at (0xF1,0xA8), then refreshes the
+ * combat cursor (Set_Spell_Target_Cursor).
+ */
 void far FUN_85B59(void)
 {
     int width;
@@ -119,6 +110,11 @@ void far FUN_85B59(void)
     Set_Spell_Target_Cursor();
 }
 
+/*
+ * Picks the combat target mode (spell_target_mode) for a spell, then loops on the combat grid
+ * until the player picks a valid target square or cancels, explaining invalid targets; returns the
+ * target unit, 99 for an empty square, 999 for cancel.
+ */
 int far FUN_85BF7(int spell, int *px, int *py)
 {
     int cancel;
@@ -408,6 +404,12 @@ int far FUN_85BF7(int spell, int *px, int *py)
     return unit;
 }
 
+/*
+ * Aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and
+ * caption by the unit's type, starts the animation (Start_Ranged_Attack_Missiles), then steps it
+ * to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit
+ * (FUN_9EE85, Clear_Figures_Hit).
+ */
 void far FUN_86989(int unit, int target, int arg, int x, int y)
 {
     int width;
@@ -536,6 +538,12 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
         Undo_Space_To_Mark(world_data_space);
 }
 
+/*
+ * Calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's
+ * square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with silent_sound and
+ * FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by
+ * movement_animations), then calls Clear_Figures_Hit on both and clears f_5E.
+ */
 void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
 {
     int i;
@@ -582,6 +590,12 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
         Undo_Space_To_Mark(world_data_space);
 }
 
+/*
+ * Works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune,
+ * otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and
+ * resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the
+ * total in out[0].
+ */
 int far FUN_87036(int spell, int unit, int *out, int strength)
 {
     int i;
@@ -752,6 +766,12 @@ int far Target_Hidden_From_Attacker(int attacker, int target)
     return hidden;
 }
 
+/*
+ * Deploys a side's units on the combat grid: splits them by Battle_Unit_Has_Ranged_Attack, moves
+ * the highest-f_00 of the second group into the first while the first has fewer than 4, places the
+ * first then the second group at fixed start squares (by side, skipping some squares per
+ * combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
+ */
 void far FUN_87823(int side)
 {
     int cnt1;
@@ -867,6 +887,12 @@ void far FUN_87823(int side)
     }
 }
 
+/*
+ * Cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled),
+ * calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is
+ * combat_attacker, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4,
+ * FUN_AF380).
+ */
 void far FUN_87BAA(int unit)
 {
     int mode;
@@ -961,6 +987,12 @@ void far Apply_Mana_Leak(void)
     }
 }
 
+/*
+ * Sets up drawing state (colors 0xB6/0xB1), measures message_buffer with
+ * Get_Wrapped_Text_Width/Get_Wrapped_Text_Height, draws a box centred at the top of the screen
+ * sized to it (Draw_Rectangle_Effect) with a two-tone border (VGA_Draw_Line), and draws
+ * message_buffer inside it (FUN_0E3D1).
+ */
 void far FUN_88041(void)
 {
     int x1;
@@ -991,6 +1023,12 @@ void far FUN_88041(void)
     FUN_0E3D1(x1 + 6, 8, 0x96, message_buffer, 2);
 }
 
+/*
+ * Builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20
+ * and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and
+ * the spell's name (Far_String_Copy), then draws it in a two-tone bordered box centred at the top
+ * of the screen (Draw_Rectangle_Effect, VGA_Draw_Line, Draw_String_Centered).
+ */
 void far FUN_88174(int unit, int spell)
 {
     int x1;

@@ -1,45 +1,3 @@
-/*
- * FUN_3D460: runs the screen of city city_list[cur_city] at (0x3C, 0): fills the city_view_units list via List_Owner_Units_At (dropping entries Unit_Has_Invisibility rejects), then loops until input hits the full-screen area (via abs) or a city_view_unit_controls/city_view_area_controls area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via Remove_City_Spell a clicked list name owned by human_player once FUN_CF300 confirms, scrolls the list by 6 on city_spells_up_control/city_spells_down_control and otherwise redraws via FUN_3D97D; finally sets screen_transition to 3.
- * FUN_3D97D: sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the city_view_areas label of hovered_city_control, 5.. from Get_City_Spell_Help_Entry of the listed names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in text_buf, Far_String_Copy text, race_types race name, FUN_3FFED icons, the city_view_units entries of hovered_city_control via FUN_49959 when Square_Is_Visible(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
- * FUN_3DD5A: allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via FUN_07AD2/FUN_07B09.
- * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the num_city_view_area_controls entries i with city_view_area_controls[i] equal to a, draws label city_view_areas[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name city_size_names[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via Draw_Far_String_Centered, with "Destroyed" beside it when city_list[cur_city].f_1F[f_00] is 2.
- * Add_City: adds a blank city at the end of city_list; returns 1, or 0 if there are already 99.
- * FUN_3E4F9: moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/Explore_Scouting_Range/FUN_95BA0.
- * FUN_3E6F2: if c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when Destroy_Building(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls Check_Producing_Buildings(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.
- * FUN_3E82A: removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through Far_Delete_Record and Remove_City_Production_Reports, decrements city_count and refreshes via FUN_C2D99/FUN_C56FA.
- * FUN_3E8CB: draws n names city_spell_names[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owners[i] (all 6 for owner 10).
- * Remove_City_Spell: ends a city spell on a city.
- * Get_Nth_City_Building: returns the city's n-th building (from 0) that stands or was sold or destroyed this turn, or 0.
- * Destroy_Building: marks a city's building destroyed this turn, unless a building the city has needs it.
- * Sell_Building: sells a city's building back for the given gold (Destroy_Building, Add_Gold).
- * Can_Sell_Building: tells whether a city's building may be sold: not sold this turn and needed by no building the city has.
- * Building_Unneeded_By_Producing: returns 0 if what the city is producing needs the building, else 1.
- * Check_Producing_Buildings: stops what the city is producing (Stop_Producing) if the city no longer has a building it needs.
- * Stop_Producing: stops what the city is producing: a production report for the human player, a new choice (-4) for the computer.
- * Get_Building_Sell_Price: returns the gold a building sells back for: a third of its cost, half that for City Walls, at least 1.
- * FUN_3EF60: returns 1 if FUN_42BB1(city_list[b].f_1C, b) is at most wizard_records[a].f_356, else 0.
- * FUN_3EFB1: subtracts FUN_3F007(b) from wizard_records[a].f_356 and adds FUN_42BB1(city_list[b].f_1C, b) to city_list[b]'s int at 0x5E.
- * FUN_3F007: returns v = FUN_42BB1(city_list[a].f_1C, a) times 4 if its int at 0x5E is below 1, times 2 if that is at least v / 2, else times 3.
- * FUN_3F079: draws five icon rows of city_list[a] (8 apart from (x, y)) via FUN_3FA07, rows 0 and 2 in two parts (f_14 vs f_64, f_60 vs f_61), storing each part's Add_Click_Area area in city_resource_controls[0..6].
- * FUN_3F5E1: draws the same five icon rows of city_list[a] as FUN_3F079 from (x, y) via FUN_3FA07, without storing their areas.
- * FUN_3FA07: draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8 shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
- * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and production_empty_picture after, the next one half-filled with production_filled_picture per its remainder via Set_Window/FUN_13A01.
- * List_City_Spells: lists the city spells on a city and their casters (10 for Nightshade), sorted by caster, highest first.
- * Fill_City_Spell_List: fills the shown city spell list for cur_city, shown from the top, scrolling when over 6.
- * FUN_3FDDD: draws num_shown_city_spells names city_spell_names[city_spell_list[first_shown_city_spell + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owner city_spell_owners[first_shown_city_spell + i] (all 1 for owner 10), setting wizard_records[5].f_16 to 5 when an owner is 5.
- * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas city_spells_up_control/city_spells_down_control (FUN_1DB79 with city_spells_up_arrow_picture/city_spells_down_arrow_picture) when city_spells_scroll, else -1000; clamps num_shown_city_spells = num_city_spells - first_shown_city_spell to 6 (resetting first_shown_city_spell when empty) and stores one Add_Click_Area row area per name in city_spell_controls[i].
- * FUN_3FFED: clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = City_Rebels(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2 icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).
- * FUN_401DF: clamps city_list[a].f_15 like FUN_3FFED, then stores in townsfolk_controls[i] a 9x14 Add_Click_Area area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13), with one gap of 4 at index v1 or f_15 (none when f_14 is 1).
- * Get_City_Unit_Box: gives the box of a unit in the city screen's grid of units, five to a row.
- * Clear_Sold_Buildings: at a turn's end, lets the human player's cities sell again and takes away the buildings sold or destroyed this turn.
- * Add_Gold: adds to a player's gold, up to 30000.
- * Add_Mana: adds to a player's mana, up to 30000.
- * Get_City_Spell_Help_Entry: returns the help entry for a city spell, -1 for none.
- * Append_Possessive: makes a name possessive, appending "'" or "'s".
- * FUN_4065A: runs the FUN_40A89 screen for page breakdown_page (0..6): allocates text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city cur_city via FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/FUN_C3CF3, counting nonzero ones in num_breakdown_rows; page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling breakdown_first_row between 0 and 0x11 when over 0x11; redraws until the full-screen area is clicked.
- * FUN_40A89: draws a box at (0x32, y) sized for num_breakdown_rows rows (at most 0x11) from breakdown_top_picture/breakdown_bottom_picture, then per page breakdown_page (0..6) a title and, 8 apart, a FUN_41577 value column (resource_ten_pictures/resource_one_pictures row icons) for each nonzero breakdown_amounts[i] (i < 15) followed by its breakdown_labels[i] label, with " (Replaced)" appended when the page's matching city_list[cur_city].f_1F entry is 0; page 3 lists building_data names from breakdown_amounts[breakdown_first_row..] instead.
- * FUN_41577: draws n / 10 icons c1 spaced 8 via FUN_13913 from (x, y), then after a gap of 6 the n % 10 icons c2 spaced 8 (6 when more than 3) with a trailing 4, returning the x past them.
- */
 #include "MOM.H"
 void *text_part_buf;
 char *text_buf;
@@ -56,6 +14,15 @@ int num_city_view_units;
 int city_view_y;
 int city_view_x;
 
+/*
+ * Runs the screen of city city_list[cur_city] at (0x3C, 0): fills the city_view_units list via
+ * List_Owner_Units_At (dropping entries Unit_Has_Invisibility rejects), then loops until input
+ * hits the full-screen area (via abs) or a city_view_unit_controls/city_view_area_controls area:
+ * dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via Remove_City_Spell a clicked list
+ * name owned by human_player once FUN_CF300 confirms, scrolls the list by 6 on
+ * city_spells_up_control/city_spells_down_control and otherwise redraws via FUN_3D97D; finally
+ * sets screen_transition to 3.
+ */
 void far FUN_3D460(void)
 {
     int done;
@@ -198,6 +165,14 @@ void far FUN_3D460(void)
     Reset_Window();
     Clear_Controls();
 }
+/*
+ * Sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the
+ * city_view_areas label of hovered_city_control, 5.. from Get_City_Spell_Help_Entry of the listed
+ * names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in
+ * text_buf, Far_String_Copy text, race_types race name, FUN_3FFED icons, the city_view_units
+ * entries of hovered_city_control via FUN_49959 when Square_Is_Visible(f_0F, f_10, f_11) is 1
+ * (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
+ */
 void far FUN_3D97D(void)
 {
     int t;
@@ -270,6 +245,10 @@ void far FUN_3D97D(void)
     FUN_C60EB(cur_city, city_view_x + 4, city_view_y + 0x65, 0, -1);
     FUN_3DDE0(hovered_city_control, city_view_x, city_list[cur_city].owner);
 }
+/*
+ * Allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via
+ * FUN_07AD2/FUN_07B09.
+ */
 void far FUN_3DD5A(void)
 {
     int n;
@@ -286,6 +265,13 @@ void far FUN_3DD5A(void)
     city_view_unit_controls = FUN_07B09(18);
 }
 
+/*
+ * Returns 0 if a is -1; otherwise for each of the num_city_view_area_controls entries i with
+ * city_view_area_controls[i] equal to a, draws label city_view_areas[i] at (f_0A + 1, f_0C),
+ * highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name city_size_names[f_00 -
+ * 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via
+ * Draw_Far_String_Centered, with "Destroyed" beside it when city_list[cur_city].f_1F[f_00] is 2.
+ */
 int far FUN_3DDE0(int a, int b, int c)
 {
     int hi;
@@ -409,6 +395,11 @@ int far Add_City(void)
     return 1;
 }
 
+/*
+ * Moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner,
+ * updating the old owner's wizard_records record and refreshing via
+ * FUN_6E000/Explore_Scouting_Range/FUN_95BA0.
+ */
 void far FUN_3E4F9(int a, int b)
 {
     int old;
@@ -454,6 +445,12 @@ void far FUN_3E4F9(int a, int b)
     FUN_C2D99();
 }
 
+/*
+ * If c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and FUN_0FFA8(100) <= c,
+ * appends i to out when Destroy_Building(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to
+ * (f_14 + 3) / 4 capped at 5, calls Check_Producing_Buildings(a), and removes the record via
+ * FUN_3E82A if f_14 or f_13 drops below 1.
+ */
 void far FUN_3E6F2(int a, int b, int c, int *out)
 {
     int n;
@@ -485,6 +482,11 @@ void far FUN_3E6F2(int a, int b, int c, int *out)
         FUN_3E82A(a);
     }
 }
+/*
+ * Removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through
+ * Far_Delete_Record and Remove_City_Production_Reports, decrements city_count and refreshes via
+ * FUN_C2D99/FUN_C56FA.
+ */
 void far FUN_3E82A(int a)
 {
     int done;
@@ -507,6 +509,10 @@ void far FUN_3E82A(int a)
     }
 }
 
+/*
+ * Draws n names city_spell_names[names[i]] in two columns of four from (a, b), each in a 6-color
+ * palette chosen by the wizard_records f_16 of owners[i] (all 6 for owner 10).
+ */
 void far FUN_3E8CB(int a, int b, int *names, int *owners, int n)
 {
     int unused;
@@ -729,6 +735,7 @@ int far Get_Building_Sell_Price(int building)
     return price;
 }
 
+/* Returns 1 if FUN_42BB1(city_list[b].f_1C, b) is at most wizard_records[a].f_356, else 0. */
 int far FUN_3EF60(int a, int b)
 {
     int v;
@@ -745,6 +752,10 @@ int far FUN_3EF60(int a, int b)
     return ok;
 }
 
+/*
+ * Subtracts FUN_3F007(b) from wizard_records[a].f_356 and adds FUN_42BB1(city_list[b].f_1C, b) to
+ * city_list[b]'s int at 0x5E.
+ */
 void far FUN_3EFB1(int a, int b)
 {
     int cost;
@@ -753,6 +764,10 @@ void far FUN_3EFB1(int a, int b)
     wizard_records[a].gold -= cost;
     city_list[b].production_accumulated += FUN_42BB1(city_list[b].producing, b);
 }
+/*
+ * Returns v = FUN_42BB1(city_list[a].f_1C, a) times 4 if its int at 0x5E is below 1, times 2 if
+ * that is at least v / 2, else times 3.
+ */
 int far FUN_3F007(int a)
 {
     int v;
@@ -768,6 +783,11 @@ int far FUN_3F007(int a)
     return v;
 }
 
+/*
+ * Draws five icon rows of city_list[a] (8 apart from (x, y)) via FUN_3FA07, rows 0 and 2 in two
+ * parts (f_14 vs f_64, f_60 vs f_61), storing each part's Add_Click_Area area in
+ * city_resource_controls[0..6].
+ */
 void far FUN_3F079(int a, int x, int y)
 {
     int k;
@@ -853,6 +873,10 @@ void far FUN_3F079(int a, int x, int y)
         }
     }
 }
+/*
+ * Draws the same five icon rows of city_list[a] as FUN_3F079 from (x, y) via FUN_3FA07, without
+ * storing their areas.
+ */
 void far FUN_3F5E1(int a, int x, int y)
 {
     int d1;
@@ -920,6 +944,10 @@ void far FUN_3F5E1(int a, int x, int y)
     }
 }
 
+/*
+ * Draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8
+ * shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
+ */
 void far FUN_3FA07(int *pos, int y, int a, int b, int c1, int c2)
 {
     int x;
@@ -984,6 +1012,12 @@ void far FUN_3FA07(int *pos, int y, int a, int b, int c1, int c2)
     *pos = x + gap;
 }
 
+/*
+ * Draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past
+ * 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and
+ * production_empty_picture after, the next one half-filled with production_filled_picture per its
+ * remainder via Set_Window/FUN_13A01.
+ */
 void far FUN_3FB79(int a)
 {
     int x;
@@ -1077,6 +1111,12 @@ void far Fill_City_Spell_List(void)
     }
 }
 
+/*
+ * Draws num_shown_city_spells names city_spell_names[city_spell_list[first_shown_city_spell + i]]
+ * in a column 7 apart from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of
+ * owner city_spell_owners[first_shown_city_spell + i] (all 1 for owner 10), setting
+ * wizard_records[5].f_16 to 5 when an owner is 5.
+ */
 void far FUN_3FDDD(int a, int b)
 {
     char buf[6];
@@ -1114,6 +1154,14 @@ void far FUN_3FDDD(int a, int b)
     }
 }
 
+/*
+ * Sets up the list's click areas at (a, b): scroll-up/down areas
+ * city_spells_up_control/city_spells_down_control (FUN_1DB79 with
+ * city_spells_up_arrow_picture/city_spells_down_arrow_picture) when city_spells_scroll, else
+ * -1000; clamps num_shown_city_spells = num_city_spells - first_shown_city_spell to 6 (resetting
+ * first_shown_city_spell when empty) and stores one Add_Click_Area row area per name in
+ * city_spell_controls[i].
+ */
 void far FUN_3FEF6(int a, int b)
 {
     int i;
@@ -1141,6 +1189,12 @@ void far FUN_3FEF6(int a, int b)
     }
 }
 
+/*
+ * Clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = City_Rebels(a)), then
+ * draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the
+ * first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2
+ * icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).
+ */
 void far FUN_3FFED(int a, int x, int y)
 {
     int i;
@@ -1191,6 +1245,11 @@ void far FUN_3FFED(int a, int x, int y)
     }
 }
 
+/*
+ * Clamps city_list[a].f_15 like FUN_3FFED, then stores in townsfolk_controls[i] a 9x14
+ * Add_Click_Area area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13),
+ * with one gap of 4 at index v1 or f_15 (none when f_14 is 1).
+ */
 void far FUN_401DF(int a, int x, int y)
 {
     int i;
@@ -1381,6 +1440,16 @@ void far Append_Possessive(char *name)
     }
 }
 
+/*
+ * Runs the FUN_40A89 screen for page breakdown_page (0..6): allocates
+ * text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the
+ * breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from
+ * "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city cur_city via
+ * FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/FUN_C3CF3, counting nonzero ones in num_breakdown_rows;
+ * page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling
+ * breakdown_first_row between 0 and 0x11 when over 0x11; redraws until the full-screen area is
+ * clicked.
+ */
 void far FUN_4065A(int page)
 {
     int done;
@@ -1519,6 +1588,14 @@ void far FUN_4065A(int page)
     Clear_Help_Regions();
     Disable_Redraw_Routine();
 }
+/*
+ * Draws a box at (0x32, y) sized for num_breakdown_rows rows (at most 0x11) from
+ * breakdown_top_picture/breakdown_bottom_picture, then per page breakdown_page (0..6) a title and,
+ * 8 apart, a FUN_41577 value column (resource_ten_pictures/resource_one_pictures row icons) for
+ * each nonzero breakdown_amounts[i] (i < 15) followed by its breakdown_labels[i] label, with "
+ * (Replaced)" appended when the page's matching city_list[cur_city].f_1F entry is 0; page 3 lists
+ * building_data names from breakdown_amounts[breakdown_first_row..] instead.
+ */
 void far FUN_40A89(void)
 {
     int px;
@@ -1804,6 +1881,10 @@ void far FUN_40A89(void)
         break;
     }
 }
+/*
+ * Draws n / 10 icons c1 spaced 8 via FUN_13913 from (x, y), then after a gap of 6 the n % 10 icons
+ * c2 spaced 8 (6 when more than 3) with a trailing 4, returning the x past them.
+ */
 int far FUN_41577(int x, int y, int n, int c2, int c1)
 {
     int step;

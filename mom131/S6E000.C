@@ -1,21 +1,3 @@
-/*
- * FUN_6F0F9: draws the victory animation and timed text, then advances scene_frame.
- * FUN_6E80F: draws the conquest animation for scene_frame, plays its sound when needed, draws text_buf, and advances the frame.
- * FUN_6F78B: draws conquest_front_picture and conquest_defeated_animation, configures text drawing, draws text_buf, and advances scene_frame.
- * FUN_6F66A: displays the Spell of Return casting animation until a key press or 40 frames pass.
- * FUN_6F3F4: updates display state, draws the indexed defeat_frames entry if its index is below 27, and advances scene_frame and defeat_frame_idx.
- * All_Opponents_Defeated: returns 1 if every opponent (players 1 to num_players - 1) has lost its fortress and all its cities; otherwise 0.
- * FUN_6ED67: draws conquest_back_picture, conquest_conqueror_picture unless conquest_conqueror is 5, and conquest_front_picture at fixed positions.
- * FUN_6ED16: unless conquest_conqueror is 5 (then returns 0), draws conquest_lab_picture, calls FUN_15C35, and draws conquest_conqueror_picture and conquest_front_picture.
- * FUN_6E9EA: unless conquest_conqueror is 5 (then returns 0), draws conquest_back_picture, conquest_conqueror_picture and conquest_front_picture like FUN_6E90E, calls Save_Back_Page_To_Page_2, then loads the WIZLAB and CONQUEST images for the wizards conquest_defeated and conquest_conqueror and, if sound_effects is 1, the SOUNDFX sound 0x22 or 0x23 picked by conquest_defeated's wizard.
- * FUN_6EBC1(mode): unless conquest_conqueror is 5 (then returns 0), with mode 1 draws conquest_lab_picture at (0x45, 0x4B) and conquest_effect_animation at (0xB1, 0x3E); otherwise draws conquest_effect_animation, sets its frame to its FUN_13DA9 count - 1, and draws conquest_defeated_animation at (0x42, 0x10) 1 to 4 times by its FUN_13DA9 count (after FUN_13D2C(conquest_defeated_animation, 0) for counts 1-3); then draws conquest_conqueror_picture and conquest_front_picture via FUN_13A01.
- * FUN_6E3DC(winner, loser): unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser> banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in text_buf, loads the WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or scene_frame passes 30, then restores the screen.
- * FUN_6E000(loser, winner, city): eliminates wizard loser (unless they still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks, units, magic_nodes entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", "").
- * FUN_6EE2F(player): plays the victory scene: reloads city_list, draws the WIN background and the portrait picked by player's wizard, loads the WIN images into ending_wizard_picture/win_overlay_picture, calls FUN_15BC0("WIN", 2) and (if background_music is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a key or scene_frame passes 90, then restores the screen.
- * FUN_6F208(player): plays the defeat scene: loads the LOSE image picked by player's wizard into ending_wizard_picture, a screen_space buffer into defeat_scaled_picture, FUN_15BC0("LOSE", 0) and (if background_music is 1) MUSIC 0x6E, animates via FUN_6F3F4 until a key or scene_frame passes 45, then restores the screen.
- * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via Calculate_Spell_Cost; a non-human player with Calculate_Wizard_Skill + FUN_BDED6 below 40 or f_25C below 1 returns 99; otherwise clears wizard_fortresses f_03, gives winner 5 f_24, halves player's f_25C and gives it via Add_Mana, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then asks the human player whether to resign ("There are at least N turns remaining...") and returns the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26) and returns 0.
- * FUN_6E90E: draws conquest_lab_picture at (0x45, 0x4B) via FUN_13913, then with Set_Window set to the full screen draws conquest_back_picture, conquest_conqueror_picture (unless conquest_conqueror is 5) and conquest_front_picture via FUN_13A01 at positions that shift with scene_frame.
- */
 #include "MOM.H"
 int crusade_picture;
 int holy_arms_picture;
@@ -271,6 +253,10 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_45064();
 }
 
+/*
+ * Draws the conquest animation for scene_frame, plays its sound when needed, draws text_buf, and
+ * advances the frame.
+ */
 void far FUN_6E80F(void)
 {
     Set_Draw_To_Back_Page();
@@ -308,6 +294,11 @@ void far FUN_6E80F(void)
     scene_frame++;
 }
 
+/*
+ * Draws conquest_lab_picture at (0x45, 0x4B) via FUN_13913, then with Set_Window set to the full
+ * screen draws conquest_back_picture, conquest_conqueror_picture (unless conquest_conqueror is 5)
+ * and conquest_front_picture via FUN_13A01 at positions that shift with scene_frame.
+ */
 void far FUN_6E90E(void)
 {
     int x;
@@ -328,6 +319,40 @@ void far FUN_6E90E(void)
     FUN_13A01(x + 0x64, y + 0x78, conquest_front_picture);
 }
 
+/*
+ * Unless conquest_conqueror is 5 (then returns 0), draws conquest_back_picture,
+ * conquest_conqueror_picture and conquest_front_picture like FUN_6E90E, calls
+ * Save_Back_Page_To_Page_2, then loads the WIZLAB and CONQUEST images for the wizards
+ * conquest_defeated and conquest_conqueror and, if sound_effects is 1, the SOUNDFX sound 0x22 or
+ * 0x23 picked by conquest_defeated's wizard. FUN_6EBC1(mode): unless conquest_conqueror is 5 (then
+ * returns 0), with mode 1 draws conquest_lab_picture at (0x45, 0x4B) and conquest_effect_animation
+ * at (0xB1, 0x3E); otherwise draws conquest_effect_animation, sets its frame to its FUN_13DA9
+ * count - 1, and draws conquest_defeated_animation at (0x42, 0x10) 1 to 4 times by its FUN_13DA9
+ * count (after FUN_13D2C(conquest_defeated_animation, 0) for counts 1-3); then draws
+ * conquest_conqueror_picture and conquest_front_picture via FUN_13A01. FUN_6E3DC(winner, loser):
+ * unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser>
+ * banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in text_buf, loads the
+ * WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or scene_frame passes 30,
+ * then restores the screen. FUN_6E000(loser, winner, city): eliminates wizard loser (unless they
+ * still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks,
+ * units, magic_nodes entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C
+ * to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F
+ * (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", ""). FUN_6EE2F(player): plays the
+ * victory scene: reloads city_list, draws the WIN background and the portrait picked by player's
+ * wizard, loads the WIN images into ending_wizard_picture/win_overlay_picture, calls
+ * FUN_15BC0("WIN", 2) and (if background_music is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a
+ * key or scene_frame passes 90, then restores the screen. FUN_6F208(player): plays the defeat
+ * scene: loads the LOSE image picked by player's wizard into ending_wizard_picture, a screen_space
+ * buffer into defeat_scaled_picture, FUN_15BC0("LOSE", 0) and (if background_music is 1) MUSIC
+ * 0x6E, animates via FUN_6F3F4 until a key or scene_frame passes 45, then restores the screen.
+ * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via Calculate_Spell_Cost; a
+ * non-human player with Calculate_Wizard_Skill + FUN_BDED6 below 40 or f_25C below 1 returns 99;
+ * otherwise clears wizard_fortresses f_03, gives winner 5 f_24, halves player's f_25C and gives it
+ * via Add_Mana, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then
+ * asks the human player whether to resign ("There are at least N turns remaining...") and returns
+ * the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26)
+ * and returns 0.
+ */
 int far FUN_6E9EA(void)
 {
     int x;
@@ -414,6 +439,10 @@ int far FUN_6EBC1(int mode)
     FUN_13A01(0x64, 0x78, conquest_front_picture);
 }
 
+/*
+ * Unless conquest_conqueror is 5 (then returns 0), draws conquest_lab_picture, calls FUN_15C35,
+ * and draws conquest_conqueror_picture and conquest_front_picture.
+ */
 int far FUN_6ED16(void)
 {
     if (conquest_conqueror == 5) {
@@ -425,6 +454,10 @@ int far FUN_6ED16(void)
     FUN_13A01(0x64, 0x78, conquest_front_picture);
 }
 
+/*
+ * Draws conquest_back_picture, conquest_conqueror_picture unless conquest_conqueror is 5, and
+ * conquest_front_picture at fixed positions.
+ */
 void far FUN_6ED67(void)
 {
     FUN_13A01(0xFC, 0x58, conquest_back_picture);
@@ -563,6 +596,7 @@ void far FUN_6EE2F(int player)
     Load_World_Data_Space();
 }
 
+/* Draws the victory animation and timed text, then advances scene_frame. */
 void far FUN_6F0F9(void)
 {
     int n;
@@ -659,6 +693,10 @@ void far FUN_6F208(int player)
     FUN_45064();
 }
 
+/*
+ * Updates display state, draws the indexed defeat_frames entry if its index is below 27, and
+ * advances scene_frame and defeat_frame_idx.
+ */
 void far FUN_6F3F4(void)
 {
     int x;
@@ -723,6 +761,7 @@ int far FUN_6F48A(int player, int winner)
     return r;
 }
 
+/* Displays the Spell of Return casting animation until a key press or 40 frames pass. */
 void far FUN_6F66A(int player)
 {
     int b;
@@ -760,6 +799,10 @@ void far FUN_6F66A(int player)
     Disable_Redraw_Routine();
 }
 
+/*
+ * Draws conquest_front_picture and conquest_defeated_animation, configures text drawing, draws
+ * text_buf, and advances scene_frame.
+ */
 void far FUN_6F78B(void)
 {
     register int x = 0x33;

@@ -52,7 +52,7 @@ The same code, byte for byte, is in Master of Orion (1993), which Borland C++ 3.
 Borland compiler from Turbo C++ 1.00 to Borland C++ 3.1 (Turbo C++ 1.00, 1.01 and 3.0, Borland
 C++ 2.0, 3.0 and 3.1) compiles `x = _DS`, `FP_SEG` of a near or far pointer, and casts through
 `_seg` or `long` to a direct `mov [bp+N], ds`, under every option tried. `_AX = _DS; x = _AX;`
-gives the bytes only where the variable would not be kept in a register anyway (FUN_1E316 keeps
+gives the bytes only where the variable would not be kept in a register anyway (Add_Far_Slider_Control keeps
 it in CX); `asm mov ax, ds` and `asm mov x, ax` give them everywhere, because Borland keeps a
 variable that inline assembly names out of registers. Turbo C 2.0 and 2.01, with register
 variables off, do copy DS through AX, but compile the rest of these routines differently (the long
@@ -70,12 +70,12 @@ in FUN_0D6D3) for the length of a loop. C cannot change DS safely, and `_DS = x`
 `mov ds, x`, not through AX. The same blocks zero-extend with `xor ah, ah` (30 E4), where Borland's
 code generator emits `mov ah, 0` (B4 00).
 
-**DOS call.** FUN_093A1 opens a file with `mov ax, 3D00h; mov dx, [bp+6]; int 21h` and stores AX,
+**DOS call.** DOS_Open_File opens a file with `mov ax, 3D00h; mov dx, [bp+6]; int 21h` and stores AX,
 in each of three branches. Written with pseudo-registers (`_AX = 0x3D00; _DX = (unsigned)name;
 geninterrupt(0x21);`), Borland C++ 3.1 keeps `name` in DI and loads it with `mov dx, di`, and
 compiles `_CX = 0` to `xor cx, cx` (33 C9). The executable reloads `name` from the stack each
 time, as Borland does for a variable that inline assembly names, and zeroes CX with `mov cx, 0`
-(B9 00 00). FUN_0B977 (0xB090) prints a string with `mov ah, 9; int 21h` after loading its
+(B9 00 00). DOS_Print_String (0xB090) prints a string with `mov ah, 9; int 21h` after loading its
 argument into both SI, which it never uses, and DX: `push si; mov si, [bp+6]; mov dx, [bp+6]`.
 Borland saves SI like that when inline assembly names it; a register variable holding the
 argument goes to BX in a routine with inline assembly, and C cannot load a register it never
@@ -93,13 +93,13 @@ same and saves ES, DS and DI on the stack around blocks that use `stosb`.
 shift register in SI:DI with `shr dx, 1; rcr bx, 1` chains, and saves SI and DI with `push`/`pop`
 in the middle of the routine, where Borland saves the registers it uses only in the prologue.
 
-**Fixed-point step.** FUN_10C2A (0x10900) steps along a line in 16.16 fixed point. It divides with
+**Fixed-point step.** Get_Wrapped_Line_Path (0x10900) steps along a line in 16.16 fixed point. It divides with
 `mov dx, a; mov ax, 0; mov bx, b; div bx`, a 32-by-16 divide, where Borland C++ 3.1 compiles
 `((unsigned long)a << 16) / b` to a call of the library's F_LUDIV@. It steps with
 `mov ax, frac; add ax, step; jae`, branching on the add's carry, where C's `frac += step; if (frac
 < step)` compiles to an add followed by `cmp`.
 
-**String moves.** FUN_100A4 to FUN_10336, FUN_10431, FUN_10468, FUN_10492 and FUN_108B9 (0xFED0)
+**String moves.** Near_Copy to Far_Copy, Near_Test_Bit, Near_Set_Bit, Near_Toggle_Bit and Copy_Screen_To_Bitmap (0xFED0)
 copy, fill, compare and swap bytes, and set and toggle bits in a byte array, with `rep movsb`,
 `rep stosb`, `lodsb`/`stosb` loops and `loop`, which no routine
 matched as C contains. The blocks push SI and DI again (most also ES, some DS) although the
@@ -115,7 +115,7 @@ FUN_0AEDC calls the EMS driver with them (`_AH = 0x4C; _DX = handle; geninterrup
 pages = _BX;`): the executable loads the registers and runs `int 67h` in the routine itself, where
 the library's `int86` would be a call.
 
-FUN_101C2 keeps its row argument in BX (`_BX = row`): its compiled code reads it with
+Far_Delete_Record keeps its row argument in BX (`_BX = row`): its compiled code reads it with
 `mov ax, bx` and `imul bx`, and Borland puts register variables only in SI and DI.
 
 ## Why Simtex wrote it this way (our interpretation)

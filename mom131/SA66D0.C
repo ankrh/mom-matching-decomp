@@ -1,21 +1,3 @@
-/* FUN_A6741: for each city (unit_list) not covered by player's 0xC7 checks and not the player's own, clears the three f_10 items of the owner's wizard_records f_76 slot f_06 and reports the cleared ones via FUN_7DAF0.
-   FUN_A697D: for each city (unit_list) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the three f_10 items of the owner's wizard_records f_76 slot f_06, reports any cleared via FUN_7DAF0 and calls Remove_Unit.
-   FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list coordinates, else FUN_E25A2), runs FUN_A4AEA on each city_list unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
-   FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's wizard_records f_25C; returns the amount taken.
-   FUN_A6E16: player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls Explore_Square and FUN_BFDD2 on each tile of the 12x10 view at map_view_x,map_view_y (x wrapping at 60, rows past 39 skipped); returns the pick result.
-   FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's wizard_records f_482 flag from the target to the player.
-   FUN_A70B8: spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its square_terrain terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.
-   FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in destroyed_buildings; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls City_Attack_Spell_Relations on the noted units; returns ok.
-   FUN_A7AA2: spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its square_terrain_specials low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or enemy_spells 1, wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.
-   FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's square_flags bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls City_Attack_Spell_Relations on the noted units; restores map_view_x/map_view_y/map_plane; returns ok.
-   FUN_A8518: spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls FUN_979A2; returns ok.
-   FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.
-   FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.
-   Apply_Consecration: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls Remove_Corruption on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that Square_Has_Corruption accepts, and sets screen_transition to 3.
-   FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then Undo_Space_To_Mark(screen_space).
-   Set_Hero_Item_Slots: sets a hero's three item slots from its unit type's slot kind.
-   Remove_Holy_Weapon_Enchantments: Holy Arms: removes the Holy Weapon enchantment from every unit of the player.
-   Apply_Subversion: Subversion: every other computer wizard that has met the target lowers its Relations with it by 25 (to -100 at worst), both ways, and their peace treaty ends. */
 #include "MOM.H"
 
 /* Sets a hero's three item slots (1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc)
@@ -41,6 +23,11 @@ void far Set_Hero_Item_Slots(int unit_type, int *item_slots)
     }
 }
 
+/*
+ * For each city (unit_list) not covered by player's 0xC7 checks and not the player's own, clears
+ * the three f_10 items of the owner's wizard_records f_76 slot f_06 and reports the cleared ones
+ * via FUN_7DAF0.
+ */
 int far FUN_A6741(int player)
 {
     char *flags;
@@ -93,6 +80,11 @@ int far FUN_A6741(int player)
     }
 }
 
+/*
+ * For each city (unit_list) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000
+ * f_18 flag, clears the three f_10 items of the owner's wizard_records f_76 slot f_06, reports any
+ * cleared via FUN_7DAF0 and calls Remove_Unit.
+ */
 int far FUN_A697D(int player)
 {
     char *flags;
@@ -147,6 +139,11 @@ int far FUN_A697D(int player)
     }
 }
 
+/*
+ * Spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list
+ * coordinates, else FUN_E25A2), runs FUN_A4AEA on each city_list unit there, and on success shows
+ * the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
+ */
 int far FUN_A6BD1(int player)
 {
     int x;
@@ -189,6 +186,10 @@ int far FUN_A6BD1(int player)
     return ok;
 }
 
+/*
+ * Rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's
+ * wizard_records f_25C; returns the amount taken.
+ */
 int far FUN_A6DBA(int player)
 {
     int amount;
@@ -205,6 +206,11 @@ int far FUN_A6DBA(int player)
     return amount;
 }
 
+/*
+ * Player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect,
+ * then calls Explore_Square and FUN_BFDD2 on each tile of the 12x10 view at map_view_x,map_view_y
+ * (x wrapping at 60, rows past 39 skipped); returns the pick result.
+ */
 int far FUN_A6E16(int player)
 {
     int v1;
@@ -262,6 +268,11 @@ int far FUN_A6E16(int player)
     return ok;
 }
 
+/*
+ * Spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via
+ * FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's
+ * wizard_records f_482 flag from the target to the player.
+ */
 int far FUN_A6F8F(int player)
 {
     int item;
@@ -286,6 +297,12 @@ int far FUN_A6F8F(int player)
     }
 }
 
+/*
+ * Spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its
+ * square_terrain terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4*
+ * tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and
+ * spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.
+ */
 int far FUN_A70B8(int player)
 {
     int x;
@@ -406,6 +423,14 @@ int far FUN_A70B8(int player)
     return ok;
 }
 
+/*
+ * Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while
+ * Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is
+ * 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on
+ * the tile and logs their FUN_3E6F2 results in destroyed_buildings; if ok, shows the effect when
+ * visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls
+ * City_Attack_Spell_Relations on the noted units; returns ok.
+ */
 int far FUN_A7607(int player)
 {
     int x;
@@ -513,6 +538,12 @@ int far FUN_A7607(int player)
     return ok;
 }
 
+/*
+ * Spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its square_terrain_specials
+ * low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or enemy_spells 1,
+ * wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2,
+ * else 2->5, 1->4, 3->6; returns ok.
+ */
 int far FUN_A7AA2(int player)
 {
     int x;
@@ -588,6 +619,14 @@ int far FUN_A7AA2(int player)
     return ok;
 }
 
+/*
+ * Spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain
+ * % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else
+ * FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if
+ * ok, sets the tile's square_flags bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12,
+ * animation when visible) and calls City_Attack_Spell_Relations on the noted units; restores
+ * map_view_x/map_view_y/map_plane; returns ok.
+ */
 int far FUN_A8017(int player)
 {
     int x;
@@ -705,6 +744,11 @@ int far FUN_A8017(int player)
     return ok;
 }
 
+/*
+ * Spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect
+ * (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the
+ * player's wizard_records f_2E/f_30/f_32, then calls FUN_979A2; returns ok.
+ */
 int far FUN_A8518(int player)
 {
     int city;
@@ -737,6 +781,12 @@ int far FUN_A8518(int player)
     return ok;
 }
 
+/*
+ * Spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of
+ * the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and
+ * square_explored set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping
+ * at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.
+ */
 int far FUN_A8690(int player)
 {
     int wx;
@@ -808,6 +858,12 @@ int far FUN_A8690(int player)
     return ok;
 }
 
+/*
+ * Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the
+ * five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player
+ * 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0)
+ * around setting f_43[9+kind] to player + 1.
+ */
 int far FUN_A889C(int player)
 {
     int i;
@@ -969,6 +1025,7 @@ void far Apply_Subversion(int target)
     }
 }
 
+/* For player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then Undo_Space_To_Mark(screen_space). */
 void far FUN_A8ECE(int player)
 {
     if (player == 0) {

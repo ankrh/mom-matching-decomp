@@ -1,43 +1,3 @@
-/*
- * FUN_E51D0: runs player p's AI turn: sets ai_at_war_with_human if the player has wizard_records f_49E or f_158 3+ and no f_4B0, sets ai_target_group_size to game_turn / 30 + 2 (at most 9), disbands and moves units (FUN_E875E, FUN_E8AAE, FUN_E8CD7, AI_Halt_Near_Weak_Cities), then for each plane points ai_landmass_target_x/ai_landmass_target_y/ai_landmass_status at the player's ai_landmass_plans region data and for each map region 1 to 59 groups stacks, picks targets and sends units by their region status (FUN_E7F76 to FUN_E54D2), ending each plane with FUN_E5C84 and FUN_E60B6.
- * FUN_E6EF1: sends eligible units in type-0 and type-1 stacks outside the player's target region toward its target tile.
- * FUN_E53DD: refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.
- * FUN_E54D2: for player a on plane b and map region c, lists the player's city_list sites and the plane's free magic_nodes sites (ai_square_threats tile 0x8000) in the region with their remaining capacity, then sends the units of each ai_group_types type 0 or 1 entry not at ai_landmass_target_x/ai_landmass_target_y[c] to the nearest site with room by AI_Order_Go_To, skipping unit types with unit_types f_16 set or f_1E & 0x420.
- * FUN_E5C84: if player a has a (&ai_target_landmass_arcanus)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by Wrapped_Distance), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that Unit_Is_Flying, Unit_Can_Cross_Water or Unit_Is_Non_Corporeal accepts, regroups the stacks with FUN_E7F76 and disbands by Remove_Unit the units of every full stack with none such; returns 0 if there is no target region.
- * FUN_E60B6: for player a on plane b, gives each ai_pickup_plane target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with unit_types f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&ai_target_landmass_arcanus)[b][a], (&ai_new_landmass_arcanus)[b][a] for f_1E 0x20 stacks, or one with no own or allied city_list site) and sends the units there by AI_Order_Go_To (f_14 units by AI_Order_Wait), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest ai_pickup_plane target on plane b with room.
- * FUN_E6B00: for each ai_group_types type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by AI_Order_Go_To; if none did and some stack has 8 or more units, finds the free (ai_square_threats 0) region-a tile on plane b nearest the centre of player c's (&ai_target_landmass_arcanus)[b][c] region and sets it as c's ai_landmass_plans region-a target with status 5.
- * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
- * FUN_E7074: registers by AI_Add_Pickup_Point a free (square_landmass region 0) tile around (u, v) on plane `plane`, moves up to `count` units of ai_group_units stack idx (if it is not already at (u, v)) there by AI_Order_Go_To, probes the stack's surroundings with FUN_ED75E, then counts owner's units on free tiles next to the stack (giving unit_types f_14 > 0 units status 3 with their own tile as destination and summing their f_14 as a budget) and sends the stack's units to the last of them by AI_Order_Go_To, or by AI_Order_Wait if there are none, while room (9 less those units) and budget remain.
- * AI_List_Landmass_Targets: lists the player's targets on a landmass of a plane (AI_Add_Target), each with the strength guarding it and a value: fortresses of wizards at war, neutral and warring cities (by population and buildings, tenfold at war), others' units in the open (a third unless the player's fortress is on the landmass), hostile or free nodes, standing lairs, and towers AI_Tower_Worth_Crossing finds worth passing through; with none, the landmass's plan status becomes 6.
- * AI_Add_Target: adds a target (x, y, its guarding strength, its value) to the AI's target list of at most 25.
- * FUN_E7D99: sums FUN_98918(v) / 10 over the ai_group_sizes[idx] entries v of ai_group_units[idx]; among the ai_num_targets targets with ai_target_value > 0 and ai_target_strength * 3 / 4 below that sum, picks the one with the highest ai_target_value / (4 * Wrapped_Distance distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its ai_target_x/ai_target_y in *outA/*outB, clears its ai_target_value and returns 1, or returns 0 if none.
- * FUN_E7F76: for player a, map region b and plane c, groups the player's unit_list units in the region into up to 80 stacks by tile (ai_group_x/ai_group_y/ai_group_plane, units in ai_group_units, count in ai_group_sizes, type in ai_group_types: 1 free tile, 3 occupied, 4 the player's wizard_fortresses home), counting units at the region's ai_landmass_target_x/ai_landmass_target_y point in ai_units_at_target and those with status 2, 3 or 8 headed there in ai_units_to_target; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by AI_Order_Go_To, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
- * FUN_E83F5: finds the nearest tile in a region whose ai_square_threats value has owner bits set and neither 0x4000 nor 0x8000 set, returning its coordinates.
- * AI_Halt_Near_Weak_Cities: halts each of the AI's own groups under a go to order that stands within a square of another's city on the plane holding fewer than 4 units, clearing its units' and the group's orders.
- * FUN_E875E: while the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus terrain) through Remove_Unit, first among units below type 0x9A, then among those of type 0x9A on.
- * FUN_E8AAE: returns 0 if any of the num_players players has f_482[20] set; otherwise, for each ai_own_groups entry not on the plane opposite player's wizard_fortresses home that FUN_785E8 accepts, at a tower_sites location or at one of player's city_list sites with f_43[20] set, moves the entry and the unit_list units at its location to that opposite plane.
- * FUN_E8CD7: for each eligible ai_own_groups entry on a nonzero region, calls AI_Group_Send_Transports with the last neighbouring in-bounds tile accepted by Wrapped_Square_Is_Ocean_Or_Shore, if any.
- * FUN_E8E27: for each ai_group_types type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first 30), to the tile Find_Empty_Adjacent_Land_Square gives for the stack's location by AI_Order_Go_To.
- * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible ai_group_units entries according to their type and count.
- * FUN_E90C2: picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the ai_strongest_slots lists (and, for those Unit_Is_Flying or Unit_Can_Cross_Water accepts, in the ai_water_crosser_slots lists), each sorted by cost.
- * AI_Send_Melders: for each ai_group_units unit whose type has unit_types f_1E & 0x400, finds the nearest (by Wrapped_Distance) of the first 30 magic_nodes sites on its plane not owned by player a, on a ai_square_threats 0x8000 tile, whose square_landmass region has a's ai_landmass_plans status 1 or 5+ or where a unit_list unit of a stands; at distance 0 calls AI_Order_Meld, else sends the unit there by AI_Order_Go_To.
- * FUN_E9831: returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails City_Site_Problem and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to AI_Find_Crossing_Tower's target, else to the best-scoring free tile (FUN_C2746 values over Approximate_Distance distance) in the landmass_square_heads/landmass_square_next list of region `region`, or hands it to FUN_EA86D if there is none.
- * AI_Send_Purifiers: finds a corrupted square of a landmass free of others' units with an unguarded city, lair or node within 2 squares (returning 0 if none), and sends the AI's units with Purify there, or has them purify the corrupted square they stand on (AI_Order_Purify).
- * AI_Send_Engineers: for each ai_group_units stack's units whose type has unit_types f_16 > 0, finds the nearest city_list site on the unit's plane (in square_landmass region `land` unless the stack's ai_own_groups f_03 has 0x08) by Wrapped_Distance; if it is more than 1 away sends the unit there by AI_Order_Go_To, else sends it by AI_Order_Build_Road to the nearest other site in that site's region that Far_Test_Bit rejects for the site's f_65.
- * AI_Order_Go_To: orders a unit to go to x, y (order 16 onto others' units in the open, else 3) and takes it out of its AI group slot.
- * AI_Order_Settle: orders a unit to settle (order 10) and takes it out of its AI group slot.
- * AI_Order_Build_Road: orders a unit to build a road from where it stands to x, y (order 2) and takes it out of its AI group slot.
- * AI_Order_Wait: orders a unit to wait 10 turns (AI order 11) and takes it out of its AI group slot.
- * AI_Order_Meld: orders a unit to meld with its node (order 9) and takes it out of its AI group slot.
- * AI_Order_Purify: orders a unit to purify its square for up to 20 turns (order 8) and takes it out of its AI group slot.
- * Other_Unit_Nearby: returns 1 if a unit not of the player stands on the plane within a range of x, y.
- * Other_Unit_Nearby_On_Landmass: as Other_Unit_Nearby, counting only units on a given landmass.
- * AI_Find_Crossing_Tower: returns 0 if any of the num_players players has f_482[20] set, if `plane` is the plane opposite player's wizard_fortresses home, or if unit's unit_list tile holds a tower_sites entry; else finds player's tower_sites entry nearest the unit (Wrapped_Distance) in its square_landmass region and, unless player's ai_landmass_plans f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
- * FUN_EA86D: returns 0 if player has no (&ai_new_landmass_arcanus)[plane] target; else sends the unit there by AI_Order_Go_To if Unit_Is_Flying or Unit_Can_Cross_Water holds, or, when no tile around x, y passes FUN_ED75E, to the AI_Nearest_Coastal_Square/AI_Free_Land_Square_Near free tile; otherwise to a ai_own_groups entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by AI_Order_Wait and queues the last FUN_ED75E tile in ai_pickup_x/ai_pickup_y/ai_pickup_plane.
- * AI_Add_Pickup_Point: adds a square to the AI's transport pickup points, unless it is there already or the list holds 15.
- * AI_Tower_Worth_Crossing: returns 1 if the landmass a tower leads to on the other plane is worth the player's going: it holds a neutral or hostile city (unless the plan's status there is 1 or 4) or more than 10 squares (unless it is 3); else 0.
- * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's ai_landmass_plans status (1 to 4) and target x, y from city_list and unit_list strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the landmass_square_heads or coastal_square_heads tile lists.
- */
 #include "MOM.H"
 signed char *ai_landmass_status;   /* this player's ai_landmass_plans status on the current plane, by landmass */
 signed char *ai_landmass_target_y;
@@ -106,6 +66,10 @@ void far FUN_E51D0(int p)
     Map_EMM_Data();
 }
 
+/*
+ * Refreshes the region status on a chance when its target is full, then sends selected units to
+ * the region target if the target needs them and the region status permits it.
+ */
 int far FUN_E53DD(int region, int plane, int player)
 {
     int count, x, unit, stack;
@@ -128,6 +92,13 @@ int far FUN_E53DD(int region, int plane, int player)
     }
 }
 
+/*
+ * For player a on plane b and map region c, lists the player's city_list sites and the plane's
+ * free magic_nodes sites (ai_square_threats tile 0x8000) in the region with their remaining
+ * capacity, then sends the units of each ai_group_types type 0 or 1 entry not at
+ * ai_landmass_target_x/ai_landmass_target_y[c] to the nearest site with room by AI_Order_Go_To,
+ * skipping unit types with unit_types f_16 set or f_1E & 0x420.
+ */
 void far FUN_E54D2(int a, int b, int c)
 {
     int n, count, t, i, x, y, x2, y2;
@@ -267,6 +238,15 @@ void far FUN_E54D2(int a, int b, int c)
     }
 }
 
+/*
+ * If player a has a (&ai_target_landmass_arcanus)[b][a] target region on plane b, takes its
+ * ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's
+ * wizard_fortresses home by Wrapped_Distance), sends there (status 3) the player's idle (f_0B 0)
+ * units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that
+ * Unit_Is_Flying, Unit_Can_Cross_Water or Unit_Is_Non_Corporeal accepts, regroups the stacks with
+ * FUN_E7F76 and disbands by Remove_Unit the units of every full stack with none such; returns 0 if
+ * there is no target region.
+ */
 int far FUN_E5C84(int a, int b)
 {
     int v, x, y, d, best, hx, hy, done, hit, n, k, count, sx, sy;
@@ -328,6 +308,15 @@ int far FUN_E5C84(int a, int b)
     }
 }
 
+/*
+ * For player a on plane b, gives each ai_pickup_plane target 9 room less the units already headed
+ * there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with
+ * unit_types f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own
+ * (&ai_target_landmass_arcanus)[b][a], (&ai_new_landmass_arcanus)[b][a] for f_1E 0x20 stacks, or
+ * one with no own or allied city_list site) and sends the units there by AI_Order_Go_To (f_14
+ * units by AI_Order_Wait), else heads for the target region's nearest free tile; stacks of only
+ * f_14 units go to the nearest ai_pickup_plane target on plane b with room.
+ */
 void far FUN_E60B6(int a, int b)
 {
     int n, bx_, by_, best, d, dx, dy, node, count, k, has, allZero, flag20, t, found, x, y, tx, ty,
@@ -528,6 +517,13 @@ void far FUN_E60B6(int a, int b)
     }
 }
 
+/*
+ * For each ai_group_types type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its
+ * units there by AI_Order_Go_To; if none did and some stack has 8 or more units, finds the free
+ * (ai_square_threats 0) region-a tile on plane b nearest the centre of player c's
+ * (&ai_target_landmass_arcanus)[b][c] region and sets it as c's ai_landmass_plans region-a target
+ * with status 5.
+ */
 void far FUN_E6B00(int a, int plane, int c)
 {
     register int b = plane;
@@ -613,6 +609,10 @@ void far FUN_E6B00(int a, int plane, int c)
     }
 }
 
+/*
+ * Finds the capacity at a map location, then processes eligible entries and reduces the remaining
+ * capacity.
+ */
 void far FUN_E6E11(int a, int b, int c)
 {
     int x, y, u, v;
@@ -634,6 +634,10 @@ void far FUN_E6E11(int a, int b, int c)
     }
 }
 
+/*
+ * Sends eligible units in type-0 and type-1 stacks outside the player's target region toward its
+ * target tile.
+ */
 void far FUN_E6EF1(int p, int plane)
 {
     int j, unit, count, x, y;
@@ -658,6 +662,15 @@ void far FUN_E6EF1(int p, int plane)
     }
 }
 
+/*
+ * Registers by AI_Add_Pickup_Point a free (square_landmass region 0) tile around (u, v) on plane
+ * `plane`, moves up to `count` units of ai_group_units stack idx (if it is not already at (u, v))
+ * there by AI_Order_Go_To, probes the stack's surroundings with FUN_ED75E, then counts owner's
+ * units on free tiles next to the stack (giving unit_types f_14 > 0 units status 3 with their own
+ * tile as destination and summing their f_14 as a budget) and sends the stack's units to the last
+ * of them by AI_Order_Go_To, or by AI_Order_Wait if there are none, while room (9 less those
+ * units) and budget remain.
+ */
 void far FUN_E7074(int idx, int a, int plane, int u, int v, int count, int owner)
 {
     int found;
@@ -914,6 +927,14 @@ void far AI_Add_Target(int x, int y, int strength, int value)
     }
 }
 
+/*
+ * Sums FUN_98918(v) / 10 over the ai_group_sizes[idx] entries v of ai_group_units[idx]; among the
+ * ai_num_targets targets with ai_target_value > 0 and ai_target_strength * 3 / 4 below that sum,
+ * picks the one with the highest ai_target_value / (4 * Wrapped_Distance distance from (a, b)),
+ * checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its
+ * ai_target_x/ai_target_y in *outA/*outB, clears its ai_target_value and returns 1, or returns 0
+ * if none.
+ */
 int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
 {
     int count;
@@ -966,6 +987,16 @@ int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
     return 1;
 }
 
+/*
+ * For player a, map region b and plane c, groups the player's unit_list units in the region into
+ * up to 80 stacks by tile (ai_group_x/ai_group_y/ai_group_plane, units in ai_group_units, count in
+ * ai_group_sizes, type in ai_group_types: 1 free tile, 3 occupied, 4 the player's
+ * wizard_fortresses home), counting units at the region's
+ * ai_landmass_target_x/ai_landmass_target_y point in ai_units_at_target and those with status 2, 3
+ * or 8 headed there in ai_units_to_target; then sends each type-1 stack led by a status-0x10 unit
+ * to the target FUN_E83F5 gives by AI_Order_Go_To, or clears its units' status, and drops type-1
+ * stacks of fewer than 2 units.
+ */
 void far FUN_E7F76(int a, int b, int c)
 {
     int x;
@@ -1055,6 +1086,10 @@ void far FUN_E7F76(int a, int b, int c)
     }
 }
 
+/*
+ * Finds the nearest tile in a region whose ai_square_threats value has owner bits set and neither
+ * 0x4000 nor 0x8000 set, returning its coordinates.
+ */
 int far FUN_E83F5(int a, int b, int *c, int *d, int e)
 {
     unsigned tile;
@@ -1153,6 +1188,12 @@ void far AI_Halt_Near_Weak_Cities(int plane, int player)
     }
 }
 
+/*
+ * While the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each),
+ * disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus
+ * terrain) through Remove_Unit, first among units below type 0x9A, then among those of type 0x9A
+ * on.
+ */
 void far FUN_E875E(int player)
 {
     int a;
@@ -1232,6 +1273,12 @@ void far FUN_E875E(int player)
     }
 }
 
+/*
+ * Returns 0 if any of the num_players players has f_482[20] set; otherwise, for each ai_own_groups
+ * entry not on the plane opposite player's wizard_fortresses home that FUN_785E8 accepts, at a
+ * tower_sites location or at one of player's city_list sites with f_43[20] set, moves the entry
+ * and the unit_list units at its location to that opposite plane.
+ */
 int far FUN_E8AAE(int player)
 {
     int i, j;
@@ -1280,6 +1327,10 @@ int far FUN_E8AAE(int player)
     }
 }
 
+/*
+ * For each eligible ai_own_groups entry on a nonzero region, calls AI_Group_Send_Transports with
+ * the last neighbouring in-bounds tile accepted by Wrapped_Square_Is_Ocean_Or_Shore, if any.
+ */
 void far FUN_E8CD7(void)
 {
     int x, y, plane, region, dy, tx, ty, found;
@@ -1308,6 +1359,12 @@ void far FUN_E8CD7(void)
     }
 }
 
+/*
+ * For each ai_group_types type-3-or-higher stack, sends each unit whose type has unit_types f_1E
+ * 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first
+ * 30), to the tile Find_Empty_Adjacent_Land_Square gives for the stack's location by
+ * AI_Order_Go_To.
+ */
 void far FUN_E8E27(int plane)
 {
     int x, y, count, type, unit, ux, uy, j, found;
@@ -1341,6 +1398,10 @@ void far FUN_E8E27(int plane)
     }
 }
 
+/*
+ * Resets four counters and calls FUN_E90C2 for eligible ai_group_units entries according to their
+ * type and count.
+ */
 void far FUN_E9006(void)
 {
     int i, count;
@@ -1362,6 +1423,11 @@ void far FUN_E9006(void)
     }
 }
 
+/*
+ * Picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and
+ * keeps the nine costliest in the ai_strongest_slots lists (and, for those Unit_Is_Flying or
+ * Unit_Can_Cross_Water accepts, in the ai_water_crosser_slots lists), each sorted by cost.
+ */
 void far FUN_E90C2(int a, int b, int max)
 {
     int v, j, t, flag, slot, k, c, n;
@@ -1543,6 +1609,15 @@ void far AI_Send_Melders(int player)
     }
 }
 
+/*
+ * Returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit
+ * whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails
+ * City_Site_Problem and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when
+ * Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else
+ * sends it to AI_Find_Crossing_Tower's target, else to the best-scoring free tile (FUN_C2746
+ * values over Approximate_Distance distance) in the landmass_square_heads/landmass_square_next
+ * list of region `region`, or hands it to FUN_EA86D if there is none.
+ */
 int far FUN_E9831(int player, int region)
 {
     int extra;
@@ -1941,6 +2016,14 @@ int far AI_Find_Crossing_Tower(int player, int unit, int *tower_x, int *tower_y,
     return 1;
 }
 
+/*
+ * Returns 0 if player has no (&ai_new_landmass_arcanus)[plane] target; else sends the unit there
+ * by AI_Order_Go_To if Unit_Is_Flying or Unit_Can_Cross_Water holds, or, when no tile around x, y
+ * passes FUN_ED75E, to the AI_Nearest_Coastal_Square/AI_Free_Land_Square_Near free tile; otherwise
+ * to a ai_own_groups entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than
+ * 15 queued) parks it by AI_Order_Wait and queues the last FUN_ED75E tile in
+ * ai_pickup_x/ai_pickup_y/ai_pickup_plane.
+ */
 int far FUN_EA86D(int unit, int x, int y, int plane, int player, int i2, int j2)
 {
     int found;
@@ -2081,6 +2164,11 @@ int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)
     return found;
 }
 
+/*
+ * For player n, region j and plane p, rebuilds that one region's ai_landmass_plans status (1 to 4)
+ * and target x, y from city_list and unit_list strengths, like FUN_F0AB2 does for every region,
+ * then picks a free target tile from the landmass_square_heads or coastal_square_heads tile lists.
+ */
 void far FUN_EAD51(int n, int j, register int p)
 {
     int i;

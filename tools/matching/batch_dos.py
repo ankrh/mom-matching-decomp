@@ -1632,7 +1632,8 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
         ln.split('#')[0].strip() for ln in open(nf, encoding='utf-8'))
     if not changed and not names:
         return 'no_change', ''
-    saved = {f: read_lf(os.path.join(VERSION, f)) for f in (version_files(VERSION) if names else changed)}
+    docs = [f for f in os.listdir(VERSION) if f.lower().endswith('.md')]   # rename_dos renames there too
+    saved = {f: read_lf(os.path.join(VERSION, f)) for f in (version_files(VERSION) + docs if names else changed)}
     tmp = os.path.join(run_dir, '_merge')
     os.makedirs(tmp, exist_ok=True)
     merged, conflicts = {}, 0

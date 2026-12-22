@@ -1,7 +1,3 @@
-/* FUN_78920: advances a hero's level and displays the level-up panel.
- * FUN_78C3C: draws a hero's level-up panel and lists the resulting improvements.
- * List_Hero_Level_Up_Abilities: lists what a hero gains at its new level: level, To Hit, hero abilities, Caster mana.
- */
 #include "MOM.H"
 int g_C79C;
 int hero_portrait_pic;
@@ -10,6 +6,7 @@ int level_up_top_pic;
 int level_up_y;
 int level_up_x;
 int level_up_unit;
+/* Advances a hero's level and displays the level-up panel. */
 int far FUN_78920(int p1)
 {
     int done, input, cancel, y, bottom, music;
@@ -53,6 +50,7 @@ int far FUN_78920(int p1)
     FUN_3A631(); Clear_Help_Regions(); Reset_Window(); Clear_Controls(); Disable_Redraw_Routine(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
 }
 
+/* Draws a hero's level-up panel and lists the resulting improvements. */
 void far FUN_78C3C(void)
 {
     char colors[6];

@@ -1,12 +1,7 @@
-/* FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices.
-   FUN_M05F2A loads main screen and vortex assets, fourteen wizard assets, and opens SPELLDAT.
-   FUN_M05FEA: the main menu: returns a pending pending_menu_choice choice if set; else scans SAVE1..9.GAM into save_slots (saved_games_exist when any of 1..8 exists, continue_save_exists when SAVE9 does), sets up the buttons, hotkeys and help entries, and loops redrawing with FUN_M064BA until a control is chosen, returning menu_selection (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).
-   FUN_M064BA: clears the screen and redraws a menu: background main_menu_animation (all its frames) and main_menu_background, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0 when Get_Hovered_Control's hit is its control, else frame 1; then steps main_menu_frame modulo 20.
-   * main: MAGIC.EXE's main: reads CONFIG.MOM's sound settings into drivers, clears the MAGIC.SET flag of each missing SAVE1..8.GAM, starts the fonts and sound drivers, plays the intro unless argv[1] is "JENNY", sets up the screens and music, then runs FUN_M05E3F.
-   FUN_07215 does nothing.
-   FUN_M06694 loads 0x302 six-byte TERRSTAT records and stores their far pointer in terrain_move_costs.
-   FUN_395EF loads 0xD7 0x24-byte SPELLDAT records and stores their far pointer in spell_data.
-   FUN_M066EE loads four help records from hlpentry entry 25 and registers them. */
+/*
+ * FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices.
+ * FUN_M05F2A loads main screen and vortex assets, fourteen wizard assets, and opens SPELLDAT.
+ */
 #include "MOM.H"
 void *text_part_buf;
 char *text_buf;
@@ -289,6 +284,12 @@ void far FUN_M05F2A(void)
     FUN_0991C("SPELLDAT");
 }
 
+/*
+ * The main menu: returns a pending pending_menu_choice choice if set; else scans SAVE1..9.GAM into
+ * save_slots (saved_games_exist when any of 1..8 exists, continue_save_exists when SAVE9 does),
+ * sets up the buttons, hotkeys and help entries, and loops redrawing with FUN_M064BA until a
+ * control is chosen, returning menu_selection (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).
+ */
 int far FUN_M05FEA(void)
 {
     register int hit;
@@ -456,6 +457,12 @@ int far FUN_M05FEA(void)
     return menu_selection;
 }
 
+/*
+ * Clears the screen and redraws a menu: background main_menu_animation (all its frames) and
+ * main_menu_background, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0
+ * when Get_Hovered_Control's hit is its control, else frame 1; then steps main_menu_frame modulo
+ * 20.
+ */
 void far FUN_M064BA(void)
 {
     register int x = 0x7B;

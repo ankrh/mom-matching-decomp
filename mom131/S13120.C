@@ -1,77 +1,26 @@
 /*
-   FUN_1312F: copies a picture, including its 16-byte header, between segments.
-   FUN_13176: initializes a picture header and clears its pixel data.
-   FUN_131FA: shears a picture's columns p1..p3 vertically by an offset interpolated from p2 to p4.
-   FUN_133FD: shifts each picture column vertically by its corresponding signed offset.
-   FUN_1354E: shifts each picture row horizontally by its corresponding signed offset.
-   FUN_136B6: initializes a picture header and fills its pixel data with a supplied byte.
-   FUN_1373B: adds a byte value to each pixel in a rectangular area of a picture.
-   FUN_137D9: replaces a selected pixel value in a rectangular area of a picture.
-   FUN_1387D: replaces every nonzero picture pixel with a supplied byte.
-   FUN_138DC: reads a picture header and loads its palette when the header indicates one.
-   FUN_13913: draws the next picture frame at (p1, p2), advancing its frame and loading its palette if present.
-   FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to clip_left..clip_bottom (Draw_Clipped_Frame,
-     Draw_Clipped_Remap_Frame or Draw_Clipped_EMM_Frame), advancing its frame; returns 0 if wholly off-clip.
-   FUN_13BBB: advances a picture's animation and decodes its frames into a destination segment.
-   FUN_13D2C: masks and wraps a value using picture header bounds, then stores it in the header.
-   FUN_13D92: clears the word at offset 4 in a picture header.
-   FUN_13DA9: reads the word at offset 4 in a picture header.
-   FUN_13DBE: reads the word at offset 6 in a picture header.
-   FUN_13DD3: reads the word at offset 0 in a picture header.
-   FUN_13DE7: reads the word at offset 2 in a picture header.
-   FUN_13DFC: reads picture dimensions, prepares drawing coordinates, and draws the picture.
-   FUN_13E7D: draws a picture mapped onto a four-corner quad, sorting the corners by x and
-     drawing it in up to three vertical strips with Draw_Quad_Strip or Draw_Quad_Remap_Strip; returns 0 if off-clip.
-   FUN_14F38: draws a picture along a line between two points using its height to form a quadrilateral.
-   FUN_15073: computes the four corners of a p2 x p3 box at (*p4, *p5) rotated by angle p1 about its centre (Scale_By_Cosine/Scale_By_Sine).
-   FUN_152D2: draws a picture at the given coordinates using its header dimensions.
-   FUN_1530B: draws a picture at the given coordinates, clipped to clip_left..clip_bottom.
-   FUN_15438: copies nonzero pixels from a picture onto another, clipped to its bounds.
-   FUN_155A0: copies zero pixels from a picture onto another, clipped to its bounds.
-   FUN_15708: clears picture pixels whose values fall within the supplied inclusive range.
-   FUN_1576E: clears picture pixels outside a clipped rectangle, or clears the entire picture if it lies outside.
-   FUN_15896: clears picture pixels inside a clipped rectangle, or clears the entire picture if it lies outside.
-   Recolor_Bitmap_By_Brightness: recolours a bitmap by brightness into all num_steps colours of a table (Recolor_Bitmap_Brightness_Steps).
-   Recolor_Bitmap_Brightness_Range: as Recolor_Bitmap_By_Brightness, but only the brightness steps first_step to last_step, clamped to the table.
-   Recolor_Bitmap_Brightness_Steps: divides the brightness of the colours a bitmap uses (Get_Bitmap_Color_Brightness) into num_steps steps
-     and recolours (Replace_Bitmap_Color) those in steps first_step to last_step with the table's colour for their step.
-   Scale_Bitmap: scales a bitmap in place to percentages of its width and height, or blanks it if too small.
-   FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
-   FUN_15C35: advances emm_animation_seg's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle vga_file_handle, loads that chunk of emm_animation_lbx_name entry emm_animation_entry into page 1 (error 16 if over 64K) and draws it with Draw_EMM_Animation_Frame.
-   FUN_15DA3: loads entry emm_animation_entry of LBX file emm_animation_lbx_name, skipping skip bytes and at most max_size, into
-   EMM handle vga_file_handle in 16K pages from first_page, reporting errors through FUN_0919A.
-   Get_EMM_Animation_Frame: returns the next frame of the EMS animation (emm_animation_seg's word 4).
-   Set_EMM_Animation_Frame: sets the next frame of the EMS animation (emm_animation_seg's word 4).
-   Get_Picture_Full_Frames_Flag: returns a picture's byte 10h, nonzero if each frame is drawn whole, from its header or from EMS.
-   Set_Bitmap_Remap_Flag: sets a bitmap's remap flag (byte 8), so that colours E8h and up draw as remaps.
-   Outline_Bitmap: outlines a bitmap in a colour: each transparent (0) pixel next to a solid one along its column, then along its row.
-   Outline_Bitmap_Skip_Remaps: as Outline_Bitmap, but pixels above DFh (repeat codes and remap colours) count as transparent too.
-   Replace_Bitmap_Color_Scattered: replaces every pixel of one colour in a bitmap with a colour from an 8-byte table, stepping through the table in a triangular-number pattern.
-   Draw_Rectangle_To_Bitmap: draws the outline of a rectangle into a bitmap, skipping pixels outside it (columns indexed by the rectangle's height, not the bitmap's).
-   Get_Bitmap_Solid_Bounds: finds the smallest rectangle holding a bitmap's solid (nonzero) pixels.
-
-   Pictures and bitmaps. Both are held at the start of a paragraph and named by their segment.
-   A bitmap (S16F90.ASM) is a 16-byte header (word 0 width, word 2 height, byte 8 nonzero if
-   colours E8h and up are remaps) and then its pixels column by column from offset 10h, each
-   column height bytes from the top: so segment + 1 addresses the first pixel at offset 0.
-   Colour 0 is transparent. A picture (S12A60.ASM) has the same words 0 and 2, then word 4 the
-   frame to draw next, word 6 the number of frames, word 8 the frame to loop back to, byte 0Ah
-   its EMS handle (0 if it is in conventional memory), byte 0Bh and word 0Ch where its data
-   starts in EMS, word 0Eh nonzero if it carries a palette, byte 10h 0 if each frame only draws
-   its changes over the one before, byte 11h nonzero if its frames use remap colours, and from
-   12h a dword per frame: the frame's offset from the picture's start, its columns starting one
-   byte after it.
-
-   Of these routines only FUN_13BBB works the hardware itself: it calls the EMS driver to map a
-   picture's page into the EMS page frame (segment emm_page_frame). FUN_15C35 and FUN_15DA3 reach DOS and
-   EMS through other routines' calls. The rest are the game's own logic on pictures in memory;
-   their inline assembly works on bitmaps in conventional memory, with no port or interrupt.
-
-   The routines are far and take their arguments in C order on the stack: after push bp;
-   mov bp, sp the first is at [bp+6], the next at [bp+8] and so on (a long takes two words).
-   Each returns its value, if any, in AX and may change AX, BX, CX, DX, ES and the flags, as
-   Borland's convention allows; it keeps SI, DI, DS and BP (Borland saves SI and DI where the
-   routine or its inline assembly uses them).
+ * Pictures and bitmaps. Both are held at the start of a paragraph and named by their segment.
+ * A bitmap (S16F90.ASM) is a 16-byte header (word 0 width, word 2 height, byte 8 nonzero if
+ * colours E8h and up are remaps) and then its pixels column by column from offset 10h, each
+ * column height bytes from the top: so segment + 1 addresses the first pixel at offset 0.
+ * Colour 0 is transparent. A picture (S12A60.ASM) has the same words 0 and 2, then word 4 the
+ * frame to draw next, word 6 the number of frames, word 8 the frame to loop back to, byte 0Ah
+ * its EMS handle (0 if it is in conventional memory), byte 0Bh and word 0Ch where its data
+ * starts in EMS, word 0Eh nonzero if it carries a palette, byte 10h 0 if each frame only draws
+ * its changes over the one before, byte 11h nonzero if its frames use remap colours, and from
+ * 12h a dword per frame: the frame's offset from the picture's start, its columns starting one
+ * byte after it.
+ *
+ * Of these routines only FUN_13BBB works the hardware itself: it calls the EMS driver to map a
+ * picture's page into the EMS page frame (segment emm_page_frame). FUN_15C35 and FUN_15DA3 reach DOS and
+ * EMS through other routines' calls. The rest are the game's own logic on pictures in memory;
+ * their inline assembly works on bitmaps in conventional memory, with no port or interrupt.
+ *
+ * The routines are far and take their arguments in C order on the stack: after push bp;
+ * mov bp, sp the first is at [bp+6], the next at [bp+8] and so on (a long takes two words).
+ * Each returns its value, if any, in AX and may change AX, BX, CX, DX, ES and the flags, as
+ * Borland's convention allows; it keeps SI, DI, DS and BP (Borland saves SI and DI where the
+ * routine or its inline assembly uses them).
  */
 #include "MOM.H"
 

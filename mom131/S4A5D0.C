@@ -1,32 +1,23 @@
-/*
- * FUN_4A5D0: sets minimap_picture to the result of FUN_07D1E(screen_space, 0x12f).
- * FUN_4A5E7: sets minimap_picture to the result of FUN_07D1E(screen_space, 0x12f).
- * FUN_4A5FE: at screen position (58, 30) calls Set_Minimap_Size, gets a map position from Get_Minimap_Origin
- *   for (map_view_x + 6) % 60, map_view_y + 5, and draws it with FUN_D37D3 on plane map_plane with minimap_picture.
- * FUN_4A662: draws gold, food, mana and active global effects, and sets their help regions.
- * FUN_4AB36: sets a help region and draws graphics when all_units_moved is 1.
- * Stop_Shortage_Flash: stops negative gold, food and mana flashing red.
- * Start_Shortage_Flash: lets negative gold, food and mana flash red again.
- * FUN_4AB9F: resets and draws four graphics, choosing the last by special_action.
- * Get_Group_Unit_Box: gives the box of the idx-th unit in the group window, three to a row.
- * FUN_4AC99: if any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's stack
- *   into path_x/path_y (FUN_CE51E, or Get_Wrapped_Line_Path toward f_1D, f_1E), drops the steps up to the
- *   unit's own position, and sets path_shown when steps remain; returns 0 when there is none.
- * FUN_4AEA5: transforms coordinate pairs and draws path_marker_picture at each accepted position.
- */
 #include "MOM.H"
 int shortage_flash; /* 0: negative gold, food and mana cycle red; -1 off (end of turn, hire screens) */
 char g_C094[4];
+/* Sets minimap_picture to the result of FUN_07D1E(screen_space, 0x12f). */
 void far FUN_4A5D0(void)
 {
     minimap_picture = FUN_07D1E(screen_space, 0x12f);
 }
 
+/* Sets minimap_picture to the result of FUN_07D1E(screen_space, 0x12f). */
 void far FUN_4A5E7(void)
 {
     minimap_picture = FUN_07D1E(screen_space, 0x12f);
 }
 
+/*
+ * At screen position (58, 30) calls Set_Minimap_Size, gets a map position from Get_Minimap_Origin
+ * for (map_view_x + 6) % 60, map_view_y + 5, and draws it with FUN_D37D3 on plane map_plane with
+ * minimap_picture.
+ */
 void far FUN_4A5FE(void)
 {
     int a;
@@ -41,6 +32,7 @@ void far FUN_4A5FE(void)
     FUN_D37D3(a, b, map_plane, minimap_picture, x, y, 0, 0, 0);
 }
 
+/* Draws gold, food, mana and active global effects, and sets their help regions. */
 void far FUN_4A662(void)
 {
     int gold, food, mana;
@@ -103,6 +95,7 @@ void far FUN_4A662(void)
     if (shortage_flash > -1) Cycle_Palette_Color(0xc6,0x28,0,0,0x3f,0,0,3);
 }
 
+/* Sets a help region and draws graphics when all_units_moved is 1. */
 void far FUN_4AB36(void)
 {
     help_regions[11].help_entry = -1;
@@ -129,6 +122,7 @@ void far Start_Shortage_Flash(void)
     shortage_flash = 0;
 }
 
+/* Resets and draws four graphics, choosing the last by special_action. */
 void far FUN_4AB9F(void)
 {
     FUN_13D2C(group_done_disabled_picture, 0);
@@ -155,6 +149,12 @@ void far Get_Group_Unit_Box(register int idx, register int *x1, register int *y1
     *y2 = *y1 + 28;
 }
 
+/*
+ * If any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's
+ * stack into path_x/path_y (FUN_CE51E, or Get_Wrapped_Line_Path toward f_1D, f_1E), drops the
+ * steps up to the unit's own position, and sets path_shown when steps remain; returns 0 when there
+ * is none.
+ */
 int far FUN_4AC99(int unit)
 {
     int count;
@@ -207,6 +207,7 @@ int far FUN_4AC99(int unit)
         path_shown = 1;
 }
 
+/* Transforms coordinate pairs and draws path_marker_picture at each accepted position. */
 void far FUN_4AEA5(int count, signed char *xs, signed char *ys)
 {
     int x, y;

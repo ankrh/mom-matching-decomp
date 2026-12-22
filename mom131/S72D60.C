@@ -1,11 +1,14 @@
-/*
- * FUN_72D60: resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair combat_target_idx by combat_target_type): asks before breaking a treaty, fights via FUN_6B110 (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.
- * FUN_734F2 creates units from two unit types, up to a total of nine.
- * FUN_73718 gathers the human player's units at a unit's location and resolves their attack on another unit's owner.
- * FUN_737AA sets a player's entry f_49E[i] to 2, 3 or 0 by f_158[i] and f_4AA to FUN_0FFA8(10) + 15.
- * FUN_73838 temporarily centers the view on combat_x, combat_y, combat_plane, updates the display, and restores the previous coordinates.
- */
 #include "MOM.H"
+/*
+ * Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair
+ * combat_target_idx by combat_target_type): asks before breaking a treaty, fights via FUN_6B110
+ * (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and
+ * returns 1 if the attacker won. FUN_734F2 creates units from two unit types, up to a total of
+ * nine. FUN_73718 gathers the human player's units at a unit's location and resolves their attack
+ * on another unit's owner. FUN_737AA sets a player's entry f_49E[i] to 2, 3 or 0 by f_158[i] and
+ * f_4AA to FUN_0FFA8(10) + 15. FUN_73838 temporarily centers the view on combat_x, combat_y,
+ * combat_plane, updates the display, and restores the previous coordinates.
+ */
 int far FUN_72D60(int p1, int p2, int count, int *units)
 {
     int result;

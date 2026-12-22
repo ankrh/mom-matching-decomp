@@ -1,45 +1,3 @@
-/*
- * FUN_CF300: shows the given message in a box with two buttons (confirm_yes_button gives 1, confirm_no_button or a
- *            click elsewhere gives 0), redrawing it with FUN_CF4F1 until one is picked.
- * FUN_CF4F1: draws the message_box_text string at (message_box_x, message_box_y) with a box sized to its width,
- *            then the text in shadow and face colours.
- * FUN_CF622: sets warning_alt_style (the alternate box style) and shows the given message with FUN_CF64A.
- * FUN_CF636: clears warning_alt_style (the plain box style) and shows the given message with FUN_CF64A.
- * FUN_CF64A: after FUN_D20A6, loads the two FUN_CF752 box pictures (warning_box_picture/warning_bottom_picture, warning_alt_box_picture/warning_alt_bottom_picture)
- *            and places the given message at (0x44, centred), then tears down via FUN_D20F0.
- * FUN_CF752: like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked
- *            by whether warning_alt_style is set.
- * FUN_CF89D: loads the list box pictures and shows a FUN_CFD81 list of the given items and title,
- *            scrolled by up/down arrows (list_box_up_button, list_box_down_button) if the mode is 1, until a row (returning
- *            its item index) or Escape/a click elsewhere (returning -1) is picked.
- * FUN_CFD81: draws the list_box_rows-row list box framed by list_box_left..list_box_bottom, the row list_box_highlighted_row
- *            highlighted (picked from Get_Hovered_Control), and its list_box_items item texts from list_box_first_item on.
- * FUN_D04A1: counts the items of a list (into list_box_num_items) and centres on screen a list box sized
- *            to its widest item or title and the given rows, setting list_box_left..list_box_bottom.
- * FUN_D05B4: after FUN_D20A6, loads from the "RESOURCE" file the three box pictures of the given
- *            style (into notice_box_pictures, notice_side_pictures, notice_alt_side_pictures) and the 5 portraits of notice_realm_pictures.
- * FUN_D0744: like FUN_D0CC4 with the box centred on the given x (less half the text width) and
- *            the fade honoured, then shows it with FUN_D0967 (or FUN_1BF7E) and tears down.
- * FUN_D0967: draws the message_box_text string in a style notice_style box with up to two icons
- *            (notice_picture1, notice_picture2), stepping the notice_color_cycle animation frame notice_color_cycle_step before and after.
- * FUN_D0CC4: loads a style's box pictures, picks the notice_realm portrait from the largest wizard_records f_5A
- *            entry, stores the message, icons and animation in message_box_text..notice_picture2_x and shows it at
- *            the given y with FUN_D0967 (or FUN_1BF7E), then tears down via FUN_D20F0.
- * FUN_D0EFB: like FUN_D0967 with the notice_realm portrait placed and the text offset by the
- *            notice_realm_picture_x/notice_realm_picture_y/notice_realm_text_x tables, stepping only the notice_color_cycle == 1 animation.
- * FUN_D1167: FUN_D119D with the grabbed rectangle also as the end one, so it zooms in place.
- * FUN_D119D: grabs the given screen rectangle into a picture and zooms it out in 5 steps from the
- *            start rectangle to the end one, hatching each step's frame with FUN_D1558 if asked.
- * FUN_D1503: if the last FUN_D119D zoom asked for hatching, hatches its full frame again
- *            (start rectangle zoom_start_left..zoom_start_bottom to end rectangle zoom_end_left..zoom_end_bottom).
- * FUN_D1558: under a fixed random seed, fills colour strips from three randomly swapped colour
- *            pairs and hatches the shape between the given corners with them, every 2 pixels.
- * FUN_D1F53: places a picture centred above a point, kept inside the screen, and steps its
- *            picture_grow_step-of-steps growth from that point, scaling the picture to match.
- * Reset_Picture_Grow: restarts the FUN_D1F53 growth by setting its step counter picture_grow_step to 1.
- * FUN_D20A6: runs Far_Copy on 64K between the segment Map_VGA_File_Pages returns and screen_space, in two 0x8000-byte halves.
- * FUN_D20F0: the reverse of FUN_D20A6, running Far_Copy from screen_space to the Map_VGA_File_Pages segment.
- */
 #include "MOM.H"
 int zoom_hatch;
 int zoom_start_bottom;
@@ -123,6 +81,10 @@ int notice_realm_picture_y[5] = {2, -20, -4, -12, -3};
 int notice_realm_text_x[5] = {70, 73, 62, 68, 70};
 int picture_grow_step = 1;
 
+/*
+ * Shows the given message in a box with two buttons (confirm_yes_button gives 1, confirm_no_button
+ * or a click elsewhere gives 0), redrawing it with FUN_CF4F1 until one is picked.
+ */
 int far FUN_CF300(char *msg)
 {
     int height;
@@ -176,6 +138,10 @@ int far FUN_CF300(char *msg)
     FUN_D20F0();
     return result;
 }
+/*
+ * Draws the message_box_text string at (message_box_x, message_box_y) with a box sized to its
+ * width, then the text in shadow and face colours.
+ */
 void far FUN_CF4F1(void)
 {
     int width;
@@ -197,16 +163,23 @@ void far FUN_CF4F1(void)
     FUN_0E3D1(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
 }
 
+/* Sets warning_alt_style (the alternate box style) and shows the given message with FUN_CF64A. */
 void far FUN_CF622(char *msg)
 {
     warning_alt_style = 1;
     FUN_CF64A(msg);
 }
+/* Clears warning_alt_style (the plain box style) and shows the given message with FUN_CF64A. */
 void far FUN_CF636(char *msg)
 {
     warning_alt_style = 0;
     FUN_CF64A(msg);
 }
+/*
+ * After FUN_D20A6, loads the two FUN_CF752 box pictures
+ * (warning_box_picture/warning_bottom_picture, warning_alt_box_picture/warning_alt_bottom_picture)
+ * and places the given message at (0x44, centred), then tears down via FUN_D20F0.
+ */
 void far FUN_CF64A(char *msg)
 {
     int width;
@@ -237,6 +210,10 @@ void far FUN_CF64A(char *msg)
     Restore_Redraw_Routine();
     FUN_D20F0();
 }
+/*
+ * Like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked by whether
+ * warning_alt_style is set.
+ */
 void far FUN_CF752(void)
 {
     int width;
@@ -263,6 +240,11 @@ void far FUN_CF752(void)
         FUN_13913(message_box_x, message_box_y + width + 10, warning_alt_bottom_picture);
 }
 
+/*
+ * Loads the list box pictures and shows a FUN_CFD81 list of the given items and title, scrolled by
+ * up/down arrows (list_box_up_button, list_box_down_button) if the mode is 1, until a row
+ * (returning its item index) or Escape/a click elsewhere (returning -1) is picked.
+ */
 int far FUN_CF89D(int rows, char **items, int mode, char *title)
 {
     int done;
@@ -368,6 +350,11 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     FUN_D20F0();
     return result;
 }
+/*
+ * Draws the list_box_rows-row list box framed by list_box_left..list_box_bottom, the row
+ * list_box_highlighted_row highlighted (picked from Get_Hovered_Control), and its list_box_items
+ * item texts from list_box_first_item on.
+ */
 void far FUN_CFD81(void)
 {
     int i;
@@ -447,6 +434,10 @@ void far FUN_CFD81(void)
     }
 }
 
+/*
+ * Counts the items of a list (into list_box_num_items) and centres on screen a list box sized to
+ * its widest item or title and the given rows, setting list_box_left..list_box_bottom.
+ */
 void far FUN_D04A1(int rows, char **items, char *title)
 {
     int width;
@@ -477,6 +468,11 @@ void far FUN_D04A1(int rows, char **items, char *title)
     list_box_bottom = list_box_top + height - 1;
 }
 
+/*
+ * After FUN_D20A6, loads from the "RESOURCE" file the three box pictures of the given style (into
+ * notice_box_pictures, notice_side_pictures, notice_alt_side_pictures) and the 5 portraits of
+ * notice_realm_pictures.
+ */
 void far FUN_D05B4(int style, unsigned need)
 {
     int i;
@@ -508,6 +504,10 @@ void far FUN_D05B4(int style, unsigned need)
     for (i = 0; i < 5; i++)
         notice_realm_pictures[i] = FUN_08283("RESOURCE", i + 0x33, screen_space);
 }
+/*
+ * Like FUN_D0CC4 with the box centred on the given x (less half the text width) and the fade
+ * honoured, then shows it with FUN_D0967 (or FUN_1BF7E) and tears down.
+ */
 void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
                    int pic2, int x2, int y2, int anim, int fade)
 {
@@ -587,6 +587,11 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     Reset_Window();
     FUN_D20F0();
 }
+/*
+ * Draws the message_box_text string in a style notice_style box with up to two icons
+ * (notice_picture1, notice_picture2), stepping the notice_color_cycle animation frame
+ * notice_color_cycle_step before and after.
+ */
 void far FUN_D0967(void)
 {
     int off;
@@ -651,6 +656,11 @@ void far FUN_D0967(void)
     }
 }
 
+/*
+ * Loads a style's box pictures, picks the notice_realm portrait from the largest wizard_records
+ * f_5A entry, stores the message, icons and animation in message_box_text..notice_picture2_x and
+ * shows it at the given y with FUN_D0967 (or FUN_1BF7E), then tears down via FUN_D20F0.
+ */
 void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
                    int pic2, int x2, int y2, int anim, int fade)
 {
@@ -735,6 +745,11 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     FUN_D20F0();
 }
 
+/*
+ * Like FUN_D0967 with the notice_realm portrait placed and the text offset by the
+ * notice_realm_picture_x/notice_realm_picture_y/notice_realm_text_x tables, stepping only the
+ * notice_color_cycle == 1 animation.
+ */
 void far FUN_D0EFB(void)
 {
     int width;
@@ -777,10 +792,15 @@ void far FUN_D0EFB(void)
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
 }
+/* FUN_D119D with the grabbed rectangle also as the end one, so it zooms in place. */
 void far FUN_D1167(int x1, int y1, int x2, int y2, int sx1, int sy1, int sx2, int sy2, int hatch)
 {
     FUN_D119D(x1, y1, x2, y2, x1, y1, x2, y2, sx1, sy1, sx2, sy2, hatch);
 }
+/*
+ * Grabs the given screen rectangle into a picture and zooms it out in 5 steps from the start
+ * rectangle to the end one, hatching each step's frame with FUN_D1558 if asked.
+ */
 int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, int y2,
                   int sx1, int sy1, int sx2, int sy2, int hatch)
 {
@@ -876,6 +896,10 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
     }
     Undo_Space_To_Mark(screen_space);
 }
+/*
+ * If the last FUN_D119D zoom asked for hatching, hatches its full frame again (start rectangle
+ * zoom_start_left..zoom_start_bottom to end rectangle zoom_end_left..zoom_end_bottom).
+ */
 int far FUN_D1503(void)
 {
     if (zoom_hatch == 0)
@@ -884,6 +908,10 @@ int far FUN_D1503(void)
     FUN_D1558(zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom, zoom_end_left, zoom_end_top, zoom_end_right, zoom_end_bottom,
               0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
 }
+/*
+ * Under a fixed random seed, fills colour strips from three randomly swapped colour pairs and
+ * hatches the shape between the given corners with them, every 2 pixels.
+ */
 void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
                    int c0a, int c0b, int c1a, int c1b, int c2a, int c2b)
 {
@@ -1008,6 +1036,10 @@ void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
     Set_Random_Seed(seed);
 }
 
+/*
+ * Places a picture centred above a point, kept inside the screen, and steps its picture_grow_step-
+ * of-steps growth from that point, scaling the picture to match.
+ */
 void far FUN_D1F53(int x, int y, int pic, int steps, int *outX, int *outY)
 {
     int left;
@@ -1060,6 +1092,10 @@ void far Reset_Picture_Grow(void)
     picture_grow_step = 1;
 }
 
+/*
+ * Runs Far_Copy on 64K between the segment Map_VGA_File_Pages returns and screen_space, in two
+ * 0x8000-byte halves.
+ */
 void far FUN_D20A6(void)
 {
     register int seg;
@@ -1072,6 +1108,9 @@ void far FUN_D20A6(void)
         (void _seg *)(screen_space + 0x800) + (void near *)0, 0x8000L);
 }
 
+/*
+ * The reverse of FUN_D20A6, running Far_Copy from screen_space to the Map_VGA_File_Pages segment.
+ */
 void far FUN_D20F0(void)
 {
     register int seg;

@@ -1,7 +1,10 @@
-/*
- * FUN_D5540: allocates the FIGUREX/TILEXXX/CONTXXX memory blocks and the game's world buffers (map layers, unit/city/node tables), carving most from one FUN_07B8F block via FUN_07D1E/FUN_07E1C, and points summoning_circle_countdown..ai_target_landmass_myrror at the static arrays g_B916..summoning_circle_countdown_buf.
- */
 #include "MOM.H"
+/*
+ * Allocates the FIGUREX/TILEXXX/CONTXXX memory blocks and the game's world buffers (map layers,
+ * unit/city/node tables), carving most from one FUN_07B8F block via FUN_07D1E/FUN_07E1C, and
+ * points summoning_circle_countdown..ai_target_landmass_myrror at the static arrays
+ * g_B916..summoning_circle_countdown_buf.
+ */
 void far FUN_D5540(int size)
 {
     register int seg;

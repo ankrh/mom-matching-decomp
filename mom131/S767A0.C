@@ -1,24 +1,13 @@
-/*
-   FUN_767A0: redraws the combat status bar: the two sides' attacker_enchantment_icons/defender_enchantment_icons pictures, the
-              attacker's name (or combat_target_idx's text, or "Monsters"/"Raiders") and wizard human_player's
-              name in their colors, then FUN_7724C and the unit box (or "All units are
-              immobilized..."), and steps four animation counters.
-   FUN_76D57: draws the unit info box: for unit active_battle_unit its work_picture_buf figure centered, its stats,
-              owner's hero name or its unit_types type name, and damage bar; with no unit, the
-              empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").
-   FUN_77093: draws six pictures at fixed screen spots, picked by auto_combat, the state of unit active_battle_unit
-              and num_combat_effects, and calls FUN_13D2C(picture, 0) on some of them first.
-   FUN_7724C: prints wizard human_player's f_4C and f_25C with three labels, then Combat_Cost_Multiplier(human_player)
-              in tenths as "N.Nx", labeled "Skill:", "Mana:" and "Range:".
-   FUN_77379: prints unit active_battle_unit's f_00, f_01 and f_07 with icons picked from active_unit_attack_icons by
-              Battle_Unit_Melee_Icon/Battle_Unit_Range_Icon, and a movement_icons icon picked by Get_Move_Kind's state.
-   FUN_774FB: for each of the num_battle_units units with f_34 == 0, resets f_60, runs the Set_Enchantment_Outline/
-              Set_Battle_Unit_Animation/Set_Combat_Spell_Effect/Set_Invisibility_Effect updates and passes its f_44..f_58 to FUN_D79CA f_0D
-              times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to FUN_D7D7F.
- */
 #include "MOM.H"
 char banner_font_colors[24] = "abcdBCDE!\"#$\311\312\313\246\240\241\242\243\034\033\032\031";  /* [banner * 4 + n]: font colours 1-4 for a name in the combat status bar; banner 5 neutral */
 
+/*
+ * Redraws the combat status bar: the two sides'
+ * attacker_enchantment_icons/defender_enchantment_icons pictures, the attacker's name (or
+ * combat_target_idx's text, or "Monsters"/"Raiders") and wizard human_player's name in their
+ * colors, then FUN_7724C and the unit box (or "All units are immobilized..."), and steps four
+ * animation counters.
+ */
 void far FUN_767A0(void)
 {
     char colors[6];
@@ -182,6 +171,11 @@ void far FUN_767A0(void)
         mud_frame = 0;
     }
 }
+/*
+ * Draws the unit info box: for unit active_battle_unit its work_picture_buf figure centered, its
+ * stats, owner's hero name or its unit_types type name, and damage bar; with no unit, the empty
+ * figure and four labels ("Move", "Magic", "Vortex", "1 Space").
+ */
 void far FUN_76D57(void)
 {
     int hero;
@@ -250,6 +244,11 @@ void far FUN_76D57(void)
         Draw_String(0x73, 0xBE, "1 Space");
     }
 }
+/*
+ * Draws six pictures at fixed screen spots, picked by auto_combat, the state of unit
+ * active_battle_unit and num_combat_effects, and calls FUN_13D2C(picture, 0) on some of them
+ * first.
+ */
 void far FUN_77093(void)
 {
     if (auto_combat == 1) {
@@ -287,6 +286,11 @@ void far FUN_77093(void)
     }
 }
 
+/*
+ * Prints wizard human_player's f_4C and f_25C with three labels, then
+ * Combat_Cost_Multiplier(human_player) in tenths as "N.Nx", labeled "Skill:", "Mana:" and
+ * "Range:".
+ */
 void far FUN_7724C(void)
 {
     char num[6];
@@ -326,6 +330,11 @@ void far FUN_7724C(void)
     Draw_String_Right(0xEC, 0xBE, text);
 }
 
+/*
+ * Prints unit active_battle_unit's f_00, f_01 and f_07 with icons picked from
+ * active_unit_attack_icons by Battle_Unit_Melee_Icon/Battle_Unit_Range_Icon, and a movement_icons
+ * icon picked by Get_Move_Kind's state.
+ */
 void far FUN_77379(void)
 {
     int kind;
@@ -366,6 +375,13 @@ void far FUN_77379(void)
     FUN_13913(0x80, 0xBA, movement_icons[kind]);
 }
 
+/*
+ * For each of the num_battle_units units with f_34 == 0, resets f_60, runs the
+ * Set_Enchantment_Outline/
+ * Set_Battle_Unit_Animation/Set_Combat_Spell_Effect/Set_Invisibility_Effect updates and passes its
+ * f_44..f_58 to FUN_D79CA f_0D times (once if its unit_list f_05 equals spell_data[111].f_20.w),
+ * then to FUN_D7D7F.
+ */
 void far FUN_774FB(void)
 {
     int count;

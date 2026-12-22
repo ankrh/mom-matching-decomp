@@ -1,9 +1,10 @@
-/*
-   FUN_BFB20: on every fourth tick of game_turn, sets a full-screen (0,0)-(319,199) region via
-   Set_Mouse_Regions, calls FUN_37F90(8), restores state 0xEE, and clears g_CA74; otherwise returns 0.
- */
 #include "MOM.H"
 int g_CA74;
+/*
+ * On every fourth tick of game_turn, sets a full-screen (0,0)-(319,199) region via
+ * Set_Mouse_Regions, calls FUN_37F90(8), restores state 0xEE, and clears g_CA74; otherwise returns
+ * 0.
+ */
 int far FUN_BFB20(void)
 {
     struct Mouse_Region r;

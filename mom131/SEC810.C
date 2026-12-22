@@ -1,44 +1,3 @@
-/* * FUN_EC8B1: returns a tile-dependent cost, halved when Square_Is_Shared succeeds.
-   * FUN_EC9EA: returns a tile-dependent cost, halved when Square_Is_Shared succeeds.
-   * Road_Gold_Bonus: returns a city's gold bonus in percent from the cities joined to it by road.
-   * FUN_ECD1F: returns a modified cost based on the tile's square_terrain_specials low nibble.
-   * FUN_ECDAC: returns a modified cost for tiles with square_terrain_specials low nibble 3.
-   * FUN_ECE30: returns a modified cost for tiles with square_terrain_specials low nibble 4.
-   * FUN_ECEB4: returns a modified cost for tiles with square_terrain_specials low nibble 5.
-   * FUN_ECF38: returns a modified cost for tiles with square_terrain_specials low nibble 6 through 9.
-   * FUN_ECFCD: returns a modified cost for tiles with square_terrain_specials low nibble 6.
-   * FUN_ED03D: returns a modified cost for tiles with square_terrain_specials low nibble 7.
-   * FUN_ED0AD: returns a modified cost for tiles with square_terrain_specials low nibble 8.
-   * FUN_ED11D: returns a modified cost for tiles with square_terrain_specials low nibble 9.
-   * FUN_ED20B: returns a modified cost for tiles with square_terrain_specials low nibble 1 or 2.
-   * City_Weapon_Quality: returns the weapon quality a normal unit built in a city gets from its Alchemists Guild and ores.
-   * Square_Is_Volcano: returns whether the square shows a volcano: a Volcano or a Chaos Node (tiles 0xB3, 0xAA).
-   * Square_Has_Corruption: returns whether the square has Corruption (square_flags bit 0x20).
-   * FUN_EDB27: returns whether bit 0x40 is set for the square in square_flags.
-   * Count_Nightshade_In_Cities: counts the Nightshade around each city into its city_spells[0x19].
-   * Square_Is_Land: returns whether the square is land, not ocean or shore.
-   * Wrapped_Square_Is_Ocean_Or_Shore: returns whether the square, x wrapping and off-map rows giving 0, is ocean or shore (not tile 0x12).
-   * FUN_EDE68: returns a tile-dependent cost, halved when Square_Is_Shared succeeds.
-   * Remove_Corruption: lifts Corruption from a square (square_flags bit 0x20).
-   * Square_Is_Node: returns whether the square is a Sorcery, Nature or Chaos node.
-   * Square_Gold_Bonus: returns a city square's gold bonus in percent: 20 on a river, 10 beside ocean or shore, 30 for both.
-   * Square_Is_River: returns whether the square (x wrapping) is a river.
-   * Square_Has_Mithril_Ore: returns whether the square's terrain special is Mithril Ore.
-   * Square_Has_Adamantium_Ore: returns whether the square's terrain special is Adamantium Ore.
-   * Road_Building_Turns: returns the turns a road takes to build on the square: 0 with a road, -1 on ocean or shore.
-   * FUN_ED4C4: returns a value by the square's terrain (0 to 12); unused.
-   * Square_Is_Sea: returns whether the square is ocean or shore but not a one-square lake.
-   * Square_Is_Forest: returns whether the square is explored and Forest or a Nature node.
-   * Square_Is_Sailable: returns whether the square is ocean or shore.
-   * Square_Is_Ocean: returns whether the square is open Ocean.
-   * FUN_ED75E: returns whether the square is ocean or one of some shore tiles, where computer players pick units up.
-   * Square_Building_Terrain: returns the building terrain requirement the square meets (101, 104, 110, 200 or 0).
-   * Square_Is_Hills: returns whether the square is Hills.
-   * Square_Is_Mountain: returns whether the square is Mountain, a Chaos node or a Volcano.
-   * Square_Is_Desert: returns whether the square is Desert.
-   * Square_Is_Tundra: returns whether the square is Tundra (but tile 0x25A).
-   * Square_Is_Swamp: returns whether the square is Swamp.
-   * Square_Is_Grasslands: returns whether the square is Grasslands or a Sorcery node. */
 #include "MOM.H"
 /* Lifts Corruption from a square: clears its square_flags bit 0x20. */
 void far Remove_Corruption(int x, int y, int plane)
@@ -57,6 +16,7 @@ int far Square_Is_Node(int x, int y, int plane)
     return 0;
 }
 
+/* Returns a tile-dependent cost, halved when Square_Is_Shared succeeds. */
 int far FUN_EC8B1(int p1, int p2, int p3)
 {
     register int cost = 0;
@@ -91,6 +51,7 @@ int far FUN_EC8B1(int p1, int p2, int p3)
     return cost;
 }
 
+/* Returns a tile-dependent cost, halved when Square_Is_Shared succeeds. */
 int far FUN_EC9EA(int p1, int p2, int p3, int p4)
 {
     register int tile;
@@ -192,6 +153,7 @@ int far Square_Is_River(int map_x, int map_y, int plane)
     return 0;
 }
 
+/* Returns a modified cost based on the tile's square_terrain_specials low nibble. */
 int far FUN_ECD1F(int p1, int p2, int p3, int p4, int p5)
 {
     int cost, value;
@@ -206,6 +168,7 @@ int far FUN_ECD1F(int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
+/* Returns a modified cost for tiles with square_terrain_specials low nibble 3. */
 int far FUN_ECDAC(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
@@ -219,6 +182,7 @@ int far FUN_ECDAC(register int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
+/* Returns a modified cost for tiles with square_terrain_specials low nibble 4. */
 int far FUN_ECE30(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
@@ -232,6 +196,7 @@ int far FUN_ECE30(register int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
+/* Returns a modified cost for tiles with square_terrain_specials low nibble 5. */
 int far FUN_ECEB4(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
@@ -245,6 +210,7 @@ int far FUN_ECEB4(register int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
+/* Returns a modified cost for tiles with square_terrain_specials low nibble 6 through 9. */
 int far FUN_ECF38(int p1, int p2, int p3, int p4, int p5)
 {
     register int value;
@@ -261,6 +227,7 @@ int far FUN_ECF38(int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
+/* Returns a modified cost for tiles with square_terrain_specials low nibble 6. */
 int far FUN_ECFCD(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
@@ -273,6 +240,7 @@ int far FUN_ECFCD(register int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
+/* Returns a modified cost for tiles with square_terrain_specials low nibble 7. */
 int far FUN_ED03D(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
@@ -285,6 +253,7 @@ int far FUN_ED03D(register int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
+/* Returns a modified cost for tiles with square_terrain_specials low nibble 8. */
 int far FUN_ED0AD(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
@@ -297,6 +266,7 @@ int far FUN_ED0AD(register int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
+/* Returns a modified cost for tiles with square_terrain_specials low nibble 9. */
 int far FUN_ED11D(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
@@ -329,6 +299,7 @@ int far Square_Has_Adamantium_Ore(int x, int y, int plane)
     return 0;
 }
 
+/* Returns a modified cost for tiles with square_terrain_specials low nibble 1 or 2. */
 int far FUN_ED20B(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
@@ -712,6 +683,7 @@ int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)
     return 1;
 }
 
+/* Returns a tile-dependent cost, halved when Square_Is_Shared succeeds. */
 int far FUN_EDE68(int x, int y, int p)
 {
     register int cost = 0;

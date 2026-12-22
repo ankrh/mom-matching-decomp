@@ -1,18 +1,10 @@
-/*
- * FUN_F2710: picks a file name by kind (1-6) and alt flag, then loads its entries 0-47 into
- *            combat_tile_pictures, 48-52 into terrain_decoration_pictures and 53-57 into terrain_feature_pictures (kind 0 does nothing, returns 0).
- * FUN_F2840: draws the 22x11 diamond grid of combat_map->f_0 tiles with combat_tile_pictures, steps the animation
- *            counters wall_frame_toggle-defender_melee_frame, draws the f_14F2 == 10 overlay and the bottom bar, then flips.
- * FUN_F2A2D: stores kind in wall_rise_kind, fills figure_pictures[0-17] from FUN_07E1C and loads the kind's
- *            WALLRISE entries (0: 12 from city_walls_style*12, 1: 14 from 0x24, 2: 14 from 0x32) into wall_rise_pictures.
- * FUN_F2B08: allocates combat_map, combat_draw_entries, combat_missiles and vortexes from the screen_space heap and the near
- *            buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x and combat_path_y.
- * FUN_F2D72: allocates 2 from the heap emm_page_frame + (unit & 1) * 0x200 + unit * 0x38 and loads the
- *            type's 8 figure pictures (file type / 15 + 1, entries (type % 15) * 8 on) into it,
- *            then returns unit.
- */
 #include "MOM.H"
 
+/*
+ * Picks a file name by kind (1-6) and alt flag, then loads its entries 0-47 into
+ * combat_tile_pictures, 48-52 into terrain_decoration_pictures and 53-57 into
+ * terrain_feature_pictures (kind 0 does nothing, returns 0).
+ */
 int far FUN_F2710(int kind, int alt)
 {
     int handle;
@@ -39,6 +31,11 @@ int far FUN_F2710(int kind, int alt)
         terrain_feature_pictures[i] = FUN_08283(name, i + 0x35, emm_page_frame);
 }
 
+/*
+ * Draws the 22x11 diamond grid of combat_map->f_0 tiles with combat_tile_pictures, steps the
+ * animation counters wall_frame_toggle-defender_melee_frame, draws the f_14F2 == 10 overlay and
+ * the bottom bar, then flips.
+ */
 void far FUN_F2840(void)
 {
     int half;
@@ -110,6 +107,11 @@ void far FUN_F2840(void)
     Save_Back_Page_To_Page_2();
 }
 
+/*
+ * Stores kind in wall_rise_kind, fills figure_pictures[0-17] from FUN_07E1C and loads the kind's
+ * WALLRISE entries (0: 12 from city_walls_style*12, 1: 14 from 0x24, 2: 14 from 0x32) into
+ * wall_rise_pictures.
+ */
 void far FUN_F2A2D(int kind)
 {
     int i;
@@ -135,6 +137,11 @@ void far FUN_F2A2D(int kind)
     Undo_Space_To_Mark(screen_space);
 }
 
+/*
+ * Allocates combat_map, combat_draw_entries, combat_missiles and vortexes from the screen_space
+ * heap and the near buffers combat_move_costs, combat_path_costs, combat_path_from_cells,
+ * combat_path_x and combat_path_y.
+ */
 void far FUN_F2B08(void)
 {
     combat_map = (struct Combat_Map far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, 0x15C));
@@ -210,6 +217,10 @@ void far Start_Ranged_Attack_Missiles(int num_figures, int num_target_figures, i
     num_combat_missiles = num_figures;
 }
 
+/*
+ * Allocates 2 from the heap emm_page_frame + (unit & 1) * 0x200 + unit * 0x38 and loads the type's
+ * 8 figure pictures (file type / 15 + 1, entries (type % 15) * 8 on) into it, then returns unit.
+ */
 int far FUN_F2D72(int type, int unit)
 {
     int i;

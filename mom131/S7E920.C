@@ -1,17 +1,13 @@
-/*
- * FUN_7E920: allocates battle_units, combat_wide_enchantments (cleared, 30 bytes), g_C8A2, holy_bonus, resistance_to_all_bonus and leadership_bonus from screen_space.
- * FUN_7E9E9: auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their strength (Defense_Rating, Ranged_Attack_Rating, Melee_Attack_Rating), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side combat_attacker won.
- * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds abs(rest) / f_13 to f_32, then recomputes via Calculate_Battle_Unit_Stats/Apply_Combat_Effects keeping f_07.
- * Defense_Rating: a unit's defensive worth for Strategic Combat and the AI: its hit points * 3, scaled by its defense.
- * Ranged_Attack_Rating: a unit's ranged attack worth: from its range and figures, raised by its attack_flags bits.
- * Melee_Attack_Rating: a unit's melee attack worth: from its melee, Thrown/Breath/Gaze range and figures, raised by its attack_flags bits and Gazes.
- */
 #include "MOM.H"
 int far *leadership_bonus;    /* per player: best Leadership attack bonus in this combat */
 int far *resistance_to_all_bonus;    /* per player: best Resistance To All / Prayermaster bonus, plus holy_bonus */
 int far *holy_bonus;    /* per player: best Holy Bonus in this combat */
 int far *g_C8A2;
 
+/*
+ * Allocates battle_units, combat_wide_enchantments (cleared, 30 bytes), g_C8A2, holy_bonus,
+ * resistance_to_all_bonus and leadership_bonus from screen_space.
+ */
 void far FUN_7E920(void)
 {
     int i;
@@ -27,6 +23,13 @@ void far FUN_7E920(void)
     leadership_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
 }
 
+/*
+ * Auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their
+ * strength (Defense_Rating, Ranged_Attack_Rating, Melee_Attack_Rating), trades ranged then melee
+ * rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4),
+ * deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side
+ * combat_attacker won.
+ */
 int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int arg6)
 {
     register int i;
@@ -441,6 +444,11 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         return 0;
     }
 }
+/*
+ * Takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into
+ * f_0D steps, adds abs(rest) / f_13 to f_32, then recomputes via
+ * Calculate_Battle_Unit_Stats/Apply_Combat_Effects keeping f_07.
+ */
 void far FUN_7FCBA(int unit, int amount, int flag)
 {
     int rest;

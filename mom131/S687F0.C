@@ -1,14 +1,3 @@
-/*
- * Queue_New_Contact_Greetings: marks each wizard the human player has newly contacted as due a greeting, with no treaty either way.
- * FUN_6885B: unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and FUN_0FFA8 rolls, calling FUN_69AFD, FUN_695A0 or FUN_6903C), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.
- * FUN_68A41: evaluates relations between two players and may trigger diplomatic actions based on their status, relative strength and random rolls.
- * FUN_68EE4: when wizard_records[a].f_158[b] is 1 or 2 (returns 0 if game_difficulty < 2), on a FUN_0FFA8 roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41, then FUN_6652C(b, a).
- * FUN_6903C: may select the last player meeting relationship conditions for player 0's f_22A, then clears f_16A for the given player.
- * FUN_690DF: unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each other player.
- * FUN_6911D(a, b): unless wizard_records[b].f_158[a] is 3 (returns 0), finds a unit of a within distance 3 of an eligible city of b; if found, by f_158 1/2 steps f_254[a] 0->1->2->0 with FUN_65F71 calls (73, then 5 plus FUN_66736 both ways), otherwise clears f_254 and on a 5-in-100 roll calls FUN_65F71 with 73 or 0; with no unit clears f_254.
- * Count_Down_Peace_Turns: counts down every wizard's peace treaty turns toward each other wizard, to no less than 0.
- * Raise_Diplomacy_Interests: raises every wizard's treaty, spell exchange and peace interest toward each other wizard by 10 while below 100.
- */
 #include "MOM.H"
 /* Marks each wizard the human player has newly contacted as due a greeting, with no treaty either way. */
 void far Queue_New_Contact_Greetings(void)
@@ -24,6 +13,11 @@ void far Queue_New_Contact_Greetings(void)
     }
 }
 
+/*
+ * Unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active
+ * player (from f_158, f_188, f_248, relation score and FUN_0FFA8 rolls, calling FUN_69AFD,
+ * FUN_695A0 or FUN_6903C), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.
+ */
 int far FUN_6885B(void)
 {
     int t, v;
@@ -81,6 +75,10 @@ int far FUN_6885B(void)
     }
 }
 
+/*
+ * Evaluates relations between two players and may trigger diplomatic actions based on their
+ * status, relative strength and random rolls.
+ */
 int far FUN_68A41(int a, int b)
 {
     int score, count, i, j, modifier;
@@ -139,6 +137,12 @@ int far FUN_68A41(int a, int b)
     }
 }
 
+/*
+ * When wizard_records[a].f_158[b] is 1 or 2 (returns 0 if game_difficulty < 2), on a FUN_0FFA8
+ * roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps
+ * f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41,
+ * then FUN_6652C(b, a).
+ */
 int far FUN_68EE4(int a, int b)
 {
     if (wizard_records[a].treaty[b] == 2 || wizard_records[a].treaty[b] == 1) {
@@ -164,6 +168,10 @@ int far FUN_68EE4(int a, int b)
     }
 }
 
+/*
+ * May select the last player meeting relationship conditions for player 0's f_22A, then clears
+ * f_16A for the given player.
+ */
 void far FUN_6903C(register int player)
 {
     volatile int a;
@@ -185,6 +193,13 @@ void far FUN_6903C(register int player)
     wizard_records[0].diplomacy_message[player] = 0;
 }
 
+/*
+ * Unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each
+ * other player. FUN_6911D(a, b): unless wizard_records[b].f_158[a] is 3 (returns 0), finds a unit
+ * of a within distance 3 of an eligible city of b; if found, by f_158 1/2 steps f_254[a]
+ * 0->1->2->0 with FUN_65F71 calls (73, then 5 plus FUN_66736 both ways), otherwise clears f_254
+ * and on a 5-in-100 roll calls FUN_65F71 with 73 or 0; with no unit clears f_254.
+ */
 int far FUN_690DF(void)
 {
     int i;

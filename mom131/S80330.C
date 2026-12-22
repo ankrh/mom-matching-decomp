@@ -1,29 +1,9 @@
-/*
- * FUN_80330: picks a target for a combat spell by its kind (spell_data f_15): the index of the best
- *   scoring battle_units record (or a spot in *x, *y for summons), 0x63 if no target is needed, else -1.
- * Pick_True_Light_Darkness_Target: True Light or Darkness for the computer: 0x63 (cast, no unit target) if any Life or
- *   Death creature is in the combat, else -1.
- * Pick_Healing_Target: Healing for the computer: the wizard's most wounded unit that is no Death creature,
- *   weighted by its melee and ranged strength, else -1.
- * FUN_814CD: returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18,
- *   no 0x40000000 in its combined flags, and Battle_Unit_Is_Visible true that scores highest
- *   (f_01 * f_03 * f_0D if f_02 / 10 is 2, else -10), else -1.
- * FUN_8162B: returns the index of the battle_units record with f_35 != arg, f_34 zero, f_0B below 0x0F,
- *   no 0x20 in f_18, no 0x40000000 in its combined flags, no 0x380 in f_22, Battle_Unit_Is_Visible true and
- *   Battle_Unit_Resistance below 10 that scores highest (((f_00 + f_01) * f_0D * (10 - that) + 9) / 10), else -1.
- * FUN_81810: returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18,
- *   no 0x40000000 in its combined flags, Battle_Unit_Is_Visible true and Battle_Unit_Resistance at most 10 that scores
- *   highest ((f_00 + f_01) * f_0D), else -1.
- * FUN_81987: returns the index of the battle_units record with f_34 zero that scores highest above 0,
- *   else -1: Battle_Unit_Rating plus bonuses for f_22 bits if f_35 == arg, or, if f_35 != arg and
- *   Battle_Unit_Is_Visible is true, for its combined flags and f_22 bits (some weighted by attacker_spell_realms).
- * FUN_81DBE: applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted
- *   curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.
- * Pick_Holy_Word_Target: Holy Word for the computer: looks for an enemy fantastic unit without the 0x4000
- *   enchantment; computes 0x63 if found but returns nothing (a bug of the original).
- */
 #include "MOM.H"
 
+/*
+ * Picks a target for a combat spell by its kind (spell_data f_15): the index of the best scoring
+ * battle_units record (or a spot in *x, *y for summons), 0x63 if no target is needed, else -1.
+ */
 int far FUN_80330(int spell, int arg, int *x, int *y)
 {
     int best;
@@ -344,6 +324,11 @@ int far Pick_Healing_Target(int owner)
     return result;
 }
 
+/*
+ * Returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18, no
+ * 0x40000000 in its combined flags, and Battle_Unit_Is_Visible true that scores highest (f_01 *
+ * f_03 * f_0D if f_02 / 10 is 2, else -10), else -1.
+ */
 int far FUN_814CD(int arg)
 {
     int best;
@@ -375,6 +360,12 @@ int far FUN_814CD(int arg)
     return result;
 }
 
+/*
+ * Returns the index of the battle_units record with f_35 != arg, f_34 zero, f_0B below 0x0F, no
+ * 0x20 in f_18, no 0x40000000 in its combined flags, no 0x380 in f_22, Battle_Unit_Is_Visible true
+ * and Battle_Unit_Resistance below 10 that scores highest (((f_00 + f_01) * f_0D * (10 - that) +
+ * 9) / 10), else -1.
+ */
 int far FUN_8162B(int arg)
 {
     int score;
@@ -406,6 +397,11 @@ int far FUN_8162B(int arg)
     return result;
 }
 
+/*
+ * Returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18, no
+ * 0x40000000 in its combined flags, Battle_Unit_Is_Visible true and Battle_Unit_Resistance at most
+ * 10 that scores highest ((f_00 + f_01) * f_0D), else -1.
+ */
 int far FUN_81810(int arg)
 {
     unsigned long flags;
@@ -435,6 +431,12 @@ int far FUN_81810(int arg)
     return result;
 }
 
+/*
+ * Returns the index of the battle_units record with f_34 zero that scores highest above 0, else
+ * -1: Battle_Unit_Rating plus bonuses for f_22 bits if f_35 == arg, or, if f_35 != arg and
+ * Battle_Unit_Is_Visible is true, for its combined flags and f_22 bits (some weighted by
+ * attacker_spell_realms).
+ */
 int far FUN_81987(int arg)
 {
     int result;
@@ -510,6 +512,10 @@ int far FUN_81987(int arg)
     return result;
 }
 
+/*
+ * Applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted curses,
+ * unit enchantments, combat-wide effects or summons, then refreshes the affected units.
+ */
 void far FUN_81DBE(register int spell, register int unit, int caster, int x, int y,
                    int strength, int arg_12)
 {

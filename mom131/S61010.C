@@ -1,13 +1,12 @@
-/*
- * FUN_61010: shows event event_type (if it concerns player human_player or a wizard they have met): allocates the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.
- * FUN_6118C: loads event message record (event_type-1)*7+event_message_variant of EVENTMSG into event_message_record and expands its 0x80-0x94 codes (names from city_list/item_list/wizard_records records, numbers, "no", " thousand", plural "s") into event_message_text.
- * FUN_61475: randomly selects a wizard weighted by the sum of three record fields, or by 600 minus that sum when requested.
- * FUN_615C4: searches from a random starting record for one belonging to the player whose corresponding map byte is at most 1.
- */
 #include "MOM.H"
 char *event_message_record;
 char *event_message_text;
 char *mineral_names[10] = {"", "n iron", " coal", " silver", " gold", " gem", " mithril", "n adamantium", " quork", " crysx"};
+/*
+ * Shows event event_type (if it concerns player human_player or a wizard they have met): allocates
+ * the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and
+ * draws the EVENTS picture with the message; returns 0 if skipped.
+ */
 int far FUN_61010(void)
 {
     int pic;
@@ -52,6 +51,12 @@ int far FUN_61010(void)
         FUN_B16CC();
 }
 
+/*
+ * Loads event message record (event_type-1)*7+event_message_variant of EVENTMSG into
+ * event_message_record and expands its 0x80-0x94 codes (names from
+ * city_list/item_list/wizard_records records, numbers, "no", " thousand", plural "s") into
+ * event_message_text.
+ */
 void far FUN_6118C(void)
 {
     char num[30];
@@ -163,6 +168,10 @@ void far FUN_6118C(void)
     event_message_text[out] = 0;
 }
 
+/*
+ * Randomly selects a wizard weighted by the sum of three record fields, or by 600 minus that sum
+ * when requested.
+ */
 int far FUN_61475(int p1)
 {
     int roll;
@@ -206,6 +215,10 @@ int far FUN_61475(int p1)
     return index;
 }
 
+/*
+ * Searches from a random starting record for one belonging to the player whose corresponding map
+ * byte is at most 1.
+ */
 int far FUN_615C4(int player)
 {
     int count;

@@ -1,25 +1,12 @@
-/* * FUN_M45880: assigns AI wizards, copies spell picks to each AI player, initializes spells, and clears two globals.
-   * FUN_06F96: selects an index by weight, halving the weights until their sum is below 512.
-   * Calculate_Skill: returns the casting skill a wizard's skill points give, 10 more with Archmage.
-   * Init_Wizard_Relations: sets the starting relations of each pair of wizards from their spell books; turns the Grand Vizier off.
-   * Clear_Item_List: empties the item list and marks no premade item given out.
-   * FUN_M45D32: for each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from personality_weights/objective_weights weights adjusted by the f_64..f_73 flags.
-   * Set_Summoning_Circle_And_Mastery: puts each summoning circle at its fortress and sets the Spell of Mastery's research.
-   * Init_Wizard_Starting_Values: gives each wizard its starting fame, casting skill, power distribution, tax rate, vault and heroes.
-   * Init_Wizard_AI_State: clears each wizard's AI timers and sets its peace turns and AI target to -1.
-   * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the starting_spells picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
-   * Init_Random_Events: starts a new game's random events, none under way.
-   * FUN_M47CED: for each of 5 players and 35 hero_templates entries fills hero_stats[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
-   * Clear_End_Of_Turn_Summary: empties the End of Turn Summary's logs (disbanded and killed units, dissipated spells, grown and shrunk cities, destroyed buildings, deserted and grown outposts) for a new turn.
-   * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
-   * Get_Hero_Item_Slots: fills a hero unit type's three item slots.
-   * FUN_M465BE: gives each AI player a distinct random wizard from the preset_wizards table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty game_difficulty, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.
-   * FUN_M45943: initializes player data and relations, copies player attributes, and sets starting values by difficulty. */
 #include "MOM.H"
 char g_M354A[2] = {1, 0};
 int personality_weights[6][6] = {{0, 1, 1, 1, 5, 2}, {1, 2, 3, 1, 2, 1}, {1, 2, 2, 5, 0, 0}, {0, 1, 2, 0, 2, 5}, {3, 3, 2, 1, 1, 0}, {0, 0, 0, 0, 0, 0}}; /* [primary realm][personality]: draw weights for a computer wizard */
 int objective_weights[6][5] = {{0, 2, 2, 4, 2}, {0, 1, 4, 2, 3}, {0, 3, 2, 2, 3}, {0, 2, 3, 4, 1}, {0, 4, 1, 1, 4}, {0, 0, 0, 0, 0}}; /* [primary realm][objective]: draw weights for a computer wizard */
 struct Hero_Template hero_templates[35] = {{0, 0, 0x1000, 0, 0, 0, 0, 0}, {0, 0, 0x8000, 0, 0, 0, 0, 0}, {0, 1, 0x200000, 2, 42, 48, 0, 0}, {0, 0, 0x20000000, 0, 0, 0, 0, 0}, {0, 0, 0, 1, 2, 0, 0, 0}, {0, 0, 0x40000001, 1, 46, 53, 0, 0}, {1, 0, 0, 0, 0, 0, 0, 0}, {1, 1, 0x40000000, 2, 125, 0, 0, 0}, {1, 0, 0x40000040, 0, 0, 0, 0, 0}, {0, 0, -0x30000000, 0, 0, 0, 0, 0}, {0, 0, 0, 2, 13, 22, 5, 0}, {1, 0, 0x4000000, 0, 0, 0, 0, 0}, {1, 2, 0, 1, 86, 88, 94, 0}, {1, 1, 0x40000, 3, 83, 96, 90, 109}, {1, 0, 64, 0, 0, 0, 0, 0}, {1, 1, 0, 2, 47, 44, 0, 0}, {0, 0, 0x8000, 1, 2, 7, 0, 0}, {2, 0, 0x8000, 0, 0, 0, 0, 0}, {2, 1, 0x50000000, 3, 169, 170, 174, 172}, {2, 2, 0, 1, 0, 0, 0, 0}, {2, 0, 64, 0, 0, 0, 0, 0}, {1, 0, 17, 0, 0, 0, 0, 0}, {1, 0, 0x50008040, 0, 0, 0, 0, 0}, {1, 1, 0, 5, 91, 101, 104, 0}, {5, 2, 0, 1, 0, 0, 0, 0}, {2, 1, 0x40000000, 3, 50, 53, 67, 0}, {1, 0, 0x9209, 0, 0, 0, 0, 0}, {0, 0, 0x72040000, 4, 134, 125, 140, 150}, {1, 0, 0x1010008, 0, 0, 0, 0, 0}, {1, 0, 0x9048, 0, 0, 0, 0, 0}, {3, 2, 0x40000040, 1, 41, 56, 0, 0}, {1, 0, 0x20001012, 0, 0, 0, 0, 0}, {2, 1, 0x40000, 4, 162, 165, 195, 182}, {3, 2, 0x41000, 3, 0, 0, 0, 0}, {2, 2, 0x1011002, 5, 128, 125, 126, 141}};
+/*
+ * Assigns AI wizards, copies spell picks to each AI player, initializes spells, and clears two
+ * globals.
+ */
 void far FUN_M45880(void)
 {
     register int i, j;
@@ -38,6 +25,10 @@ void far FUN_M45880(void)
     g_M8130 = 0;
 }
 
+/*
+ * Initializes player data and relations, copies player attributes, and sets starting values by
+ * difficulty.
+ */
 void far FUN_M45943(void)
 {
     register int i;
@@ -146,6 +137,11 @@ void far Set_Summoning_Circle_And_Mastery(void)
     }
 }
 
+/*
+ * For each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also
+ * grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from
+ * personality_weights/objective_weights weights adjusted by the f_64..f_73 flags.
+ */
 void far FUN_M45D32(void)
 {
     int best;
@@ -356,6 +352,12 @@ void far Init_Wizard_Starting_Values(void)
     }
 }
 
+/*
+ * Gives each AI player a distinct random wizard from the preset_wizards table (name, f_5A book
+ * counts, f_64 retort), trims books and retorts by difficulty game_difficulty, adds random
+ * books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D,
+ * then assigns each AI a distinct f_16 realm.
+ */
 void far FUN_M465BE(void)
 {
     int k;
@@ -557,6 +559,11 @@ restart:
     }
 }
 
+/*
+ * For each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at
+ * 11, else the starting_spells picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed
+ * entries, more if f_75 is set.
+ */
 void far FUN_M46FA6(void)
 {
     int w;
@@ -792,6 +799,12 @@ void far Init_Random_Events(void)
     random_events->mana_short_status = 0;
 }
 
+/*
+ * For each of 5 players and 35 hero_templates entries fills hero_stats[i][j]: starts from the
+ * entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14)
+ * picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the
+ * flags, count and f_0A..f_10 bytes.
+ */
 void far FUN_M47CED(void)
 {
     int i;
@@ -1008,6 +1021,11 @@ void far Get_Hero_Item_Slots(register int unit_type, register int *slots)
     }
 }
 
+/*
+ * For one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2,
+ * 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the
+ * other.
+ */
 void far FUN_M48411(int player)
 {
     if (wizard_records[player].spell_books[4] != 0 && wizard_records[player].spell_books[2] != 0) {
@@ -1102,6 +1120,7 @@ int far Calculate_Skill(register int player)
     return skill;
 }
 
+/* Selects an index by weight, halving the weights until their sum is below 512. */
 int far FUN_06F96(int *p1, int p2)
 {
     int i, remaining, index, j;

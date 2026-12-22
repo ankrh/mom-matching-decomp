@@ -1,18 +1,3 @@
-/*
-   FUN_B8A10: loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and wizard_records[0].f_4C4 + 0x1E,
-   draws the first, puts the casting wizard spell_of_mastery_winner's name + " has cast the" into message_buffer and sets work_picture_buf1 = FUN_07E1C(screen_space, 900).
-   FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter animation_frame: titles, then g_CA5A, a growing wave over work_picture_buf1 and losing_wizard_animation, then losing_wizard_animation alone, and familiar_picture.
-   FUN_B8F98: plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.
-   FUN_B90A3: calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs FUN_15C35 Get_EMM_Animation_Frame() + 1 times, then draws message_buffer
-   (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.
-   FUN_B9123: shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.
-   FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
-   FUN_B93AB: draws the Spell of Mastery screen images and animates the wizard image according to animation_frame.
-   FUN_B94AC: plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.
-   FUN_B970E: resets the resource space and loads combat effects and a selected monster image.
-   FUN_B97C9: draws the monster reveal animation and its caption according to animation_frame.
-   FUN_B990D: loads the selected monster, draws its animation for up to 100 frames or until escape, then frees its resources.
- */
 #include "MOM.H"
 int casting_wizard_picture;
 int spell_of_mastery_winner; /* wizard who won by the Spell of Mastery, -1 none */
@@ -23,6 +8,11 @@ int g_CA5E;
 int g_CA60;
 int g_CA62;
 int raise_background_picture;
+/*
+ * Loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and wizard_records[0].f_4C4 +
+ * 0x1E, draws the first, puts the casting wizard spell_of_mastery_winner's name + " has cast the"
+ * into message_buffer and sets work_picture_buf1 = FUN_07E1C(screen_space, 900).
+ */
 void far FUN_B8A10(int p1)
 {
     background_picture = FUN_08266("spellose", 0x1C, screen_space);
@@ -40,6 +30,11 @@ void far FUN_B8A10(int p1)
     work_picture_buf1 = FUN_07E1C(screen_space, 0x384);
 }
 
+/*
+ * Draws one frame of the Spell of Mastery cast animation by frame counter animation_frame: titles,
+ * then g_CA5A, a growing wave over work_picture_buf1 and losing_wizard_animation, then
+ * losing_wizard_animation alone, and familiar_picture.
+ */
 void far FUN_B8AF2(void)
 {
     int x;
@@ -104,6 +99,7 @@ void far FUN_B8AF2(void)
     FUN_13913(0xBE, 0xA0, familiar_picture);
 }
 
+/* Plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE. */
 void far FUN_B8F98(void)
 {
     Clear_Controls();
@@ -138,6 +134,11 @@ void far FUN_B8F98(void)
     FUN_076FA("MAGIC.EXE", "JENNY", "", "");
 }
 
+/*
+ * Calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs FUN_15C35
+ * Get_EMM_Animation_Frame() + 1 times, then draws message_buffer (passing an extra argument, 2)
+ * and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.
+ */
 void far FUN_B90A3(void)
 {
     int i;
@@ -156,6 +157,10 @@ void far FUN_B90A3(void)
     combat_x++;
 }
 
+/*
+ * Shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC
+ * and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.
+ */
 void far FUN_B9123(int p1)
 {
     int key;
@@ -210,6 +215,7 @@ void far FUN_B9123(int p1)
     FUN_06E70();
 }
 
+/* Draws a wizlab image and loads splmastr images for the selected wizard. */
 void far FUN_B931A(void)
 {
     Set_Draw_To_Back_Page();
@@ -222,6 +228,10 @@ void far FUN_B931A(void)
     mastery_transition_animation = FUN_08283("splmastr", 0x1C, world_data_space);
 }
 
+/*
+ * Draws the Spell of Mastery screen images and animates the wizard image according to
+ * animation_frame.
+ */
 void far FUN_B93AB(void)
 {
     Restore_Back_Page_From_Page_2();
@@ -245,6 +255,10 @@ void far FUN_B93AB(void)
     }
 }
 
+/*
+ * Plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames
+ * for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.
+ */
 void far FUN_B94AC(int p1)
 {
     register int i;
@@ -317,6 +331,7 @@ void far FUN_B94AC(int p1)
     FUN_076FA("MAGIC.EXE", "JENNY", "", "");
 }
 
+/* Resets the resource space and loads combat effects and a selected monster image. */
 void far FUN_B970E(int p1)
 {
     register int i = p1;
@@ -333,6 +348,7 @@ void far FUN_B970E(int p1)
         raised_unit_picture = FUN_08283("Monster", 0x2F, screen_space);
 }
 
+/* Draws the monster reveal animation and its caption according to animation_frame. */
 void far FUN_B97C9(void)
 {
     register int x = 0x46;
@@ -359,6 +375,10 @@ void far FUN_B97C9(void)
     FUN_0E3D1(x + 7, y + 0x72, 0xA5, message_buffer, 2);
 }
 
+/*
+ * Loads the selected monster, draws its animation for up to 100 frames or until escape, then frees
+ * its resources.
+ */
 void far FUN_B990D(int p1)
 {
     int input;

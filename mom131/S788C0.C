@@ -1,6 +1,5 @@
-/* FUN_788C0: sets display and battle coordinates, then updates human_player and its associated values.
- */
 #include "MOM.H"
+/* Sets display and battle coordinates, then updates human_player and its associated values. */
 void far FUN_788C0(void)
 {
     group_grid_left = 0xF7;

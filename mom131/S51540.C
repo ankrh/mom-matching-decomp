@@ -1,19 +1,3 @@
-/*
- * Get_Selected_Move_Types: the move types of the group's selected units (all of them if none is selected), by Get_Group_Move_Types.
- * Get_Group_Move_Types: the move types a list of units has together: those every unit has, or one gives the rest.
- * Unit_Is_Flying: whether the unit flies, by its type, Flight, Wind Walking or Chaos Channels wings.
- * Unit_Has_Wind_Walking: whether the unit has Wind Walking, by enchantment or its type's ability.
- * Unit_Can_Cross_Water: whether the unit can cross water: its type sails or swims, or it has Water Walking.
- * Unit_Is_Sailing: whether the unit's type sails.
- * Unit_Can_Swim: whether the unit swims, by its type or Water Walking.
- * Items_Give_Wind_Walking: always 0; Wind Walking from a hero's items, which none gives.
- * Items_Give_Water_Walking: whether a hero's items give it Water Walking.
- * Items_Give_Flight: whether a hero's items give it Flight or Wind Walking.
- * Unit_Has_Invisibility: whether the unit is invisible, by its type, Invisibility or its items.
- * Unit_Has_Endurance: whether the unit has Endurance.
- * Items_Give_Planar_Travel: whether a hero's items give it Planar Travel.
- * Unit_Is_Non_Corporeal: whether the unit is non corporeal, by its type, Wraith Form or its items.
- */
 #include "MOM.H"
 
 /* Fills move_types[0..5], as Get_Group_Move_Types does, for the selected units of the map's group, or for

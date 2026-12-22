@@ -1,53 +1,3 @@
-/* FUN_0975B: sets up EMM: finds or reserves the "YO MOMA" handle, records the other named EMM
-   handles (1..49) in the emm_handles table, reports too little EMM via Required_EMM_Message and FUN_07689, and
-   reserves the VGAFILEH (5 pages) and EMMDATAH (4 pages) handles.
-   FUN_0991C: loads LBX file a into EMM as kind 1 via FUN_0992F, discarding the handle.
-   FUN_0992F: loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate,
-   reserves its 16K pages via FUN_0AA8A and reads the file in page by page; returns the handle.
-   FUN_09B43: loads entry b of LBX file a into EMM under name c, via FUN_09B76 with mode 0.
-   FUN_09B5C: loads entry b of LBX file a into EMM under name c, via FUN_09B76 with mode 1.
-   FUN_09B76: loads entry b of LBX file a into EMM under name d: opens it via FUN_08F6E, seeks to
-   its offset, reserves its 16K pages via FUN_0AA8A and reads it in page by page (the tail as
-   size % 16 bytes, as the code has it), reporting errors through FUN_0919A.
-   FUN_09D59: loads part of entry b of LBX file a under name c, via FUN_09DA4 with mode 0.
-   FUN_09D7E: loads part of entry b of LBX file a under name c, via FUN_09DA4 with mode 1.
-   FUN_09DA4: like FUN_09B76, but skips the entry's first e bytes and loads at most f bytes of it.
-   FUN_09FCB: opens a file, reads the offset table entry of record b, allocates memory for the
-   record by mode d and reads it in 32K chunks; returns the segment, or 0.
-   FUN_0A269: reads record b's offset from open file h, allocates one paragraph by mode d (calling
-   FUN_0919A on error), reads a 16-byte header there and stores h and the offset's 16K page and
-   remainder in it; returns the segment.
-   FUN_0A46A: reads records e..e+f-1 (each g bytes long, as the header says) of entry b of file a
-   into memory allocated by mode d, in 32K chunks; returns the segment, or 0.
-   Read_EMM_LBX_Records: reads records first..first+count-1 of an LBX entry loaded into EMM into a near
-   buffer in one read; returns -1, or 0 if it is not in EMM or the record size or count is wrong.
-   Release_EMM_Handles: releases every EMM handle in emm_handles, then emm_overlay_handle, as the game exits.
-   Release_Reserved_EMM: releases the reserved EMM handles, before another of the game's programs runs.
-   FUN_0A995: looks name a up with Find_EMM_Handle; if found and Find_File(a".LBX", a) is nonzero,
-   adds EMM_Get_Handle_Pages(h) to reserved_emm_left when found_emm_reserved is 1, passes h to EMM_Release_Handle, and shifts the emm_handles
-   records down from index h (the handle, as the code has it), dropping one from num_emm_handles.
-   FUN_0AA8A: registers LBX name b of size a and kind c in the emm_handles table via EMM_Allocate_Named_Handle (or
-   finds it there), reporting EMM overruns or a too-small reload through FUN_07689; returns the handle.
-   Save_Segment_To_VGA_File: saves the 16K at seg:0 into VGAFILEH's fifth 16K page.
-   Load_Segment_From_VGA_File: restores the 16K at seg:0 from VGAFILEH's fifth 16K page.
-   Map_EMM_Data: maps EMMDATAH's four 16K pages into the page frame.
-   FUN_0AD74: resets emm_data_used, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs
-   exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment emm_page_frame and
-   advances emm_data_used by n+2; returns the segment after the header.
-   FUN_0AE1E: like FUN_0AD74 but without resetting emm_data_used: appends a block of n+1 paragraphs
-   with the same header at segment emm_page_frame + emm_data_used and returns the segment after the header.
-   Mark_EMM_Data: saves the current allocation offset emm_data_used into saved_emm_data_used.
-   Release_EMM_Data: restores the allocation offset emm_data_used from saved_emm_data_used, freeing what was added since.
-   FUN_0AEDC: reloads LBX file a into existing EMM handle b page by page, after checking the
-   handle's page count with EMS function 4Ch ("EMM 2long" if the file is bigger).
-   Save_Buffer_To_VGA_File: saves count bytes of a near buffer into VGAFILEH's fifth 16K page.
-   Load_Buffer_From_VGA_File: restores count bytes of a near buffer from VGAFILEH's fifth 16K page.
-   Load_LBX_To_EMM: loads LBX file name into EMM, not reserved (kind 0), via FUN_0992F, discarding the handle.
-   Find_EMM_Handle: looks name up among the num_emm_handles emm_handles records; on a match sets found_emm_reserved
-   to the record's reserved flag and returns its EMM handle, else returns 0.
-   Is_EMM_Ready: returns emm_ready, nonzero once FUN_0975B has set EMM up.
-   Set_Required_EMM: sets emm_required_kb, the expanded memory in K that the EMM error message asks for.
-   Required_EMM_Message: writes "You must have at least <emm_required_kb>K of expanded memory." into buf. */
 #include <dos.h>
 #include "MOM.H"
 int saved_emm_data_used;   /* emm_data_used as Mark_EMM_Data saved it */
@@ -69,6 +19,11 @@ int num_emm_handles = 0;
 char yo_moma_name[] = "YO MOMA";
 char new_yo_moma_name[] = "YO MOMA";
 char g_763C[2] = { 0x00, 0x00 };
+/*
+ * Sets up EMM: finds or reserves the "YO MOMA" handle, records the other named EMM handles (1..49)
+ * in the emm_handles table, reports too little EMM via Required_EMM_Message and FUN_07689, and
+ * reserves the VGAFILEH (5 pages) and EMMDATAH (4 pages) handles.
+ */
 void far FUN_0975B(void)
 {
     int n;
@@ -122,10 +77,15 @@ void far Load_LBX_To_EMM(char *name)
     FUN_0992F(name, 0);
 }
 
+/* Loads LBX file a into EMM as kind 1 via FUN_0992F, discarding the handle. */
 void far FUN_0991C(char *name)
 {
     FUN_0992F(name, 1);
 }
+/*
+ * Loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate, reserves its
+ * 16K pages via FUN_0AA8A and reads the file in page by page; returns the handle.
+ */
 int far FUN_0992F(char *name, int kind)
 {
     int fh;
@@ -196,14 +156,21 @@ int far FUN_0992F(char *name, int kind)
     }
     return handle;
 }
+/* Loads entry b of LBX file a into EMM under name c, via FUN_09B76 with mode 0. */
 void far FUN_09B43(char *name, int entry, char *base_name)
 {
     FUN_09B76(name, entry, 0, base_name);
 }
+/* Loads entry b of LBX file a into EMM under name c, via FUN_09B76 with mode 1. */
 void far FUN_09B5C(char *name, int entry, char *base_name)
 {
     FUN_09B76(name, entry, 1, base_name);
 }
+/*
+ * Loads entry b of LBX file a into EMM under name d: opens it via FUN_08F6E, seeks to its offset,
+ * reserves its 16K pages via FUN_0AA8A and reads it in page by page (the tail as size % 16 bytes,
+ * as the code has it), reporting errors through FUN_0919A.
+ */
 void far FUN_09B76(char *name, int entry, int mode, char *base_name)
 {
     int fh;
@@ -262,14 +229,17 @@ void far FUN_09B76(char *name, int entry, int mode, char *base_name)
         }
     }
 }
+/* Loads part of entry b of LBX file a under name c, via FUN_09DA4 with mode 0. */
 void far FUN_09D59(char *name, int entry, char *base_name, long skip, long max_size)
 {
     FUN_09DA4(name, entry, 0, base_name, skip, max_size);
 }
+/* Loads part of entry b of LBX file a under name c, via FUN_09DA4 with mode 1. */
 void far FUN_09D7E(char *name, int entry, char *base_name, long skip, long max_size)
 {
     FUN_09DA4(name, entry, 1, base_name, skip, max_size);
 }
+/* Like FUN_09B76, but skips the entry's first e bytes and loads at most f bytes of it. */
 void far FUN_09DA4(char *name, int entry, int mode, char *base_name, long skip, long max_size)
 {
     int fh;
@@ -334,6 +304,10 @@ void far FUN_09DA4(char *name, int entry, int mode, char *base_name, long skip, 
         }
     }
 }
+/*
+ * Opens a file, reads the offset table entry of record b, allocates memory for the record by mode
+ * d and reads it in 32K chunks; returns the segment, or 0.
+ */
 int far FUN_09FCB(int a, int b, int c, int d, int e)
 {
     int h;
@@ -414,6 +388,11 @@ int far FUN_09FCB(int a, int b, int c, int d, int e)
 done:
     return result;
 }
+/*
+ * Reads record b's offset from open file h, allocates one paragraph by mode d (calling FUN_0919A
+ * on error), reads a 16-byte header there and stores h and the offset's 16K page and remainder in
+ * it; returns the segment.
+ */
 int far FUN_0A269(int h, int a, int b, int c, int d, int e)
 {
     int n;
@@ -462,6 +441,10 @@ int far FUN_0A269(int h, int a, int b, int c, int d, int e)
     Far_Poke_Word(result, 12, rem);
     return result;
 }
+/*
+ * Reads records e..e+f-1 (each g bytes long, as the header says) of entry b of file a into memory
+ * allocated by mode d, in 32K chunks; returns the segment, or 0.
+ */
 int far FUN_0A46A(int a, int b, int c, int d, int e, int f, int g)
 {
     int result;
@@ -627,6 +610,12 @@ void far Release_Reserved_EMM(void)
         }
     }
 }
+/*
+ * Looks name a up with Find_EMM_Handle; if found and Find_File(a".LBX", a) is nonzero, adds
+ * EMM_Get_Handle_Pages(h) to reserved_emm_left when found_emm_reserved is 1, passes h to
+ * EMM_Release_Handle, and shifts the emm_handles records down from index h (the handle, as the
+ * code has it), dropping one from num_emm_handles.
+ */
 void far FUN_0A995(char *name)
 {
     char lbx_name[20];
@@ -663,6 +652,11 @@ int far Is_EMM_Ready(void)
     return emm_ready;
 }
 
+/*
+ * Registers LBX name b of size a and kind c in the emm_handles table via EMM_Allocate_Named_Handle
+ * (or finds it there), reporting EMM overruns or a too-small reload through FUN_07689; returns the
+ * handle.
+ */
 int far FUN_0AA8A(int size, register char *name, int kind)
 {
     int i;
@@ -760,6 +754,11 @@ void far Map_EMM_Data(void)
     EMM_Map_Four_Pages(emm_data_handle, 0);
 }
 
+/*
+ * Resets emm_data_used, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs exceed
+ * the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment emm_page_frame and advances
+ * emm_data_used by n+2; returns the segment after the header.
+ */
 int far FUN_0AD74(int n)
 {
     int seg;
@@ -781,6 +780,10 @@ int far FUN_0AD74(int n)
     return seg + 1;
 }
 
+/*
+ * Like FUN_0AD74 but without resetting emm_data_used: appends a block of n+1 paragraphs with the
+ * same header at segment emm_page_frame + emm_data_used and returns the segment after the header.
+ */
 int far FUN_0AE1E(int n)
 {
     int seg;
@@ -814,6 +817,10 @@ void far Release_EMM_Data(void)
     emm_data_used = saved_emm_data_used;
 }
 
+/*
+ * Reloads LBX file a into existing EMM handle b page by page, after checking the handle's page
+ * count with EMS function 4Ch ("EMM 2long" if the file is bigger).
+ */
 void far FUN_0AEDC(char *name, int handle)
 {
     int pages;

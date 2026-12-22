@@ -1,13 +1,3 @@
-/*
-   Draw_Screen_Shake_Frame: one frame of a screen shake: the stored screen drawn shifted, the uncovered left and top strips black.
-   Blinds_Wipe_To_Back_Page: venetian-blind wipe from the shown page to the back page, in bands of 20 rows.
-   Squares_Wipe_To_Back_Page: wipe from the shown page to the back page in 20-by-20 squares, each from its edges in.
-   Copy_Back_Page_Square_Ring: copies one inset outline of a 20-by-20 square from the back page to the shown page.
-   FUN_12658: shifts the display inward and fills its edges over 40 steps, then swaps the display page and restores the current point.
-   FUN_1268D: draws changing spans over 139 steps, then swaps the display page and restores the current point.
-   FUN_12718: calls Scroll_Screen_Left_Step for columns 0 through 39, swaps the display page, and calls Save_Under_Cursor at the current point.
-   FUN_12748: calls Scroll_Screen_Right_Step for columns 0 through 39, swaps the display page, and calls Save_Under_Cursor at the current point.
- */
 #include "MOM.H"
 /* One frame of a screen shake (Nature's Wrath, Earthquake): draws the screen stored in page 2
    to the back page moved shift_x pixels right and shift_y down, and blacks out the strips
@@ -73,6 +63,10 @@ void far Copy_Back_Page_Square_Ring(register int left, register int top, int ins
     VGA_Copy_Back_Page_Line(right, top, right, bottom, 0);
 }
 
+/*
+ * Shifts the display inward and fills its edges over 40 steps, then swaps the display page and
+ * restores the current point.
+ */
 void far FUN_12658(void)
 {
     register int i;
@@ -85,6 +79,9 @@ void far FUN_12658(void)
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
+/*
+ * Draws changing spans over 139 steps, then swaps the display page and restores the current point.
+ */
 void far FUN_1268D(void)
 {
     int a, b;
@@ -110,6 +107,10 @@ void far FUN_1268D(void)
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
+/*
+ * Calls Scroll_Screen_Left_Step for columns 0 through 39, swaps the display page, and calls
+ * Save_Under_Cursor at the current point.
+ */
 void far FUN_12718(void)
 {
     register int i;
@@ -121,6 +122,10 @@ void far FUN_12718(void)
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
+/*
+ * Calls Scroll_Screen_Right_Step for columns 0 through 39, swaps the display page, and calls
+ * Save_Under_Cursor at the current point.
+ */
 void far FUN_12748(void)
 {
     register int i;

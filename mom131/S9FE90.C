@@ -1,10 +1,3 @@
-/*
-   FUN_9FE90: runs the settings screen: loads its LOAD.LBX images and MAGIC.SET (or defaults), toggles options on click until Esc or OK (OK saves MAGIC.SET).
-   FUN_A0248: draws the settings screen: the on/off marks of each option and the option labels.
-   FUN_A06B7: loads or initializes settings, validates options and clears player names when needed.
-   Reset_Settings_And_Hall_Of_Fame: sets MAGIC.SET's settings to their defaults, marks the save slots empty and clears the Hall of Fame.
-   FUN_A08C3: loads 21 help records from hlpentry.lbx entry 34 into help_regions and registers them.
- */
 #include "MOM.H"
 int settings_control;
 char g_C982[4];
@@ -131,6 +124,7 @@ void far FUN_9FE90(void)
     settings_screen_state = 3;
 }
 
+/* Draws the settings screen: the on/off marks of each option and the option labels. */
 void far FUN_A0248(void)
 {
     int cur;
@@ -216,6 +210,7 @@ void far FUN_A0248(void)
     Draw_String(0xC0, 0x5C, "Display");
 }
 
+/* Loads or initializes settings, validates options and clears player names when needed. */
 void far FUN_A06B7(void)
 {
     char buf[30];
@@ -286,6 +281,7 @@ void far Reset_Settings_And_Hall_Of_Fame(void)
     }
 }
 
+/* Loads 21 help records from hlpentry.lbx entry 34 into help_regions and registers them. */
 void far FUN_A08C3(void)
 {
     FUN_08C3F("hlpentry.lbx", 0x22, (char *)help_regions, 0, 21, 10);

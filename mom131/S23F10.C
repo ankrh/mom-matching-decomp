@@ -1,24 +1,3 @@
-/*
-   Load_Timbre: finds timbre (bank, patch) in the timbre file's 6-byte index entries, reads it (a size
-   word, then the rest) into timbre_buffer and returns that buffer, or 0.
-   FUN_23FD3: starts the sound drivers (digital drv, music drv2, from SNDDRV.LBX; BLASTER picks
-   types 4/5), sets mode playback_mode, applies optional port/IRQ/DMA overrides, reports failures through
-   FUN_24D5D(1..8), allocates the buffers, builds the FAT. file name in timbre_file_name and returns 1.
-   FUN_2467B: plays sound resource pic (checked for its 0xDEAF tag; FUN_24D5D reports errors
-   9..16): in mode 2 (playback_mode) its type 1 starts it through AIL_Register_Sequence and feeds it entries read
-   from file timbre_file_name, its type 2 goes through digi_driver_handle; mode 1 plays type 2 only; returns 1 if off.
-   Set_Music_Volume: sets the music's volume to a percent (clamped to 0..100) at once.
-   Get_Music_Volume: returns the music's volume in percent, or 0 if no music is loaded.
-   Fade_Music_And_Stop_Sound: fades the playing music out over a second and stops the digitised sound.
-   Get_Music_Status: returns the music's AIL sequence status (2, done, when no music plays).
-   Stop_Music: stops the music and releases its sequence.
-   Shutdown_Sound_Drivers: shuts the sound drivers down and marks the sound as not started.
-   Set_Playback_Mode: sets playback_mode (0 silent, 1 digitised sound, 2 music too) as far as the drivers
-   allow; 0 and 1 stop the music.
-   Read_Blaster_Settings: reads the BLASTER environment variable, storing its A (I/O port, hex), I, D and T
-   settings through blaster_settings; returns 0 if it is missing, empty or has no T, else the card
-   type blaster_type capped at 4.
- */
 #include "MOM.H"
 unsigned timbre_size;
 char g_E8B2[12];
@@ -75,6 +54,12 @@ int far *far Load_Timbre(int file, int bank, int patch)
     return timbre_buffer;
 }
 
+/*
+ * Starts the sound drivers (digital drv, music drv2, from SNDDRV.LBX; BLASTER picks types 4/5),
+ * sets mode playback_mode, applies optional port/IRQ/DMA overrides, reports failures through
+ * FUN_24D5D(1..8), allocates the buffers, builds the FAT. file name in timbre_file_name and
+ * returns 1.
+ */
 int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, int y2,
                   int z2)
 {
@@ -312,6 +297,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     }
     return 1;
 }
+/*
+ * Plays sound resource pic (checked for its 0xDEAF tag; FUN_24D5D reports errors 9..16): in mode 2
+ * (playback_mode) its type 1 starts it through AIL_Register_Sequence and feeds it entries read
+ * from file timbre_file_name, its type 2 goes through digi_driver_handle; mode 1 plays type 2
+ * only; returns 1 if off.
+ */
 int far FUN_2467B(int pic)
 {
     int type;

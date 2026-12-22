@@ -1,16 +1,3 @@
-/*
- * FUN_932C0: plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the spell pages (FUN_94AA1) on either side, forwards (mode >= 1, mode 0x29A ending on research_spell_book_page) or backwards (mode 0), with the frame's curl lines via FUN_131FA.
- * FUN_93854: draws both spell book pages, navigation arrows when applicable, and the research prompt when spell_book_mode is zero.
- * FUN_939B3: calls Restore_Back_Page_From_Page_2, then draws g_C96E at (0x95, 0x85), wizard_picture at (0x45, 0x4B) after FUN_13D92 on it, familiar_picture at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
- * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
- * FUN_93B00: announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of" message.
- * FUN_94275: draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side spell_book_mode picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of anim_frame), the page edge, and SPECFX frame anim_frame - 16 for frames 16-28.
- * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
- * FUN_946DC: runs the spell book browser: opens at page research_spell_book_page with left/right page-turn and Esc click areas, keeps the "hlpentry" help spells of both pages current in help_regions, turns pages two at a time with FUN_932C0 until Esc, then stores the page back in research_spell_book_page.
- * FUN_94AA1: draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < research_spell_book_page) or research cost and turns, and its spell_descriptions description, then the page title centred at 0x42 (mode 1) or 0x3A.
- * FUN_95103: asks for a new spell to research: returns 0 if no f_34 research choice is positive, else draws the scroll and the research pages from research_spell_book_page with a click area per choice, keeps the "hlpentry" help spells current, and sets f_262 to the clicked choice.
- * FUN_9545B: updates the selected spell's cost and optionally refreshes the display when its status is 2.
- */
 #include "MOM.H"
 int spell_book_mode; /* 0 choosing research, 1 viewing (casting book: with page arrows), 2 browsing with page arrows; while the new spell sparkles, its side (0 left, 1 right) */
 int cur_spell_book_page; /* left-hand page of the open pair */
@@ -21,6 +8,11 @@ int familiar_picture; /* by the player's primary realm */
 int g_C96C;
 int g_C96E;
 char g_C970[2];
+/*
+ * Plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the
+ * spell pages (FUN_94AA1) on either side, forwards (mode >= 1, mode 0x29A ending on
+ * research_spell_book_page) or backwards (mode 0), with the frame's curl lines via FUN_131FA.
+ */
 void far FUN_932C0(register int mode)
 {
     int page;
@@ -130,6 +122,10 @@ void far FUN_932C0(register int mode)
     Undo_Space_To_Mark(screen_space);
 }
 
+/*
+ * Draws both spell book pages, navigation arrows when applicable, and the research prompt when
+ * spell_book_mode is zero.
+ */
 void far FUN_93854(void)
 {
     register int color;
@@ -159,6 +155,11 @@ void far FUN_93854(void)
     Undo_Space_To_Mark(screen_space);
 }
 
+/*
+ * Calls Restore_Back_Page_From_Page_2, then draws g_C96E at (0x95, 0x85), wizard_picture at (0x45,
+ * 0x4B) after FUN_13D92 on it, familiar_picture at (0xBE, 0xA0) via FUN_13913, and g_C96C at
+ * (0x84, -3) via FUN_13A01.
+ */
 void far FUN_939B3(void)
 {
     Restore_Back_Page_From_Page_2();
@@ -175,6 +176,7 @@ void far Blank_Screen(void)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
 }
 
+/* Loads Wizlab graphics, displays an initial image, and prepares graphics handles. */
 void far FUN_93A35(void)
 {
     signed char value;
@@ -192,6 +194,13 @@ void far FUN_93A35(void)
     wizard_picture = FUN_08283("Wizlab", wizard_records[0].portrait, screen_space);
 }
 
+/*
+ * Announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds
+ * the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and
+ * description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the
+ * pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You
+ * have mastered the spell of" message.
+ */
 int far FUN_93B00(int spell, int mode)
 {
     int k;
@@ -383,6 +392,11 @@ int far FUN_93B00(int spell, int mode)
     }
 }
 
+/*
+ * Draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side
+ * spell_book_mode picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of
+ * anim_frame), the page edge, and SPECFX frame anim_frame - 16 for frames 16-28.
+ */
 void far FUN_94275(void)
 {
     int xs[6] = { 0x35, 0x2D, 0x25, 0x10, 6, 6 };
@@ -426,6 +440,7 @@ void far FUN_94275(void)
     }
 }
 
+/* Clears and fills sixteen description buffers for two pairs of spell rows. */
 void far FUN_944E5(int start)
 {
     register int i, j;
@@ -462,6 +477,12 @@ void far FUN_944E5(int start)
     }
 }
 
+/*
+ * Runs the spell book browser: opens at page research_spell_book_page with left/right page-turn
+ * and Esc click areas, keeps the "hlpentry" help spells of both pages current in help_regions,
+ * turns pages two at a time with FUN_932C0 until Esc, then stores the page back in
+ * research_spell_book_page.
+ */
 void far FUN_946DC(void)
 {
     int input;
@@ -545,6 +566,11 @@ void far FUN_946DC(void)
     Disable_Redraw_Routine();
 }
 
+/*
+ * Draws spell page n's spells: each name (highlighted if it is the one being researched), its
+ * casting cost and turns (n < research_spell_book_page) or research cost and turns, and its
+ * spell_descriptions description, then the page title centred at 0x42 (mode 1) or 0x3A.
+ */
 void far FUN_94AA1(int n, int color, int mode)
 {
     register int i;
@@ -666,6 +692,11 @@ void far FUN_94AA1(int n, int color, int mode)
     }
 }
 
+/*
+ * Asks for a new spell to research: returns 0 if no f_34 research choice is positive, else draws
+ * the scroll and the research pages from research_spell_book_page with a click area per choice,
+ * keeps the "hlpentry" help spells current, and sets f_262 to the clicked choice.
+ */
 int far FUN_95103(void)
 {
     int input;
@@ -745,6 +776,7 @@ int far FUN_95103(void)
     Disable_Redraw_Routine();
 }
 
+/* Updates the selected spell's cost and optionally refreshes the display when its status is 2. */
 void far FUN_9545B(int mode)
 {
     register int m = mode, spell;

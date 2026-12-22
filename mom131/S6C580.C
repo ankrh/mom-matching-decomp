@@ -1,29 +1,16 @@
-/* FUN_6C580: sets unit's f_0E to FUN_F2D72 of its type record's f_05 and the unit.
-   FUN_6C5C7: starts a combat turn: sets turn globals, runs per-side spell effects, then for
-   each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner
-   swap on FUN_0FFA8(4) == 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
-   Load_Combat_Move_Costs: fills combat_move_costs with the combat map's costs for how the battle unit moves
-   (walking, flying, sailing, or swimming's cheaper of walking and sailing).
-   FUN_6CC78: moves a unit to (x, y): blocks occupied squares in combat_move_costs, walks the combat_path_x/combat_path_y
-   path from Find_Combat_Path (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.
-   Battle_Unit_Is_Visible: returns 1 if the other side sees the battle unit: not invisible, seen through
-   Illusions Immunity, or next to a live enemy unit; else 0.
-   Add_Collateral_Damage: in a city combat, adds to collateral_damage one for each live attacking unit within
-   the city walls (falls off the end, no return value); else returns 0.
-   Get_Teleporting_Or_Merging: returns the unit's move kind if it moves by Teleporting (6) or Merging (7), else 0.
-   Set_Active_Battle_Unit: makes a unit the active battle unit, clearing the old one's moving flag.
-   FUN_6D1AB: acts on square (x, y) from combat_grid: attacks via FUN_9AD04 a target (99 or a live
-   enemy unit) if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty.
-   Fill_Combat_Grid: fills combat_grid for the active battle unit: the live battle units not hidden by
-   Invisibility, -1 the squares it can move to, 99 the standing city walls a Wall Crusher
-   attacker can attack, -2 the rest. */
 #include "MOM.H"
 
+/* Sets unit's f_0E to FUN_F2D72 of its type record's f_05 and the unit. */
 void far FUN_6C580(int unit)
 {
     battle_units[unit].figure_pictures_idx = FUN_F2D72(unit_list[battle_units[unit].unit_idx].unit_type, unit);
 }
 
+/*
+ * Starts a combat turn: sets turn globals, runs per-side spell effects, then for each live unit
+ * resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner swap on FUN_0FFA8(4) ==
+ * 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
+ */
 void far FUN_6C5C7(void)
 {
     int r;
@@ -157,6 +144,11 @@ void far Load_Combat_Move_Costs(int unit)
     }
 }
 
+/*
+ * Moves a unit to (x, y): blocks occupied squares in combat_move_costs, walks the
+ * combat_path_x/combat_path_y path from Find_Combat_Path (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and
+ * deducts the cost from f_07.
+ */
 int far FUN_6CC78(int unit, int x, int y)
 {
     int step;
@@ -267,6 +259,10 @@ void far Set_Active_Battle_Unit(int unit)
     active_battle_unit = unit;
 }
 
+/*
+ * Acts on square (x, y) from combat_grid: attacks via FUN_9AD04 a target (99 or a live enemy unit)
+ * if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty.
+ */
 void far FUN_6D1AB(int unit, int x, int y)
 {
     int dx;

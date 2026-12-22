@@ -1,12 +1,3 @@
-/* * FUN_4F4F0: road-building screen: computes turns to build from the stack's builders, then runs the input loop until OK or Cancel.
-   * FUN_4F897: resets control IDs, conditionally creates two controls, and creates two labeled controls.
-   * FUN_4FA0E: draws road construction controls and displays the time remaining or a blocked message.
-   * FUN_4FBBF: draws the road path with cycling colors, skipping a segment at the map edge.
-   * Plot_Road_Path: plots the road toward the clicked square and its turns to build, stopping at large water or 120 turns.
-   * Lowest_Group_Movement: returns the lowest Movement among the group's selected units whose turn is not finished, or 0 if none.
-   * List_Group_Road_Builders: lists the group's selected units that can build roads now: Construction, moves left, turn not finished.
-   * FUN_4F98D: prepares and draws the road construction screen and its controls.
-   * Order_Road_Building: orders the given units to build a road to (x, y), setting each builder's turns and start square. */
 #include "MOM.H"
 int road_construction_total;
 int road_builder_unit;
@@ -19,6 +10,10 @@ int road_dest_y;
 int road_dest_x;
 int road_start_y;
 int road_start_x;
+/*
+ * Road-building screen: computes turns to build from the stack's builders, then runs the input
+ * loop until OK or Cancel.
+ */
 int far FUN_4F4F0(void)
 {
     int done;
@@ -137,6 +132,7 @@ int far FUN_4F4F0(void)
     Reset_Window();
 }
 
+/* Resets control IDs, conditionally creates two controls, and creates two labeled controls. */
 void far FUN_4F897(void)
 {
     map_grid_control = -1000;
@@ -154,6 +150,7 @@ void far FUN_4F897(void)
     road_ok_control = FUN_1DB79(246, 181, "", panel_ok_button_picture, "O", -1);
 }
 
+/* Prepares and draws the road construction screen and its controls. */
 void far FUN_4F98D(void)
 {
     Reset_Window();
@@ -168,6 +165,7 @@ void far FUN_4F98D(void)
     FUN_4FBBF();
 }
 
+/* Draws road construction controls and displays the time remaining or a blocked message. */
 void far FUN_4FA0E(void)
 {
     char colors[3];
@@ -201,6 +199,7 @@ void far FUN_4FA0E(void)
     FUN_0E3D1(250, 106, 60, text_buf, 0);
 }
 
+/* Draws the road path with cycling colors, skipping a segment at the map edge. */
 void far FUN_4FBBF(void)
 {
     int i, y2, x1, y1, dy, dx, dy0;

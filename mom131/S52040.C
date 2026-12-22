@@ -1,24 +1,3 @@
-/*
- * FUN_52040: loads the unit's portrait (a hero picture or a PORTRAIT entry), then runs the unit information screen FUN_5219F for it.
- * FUN_520E4: prepares the unit portrait and displays its information screen with the alternate screen setup.
- * FUN_5219F: displays a unit information screen and handles ability selection and unit dismissal.
- * FUN_529D6: draws the unit information screen and its available buttons.
- * FUN_52AB9: draws the information panel for a unit (name, moves, upkeep, combat stats) or, in mode 0, for a city's build choice (cost, maintenance and what a building allows).
- * FUN_538A9: draws three components of a unit's upkeep using their combined total.
- * FUN_539B1: draws a row of stat icons (base plus bonus, wrapping into a second offset row past the width), with lost ones in the alternate icon and bonus ones boxed.
- * FUN_53B82: draws a row of stat icons (total capped at twice the width, overflow drawn in a second offset row), the last `lost` in the alternate icon and the last `marked` boxed.
- * Get_Movement_Icon: gives the Moves icon (walking, flying or water) for a unit's movement flags.
- * FUN_53E75: draws up to 8 entries (4 on the first page when unit_view_is_hero is 1) of an Ability_List list from start in two columns of four: each entry's ability_frame_pictures frame and icon (an item picture via FUN_61AD4/FUN_1530B for -99 entries) and its name.
- * FUN_54033: creates the click areas for the Ability_List list entries FUN_53E75 draws (same paging and two-column layout) and the up/down controls: icon and name areas in item_picture_controls/item_name_controls for -99 entries, else in ability_picture_controls/ability_name_controls with the entry's f_4B0 kept in shown_ability_enchantments.
- * Set_Ability_Help: sets the help regions of the abilities page shown and of its up/down arrows.
- * FUN_54314: initializes and, when enabled, creates the up and down controls.
- * Clear_Ability_Controls: clears the abilities list's controls (ability and item click areas, arrows) to none.
- * FUN_543D4: handles list navigation and determines the number of entries to display.
- * Get_Melee_Icon: gives the Melee icon for a unit's weapon quality (normal, magic, mithril, adamantium).
- * Get_Range_Icon: gives the Range icon for a unit's ranged attack type.
- * FUN_5458B: initializes unit information state and loads a portrait when the unit has one.
- * Init_Build_View_Abilities: sets up the unit view's abilities list for a build choice (no unit, no hero), first page.
- */
 #include "MOM.H"
 int unit_view_no_zoom;     /* 1 opened in place (combat); 0 zoomed out from a rectangle, its hatching redrawn */
 int unit_view_is_hero;     /* 1 for a hero: the first page holds 4 abilities beside the item slots */
@@ -45,6 +24,10 @@ int unit_view_unit;
 int unit_view_mode;     /* 0 a city's build choice, 1 overland (Ok, Dismiss), 2 combat (no buttons) */
 int unit_view_y;
 int unit_view_x;
+/*
+ * Loads the unit's portrait (a hero picture or a PORTRAIT entry), then runs the unit information
+ * screen FUN_5219F for it.
+ */
 void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
 {
     FUN_3A64E();
@@ -60,6 +43,9 @@ void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
     FUN_3A681();
 }
 
+/*
+ * Prepares the unit portrait and displays its information screen with the alternate screen setup.
+ */
 void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
 {
     int result;
@@ -78,6 +64,7 @@ void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
     FUN_3A631();
 }
 
+/* Displays a unit information screen and handles ability selection and unit dismissal. */
 void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
 {
     int done, result, input, secondary, flag, count, redraw, selected, key1, key2;
@@ -270,6 +257,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     Clear_Help_Regions();
 }
 
+/* Draws the unit information screen and its available buttons. */
 void far FUN_529D6()
 {
     if (unit_view_no_zoom == 0)
@@ -289,6 +277,10 @@ void far FUN_529D6()
     }
 }
 
+/*
+ * Draws the information panel for a unit (name, moves, upkeep, combat stats) or, in mode 0, for a
+ * city's build choice (cost, maintenance and what a building allows).
+ */
 void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int b, int c)
 {
     int i, k, icon;
@@ -551,6 +543,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
     }
 }
 
+/* Draws three components of a unit's upkeep using their combined total. */
 void far FUN_538A9(int x, int y, int unit)
 {
     int xpos, ypos, total, base, extra;
@@ -578,6 +571,10 @@ void far FUN_538A9(int x, int y, int unit)
     FUN_3FA07(&xpos, ypos, total, bonus, resource_ten_pictures[0], resource_one_pictures[0]);
 }
 
+/*
+ * Draws a row of stat icons (base plus bonus, wrapping into a second offset row past the width),
+ * with lost ones in the alternate icon and bonus ones boxed.
+ */
 int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int bonus)
 {
     int y;
@@ -643,6 +640,10 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
     }
 }
 
+/*
+ * Draws a row of stat icons (total capped at twice the width, overflow drawn in a second offset
+ * row), the last `lost` in the alternate icon and the last `marked` boxed.
+ */
 int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, int lost)
 {
     int y;
@@ -746,6 +747,11 @@ void far Get_Movement_Icon(int movement_flags, register int *icon)
     *icon = move_icon;
 }
 
+/*
+ * Draws up to 8 entries (4 on the first page when unit_view_is_hero is 1) of an Ability_List list
+ * from start in two columns of four: each entry's ability_frame_pictures frame and icon (an item
+ * picture via FUN_61AD4/FUN_1530B for -99 entries) and its name.
+ */
 void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start, int p6)
 {
     int n;
@@ -794,6 +800,13 @@ void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start
     Advance_Item_Glow();
 }
 
+/*
+ * Creates the click areas for the Ability_List list entries FUN_53E75 draws (same paging and two-
+ * column layout) and the up/down controls: icon and name areas in
+ * item_picture_controls/item_name_controls for -99 entries, else in
+ * ability_picture_controls/ability_name_controls with the entry's f_4B0 kept in
+ * shown_ability_enchantments.
+ */
 void far FUN_54033(int x, int y, struct Ability_List *list, int count, int start)
 {
     int n;
@@ -863,6 +876,7 @@ void far Set_Ability_Help(struct Ability_List *list, int count, int first_region
     }
 }
 
+/* Initializes and, when enabled, creates the up and down controls. */
 void far FUN_54314(register int x, register int y)
 {
     ability_up_control = -1000;
@@ -890,6 +904,7 @@ void far Clear_Ability_Controls(void)
     }
 }
 
+/* Handles list navigation and determines the number of entries to display. */
 void far FUN_543D4(register int input, register int *count)
 {
     if (input == ability_down_control) {
@@ -953,6 +968,7 @@ void far Get_Range_Icon(int ranged_attack_type, int *icon)
       }
 }
 
+/* Initializes unit information state and loads a portrait when the unit has one. */
 void far FUN_5458B(int unit, int count)
 {
     register int i = unit;

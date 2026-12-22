@@ -1,21 +1,3 @@
-/*
-   main: the game's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts, sound and EMS (OVERXYZ), then runs the main loop FUN_06CCF.
-   FUN_06CCF: loops until cur_screen is 4, each pass resetting input (Clear_Controls, Set_Mouse_Regions(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls FUN_45064 (now 1) or Stop_Music.
-   FUN_06DC3: calls routines selected by screen_transition, then resets it to zero.
-   FUN_06E38: repeats four timed updates, calling Apply_Faded_Palette with 25, 50, 75 and 100.
-   FUN_06E70: repeats four timed updates, calling Apply_Faded_Palette with 75, 50, 25 and 0.
-   FUN_06EA7: resets state, calls initialization routines, clears per-player and table entries, and records the last active player.
-   FUN_06F96: selects an index by weight, halving the weights until their sum is below 512.
-   FUN_0702B: selects an index by long weight, halving the weights until their sum is below 512.
-   FUN_070F5: adds random values to nonzero entries and returns the index of the largest unsigned entry.
-   FUN_07159: adds random values to nonzero long entries and returns the index of the largest entry.
-   FUN_071F5: empty; called by the help box's zoom when expanding_help is off.
-   FUN_071FA: empty; called by the help box's zoom before its steps.
-   FUN_071FF: plays sound button_click_sound when sound_effects is 1.
-   FUN_07215: plays sound g_941A when sound_effects is 1.
-   FUN_0722B: plays sound button_click_sound when sound_effects is 1.
-   FUN_07241: empty; called each time WIZARDS.EXE is left.
- */
 #include <dos.h>
 #include "MOM.H"
 unsigned char banner_colors[7][5] = {"ijklm", "IJKLM", "yz{|}", {201, 165, 203, 166, 45}, {160, 161, 162, 178, 180}, "01234", "b\330{+\263"};  /* [banner][shade]: rows 0-5 replace picture colours 0xD6-0xDA (row 5 neutral); row 6 one colour per banner, banner 5's being neutral_banner_color */
@@ -227,6 +209,12 @@ void far main(void)
     FUN_07552();
 }
 
+/*
+ * Loops until cur_screen is 4, each pass resetting input (Clear_Controls, Set_Mouse_Regions(1,
+ * &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after
+ * FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed,
+ * calls FUN_45064 (now 1) or Stop_Music.
+ */
 void far FUN_06CCF(void)
 {
     int done;
@@ -292,6 +280,7 @@ void far FUN_06CCF(void)
     }
 }
 
+/* Calls routines selected by screen_transition, then resets it to zero. */
 void far FUN_06DC3(void)
 {
     switch (screen_transition) {
@@ -320,6 +309,7 @@ void far FUN_06DC3(void)
     screen_transition = 0;
 }
 
+/* Repeats four timed updates, calling Apply_Faded_Palette with 25, 50, 75 and 100. */
 void far FUN_06E38(void)
 {
     int i;
@@ -331,6 +321,7 @@ void far FUN_06E38(void)
     }
 }
 
+/* Repeats four timed updates, calling Apply_Faded_Palette with 75, 50, 25 and 0. */
 void far FUN_06E70(void)
 {
     int i;
@@ -342,6 +333,10 @@ void far FUN_06E70(void)
     }
 }
 
+/*
+ * Resets state, calls initialization routines, clears per-player and table entries, and records
+ * the last active player.
+ */
 void far FUN_06EA7(void)
 {
     int i;
@@ -378,6 +373,7 @@ void far FUN_06EA7(void)
             time_stop_player = i + 1;
 }
 
+/* Selects an index by weight, halving the weights until their sum is below 512. */
 int far FUN_06F96(int * p1, int p2)
 {
     int i, remaining, choice, j;
@@ -405,6 +401,7 @@ restart:
     return choice;
 }
 
+/* Selects an index by long weight, halving the weights until their sum is below 512. */
 int far FUN_0702B(long * p1, int p2)
 {
     long total;
@@ -432,6 +429,7 @@ restart:
     return choice;
 }
 
+/* Adds random values to nonzero entries and returns the index of the largest unsigned entry. */
 int far FUN_070F5(unsigned *p1, int count, int amount)
 {
     unsigned best;
@@ -452,6 +450,7 @@ int far FUN_070F5(unsigned *p1, int count, int amount)
     return choice;
 }
 
+/* Adds random values to nonzero long entries and returns the index of the largest entry. */
 int far FUN_07159(long *values, int count, int amount)
 {
     long best;
@@ -482,18 +481,21 @@ void far FUN_071FA(void)
 {
 }
 
+/* Plays sound button_click_sound when sound_effects is 1. */
 void far FUN_071FF(void)
 {
     if (sound_effects == 1)
         FUN_2467B(button_click_sound);
 }
 
+/* Plays sound g_941A when sound_effects is 1. */
 void far FUN_07215(void)
 {
     if (sound_effects == 1)
         FUN_2467B(g_941A);
 }
 
+/* Plays sound button_click_sound when sound_effects is 1. */
 void far FUN_0722B(void)
 {
     if (sound_effects == 1)

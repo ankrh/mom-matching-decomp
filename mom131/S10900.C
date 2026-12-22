@@ -1,10 +1,3 @@
-/*
- * Move_Point_Toward: moves the point (*x, *y) a distance of step straight toward (target_x, target_y), stopping on it rather than overshooting.
- * Approximate_Distance: approximate distance between (x1, y1) and (x2, y2): the longer axis distance plus half the shorter.
- * Wrapped_Distance: distance in squares, the longer axis distance, going the shorter way round a map that wraps east-west every width squares.
- * Get_Line_Path: writes into path_xs/path_ys the squares of a straight line from (x1, y1) to (x2, y2), without wrap, and returns their count.
- * Get_Wrapped_Line_Path: as Get_Line_Path, but going the shorter way round a map that wraps east-west every width squares, with the x values brought back into 0..width-1.
- */
 #include "MOM.H"
 /* Moves the point (*x, *y) a distance of step straight toward (target_x, target_y), stopping
    on it rather than overshooting. Returns 0 if step <= 0 or the point is already there, else

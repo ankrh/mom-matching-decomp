@@ -1,63 +1,10 @@
-/* * FUN_BC4A0: calls FUN_95BA0 for each index from 0 up to city_count.
-   * Clear_End_Of_Turn_Summary: empties the End of Turn Summary's logs (disbanded and killed units, dissipated spells,
-   *            grown and shrunk cities, destroyed buildings, deserted and grown outposts) for a new turn.
-   * FUN_BC4F0: adds a city_list record's f_5D to its progress f_5E and, once that reaches the
-   *            FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.
-   * FUN_BCE47: for each player, runs FUN_BD06D if its city_list records' f_64 - f_14 fall short
-   *            of Army_Food_Upkeep, and takes Army_Gold_Upkeep from f_356 and Total_Mana_Upkeep from f_25C (to 0),
-   *            first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
-   * FUN_BD06D: from the last unit_list record down, while count > limit, calls Remove_Unit on each of
-   *            the player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on
-   *            its FUN_6AEA4 list, counting them off and logging them in disbanded_units for player 0.
-   * FUN_BD217: from the last unit_list record down, while the player's wizard_records f_356 < count, calls
-   *            Remove_Unit on each of its records without f_1E bit 0 or f_14 and Unit_Gold_Upkeep > 0 and
-   *            on its FUN_6AEA4 list, subtracting their Unit_Gold_Upkeep from count, which it returns.
-   * FUN_BD3C4: up to four times while the player's wizard_records f_25C < count, picks at random one of
-   *            Dissipate_Unit_Spells, Dissipate_City_Spells, Dissipate_Enchantments, FUN_BD4A9 not yet run and runs it on count.
-   * FUN_BD4A9: from unit_count down, while the player's wizard_records f_25C < count, calls Remove_Unit on
-   *            each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their
-   *            Unit_Mana_Upkeep (halved if f_6C > 0) from count, which it returns.
-   * FUN_BD98D: grows each city_list record's f_18 by FUN_C0EF0, raising or lowering its size f_14
-   *            (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs
-   *            the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
-   * FUN_BDED6: sums half of battle_unit's f_3F, as Load_Battle_Unit fills it, over the player's six hero
-   *            slots whose unit_list record stands at the player's wizard_fortresses position (f_00..f_02).
-   * FUN_BE001: for each player (or only time_stop_player - 1), adds FUN_BDED6 to wizard_records f_54, sets f_56
-   *            from Calculate_Wizard_Skill, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
-   *            carries the f_54 debt into the next turn plus f_56.
-   * FUN_BE267: for each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list
-   *            offer (player 0), for buying FUN_C173B's units with f_356, and for First_Empty_Hero_Slot's event.
-   * FUN_BE657: for each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0,
-   *            then if f_262 < 0 (or 0 with game_turn < 2) picks a new spell (FUN_95103 for player 0,
-   *            FUN_DC440 for others) and sets f_25A to its cost (f_22 for 0xD5).
-   * FUN_BE765: takes half of spell_data's f_1C for a spell off the player's wizard_records f_22, marks it 2
-   *            in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets
-   *            the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
-   * FUN_BE9A3: takes Unit_Hit_Points times unit_types's f_15 from a unit_list record's f_11 (clamped at 0),
-   *            a fifth of it and marking unit_heal_divisors 0x42 if flag, else one per amount plus a roll.
-   * FUN_BEAC2: fills a new unit_heal_divisors per unit_list record (20, or 10/6 inside a city_list record, whose
-   *            other players' records go to Remove_Unit), runs FUN_BE9A3 on each record, and with
-   *            flag on the stack (thinned past 9 via Remove_Unit) of each unit_types f_1E 0x10 record.
-   * FUN_BEE1F: for each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52
-   *            0xD5 and for each positive f_482[0..19] (first FUN_AD0C0/FUN_ABFDD/FUN_AD395
-   *            for f_482[12]/[13]/[14]).
-   * FUN_BF5BF: on both planes, calls FUN_C489E on each square_terrain square whose value % 0x2FA is
-   *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then Count_Volcanoes.
-   * FUN_BF643: from turn 100 (game_turn), marks the unit_list records in other players' city_list records
-   *            (every 25th turn, after Compute_Average_Unit_Costs, disbanding the first weaker than half f_48 in
-   *            each), then disbands each unmarked owner 1..4 normal record of type above 0x23
-   *            with unit_types f_0A below half its wizard_records f_48, counting them in g_C926.
-   * Compute_Average_Unit_Costs: sets each computer wizard's average_unit_cost to the mean cost of its units, leaving out
-   *            types with abilities 0x20 or 0x400, construction or transport_capacity.
-   * FUN_BF11F: updates each unit_list record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its
-   *            level f_0C via Calc_Unit_Level, then gives units stacked with no hero slot the best
-   *            hero_stats 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E. */
 #include "MOM.H"
 char far *unit_heal_divisors; /* per unit_list record: heals 1/n of its hits (20 in the field, 10 in a city, 6 with an Animists' Guild); 0x42 once a Healer healed it */
 char g_CA6A[10];
 char unit_limit_message_lbx[8] = "message";
 char must_disband_units_text[74] = ". You must disband some units if you wish to build or summon any more.\000\000\000";
 
+/* Calls FUN_95BA0 for each index from 0 up to city_count. */
 void far FUN_BC4A0(void)
 {
     int i;
@@ -82,6 +29,10 @@ void far Clear_End_Of_Turn_Summary(void)
     num_grown_outposts = 0;
 }
 
+/*
+ * Adds a city_list record's f_5D to its progress f_5E and, once that reaches the FUN_C1257
+ * threshold, completes its task f_1C (below 100) or item f_1C - 100.
+ */
 void far FUN_BC4F0(int unit)
 {
     int a[9];
@@ -245,6 +196,11 @@ void far Collect_Mana_Research_Skill(void)
     }
 }
 
+/*
+ * For each player, runs FUN_BD06D if its city_list records' f_64 - f_14 fall short of
+ * Army_Food_Upkeep, and takes Army_Gold_Upkeep from f_356 and Total_Mana_Upkeep from f_25C (to 0),
+ * first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
+ */
 void far FUN_BCE47(void)
 {
     int limit;
@@ -284,6 +240,11 @@ void far FUN_BCE47(void)
         }
     }
 }
+/*
+ * From the last unit_list record down, while count > limit, calls Remove_Unit on each of the
+ * player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on its FUN_6AEA4
+ * list, counting them off and logging them in disbanded_units for player 0.
+ */
 void far FUN_BD06D(int player, int limit, int count)
 {
     int list[9];
@@ -328,6 +289,11 @@ void far FUN_BD06D(int player, int limit, int count)
     }
 }
 
+/*
+ * From the last unit_list record down, while the player's wizard_records f_356 < count, calls
+ * Remove_Unit on each of its records without f_1E bit 0 or f_14 and Unit_Gold_Upkeep > 0 and on
+ * its FUN_6AEA4 list, subtracting their Unit_Gold_Upkeep from count, which it returns.
+ */
 int far FUN_BD217(int player, int count)
 {
     int list[9];
@@ -373,6 +339,11 @@ int far FUN_BD217(int player, int count)
     return count;
 }
 
+/*
+ * Up to four times while the player's wizard_records f_25C < count, picks at random one of
+ * Dissipate_Unit_Spells, Dissipate_City_Spells, Dissipate_Enchantments, FUN_BD4A9 not yet run and
+ * runs it on count.
+ */
 int far FUN_BD3C4(int player, int count)
 {
     int i;
@@ -410,6 +381,11 @@ int far FUN_BD3C4(int player, int count)
     return count;
 }
 
+/*
+ * From unit_count down, while the player's wizard_records f_25C < count, calls Remove_Unit on each
+ * of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their Unit_Mana_Upkeep
+ * (halved if f_6C > 0) from count, which it returns.
+ */
 int far FUN_BD4A9(int player, int count)
 {
     int list[9];
@@ -597,6 +573,11 @@ int far Mana_Upkeep_Shortfall(void)
     }
 }
 
+/*
+ * Grows each city_list record's f_18 by FUN_C0EF0, raising or lowering its size f_14 (and f_13,
+ * f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0,
+ * and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
+ */
 void far FUN_BD98D(void)
 {
     int i;
@@ -690,6 +671,10 @@ void far FUN_BD98D(void)
     Count_Volcanoes();
 }
 
+/*
+ * Sums half of battle_unit's f_3F, as Load_Battle_Unit fills it, over the player's six hero slots
+ * whose unit_list record stands at the player's wizard_fortresses position (f_00..f_02).
+ */
 int far FUN_BDED6(int player)
 {
     int half;
@@ -711,6 +696,11 @@ int far FUN_BDED6(int player)
     return sum;
 }
 
+/*
+ * For each player (or only time_stop_player - 1), adds FUN_BDED6 to wizard_records f_54, sets f_56
+ * from Calculate_Wizard_Skill, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
+ * carries the f_54 debt into the next turn plus f_56.
+ */
 void far FUN_BE001(void)
 {
     int i;
@@ -770,6 +760,11 @@ void far FUN_BE001(void)
     }
 }
 
+/*
+ * For each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list
+ * offer (player 0), for buying FUN_C173B's units with f_356, and for First_Empty_Hero_Slot's
+ * event.
+ */
 void far FUN_BE267(void)
 {
     int k;
@@ -891,6 +886,11 @@ void far FUN_BE267(void)
     }
 }
 
+/*
+ * For each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0, then if f_262 < 0
+ * (or 0 with game_turn < 2) picks a new spell (FUN_95103 for player 0, FUN_DC440 for others) and
+ * sets f_25A to its cost (f_22 for 0xD5).
+ */
 void far FUN_BE657(void)
 {
     int cast;
@@ -919,6 +919,11 @@ void far FUN_BE657(void)
         }
     }
 }
+/*
+ * Takes half of spell_data's f_1C for a spell off the player's wizard_records f_22, marks it 2 in
+ * f_264, drops it from the f_34 list, and if it was the f_262 being cast resets the cast (f_25A,
+ * f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
+ */
 void far FUN_BE765(int player, int spell, int flag)
 {
     int row;
@@ -973,6 +978,10 @@ void far FUN_BE765(int player, int spell, int flag)
     }
 }
 
+/*
+ * Takes Unit_Hit_Points times unit_types's f_15 from a unit_list record's f_11 (clamped at 0), a
+ * fifth of it and marking unit_heal_divisors 0x42 if flag, else one per amount plus a roll.
+ */
 void far FUN_BE9A3(int unit, int amount, int flag)
 {
     int value;
@@ -998,6 +1007,11 @@ void far FUN_BE9A3(int unit, int amount, int flag)
     }
 }
 
+/*
+ * Fills a new unit_heal_divisors per unit_list record (20, or 10/6 inside a city_list record,
+ * whose other players' records go to Remove_Unit), runs FUN_BE9A3 on each record, and with flag on
+ * the stack (thinned past 9 via Remove_Unit) of each unit_types f_1E 0x10 record.
+ */
 void far FUN_BEAC2(void)
 {
     int list[18];
@@ -1065,6 +1079,10 @@ void far FUN_BEAC2(void)
     }
 }
 
+/*
+ * For each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52 0xD5 and
+ * for each positive f_482[0..19] (first FUN_AD0C0/FUN_ABFDD/FUN_AD395 for f_482[12]/[13]/[14]).
+ */
 void far FUN_BEE1F(void)
 {
     int i;
@@ -1142,6 +1160,11 @@ void far FUN_BEE1F(void)
     }
 }
 
+/*
+ * Updates each unit_list record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its level f_0C
+ * via Calc_Unit_Level, then gives units stacked with no hero slot the best hero_stats 0x200/0x400
+ * bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E.
+ */
 void far FUN_BF11F(void)
 {
     int j;
@@ -1229,6 +1252,10 @@ void far FUN_BF11F(void)
         }
     }
 }
+/*
+ * On both planes, calls FUN_C489E on each square_terrain square whose value % 0x2FA is 0xB3 with a
+ * 3-in-100 FUN_0FFA8 chance, then Count_Volcanoes.
+ */
 void far FUN_BF5BF(void)
 {
     int x;
@@ -1249,6 +1276,12 @@ void far FUN_BF5BF(void)
     Count_Volcanoes();
 }
 
+/*
+ * From turn 100 (game_turn), marks the unit_list records in other players' city_list records
+ * (every 25th turn, after Compute_Average_Unit_Costs, disbanding the first weaker than half f_48
+ * in each), then disbands each unmarked owner 1..4 normal record of type above 0x23 with
+ * unit_types f_0A below half its wizard_records f_48, counting them in g_C926.
+ */
 int far FUN_BF643(void)
 {
     int type;

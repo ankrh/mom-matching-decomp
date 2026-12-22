@@ -1,12 +1,3 @@
-/* * FUN_4E4C0: wraps x to 0..59, sets *px/*py to the view origin around (x, y) (x - 6 wrapped, y - 5 clamped to 0..30), copies it to map_view_target_x/map_view_target_y (and *20/*18 to map_view_pixel_x/map_view_pixel_y), then redraws via FUN_4E310, Clear_Group_Draw_Priority and FUN_4DCE7.
-   * FUN_4E57D: like FUN_4E4C0 without the x wrap, for a smaller view: origin at x - 2 (wrapped) and y - 2 (clamped to 0..35), copied to map_view_target_x/map_view_target_y and map_view_pixel_x/map_view_pixel_y, then the same redraw.
-   * FUN_4E66F: draws the map cells in a rectangle, wrapping x and filling cells with no tile.
-   * FUN_4E759: for each city_list record on plane p7 whose square is explored in square_explored and lies in the p3 x p4 view at (p5, p6), draws picture walled_city_picture or unwalled_city_picture (by f_42) at frame (f_14 - 1) / 4 (at most 4), recolouring five colours: fixed for type 5, otherwise from banner_city_colors by wizard_records[type].f_16.
-   * FUN_4F428: advances an eight-step animation flag, computes a view origin, draws the view and updates the display.
-   * Get_Minimap_Origin: gives the top-left square of a width x height minimap centred on a square.
-   * Explore_Square: explores a square, and the corners its eight neighbours share with it, then smooths the explored edges round it.
-   * Explore_Block_Corner: explores the corner shared by a 2x2 block of squares when each has two opposite or three explored corners.
-   * Smooth_Explored_Edges: smooths the explored edges over the 5x5 squares round a square, by 38 rules on a square and its neighbour. */
 #include "MOM.H"
 int minimap_mark_blink_count; /* 0..7 each redraw; mark shown while below 4 */
 void far FUN_4E4C0(int *px, int *py, int x, int y, int plane)
@@ -40,6 +31,11 @@ void far FUN_4E4C0(int *px, int *py, int x, int y, int plane)
     FUN_4DCE7(*px, *py, plane);
 }
 
+/*
+ * Like FUN_4E4C0 without the x wrap, for a smaller view: origin at x - 2 (wrapped) and y - 2
+ * (clamped to 0..35), copied to map_view_target_x/map_view_target_y and
+ * map_view_pixel_x/map_view_pixel_y, then the same redraw.
+ */
 void far FUN_4E57D(int *px, int *py, int x, int y, int plane)
 {
     int tx;
@@ -84,6 +80,7 @@ void far Get_Minimap_Origin(int *origin_x, int *origin_y, int x, int y, int widt
     *origin_y = top;
 }
 
+/* Draws the map cells in a rectangle, wrapping x and filling cells with no tile. */
 void far FUN_4E66F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
     int tile, wrapped, terrain, screen_y, screen_x;
@@ -109,6 +106,12 @@ void far FUN_4E66F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     }
 }
 
+/*
+ * For each city_list record on plane p7 whose square is explored in square_explored and lies in
+ * the p3 x p4 view at (p5, p6), draws picture walled_city_picture or unwalled_city_picture (by
+ * f_42) at frame (f_14 - 1) / 4 (at most 4), recolouring five colours: fixed for type 5, otherwise
+ * from banner_city_colors by wizard_records[type].f_16.
+ */
 void far FUN_4E759(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
     int x, y, type, pic, screen_x, screen_y, frame;
@@ -382,6 +385,10 @@ void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
     }
 }
 
+/*
+ * Advances an eight-step animation flag, computes a view origin, draws the view and updates the
+ * display.
+ */
 void far FUN_4F428(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
     int x, y, flag;

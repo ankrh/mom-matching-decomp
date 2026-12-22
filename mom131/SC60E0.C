@@ -1,29 +1,3 @@
-/* * Start_Building_Dissolve: starts new_building dissolving into the city view from 0 percent.
-   * FUN_C60EB: draws the scene of player's record of city_list at (x, y): picks city_ground_frame by flags f_43[],
-   *            loads city_view_buf/city_view_areas/city_view_grid from screen_space, seeds the random generator by map cell, sets
-   *            city_has_fortress/city_has_summoning_circle from matching wizard_fortresses/wizard_records records, lays out and draws the grid, steps
-   *            the animation counters city_view_frame/2/4, frames it with four lines and raises new_building_percent.
-   * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid city_view_grid beside occupied
-   *            cells, joins marked crossing points road_columns[]/road_rows[], fills junctions with two or
-   *            more marked neighbours, then redraws (FUN_13D2C/13BBB/13D92, Erase_Unused_City_Roads, FUN_152D2).
-   * FUN_C8021: draws the grid city_view_grid of player's record of city_list at (x, y): random scenery for
-   *            cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra),
-   *            adding hit boxes via Add_City_View_Areas, plus a fixed record in city_view_areas if f_42 is 1.
-   * FUN_C8765: lays out the grid city_view_grid for player's record of city_list: blocks off edges, marks -2 roads,
-   *            randomly places 3x3/3x2/2x3/2x2 lots by building_data[k].f_30 size, scatters 2/-3/-4 cells,
-   *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
-   * FUN_C9D32: draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then
-   *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes Square_Is_River or
-   *            Wrapped_Square_Is_Ocean_Or_Shore, then one chosen by flags f_43[] or by Square_Is_Mountain/ED8B7 around the cell.
-   * Add_City_View_Areas: adds the three clickable areas of a building drawn at (x, y) to city_view_areas, its
-   *            name label centred over them.
-   * FUN_CA3D8: draws the small view of player's record of city_list at (x, y) (FUN_CA4E5) with the random
-   *            generator seeded by map cell, steps city_view_frame mod 10, and frames it with four lines.
-   * FUN_CA4E5: draws the small view of player's record of city_list at (x, y): a frame picture by
-   *            flags f_43[], overlays by flags and Square_Is_Mountain/ED8B7 around its map cell, and the
-   *            city_house_pictures picture of its race_types kind, between Set_Window and Reset_Window.
-   * FUN_C9B02: for each flag byte set in player's record of city_list, draws its picture at (x, y):
-   *            nine in a row via FUN_13913, two (flags 0x5A, 0x43) composited with FUN_152D2. */
 #include "MOM.H"
 int new_building; /* building_data index, or 100 and up for a feature, that dissolves in; -1 none */
 int (far *city_view_grid)[23]; /* [row][column], 15 rows: 0 empty, 1 lot, 2 house, -1 off the ground, -2 road, -3 tree,
@@ -48,6 +22,13 @@ void far Start_Building_Dissolve(void)
     new_building_percent = 0;
 }
 
+/*
+ * Draws the scene of player's record of city_list at (x, y): picks city_ground_frame by flags
+ * f_43[], loads city_view_buf/city_view_areas/city_view_grid from screen_space, seeds the random
+ * generator by map cell, sets city_has_fortress/city_has_summoning_circle from matching
+ * wizard_fortresses/wizard_records records, lays out and draws the grid, steps the animation
+ * counters city_view_frame/2/4, frames it with four lines and raises new_building_percent.
+ */
 void far FUN_C60EB(int player, int x, int y, int extra, int sel)
 {
     int wx;
@@ -109,6 +90,11 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     if (new_building_percent < 100) new_building_percent += 10;
     Undo_Space_To_Mark(screen_space);
 }
+/*
+ * Marks runs of cells -5 in fixed rows/columns of the grid city_view_grid beside occupied cells,
+ * joins marked crossing points road_columns[]/road_rows[], fills junctions with two or more marked
+ * neighbours, then redraws (FUN_13D2C/13BBB/13D92, Erase_Unused_City_Roads, FUN_152D2).
+ */
 void far FUN_C6462(int x0, int y0)
 {
     int n;
@@ -754,6 +740,11 @@ void far Erase_Column_Road_Piece(int x, int y, int bitmap)
     pixels[pos] = 0;
 }
 
+/*
+ * Draws the grid city_view_grid of player's record of city_list at (x, y): random scenery for
+ * cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra), adding hit
+ * boxes via Add_City_View_Areas, plus a fixed record in city_view_areas if f_42 is 1.
+ */
 void far FUN_C8021(int player, int x, int y, int extra)
 {
     int col;
@@ -894,6 +885,11 @@ void far FUN_C8021(int player, int x, int y, int extra)
     }
 }
 
+/*
+ * Lays out the grid city_view_grid for player's record of city_list: blocks off edges, marks -2
+ * roads, randomly places 3x3/3x2/2x3/2x2 lots by building_data[k].f_30 size, scatters 2/-3/-4
+ * cells, then writes building numbers k (and 0x64..0x6A specials) into the lots.
+ */
 void far FUN_C8765(int player, int extra)
 {
     int j;
@@ -1209,6 +1205,10 @@ void far FUN_C8765(int player, int extra)
     }
 }
 
+/*
+ * For each flag byte set in player's record of city_list, draws its picture at (x, y): nine in a
+ * row via FUN_13913, two (flags 0x5A, 0x43) composited with FUN_152D2.
+ */
 void far FUN_C9B02(int player, int x, int y)
 {
     if (city_list[player].city_spells[0x50 - 0x43] != 0) FUN_13913(x + 8, y + 0x53, death_ward_picture);
@@ -1232,6 +1232,12 @@ void far FUN_C9B02(int player, int x, int y)
     }
 }
 
+/*
+ * Draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then overlays a
+ * picture if any 3x3 neighbour of map cell (wx, wy) passes Square_Is_River or
+ * Wrapped_Square_Is_Ocean_Or_Shore, then one chosen by flags f_43[] or by Square_Is_Mountain/ED8B7
+ * around the cell.
+ */
 void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
 {
     int i;
@@ -1327,6 +1333,10 @@ void far Add_City_View_Areas(int x, int y, int building, int shape)
         city_view_areas[i].label_x = (left + right) / 2 - 3;
     }
 }
+/*
+ * Draws the small view of player's record of city_list at (x, y) (FUN_CA4E5) with the random
+ * generator seeded by map cell, steps city_view_frame mod 10, and frames it with four lines.
+ */
 void far FUN_CA3D8(int player, int x, int y)
 {
     int wx;
@@ -1348,6 +1358,11 @@ void far FUN_CA3D8(int player, int x, int y)
     VGA_Draw_Line(x + 0x47, y, x + 0x47, y + 0x41, 0);
 }
 
+/*
+ * Draws the small view of player's record of city_list at (x, y): a frame picture by flags f_43[],
+ * overlays by flags and Square_Is_Mountain/ED8B7 around its map cell, and the city_house_pictures
+ * picture of its race_types kind, between Set_Window and Reset_Window.
+ */
 void far FUN_CA4E5(int player, int x, int y)
 {
     int wx;

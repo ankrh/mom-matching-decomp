@@ -1,41 +1,3 @@
-/*
- * FUN_D5A00: calls FUN_F2B08, then passes its three arguments on to FUN_D89F0.
- * FUN_D5A1B: draws the 21x22 combat_map tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures,
- *   tile_spell_animation marker), then the mouse_tile_cursor_picture/active_tile_cursor_picture cursors, steps the animation counters, calls FUN_D612C.
- * FUN_D612C: draws the combat_draw_entries entries in combat_draw_order order by f_0C (1: figure_pictures shape, f_18/f_16 picture
- *   hit_pictures; 0: f_04 with f_06; 4: Reset_Combat_Tile_EMM_Space), then 3 (missile_frame)/2, then Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset.
- * FUN_D65A6: fills the 20 entries of figure_hit_frames with FUN_0FFA8(4) - 1 each.
- * FUN_D65CA: adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_E72/f_F3A/f_1002.
- * FUN_D663D: adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_10CC/f_1194, its
- *   third argument taken from terrain_feature_pictures by f_1002.
- * FUN_D66B0: adds the FUN_D82A8 entry of the picture combat_map->f_14F2 (1..12) selects, the f_14F4
- *   pictures f_1536 if f_14F2 is 2 or 3, then the FUN_D690F/FUN_D6F42/FUN_D73F6 entries.
- * FUN_D690F: adds FUN_D82A8 entries for the 12 slots placed by Combat_Square_To_Screen (0..6 if its argument is
- *   0, 7..11 if it is 1), from wall_rise_pictures with wall_spell_frame, or else from combat_city_walls_pictures[city_walls_style] by combat_map->f_1558.
- * FUN_D6F42: adds FUN_D82A8 entries for the 14 slots placed by Combat_Square_To_Screen (0..6 if its argument is
- *   0, 7..13 if it is 1), from wall_rise_pictures with wall_spell_frame if wall_rise_kind is 2, or else from combat_wall_of_darkness_pictures with wall_frame.
- * FUN_D73F6: as FUN_D6F42, but from wall_rise_pictures with wall_spell_frame if wall_rise_kind is 1, or else from combat_wall_of_fire_pictures.
- * FUN_D78AA: adds an FUN_D82A8 entry of picture vortex_picture (frame (vortex_frame + i) mod its frame count)
- *   for each of the num_vortexes vortexes records, f_08/8 of the way from point f_00/f_02 to f_04/f_06.
- * FUN_D79CA: adds an FUN_D82A8 entry for figure index of count (1..8), step/8 of the way from one
- *   tile to another, facing their direction (0..7), its frame stepped in figure_hit_frames (+10 for side 1).
- * FUN_D7D7F: adds an FUN_D82A8 entry of picture combat_spell_pictures[pic] (frame combat_spell_frame), step/8 of the way
- *   from one tile to another.
- * Clear_Combat_Draw_List: empties the combat draw list, resetting combat_draw_order to 0..255.
- * FUN_D7E43: calls Reset_Figure_EMM_Space(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is odd), and
- *   draws its picture [frame] with FUN_13D2C(c) and FUN_13BBB into work_picture_buf, then Set_Banner_Colors/FUN_7BD5E.
- * FUN_D7ED5: adds an FUN_D82A8 entry of picture missile_pictures[f_08][f_0C] for each of the num_combat_missiles combat_missiles
- *   records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus |f_0A - 50| / 4 on y if f_08 is 1/4/5.
- * Get_Combat_Figure_Position: stores in *x and *y where figure figure_idx of a unit of num_figures (1..8) figures stands on its square.
- * FUN_D82A8: fills entry num_combat_draw_entries of combat_draw_entries from its 13 arguments, sets its sort key f_1A from the
- *   Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset results, sorts it in with Sort_Combat_Draw_Entry and counts it (error past 256).
- * Sort_Combat_Draw_Entry: sorts the new combat draw entry into combat_draw_order by its sort_key, before the first entry
- *   whose key is not below its own; one that sorts last keeps its place.
- * FUN_D85F0: does nothing (an empty routine nothing calls).
- * FUN_D85F5: for each battle_units unit with f_34 0, draws its emm_page_frame picture as FUN_D7E43 does, facing
- *   f_44/f_46 to f_48/f_4A, in a walk_frame..defender_melee_frame colour, work_picture_buf from figure_pictures[f_0E], restoring work_picture_buf.
- * FUN_D887C: does nothing (an empty routine, called as a combat ends).
- */
 #include "MOM.H"
 int tilexxx_emm_handle;
 int figurex_emm_handle;
@@ -120,12 +82,18 @@ int attacker_melee_frame = 1; /* 1 or 3, flipped each frame */
 int defender_melee_frame = 3; /* 1 or 3, opposite attacker_melee_frame */
 int skip_combat_map_build = 0; /* nonzero: FUN_D89F0 skips building the combat map with FUN_D8FC8 */
 
+/* Calls FUN_F2B08, then passes its three arguments on to FUN_D89F0. */
 void far FUN_D5A00(int a, int b, int c)
 {
     FUN_F2B08();
     FUN_D89F0(a, b, c);
 }
 
+/*
+ * Draws the 21x22 combat_map tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures,
+ * tile_spell_animation marker), then the mouse_tile_cursor_picture/active_tile_cursor_picture
+ * cursors, steps the animation counters, calls FUN_D612C.
+ */
 void far FUN_D5A1B(void)
 {
     int j;
@@ -312,6 +280,11 @@ void far FUN_D5A1B(void)
     FUN_D612C();
     Reset_Window();
 }
+/*
+ * Draws the combat_draw_entries entries in combat_draw_order order by f_0C (1: figure_pictures
+ * shape, f_18/f_16 picture hit_pictures; 0: f_04 with f_06; 4: Reset_Combat_Tile_EMM_Space), then
+ * 3 (missile_frame)/2, then Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset.
+ */
 void far FUN_D612C(void)
 {
     int dy;
@@ -368,6 +341,7 @@ void far FUN_D612C(void)
     Screen_To_Combat_Y_And_Offset(Get_Pointer_X(), Get_Pointer_Y(), &y0, &y1);
 }
 
+/* Fills the 20 entries of figure_hit_frames with FUN_0FFA8(4) - 1 each. */
 void far FUN_D65A6(void)
 {
     int i;
@@ -376,6 +350,7 @@ void far FUN_D65A6(void)
         figure_hit_frames[i] = FUN_0FFA8(4) - 1;
     }
 }
+/* Adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_E72/f_F3A/f_1002. */
 void far FUN_D65CA(void)
 {
     int i;
@@ -385,6 +360,10 @@ void far FUN_D65CA(void)
                   0, 0, 0, 0, 0, 0);
     }
 }
+/*
+ * Adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_10CC/f_1194, its third
+ * argument taken from terrain_feature_pictures by f_1002.
+ */
 void far FUN_D663D(void)
 {
     int i;
@@ -395,6 +374,10 @@ void far FUN_D663D(void)
     }
 }
 
+/*
+ * Adds the FUN_D82A8 entry of the picture combat_map->f_14F2 (1..12) selects, the f_14F4 pictures
+ * f_1536 if f_14F2 is 2 or 3, then the FUN_D690F/FUN_D6F42/FUN_D73F6 entries.
+ */
 void far FUN_D66B0(void)
 {
     int x;
@@ -477,6 +460,11 @@ void far FUN_D66B0(void)
         FUN_D690F(1);
     }
 }
+/*
+ * Adds FUN_D82A8 entries for the 12 slots placed by Combat_Square_To_Screen (0..6 if its argument
+ * is 0, 7..11 if it is 1), from wall_rise_pictures with wall_spell_frame, or else from
+ * combat_city_walls_pictures[city_walls_style] by combat_map->f_1558.
+ */
 void far FUN_D690F(int all)
 {
     int x;
@@ -636,6 +624,10 @@ void far FUN_D6F42(int all)
         }
     }
 }
+/*
+ * As FUN_D6F42, but from wall_rise_pictures with wall_spell_frame if wall_rise_kind is 1, or else
+ * from combat_wall_of_fire_pictures.
+ */
 void far FUN_D73F6(int all)
 {
     int x;
@@ -711,6 +703,11 @@ void far FUN_D73F6(int all)
         }
     }
 }
+/*
+ * Adds an FUN_D82A8 entry of picture vortex_picture (frame (vortex_frame + i) mod its frame count)
+ * for each of the num_vortexes vortexes records, f_08/8 of the way from point f_00/f_02 to
+ * f_04/f_06.
+ */
 void far FUN_D78AA(void)
 {
     int x;
@@ -732,6 +729,10 @@ void far FUN_D78AA(void)
     }
 }
 
+/*
+ * Adds an FUN_D82A8 entry for figure index of count (1..8), step/8 of the way from one tile to
+ * another, facing their direction (0..7), its frame stepped in figure_hit_frames (+10 for side 1).
+ */
 void far FUN_D79CA(int pic, int fx, int fy, int tx, int ty, int step, int index, int count,
                    int h, int j, int m, int d, int limit, int side)
 {
@@ -965,6 +966,11 @@ void far Clear_Combat_Draw_List(void)
         combat_draw_order[i] = i;
     }
 }
+/*
+ * Calls Reset_Figure_EMM_Space(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is
+ * odd), and draws its picture [frame] with FUN_13D2C(c) and FUN_13BBB into work_picture_buf, then
+ * Set_Banner_Colors/FUN_7BD5E.
+ */
 void far FUN_D7E43(int n, int frame, int a, int b, int c)
 {
     int handle;
@@ -985,6 +991,11 @@ void far FUN_D7E43(int n, int frame, int a, int b, int c)
     Set_Banner_Colors(a);
     FUN_7BD5E(b);
 }
+/*
+ * Adds an FUN_D82A8 entry of picture missile_pictures[f_08][f_0C] for each of the
+ * num_combat_missiles combat_missiles records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus
+ * |f_0A - 50| / 4 on y if f_08 is 1/4/5.
+ */
 void far FUN_D7ED5(void)
 {
     int x;
@@ -1146,6 +1157,11 @@ void far Get_Combat_Figure_Position(int num_figures, int figure_idx, int *x, int
     }
 }
 
+/*
+ * Fills entry num_combat_draw_entries of combat_draw_entries from its 13 arguments, sets its sort
+ * key f_1A from the Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset results, sorts it
+ * in with Sort_Combat_Draw_Entry and counts it (error past 256).
+ */
 void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i, int j,
                    int m, int k, int l)
 {
@@ -1235,6 +1251,11 @@ void far Reset_Combat_Tile_EMM_Space(void)
 void far FUN_D85F0(void)
 {
 }
+/*
+ * For each battle_units unit with f_34 0, draws its emm_page_frame picture as FUN_D7E43 does,
+ * facing f_44/f_46 to f_48/f_4A, in a walk_frame..defender_melee_frame colour, work_picture_buf
+ * from figure_pictures[f_0E], restoring work_picture_buf.
+ */
 void far FUN_D85F5(void)
 {
     int fx;

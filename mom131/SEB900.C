@@ -1,11 +1,12 @@
-/* FUN_EB900: shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes each entry's picture and text, draws them in a framed box and waits, then restores the screen.
-   Help_Redraw_Nothing: the help box's redraw routine; draws nothing, as the box is already on the screen.
- */
 #include "MOM.H"
 struct Help_Record *help_record;
 char help_title_colors[5] = "\271////";
 char help_text_colors[5] = "\2707777";
 
+/*
+ * Shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes
+ * each entry's picture and text, draws them in a framed box and waits, then restores the screen.
+ */
 void far FUN_EB900(int entry)
 {
     int pic1, pic2, height, seg, i, padT, padB, x, top, bottom, count;

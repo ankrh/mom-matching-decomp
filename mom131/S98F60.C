@@ -1,28 +1,6 @@
-/* FUN_98F60: rolls n d10 and counts the rolls that reach 8 - t or come up 10.
-   FUN_98F9D: rolls n d10 and counts the rolls that reach 8 - t.
-   FUN_98FCB: rolls a d10 against unit u's Battle_Unit_Resistance value for case b plus a; returns by how much
-   the roll exceeds it, else 0.
-   Battle_Unit_Resistance: battle unit u's resistance against a spell or effect of a realm, with its bonuses.
-   Attack_Immunity_Flags: the immunities that a battle unit's ranged or melee attack is subject to.
-   FUN_99292: resolves an exchange between battle units a and b (e 1 ranged, else melee with b's
-   first strike and counterattack), summing damage dealt to b in c[0..2] and to a in d[0..2].
-   FUN_999C9: resolves n attacks of battle unit a on unit b (mode 0 melee, > 0 ranged), rolling
-   hits against defense plus the attack's special effects, and adds the damage to out[0..2].
-   Battle_Unit_Defense: a battle unit's defense against an attack, with its bonuses; 0 against an illusion,
-   at least 10 with Weapon Immunity, 50 when immune.
-   Attack_Realm: the realm of an attack of a ranged attack type, or of a melee attack (0) by a unit's
-   race; -1 for none.
-   Calc_Combat_Bonuses: sets the combat's Darkness and True Light, and each player's Holy Bonus, Resistance
-   To All and Leadership bonus; in a strategic city combat the defender's units get +3 defense.
-   FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
-   cost.
-   Battle_Unit_Distance: the distance in squares between two battle units.
-   FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a.
-   Battle_Unit_Has_Ranged_Attack: 1 when a battle unit has a missile or magical ranged attack, else 0.
-   FUN_9BB3E: when unit a has the 0x20 f_1A bit or the 8 ability flag and unit b lacks the 0x40
-   f_18 bit, calls FUN_98FCB(b, 0, 4) f_0D times and counts the positive results, else 0. */
 #include "MOM.H"
 
+/* Rolls n d10 and counts the rolls that reach 8 - t or come up 10. */
 int far FUN_98F60(int n, int t)
 {
     int i, count, r;
@@ -35,6 +13,7 @@ int far FUN_98F60(int n, int t)
     }
     return count;
 }
+/* Rolls n d10 and counts the rolls that reach 8 - t. */
 int far FUN_98F9D(int n, int t)
 {
     int i, count;
@@ -46,6 +25,10 @@ int far FUN_98F9D(int n, int t)
     }
     return count;
 }
+/*
+ * Rolls a d10 against unit u's Battle_Unit_Resistance value for case b plus a; returns by how much
+ * the roll exceeds it, else 0.
+ */
 int far FUN_98FCB(struct Battle_Unit u, int a, int b)
 {
     int r, v;
@@ -117,6 +100,10 @@ int far Attack_Immunity_Flags(int unit, int ranged)
     }
     return immunities;
 }
+/*
+ * Resolves an exchange between battle units a and b (e 1 ranged, else melee with b's first strike
+ * and counterattack), summing damage dealt to b in c[0..2] and to a in d[0..2].
+ */
 void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
 {
     int i;
@@ -234,6 +221,10 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
     }
 }
 
+/*
+ * Resolves n attacks of battle unit a on unit b (mode 0 melee, > 0 ranged), rolling hits against
+ * defense plus the attack's special effects, and adds the damage to out[0..2].
+ */
 int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
 {
     int i, j, k, dmg, va, def, atype, kind, str, aflags, aflags2, aflags3, tohit, v1c;
@@ -574,6 +565,7 @@ void far Calc_Combat_Bonuses(int terrain)
     for (i = 0; i < num_players; i++)
         resistance_to_all_bonus[i] += holy_bonus[i];
 }
+/* Battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's cost. */
 int far FUN_9AD04(int a, int b, int x, int y)
 {
     int i, sA, sB;
@@ -719,6 +711,7 @@ int far Battle_Unit_Distance(int unit, int other)
 }
 /* Placeholder. */
 
+/* Scores unit b as a melee (f 0) or ranged (f 1) target for unit a. */
 int far FUN_9B590(int a, int b, int f)
 {
   int v2, v4, r = -100, v8, v10, vc, ve, w28, v12, v14, v16;
@@ -816,6 +809,10 @@ int far Battle_Unit_Has_Ranged_Attack(int unit)
     return result;
 }
 
+/*
+ * When unit a has the 0x20 f_1A bit or the 8 ability flag and unit b lacks the 0x40 f_18 bit,
+ * calls FUN_98FCB(b, 0, 4) f_0D times and counts the positive results, else 0.
+ */
 int far FUN_9BB3E(int a, int b)
 {
     int r, i;

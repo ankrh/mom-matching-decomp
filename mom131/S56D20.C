@@ -1,11 +1,3 @@
-/*
-   FUN_56D20: opens wizard a's mirror page (zooming it out of x1,y1-x2,y2 for another wizard) and
-   redraws it each frame until its click area is hit.
-   FUN_56E4C: draws a wizard's mirror page (name, relations, treaty, personality, objective,
-   gold, mana, fame, retorts and heroes) and sets the help areas for each line.
-   FUN_576CB: allocates the mirror's buffers, loads the wizard's portrait and the spellbook
-   images, and builds the row of book images from the wizard's spell books per realm.
- */
 #include "MOM.H"
 int mirror_wizard;
 int *mirror_book_pictures;    /* pictures, one per spell book, by realm */
@@ -15,6 +7,10 @@ int mirror_num_books;
 /* 0-10 relations, Hate to Harmony, by (relations + 100) / 20; 11-15 by treaty + 11 */
 char *relation_treaty_names[16] ={"Hate", "Troubled", "Tense", "Restless", "Unease", "Neutral", "Relaxed", "Calm", "Peaceful", "Friendly", "Harmony", "No Treaty", "Wizard Pact", "Alliance", "War", "Final War"};
 
+/*
+ * Opens wizard a's mirror page (zooming it out of x1,y1-x2,y2 for another wizard) and redraws it
+ * each frame until its click area is hit.
+ */
 void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
 {
     int key;
@@ -63,6 +59,10 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     Disable_Redraw_Routine();
     screen_transition = 3;
 }
+/*
+ * Draws a wizard's mirror page (name, relations, treaty, personality, objective, gold, mana, fame,
+ * retorts and heroes) and sets the help areas for each line.
+ */
 void far FUN_56E4C(void)
 {
     int i;
@@ -243,6 +243,10 @@ void far FUN_56E4C(void)
     }
 }
 
+/*
+ * Allocates the mirror's buffers, loads the wizard's portrait and the spellbook images, and builds
+ * the row of book images from the wizard's spell books per realm.
+ */
 void far FUN_576CB(void)
 {
     int k;

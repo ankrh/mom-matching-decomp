@@ -1,32 +1,3 @@
-/*
-   FUN_0E3D1: lays out a string with Wrap_Text and draws each line left-aligned (0, Draw_String),
-   right-aligned (1, Draw_String_Right), centred (2, Draw_String_Centered) or justified (3, Draw_Justified_String, last line
-   left-aligned), then restores the string's spaces (Restore_Wrapped_Spaces) and clears the box count num_wrap_boxes.
-   FUN_0E565: like FUN_0E3D1, draws each laid-out line left-aligned (0, FUN_0D400),
-   right-aligned (1, Draw_Clipped_String_Right) or centred (2, Draw_Clipped_String_Centered).
-   Add_Marked_Text_Areas: wraps a text with Wrap_Text and, placing each line as aligned left, right,
-   centred or justified, adds a click area (Add_Set_Value_Area) over each span between 0x04 marks.
-   Wrap_Text: wraps a text into lines (left, right, y and start position of each in
-   the text_line_lefts/text_line_rights/text_line_tops/text_line_starts tables, count in num_text_lines) around the wrap boxes.
-   Get_Wrapped_Text_Height: wraps a text at (0, 0) within a width and returns its height (last
-   line's y plus the font height), or 0 if it has no lines, restoring the text's spaces.
-   Get_Wrapped_Text_Width: wraps a text at (0, 0) within a width and returns the width its lines span when
-   aligned left, right, centred or justified (rightmost end - leftmost start + 1).
-   Clear_Wrap_Boxes: removes every box the text wraps around (num_wrap_boxes = 0).
-   Add_Wrap_Box: adds a box (left, top, right, bottom) for the text to wrap around to the
-   wrap_box_lefts/wrap_box_tops/wrap_box_rights/wrap_box_bottoms tables if fewer than 4 are set,
-   and counts it in num_wrap_boxes.
-   Add_Picture_Wrap_Box: adds a wrap box, as Add_Wrap_Box does, for a picture drawn at (left, top), sized
-   by the picture's width and height.
-   Restore_Wrapped_Spaces: turns the 0x15 line-break marks Wrap_Text put in a string back into spaces.
-   Get_Font_Height: returns the current font's height (Far_Peek_Word(fonts_seg, 0x10)).
-   Get_Font_Max_Char_Width: returns the current font's widest character width (of the 0x60 at offset 0x4A) plus
-   its character spacing (offset 0x48).
-   FUN_0EF89: like FUN_0E3D1 with a colour argument, draws each line left-aligned (0,
-   FUN_0D8F9), right-aligned (1, FUN_0DCCC), centred (2, FUN_0DD03) or justified (3, FUN_0DD40).
-   FUN_0F129: sets line_tables_allocated and allocates the four line tables text_line_lefts/text_line_rights/text_line_tops/text_line_starts,
-   each Segment_To_Far_Pointer of a block of 8 from FUN_07B8F.
- */
 #include "MOM.H"
 int far *text_line_starts;   /* offset in the string where each laid-out line starts */
 int far *text_line_tops;   /* screen y of each line */
@@ -40,6 +11,12 @@ int wrap_box_lefts[4];     /* left x of each box */
 int line_tables_allocated = 0;    /* 1 once FUN_0F129 has allocated the line tables */
 int num_wrap_boxes = 0;
 
+/*
+ * Lays out a string with Wrap_Text and draws each line left-aligned (0, Draw_String), right-
+ * aligned (1, Draw_String_Right), centred (2, Draw_String_Centered) or justified (3,
+ * Draw_Justified_String, last line left-aligned), then restores the string's spaces
+ * (Restore_Wrapped_Spaces) and clears the box count num_wrap_boxes.
+ */
 void far FUN_0E3D1(int x, int y, int w, char *s, int align)
 {
     int i;
@@ -70,6 +47,10 @@ void far FUN_0E3D1(int x, int y, int w, char *s, int align)
     Restore_Wrapped_Spaces(s);
     num_wrap_boxes = 0;
 }
+/*
+ * Like FUN_0E3D1, draws each laid-out line left-aligned (0, FUN_0D400), right-aligned (1,
+ * Draw_Clipped_String_Right) or centred (2, Draw_Clipped_String_Centered).
+ */
 void far FUN_0E565(int x, int y, int w, char *s, int align)
 {
     int i;
@@ -480,6 +461,10 @@ int far Get_Font_Max_Char_Width(void)
     return widest;
 }
 
+/*
+ * Like FUN_0E3D1 with a colour argument, draws each line left-aligned (0, FUN_0D8F9), right-
+ * aligned (1, FUN_0DCCC), centred (2, FUN_0DD03) or justified (3, FUN_0DD40).
+ */
 void far FUN_0EF89(int x, int y, int w, char *s, int align, int color)
 {
     int i;
@@ -511,6 +496,11 @@ void far FUN_0EF89(int x, int y, int w, char *s, int align, int color)
     num_wrap_boxes = 0;
 }
 
+/*
+ * Sets line_tables_allocated and allocates the four line tables
+ * text_line_lefts/text_line_rights/text_line_tops/text_line_starts, each Segment_To_Far_Pointer of
+ * a block of 8 from FUN_07B8F.
+ */
 void far FUN_0F129(void)
 {
     register int seg;

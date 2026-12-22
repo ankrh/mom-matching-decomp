@@ -1,13 +1,3 @@
-/*
-   DOS_Open_File: opens a file with DOS by its fopen-style mode ("r"/"rb" read, "w"/"wb" create,
-   else read/write) and returns the DOS handle (or error code), kept in dos_file_handle.
-   DOS_Read_File: reads size*count bytes from the open file into a far buffer.
-   DOS_Write_File: writes size*count bytes from a far buffer to the open file.
-   DOS_Seek_File: moves the open file's position.
-   DOS_Close_File: closes the open file.
-   All but DOS_Open_File work on dos_file_handle, the last file opened; the handle they are passed
-   is not used.
- */
 #include "MOM.H"
 int dos_byte_count;
 int dos_file_handle;

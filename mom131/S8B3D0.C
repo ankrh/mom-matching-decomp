@@ -1,40 +1,3 @@
-/*
- * FUN_8B3D0: allocates this screen's buffers, loads its background into one, and loads the
- *   picture entries of one LBX file into globals.
- * FUN_8B5BD: draws the screen's three columns of entries, each twice (shadow and face) in one of two
- *   color sets, then a total less a percentage, and shows the result.
- * Get_Item_Type_Name: returns the name of an item_list record's item type, for a Misc item the kind its
- *   picture shows (Amulet, Ring, Cloak, Gauntlet, Helm or Orb).
- * Calc_Item_Cost: returns the mana cost of the item being made, item_list record n: a base cost by item type
- *   (item_type_bit), plus each chosen item power's cost (a Misc item's bonuses doubled), or for spell
- *   charges (power 0x41) 20 times the spell's casting cost times the charges.
- * List_Known_Embeddable_Spells: lists into known_embeddable_spells, counting them in g_C926, the spells the human wizard knows
- *   that may be embedded in an item (eligibility neither 1 nor 5).
- * FUN_8C1E5: creates the screen's controls: one from item_name_field_colors, ten picture buttons (chosen_item_type_pictures's
- *   picture for the bit position of item_type_bit, else item_type_pictures's) and three more, then one per used entry
- *   of the three columns into item_power_fields (-1000 for an empty entry); "" is the tail of "ITEMPOW".
- * FUN_8C445: runs the screen that builds item_list[0x89] (kind buttons, level arrows, up to four
- *   entries of distinct groups, entry 0x41 picking a city with FUN_8D364) until done, confirming
- *   an empty choice; returns its total less a percentage.
- * List_Available_Item_Powers: lists into listed_item_powers the item powers allowed for the item type (item_type_bit) and
- *   costing at most the limit: the bonuses (below 0x21) in columns 0-1 (a -1 between groups, a new column
- *   past 16 rows), then the rest whose spell books the player has, in column 2; counts per column in
- *   power_column_lengths; returns how many entries, gaps included.
- * FUN_8D0D2: draws the screen over FUN_8B5BD's: a title, scroll arrows, up to 28 spell_data names from
- *   known_embeddable_spells (from first_shown_spell_entry on) in two columns of 14 with the chosen_spell_list_entry entry highlighted, and a marker and
- *   label beside that entry.
- * FUN_8D364: runs the screen's city list (scroll arrows, 28 entry controls, a done button) until a
- *   city is picked, then four choice buttons beside it into item_list[0x89].f_2C; returns the
- *   spell_data number picked, or 0 if done.
- * FUN_8D69B: unless n is -1, marks premade_items_used[n], loads record n of an LBX file (0x38 bytes), doubles
- *   its f_27 and copies it into item_list[0x88]; then returns Add_New_Item(0x88).
- * FUN_8D76F: builds a random item_list[0x88] record: a random kind (item_type_bit) and f_1E from a ten-entry
- *   range table, then random itempow_records entries of distinct groups into chosen_item_powers until the count limit,
- *   the budget (700-1600 if 0) or 50 tries is passed (it reads the kind before setting it).
- * FUN_8D987: up to 50 times picks a random LBX record (1-250) not marked in premade_items_used, within the
- *   five limits, fitting the mode (1: byte 0x37 not positive, 2: nonzero) and the budget (f_22 from
- *   half to all of it, unless 0); if none, builds one with FUN_8D76F; returns FUN_8D69B's result.
- */
 #include "MOM.H"
 int charges_choice_pictures[4];
 int charges_label_picture;
@@ -63,6 +26,10 @@ int power_column_lengths[3];   /* entries in each column, gaps included */
 int new_item_cost;   /* mana */
 int item_type_bit;   /* 1 << item type */
 
+/*
+ * Allocates this screen's buffers, loads its background into one, and loads the picture entries of
+ * one LBX file into globals.
+ */
 void far FUN_8B3D0(void)
 {
     int i;
@@ -105,6 +72,10 @@ void far FUN_8B3D0(void)
 }
 
 char item_text_colors[4] = { 0x11, 0x09, 0x08, 0x08 };
+/*
+ * Draws the screen's three columns of entries, each twice (shadow and face) in one of two color
+ * sets, then a total less a percentage, and shows the result.
+ */
 void far FUN_8B5BD(void)
 {
     int row;
@@ -411,6 +382,12 @@ void far List_Known_Embeddable_Spells(void)
 }
 
 
+/*
+ * Creates the screen's controls: one from item_name_field_colors, ten picture buttons
+ * (chosen_item_type_pictures's picture for the bit position of item_type_bit, else
+ * item_type_pictures's) and three more, then one per used entry of the three columns into
+ * item_power_fields (-1000 for an empty entry); "" is the tail of "ITEMPOW".
+ */
 void far FUN_8C1E5(void)
 {
     int i;
@@ -466,6 +443,11 @@ void far FUN_8C1E5(void)
     }
 }
 
+/*
+ * Runs the screen that builds item_list[0x89] (kind buttons, level arrows, up to four entries of
+ * distinct groups, entry 0x41 picking a city with FUN_8D364) until done, confirming an empty
+ * choice; returns its total less a percentage.
+ */
 int far FUN_8C445(int player, int full)
 {
     int limit;
@@ -801,6 +783,11 @@ int far List_Available_Item_Powers(int player, int limit)
     return num_listed;
 }
 
+/*
+ * Draws the screen over FUN_8B5BD's: a title, scroll arrows, up to 28 spell_data names from
+ * known_embeddable_spells (from first_shown_spell_entry on) in two columns of 14 with the
+ * chosen_spell_list_entry entry highlighted, and a marker and label beside that entry.
+ */
 void far FUN_8D0D2(void)
 {
     int top;
@@ -877,6 +864,11 @@ void far FUN_8D0D2(void)
     Draw_String_Centered(left + 0xCC - col * 0x8C, top + row * 10 + 1, "Charges");
 }
 
+/*
+ * Runs the screen's city list (scroll arrows, 28 entry controls, a done button) until a city is
+ * picked, then four choice buttons beside it into item_list[0x89].f_2C; returns the spell_data
+ * number picked, or 0 if done.
+ */
 char far FUN_8D364(void)
 {
     int result;
@@ -972,6 +964,10 @@ char far FUN_8D364(void)
     return result;
 }
 
+/*
+ * Unless n is -1, marks premade_items_used[n], loads record n of an LBX file (0x38 bytes), doubles
+ * its f_27 and copies it into item_list[0x88]; then returns Add_New_Item(0x88).
+ */
 int far FUN_8D69B(int n)
 {
     struct Item_Data record;
@@ -1005,6 +1001,12 @@ int far Add_New_Item(int item_idx)
     return new_item;
 }
 
+/*
+ * Builds a random item_list[0x88] record: a random kind (item_type_bit) and f_1E from a ten-entry
+ * range table, then random itempow_records entries of distinct groups into chosen_item_powers
+ * until the count limit, the budget (700-1600 if 0) or 50 tries is passed (it reads the kind
+ * before setting it).
+ */
 void far FUN_8D76F(int mode, int budget)
 {
     int kind;
@@ -1081,6 +1083,11 @@ void far FUN_8D76F(int mode, int budget)
     }
 }
 
+/*
+ * Up to 50 times picks a random LBX record (1-250) not marked in premade_items_used, within the
+ * five limits, fitting the mode (1: byte 0x37 not positive, 2: nonzero) and the budget (f_22 from
+ * half to all of it, unless 0); if none, builds one with FUN_8D76F; returns FUN_8D69B's result.
+ */
 int far FUN_8D987(int mode, int *limits, int budget)
 {
     struct Item_Data record;

@@ -1,7 +1,3 @@
-/*
-   FUN_37F90: writes a save game and updates the saved-slot settings.
-   FUN_38388: loads save game SAVE<n+1>.GAM, reading player_heroes only if the file is 123300 bytes.
- */
 #include "TYPES.H"
 unsigned (far *square_terrain)[40][60];         /* [plane][y][x]: terrain picture, taken mod 762 */
 char far *g_9CD8;
@@ -109,6 +105,7 @@ char g_M64B8[232];
 char far *premade_items_used;                       /* [250]: 1 once that ITEMDATA.LBX item has been given out */
 struct Item_Record far *item_list;
 #include "MOM.H"
+/* Writes a save game and updates the saved-slot settings. */
 void far FUN_37F90(int p1)
 {
     int fp;
@@ -164,6 +161,7 @@ void far FUN_37F90(int p1)
     }
 }
 
+/* Loads save game SAVE<n+1>.GAM, reading player_heroes only if the file is 123300 bytes. */
 void far FUN_38388(int p1)
 {
     char name[20];

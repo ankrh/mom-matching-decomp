@@ -1,22 +1,3 @@
-/*
- * FUN_578B0: runs the hero item screen's input loop (queued items, hero and slot clicks, vault, alchemy, exit).
- * FUN_57E27: draws the hero and item screen via FUN_57E31.
- * FUN_57E31: draws the hero and item list, resources, and selected item.
- * FUN_58266: allocates buffers and loads army list and available hero portrait resources.
- * Same_Location_As_Item_Source: whether the held item's source (hero, vault or found square) is on the same square as
- *   a hero, or the destination is the vault: "Same Location" rather than "Item Teleport".
- * FUN_58567: draws item_list item n's picture (FUN_61AD4 into hero_items_picture_buf) at (x, y) and its name centred
- *   below it at (x + 12, y + 19).
- * FUN_585CC: asks whether to destroy the held item for half its value in mana crystals.
- * FUN_58724: picks up or drops the held item (held_item) at hero slot's item slot idx (slot 6 is the
- *   vault), checking the slot type, drowning and, between heroes, a 20-mana transfer cost.
- * FUN_58B3D: sets up the hero item screen's click fields (heroes, their item slots, vault slots,
- *   two buttons with hotkeys "A" and "O" when no item is held, alchemy, screen and full-screen).
- * Hero_Items_Place_New_Items: runs the hero item screen with up to six new items queued to place.
- * Hero_Items_Hero_Rect: gives the 32 by 32 rectangle of one of the six hero portraits, two to a row.
- * FUN_58E29: checks whether removing item from hero slot's unit would leave it on water with
- *   nothing to keep it afloat; if so warns "This unit will drown..." and returns 0, else 1.
- */
 #include "MOM.H"
 int hero_items_picture_buf;
 int pending_items[6];      /* item_list indexes */
@@ -183,11 +164,13 @@ void far FUN_578B0(void)
     screen_transition = 3;
 }
 
+/* Draws the hero and item screen via FUN_57E31. */
 void far FUN_57E27(void)
 {
     FUN_57E31();
 }
 
+/* Draws the hero and item list, resources, and selected item. */
 void far FUN_57E31(void)
 {
     int x, y, x1, y1, x2, y2;
@@ -266,6 +249,7 @@ void far FUN_57E31(void)
     Advance_Item_Glow();
 }
 
+/* Allocates buffers and loads army list and available hero portrait resources. */
 void far FUN_58266(void)
 {
     int i, hero;
@@ -316,6 +300,10 @@ int far Same_Location_As_Item_Source(int source, int destination)
     return same;   /* through a variable, unlike the returns above: the bytes need it */
 }
 
+/*
+ * Draws item_list item n's picture (FUN_61AD4 into hero_items_picture_buf) at (x, y) and its name
+ * centred below it at (x + 12, y + 19).
+ */
 void far FUN_58567(int x, int y, int item)
 {
     FUN_61AD4(item, hero_items_picture_buf);
@@ -324,6 +312,7 @@ void far FUN_58567(int x, int y, int item)
     Draw_Clipped_String_Centered(x + 12, y + 19, text_buf);
 }
 
+/* Asks whether to destroy the held item for half its value in mana crystals. */
 void far FUN_585CC(void)
 {
     int saved, x, y;
@@ -357,6 +346,10 @@ void far FUN_585CC(void)
     } else Set_Mouse_Regions(1, &standard_mouse_regions[1]);
 }
 
+/*
+ * Picks up or drops the held item (held_item) at hero slot's item slot idx (slot 6 is the vault),
+ * checking the slot type, drowning and, between heroes, a 20-mana transfer cost.
+ */
 void far FUN_58724(int slot, int idx)
 {
     int flag;
@@ -445,6 +438,10 @@ void far FUN_58724(int slot, int idx)
     }
 }
 
+/*
+ * Sets up the hero item screen's click fields (heroes, their item slots, vault slots, two buttons
+ * with hotkeys "A" and "O" when no item is held, alchemy, screen and full-screen).
+ */
 void far FUN_58B3D(void)
 {
     int x, y, x1, y1, x2, y2;
@@ -504,6 +501,10 @@ void far Hero_Items_Hero_Rect(int hero, int *x1, int *y1, int *x2, int *y2)
     *y2 = *y1 + 32;
 }
 
+/*
+ * Checks whether removing item from hero slot's unit would leave it on water with nothing to keep
+ * it afloat; if so warns "This unit will drown..." and returns 0, else 1.
+ */
 int far FUN_58E29(int slot, int item)
 {
     int ok, count, flag, any, self, unused;

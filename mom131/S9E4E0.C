@@ -1,42 +1,3 @@
-/* FUN_9EAAF: rates the owner's Battle_Unit_Rating strength against everyone else's over active battle_units
-   records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).
-   FUN_9EC30: returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's unit_list type
-   ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
-   FUN_9ECB2: returns FUN_08283 of the unit_types f_22 & 0xF of a battle_units record's unit_list type
-   ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
-   FUN_9ED16: if sound_effects is 1, sets spell_sound to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
-   or "NEWSOUND" (abs of it) between Mark_Space/Undo_Space_To_Mark; else sets spell_sound to -1.
-   FUN_9EDAA: if combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
-   Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and Apply_Battle_Unit_Damage.
-   FUN_9EE85: sets a battle_units record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D
-   is 0, at most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most
-   f_0D, 0 if value <= 0), filling figure_hit_frames[20] with FUN_0FFA8(4) - 1.
-   FUN_9F3E7: settles city combat_target_idx's capture by the units' owner: the old owner loses the city's
-   f_13 from wizard_records f_24 and FUN_9DF98 from f_356; unless city_razed (city f_14 0, "Do you wish to completely destroy this city?" refused
-   or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10
-   via Add_Gold; loads battle_units with owner 5's units if unit_types f_1E bit 1, then sets population_killed-combat_report_heading.
-   FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's battle_units records with
-   field 0x34 0 or 3 has unit_list f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
-   FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a city_list record
-   (0 if field 0x12 is 5): +25/+10/-200 by wizard_records f_18 (f_18 4: +25 or -200 by its byte 0x1A0 +
-   field 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list
-   records on the same square_landmass square type (-200 if theirs is 0), at least 10 if f_18 is 3.
-   FUN_9FACE: shows a yes/no box with the message (message_box_text), loading its "RESOURCE"/"compix" images,
-   and loops FUN_9FCBF until a key: returns 1 for the confirm_yes_button button, 0 for the other or escape.
-   FUN_9FCBF: with Set_Window limited to rows message_box_y + Get_Wrapped_Text_Height(0xA6, message_box_text) + 12, draws
-   confirm_box_picture/confirm_box_bottom_picture at (message_box_x, message_box_y), then draws message_box_text three times with FUN_0E3D1 at
-   offsets 9-10 from (message_box_x, message_box_y), with message_shadow_colors/message_text_colors colours.
-   Block_Moves_Through_City_Walls: makes the city walls impassable in combat_move_costs for a battle unit (the squares
-   outside them if it is within them, else the wall squares) unless it flies, teleports, merges or
-   is non corporeal; Flying Fortress walls the whole block.
-   Block_Ring_Around_City_Walls: makes impassable the ring of squares round the city walls' block (rows 9 and 14,
-   columns 4 and 9).
-   Clear_Figures_Hit: clears a battle unit's figures_hit and hit_severity.
-   Battle_Unit_Within_City_Walls: returns 1 if a battle unit stands within the city walls' block (columns 5-8, rows 10-13).
-   Square_Has_Standing_City_Wall: returns 1 if combat square (x, y) holds a standing section of the city walls.
-   Battle_Unit_Is_Combat_Summon: returns 1 if a battle unit is a combat summon (an elemental, a phantom or a Demon).
-   Calculate_Battle_Unit_Movement: returns a battle unit's movement for its combat turn in half moves: its type's and its
-   items', changed by Wind Mastery, Flight, Chaos Channels, Endurance and Haste; 0 while webbed. */
 #include "MOM.H"
 
 /* Returns the Range (ranged attack strength) of the player's last battle unit still in the combat
@@ -244,6 +205,10 @@ int far Keep_Units_Aboard_Ships(int player)
     }
     return count;
 }
+/*
+ * Rates the owner's Battle_Unit_Rating strength against everyone else's over active battle_units
+ * records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).
+ */
 int far FUN_9EAAF(int owner)
 {
     int i;
@@ -295,6 +260,10 @@ int far FUN_9EAAF(int owner)
     }
     return result;
 }
+/*
+ * Returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's unit_list type
+ * ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
+ */
 int far FUN_9EC30(int unit)
 {
     int result;
@@ -309,6 +278,10 @@ int far FUN_9EC30(int unit)
     }
     return result;
 }
+/*
+ * Returns FUN_08283 of the unit_types f_22 & 0xF of a battle_units record's unit_list type
+ * ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
+ */
 int far FUN_9ECB2(int unit)
 {
     int result;
@@ -321,6 +294,10 @@ int far FUN_9ECB2(int unit)
     }
     return result;
 }
+/*
+ * If sound_effects is 1, sets spell_sound to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
+ * or "NEWSOUND" (abs of it) between Mark_Space/Undo_Space_To_Mark; else sets spell_sound to -1.
+ */
 void far FUN_9ED16(int wizard)
 {
     if (sound_effects == 1) {
@@ -336,6 +313,11 @@ void far FUN_9ED16(int wizard)
         spell_sound = -1;
     }
 }
+/*
+ * If combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
+ * Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60)
+ * and Apply_Battle_Unit_Damage.
+ */
 void far FUN_9EDAA(int unit)
 {
     int buf[3];
@@ -349,6 +331,11 @@ void far FUN_9EDAA(int unit)
         Apply_Battle_Unit_Damage(unit, buf);
     }
 }
+/*
+ * Sets a battle_units record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D is 0, at
+ * most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most f_0D, 0 if
+ * value <= 0), filling figure_hit_frames[20] with FUN_0FFA8(4) - 1.
+ */
 void far FUN_9EE85(int unit, int value)
 {
     int rate;
@@ -500,6 +487,13 @@ int far Calculate_Battle_Unit_Movement(int unit)
     }
     return movement;
 }
+/*
+ * Settles city combat_target_idx's capture by the units' owner: the old owner loses the city's
+ * f_13 from wizard_records f_24 and FUN_9DF98 from f_356; unless city_razed (city f_14 0, "Do you
+ * wish to completely destroy this city?" refused or FUN_9F89B) the new owner gains f_13 - 2, else
+ * loses f_13 and gains the buildings' f_2C / 10 via Add_Gold; loads battle_units with owner 5's
+ * units if unit_types f_1E bit 1, then sets population_killed-combat_report_heading.
+ */
 void far FUN_9F3E7(int count, int *units)
 {
     int defender;
@@ -610,6 +604,10 @@ void far FUN_9F3E7(int count, int *units)
         FUN_9D71C();
     }
 }
+/*
+ * If FUN_9EAAF of the owner is 0, returns 1 if any of the owner's battle_units records with field
+ * 0x34 0 or 3 has unit_list f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
+ */
 int far FUN_9F7B8(int owner)
 {
     int rating;
@@ -640,6 +638,12 @@ int far FUN_9F7B8(int owner)
     }
     return 0;
 }
+/*
+ * Returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a city_list record (0 if field
+ * 0x12 is 5): +25/+10/-200 by wizard_records f_18 (f_18 4: +25 or -200 by its byte 0x1A0 + field
+ * 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list
+ * records on the same square_landmass square type (-200 if theirs is 0), at least 10 if f_18 is 3.
+ */
 int far FUN_9F89B(int wizard, int city)
 {
     int i;
@@ -712,6 +716,11 @@ int far FUN_9F89B(int wizard, int city)
         return 0;
     }
 }
+/*
+ * Shows a yes/no box with the message (message_box_text), loading its "RESOURCE"/"compix" images,
+ * and loops FUN_9FCBF until a key: returns 1 for the confirm_yes_button button, 0 for the other or
+ * escape.
+ */
 int far FUN_9FACE(char *msg)
 {
     int height;
@@ -765,6 +774,12 @@ int far FUN_9FACE(char *msg)
     FUN_D20F0();
     return result;
 }
+/*
+ * With Set_Window limited to rows message_box_y + Get_Wrapped_Text_Height(0xA6, message_box_text)
+ * + 12, draws confirm_box_picture/confirm_box_bottom_picture at (message_box_x, message_box_y),
+ * then draws message_box_text three times with FUN_0E3D1 at offsets 9-10 from (message_box_x,
+ * message_box_y), with message_shadow_colors/message_text_colors colours.
+ */
 void far FUN_9FCBF(void)
 {
     int width;

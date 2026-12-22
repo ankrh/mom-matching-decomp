@@ -1,14 +1,3 @@
-/*
- * FUN_44E70: draws the listed units and advances a cyclic counter when the display is active.
- * Set_Standard_Cursor: sets the standard mouse cursor (standard_mouse_regions[0]: shape 1) over the whole screen.
- * FUN_44F2E: does nothing (called by FUN_46AAC while g_C044 is 0).
- * FUN_44F33: clears g_C044; nothing calls it.
- * FUN_44F3E: periodically checks the music track and updates it when it changes.
- * Pick_Background_Music_Track: picks the MUSIC.LBX background track from the human player's last Historian score against the AI wizards' highest and lowest: 99 within a tenth of the highest, 101 within a tenth of a nonzero lowest (taking precedence), else 100.
- * FUN_45064: calls Fade_Music_And_Stop_Sound; when background_music is 1, also stores Pick_Background_Music_Track's track in background_music_track and plays that "MUSIC" entry (loaded into music_buf) via FUN_2467B.
- * FUN_450AA: selects a location from unit_list, refreshes state and displays it.
- * FUN_45130: selects the current player's stored location, refreshes state and displays it.
- */
 #include "MOM.H"
 int background_music_track; /* MUSIC.LBX entry last played: 99 leading, 100 middle, 101 trailing */
 int music_check_turns = 0; /* turns since the last check, 0..4 */
@@ -49,6 +38,7 @@ void far FUN_44F33(void)
     g_C044 = 0;
 }
 
+/* Periodically checks the music track and updates it when it changes. */
 void far FUN_44F3E(void)
 {
     int track;
@@ -93,6 +83,11 @@ int far Pick_Background_Music_Track(void)
     return track;
 }
 
+/*
+ * Calls Fade_Music_And_Stop_Sound; when background_music is 1, also stores
+ * Pick_Background_Music_Track's track in background_music_track and plays that "MUSIC" entry
+ * (loaded into music_buf) via FUN_2467B.
+ */
 void far FUN_45064(void)
 {
     int pic;
@@ -108,6 +103,7 @@ void far FUN_45064(void)
     }
 }
 
+/* Selects a location from unit_list, refreshes state and displays it. */
 void far FUN_450AA(int i)
 {
     FUN_485E0(human_player);
@@ -119,6 +115,7 @@ void far FUN_450AA(int i)
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
 }
 
+/* Selects the current player's stored location, refreshes state and displays it. */
 void far FUN_45130(void)
 {
     FUN_485E0(human_player);

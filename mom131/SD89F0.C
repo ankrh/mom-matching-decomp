@@ -1,46 +1,15 @@
-/*
- * FUN_D89F0: gathers what the city_list, wizard_fortresses, tower_sites, magic_nodes and lair_sites records at map cell
- *            (x, y, plane) set, a kind from the Square_Is_Forest..Square_Is_Tundra tests and the bit-8 mask of
- *            the 3x3 square_flags cells around it, reseeds from the cell and, unless skip_combat_map_build, calls FUN_D8FC8.
- * FUN_D8FC8: sets combat_map->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells
- *            with f_1536 kinds from combat_fortress_picture; then builds the f_39C/f_56A grids (by terrain e)
- *            and the tile, cost and decoration grids through the routines below.
- * FUN_D994E: scatters a random number of decorations (count set by a) in random clusters over
- *            free cells of combat_map's grid, recording their screen positions and random kinds in
- *            f_E72, f_F3A and f_1002 and raising f_738 and f_AD4 of each cell used, up to 4.
- * FUN_D9D83: places a random number of objects (count set by a) on random free cells of
- *            combat_map's grid, recording their screen positions in f_10CC and f_1194 and a kind
- *            from terrain_feature_pictures in f_125C, and raising f_738 and f_AD4 of each cell used, up to 4.
- * FUN_DA0AE: clears the 22x21 byte grid combat_map->f_56A, walks random paths out from the centre
- *            for the flagged sides, sets connection bits from each marked cell's neighbours and
- *            randomly clears bit 0.
- * FUN_DA7F3: if p[4] is set, walks a random path from the bottom edge of the 22x21 byte grid
- *            combat_map->f_39C towards its right edge, marking each cell it visits with 3.
- * Fill_Combat_Terrain_Gaps: fills the one-square gaps in the combat map's patches of terrain 2.
- * Trim_Combat_Rough_Ground: turns the combat map's rough ground next to terrain 2 or roads, and at a site in the
- *            middle block, back to open ground.
- * FUN_DAC50: sets each combat_map->f_0 tile from its combat_map->f_39C cell and that cell's neighbours:
- *            edge tiles next to 2s, joined tiles along 3s, random tiles for 2, 4 and 5, and one
- *            of 16 shapes for 1.
- * Set_Combat_Move_Costs: sets the combat map's move costs from its terrain and roads, the corners off the
- *            battlefield and, at most sites, the middle square impassable.
- * FUN_DB7D5: count times, walks a random path of FUN_0FFA8(range) + base steps from a random
- *            cell of combat_map->f_39C, clamped to the grid, setting each cell it visits to value.
- * Combat_Square_To_Screen: gives the screen position of a combat square, plus an offset within it.
- * Apply_Earth_To_Mud: Earth to Mud: turns the terrain 0 and 2 squares of the 5x5 around a combat square to mud.
- * Screen_To_Combat_Square_X: gives the x of the combat square at a screen position.
- * Screen_To_Combat_Square_Y: gives the y of the combat square at a screen position.
- * Screen_To_Combat_X_And_Offset: gives the x of the combat square at a screen position and the offset into it.
- * Screen_To_Combat_Y_And_Offset: gives the y of the combat square at a screen position and the offset into it.
- * Load_World_Data_Space: loads the world data space back from COMBAT.TMP.
- * Save_World_Data_Space: saves the world data space to COMBAT.TMP.
- */
 #include "MOM.H"
 int defender_floating_island; /* 1 if the defender has a Floating Island in the combat */
 int attacker_floating_island; /* 1 if the attacker has a Floating Island in the combat */
 int direction_dx[5] = {0, -1, 0, 1, 0}; /* combat grid x step of direction 0 south, 1 west, 2 north, 3 east */
 int direction_dy[5] = {1, 0, -1, 0, 0}; /* combat grid y step of the same directions */
 
+/*
+ * Gathers what the city_list, wizard_fortresses, tower_sites, magic_nodes and lair_sites records
+ * at map cell (x, y, plane) set, a kind from the Square_Is_Forest..Square_Is_Tundra tests and the
+ * bit-8 mask of the 3x3 square_flags cells around it, reseeds from the cell and, unless
+ * skip_combat_map_build, calls FUN_D8FC8.
+ */
 void far FUN_D89F0(int x, int y, int plane)
 {
     int k;
@@ -165,6 +134,11 @@ void far FUN_D89F0(int x, int y, int plane)
     Set_Random_Seed(saved);
     FUN_F2840();
 }
+/*
+ * Sets combat_map->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells with
+ * f_1536 kinds from combat_fortress_picture; then builds the f_39C/f_56A grids (by terrain e) and
+ * the tile, cost and decoration grids through the routines below.
+ */
 void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int i, int j, int n,
                    int flags)
 {
@@ -432,6 +406,11 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
         FUN_D9D83(e, a);
     }
 }
+/*
+ * Scatters a random number of decorations (count set by a) in random clusters over free cells of
+ * combat_map's grid, recording their screen positions and random kinds in f_E72, f_F3A and f_1002
+ * and raising f_738 and f_AD4 of each cell used, up to 4.
+ */
 int far FUN_D994E(int a, int b)
 {
     int total;
@@ -531,6 +510,11 @@ int far FUN_D994E(int a, int b)
         }
     }
 }
+/*
+ * Places a random number of objects (count set by a) on random free cells of combat_map's grid,
+ * recording their screen positions in f_10CC and f_1194 and a kind from terrain_feature_pictures
+ * in f_125C, and raising f_738 and f_AD4 of each cell used, up to 4.
+ */
 void far FUN_D9D83(int a, int b)
 {
     int total;
@@ -592,6 +576,11 @@ void far FUN_D9D83(int a, int b)
     }
 }
 
+/*
+ * Clears the 22x21 byte grid combat_map->f_56A, walks random paths out from the centre for the
+ * flagged sides, sets connection bits from each marked cell's neighbours and randomly clears bit
+ * 0.
+ */
 void far FUN_DA0AE(int a, int *p)
 {
     int x0;
@@ -816,6 +805,10 @@ void far FUN_DA0AE(int a, int *p)
             if (combat_map->roads[y][x] != 0 && FUN_0FFA8(2) == 1)
                 combat_map->roads[y][x] = combat_map->roads[y][x] & 0xFE;
 }
+/*
+ * If p[4] is set, walks a random path from the bottom edge of the 22x21 byte grid
+ * combat_map->f_39C towards its right edge, marking each cell it visits with 3.
+ */
 void far FUN_DA7F3(int *p)
 {
     int x;
@@ -936,6 +929,11 @@ void far Trim_Combat_Rough_Ground(int site_kind)
     }
 }
 
+/*
+ * Sets each combat_map->f_0 tile from its combat_map->f_39C cell and that cell's neighbours: edge
+ * tiles next to 2s, joined tiles along 3s, random tiles for 2, 4 and 5, and one of 16 shapes for
+ * 1.
+ */
 void far FUN_DAC50(int a)
 {
     int n0;
@@ -1246,6 +1244,10 @@ void far Set_Combat_Move_Costs(int site_kind, int city_walls)
     }
 }
 
+/*
+ * Count times, walks a random path of FUN_0FFA8(range) + base steps from a random cell of
+ * combat_map->f_39C, clamped to the grid, setting each cell it visits to value.
+ */
 void far FUN_DB7D5(int value, int count, int range, int base)
 {
     int i;

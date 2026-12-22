@@ -1,15 +1,8 @@
-/*
- * FUN_77930: processes units belonging to an owner according to their f_0B, preserving map coordinates and plane.
- * FUN_77A15: returns 0 if unit unit_list[p1] has f_07 == 1; otherwise lists via List_Owner_Units_At the units on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed unit's f_0B.
- * FUN_77ADB: lists units on the given unit's square and plane with the same owner, checks them with FUN_77BCA, and clears their f_0B; returns 0 if the given unit's f_07 is 1.
- * FUN_77BA1: lists the selected units and returns the result of checking them with FUN_77BCA.
- * FUN_77BCA: finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with FUN_5B320.
- * FUN_77CDA: skips units with f_07 == 1; otherwise refreshes the map and calls FUN_46C43 with the unit's fields and map position.
- * FUN_77F8D: searches the 3x3 squares around a unit (wrapping x at 60, skipping y >= 40 and combat_x/combat_y) for a free square accepted by Square_Room_For_Unit and moves it there via Enter_Or_Leave_Tower, else calls Remove_Unit(unit, 1).
- * FUN_783B3: returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner, totals unit_types[f_05].f_16 (+1 when Unit_Has_Endurance is 1) over those with f_0B == 2, then sets each such unit's f_0B to 3, f_1C to Road_Building_Turns(...) / total and f_1D, f_1E to the square's x, y.
- * FUN_785E8: returns 1 if the units on a square (one owner, under 9) can move to the other plane: the other plane's square must have room, Find_Lair_At and Find_Owned_City_At must return -1 for it, and if Square_Is_Sailable holds some unit must pass Unit_Has_Wind_Walking or every unit one of Unit_Is_Flying/51E11/51D4D/51DB8, else units with type flag f_18 & 2 must pass Unit_Is_Flying.
- */
 #include "MOM.H"
+/*
+ * Processes units belonging to an owner according to their f_0B, preserving map coordinates and
+ * plane.
+ */
 int far FUN_77930(int owner)
 {
     int x, y, plane;
@@ -40,6 +33,11 @@ int far FUN_77930(int owner)
     map_plane = plane;
 }
 
+/*
+ * Returns 0 if unit unit_list[p1] has f_07 == 1; otherwise lists via List_Owner_Units_At the units
+ * on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed
+ * unit's f_0B.
+ */
 int far FUN_77A15(int unit)
 {
     int count;
@@ -62,6 +60,10 @@ int far FUN_77A15(int unit)
         unit_list[units[i]].order = 0;
 }
 
+/*
+ * Lists units on the given unit's square and plane with the same owner, checks them with
+ * FUN_77BCA, and clears their f_0B; returns 0 if the given unit's f_07 is 1.
+ */
 int far FUN_77ADB(int unit)
 {
     int count;
@@ -84,6 +86,7 @@ int far FUN_77ADB(int unit)
         unit_list[units[i]].order = 0;
 }
 
+/* Lists the selected units and returns the result of checking them with FUN_77BCA. */
 int far FUN_77BA1(void)
 {
     int count;
@@ -93,6 +96,10 @@ int far FUN_77BA1(void)
     return FUN_77BCA(count, units);
 }
 
+/*
+ * Finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with
+ * FUN_5B320.
+ */
 int far FUN_77BCA(int count, int *units)
 {
     int far FUN_5B320();
@@ -122,6 +129,10 @@ done:
     return 0;
 }
 
+/*
+ * Skips units with f_07 == 1; otherwise refreshes the map and calls FUN_46C43 with the unit's
+ * fields and map position.
+ */
 int far FUN_77CDA(int unit)
 {
     int a, b, x, y, plane, owner, ux, uy, result;
@@ -211,6 +222,11 @@ int far Land_Square_Room(int x, int y, int plane, int owner)
     return room;
 }
 
+/*
+ * Searches the 3x3 squares around a unit (wrapping x at 60, skipping y >= 40 and
+ * combat_x/combat_y) for a free square accepted by Square_Room_For_Unit and moves it there via
+ * Enter_Or_Leave_Tower, else calls Remove_Unit(unit, 1).
+ */
 void far FUN_77F8D(int unit)
 {
     int i, y0, x0, range, wx, found, result, x, y, plane, owner, nx, ny;
@@ -329,6 +345,12 @@ int far Count_Down_AI_Wait(int unit)
     }
 }
 
+/*
+ * Returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner,
+ * totals unit_types[f_05].f_16 (+1 when Unit_Has_Endurance is 1) over those with f_0B == 2, then
+ * sets each such unit's f_0B to 3, f_1C to Road_Building_Turns(...) / total and f_1D, f_1E to the
+ * square's x, y.
+ */
 int far FUN_783B3(int unit)
 {
     int result, f9, fA, x, y, plane, owner, count, total, units[9];
@@ -363,6 +385,12 @@ int far FUN_783B3(int unit)
     }
 }
 
+/*
+ * Returns 1 if the units on a square (one owner, under 9) can move to the other plane: the other
+ * plane's square must have room, Find_Lair_At and Find_Owned_City_At must return -1 for it, and if
+ * Square_Is_Sailable holds some unit must pass Unit_Has_Wind_Walking or every unit one of
+ * Unit_Is_Flying/51E11/51D4D/51DB8, else units with type flag f_18 & 2 must pass Unit_Is_Flying.
+ */
 int far FUN_785E8(int x, int y, int plane)
 {
     int count;

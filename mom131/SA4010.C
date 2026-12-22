@@ -1,44 +1,11 @@
-/*
-   FUN_A4010: takes 1-10% of player p's Calculate_Wizard_Skill value as r (at least 1), stores the sum of
-   the first (value - r, less 10 if f_6E > 0) even numbers plus 1 in f_25E, and returns r.
-   FUN_A40CE: stores unit's unit_list f_00..f_02 in found_items_x/found_items_y/found_items_plane (found_items_at_square = 1), runs
-   FUN_A41C0 with e on every unit of unit_list at that same spot, then calls FUN_7DAF0 on the list.
-   FUN_A41C0: applies FUN_87036's three damage values to unit's record in battle_units (the first
-   ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into
-   list[*count] and calls Remove_Unit, else stores its remaining total in unit_list f_11.
-   FUN_A44A0: for each unit of unit_list at (x, y, plane), adds f_10 to f_11 per FUN_98FCB hit on
-   its figures (flag -1 when e is 0xBB); if its f_34 > 0, moves its slot's f_10 items into a list and
-   calls Remove_Unit; then calls FUN_7DAF0 on the list.
-   FUN_A471B: picks a city (FUN_50200 for player 0, else FUN_E0F89) for spell 0x77; if
-   FUN_A4AEA allows it, shows FUN_B1D9F at the city where seen, runs FUN_A48A2, City_Attack_Spell_Relations.
-   FUN_A48A2: sets bit 0x20 in square_flags on a random half of the tiles within 2 of city c (x
-   wrapping) that fail Square_Is_Sailable, hits List_City_Garrison's first unit with FUN_A40CE(.., 0x77), fills 36
-   counts via FUN_3E6F2, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12, returns how many.
-   FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
-   spell_data realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against Cost_Against_Dispel; each FUN_B16E5s.
-   FUN_A4DEF: sets a random one of bits 8, 0x10, 4 in unit's unit_list f_17, rerolling 8 if its type's
-   unit_types f_18 flags have 8 or 2, and 0x10 if its unit_types f_03 > 3 or f_04 is neither -1 nor 100.
-   FUN_A4EEE: picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D
-   while its type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
-   FUN_A5052: picks a magic_nodes node for spell 0xBA (FUN_50200 for player 0, re-asking with message
-   0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else FUN_E1AEB), shows it if seen, sets f_2E bit 1.
-   FUN_A52C7: picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0;
-   else FUN_E25A2); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.
-   FUN_A5602: picks a stack for spell 0x13 (FUN_50200 for player 0, else FUN_E25A2), shows it if
-   seen, and clears f_11 of each unit there whose unit_types f_0D is not 20 and f_17 lacks 0x20.
-   FUN_A57CE: picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21
-   at the wizard_fortresses spot; else FUN_E0F89), moves p's wizard_fortresses spot (and wizard_records f_2E..f_32 if equal) there.
-   FUN_A5B60: picks a city for spell 0x1A (FUN_50200 for player 0, else FUN_E0F89), runs FUN_A5DDF on
-   it between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
-   FUN_A5DDF: kills each of city c's List_City_Garrison units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
-   roll, moving its slot's f_10 items into list[*count]; then queues FUN_3E6F2(c, 0, 15) counts like FUN_A48A2.
-   FUN_A6061: plays a message animation naming p (up to 120 frames, 16 Draw_Screen_Shake_Frame flashes first),
-   then in each of p's cities kills unprotected units on a 15% roll and queues FUN_3E6F2(c, 0, 5).
- */
 #include "MOM.H"
 int ai_refresh_needed; /* 1: the spell just cast reused the scratch memory or changed units; AI rebuilds its tables */
 char g_C9F2[2];
 
+/*
+ * Takes 1-10% of player p's Calculate_Wizard_Skill value as r (at least 1), stores the sum of the
+ * first (value - r, less 10 if f_6E > 0) even numbers plus 1 in f_25E, and returns r.
+ */
 int far FUN_A4010(int p)
 {
     int n;
@@ -64,6 +31,11 @@ int far FUN_A4010(int p)
     return r;
 }
 
+/*
+ * Stores unit's unit_list f_00..f_02 in found_items_x/found_items_y/found_items_plane
+ * (found_items_at_square = 1), runs FUN_A41C0 with e on every unit of unit_list at that same spot,
+ * then calls FUN_7DAF0 on the list.
+ */
 void far FUN_A40CE(int unit, int e)
 {
     int owner;
@@ -90,6 +62,11 @@ void far FUN_A40CE(int unit, int e)
     }
     FUN_7DAF0(owner, count, list);
 }
+/*
+ * Applies FUN_87036's three damage values to unit's record in battle_units (the first ignored
+ * under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into
+ * list[*count] and calls Remove_Unit, else stores its remaining total in unit_list f_11.
+ */
 void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
 {
     int i;
@@ -129,6 +106,11 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
     }
 }
 
+/*
+ * For each unit of unit_list at (x, y, plane), adds f_10 to f_11 per FUN_98FCB hit on its figures
+ * (flag -1 when e is 0xBB); if its f_34 > 0, moves its slot's f_10 items into a list and calls
+ * Remove_Unit; then calls FUN_7DAF0 on the list.
+ */
 void far FUN_A44A0(int x, int y, int plane, int e)
 {
     int r;
@@ -179,6 +161,10 @@ void far FUN_A44A0(int x, int y, int plane, int e)
     FUN_7DAF0(owner, count, list);
 }
 
+/*
+ * Picks a city (FUN_50200 for player 0, else FUN_E0F89) for spell 0x77; if FUN_A4AEA allows it,
+ * shows FUN_B1D9F at the city where seen, runs FUN_A48A2, City_Attack_Spell_Relations.
+ */
 int far FUN_A471B(int p)
 {
     int c;
@@ -209,6 +195,12 @@ int far FUN_A471B(int p)
     }
     return r;
 }
+/*
+ * Sets bit 0x20 in square_flags on a random half of the tiles within 2 of city c (x wrapping) that
+ * fail Square_Is_Sailable, hits List_City_Garrison's first unit with FUN_A40CE(.., 0x77), fills 36
+ * counts via FUN_3E6F2, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12,
+ * returns how many.
+ */
 int far FUN_A48A2(int c)
 {
     int count;
@@ -254,6 +246,11 @@ int far FUN_A48A2(int c)
     return n;
 }
 
+/*
+ * Returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's spell_data
+ * realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against Cost_Against_Dispel; each
+ * FUN_B16E5s.
+ */
 int far FUN_A4AEA(int spell, int c, int p, int show)
 {
     int ok;
@@ -297,6 +294,11 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
     return ok;
 }
 
+/*
+ * Sets a random one of bits 8, 0x10, 4 in unit's unit_list f_17, rerolling 8 if its type's
+ * unit_types f_18 flags have 8 or 2, and 0x10 if its unit_types f_03 > 3 or f_04 is neither -1 nor
+ * 100.
+ */
 void far FUN_A4DEF(int unit)
 {
     int t;
@@ -317,6 +319,10 @@ void far FUN_A4DEF(int unit)
     }
 }
 
+/*
+ * Picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D while its
+ * type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
+ */
 int far FUN_A4EEE(int p)
 {
     int again;
@@ -360,6 +366,11 @@ int far FUN_A4EEE(int p)
     return r;
 }
 
+/*
+ * Picks a magic_nodes node for spell 0xBA (FUN_50200 for player 0, re-asking with message
+ * 0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else FUN_E1AEB), shows it if seen, sets f_2E bit
+ * 1.
+ */
 int far FUN_A5052(int p)
 {
     int node;
@@ -414,6 +425,10 @@ int far FUN_A5052(int p)
     return r;
 }
 
+/*
+ * Picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0; else
+ * FUN_E25A2); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.
+ */
 int far FUN_A52C7(int p)
 {
     int x;
@@ -485,6 +500,10 @@ int far FUN_A52C7(int p)
     return r;
 }
 
+/*
+ * Picks a stack for spell 0x13 (FUN_50200 for player 0, else FUN_E25A2), shows it if seen, and
+ * clears f_11 of each unit there whose unit_types f_0D is not 20 and f_17 lacks 0x20.
+ */
 int far FUN_A5602(int p)
 {
     int x;
@@ -520,6 +539,11 @@ int far FUN_A5602(int p)
     return r;
 }
 
+/*
+ * Picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21 at the
+ * wizard_fortresses spot; else FUN_E0F89), moves p's wizard_fortresses spot (and wizard_records
+ * f_2E..f_32 if equal) there.
+ */
 int far FUN_A57CE(int p)
 {
     int c;
@@ -577,6 +601,10 @@ int far FUN_A57CE(int p)
     return r;
 }
 
+/*
+ * Picks a city for spell 0x1A (FUN_50200 for player 0, else FUN_E0F89), runs FUN_A5DDF on it
+ * between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
+ */
 int far FUN_A5B60(int p)
 {
     int c;
@@ -623,6 +651,11 @@ int far FUN_A5B60(int p)
     }
     return r;
 }
+/*
+ * Kills each of city c's List_City_Garrison units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
+ * roll, moving its slot's f_10 items into list[*count]; then queues FUN_3E6F2(c, 0, 15) counts
+ * like FUN_A48A2.
+ */
 int far FUN_A5DDF(int c, int *count, int *list)
 {
     int unit;
@@ -674,6 +707,10 @@ int far FUN_A5DDF(int c, int *count, int *list)
     return k;
 }
 
+/*
+ * Plays a message animation naming p (up to 120 frames, 16 Draw_Screen_Shake_Frame flashes first),
+ * then in each of p's cities kills unprotected units on a 15% roll and queues FUN_3E6F2(c, 0, 5).
+ */
 void far FUN_A6061(int p)
 {
     int i;

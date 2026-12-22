@@ -1,30 +1,3 @@
-/*
-   FUN_A90F0: combat-wide dispel: rolls to remove the other side's combat enchantments (combat_wide_enchantments),
-   the side's matching magic_nodes entries, vortexes entries and global enchantments, then dispels at
-   every unit's square through FUN_A9746.
-   FUN_A9746: dispels at map square (x, y): rolls to remove the square's vortexes entries, the
-   enchantments on enemy units (and on own units of the side given), announcing up to five.
-   FUN_AA5F3: at map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in
-   f_1C) a 1-in-4 chance of Apply_Battle_Unit_Damage with 200, then marks the square 2 in combat_map if Square_Has_Standing_City_Wall.
-   FUN_AA6DD: plays spell's combat animation over the target units (side's own for 0x95, else
-   the others; 0x73 goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.
-   FUN_AAA4A: for each unit not of the side given and with f_34 0, whose combined flags (unit_list
-   f_18 | f_3A | f_2C) lack 0x20 and 0x40000000, gets FUN_87036 0x6D args and FUN_87389s them.
-   FUN_AAB2B: for each unit not of the side given, with f_34 0, flags lacking 0x20 and 0x4000 and
-   f_0B >= 15, makes f_0D rolls of FUN_98FCB at -2 (-7 if unit_list f_17 has 0x20), each success
-   FUN_87389ing f_10 to it.
-   FUN_AACBE: for each unit not of the side given, with f_34 0, flags lacking 0x20 and f_18 lacking
-   0x40, makes f_0D rolls of FUN_98FCB at -2 (arg 4), each success FUN_87389ing f_10 as args[0].
-   FUN_AAE11: casts a combat spell's effect: by spell, FUN_AEB40/AF5D2/AEAD6/AED48 for ordinary
-   ones, FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps Apply_Tinted_Palette from 0 to 38 and 40 to 0 in
-   an RGB chosen by the spell's f_17.
-   FUN_AB04D: brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02
-   not 9), picked through FUN_CF89D for side 0 or the first one otherwise, at a random free
-   square for side != 0, resetting its state and placing it with FUN_AF380 spell 0x89.
-   FUN_AB474: raises a fallen unit (not 6, f_0B not 20, unit_list f_06 -1, f_02 not 9) for the side,
-   picked through FUN_CF89D, at a random free square, resetting its state, flagging unit_list f_17
-   0x20 and placing it with FUN_AF380 spell 0xC3.
- */
 #include "MOM.H"
 char specfx_caps_lbx[7] = "SPECFX";
 char has_been_dispelled_text[21] = " has been dispelled.";
@@ -32,6 +5,11 @@ char message_lbx[8] = "message";
 char specfx_lbx[7] = "specfx";
 char select_unit_to_raise_text[23] = "Select a unit to Raise";
 
+/*
+ * Combat-wide dispel: rolls to remove the other side's combat enchantments
+ * (combat_wide_enchantments), the side's matching magic_nodes entries, vortexes entries and global
+ * enchantments, then dispels at every unit's square through FUN_A9746.
+ */
 void far FUN_A90F0(int c, int d)
 {
     int k;
@@ -162,6 +140,10 @@ void far FUN_A90F0(int c, int d)
         }
     }
 }
+/*
+ * Dispels at map square (x, y): rolls to remove the square's vortexes entries, the enchantments on
+ * enemy units (and on own units of the side given), announcing up to five.
+ */
 void far FUN_A9746(int x, int y, int c, int d, int *count)
 {
     int side;
@@ -403,6 +385,11 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     Near_Allocate_Undo();
     FUN_F2840();
 }
+/*
+ * At map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in f_1C) a 1-in-4
+ * chance of Apply_Battle_Unit_Damage with 200, then marks the square 2 in combat_map if
+ * Square_Has_Standing_City_Wall.
+ */
 void far FUN_AA5F3(int x, int y)
 {
     int args[3];
@@ -430,6 +417,10 @@ void far FUN_AA5F3(int x, int y)
         combat_map->wall_sections[dy][dx] = 2;
     }
 }
+/*
+ * Plays spell's combat animation over the target units (side's own for 0x95, else the others; 0x73
+ * goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.
+ */
 int far FUN_AA6DD(int side, int spell, int c, int d)
 {
     int frame;
@@ -526,6 +517,10 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
         FUN_06DC3();
     }
 }
+/*
+ * For each unit not of the side given and with f_34 0, whose combined flags (unit_list f_18 | f_3A
+ * | f_2C) lack 0x20 and 0x40000000, gets FUN_87036 0x6D args and FUN_87389s them.
+ */
 void far FUN_AAA4A(int side)
 {
     int args[3];
@@ -541,6 +536,11 @@ void far FUN_AAA4A(int side)
         }
     }
 }
+/*
+ * For each unit not of the side given, with f_34 0, flags lacking 0x20 and 0x4000 and f_0B >= 15,
+ * makes f_0D rolls of FUN_98FCB at -2 (-7 if unit_list f_17 has 0x20), each success FUN_87389ing
+ * f_10 to it.
+ */
 void far FUN_AAB2B(int side)
 {
     int i;
@@ -572,6 +572,10 @@ void far FUN_AAB2B(int side)
         }
     }
 }
+/*
+ * For each unit not of the side given, with f_34 0, flags lacking 0x20 and f_18 lacking 0x40,
+ * makes f_0D rolls of FUN_98FCB at -2 (arg 4), each success FUN_87389ing f_10 as args[0].
+ */
 void far FUN_AACBE(int side)
 {
     int n;
@@ -598,6 +602,11 @@ void far FUN_AACBE(int side)
         }
     }
 }
+/*
+ * Casts a combat spell's effect: by spell, FUN_AEB40/AF5D2/AEAD6/AED48 for ordinary ones,
+ * FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps Apply_Tinted_Palette from 0 to 38 and 40 to 0
+ * in an RGB chosen by the spell's f_17.
+ */
 int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
 {
     int big;
@@ -681,6 +690,11 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
         }
     }
 }
+/*
+ * Brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02 not 9),
+ * picked through FUN_CF89D for side 0 or the first one otherwise, at a random free square for side
+ * != 0, resetting its state and placing it with FUN_AF380 spell 0x89.
+ */
 void far FUN_AB04D(int side, int c, int x, int y)
 {
     int count;
@@ -761,6 +775,11 @@ void far FUN_AB04D(int side, int c, int x, int y)
     FUN_767A0();
     FUN_06DC3();
 }
+/*
+ * Raises a fallen unit (not 6, f_0B not 20, unit_list f_06 -1, f_02 not 9) for the side, picked
+ * through FUN_CF89D, at a random free square, resetting its state, flagging unit_list f_17 0x20
+ * and placing it with FUN_AF380 spell 0xC3.
+ */
 void far FUN_AB474(int side, int c)
 {
     int count;

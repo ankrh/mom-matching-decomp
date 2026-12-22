@@ -1,8 +1,3 @@
-/*
- * FUN_5EC80: shows a list of units at the selected unit's location and returns the chosen unit.
- * FUN_5EF82: draws a unit list and its statistics, and sets up their help regions.
- * Add_Group_List_Controls: adds the group list's controls: a click area per unit row when a unit is to be picked, and Esc.
- */
 #include "MOM.H"
 int group_list_bottom;   /* screen y of the window's last row */
 int group_list_owner;   /* wizard index; 5 for neutral (monsters, raiders) */
@@ -16,6 +11,7 @@ int group_list_rows_left;   /* pixels right of the window's left */
 int group_list_top;   /* screen y */
 int group_list_left;   /* screen x */
 char g_C2D6[2];
+/* Shows a list of units at the selected unit's location and returns the chosen unit. */
 int far FUN_5EC80(int p1, int p2, int p3, int p4)
 {
     int click, other, flag, result, saved, key;
@@ -94,6 +90,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     return result;
 }
 
+/* Draws a unit list and its statistics, and sets up their help regions. */
 void far FUN_5EF82(void)
 {
     int a, x, y, kind;

@@ -1,50 +1,9 @@
-/*
- * FUN_AE020: polls FUN_0FFA8(3) until it returns a choice 1-3 and sets bit 0x80/0x100/0x200 in
- *   the unit's f_22 flags for it, polling again if that bit was already set.
- * FUN_AE126: collects the figures of other players' units that FUN_98FCB(unit, 1, 4) affects and
- *   plays an animation over each, calling Apply_Battle_Unit_Damage on the units halfway through.
- * FUN_AE3E9: for FUN_0FFA8(3) + 2 hits, in at most 30 tries each, picks a random unit of another
- *   player that is not hidden or flagged 0x20 and, on a coin flip, strikes it via FUN_87036(3, ...),
- *   FUN_AF5D2 at its tile and Apply_Battle_Unit_Damage, then waits FUN_0FFA8(10) + 3 ticks.
- * FUN_AE597: clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4)
- *   and stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for
- *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
- * FUN_AE656: picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
- *   combat_map flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in wall_spell_frame.
- * FUN_AE73A: builds in message_buffer a message naming the owner (player, or the node for player 5), what,
- *   the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622
- *   or, when auto_combat is set, for 30 frames.
- * FUN_AEA76: returns 1 when FUN_0FFA8(250) is at most value * 250 / (Cost_Against_Dispel(a, b, c) + value).
- * FUN_AEAD6: calls FUN_2467B(spell_sound) unless it is -1, stores a, b and spell_animation in tile_spell_x/tile_spell_y/tile_spell_animation and, with tile_spell_animating
- *   set, plays one frame of FUN_88174(arg, 11) per frame of spell_animation, counting in tile_spell_frame.
- * FUN_AEB40: for spell 0x60/0x53/0x0D/0x68 picks a start, step and frame count from the tile's
- *   screen position and draws spell_animation over FUN_88174(arg, spell), moving it each frame until frame 10.
- * FUN_AED48: offsets the tile's screen position by (14, 25), or (28, 30) when big, and draws each
- *   frame of spell_animation there over FUN_88174(a, b).
- * FUN_AEDF4: teleports the unit to (x, y): plays a sound when sound_effects is 1, fades work_picture_buf out at its
- *   old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same amount.
- * FUN_AF07F: like FUN_AEDF4, but draws work_picture_buf sliding down at the old tile for 4 frames, then up at
- *   the new one for 5, each draw between Set_Window(0, 0, 319, tile y + 30) and Reset_Window.
- * FUN_AF380: plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B
- *   when sound_effects is 1, drawing work_picture_buf rising into the tile in frames 7-13 and unhiding it at 14.
- * FUN_AF5D2: waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2
- *   frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
- * Add_Vortex: Magic Vortex: adds a vortex belonging to player owner at combat tile (x, y).
- * Set_Vortex_Move_Cursor: while the player moves a Magic Vortex, marks its square and sets the cursor: the move
- *   cursor (7) on a square next to it that it may move to, else 3.
- * FUN_AF8BF: unless vortexes[index].f_0A or auto_combat is set, adds a map click field and redraws via Set_Vortex_Move_Cursor
- *   each frame until a click on a valid tile next to vortexes[index]'s moves it there with FUN_AFBDC.
- * FUN_AFA31: loads sound 7 into spell_sound when sound_effects is 1, then moves each vortexes record 3 times with
- *   FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.
- * FUN_AFBDC: animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to collateral_damage inside (5-8, 10-13),
- *   then hits each unit on (x, y) with Apply_Battle_Unit_Damage and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
- * FUN_AFE51: picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0,
- *   plays its picture over each unit with random delays, applying them via FUN_B02BC halfway through.
- * FUN_B02BC: for each active unit not owned by player, applies effect actions[unit] 1-7 to it
- *   (FUN_7FCBA, FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).
- */
 #include "MOM.H"
 
+/*
+ * Polls FUN_0FFA8(3) until it returns a choice 1-3 and sets bit 0x80/0x100/0x200 in the unit's
+ * f_22 flags for it, polling again if that bit was already set.
+ */
 void far FUN_AE020(int unit)
 {
     int result;
@@ -78,6 +37,10 @@ void far FUN_AE020(int unit)
     }
 }
 
+/*
+ * Collects the figures of other players' units that FUN_98FCB(unit, 1, 4) affects and plays an
+ * animation over each, calling Apply_Battle_Unit_Damage on the units halfway through.
+ */
 void far FUN_AE126(int player)
 {
     int i;
@@ -149,6 +112,11 @@ void far FUN_AE126(int player)
     Undo_Space_To_Mark(screen_space);
 }
 
+/*
+ * For FUN_0FFA8(3) + 2 hits, in at most 30 tries each, picks a random unit of another player that
+ * is not hidden or flagged 0x20 and, on a coin flip, strikes it via FUN_87036(3, ...), FUN_AF5D2
+ * at its tile and Apply_Battle_Unit_Damage, then waits FUN_0FFA8(10) + 3 ticks.
+ */
 void far FUN_AE3E9(int player)
 {
     unsigned long flags;
@@ -188,6 +156,11 @@ void far FUN_AE3E9(int player)
     Undo_Space_To_Mark(screen_space);
     Undo_Space_To_Mark(world_data_space);
 }
+/*
+ * Clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4) and
+ * stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for
+ * player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
+ */
 void far FUN_AE597(int unit, int *out, int player, int value)
 {
     int result;
@@ -214,6 +187,11 @@ void far FUN_AE597(int unit, int *out, int player, int value)
     }
 }
 
+/*
+ * Picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
+ * combat_map flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in
+ * wall_spell_frame.
+ */
 void far FUN_AE656(int spell, int arg)
 {
     int kind;
@@ -259,6 +237,11 @@ void far FUN_AE656(int spell, int arg)
     wall_spell_animating = 0;
 }
 
+/*
+ * Builds in message_buffer a message naming the owner (player, or the node for player 5), what,
+ * the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622
+ * or, when auto_combat is set, for 30 frames.
+ */
 void far FUN_AE73A(int unit, int player, int item, char *what)
 {
     char name[20];
@@ -345,6 +328,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     }
 }
 
+/* Returns 1 when FUN_0FFA8(250) is at most value * 250 / (Cost_Against_Dispel(a, b, c) + value). */
 int far FUN_AEA76(int value, int a, int b, int c)
 {
     int total;
@@ -359,6 +343,11 @@ int far FUN_AEA76(int value, int a, int b, int c)
     }
 }
 
+/*
+ * Calls FUN_2467B(spell_sound) unless it is -1, stores a, b and spell_animation in
+ * tile_spell_x/tile_spell_y/tile_spell_animation and, with tile_spell_animating set, plays one
+ * frame of FUN_88174(arg, 11) per frame of spell_animation, counting in tile_spell_frame.
+ */
 void far FUN_AEAD6(int a, int b, int arg)
 {
     int i;
@@ -380,6 +369,11 @@ void far FUN_AEAD6(int a, int b, int arg)
     tile_spell_animating = 0;
 }
 
+/*
+ * For spell 0x60/0x53/0x0D/0x68 picks a start, step and frame count from the tile's screen
+ * position and draws spell_animation over FUN_88174(arg, spell), moving it each frame until frame
+ * 10.
+ */
 void far FUN_AEB40(int x, int y, int spell, int arg)
 {
     int count;
@@ -466,6 +460,10 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
     FUN_F2840();
 }
 
+/*
+ * Offsets the tile's screen position by (14, 25), or (28, 30) when big, and draws each frame of
+ * spell_animation there over FUN_88174(a, b).
+ */
 void far FUN_AED48(int x, int y, int big, int a, int b)
 {
     int count;
@@ -496,6 +494,11 @@ void far FUN_AED48(int x, int y, int big, int a, int b)
     }
 }
 
+/*
+ * Teleports the unit to (x, y): plays a sound when sound_effects is 1, fades work_picture_buf out
+ * at its old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same
+ * amount.
+ */
 void far FUN_AEDF4(int unit, int x, int y)
 {
     int sx;
@@ -561,6 +564,10 @@ void far FUN_AEDF4(int unit, int x, int y)
     FUN_06DC3();
 }
 
+/*
+ * Like FUN_AEDF4, but draws work_picture_buf sliding down at the old tile for 4 frames, then up at
+ * the new one for 5, each draw between Set_Window(0, 0, 319, tile y + 30) and Reset_Window.
+ */
 void far FUN_AF07F(int unit, int x, int y)
 {
     int sx;
@@ -630,6 +637,11 @@ void far FUN_AF07F(int unit, int x, int y)
     FUN_06DC3();
 }
 
+/*
+ * Plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B when
+ * sound_effects is 1, drawing work_picture_buf rising into the tile in frames 7-13 and unhiding it
+ * at 14.
+ */
 void far FUN_AF380(int unit, int x, int y, int a, int b)
 {
     int sx;
@@ -696,6 +708,11 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     Undo_Space_To_Mark(world_data_space);
 }
 
+/*
+ * Waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2
+ * frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over
+ * FUN_88174(arg, 0x5B) if arg > -1.
+ */
 void far FUN_AF5D2(int x, int y, int arg)
 {
     int sx;
@@ -786,6 +803,11 @@ void far Set_Vortex_Move_Cursor(int vortex)
     Set_Mouse_Regions(1, combat_mouse_region);
 }
 
+/*
+ * Unless vortexes[index].f_0A or auto_combat is set, adds a map click field and redraws via
+ * Set_Vortex_Move_Cursor each frame until a click on a valid tile next to vortexes[index]'s moves
+ * it there with FUN_AFBDC.
+ */
 void far FUN_AF8BF(int index)
 {
     int tx;
@@ -827,6 +849,11 @@ void far FUN_AF8BF(int index)
         }
     }
 }
+/*
+ * Loads sound 7 into spell_sound when sound_effects is 1, then moves each vortexes record 3 times
+ * with FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries)
+ * and calls FUN_AF8BF.
+ */
 void far FUN_AFA31(void)
 {
     int i;
@@ -865,6 +892,11 @@ void far FUN_AFA31(void)
     }
 }
 
+/*
+ * Animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to collateral_damage inside
+ * (5-8, 10-13), then hits each unit on (x, y) with Apply_Battle_Unit_Damage and, on a 1 in 3, each
+ * unit next to it via FUN_87036(0x5B).
+ */
 void far FUN_AFBDC(int index, int x, int y)
 {
     int dist_x;
@@ -915,6 +947,10 @@ void far FUN_AFBDC(int index, int x, int y)
     }
 }
 
+/*
+ * Picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0, plays
+ * its picture over each unit with random delays, applying them via FUN_B02BC halfway through.
+ */
 int far FUN_AFE51(int unit, int animate)
 {
     int frame;
@@ -1019,6 +1055,11 @@ int far FUN_AFE51(int unit, int animate)
     FUN_D20F0();
     FUN_F2840();
 }
+/*
+ * For each active unit not owned by player, applies effect actions[unit] 1-7 to it (FUN_7FCBA,
+ * FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then
+ * Apply_Battle_Unit_Damage).
+ */
 void far FUN_B02BC(int player, int *actions)
 {
     int out[3];

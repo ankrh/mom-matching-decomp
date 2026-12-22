@@ -1,16 +1,10 @@
-/*
- * FUN_A2C70: fills player p1's empty f_34 slots (8) with random entries from List_Research_Candidates's list (marking each 3 in f_264), else with 0xD5 when none is left and none was there; sorts them with Sort_Research_Spells, picks f_262 if unset and sets f_25A from it; returns the count of filled slots.
- * List_Research_Candidates: lists the learnable spells a wizard may next pick to research: each realm's lowest rarity that has any, and the first group of Arcane ones that has any.
- * FUN_A2F89: picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns row*40+index+1, or 0 if none is found.
- * FUN_A34FB: for spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).
- * Wizard_Research_Cost: a spell's research cost for a wizard, by its spell status; 0 if known, -1 if the wizard's spell books cannot hold it.
- * FUN_A3252: picks up to ten random spells known by player p2 but not player p1, subject to realm availability and a minimum cost.
- * City_Attack_Spell_Relations: lowers a city's owner's relations toward the wizard who cast a curse or destructive spell on or near the city.
- * FUN_A3B11: raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2] entries 1 in each group of ten, as many per group as a per-level quota gives; then calls FUN_A2C70.
- * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
- * FUN_A3D26: returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from FUN_A3252(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in the ruins." message (or "You find no new spells") with FUN_D0CC4; spell names go through an uninitialized char local, as in the original.
- */
 #include "MOM.H"
+/*
+ * Fills player p1's empty f_34 slots (8) with random entries from List_Research_Candidates's list
+ * (marking each 3 in f_264), else with 0xD5 when none is left and none was there; sorts them with
+ * Sort_Research_Spells, picks f_262 if unset and sets f_25A from it; returns the count of filled
+ * slots.
+ */
 int far FUN_A2C70(int p1)
 {
     int n;
@@ -124,6 +118,11 @@ void far List_Research_Candidates(int wizard, int *list)
     }
 }
 
+/*
+ * Picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in
+ * groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns
+ * row*40+index+1, or 0 if none is found.
+ */
 int far FUN_A2F89(int p1, int p2)
 {
     int k;
@@ -206,6 +205,10 @@ int far Wizard_Research_Cost(int wizard, int spell)
     return cost;
 }
 
+/*
+ * Picks up to ten random spells known by player p2 but not player p1, subject to realm
+ * availability and a minimum cost.
+ */
 int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
 {
     int i, cost, count, val, index, pick;
@@ -261,6 +264,10 @@ void far City_Attack_Spell_Relations(int caster, register int spell, register in
     }
 }
 
+/*
+ * For spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount
+ * divided by p3 (some spells only if that player's f_5A entries are set).
+ */
 void far FUN_A34FB(int p1, int p2, int p3)
 {
     int i;
@@ -381,6 +388,11 @@ void far Sort_Research_Spells(int player, int count)
     }
 }
 
+/*
+ * Raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2]
+ * entries 1 in each group of ten, as many per group as a per-level quota gives; then calls
+ * FUN_A2C70.
+ */
 void far FUN_A3B11(int p1, int p2)
 {
     int j;
@@ -424,12 +436,19 @@ void far FUN_A3B11(int p1, int p2)
     FUN_A2C70(p1);
 }
 
+/* Applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0. */
 void far FUN_A3CFC(int p1)
 {
     FUN_BE765(p1, 0xCF, 0);
     FUN_BE765(p1, 0xD3, 0);
 }
 
+/*
+ * Returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from
+ * FUN_A3252(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in
+ * the ruins." message (or "You find no new spells") with FUN_D0CC4; spell names go through an
+ * uninitialized char local, as in the original.
+ */
 int far FUN_A3D26(int p1, int p2)
 {
     int count;

@@ -1,14 +1,3 @@
-/*
- * FUN_5B320: founds an outpost (new city_list record) at x, y, plane for owner and race, naming it via the new outpost screen for the human player; returns 1 on success, 0 if the site is invalid or no record is free.
- * FUN_5B593: runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.
- * FUN_5B9BC: draws the new outpost screen, including its units, population and name.
- * FUN_5BC07: allocates the segment's buffers (text_buf, text_part_buf, city_spell_list, city_spell_owners, city_spell_controls) and calls FUN_07D1E(screen_space, 1).
- * Get_Outpost_Unit_Box: gives the box of the idx-th unit in the outpost screen's grid of units.
- * FUN_5BCC9: lets the player type a name for record idx of city_list, keeping the old name if the new one is empty.
- * FUN_5BE73: draws the New Outpost label over its background.
- * City_Site_Problem: whether a city may be built on a square: 0, or why not (water, lair, tower, node, another city within 3 squares).
- * FUN_5C048: updates each record's visibility for the given player.
- */
 #include "MOM.H"
 int g_C2A6;
 int outpost_just_founded; /* 1 just founded (no unit controls), 0 viewing an existing outpost */
@@ -74,6 +63,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
     return result;
 }
 
+/* Runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel. */
 void far FUN_5B593(int p1, int p2, int p3)
 {
     int i, input;
@@ -196,6 +186,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     screen_transition = 3;
 }
 
+/* Draws the new outpost screen, including its units, population and name. */
 void far FUN_5B9BC(void)
 {
     int x, y, x1, y1, x2, y2, count, race;
@@ -243,6 +234,10 @@ void far FUN_5B9BC(void)
     Draw_String(x + 6, y + 23, race_types[city_list[cur_city].race].name);
 }
 
+/*
+ * Allocates the segment's buffers (text_buf, text_part_buf, city_spell_list, city_spell_owners,
+ * city_spell_controls) and calls FUN_07D1E(screen_space, 1).
+ */
 void far FUN_5BC07(void)
 {
     int r;
@@ -268,6 +263,10 @@ void far Get_Outpost_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)
     *y2 = *y1 + 15;
 }
 
+/*
+ * Lets the player type a name for record idx of city_list, keeping the old name if the new one is
+ * empty.
+ */
 void far FUN_5BCC9(int idx)
 {
     int result, x, y;
@@ -316,6 +315,7 @@ void far FUN_5BCC9(int idx)
     Clear_Controls();
 }
 
+/* Draws the New Outpost label over its background. */
 void far FUN_5BE73(void)
 {
     int x, y;
@@ -349,6 +349,7 @@ int far City_Site_Problem(int x, int y, int plane)
     return 0;
 }
 
+/* Updates each record's visibility for the given player. */
 void far FUN_5C048(int p1)
 {
     int i;

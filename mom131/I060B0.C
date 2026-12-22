@@ -1,36 +1,3 @@
-/* * FUN_I06559: loads entries 34, 35, and 36 of special2.LBX into globals.
-   * FUN_I06594: allocates buffers and loads item power data and spell screen resources.
-   * Make_Item_Name: makes the edited item's name ("+2 Sword of Flight") from its type, picture and chosen powers.
-   * Calculate_Item_Cost: returns the edited item's cost in mana from its type and chosen powers.
-   * List_Embeddable_Spells: lists the spells that may be embedded in an item.
-   * FUN_I07364: creates item editor controls and lays out the available powers.
-   * Store_Edited_Item: writes the editor's item (name, type, picture, cost, chosen powers) back into item_data[cur_item].
-   * Load_Edited_Item: loads item_data[cur_item] into the editor: type, picture, name, chosen powers and cost.
-   * List_Item_Powers: lists the item powers the edited item's type allows in three columns and returns their count.
-   * FUN_I08BCC: loads an item record and copies it into an available slot.
-   * Add_Item: copies an item into the first unused item_data record and returns its index, -1 if none.
-   * FUN_I08C8D: selects an unused random item within power and cost limits.
-   * Delete_Item: deletes an item, marking its record unused with a cost of 0.
-   * FUN_I08D36: plays the sound resource held in itemmake_button_click_sound.
-   * FUN_I08D54: plays the sound resource held in itemmake_button_click_sound.
-   * FUN_06E38: applies four timed steps with values from 25 through 100.
-   * FUN_06E70: applies four timed steps with values from 75 down to 0.
-   * FUN_I08E5D: loads SOUNDFX.LBX entries 0 and 2 into globals.
-   * Step_Item_Glow: advances the item picture's glow one frame every second call.
-   * FUN_I08EAD: draws the item picture itemmake_item_pictures[shown_item_picture] into a 19x19 picture and, when a shown_item_powers power flag is set, outlines it in the colour category of the first flag found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).
-   * FUN_071F5: empty; not called here (the other executables call it from the help box's zoom).
-   * FUN_071FA: empty; not called here (the other executables call it from the help box's zoom).
-   * FUN_I0676A: draws the item editor's three columns of powers (selected or not), its cost and item number.
-   * FUN_I08635: draws the item editor's spell-choice screen: up to 26 spell names in two columns of 13 from first_spell_entry on, and the "Charges" label beside the selected entry chosen_spell_entry.
-   * FUN_06DC3: performs the selected screen operation, resets it, and optionally displays elapsed time.
-   * FUN_I08875: runs the item editor's spell-choice screen: scrolls the spell list 26 at a time, sets the current item's spell f_2B and, from four charge buttons, its charges f_2C, and returns the chosen spell (0 on cancel).
-   * FUN_I09202: returns without doing anything; not called.
-   * FUN_I09207: returns without doing anything; not called.
-   * FUN_I09218: loads MAGIC.SET or initializes and writes it if absent.
-   * Default_Game_Settings: sets MAGIC.SET's settings to their defaults and marks the eight save slots empty.
-   * FUN_I0920C: calls FUN_1FC38.
-   * FUN_I0765C: runs the item editor: cycles item slots and pictures, switches item type, toggles powers (one per group, at most four, a spell via the spell-choice screen), keeps the name and cost current, and returns the cost.
-   * main: the item editor's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts and sound, loads spell data, item pictures and ITEMDATA.LBX's 250 items, runs the editor FUN_I0765C and writes the items back. */
 #include "MOM.H"
 char shown_item_name[30];
 int shown_item_picture;
@@ -262,6 +229,7 @@ void far main(void)
     FUN_07552();
 }
 
+/* Loads entries 34, 35, and 36 of special2.LBX into globals. */
 void far FUN_I06559(void)
 {
     spell_list_picture = ((int (far *)(char *, int))FUN_0824A)("special2.LBX", 34);
@@ -269,6 +237,7 @@ void far FUN_I06559(void)
     spell_list_next_picture = ((int (far *)(char *, int))FUN_0824A)("special2.LBX", 36);
 }
 
+/* Allocates buffers and loads item power data and spell screen resources. */
 void far FUN_I06594(void)
 {
     int temp;
@@ -302,6 +271,7 @@ void far FUN_I06594(void)
     spell_embedded = 0;
 }
 
+/* Draws the item editor's three columns of powers (selected or not), its cost and item number. */
 void far FUN_I0676A(void)
 {
     int row, n, y, x;
@@ -525,6 +495,7 @@ void far List_Embeddable_Spells(void)
     }
 }
 
+/* Creates item editor controls and lays out the available powers. */
 void far FUN_I07364(void)
 {
     int i, base, x, y, width;
@@ -567,6 +538,11 @@ void far FUN_I07364(void)
     }
 }
 
+/*
+ * Runs the item editor: cycles item slots and pictures, switches item type, toggles powers (one
+ * per group, at most four, a spell via the spell-choice screen), keeps the name and cost current,
+ * and returns the cost.
+ */
 int far FUN_I0765C(void)
 {
     int i, group, input, done, edited, toggled, value, category, offset, unused;
@@ -850,6 +826,10 @@ int far List_Item_Powers(void)
     return num_listed;
 }
 
+/*
+ * Draws the item editor's spell-choice screen: up to 26 spell names in two columns of 13 from
+ * first_spell_entry on, and the "Charges" label beside the selected entry chosen_spell_entry.
+ */
 void far FUN_I08635(void)
 {
     int y, col, row;
@@ -899,6 +879,11 @@ void far FUN_I08635(void)
     }
 }
 
+/*
+ * Runs the item editor's spell-choice screen: scrolls the spell list 26 at a time, sets the
+ * current item's spell f_2B and, from four charge buttons, its charges f_2C, and returns the
+ * chosen spell (0 on cancel).
+ */
 char far FUN_I08875(void)
 {
     int result, input, done, cancel, j, x, y, up, down;
@@ -962,6 +947,7 @@ char far FUN_I08875(void)
     return result;
 }
 
+/* Loads an item record and copies it into an available slot. */
 void far FUN_I08BCC(int n)
 {
     char record[0x38];
@@ -988,6 +974,7 @@ int far Add_Item(int item_idx)
     return new_item;
 }
 
+/* Selects an unused random item within power and cost limits. */
 int far FUN_I08C8D(int unused, int *limits, int cost)
 {
     int maximum;
@@ -1013,6 +1000,7 @@ void far Delete_Item(int item_idx)
     item_data[item_idx].cost = 0;
 }
 
+/* Plays the sound resource held in itemmake_button_click_sound. */
 void far FUN_I08D36(void)
 {
     FUN_2467B(itemmake_button_click_sound);
@@ -1023,11 +1011,13 @@ void far FUN_07215(void)
     FUN_2467B(warning_sound);
 }
 
+/* Plays the sound resource held in itemmake_button_click_sound. */
 void far FUN_I08D54(void)
 {
     FUN_2467B(itemmake_button_click_sound);
 }
 
+/* Performs the selected screen operation, resets it, and optionally displays elapsed time. */
 void far FUN_06DC3(void)
 {
     switch (itemmake_screen_transition) {
@@ -1041,6 +1031,7 @@ void far FUN_06DC3(void)
     if (show_frame_time) FUN_0D0F5(26, 0, Ticks_Since_Mark(), "Time:");
 }
 
+/* Applies four timed steps with values from 25 through 100. */
 void far FUN_06E38(void)
 {
     register int i;
@@ -1052,6 +1043,7 @@ void far FUN_06E38(void)
     }
 }
 
+/* Applies four timed steps with values from 75 down to 0. */
 void far FUN_06E70(void)
 {
     register int i;
@@ -1063,6 +1055,7 @@ void far FUN_06E70(void)
     }
 }
 
+/* Loads SOUNDFX.LBX entries 0 and 2 into globals. */
 void far FUN_I08E5D(void)
 {
     warning_sound = ((int (far *)(char *, int))FUN_0824A)("SOUNDFX.LBX", 0);
@@ -1077,6 +1070,11 @@ void far Step_Item_Glow(void)
         itemmake_item_glow_step = (itemmake_item_glow_step + 1) % 8;
 }
 
+/*
+ * Draws the item picture itemmake_item_pictures[shown_item_picture] into a 19x19 picture and, when
+ * a shown_item_powers power flag is set, outlines it in the colour category of the first flag
+ * found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).
+ */
 void far FUN_I08EAD(int p1)
 {
     unsigned long flags;
@@ -1136,12 +1134,14 @@ void far FUN_I09207(void)
 {
 }
 
+/* Calls FUN_1FC38. */
 void far FUN_I0920C(void)
 {
     FUN_1FC38();
     return;
 }
 
+/* Loads MAGIC.SET or initializes and writes it if absent. */
 void far FUN_I09218(void)
 {
     char name[30];

@@ -1,10 +1,10 @@
-/*
- * FUN_B9B60: picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with List_Castable_Combat_Spells and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).
- * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus Spell_Cost_Reduction / 2 and FUN_0FFA8(20).
- * Calculate_Realm_Strength: fills a player's realm strengths: per realm, the percent of its combat units' strength that the realm's breaths, gazes, touches and spells give.
- */
 #include "MOM.H"
 
+/*
+ * Picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with
+ * List_Castable_Combat_Spells and returns the slot FUN_B9C1D scores highest (0 if none scores
+ * above 0).
+ */
 int far FUN_B9B60(int unit)
 {
     int percent;
@@ -34,6 +34,11 @@ int far FUN_B9B60(int unit)
     }
     return best_slot;
 }
+/*
+ * Scores casting spell for player at a level index (an AI choice), by a switch over the spell on
+ * the battle_units units, the realm totals and per-level tables, plus Spell_Cost_Reduction / 2 and
+ * FUN_0FFA8(20).
+ */
 int far FUN_B9C1D(int player, int spell, int level)
 {
     int i;

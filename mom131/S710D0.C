@@ -1,15 +1,3 @@
-/*
-   FUN_710D0: plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with
-   FUN_719EF, settles any encounter at the destination, charges each unit the path's move costs
-   (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.
-   FUN_719EF: moves a player's stack of units along a path (path_x, path_y), animating each step
-   on the map when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.
-   FUN_723F5: marks squares of a 60-wide plane map as blocked (-1) where other players' units,
-   too-large own stacks, lair_sites sites or other players' cities stand, and as 2 where an own
-   stack may join.
-   FUN_72A63: copies the units of a list for which none of Unit_Is_Flying, Unit_Can_Cross_Water, Items_Give_Flight and
-   Items_Give_Water_Walking is 1 into out and returns their count, or 0 at once if Unit_Has_Wind_Walking or Items_Give_Wind_Walking is 1.
- */
 #include "MOM.H"
 int spell_ward_blocked; /* 1 when a city's Spell Ward barred the stack from entering */
 int attack_from_y;
@@ -21,6 +9,11 @@ signed char path_move_costs[120]; /* per path step: halves of a move, or turns w
 signed char path_y[120];
 signed char path_x[186]; /* [180..184]: 1 where each of the five Spell Wards barred entry */
 
+/*
+ * Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with FUN_719EF,
+ * settles any encounter at the destination, charges each unit the path's move costs
+ * (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.
+ */
 int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,
                   int *units)
 {
@@ -227,6 +220,10 @@ fail:
         FUN_6DA79();
     return 1;
 }
+/*
+ * Moves a player's stack of units along a path (path_x, path_y), animating each step on the map
+ * when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.
+ */
 void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, int count)
 {
     int unit;
@@ -495,6 +492,10 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
     }
     return unit_seen;
 }
+/*
+ * Marks squares of a 60-wide plane map as blocked (-1) where other players' units, too-large own
+ * stacks, lair_sites sites or other players' cities stand, and as 2 where an own stack may join.
+ */
 void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int player, int x,
                    int y, int x2, int y2)
 {
@@ -605,6 +606,11 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
         }
     }
 }
+/*
+ * Copies the units of a list for which none of Unit_Is_Flying, Unit_Can_Cross_Water,
+ * Items_Give_Flight and Items_Give_Water_Walking is 1 into out and returns their count, or 0 at
+ * once if Unit_Has_Wind_Walking or Items_Give_Wind_Walking is 1.
+ */
 int far FUN_72A63(int count, int *units, int *out)
 {
     int k;

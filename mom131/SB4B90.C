@@ -1,38 +1,3 @@
-/*
-   FUN_B4B90: builds a list of labels, one per player_heroes entry in list[0..count-1] (its name, then
-   the_text and the unit_types name), with blank_text after them; shows it with FUN_CF89D (at most 6 rows,
-   with a flag set when count is over 6), redraws the screen and returns the list entry picked.
-   FUN_B4CDD: calls FUN_4A5D0 and Mark_Space(screen_space), sets work_picture_buf2 from FUN_07E1C, loads entries
-   5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and g_CA30, then calls Reset_Color_Cycle.
-   FUN_B4D64: draws a panel placed by g_CA50, advances animation_frame mod 8, sets g_CA12 from additional_power_slider and
-   spell_data[cur_spell].f_1A, prints it twice with additional_power_text, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and
-   draws the bar and the markers at animation_frame and additional_power_slider.
-   FUN_B4FCD: sets up the panel of FUN_B4D64 for a spell at slot, with a additional_power_slider slider (from 3)
-   and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and wizard_records[0].f_50/f_4E.
-   FUN_B518E: loads the same screen_space/spellscr_lbx data as FUN_B4CDD (without FUN_4A5D0), sets work_picture_buf1
-   from FUN_07E1C, fills realm_bar_pictures[0..5] the same way, each passed to FUN_13BBB with realm_bar_segment_pictures[i], then
-   calls Reset_Color_Cycle.
-   FUN_B525C: draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from additional_power_slider and max_additional_power,
-   and wizard_records[0].f_4E reduced by Spell_Cost_Reduction only when g_CA28 is over 0x13.
-   FUN_B54BD: caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C and Calculate_Spell_Cost past unit
-   0x13, else by battle_units[unit].f_40), runs the FUN_B525C panel until its button is picked, and
-   returns g_CA12.
-   FUN_B57C8: allocates active_enchantment_spells/active_enchantment_owners, draws a backdrop sized by num_players, loads g_CA30, selection_highlight,
-   wizard_portrait_pictures[1..] (from wizard_records[i]), wizard_gem_picture/2, work_picture_buf1/6 and list_box_down_button/4, then counts active_enchantment_owners into num_wizard_enchantments,
-   points wizard1_enchantments..wizard4_enchantments at the running sums in active_enchantment_spells and clears enchantment_list_scroll.
-   FUN_B5AE5: draws the FUN_B57C8 screen: the selection_highlight marker at row g_CA2C, a wizard_portrait_pictures/wizard_gem_picture/
-   defeated_wizard_gem_picture picture per row 1..num_players-1, up to 3 spell_data names per row from (&wizard1_enchantments)[i-1] past
-   enchantment_list_scroll[i-1], then a message_buffer caption picked by showing_prompt, g_CA50 and cur_spell == 0x4C.
-   FUN_B5DC0: sets up the FUN_B57C8 screen for spell; with no entries outside num_wizard_enchantments[0] shows a
-   no_global_spells_text message, else lets the player pick a name field (scrolling rows with the list_box_up_button/list_box_down_button
-   buttons via enchantment_list_scroll) and runs FUN_B6276 (spell 0x4C) or FUN_B6576 on the pick.
-   FUN_B6276: multiplies wizard_records[player].f_50 by 20, rolls it against the spell_data cost of the
-   entry at pos of row (via Cost_Against_Dispel); on success moves that entry's wizard_records f_482 mark from row
-   to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36 frames.
-   FUN_B6576: like FUN_B6276 (f_50 tripled when other is 0x3D), but on success only clears row's
-   f_482 mark; then animates the FUN_B5AE5 screen for up to 0x18 frames, drawing selection_highlight through
-   work_picture_buf1 (Dissolve_Bitmap by (i - 11) * 10 while under 100) after frame 10, and sets g_CA52.
- */
 #include "MOM.H"
 int wizlab_background;
 int spell_of_mastery_wizard;
@@ -75,6 +40,12 @@ char disjunction_failed_text[24] = "Disjunction unsuccesful";
 char spell_binding_failed_text[26] = "Spell Binding unsuccesful";
 char no_global_spells_text[31] = "There are no global spells to ";
 
+/*
+ * Builds a list of labels, one per player_heroes entry in list[0..count-1] (its name, then
+ * the_text and the unit_types name), with blank_text after them; shows it with FUN_CF89D (at most
+ * 6 rows, with a flag set when count is over 6), redraws the screen and returns the list entry
+ * picked.
+ */
 int far FUN_B4B90(int count, int *list)
 {
     int pick;
@@ -110,6 +81,11 @@ int far FUN_B4B90(int count, int *list)
     return list[pick];
 }
 
+/*
+ * Calls FUN_4A5D0 and Mark_Space(screen_space), sets work_picture_buf2 from FUN_07E1C, loads
+ * entries 5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and
+ * g_CA30, then calls Reset_Color_Cycle.
+ */
 void far FUN_B4CDD(void)
 {
     FUN_4A5D0();
@@ -122,6 +98,12 @@ void far FUN_B4CDD(void)
     Reset_Color_Cycle();
 }
 
+/*
+ * Draws a panel placed by g_CA50, advances animation_frame mod 8, sets g_CA12 from
+ * additional_power_slider and spell_data[cur_spell].f_1A, prints it twice with
+ * additional_power_text, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and
+ * draws the bar and the markers at animation_frame and additional_power_slider.
+ */
 void far FUN_B4D64(void)
 {
     char text[10];
@@ -164,6 +146,11 @@ void far FUN_B4D64(void)
     Reset_Window();
 }
 
+/*
+ * Sets up the panel of FUN_B4D64 for a spell at slot, with a additional_power_slider slider (from
+ * 3) and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and
+ * wizard_records[0].f_50/f_4E.
+ */
 void far FUN_B4FCD(int spell, int slot)
 {
     int key;
@@ -210,6 +197,11 @@ void far FUN_B4FCD(int spell, int slot)
     ((void (far *)(void))Undo_Space_To_Mark)();
 }
 
+/*
+ * Loads the same screen_space/spellscr_lbx data as FUN_B4CDD (without FUN_4A5D0), sets
+ * work_picture_buf1 from FUN_07E1C, fills realm_bar_pictures[0..5] the same way, each passed to
+ * FUN_13BBB with realm_bar_segment_pictures[i], then calls Reset_Color_Cycle.
+ */
 void far FUN_B518E(void)
 {
     int i;
@@ -228,6 +220,11 @@ void far FUN_B518E(void)
     Reset_Color_Cycle();
 }
 
+/*
+ * Draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from additional_power_slider and
+ * max_additional_power, and wizard_records[0].f_4E reduced by Spell_Cost_Reduction only when
+ * g_CA28 is over 0x13.
+ */
 void far FUN_B525C(void)
 {
     char text[10];
@@ -273,6 +270,11 @@ void far FUN_B525C(void)
     Reset_Window();
 }
 
+/*
+ * Caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C
+ * and Calculate_Spell_Cost past unit 0x13, else by battle_units[unit].f_40), runs the FUN_B525C
+ * panel until its button is picked, and returns g_CA12.
+ */
 int far FUN_B54BD(int spell, int slot, int unit)
 {
     int key;
@@ -340,6 +342,14 @@ int far FUN_B54BD(int spell, int slot, int unit)
     return g_CA12;
 }
 
+/*
+ * Allocates active_enchantment_spells/active_enchantment_owners, draws a backdrop sized by
+ * num_players, loads g_CA30, selection_highlight, wizard_portrait_pictures[1..] (from
+ * wizard_records[i]), wizard_gem_picture/2, work_picture_buf1/6 and list_box_down_button/4, then
+ * counts active_enchantment_owners into num_wizard_enchantments, points
+ * wizard1_enchantments..wizard4_enchantments at the running sums in active_enchantment_spells and
+ * clears enchantment_list_scroll.
+ */
 void far FUN_B57C8(int arg)
 {
     int i;
@@ -401,6 +411,13 @@ void far FUN_B57C8(int arg)
     }
 }
 
+/*
+ * Draws the FUN_B57C8 screen: the selection_highlight marker at row g_CA2C, a
+ * wizard_portrait_pictures/wizard_gem_picture/ defeated_wizard_gem_picture picture per row
+ * 1..num_players-1, up to 3 spell_data names per row from (&wizard1_enchantments)[i-1] past
+ * enchantment_list_scroll[i-1], then a message_buffer caption picked by showing_prompt, g_CA50 and
+ * cur_spell == 0x4C.
+ */
 void far FUN_B5AE5(void)
 {
     int x;
@@ -461,6 +478,12 @@ void far FUN_B5AE5(void)
     Draw_String_Centered(x + 0x69, y + 3, message_buffer);
 }
 
+/*
+ * Sets up the FUN_B57C8 screen for spell; with no entries outside num_wizard_enchantments[0] shows
+ * a no_global_spells_text message, else lets the player pick a name field (scrolling rows with the
+ * list_box_up_button/list_box_down_button buttons via enchantment_list_scroll) and runs FUN_B6276
+ * (spell 0x4C) or FUN_B6576 on the pick.
+ */
 int far FUN_B5DC0(int spell, int player)
 {
     int key;
@@ -572,6 +595,12 @@ int far FUN_B5DC0(int spell, int player)
     Undo_Space_To_Mark(screen_space);
     Near_Allocate_Undo();
 }
+/*
+ * Multiplies wizard_records[player].f_50 by 20, rolls it against the spell_data cost of the entry
+ * at pos of row (via Cost_Against_Dispel); on success moves that entry's wizard_records f_482 mark
+ * from row to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36
+ * frames.
+ */
 void far FUN_B6276(int pos, int player, int other, int row)
 {
     int flag;
@@ -644,6 +673,12 @@ void far FUN_B6276(int pos, int player, int other, int row)
     FUN_1BF7E();
 }
 
+/*
+ * Like FUN_B6276 (f_50 tripled when other is 0x3D), but on success only clears row's f_482 mark;
+ * then animates the FUN_B5AE5 screen for up to 0x18 frames, drawing selection_highlight through
+ * work_picture_buf1 (Dissolve_Bitmap by (i - 11) * 10 while under 100) after frame 10, and sets
+ * g_CA52.
+ */
 void far FUN_B6576(int pos, int player, int other, int row)
 {
     int flag;

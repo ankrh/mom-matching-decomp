@@ -1,38 +1,9 @@
-/* FUN_95BA0: recomputes city's city_list f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner
-   other than 0 or 5 scales each by its ai_difficulty_percent[game_difficulty] percent.
-   Remove_Unit: takes a unit out of the game; a hero leaves its slot, for hire again (mode 1, its
-   items destroyed), dead (mode 0) or gone for good (mode 2).
-   Calc_Unit_Level: unit's experience level from its experience (0..3, or 0..8 for a hero), capping the
-   experience there, raised by Heroism, Warlord and Crusade; at most 8.
-   Calc_Unit_Base_Level: the same level and experience cap, without Heroism, Warlord and Crusade.
-   FUN_97921: runs FUN_77F8D on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends
-   its f_05 with 3 to disbanded_units (up to 20 entries, counted in num_disbanded_units).
-   FUN_979A2: if more than 9 battle units share idx's tile, removes the one with the lowest
-   Unit_Gold_Upkeep + Unit_Mana_Upkeep + f_0C (Remove_Unit mode 1 if owner 5, else FUN_97921).
-   Compute_Wizards_Power: sets every wizard's power: its nodes' (Warp Node, magic setting, conjunctions,
-   masteries, Node Mastery), scaled by difficulty for the computer, plus its cities' and volcanoes'.
-   Unit_Gold_Upkeep: a unit's gold upkeep: normal units and heroes but Noble ones and the Chosen; none undead.
-   Army_Gold_Upkeep: a wizard's units' gold upkeep less its fame, at least 0.
-   Army_Food_Upkeep: a wizard's food upkeep: its normal units that are not undead.
-   All_Armies_Food_Upkeep: the same food upkeep for every wizard at once.
-   Wizard_Net_Income: a wizard's net gold, food and mana per turn; -200 mana for the wizard casting Time Stop.
-   Total_Mana_Upkeep: a wizard's mana upkeep: units, city spells and global enchantments, halved by Channeler.
-   Unit_Mana_Upkeep: a unit's mana upkeep: a fantastic unit's or the Chosen's, Conjurer's cut, enchantments.
-   City_Spells_Upkeep: the upkeep of the city spells a wizard cast on a city.
-   Enchantments_Upkeep: the upkeep of a wizard's global enchantments.
-   Units_On_Same_Square: 1 if two units stand on the same square, else 0.
-   Sort_Bytes_Descending: insertion-sorts count signed bytes, largest first.
-   List_Square_Units: lists the units on a square of a plane.
-   FUN_96F0A: sums each building of a wizard's cities times its building_data f_28.
-   Distribute_Power: splits a wizard's power into mana, skill and research, adding its cities' research
-   and its Sage heroes'.
-   Mana_Research_Skill_Income: a wizard's mana, research (with Spell_Research_Bonus's bonus) and skill; none while banished.
-   Spell_Research_Bonus: a wizard's research bonus percent for a spell, by retorts and spell books.
-   Wizard_Fame: a wizard's fame, with its Legendary heroes' and Just Cause's.
-   First_Empty_Hero_Slot: a wizard's first empty hero slot, or -1.
-   City_Building_Maintenance: the gold maintenance of a city's buildings. */
 #include "MOM.H"
 
+/*
+ * Recomputes city's city_list f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner other than
+ * 0 or 5 scales each by its ai_difficulty_percent[game_difficulty] percent.
+ */
 void far FUN_95BA0(int city)
 {
     int level;
@@ -694,6 +665,10 @@ int far Calc_Unit_Base_Level(int unit)
         level = 8;
     return level;
 }
+/*
+ * Runs FUN_77F8D on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends its f_05
+ * with 3 to disbanded_units (up to 20 entries, counted in num_disbanded_units).
+ */
 void far FUN_97921(int idx)
 {
     int was_player;
@@ -709,6 +684,10 @@ void far FUN_97921(int idx)
         num_disbanded_units++;
     }
 }
+/*
+ * If more than 9 battle units share idx's tile, removes the one with the lowest Unit_Gold_Upkeep +
+ * Unit_Mana_Upkeep + f_0C (Remove_Unit mode 1 if owner 5, else FUN_97921).
+ */
 void far FUN_979A2(int idx)
 {
     int min;

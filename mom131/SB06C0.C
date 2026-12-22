@@ -1,32 +1,9 @@
-/*
- * FUN_B06C0: runs a fixed sequence of calls, passing Draw_Rectangle_Effect the full-screen rectangle
- *            0,0-319,199 with 3 and FUN_08C3F "hlpentry" and the help_regions table.
- * FUN_B072F: calls Restore_Back_Page_From_Page_2, then FUN_921A7 with 16 and 10.
- * FUN_B0748: runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets
- *            the player page through with the arrows, confirms replacing the spell in progress,
- *            checks the choice with FUN_B1427 and on a cast calls FUN_B0F84 for player 0.
- * FUN_B0F84: sets up spell `spell` for player `player` in wizard_records (f_4E from Calculate_Spell_Cost or the
- *            0xCF/0xD3 special cases, f_50, f_52); for player 0, when f_4E fits within the
- *            smaller of f_54 and f_25C, takes it from both and returns 1, otherwise 0.
- * FUN_B1427: checks a spell against its preconditions; when one fails, loads message 12-17
- *            into message_buffer with FUN_08C3F, shows it and replaces *result with its answer
- *            (with 0 for spell 0x7C).
- * FUN_B16B3: calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and FUN_06DC3 in turn.
- * FUN_B16CC: calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and FUN_11964 in turn.
- * FUN_B16E5: unless both wizards are nonzero (then returns 0), builds in message_buffer a message from
- *            target's and caster's wizard_records names, `name` and spell `spell`, and shows it with
- *            FUN_D0CC4 and a picture loaded by FUN_08283.
- * FUN_B1904: loads into spell_music with FUN_08266 picture `base` of "MUSIC", offset by spell
- *            `spell`'s f_17 (3: +3, 2: +1, 1: +5, 4: +2, 0: +4, otherwise +0).
- * FUN_B1A03: loads into spell_animation with FUN_08283 the animation for spell `spell` (a fixed picture
- *            per spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.
- * FUN_B1D29: when sound_effects is 1, loads into spell_sound with FUN_08283 spell `spell`'s f_1E picture
- *            (from "SOUNDFX", or from "NEWSOUND" via abs when negative); otherwise sets it to -1.
- * FUN_B1D9F: plays the spell_animation animation at map square x,y,z (at least 12 frames, from the
- *            fourth frame on) over spell_sound, with map_view_x/map_view_y/map_plane set there and restored.
- */
 #include "MOM.H"
 
+/*
+ * Runs a fixed sequence of calls, passing Draw_Rectangle_Effect the full-screen rectangle
+ * 0,0-319,199 with 3 and FUN_08C3F "hlpentry" and the help_regions table.
+ */
 void far FUN_B06C0(void)
 {
     FUN_4A5D0();
@@ -40,12 +17,18 @@ void far FUN_B06C0(void)
     FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
 }
 
+/* Calls Restore_Back_Page_From_Page_2, then FUN_921A7 with 16 and 10. */
 void far FUN_B072F(void)
 {
     Restore_Back_Page_From_Page_2();
     FUN_921A7(16, 10);
 }
 
+/*
+ * Runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets
+ * the player page through with the arrows, confirms replacing the spell in progress, checks the
+ * choice with FUN_B1427 and on a cast calls FUN_B0F84 for player 0.
+ */
 void far FUN_B0748(void)
 {
     int i;
@@ -246,6 +229,11 @@ void far FUN_B0748(void)
     else
         FUN_B16CC();
 }
+/*
+ * Sets up spell `spell` for player `player` in wizard_records (f_4E from Calculate_Spell_Cost or
+ * the 0xCF/0xD3 special cases, f_50, f_52); for player 0, when f_4E fits within the smaller of
+ * f_54 and f_25C, takes it from both and returns 1, otherwise 0.
+ */
 int far FUN_B0F84(int player, int spell, int arg)
 {
     int cost;
@@ -329,6 +317,11 @@ int far FUN_B0F84(int player, int spell, int arg)
         FUN_B16CC();
     return done;
 }
+/*
+ * Checks a spell against its preconditions; when one fails, loads message 12-17 into
+ * message_buffer with FUN_08C3F, shows it and replaces *result with its answer (with 0 for spell
+ * 0x7C).
+ */
 void far FUN_B1427(int spell, int *result)
 {
     int i;
@@ -396,6 +389,7 @@ void far FUN_B1427(int spell, int *result)
     *result = value;
 }
 
+/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and FUN_06DC3 in turn. */
 void far FUN_B16B3(void)
 {
     Set_Draw_To_Back_Page();
@@ -404,6 +398,7 @@ void far FUN_B16B3(void)
     FUN_06DC3();
 }
 
+/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and FUN_11964 in turn. */
 void far FUN_B16CC(void)
 {
     Set_Draw_To_Back_Page();
@@ -412,6 +407,11 @@ void far FUN_B16CC(void)
     FUN_11964();
 }
 
+/*
+ * Unless both wizards are nonzero (then returns 0), builds in message_buffer a message from
+ * target's and caster's wizard_records names, `name` and spell `spell`, and shows it with
+ * FUN_D0CC4 and a picture loaded by FUN_08283.
+ */
 int far FUN_B16E5(int caster, int target, int spell, char *name)
 {
     int len;
@@ -469,6 +469,10 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     Undo_Space_To_Mark(screen_space);
 }
 
+/*
+ * Loads into spell_music with FUN_08266 picture `base` of "MUSIC", offset by spell `spell`'s f_17
+ * (3: +3, 2: +1, 1: +5, 4: +2, 0: +4, otherwise +0).
+ */
 void far FUN_B1904(int spell, int base)
 {
     if (spell_data[spell].realm == 3)
@@ -485,6 +489,10 @@ void far FUN_B1904(int spell, int base)
         spell_music = FUN_08266("MUSIC", base, music_buf);
 }
 
+/*
+ * Loads into spell_animation with FUN_08283 the animation for spell `spell` (a fixed picture per
+ * spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.
+ */
 int far FUN_B1A03(int spell)
 {
     int big;
@@ -551,6 +559,10 @@ int far FUN_B1A03(int spell)
     return big;
 }
 
+/*
+ * When sound_effects is 1, loads into spell_sound with FUN_08283 spell `spell`'s f_1E picture
+ * (from "SOUNDFX", or from "NEWSOUND" via abs when negative); otherwise sets it to -1.
+ */
 void far FUN_B1D29(int spell)
 {
     if (sound_effects == 1) {
@@ -563,6 +575,10 @@ void far FUN_B1D29(int spell)
     }
 }
 
+/*
+ * Plays the spell_animation animation at map square x,y,z (at least 12 frames, from the fourth
+ * frame on) over spell_sound, with map_view_x/map_view_y/map_plane set there and restored.
+ */
 void far FUN_B1D9F(int x, int y, int z)
 {
     int sx;

@@ -1,22 +1,3 @@
-/*
- * FUN_886A0: sets the f_54 order of each active battle_units unit of a player from the strength
- *   and count of its own and the opposing units and the player's mode (FUN_9EAAF).
- * FUN_889E4: carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (FUN_9AD04) its
- *   f_43 target while f_07 lasts, retargeting (FUN_89AED) when the target dies, or casts a special.
- * Sort_Battle_Units_By_Moves: insertion-sorts a list of battle unit indices by their moves left, fewest first.
- * FUN_89505: picks a unit's move destination: its own square if its f_54 order is 0x65/0x67,
- *   else the furthest step toward its f_43 target along the Find_Combat_Path path that f_07 reaches.
- * FUN_8972C: runs a player's turn: sets ai_wall_flags flags, orders units (FUN_886A0), then targets
- *   (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.
- * FUN_89AED: sets a unit's f_54 order and f_43 target via FUN_89ED6, then retargets to a
- *   nearer (Battle_Unit_Distance) enemy of the same kind or to an earlier ally's target of the same kind.
- * FUN_89ED6: picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities
- *   via FUN_80330, else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).
- * FUN_8A6F6: moves a unit via FUN_8A90D, first (for player combat_attacker, if the destination is blocked
- *   or there is no target) to the nearest reachable square of x 5-8, y 10-13 by Find_Combat_Path path.
- * FUN_8A90D: moves a unit step by step along the Find_Combat_Path path while its f_07 lasts, animating
- *   each step, attacking (FUN_9AD04) the target if it reaches it; returns 0 if there is no path.
- */
 #include "MOM.H"
 int *combat_spell_spells;    /* by battle_units combat_spells bit: the spell it comes from (dispelling) */
 int *enchantment_spells;    /* by unit enchantment bit (unit_list and battle_units): the spell it comes from (dispelling) */
@@ -27,6 +8,10 @@ int ai_defend_walls;     /* 1: the computer defender still holds its walls; clea
 int ai_wall_flags;     /* walls the computer fights by: 1 City Walls, 2 Wall of Fire, 4 Wall of Darkness */
 
 
+/*
+ * Sets the f_54 order of each active battle_units unit of a player from the strength and count of
+ * its own and the opposing units and the player's mode (FUN_9EAAF).
+ */
 int far FUN_886A0(int player)
 {
     int own;
@@ -103,6 +88,10 @@ int far FUN_886A0(int player)
     }
 }
 
+/*
+ * Carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (FUN_9AD04) its f_43 target
+ * while f_07 lasts, retargeting (FUN_89AED) when the target dies, or casts a special.
+ */
 void far FUN_889E4(int unit, int x, int y)
 {
     int moves;
@@ -269,6 +258,10 @@ void far Sort_Battle_Units_By_Moves(int *list, int count)
     }
 }
 
+/*
+ * Picks a unit's move destination: its own square if its f_54 order is 0x65/0x67, else the
+ * furthest step toward its f_43 target along the Find_Combat_Path path that f_07 reaches.
+ */
 int far FUN_89505(int unit, int *x, int *y)
 {
     int i;
@@ -295,6 +288,10 @@ int far FUN_89505(int unit, int *x, int *y)
     *y = combat_path_y[i - 1];
 }
 
+/*
+ * Runs a player's turn: sets ai_wall_flags flags, orders units (FUN_886A0), then targets
+ * (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.
+ */
 void far FUN_8972C(int player)
 {
     int count;
@@ -391,6 +388,10 @@ void far FUN_8972C(int player)
             break;
     }
 }
+/*
+ * Sets a unit's f_54 order and f_43 target via FUN_89ED6, then retargets to a nearer
+ * (Battle_Unit_Distance) enemy of the same kind or to an earlier ally's target of the same kind.
+ */
 int far FUN_89AED(int unit, int mode)
 {
     int target;
@@ -455,6 +456,10 @@ int far FUN_89AED(int unit, int mode)
     }
     battle_units[unit].target_idx = target;
 }
+/*
+ * Picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities via FUN_80330,
+ * else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).
+ */
 int far FUN_89ED6(int unit, int *order, int mode)
 {
     int own_val;
@@ -595,6 +600,10 @@ int far FUN_89ED6(int unit, int *order, int mode)
     return target;
 }
 
+/*
+ * Moves a unit via FUN_8A90D, first (for player combat_attacker, if the destination is blocked or
+ * there is no target) to the nearest reachable square of x 5-8, y 10-13 by Find_Combat_Path path.
+ */
 void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
 {
     int try_x;
@@ -635,6 +644,10 @@ void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
     }
     FUN_8A90D(unit, x, y, target, max_x, max_y);
 }
+/*
+ * Moves a unit step by step along the Find_Combat_Path path while its f_07 lasts, animating each
+ * step, attacking (FUN_9AD04) the target if it reaches it; returns 0 if there is no path.
+ */
 int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
 {
     int i;

@@ -5,15 +5,6 @@
  * Stop_Group_Blink stops the active group blinking: it is drawn steadily.
  * Hide_Active_Group hides the active group.
  * Start_Group_Blink starts the active group blinking while it has units left to move, and has the next map view draw redraw every square.
- * FUN_4DA0B: unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
- * Set_Minimap_Size sets the minimap's size in map squares.
- * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
- * FUN_4DCE7 fills the 12x10 map_view_squares view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list unit per cell (wrapping x by 60), then city_list entries with a square_explored flag as index + 1000.
- * Add_Nodes_To_Map_View_Squares marks the explored nodes of a plane in the map_view_squares view grid as 1100 + node index, wrapping x by 60.
- * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
- * FUN_4E310 sets each unit_list entry's f_12 from its type and ownership status.
- * Clear_Group_Draw_Priority gives the active group's units draw priority 0, leaving them to the group blink.
- * Unsealed_Tower_At_Square returns whether a tower stands on the square and Planar Seal is not in effect.
  */
 #include "MOM.H"
 int minimap_height; /* in map squares */
@@ -149,6 +140,22 @@ void far Start_Group_Blink(void)
     Reset_Map_Draw();
 }
 
+/*
+ * Unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone
+ * or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame
+ * counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the
+ * first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via
+ * FUN_D37D3. Set_Minimap_Size sets the minimap's size in map squares. FUN_4DB9D draws an image and
+ * four corner marks centered within the given dimensions. FUN_4DCE7 fills the 12x10
+ * map_view_squares view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list
+ * unit per cell (wrapping x by 60), then city_list entries with a square_explored flag as index +
+ * 1000. Add_Nodes_To_Map_View_Squares marks the explored nodes of a plane in the map_view_squares
+ * view grid as 1100 + node index, wrapping x by 60. FUN_4E247 computes a bounded map region and
+ * passes it to FUN_D2525. FUN_4E310 sets each unit_list entry's f_12 from its type and ownership
+ * status. Clear_Group_Draw_Priority gives the active group's units draw priority 0, leaving them
+ * to the group blink. Unsealed_Tower_At_Square returns whether a tower stands on the square and
+ * Planar Seal is not in effect.
+ */
 void far FUN_4DA0B(int p1, int p2, int plane)
 {
     int x, y;

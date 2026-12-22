@@ -1,50 +1,10 @@
-/*
-   FUN_AB9F0: gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (FUN_98369) for a, failing with a
-   message_buffer message for a == 0 or past the unit_count limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
-   FUN_ABC11: like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.
-   FUN_ABD91: runs FUN_A41C0 on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes
-   the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110)
-   and FUN_3E6F2's positive counts to destroyed_buildings.
-   FUN_ABFDD: appends FUN_3E6F2's positive counts for the city_list entries passing FUN_A4AEA(0x71)
-   with f_12 == 0 to destroyed_buildings, then the unit_list records no entry lists that FUN_7DAF0 leaves at 0
-   and have f_03 == -1 to killed_units.
-   FUN_AC2B6: sets up the last unit_list record (made by FUN_97B30) as slot c of wizard_records[a], links
-   it there, and fills its name, f_0C and f_0E from player_heroes[b] or hero_stats[a][b]; returns 1.
-   FUN_AC5A0: picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last
-   one, or FUN_B4B90's pick for a == 0, which also moves the new record to wizard_records[a]'s position),
-   makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the unit_count limit.
-   FUN_AC84E: compares List_Square_Units's unit_list lists for side c and side 1 - c at (a, b): returns 2
-   if their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
-   Square_Is_Sailable passes and Get_Group_Move_Types's entries 3..5 are all <= 0, else 0.
-   FUN_AC91B: flips f_02 of the unit_list records List_Square_Units lists at (a, b) for side c, redraws
-   (FUN_4DCE7, FUN_11317 at Square_To_Map_View_Position's screen position), then flips them back.
-   FUN_ACA3D: fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
-   the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
-   message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.
-   FUN_AD0C0: sets bit 0x20 of square_flags at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
-   that are not within 2 of a city_list entry of side a on that plane and pass Square_Is_Sailable/Square_Has_Corruption.
-   FUN_AD240: for each place within 2 of city_list[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918
-   (10% chance) where Square_Is_Desert/Square_Is_Volcano pass and Remove_Corruption (20%) where Square_Has_Corruption passes.
-   FUN_AD395: calls FUN_C4570 at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that fail
-   Square_Is_Sailable/Square_Is_Volcano/Square_Is_River, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not
-   within 2 of a city_list entry of side a on that plane; then Count_Volcanoes.
-   FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless
-   Square_Is_Sailable passes and its List_Square_Units list is empty or side a's and under 9, else FUN_E25A2),
-   animates it if shown (spell_animations == 1), then makes a unit_list record there with FUN_97B30.
-   FUN_AD71F: clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when
-   FUN_0FFA8(250) <= f_5C * 25000 / (Cost_Against_Dispel of spell_data[City_Spell_To_Spell(i)] + f_5C * 100).
-   FUN_AD83C: picks a unit_list record (FUN_50200 for a == 0, re-asking with a message_buffer message if its
-   f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
-   animates spell 0xAD there if shown, then sets f_05 to spell_data[173]'s and clears f_0E and f_0C.
-   FUN_ADA97: picks a city_list entry (FUN_50200 for a == 0, re-asking with a message_buffer message while
-   its f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF,
-   which run for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set, wizard_records[0].f_482[22] > 0) place.
-   FUN_ADCA5: picks a city_list entry (FUN_50200 for a == 0, else FUN_E0F89) and, between
-   FUN_B7148 and FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1)
-   and its f_0E to wizard_records[a].f_15; returns the pick's result.
- */
 #include "MOM.H"
 
+/*
+ * Gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (FUN_98369) for a, failing with a
+ * message_buffer message for a == 0 or past the unit_count limit; then FUN_A2144 for a == 0, else
+ * FUN_AC2B6.
+ */
 int far FUN_AB9F0(register int a, int b)
 {
     int slot;
@@ -101,6 +61,7 @@ int far FUN_AB9F0(register int a, int b)
         hero_stats[a][j].level = -20;
     }
 }
+/* Like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20. */
 int far FUN_ABC11(register int a)
 {
     int slot;
@@ -152,6 +113,11 @@ int far FUN_ABC11(register int a)
     }
 }
 
+/*
+ * Runs FUN_A41C0 on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the
+ * result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and
+ * FUN_3E6F2's positive counts to destroyed_buildings.
+ */
 void far FUN_ABD91(int arg)
 {
     int idx;
@@ -211,6 +177,11 @@ void far FUN_ABD91(int arg)
         }
     }
 }
+/*
+ * Appends FUN_3E6F2's positive counts for the city_list entries passing FUN_A4AEA(0x71) with f_12
+ * == 0 to destroyed_buildings, then the unit_list records no entry lists that FUN_7DAF0 leaves at
+ * 0 and have f_03 == -1 to killed_units.
+ */
 void far FUN_ABFDD(int arg)
 {
     int i;
@@ -282,6 +253,10 @@ void far Stream_Of_Life_Heal_Garrison(int city)
     }
 }
 
+/*
+ * Sets up the last unit_list record (made by FUN_97B30) as slot c of wizard_records[a], links it
+ * there, and fills its name, f_0C and f_0E from player_heroes[b] or hero_stats[a][b]; returns 1.
+ */
 int far FUN_AC2B6(int a, int b, int c, int d)
 {
     int i;
@@ -314,6 +289,11 @@ int far FUN_AC2B6(int a, int b, int c, int d)
     return 1;
 }
 
+/*
+ * Picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last one, or
+ * FUN_B4B90's pick for a == 0, which also moves the new record to wizard_records[a]'s position),
+ * makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the unit_count limit.
+ */
 int far FUN_AC5A0(register int a)
 {
     int i;
@@ -383,6 +363,11 @@ int far FUN_AC5A0(register int a)
     hero_stats[a][j].level = -20;
 }
 
+/*
+ * Compares List_Square_Units's unit_list lists for side c and side 1 - c at (a, b): returns 2 if
+ * their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
+ * Square_Is_Sailable passes and Get_Group_Move_Types's entries 3..5 are all <= 0, else 0.
+ */
 int far FUN_AC84E(register int a, int b, int c)
 {
     int n1;
@@ -414,6 +399,10 @@ int far FUN_AC84E(register int a, int b, int c)
     return r;
 }
 
+/*
+ * Flips f_02 of the unit_list records List_Square_Units lists at (a, b) for side c, redraws
+ * (FUN_4DCE7, FUN_11317 at Square_To_Map_View_Position's screen position), then flips them back.
+ */
 void far FUN_AC91B(register int a, int b, int c)
 {
     int n;
@@ -438,6 +427,11 @@ void far FUN_AC91B(register int a, int b, int c)
     Set_Draw_To_Shown_Page();
 }
 
+/*
+ * Fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
+ * the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
+ * message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.
+ */
 int far FUN_ACA3D(register int a)
 {
     int x;
@@ -607,6 +601,11 @@ int far FUN_ACA3D(register int a)
     return r;
 }
 
+/*
+ * Sets bit 0x20 of square_flags at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that are
+ * not within 2 of a city_list entry of side a on that plane and pass
+ * Square_Is_Sailable/Square_Has_Corruption.
+ */
 void far FUN_AD0C0(int arg)
 {
     int k;
@@ -647,6 +646,11 @@ void far FUN_AD0C0(int arg)
     }
 }
 
+/*
+ * For each place within 2 of city_list[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918 (10%
+ * chance) where Square_Is_Desert/Square_Is_Volcano pass and Remove_Corruption (20%) where
+ * Square_Has_Corruption passes.
+ */
 void far FUN_AD240(int a)
 {
     int plane;
@@ -675,6 +679,12 @@ void far FUN_AD240(int a)
     }
 }
 
+/*
+ * Calls FUN_C4570 at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that fail
+ * Square_Is_Sailable/Square_Is_Volcano/Square_Is_River, whose square_terrain value % 0x2FA is not
+ * 0xA8..0xAA and that are not within 2 of a city_list entry of side a on that plane; then
+ * Count_Volcanoes.
+ */
 void far FUN_AD395(int arg)
 {
     int k;
@@ -718,6 +728,12 @@ void far FUN_AD395(int arg)
     Count_Volcanoes();
 }
 
+/*
+ * Picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless
+ * Square_Is_Sailable passes and its List_Square_Units list is empty or side a's and under 9, else
+ * FUN_E25A2), animates it if shown (spell_animations == 1), then makes a unit_list record there
+ * with FUN_97B30.
+ */
 void far FUN_AD52E(int arg)
 {
     register int a = arg;
@@ -774,6 +790,10 @@ void far FUN_AD52E(int arg)
     }
 }
 
+/*
+ * Clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when FUN_0FFA8(250) <=
+ * f_5C * 25000 / (Cost_Against_Dispel of spell_data[City_Spell_To_Spell(i)] + f_5C * 100).
+ */
 void far FUN_AD71F(register int a)
 {
     int n;
@@ -796,6 +816,12 @@ void far FUN_AD71F(register int a)
     }
 }
 
+/*
+ * Picks a unit_list record (FUN_50200 for a == 0, re-asking with a message_buffer message if its
+ * f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
+ * animates spell 0xAD there if shown, then sets f_05 to spell_data[173]'s and clears f_0E and
+ * f_0C.
+ */
 int far FUN_AD83C(register int a)
 {
     int u;
@@ -847,6 +873,12 @@ int far FUN_AD83C(register int a)
     return r;
 }
 
+/*
+ * Picks a city_list entry (FUN_50200 for a == 0, re-asking with a message_buffer message while its
+ * f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF, which run
+ * for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set,
+ * wizard_records[0].f_482[22] > 0) place.
+ */
 int far FUN_ADA97(register int a)
 {
     int u;
@@ -891,6 +923,11 @@ int far FUN_ADA97(register int a)
     return r;
 }
 
+/*
+ * Picks a city_list entry (FUN_50200 for a == 0, else FUN_E0F89) and, between FUN_B7148 and
+ * FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1)
+ * and its f_0E to wizard_records[a].f_15; returns the pick's result.
+ */
 int far FUN_ADCA5(int arg)
 {
     register int a = arg;

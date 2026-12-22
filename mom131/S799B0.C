@@ -1,26 +1,3 @@
-/* FUN_799B0: loads the panel's pictures and entries, centres the panel, then redraws it with
-   FUN_79C5B until Add_Click_Area's field is the one FUN_1FC38 returns, and releases them.
-   FUN_79C5B: draws the panel sized by num_common_effects and num_enchantment_rows, the two players' names over their
-   columns, and each combat_effects entry's picture and text, recording its hit box in help_regions.
-   Fill_Combat_Effects: fills the panel's effects: the common ones with Fill_Common_Combat_Effects, then the opponent's Crusade,
-   Holy Arms, Charm Of Life and Zombie Mastery in the left column and the human player's in the right.
-   Fill_Common_Combat_Effects: fills the effects both sides share (the node's dispelling, its aura, the city's Cloud Of
-   Shadow and Heavenly Light, Chaos Surge, Eternal Night), padded to even, into num_common_effects.
-   Count_Combat_Effects: returns how many effects are in play, the count Fill_Combat_Effects and Fill_Common_Combat_Effects fill before padding.
-   Find_Combat_Node_Aura: sets combat_node_aura to the type of the node on combat_plane whose aura holds the
-   combat square, or to -1 if none does.
-   FUN_7A50E: unless battle_units[unit].f_34 is set, draws the unit's figure picture (from its f_0E
-   table) and its f_0D figures at the Get_Combat_Figure_Position positions for its f_13.
-   FUN_7AAAE: calls Clear_Controls, then passes FUN_CF622 the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.
-   FUN_7AAD8: tries up to 600 random squares for one whose combat_grid entry is -1 and moves the unit
-   there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
-   FUN_7AB77: loads screen_space's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments) and pictures into
-   combat_enchantment_icons, g_C42x, active_unit_attack_icons, movement_icons, combat_stat_icons and figure_pictures, then allocates buffers with FUN_7AF70.
-   FUN_7AF70: allocates the buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, combat_grid's 22
-   rows and text_buf with FUN_07AD2 and FUN_07B09.
-   FUN_7AFEE: if wizard_can_cast is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
-   FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it for the unit;
-   reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840. */
 #include "MOM.H"
 int movement_icons[3];     /* walking, flying, swimming or sailing */
 int damage_bar_picture;
@@ -55,6 +32,10 @@ char sorcery_node_aura_name[18] = "Sorcery Node Aura";
 char nature_node_aura_name[17] = "Nature Node Aura";
 char chaos_node_aura_name[16] = "Chaos Node Aura";
 
+/*
+ * Loads the panel's pictures and entries, centres the panel, then redraws it with FUN_79C5B until
+ * Add_Click_Area's field is the one FUN_1FC38 returns, and releases them.
+ */
 void far FUN_799B0(void)
 {
     int done;
@@ -133,6 +114,11 @@ void far FUN_799B0(void)
     screen_transition = 3;
     Clear_Help_Regions();
 }
+/*
+ * Draws the panel sized by num_common_effects and num_enchantment_rows, the two players' names
+ * over their columns, and each combat_effects entry's picture and text, recording its hit box in
+ * help_regions.
+ */
 void far FUN_79C5B(void)
 {
     int bottom;
@@ -459,6 +445,10 @@ void far Find_Combat_Node_Aura(void)
     combat_node_aura = aura;
 }
 
+/*
+ * Unless battle_units[unit].f_34 is set, draws the unit's figure picture (from its f_0E table) and
+ * its f_0D figures at the Get_Combat_Figure_Position positions for its f_13.
+ */
 void far FUN_7A50E(int unit)
 {
     int count;
@@ -674,6 +664,10 @@ int far Activate_Nearest_Battle_Unit(int owner)
     return none_can_move;
 }
 
+/*
+ * Calls Clear_Controls, then passes FUN_CF622 the message "You are unable to throw spells at this
+ * time." for 2 or "You may only cast once per turn." for 1.
+ */
 void far FUN_7AAAE(int which)
 {
     Clear_Controls();
@@ -687,6 +681,10 @@ void far FUN_7AAAE(int which)
     }
 }
 
+/*
+ * Tries up to 600 random squares for one whose combat_grid entry is -1 and moves the unit there
+ * with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
+ */
 void far FUN_7AAD8(int unitArg)
 {
     int foundX;
@@ -715,6 +713,11 @@ void far FUN_7AAD8(int unitArg)
     battle_units[unit].moves = 0;
 }
 
+/*
+ * Loads screen_space's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments)
+ * and pictures into combat_enchantment_icons, g_C42x, active_unit_attack_icons, movement_icons,
+ * combat_stat_icons and figure_pictures, then allocates buffers with FUN_7AF70.
+ */
 void far FUN_7AB77(void)
 {
     register int i;
@@ -772,6 +775,11 @@ void far FUN_7AB77(void)
     Undo_Space_To_Mark(screen_space);
     FUN_7AF70();
 }
+/*
+ * Allocates the buffers combat_move_costs, combat_path_costs, combat_path_from_cells,
+ * combat_path_x, combat_path_y, combat_mouse_region, combat_grid's 22 rows and text_buf with
+ * FUN_07AD2 and FUN_07B09.
+ */
 void far FUN_7AF70(void)
 {
     register int i;
@@ -787,6 +795,11 @@ void far FUN_7AF70(void)
     }
     text_buf = FUN_07B09(0x14);
 }
+/*
+ * If wizard_can_cast is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
+ * FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it
+ * for the unit; reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840.
+ */
 void far FUN_7AFEE(int unit)
 {
     int choice;

@@ -1,27 +1,3 @@
-/*
- * List_Wizard_Spells: appends to list[g_C926++] the human wizard's spells for a spell book: mode 0 known ones
- *            castable overland, 1 known ones castable in combat, 2 all known and (negated) learnable ones.
- * List_Realm_Combat_Spells: appends to list[g_C926++] the spells of one realm that may be cast in combat.
- * Count_Spell_Book_Groups: counts the g_C926 spells of spell_list into num_summoning_or_arcane.. by their section
- *            (spell_book_ordering 1) or realm.
- * FUN_90E8B: sets up the unit list: fills spell_list with List_Wizard_Spells, the limit casting_limit, tallies kinds,
- *            allocates and clears spell_book_pages pages of per units, packs them (and for per 4 two extras).
- * FUN_9122D: builds the unit list for column p into spell_book_pages pages of 6, with limit casting_limit, and
- *            returns 1 if some listed unit is within the limit and allowed (or p's f_41 > 0).
- * FUN_917E0: draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/casting_limit
- *            segments, the unit's name and its value; blanks the unused rows.
- * FUN_91CB6: like FUN_917E0 for column p: a bar of f_1A (p < 19) or Calculate_Spell_Cost value against
- *            casting_limit (p <= 19) or a Combat_Cost_Multiplier/wizard_records[0].f_25C limit (p > 19), none for some unit kinds.
- * FUN_921A7: draws at (x, y) the spell_book_picture picture, realm_bar_segment_pictures[11]/[10] if more records lie before or
- *            after cur_spell_book_page, then records spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with FUN_917E0.
- * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in work_picture_buf1.
- * FUN_92548: animates in four frames the spell_book_pages record pages turning forward (dir 1) or back,
- *            drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.
- * Add_Spell_Book_Pages: adds spell book pages titled title holding the count spells of spell_list in one section or
- *            realm (-1: any), spells_per_page to a page.
- * Build_Spell_Book_Pages: adds the pages of each nonempty section (spell_book_ordering 1) or realm with Add_Spell_Book_Pages,
- *            then pads num_spell_book_pages to an even count with an empty page.
- */
 #include "MOM.H"
 struct Spell_Book_Page *spell_book_pages;
 int anim_frame;             /* frame of the spell book's and combat cursor's animations */
@@ -156,6 +132,11 @@ void far Count_Spell_Book_Groups(void)
     }
 }
 
+/*
+ * Sets up the unit list: fills spell_list with List_Wizard_Spells, the limit casting_limit,
+ * tallies kinds, allocates and clears spell_book_pages pages of per units, packs them (and for per
+ * 4 two extras).
+ */
 void far FUN_90E8B(int mode, int per)
 {
     register int i;
@@ -253,6 +234,10 @@ int far Turns_To_Cast_Spell(int player, int spell)
         return cost / per_turn;
 }
 
+/*
+ * Builds the unit list for column p into spell_book_pages pages of 6, with limit casting_limit,
+ * and returns 1 if some listed unit is within the limit and allowed (or p's f_41 > 0).
+ */
 int far FUN_9122D(int p)
 {
     register int i;
@@ -364,6 +349,10 @@ int far FUN_9122D(int p)
         combat_spell_book_page = num_spell_book_pages - 2;
     return result;
 }
+/*
+ * Draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/casting_limit
+ * segments, the unit's name and its value; blanks the unused rows.
+ */
 void far FUN_917E0(struct Spell_Book_Page rec, int color)
 {
     register int i;
@@ -454,6 +443,11 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
     }
 }
 
+/*
+ * Like FUN_917E0 for column p: a bar of f_1A (p < 19) or Calculate_Spell_Cost value against
+ * casting_limit (p <= 19) or a Combat_Cost_Multiplier/wizard_records[0].f_25C limit (p > 19), none
+ * for some unit kinds.
+ */
 void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
 {
     register int i;
@@ -551,6 +545,11 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
     }
 }
 
+/*
+ * Draws at (x, y) the spell_book_picture picture, realm_bar_segment_pictures[11]/[10] if more
+ * records lie before or after cur_spell_book_page, then records
+ * spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with FUN_917E0.
+ */
 void far FUN_921A7(int px, int y)
 {
     register int i;
@@ -591,6 +590,7 @@ void far FUN_921A7(int px, int y)
     Undo_Space_To_Mark(screen_space);
 }
 
+/* Like FUN_921A7 but draws the two records with FUN_91CB6 for column p in work_picture_buf1. */
 void far FUN_923B5(int px, int y, int p)
 {
     register int i;
@@ -622,6 +622,10 @@ void far FUN_923B5(int px, int y, int p)
     Draw_String_Centered(x + 0xD0, y + 6, spell_book_pages[cur_spell_book_page + 1].title);
 }
 
+/*
+ * Animates in four frames the spell_book_pages record pages turning forward (dir 1) or back,
+ * drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.
+ */
 void far FUN_92548(int dir, int mode, int p)
 {
     register int color2;

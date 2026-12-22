@@ -1,52 +1,6 @@
-/* FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
-   * FUN_M308FC: draws the main menu screen: background, a highlighted or plain entry for each
-   *   available menu item, the selected item's button frames, and the copyright line.
-   FUN_M31442 computes a value and fills six arrays with random values from 0 to 2.
-   FUN_M32EF4 draws icons for the positive entries in a selected record.
-   FUN_M3237C draws the Select Banner screen: background, portrait, wizard name, one icon per
-   realm book of player 0, and the special abilities text.
-   FUN_06E38 runs four updates with values from 25 through 100 in steps of 25.
-   FUN_06E70 runs four updates with values from 75 down to 0 in steps of 25.
-   FUN_M35D28 loads and registers four help entries from hlpentry.lbx entry 26.
-   FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry 29.
-   Set_Up_Preset_Wizard makes player 0 the preset wizard of a portrait: its name, spell books, its retort if any,
-   and the starting_spells copied from default_starting_spells by each realm's spell pick counts.
-   FUN_M350DF draws the Select <realm> Spells screen for realm spell_pick_realm: title, portrait, and for each of the common_spell_picks/C40/C54 pick counts that is set, a rarity heading and a 2x5 grid of spell names, marking the spells player 0 already knows in starting_spells and counting the picks left in picks_left.
-   FUN_M35D8E loads and registers one help entry from hlpentry.lbx entry 30.
-   FUN_M35DC1 loads and registers one help entry from hlpentry.lbx entry 31.
-   FUN_M35DF4 loads 15 help entries from hlpentry.lbx entry 32, optionally updates one, and registers them.
-   FUN_M303A0 runs the new-game screens as a state loop (0-7, -1 returns 0, 99 finishes), then
-   runs the closing updates and FUN_M304CF(8).
-   FUN_M329A7 draws the Select Race screen: background, portrait, wizard name, realm book icons, special abilities, and the 9 Arcanian and 5 Myrran race names (selected highlighted; Myrran greyed without the Myrran special).
-   FUN_M35E33 loads and registers 25 help entries from hlpentry.lbx entry 33.
-   FUN_M35E66 loads and registers 14 help entries from hlpentry.lbx entry 35.
-   FUN_M30516 runs the load-game screen: loads LOAD.LBX images, finds SAVE1-8.GAM, makes a field
-   per save, then loops on input until Esc/cancel, loading the chosen save, or FUN_9FE90.
-   FUN_M32DAA lists player 0's special abilities (flags of wizard_records[0] from f_64, names from magic_exe_retort_names),
-   comma-separated and ending in ".", and draws the list twice as a shadowed text block.
-   FUN_M31741 draws the select-wizard/picture screen: background, button frames, the 14 preset names (the selected one pressed), the chosen wizard's portrait, special ability and name.
-   Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and ").
-   FUN_071FA is empty; called by the help box's zoom before its steps.
-   FUN_071F5 is empty; called by the help box's zoom when expanding_help is off.
-   FUN_M30B4E runs the game-options screen: loads NEWGAME.LBX images and MAGIC.SET (or defaults),
-   clamps the four settings, cycles them on clicks, and on OK saves MAGIC.SET and returns 1 (-1 on Esc).
-   FUN_06DC3 calls FUN_225C1.
-   FUN_M31D36 runs the select-wizard screen: loads NEWGAME.LBX images, makes 14 preset-wizard fields,
-   and loops until Esc (returns 1) or a pick, which sets player 0's preset and name (returns 3).
-   FUN_M31510 runs the wizard-select screen: 14 preset fields, plus a custom field when setup_difficulty >= 1;
-   Esc returns 0, a preset sets up that wizard via Set_Up_Preset_Wizard (returns 3), custom returns 2.
-   FUN_M30F7E draws the game-options screen: background, button frames, and each setting's
-   button image and shadowed name (difficulty, opponents, land size, magic), pressed when hovered.
-   FUN_M3202F draws the wizard's-name screen: background, title, player 0's portrait and shadowed name, and (unless wizard_screen_mode is 7) resets wizard_screen_mode and draws the portrait icons and special abilities.
-   FUN_M31F20 runs the wizard's-name screen: loads NEWGAME.LBX images, edits player 0's name in a text field (an empty entry keeps the old name), stores it, and returns -1 on Esc, else 0.
-   FUN_M32148 runs the Select Banner screen: loads NEWGAME.LBX images, makes 5 banner fields, and loops until Esc (returns 6) or a pick, which sets player 0's banner wizard_records[0].f_16 (returns 99).
-   FUN_M33830 draws the picks screen: works out the picks left (picks_left), applies a clicked realm's book count, draws the realm book rows, marks which of the 18 special abilities can be chosen and draws them (clearing ones no longer allowed), and shows the picks left, the wizard name and FUN_M32DAA's list.
-   FUN_M32FED runs the picks screen: loads NEWGAME.LBX images, clears player 0's specials and realm books, makes the realm-book, special-ability and OK fields, then loops until Esc (returns 3) or OK with all picks made (returns 5), toggling clicked specials within the picks left and showing an error message (pick_error) when a pick is not allowed.
-   FUN_M32550 runs the Select Race screen: loads NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a pick (Myrran only with the Myrran special, else a message) stored in starting_race, flashes the chosen race name four times and returns 7.
-   FUN_M343CF runs the spell-picks screens: loads NEWGAME.LBX images, clears player 0's starting_spells spells, loads 30 help entries, then for each realm in the order 3,4,2,0,1 with more than one book copies the preset picks from default_starting_spells and loops until Esc (returns 4) or OK with all picks made, toggling clicked spells within each rarity's pick count and showing an error message (pick_error); returns 6 when done.
-   Add_Spell_Pick_Controls adds the Select <realm> Spells screen's controls for spell_pick_realm: for each rarity that player 0's
-   books there give picks in, a block of 2x5 spell-name click areas (new_game_controls) and its 10 spells' help.
-   FUN_M34E2B draws the spell-picks screen: background, portrait, the wizard's shadowed name, the realm book icons, the OK button (pressed or greyed, setting pick_error when clicked with picks left), the shadowed picks-left count, then FUN_M32DAA's abilities list and FUN_M350DF's spell grid. */
+/*
+ * FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
+ */
 #include "MOM.H"
 struct Starting_Spells starting_spells[6];
 int unmet_retort; /* retort whose requirements were not met, for pick error 3 */
@@ -307,6 +261,74 @@ void far FUN_M30516(void)
     Clear_Help_Regions();
 }
 
+/*
+ * Draws the main menu screen: background, a highlighted or plain entry for each available menu
+ * item, the selected item's button frames, and the copyright line. FUN_M31442 computes a value and
+ * fills six arrays with random values from 0 to 2. FUN_M32EF4 draws icons for the positive entries
+ * in a selected record. FUN_M3237C draws the Select Banner screen: background, portrait, wizard
+ * name, one icon per realm book of player 0, and the special abilities text. FUN_06E38 runs four
+ * updates with values from 25 through 100 in steps of 25. FUN_06E70 runs four updates with values
+ * from 75 down to 0 in steps of 25. FUN_M35D28 loads and registers four help entries from
+ * hlpentry.lbx entry 26. FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry
+ * 29. Set_Up_Preset_Wizard makes player 0 the preset wizard of a portrait: its name, spell books,
+ * its retort if any, and the starting_spells copied from default_starting_spells by each realm's
+ * spell pick counts. FUN_M350DF draws the Select <realm> Spells screen for realm spell_pick_realm:
+ * title, portrait, and for each of the common_spell_picks/C40/C54 pick counts that is set, a
+ * rarity heading and a 2x5 grid of spell names, marking the spells player 0 already knows in
+ * starting_spells and counting the picks left in picks_left. FUN_M35D8E loads and registers one
+ * help entry from hlpentry.lbx entry 30. FUN_M35DC1 loads and registers one help entry from
+ * hlpentry.lbx entry 31. FUN_M35DF4 loads 15 help entries from hlpentry.lbx entry 32, optionally
+ * updates one, and registers them. FUN_M303A0 runs the new-game screens as a state loop (0-7, -1
+ * returns 0, 99 finishes), then runs the closing updates and FUN_M304CF(8). FUN_M329A7 draws the
+ * Select Race screen: background, portrait, wizard name, realm book icons, special abilities, and
+ * the 9 Arcanian and 5 Myrran race names (selected highlighted; Myrran greyed without the Myrran
+ * special). FUN_M35E33 loads and registers 25 help entries from hlpentry.lbx entry 33. FUN_M35E66
+ * loads and registers 14 help entries from hlpentry.lbx entry 35. FUN_M30516 runs the load-game
+ * screen: loads LOAD.LBX images, finds SAVE1-8.GAM, makes a field per save, then loops on input
+ * until Esc/cancel, loading the chosen save, or FUN_9FE90. FUN_M32DAA lists player 0's special
+ * abilities (flags of wizard_records[0] from f_64, names from magic_exe_retort_names), comma-
+ * separated and ending in ".", and draws the list twice as a shadowed text block. FUN_M31741 draws
+ * the select-wizard/picture screen: background, button frames, the 14 preset names (the selected
+ * one pressed), the chosen wizard's portrait, special ability and name. Add_List_Separator counts
+ * one more list entry and appends the separator before it ("", ", " or " and "). FUN_071FA is
+ * empty; called by the help box's zoom before its steps. FUN_071F5 is empty; called by the help
+ * box's zoom when expanding_help is off. FUN_M30B4E runs the game-options screen: loads
+ * NEWGAME.LBX images and MAGIC.SET (or defaults), clamps the four settings, cycles them on clicks,
+ * and on OK saves MAGIC.SET and returns 1 (-1 on Esc). FUN_06DC3 calls FUN_225C1. FUN_M31D36 runs
+ * the select-wizard screen: loads NEWGAME.LBX images, makes 14 preset-wizard fields, and loops
+ * until Esc (returns 1) or a pick, which sets player 0's preset and name (returns 3). FUN_M31510
+ * runs the wizard-select screen: 14 preset fields, plus a custom field when setup_difficulty >= 1;
+ * Esc returns 0, a preset sets up that wizard via Set_Up_Preset_Wizard (returns 3), custom returns
+ * 2. FUN_M30F7E draws the game-options screen: background, button frames, and each setting's
+ * button image and shadowed name (difficulty, opponents, land size, magic), pressed when hovered.
+ * FUN_M3202F draws the wizard's-name screen: background, title, player 0's portrait and shadowed
+ * name, and (unless wizard_screen_mode is 7) resets wizard_screen_mode and draws the portrait
+ * icons and special abilities. FUN_M31F20 runs the wizard's-name screen: loads NEWGAME.LBX images,
+ * edits player 0's name in a text field (an empty entry keeps the old name), stores it, and
+ * returns -1 on Esc, else 0. FUN_M32148 runs the Select Banner screen: loads NEWGAME.LBX images,
+ * makes 5 banner fields, and loops until Esc (returns 6) or a pick, which sets player 0's banner
+ * wizard_records[0].f_16 (returns 99). FUN_M33830 draws the picks screen: works out the picks left
+ * (picks_left), applies a clicked realm's book count, draws the realm book rows, marks which of
+ * the 18 special abilities can be chosen and draws them (clearing ones no longer allowed), and
+ * shows the picks left, the wizard name and FUN_M32DAA's list. FUN_M32FED runs the picks screen:
+ * loads NEWGAME.LBX images, clears player 0's specials and realm books, makes the realm-book,
+ * special-ability and OK fields, then loops until Esc (returns 3) or OK with all picks made
+ * (returns 5), toggling clicked specials within the picks left and showing an error message
+ * (pick_error) when a pick is not allowed. FUN_M32550 runs the Select Race screen: loads
+ * NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a
+ * pick (Myrran only with the Myrran special, else a message) stored in starting_race, flashes the
+ * chosen race name four times and returns 7. FUN_M343CF runs the spell-picks screens: loads
+ * NEWGAME.LBX images, clears player 0's starting_spells spells, loads 30 help entries, then for
+ * each realm in the order 3,4,2,0,1 with more than one book copies the preset picks from
+ * default_starting_spells and loops until Esc (returns 4) or OK with all picks made, toggling
+ * clicked spells within each rarity's pick count and showing an error message (pick_error);
+ * returns 6 when done. Add_Spell_Pick_Controls adds the Select <realm> Spells screen's controls
+ * for spell_pick_realm: for each rarity that player 0's books there give picks in, a block of 2x5
+ * spell-name click areas (new_game_controls) and its 10 spells' help. FUN_M34E2B draws the spell-
+ * picks screen: background, portrait, the wizard's shadowed name, the realm book icons, the OK
+ * button (pressed or greyed, setting pick_error when clicked with picks left), the shadowed picks-
+ * left count, then FUN_M32DAA's abilities list and FUN_M350DF's spell grid.
+ */
 void far FUN_M308FC(void)
 {
     char on[4] = { 0x66, 0x66, 0x66, 0x66 };

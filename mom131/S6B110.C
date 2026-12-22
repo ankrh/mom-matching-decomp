@@ -1,8 +1,3 @@
-/*
-   FUN_6B110: runs a battle: sets up the combat screen, loops on the player's input (map clicks,
-   buttons, unit info) until a side wins or flees, then reports the outcome; returns 1 if the
-   side in combat_attacker won.
- */
 #include "MOM.H"
 int units_immobilized;
 int wizard_city_combat;
@@ -57,6 +52,11 @@ int mouse_battle_unit;
 /* [pair of combat_wide_enchantments entries]: {combat_enchantment_icons index, help entry} */
 int combat_enchantment_icon_table[15][2] = {{0, 0x258}, {1, 0x259}, {2, 0x25A}, {3, 0x25B}, {4, 0x25C}, {5, 0x25D}, {6, 0x25E}, {7, 0x25F}, {8, 0x260}, {9, 0x261}, {10, 0x262}, {11, 0x263}, {12, 0x278}, {13, 0x2FF}, {14, 0x31D}};
 
+/*
+ * Runs a battle: sets up the combat screen, loops on the player's input (map clicks, buttons, unit
+ * info) until a side wins or flees, then reports the outcome; returns 1 if the side in
+ * combat_attacker won.
+ */
 int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12, int p14,
     int p16)
 {

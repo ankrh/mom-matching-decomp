@@ -1,7 +1,3 @@
-/*
-   FUN_37F90: writes a save game and updates the saved-slot settings.
-   FUN_38388: loads save game SAVE<n+1>.GAM, reading player_heroes only if the file is 123300 bytes.
- */
 #include "MOM.H"
 struct Spell_Data far *spell_data;
 int spell_animation;
@@ -9,6 +5,7 @@ int spell_sound;  /* -1 when none is loaded (sound effects off) */
 int spell_music;
 struct Item_Record far *item_list;
 char far *premade_items_used;
+/* Writes a save game and updates the saved-slot settings. */
 void far FUN_37F90(int p1)
 {
     int fp;
@@ -64,6 +61,7 @@ void far FUN_37F90(int p1)
     }
 }
 
+/* Loads save game SAVE<n+1>.GAM, reading player_heroes only if the file is 123300 bytes. */
 void far FUN_38388(int p1)
 {
     char name[20];

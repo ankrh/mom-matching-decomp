@@ -1,57 +1,30 @@
-/* FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts.
-   FUN_M3EEC3 clears a plane's square_terrain_specials/square_flags maps, then on a jittered grid away from cities, tower_sites positions and units sets random terrain in square_terrain and terrain-dependent values in square_terrain_specials.
-   FUN_M40465 is empty and called from nowhere.
-   Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest.
-   Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares.
-   Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number.
-   Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1).
-   FUN_M3A177 selects a random magic_exe_unit_types record of the given kind and threshold, relaxing the threshold after repeated attempts.
-   * Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3).
-   * Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node.
-   * Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress.
-   * FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display.
-   * FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
-   * FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
-   * FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument.
-   * Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start.
-   * Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1.
-   FUN_M37BEB(plane): on square_terrain map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the scatter_direction_dx/scatter_direction_dy offset tables.
-   FUN_M38A72(count, xs, ys, x, y): fills xs/ys with count distinct points, the first (x, y), the next up to 9 one step away by the map_direction_dx/map_direction_dy offset tables, the rest up to two steps, each inside the 60 by 40 map edges.
-   * Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura.
-   FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
-   Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it.
-   * FUN_C5229 selects a random city name, retrying names already in use.
-   FUN_M3D872(plane): gives each square_landmass region a random race (by plane), then places 15 neutral cities in city_list at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from magic_exe_unit_types via Create_Unit, and a name via FUN_C5229.
-   * FUN_M3EE54 builds two block grids for a map plane.
-   FUN_M36BC5: places 6 tower_sites sites at random squares (2-55, 2-35), preferring land on either square_terrain plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each magic_nodes record; joins each square's regions on both planes and sets it to 0xA2 there.
-   FUN_M3793E(plane): counts the plane's 30 magic_nodes records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on square_terrain, joining regions with Set_Square_Landmass.
-   FUN_M382B9(plane): clears square_terrain map plane, then until the land count passes 360/480/720 (by land_size) raises land with random walks: from random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29 steps by the map_direction_dx/map_direction_dy tables, repeating a direction ever less often and staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with Set_Square_Landmass.
-   FUN_M38CF9(count, xs, ys, plane, kind): counts the square_terrain plane's tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1) and joins its regions with Set_Square_Landmass.
-   * Set_Square_Explored sets a square's square_explored bits, if the square is on the 60 by 40 map.
-   FUN_M38575: places magic_nodes records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where Node_Aura_Overlaps finds a clash.
-   * FUN_M3F9DF returns whether the square is one of the shore tiles 0x62-0xA1, which a new river may not end beside.
-   FUN_M3A1F7: loads the 5 TERRTYPE records; on both planes gives each 0x134 square of square_terrain the nonzero square_landmass region of a neighbour (or itself), then retiles each 0xA5/0xAE-0xB0/0x134 square by an 8-neighbour mask of in-map squares failing Is_Desert_Square (table 0 + 0x122), or 0xA5 when the mask is 0.
-   FUN_M3A56F: loads the 5 TERRTYPE records (256-word tables) and, on both square_terrain planes, retiles by an 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0), 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10).
-   FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up lair_sites record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by game_difficulty, picks up to two magic_exe_unit_types units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by game_difficulty and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
-   * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
-   FUN_M3B751: loads the TERRTYPE records (unused) and, on both square_terrain planes, randomly varies terrain tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
-   * Square_Is_Ocean_Or_Shore checks whether a square is ocean or shore: its map tile modulo 0x2FA in 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, excluding 1.
-   Build_Neutral_City_Roads(plane): clears the plane's square_flags, then joins each two neutral cities of the plane on the same landmass and less than 11 apart with a road (enchanted on Myrror) along the straight path between them, unless a path square holds tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally gives every city's square a road (the Myrror enchantment there reuses the last path square).
-   * Node_At_Square returns whether one of the 30 nodes stands on the square.
-   * Tower_At_Square returns whether one of the 6 towers stands on the square (on either plane).
-   FUN_M367F4(plane): for each inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours all pass Square_Is_Ocean_Or_Shore, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions with Set_Square_Landmass) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
-   Is_River_Square returns whether the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8) or 1000, the mark of a river being laid.
-   FUN_M39336: sets up the lair_sites records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and game_magic, kind f_2D+1), then 25 kind-4 records on random squares that fail Square_Is_Ocean_Or_Shore and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
-   FUN_M4000F returns whether the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or 0x1D9-0x258; no routine calls it.
-   FUN_M3F6CC(plane): fills the 6 square_movement_costs layers of the plane from each square_terrain tile's 6-byte terrain_move_costs (TERRSTAT) record; where square_flags has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
-   FUN_M40070 returns whether the square is one of the ocean or shore tiles 2-0xA1, 0xC9-0xE8, 0x1C4-0x1D3 or 0x1D9-0x258; no routine calls it.
-   Is_Mountain_Square returns whether the square is Mountain (tiles 0xA4, 0x103-0x112).
-   Create_Unit(unit_type, owner, x, y, plane, home_city): adds a unit of the type for the owner at the square (magic weapons with Alchemy); with a home city, its Fighters Guild or War College raises the level (the city read is an uninitialized local), and Warlord adds one; returns 0 for type 0.
-   Is_Hills_Square returns whether the square is Hills (tiles 0xAB, 0x113-0x123).
-   Is_Swamp_Square returns whether the square is Swamp (tiles 0xA6, 0xB1, 0xB2).
-   FUN_M3C03F(plane): on each square_terrain square of the plane that Is_River_Square accepts, sets a random river_tiles tile chosen by a 4-neighbour mask of squares passing Square_Is_Ocean_Or_Shore or Is_River_Square (rolling 1-4, so one past each row); then, by the mask of Is_River_Square neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
-   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and lair_sites records, with a Get_City_Area_Food score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from starting_race for the first, else random by f_6D/game_difficulty, redoing placement for 7 off Is_Forest_Square squares), names it with FUN_C5229, and creates its units with Create_Unit by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
-   FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in square_terrain_specials and away from Square_Is_Ocean_Or_Shore squares, walks up to 30 steps by the map_direction_dx/map_direction_dy tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per opposite_direction), avoiding square_terrain_specials-marked and Is_Mountain_Square/Is_Hills_Square/Node_At_Square/Is_Desert_Square squares, until it meets Is_River_Square or a Square_Is_Ocean_Or_Shore neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on square_terrain and returns 1. */
+/*
+ * FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts.
+ * FUN_M3EEC3 clears a plane's square_terrain_specials/square_flags maps, then on a jittered grid away from cities, tower_sites positions and units sets random terrain in square_terrain and terrain-dependent values in square_terrain_specials.
+ * FUN_M40465 is empty and called from nowhere.
+ * Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest.
+ * Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares.
+ * Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number.
+ * Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1).
+ * FUN_M3A177 selects a random magic_exe_unit_types record of the given kind and threshold, relaxing the threshold after repeated attempts.
+ * Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3).
+ * Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node.
+ * Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress.
+ * FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display.
+ * FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
+ * FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
+ * FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument.
+ * Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start.
+ * Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1.
+ * FUN_M37BEB(plane): on square_terrain map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the scatter_direction_dx/scatter_direction_dy offset tables.
+ * FUN_M38A72(count, xs, ys, x, y): fills xs/ys with count distinct points, the first (x, y), the next up to 9 one step away by the map_direction_dx/map_direction_dy offset tables, the rest up to two steps, each inside the 60 by 40 map edges.
+ * Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura.
+ * FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
+ * Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it.
+ * FUN_C5229 selects a random city name, retrying names already in use.
+ * FUN_M3D872(plane): gives each square_landmass region a random race (by plane), then places 15 neutral cities in city_list at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from magic_exe_unit_types via Create_Unit, and a name via FUN_C5229.
+ * FUN_M3EE54 builds two block grids for a map plane.
+ */
 #include "MOM.H"
 int landmass_races[200]; /* race of each square_landmass number, for neutral cities */
 int next_landmass; /* square_landmass number the next new landmass gets */
@@ -236,6 +209,24 @@ void far FUN_M367F4(int plane)
     }
 }
 
+/*
+ * Places 6 tower_sites sites at random squares (2-55, 2-35), preferring land on either
+ * square_terrain plane, at least a distance (10, dropping after every 500 tries) from earlier
+ * sites and 4 from each magic_nodes record; joins each square's regions on both planes and sets it
+ * to 0xA2 there. FUN_M3793E(plane): counts the plane's 30 magic_nodes records by f_2D (0/1/2); for
+ * the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then
+ * turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on square_terrain,
+ * joining regions with Set_Square_Landmass. FUN_M382B9(plane): clears square_terrain map plane,
+ * then until the land count passes 360/480/720 (by land_size) raises land with random walks: from
+ * random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29
+ * steps by the map_direction_dx/map_direction_dy tables, repeating a direction ever less often and
+ * staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with
+ * Set_Square_Landmass. FUN_M38CF9(count, xs, ys, plane, kind): counts the square_terrain plane's
+ * tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls
+ * 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1)
+ * and joins its regions with Set_Square_Landmass. Set_Square_Explored sets a square's
+ * square_explored bits, if the square is on the 60 by 40 map.
+ */
 void far FUN_M36BC5(void)
 {
     int x, y, dist, tries;
@@ -268,6 +259,23 @@ void far FUN_M36BC5(void)
     }
 }
 
+/*
+ * Places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at
+ * random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes,
+ * tower_sites and lair_sites records, with a Get_City_Area_Food score of at least 8 - i/3
+ * (restarting with smaller distances after 1000 tries); then sets up a city_list record per site
+ * (f_0E from starting_race for the first, else random by f_6D/game_difficulty, redoing placement
+ * for 7 off Is_Forest_Square squares), names it with FUN_C5229, and creates its units with
+ * Create_Unit by f_0E (one each of two types, or two of type 0x4C for f_0E 4). FUN_M3BB93(plane):
+ * tries to lay a river: from a random square (4-55, 4-35) clear in square_terrain_specials and
+ * away from Square_Is_Ocean_Or_Shore squares, walks up to 30 steps by the
+ * map_direction_dx/map_direction_dy tables (keeping the first direction unless a 1-in-2 roll
+ * rerolls one not opposite it per opposite_direction), avoiding square_terrain_specials-marked and
+ * Is_Mountain_Square/Is_Hills_Square/Node_At_Square/Is_Desert_Square squares, until it meets
+ * Is_River_Square or a Square_Is_Ocean_Or_Shore neighbour; returns 0 if it fails (over 28 points,
+ * under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on square_terrain and returns
+ * 1.
+ */
 void far FUN_M36D7F(void)
 {
     int k, type;
@@ -772,6 +780,14 @@ void far FUN_M382B9(int plane)
     }
 }
 
+/*
+ * Places magic_nodes records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around
+ * a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from
+ * earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11)
+ * points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where Node_Aura_Overlaps finds a
+ * clash. FUN_M3F9DF returns whether the square is one of the shore tiles 0x62-0xA1, which a new
+ * river may not end beside.
+ */
 void far FUN_M38575(void)
 {
     int ox, oy, x, y;
@@ -996,6 +1012,30 @@ void far Set_Square_Landmass(int plane, int x, int y)
     square_landmass[plane][y][x] = landmass;
 }
 
+/*
+ * Sets up the lair_sites records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150),
+ * 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and
+ * game_magic, kind f_2D+1), then 25 kind-4 records on random squares that fail
+ * Square_Is_Ocean_Or_Shore and lie at least 2 from all earlier records (budget 100-1450 / 200-2400
+ * by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101. FUN_M4000F
+ * returns whether the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or
+ * 0x1D9-0x258; no routine calls it. FUN_M3F6CC(plane): fills the 6 square_movement_costs layers of
+ * the plane from each square_terrain tile's 6-byte terrain_move_costs (TERRSTAT) record; where
+ * square_flags has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
+ * FUN_M40070 returns whether the square is one of the ocean or shore tiles 2-0xA1, 0xC9-0xE8,
+ * 0x1C4-0x1D3 or 0x1D9-0x258; no routine calls it. Is_Mountain_Square returns whether the square
+ * is Mountain (tiles 0xA4, 0x103-0x112). Create_Unit(unit_type, owner, x, y, plane, home_city):
+ * adds a unit of the type for the owner at the square (magic weapons with Alchemy); with a home
+ * city, its Fighters Guild or War College raises the level (the city read is an uninitialized
+ * local), and Warlord adds one; returns 0 for type 0. Is_Hills_Square returns whether the square
+ * is Hills (tiles 0xAB, 0x113-0x123). Is_Swamp_Square returns whether the square is Swamp (tiles
+ * 0xA6, 0xB1, 0xB2). FUN_M3C03F(plane): on each square_terrain square of the plane that
+ * Is_River_Square accepts, sets a random river_tiles tile chosen by a 4-neighbour mask of squares
+ * passing Square_Is_Ocean_Or_Shore or Is_River_Square (rolling 1-4, so one past each row); then,
+ * by the mask of Is_River_Square neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and
+ * 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and
+ * stepping back to redo the square.
+ */
 void far FUN_M39336(void)
 {
     int n;
@@ -1313,6 +1353,12 @@ int far FUN_M3A177(int kind, int limit)
     return 0;
 }
 
+/*
+ * Loads the 5 TERRTYPE records; on both planes gives each 0x134 square of square_terrain the
+ * nonzero square_landmass region of a neighbour (or itself), then retiles each
+ * 0xA5/0xAE-0xB0/0x134 square by an 8-neighbour mask of in-map squares failing Is_Desert_Square
+ * (table 0 + 0x122), or 0xA5 when the mask is 0.
+ */
 void far FUN_M3A1F7(void)
 {
     int plane;
@@ -1365,6 +1411,19 @@ void far FUN_M3A1F7(void)
     }
 }
 
+/*
+ * Loads the 5 TERRTYPE records (256-word tables) and, on both square_terrain planes, retiles by an
+ * 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0),
+ * 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA
+ * (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10). FUN_M396D7(idx,
+ * plane, x, y, unused, kind, budget): sets up lair_sites record idx at (x, y, plane) with a type
+ * by kind (4: random 4-10), scales the budget by game_difficulty, picks up to two
+ * magic_exe_unit_types units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the
+ * budget, then spends the rest (scaled by game_difficulty and a random percent, at least 50) on
+ * random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing
+ * those rewards when f_0E passes 4). FUN_M3FD65 randomly replaces map values 0 and 0x2FA with
+ * 0x259 and 0x553 across both planes.
+ */
 void far FUN_M3A56F(void)
 {
     int col;
@@ -1527,6 +1586,26 @@ void far FUN_M3A56F(void)
     }
 }
 
+/*
+ * Loads the TERRTYPE records (unused) and, on both square_terrain planes, randomly varies terrain
+ * tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to
+ * 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
+ * Square_Is_Ocean_Or_Shore checks whether a square is ocean or shore: its map tile modulo 0x2FA in
+ * 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, excluding 1. Build_Neutral_City_Roads(plane):
+ * clears the plane's square_flags, then joins each two neutral cities of the plane on the same
+ * landmass and less than 11 apart with a road (enchanted on Myrror) along the straight path
+ * between them, unless a path square holds tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally gives
+ * every city's square a road (the Myrror enchantment there reuses the last path square).
+ * Node_At_Square returns whether one of the 30 nodes stands on the square. Tower_At_Square returns
+ * whether one of the 6 towers stands on the square (on either plane). FUN_M367F4(plane): for each
+ * inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours
+ * all pass Square_Is_Ocean_Or_Shore, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way,
+ * skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions
+ * with Set_Square_Landmass) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets
+ * 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted). Is_River_Square
+ * returns whether the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8) or 1000, the
+ * mark of a river being laid.
+ */
 void far FUN_M3B751(void)
 {
     int plane;

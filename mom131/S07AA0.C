@@ -1,23 +1,3 @@
-/* Near_Allocate_Mark: marks how far the near buffer is used.
-   Near_Allocate_Undo: frees the near allocations made since the mark.
-   Near_Allocate_Reset: frees every near allocation.
-   FUN_07AD2: sets buffer sizes, checks the limit and returns the buffer at near_buffer + 0x100.
-   FUN_07B09: reserves space in the buffer, checks the limit and returns its start.
-   FUN_07B45: reports a near allocation too large by the given number of bytes through FUN_07689.
-   FUN_07B8F: allocates paragraphs, initializes their header and returns the usable segment.
-   FUN_07C2E: allocates paragraphs plus one, records the pointer and returns its segment plus one.
-   FUN_07C78: allocates paragraphs plus one, records the pointer and returns its segment plus one.
-   Mark_Space: marks how many blocks of a space are used.
-   Undo_Space_To_Mark: frees the blocks allocated from a space since the mark.
-   FUN_07D1E: checks space and initializes a new block header after the given segment.
-   Reset_Space: frees every block allocated from a space.
-   FUN_07E1C: checks space and initializes a new block header at the current position.
-   Space_Free_Blocks: returns how many blocks of a space are free.
-   Segment_To_Far_Pointer: returns a far pointer to the start of a segment.
-   Make_Far_Address: returns the far address segment:offset as a long.
-   Release_Space: frees a space given by its segment.
-   FUN_07F93: builds a memory-allocation error message for the given error kind and amount and reports it through FUN_07689.
- */
 #include <dos.h>
 #include "MOM.H"
 unsigned near_buffer_saved_used;
@@ -47,6 +27,7 @@ void far Near_Allocate_Reset(void)
     near_buffer_saved_used = 0x100;
 }
 
+/* Sets buffer sizes, checks the limit and returns the buffer at near_buffer + 0x100. */
 void *far FUN_07AD2(int p1)
 {
     register unsigned size = p1;
@@ -57,6 +38,7 @@ void *far FUN_07AD2(int p1)
     return (void *)((unsigned)near_buffer + 0x100);
 }
 
+/* Reserves space in the buffer, checks the limit and returns its start. */
 void *far FUN_07B09(int p1)
 {
     register unsigned size = p1;
@@ -68,6 +50,7 @@ void *far FUN_07B09(int p1)
     return (void *)((unsigned)near_buffer + old);
 }
 
+/* Reports a near allocation too large by the given number of bytes through FUN_07689. */
 void far FUN_07B45(int p1)
 {
     strcpy(near_buffer, "Near Allocation too large by ");
@@ -78,6 +61,7 @@ void far FUN_07B45(int p1)
     FUN_07689(near_buffer);
 }
 
+/* Allocates paragraphs, initializes their header and returns the usable segment. */
 int far FUN_07B8F(int p1)
 {
     register int size = p1;
@@ -94,6 +78,7 @@ int far FUN_07B8F(int p1)
     return result;
 }
 
+/* Allocates paragraphs plus one, records the pointer and returns its segment plus one. */
 int far FUN_07C2E(int p1)
 {
     int result;
@@ -105,6 +90,7 @@ int far FUN_07C2E(int p1)
     return result;
 }
 
+/* Allocates paragraphs plus one, records the pointer and returns its segment plus one. */
 int far FUN_07C78(unsigned p1)
 {
     int result;
@@ -133,6 +119,7 @@ void far Undo_Space_To_Mark(register unsigned space)
     Far_Poke_Word(space, 10, mark);
 }
 
+/* Checks space and initializes a new block header after the given segment. */
 int far FUN_07D1E(int p1, int p2)
 {
     register unsigned size = p2;
@@ -163,6 +150,7 @@ void far Reset_Space(register unsigned space)
     Far_Poke_Word(space, 10, 1);
 }
 
+/* Checks space and initializes a new block header at the current position. */
 int far FUN_07E1C(int p1, int p2)
 {
     register int value = p1;
@@ -221,6 +209,10 @@ void far Release_Space(int segment)
     farfree(last_far_alloc);
 }
 
+/*
+ * Builds a memory-allocation error message for the given error kind and amount and reports it
+ * through FUN_07689.
+ */
 void far FUN_07F93(int p1, int p2)
 {
     register int amount = p2;
