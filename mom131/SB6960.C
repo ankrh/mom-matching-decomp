@@ -870,7 +870,7 @@ int far FUN_B8101(int a)
             g_CA12 = FUN_A4010(target);
             break;
         case 2:
-            g_CA12 = FUN_A6DBA(target);
+            g_CA12 = Apply_Drain_Power(target);
             break;
         case 3:
             Apply_Subversion(target);

@@ -186,11 +186,9 @@ int far FUN_A6BD1(int player)
     return ok;
 }
 
-/*
- * Rolls ten Roll_Die(20) and subtracts the sum, capped at what is left, from player's
- * wizard_records f_25C; returns the amount taken.
- */
-int far FUN_A6DBA(int player)
+/* Drain Power: the target wizard loses 10d20 mana, or all it has if that is less;
+   returns the mana lost. */
+int far Apply_Drain_Power(int target)
 {
     int amount;
     int i;
@@ -199,10 +197,10 @@ int far FUN_A6DBA(int player)
     for (i = 0; i < 10; i++) {
         amount += Roll_Die(20);
     }
-    if (wizard_records[player].mana < amount) {
-        amount = wizard_records[player].mana;
+    if (wizard_records[target].mana < amount) {
+        amount = wizard_records[target].mana;
     }
-    wizard_records[player].mana -= amount;
+    wizard_records[target].mana -= amount;
     return amount;
 }
 

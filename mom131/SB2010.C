@@ -696,7 +696,7 @@ int far FUN_B29D4(int p)
                             FUN_A4010(v1);
                             break;
                         case 2:
-                            FUN_A6DBA(v1);
+                            Apply_Drain_Power(v1);
                             break;
                         case 3:
                             Apply_Subversion(v1);

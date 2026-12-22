@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1623 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1624 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -122,7 +122,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 1 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 6 named
 - [`SA4010.C`](#sa4010c): 16 routines, 0 named
-- [`SA66D0.C`](#sa66d0c): 18 routines, 4 named
+- [`SA66D0.C`](#sa66d0c): 18 routines, 5 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 0 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 2 named
 - [`SAE020.C`](#sae020c): 21 routines, 2 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Create_Random_Item`](#create_random_item), [`Damage_City`](#damage_city), [`Declare_War`](#declare_war) and 173 more.
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Apply_Drain_Power`](#apply_drain_power), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Create_Random_Item`](#create_random_item), [`Damage_City`](#damage_city) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -7659,8 +7659,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA6BD1  
   Calls [`Change_Relations`](#change_relations), [`FUN_50200`](#fun_50200), [`FUN_A44A0`](#fun_a44a0), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_E25A2`](#fun_e25a2), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Square_Is_Visible`](#square_is_visible) and 1 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a6dba"></a>**`FUN_A6DBA`**: Rolls ten Roll_Die(20) and subtracts the sum, capped at what is left, from player's wizard_records f_25C; returns the amount taken.  
-  `int far FUN_A6DBA(int player)`  
+- <a id="apply_drain_power"></a>**`Apply_Drain_Power`**: Drain Power: the target wizard loses 10d20 mana, or all it has if that is less; returns the mana lost.  
+  `int far Apply_Drain_Power(int target)`  
   WIZARDS.EXE 0xA6DBA  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_B29D4`](#fun_b29d4), [`FUN_B8101`](#fun_b8101).
@@ -8068,7 +8068,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b29d4"></a>**`FUN_B29D4`**: Returns 1 if map square x,y,plane is a target for Disenchant Area: it holds a city, a warped node (f_2E bit 0) or a unit; else 0.  
   `int far FUN_B29D4(int p)`  
   WIZARDS.EXE 0xB29D4  
-  Calls [`Add_New_Item`](#add_new_item), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`Apply_Consecration`](#apply_consecration), [`Apply_Subversion`](#apply_subversion), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Calc_Unit_Level`](#calc_unit_level), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Change_Relations`](#change_relations), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Cost_Against_Dispel`](#cost_against_dispel) and 68 more.  
+  Calls [`Add_New_Item`](#add_new_item), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`Apply_Consecration`](#apply_consecration), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Subversion`](#apply_subversion), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Calc_Unit_Level`](#calc_unit_level), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Change_Relations`](#change_relations), [`City_Attack_Spell_Relations`](#city_attack_spell_relations) and 68 more.  
   Called by [`FUN_46209`](#fun_46209), [`FUN_B0F84`](#fun_b0f84), [`FUN_CAB1F`](#fun_cab1f).
 - <a id="enchantment_to_spell"></a>**`Enchantment_To_Spell`**: Returns the spell (spell_data index) of an enchantment slot 0..23 of a wizard's enchantments.  
   `int far Enchantment_To_Spell(int slot)`  
@@ -8203,7 +8203,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b8101"></a>**`FUN_B8101`**: Lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of wizard_records[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates spell_animation there.  
   `int far FUN_B8101(int a)`  
   WIZARDS.EXE 0xB8101  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Apply_Subversion`](#apply_subversion), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`FUN_1FC38`](#fun_1fc38), [`FUN_56D20`](#fun_56d20), [`FUN_A4010`](#fun_a4010) and 19 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Subversion`](#apply_subversion), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`FUN_1FC38`](#fun_1fc38), [`FUN_56D20`](#fun_56d20) and 19 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 
 ## SB8A10.C
