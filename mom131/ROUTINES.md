@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1898 of 2221 routines are named, 2160 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1900 of 2221 routines are named, 2160 described.
 
 ## Files
 
@@ -64,7 +64,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S4F4F0.C`](#s4f4f0c): 9 routines, 8 named
 - [`S50200.C`](#s50200c): 15 routines, 14 named
 - [`S51540.C`](#s51540c): 14 routines, 14 named
-- [`S52040.C`](#s52040c): 19 routines, 16 named
+- [`S52040.C`](#s52040c): 19 routines, 18 named
 - [`S54860.C`](#s54860c): 8 routines, 6 named
 - [`S56D20.C`](#s56d20c): 3 routines, 2 named
 - [`S578B0.C`](#s578b0c): 12 routines, 8 named
@@ -561,7 +561,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f) and 83 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_623EE`](#fun_623ee) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -3461,12 +3461,12 @@ Loading the game's pictures, sounds and data tables out of their LBX files: at s
   `void far Load_Pictures_For_Overland(void)`  
   WIZARDS.EXE 0x3A631  
   Calls [`Clear_Picture_Space`](#clear_picture_space), [`Load_City_Screen_Pictures`](#load_city_screen_pictures), [`Load_City_View_Pictures`](#load_city_view_pictures), [`Load_Item_Pictures`](#load_item_pictures), [`Load_Spell_Book_Pictures`](#load_spell_book_pictures), [`Load_Unit_Pictures`](#load_unit_pictures).  
-  Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_38820`](#fun_38820), [`FUN_418B0`](#fun_418b0), [`FUN_46209`](#fun_46209), [`FUN_520E4`](#fun_520e4), [`FUN_5EC80`](#fun_5ec80), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_78920`](#fun_78920), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1) and 1 more.
+  Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_38820`](#fun_38820), [`FUN_418B0`](#fun_418b0), [`FUN_46209`](#fun_46209), [`FUN_5EC80`](#fun_5ec80), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_78920`](#fun_78920), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_EC67E`](#fun_ec67e) and 1 more.
 - <a id="load_pictures_for_unit_view"></a>**`Load_Pictures_For_Unit_View`**: Empties picture_space and loads the unit view's pictures into it, with the items and the city view, for the unit view, the build screen, a hero's level-up and the hero and mercenary offers.  
   `void far Load_Pictures_For_Unit_View(void)`  
   WIZARDS.EXE 0x3A64E  
   Calls [`Clear_Picture_Space`](#clear_picture_space), [`Load_City_View_Pictures`](#load_city_view_pictures), [`Load_Item_Pictures`](#load_item_pictures), [`Load_Unit_View_Pictures`](#load_unit_view_pictures).  
-  Called by [`FUN_418B0`](#fun_418b0), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_78920`](#fun_78920), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1).
+  Called by [`FUN_418B0`](#fun_418b0), [`FUN_78920`](#fun_78920), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`Run_Combat_Unit_View`](#run_combat_unit_view), [`Run_Overland_Unit_View`](#run_overland_unit_view).
 - <a id="load_pictures_for_group_list"></a>**`Load_Pictures_For_Group_List`**: Empties picture_space and loads the units' and the unit view's pictures into it, for the list of the units on a square.  
   `void far Load_Pictures_For_Group_List(void)`  
   WIZARDS.EXE 0x3A663  
@@ -3481,7 +3481,7 @@ Loading the game's pictures, sounds and data tables out of their LBX files: at s
   `void far Load_Pictures_For_Combat(void)`  
   WIZARDS.EXE 0x3A681  
   Calls [`Clear_Picture_Space`](#clear_picture_space), [`Load_Combat_Map_Pictures`](#load_combat_map_pictures), [`Load_Spell_Book_Pictures`](#load_spell_book_pictures).  
-  Called by [`FUN_52040`](#fun_52040), [`FUN_6B110`](#fun_6b110).
+  Called by [`FUN_6B110`](#fun_6b110), [`Run_Combat_Unit_View`](#run_combat_unit_view).
 
 ## S3A8F0.C
 
@@ -4185,7 +4185,7 @@ FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square sel
 - <a id="show_overland_unit_view"></a>**`Show_Overland_Unit_View`**: Opens the overland unit view (Ok and Dismiss) of a unit at screen 31, 6, zooming out from the rectangle left, top, right, bottom where the unit was clicked.  
   `void far Show_Overland_Unit_View(register int unit, int left, int top, int right, int bottom)`  
   WIZARDS.EXE 0x49323  
-  Calls [`FUN_520E4`](#fun_520e4), [`Load_Battle_Unit`](#load_battle_unit), [`Set_Mouse_Regions`](#set_mouse_regions).  
+  Calls [`Load_Battle_Unit`](#load_battle_unit), [`Run_Overland_Unit_View`](#run_overland_unit_view), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_4C040`](#fun_4c040), [`FUN_578B0`](#fun_578b0), [`FUN_5B593`](#fun_5b593).
 
 ## S493B0.C
@@ -4723,13 +4723,13 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 
 ## S52040.C
 
-- <a id="fun_52040"></a>**`FUN_52040`**: Loads the unit's portrait (a hero picture or a PORTRAIT entry), then runs the unit information screen FUN_5219F for it.  
-  `void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
+- <a id="run_combat_unit_view"></a>**`Run_Combat_Unit_View`**: Opens the unit view of a unit in combat at screen x, y, in place (left, top, right, bottom go unused), with its figure or hero portrait, then loads the combat screen's pictures again.  
+  `void far Run_Combat_Unit_View(int x, int y, int left, int top, int right, int bottom, int mode, int unit)`  
   WIZARDS.EXE 0x52040  
   Calls [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_5219F`](#fun_5219f), [`Load_Pictures_For_Combat`](#load_pictures_for_combat), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view), [`Load_Unit_Figure_Picture`](#load_unit_figure_picture), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6B110`](#fun_6b110).
-- <a id="fun_520e4"></a>**`FUN_520E4`**: Prepares the unit portrait and displays its information screen with the alternate screen setup.  
-  `void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
+- <a id="run_overland_unit_view"></a>**`Run_Overland_Unit_View`**: Opens the unit view of a unit on the overland map at screen x, y, zooming out from the rectangle left, top, right, bottom, then loads the main screen's pictures again.  
+  `void far Run_Overland_Unit_View(int x, int y, int left, int top, int right, int bottom, int mode, register int unit)`  
   WIZARDS.EXE 0x520E4  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_5219F`](#fun_5219f), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view), [`Load_Unit_Figure_Picture`](#load_unit_figure_picture), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`Show_Overland_Unit_View`](#show_overland_unit_view).
@@ -4737,7 +4737,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x5219F  
   Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions) and 35 more.  
-  Called by [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4).
+  Called by [`Run_Combat_Unit_View`](#run_combat_unit_view), [`Run_Overland_Unit_View`](#run_overland_unit_view).
 - <a id="draw_unit_view_screen"></a>**`Draw_Unit_View_Screen`**: Draws the unit view screen of FUN_5219F, its redraw routine: the zoom beam when it zoomed out, the panel, the Ok and Dismiss buttons' backs (none in combat) and the ability arrows when they scroll.  
   `void far Draw_Unit_View_Screen(void)`  
   WIZARDS.EXE 0x529D6  
@@ -5527,12 +5527,12 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `void far Allocate_Unit_View_Buffers(void)`  
   WIZARDS.EXE 0x6A2A4  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
-  Called by [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A1EB4`](#fun_a1eb4).
+  Called by [`FUN_5219F`](#fun_5219f), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A1EB4`](#fun_a1eb4), [`Run_Combat_Unit_View`](#run_combat_unit_view), [`Run_Overland_Unit_View`](#run_overland_unit_view).
 - <a id="load_unit_figure_picture"></a>**`Load_Unit_Figure_Picture`**: Loads a unit's figure picture (direction 2) for the unit view and the build screens into unit_figure_picture; with is_unit_type 1, unit_or_type is a unit type, else a unit.  
   `void far Load_Unit_Figure_Picture(int unit_or_type, int is_unit_type)`  
   WIZARDS.EXE 0x6A2D5  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_A1EB4`](#fun_a1eb4), [`Load_Build_Choice_Figure`](#load_build_choice_figure), [`Load_Producing_Unit_Figure`](#load_producing_unit_figure).
+  Called by [`FUN_5219F`](#fun_5219f), [`FUN_A1EB4`](#fun_a1eb4), [`Load_Build_Choice_Figure`](#load_build_choice_figure), [`Load_Producing_Unit_Figure`](#load_producing_unit_figure), [`Run_Combat_Unit_View`](#run_combat_unit_view), [`Run_Overland_Unit_View`](#run_overland_unit_view).
 - <a id="get_unit_enchantment_names"></a>**`Get_Unit_Enchantment_Names`**: Copies into names the names of a unit's enchantments, then of its Chaos Channels abilities, and stores how many in count.  
   `void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)`  
   WIZARDS.EXE 0x6A390  

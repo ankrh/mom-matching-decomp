@@ -371,6 +371,6 @@ void far Show_Overland_Unit_View(register int unit, int left, int top, int right
 {
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Load_Battle_Unit(unit, battle_unit);
-    FUN_520E4(31, 6, left, top, right, bottom, 1, unit);
+    Run_Overland_Unit_View(31, 6, left, top, right, bottom, 1, unit);
 }
 

@@ -24,42 +24,38 @@ int unit_view_unit;
 int unit_view_mode;     /* 0 a city's build choice, 1 overland (Ok, Dismiss), 2 combat (no buttons) */
 int unit_view_y;
 int unit_view_x;
-/*
- * Loads the unit's portrait (a hero picture or a PORTRAIT entry), then runs the unit information
- * screen FUN_5219F for it.
- */
-void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
+/* Opens the unit view of a unit in combat at screen x, y, in place (left, top, right, bottom go
+   unused), with its figure or hero portrait, then loads the combat screen's pictures again. */
+void far Run_Combat_Unit_View(int x, int y, int left, int top, int right, int bottom, int mode, int unit)
 {
     Load_Pictures_For_Unit_View();
     Mark_Space(screen_space);
     Allocate_Unit_View_Buffers();
-    if (unit_list[unit].unit_type > 0x22)
+    if (unit_list[unit].unit_type > 0x22)   /* past the 35 heroes: a normal unit's figure */
         Load_Unit_Figure_Picture(unit, 0);
     else
         hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     unit_view_no_zoom = 1;
-    FUN_5219F(x, y, a, b, c, d, mode, unit);
+    FUN_5219F(x, y, left, top, right, bottom, mode, unit);
     Undo_Space_To_Mark(screen_space);
     Load_Pictures_For_Combat();
 }
 
-/*
- * Prepares the unit portrait and displays its information screen with the alternate screen setup.
- */
-void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
+/* Opens the unit view of a unit on the overland map at screen x, y, zooming out from the
+   rectangle left, top, right, bottom, then loads the main screen's pictures again. */
+void far Run_Overland_Unit_View(int x, int y, int left, int top, int right, int bottom, int mode, register int unit)
 {
-    int result;
-    register int i = unit;
+    int unused;
     Load_Pictures_For_Unit_View();
-    result = Allocate_First_Space_Block(screen_space, 1);
+    unused = Allocate_First_Space_Block(screen_space, 1); /* the original stores the unused segment */
     Mark_Space(screen_space);
     Allocate_Unit_View_Buffers();
     unit_view_no_zoom = 0;
-    if (unit_list[i].unit_type > 0x22)
-        Load_Unit_Figure_Picture(i, 0);
+    if (unit_list[unit].unit_type > 0x22)   /* past the 35 heroes: a normal unit's figure */
+        Load_Unit_Figure_Picture(unit, 0);
     else
-        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, screen_space);
-    FUN_5219F(x, y, a, b, c, d, mode, i);
+        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
+    FUN_5219F(x, y, left, top, right, bottom, mode, unit);
     Undo_Space_To_Mark(screen_space);
     Load_Pictures_For_Overland();
 }
