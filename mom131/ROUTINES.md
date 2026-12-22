@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1827 of 2221 routines are named, 2149 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1828 of 2221 routines are named, 2149 described.
 
 ## Files
 
@@ -66,7 +66,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S51540.C`](#s51540c): 14 routines, 14 named
 - [`S52040.C`](#s52040c): 19 routines, 15 named
 - [`S54860.C`](#s54860c): 8 routines, 5 named
-- [`S56D20.C`](#s56d20c): 3 routines, 1 named
+- [`S56D20.C`](#s56d20c): 3 routines, 2 named
 - [`S578B0.C`](#s578b0c): 12 routines, 7 named
 - [`S59350.C`](#s59350c): 11 routines, 4 named
 - [`S5B320.C`](#s5b320c): 9 routines, 7 named
@@ -556,12 +556,12 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A906`](#fun_5a906), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010) and 49 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_561EE`](#fun_561ee), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A906`](#fun_5a906), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084) and 49 more.
 - <a id="append_lbx_entry_to_space"></a>**`Append_LBX_Entry_To_Space`**: Loads an LBX entry into the given space after the blocks it already uses; returns the entry's segment.  
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_5458B`](#fun_5458b), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266), [`FUN_5A906`](#fun_5a906) and 83 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_5458B`](#fun_5458b), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_58266`](#fun_58266), [`FUN_5A906`](#fun_5a906), [`FUN_623EE`](#fun_623ee) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -4862,15 +4862,15 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_56d20"></a>**`FUN_56D20`**: Opens wizard a's mirror page (zooming it out of x1,y1-x2,y2 for another wizard) and redraws it each frame until its click area is hit.  
   `void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0x56D20  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Mirror_Page`](#draw_mirror_page), [`FUN_1FC38`](#fun_1fc38), [`FUN_576CB`](#fun_576cb), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2) and 8 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Mirror_Page`](#draw_mirror_page), [`FUN_1FC38`](#fun_1fc38), [`Load_Mirror_Pictures`](#load_mirror_pictures), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2) and 8 more.  
   Called by [`FUN_54860`](#fun_54860), [`FUN_59350`](#fun_59350), [`FUN_B8101`](#fun_b8101).
 - <a id="draw_mirror_page"></a>**`Draw_Mirror_Page`**: Draws mirror_wizard's Mirror page (name, relations, treaty, personality, objective, gold, mana, spell books, fame, retorts and heroes) and points the page's help areas at each line.  
   `void far Draw_Mirror_Page(void)`  
   WIZARDS.EXE 0x56E4C  
   Calls [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_String_Width`](#get_string_width), [`Redraw_Zoom_Beam`](#redraw_zoom_beam), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Wizard_Fame`](#wizard_fame).  
   Called by [`FUN_56D20`](#fun_56d20).
-- <a id="fun_576cb"></a>**`FUN_576CB`**: Allocates the mirror's buffers, loads the wizard's portrait and the spellbook images, and builds the row of book images from the wizard's spell books per realm.  
-  `void far FUN_576CB(void)`  
+- <a id="load_mirror_pictures"></a>**`Load_Mirror_Pictures`**: Loads the Mirror page's pictures (mirror_wizard's small portrait in their banner, the spell books and treaty icons) and lines up one spell book picture per book the wizard has, realm by realm.  
+  `void far Load_Mirror_Pictures(void)`  
   WIZARDS.EXE 0x576CB  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_56D20`](#fun_56d20).

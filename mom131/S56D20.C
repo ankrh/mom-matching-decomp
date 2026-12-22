@@ -23,7 +23,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     Show_Back_Page();
-    FUN_576CB();
+    Load_Mirror_Pictures();
     Clear_Help_Regions();
     Compute_Wizards_Power();
     Disable_Redraw_Routine();
@@ -256,19 +256,20 @@ void far Draw_Mirror_Page(void)
 }
 
 /*
- * Allocates the mirror's buffers, loads the wizard's portrait and the spellbook images, and builds
- * the row of book images from the wizard's spell books per realm.
+ * Loads the Mirror page's pictures (mirror_wizard's small portrait in their banner, the spell books
+ * and treaty icons) and lines up one spell book picture per book the wizard has, realm by realm.
  */
-void far FUN_576CB(void)
+void far Load_Mirror_Pictures(void)
 {
-    int k;
-    int base;
+    int variant;            /* each realm has 3 book pictures, used in turn */
+    int realm_pictures;     /* the realm's first book picture */
     register int i;
     register int realm;
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(20);
     mirror_book_pictures = Near_Allocate_Next(40);
+    /* LILWIZ holds each portrait in the 5 banner colours */
     wizard_portrait_pictures[0] = Load_LBX_Entry_Into_Space("LILWIZ", wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, screen_space);
     for (i = 0; i < 18; i++)
         spell_book_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 0x21, screen_space);
@@ -276,11 +277,11 @@ void far FUN_576CB(void)
         treaty_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 0x3C, screen_space);
     mirror_num_books = 0;
     for (realm = 0; realm < 5; realm++) {
-        base = realm * 3;
-        k = 0;
+        realm_pictures = realm * 3;
+        variant = 0;
         for (i = 0; i < wizard_records[mirror_wizard].spell_books[realm]; i++) {
-            mirror_book_pictures[mirror_num_books] = spell_book_pictures[base + k];
-            k = (k + 1) % 3;
+            mirror_book_pictures[mirror_num_books] = spell_book_pictures[realm_pictures + variant];
+            variant = (variant + 1) % 3;
             mirror_num_books++;
         }
     }

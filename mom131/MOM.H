@@ -2118,7 +2118,7 @@ void far Save_Back_Page_To_Page_3(void);
 void far Restore_Back_Page_From_Page_3(void);
 void far FUN_56D20(int, int, int, int, int);
 void far Draw_Mirror_Page(void);
-void far FUN_576CB(void);
+void far Load_Mirror_Pictures(void);
 int far FUN_B9B60(int);
 int far FUN_B9C1D(int, int, int);
 int far Battle_Unit_Rating(int);
