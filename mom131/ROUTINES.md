@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1848 of 2221 routines are named, 2154 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1849 of 2221 routines are named, 2154 described.
 
 ## Files
 
@@ -46,7 +46,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S38820.C`](#s38820c): 2 routines, 0 named
 - [`S38AB0.C`](#s38ab0c): 34 routines, 22 named
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
-- [`S3A900.C`](#s3a900c): 17 routines, 14 named
+- [`S3A900.C`](#s3a900c): 17 routines, 15 named
 - [`S3D460.C`](#s3d460c): 40 routines, 37 named
 - [`S418B0.C`](#s418b0c): 12 routines, 10 named
 - [`S42F20.C`](#s42f20c): 10 routines, 8 named
@@ -3561,8 +3561,8 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3CBF2  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_3A900`](#fun_3a900).
-- <a id="fun_3cc78"></a>**`FUN_3CC78`**: Loads resource 0x12F and calls Load_Unit_Figure_Picture for the current city's f_1C value above 100.  
-  `void far FUN_3CC78(void)`  
+- <a id="load_producing_unit_figure"></a>**`Load_Producing_Unit_Figure`**: Empties screen_space down to a fresh minimap_picture block and, when city cur_city is producing a unit, loads that unit type's figure picture for the city screen to show.  
+  `void far Load_Producing_Unit_Figure(void)`  
   WIZARDS.EXE 0x3CC78  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Load_Unit_Figure_Picture`](#load_unit_figure_picture).  
   Called by [`FUN_3A900`](#fun_3a900).
@@ -5532,7 +5532,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   `void far Load_Unit_Figure_Picture(int unit_or_type, int is_unit_type)`  
   WIZARDS.EXE 0x6A2D5  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_A1EB4`](#fun_a1eb4).
+  Called by [`FUN_41D9F`](#fun_41d9f), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_A1EB4`](#fun_a1eb4), [`Load_Producing_Unit_Figure`](#load_producing_unit_figure).
 - <a id="get_unit_enchantment_names"></a>**`Get_Unit_Enchantment_Names`**: Copies into names the names of a unit's enchantments, then of its Chaos Channels abilities, and stores how many in count.  
   `void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)`  
   WIZARDS.EXE 0x6A390  

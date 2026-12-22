@@ -240,7 +240,7 @@ void far FUN_3A900(void)
     num_city_view_areas = 0;
     Set_City_Buy_Disabled();
     hovered_city_control = -1;
-    FUN_3CC78();
+    Load_Producing_Unit_Figure();
     Update_City_Economy(cur_city);
     production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
     production_turns_left = City_Production_Turns(production_left, cur_city);
@@ -270,7 +270,7 @@ void far FUN_3A900(void)
                 } else {
                     Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
                 }
-                FUN_3CC78();
+                Load_Producing_Unit_Figure();
                 Fill_City_Spell_List();
                 hovered_city_control = -1;
                 redraw = 1;
@@ -341,7 +341,7 @@ void far FUN_3A900(void)
             } else {
                 Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
             }
-            FUN_3CC78();
+            Load_Producing_Unit_Figure();
             build_screen_caller = 2;
             redraw = 1;
         }
@@ -521,7 +521,7 @@ void far FUN_3A900(void)
                     Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
                 }
                 redraw = 1;
-                FUN_3CC78();
+                Load_Producing_Unit_Figure();
                 x = city_list[cur_city].x;
                 y = city_list[cur_city].y;
                 Select_Group_At_Square(human_player, &city_map_x, &city_map_y, map_plane, x, y);
@@ -999,15 +999,16 @@ void far Allocate_City_Screen_Buffers(void)
     townsfolk_controls = Near_Allocate_Next(40);
 }
 
-/* Loads resource 0x12F and calls Load_Unit_Figure_Picture for the current city's f_1C value above 100. */
-void far FUN_3CC78(void)
+/* Empties screen_space down to a fresh minimap_picture block and, when city cur_city is
+   producing a unit, loads that unit type's figure picture for the city screen to show. */
+void far Load_Producing_Unit_Figure(void)
 {
-    int value;
+    int unit_type;
 
     minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
     if (city_list[cur_city].producing >= 100) {
-        value = city_list[cur_city].producing - 100;
-        Load_Unit_Figure_Picture(value, 1);
+        unit_type = city_list[cur_city].producing - 100;
+        Load_Unit_Figure_Picture(unit_type, 1);
     }
 }
 

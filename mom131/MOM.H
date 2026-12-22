@@ -149,7 +149,7 @@ void far Set_Buildings_Sellable(int);
 /* Draw_City_Screen_Details passes two words although Draw_City_Units reads no parameters. */
 int far Draw_City_Units();
 void far Allocate_City_Screen_Buffers(void);
-void far FUN_3CC78(void);
+void far Load_Producing_Unit_Figure(void);
 void far Draw_Building_To_Bitmap(int, int, int *, int *, int *, int *, unsigned);
 void far Set_City_Buy_Disabled(void);
 void far Draw_City_Map_Overlays(void);
