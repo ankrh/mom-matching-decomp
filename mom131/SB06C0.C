@@ -398,13 +398,13 @@ void far FUN_B16B3(void)
     FUN_06DC3();
 }
 
-/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and FUN_11964 in turn. */
+/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and Dissolve_To_Back_Page in turn. */
 void far FUN_B16CC(void)
 {
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     FUN_44927();
-    FUN_11964();
+    Dissolve_To_Back_Page();
 }
 
 /*

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1151 of 2221 routines are named, 1996 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1155 of 2221 routines are named, 1996 described.
 
 ## Files
 
@@ -29,7 +29,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S10900.C`](#s10900c): 5 routines, 5 named
 - [`S10E60.C`](#s10e60c): 8 routines, 7 named
 - [`S113F0.ASM`](#s113f0asm): 3 routines, 3 named
-- [`S117D0.ASM`](#s117d0asm): 14 routines, 9 named
+- [`S117D0.ASM`](#s117d0asm): 14 routines, 13 named
 - [`S124D0.C`](#s124d0c): 8 routines, 4 named
 - [`S12770.ASM`](#s12770asm): 12 routines, 12 named
 - [`S12A60.ASM`](#s12a60asm): 5 routines, 5 named
@@ -186,7 +186,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_06dc3"></a>**`FUN_06DC3`**: Calls routines selected by screen_transition, then resets it to zero.  
   `void far FUN_06DC3(void)`  
   WIZARDS.EXE 0x6DC3, MAGIC.EXE 0x35EE2, ITEMMAKE.EXE 0x8D63; also in `M303A0.C`, `I060B0.C`  
-  Calls [`Apply_Palette`](#apply_palette), [`Fade_In_4_Steps`](#fade_in_4_steps), [`FUN_10731`](#fun_10731), [`FUN_11964`](#fun_11964), [`FUN_11C93`](#fun_11c93), [`FUN_225C1`](#fun_225c1).  
+  Calls [`Apply_Palette`](#apply_palette), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Fade_In_4_Steps`](#fade_in_4_steps), [`FUN_10731`](#fun_10731), [`FUN_225C1`](#fun_225c1), [`Left_To_Right_Wipe_To_Back_Page`](#left_to_right_wipe_to_back_page).  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437) and 99 more.
 - <a id="fade_out_4_steps"></a>**`Fade_Out_4_Steps`**: Fades the whole screen to black in four steps of 25%, one tick each.  
   `void far Fade_Out_4_Steps(void)`  
@@ -256,14 +256,14 @@ Segment at file offset 0x7240, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="mark_time"></a>**`Mark_Time`**: Takes the mark: copies the BIOS timer's tick count (ticks since midnight, 18.2 a second) into timer_mark_lo (low word) and timer_mark_hi (high word).  
   `void far Mark_Time(void)`  
   WIZARDS.EXE 0x7246, MAGIC.EXE 0x6722, ITEMMAKE.EXE 0xC70E  
-  Called by [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_10731`](#fun_10731), [`FUN_11AEB`](#fun_11aeb), [`FUN_1CC21`](#fun_1cc21), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7) and 85 more.
+  Called by [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_10731`](#fun_10731), [`FUN_1CC21`](#fun_1cc21), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7) and 85 more.
 - <a id="ticks_since_mark"></a>**`Ticks_Since_Mark`**: Returns in AX the timer ticks since the mark (Mark_Time), from the low words only, so modulo 65536.  
   `int far Ticks_Since_Mark(void)`  
   WIZARDS.EXE 0x725C, MAGIC.EXE 0x6738, ITEMMAKE.EXE 0xC724
 - <a id="wait_ticks_after_mark"></a>**`Wait_Ticks_After_Mark`**: Waits until delay_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), so that a frame begun at the mark lasts that long.  
   `void far Wait_Ticks_After_Mark(int delay_ticks)`  
   WIZARDS.EXE 0x726C, MAGIC.EXE 0x6748, ITEMMAKE.EXE 0xC734  
-  Called by [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_10731`](#fun_10731), [`FUN_11AEB`](#fun_11aeb), [`FUN_1CC21`](#fun_1cc21), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7) and 85 more.
+  Called by [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_10731`](#fun_10731), [`FUN_1CC21`](#fun_1cc21), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7) and 85 more.
 - <a id="pause_until_ticks_or_input"></a>**`Pause_Until_Ticks_Or_Input`**: Pauses until pause_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), or until the player presses a key, holds a mouse button or clicks.  
   `int far Pause_Until_Ticks_Or_Input(int pause_ticks)`  
   WIZARDS.EXE 0x72A2, MAGIC.EXE 0x677E, ITEMMAKE.EXE 0xC76A  
@@ -1758,17 +1758,17 @@ Segment at file offset 0x117D0, written in assembly (ASSEMBLY.md: TASM segments)
 
 Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the one shown, the other the back page; page 2 (A800h) is an off-screen store. The routines copy a plane at a time, reading through the graphics controller's read map and writing through the sequencer's map mask, so one byte moved is one pixel. Their state lives in words in this code segment.
 
-- <a id="fun_11964"></a>**`FUN_11964`**: Dissolves the back page onto the shown page, pixel by pixel in a scattered order.  
-  `void far FUN_11964(void)`  
+- <a id="dissolve_to_back_page"></a>**`Dissolve_To_Back_Page`**: Dissolves the back page onto the shown page, pixel by pixel in a scattered order.  
+  `void far Dissolve_To_Back_Page(void)`  
   WIZARDS.EXE 0x11964, ITEMMAKE.EXE 0x1672A  
   Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`FUN_1229E`](#fun_1229e).  
   Called by [`FUN_06DC3`](#fun_06dc3), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_B16CC`](#fun_b16cc).
-- <a id="fun_11aeb"></a>**`FUN_11AEB`**: FUN_11964's dissolve, with a pause of about 3 timer ticks (Mark_Time, Wait_Ticks_After_Mark) between its four passes, so that it shows in four visible steps.  
-  `void far FUN_11AEB(void)`  
+- <a id="dissolve_to_back_page_4_steps"></a>**`Dissolve_To_Back_Page_4_Steps`**: Dissolves the back page onto the shown page in four visible steps: Dissolve_To_Back_Page's dissolve, with a pause of about 3 timer ticks (Mark_Time, Wait_Ticks_After_Mark) between its four passes.  
+  `void far Dissolve_To_Back_Page_4_Steps(void)`  
   WIZARDS.EXE 0x11AEB, ITEMMAKE.EXE 0x168B1  
   Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`FUN_1229E`](#fun_1229e), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).
-- <a id="fun_11c93"></a>**`FUN_11C93`**: Wipes the back page onto the shown page from left to right, one pixel column at a time: for each byte column 0 to 79, each of its four planes (pixels 4c to 4c+3) down all 200 rows, with a busy wait of 1000 LOOPs after each pixel column, so the speed depends on the CPU.  
-  `void far FUN_11C93(void)`  
+- <a id="left_to_right_wipe_to_back_page"></a>**`Left_To_Right_Wipe_To_Back_Page`**: Wipes the back page onto the shown page from left to right, one pixel column at a time: for each byte column 0 to 79, each of its four planes (pixels 4c to 4c+3) down all 200 rows, with a busy wait of 1000 LOOPs after each pixel column, so the speed depends on the CPU.  
+  `void far Left_To_Right_Wipe_To_Back_Page(void)`  
   WIZARDS.EXE 0x11C93, ITEMMAKE.EXE 0x16A59  
   Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`FUN_1229E`](#fun_1229e).  
   Called by [`FUN_06DC3`](#fun_06dc3).
@@ -1788,8 +1788,8 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   `void far VGA_Banded_Slide_Fill(int step, int start, int pairs)`  
   WIZARDS.EXE 0x11F3A, ITEMMAKE.EXE 0x16D00  
   Called by [`FUN_1268D`](#fun_1268d).
-- <a id="fun_12010"></a>**`FUN_12010`**: Wipes the back page onto the shown page from the middle outward, one pixel column at a time on each side: byte columns 40 to 79 on the right and, with each, its mirror 39 to 0 on the left, each plane (pixel) of the pair in turn down all 200 rows, with a busy wait of 2000 LOOPs after each, so the speed depends on the CPU.  
-  `void far FUN_12010(void)`  
+- <a id="middle_out_wipe_to_back_page"></a>**`Middle_Out_Wipe_To_Back_Page`**: Wipes the back page onto the shown page from the middle outward, one pixel column at a time on each side: byte columns 40 to 79 on the right and, with each, its mirror 39 to 0 on the left, each plane (pixel) of the pair in turn down all 200 rows, with a busy wait of 2000 LOOPs after each, so the speed depends on the CPU.  
+  `void far Middle_Out_Wipe_To_Back_Page(void)`  
   WIZARDS.EXE 0x12010, ITEMMAKE.EXE 0x16DD6  
   Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`FUN_1229E`](#fun_1229e).
 - <a id="vga_copy_back_page_line"></a>**`VGA_Copy_Back_Page_Line`**: Copies the pixels of the line from (x1, y1) to (x2, y2) ([bp+6] to [bp+0Ch]) from the back page to the shown page; the wipes of Blinds_Wipe_To_Back_Page and Squares_Wipe_To_Back_Page are made of such lines.  
@@ -1800,12 +1800,12 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   `void far Begin_Screen_Transition(void)`  
   WIZARDS.EXE 0x12291, ITEMMAKE.EXE 0x17057  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing).  
-  Called by [`FUN_11964`](#fun_11964), [`FUN_11AEB`](#fun_11aeb), [`FUN_11C93`](#fun_11c93), [`FUN_12010`](#fun_12010).
+  Called by [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Left_To_Right_Wipe_To_Back_Page`](#left_to_right_wipe_to_back_page), [`Middle_Out_Wipe_To_Back_Page`](#middle_out_wipe_to_back_page).
 - <a id="fun_1229e"></a>**`FUN_1229E`**: Ends a transition begun with Begin_Screen_Transition, once the shown page holds the back page's picture: draws the mouse cursor on the back page at the pointer, flips the pages so that it is shown (Flip_Screen_Pages), rubs the old cursor off the page now at the back, makes the background saved under the new cursor the shown page's, and restores the handler's cursor redraw.  
   `void far FUN_1229E(void)`  
   WIZARDS.EXE 0x1229E, ITEMMAKE.EXE 0x17064  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`FUN_11964`](#fun_11964), [`FUN_11AEB`](#fun_11aeb), [`FUN_11C93`](#fun_11c93), [`FUN_12010`](#fun_12010).
+  Called by [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Left_To_Right_Wipe_To_Back_Page`](#left_to_right_wipe_to_back_page), [`Middle_Out_Wipe_To_Back_Page`](#middle_out_wipe_to_back_page).
 - <a id="scroll_screen_left_step"></a>**`Scroll_Screen_Left_Step`**: One step of the scroll to the left (FUN_12718): moves the shown page 8 pixels (2 bytes per plane) left, in place, and puts the back page's bytes 2*step and 2*step+1 (per plane) of each row at its right edge, so that after steps 0 to 39 the back page has scrolled in from the right.  
   `void far Scroll_Screen_Left_Step(int step)`  
   WIZARDS.EXE 0x122DD, ITEMMAKE.EXE 0x170A3  
@@ -7442,7 +7442,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_a0a45"></a>**`FUN_A0A45`**: Prepares and displays the month's event report in a scrollable window.  
   `int far FUN_A0A45(int show_empty)`  
   WIZARDS.EXE 0xA0A45  
-  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_0722B`](#fun_0722b), [`FUN_11964`](#fun_11964), [`FUN_13913`](#fun_13913) and 20 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_0722B`](#fun_0722b), [`FUN_13913`](#fun_13913) and 20 more.  
   Called by [`FUN_46209`](#fun_46209), [`FUN_59350`](#fun_59350).
 - <a id="fun_a1129"></a>**`FUN_A1129`**: Draws the month's event report at report_text_top + report_scroll_y, section by section (random events from random_events, then the disbanded_units, killed_units, grown_cities, city_deaths, destroyed_buildings, unit_spells_dissipated, city_spells_dissipated and global_spells_dissipated logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then Reset_Window.  
   `void far FUN_A1129(int show_empty)`  
@@ -7482,7 +7482,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a2144"></a>**`FUN_A2144`**: (no description yet)  
   `int far FUN_A2144(int p1, int p2, int p3)`  
   WIZARDS.EXE 0xA2144  
-  Calls [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_0722B`](#fun_0722b), [`FUN_08C3F`](#fun_08c3f), [`FUN_11964`](#fun_11964), [`FUN_1C841`](#fun_1c841) and 32 more.  
+  Calls [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff), [`FUN_0722B`](#fun_0722b), [`FUN_08C3F`](#fun_08c3f), [`FUN_1C841`](#fun_1c841) and 32 more.  
   Called by [`FUN_62084`](#fun_62084), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_BE267`](#fun_be267).
 - <a id="fun_a26a2"></a>**`FUN_A26A2`**: (no description yet)  
   `void far FUN_A26A2(void)`  
@@ -8013,10 +8013,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xB16B3  
   Calls [`FUN_06DC3`](#fun_06dc3), [`FUN_44927`](#fun_44927), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_61010`](#fun_61010), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A3D26`](#fun_a3d26), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee) and 15 more.
-- <a id="fun_b16cc"></a>**`FUN_B16CC`**: Calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and FUN_11964 in turn.  
+- <a id="fun_b16cc"></a>**`FUN_B16CC`**: Calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and Dissolve_To_Back_Page in turn.  
   `void far FUN_B16CC(void)`  
   WIZARDS.EXE 0xB16CC  
-  Calls [`FUN_11964`](#fun_11964), [`FUN_44927`](#fun_44927), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`FUN_44927`](#fun_44927), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_61010`](#fun_61010), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A1D62`](#fun_a1d62), [`FUN_A6E16`](#fun_a6e16), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8690`](#fun_a8690), [`FUN_B0748`](#fun_b0748), [`FUN_B0F84`](#fun_b0f84), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B6C92`](#fun_b6c92), [`FUN_B73AF`](#fun_b73af) and 2 more.
 - <a id="fun_b16e5"></a>**`FUN_B16E5`**: Unless both wizards are nonzero (then returns 0), builds in message_buffer a message from target's and caster's wizard_records names, `name` and spell `spell`, and shows it with FUN_D0CC4 and a picture loaded by FUN_08283.  
   `int far FUN_B16E5(int caster, int target, int spell, char *name)`  

@@ -1022,9 +1022,9 @@ void far FUN_06DC3(void)
 {
     switch (itemmake_screen_transition) {
     case 0: Apply_Palette(); FUN_225C1(); break;
-    case 1: FUN_11C93(); break;
+    case 1: Left_To_Right_Wipe_To_Back_Page(); break;
     case 2: FUN_225C1(); Fade_In_4_Steps(); break;
-    case 3: Apply_Palette(); FUN_11964(); break;
+    case 3: Apply_Palette(); Dissolve_To_Back_Page(); break;
     case 4: FUN_10731(itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps, screen_space); break;
     }
     itemmake_screen_transition = 0;

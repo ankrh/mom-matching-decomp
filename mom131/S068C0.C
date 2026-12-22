@@ -285,7 +285,7 @@ void far FUN_06DC3(void)
 {
     switch (screen_transition) {
     case 1:
-        FUN_11C93();
+        Left_To_Right_Wipe_To_Back_Page();
         break;
     case 2:
         FUN_225C1();
@@ -293,7 +293,7 @@ void far FUN_06DC3(void)
         break;
     case 3:
         Apply_Palette();
-        FUN_11964();
+        Dissolve_To_Back_Page();
         break;
     case 5:
         Apply_Palette();

@@ -35,11 +35,11 @@ _DATA   ENDS
 
 S117D0_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         ASSUME  CS:S117D0_TEXT, DS:DGROUP
-        PUBLIC  _FUN_11964, _FUN_11AEB, _FUN_11C93, _VGA_Interlaced_Slide_Shift, _VGA_Interlaced_Slide_Fill
-        PUBLIC  _VGA_Banded_Slide_Shift, _VGA_Banded_Slide_Fill, _FUN_12010, _VGA_Copy_Back_Page_Line, _Begin_Screen_Transition
+        PUBLIC  _Dissolve_To_Back_Page, _Dissolve_To_Back_Page_4_Steps, _Left_To_Right_Wipe_To_Back_Page, _VGA_Interlaced_Slide_Shift, _VGA_Interlaced_Slide_Fill
+        PUBLIC  _VGA_Banded_Slide_Shift, _VGA_Banded_Slide_Fill, _Middle_Out_Wipe_To_Back_Page, _VGA_Copy_Back_Page_Line, _Begin_Screen_Transition
         PUBLIC  _FUN_1229E, _Scroll_Screen_Left_Step, _Scroll_Screen_Right_Step, _Copy_Stored_Screen_Shifted
 
-; The dissolve's plane table (FUN_11964, FUN_11AEB): 256 plane numbers, 0 to 3. A spot's entries
+; The dissolve's plane table (Dissolve_To_Back_Page, Dissolve_To_Back_Page_4_Steps): 256 plane numbers, 0 to 3. A spot's entries
 ; 64 apart are four different planes, so the dissolve's four passes copy all four at each spot.
 L117DE LABEL BYTE
         db      2, 2, 2, 1, 1, 3, 0, 3
@@ -132,14 +132,14 @@ L11960 LABEL BYTE                               ; shifted copy: y * VGA_ROW_BYTE
 L11962 LABEL BYTE                               ; shifted copy: destination offset for the next plane
         db      0, 0
 
-; Stack slots of FUN_11964 and FUN_11AEB (far call: [bp+2] return offset, [bp+4] return segment).
+; Stack slots of Dissolve_To_Back_Page and Dissolve_To_Back_Page_4_Steps (far call: [bp+2] return offset, [bp+4] return segment).
 ; Both set them to a 320x50 rectangle and never read them.
 dz_x0           EQU     <word ptr [bp-0Ch]>     ; 0
 dz_y0           EQU     <word ptr [bp-0Eh]>     ; 0
 dz_x1           EQU     <word ptr [bp-10h]>     ; 319
 dz_y1           EQU     <word ptr [bp-12h]>     ; 49
 
-; void far FUN_11964(void)
+; void far Dissolve_To_Back_Page(void)
 ;
 ; Dissolves the back page onto the shown page, pixel by pixel in a scattered order. The screen
 ; is taken as four quarters of 50 rows, one above another; each step copies one pixel, in the
@@ -153,7 +153,7 @@ dz_y1           EQU     <word ptr [bp-12h]>     ; 49
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what FUN_1229E's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
 ; and read map at one plane.
-_FUN_11964 PROC FAR
+_Dissolve_To_Back_Page PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 12h
@@ -347,19 +347,20 @@ L11ADE:
         mov     sp, bp
         pop     bp
         ret
-_FUN_11964 ENDP
+_Dissolve_To_Back_Page ENDP
 
-; void far FUN_11AEB(void)
+; void far Dissolve_To_Back_Page_4_Steps(void)
 ;
-; FUN_11964's dissolve, with a pause of about 3 timer ticks (Mark_Time, Wait_Ticks_After_Mark) between its
-; four passes, so that it shows in four visible steps. The timer routines run with DS still at
-; the back page, so the mark goes to video memory at DS:timer_mark_lo rather than to DGROUP, in the
-; plane last selected for both reading and writing; both use the same place, so the pause works.
+; Dissolves the back page onto the shown page in four visible steps: Dissolve_To_Back_Page's dissolve, with a
+; pause of about 3 timer ticks (Mark_Time, Wait_Ticks_After_Mark) between its four passes. Has
+; no caller. The timer routines run with DS still at the back page, so the mark goes to video
+; memory at DS:timer_mark_lo rather than to DGROUP, in the plane last selected for both reading
+; and writing; both use the same place, so the pause works.
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what FUN_1229E's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
 ; and read map at one plane.
-_FUN_11AEB PROC FAR
+_Dissolve_To_Back_Page_4_Steps PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 12h
@@ -576,9 +577,9 @@ L11C86:
         mov     sp, bp
         pop     bp
         ret
-_FUN_11AEB ENDP
+_Dissolve_To_Back_Page_4_Steps ENDP
 
-; void far FUN_11C93(void)
+; void far Left_To_Right_Wipe_To_Back_Page(void)
 ;
 ; Wipes the back page onto the shown page from left to right, one pixel column at a time: for
 ; each byte column 0 to 79, each of its four planes (pixels 4c to 4c+3) down all 200 rows, with
@@ -589,7 +590,7 @@ _FUN_11AEB ENDP
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what FUN_1229E's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
 ; and read map at plane 3. The word at [bp-2] is reserved but never used.
-_FUN_11C93 PROC FAR
+_Left_To_Right_Wipe_To_Back_Page PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -679,7 +680,7 @@ L11D12:
         mov     sp, bp
         pop     bp
         ret
-_FUN_11C93 ENDP
+_Left_To_Right_Wipe_To_Back_Page ENDP
 
 ; void far VGA_Interlaced_Slide_Shift(void)
 ;
@@ -1098,19 +1099,19 @@ L11FE8:
         ret
 _VGA_Banded_Slide_Fill ENDP
 
-; void far FUN_12010(void)
+; void far Middle_Out_Wipe_To_Back_Page(void)
 ;
 ; Wipes the back page onto the shown page from the middle outward, one pixel column at a time
 ; on each side: byte columns 40 to 79 on the right and, with each, its mirror 39 to 0 on the
 ; left, each plane (pixel) of the pair in turn down all 200 rows, with a busy wait of 2000
 ; LOOPs after each, so the speed depends on the CPU. Holds off the mouse handler's cursor
 ; redraw meanwhile, and ends by showing the result with the cursor through a page flip
-; (Begin_Screen_Transition, FUN_1229E).
+; (Begin_Screen_Transition, FUN_1229E). Has no caller.
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what FUN_1229E's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
 ; and read map at plane 3. The word at [bp-2] is reserved but never used.
-_FUN_12010 PROC FAR
+_Middle_Out_Wipe_To_Back_Page PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -1226,7 +1227,7 @@ L120DD:
         mov     sp, bp
         pop     bp
         ret
-_FUN_12010 ENDP
+_Middle_Out_Wipe_To_Back_Page ENDP
 
 ; Stack slots of VGA_Copy_Back_Page_Line (far call: [bp+2] return offset, [bp+4] return segment)
 ln_x1           EQU     <word ptr [bp+6]>       ; one end: x

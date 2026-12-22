@@ -214,7 +214,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_A1F6E();
     FUN_1FCFF();
     Apply_Palette();
-    FUN_11964();
+    Dissolve_To_Back_Page();
     FUN_08C3F("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
     Set_Help_Regions(help_regions, 0x17);
     done = 0;
