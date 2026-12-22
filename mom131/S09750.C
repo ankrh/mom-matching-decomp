@@ -8,7 +8,7 @@ char g_E5F2[2];
 int vga_file_handle;
 int found_emm_reserved;   /* the reserved flag of the handle Find_EMM_Handle last found */
 int yo_moma_handle;
-int emm_ready;   /* 1 once FUN_0975B has set EMM up */
+int emm_ready;   /* 1 once Init_EMM has set EMM up */
 struct Emm_Handle emm_handles[40];
 int emm_page_frame = 0;   /* segment */
 char emm_device_name[] = "EMMXXXX0";
@@ -20,26 +20,25 @@ char yo_moma_name[] = "YO MOMA";
 char new_yo_moma_name[] = "YO MOMA";
 char g_763C[2] = { 0x00, 0x00 };
 /*
- * Sets up EMM: finds or reserves the "YO MOMA" handle, records the other named EMM handles (1..49)
- * in the emm_handles table, reports too little EMM via Required_EMM_Message and Quit_With_Message, and
- * reserves the VGAFILEH (5 pages) and EMMDATAH (4 pages) handles.
+ * Sets up EMM at startup: finds or allocates the "YO MOMA" handle, takes the LBX files an earlier
+ * program left in EMM into emm_handles, quits if there is too little EMM, and reserves VGAFILEH and EMMDATAH.
  */
-void far FUN_0975B(void)
+void far Init_EMM(void)
 {
-    int n;
-    char buf[100];
-    register int i;
+    int num_handles;
+    char buf[100];   /* a handle's name, or the quit message */
+    register int handle;
 
     if (EMM_Detect() != 0) {
-        n = EMM_Get_Handle_Count();
+        num_handles = EMM_Get_Handle_Count();
         yo_moma_handle = 0;
-        for (i = 1; i < n && yo_moma_handle == 0; i++) {
-            if (EMM_Get_Handle_Name(buf, i) != 0 && stricmp(yo_moma_name, buf) == 0)
-                yo_moma_handle = i;
+        for (handle = 1; handle < num_handles && yo_moma_handle == 0; handle++) {
+            if (EMM_Get_Handle_Name(buf, handle) != 0 && stricmp(yo_moma_name, buf) == 0)
+                yo_moma_handle = handle;
         }
         num_emm_handles = 0;
         if (yo_moma_handle == 0) {
-            yo_moma_handle = FUN_0AA8A(1, new_yo_moma_name, 0);
+            yo_moma_handle = Allocate_EMM_Handle(1, new_yo_moma_name, 0);
         } else {
             strcpy(emm_handles[num_emm_handles].name, yo_moma_name);
             emm_handles[num_emm_handles].reserved = 0;
@@ -51,11 +50,12 @@ void far FUN_0975B(void)
             Quit_With_Message(buf);
         }
         emm_ready = 1;
-        for (i = yo_moma_handle + 1; i < 50 && num_emm_handles < 40; i++) {
-            if (EMM_Get_Handle_Name(buf, i) != 0 && buf[0] != 0) {
+        /* The named handles after YO MOMA are LBX files an earlier program loaded. */
+        for (handle = yo_moma_handle + 1; handle < 50 && num_emm_handles < 40; handle++) {
+            if (EMM_Get_Handle_Name(buf, handle) != 0 && buf[0] != 0) {
                 emm_handles[num_emm_handles].reserved = 0;
                 strcpy(emm_handles[num_emm_handles].name, buf);
-                emm_handles[num_emm_handles].handle = i;
+                emm_handles[num_emm_handles].handle = handle;
                 num_emm_handles++;
             }
         }
@@ -63,8 +63,8 @@ void far FUN_0975B(void)
             Required_EMM_Message(buf);
             Quit_With_Message(buf);
         }
-        vga_file_handle = FUN_0AA8A(5, "VGAFILEH", 1);
-        emm_data_handle = FUN_0AA8A(4, "EMMDATAH", 1);
+        vga_file_handle = Allocate_EMM_Handle(5, "VGAFILEH", 1);
+        emm_data_handle = Allocate_EMM_Handle(4, "EMMDATAH", 1);
         emm_data_used = 0;
     } else {
         Required_EMM_Message(buf);
@@ -84,7 +84,7 @@ void far FUN_0991C(char *name)
 }
 /*
  * Loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate, reserves its
- * 16K pages via FUN_0AA8A and reads the file in page by page; returns the handle.
+ * 16K pages via Allocate_EMM_Handle and reads the file in page by page; returns the handle.
  */
 int far FUN_0992F(char *name, int kind)
 {
@@ -125,7 +125,7 @@ int far FUN_0992F(char *name, int kind)
                 pages++;
             if (kind == 0 && EMM_Get_Free_Pages() < reserved_emm_left + pages)
                 return 0;
-            handle = FUN_0AA8A(pages, base, kind);
+            handle = Allocate_EMM_Handle(pages, base, kind);
             if (handle != 0) {
                 dst = EMM_Get_Page_Frame();
                 page = 0;
@@ -168,7 +168,7 @@ void far FUN_09B5C(char *name, int entry, char *base_name)
 }
 /*
  * Loads entry b of LBX file a into EMM under name d: opens it via FUN_08F6E, seeks to its offset,
- * reserves its 16K pages via FUN_0AA8A and reads it in page by page (the tail as size % 16 bytes,
+ * reserves its 16K pages via Allocate_EMM_Handle and reads it in page by page (the tail as size % 16 bytes,
  * as the code has it), reporting errors through FUN_0919A.
  */
 void far FUN_09B76(char *name, int entry, int mode, char *base_name)
@@ -209,7 +209,7 @@ void far FUN_09B76(char *name, int entry, int mode, char *base_name)
         pages = size / 0x4000L;
         if (size % 0x4000L)
             pages++;
-        handle = FUN_0AA8A(pages, base, 0);
+        handle = Allocate_EMM_Handle(pages, base, 0);
         if (handle == 0)
             FUN_0919A((int)lbx_name, 12, 0);
         dst = EMM_Get_Page_Frame();
@@ -284,7 +284,7 @@ void far FUN_09DA4(char *name, int entry, int mode, char *base_name, long skip, 
         pages = size / 0x4000L;
         if (size % 0x4000L)
             pages++;
-        handle = ((int (far *)(int, char *))FUN_0AA8A)(pages, base);
+        handle = ((int (far *)(int, char *))Allocate_EMM_Handle)(pages, base);
         if (handle == 0)
             FUN_0919A((int)lbx_name, 12, 0);
         dst = EMM_Get_Page_Frame();
@@ -442,81 +442,82 @@ int far FUN_0A269(int h, int a, int b, int c, int d, int e)
     return result;
 }
 /*
- * Reads records e..e+f-1 (each g bytes long, as the header says) of entry b of file a into memory
- * allocated by mode d, in 32K chunks; returns the segment, or 0.
+ * Loads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into new
+ * space, block seg or the end of block seg (mode 0, 1, 2); returns the segment, or 0. name is the
+ * string's near address as an int, as the callers pass it.
  */
-int far FUN_0A46A(int a, int b, int c, int d, int e, int f, int g)
+int far Load_EMM_LBX_Records(int name, int entry, unsigned seg, int mode, int first, int count, int record_size)
 {
     int result;
-    int n;
+    int num_entries;
     int chunk;
     int dst;
     unsigned paras;
-    int recsize;
-    unsigned nrecs;
+    unsigned entry_record_size;
+    unsigned num_records;
     long start;
-    long len;
+    long size;
     long pos;
-    int h;
+    int handle;
 
     result = 0;
-    h = Find_EMM_Handle(a);
-    if (h != 0) {
-        EMM_Read(&n, 0, 0, 0, 2, h);
-        if (b >= n) {
-fail:
+    handle = Find_EMM_Handle(name);
+    if (handle != 0) {
+        EMM_Read(&num_entries, 0, 0, 0, 2, handle);
+        if (entry >= num_entries)
             return 0;
-        }
-        pos = (long)b * 4 + 8;
-        EMM_Read(&start, 0, pos, 4, h);
-        EMM_Read(&len, 0, pos + 4, 4, h);
-        len -= start;
-        if (len > 0) {
+        pos = (long)entry * 4 + 8;
+        EMM_Read(&start, 0, pos, 4, handle);
+        EMM_Read(&size, 0, pos + 4, 4, handle);
+        size -= start;
+        if (size > 0) {
+            /* The entry starts with its record count and record size. */
             pos = start;
-            EMM_Read(&nrecs, 0, pos, 2, h);
-            EMM_Read(&recsize, 0, pos + 2, 2, h);
-            if (recsize == 0 || g != recsize)
-                goto fail;
-            if (e + f > nrecs)
-                goto fail;
-            start += (long)e * (unsigned)recsize + 4;
-            len = (long)f * (unsigned)recsize;
-            paras = len / 16 + 1;
-            switch (d) {
+            EMM_Read(&num_records, 0, pos, 2, handle);
+            EMM_Read(&entry_record_size, 0, pos + 2, 2, handle);
+            if (entry_record_size == 0 || record_size != entry_record_size)
+                return 0;
+            if (first + count > num_records)
+                return 0;
+            start += (long)first * entry_record_size + 4;
+            size = (long)count * entry_record_size;
+            paras = size / 16 + 1;
+            switch (mode) {
             case 0:
                 result = Allocate_Entry_Space(paras);
                 if (result == 0)
-                    goto fail;
+                    return 0;
                 break;
             case 1:
-                if (Check_Space_Signature(c) == 0)
-                    goto fail;
-                if (Far_Peek_Word(c, 8) - 1 < paras)
-                    goto fail;
-                result = c + 1;
-                Far_Poke_Word(c, 10, paras + 1);
+                if (Check_Space_Signature(seg) == 0)
+                    return 0;
+                if (Far_Peek_Word(seg, 8) - 1 < paras)
+                    return 0;
+                result = seg + 1;
+                Far_Poke_Word(seg, 10, paras + 1);
                 break;
             case 2:
-                if (Check_Space_Signature(c == 0) != 0)
-                    goto fail;
-                if (Space_Free_Blocks(c) < paras)
-                    goto fail;
-                result = c + Far_Peek_Word(c, 10);
-                Far_Poke_Word(c, 10, paras + Far_Peek_Word(c, 10));
+                if (Check_Space_Signature(seg == 0) != 0)   /* seg == 0, not seg, as the code has it */
+                    return 0;
+                if (Space_Free_Blocks(seg) < paras)
+                    return 0;
+                result = seg + Far_Peek_Word(seg, 10);
+                Far_Poke_Word(seg, 10, paras + Far_Peek_Word(seg, 10));
                 break;
             }
             if (result != 0) {
+                /* Read in 32K chunks, 0x800 paragraphs each. */
                 dst = result;
                 chunk = 0x8000;
-                while (len > 0x8000L) {
-                    len -= 0x8000L;
-                    EMM_Read(0, dst, start, chunk, h);
+                while (size > 0x8000L) {
+                    size -= 0x8000L;
+                    EMM_Read(0, dst, start, chunk, handle);
                     start += 0x8000L;
                     dst += 0x800;
                 }
-                if (len > 0) {
-                    chunk = len % 0x8000L;
-                    EMM_Read(0, dst, start, chunk, h);
+                if (size > 0) {
+                    chunk = size % 0x8000L;
+                    EMM_Read(0, dst, start, chunk, handle);
                 }
             }
         }
@@ -643,18 +644,17 @@ void far Unload_LBX_From_EMM(char *name)
     num_emm_handles--;
 }
 
-/* Returns nonzero once FUN_0975B has set EMM up. */
+/* Returns nonzero once Init_EMM has set EMM up. */
 int far Is_EMM_Ready(void)
 {
     return emm_ready;
 }
 
 /*
- * Registers LBX name b of size a and kind c in the emm_handles table via EMM_Allocate_Named_Handle
- * (or finds it there), reporting EMM overruns or a too-small reload through Quit_With_Message; returns the
- * handle.
+ * Allocates a named EMM handle of num_pages 16K pages, reserved (1, counted against the EMM reserve)
+ * or not (0), and enters it in emm_handles; one already there is reused. Returns the handle, or 0.
  */
-int far FUN_0AA8A(int size, register char *name, int kind)
+int far Allocate_EMM_Handle(int num_pages, register char *name, int reserved)
 {
     int i;
     int found;
@@ -672,17 +672,18 @@ int far FUN_0AA8A(int size, register char *name, int kind)
     }
     if (found == -1) {
         strcpy(emm_handles[num_emm_handles].name, name);
-        if (kind == 1) {
+        /* A reserved handle's name in EMM has its first letter negated; the table keeps it plain. */
+        if (reserved == 1) {
             emm_handles[num_emm_handles].name[0] = -emm_handles[num_emm_handles].name[0];
         }
-        handle = EMM_Allocate_Named_Handle(size, emm_handles[num_emm_handles].name);
+        handle = EMM_Allocate_Named_Handle(num_pages, emm_handles[num_emm_handles].name);
         if (handle != 0) {
             strcpy(emm_handles[num_emm_handles].name, name);
-            emm_handles[num_emm_handles].reserved = kind;
+            emm_handles[num_emm_handles].reserved = reserved;
             emm_handles[num_emm_handles].handle = handle;
             num_emm_handles++;
-            if (kind == 1) {
-                reserved_emm_left -= size;
+            if (reserved == 1) {
+                reserved_emm_left -= num_pages;
             }
             if (reserved_emm_left < 0) {
                 itoa(-reserved_emm_left, text, 10);
@@ -695,11 +696,12 @@ int far FUN_0AA8A(int size, register char *name, int kind)
             }
         }
     } else {
+        /* Already in EMM: quit if its handle is smaller than now asked for. */
         handle = emm_handles[found].handle;
-        if (EMM_Get_Handle_Pages(handle) < size) {
-            itoa(emm_handles[found].handle, near_number_text, 10);
+        if (EMM_Get_Handle_Pages(handle) < num_pages) {
+            itoa(emm_handles[found].handle, near_number_text, 10);   /* the handle twice, as the code has it */
             itoa(handle, near_number_text2, 10);
-            itoa(size, near_number_text3, 10);
+            itoa(num_pages, near_number_text3, 10);
             strcpy(near_buffer, name);
             strcat(near_buffer, " reloaded into EMM, diff size =");
             strcat(near_buffer, near_number_text);

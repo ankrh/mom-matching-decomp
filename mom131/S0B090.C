@@ -35,7 +35,7 @@ int clip_bottom = 199;
 void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)
 {
     Startup_Hook();
-    FUN_0975B();
+    Init_EMM();
     Set_Graphics_Mode();
     if (p1 == -1) {
         FUN_0B188("FONTS.LBX");
@@ -53,7 +53,7 @@ void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int
 void far FUN_0B12E(int p1, int p2, int p3, char *p4)
 {
     Startup_Hook();
-    FUN_0975B();
+    Init_EMM();
     if (p1 == -1) {
         FUN_0B188("FONTS.LBX");
         ((int (far *)(int, int))FUN_23FD3)(2, 2);

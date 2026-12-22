@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1263 of 2221 routines are named, 2022 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1266 of 2221 routines are named, 2022 described.
 
 ## Files
 
@@ -16,7 +16,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S08240.C`](#s08240c): 17 routines, 3 named
 - [`S093A0.C`](#s093a0c): 5 routines, 5 named
 - [`S09490.ASM`](#s09490asm): 12 routines, 12 named
-- [`S09750.C`](#s09750c): 32 routines, 16 named
+- [`S09750.C`](#s09750c): 32 routines, 19 named
 - [`S0B090.C`](#s0b090c): 16 routines, 13 named
 - [`S0B980.ASM`](#s0b980asm): 1 routines, 1 named
 - [`S0B9C0.ASM`](#s0b9c0asm): 11 routines, 11 named
@@ -328,7 +328,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Quit_With_Message(char *message)`  
   WIZARDS.EXE 0x7689, MAGIC.EXE 0x6B65, ITEMMAKE.EXE 0xCB51  
   Calls [`Exit_With_Message`](#exit_with_message), [`Release_EMM_Handles`](#release_emm_handles), [`Set_Text_Mode`](#set_text_mode), [`Shutdown_Hook`](#shutdown_hook), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
-  Called by [`FUN_07B45`](#fun_07b45), [`FUN_07F93`](#fun_07f93), [`FUN_0919A`](#fun_0919a), [`FUN_0975B`](#fun_0975b), [`FUN_0AA8A`](#fun_0aa8a), [`FUN_0AEDC`](#fun_0aedc), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_24D5D`](#fun_24d5d), [`FUN_D82A8`](#fun_d82a8), [`FUN_E0C7A`](#fun_e0c7a), [`FUN_M05E3F`](#fun_m05e3f), [`main`](#main) and 2 more.
+  Called by [`Allocate_EMM_Handle`](#allocate_emm_handle), [`FUN_07B45`](#fun_07b45), [`FUN_07F93`](#fun_07f93), [`FUN_0919A`](#fun_0919a), [`FUN_0AEDC`](#fun_0aedc), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_24D5D`](#fun_24d5d), [`FUN_D82A8`](#fun_d82a8), [`FUN_E0C7A`](#fun_e0c7a), [`FUN_M05E3F`](#fun_m05e3f), [`Init_EMM`](#init_emm), [`main`](#main) and 2 more.
 - <a id="quit_with_number"></a>**`Quit_With_Number`**: Leaves the game as Quit_With_Message does, with value in decimal as its message.  
   `void far Quit_With_Number(int value)`  
   WIZARDS.EXE 0x76B5, MAGIC.EXE 0x6B91, ITEMMAKE.EXE 0xCB7D  
@@ -396,7 +396,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="check_space_signature"></a>**`Check_Space_Signature`**: Returns -1 if the far allocator's header at space_seg carries its signature (12FAh at offset 4, 4ECFh at 6), else 0: callers report "Allocation space has been corrupted" on 0.  
   `int far Check_Space_Signature(unsigned space_seg)`  
   WIZARDS.EXE 0x7A02, MAGIC.EXE 0x6EDE, ITEMMAKE.EXE 0xCECA  
-  Called by [`FUN_07D1E`](#fun_07d1e), [`FUN_07E1C`](#fun_07e1c), [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_0A46A`](#fun_0a46a).
+  Called by [`FUN_07D1E`](#fun_07d1e), [`FUN_07E1C`](#fun_07e1c), [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`Load_EMM_LBX_Records`](#load_emm_lbx_records).
 - <a id="far_peek_byte"></a>**`Far_Peek_Byte`**: Returns the byte at far_seg:far_off, zero-extended.  
   `unsigned far Far_Peek_Byte(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A29, MAGIC.EXE 0x6F05, ITEMMAKE.EXE 0xCEF1  
@@ -464,7 +464,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Entry_Space(unsigned num_blocks)`  
   WIZARDS.EXE 0x7C78, MAGIC.EXE 0x7154, ITEMMAKE.EXE 0xD140; also in `I0CF70.C`  
   Calls [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_0A46A`](#fun_0a46a).
+  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`Load_EMM_LBX_Records`](#load_emm_lbx_records).
 - <a id="mark_space"></a>**`Mark_Space`**: Marks how many blocks of the space (its header word 10) are used, in its header word 14, for Undo_Space_To_Mark to return to.  
   `void far Mark_Space(register unsigned space)`  
   WIZARDS.EXE 0x7CC2, MAGIC.EXE 0x719E, ITEMMAKE.EXE 0xD18A; also in `I0CF70.C`  
@@ -494,7 +494,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `unsigned far Space_Free_Blocks(register unsigned space)`  
   WIZARDS.EXE 0x7EED, MAGIC.EXE 0x73C9, ITEMMAKE.EXE 0xD3B5; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`FUN_07E1C`](#fun_07e1c), [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_0A46A`](#fun_0a46a), [`FUN_D5540`](#fun_d5540).
+  Called by [`FUN_07E1C`](#fun_07e1c), [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_D5540`](#fun_d5540), [`Load_EMM_LBX_Records`](#load_emm_lbx_records).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
@@ -592,10 +592,10 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   WIZARDS.EXE 0x8361, MAGIC.EXE 0x783D, ITEMMAKE.EXE 0xD7D3; also in `I0D6B0.C`  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`FUN_0919A`](#fun_0919a), [`FUN_09FCB`](#fun_09fcb), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek) and 3 more.  
   Called by [`FUN_0824A`](#fun_0824a), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_08308`](#fun_08308), [`FUN_08325`](#fun_08325), [`FUN_08343`](#fun_08343).
-- <a id="fun_08777"></a>**`FUN_08777`**: Loads records first..first+count-1 of an LBX entry (opening NAME.LBX and reading its header if needed) into new memory, a given block or the end of a given block (mode 0, 1, 2), checking record size and count; returns the segment, or FUN_0A46A's result if nonzero.  
+- <a id="fun_08777"></a>**`FUN_08777`**: Loads records first..first+count-1 of an LBX entry (opening NAME.LBX and reading its header if needed) into new memory, a given block or the end of a given block (mode 0, 1, 2), checking record size and count; returns the segment, or Load_EMM_LBX_Records's result if nonzero.  
   `int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x8777, MAGIC.EXE 0x7C53, ITEMMAKE.EXE 0xDBA2; also in `I0D6B0.C`  
-  Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`FUN_0919A`](#fun_0919a), [`FUN_0A46A`](#fun_0a46a), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment) and 4 more.  
+  Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`FUN_0919A`](#fun_0919a), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek) and 4 more.  
   Called by [`FUN_082A0`](#fun_082a0), [`FUN_082C2`](#fun_082c2), [`FUN_082E5`](#fun_082e5).
 - <a id="fun_08c3f"></a>**`FUN_08C3F`**: Like FUN_08777, but reads records first..first+count-1 of an LBX entry into the given near buffer (count * record size, modulo 60000 bytes), unless Read_EMM_LBX_Records handles it.  
   `void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int recsize)`  
@@ -656,27 +656,27 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="emm_detect"></a>**`EMM_Detect`**: Checks for a usable expanded memory driver, the way the LIM specification describes: the driver's device "EMMXXXX0" (emm_device_name) must open, be a device rather than a file, and be ready; the driver must be version 4.0 or later.  
   `int far EMM_Detect(void)`  
   WIZARDS.EXE 0x949C, MAGIC.EXE 0x8978, ITEMMAKE.EXE 0xE7C6  
-  Called by [`FUN_0975B`](#fun_0975b).
+  Called by [`Init_EMM`](#init_emm).
 - <a id="emm_get_handle_count"></a>**`EMM_Get_Handle_Count`**: Gives the number of EMS handles open in the system, its own and other programs', as the upper bound for the scan of handle names at startup.  
   `int far EMM_Get_Handle_Count(void)`  
   WIZARDS.EXE 0x94F4, MAGIC.EXE 0x89D0, ITEMMAKE.EXE 0xE81E  
-  Called by [`FUN_0975B`](#fun_0975b).
+  Called by [`Init_EMM`](#init_emm).
 - <a id="emm_get_free_pages"></a>**`EMM_Get_Free_Pages`**: Gives the number of EMS pages (16K each) not yet allocated to any handle.  
   `unsigned far EMM_Get_Free_Pages(void)`  
   WIZARDS.EXE 0x9510, MAGIC.EXE 0x89EC, ITEMMAKE.EXE 0xE83A  
-  Called by [`FUN_0975B`](#fun_0975b), [`FUN_0992F`](#fun_0992f).
+  Called by [`FUN_0992F`](#fun_0992f), [`Init_EMM`](#init_emm).
 - <a id="emm_get_handle_pages"></a>**`EMM_Get_Handle_Pages`**: Gives the number of EMS pages (16K each) allocated to a handle.  
   `int far EMM_Get_Handle_Pages(int handle)`  
   WIZARDS.EXE 0x952C, MAGIC.EXE 0x8A08, ITEMMAKE.EXE 0xE856  
-  Called by [`FUN_0AA8A`](#fun_0aa8a), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
+  Called by [`Allocate_EMM_Handle`](#allocate_emm_handle), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="emm_allocate_named_handle"></a>**`EMM_Allocate_Named_Handle`**: Allocates EMS pages under a new handle and names it, so that a later run of the game (or the other executable) finds the data there by name: "YO MOMA", "VGAFILEH", an LBX file's name.  
   `int far EMM_Allocate_Named_Handle(int pages, char *name)`  
   WIZARDS.EXE 0x9550, MAGIC.EXE 0x8A2C, ITEMMAKE.EXE 0xE87A  
-  Called by [`FUN_0AA8A`](#fun_0aa8a), [`main`](#main).
+  Called by [`Allocate_EMM_Handle`](#allocate_emm_handle), [`main`](#main).
 - <a id="emm_get_handle_name"></a>**`EMM_Get_Handle_Name`**: Reads an EMS handle's name, to find the game's own handles left by an earlier run.  
   `int far EMM_Get_Handle_Name(char *buffer, int handle)`  
   WIZARDS.EXE 0x958C, MAGIC.EXE 0x8A68, ITEMMAKE.EXE 0xE8B6  
-  Called by [`FUN_0975B`](#fun_0975b).
+  Called by [`Init_EMM`](#init_emm).
 - <a id="emm_release_handle"></a>**`EMM_Release_Handle`**: Frees an EMS handle and its pages.  
   `void far EMM_Release_Handle(int handle)`  
   WIZARDS.EXE 0x95C2, MAGIC.EXE 0x8A9E, ITEMMAKE.EXE 0xE8EC  
@@ -684,7 +684,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="emm_read"></a>**`EMM_Read`**: Copies bytes out of an EMS handle into conventional memory: LBX headers and entries cached in EMM, and the screen saved there.  
   `void far EMM_Read(unsigned dst_off, unsigned dst_seg, long position, unsigned count, int handle)`  
   WIZARDS.EXE 0x95DC, MAGIC.EXE 0x8AB8, ITEMMAKE.EXE 0xE906  
-  Called by [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_0A46A`](#fun_0a46a), [`FUN_10731`](#fun_10731), [`FUN_15BC0`](#fun_15bc0), [`FUN_15C35`](#fun_15c35), [`Get_Picture_Full_Frames_Flag`](#get_picture_full_frames_flag), [`Load_Buffer_From_VGA_File`](#load_buffer_from_vga_file), [`Load_Segment_From_VGA_File`](#load_segment_from_vga_file), [`Read_EMM_LBX_Records`](#read_emm_lbx_records).
+  Called by [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_10731`](#fun_10731), [`FUN_15BC0`](#fun_15bc0), [`FUN_15C35`](#fun_15c35), [`Get_Picture_Full_Frames_Flag`](#get_picture_full_frames_flag), [`Load_Buffer_From_VGA_File`](#load_buffer_from_vga_file), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_Segment_From_VGA_File`](#load_segment_from_vga_file), [`Read_EMM_LBX_Records`](#read_emm_lbx_records).
 - <a id="emm_write"></a>**`EMM_Write`**: Copies bytes from conventional memory into an EMS handle: the reverse of EMM_Read, used to save the screen and cached data in EMM.  
   `void far EMM_Write(unsigned src_off, unsigned src_seg, long position, unsigned count, int handle)`  
   WIZARDS.EXE 0x965B, MAGIC.EXE 0x8B37, ITEMMAKE.EXE 0xE985  
@@ -704,10 +704,10 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 
 ## S09750.C
 
-- <a id="fun_0975b"></a>**`FUN_0975B`**: Sets up EMM: finds or reserves the "YO MOMA" handle, records the other named EMM handles (1..49) in the emm_handles table, reports too little EMM via Required_EMM_Message and Quit_With_Message, and reserves the VGAFILEH (5 pages) and EMMDATAH (4 pages) handles.  
-  `void far FUN_0975B(void)`  
+- <a id="init_emm"></a>**`Init_EMM`**: Sets up EMM at startup: finds or allocates the "YO MOMA" handle, takes the LBX files an earlier program left in EMM into emm_handles, quits if there is too little EMM, and reserves VGAFILEH and EMMDATAH.  
+  `void far Init_EMM(void)`  
   WIZARDS.EXE 0x975B, MAGIC.EXE 0x8C37, ITEMMAKE.EXE 0xEA85  
-  Calls [`EMM_Detect`](#emm_detect), [`EMM_Get_Free_Pages`](#emm_get_free_pages), [`EMM_Get_Handle_Count`](#emm_get_handle_count), [`EMM_Get_Handle_Name`](#emm_get_handle_name), [`FUN_0AA8A`](#fun_0aa8a), [`Quit_With_Message`](#quit_with_message), [`Required_EMM_Message`](#required_emm_message).  
+  Calls [`Allocate_EMM_Handle`](#allocate_emm_handle), [`EMM_Detect`](#emm_detect), [`EMM_Get_Free_Pages`](#emm_get_free_pages), [`EMM_Get_Handle_Count`](#emm_get_handle_count), [`EMM_Get_Handle_Name`](#emm_get_handle_name), [`Quit_With_Message`](#quit_with_message), [`Required_EMM_Message`](#required_emm_message).  
   Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
 - <a id="load_lbx_to_emm"></a>**`Load_LBX_To_EMM`**: Loads LBX file name into EMM under a handle that is not reserved (kind 0), via FUN_0992F.  
   `void far Load_LBX_To_EMM(char *name)`  
@@ -718,10 +718,10 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   WIZARDS.EXE 0x991C, MAGIC.EXE 0x8DF8, ITEMMAKE.EXE 0xEC46  
   Calls [`FUN_0992F`](#fun_0992f).  
   Called by [`FUN_38AB0`](#fun_38ab0), [`FUN_M05F2A`](#fun_m05f2a).
-- <a id="fun_0992f"></a>**`FUN_0992F`**: Loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate, reserves its 16K pages via FUN_0AA8A and reads the file in page by page; returns the handle.  
+- <a id="fun_0992f"></a>**`FUN_0992F`**: Loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate, reserves its 16K pages via Allocate_EMM_Handle and reads the file in page by page; returns the handle.  
   `int far FUN_0992F(char *name, int kind)`  
   WIZARDS.EXE 0x992F, MAGIC.EXE 0x8E0B, ITEMMAKE.EXE 0xEC59  
-  Calls [`EMM_Get_Free_Pages`](#emm_get_free_pages), [`EMM_Get_Page_Frame`](#emm_get_page_frame), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`FUN_0919A`](#fun_0919a), [`FUN_0AA8A`](#fun_0aa8a), [`Get_File_Size`](#get_file_size), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment), [`Normalize_LBX_Name`](#normalize_lbx_name).  
+  Calls [`Allocate_EMM_Handle`](#allocate_emm_handle), [`EMM_Get_Free_Pages`](#emm_get_free_pages), [`EMM_Get_Page_Frame`](#emm_get_page_frame), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`FUN_0919A`](#fun_0919a), [`Get_File_Size`](#get_file_size), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment), [`Normalize_LBX_Name`](#normalize_lbx_name).  
   Called by [`FUN_0991C`](#fun_0991c), [`FUN_38BEE`](#fun_38bee), [`Load_LBX_To_EMM`](#load_lbx_to_emm).
 - <a id="fun_09b43"></a>**`FUN_09B43`**: Loads entry b of LBX file a into EMM under name c, via FUN_09B76 with mode 0.  
   `void far FUN_09B43(char *name, int entry, char *base_name)`  
@@ -731,10 +731,10 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far FUN_09B5C(char *name, int entry, char *base_name)`  
   WIZARDS.EXE 0x9B5C, MAGIC.EXE 0x9038, ITEMMAKE.EXE 0xEE86  
   Calls [`FUN_09B76`](#fun_09b76).
-- <a id="fun_09b76"></a>**`FUN_09B76`**: Loads entry b of LBX file a into EMM under name d: opens it via FUN_08F6E, seeks to its offset, reserves its 16K pages via FUN_0AA8A and reads it in page by page (the tail as size % 16 bytes, as the code has it), reporting errors through FUN_0919A.  
+- <a id="fun_09b76"></a>**`FUN_09B76`**: Loads entry b of LBX file a into EMM under name d: opens it via FUN_08F6E, seeks to its offset, reserves its 16K pages via Allocate_EMM_Handle and reads it in page by page (the tail as size % 16 bytes, as the code has it), reporting errors through FUN_0919A.  
   `void far FUN_09B76(char *name, int entry, int mode, char *base_name)`  
   WIZARDS.EXE 0x9B76, MAGIC.EXE 0x9052, ITEMMAKE.EXE 0xEEA0  
-  Calls [`EMM_Get_Page_Frame`](#emm_get_page_frame), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`FUN_08F6E`](#fun_08f6e), [`FUN_0919A`](#fun_0919a), [`FUN_0AA8A`](#fun_0aa8a), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name).  
+  Calls [`Allocate_EMM_Handle`](#allocate_emm_handle), [`EMM_Get_Page_Frame`](#emm_get_page_frame), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`FUN_08F6E`](#fun_08f6e), [`FUN_0919A`](#fun_0919a), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name).  
   Called by [`FUN_09B43`](#fun_09b43), [`FUN_09B5C`](#fun_09b5c).
 - <a id="fun_09d59"></a>**`FUN_09D59`**: Loads part of entry b of LBX file a under name c, via FUN_09DA4 with mode 0.  
   `void far FUN_09D59(char *name, int entry, char *base_name, long skip, long max_size)`  
@@ -747,7 +747,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="fun_09da4"></a>**`FUN_09DA4`**: Like FUN_09B76, but skips the entry's first e bytes and loads at most f bytes of it.  
   `void far FUN_09DA4(char *name, int entry, int mode, char *base_name, long skip, long max_size)`  
   WIZARDS.EXE 0x9DA4, MAGIC.EXE 0x9280, ITEMMAKE.EXE 0xF0CE  
-  Calls [`EMM_Get_Page_Frame`](#emm_get_page_frame), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`FUN_08F6E`](#fun_08f6e), [`FUN_0919A`](#fun_0919a), [`FUN_0AA8A`](#fun_0aa8a), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name).  
+  Calls [`Allocate_EMM_Handle`](#allocate_emm_handle), [`EMM_Get_Page_Frame`](#emm_get_page_frame), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`FUN_08F6E`](#fun_08f6e), [`FUN_0919A`](#fun_0919a), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name).  
   Called by [`FUN_09D59`](#fun_09d59), [`FUN_09D7E`](#fun_09d7e).
 - <a id="fun_09fcb"></a>**`FUN_09FCB`**: Opens a file, reads the offset table entry of record b, allocates memory for the record by mode d and reads it in 32K chunks; returns the segment, or 0.  
   `int far FUN_09FCB(int a, int b, int c, int d, int e)`  
@@ -759,8 +759,8 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   WIZARDS.EXE 0xA269, MAGIC.EXE 0x9745, ITEMMAKE.EXE 0xF593  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Check_Space_Signature`](#check_space_signature), [`EMM_Read`](#emm_read), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Byte`](#far_poke_byte), [`Far_Poke_Word`](#far_poke_word), [`FUN_0919A`](#fun_0919a), [`Space_Free_Blocks`](#space_free_blocks).  
   Called by [`FUN_09FCB`](#fun_09fcb).
-- <a id="fun_0a46a"></a>**`FUN_0A46A`**: Reads records e..e+f-1 (each g bytes long, as the header says) of entry b of file a into memory allocated by mode d, in 32K chunks; returns the segment, or 0.  
-  `int far FUN_0A46A(int a, int b, int c, int d, int e, int f, int g)`  
+- <a id="load_emm_lbx_records"></a>**`Load_EMM_LBX_Records`**: Loads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into new space, block seg or the end of block seg (mode 0, 1, 2); returns the segment, or 0. name is the string's near address as an int, as the callers pass it.  
+  `int far Load_EMM_LBX_Records(int name, int entry, unsigned seg, int mode, int first, int count, int record_size)`  
   WIZARDS.EXE 0xA46A, MAGIC.EXE 0x9946, ITEMMAKE.EXE 0xF794  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Check_Space_Signature`](#check_space_signature), [`EMM_Read`](#emm_read), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Find_EMM_Handle`](#find_emm_handle), [`Space_Free_Blocks`](#space_free_blocks).  
   Called by [`FUN_08777`](#fun_08777).
@@ -772,7 +772,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="find_emm_handle"></a>**`Find_EMM_Handle`**: Returns the EMM handle that name is loaded under, or 0; sets found_emm_reserved to its reserved flag. name is the string's near address as an int, as the callers pass it.  
   `int far Find_EMM_Handle(int name)`  
   WIZARDS.EXE 0xA8D5, MAGIC.EXE 0x9DB1, ITEMMAKE.EXE 0xFBFF  
-  Called by [`FUN_09FCB`](#fun_09fcb), [`FUN_0A46A`](#fun_0a46a), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
+  Called by [`FUN_09FCB`](#fun_09fcb), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="release_emm_handles"></a>**`Release_EMM_Handles`**: Releases every EMM handle the game holds, and the overlay's, as the game exits.  
   `void far Release_EMM_Handles(void)`  
   WIZARDS.EXE 0xA92A, MAGIC.EXE 0x9E06, ITEMMAKE.EXE 0xFC54  
@@ -787,14 +787,14 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Unload_LBX_From_EMM(char *name)`  
   WIZARDS.EXE 0xA995, MAGIC.EXE 0x9E71, ITEMMAKE.EXE 0xFCBF  
   Calls [`EMM_Get_Handle_Pages`](#emm_get_handle_pages), [`EMM_Release_Handle`](#emm_release_handle), [`Find_EMM_Handle`](#find_emm_handle), [`Find_File`](#find_file), [`Normalize_LBX_Name`](#normalize_lbx_name).
-- <a id="is_emm_ready"></a>**`Is_EMM_Ready`**: Returns nonzero once FUN_0975B has set EMM up.  
+- <a id="is_emm_ready"></a>**`Is_EMM_Ready`**: Returns nonzero once Init_EMM has set EMM up.  
   `int far Is_EMM_Ready(void)`  
   WIZARDS.EXE 0xAA80, MAGIC.EXE 0x9F5C, ITEMMAKE.EXE 0xFDAA
-- <a id="fun_0aa8a"></a>**`FUN_0AA8A`**: Registers LBX name b of size a and kind c in the emm_handles table via EMM_Allocate_Named_Handle (or finds it there), reporting EMM overruns or a too-small reload through Quit_With_Message; returns the handle.  
-  `int far FUN_0AA8A(int size, register char *name, int kind)`  
+- <a id="allocate_emm_handle"></a>**`Allocate_EMM_Handle`**: Allocates a named EMM handle of num_pages 16K pages, reserved (1, counted against the EMM reserve) or not (0), and enters it in emm_handles; one already there is reused.  
+  `int far Allocate_EMM_Handle(int num_pages, register char *name, int reserved)`  
   WIZARDS.EXE 0xAA8A, MAGIC.EXE 0x9F66, ITEMMAKE.EXE 0xFDB4  
   Calls [`EMM_Allocate_Named_Handle`](#emm_allocate_named_handle), [`EMM_Get_Handle_Pages`](#emm_get_handle_pages), [`Quit_With_Message`](#quit_with_message).  
-  Called by [`FUN_0975B`](#fun_0975b), [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`FUN_D5540`](#fun_d5540).
+  Called by [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`FUN_D5540`](#fun_d5540), [`Init_EMM`](#init_emm).
 - <a id="save_segment_to_vga_file"></a>**`Save_Segment_To_VGA_File`**: Saves the 16K at seg:0 into VGAFILEH's fifth 16K page, past its first 64K (which save a screen).  
   `void far Save_Segment_To_VGA_File(unsigned seg)`  
   WIZARDS.EXE 0xACC7, MAGIC.EXE 0xA1A3, ITEMMAKE.EXE 0xFFF1  
@@ -843,7 +843,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="required_emm_message"></a>**`Required_EMM_Message`**: Writes the "not enough expanded memory" message, with emm_required_kb, into buf.  
   `void far Required_EMM_Message(char *buf)`  
   WIZARDS.EXE 0xB04A, MAGIC.EXE 0xA526, ITEMMAKE.EXE 0x10374  
-  Called by [`FUN_0975B`](#fun_0975b).
+  Called by [`Init_EMM`](#init_emm).
 
 ## S0B090.C
 
@@ -852,12 +852,12 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="fun_0b091"></a>**`FUN_0B091`**: (no description yet)  
   `void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)`  
   WIZARDS.EXE 0xB091, MAGIC.EXE 0xA56D, ITEMMAKE.EXE 0x103BB  
-  Calls [`FUN_0975B`](#fun_0975b), [`FUN_0B188`](#fun_0b188), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_23FD3`](#fun_23fd3), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Graphics_Mode`](#set_graphics_mode), [`Startup_Hook`](#startup_hook).  
+  Calls [`FUN_0B188`](#fun_0b188), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_23FD3`](#fun_23fd3), [`Init_EMM`](#init_emm), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Graphics_Mode`](#set_graphics_mode), [`Startup_Hook`](#startup_hook).  
   Called by [`main`](#main).
 - <a id="fun_0b12e"></a>**`FUN_0B12E`**: (no description yet)  
   `void far FUN_0B12E(int p1, int p2, int p3, char *p4)`  
   WIZARDS.EXE 0xB12E, MAGIC.EXE 0xA60A, ITEMMAKE.EXE 0x10458  
-  Calls [`FUN_0975B`](#fun_0975b), [`FUN_0B188`](#fun_0b188), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_23FD3`](#fun_23fd3), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Startup_Hook`](#startup_hook).
+  Calls [`FUN_0B188`](#fun_0b188), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_23FD3`](#fun_23fd3), [`Init_EMM`](#init_emm), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Startup_Hook`](#startup_hook).
 - <a id="fun_0b188"></a>**`FUN_0B188`**: (no description yet)  
   `void far FUN_0B188(char *name)`  
   WIZARDS.EXE 0xB188, MAGIC.EXE 0xA664, ITEMMAKE.EXE 0x104B2  
@@ -9171,7 +9171,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 - <a id="fun_d5540"></a>**`FUN_D5540`**: Allocates the FIGUREX/TILEXXX/CONTXXX memory blocks and the game's world buffers (map layers, unit/city/node tables), carving most from one FUN_07B8F block via FUN_07D1E/FUN_07E1C, and points summoning_circle_countdown..ai_target_landmass_myrror at the static arrays g_B916..summoning_circle_countdown_buf.  
   `void far FUN_D5540(int size)`  
   WIZARDS.EXE 0xD5540, MAGIC.EXE 0x489B0  
-  Calls [`FUN_07B8F`](#fun_07b8f), [`FUN_07D1E`](#fun_07d1e), [`FUN_07E1C`](#fun_07e1c), [`FUN_0AA8A`](#fun_0aa8a), [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Space_Free_Blocks`](#space_free_blocks).  
+  Calls [`Allocate_EMM_Handle`](#allocate_emm_handle), [`FUN_07B8F`](#fun_07b8f), [`FUN_07D1E`](#fun_07d1e), [`FUN_07E1C`](#fun_07e1c), [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Space_Free_Blocks`](#space_free_blocks).  
   Called by [`main`](#main).
 
 ## SD5A00.C

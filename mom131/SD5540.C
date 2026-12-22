@@ -9,8 +9,8 @@ void far FUN_D5540(int size)
 {
     register int seg;
 
-    figurex_emm_handle = FUN_0AA8A(0x1C, "FIGUREX", 1);
-    tilexxx_emm_handle = FUN_0AA8A(3, "TILEXXX", 1);
+    figurex_emm_handle = Allocate_EMM_Handle(0x1C, "FIGUREX", 1);
+    tilexxx_emm_handle = Allocate_EMM_Handle(3, "TILEXXX", 1);
     world_data_space_size = 0xDBF;
     screen_space = FUN_07B8F(size + 0x203);
     work_picture_buf = FUN_07B8F(0x96);
@@ -66,6 +66,6 @@ void far FUN_D5540(int size)
     ai_new_landmass_y_arcanus = ai_new_landmass_y_arcanus_buf;
     ai_new_landmass_y_myrror = ai_new_landmass_y_myrror_buf;
     summoning_circle_countdown = summoning_circle_countdown_buf;
-    contxxx_emm_handle = FUN_0AA8A(4, "CONTXXX", 1);
+    contxxx_emm_handle = Allocate_EMM_Handle(4, "CONTXXX", 1);
 }
 

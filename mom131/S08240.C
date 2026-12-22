@@ -192,7 +192,7 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
 /*
  * Loads records first..first+count-1 of an LBX entry (opening NAME.LBX and reading its header if
  * needed) into new memory, a given block or the end of a given block (mode 0, 1, 2), checking
- * record size and count; returns the segment, or FUN_0A46A's result if nonzero.
+ * record size and count; returns the segment, or Load_EMM_LBX_Records's result if nonzero.
  */
 int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsigned count,
                   int recsize)
@@ -220,7 +220,7 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
         lbx_header_seg = Allocate_Space_No_Header(32);
     }
     Normalize_LBX_Name(name);
-    result = FUN_0A46A((int)name, entry, seg, mode, first, count, recsize);
+    result = Load_EMM_LBX_Records((int)name, entry, seg, mode, first, count, recsize);
     index = 0;
     if (result == 0) {
         if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != index) {
