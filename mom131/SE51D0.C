@@ -20,10 +20,10 @@
  * FUN_E8E27: for each ai_group_types type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by AI_Order_Go_To.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible ai_group_units entries according to their type and count.
  * FUN_E90C2: picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the ai_strongest_slots lists (and, for those Unit_Is_Flying or Unit_Can_Cross_Water accepts, in the ai_water_crosser_slots lists), each sorted by cost.
- * FUN_E956F: for each ai_group_units unit whose type has unit_types f_1E & 0x400, finds the nearest (by Wrapped_Distance) of the first 30 magic_nodes sites on its plane not owned by player a, on a ai_square_threats 0x8000 tile, whose square_landmass region has a's ai_landmass_plans status 1 or 5+ or where a unit_list unit of a stands; at distance 0 calls AI_Order_Meld, else sends the unit there by AI_Order_Go_To.
- * FUN_E9831: returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails City_Site_Problem and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over Approximate_Distance distance) in the landmass_square_heads/landmass_square_next list of region `region`, or hands it to FUN_EA86D if there is none.
+ * AI_Send_Melders: for each ai_group_units unit whose type has unit_types f_1E & 0x400, finds the nearest (by Wrapped_Distance) of the first 30 magic_nodes sites on its plane not owned by player a, on a ai_square_threats 0x8000 tile, whose square_landmass region has a's ai_landmass_plans status 1 or 5+ or where a unit_list unit of a stands; at distance 0 calls AI_Order_Meld, else sends the unit there by AI_Order_Go_To.
+ * FUN_E9831: returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails City_Site_Problem and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to AI_Find_Crossing_Tower's target, else to the best-scoring free tile (FUN_C2746 values over Approximate_Distance distance) in the landmass_square_heads/landmass_square_next list of region `region`, or hands it to FUN_EA86D if there is none.
  * AI_Send_Purifiers: finds a corrupted square of a landmass free of others' units with an unguarded city, lair or node within 2 squares (returning 0 if none), and sends the AI's units with Purify there, or has them purify the corrupted square they stand on (AI_Order_Purify).
- * FUN_E9DF8: for each ai_group_units stack's units whose type has unit_types f_16 > 0, finds the nearest city_list site on the unit's plane (in square_landmass region `land` unless the stack's ai_own_groups f_03 has 0x08) by Wrapped_Distance; if it is more than 1 away sends the unit there by AI_Order_Go_To, else sends it by AI_Order_Build_Road to the nearest other site in that site's region that Far_Test_Bit rejects for the site's f_65.
+ * AI_Send_Engineers: for each ai_group_units stack's units whose type has unit_types f_16 > 0, finds the nearest city_list site on the unit's plane (in square_landmass region `land` unless the stack's ai_own_groups f_03 has 0x08) by Wrapped_Distance; if it is more than 1 away sends the unit there by AI_Order_Go_To, else sends it by AI_Order_Build_Road to the nearest other site in that site's region that Far_Test_Bit rejects for the site's f_65.
  * AI_Order_Go_To: orders a unit to go to x, y (order 16 onto others' units in the open, else 3) and takes it out of its AI group slot.
  * AI_Order_Settle: orders a unit to settle (order 10) and takes it out of its AI group slot.
  * AI_Order_Build_Road: orders a unit to build a road from where it stands to x, y (order 2) and takes it out of its AI group slot.
@@ -32,7 +32,7 @@
  * AI_Order_Purify: orders a unit to purify its square for up to 20 turns (order 8) and takes it out of its AI group slot.
  * Other_Unit_Nearby: returns 1 if a unit not of the player stands on the plane within a range of x, y.
  * Other_Unit_Nearby_On_Landmass: as Other_Unit_Nearby, counting only units on a given landmass.
- * FUN_EA600: returns 0 if any of the num_players players has f_482[20] set, if `plane` is the plane opposite player's wizard_fortresses home, or if unit's unit_list tile holds a tower_sites entry; else finds player's tower_sites entry nearest the unit (Wrapped_Distance) in its square_landmass region and, unless player's ai_landmass_plans f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
+ * AI_Find_Crossing_Tower: returns 0 if any of the num_players players has f_482[20] set, if `plane` is the plane opposite player's wizard_fortresses home, or if unit's unit_list tile holds a tower_sites entry; else finds player's tower_sites entry nearest the unit (Wrapped_Distance) in its square_landmass region and, unless player's ai_landmass_plans f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
  * FUN_EA86D: returns 0 if player has no (&ai_new_landmass_arcanus)[plane] target; else sends the unit there by AI_Order_Go_To if Unit_Is_Flying or Unit_Can_Cross_Water holds, or, when no tile around x, y passes FUN_ED75E, to the FUN_EF84A/FUN_EFACC free tile; otherwise to a ai_own_groups entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by AI_Order_Wait and queues the last FUN_ED75E tile in ai_pickup_x/ai_pickup_y/ai_pickup_plane.
  * AI_Add_Pickup_Point: adds a square to the AI's transport pickup points, unless it is there already or the list holds 15.
  * AI_Tower_Worth_Crossing: returns 1 if the landmass a tower leads to on the other plane is worth the player's going: it holds a neutral or hostile city (unless the plan's status there is 1 or 4) or more than 10 squares (unless it is 3); else 0.
@@ -86,10 +86,10 @@ void far FUN_E51D0(int p)
             FUN_E7F76(p, i, plane);
             FUN_E8E27(plane);
             FUN_E9006();
-            FUN_E956F(p);
+            AI_Send_Melders(p);
             FUN_E9831(p, i);
             AI_Send_Purifiers(i, plane);
-            FUN_E9DF8(i);
+            AI_Send_Engineers(i);
             AI_List_Landmass_Targets(p, i, plane);
             FUN_E6B00(i, plane, p);
             if (ai_landmass_status[i] >= 5 || ai_landmass_status[i] == 1 || ai_landmass_status[i] == 4 || ai_landmass_status[i] == 3)
@@ -351,7 +351,7 @@ void far FUN_E60B6(int a, int b)
             ai_pickup_plane[i] = -1;
     }
     FUN_E7F76(a, 0, b);
-    FUN_E956F(a);
+    AI_Send_Melders(a);
     for (n = 0; n < ai_num_groups; n++) {
         has = 0;
         allZero = 1;
@@ -1469,29 +1469,33 @@ void far FUN_E90C2(int a, int b, int max)
     }
 }
 
-void far FUN_E956F(int a)
+/* Sends each of the AI's units with Meld With Node (0x400) to the nearest node on its plane not
+   `player`'s, unguarded (ai_square_threats exactly 0x8000), on a landmass of plan status 1 (held)
+   or 5 and up, or with one of player's units on it; a unit standing on it melds (AI_Order_Meld). */
+void far AI_Send_Melders(int player)
 {
-    int best;
-    int bestDist;
+    int best_node;
+    int best_dist;
     int j;
     int count;
     int unit;
-    int n;
+    int other;
     int x;
     int y;
-    int sx;
-    int sy;
+    int node_x;
+    int node_y;
     int dist;
-    int found;
+    int own_unit_there;
     int plane;
-    int region;
-    register int k;
+    int landmass;
+    register int node;
     register int i;
 
     for (i = 0; i < ai_num_groups; i++) {
         count = ai_group_sizes[i];
         for (j = 0; j < count; j++) {
             unit = ai_group_units[i][j];
+            /* the original tests the ability before the empty slot (-1) */
             if (!(unit_types[unit_list[unit].unit_type].abilities & 0x400))
                 continue;
             if (unit == -1)
@@ -1499,40 +1503,40 @@ void far FUN_E956F(int a)
             x = unit_list[unit].x;
             y = unit_list[unit].y;
             plane = unit_list[unit].plane;
-            best = -1;
-            bestDist = 1000;
-            for (k = 0; k < 30; k++) {
-                if (magic_nodes[k].plane != plane)
+            best_node = -1;
+            best_dist = 1000;
+            for (node = 0; node < 30; node++) {
+                if (magic_nodes[node].plane != plane)
                     continue;
-                if (magic_nodes[k].owner == a)
+                if (magic_nodes[node].owner == player)
                     continue;
-                sx = magic_nodes[k].x;
-                sy = magic_nodes[k].y;
-                if (ai_square_threats[plane][sy * 60 + sx] != 0x8000)
+                node_x = magic_nodes[node].x;
+                node_y = magic_nodes[node].y;
+                if (ai_square_threats[plane][node_y * 60 + node_x] != 0x8000)
                     continue;
-                region = square_landmass[plane][sy][sx];
-                found = 0;
-                for (n = 0; n < unit_count; n++) {
-                    if (unit_list[n].owner == a && unit_list[n].x == sx && unit_list[n].y == sy &&
-                        unit_list[n].plane == plane)
-                        found = 1;
+                landmass = square_landmass[plane][node_y][node_x];
+                own_unit_there = 0;
+                for (other = 0; other < unit_count; other++) {
+                    if (unit_list[other].owner == player && unit_list[other].x == node_x &&
+                        unit_list[other].y == node_y && unit_list[other].plane == plane)
+                        own_unit_there = 1;
                 }
-                if (ai_landmass_plans[plane].status[a * 180 + region] == 1 ||
-                    ai_landmass_plans[plane].status[a * 180 + region] >= 5 || found == 1) {
-                    dist = Wrapped_Distance(sx, sy, x, y, 60);
-                    if (dist < bestDist) {
-                        bestDist = dist;
-                        best = k;
+                if (ai_landmass_plans[plane].status[player * 180 + landmass] == 1 ||
+                    ai_landmass_plans[plane].status[player * 180 + landmass] >= 5 || own_unit_there == 1) {
+                    dist = Wrapped_Distance(node_x, node_y, x, y, 60);
+                    if (dist < best_dist) {
+                        best_dist = dist;
+                        best_node = node;
                     }
                 }
             }
-            if (best != -1) {
-                if (bestDist == 0) {
+            if (best_node != -1) {
+                if (best_dist == 0) {
                     AI_Order_Meld(unit, i, j);
                 } else {
-                    sx = magic_nodes[best].x;
-                    sy = magic_nodes[best].y;
-                    AI_Order_Go_To(unit, sx, sy, i, j);
+                    node_x = magic_nodes[best_node].x;
+                    node_y = magic_nodes[best_node].y;
+                    AI_Order_Go_To(unit, node_x, node_y, i, j);
                 }
             }
         }
@@ -1597,7 +1601,7 @@ int far FUN_E9831(int player, int region)
                 AI_Order_Settle(unit, i, j);
                 continue;
             }
-            if (FUN_EA600(player, unit, &outX, &outY, plane) == 1) {
+            if (AI_Find_Crossing_Tower(player, unit, &outX, &outY, plane) == 1) {
                 AI_Order_Go_To(unit, outX, outY, i, j);
                 continue;
             }
@@ -1690,80 +1694,83 @@ int far AI_Send_Purifiers(int landmass, register int plane)
     }
 }
 
-void far FUN_E9DF8(int land)
+/* Sends each of the AI's units with Construction to the nearest city on its plane (on `landmass`
+   unless its ai_own_groups entry has flag 8); within a square of it, has the unit build a road
+   (AI_Order_Build_Road) to the nearest city of the same landmass not yet joined to it by road. */
+void far AI_Send_Engineers(int landmass)
 {
     int i;
     int x;
     int y;
-    int want;
-    int best;
-    int area;
+    int want_landmass;
+    int best_dist;
+    int city_landmass;
     int dist;
-    int bestIdx;
-    int best2;
+    int city;
+    int road_city;
     int count;
     int j;
-    int v;
+    int unit;
     int plane;
-    int p1;
-    int p2;
-    register int k;
+    int unused_1;   /* set and never read */
+    int unused_2;
+    register int other;
 
-    p1 = 0xD4EA;
-    p2 = 0xD526;
+    unused_1 = 0xD4EA;
+    unused_2 = 0xD526;
     for (i = 0; i < ai_num_groups; i++) {
         count = ai_group_sizes[i];
         for (j = 0; j < count; j++) {
-            v = ai_group_units[i][j];
-            if (v == -1)
+            unit = ai_group_units[i][j];
+            if (unit == -1)
                 continue;
-            if (unit_types[unit_list[v].unit_type].construction <= 0)
+            if (unit_types[unit_list[unit].unit_type].construction <= 0)
                 continue;
-            x = unit_list[v].x;
-            y = unit_list[v].y;
-            plane = unit_list[v].plane;
-            want = land;
-            bestIdx = -1;
-            best = 1000;
-            for (k = 0; k < city_count; k++) {
-                if (city_list[k].plane != plane)
+            x = unit_list[unit].x;
+            y = unit_list[unit].y;
+            plane = unit_list[unit].plane;
+            want_landmass = landmass;
+            city = -1;
+            best_dist = 1000;
+            for (other = 0; other < city_count; other++) {
+                if (city_list[other].plane != plane)
                     continue;
                 if ((ai_own_groups[i].flags & 8)
-                    || square_landmass[plane][city_list[k].y][city_list[k].x] == want) {
-                    dist = Wrapped_Distance(x, y, city_list[k].x, city_list[k].y, 60);
-                    if (dist < best) {
-                        best = dist;
-                        bestIdx = k;
+                    || square_landmass[plane][city_list[other].y][city_list[other].x] == want_landmass) {
+                    dist = Wrapped_Distance(x, y, city_list[other].x, city_list[other].y, 60);
+                    if (dist < best_dist) {
+                        best_dist = dist;
+                        city = other;
                     }
                 }
             }
-            if (bestIdx == -1)
+            if (city == -1)
                 continue;
-            if (best > 1) {
-                AI_Order_Go_To(v, city_list[bestIdx].x, city_list[bestIdx].y, i, j);
+            if (best_dist > 1) {
+                AI_Order_Go_To(unit, city_list[city].x, city_list[city].y, i, j);
                 continue;
             }
-            best2 = -1;
-            best = 1000;
-            area = square_landmass[plane][city_list[bestIdx].y][city_list[bestIdx].x];
-            for (k = 0; k < city_count; k++) {
-                if (k == bestIdx)
+            road_city = -1;
+            best_dist = 1000;
+            city_landmass = square_landmass[plane][city_list[city].y][city_list[city].x];
+            for (other = 0; other < city_count; other++) {
+                if (other == city)
                     continue;
-                if (city_list[k].plane != plane)
+                if (city_list[other].plane != plane)
                     continue;
-                if (Far_Test_Bit(k, city_list[bestIdx].road_connections))
+                if (Far_Test_Bit(other, city_list[city].road_connections))
                     continue;
-                if (square_landmass[plane][city_list[k].y][city_list[k].x] == area) {
-                    dist = Wrapped_Distance(city_list[bestIdx].x, city_list[bestIdx].y,
-                                     city_list[k].x, city_list[k].y, 60);
-                    if (dist < best) {
-                        best = dist;
-                        best2 = k;
+                if (square_landmass[plane][city_list[other].y][city_list[other].x] == city_landmass) {
+                    dist = Wrapped_Distance(city_list[city].x, city_list[city].y,
+                                     city_list[other].x, city_list[other].y, 60);
+                    if (dist < best_dist) {
+                        best_dist = dist;
+                        road_city = other;
                     }
                 }
             }
-            if (best2 != -1)
-                AI_Order_Build_Road(v, city_list[best2].x, city_list[best2].y, i, j);
+            if (road_city != -1)
+                AI_Order_Build_Road(unit, city_list[road_city].x, city_list[road_city].y, i, j);
         }
     }
 }
@@ -1880,52 +1887,57 @@ int far Other_Unit_Nearby_On_Landmass(int x, int y, int plane, int range, int pl
     return 0;
 }
 
-int far FUN_EA600(int player, int unit, int *outX, int *outY, int plane)
+/* Finds the nearest of `player`'s towers on the unit's landmass for it to cross to the other plane
+   from the home plane; returns 1 with its square in *tower_x, *tower_y, or 0 under Planar Seal,
+   off the home plane, with the unit on a tower, or where the landmass beyond has plan status 2
+   (contested) or 4 (avoid). */
+int far AI_Find_Crossing_Tower(int player, int unit, int *tower_x, int *tower_y, int plane)
 {
-    int x, y, pl, destX, destY, bestX, bestY, best, other, found, region, dist;
-    int unused, r;
+    int x, y, unit_plane, dest_x, dest_y, best_x, best_y, best_dist, other_plane, on_tower, landmass, dist;
+    int unused, landmass_beyond;
     register int i;
 
     for (i = 0; i < num_players; i++)
-        if (wizard_records[i].enchantments[20] != 0)
+        if (wizard_records[i].enchantments[20] != 0)   /* Planar Seal */
             return 0;
-    other = 1 - wizard_fortresses[player].plane;
-    if (plane == other)
+    other_plane = 1 - wizard_fortresses[player].plane;
+    if (plane == other_plane)
         return 0;
     x = unit_list[unit].x;
     y = unit_list[unit].y;
-    pl = unit_list[unit].plane;
-    found = 0;
+    unit_plane = unit_list[unit].plane;
+    on_tower = 0;
     for (i = 0; i < 6; i++) {
         if (tower_sites[i].x == x && tower_sites[i].y == y)
-            found = 1;
+            on_tower = 1;
     }
-    if (found == 1)
+    if (on_tower == 1)
         return 0;
-    region = square_landmass[pl][y][x];
-    best = 1000;
+    landmass = square_landmass[unit_plane][y][x];
+    best_dist = 1000;
     for (i = 0; i < 6; i++) {
         if (tower_sites[i].owner != player)
             continue;
-        if (square_landmass[pl][tower_sites[i].y][tower_sites[i].x] == region) {
+        if (square_landmass[unit_plane][tower_sites[i].y][tower_sites[i].x] == landmass) {
             dist = Wrapped_Distance(x, y, tower_sites[i].x, tower_sites[i].y, 60);
-            if (dist < best) {
-                best = dist;
-                bestX = tower_sites[i].x;
-                bestY = tower_sites[i].y;
+            if (dist < best_dist) {
+                best_dist = dist;
+                best_x = tower_sites[i].x;
+                best_y = tower_sites[i].y;
             }
         }
     }
-    if (best == 1000)
+    if (best_dist == 1000)
         return 0;
-    destX = bestX;
-    destY = bestY;
-    r = square_landmass[other][destY][destX];
+    dest_x = best_x;
+    dest_y = best_y;
+    landmass_beyond = square_landmass[other_plane][dest_y][dest_x];
     unused = 0;
-    if (ai_landmass_plans[other].status[player * 180 + r] == 2 || ai_landmass_plans[other].status[player * 180 + r] == 4)
+    if (ai_landmass_plans[other_plane].status[player * 180 + landmass_beyond] == 2 ||
+        ai_landmass_plans[other_plane].status[player * 180 + landmass_beyond] == 4)
         return 0;
-    *outX = destX;
-    *outY = destY;
+    *tower_x = dest_x;
+    *tower_y = dest_y;
     return 1;
 }
 
