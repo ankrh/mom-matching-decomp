@@ -30,7 +30,7 @@ int far FUN_63790(void)
     portrait_mood = 0;
     Apply_Palette();
     done = 0;
-    Set_Redraw_Routine(FUN_6395A, 3);
+    Set_Redraw_Routine(Draw_Diplomacy_Screen, 3);
     Set_Input_Delay(1);
     Clear_Controls();
     diplomacy_mode = 6;
@@ -41,7 +41,7 @@ int far FUN_63790(void)
         diplomacy_mode = 0;
         Choose_Diplomacy_Opening();
     }
-    FUN_64C83();
+    Load_Diplomacy_Screen();
     message_variant = -1;
     if ((cur_message >= 45 && cur_message <= 49) || cur_message == 2 || cur_message == 47) {
         proposal_message = cur_message;
@@ -79,7 +79,7 @@ int far FUN_63790(void)
             break;
         }
         if (done == 0) {
-            FUN_6395A();
+            Draw_Diplomacy_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(3);
         }
@@ -96,8 +96,9 @@ int far FUN_63790(void)
     Play_Background_Music();
 }
 
-/* Draws the diplomacy screen and displays the current message for modes 0 through 2. */
-void far FUN_6395A(void)
+/* Redraws the diplomacy screen: the portrait (none in diplomacy_mode 1), its frame, the Relations
+   images and, in modes 0 to 2, the wizard's current message cur_message at (38, 140). */
+void far Draw_Diplomacy_Screen(void)
 {
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
@@ -212,7 +213,7 @@ void far FUN_63B23(void)
             break;
         }
     }
-    Set_Redraw_Routine(FUN_6395A, 3);
+    Set_Redraw_Routine(Draw_Diplomacy_Screen, 3);
     Set_Input_Delay(1);
 }
 
@@ -632,13 +633,13 @@ void far Draw_Diplomacy_Portrait(void)
 }
 
 /*
- * Opens the diplomacy screen: loads the wizard's two MUSIC entries and the DIPLOMAC images, draws
- * the background and relation images twice, runs FUN_65006 unless diplomacy_mode is 1, then calls
- * FUN_64E3C.
+ * Opens the diplomacy screen: loads the diplomacy wizard's two MUSIC pieces, the DIPLOMAC background
+ * and Relations images, draws them on both pages, plays the wizard's opening animation unless
+ * diplomacy_mode is 1 (no portrait), then loads the portrait pictures and message buffers.
  */
-void far FUN_64C83(void)
+void far Load_Diplomacy_Screen(void)
 {
-    int unused;
+    int relation_level;  /* computed, never used */
     register int i;
     Fade_Music_And_Stop_Sound();
     Clear_Pictures_For_Diplomacy();
@@ -646,7 +647,7 @@ void far FUN_64C83(void)
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(world_data_space, 0x2CA));
     wizard_music_1 = Append_LBX_Entry_To_Space("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 41, world_data_space);
     wizard_music_2 = Append_LBX_Entry_To_Space("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 42, world_data_space);
-    unused = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
+    relation_level = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
     left_relation_images = Near_Allocate_First(22);
     right_relation_images = Near_Allocate_Next(22);
     diplomacy_background = Load_LBX_Entry_Into_Space("DIPLOMAC", 0, screen_space);
@@ -665,17 +666,18 @@ void far FUN_64C83(void)
     Draw_Relations_Images();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    if (diplomacy_mode != 1) FUN_65006();
-    FUN_64E3C();
+    if (diplomacy_mode != 1) Play_Diplomacy_Opening_Animation();
+    Load_Diplomacy_Pictures();
 }
 
-/* Allocates diplomacy buffers and loads the wizard, background, and diplomacy images. */
-void far FUN_64E3C(void)
+/* Allocates the diplomacy screen's text buffers and loads the diplomacy wizard's MOODWIZ portrait,
+   its frame, its DIPLOMAC appearing animation and the Relations images; again after a spell is learned. */
+void far Load_Diplomacy_Pictures(void)
 {
-    int mood, unused;
+    int appear_entry, relation_level;  /* relation_level: computed, never used */
     register int i;
-    mood = wizard_records[diplomacy_wizard].portrait + 24;
-    unused = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
+    appear_entry = wizard_records[diplomacy_wizard].portrait + 24;
+    relation_level = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
     message_text = Near_Allocate_First(220);
     message_cache = Near_Allocate_Next(220);
     for (i = 0; i < 7; i++) menu_options[i] = Near_Allocate_Next(100);
@@ -687,7 +689,7 @@ void far FUN_64E3C(void)
     right_relation_images = Near_Allocate_Next(22);
     mood_portrait_picture = Load_LBX_Entry_Into_Space("MOODWIZ", wizard_records[diplomacy_wizard].portrait, screen_space);
     portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 18, screen_space);
-    portrait_appear_image = Append_LBX_Entry_To_Space("DIPLOMAC", mood, screen_space);
+    portrait_appear_image = Append_LBX_Entry_To_Space("DIPLOMAC", appear_entry, screen_space);
     for (i = 0; i < 11; i++) left_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 2, screen_space);
     for (i = 0; i < 11; i++) right_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 13, screen_space);
 }
@@ -702,20 +704,21 @@ void far Draw_Relations_Images(void)
     Draw_Picture(233, 58, right_relation_images[level]);
 }
 
-/* Loads and draws a wizard-specific diplomacy image over five frames. */
-void far FUN_65006(void)
+/* Plays the diplomacy wizard's five-frame DIPLOMAC opening animation in the portrait frame, three
+   ticks a frame, after a six-tick pause; it replaces what screen_space held. */
+void far Play_Diplomacy_Opening_Animation(void)
 {
-    int mood, image;
-    register int i;
-    mood = wizard_records[diplomacy_wizard].portrait + 38;
-    image = Load_LBX_Entry_Into_Space("DIPLOMAC", mood, screen_space);
+    int animation_entry, animation;
+    register int frame;
+    animation_entry = wizard_records[diplomacy_wizard].portrait + 38;
+    animation = Load_LBX_Entry_Into_Space("DIPLOMAC", animation_entry, screen_space);
     portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 18, screen_space);
     Mark_Time();
     Wait_Ticks_After_Mark(6);
-    for (i = 0; i < 5; i++) {
+    for (frame = 0; frame < 5; frame++) {
         Mark_Time();
         Set_Draw_To_Back_Page();
-        Draw_Picture(107, 13, image);
+        Draw_Picture(107, 13, animation);  /* each draw shows the next frame */
         Draw_Picture(95, 1, portrait_frame_picture);
         Show_Back_Page();
         Wait_Ticks_After_Mark(3);

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1836 of 2221 routines are named, 2150 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1840 of 2221 routines are named, 2150 described.
 
 ## Files
 
@@ -76,7 +76,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S61010.C`](#s61010c): 4 routines, 3 named
 - [`S616D0.C`](#s616d0c): 7 routines, 5 named
 - [`S61F20.C`](#s61f20c): 14 routines, 7 named
-- [`S63790.C`](#s63790c): 19 routines, 7 named
+- [`S63790.C`](#s63790c): 19 routines, 11 named
 - [`S65490.C`](#s65490c): 18 routines, 14 named
 - [`S67690.C`](#s67690c): 5 routines, 2 named
 - [`S687F0.C`](#s687f0c): 9 routines, 7 named
@@ -561,7 +561,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_623EE`](#fun_623ee), [`FUN_64C83`](#fun_64c83), [`FUN_64E3C`](#fun_64e3c), [`FUN_65006`](#fun_65006) and 83 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_623EE`](#fun_623ee), [`FUN_6A2D5`](#fun_6a2d5), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -1033,7 +1033,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Line_Spacing(int gap)`  
   WIZARDS.EXE 0xC63A, MAGIC.EXE 0xBB16, ITEMMAKE.EXE 0x11964  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_City_Screen`](#draw_city_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Unit_View`](#draw_unit_view) and 8 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_City_Screen`](#draw_city_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`Draw_Treasure_Box`](#draw_treasure_box) and 8 more.
 - <a id="set_font_space_width"></a>**`Set_Font_Space_Width`**: Sets the width of the space, character 20h (byte 4Ah), in the current font.  
   `void far Set_Font_Space_Width(int width)`  
   WIZARDS.EXE 0xC662, MAGIC.EXE 0xBB3E, ITEMMAKE.EXE 0x1198C  
@@ -1376,7 +1376,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Screen`](#draw_city_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text) and 17 more.
+  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Screen`](#draw_city_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen) and 17 more.
 - <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
   `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
@@ -1901,7 +1901,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Army_List_Draw`](#army_list_draw), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen) and 42 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Army_List_Draw`](#army_list_draw), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen) and 42 more.
 - <a id="save_back_page_to_page_3"></a>**`Save_Back_Page_To_Page_3`**: Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_3(void)`  
   WIZARDS.EXE 0x129A0, MAGIC.EXE 0x10EE2, ITEMMAKE.EXE 0x174C8  
@@ -2886,7 +2886,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Controls_And_Flip(void)`  
   WIZARDS.EXE 0x225C1, MAGIC.EXE 0x20B03, ITEMMAKE.EXE 0x27017; also in `I1DB90.C`  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Controls`](#draw_controls), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_104D9`](#fun_104d9), [`FUN_64C83`](#fun_64c83), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0) and 25 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_104D9`](#fun_104d9), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_9545B`](#fun_9545b) and 25 more.
 
 ## S22610.ASM
 
@@ -3264,7 +3264,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Fade_Music_And_Stop_Sound(void)`  
   WIZARDS.EXE 0x24A57, MAGIC.EXE 0x22F99, ITEMMAKE.EXE 0x294AD  
   Calls [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Set_Relative_Volume`](#ail_set_relative_volume), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback).  
-  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_63790`](#fun_63790), [`FUN_64C83`](#fun_64c83), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920) and 14 more.
+  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7CDC0`](#fun_7cdc0) and 14 more.
 - <a id="get_music_status"></a>**`Get_Music_Status`**: Returns the music's AIL sequence status (0 stopped, 1 playing, 2 done); 2 when the sound is not started or plays no music.  
   `int far Get_Music_Status(void)`  
   WIZARDS.EXE 0x24ABB, MAGIC.EXE 0x22FFD, ITEMMAKE.EXE 0x29511  
@@ -3476,7 +3476,7 @@ Loading the game's pictures, sounds and data tables out of their LBX files: at s
   `void far Clear_Pictures_For_Diplomacy(void)`  
   WIZARDS.EXE 0x3A674  
   Calls [`Clear_Picture_Space`](#clear_picture_space), [`FUN_3A11B`](#fun_3a11b).  
-  Called by [`FUN_64C83`](#fun_64c83).
+  Called by [`Load_Diplomacy_Screen`](#load_diplomacy_screen).
 - <a id="load_pictures_for_combat"></a>**`Load_Pictures_For_Combat`**: Empties picture_space and loads the combat map's and the spell book's pictures into it.  
   `void far Load_Pictures_For_Combat(void)`  
   WIZARDS.EXE 0x3A681  
@@ -5232,10 +5232,10 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_63790"></a>**`FUN_63790`**: Runs the diplomacy session with the wizard diplomacy_wizard: returns 0 at once for messages 54 and 1; otherwise opens the screen, shows the pending message or the main menu until done, then restores the game screen.  
   `int far FUN_63790(void)`  
   WIZARDS.EXE 0x63790  
-  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_6395A`](#fun_6395a), [`FUN_63B23`](#fun_63b23), [`FUN_6423A`](#fun_6423a), [`FUN_64C83`](#fun_64c83) and 10 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_63B23`](#fun_63b23), [`FUN_6423A`](#fun_6423a), [`FUN_9545B`](#fun_9545b) and 10 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
-- <a id="fun_6395a"></a>**`FUN_6395A`**: Draws the diplomacy screen and displays the current message for modes 0 through 2.  
-  `void far FUN_6395A(void)`  
+- <a id="draw_diplomacy_screen"></a>**`Draw_Diplomacy_Screen`**: Redraws the diplomacy screen: the portrait (none in diplomacy_mode 1), its frame, the Relations images and, in modes 0 to 2, the wizard's current message cur_message at (38, 140).  
+  `void far Draw_Diplomacy_Screen(void)`  
   WIZARDS.EXE 0x6395A  
   Calls [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_63790`](#fun_63790), [`FUN_63B23`](#fun_63b23), [`FUN_67690`](#fun_67690), [`FUN_67DB6`](#fun_67db6).
@@ -5252,7 +5252,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_63b23"></a>**`FUN_63B23`**: Runs the diplomacy main menu loop, greying out options by relations, ending with a reply if the wizard is too hostile, and dispatching to the proposal, threat and other submenus until the player leaves.  
   `void far FUN_63B23(void)`  
   WIZARDS.EXE 0x63B23  
-  Calls [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`FUN_6395A`](#fun_6395a), [`FUN_63CC5`](#fun_63cc5), [`FUN_6423A`](#fun_6423a), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Run_List_Menu`](#run_list_menu), [`Set_Font`](#set_font), [`Set_Input_Delay`](#set_input_delay) and 2 more.  
+  Calls [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`FUN_63CC5`](#fun_63cc5), [`FUN_6423A`](#fun_6423a), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Run_List_Menu`](#run_list_menu), [`Set_Font`](#set_font), [`Set_Input_Delay`](#set_input_delay) and 2 more.  
   Called by [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690).
 - <a id="fun_63cc5"></a>**`FUN_63CC5`**: Shows a six-option diplomacy menu, greying out options by the wizards' relations, resolves the chosen proposal, and shows the reply.  
   `void far FUN_63CC5(void)`  
@@ -5293,27 +5293,27 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `void far Draw_Diplomacy_Portrait(void)`  
   WIZARDS.EXE 0x64AC1  
   Calls [`Draw_Picture`](#draw_picture), [`Get_Picture_Frame`](#get_picture_frame), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame).  
-  Called by [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`FUN_6395A`](#fun_6395a).
-- <a id="fun_64c83"></a>**`FUN_64C83`**: Opens the diplomacy screen: loads the wizard's two MUSIC entries and the DIPLOMAC images, draws the background and relation images twice, runs FUN_65006 unless diplomacy_mode is 1, then calls FUN_64E3C.  
-  `void far FUN_64C83(void)`  
+  Called by [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen).
+- <a id="load_diplomacy_screen"></a>**`Load_Diplomacy_Screen`**: Opens the diplomacy screen: loads the diplomacy wizard's two MUSIC pieces, the DIPLOMAC background and Relations images, draws them on both pages, plays the wizard's opening animation unless diplomacy_mode is 1 (no portrait), then loads the portrait pictures and message buffers.  
+  `void far Load_Diplomacy_Screen(void)`  
   WIZARDS.EXE 0x64C83  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_64E3C`](#fun_64e3c), [`FUN_65006`](#fun_65006) and 8 more.  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_Diplomacy_Pictures`](#load_diplomacy_pictures), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 8 more.  
   Called by [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690).
-- <a id="fun_64e3c"></a>**`FUN_64E3C`**: Allocates diplomacy buffers and loads the wizard, background, and diplomacy images.  
-  `void far FUN_64E3C(void)`  
+- <a id="load_diplomacy_pictures"></a>**`Load_Diplomacy_Pictures`**: Allocates the diplomacy screen's text buffers and loads the diplomacy wizard's MOODWIZ portrait, its frame, its DIPLOMAC appearing animation and the Relations images; again after a spell is learned.  
+  `void far Load_Diplomacy_Pictures(void)`  
   WIZARDS.EXE 0x64E3C  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
-  Called by [`FUN_64C83`](#fun_64c83), [`FUN_65CBF`](#fun_65cbf).
+  Called by [`FUN_65CBF`](#fun_65cbf), [`Load_Diplomacy_Screen`](#load_diplomacy_screen).
 - <a id="draw_relations_images"></a>**`Draw_Relations_Images`**: Draws the two images beside the portrait that show the diplomacy wizard's Relations toward the human player, -100 to 100 in eleven steps.  
   `void far Draw_Relations_Images(void)`  
   WIZARDS.EXE 0x64FAD  
   Calls [`Draw_Picture`](#draw_picture).  
-  Called by [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`FUN_6395A`](#fun_6395a), [`FUN_64C83`](#fun_64c83).
-- <a id="fun_65006"></a>**`FUN_65006`**: Loads and draws a wizard-specific diplomacy image over five frames.  
-  `void far FUN_65006(void)`  
+  Called by [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Load_Diplomacy_Screen`](#load_diplomacy_screen).
+- <a id="play_diplomacy_opening_animation"></a>**`Play_Diplomacy_Opening_Animation`**: Plays the diplomacy wizard's five-frame DIPLOMAC opening animation in the portrait frame, three ticks a frame, after a six-tick pause; it replaces what screen_space held.  
+  `void far Play_Diplomacy_Opening_Animation(void)`  
   WIZARDS.EXE 0x65006  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_64C83`](#fun_64c83).
+  Called by [`Load_Diplomacy_Screen`](#load_diplomacy_screen).
 - <a id="fun_650ad"></a>**`FUN_650AD`**: An empty routine: does nothing, and nothing calls it.  
   `void far FUN_650AD(void)`  
   WIZARDS.EXE 0x650AD
@@ -5352,10 +5352,10 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `void far Clamp_Treaty_Interest(void)`  
   WIZARDS.EXE 0x65C47  
   Called by [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6885B`](#fun_6885b).
-- <a id="fun_65cbf"></a>**`FUN_65CBF`**: Calls FUN_BE765(a, b, 0), then FUN_64E3C when a is human_player.  
+- <a id="fun_65cbf"></a>**`FUN_65CBF`**: Calls FUN_BE765(a, b, 0), then Load_Diplomacy_Pictures when a is human_player.  
   `void far FUN_65CBF(int a, int b)`  
   WIZARDS.EXE 0x65CBF  
-  Calls [`FUN_64E3C`](#fun_64e3c), [`FUN_BE765`](#fun_be765).  
+  Calls [`FUN_BE765`](#fun_be765), [`Load_Diplomacy_Pictures`](#load_diplomacy_pictures).  
   Called by [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20).
 - <a id="break_conflicting_alliances"></a>**`Break_Conflicting_Alliances`**: A computer wizard allied with two wizards at war with each other breaks both alliances (only for allies numbered above it).  
   `void far Break_Conflicting_Alliances(void)`  
@@ -5416,7 +5416,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_67690"></a>**`FUN_67690`**: Runs the diplomacy screen with player diplomacy_wizard for its pending message wizard_records f_16A (none for 54 or 1), redirecting treaty/exchange proposals to FUN_67DB6 and applying the reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.  
   `int far FUN_67690(void)`  
   WIZARDS.EXE 0x67690  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_6395A`](#fun_6395a), [`FUN_63B23`](#fun_63b23) and 18 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_63B23`](#fun_63b23) and 18 more.  
   Called by [`FUN_690DF`](#fun_690df).
 - <a id="fun_67a20"></a>**`FUN_67A20`**: Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or trades via List_Exchange_Spells/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest x3, Break_  
   `int far FUN_67A20(void)`  
@@ -5426,7 +5426,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_67db6"></a>**`FUN_67DB6`**: Shows the diplomacy message cur_message for player diplomacy_wizard with its reply choices (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer, and returns the chosen reply or -1 for cancel.  
   `int far FUN_67DB6(void)`  
   WIZARDS.EXE 0x67DB6  
-  Calls [`Add_Click_Area`](#add_click_area), [`Append_Incentive_Text`](#append_incentive_text), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Clear_Controls`](#clear_controls), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Far_String_Copy`](#far_string_copy), [`FUN_6395A`](#fun_6395a), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die), [`Run_List_Menu`](#run_list_menu) and 9 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Append_Incentive_Text`](#append_incentive_text), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Clear_Controls`](#clear_controls), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Far_String_Copy`](#far_string_copy), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die), [`Run_List_Menu`](#run_list_menu) and 9 more.  
   Called by [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690).
 - <a id="draw_diplomacy_proposal_screen"></a>**`Draw_Diplomacy_Proposal_Screen`**: Redraws the diplomacy screen under a wizard's proposal: the portrait, its frame, the Relations images and the proposal in message_text at (38, 140), closer spaced if over 39 pixels tall.  
   `void far Draw_Diplomacy_Proposal_Screen(void)`  
@@ -5437,7 +5437,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `void far Build_Diplomacy_Message(int message, int player)`  
   WIZARDS.EXE 0x682D9  
   Calls [`Far_String_Copy`](#far_string_copy), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Play_Diplomacy_Music`](#play_diplomacy_music), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_6395A`](#fun_6395a), [`FUN_6423A`](#fun_6423a), [`FUN_67DB6`](#fun_67db6).
+  Called by [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`FUN_6423A`](#fun_6423a), [`FUN_67DB6`](#fun_67db6).
 
 ## S687F0.C
 
@@ -9380,7 +9380,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far Save_World_Data_Space(void)`  
   WIZARDS.EXE 0xDBB1E  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Write_File`](#dos_write_file).  
-  Called by [`FUN_64C83`](#fun_64c83), [`FUN_6B110`](#fun_6b110), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_B94AC`](#fun_b94ac).
+  Called by [`FUN_6B110`](#fun_6b110), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_B94AC`](#fun_b94ac), [`Load_Diplomacy_Screen`](#load_diplomacy_screen).
 
 ## SDBC80.C
 

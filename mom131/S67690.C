@@ -43,7 +43,7 @@ int far FUN_67690(void)
     portrait_mood = 0;
     Apply_Palette();
     done = 0;
-    Set_Redraw_Routine(FUN_6395A, 3);
+    Set_Redraw_Routine(Draw_Diplomacy_Screen, 3);
     Set_Input_Delay(1);
     Clear_Controls();
     diplomacy_mode = 6;
@@ -55,7 +55,7 @@ int far FUN_67690(void)
         diplomacy_mode = 0;
         Choose_Diplomacy_Opening();
     }
-    FUN_64C83();
+    Load_Diplomacy_Screen();
     message_variant = -1;
     if ((cur_message >= 45 && cur_message <= 50) || cur_message == 2 || cur_message == 47) {
         proposal_message = cur_message;
@@ -135,7 +135,7 @@ int far FUN_67690(void)
             break;
         }
         if (!done) {
-            FUN_6395A();
+            Draw_Diplomacy_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(3);
         }
@@ -340,7 +340,7 @@ int far FUN_67DB6(void)
         sel = def;
     if (sel == cancel)
         sel = -1;
-    Set_Redraw_Routine(FUN_6395A, 3);
+    Set_Redraw_Routine(Draw_Diplomacy_Screen, 3);
     Set_Input_Delay(1);
     return sel;
 }
