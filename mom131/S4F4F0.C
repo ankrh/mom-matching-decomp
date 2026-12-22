@@ -159,7 +159,7 @@ void far FUN_4F98D(void)
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(251, 21, 58, 30);
-    FUN_447D4();
+    Draw_Menu_Bar_Buttons();
     Draw_Gold_And_Mana();
     FUN_4FA0E();
     Draw_Road_Path();

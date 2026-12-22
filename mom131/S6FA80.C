@@ -98,7 +98,7 @@ void far FUN_6FCAF(void)
 {
     map_grid_control = -1000;
     minimap_control = -1000;
-    FUN_446DA();
+    Add_Menu_Bar_Buttons();
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
         map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
@@ -113,7 +113,7 @@ void far FUN_6FD69(void)
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(251, 21, 58, 30);
-    FUN_447D4();
+    Draw_Menu_Bar_Buttons();
     Draw_Gold_And_Mana();
     Draw_Picture(242, 173, bottom_panel_backdrop_picture);
     Draw_Picture(240, 76, surveyor_panel_picture);

@@ -158,7 +158,7 @@ void far FUN_42F20(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        FUN_44287();
+        Add_Main_Screen_Controls();
         k_2E16 = Add_Hotkey(x_hotkey);
         k_none = -1000;
         k_2E18 = Add_Hotkey(exclamation_hotkey);
@@ -704,12 +704,10 @@ void far FUN_42F20(void)
     Reset_Window();
 }
 /*
- * Sets its controls and group_unit_controls[0..8] to -1000, re-creates them via
- * Add_Group_Unit_Controls (or next_turn_control via Add_Click_Area if all_units_moved is 1),
- * Add_Grid_Control at map_view_x/map_view_y == map_view_target_x/map_view_target_y, FUN_446DA and
- * FUN_443D1.
+ * Adds the overland main screen's controls: the group's units (or Next Turn once all units have
+ * moved), the map and minimap grids while the view is not scrolling, and the buttons.
  */
-void far FUN_44287(void)
+void far Add_Main_Screen_Controls(void)
 {
     int i;
 
@@ -739,22 +737,22 @@ void far FUN_44287(void)
     } else if (all_units_moved == 1) {
         next_turn_control = Add_Click_Area(0xF8, 0xAF, 0x139, 0xC7, next_turn_hotkey, -1);
     }
+    /* the same test twice, not one block: the code tests again */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
         map_grid_control = Add_Grid_Control(0, 0x14, 0x14, 0x12, 0xC, 0xA, &map_grid_col, &map_grid_row, -1);
     }
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
         minimap_control = Add_Grid_Control(0xFB, 0x15, 1, 1, 0x3A, 0x1E, &minimap_grid_col, &minimap_grid_row, -1);
     }
-    FUN_446DA();
-    FUN_443D1();
+    Add_Menu_Bar_Buttons();
+    Add_Group_Order_Buttons();
 }
 
 /*
- * Sets done_control..special_action_control from Add_Button calls while num_cur_group_units > 0
- * (special_action_control's by special_action), else sets them to -1000 and, if all_units_moved is
- * 0, sets wait_control again from Add_Button.
+ * Adds the group order buttons Done, Patrol, Wait and the special action's (Build, Purify or Meld)
+ * while a group is selected; with none, only Wait, until all units have moved.
  */
-void far FUN_443D1(void)
+void far Add_Group_Order_Buttons(void)
 {
     if (num_cur_group_units > 0) {
         done_control = Add_Button(0xF6, 0xB0, no_label, group_done_button_picture, "D", -1);
@@ -775,7 +773,7 @@ void far FUN_443D1(void)
             }
         }
     }
-    if (num_cur_group_units < 1) {
+    if (num_cur_group_units < 1) {  /* tested again, not an else: the code has the second test */
         done_control = -1000;
         patrol_control = -1000;
         wait_control = -1000;
@@ -786,11 +784,10 @@ void far FUN_443D1(void)
     }
 }
 /*
- * Draws four images at 0xF6/0x118, 0xB0/0xBA via Set_Picture_Frame and Draw_Picture and sets
- * help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by
- * special_action), else to -1.
+ * Draws the group order buttons Done, Patrol, Wait and the special action's, and sets their help;
+ * with no group selected, draws Done and Patrol disabled and no special action, all without help.
  */
-void far FUN_444EF(void)
+void far Draw_Group_Order_Buttons(void)
 {
     if (num_cur_group_units > 0) {
         Set_Picture_Frame(group_done_button_picture, 0);
@@ -841,8 +838,9 @@ void far FUN_444EF(void)
     }
 }
 
-/* Sets game_control..plane_control from seven Add_Button calls along the row y = 4. */
-void far FUN_446DA(void)
+/* Adds the overland map's row of buttons along the top: Game, Spells, Armies, Cities, Magic, Info
+   and Plane. */
+void far Add_Menu_Bar_Buttons(void)
 {
     game_control = Add_Button(7, 4, no_label, game_button_picture, "G", -1);
     spells_control = Add_Button(0x2F, 4, no_label, spells_button_picture, "S", -1);
@@ -853,11 +851,9 @@ void far FUN_446DA(void)
     plane_control = Add_Button(0x10E, 4, no_label, plane_button_picture, plane_hotkey, -1);
 }
 
-/*
- * Draws the seven images game_button_picture..plane_button_picture along the row y = 4 via
- * Set_Picture_Frame and Draw_Picture.
- */
-void far FUN_447D4(void)
+/* Draws the overland map's row of buttons along the top: Game, Spells, Armies, Cities, Magic, Info
+   and Plane. */
+void far Draw_Menu_Bar_Buttons(void)
 {
     Set_Picture_Frame(game_button_picture, 0);
     Draw_Picture(7, 4, game_button_picture);

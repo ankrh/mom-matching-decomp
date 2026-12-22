@@ -360,7 +360,7 @@ void far FUN_50AB2(void)
     g_C04A = -1000;
     g_C048 = -1000;
     g_C046 = -1000;
-    FUN_446DA();
+    Add_Menu_Bar_Buttons();
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
         map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
@@ -377,7 +377,7 @@ void far FUN_50B84(void)
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(251, 21, 58, 30);
     FUN_4AB9F();
-    FUN_447D4();
+    Draw_Menu_Bar_Buttons();
     Draw_Gold_And_Mana();
     FUN_512D5();
     FUN_50F0A();

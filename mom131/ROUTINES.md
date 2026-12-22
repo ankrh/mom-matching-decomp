@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1289 of 2221 routines are named, 2025 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1294 of 2221 routines are named, 2025 described.
 
 ## Files
 
@@ -49,7 +49,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S3A900.C`](#s3a900c): 17 routines, 6 named
 - [`S3D460.C`](#s3d460c): 40 routines, 21 named
 - [`S418B0.C`](#s418b0c): 12 routines, 4 named
-- [`S42F20.C`](#s42f20c): 10 routines, 1 named
+- [`S42F20.C`](#s42f20c): 10 routines, 6 named
 - [`S44E70.C`](#s44e70c): 9 routines, 2 named
 - [`S451E0.C`](#s451e0c): 20 routines, 16 named
 - [`S46070.C`](#s46070c): 7 routines, 2 named
@@ -2004,7 +2004,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen) and 134 more.
+  Called by [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
@@ -2019,7 +2019,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Main_Menu`](#draw_main_menu), [`FUN_3BE07`](#fun_3be07), [`FUN_444EF`](#fun_444ef), [`FUN_447D4`](#fun_447d4), [`FUN_49959`](#fun_49959), [`FUN_49C64`](#fun_49c64), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732) and 37 more.
+  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`FUN_3BE07`](#fun_3be07), [`FUN_49959`](#fun_49959), [`FUN_49C64`](#fun_49c64), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732) and 37 more.
 - <a id="reset_picture_frame"></a>**`Reset_Picture_Frame`**: rewinds picture to draw its frame 0 next.  
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
@@ -2713,7 +2713,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Add_Button(int x, int y, char *label, int picture, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DB79, MAGIC.EXE 0x1C0BB, ITEMMAKE.EXE 0x225CF; also in `I1DB90.C`  
   Calls [`Init_Button_Control`](#init_button_control).  
-  Called by [`Add_City_Buttons`](#add_city_buttons), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`FUN_3FEF6`](#fun_3fef6), [`FUN_41DEC`](#fun_41dec), [`FUN_443D1`](#fun_443d1), [`FUN_446DA`](#fun_446da), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F897`](#fun_4f897), [`FUN_50AB2`](#fun_50ab2), [`FUN_5219F`](#fun_5219f), [`FUN_54314`](#fun_54314) and 21 more.
+  Called by [`Add_City_Buttons`](#add_city_buttons), [`Add_Group_Order_Buttons`](#add_group_order_buttons), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons), [`FUN_3FEF6`](#fun_3fef6), [`FUN_41DEC`](#fun_41dec), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F897`](#fun_4f897), [`FUN_50AB2`](#fun_50ab2), [`FUN_5219F`](#fun_5219f), [`FUN_54314`](#fun_54314) and 21 more.
 - <a id="add_toggle_button"></a>**`Add_Toggle_Button`**: Adds a toggle button (type 1): picking it flips the int at address `variable` between 0 and 1, and it is drawn pressed while that is 1.  
   `int far Add_Toggle_Button(int x, int y, char *label, int picture, int variable, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DBB8, MAGIC.EXE 0x1C0FA, ITEMMAKE.EXE 0x2260E; also in `I1DB90.C`  
@@ -2730,7 +2730,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_click_area"></a>**`Add_Click_Area`**: Adds a click area control over the rectangle (x1, y1)-(x2, y2), also picked by the key *key, with HELP.LBX record help_entry (-1 for none).  
   `int far Add_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DCC9, MAGIC.EXE 0x1C20B, ITEMMAKE.EXE 0x2271F; also in `I1DB90.C`  
-  Called by [`Add_City_Row_Controls`](#add_city_row_controls), [`Add_City_View_Area_Controls`](#add_city_view_area_controls), [`Add_Group_List_Controls`](#add_group_list_controls), [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Army_List_Add_Controls`](#army_list_add_controls), [`FUN_104D9`](#fun_104d9), [`FUN_3C421`](#fun_3c421), [`FUN_3D460`](#fun_3d460), [`FUN_3F079`](#fun_3f079), [`FUN_3FEF6`](#fun_3fef6) and 64 more.
+  Called by [`Add_City_Row_Controls`](#add_city_row_controls), [`Add_City_View_Area_Controls`](#add_city_view_area_controls), [`Add_Group_List_Controls`](#add_group_list_controls), [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Army_List_Add_Controls`](#army_list_add_controls), [`FUN_104D9`](#fun_104d9), [`FUN_3C421`](#fun_3c421), [`FUN_3D460`](#fun_3d460), [`FUN_3F079`](#fun_3f079) and 64 more.
 - <a id="add_clipped_click_area"></a>**`Add_Clipped_Click_Area`**: Add_Click_Area with the rectangle clipped to the clip window; -10000, and no control, if it lies wholly outside.  
   `int far Add_Clipped_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DDC4, MAGIC.EXE 0x1C306, ITEMMAKE.EXE 0x2281A; also in `I1DB90.C`
@@ -2745,7 +2745,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_grid_control"></a>**`Add_Grid_Control`**: Adds a grid control of cols x rows cells at x, y (type 12), whose click stores the cell's column and row at *col and *row, and returns its index.  
   `int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols, int rows, int *col, int *row,`  
   WIZARDS.EXE 0x1E187, MAGIC.EXE 0x1C6C9, ITEMMAKE.EXE 0x22BDD; also in `I1DB90.C`  
-  Called by [`FUN_44287`](#fun_44287), [`FUN_4F897`](#fun_4f897), [`FUN_50AB2`](#fun_50ab2), [`FUN_5A539`](#fun_5a539), [`FUN_6B110`](#fun_6b110), [`FUN_6FCAF`](#fun_6fcaf), [`FUN_85BF7`](#fun_85bf7), [`FUN_AF8BF`](#fun_af8bf).
+  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`FUN_4F897`](#fun_4f897), [`FUN_50AB2`](#fun_50ab2), [`FUN_5A539`](#fun_5a539), [`FUN_6B110`](#fun_6b110), [`FUN_6FCAF`](#fun_6fcaf), [`FUN_85BF7`](#fun_85bf7), [`FUN_AF8BF`](#fun_af8bf).
 - <a id="add_slider_control"></a>**`Add_Slider_Control`**: Adds a slider control for the int *value in the data segment (Add_Far_Slider_Control with segment 0).  
   `void far Add_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w,`  
   WIZARDS.EXE 0x1E2E5, MAGIC.EXE 0x1C827, ITEMMAKE.EXE 0x22D3B; also in `I1DB90.C`  
@@ -3836,30 +3836,30 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_42f20"></a>**`FUN_42F20`**: The overland map's input loop: until done, re-creates the controls and hotkeys and handles the key or control FUN_1FC38 returns (screens, stack moves, map scrolling, turn end).  
   `void far FUN_42F20(void)`  
   WIZARDS.EXE 0x42F20  
-  Calls [`Add_Hotkey`](#add_hotkey), [`Add_Key_String`](#add_key_string), [`Any_Unit_Without_Standing_Order`](#any_unit_without_standing_order), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff) and 52 more.  
+  Calls [`Add_Hotkey`](#add_hotkey), [`Add_Key_String`](#add_key_string), [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Any_Unit_Without_Standing_Order`](#any_unit_without_standing_order), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3) and 52 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
-- <a id="fun_44287"></a>**`FUN_44287`**: Sets its controls and group_unit_controls[0..8] to -1000, re-creates them via Add_Group_Unit_Controls (or next_turn_control via Add_Click_Area if all_units_moved is 1), Add_Grid_Control at map_view_x/map_view_y == map_view_target_x/map_view_target_y, FUN_446DA and FUN_443D1.  
-  `void far FUN_44287(void)`  
+- <a id="add_main_screen_controls"></a>**`Add_Main_Screen_Controls`**: Adds the overland main screen's controls: the group's units (or Next Turn once all units have moved), the map and minimap grids while the view is not scrolling, and the buttons.  
+  `void far Add_Main_Screen_Controls(void)`  
   WIZARDS.EXE 0x44287  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Grid_Control`](#add_grid_control), [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`FUN_443D1`](#fun_443d1), [`FUN_446DA`](#fun_446da).  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Grid_Control`](#add_grid_control), [`Add_Group_Order_Buttons`](#add_group_order_buttons), [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons).  
   Called by [`FUN_42F20`](#fun_42f20).
-- <a id="fun_443d1"></a>**`FUN_443D1`**: Sets done_control..special_action_control from Add_Button calls while num_cur_group_units > 0 (special_action_control's by special_action), else sets them to -1000 and, if all_units_moved is 0, sets wait_control again from Add_Button.  
-  `void far FUN_443D1(void)`  
+- <a id="add_group_order_buttons"></a>**`Add_Group_Order_Buttons`**: Adds the group order buttons Done, Patrol, Wait and the special action's (Build, Purify or Meld) while a group is selected; with none, only Wait, until all units have moved.  
+  `void far Add_Group_Order_Buttons(void)`  
   WIZARDS.EXE 0x443D1  
   Calls [`Add_Button`](#add_button).  
-  Called by [`FUN_44287`](#fun_44287).
-- <a id="fun_444ef"></a>**`FUN_444EF`**: Draws four images at 0xF6/0x118, 0xB0/0xBA via Set_Picture_Frame and Draw_Picture and sets help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by special_action), else to -1.  
-  `void far FUN_444EF(void)`  
+  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls).
+- <a id="draw_group_order_buttons"></a>**`Draw_Group_Order_Buttons`**: Draws the group order buttons Done, Patrol, Wait and the special action's, and sets their help; with no group selected, draws Done and Patrol disabled and no special action, all without help.  
+  `void far Draw_Group_Order_Buttons(void)`  
   WIZARDS.EXE 0x444EF  
   Calls [`Draw_Picture`](#draw_picture), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_4948F`](#fun_4948f).
-- <a id="fun_446da"></a>**`FUN_446DA`**: Sets game_control..plane_control from seven Add_Button calls along the row y = 4.  
-  `void far FUN_446DA(void)`  
+- <a id="add_menu_bar_buttons"></a>**`Add_Menu_Bar_Buttons`**: Adds the overland map's row of buttons along the top: Game, Spells, Armies, Cities, Magic, Info and Plane.  
+  `void far Add_Menu_Bar_Buttons(void)`  
   WIZARDS.EXE 0x446DA  
   Calls [`Add_Button`](#add_button).  
-  Called by [`FUN_44287`](#fun_44287), [`FUN_50AB2`](#fun_50ab2), [`FUN_6FCAF`](#fun_6fcaf).
-- <a id="fun_447d4"></a>**`FUN_447D4`**: Draws the seven images game_button_picture..plane_button_picture along the row y = 4 via Set_Picture_Frame and Draw_Picture.  
-  `void far FUN_447D4(void)`  
+  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`FUN_50AB2`](#fun_50ab2), [`FUN_6FCAF`](#fun_6fcaf).
+- <a id="draw_menu_bar_buttons"></a>**`Draw_Menu_Bar_Buttons`**: Draws the overland map's row of buttons along the top: Game, Spells, Armies, Cities, Magic, Info and Plane.  
+  `void far Draw_Menu_Bar_Buttons(void)`  
   WIZARDS.EXE 0x447D4  
   Calls [`Draw_Picture`](#draw_picture), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_4948F`](#fun_4948f), [`FUN_4F98D`](#fun_4f98d), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69).
@@ -3867,7 +3867,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `void far Add_Group_Unit_Controls(void)`  
   WIZARDS.EXE 0x448C7  
   Calls [`Add_Click_Area`](#add_click_area), [`Get_Group_Unit_Box`](#get_group_unit_box).  
-  Called by [`FUN_44287`](#fun_44287).
+  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls).
 - <a id="fun_44927"></a>**`FUN_44927`**: Calls Reset_Window and Set_Draw_To_Back_Page, then FUN_4948F on &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y and human_player.  
   `void far FUN_44927(void)`  
   WIZARDS.EXE 0x44927  
@@ -4198,7 +4198,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="fun_4948f"></a>**`FUN_4948F`**: (no description yet)  
   `void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)`  
   WIZARDS.EXE 0x4948F  
-  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`FUN_444EF`](#fun_444ef), [`FUN_447D4`](#fun_447d4), [`FUN_44E70`](#fun_44e70), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662), [`FUN_4AB36`](#fun_4ab36), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4AEA5`](#fun_4aea5), [`FUN_4D7A0`](#fun_4d7a0) and 2 more.  
+  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`FUN_44E70`](#fun_44e70), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662), [`FUN_4AB36`](#fun_4ab36), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4AEA5`](#fun_4aea5), [`FUN_4D7A0`](#fun_4d7a0) and 2 more.  
   Called by [`FUN_44927`](#fun_44927), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838).
 - <a id="add_unit_spell_glow"></a>**`Add_Unit_Spell_Glow`**: Outlines unit_picture_buf, the unit's figure, in the glow of its first unit spell in the order below, in that spell's realm's colors at glow_step; an invisible unit gets no glow.  
   `void far Add_Unit_Spell_Glow(int unit)`  
@@ -4551,7 +4551,7 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
 - <a id="fun_4f98d"></a>**`FUN_4F98D`**: Prepares and draws the road construction screen and its controls.  
   `void far FUN_4F98D(void)`  
   WIZARDS.EXE 0x4F98D  
-  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`Draw_Road_Path`](#draw_road_path), [`FUN_447D4`](#fun_447d4), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4FA0E`](#fun_4fa0e), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`Draw_Road_Path`](#draw_road_path), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4FA0E`](#fun_4fa0e), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_4F4F0`](#fun_4f4f0).
 - <a id="fun_4fa0e"></a>**`FUN_4FA0E`**: Draws road construction controls and displays the time remaining or a blocked message.  
   `void far FUN_4FA0E(void)`  
@@ -4594,12 +4594,12 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_50ab2"></a>**`FUN_50AB2`**: (no description yet)  
   `void far FUN_50AB2(void)`  
   WIZARDS.EXE 0x50AB2  
-  Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`FUN_446DA`](#fun_446da).  
+  Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons).  
   Called by [`FUN_50200`](#fun_50200).
 - <a id="fun_50b84"></a>**`FUN_50B84`**: (no description yet)  
   `void far FUN_50B84(void)`  
   WIZARDS.EXE 0x50B84  
-  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`FUN_447D4`](#fun_447d4), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_50F0A`](#fun_50f0a), [`FUN_512D5`](#fun_512d5), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame).  
+  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_50F0A`](#fun_50f0a), [`FUN_512D5`](#fun_512d5), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_50200`](#fun_50200).
 - <a id="square_to_map_view_position"></a>**`Square_To_Map_View_Position`**: Turns the map square *x, *y into the screen position of its cell in the 12 by 10 map view whose top left square is view_x, view_y (the view may wrap past x 59); 1 if it is in view, else 0 and 0, 0.  
   `int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)`  
@@ -5757,12 +5757,12 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_6fcaf"></a>**`FUN_6FCAF`**: (no description yet)  
   `void far FUN_6FCAF(void)`  
   WIZARDS.EXE 0x6FCAF  
-  Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`FUN_446DA`](#fun_446da).  
+  Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons).  
   Called by [`FUN_6FA80`](#fun_6fa80).
 - <a id="fun_6fd69"></a>**`FUN_6FD69`**: (no description yet)  
   `void far FUN_6FD69(void)`  
   WIZARDS.EXE 0x6FD69  
-  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`FUN_447D4`](#fun_447d4), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_6FE21`](#fun_6fe21), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_6FE21`](#fun_6fe21), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_6FA80`](#fun_6fa80).
 - <a id="fun_6fe21"></a>**`FUN_6FE21`**: (no description yet)  
   `void far FUN_6FE21(void)`  

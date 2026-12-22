@@ -52,7 +52,7 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
     help_regions[24].help_entry = -1;
     if (num_cur_group_units > 0) {
         FUN_44E70(group_grid_left, group_grid_top);
-        FUN_444EF();
+        Draw_Group_Order_Buttons();
     } else {
         FUN_4A662();
         FUN_4AB9F();
@@ -61,7 +61,7 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
     Draw_Gold_And_Mana();
     if (path_shown == 1)
         FUN_4AEA5(num_path_steps, path_x, path_y);
-    FUN_447D4();
+    Draw_Menu_Bar_Buttons();
     FUN_49E47();
 }
 
