@@ -501,7 +501,7 @@ extern struct Mouse_Region load_screen_mouse_region;
 extern int settings_screen_state;
 void far Save_Game(int);
 void far Load_Game(int);
-void far FUN_A0248(void);
+void far Draw_Settings_Screen(void);
 void far FUN_9FE90(void);
 void far Reset_Settings_And_Hall_Of_Fame(void);
 void far FUN_A08C3(void);

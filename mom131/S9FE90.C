@@ -79,7 +79,7 @@ void far FUN_9FE90(void)
     done = 0;
     drawn = 0;
     load_screen_fade_in = 0;
-    Set_Redraw_Routine(FUN_A0248, 1);
+    Set_Redraw_Routine(Draw_Settings_Screen, 1);
     FUN_A08C3();
     while (done == 0) {
         key = FUN_1FC38();
@@ -108,7 +108,7 @@ void far FUN_9FE90(void)
         if (key == ok)
             movement_animations = 1 - movement_animations;
         if (done == 0) {
-            FUN_A0248();
+            Draw_Settings_Screen();
             Draw_Controls_And_Flip();
             if (drawn == 0) {
                 Copy_Shown_Page_To_Back_Page();
@@ -124,62 +124,68 @@ void far FUN_9FE90(void)
     settings_screen_state = 3;
 }
 
-/* Draws the settings screen: the on/off marks of each option and the option labels. */
-void far FUN_A0248(void)
+/* Draws the settings screen: each option's on or off mark and name, the group headings, and the
+   OK button, drawn pressed while it is held. Successive marks take the three drawings in turn. */
+void far Draw_Settings_Screen(void)
 {
-    int cur;
-    char colors[4] = { 0x62, 0x62, 0x62, 0x62 };
+    int pressed_control;
+    char heading_colors[4] = { 0x62, 0x62, 0x62, 0x62 };
     int i;
-    int n;
+    int marks_drawn;
 
-    cur = Get_Pressed_Control();
+    pressed_control = Get_Pressed_Control();
     Draw_Picture(0, 0, load_screen_background);
     VGA_Fill_Rectangle(0x109, 0xAF, 0x132, 0xBD, 0);
-    ((void (far *)(int, int, int))Set_Font_Style_Shadow_Down)(2, 2, 0x2D);
-    n = 0;
+    Set_Font_Style_Shadow_Down(2, 2, 0x2D);
+    marks_drawn = 0;
+    /* Sound and Music */
     for (i = 0; i < 3; i++) {
         if (settings_options[i] == 0)
-            Draw_Picture(0x1F, i * 11 + 0x34, option_off_marks[n % 3]);
+            Draw_Picture(0x1F, i * 11 + 0x34, option_off_marks[marks_drawn % 3]);
         else
-            Draw_Picture(0x1F, i * 11 + 0x34, option_on_marks[n % 3]);
-        n++;
+            Draw_Picture(0x1F, i * 11 + 0x34, option_on_marks[marks_drawn % 3]);
+        marks_drawn++;
     }
+    /* Messages: City Spell Events through Raze City, then Random Events and End of Turn Wait */
     for (i = 0; i < 5; i++) {
         if (settings_options[i + 3] == 0)
-            Draw_Picture(0x1F, i * 11 + 0x65, option_off_marks[n % 3]);
+            Draw_Picture(0x1F, i * 11 + 0x65, option_off_marks[marks_drawn % 3]);
         else
-            Draw_Picture(0x1F, i * 11 + 0x65, option_on_marks[n % 3]);
-        n++;
+            Draw_Picture(0x1F, i * 11 + 0x65, option_on_marks[marks_drawn % 3]);
+        marks_drawn++;
     }
     if (settings_options[8] == 0)
-        Draw_Picture(0x1F, 0xA3, option_off_marks[n % 3]);
+        Draw_Picture(0x1F, 0xA3, option_off_marks[marks_drawn % 3]);
     else
-        Draw_Picture(0x1F, 0xA3, option_on_marks[n % 3]);
-    n++;
+        Draw_Picture(0x1F, 0xA3, option_on_marks[marks_drawn % 3]);
+    marks_drawn++;
     if (settings_options[9] == 0)
-        Draw_Picture(0x1F, 0xAE, option_off_marks[n % 3]);
+        Draw_Picture(0x1F, 0xAE, option_off_marks[marks_drawn % 3]);
     else
-        Draw_Picture(0x1F, 0xAE, option_on_marks[n % 3]);
-    n++;
+        Draw_Picture(0x1F, 0xAE, option_on_marks[marks_drawn % 3]);
+    marks_drawn++;
+    /* Combat: Strategic Combat Only and Auto Unit Information */
     for (i = 0; i < 2; i++) {
         if (settings_options[i + 10] == 0)
-            Draw_Picture(0xC0, i * 11 + 0x34, option_off_marks[n % 3]);
+            Draw_Picture(0xC0, i * 11 + 0x34, option_off_marks[marks_drawn % 3]);
         else
-            Draw_Picture(0xC0, i * 11 + 0x34, option_on_marks[n % 3]);
-        n++;
+            Draw_Picture(0xC0, i * 11 + 0x34, option_on_marks[marks_drawn % 3]);
+        marks_drawn++;
     }
+    /* Display */
     for (i = 0; i < 6; i++) {
         if (settings_options[i + 12] == 0)
-            Draw_Picture(0xC0, i * 11 + 0x65, option_off_marks[n % 3]);
+            Draw_Picture(0xC0, i * 11 + 0x65, option_off_marks[marks_drawn % 3]);
         else
-            Draw_Picture(0xC0, i * 11 + 0x65, option_on_marks[n % 3]);
-        n++;
+            Draw_Picture(0xC0, i * 11 + 0x65, option_on_marks[marks_drawn % 3]);
+        marks_drawn++;
     }
+    /* Movement Animations, the third Combat option, lies outside settings_options' run */
     if (movement_animations == 0)
         Draw_Picture(0xC0, 0x4A, option_off_marks[0]);
     else
         Draw_Picture(0xC0, 0x4A, option_on_marks[0]);
-    if (cur == ok_control)
+    if (pressed_control == ok_control)
         Draw_Picture(0x10B, 0xB1, ok_button);
     else
         Draw_Picture(0x10A, 0xB0, ok_button);
@@ -202,8 +208,8 @@ void far FUN_A0248(void)
     Draw_String(0xD0, 0x88, "Spell Animations");
     Draw_String(0xD0, 0x93, "Show Node Owners");
     Draw_String(0xD0, 0x9E, "Expanding Help");
-    Set_Font_Colors(3, colors);
-    ((void (far *)(int, int, int))Set_Font_Style_Shadow_Down)(3, 0xF, 0x2D);
+    Set_Font_Colors(3, heading_colors);
+    Set_Font_Style_Shadow_Down(3, 0xF, 0x2D);
     Draw_String(0x1F, 0x2A, "Sound and Music");
     Draw_String(0x1F, 0x5C, "Messages");
     Draw_String(0xC0, 0x2A, "Combat");

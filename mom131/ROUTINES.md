@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1380 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1381 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -117,7 +117,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S98F60.C`](#s98f60c): 15 routines, 7 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 1 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 13 named
-- [`S9FE90.C`](#s9fe90c): 5 routines, 2 named
+- [`S9FE90.C`](#s9fe90c): 5 routines, 3 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 2 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 0 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 4 named
@@ -2605,7 +2605,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_pressed_control"></a>**`Get_Pressed_Control`**: The control being pressed, 0 for none.  
   `int far Get_Pressed_Control(void)`  
   WIZARDS.EXE 0x1A2DA, MAGIC.EXE 0x1881C, ITEMMAKE.EXE 0x1ED31; also in `I1DB90.C`  
-  Called by [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_A0248`](#fun_a0248), [`FUN_EC474`](#fun_ec474), [`FUN_M33830`](#fun_m33830), [`FUN_M34E2B`](#fun_m34e2b).
+  Called by [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Settings_Screen`](#draw_settings_screen), [`FUN_EC474`](#fun_ec474), [`FUN_M33830`](#fun_m33830), [`FUN_M34E2B`](#fun_m34e2b).
 - <a id="fun_1a2e4"></a>**`FUN_1A2E4`**: Handles control keys and text entry, returning the selected control or its value.  
   `int far FUN_1A2E4(void)`  
   WIZARDS.EXE 0x1A2E4, MAGIC.EXE 0x18826, ITEMMAKE.EXE 0x1ED3B; also in `I1DB90.C`  
@@ -7405,10 +7405,10 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_9fe90"></a>**`FUN_9FE90`**: int settings_screen_state = -1; -1 none, 2 settings opened from the load screen, 3 back from settings  
   `void far FUN_9FE90(void)`  
   WIZARDS.EXE 0x9FE90, MAGIC.EXE 0x2F880  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Find_File`](#find_file), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_A0248`](#fun_a0248) and 6 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Settings_Screen`](#draw_settings_screen), [`Find_File`](#find_file), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 6 more.  
   Called by [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516).
-- <a id="fun_a0248"></a>**`FUN_A0248`**: Draws the settings screen: the on/off marks of each option and the option labels.  
-  `void far FUN_A0248(void)`  
+- <a id="draw_settings_screen"></a>**`Draw_Settings_Screen`**: Draws the settings screen: each option's on or off mark and name, the group headings, and the OK button, drawn pressed while it is held.  
+  `void far Draw_Settings_Screen(void)`  
   WIZARDS.EXE 0xA0248, MAGIC.EXE 0x2FC38  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_9FE90`](#fun_9fe90).

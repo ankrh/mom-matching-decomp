@@ -280,7 +280,7 @@
       "FUN_9EC30", "FUN_9ECB2", "FUN_9ED16", "FUN_9EDAA", "FUN_9EE85", "Clear_Figures_Hit", "Battle_Unit_Within_City_Walls",
       "Square_Has_Standing_City_Wall", "Battle_Unit_Is_Combat_Summon", "Calculate_Battle_Unit_Movement", "FUN_9F3E7", "Computer_Should_Flee_Combat", "FUN_9F89B", "FUN_9FACE",
       "Draw_Combat_Confirm_Box"],
-    "S9FE90.C": ["FUN_9FE90", "FUN_A0248", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "FUN_A08C3"],
+    "S9FE90.C": ["FUN_9FE90", "Draw_Settings_Screen", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "FUN_A08C3"],
     "SA09B0.C": ["Draw_Event_Report_Arrows", "FUN_A09F7", "FUN_A0A45", "Draw_Turn_Event_Report"],
     "SA1BD0.C": ["FUN_A1BD0", "FUN_A1C40", "FUN_A1D62", "FUN_A1EB4", "FUN_A1F6E", "FUN_A2144",
       "FUN_A26A2", "FUN_A27A1", "FUN_A2A35"],
@@ -528,7 +528,7 @@
     "S23F10.C": ["Load_Timbre", "FUN_23FD3", "Play_Music_Or_Sound", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
       "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "Quit_With_Sound_Error"],
     "S7C8F0.C": ["FUN_7C8F0", "Draw_Hall_Of_Fame"],
-    "S9FE90.C": ["FUN_9FE90", "FUN_A0248", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "FUN_A08C3"],
+    "S9FE90.C": ["FUN_9FE90", "Draw_Settings_Screen", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "FUN_A08C3"],
     "SD4040.C": ["Find_Cheapest_Grid_Path", "Find_Map_Path", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
     "SD5540.C": ["FUN_D5540"],
     "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "Map_VGA_File_Pages"]

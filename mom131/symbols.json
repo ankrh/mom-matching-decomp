@@ -1509,7 +1509,7 @@
   "FUN_9FACE": {"WIZARDS.EXE": "0x9FACE"},
   "Draw_Combat_Confirm_Box": {"WIZARDS.EXE": "0x9FCBF"},
   "FUN_9FE90": {"WIZARDS.EXE": "0x9FE90", "MAGIC.EXE": "0x2F880"},
-  "FUN_A0248": {"WIZARDS.EXE": "0xA0248", "MAGIC.EXE": "0x2FC38"},
+  "Draw_Settings_Screen": {"WIZARDS.EXE": "0xA0248", "MAGIC.EXE": "0x2FC38"},
   "Load_Settings_File": {"WIZARDS.EXE": "0xA06B7", "MAGIC.EXE": "0x300A7"},
   "Reset_Settings_And_Hall_Of_Fame": {"WIZARDS.EXE": "0xA07DE", "MAGIC.EXE": "0x301CE"},
   "FUN_A08C3": {"WIZARDS.EXE": "0xA08C3", "MAGIC.EXE": "0x302B3"},
