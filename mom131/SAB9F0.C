@@ -364,39 +364,39 @@ int far FUN_AC5A0(register int a)
 }
 
 /*
- * Compares List_Square_Units's unit_list lists for side c and side 1 - c at (a, b): returns 2 if
- * their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
- * Square_Is_Sailable passes and Get_Group_Move_Types's entries 3..5 are all <= 0, else 0.
+ * Whether Plane Shift may move the group on (x, y) of plane to the other plane: 0 if so; 1 if water
+ * there it cannot cross, 2 if enemy units stand there, 3 if more than 9 units would be together.
  */
-int far FUN_AC84E(register int a, int b, int c)
+int far Check_Plane_Shift(register int x, int y, int plane)
 {
-    int n1;
-    int n2;
-    int other;
-    int list1[9];
-    int list2[9];
-    int res[6];
-    register int r;
+    int count;
+    int other_count;
+    int other_plane;
+    int units[9];
+    int other_units[9];
+    int move_types[6];
+    register int result;
 
-    r = 0;
-    other = 1 - c;
-    List_Square_Units(a, b, c, &n1, list1);
-    Get_Group_Move_Types(res, list1, n1);
-    if (Square_Is_Sailable(a, b, other)) {
-        r = 1;
-        if (res[3] > 0 || res[4] > 0 || res[5] > 0)
-            r = 0;
+    result = 0;
+    other_plane = 1 - plane;
+    List_Square_Units(x, y, plane, &count, units);
+    Get_Group_Move_Types(move_types, units, count);
+    if (Square_Is_Sailable(x, y, other_plane)) {
+        result = 1;
+        /* swimming, sailing or flying */
+        if (move_types[3] > 0 || move_types[4] > 0 || move_types[5] > 0)
+            result = 0;
     }
-    n2 = 0;
-    List_Square_Units(a, b, other, &n2, list2);
-    if (n2 > 0) {
-        if (unit_list[list2[0]].owner == unit_list[list1[0]].owner) {
-            if (n1 + n2 > 9)
-                r = 3;
+    other_count = 0;
+    List_Square_Units(x, y, other_plane, &other_count, other_units);
+    if (other_count > 0) {
+        if (unit_list[other_units[0]].owner == unit_list[units[0]].owner) {
+            if (count + other_count > 9)
+                result = 3;
         } else
-            r = 2;
+            result = 2;
     }
-    return r;
+    return result;
 }
 
 /*
@@ -429,7 +429,7 @@ void far FUN_AC91B(register int a, int b, int c)
 
 /*
  * Fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
- * the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
+ * the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless Check_Plane_Shift objects (a
  * message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.
  */
 int far FUN_ACA3D(register int a)
@@ -475,7 +475,7 @@ int far FUN_ACA3D(register int a)
     other = (z + 1) % 2;
     if (r == 1) {
         List_Square_Units(x, y, z, &n, list);
-        kind = FUN_AC84E(x, y, z);
+        kind = Check_Plane_Shift(x, y, z);
         if (a == 0 || (kind == 0 && Square_Is_Visible(x, y, z) != 0)) {
             FUN_4A5D0();
             Mark_Space(screen_space);

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1223 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1224 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -124,7 +124,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA4010.C`](#sa4010c): 16 routines, 0 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 4 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 0 named
-- [`SAB9F0.C`](#sab9f0c): 18 routines, 1 named
+- [`SAB9F0.C`](#sab9f0c): 18 routines, 2 named
 - [`SAE020.C`](#sae020c): 21 routines, 2 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 0 named
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
@@ -4664,7 +4664,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far Get_Group_Move_Types(int *move_types, int *units, int num_units)`  
   WIZARDS.EXE 0x515F8  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`FUN_49F6C`](#fun_49f6c), [`FUN_4AC99`](#fun_4ac99), [`FUN_710D0`](#fun_710d0), [`FUN_AC84E`](#fun_ac84e), [`Get_Selected_Move_Types`](#get_selected_move_types).
+  Called by [`Check_Plane_Shift`](#check_plane_shift), [`FUN_49F6C`](#fun_49f6c), [`FUN_4AC99`](#fun_4ac99), [`FUN_710D0`](#fun_710d0), [`Get_Selected_Move_Types`](#get_selected_move_types).
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
@@ -7077,7 +7077,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="list_square_units"></a>**`List_Square_Units`**: Lists in units[] the unit_list indices of the units on square (x, y) of plane, skipping removed units (owner -1), and stores their number in *count; as List_Units_On_Plane_At.  
   `void far List_Square_Units(int x, int y, int plane, int *count, int *units)`  
   WIZARDS.EXE 0x96E87  
-  Called by [`FUN_979A2`](#fun_979a2), [`FUN_AC84E`](#fun_ac84e), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_BEAC2`](#fun_beac2), [`FUN_BF11F`](#fun_bf11f), [`FUN_F3877`](#fun_f3877).
+  Called by [`Check_Plane_Shift`](#check_plane_shift), [`FUN_979A2`](#fun_979a2), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_BEAC2`](#fun_beac2), [`FUN_BF11F`](#fun_bf11f), [`FUN_F3877`](#fun_f3877).
 - <a id="fun_96f0a"></a>**`FUN_96F0A`**: Sums, over a wizard's cities, each building's state (1 built, 2 sold this turn) times its building_data f_28, whose meaning is unknown; nothing calls it.  
   `int far FUN_96F0A(int player)`  
   WIZARDS.EXE 0x96F0A
@@ -7818,8 +7818,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xAC5A0  
   Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_06DC3`](#fun_06dc3), [`FUN_08C3F`](#fun_08c3f), [`FUN_44927`](#fun_44927), [`FUN_450AA`](#fun_450aa), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_979A2`](#fun_979a2), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f) and 3 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_ac84e"></a>**`FUN_AC84E`**: Compares List_Square_Units's unit_list lists for side c and side 1 - c at (a, b): returns 2 if their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if Square_Is_Sailable passes and Get_Group_Move_Types's entries 3..5 are all <= 0, else 0.  
-  `int far FUN_AC84E(register int a, int b, int c)`  
+- <a id="check_plane_shift"></a>**`Check_Plane_Shift`**: Whether Plane Shift may move the group on (x, y) of plane to the other plane: 0 if so; 1 if water there it cannot cross, 2 if enemy units stand there, 3 if more than 9 units would be together.  
+  `int far Check_Plane_Shift(register int x, int y, int plane)`  
   WIZARDS.EXE 0xAC84E  
   Calls [`Get_Group_Move_Types`](#get_group_move_types), [`List_Square_Units`](#list_square_units), [`Square_Is_Sailable`](#square_is_sailable).  
   Called by [`FUN_ACA3D`](#fun_aca3d).
@@ -7828,10 +7828,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xAC91B  
   Calls [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44927`](#fun_44927), [`List_Square_Units`](#list_square_units), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Square_To_Map_View_Position`](#square_to_map_view_position).  
   Called by [`FUN_ACA3D`](#fun_aca3d).
-- <a id="fun_aca3d"></a>**`FUN_ACA3D`**: Fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.  
+- <a id="fun_aca3d"></a>**`FUN_ACA3D`**: Fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless Check_Plane_Shift objects (a message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.  
   `int far FUN_ACA3D(register int a)`  
   WIZARDS.EXE 0xACA3D  
-  Calls [`Apply_Palette`](#apply_palette), [`Copy_Bitmap`](#copy_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Explore_Square`](#explore_square), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_07E1C`](#fun_07e1c), [`FUN_08283`](#fun_08283), [`FUN_08C3F`](#fun_08c3f), [`FUN_2467B`](#fun_2467b), [`FUN_44927`](#fun_44927) and 18 more.  
+  Calls [`Apply_Palette`](#apply_palette), [`Check_Plane_Shift`](#check_plane_shift), [`Copy_Bitmap`](#copy_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Explore_Square`](#explore_square), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_07E1C`](#fun_07e1c), [`FUN_08283`](#fun_08283), [`FUN_08C3F`](#fun_08c3f), [`FUN_2467B`](#fun_2467b) and 18 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_ad0c0"></a>**`FUN_AD0C0`**: Sets bit 0x20 of square_flags at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that are not within 2 of a city_list entry of side a on that plane and pass Square_Is_Sailable/Square_Has_Corruption.  
   `void far FUN_AD0C0(int arg)`  
@@ -10021,7 +10021,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_sailable"></a>**`Square_Is_Sailable`**: Returns 1 if the square is ocean or shore, water that units cross only by ship or by air, else 0; it takes the same tiles as Square_Is_Ocean_Or_Shore.  
   `int far Square_Is_Sailable(int x, int y, int plane)`  
   WIZARDS.EXE 0xED6A5  
-  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Planar_Travel`](#check_planar_travel), [`City_Site_Problem`](#city_site_problem), [`Find_Fortress_Unit_Square`](#find_fortress_unit_square), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_52AB9`](#fun_52ab9), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6FE21`](#fun_6fe21), [`FUN_74727`](#fun_74727) and 17 more.
+  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Planar_Travel`](#check_planar_travel), [`Check_Plane_Shift`](#check_plane_shift), [`City_Site_Problem`](#city_site_problem), [`Find_Fortress_Unit_Square`](#find_fortress_unit_square), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_52AB9`](#fun_52ab9), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6FE21`](#fun_6fe21) and 17 more.
 - <a id="square_is_ocean"></a>**`Square_Is_Ocean`**: Returns 1 if the square is open Ocean (tile 0 or 0x259), not shore, else 0.  
   `int far Square_Is_Ocean(int x, int y, int plane)`  
   WIZARDS.EXE 0xED71B  

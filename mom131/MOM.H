@@ -1976,7 +1976,7 @@ void far FUN_ABFDD(int);
 void far Stream_Of_Life_Heal_Garrison(int);
 int far FUN_AC2B6(int, int, int, int);
 int far FUN_AC5A0(int);
-int far FUN_AC84E(register int, int, int);
+int far Check_Plane_Shift(register int, int, int);
 void far FUN_AC91B(register int, int, int);
 int far FUN_ACA3D(int);
 void far FUN_AD0C0(int);
