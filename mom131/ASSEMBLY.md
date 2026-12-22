@@ -111,7 +111,7 @@ checks the count and fills in a segment of 0 with DS.
 
 Borland's pseudo-registers (`_AX`, `_DS` and the like) and `geninterrupt` are compiled by the C
 compiler, but they set registers directly, so the source holds them to the same rule as assembly.
-FUN_0AEDC calls the EMS driver with them (`_AH = 0x4C; _DX = handle; geninterrupt(0x67);
+Reload_LBX_To_EMM calls the EMS driver with them (`_AH = 0x4C; _DX = handle; geninterrupt(0x67);
 pages = _BX;`): the executable loads the registers and runs `int 67h` in the routine itself, where
 the library's `int86` would be a call.
 

@@ -28,11 +28,11 @@ void far FUN_D5540(int size)
     square_visible_arcanus = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(seg, 0x13));
     square_visible_myrror = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(seg, 0x13));
     world_data_rest_block = Allocate_Next_Space_Block(seg, Space_Free_Blocks(seg) - 1);
-    path_map = (struct Path_Map far *)Segment_To_Far_Pointer(FUN_0AD74(0x278));
-    square_movement_costs = (char (far *)[6][40][60])Segment_To_Far_Pointer(FUN_0AE1E(0x70A));
-    shared_city_area_squares = (char far *)Segment_To_Far_Pointer(FUN_0AE1E(0x12D));
-    city_area_squares = (char far *)Segment_To_Far_Pointer(FUN_0AE1E(0x12D));
-    path_cache = (struct Path_Cache_Entry far *)Segment_To_Far_Pointer(FUN_0AE1E(0x409));
+    path_map = (struct Path_Map far *)Segment_To_Far_Pointer(Allocate_First_EMM_Block(0x278));
+    square_movement_costs = (char (far *)[6][40][60])Segment_To_Far_Pointer(Allocate_Next_EMM_Block(0x70A));
+    shared_city_area_squares = (char far *)Segment_To_Far_Pointer(Allocate_Next_EMM_Block(0x12D));
+    city_area_squares = (char far *)Segment_To_Far_Pointer(Allocate_Next_EMM_Block(0x12D));
+    path_cache = (struct Path_Cache_Entry far *)Segment_To_Far_Pointer(Allocate_Next_EMM_Block(0x409));
     hero_stats[0] = (struct Hero_Stats far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x1C));
     hero_stats[1] = (struct Hero_Stats far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x1B));
     hero_stats[2] = (struct Hero_Stats far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x1B));

@@ -323,21 +323,21 @@ char g_998A[2];
 void far FUN_38AB0(void)
 {
     Load_Settings_File();
-    FUN_0991C("MAIN.LBX");
-    FUN_0991C("BACKGRND.LBX");
-    FUN_0991C("UNITS1.LBX");
-    FUN_0991C("UNITS2.LBX");
-    FUN_0991C("UNITVIEW.LBX");
-    FUN_0991C("SPECIAL.LBX");
-    FUN_0991C("SPECIAL2.LBX");
-    FUN_0991C("ITEMS.LBX");
-    FUN_0991C("CHRIVER.LBX");
-    FUN_0991C("ITEMISC.LBX");
-    FUN_0991C("CITYSCAP.LBX");
-    FUN_0991C("MAPBACK.LBX");
-    FUN_0991C("CMBMAGIC.LBX");
-    FUN_0991C("CMBTCITY.LBX");
-    FUN_0991C("CITYWALL.LBX");
+    Load_LBX_To_Reserved_EMM("MAIN.LBX");
+    Load_LBX_To_Reserved_EMM("BACKGRND.LBX");
+    Load_LBX_To_Reserved_EMM("UNITS1.LBX");
+    Load_LBX_To_Reserved_EMM("UNITS2.LBX");
+    Load_LBX_To_Reserved_EMM("UNITVIEW.LBX");
+    Load_LBX_To_Reserved_EMM("SPECIAL.LBX");
+    Load_LBX_To_Reserved_EMM("SPECIAL2.LBX");
+    Load_LBX_To_Reserved_EMM("ITEMS.LBX");
+    Load_LBX_To_Reserved_EMM("CHRIVER.LBX");
+    Load_LBX_To_Reserved_EMM("ITEMISC.LBX");
+    Load_LBX_To_Reserved_EMM("CITYSCAP.LBX");
+    Load_LBX_To_Reserved_EMM("MAPBACK.LBX");
+    Load_LBX_To_Reserved_EMM("CMBMAGIC.LBX");
+    Load_LBX_To_Reserved_EMM("CMBTCITY.LBX");
+    Load_LBX_To_Reserved_EMM("CITYWALL.LBX");
     FUN_38BEE();
     FUN_38F16();
     FUN_38F1B();
@@ -381,7 +381,7 @@ void far FUN_38BEE(void)
     terrain_picture_table = (unsigned char (far *)[2])Segment_To_Far_Pointer(LBX_LOAD("TERRAIN.LBX", 1));
     scratch_picture = Allocate_Far_Space(70);
     terrain_minimap_colors = (unsigned char far *)Segment_To_Far_Pointer(LBX_LOAD("TERRAIN.LBX", 2));
-    terrain_ems_handle = FUN_0992F("TERRAIN.LBX", 1);
+    terrain_ems_handle = Load_LBX_File_To_EMM("TERRAIN.LBX", 1);
     h = Load_LBX_Records("TERRSTAT", 1, 0, 1, 196);
     racial_unrest[0] = (char far *)Segment_To_Far_Pointer(h);
     for (i = 1; i < 14; i++)

@@ -199,8 +199,8 @@ void far main(void)
     itemmake_sound_mode = 2;
     FUN_0B091(itemmake_input_mode, itemmake_sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
     Disable_Cancel();
-    FUN_0991C("RESOURCE.LBX");
-    FUN_0991C("SPEcial2.LBX");
+    Load_LBX_To_Reserved_EMM("RESOURCE.LBX");
+    Load_LBX_To_Reserved_EMM("SPEcial2.LBX");
     FUN_I08E5D();
     FUN_I06559();
     spelldat_records = (struct Spelldat_Record far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX", 0, 0, 0xd4, 0x24));

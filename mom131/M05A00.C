@@ -271,7 +271,7 @@ void far FUN_M05E3F(void)
 void far FUN_M05F2A(void)
 {
     int i;
-    FUN_0991C("MAINSCRN");
+    Load_LBX_To_Reserved_EMM("MAINSCRN");
     main_menu_animation = ((int (far *)(char *, int))FUN_0824A)("MAINSCRN", 0);
     continue_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 1);
     hall_of_fame_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 2);
@@ -279,10 +279,10 @@ void far FUN_M05F2A(void)
     new_game_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 4);
     quit_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 3);
     main_menu_background = ((int (far *)(char *, int))FUN_0824A)("MAINSCRN", 5);
-    FUN_0991C("WIZARDS");
+    Load_LBX_To_Reserved_EMM("WIZARDS");
     for (i = 0; i < 14; i++)
         wizard_portraits[i] = ((int (far *)(char *, int))FUN_0824A)("WIZARDS", i);
-    FUN_0991C("SPELLDAT");
+    Load_LBX_To_Reserved_EMM("SPELLDAT");
 }
 
 /*

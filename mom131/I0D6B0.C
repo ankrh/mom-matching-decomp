@@ -93,7 +93,7 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
     } else {
         hdr = 1;
     }
-    result = FUN_09FCB((int)name, entry, seg, mode, hdr);
+    result = Load_EMM_LBX_Entry((int)name, entry, seg, mode, hdr);
     if (result == 0) {
         if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != hdr) {
             lbx_second_header = hdr;
