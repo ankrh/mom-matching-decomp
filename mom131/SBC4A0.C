@@ -570,98 +570,106 @@ int far Mana_Upkeep_Shortfall(void)
 }
 
 /*
- * Grows each city_list record's f_18 by City_Population_Growth, raising or lowering its size f_14 (and f_13,
- * f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0,
- * and runs Advance_City_Production and the f_44/f_53/f_54/f_59/f_5C calls.
+ * At turn's end each city grows or shrinks (an outpost becomes a hamlet or is deserted), Pestilence
+ * kills, it produces, and its Consecration, Stream of Life, Chaos Rift, Gaia's Blessing and
+ * Nightshade act; the human's changes go to the End of Turn Summary.
  */
-void far FUN_BD98D(void)
+void far Advance_Cities(void)
 {
-    int i;
+    int city;
     int growth;
-    int size;
-    int change;
+    int min_farmers;
+    int extra_farmers;  /* farmers beyond the minimum, kept as the city grows */
 
-    for (i = 0; i < city_count; i++) {
-        if (city_list[i].population == 0) {
-            if (city_list[i].population_tens <= 0) {
-                if (city_list[i].owner == 0 && num_deserted_outposts < 20) {
-                    Far_String_Copy(deserted_outpost_names[num_deserted_outposts], 0, &city_list[i]);
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].population == 0) {  /* an outpost */
+            if (city_list[city].population_tens <= 0) {
+                if (city_list[city].owner == 0 && num_deserted_outposts < 20) {
+                    Far_String_Copy(deserted_outpost_names[num_deserted_outposts], 0, &city_list[city]);
                     num_deserted_outposts = num_deserted_outposts + 1;
                 }
-                Remove_City(i);
+                Remove_City(city);
+                /* BUG: the next city has moved down into this slot: it is tested below as an outpost
+                   (if it has 100 or more people beyond its thousands it drops to population 1, a
+                   hamlet, and the human's shows as a grown outpost) and then skips this turn's growth,
+                   Pestilence and production. */
             }
-            if (city_list[i].population_tens >= 10) {
-                city_list[i].population = 1;
-                city_list[i].size = 1;
-                city_list[i].farmers = City_Minimum_Farmers(i);
-                Update_City_Economy(i);
-                if (city_list[i].owner == 0 && num_grown_outposts < 20) {
-                    grown_outposts[num_grown_outposts] = i;
+            if (city_list[city].population_tens >= 10) {
+                city_list[city].population = 1;
+                city_list[city].size = 1;
+                city_list[city].farmers = City_Minimum_Farmers(city);
+                Update_City_Economy(city);
+                if (city_list[city].owner == 0 && num_grown_outposts < 20) {
+                    grown_outposts[num_grown_outposts] = city;
                     num_grown_outposts = num_grown_outposts + 1;
                 }
             }
         } else {
-            growth = City_Population_Growth(i);
-            city_list[i].population_tens += growth;
-            if (city_list[i].population_tens >= 100 && city_list[i].population < 25) {
-                change = City_Minimum_Farmers(i);
-                change = city_list[i].farmers - change;
-                city_list[i].population = city_list[i].population + 1;
-                city_list[i].population_tens = 0;
-                size = City_Minimum_Farmers(i);
-                city_list[i].farmers = size + change;
-                if (city_list[i].farmers > city_list[i].population) {
-                    city_list[i].farmers = city_list[i].population;
+            growth = City_Population_Growth(city);
+            city_list[city].population_tens += growth;
+            if (city_list[city].population_tens >= 100 && city_list[city].population < 25) {
+                extra_farmers = City_Minimum_Farmers(city);  /* in two steps, as the bytes need */
+                extra_farmers = city_list[city].farmers - extra_farmers;
+                city_list[city].population = city_list[city].population + 1;
+                city_list[city].population_tens = 0;
+                min_farmers = City_Minimum_Farmers(city);
+                city_list[city].farmers = min_farmers + extra_farmers;
+                if (city_list[city].farmers > city_list[city].population) {
+                    city_list[city].farmers = city_list[city].population;
                 }
-                city_list[i].size = (city_list[i].population + 3) / 4;
-                if (city_list[i].size > 5) {
-                    city_list[i].size = 5;
+                city_list[city].size = (city_list[city].population + 3) / 4;
+                if (city_list[city].size > 5) {
+                    city_list[city].size = 5;
                 }
-                if (city_list[i].owner == 5 && city_list[i].population > 8) {
-                    city_list[i].population = 8;
+                /* BUG: the size was set from the population of 9 before this cap, so a neutral
+                   village of 8 that grows (only on Impossible) shows as a town of 8. */
+                if (city_list[city].owner == 5 && city_list[city].population > 8) {
+                    city_list[city].population = 8;
                 }
-                if (city_list[i].owner == 0 && num_grown_cities < 20) {
-                    grown_cities[num_grown_cities] = i;
+                if (city_list[city].owner == 0 && num_grown_cities < 20) {
+                    grown_cities[num_grown_cities] = city;
                     num_grown_cities = num_grown_cities + 1;
                 }
             }
-            if (city_list[i].population_tens < 0) {
-                if (city_list[i].population > 1) {
-                    city_list[i].population = city_list[i].population - 1;
-                    city_list[i].size = (city_list[i].population + 3) / 4;
-                    if (city_list[i].owner == 0 && num_city_deaths < 20) {
-                        city_deaths[num_city_deaths] = i;
+            if (city_list[city].population_tens < 0) {
+                if (city_list[city].population > 1) {
+                    city_list[city].population = city_list[city].population - 1;
+                    city_list[city].size = (city_list[city].population + 3) / 4;
+                    if (city_list[city].owner == 0 && num_city_deaths < 20) {
+                        city_deaths[num_city_deaths] = city;
                         num_city_deaths++;
                     }
-                    city_list[i].population_tens = city_list[i].population_tens + 100;
+                    city_list[city].population_tens = city_list[city].population_tens + 100;
                 } else {
-                    city_list[i].population_tens = 5;
+                    city_list[city].population_tens = 5;
                 }
             }
-            if ((signed char)city_list[i].city_spells[0x48 - 0x43] > 0 &&
-                city_list[i].population > Roll_Die(10)) {
-                city_list[i].population = city_list[i].population - 1;
-                if (city_list[i].owner == 0 && num_city_deaths < 20) {
-                    city_deaths[num_city_deaths] = i;
+            if ((signed char)city_list[city].city_spells[0x05] > 0 &&  /* Pestilence */
+                city_list[city].population > Roll_Die(10)) {
+                /* BUG: unlike a death from hunger, the size is not set anew, so a city that
+                   Pestilence shrinks below its size (a village of 5 to 4) keeps the larger name. */
+                city_list[city].population = city_list[city].population - 1;
+                if (city_list[city].owner == 0 && num_city_deaths < 20) {
+                    city_deaths[num_city_deaths] = city;
                     num_city_deaths++;
                 }
             }
-            Advance_City_Production(i);
+            Advance_City_Production(city);
         }
-        if ((signed char)city_list[i].city_spells[0x59 - 0x43] > 0) {
-            Apply_Consecration(i);
+        if ((signed char)city_list[city].city_spells[0x16] > 0) {  /* Consecration */
+            Apply_Consecration(city);
         }
-        if ((signed char)city_list[i].city_spells[0x53 - 0x43] > 0) {
-            Stream_Of_Life_Heal_Garrison(i);
+        if ((signed char)city_list[city].city_spells[0x10] > 0) {  /* Stream of Life */
+            Stream_Of_Life_Heal_Garrison(city);
         }
-        if ((signed char)city_list[i].city_spells[0x44 - 0x43] > 0) {
-            Chaos_Rift_Strike_City(i);
+        if ((signed char)city_list[city].city_spells[0x01] > 0) {  /* Chaos Rift */
+            Chaos_Rift_Strike_City(city);
         }
-        if ((signed char)city_list[i].city_spells[0x54 - 0x43] > 0) {
-            Gaias_Blessing_Restore_Land(i);
+        if ((signed char)city_list[city].city_spells[0x11] > 0) {  /* Gaia's Blessing */
+            Gaias_Blessing_Restore_Land(city);
         }
-        if ((signed char)city_list[i].city_spells[0x5C - 0x43] > 0) {
-            Nightshade_Dispel_City_Spells(i);
+        if ((signed char)city_list[city].city_spells[0x19] > 0) {  /* Nightshade */
+            Nightshade_Dispel_City_Spells(city);
         }
     }
     Count_Volcanoes();
@@ -1081,82 +1089,83 @@ void far Heal_All_Units(void)
 }
 
 /*
- * For each player, clears wizard_records f_50 if f_52 is 0, and calls Enchantment_Spell_Relations for f_52 0xD5 and
- * for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/Meteor_Storm_Strike/Armageddon_Raise_Volcanoes for f_482[12]/[13]/[14]).
+ * At turn's end each wizard's Enchantments, and a Spell of Mastery under way, change the other
+ * wizards' relations toward it, and Great Wasting, Meteor Storm and Armageddon strike; a wizard
+ * casting nothing has its casting cost cleared.
  */
-void far FUN_BEE1F(void)
+void far Apply_Enchantment_Turn_Effects(void)
 {
-    int i;
+    int player;
 
-    for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].casting_spell == 0) {
-            wizard_records[i].casting_cost = 0;
+    for (player = 0; player < num_players; player++) {
+        if (wizard_records[player].casting_spell == 0) {
+            wizard_records[player].casting_cost = 0;
         }
-        if (wizard_records[i].casting_spell == 0xD5) {
-            Enchantment_Spell_Relations(i, 0xD5, 2);
+        if (wizard_records[player].casting_spell == 0xD5) {  /* Spell of Mastery */
+            Enchantment_Spell_Relations(player, 0xD5, 2);
         }
-        if (wizard_records[i].enchantments[0] > 0) {
-            Enchantment_Spell_Relations(i, 0xC5, 10);
+        if (wizard_records[player].enchantments[0] > 0) {
+            Enchantment_Spell_Relations(player, 0xC5, 10);  /* Eternal Night */
         }
-        if (wizard_records[i].enchantments[1] > 0) {
-            Enchantment_Spell_Relations(i, 0xC6, 10);
+        if (wizard_records[player].enchantments[1] > 0) {
+            Enchantment_Spell_Relations(player, 0xC6, 10);  /* Evil Omens */
         }
-        if (wizard_records[i].enchantments[2] > 0) {
-            Enchantment_Spell_Relations(i, 0xBC, 10);
+        if (wizard_records[player].enchantments[2] > 0) {
+            Enchantment_Spell_Relations(player, 0xBC, 10);  /* Zombie Mastery */
         }
-        if (wizard_records[i].enchantments[3] > 0) {
-            Enchantment_Spell_Relations(i, 0x3B, 10);
+        if (wizard_records[player].enchantments[3] > 0) {
+            Enchantment_Spell_Relations(player, 0x3B, 10);  /* Aura of Majesty */
         }
-        if (wizard_records[i].enchantments[4] > 0) {
-            Enchantment_Spell_Relations(i, 0x39, 10);
+        if (wizard_records[player].enchantments[4] > 0) {
+            Enchantment_Spell_Relations(player, 0x39, 10);  /* Wind Mastery */
         }
-        if (wizard_records[i].enchantments[5] > 0) {
-            Enchantment_Spell_Relations(i, 0x4F, 10);
+        if (wizard_records[player].enchantments[5] > 0) {
+            Enchantment_Spell_Relations(player, 0x4F, 10);  /* Suppress Magic */
         }
-        if (wizard_records[i].enchantments[6] > 0) {
-            Enchantment_Spell_Relations(i, 0x50, 10);
+        if (wizard_records[player].enchantments[6] > 0) {
+            Enchantment_Spell_Relations(player, 0x50, 10);  /* Time Stop */
         }
-        if (wizard_records[i].enchantments[7] > 0) {
-            Enchantment_Spell_Relations(i, 0x22, 10);
+        if (wizard_records[player].enchantments[7] > 0) {
+            Enchantment_Spell_Relations(player, 0x22, 10);  /* Nature Awareness */
         }
-        if (wizard_records[i].enchantments[8] > 0) {
-            Enchantment_Spell_Relations(i, 0x28, 10);
+        if (wizard_records[player].enchantments[8] > 0) {
+            Enchantment_Spell_Relations(player, 0x28, 10);  /* Nature's Wrath */
         }
-        if (wizard_records[i].enchantments[9] > 0) {
-            Enchantment_Spell_Relations(i, 0x26, 10);
+        if (wizard_records[player].enchantments[9] > 0) {
+            Enchantment_Spell_Relations(player, 0x26, 10);  /* Herb Mastery */
         }
-        if (wizard_records[i].enchantments[10] > 0) {
-            Enchantment_Spell_Relations(i, 0x74, 10);
+        if (wizard_records[player].enchantments[10] > 0) {
+            Enchantment_Spell_Relations(player, 0x74, 10);  /* Chaos Surge */
         }
-        if (wizard_records[i].enchantments[11] > 0) {
-            Enchantment_Spell_Relations(i, 0x75, 10);
+        if (wizard_records[player].enchantments[11] > 0) {
+            Enchantment_Spell_Relations(player, 0x75, 10);  /* Doom Mastery */
         }
-        if (wizard_records[i].enchantments[12] > 0) {
-            Great_Wasting_Corrupt_Land(i);
-            Enchantment_Spell_Relations(i, 0x72, 10);
+        if (wizard_records[player].enchantments[12] > 0) {
+            Great_Wasting_Corrupt_Land(player);
+            Enchantment_Spell_Relations(player, 0x72, 10);
         }
-        if (wizard_records[i].enchantments[13] > 0) {
-            Meteor_Storm_Strike(i);
-            Enchantment_Spell_Relations(i, 0x71, 10);
+        if (wizard_records[player].enchantments[13] > 0) {
+            Meteor_Storm_Strike(player);
+            Enchantment_Spell_Relations(player, 0x71, 10);
         }
-        if (wizard_records[i].enchantments[14] > 0) {
-            Armageddon_Raise_Volcanoes(i);
-            Enchantment_Spell_Relations(i, 0x78, 10);
+        if (wizard_records[player].enchantments[14] > 0) {
+            Armageddon_Raise_Volcanoes(player);
+            Enchantment_Spell_Relations(player, 0x78, 10);
         }
-        if (wizard_records[i].enchantments[15] > 0) {
-            Enchantment_Spell_Relations(i, 0x9D, 10);
+        if (wizard_records[player].enchantments[15] > 0) {
+            Enchantment_Spell_Relations(player, 0x9D, 10);  /* Tranquility */
         }
-        if (wizard_records[i].enchantments[16] > 0) {
-            Enchantment_Spell_Relations(i, 0x9C, 10);
+        if (wizard_records[player].enchantments[16] > 0) {
+            Enchantment_Spell_Relations(player, 0x9C, 10);  /* Life Force */
         }
-        if (wizard_records[i].enchantments[17] > 0) {
-            Enchantment_Spell_Relations(i, 0x9E, 10);
+        if (wizard_records[player].enchantments[17] > 0) {
+            Enchantment_Spell_Relations(player, 0x9E, 10);  /* Crusade */
         }
-        if (wizard_records[i].enchantments[18] > 0) {
-            Enchantment_Spell_Relations(i, 0x7F, 10);
+        if (wizard_records[player].enchantments[18] > 0) {
+            Enchantment_Spell_Relations(player, 0x7F, 10);  /* Just Cause */
         }
-        if (wizard_records[i].enchantments[19] > 0) {
-            Enchantment_Spell_Relations(i, 0x9A, 10);
+        if (wizard_records[player].enchantments[19] > 0) {
+            Enchantment_Spell_Relations(player, 0x9A, 10);  /* Holy Arms */
         }
     }
 }

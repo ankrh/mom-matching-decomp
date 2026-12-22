@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (186)
+## Bugs (189)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -129,6 +129,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: count is never added to the score, which stays 0 whatever the odds or the fallen, so the computer weighs Animate Dead by its roll alone and seldom casts it.
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: no "else" follows, as in Word of Recall, so a banished computer wizard with a hero to recall scores Recall Hero -100 + 100 = 0 plus the rest, not -100, and may still cast it.
 - [`Advance_City_Production`](ROUTINES.md#advance_city_production) in `SBC4A0.C`: Add_Unit refuses a unit past 950 units for a computer wizard and past 980 for anyone, but the city's production is spent all the same: the unit is lost without the warning below, and Make_Room_In_Group works on the last unit already there.
+- [`Advance_Cities`](ROUTINES.md#advance_cities) in `SBC4A0.C`: the next city has moved down into this slot: it is tested below as an outpost (if it has 100 or more people beyond its thousands it drops to population 1, a hamlet, and the human's shows as a grown outpost) and then skips this turn's growth, Pestilence and production.
+- [`Advance_Cities`](ROUTINES.md#advance_cities) in `SBC4A0.C`: the size was set from the population of 9 before this cap, so a neutral village of 8 that grows (only on Impossible) shows as a town of 8.
+- [`Advance_Cities`](ROUTINES.md#advance_cities) in `SBC4A0.C`: unlike a death from hunger, the size is not set anew, so a city that Pestilence shrinks below its size (a village of 5 to 4) keeps the larger name.
 - [`Roll_Merchant_And_Hire_Offers`](ROUTINES.md#roll_merchant_and_hire_offers) in `SBC4A0.C`: fame is only taken here, for the human, so the computer wizards' mercenary and hero chances below go by the human's Fame, or by a value never set while the human is banished
 - [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (a road), not City Walls (35), so new City Walls never dissolve in
 - [`AI_Balance_Gold_And_Mana`](ROUTINES.md#ai_balance_gold_and_mana) in `SCAAF0.C`: sets mana to the gold instead of adding it, so the mana it had is lost

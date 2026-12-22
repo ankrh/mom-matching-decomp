@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2126 of 2221 routines are named, 2205 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2128 of 2221 routines are named, 2205 described.
 
 ## Files
 
@@ -132,7 +132,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB6960.C`](#sb6960c): 13 routines, 13 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 11 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 6 named
-- [`SBC4A0.C`](#sbc4a0c): 28 routines, 26 named
+- [`SBC4A0.C`](#sbc4a0c): 28 routines, 28 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 33 named
 - [`SC4570.C`](#sc4570c): 19 routines, 19 named
@@ -543,7 +543,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="far_string_copy"></a>**`Far_String_Copy`**: Copies a NUL-terminated string, the NUL included, between two far pointers: mostly a city, building, spell, item or hero name between a far table and a buffer in DS.  
   `void far Far_String_Copy(char far *dst, char far *src)`  
   WIZARDS.EXE 0x8211, MAGIC.EXE 0x76ED, ITEMMAKE.EXE 0xD683  
-  Called by [`Add_Hero`](#add_hero), [`Advance_City_Production`](#advance_city_production), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Apply_Spell_Binding`](#apply_spell_binding), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Debug_List_Known_Spells`](#debug_list_known_spells) and 67 more.
+  Called by [`Add_Hero`](#add_hero), [`Advance_Cities`](#advance_cities), [`Advance_City_Production`](#advance_city_production), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Apply_Spell_Binding`](#apply_spell_binding), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer) and 67 more.
 
 ## S08240.C
 
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Add_Spell_Book`](#add_spell_book), [`Add_Tundra_Desert_And_Swamp`](#add_tundra_desert_and_swamp), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Consider_Buy_Production`](#ai_consider_buy_production), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square) and 173 more.
+  Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Add_Spell_Book`](#add_spell_book), [`Add_Tundra_Desert_And_Swamp`](#add_tundra_desert_and_swamp), [`Advance_Cities`](#advance_cities), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Consider_Buy_Production`](#ai_consider_buy_production), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -3622,7 +3622,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Remove_City(int city)`  
   WIZARDS.EXE 0x3E82A  
   Calls [`Far_Delete_Record`](#far_delete_record), [`Remove_City_Production_Reports`](#remove_city_production_reports), [`Remove_Road`](#remove_road), [`Update_City_Areas`](#update_city_areas), [`Update_Road_Connections`](#update_road_connections).  
-  Called by [`Add_Unit`](#add_unit), [`Damage_City`](#damage_city), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087), [`FUN_BD98D`](#fun_bd98d).
+  Called by [`Add_Unit`](#add_unit), [`Advance_Cities`](#advance_cities), [`Damage_City`](#damage_city), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087).
 - <a id="draw_city_spell_columns"></a>**`Draw_City_Spell_Columns`**: Draws count city spells (city_spell_names indices, with their casters in owners, 10 for Nightshade) in two columns of four from (left, top), each in its caster's banner colour; the cities screen's list for the selected city.  
   `void far Draw_City_Spell_Columns(int left, int top, int *spells, int *owners, int count)`  
   WIZARDS.EXE 0x3E8CB  
@@ -7003,7 +7003,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="fun_957c0"></a>**`FUN_957C0`**: long turn_random_seed = 0x2A57; random number state kept from one turn's end to the next  
   `void far FUN_957C0(void)`  
   WIZARDS.EXE 0x957C0  
-  Calls [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Check_Background_Music`](#check_background_music), [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Down_Peace_Turns`](#count_down_peace_turns), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities) and 32 more.  
+  Calls [`Advance_Cities`](#advance_cities), [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Check_Background_Music`](#check_background_music), [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power) and 32 more.  
   Called by [`FUN_46209`](#fun_46209).
 - <a id="update_all_cities"></a>**`Update_All_Cities`**: Recomputes every city's economy, raises its farmers to the fewest that feed it, then lowers them to leave room for its rebels (City_Rebels; its count is not kept).  
   `void far Update_All_Cities(void)`  
@@ -7021,7 +7021,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Update_City_Economy(int city)`  
   WIZARDS.EXE 0x95BA0  
   Calls [`City_Building_Maintenance`](#city_building_maintenance), [`City_Food`](#city_food), [`City_Gold`](#city_gold), [`City_Power`](#city_power), [`City_Production`](#city_production), [`City_Research`](#city_research), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`FUN_BD98D`](#fun_bd98d), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Update_All_Cities`](#update_all_cities), [`Update_All_City_Economies`](#update_all_city_economies), [`Update_Wizard_Cities`](#update_wizard_cities).
+  Called by [`Advance_Cities`](#advance_cities), [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Update_All_Cities`](#update_all_cities), [`Update_All_City_Economies`](#update_all_city_economies), [`Update_Wizard_Cities`](#update_wizard_cities).
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
   WIZARDS.EXE 0x95E3B  
@@ -7536,7 +7536,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Enchantment_Spell_Relations(int caster, int spell, int divisor)`  
   WIZARDS.EXE 0xA34FB  
   Calls [`Change_Relations`](#change_relations).  
-  Called by [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`FUN_BEE1F`](#fun_bee1f).
+  Called by [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4).
 - <a id="sort_research_spells"></a>**`Sort_Research_Spells`**: Insertion-sorts the wizard's first count research choices by the turns each takes to learn: its research cost over the wizard's research per turn with the realm's bonus (the cost itself where that is 0).  
   `void far Sort_Research_Spells(int player, int count)`  
   WIZARDS.EXE 0xA3846  
@@ -7719,7 +7719,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Apply_Consecration(int city)`  
   WIZARDS.EXE 0xA8CC9  
   Calls [`Remove_Corruption`](#remove_corruption), [`Square_Has_Corruption`](#square_has_corruption).  
-  Called by [`FUN_B29D4`](#fun_b29d4), [`FUN_BD98D`](#fun_bd98d).
+  Called by [`Advance_Cities`](#advance_cities), [`FUN_B29D4`](#fun_b29d4).
 - <a id="apply_subversion"></a>**`Apply_Subversion`**: Subversion: every other computer wizard that has met the target wizard drops its Relations with it by 25 (to Hate, -100, at worst), both sides alike, and any peace treaty between them ends.  
   `void far Apply_Subversion(int target)`  
   WIZARDS.EXE 0xA8E11  
@@ -7799,17 +7799,17 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Chaos_Rift_Strike_City(int city)`  
   WIZARDS.EXE 0xABD91  
   Calls [`Damage_City`](#damage_city), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Near_Copy`](#near_copy), [`Roll_Die`](#roll_die), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
-  Called by [`FUN_BD98D`](#fun_bd98d).
+  Called by [`Advance_Cities`](#advance_cities).
 - <a id="meteor_storm_strike"></a>**`Meteor_Storm_Strike`**: Meteor Storm's effect each turn for the casting player: a 1% chance for each building of the other wizards' cities to be destroyed, and a strike on every unit outside a city, any wizard's.  
   `void far Meteor_Storm_Strike(int player)`  
   WIZARDS.EXE 0xABFDD  
   Calls [`Damage_City`](#damage_city), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
-  Called by [`FUN_BEE1F`](#fun_bee1f).
+  Called by [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects).
 - <a id="stream_of_life_heal_garrison"></a>**`Stream_Of_Life_Heal_Garrison`**: Stream of Life's turn effect: fully heals every unit in the city's garrison, except Death units (race 20) and undead ones (mutations bit 0x20).  
   `void far Stream_Of_Life_Heal_Garrison(int city)`  
   WIZARDS.EXE 0xAC22E  
   Calls [`List_City_Garrison`](#list_city_garrison).  
-  Called by [`FUN_BD98D`](#fun_bd98d).
+  Called by [`Advance_Cities`](#advance_cities).
 - <a id="add_hero"></a>**`Add_Hero`**: Makes the hero of unit_type for the wizard player at their fortress, in hero_slot, with empty item slots, its NAMES.LBX name and its level; resurrected (Resurrection) brings back the level, and for the human the name and experience, it had when it died.  
   `int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)`  
   WIZARDS.EXE 0xAC2B6  
@@ -7839,17 +7839,17 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Great_Wasting_Corrupt_Land(int player)`  
   WIZARDS.EXE 0xAD0C0  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Sailable`](#square_is_sailable), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_BEE1F`](#fun_bee1f).
+  Called by [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects).
 - <a id="gaias_blessing_restore_land"></a>**`Gaias_Blessing_Restore_Land`**: Gaia's Blessing's effect each turn on the squares within 2 of the city: each Desert turns to Grasslands and each Volcano to Hills with a 10% chance, and Corruption lifts with a 20% chance.  
   `void far Gaias_Blessing_Restore_Land(int city)`  
   WIZARDS.EXE 0xAD240  
   Calls [`Change_Square_To_Grasslands`](#change_square_to_grasslands), [`Change_Square_To_Hills`](#change_square_to_hills), [`Remove_Corruption`](#remove_corruption), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Volcano`](#square_is_volcano).  
-  Called by [`FUN_BD98D`](#fun_bd98d).
+  Called by [`Advance_Cities`](#advance_cities).
 - <a id="armageddon_raise_volcanoes"></a>**`Armageddon_Raise_Volcanoes`**: Armageddon's effect each turn: raises 4 to 6 Volcanoes owned by the casting wizard on random land squares (up to 50 tries each) that are no Volcano, river or node and not within 2 squares of one of the wizard's own cities; then recounts the wizards' volcanoes.  
   `void far Armageddon_Raise_Volcanoes(int player)`  
   WIZARDS.EXE 0xAD395  
   Calls [`Change_Square_To_Volcano`](#change_square_to_volcano), [`Count_Volcanoes`](#count_volcanoes), [`Roll_Die`](#roll_die), [`Square_Is_River`](#square_is_river), [`Square_Is_Sailable`](#square_is_sailable), [`Square_Is_Volcano`](#square_is_volcano), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_BEE1F`](#fun_bee1f).
+  Called by [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects).
 - <a id="cast_floating_island"></a>**`Cast_Floating_Island`**: Casts Floating Island for player: makes the island on a water square that the human picks (not one held by another wizard's units or by 9 of their own) or the computer's picker gives.  
   `void far Cast_Floating_Island(int player_arg)`  
   WIZARDS.EXE 0xAD52E  
@@ -7859,7 +7859,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Nightshade_Dispel_City_Spells(register int city)`  
   WIZARDS.EXE 0xAD71F  
   Calls [`City_Spell_To_Spell`](#city_spell_to_spell), [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_BD98D`](#fun_bd98d).
+  Called by [`Advance_Cities`](#advance_cities).
 - <a id="cast_lycanthropy"></a>**`Cast_Lycanthropy`**: Casts Lycanthropy for player: turns a normal unit (not a hero, fantastic, Chaos Channeled or undead unit) into Werewolves with no experience.  
   `int far Cast_Lycanthropy(register int player)`  
   WIZARDS.EXE 0xAD83C  
@@ -8313,7 +8313,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Advance_City_Production(int city)`  
   WIZARDS.EXE 0xBC4F0  
   Calls [`Add_Unit`](#add_unit), [`City_Production_Cost`](#city_production_cost), [`Explore_Scouting_Range`](#explore_scouting_range), [`Far_String_Copy`](#far_string_copy), [`Grand_Vizier_Choose_Production`](#grand_vizier_choose_production), [`List_City_Garrison`](#list_city_garrison), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group), [`Show_Warning`](#show_warning).  
-  Called by [`FUN_BD98D`](#fun_bd98d).
+  Called by [`Advance_Cities`](#advance_cities).
 - <a id="collect_gold_income"></a>**`Collect_Gold_Income`**: Adds each wizard's gold income for the turn to its gold (0 to 32000): 10 per Noble hero, its cities' gold less maintenance, and half the surplus food its units do not eat.  
   `void far Collect_Gold_Income(void)`  
   WIZARDS.EXE 0xBCA91  
@@ -8372,8 +8372,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Mana_Upkeep_Shortfall(void)`  
   WIZARDS.EXE 0xBD94A  
   Calls [`Compute_Wizards_Power`](#compute_wizards_power), [`Total_Mana_Upkeep`](#total_mana_upkeep).
-- <a id="fun_bd98d"></a>**`FUN_BD98D`**: Grows each city_list record's f_18 by City_Population_Growth, raising or lowering its size f_14 (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0, and runs Advance_City_Production and the f_44/f_53/f_54/f_59/f_5C calls.  
-  `void far FUN_BD98D(void)`  
+- <a id="advance_cities"></a>**`Advance_Cities`**: At turn's end each city grows or shrinks (an outpost becomes a hamlet or is deserted), Pestilence kills, it produces, and its Consecration, Stream of Life, Chaos Rift, Gaia's Blessing and Nightshade act; the human's changes go to the End of Turn Summary.  
+  `void far Advance_Cities(void)`  
   WIZARDS.EXE 0xBD98D  
   Calls [`Advance_City_Production`](#advance_city_production), [`Apply_Consecration`](#apply_consecration), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die), [`Stream_Of_Life_Heal_Garrison`](#stream_of_life_heal_garrison) and 1 more.  
   Called by [`FUN_957C0`](#fun_957c0).
@@ -8412,8 +8412,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBEAC2  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Heal_Unit`](#heal_unit), [`List_City_Garrison`](#list_city_garrison), [`List_Square_Units`](#list_square_units), [`Remove_Unit`](#remove_unit), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bee1f"></a>**`FUN_BEE1F`**: For each player, clears wizard_records f_50 if f_52 is 0, and calls Enchantment_Spell_Relations for f_52 0xD5 and for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/Meteor_Storm_Strike/Armageddon_Raise_Volcanoes for f_482[12]/[13]/[14]).  
-  `void far FUN_BEE1F(void)`  
+- <a id="apply_enchantment_turn_effects"></a>**`Apply_Enchantment_Turn_Effects`**: At turn's end each wizard's Enchantments, and a Spell of Mastery under way, change the other wizards' relations toward it, and Great Wasting, Meteor Storm and Armageddon strike; a wizard casting nothing has its casting cost cleared.  
+  `void far Apply_Enchantment_Turn_Effects(void)`  
   WIZARDS.EXE 0xBEE1F  
   Calls [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land), [`Meteor_Storm_Strike`](#meteor_storm_strike).  
   Called by [`FUN_957C0`](#fun_957c0).
@@ -8517,7 +8517,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Population_Growth(int city)`  
   WIZARDS.EXE 0xC0EF0  
   Calls [`City_Maximum_Population`](#city_maximum_population), [`City_Rebels`](#city_rebels).  
-  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`FUN_BD98D`](#fun_bd98d).
+  Called by [`Advance_Cities`](#advance_cities), [`Draw_City_Screen_Details`](#draw_city_screen_details).
 - <a id="city_production_cost"></a>**`City_Production_Cost`**: Returns the production cost of what the city is producing; a unit's is cut by the city's Iron Ore and Coal to no less than half, except for transports and units with Purify, Fire Ball or Doombolt Spell.  
   `int far City_Production_Cost(int city)`  
   WIZARDS.EXE 0xC1257  
@@ -8540,7 +8540,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Minimum_Farmers(int city)`  
   WIZARDS.EXE 0xC1A99  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`Draw_Townsfolk`](#draw_townsfolk), [`FUN_BD98D`](#fun_bd98d), [`Run_City_Screen`](#run_city_screen), [`Update_All_Cities`](#update_all_cities), [`Update_Wizard_Cities`](#update_wizard_cities).
+  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`Advance_Cities`](#advance_cities), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`Draw_Townsfolk`](#draw_townsfolk), [`Run_City_Screen`](#run_city_screen), [`Update_All_Cities`](#update_all_cities), [`Update_Wizard_Cities`](#update_wizard_cities).
 - <a id="update_outpost_growth"></a>**`Update_Outpost_Growth`**: At each turn's end, lets every outpost grow by d3 tens of people with a percent chance from its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled by the difficulty), and shrink by d2 tens with 5 percent plus more for each curse on it.  
   `void far Update_Outpost_Growth(void)`  
   WIZARDS.EXE 0xC1C0B  
@@ -8628,7 +8628,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="count_volcanoes"></a>**`Count_Volcanoes`**: Recounts each wizard's volcanoes from the owners (player + 1) in square_flags' low three bits.  
   `void far Count_Volcanoes(void)`  
   WIZARDS.EXE 0xC4655  
-  Called by [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`FUN_BD98D`](#fun_bd98d), [`Volcanoes_To_Mountains`](#volcanoes_to_mountains).
+  Called by [`Advance_Cities`](#advance_cities), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Volcanoes_To_Mountains`](#volcanoes_to_mountains).
 - <a id="change_square_to_grasslands"></a>**`Change_Square_To_Grasslands`**: Turns a square into Grasslands (Change Terrain, Gaia's Blessing), a tile of grasslands_terrains at random, and clears the Volcano owner in the low three bits of its square_flags.  
   `void far Change_Square_To_Grasslands(int x, int y, int plane)`  
   WIZARDS.EXE 0xC46FA  

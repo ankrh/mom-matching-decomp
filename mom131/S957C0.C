@@ -28,8 +28,8 @@ void far FUN_957C0(void)
         Pay_Upkeep();
         Map_EMM_Data();
         Update_Outpost_Growth();
-        FUN_BD98D();
-        FUN_BEE1F();
+        Advance_Cities();
+        Apply_Enchantment_Turn_Effects();
         if (grand_vizier == 1) {
             for (i = 0; i < city_count; i++) {
                 if (city_list[i].owner == 0) {
