@@ -10,7 +10,7 @@ int g_C96E;
 char g_C970[2];
 /*
  * Plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the
- * spell pages (FUN_94AA1) on either side, forwards (mode >= 1, mode 0x29A ending on
+ * spell pages (Draw_Spell_Book_Page) on either side, forwards (mode >= 1, mode 0x29A ending on
  * research_spell_book_page) or backwards (mode 0), with the frame's curl lines via Shear_Bitmap_Columns.
  */
 void far FUN_932C0(register int mode)
@@ -38,7 +38,7 @@ void far FUN_932C0(register int mode)
             page = cur_spell_book_page;
         else
             page = cur_spell_book_page - 2;
-        FUN_94AA1(page, color, 1);
+        Draw_Spell_Book_Page(page, color, 1);
         Draw_Bitmap_Clipped(0x19, -20, color);
         if (page != 0 && spell_book_mode > 1)
             Draw_Picture(0xF, 9, realm_bar_segment_pictures[9]);
@@ -48,7 +48,7 @@ void far FUN_932C0(register int mode)
             page = cur_spell_book_page + 1;
         else
             page = research_spell_book_page + 1;
-        FUN_94AA1(page, color, 0);
+        Draw_Spell_Book_Page(page, color, 0);
         Draw_Bitmap_Clipped(0xAD, -20, color);
         if (num_spell_book_pages - 2 > page && spell_book_mode > 1)
             Draw_Picture(0x121, 9, realm_bar_segment_pictures[8]);
@@ -73,7 +73,7 @@ void far FUN_932C0(register int mode)
             page = cur_spell_book_page - 1;
             flag = 0;
         }
-        FUN_94AA1(page, color, flag);
+        Draw_Spell_Book_Page(page, color, flag);
         Scale_Bitmap(color, delays[i], 100);
         if ((mode >= 1 && i == 0) || (mode == 0 && i == 3)) {
             Shear_Bitmap_Columns(0, 0, 4, -6, color);
@@ -143,9 +143,9 @@ void far FUN_93854(void)
         if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
             Draw_Picture(0x121, 9, realm_bar_segment_pictures[8]);
     }
-    FUN_94AA1(cur_spell_book_page, color, 1);
+    Draw_Spell_Book_Page(cur_spell_book_page, color, 1);
     Draw_Bitmap_Clipped(0x19, -20, color);
-    FUN_94AA1(cur_spell_book_page + 1, color, 0);
+    Draw_Spell_Book_Page(cur_spell_book_page + 1, color, 0);
     Draw_Bitmap_Clipped(0xAD, -20, color);
     if (spell_book_mode == 0) {
         Set_Font_Style_Outline_Heavy(5, 9, 0, 0);
@@ -156,11 +156,10 @@ void far FUN_93854(void)
 }
 
 /*
- * Calls Restore_Back_Page_From_Page_2, then draws g_C96E at (0x95, 0x85), wizard_picture at (0x45,
- * 0x4B) after Reset_Picture_Frame on it, familiar_picture at (0xBE, 0xA0) via Draw_Picture, and g_C96C at
- * (0x84, -3) via Draw_Clipped_Picture.
+ * Draws one frame of the Wizlab scene that opens a newly learned spell: the lab, Wizlab pictures 20
+ * and 21, the wizard's portrait held at its first frame and the animated familiar.
  */
-void far FUN_939B3(void)
+void far Draw_Wizlab_Frame(void)
 {
     Restore_Back_Page_From_Page_2();
     Draw_Picture(0x95, 0x85, g_C96E);
@@ -228,16 +227,16 @@ int far FUN_93B00(int spell, int mode)
         Set_Mouse_Regions(1, &standard_mouse_regions[1]);
         FUN_93A35();
         Set_Draw_To_Back_Page();
-        FUN_939B3();
+        Draw_Wizlab_Frame();
         screen_transition = 2;
         FUN_06DC3();
         Clear_Controls();
         i = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
-        Set_Redraw_Routine(FUN_939B3, 2);
+        Set_Redraw_Routine(Draw_Wizlab_Frame, 2);
         for (k = 0; k < 60 && FUN_1FC38() == 0; k++) {
             Mark_Time();
             Set_Draw_To_Back_Page();
-            FUN_939B3();
+            Draw_Wizlab_Frame();
             FUN_06DC3();
             Wait_Ticks_After_Mark(2);
         }
@@ -324,13 +323,13 @@ int far FUN_93B00(int spell, int mode)
         anim_frame = 0;
         win = Add_Click_Area(0, 0, 0x13F, 0xC7, (char *)-1, -1);
         done = 0;
-        Set_Redraw_Routine(FUN_94275, 2);
+        Set_Redraw_Routine(Draw_Learned_Spell_Frame, 2);
         for (anim_frame = 0; anim_frame < 45 && done == 0; anim_frame++) {
             done = FUN_1FC38();
             if (anim_frame < 15)
                 Cycle_Palette_Color(0xC6, 0x12, 0xE, 9, 0x26, 0x26, 0x35, 2);
             Set_Draw_To_Back_Page();
-            FUN_94275();
+            Draw_Learned_Spell_Frame();
             FUN_06DC3();
             if (anim_frame == 0)
                 screen_transition = 0;
@@ -393,33 +392,33 @@ int far FUN_93B00(int spell, int mode)
 }
 
 /*
- * Draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side
- * spell_book_mode picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of
- * anim_frame), the page edge, and SPECFX frame anim_frame - 16 for frames 16-28.
+ * Draws frame anim_frame of a newly learned spell appearing in the spell book: its entry, drawn in
+ * work_picture_buf1, gives way from the middle to the page's own entry (row g_C926 of the page on
+ * side spell_book_mode) over frames 22-27, under the SPECFX sparkle of frames 16-28.
  */
-void far FUN_94275(void)
+void far Draw_Learned_Spell_Frame(void)
 {
-    int xs[6] = { 0x35, 0x2D, 0x25, 0x10, 6, 6 };
-    int ys[6] = { 0x40, 0x47, 0x4F, 0x65, 0x6F, 0x6F };
+    int left_x[6] = { 0x35, 0x2D, 0x25, 0x10, 6, 6 };
+    int right_x[6] = { 0x40, 0x47, 0x4F, 0x65, 0x6F, 0x6F };
 
     Restore_Back_Page_From_Page_2();
     if (spell_book_mode == 1) {
-        FUN_94AA1(cur_spell_book_page, work_picture_buf2, 1);
+        Draw_Spell_Book_Page(cur_spell_book_page, work_picture_buf2, 1);
         Draw_Bitmap_Clipped(0x19, -20, work_picture_buf2);
     } else {
-        FUN_94AA1(cur_spell_book_page + 1, work_picture_buf2, 0);
+        Draw_Spell_Book_Page(cur_spell_book_page + 1, work_picture_buf2, 0);
         Draw_Bitmap_Clipped(0xAD, -20, work_picture_buf2);
     }
     if (spell_book_mode == 0)
-        FUN_94AA1(cur_spell_book_page, work_picture_buf2, 1);
+        Draw_Spell_Book_Page(cur_spell_book_page, work_picture_buf2, 1);
     else
-        FUN_94AA1(cur_spell_book_page + 1, work_picture_buf2, 0);
+        Draw_Spell_Book_Page(cur_spell_book_page + 1, work_picture_buf2, 0);
     if (anim_frame < 22) {
         Clear_Bitmap_Rectangle(0, g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, work_picture_buf2);
     } else if (anim_frame < 28) {
-        Clear_Bitmap_Rectangle(0, g_C926 * 37 + 0x30, xs[anim_frame - 22], g_C926 * 37 + 0x52, work_picture_buf2);
-        Clear_Bitmap_Rectangle(ys[anim_frame - 22], g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, work_picture_buf2);
-        Clear_Bitmap_Rectangle(xs[anim_frame - 22], 0, ys[anim_frame - 22], 0x25, work_picture_buf1);
+        Clear_Bitmap_Rectangle(0, g_C926 * 37 + 0x30, left_x[anim_frame - 22], g_C926 * 37 + 0x52, work_picture_buf2);
+        Clear_Bitmap_Rectangle(right_x[anim_frame - 22], g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, work_picture_buf2);
+        Clear_Bitmap_Rectangle(left_x[anim_frame - 22], 0, right_x[anim_frame - 22], 0x25, work_picture_buf1);
     }
     if (spell_book_mode == 0) {
         Draw_Bitmap_Clipped(0x19, -20, work_picture_buf2);
@@ -567,103 +566,104 @@ void far FUN_946DC(void)
 }
 
 /*
- * Draws spell page n's spells: each name (highlighted if it is the one being researched), its
- * casting cost and turns (n < research_spell_book_page) or research cost and turns, and its
- * spell_descriptions description, then the page title centred at 0x42 (mode 1) or 0x3A.
+ * Draws spell book page `page` into bitmap: each spell's name (highlighted if being researched), its
+ * casting cost and turns, or on the research pages its research cost and turns, and its description,
+ * then the page's title, centred for a left page (left_page 1) or a right one.
  */
-void far FUN_94AA1(int n, int color, int mode)
+void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
 {
     register int i;
     int j;
     int cost;
     int turns;
     long research;
-    int row;
+    int desc_page; /* which page of spell_descriptions holds this page's descriptions: 0-1 open, 2-3 turned to */
     char colors[16];
     char text[110];
-    char num[20];
+    char buf[20];
 
-    row = n - cur_spell_book_page;
-    if (row < 0)
-        row = abs(row) + (row + 2) * 2;
-    if (row > 2)
-        row = row % 2 + 2;
+    desc_page = page - cur_spell_book_page;
+    if (desc_page < 0)
+        desc_page = abs(desc_page) + (desc_page + 2) * 2;
+    if (desc_page > 2)
+        desc_page = desc_page % 2 + 2;
     colors[0] = 0xB8;
     for (i = 1; i < 16; i++)
         colors[i] = 0xBA;
-    Create_Blank_Bitmap(0x81, 0xC8, color);
-    for (i = 0; i < spell_book_pages[n].num_spells; i++) {
-        if (spell_book_pages[n].spells[i] == wizard_records[0].researching_spell) {
+    Create_Blank_Bitmap(0x81, 0xC8, bitmap);
+    for (i = 0; i < spell_book_pages[page].num_spells; i++) {
+        if (spell_book_pages[page].spells[i] == wizard_records[0].researching_spell) {
             for (j = 0; j < 16; j++)
                 colors[j] = 0xC6;
             Set_Font_Colors(4, colors);
         } else {
             for (j = 0; j < 16; j++)
                 colors[j] = 0xBA;
-            if (spell_book_pages[n].spells[i] < 0)
+            if (spell_book_pages[page].spells[i] < 0)
                 Set_Font_Colors(7, colors);
             else
                 Set_Font_Colors(4, colors);
         }
-        Far_String_Copy(num, 0, &spell_data[abs(spell_book_pages[n].spells[i])]);
-        Draw_String_To_Bitmap(0, i * 37 + 48, num, color);
-        if (spell_book_pages[n].spells[i] == wizard_records[0].researching_spell) {
+        Far_String_Copy(buf, 0, &spell_data[abs(spell_book_pages[page].spells[i])]);
+        Draw_String_To_Bitmap(0, i * 37 + 48, buf, bitmap);
+        if (spell_book_pages[page].spells[i] == wizard_records[0].researching_spell) {
             for (j = 0; j < 16; j++)
                 colors[j] = 0xC6;
             Set_Font_Colors(0, colors);
         } else {
             colors[0] = 0xB8;
             colors[1] = 0xB9;
-            if (spell_book_pages[n].spells[i] < 0)
+            if (spell_book_pages[page].spells[i] < 0)
                 Set_Font_Colors(6, colors);
             else
                 Set_Font_Colors(0, colors);
         }
-        if (n < research_spell_book_page) {
-            cost = Calculate_Spell_Cost(0, abs(spell_book_pages[n].spells[i]), 0);
+        if (page < research_spell_book_page) {
+            cost = Calculate_Spell_Cost(0, abs(spell_book_pages[page].spells[i]), 0);
             if (casting_limit == 0)
                 turns = 999;
             else
                 turns = (cost + casting_limit - 1) / casting_limit;
             strcpy(text, "Casting Cost:");
-            itoa(cost, num, 10);
-            strcat(text, num);
+            itoa(cost, buf, 10);
+            strcat(text, buf);
             strcat(text, " (");
-            itoa(turns, num, 10);
-            strcat(text, num);
+            itoa(turns, buf, 10);
+            strcat(text, buf);
             if (turns == 1)
                 strcat(text, " turn)");
             else
                 strcat(text, " turns)");
         } else {
-            if (spell_book_pages[n].spells[i] == wizard_records[0].researching_spell)
+            if (spell_book_pages[page].spells[i] == wizard_records[0].researching_spell)
                 research = wizard_records[0].research_left;
-            else if (abs(spell_book_pages[n].spells[i]) == 0xD5)
+            else if (abs(spell_book_pages[page].spells[i]) == 0xD5)
                 research = (unsigned)wizard_records[0].spell_of_mastery_research;
             else
-                research = spell_data[abs(spell_book_pages[n].spells[i])].research_cost;
-            if (research_per_realm[spell_data[abs(spell_book_pages[n].spells[i])].realm] == 0)
+                research = spell_data[abs(spell_book_pages[page].spells[i])].research_cost;
+            if (research_per_realm[spell_data[abs(spell_book_pages[page].spells[i])].realm] == 0)
                 turns = 999;
             else
-                turns = (research + research_per_realm[spell_data[abs(spell_book_pages[n].spells[i])].realm] - 1)
-                    / research_per_realm[spell_data[abs(spell_book_pages[n].spells[i])].realm];
+                turns = (research + research_per_realm[spell_data[abs(spell_book_pages[page].spells[i])].realm] - 1)
+                    / research_per_realm[spell_data[abs(spell_book_pages[page].spells[i])].realm];
             strcpy(text, "Research Cost:");
-            ltoa(research, num, 10);
-            strcat(text, num);
+            ltoa(research, buf, 10);
+            strcat(text, buf);
             strcat(text, " (");
-            itoa(turns, num, 10);
-            strcat(text, num);
+            itoa(turns, buf, 10);
+            strcat(text, buf);
             strcat(text, turns == 1 ? " turn)" : " turns)");
         }
-        Draw_String_To_Bitmap(0, i * 37 + 59, text, color);
-        if (abs(spell_book_pages[n].spells[i]) > 0) {
+        Draw_String_To_Bitmap(0, i * 37 + 59, text, bitmap);
+        if (abs(spell_book_pages[page].spells[i]) > 0) {
             Set_Font_Line_Spacing(0);
             Set_Font_Char_Spacing(1);
-            Far_String_Copy(text, 0, spell_descriptions[row * 4 + i]);
-            Draw_Wrapped_Text_To_Bitmap(0, i * 37 + 65, 0x80, text, 0, color);
+            Far_String_Copy(text, 0, spell_descriptions[desc_page * 4 + i]);
+            Draw_Wrapped_Text_To_Bitmap(0, i * 37 + 65, 0x80, text, 0, bitmap);
         }
     }
-    if (spell_book_pages[n].num_spells > 0 || n >= research_spell_book_page) {
+    if (spell_book_pages[page].num_spells > 0 || page >= research_spell_book_page) {
+        /* the title's colours, set in this paired order for the bytes */
         colors[0] = 0xB8;
         colors[8] = 0x2E;
         colors[1] = 0x37;
@@ -681,13 +681,14 @@ void far FUN_94AA1(int n, int color, int mode)
         colors[7] = 0x2E;
         colors[15] = 0x2E;
         Set_Font_Colors(5, colors);
-        if (abs(cur_spell_book_page - n) == 2 || n == cur_spell_book_page
-            || spell_data[abs(spell_book_pages[n].spells[0])].section != spell_data[abs(spell_book_pages[n - 1].spells[0])].section
-            || n >= research_spell_book_page) {
-            if (mode == 1)
-                Draw_String_Centered_To_Bitmap(0x42, 0x1E, spell_book_pages[n].title, color);
+        /* the left page of the open pair or of the pair being turned to, the first of a section, or a research page */
+        if (abs(cur_spell_book_page - page) == 2 || page == cur_spell_book_page
+            || spell_data[abs(spell_book_pages[page].spells[0])].section != spell_data[abs(spell_book_pages[page - 1].spells[0])].section
+            || page >= research_spell_book_page) {
+            if (left_page == 1)
+                Draw_String_Centered_To_Bitmap(0x42, 0x1E, spell_book_pages[page].title, bitmap);
             else
-                Draw_String_Centered_To_Bitmap(0x3A, 0x1E, spell_book_pages[n].title, color);
+                Draw_String_Centered_To_Bitmap(0x3A, 0x1E, spell_book_pages[page].title, bitmap);
         }
     }
 }
