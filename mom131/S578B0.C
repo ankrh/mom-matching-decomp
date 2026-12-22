@@ -3,7 +3,8 @@
  * FUN_57E27: draws the hero and item screen via FUN_57E31.
  * FUN_57E31: draws the hero and item list, resources, and selected item.
  * FUN_58266: allocates buffers and loads army list and available hero portrait resources.
- * FUN_5839E: compares hero positions, including the selected and current positions.
+ * Same_Location_As_Item_Source: whether the held item's source (hero, vault or found square) is on the same square as
+ *   a hero, or the destination is the vault: "Same Location" rather than "Item Teleport".
  * FUN_58567: draws item_list item n's picture (FUN_61AD4 into hero_items_picture_buf) at (x, y) and its name centred
  *   below it at (x + 12, y + 19).
  * FUN_585CC: asks whether to destroy the held item for half its value in mana crystals.
@@ -12,7 +13,7 @@
  * FUN_58B3D: sets up the hero item screen's click fields (heroes, their item slots, vault slots,
  *   two buttons with hotkeys "A" and "O" when no item is held, alchemy, screen and full-screen).
  * FUN_58D6D: copies up to six entries, initializes the screen, and resets its state.
- * FUN_58DD2: calculates the bounds of a 32 by 32 cell in a two-column grid.
+ * Hero_Items_Hero_Rect: gives the 32 by 32 rectangle of one of the six hero portraits, two to a row.
  * FUN_58E29: checks whether removing item from hero slot's unit would leave it on water with
  *   nothing to keep it afloat; if so warns "This unit will drown..." and returns 0, else 1.
  */
@@ -92,7 +93,7 @@ void far FUN_578B0(void)
             if (held_item == -1 && -hero_portrait_fields[i] == input) {
                 FUN_0722B();
                 Clear_Help_Regions();
-                FUN_58DD2(i, &x1, &y1, &x2, &y2);
+                Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
                 j = wizard_records[human_player].heroes[i].unit_idx;
                 FUN_49323(j, x1, y1, x2, y2);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
@@ -202,7 +203,7 @@ void far FUN_57E31(void)
         hero = &wizard_records[human_player].heroes[i];
         if (hero->unit_idx > -1) {
             kind = unit_list[hero->unit_idx].unit_type;
-            FUN_58DD2(i, &x1, &y1, &x2, &y2);
+            Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
             FUN_13913(x1, y1, hero_items_row_picture);
             FUN_13913(x1 + 1, y1 + 1, hero_portrait_pictures[i]);
             colors[0] = 0xe1; colors[1] = 0xb3;
@@ -220,7 +221,7 @@ void far FUN_57E31(void)
                 }
             }
             if (held_item_source > -1) {
-                if (FUN_5839E(held_item_source, i) == 1) {
+                if (Same_Location_As_Item_Source(held_item_source, i) == 1) {
                     colors[0] = 0xe1; colors[1] = 0x9d;
                     FUN_0C6BD(1, colors);
                     FUN_0C54E(1, 15, 0, 0);
@@ -286,31 +287,33 @@ void far FUN_58266(void)
     }
 }
 
-int far FUN_5839E(int a, int b)
+/* Returns 1 if moving the held item from source to destination (hero 0-5, 6 the vault, 7 the
+   square it was found on) needs no Item Teleport: the vault, or a hero on the same square. */
+int far Same_Location_As_Item_Source(int source, int destination)
 {
-    int result;
-    if (b == 6) return 1;
-    if (a == 6) {
-        if (unit_list[wizard_records[0].heroes[b].unit_idx].x == wizard_fortresses->x &&
-            unit_list[wizard_records[0].heroes[b].unit_idx].y == wizard_fortresses->y &&
-            unit_list[wizard_records[0].heroes[b].unit_idx].plane == wizard_fortresses->plane)
+    int same;
+    if (destination == 6) return 1;
+    if (source == 6) {
+        if (unit_list[wizard_records[0].heroes[destination].unit_idx].x == wizard_fortresses->x &&
+            unit_list[wizard_records[0].heroes[destination].unit_idx].y == wizard_fortresses->y &&
+            unit_list[wizard_records[0].heroes[destination].unit_idx].plane == wizard_fortresses->plane)
             return 1;
         else return 0;
     }
-    if (a == 7) {
-        if (unit_list[wizard_records[0].heroes[b].unit_idx].x == found_items_x &&
-            unit_list[wizard_records[0].heroes[b].unit_idx].y == found_items_y &&
-            unit_list[wizard_records[0].heroes[b].unit_idx].plane == found_items_plane)
+    if (source == 7) {
+        if (unit_list[wizard_records[0].heroes[destination].unit_idx].x == found_items_x &&
+            unit_list[wizard_records[0].heroes[destination].unit_idx].y == found_items_y &&
+            unit_list[wizard_records[0].heroes[destination].unit_idx].plane == found_items_plane)
             return 1;
         else return 0;
     }
-    if (unit_list[wizard_records[0].heroes[a].unit_idx].x == unit_list[wizard_records[0].heroes[b].unit_idx].x &&
-           unit_list[wizard_records[0].heroes[a].unit_idx].y == unit_list[wizard_records[0].heroes[b].unit_idx].y &&
-           unit_list[wizard_records[0].heroes[a].unit_idx].plane == unit_list[wizard_records[0].heroes[b].unit_idx].plane)
-        result = 1;
+    if (unit_list[wizard_records[0].heroes[source].unit_idx].x == unit_list[wizard_records[0].heroes[destination].unit_idx].x &&
+        unit_list[wizard_records[0].heroes[source].unit_idx].y == unit_list[wizard_records[0].heroes[destination].unit_idx].y &&
+        unit_list[wizard_records[0].heroes[source].unit_idx].plane == unit_list[wizard_records[0].heroes[destination].unit_idx].plane)
+        same = 1;
     else
-        result = 0;
-    return result;
+        same = 0;
+    return same;   /* through a variable, unlike the returns above: the bytes need it */
 }
 
 void far FUN_58567(int x, int y, int item)
@@ -405,7 +408,7 @@ void far FUN_58724(int slot, int idx)
             }
         }
         if (ok == 1) {
-            if (FUN_5839E(held_item_source, slot) == 1) {
+            if (Same_Location_As_Item_Source(held_item_source, slot) == 1) {
                 flag = 1;
             } else if (wizard_records[human_player].mana >= 20) {
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
@@ -452,7 +455,7 @@ void far FUN_58B3D(void)
         hero_item_slot_fields[i][2] = -1000;
         hero_portrait_fields[i] = -1000;
         if (wizard_records[0].heroes[i].unit_idx > -1) {
-            FUN_58DD2(i, &x1, &y1, &x2, &y2);
+            Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
             hero_portrait_fields[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             for (j = 0; j < 3; j++)
                 hero_item_slot_fields[i][j] = Add_Click_Area(x1 + j * 29 + 40, y1 + 16, x1 + j * 29 + 61, y1 + 33, "", -1);
@@ -490,10 +493,11 @@ void far FUN_58D6D(int p1, int * p2)
     has_pending_items = 0;
 }
 
-void far FUN_58DD2(int n, int *x1, int *y1, int *x2, int *y2)
+/* Gives the 32 by 32 rectangle of one of the hero item screen's six hero portraits, two to a row. */
+void far Hero_Items_Hero_Rect(int hero, int *x1, int *y1, int *x2, int *y2)
 {
-    *x1 = hero_items_x + (n % 2) * 135 + 14;
-    *y1 = hero_items_y + (n / 2) * 46 + 12;
+    *x1 = hero_items_x + (hero % 2) * 135 + 14;
+    *y1 = hero_items_y + (hero / 2) * 46 + 12;
     *x2 = *x1 + 32;
     *y2 = *y1 + 32;
 }
