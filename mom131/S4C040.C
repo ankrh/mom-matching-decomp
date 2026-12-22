@@ -70,9 +70,9 @@ void far FUN_4C040(void)
     army_food_upkeep = Army_Food_Upkeep(human_player);
     FUN_138DC(army_list_up_arrow_picture);
     Apply_Palette();
-    FUN_0F3DE(0, 0xF3);
-    FUN_0F3BB(0, 0xFF);
-    FUN_0F31B(0, 1);
+    Unflag_Palette_Range(0, 0xF3);
+    Flag_Palette_Range(0, 0xFF);
+    Build_Remap_Table_Range(0, 1);
     Clear_Help_Regions();
     FUN_7B253();
     army_list_selected = 0;
@@ -224,9 +224,9 @@ void far FUN_4C040(void)
         }
         redraw = 0;
     }
-    FUN_0F3DE(0, 0xFF);
-    FUN_0F3BB(0, 0xDF);
-    FUN_0F280();
+    Unflag_Palette_Range(0, 0xFF);
+    Flag_Palette_Range(0, 0xDF);
+    Build_Shade_Remap_Table();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
     Reset_Window();

@@ -185,8 +185,8 @@ void far FUN_599B1(void)
     historian_background = FUN_08266("RELOAD", 0, screen_space);
     Set_Draw_To_Back_Page();
     FUN_138DC(historian_background);
-    FUN_0F3BB(0, 255);
-    FUN_0F280();
+    Flag_Palette_Range(0, 255);
+    Build_Shade_Remap_Table();
     Set_Redraw_Routine(FUN_59AA4, 1);
     Clear_Help_Regions();
     FUN_7B3B8();
@@ -327,8 +327,8 @@ void far FUN_5A0F5(void)
     FUN_06DC3();
     Set_Draw_To_Back_Page();
     FUN_138DC(astrologer_background);
-    FUN_0F3BB(0, 255);
-    FUN_0F280();
+    Flag_Palette_Range(0, 255);
+    Build_Shade_Remap_Table();
     Restore_Back_Page_From_Page_2();
     Set_Redraw_Routine(FUN_5A213, 1);
     Clear_Help_Regions();

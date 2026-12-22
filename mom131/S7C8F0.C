@@ -50,9 +50,9 @@ void far FUN_7C8F0(void)
     FUN_06E38();
     FUN_0F19E(0, -1);
     Reset_Color_Cycle();
-    FUN_0F3DE(0, 255);
-    FUN_0F3BB(0, 223);
-    FUN_0F29D();
+    Unflag_Palette_Range(0, 255);
+    Flag_Palette_Range(0, 223);
+    Build_Remap_Tables();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_225C1();

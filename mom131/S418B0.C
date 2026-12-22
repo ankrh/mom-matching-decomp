@@ -103,9 +103,9 @@ void far FUN_418B0(void)
     FUN_127E3();
     FUN_138DC(build_view_background_picture);
     Apply_Palette();
-    FUN_0F3DE(0, 0xff);
-    FUN_0F3BB(0, 0xff);
-    FUN_0F31B(0, 1);
+    Unflag_Palette_Range(0, 0xff);
+    Flag_Palette_Range(0, 0xff);
+    Build_Remap_Table_Range(0, 1);
     Draw_Rectangle_Effect(0, 0, 0x13f, 0xc7, 3);
     Save_Back_Page_To_Page_2();
     FUN_1FC82(1);
@@ -181,9 +181,9 @@ void far FUN_418B0(void)
     if (build_screen_caller == 2)
         cur_screen = 0;
     screen_transition = 3;
-    FUN_0F3DE(0, 0xff);
-    FUN_0F3BB(0, 0xdf);
-    FUN_0F280();
+    Unflag_Palette_Range(0, 0xff);
+    Flag_Palette_Range(0, 0xdf);
+    Build_Shade_Remap_Table();
     FUN_3A631();
 }
 

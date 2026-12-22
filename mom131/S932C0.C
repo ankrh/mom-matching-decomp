@@ -240,9 +240,9 @@ int far FUN_93B00(int spell, int mode)
         FUN_06DC3();
         FUN_0F19E(0, -1);
         Reset_Color_Cycle();
-        FUN_0F3BB(0, 0xFE);
-        FUN_0F31B(10, 11);
-        FUN_0F31B(0, 0);
+        Flag_Palette_Range(0, 0xFE);
+        Build_Remap_Table_Range(10, 11);
+        Build_Remap_Table_Range(0, 0);
         FUN_90E8B(2, 4);
         spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
         Set_Draw_To_Back_Page();
@@ -360,8 +360,8 @@ int far FUN_93B00(int spell, int mode)
                 FUN_93854();
                 FUN_06DC3();
             }
-            FUN_0F3BB(0, 0xE0);
-            FUN_0F31B(10, 11);
+            Flag_Palette_Range(0, 0xE0);
+            Build_Remap_Table_Range(10, 11);
         }
         spell_book_mode = 1;
         Set_Draw_To_Back_Page();

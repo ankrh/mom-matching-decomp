@@ -127,8 +127,8 @@ void far FUN_EBF00(void)
         VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
         Set_Draw_To_Back_Page();
         FUN_0F19E(0, -1);
-        FUN_0F3BB(0, 0xff);
-        FUN_0F29D();
+        Flag_Palette_Range(0, 0xff);
+        Build_Remap_Tables();
         Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
     }
     if (load == 1) FUN_EC67E();

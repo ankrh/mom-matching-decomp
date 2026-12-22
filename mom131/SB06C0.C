@@ -68,9 +68,9 @@ void far FUN_B0748(void)
     cast = 0;
     Stop_Shortage_Flash();
     FUN_138DC(spell_book_picture);
-    FUN_0F3BB(0, 0xDF);
-    FUN_0F3DE(0xE0, 0xFF);
-    FUN_0F280();
+    Flag_Palette_Range(0, 0xDF);
+    Unflag_Palette_Range(0xE0, 0xFF);
+    Build_Shade_Remap_Table();
     Reset_Color_Cycle();
     FUN_B06C0();
     FUN_90E8B(0, 6);

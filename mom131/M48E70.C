@@ -103,7 +103,7 @@ void far FUN_M4920F(void)
 
     for (i = 50; i < 101; i += 50) {
         Mark_Time();
-        FUN_0F3BB(0, 255);
+        Flag_Palette_Range(0, 255);
         Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
@@ -115,7 +115,7 @@ void far FUN_M49247(void)
 
     for (i = 10; i < 101; i += 10) {
         Mark_Time();
-        FUN_0F3BB(0, 255);
+        Flag_Palette_Range(0, 255);
         Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
@@ -127,7 +127,7 @@ void far FUN_M4927F(void)
 
     for (i = 5; i < 101; i += 5) {
         Mark_Time();
-        FUN_0F3BB(0, 255);
+        Flag_Palette_Range(0, 255);
         Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
@@ -139,7 +139,7 @@ void far FUN_M492B7(void)
 
     for (i = 100; i >= 0; i -= 50) {
         Mark_Time();
-        FUN_0F3BB(0, 255);
+        Flag_Palette_Range(0, 255);
         Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
@@ -151,7 +151,7 @@ void far FUN_M492EE(void)
 
     for (i = 100; i >= 0; i -= 2) {
         Mark_Time();
-        FUN_0F3BB(0, 255);
+        Flag_Palette_Range(0, 255);
         Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }

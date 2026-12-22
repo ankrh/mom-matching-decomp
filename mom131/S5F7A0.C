@@ -253,9 +253,9 @@ void far FUN_600E7(void)
         FUN_61010();
         if (event_message_variant == 0) {
             FUN_4A5D0();
-            FUN_0F3DE(0, 255);
-            FUN_0F3BB(0, 223);
-            FUN_0F280();
+            Unflag_Palette_Range(0, 255);
+            Flag_Palette_Range(0, 223);
+            Build_Shade_Remap_Table();
             Set_Draw_To_Back_Page();
             FUN_44927();
             Draw_Rectangle_Effect(0, 0, 319, 199, 3);

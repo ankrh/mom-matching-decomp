@@ -39,9 +39,9 @@ void far FUN_4AFA0(void)
     FUN_4B56E();
     FUN_138DC(cities_screen_background_picture);
     Apply_Palette();
-    FUN_0F3DE(0, 0xF3);
-    FUN_0F3BB(0, 0xFF);
-    FUN_0F31B(0, 1);
+    Unflag_Palette_Range(0, 0xF3);
+    Flag_Palette_Range(0, 0xFF);
+    Build_Remap_Table_Range(0, 1);
     g_C0B4 = 16;
     g_C0B2 = 16;
     List_Player_Cities();
@@ -179,9 +179,9 @@ void far FUN_4AFA0(void)
     Disable_Redraw_Routine();
     Reset_Window();
     Clear_Controls();
-    FUN_0F3DE(0, 0xFF);
-    FUN_0F3BB(0, 0xDF);
-    FUN_0F280();
+    Unflag_Palette_Range(0, 0xFF);
+    Flag_Palette_Range(0, 0xDF);
+    Build_Shade_Remap_Table();
 }
 
 void far FUN_4B4E3(void)

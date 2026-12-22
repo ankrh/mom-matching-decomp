@@ -212,7 +212,7 @@ void far main(void)
     } else
         emm_overlay_handle = 0;
     FUN_0F19E(0, -1);
-    FUN_0F29D();
+    Build_Remap_Tables();
     Set_Pressed_Text_Offset(1, 1);
     Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
     Apply_Palette();
@@ -325,7 +325,7 @@ void far FUN_06E38(void)
     int i;
     for (i = 25; i < 101; i += 25) {
         Mark_Time();
-        FUN_0F3BB(0, 255);
+        Flag_Palette_Range(0, 255);
         Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
@@ -336,7 +336,7 @@ void far FUN_06E70(void)
     int i;
     for (i = 75; i >= 0; i -= 25) {
         Mark_Time();
-        FUN_0F3BB(0, 255);
+        Flag_Palette_Range(0, 255);
         Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }

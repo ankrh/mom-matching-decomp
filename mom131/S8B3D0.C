@@ -892,7 +892,7 @@ char far FUN_8D364(void)
     left = 0x1C;
     top = 0xC;
     FUN_138DC(spell_book_picture);
-    FUN_0F280();
+    Build_Shade_Remap_Table();
     chosen_spell_list_entry = -1;
     Clear_Controls();
     first_shown_spell_entry = 0;

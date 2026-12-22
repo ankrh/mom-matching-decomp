@@ -142,8 +142,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_138DC(combat_panel_picture);
     Apply_Palette();
     Cycle_Palette_Color(0xC6, 0, 0, 0, 0x37, 0, 0, 8);
-    FUN_0F3BB(0, 0xF3);
-    FUN_0F29D();
+    Flag_Palette_Range(0, 0xF3);
+    Build_Remap_Tables();
     Set_Active_Battle_Unit(combat_attacker == human_player ? 0 : num_battle_units - n32);
     active_tile_shown = 0;
     mouse_tile_shown = 0;
@@ -514,9 +514,9 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
         }
     }
     Clear_Help_Regions();
-    FUN_0F3DE(0, 0xFF);
-    FUN_0F3BB(0, 0xDF);
-    FUN_0F29D();
+    Unflag_Palette_Range(0, 0xFF);
+    Flag_Palette_Range(0, 0xDF);
+    Build_Remap_Tables();
     Reset_Color_Cycle();
     Clear_Controls();
     Disable_Redraw_Routine();

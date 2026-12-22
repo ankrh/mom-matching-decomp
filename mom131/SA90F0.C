@@ -672,11 +672,11 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
         FUN_88174(d, spell);
         FUN_06DC3();
         for (i = 0; i < 20; i++) {
-            FUN_0F3BB(0, 0xFF);
+            Flag_Palette_Range(0, 0xFF);
             Apply_Tinted_Palette(i * 2, r, g, bl);
         }
         for (i = 20; i > -1; i--) {
-            FUN_0F3BB(0, 0xFF);
+            Flag_Palette_Range(0, 0xFF);
             Apply_Tinted_Palette(i * 2, r, g, bl);
         }
     }

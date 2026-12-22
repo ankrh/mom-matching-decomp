@@ -240,7 +240,7 @@ void far main(void)
     screen_space = FUN_07B8F(0x1068);
     work_picture_buf = FUN_07B8F(100);
     FUN_0F19E(0, -1);
-    FUN_0F29D();
+    Build_Remap_Tables();
     for (j = 0; j < 0x74; j++)
         itemmake_item_pictures[j] = ((int (far *)(char *, int))FUN_0824A)("ITEMS.LBX", j);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
@@ -907,7 +907,7 @@ char far FUN_I08875(void)
     x = 28;
     y = 12;
     FUN_138DC(spell_list_picture);
-    FUN_0F280();
+    Build_Shade_Remap_Table();
     chosen_spell_entry = -1;
     Clear_Controls();
     Set_Redraw_Routine(FUN_I08635, 2);
@@ -1046,7 +1046,7 @@ void far FUN_06E38(void)
     register int i;
     for (i = 25; i < 101; i += 25) {
         Mark_Time();
-        FUN_0F3BB(0, 255);
+        Flag_Palette_Range(0, 255);
         Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
@@ -1057,7 +1057,7 @@ void far FUN_06E70(void)
     register int i;
     for (i = 75; i >= 0; i -= 25) {
         Mark_Time();
-        FUN_0F3BB(0, 255);
+        Flag_Palette_Range(0, 255);
         Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }

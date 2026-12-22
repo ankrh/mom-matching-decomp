@@ -110,9 +110,9 @@ int far FUN_62084(int p1, int p2)
         delay = 60;
         Clear_Controls();
         FUN_4A5D0();
-        FUN_0F3DE(0, 0xFF);
-        FUN_0F3BB(0, 0xDF);
-        FUN_0F280();
+        Unflag_Palette_Range(0, 0xFF);
+        Flag_Palette_Range(0, 0xDF);
+        Build_Shade_Remap_Table();
         Set_Draw_To_Back_Page();
         FUN_44927();
         FUN_06DC3();
@@ -138,9 +138,9 @@ int far FUN_62084(int p1, int p2)
             save = cur_screen;
             Clear_Controls();
             FUN_4A5D0();
-            FUN_0F3DE(0, 0xFF);
-            FUN_0F3BB(0, 0xDF);
-            FUN_0F280();
+            Unflag_Palette_Range(0, 0xFF);
+            Flag_Palette_Range(0, 0xDF);
+            Build_Shade_Remap_Table();
             Set_Draw_To_Back_Page();
             FUN_44927();
             FUN_06DC3();

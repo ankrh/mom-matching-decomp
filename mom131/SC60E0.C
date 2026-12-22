@@ -62,7 +62,7 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     int i;
     long seed;
 
-    FUN_0F31B(7, 7);
+    Build_Remap_Table_Range(7, 7);
     new_building = sel;
     if (city_list[player].city_spells[0x4B - 0x43] != 0) {
         city_ground_frame = 1;

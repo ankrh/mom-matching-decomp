@@ -10,20 +10,19 @@
  * the 300h colour bytes.
  *
  * FUN_0F19E: loads palette data, marks changed colors, and updates the selected range.
- * FUN_0F280: calls Build_Remap_Table with entry 0 and values 0, 0, 0, 0x32.
- * FUN_0F29D: calls Build_Remap_Table(0, 0, 0, 0, 0x32), then for i = 1..23 Build_Remap_Table(i, ...) with the four
- *   words Far_Peek_Byte(remap_specs_seg, 4*i + 0..3).
- * FUN_0F31B: same as FUN_0F29D for entries first..last only (swapped into order, entry 0 set to 0x32).
- * FUN_0F3BB: calls Far_Poke_Byte(palette_flags_seg, i, 1) for each index from first through last.
- * FUN_0F3DE: calls Far_Poke_Byte(palette_flags_seg, i, 0) for each index from first through last.
+ * Build_Shade_Remap_Table: builds colour-remap table 0, the palette shaded halfway to black.
+ * Build_Remap_Tables: builds all 24 colour-remap tables: table 0 the shade, 1-23 from the loaded palette's specifications.
+ * Build_Remap_Table_Range: builds colour-remap tables first..last only, as Build_Remap_Tables does.
+ * Flag_Palette_Range: flags shadow palette entries first..last as changed, for the DAC.
+ * Unflag_Palette_Range: clears the changed flags of shadow palette entries first..last.
  * Blacken_Palette_Range: sets shadow palette entries first..last to black, without flagging them.
- * FUN_0F435: copies 0x300 bytes from segment palette_seg to segment saved_palette_seg.
- * FUN_0F454: copies 0x300 bytes from segment saved_palette_seg to palette_seg and updates all palette entries.
- * FUN_0F480: copies palette entries from a data buffer and marks the copied range for update.
+ * Save_Palette: saves the shadow palette's colours in saved_palette_seg.
+ * Restore_Palette: restores the shadow palette's colours from saved_palette_seg and flags all 256 entries.
+ * Set_Palette_Colors: copies colours from a buffer into a range of shadow palette entries and flags them.
  * Reset_Color_Cycle: restarts colour cycling at the first colour of the next gradient cycled.
  * Cycle_Palette_Color: sets one DAC entry to the next colour of a gradient cycled back and forth (BIOS int 10h).
  * Step_Color_Cycle: steps the colour-cycling position toward one end of the gradient, turning round at each end.
- * FUN_0F733: fills a palette range with a linear RGB gradient and marks it for update.
+ * Fill_Palette_Gradient: fills a range of shadow palette entries with an even colour gradient and flags them.
  */
 #include "MOM.H"
 
@@ -103,85 +102,76 @@ same3:
     /* Rebuild the font colours from the new tables, then flag the whole range for the DAC
        anyway. */
     Set_Font(0, 0);
-    if (first == -1) FUN_0F3BB(0, 255);
-    else FUN_0F3BB(first, last);
+    if (first == -1) Flag_Palette_Range(0, 255);
+    else Flag_Palette_Range(first, last);
 }
 
 /*
- * FUN_0F280: game logic. Builds colour-remap table 0 (Build_Remap_Table at 0xF7E0, tables in segment
- * remap_tables_seg) as the palette shaded 50% toward black. No arguments. Returns nothing. Changes AX, BX,
- * CX, DX, ES (C convention).
+ * Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens
+ * with: each colour maps to the palette entry nearest that colour shaded 50% toward black.
  */
-void far FUN_0F280(void)
+void far Build_Shade_Remap_Table(void)
 {
-    Build_Remap_Table(0, 0, 0, 0, 0x32);
+    Build_Remap_Table(0, 0, 0, 0, 50);
 }
 
 /*
- * FUN_0F29D: game logic. Builds all 24 colour-remap tables: table 0 shaded 50% toward black,
- * tables 1-23 tinted by the four bytes (red, green, blue, percent) of each in the loaded
- * palette's specifications at segment remap_specs_seg. No arguments. Returns nothing. Changes AX, BX, CX,
- * DX, ES (C convention).
+ * Builds all 24 colour-remap tables for the loaded palette: table 0 the shade (50% black), tables
+ * 1-23 tinted by their specification in remap_specs_seg, 4 bytes each: red, green, blue, percent.
  */
-void far FUN_0F29D(void)
+void far Build_Remap_Tables(void)
 {
-    int i;
-    int j;
+    int table;
+    int spec;
 
-    Build_Remap_Table(0, 0, 0, 0, 0x32);
-    for (i = 1; i < 24; i++) {
-        j = i * 4;
-        Build_Remap_Table(i, Far_Peek_Byte(remap_specs_seg, j), Far_Peek_Byte(remap_specs_seg, j + 1),
-                  Far_Peek_Byte(remap_specs_seg, j + 2), Far_Peek_Byte(remap_specs_seg, j + 3));
+    Build_Remap_Table(0, 0, 0, 0, 50);
+    for (table = 1; table < 24; table++) {
+        spec = table * 4;
+        Build_Remap_Table(table, Far_Peek_Byte(remap_specs_seg, spec), Far_Peek_Byte(remap_specs_seg, spec + 1),
+                  Far_Peek_Byte(remap_specs_seg, spec + 2), Far_Peek_Byte(remap_specs_seg, spec + 3));
     }
 }
 
-/*
- * FUN_0F31B: game logic. Builds colour-remap tables first..last as FUN_0F29D does, swapping the
- * bounds into order. Arguments on the stack: first at [bp+6], last at [bp+8]. Returns nothing.
- * Changes AX, BX, CX, DX, ES (C convention).
- */
-void far FUN_0F31B(int first, int last)
+/* Builds colour-remap tables first..last (either order) as Build_Remap_Tables does. */
+void far Build_Remap_Table_Range(int first, int last)
 {
-    int i;
-    int j;
+    int table;
+    int spec;
 
     if (last < first) {
         Swap_Ints(&first, &last);
     }
     if (first == 0) {
-        Build_Remap_Table(0, 0, 0, 0, 0x32);
+        Build_Remap_Table(0, 0, 0, 0, 50);
         first = 1;
     }
-    for (i = first; i <= last; i++) {
-        j = i * 4;
-        Build_Remap_Table(i, Far_Peek_Byte(remap_specs_seg, j), Far_Peek_Byte(remap_specs_seg, j + 1),
-                  Far_Peek_Byte(remap_specs_seg, j + 2), Far_Peek_Byte(remap_specs_seg, j + 3));
+    for (table = first; table <= last; table++) {
+        spec = table * 4;
+        Build_Remap_Table(table, Far_Peek_Byte(remap_specs_seg, spec), Far_Peek_Byte(remap_specs_seg, spec + 1),
+                  Far_Peek_Byte(remap_specs_seg, spec + 2), Far_Peek_Byte(remap_specs_seg, spec + 3));
     }
 }
 
 /*
- * FUN_0F3BB: palette. Flags shadow palette entries first..last as changed, so that Apply_Palette
- * writes them to the DAC at the next retrace. Arguments on the stack: first at [bp+6], last at
- * [bp+8]. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Flags shadow palette entries first..last as changed, so that Apply_Palette writes them to the DAC
+ * at the next retrace.
  */
-void far FUN_0F3BB(int first, int last)
+void far Flag_Palette_Range(int first, int last)
 {
-    int i;
-    for (i = first; i <= last; i++)
-        Far_Poke_Byte(palette_flags_seg, i, 1);
+    int entry;
+    for (entry = first; entry <= last; entry++)
+        Far_Poke_Byte(palette_flags_seg, entry, 1);
 }
 
 /*
- * FUN_0F3DE: palette. Clears the changed flags of shadow palette entries first..last, so that
- * Apply_Palette leaves those DAC entries as they are. Arguments on the stack: first at [bp+6], last at
- * [bp+8]. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Clears the changed flags of shadow palette entries first..last, so that Apply_Palette leaves those
+ * DAC entries as they are.
  */
-void far FUN_0F3DE(int first, int last)
+void far Unflag_Palette_Range(int first, int last)
 {
-    int i;
-    for (i = first; i <= last; i++)
-        Far_Poke_Byte(palette_flags_seg, i, 0);
+    int entry;
+    for (entry = first; entry <= last; entry++)
+        Far_Poke_Byte(palette_flags_seg, entry, 0);
 }
 
 /* Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC. */
@@ -209,44 +199,34 @@ void far Blacken_Palette_Range(int first, int last)
     asm pop es
 }
 
-/*
- * FUN_0F435: palette. Saves the shadow palette's 300h colour bytes (palette_seg) in saved_palette_seg.
- * No arguments. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
- */
-void far FUN_0F435(void)
+/* Saves the shadow palette's colours (300h bytes, not the flags) in saved_palette_seg. */
+void far Save_Palette(void)
 {
     Far_Copy((void _seg *)saved_palette_seg + (void near *)0,
               (void _seg *)palette_seg + (void near *)0, 0x300);
 }
 
-/*
- * FUN_0F454: palette. Restores the shadow palette's colours from the copy FUN_0F435 saved in
- * saved_palette_seg and flags all 256 entries for the DAC. No arguments. Returns nothing. Changes AX, BX,
- * CX, DX, ES (C convention).
- */
-void far FUN_0F454(void)
+/* Restores the shadow palette's colours from the copy Save_Palette saved and flags all 256 entries. */
+void far Restore_Palette(void)
 {
     Far_Copy((void _seg *)palette_seg + (void near *)0,
               (void _seg *)saved_palette_seg + (void near *)0, 0x300);
-    FUN_0F3BB(0, 255);
+    Flag_Palette_Range(0, 255);
 }
 
 /*
- * FUN_0F480: palette. Copies count entries (3 bytes each: red, green, blue) from source into the
- * shadow palette from entry first on, and flags them for the DAC.
- * Arguments on the stack: first at [bp+6] (kept in SI), count at [bp+8] (kept in DI), source at
- * [bp+0Ah] (near pointer into DS). Local data_seg: DS, for the far source pointer. Returns
- * nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Copies count colours (3 bytes each: red, green, blue, 0-63) from colors into the shadow palette
+ * from entry first on, and flags those entries for the DAC.
  */
-void far FUN_0F480(register int first, register int count, void *source)
+void far Set_Palette_Colors(register int first, register int count, unsigned char *colors)
 {
     int data_seg;
     /* Assembly: DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax
     Far_Copy((void _seg *)palette_seg + (void near *)(first * 3),
-              (void _seg *)data_seg + (void near *)source, count * 3);
-    FUN_0F3BB(first, first + count - 1);
+              (void _seg *)data_seg + (void near *)colors, count * 3);
+    Flag_Palette_Range(first, first + count - 1);
 }
 
 /* Restarts colour cycling: the next Cycle_Palette_Color starts from the first colour of its gradient. */
@@ -360,16 +340,14 @@ void far Step_Color_Cycle(register int *first_end, register int *second_end)
 }
 
 /*
- * FUN_0F733: palette. Fills count shadow palette entries from first on with the even gradient
- * from (r1, g1, b1) to (r2, g2, b2), both ends included, and flags them for the DAC.
- * Arguments on the stack: first at [bp+6], count at [bp+8] (kept in SI), r1, g1, b1 at [bp+0Ah],
- * [bp+0Ch], [bp+0Eh], r2, g2, b2 at [bp+10h], [bp+12h], [bp+14h] (0-63 each). Locals: i in DI,
- * data_seg (DS, stored but not used), red, green, blue and pos, the entry's byte offset.
- * Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Fills count shadow palette entries from first on with the even gradient from (r1, g1, b1) to
+ * (r2, g2, b2) (0-63 each), both ends included, and flags them for the DAC.
  */
-void far FUN_0F733(int first, register int count, int r1, int g1, int b1, int r2, int g2, int b2)
+void far Fill_Palette_Gradient(int first, register int count, int r1, int g1, int b1, int r2, int g2, int b2)
 {
-    int data_seg, red, green, blue, pos;
+    int data_seg; /* DS, stored but not used */
+    int red, green, blue;
+    int offset; /* the entry's first colour byte */
     register int i;
     /* Assembly: DS copy (ASSEMBLY.md). */
     asm mov ax, ds
@@ -378,11 +356,11 @@ void far FUN_0F733(int first, register int count, int r1, int g1, int b1, int r2
         red = (r2 - r1) * i / (count - 1) + r1;
         green = (g2 - g1) * i / (count - 1) + g1;
         blue = (b2 - b1) * i / (count - 1) + b1;
-        pos = (first + i) * 3;
-        Far_Poke_Byte(palette_seg, pos, red);
-        Far_Poke_Byte(palette_seg, pos + 1, green);
-        Far_Poke_Byte(palette_seg, pos + 2, blue);
+        offset = (first + i) * 3;
+        Far_Poke_Byte(palette_seg, offset, red);
+        Far_Poke_Byte(palette_seg, offset + 1, green);
+        Far_Poke_Byte(palette_seg, offset + 2, blue);
     }
-    FUN_0F3BB(first, first + count - 1);
+    Flag_Palette_Range(first, first + count - 1);
 }
 

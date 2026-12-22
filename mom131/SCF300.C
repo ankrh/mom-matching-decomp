@@ -569,9 +569,9 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     FUN_138DC(notice_box_pictures[notice_style]);
     if (pic1 != 0)
         FUN_138DC(pic1);
-    FUN_0F3BB(0xE0, 0xFF);
-    FUN_0F3DE(0xC6, 0xC6);
-    FUN_0F280();
+    Flag_Palette_Range(0xE0, 0xFF);
+    Unflag_Palette_Range(0xC6, 0xC6);
+    Build_Shade_Remap_Table();
     Apply_Palette();
     done = 0;
     if (notice_draw_mode == 1) {
@@ -579,9 +579,9 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
         FUN_D0967();
     } else
         FUN_1BF7E();
-    FUN_0F3BB(0, 0xDF);
-    FUN_0F3DE(0xC6, 0xC6);
-    FUN_0F280();
+    Flag_Palette_Range(0, 0xDF);
+    Unflag_Palette_Range(0xC6, 0xC6);
+    Build_Shade_Remap_Table();
     Disable_Redraw_Routine();
     Restore_Text_Background_Colors();
     Reset_Window();
@@ -717,18 +717,18 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     if (pic1 != 0)
         FUN_138DC(pic1);
     Apply_Palette();
-    FUN_0F3BB(0, 0xF3);
-    FUN_0F3DE(0xC6, 0xC6);
-    FUN_0F280();
+    Flag_Palette_Range(0, 0xF3);
+    Unflag_Palette_Range(0xC6, 0xC6);
+    Build_Shade_Remap_Table();
     done = 0;
     if (notice_draw_mode == 1) {
         Set_Draw_To_Back_Page();
         FUN_D0967();
     } else
         FUN_1BF7E();
-    FUN_0F3BB(0, 0xDF);
-    FUN_0F3DE(0xC6, 0xC6);
-    FUN_0F280();
+    Flag_Palette_Range(0, 0xDF);
+    Unflag_Palette_Range(0xC6, 0xC6);
+    Build_Shade_Remap_Table();
     Disable_Redraw_Routine();
     Restore_Text_Background_Colors();
     Reset_Window();

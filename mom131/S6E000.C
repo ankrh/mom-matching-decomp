@@ -261,9 +261,9 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_06E38();
     FUN_0F19E(0, -1);
     Reset_Color_Cycle();
-    FUN_0F3DE(0, 0xFF);
-    FUN_0F3BB(0, 0xDF);
-    FUN_0F29D();
+    Unflag_Palette_Range(0, 0xFF);
+    Flag_Palette_Range(0, 0xDF);
+    Build_Remap_Tables();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
@@ -552,9 +552,9 @@ void far FUN_6EE2F(int player)
     FUN_06E38();
     FUN_0F19E(0, -1);
     Reset_Color_Cycle();
-    FUN_0F3DE(0, 0xFF);
-    FUN_0F3BB(0, 0xDF);
-    FUN_0F29D();
+    Unflag_Palette_Range(0, 0xFF);
+    Flag_Palette_Range(0, 0xDF);
+    Build_Remap_Tables();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
@@ -649,9 +649,9 @@ void far FUN_6F208(int player)
     FUN_06E38();
     FUN_0F19E(0, -1);
     Reset_Color_Cycle();
-    FUN_0F3DE(0, 0xFF);
-    FUN_0F3BB(0, 0xDF);
-    FUN_0F29D();
+    Unflag_Palette_Range(0, 0xFF);
+    Flag_Palette_Range(0, 0xDF);
+    Build_Remap_Tables();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();

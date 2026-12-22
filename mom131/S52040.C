@@ -112,8 +112,8 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         flag = 0;
     FUN_138DC(unit_view_background_picture);
     Apply_Palette();
-    FUN_0F3BB(0xf4, 0xff);
-    FUN_0F29D();
+    Flag_Palette_Range(0xf4, 0xff);
+    Build_Remap_Tables();
     Set_Draw_To_Back_Page();
     FUN_127E3();
     Save_Back_Page_To_Page_2();

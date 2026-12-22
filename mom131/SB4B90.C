@@ -589,7 +589,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
 
     x = 0x32;
     y = (5 - num_players) * 0x17;
-    FUN_0F31B(9, 10);
+    Build_Remap_Table_Range(9, 10);
     spell = (&wizard1_enchantments)[row - 1][pos % 3 + enchantment_list_scroll[row - 1]];
     wizard_records[player].casting_cost *= 0x14;
     flag = 0;

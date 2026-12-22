@@ -43,9 +43,9 @@ int far FUN_61010(void)
     pic = FUN_08266("EVENTS", event_type - 1, screen_space);
     FUN_D0CC4(0xA0, 0x46, 2, event_message_text, 1, pic, 0, 8, 0, 0, 0, 1, 1);
     FUN_24A57();
-    FUN_0F3DE(0, 0xFF);
-    FUN_0F3BB(0, 0xDF);
-    FUN_0F280();
+    Unflag_Palette_Range(0, 0xFF);
+    Flag_Palette_Range(0, 0xDF);
+    Build_Shade_Remap_Table();
     FUN_45064();
     FUN_4A5D0();
     if (event_type != 2)
