@@ -109,7 +109,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     Set_Draw_To_Back_Page();
     FUN_529D6();
     if (unit_view_no_zoom == 0)
-        FUN_D119D(unit_view_x, unit_view_y, unit_view_x + 0xd9, unit_view_y + 0xb8,
+        Zoom_Window_To(unit_view_x, unit_view_y, unit_view_x + 0xd9, unit_view_y + 0xb8,
                   unit_view_x, unit_view_y, unit_view_x + 0x11a, unit_view_y + 0xb8,
                   a, b, c, d, 1);
     unit_view_first_draw = 0;
@@ -261,7 +261,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
 void far FUN_529D6()
 {
     if (unit_view_no_zoom == 0)
-        FUN_D1503();
+        Redraw_Zoom_Beam();
     Draw_Unit_View(unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_abilities, num_abilities, unit_item_picture_buf);
     if (unit_view_mode != 2) {
         Set_Picture_Frame(blank_button_picture, 0);

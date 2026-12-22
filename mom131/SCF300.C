@@ -792,244 +792,266 @@ void far Draw_Realm_Notice_Box(void)
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
 }
-/* FUN_D119D with the grabbed rectangle also as the end one, so it zooms in place. */
-void far FUN_D1167(int x1, int y1, int x2, int y2, int sx1, int sy1, int sx2, int sy2, int hatch)
+/*
+ * Expanding Help: zooms the window just drawn at left..bottom out of the start rectangle it was
+ * opened from (as Zoom_Window_To, with the window as the end rectangle too); hatch draws the beam between.
+ */
+void far Zoom_Window(int left, int top, int right, int bottom, int start_left, int start_top,
+                   int start_right, int start_bottom, int hatch)
 {
-    FUN_D119D(x1, y1, x2, y2, x1, y1, x2, y2, sx1, sy1, sx2, sy2, hatch);
+    Zoom_Window_To(left, top, right, bottom, left, top, right, bottom,
+              start_left, start_top, start_right, start_bottom, hatch);
 }
 /*
- * Grabs the given screen rectangle into a picture and zooms it out in 5 steps from the start
- * rectangle to the end one, hatching each step's frame with FUN_D1558 if asked.
+ * Expanding Help: grabs the window just drawn at left..bottom and zooms it in 5 steps out of the start
+ * rectangle towards the end one, with Draw_Zoom_Beam's beam between if hatch; returns 0 if the option is off.
  */
-int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, int y2,
-                  int sx1, int sy1, int sx2, int sy2, int hatch)
+int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
+                  int left, int top, int right, int bottom,
+                  int start_left, int start_top, int start_right, int start_bottom, int hatch)
 {
-    int h;
-    int w;
-    int screenSeg;
-    int pctX;
-    int pctY;
-    int cx1;
-    int cy1;
-    int cx2;
-    int cy2;
+    int height;
+    int width;
+    int saved_seg;
+    int percent_x;
+    int percent_y;
+    int step_left;
+    int step_top;
+    int step_right;
+    int step_bottom;
     int size;
-    unsigned fullW;
-    unsigned fullH;
-    register int i;
-    register int pic;
+    unsigned full_width;
+    unsigned full_height;
+    register int step;
+    register int bitmap;
 
     zoom_hatch = hatch;
-    zoom_end_left = ex1;
-    zoom_end_top = ey1;
-    zoom_end_right = ex2;
-    zoom_end_bottom = ey2;
-    zoom_start_left = sx1;
-    zoom_start_top = sy1;
-    zoom_start_right = sx2;
-    zoom_start_bottom = sy2;
+    zoom_end_left = end_left;
+    zoom_end_top = end_top;
+    zoom_end_right = end_right;
+    zoom_end_bottom = end_bottom;
+    zoom_start_left = start_left;
+    zoom_start_top = start_top;
+    zoom_start_right = start_right;
+    zoom_start_bottom = start_bottom;
     if (expanding_help == 0) {
         FUN_071F5();
         return 0;
     }
     Clear_Controls();
-    if (x1 > x2)
-        Swap_Ints(&x1, &x2);
-    if (y1 > y2)
-        Swap_Ints(&y1, &y2);
-    if (sx1 > sx2)
-        Swap_Ints(&sx1, &sx2);
-    if (sy1 > sy2)
-        Swap_Ints(&sy1, &sy2);
+    if (left > right)
+        Swap_Ints(&left, &right);
+    if (top > bottom)
+        Swap_Ints(&top, &bottom);
+    if (start_left > start_right)
+        Swap_Ints(&start_left, &start_right);
+    if (start_top > start_bottom)
+        Swap_Ints(&start_top, &start_bottom);
+    /* the unscaled window is kept in the EMM page frame and copied back before each step */
     EMM_Map_Four_Pages(vga_file_handle, 0);
-    screenSeg = emm_page_frame;
+    saved_seg = emm_page_frame;
     Mark_Space(screen_space);
-    pic = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0xC35);
-    size = (y2 - y1) * (x2 - x1) + 32;
-    w = x2 - x1 + 1;
-    h = y2 - y1 + 1;
-    Create_Blank_Bitmap(w, h, pic);
-    fullW = x2 - x1 + 1;
-    fullH = y2 - y1 + 1;
+    bitmap = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0xC35);
+    size = (bottom - top) * (right - left) + 32;
+    width = right - left + 1;
+    height = bottom - top + 1;
+    Create_Blank_Bitmap(width, height, bitmap);
+    full_width = right - left + 1;
+    full_height = bottom - top + 1;
     Set_Draw_To_Back_Page();
-    Read_Screen_Rectangle(pic + 1, x1, y1, x2, y2);
-    Far_Copy((void _seg *)screenSeg + (void near *)0, (void _seg *)pic + (void near *)0, size);
+    Read_Screen_Rectangle(bitmap + 1, left, top, right, bottom);
+    Far_Copy((void _seg *)saved_seg + (void near *)0, (void _seg *)bitmap + (void near *)0, size);
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     FUN_071FA();
-    for (i = 0; i < 5; i++) {
+    for (step = 0; step < 5; step++) {
         Mark_Time();
         Restore_Back_Page_From_Page_2();
-        cx1 = (x1 - sx1) * i / 5 + sx1;
-        cy1 = (y1 - sy1) * i / 5 + sy1;
-        cx2 = (x2 - sx2) * i / 5 + sx2;
-        cy2 = (y2 - sy2) * i / 5 + sy2;
-        if (cx1 > cx2)
-            Swap_Ints(&cx1, &cx2);
-        if (cy1 > cy2)
-            Swap_Ints(&cy1, &cy2);
-        w = cx2 - cx1 + 1;
-        h = cy2 - cy1 + 1;
-        pctX = w * 100 / fullW;
-        pctY = h * 100 / fullH;
-        Scale_Bitmap(pic, pctX, pctY);
+        /* the size: from the start rectangle towards the window's */
+        step_left = (left - start_left) * step / 5 + start_left;
+        step_top = (top - start_top) * step / 5 + start_top;
+        step_right = (right - start_right) * step / 5 + start_right;
+        step_bottom = (bottom - start_bottom) * step / 5 + start_bottom;
+        if (step_left > step_right)
+            Swap_Ints(&step_left, &step_right);
+        if (step_top > step_bottom)
+            Swap_Ints(&step_top, &step_bottom);
+        width = step_right - step_left + 1;
+        height = step_bottom - step_top + 1;
+        percent_x = width * 100 / full_width;
+        percent_y = height * 100 / full_height;
+        Scale_Bitmap(bitmap, percent_x, percent_y);
         Set_Draw_To_Back_Page();
-        cx1 = (ex1 - sx1) * i / 5 + sx1;
-        cy1 = (ey1 - sy1) * i / 5 + sy1;
-        cx2 = (ex2 - sx2) * i / 5 + sx2;
-        cy2 = (ey2 - sy2) * i / 5 + sy2;
-        if (cx1 > cx2)
-            Swap_Ints(&cx1, &cx2);
-        if (cy1 > cy2)
-            Swap_Ints(&cy1, &cy2);
-        w = cx2 - cx1 + 1;
-        h = cy2 - cy1 + 1;
-        if (i != 0 && zoom_hatch != 0)
-            FUN_D1558(sx1, sy1, sx2, sy2, cx1, cy1, cx2, cy2,
+        /* the place: from the start rectangle towards the end one */
+        step_left = (end_left - start_left) * step / 5 + start_left;
+        step_top = (end_top - start_top) * step / 5 + start_top;
+        step_right = (end_right - start_right) * step / 5 + start_right;
+        step_bottom = (end_bottom - start_bottom) * step / 5 + start_bottom;
+        if (step_left > step_right)
+            Swap_Ints(&step_left, &step_right);
+        if (step_top > step_bottom)
+            Swap_Ints(&step_top, &step_bottom);
+        width = step_right - step_left + 1;
+        height = step_bottom - step_top + 1;
+        if (step != 0 && zoom_hatch != 0)
+            Draw_Zoom_Beam(start_left, start_top, start_right, start_bottom,
+                      step_left, step_top, step_right, step_bottom,
                       0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
-        Draw_Bitmap(cx1, cy1, pic);
+        Draw_Bitmap(step_left, step_top, bitmap);
         Draw_Controls_And_Flip();
-        if (i != 4)
-            Far_Copy((void _seg *)pic + (void near *)0, (void _seg *)screenSeg + (void near *)0,
+        if (step != 4)
+            Far_Copy((void _seg *)bitmap + (void near *)0, (void _seg *)saved_seg + (void near *)0,
                       size);
         Wait_Ticks_After_Mark(1);
     }
     Undo_Space_To_Mark(screen_space);
 }
 /*
- * If the last FUN_D119D zoom asked for hatching, hatches its full frame again (start rectangle
- * zoom_start_left..zoom_start_bottom to end rectangle zoom_end_left..zoom_end_bottom).
+ * Redraws the beam of the last Zoom_Window_To zoom, from its start rectangle to its end one, if it
+ * asked for one; window redraw routines call it before drawing the window.
  */
-int far FUN_D1503(void)
+int far Redraw_Zoom_Beam(void)
 {
     if (zoom_hatch == 0)
         return 0;
     Set_Draw_To_Back_Page();
-    FUN_D1558(zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom, zoom_end_left, zoom_end_top, zoom_end_right, zoom_end_bottom,
+    Draw_Zoom_Beam(zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom,
+              zoom_end_left, zoom_end_top, zoom_end_right, zoom_end_bottom,
               0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
 }
 /*
- * Under a fixed random seed, fills colour strips from three randomly swapped colour pairs and
- * hatches the shape between the given corners with them, every 2 pixels.
+ * Draws the Expanding Help beam joining the start rectangle to the end one, hatched every 2 pixels
+ * with speckled patterns of the colour pairs; a fixed random seed makes every redraw the same.
  */
-void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
-                   int c0a, int c0b, int c1a, int c1b, int c2a, int c2b)
+void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int start_bottom,
+                   int end_left, int end_top, int end_right, int end_bottom,
+                   int color1, int color1_alt, int color2, int color2_alt, int color3, int color3_alt)
 {
-    int t2;
-    int t4;
-    int t6;
-    int t8;
-    int i;
-    int j;
-    int te;
+    int left;
+    int top;
+    int right;
+    int bottom;
+    int pattern;
+    int pixel;
+    int y;
     long seed;
-    char colors[3][4][12];
-    register int s;
+    char patterns[3][4][12];    /* 4 patterns of 12 pixels per pair; the second pair's go unused */
+    register int x;
 
     Set_Draw_To_Back_Page();
     seed = Get_Random_Seed();
     Set_Random_Seed(0x188EDL);
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 12; j++) {
+    for (pattern = 0; pattern < 4; pattern++) {
+        for (pixel = 0; pixel < 12; pixel++) {
             if (Roll_Die(2) == 1) {
-                Swap_Ints(&c0b, &c0a);
-                Swap_Ints(&c1b, &c1a);
-                Swap_Ints(&c2b, &c2a);
+                Swap_Ints(&color1_alt, &color1);
+                Swap_Ints(&color2_alt, &color2);
+                Swap_Ints(&color3_alt, &color3);
             }
             if (Roll_Die(4) == 1)
-                colors[0][i][j] = c0b;
+                patterns[0][pattern][pixel] = color1_alt;
             else
-                colors[0][i][j] = c0a;
+                patterns[0][pattern][pixel] = color1;
             if (Roll_Die(4) == 1)
-                colors[1][i][j] = c1b;
+                patterns[1][pattern][pixel] = color2_alt;
             else
-                colors[1][i][j] = c1a;
+                patterns[1][pattern][pixel] = color2;
             if (Roll_Die(4) == 1)
-                colors[2][i][j] = c2b;
+                patterns[2][pattern][pixel] = color3_alt;
             else
-                colors[2][i][j] = c2a;
+                patterns[2][pattern][pixel] = color3;
         }
     }
-    if (b < f) {
-        if (a < e) {
-            for (s = a; s < e; s += 2) {
-                t4 = (s - a) * (f - b) / (e - a) + b;
-                t8 = (s - a) * (h - d) / (e - a) + d;
-                t6 = (g - c) * (s - a) / (e - a) + c;
-                VGA_Draw_Pattern_Line(t6, t4, t6, t8, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t8, t6, t8, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t4, s, t8, colors[0][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t4, t6, t4, colors[0][Roll_Die(4) - 1], 12, 0);
+    /* every 2 pixels from the start rectangle towards the end one, draws sides of the rectangle between */
+    if (start_top < end_top) {
+        /* the end lies below */
+        if (start_left < end_left) {
+            for (x = start_left; x < end_left; x += 2) {
+                top = (x - start_left) * (end_top - start_top) / (end_left - start_left) + start_top;
+                bottom = (x - start_left) * (end_bottom - start_bottom) / (end_left - start_left) + start_bottom;
+                right = (end_right - start_right) * (x - start_left) / (end_left - start_left) + start_right;
+                VGA_Draw_Pattern_Line(right, top, right, bottom, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, bottom, right, bottom, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, top, x, bottom, patterns[0][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, top, right, top, patterns[0][Roll_Die(4) - 1], 12, 0);
             }
-        } else if (c > g) {
-            for (s = c - 2; s > g; s -= 2) {
-                t4 = (s - c) * (f - b) / (g - c) + b;
-                t8 = (s - c) * (h - d) / (g - c) + d;
-                t2 = (e - a) * (s - c) / (g - c) + a;
-                VGA_Draw_Pattern_Line(t2, t4, t2, t8, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(t2, t8, s, t8, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(t2, t4, t2, t8, colors[0][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t4, s, t8, colors[0][Roll_Die(4) - 1], 12, 0);
+        } else if (start_right > end_right) {
+            /* BUG: the third line draws the left side again where the top side belongs, so the
+               beam has no top edge */
+            for (x = start_right - 2; x > end_right; x -= 2) {
+                top = (x - start_right) * (end_top - start_top) / (end_right - start_right) + start_top;
+                bottom = (x - start_right) * (end_bottom - start_bottom) / (end_right - start_right) + start_bottom;
+                left = (end_left - start_left) * (x - start_right) / (end_right - start_right) + start_left;
+                VGA_Draw_Pattern_Line(left, top, left, bottom, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(left, bottom, x, bottom, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(left, top, left, bottom, patterns[0][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, top, x, bottom, patterns[0][Roll_Die(4) - 1], 12, 0);
             }
         } else {
-            for (te = b; te < f; te += 2) {
-                t2 = (te - b) * (e - a) / (f - b) + a;
-                t6 = (te - b) * (g - c) / (f - b) + c;
-                t8 = (h - d) * (te - b) / (f - b) + d;
-                VGA_Draw_Pattern_Line(t2, te, t2, t8, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(t6, te, t6, t8, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(t2, te, t6, te, colors[0][Roll_Die(4) - 1], 12, 0);
+            for (y = start_top; y < end_top; y += 2) {
+                left = (y - start_top) * (end_left - start_left) / (end_top - start_top) + start_left;
+                right = (y - start_top) * (end_right - start_right) / (end_top - start_top) + start_right;
+                bottom = (end_bottom - start_bottom) * (y - start_top) / (end_top - start_top) + start_bottom;
+                VGA_Draw_Pattern_Line(left, y, left, bottom, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(right, y, right, bottom, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(left, y, right, y, patterns[0][Roll_Die(4) - 1], 12, 0);
             }
         }
-    } else if (d > h) {
-        if (a < e) {
-            for (s = a; s < e; s += 2) {
-                t4 = (s - a) * (f - b) / (e - a) + b;
-                t8 = (s - a) * (h - d) / (e - a) + d;
-                t6 = (g - c) * (s - a) / (e - a) + c;
-                VGA_Draw_Pattern_Line(t6, t4, t6, t8, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t4, t6, t4, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t4, s, t8, colors[0][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t8, t6, t8, colors[0][Roll_Die(4) - 1], 12, 0);
+    } else if (start_bottom > end_bottom) {
+        /* the end lies above */
+        if (start_left < end_left) {
+            for (x = start_left; x < end_left; x += 2) {
+                top = (x - start_left) * (end_top - start_top) / (end_left - start_left) + start_top;
+                bottom = (x - start_left) * (end_bottom - start_bottom) / (end_left - start_left) + start_bottom;
+                right = (end_right - start_right) * (x - start_left) / (end_left - start_left) + start_right;
+                VGA_Draw_Pattern_Line(right, top, right, bottom, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, top, right, top, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, top, x, bottom, patterns[0][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, bottom, right, bottom, patterns[0][Roll_Die(4) - 1], 12, 0);
             }
-        } else if (c > g) {
-            for (s = c - 2; s > g; s -= 2) {
-                t4 = (s - a) * (f - b) / (e - a) + b;
-                t8 = (s - a) * (h - d) / (e - a) + d;
-                t2 = (e - a) * (s - c) / (g - c) + a;
-                VGA_Draw_Pattern_Line(t2, t4, t2, t8, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(t2, t4, s, t4, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t4, s, t4, colors[0][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t4, s, t8, colors[0][Roll_Die(4) - 1], 12, 0);
+        } else if (start_right > end_right) {
+            /* BUG: top and bottom go by the left edges, which misplaces them (and divides by zero
+               if the left edges are equal), and the third line is a dot where the bottom side belongs */
+            for (x = start_right - 2; x > end_right; x -= 2) {
+                top = (x - start_left) * (end_top - start_top) / (end_left - start_left) + start_top;
+                bottom = (x - start_left) * (end_bottom - start_bottom) / (end_left - start_left) + start_bottom;
+                left = (end_left - start_left) * (x - start_right) / (end_right - start_right) + start_left;
+                VGA_Draw_Pattern_Line(left, top, left, bottom, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(left, top, x, top, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, top, x, top, patterns[0][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, top, x, bottom, patterns[0][Roll_Die(4) - 1], 12, 0);
             }
         } else {
-            for (te = d - 2; te > h; te -= 2) {
-                t2 = (te - d) * (e - a) / (h - d) + a;
-                t6 = (te - d) * (g - c) / (h - d) + c;
-                t4 = (f - b) * (te - d) / (h - d) + b;
-                VGA_Draw_Pattern_Line(t2, t4, t2, te, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(t6, t4, t6, te, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(t2, te, t6, te, colors[0][Roll_Die(4) - 1], 12, 0);
+            for (y = start_bottom - 2; y > end_bottom; y -= 2) {
+                left = (y - start_bottom) * (end_left - start_left) / (end_bottom - start_bottom) + start_left;
+                right = (y - start_bottom) * (end_right - start_right) / (end_bottom - start_bottom) + start_right;
+                top = (end_top - start_top) * (y - start_bottom) / (end_bottom - start_bottom) + start_top;
+                VGA_Draw_Pattern_Line(left, top, left, y, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(right, top, right, y, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(left, y, right, y, patterns[0][Roll_Die(4) - 1], 12, 0);
             }
         }
     } else {
-        if (a < e) {
-            for (s = a; s < e; s += 2) {
-                t4 = (s - a) * (f - b) / (e - a) + b;
-                t8 = (s - a) * (h - d) / (e - a) + d;
-                t6 = (g - c) * (s - a) / (e - a) + c;
-                VGA_Draw_Pattern_Line(s, t4, t6, t4, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t8, t6, t8, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t4, s, t8, colors[0][Roll_Die(4) - 1], 12, 0);
+        /* the end spans at least the start's height: it lies to its right or left */
+        if (start_left < end_left) {
+            for (x = start_left; x < end_left; x += 2) {
+                top = (x - start_left) * (end_top - start_top) / (end_left - start_left) + start_top;
+                bottom = (x - start_left) * (end_bottom - start_bottom) / (end_left - start_left) + start_bottom;
+                right = (end_right - start_right) * (x - start_left) / (end_left - start_left) + start_right;
+                VGA_Draw_Pattern_Line(x, top, right, top, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, bottom, right, bottom, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, top, x, bottom, patterns[0][Roll_Die(4) - 1], 12, 0);
             }
         } else {
-            for (s = c - 2; s > g; s -= 2) {
-                t4 = (s - c) * (f - b) / (g - c) + b;
-                t8 = (s - c) * (h - d) / (g - c) + d;
-                t6 = (g - c) * (s - c) / (g - c) + c;
-                VGA_Draw_Pattern_Line(s, t4, t6, t4, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(s, t8, t6, t8, colors[2][Roll_Die(4) - 1], 12, 0);
-                VGA_Draw_Pattern_Line(t6, t4, t6, t8, colors[0][Roll_Die(4) - 1], 12, 0);
+            /* BUG: right works out to x itself instead of the left edge, so the top and bottom
+               sides are dots and only the right side is drawn */
+            for (x = start_right - 2; x > end_right; x -= 2) {
+                top = (x - start_right) * (end_top - start_top) / (end_right - start_right) + start_top;
+                bottom = (x - start_right) * (end_bottom - start_bottom) / (end_right - start_right) + start_bottom;
+                right = (end_right - start_right) * (x - start_right) / (end_right - start_right) + start_right;
+                VGA_Draw_Pattern_Line(x, top, right, top, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(x, bottom, right, bottom, patterns[2][Roll_Die(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(right, top, right, bottom, patterns[0][Roll_Die(4) - 1], 12, 0);
             }
         }
     }

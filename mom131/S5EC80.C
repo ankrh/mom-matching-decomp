@@ -52,7 +52,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     saved = Allocate_First_Space_Block(screen_space, 1);
     Set_Draw_To_Back_Page();
     FUN_5EF82();
-    FUN_D1167(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5, p3, p4, p3 + 19, p4 + 16, 1);
+    Zoom_Window(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5, p3, p4, p3 + 19, p4 + 16, 1);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_5EF82, 1);
     Set_Input_Delay(1);
@@ -112,7 +112,7 @@ void far FUN_5EF82(void)
     for (i = 0; i < 50; i++)
         help_regions[i].help_entry = -1;
     Set_Draw_To_Back_Page();
-    FUN_D1503();
+    Redraw_Zoom_Beam();
     Set_Window(0, 0, 319, group_list_bottom);
     Draw_Clipped_Picture(group_list_left, group_list_top, group_list_top_picture);
     Reset_Window();

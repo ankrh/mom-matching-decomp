@@ -476,13 +476,13 @@ int far Pick_Highest_Long_Plus_Random(long *values, int count, int amount)
     return pick;
 }
 
-/* Empty: called by the help box's zoom (FUN_D119D) when expanding_help is off, in place of the
+/* Empty: called by the help box's zoom (Zoom_Window_To) when expanding_help is off, in place of the
    zoom. */
 void far FUN_071F5(void)
 {
 }
 
-/* Empty: called by the help box's zoom (FUN_D119D) just before the zoom's five steps. */
+/* Empty: called by the help box's zoom (Zoom_Window_To) just before the zoom's five steps. */
 void far FUN_071FA(void)
 {
 }

@@ -1198,10 +1198,10 @@ void far FUN_D0744(int, int, int, char *, int, int, int, int, int, int, int, int
 void far Draw_Notice_Box(void);
 void far FUN_D0CC4(int, int, int, char *, int, int, int, int, int, int, int, int, int);
 void far Draw_Realm_Notice_Box(void);
-void far FUN_D1167(int, int, int, int, int, int, int, int, int);
-int far FUN_D119D(int, int, int, int, int, int, int, int, int, int, int, int, int);
-int far FUN_D1503(void);
-void far FUN_D1558(int, int, int, int, int, int, int, int, int, int, int, int, int, int);
+void far Zoom_Window(int, int, int, int, int, int, int, int, int);
+int far Zoom_Window_To(int, int, int, int, int, int, int, int, int, int, int, int, int);
+int far Redraw_Zoom_Beam(void);
+void far Draw_Zoom_Beam(int, int, int, int, int, int, int, int, int, int, int, int, int, int);
 void far Step_Picture_Grow(int, int, unsigned, int, int *, int *);
 void far Reset_Picture_Grow(void);
 void far Save_Screen_Space_To_EMM(void);

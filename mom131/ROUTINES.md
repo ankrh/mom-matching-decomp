@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1657 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1661 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -141,7 +141,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
 - [`SCE470.C`](#sce470c): 8 routines, 7 named
-- [`SCF300.C`](#scf300c): 22 routines, 10 named
+- [`SCF300.C`](#scf300c): 22 routines, 14 named
 - [`SD24E0.C`](#sd24e0c): 18 routines, 15 named
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
 - [`SD5540.C`](#sd5540c): 1 routines, 0 named
@@ -162,7 +162,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M303A0.C`](#m303a0c): 38 routines, 26 named
 - [`M364B0.C`](#m364b0c): 54 routines, 41 named
 - [`M40720.C`](#m40720c): 1 routines, 1 named
-- [`M40790.C`](#m40790c): 22 routines, 10 named
+- [`M40790.C`](#m40790c): 22 routines, 14 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
 - [`M45880.C`](#m45880c): 17 routines, 12 named
 - [`M48E70.C`](#m48e70c): 6 routines, 5 named
@@ -221,14 +221,14 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `int far Pick_Highest_Long_Plus_Random(long *values, int count, int amount)`  
   WIZARDS.EXE 0x7159  
   Calls [`Roll_Die`](#roll_die).
-- <a id="fun_071f5"></a>**`FUN_071F5`**: Empty: called by the help box's zoom (FUN_D119D) when expanding_help is off, in place of the zoom.  
+- <a id="fun_071f5"></a>**`FUN_071F5`**: Empty: called by the help box's zoom (Zoom_Window_To) when expanding_help is off, in place of the zoom.  
   `void far FUN_071F5(void)`  
   WIZARDS.EXE 0x71F5, MAGIC.EXE 0x35EDD, ITEMMAKE.EXE 0x9331; also in `M303A0.C`, `I060B0.C`  
-  Called by [`FUN_D119D`](#fun_d119d).
-- <a id="fun_071fa"></a>**`FUN_071FA`**: Empty: called by the help box's zoom (FUN_D119D) just before the zoom's five steps.  
+  Called by [`Zoom_Window_To`](#zoom_window_to).
+- <a id="fun_071fa"></a>**`FUN_071FA`**: Empty: called by the help box's zoom (Zoom_Window_To) just before the zoom's five steps.  
   `void far FUN_071FA(void)`  
   WIZARDS.EXE 0x71FA, MAGIC.EXE 0x35ED8, ITEMMAKE.EXE 0x9336; also in `M303A0.C`, `I060B0.C`  
-  Called by [`FUN_D119D`](#fun_d119d).
+  Called by [`Zoom_Window_To`](#zoom_window_to).
 - <a id="play_click_sound"></a>**`Play_Click_Sound`**: Plays the button click sound (SOUNDFX.LBX entry 2) if Sound Effects is on.  
   `void far Play_Click_Sound(void)`  
   WIZARDS.EXE 0x71FF  
@@ -696,7 +696,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="emm_map_four_pages"></a>**`EMM_Map_Four_Pages`**: Maps four logical pages of an EMS handle, first to first + 3, into the four physical pages of the page frame, with one call each: 64K of the handle at emm_page_frame:0, for the loaders that read a file into the frame page by page.  
   `void far EMM_Map_Four_Pages(int handle, int first)`  
   WIZARDS.EXE 0x96E5, MAGIC.EXE 0x8BC1, ITEMMAKE.EXE 0xEA0F  
-  Called by [`FUN_D119D`](#fun_d119d), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Map_EMM_Data`](#map_emm_data), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
+  Called by [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Map_EMM_Data`](#map_emm_data), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm), [`Zoom_Window_To`](#zoom_window_to).
 - <a id="emm_map_four_pages_multiple"></a>**`EMM_Map_Four_Pages_Multiple`**: Maps logical pages first to first + 3 of an EMS handle into physical pages 0 to 3 in one EMS 4.0 call, through emm_page_map: four (logical, physical) word pairs whose physical pages stay 0 to 3.  
   `void far EMM_Map_Four_Pages_Multiple(int first, int handle)`  
   WIZARDS.EXE 0x9720, MAGIC.EXE 0x8BFC, ITEMMAKE.EXE 0xEA4A  
@@ -954,7 +954,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_draw_pattern_line"></a>**`VGA_Draw_Pattern_Line`**: VGA_Draw_Line with a pattern: draws the line from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that draw_page_seg points at in the len [bp+10h] colours at DS:pattern [bp+0Eh], a colour a pixel, from colour phase [bp+12h] (below len) on, back to the first after the last.  
   `void far VGA_Draw_Pattern_Line(int x1, int y1, int x2, int y2, char *pattern, int len, int phase)`  
   WIZARDS.EXE 0xBC27, MAGIC.EXE 0xB103, ITEMMAKE.EXE 0x10F51  
-  Called by [`Clip_And_Draw_Line`](#clip_and_draw_line), [`FUN_D1558`](#fun_d1558).
+  Called by [`Clip_And_Draw_Line`](#clip_and_draw_line), [`Draw_Zoom_Beam`](#draw_zoom_beam).
 - <a id="build_color_cycle"></a>**`Build_Color_Cycle`**: Builds in color_cycle the colour cycle that Fill_Diagonal_Color_Cycle and Fill_Vertical_Color_Bands draw: 2 * BX bytes, a run of BX colours and then the same run backwards.  
   `Build_Color_Cycle (far; DX = the run's colours or first colour, BX = colours in the run)`  
   WIZARDS.EXE 0xBD49, MAGIC.EXE 0xB225, ITEMMAKE.EXE 0x11073  
@@ -1565,11 +1565,11 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="set_random_seed"></a>**`Set_Random_Seed`**: Sets the random number generator's state random_seed to seed, so that a run of rolls can be repeated.  
   `void far Set_Random_Seed(long seed)`  
   WIZARDS.EXE 0xFF48, MAGIC.EXE 0xF424, ITEMMAKE.EXE 0x15272  
-  Called by [`Draw_City_View`](#draw_city_view), [`Draw_Outpost_View`](#draw_outpost_view), [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_957C0`](#fun_957c0), [`FUN_D1558`](#fun_d1558), [`FUN_D2E21`](#fun_d2e21), [`FUN_D89F0`](#fun_d89f0), [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Draw_City_View`](#draw_city_view), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_957C0`](#fun_957c0), [`FUN_D2E21`](#fun_d2e21), [`FUN_D89F0`](#fun_d89f0), [`FUN_D8FC8`](#fun_d8fc8).
 - <a id="get_random_seed"></a>**`Get_Random_Seed`**: Returns the random number generator's state random_seed, to be restored later with Set_Random_Seed.  
   `long far Get_Random_Seed(void)`  
   WIZARDS.EXE 0xFF59, MAGIC.EXE 0xF435, ITEMMAKE.EXE 0x15283  
-  Called by [`Draw_City_View`](#draw_city_view), [`Draw_Outpost_View`](#draw_outpost_view), [`FUN_957C0`](#fun_957c0), [`FUN_D1558`](#fun_d1558), [`FUN_D2E21`](#fun_d2e21), [`FUN_D89F0`](#fun_d89f0), [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Draw_City_View`](#draw_city_view), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_957C0`](#fun_957c0), [`FUN_D2E21`](#fun_d2e21), [`FUN_D89F0`](#fun_d89f0), [`FUN_D8FC8`](#fun_d8fc8).
 - <a id="seed_random_from_timer"></a>**`Seed_Random_From_Timer`**: Seeds the random number generator: random_seed = the BIOS timer's tick count (ticks since midnight, 18.2 a second), read from the BIOS data area.  
   `void far Seed_Random_From_Timer(void)`  
   WIZARDS.EXE 0xFF7D, MAGIC.EXE 0xF459, ITEMMAKE.EXE 0x152A7  
@@ -1622,7 +1622,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="swap_ints"></a>**`Swap_Ints`**: Swaps the integers *a and *b, as when ordering two corners of a rectangle.  
   `void far Swap_Ints(int *a, int *b)`  
   WIZARDS.EXE 0x102E1, MAGIC.EXE 0xF7BD, ITEMMAKE.EXE 0x1560B  
-  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Draw_Bitmap_Quad`](#draw_bitmap_quad), [`FUN_58724`](#fun_58724), [`FUN_D119D`](#fun_d119d), [`FUN_D1558`](#fun_d1558), [`List_City_Spells`](#list_city_spells), [`Shear_Bitmap_Columns`](#shear_bitmap_columns).
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Draw_Bitmap_Quad`](#draw_bitmap_quad), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_58724`](#fun_58724), [`List_City_Spells`](#list_city_spells), [`Shear_Bitmap_Columns`](#shear_bitmap_columns), [`Zoom_Window_To`](#zoom_window_to).
 - <a id="near_swap"></a>**`Near_Swap`**: Swaps n bytes (at least 1) between a and b in DS, as two neighbouring records of a list.  
   `int far Near_Swap(char *a, char *b, int n)`  
   WIZARDS.EXE 0x10303, MAGIC.EXE 0xF7DF, ITEMMAKE.EXE 0x1562D  
@@ -1729,7 +1729,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="read_screen_rectangle"></a>**`Read_Screen_Rectangle`**: copies the rectangle (left, top)-(right, bottom) of the planar screen at draw_page_seg to dest:0 (a segment), column by column, top to bottom: a picture's pixel layout.  
   `void far Read_Screen_Rectangle(int dest, int left, int top, int right, int bottom)`  
   WIZARDS.EXE 0x11371, MAGIC.EXE 0x1084D, ITEMMAKE.EXE 0x16137  
-  Called by [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`FUN_D119D`](#fun_d119d).
+  Called by [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Zoom_Window_To`](#zoom_window_to).
 
 ## S113F0.ASM
 
@@ -2115,7 +2115,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Scale_Bitmap(unsigned bitmap, register int x_percent, register int y_percent)`  
   WIZARDS.EXE 0x15AE7, MAGIC.EXE 0x14029, ITEMMAKE.EXE 0x1A60F  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Enlarge_Bitmap`](#enlarge_bitmap), [`Far_Peek_Word`](#far_peek_word), [`Shrink_Bitmap`](#shrink_bitmap).  
-  Called by [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_B6276`](#fun_b6276), [`FUN_D119D`](#fun_d119d), [`Step_Picture_Grow`](#step_picture_grow), [`Zoom_To_Back_Page`](#zoom_to_back_page).
+  Called by [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_B6276`](#fun_b6276), [`Step_Picture_Grow`](#step_picture_grow), [`Zoom_To_Back_Page`](#zoom_to_back_page), [`Zoom_Window_To`](#zoom_window_to).
 - <a id="open_emm_animation"></a>**`Open_EMM_Animation`**: opens the animation in entry entry of LBX file lbx_name to play from EMS: loads its header and frame table (its first 3FACh bytes) into EMS handle vga_file_handle from page 0, and copies its header to emm_animation_seg, pointed at that EMS data.  
   `void far Open_EMM_Animation(char *lbx_name, int entry)`  
   WIZARDS.EXE 0x15BC0, MAGIC.EXE 0x14102, ITEMMAKE.EXE 0x1A6E8  
@@ -4739,7 +4739,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_529d6"></a>**`FUN_529D6`**: Draws the unit information screen and its available buttons.  
   `void far FUN_529D6()`  
   WIZARDS.EXE 0x529D6  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_D1503`](#fun_d1503), [`Set_Picture_Frame`](#set_picture_frame).  
+  Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_View`](#draw_unit_view), [`Redraw_Zoom_Beam`](#redraw_zoom_beam), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_5219F`](#fun_5219f).
 - <a id="draw_unit_view"></a>**`Draw_Unit_View`**: Draws the unit view's panel: a unit's picture or hero portrait, name, Moves, Upkeep, stats and abilities (mode 1 overland, 2 combat, as unit_view_mode), or in mode 0 a city's build choice (unit is a building, or 100 + a unit type) with its Cost and, for a building, Maintenance and what it Allows. list and count are its abilities; item_picture_buf the bitmap a hero's items glow in.  
   `void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_List *list, int count, unsigned item_picture_buf)`  
@@ -4860,12 +4860,12 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_56d20"></a>**`FUN_56D20`**: Opens wizard a's mirror page (zooming it out of x1,y1-x2,y2 for another wizard) and redraws it each frame until its click area is hit.  
   `void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0x56D20  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_1FC38`](#fun_1fc38), [`FUN_56E4C`](#fun_56e4c), [`FUN_576CB`](#fun_576cb), [`FUN_D1167`](#fun_d1167), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound) and 8 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_1FC38`](#fun_1fc38), [`FUN_56E4C`](#fun_56e4c), [`FUN_576CB`](#fun_576cb), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2) and 8 more.  
   Called by [`FUN_54860`](#fun_54860), [`FUN_59350`](#fun_59350), [`FUN_B8101`](#fun_b8101).
 - <a id="fun_56e4c"></a>**`FUN_56E4C`**: Draws a wizard's mirror page (name, relations, treaty, personality, objective, gold, mana, fame, retorts and heroes) and sets the help areas for each line.  
   `void far FUN_56E4C(void)`  
   WIZARDS.EXE 0x56E4C  
-  Calls [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_D1503`](#fun_d1503), [`Get_String_Width`](#get_string_width), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Wizard_Fame`](#wizard_fame).  
+  Calls [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_String_Width`](#get_string_width), [`Redraw_Zoom_Beam`](#redraw_zoom_beam), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Wizard_Fame`](#wizard_fame).  
   Called by [`FUN_56D20`](#fun_56d20).
 - <a id="fun_576cb"></a>**`FUN_576CB`**: Allocates the mirror's buffers, loads the wizard's portrait and the spellbook images, and builds the row of book images from the wizard's spell books per realm.  
   `void far FUN_576CB(void)`  
@@ -5066,7 +5066,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5ef82"></a>**`FUN_5EF82`**: Draws a unit list and its statistics, and sets up their help regions.  
   `void far FUN_5EF82(void)`  
   WIZARDS.EXE 0x5EF82  
-  Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`FUN_D1503`](#fun_d1503), [`Get_Melee_Icon`](#get_melee_icon), [`Get_Movement_Icon`](#get_movement_icon), [`Get_Range_Icon`](#get_range_icon), [`Load_Battle_Unit`](#load_battle_unit), [`Reset_Window`](#reset_window) and 9 more.  
+  Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Get_Melee_Icon`](#get_melee_icon), [`Get_Movement_Icon`](#get_movement_icon), [`Get_Range_Icon`](#get_range_icon), [`Load_Battle_Unit`](#load_battle_unit), [`Redraw_Zoom_Beam`](#redraw_zoom_beam), [`Reset_Window`](#reset_window) and 9 more.  
   Called by [`FUN_5EC80`](#fun_5ec80).
 - <a id="add_group_list_controls"></a>**`Add_Group_List_Controls`**: Adds the group list's controls: when pick_unit is 1 (a spell's target), a click area per unit row and one over the whole window; always a full-screen Esc area that closes the list.  
   `void far Add_Group_List_Controls(int pick_unit)`  
@@ -8165,10 +8165,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB6F75  
   Calls [`Draw_City_View`](#draw_city_view), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_String_Centered`](#draw_string_centered), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af).
-- <a id="fun_b7148"></a>**`FUN_B7148`**: Shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws the FUN_B6DD9/FUN_B6F75 screen, returns 0 if spell_animations is 0, else calls FUN_D1167 at city a's map position and redraws 8 frames, or for spell 0x1A 30 frames offset by Roll_Die(i) / 5.  
+- <a id="fun_b7148"></a>**`FUN_B7148`**: Shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws the FUN_B6DD9/FUN_B6F75 screen, returns 0 if spell_animations is 0, else calls Zoom_Window at city a's map position and redraws 8 frames, or for spell 0x1A 30 frames offset by Roll_Die(i) / 5.  
   `int far FUN_B7148(int a, int b, int c)`  
   WIZARDS.EXE 0xB7148  
-  Calls [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_B1904`](#fun_b1904), [`FUN_B1D29`](#fun_b1d29), [`FUN_B6DD9`](#fun_b6dd9), [`FUN_B6F75`](#fun_b6f75), [`FUN_D1167`](#fun_d1167), [`Near_Allocate_Undo`](#near_allocate_undo), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Space`](#reset_space) and 9 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_B1904`](#fun_b1904), [`FUN_B1D29`](#fun_b1d29), [`FUN_B6DD9`](#fun_b6dd9), [`FUN_B6F75`](#fun_b6f75), [`Near_Allocate_Undo`](#near_allocate_undo), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Space`](#reset_space), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3) and 9 more.  
   Called by [`FUN_A57CE`](#fun_a57ce), [`FUN_A5B60`](#fun_a5b60), [`FUN_A889C`](#fun_a889c), [`FUN_ADA97`](#fun_ada97), [`FUN_ADCA5`](#fun_adca5), [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_b73af"></a>**`FUN_B73AF`**: Shows that screen for city a (FUN_B1D29(b) first unless b is 0x1A), sets a click area per city_view_areas entry into city_view_area_controls and redraws it with g_CA2C = Get_Hovered_Control() for up to 250 frames or until a key.  
   `void far FUN_B73AF(int a, int b, int c)`  
@@ -9008,26 +9008,26 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   WIZARDS.EXE 0xD0EFB, MAGIC.EXE 0x4238B, ITEMMAKE.EXE 0xAF36; also in `M40790.C`  
   Calls [`Apply_Rotated_Palette`](#apply_rotated_palette), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors) and 2 more.  
   Called by [`FUN_D0CC4`](#fun_d0cc4).
-- <a id="fun_d1167"></a>**`FUN_D1167`**: FUN_D119D with the grabbed rectangle also as the end one, so it zooms in place.  
-  `void far FUN_D1167(int x1, int y1, int x2, int y2, int sx1, int sy1, int sx2, int sy2, int hatch)`  
+- <a id="zoom_window"></a>**`Zoom_Window`**: Expanding Help: zooms the window just drawn at left..bottom out of the start rectangle it was opened from (as Zoom_Window_To, with the window as the end rectangle too); hatch draws the beam between.  
+  `void far Zoom_Window(int left, int top, int right, int bottom, int start_left, int start_top,`  
   WIZARDS.EXE 0xD1167, MAGIC.EXE 0x425F7, ITEMMAKE.EXE 0xB1A2; also in `M40790.C`  
-  Calls [`FUN_D119D`](#fun_d119d).  
+  Calls [`Zoom_Window_To`](#zoom_window_to).  
   Called by [`FUN_56D20`](#fun_56d20), [`FUN_5EC80`](#fun_5ec80), [`FUN_B7148`](#fun_b7148).
-- <a id="fun_d119d"></a>**`FUN_D119D`**: Grabs the given screen rectangle into a picture and zooms it out in 5 steps from the start rectangle to the end one, hatching each step's frame with FUN_D1558 if asked.  
-  `int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, int y2,`  
+- <a id="zoom_window_to"></a>**`Zoom_Window_To`**: Expanding Help: grabs the window just drawn at left..bottom and zooms it in 5 steps out of the start rectangle towards the end one, with Draw_Zoom_Beam's beam between if hatch; returns 0 if the option is off.  
+  `int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,`  
   WIZARDS.EXE 0xD119D, MAGIC.EXE 0x4262D, ITEMMAKE.EXE 0xB1D8; also in `M40790.C`  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`Far_Copy`](#far_copy), [`FUN_071F5`](#fun_071f5), [`FUN_071FA`](#fun_071fa), [`FUN_D1558`](#fun_d1558), [`Mark_Space`](#mark_space) and 9 more.  
-  Called by [`FUN_5219F`](#fun_5219f), [`FUN_D1167`](#fun_d1167).
-- <a id="fun_d1503"></a>**`FUN_D1503`**: If the last FUN_D119D zoom asked for hatching, hatches its full frame again (start rectangle zoom_start_left..zoom_start_bottom to end rectangle zoom_end_left..zoom_end_bottom).  
-  `int far FUN_D1503(void)`  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`Far_Copy`](#far_copy), [`FUN_071F5`](#fun_071f5), [`FUN_071FA`](#fun_071fa), [`Mark_Space`](#mark_space) and 9 more.  
+  Called by [`FUN_5219F`](#fun_5219f), [`Zoom_Window`](#zoom_window).
+- <a id="redraw_zoom_beam"></a>**`Redraw_Zoom_Beam`**: Redraws the beam of the last Zoom_Window_To zoom, from its start rectangle to its end one, if it asked for one; window redraw routines call it before drawing the window.  
+  `int far Redraw_Zoom_Beam(void)`  
   WIZARDS.EXE 0xD1503, MAGIC.EXE 0x42993, ITEMMAKE.EXE 0xB53E; also in `M40790.C`  
-  Calls [`FUN_D1558`](#fun_d1558), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Draw_Zoom_Beam`](#draw_zoom_beam), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_529D6`](#fun_529d6), [`FUN_56E4C`](#fun_56e4c), [`FUN_5EF82`](#fun_5ef82).
-- <a id="fun_d1558"></a>**`FUN_D1558`**: Under a fixed random seed, fills colour strips from three randomly swapped colour pairs and hatches the shape between the given corners with them, every 2 pixels.  
-  `void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,`  
+- <a id="draw_zoom_beam"></a>**`Draw_Zoom_Beam`**: Draws the Expanding Help beam joining the start rectangle to the end one, hatched every 2 pixels with speckled patterns of the colour pairs; a fixed random seed makes every redraw the same.  
+  `void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int start_bottom,`  
   WIZARDS.EXE 0xD1558, MAGIC.EXE 0x429E8, ITEMMAKE.EXE 0xB593; also in `M40790.C`  
   Calls [`Get_Random_Seed`](#get_random_seed), [`Roll_Die`](#roll_die), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Random_Seed`](#set_random_seed), [`Swap_Ints`](#swap_ints), [`VGA_Draw_Pattern_Line`](#vga_draw_pattern_line).  
-  Called by [`FUN_D119D`](#fun_d119d), [`FUN_D1503`](#fun_d1503).
+  Called by [`Redraw_Zoom_Beam`](#redraw_zoom_beam), [`Zoom_Window_To`](#zoom_window_to).
 - <a id="step_picture_grow"></a>**`Step_Picture_Grow`**: Steps a bitmap's growth out of a point (step picture_grow_step of steps): scales it to match and gives in draw_x, draw_y where to draw it, moving towards its place centred above the point, kept on screen.  
   `void far Step_Picture_Grow(int x, int y, unsigned bitmap, int steps, int *draw_x, int *draw_y)`  
   WIZARDS.EXE 0xD1F53, MAGIC.EXE 0x433E3, ITEMMAKE.EXE 0xBF8E; also in `M40790.C`  
@@ -10791,10 +10791,10 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - [`Draw_Notice_Box`](#draw_notice_box): compiled here too, from the same code as in `SCF300.C`.
 - [`FUN_D0CC4`](#fun_d0cc4): compiled here too, from the same code as in `SCF300.C`.
 - [`Draw_Realm_Notice_Box`](#draw_realm_notice_box): compiled here too, from the same code as in `SCF300.C`.
-- [`FUN_D1167`](#fun_d1167): compiled here too, from the same code as in `SCF300.C`.
-- [`FUN_D119D`](#fun_d119d): compiled here too, from the same code as in `SCF300.C`.
-- [`FUN_D1503`](#fun_d1503): compiled here too, from the same code as in `SCF300.C`.
-- [`FUN_D1558`](#fun_d1558): compiled here too, from the same code as in `SCF300.C`.
+- [`Zoom_Window`](#zoom_window): compiled here too, from the same code as in `SCF300.C`.
+- [`Zoom_Window_To`](#zoom_window_to): compiled here too, from the same code as in `SCF300.C`.
+- [`Redraw_Zoom_Beam`](#redraw_zoom_beam): compiled here too, from the same code as in `SCF300.C`.
+- [`Draw_Zoom_Beam`](#draw_zoom_beam): compiled here too, from the same code as in `SCF300.C`.
 - [`Step_Picture_Grow`](#step_picture_grow): compiled here too, from the same code as in `SCF300.C`.
 - [`Reset_Picture_Grow`](#reset_picture_grow): compiled here too, from the same code as in `SCF300.C`.
 - [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm): compiled here too, from the same code as in `SCF300.C`.

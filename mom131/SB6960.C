@@ -253,7 +253,7 @@ void far FUN_B6F75(void)
 
 /*
  * Shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws the
- * FUN_B6DD9/FUN_B6F75 screen, returns 0 if spell_animations is 0, else calls FUN_D1167 at city a's
+ * FUN_B6DD9/FUN_B6F75 screen, returns 0 if spell_animations is 0, else calls Zoom_Window at city a's
  * map position and redraws 8 frames, or for spell 0x1A 30 frames offset by Roll_Die(i) / 5.
  */
 int far FUN_B7148(int a, int b, int c)
@@ -320,7 +320,7 @@ int far FUN_B7148(int a, int b, int c)
         x = city_list[a].x;
         y = city_list[a].y;
         Square_To_Map_View_Position(map_view_x, map_view_y, &x, &y);
-        FUN_D1167(0x35, 0x26, 0x10c, 0xa2, x, y, x + 0x14, y + 0x12, 0);
+        Zoom_Window(0x35, 0x26, 0x10c, 0xa2, x, y, x + 0x14, y + 0x12, 0);
         Set_Draw_To_Back_Page();
         Restore_Back_Page_From_Page_3();
         Save_Back_Page_To_Page_2();

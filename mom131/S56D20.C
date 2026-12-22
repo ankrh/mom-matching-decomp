@@ -34,7 +34,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     if (mirror_wizard != human_player) {
         Set_Draw_To_Back_Page();
         FUN_56E4C();
-        FUN_D1167(mirror_left, mirror_top, mirror_left + 0xB3, mirror_top + 0xC3, x1, y1, x2, y2, 1);
+        Zoom_Window(mirror_left, mirror_top, mirror_left + 0xB3, mirror_top + 0xC3, x1, y1, x2, y2, 1);
     }
     Set_Input_Delay(1);
     done = 0;
@@ -102,7 +102,7 @@ void far FUN_56E4C(void)
     helps[16] = 0x2C0;
     helps[17] = 0x2B9;
     if (mirror_wizard != human_player)
-        FUN_D1503();
+        Redraw_Zoom_Beam();
     Set_Draw_To_Back_Page();
     Draw_Picture(mirror_left, mirror_top, mirror_background_picture);
     Draw_Picture(mirror_left + 11, mirror_top + 11, wizard_portrait_pictures[0]);
