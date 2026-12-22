@@ -15,7 +15,7 @@
  *   map_view_target_x, map_view_target_y and human_player.
  * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on map_view_x, map_view_y, map_plane and
  *   Set_Redraw_Routine on FUN_44927, 1 among them), then sets g_C088 to 1.
- * FUN_449C0: if num_cur_group_units, FUN_4A278() > 0 and all_units_moved == 0, steps from unit_list[cur_group_units[0].f_00]'s x, y in
+ * FUN_449C0: if num_cur_group_units, Selected_Units_Moves() > 0 and all_units_moved == 0, steps from unit_list[cur_group_units[0].f_00]'s x, y in
  *   the numpad direction dir (x wrapping by % 60, y clamped to 0..39) and, unless FUN_4A0CE is
  *   set and the record is on another plane (f_02 != map_plane, f_14 != 1, which shows "The selected units cannot move on this plane." via
  *   FUN_CF636), moves there via FUN_46AAC; then calls FUN_44956.
@@ -522,7 +522,7 @@ void far FUN_42F20(void)
             redraw = 1;
         }
         if (input == map_grid_control && num_cur_group_units != 0) {
-            count = FUN_4A278();
+            count = Selected_Units_Moves();
             if (count < 1) {
                 FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 3, (map_view_x + map_grid_col) % 60,
                     (map_view_y + map_grid_row) % 40);
@@ -925,7 +925,7 @@ void far FUN_449C0(int dir)
     if (num_cur_group_units == 0) {
         return;
     }
-    count = FUN_4A278();
+    count = Selected_Units_Moves();
     if (count <= 0) {
         return;
     }

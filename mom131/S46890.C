@@ -1,6 +1,6 @@
 /*
- * FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when group_newly_selected is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via FUN_4D9ED), then refreshes with FUN_4A278 and FUN_473EA.
- * FUN_46AAC moves the selected units (FUN_4747F) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if FUN_4A356 then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws.
+ * FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when group_newly_selected is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via FUN_4D9ED), then refreshes with Selected_Units_Moves and FUN_473EA.
+ * FUN_46AAC moves the selected units (FUN_4747F) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws.
  * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (Free_Cached_Path/FUN_CF05D) and redraws the map for human_player.
  * FUN_46F75 repeatedly picks the player's next unit with FUN_4716D and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position.
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
@@ -72,7 +72,7 @@ int far FUN_46890(int index)
     }
     if (unit_list[unit].finished == 1)
         cur_group_units[index].selected = 0;
-    FUN_4A278();
+    Selected_Units_Moves();
     FUN_473EA();
 }
 
@@ -99,10 +99,10 @@ int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plan
     sy = unit_list[unit].y;
     sp = unit_list[unit].plane;
     FUN_485E0(player);
-    result = FUN_4A356();
+    result = Update_Group_Moves();
     FUN_485E0(player);
     FUN_485E9(player, px, py, *plane, sx, sy);
-    result = FUN_4A356();
+    result = Update_Group_Moves();
     if (result < 1) {
         for (i = 0; i < count; i++) {
             if (unit_list[list[i]].order == 0) {

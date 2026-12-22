@@ -9,8 +9,8 @@
  * FUN_49F6C selects and draws movement icons for a unit or the selected units.
  * FUN_4A0CE checks the selected units' flags and conditions, temporarily selecting all units if none are selected.
  * Group_At_Astral_Gate checks whether the group stands in a city under the human player's Astral Gate.
- * FUN_4A278 stores and returns a selected unit's f_08, normally the minimum, with special cases.
- * FUN_4A356 stores and returns the minimum unit f_08 with special cases, and may reset other units' movement fields.
+ * Selected_Units_Moves sets and returns group_moves, the Moves the group's selected units have left.
+ * Update_Group_Moves sets and returns group_moves for the whole group, giving units out of Moves half a move if a Wind Walking unit has Moves left.
  * Find_City_At finds the city at a square of a plane, or returns -1.
  * Planar_Seal_In_Effect checks whether any wizard has Planar Seal in effect.
  */
@@ -312,7 +312,7 @@ void far FUN_49E47(void)
     help_region17_entry = -1;
     if (num_cur_group_units <= 0)
         return;
-    moves = FUN_4A278();
+    moves = Selected_Units_Moves();
     if (!moves)
         return;
     help_region17_entry = 0xec;
@@ -427,55 +427,59 @@ int far Group_At_Astral_Gate(void)
     return at_gate;
 }
 
-int far FUN_4A278(void)
+/* Sets group_moves to, and returns, the Moves (in half moves) the selected units of the group
+ * have left: the lowest of theirs, or a transport ship's or a Wind Walking unit's; 0 if none. */
+int far Selected_Units_Moves(void)
 {
-    int i, found, selected;
-    int best, unit;
-    best = 1000;
-    found = 0;
+    int i, has_wind_walker, wind_walker;	/* the last two are set but never read */
+    int moves, unit;
+    moves = 1000;
+    has_wind_walker = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (cur_group_units[i].selected == 1) {
-            if (unit_list[unit].moves < best)
-                best = unit_list[unit].moves;
+            if (unit_list[unit].moves < moves)
+                moves = unit_list[unit].moves;
             if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
-                best = unit_list[unit].moves;
+                moves = unit_list[unit].moves;
                 break;
             }
             if (Unit_Has_Wind_Walking(unit) == 1) {
-                found = 1;
-                selected = unit;
-                best = unit_list[unit].moves;
+                has_wind_walker = 1;
+                wind_walker = unit;
+                moves = unit_list[unit].moves;
             }
         }
     }
-    if (best == 1000)
-        best = 0;
-    group_moves = best;
+    if (moves == 1000)
+        moves = 0;
+    group_moves = moves;
     return group_moves;
 }
 
-int far FUN_4A356(void)
+/* Sets group_moves to, and returns, the Moves (in half moves) the whole group has left, as
+ * Selected_Units_Moves does; if a Wind Walking unit has Moves left, units out of Moves get half a move back. */
+int far Update_Group_Moves(void)
 {
-    int best, found, selected;
+    int moves, has_wind_walker, wind_walker;
     int unit, i;
-    best = 1000;
-    found = 0;
+    moves = 1000;
+    has_wind_walker = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
-        if (unit_list[unit].moves < best)
-            best = unit_list[unit].moves;
+        if (unit_list[unit].moves < moves)
+            moves = unit_list[unit].moves;
         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
-            best = unit_list[unit].moves;
+            moves = unit_list[unit].moves;
             break;
         }
         if (Unit_Has_Wind_Walking(unit) == 1) {
-            found = 1;
-            best = unit_list[unit].moves;
-            selected = unit;
+            has_wind_walker = 1;
+            moves = unit_list[unit].moves;
+            wind_walker = unit;
         }
     }
-    if (found == 1 && unit_list[selected].moves > 0) {
+    if (has_wind_walker == 1 && unit_list[wind_walker].moves > 0) {
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (unit_list[unit].moves < 1 && Unit_Has_Wind_Walking(unit) != 1) {
@@ -484,9 +488,9 @@ int far FUN_4A356(void)
             }
         }
     }
-    if (best == 1000)
-        best = 0;
-    group_moves = best;
+    if (moves == 1000)
+        moves = 0;
+    group_moves = moves;
     return group_moves;
 }
 
