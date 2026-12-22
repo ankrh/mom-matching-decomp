@@ -72,7 +72,7 @@ void far FUN_CAB1F(void)
             if (wizard_records[p].peace_turns[i] != 0)
                 wizard_records[p].peace_turns[i] = wizard_records[p].peace_turns[i] - 1;
         FUN_E3F00(p);
-        FUN_F1A3B(p);
+        AI_Build_Square_Threats(p);
         FUN_F0AB2(p);
         FUN_E51D0(p);
         Map_EMM_Data();

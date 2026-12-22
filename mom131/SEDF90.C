@@ -99,25 +99,23 @@ void far AI_Group_Patrol(int group)
     }
 }
 
-/*
- * If Group_Can_Change_Planes_At permits, clears f_0B and switches the plane of units at ai_own_groups[n]'s x, y,
- * plane, then sets ai_own_groups[n].f_04 to -1.
- */
-void far FUN_EE3D2(register int n)
+/* Moves every unit of AI group `group` to the same square of the other plane, clearing its order
+   (0), and marks the group as given orders; does nothing if Group_Can_Change_Planes_At forbids it. */
+void far AI_Group_Change_Planes(register int group)
 {
-    int x, y, p;
+    int x, y, plane;
     register int i;
-    x = ai_own_groups[n].x;
-    y = ai_own_groups[n].y;
-    p = ai_own_groups[n].plane;
-    if (Group_Can_Change_Planes_At(x, y, p) == 1) {
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (Group_Can_Change_Planes_At(x, y, plane) == 1) {
         for (i = 0; i < unit_count; i++) {
-            if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
+            if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
                 unit_list[i].order = 0;
                 unit_list[i].plane = 1 - unit_list[i].plane;
             }
         }
-        ai_own_groups[n].strength = -1;
+        ai_own_groups[group].strength = -1;
     }
 }
 
@@ -693,30 +691,28 @@ int far AI_Nearest_New_Landmass_Square(int player, int x, int y, int plane, int 
     }
 }
 
-/*
- * Sums the strength at x, y, plane: Unit_Rating(f_05) / 10 for each unit_list unit there not owned
- * by skip, plus Unit_Type_Rating / 10 times the low-nibble counts of both guard groups of each
- * f_03 == 1 lair_sites site there.
- */
-int far FUN_EFDBD(int skip, int x, int y, int plane)
+/* Returns the strength that `player` faces on square (x, y) of `plane`, as ai_square_threats
+   rates it: a tenth of the rating of each unit there not the player's, and of each guard left in
+   a standing lair there. As in the original, Unit_Rating is passed a unit's type, not the unit. */
+int far AI_Square_Threat(int player, int x, int y, int plane)
 {
-    int total;
+    int strength;
     int i;
-    total = 0;
+    strength = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner != skip && unit_list[i].x == x && unit_list[i].y == y
+        if (unit_list[i].owner != player && unit_list[i].x == x && unit_list[i].y == y
             && unit_list[i].plane == plane) {
-            total += Unit_Rating(unit_list[i].unit_type) / 10;
+            strength += Unit_Rating(unit_list[i].unit_type) / 10;
         }
     }
-    for (i = 0; i < 0x66; i++) {
+    for (i = 0; i < 102; i++) {
         if (lair_sites[i].active == 1 && lair_sites[i].x == x && lair_sites[i].y == y
             && lair_sites[i].plane == plane) {
-            total += Unit_Type_Rating(lair_sites[i].guard1_unit_type) / 10 * (lair_sites[i].guard1_count & 0xF);
-            total += Unit_Type_Rating(lair_sites[i].guard2_unit_type) / 10 * (lair_sites[i].guard2_count & 0xF);
+            strength += Unit_Type_Rating(lair_sites[i].guard1_unit_type) / 10 * (lair_sites[i].guard1_count & 15);
+            strength += Unit_Type_Rating(lair_sites[i].guard2_unit_type) / 10 * (lair_sites[i].guard2_count & 15);
         }
     }
-    return total;
+    return strength;
 }
 
 /* Returns 1 if an enemy group stands on the landmass (enemy_groups f_03, a square_landmass
@@ -1260,71 +1256,68 @@ int far FUN_F0AB2(int n)
     Map_EMM_Data();
 }
 
-/*
- * Rebuilds the ai_square_threats tile maps of both planes for player p: adds Unit_Rating(i) / 10 for
- * each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E)
- * and the Unit_Type_Rating / 10 guard strength of each lair_sites site, sets 0x8000 on every
- * city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.
- */
-void far FUN_F1A3B(int p)
+/* Rebuilds ai_square_threats on both planes for wizard `player`: a tenth of the rating of each
+   unit not the player's (0x4000 where its owner is not hostile to the player) and of each
+   standing lair's guards, 0x8000 on each city, lair and node, 1 more for a city not the player's. */
+void far AI_Build_Square_Threats(int player)
 {
-    int n;
+    int num_squares;
     int owner;
-    int idx;
-    int flag[6];
+    int square;
+    int at_peace[6];  /* by wizard: wizard pact, alliance, peace treaty or hostility below 2 */
     register int i;
     register int plane;
 
     Map_AI_Tables();
     for (i = 0; i < 6; i++) {
-        if (wizard_records[p].treaty[i] == 1 || wizard_records[p].treaty[i] == 2 ||
-            wizard_records[p].peace_turns[i] > 0 || wizard_records[p].hostility[i] < 2)
-            flag[i] = 1;
+        if (wizard_records[player].treaty[i] == 1 || wizard_records[player].treaty[i] == 2 ||
+            wizard_records[player].peace_turns[i] > 0 || wizard_records[player].hostility[i] < 2)
+            at_peace[i] = 1;
         else
-            flag[i] = 0;
+            at_peace[i] = 0;
     }
-    n = 2400;
+    num_squares = 2400;  /* 60 by 40 */
     for (plane = 0; plane < 2; plane++)
-        for (i = 0; i < n; i++)
+        for (i = 0; i < num_squares; i++)
             ai_square_threats[plane][i] = 0;
     for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
-        if (owner == p)
+        if (owner == player)
             continue;
-        if (unit_list[i].owner == p)
+        if (unit_list[i].owner == player)  /* tested twice, as in the original */
             continue;
         plane = unit_list[i].plane;
-        idx = unit_list[i].y * 60 + unit_list[i].x;
-        ai_square_threats[plane][idx] += Unit_Rating(i) / 10;
-        if (flag[owner] == 1)
-            ai_square_threats[plane][idx] = ai_square_threats[plane][idx] | 0x4000;
+        square = unit_list[i].y * 60 + unit_list[i].x;
+        ai_square_threats[plane][square] += Unit_Rating(i) / 10;
+        if (at_peace[owner] == 1)  /* written out, not |=, here and below: the bytes need it */
+            ai_square_threats[plane][square] = ai_square_threats[plane][square] | 0x4000;
     }
     for (i = 0; i < 102; i++) {
         if (lair_sites[i].active == 1 && lair_sites[i].guard1_count > 0) {
             plane = lair_sites[i].plane;
-            idx = lair_sites[i].y * 60 + lair_sites[i].x;
-            ai_square_threats[plane][idx] += Unit_Type_Rating(lair_sites[i].guard1_unit_type) / 10 * (lair_sites[i].guard1_count & 15);
-            ai_square_threats[plane][idx] += Unit_Type_Rating(lair_sites[i].guard2_unit_type) / 10 * (lair_sites[i].guard2_count & 15);
+            square = lair_sites[i].y * 60 + lair_sites[i].x;
+            ai_square_threats[plane][square] += Unit_Type_Rating(lair_sites[i].guard1_unit_type) / 10 * (lair_sites[i].guard1_count & 15);
+            ai_square_threats[plane][square] += Unit_Type_Rating(lair_sites[i].guard2_unit_type) / 10 * (lair_sites[i].guard2_count & 15);
         }
     }
     for (i = 0; i < city_count; i++) {
         plane = city_list[i].plane;
-        idx = city_list[i].y * 60 + city_list[i].x;
-        ai_square_threats[plane][idx] = ai_square_threats[plane][idx] | 0x8000;
-        if (city_list[i].owner != p)
-            ai_square_threats[plane][idx]++;
+        square = city_list[i].y * 60 + city_list[i].x;
+        ai_square_threats[plane][square] = ai_square_threats[plane][square] | 0x8000;
+        if (city_list[i].owner != player)
+            ai_square_threats[plane][square]++;
     }
     for (i = 0; i < 102; i++) {
         if (lair_sites[i].active != 0) {
             plane = lair_sites[i].plane;
-            idx = lair_sites[i].y * 60 + lair_sites[i].x;
-            ai_square_threats[plane][idx] = ai_square_threats[plane][idx] | 0x8000;
+            square = lair_sites[i].y * 60 + lair_sites[i].x;
+            ai_square_threats[plane][square] = ai_square_threats[plane][square] | 0x8000;
         }
     }
     for (i = 0; i < 30; i++) {
         plane = magic_nodes[i].plane;
-        idx = magic_nodes[i].y * 60 + magic_nodes[i].x;
-        ai_square_threats[plane][idx] = ai_square_threats[plane][idx] | 0x8000;
+        square = magic_nodes[i].y * 60 + magic_nodes[i].x;
+        ai_square_threats[plane][square] = ai_square_threats[plane][square] | 0x8000;
     }
 }
 

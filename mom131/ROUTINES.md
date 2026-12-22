@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1445 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1448 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -154,7 +154,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
 - [`SEBF00.C`](#sebf00c): 4 routines, 1 named
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
-- [`SEDF90.C`](#sedf90c): 38 routines, 32 named
+- [`SEDF90.C`](#sedf90c): 38 routines, 35 named
 - [`SF2710.C`](#sf2710c): 6 routines, 2 named
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 3 named
 - [`M05A00.C`](#m05a00c): 9 routines, 2 named
@@ -6117,7 +6117,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `int far Group_Can_Change_Planes_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x785E8  
   Calls [`Find_Lair_At`](#find_lair_at), [`Find_Owned_City_At`](#find_owned_city_at), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`List_Units_On_Plane_At`](#list_units_on_plane_at), [`Planar_Seal_In_Effect`](#planar_seal_in_effect), [`Square_Is_Sailable`](#square_is_sailable), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`AI_Move_Groups_Off_Home_Plane`](#ai_move_groups_off_home_plane), [`FUN_EE3D2`](#fun_ee3d2).
+  Called by [`AI_Group_Change_Planes`](#ai_group_change_planes), [`AI_Move_Groups_Off_Home_Plane`](#ai_move_groups_off_home_plane).
 
 ## S788C0.C
 
@@ -7175,12 +7175,12 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Unit_Type_Rating(int unit_type)`  
   WIZARDS.EXE 0x987FF  
   Calls [`Defense_Rating`](#defense_rating), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`FUN_EFDBD`](#fun_efdbd), [`FUN_F1A3B`](#fun_f1a3b).
+  Called by [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Square_Threat`](#ai_square_threat).
 - <a id="unit_rating"></a>**`Unit_Rating`**: Returns a unit's combat rating, as the AI weighs its armies: like Unit_Type_Rating, but from the unit as it stands (Load_Battle_Unit), less its damage; 0 for no unit.  
   `int far Unit_Rating(int unit)`  
   WIZARDS.EXE 0x98918  
   Calls [`Defense_Rating`](#defense_rating), [`Load_Battle_Unit`](#load_battle_unit), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`FUN_E7D99`](#fun_e7d99), [`FUN_EFDBD`](#fun_efdbd), [`FUN_F1A3B`](#fun_f1a3b).
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Square_Threat`](#ai_square_threat), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`FUN_E7D99`](#fun_e7d99).
 - <a id="set_unit_type_upkeep_and_sounds"></a>**`Set_Unit_Type_Upkeep_And_Sounds`**: Sets the gold upkeep of the heroes and normal unit types (all before the first fantastic one, 0x9A) to cost / 50 rounded up, none for each race's Spearmen, and every unit type's sounds.  
   `void far Set_Unit_Type_Upkeep_And_Sounds(void)`  
   WIZARDS.EXE 0x98A30  
@@ -8789,7 +8789,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (FUN_F419C ..  
   `void far FUN_CAB1F(void)`  
   WIZARDS.EXE 0xCAB1F  
-  Calls [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`FUN_77930`](#fun_77930), [`FUN_B29D4`](#fun_b29d4), [`FUN_CB353`](#fun_cb353), [`FUN_CCBB3`](#fun_ccbb3) and 14 more.  
+  Calls [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`FUN_77930`](#fun_77930), [`FUN_B29D4`](#fun_b29d4), [`FUN_CB353`](#fun_cb353) and 14 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
@@ -8853,7 +8853,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Map_AI_Tables(void)`  
   WIZARDS.EXE 0xCD58D  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_E51D0`](#fun_e51d0), [`FUN_E7D99`](#fun_e7d99), [`FUN_E9831`](#fun_e9831), [`FUN_EAD51`](#fun_ead51), [`FUN_F0AB2`](#fun_f0ab2), [`FUN_F1A3B`](#fun_f1a3b), [`FUN_F1EA4`](#fun_f1ea4).
+  Called by [`AI_Build_Square_Threats`](#ai_build_square_threats), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_E51D0`](#fun_e51d0), [`FUN_E7D99`](#fun_e7d99), [`FUN_E9831`](#fun_e9831), [`FUN_EAD51`](#fun_ead51), [`FUN_F0AB2`](#fun_f0ab2), [`FUN_F1EA4`](#fun_f1ea4).
 - <a id="build_landmass_square_lists"></a>**`Build_Landmass_Square_Lists`**: Lists, in the AI's EMM tables, the land squares of each landmass of both planes: a chain per landmass from landmass_square_heads through landmass_square_next (-1 ends it), each square's x and y in landmass_square_x and landmass_square_y.  
   `void far Build_Landmass_Square_Lists(void)`  
   WIZARDS.EXE 0xCD798  
@@ -10105,8 +10105,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="ai_group_patrol"></a>**`AI_Group_Patrol`**: Orders every unit of AI group `group` to patrol (order 1).  
   `void far AI_Group_Patrol(int group)`  
   WIZARDS.EXE 0xEE329
-- <a id="fun_ee3d2"></a>**`FUN_EE3D2`**: If Group_Can_Change_Planes_At permits, clears f_0B and switches the plane of units at ai_own_groups[n]'s x, y, plane, then sets ai_own_groups[n].f_04 to -1.  
-  `void far FUN_EE3D2(register int n)`  
+- <a id="ai_group_change_planes"></a>**`AI_Group_Change_Planes`**: Moves every unit of AI group `group` to the same square of the other plane, clearing its order (0), and marks the group as given orders; does nothing if Group_Can_Change_Planes_At forbids it.  
+  `void far AI_Group_Change_Planes(register int group)`  
   WIZARDS.EXE 0xEE3D2  
   Calls [`Group_Can_Change_Planes_At`](#group_can_change_planes_at).
 - <a id="ai_group_send_settlers"></a>**`AI_Group_Send_Settlers`**: Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3).  
@@ -10182,8 +10182,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far AI_Nearest_New_Landmass_Square(int player, int x, int y, int plane, int *out_x, int *out_y)`  
   WIZARDS.EXE 0xEFB62  
   Calls [`Near_Test_Bit`](#near_test_bit).
-- <a id="fun_efdbd"></a>**`FUN_EFDBD`**: Sums the strength at x, y, plane: Unit_Rating(f_05) / 10 for each unit_list unit there not owned by skip, plus Unit_Type_Rating / 10 times the low-nibble counts of both guard groups of each f_03 == 1 lair_sites site there.  
-  `int far FUN_EFDBD(int skip, int x, int y, int plane)`  
+- <a id="ai_square_threat"></a>**`AI_Square_Threat`**: Returns the strength that `player` faces on square (x, y) of `plane`, as ai_square_threats rates it: a tenth of the rating of each unit there not the player's, and of each guard left in a standing lair there.  
+  `int far AI_Square_Threat(int player, int x, int y, int plane)`  
   WIZARDS.EXE 0xEFDBD  
   Calls [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
 - <a id="enemy_group_on_landmass"></a>**`Enemy_Group_On_Landmass`**: Returns 1 if an enemy group stands on the landmass (enemy_groups f_03, a square_landmass region), else 0.  
@@ -10227,8 +10227,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   WIZARDS.EXE 0xF0AB2  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Map_EMM_Data`](#map_emm_data), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_f1a3b"></a>**`FUN_F1A3B`**: Rebuilds the ai_square_threats tile maps of both planes for player p: adds Unit_Rating(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the Unit_Type_Rating / 10 guard strength of each lair_sites site, sets 0x8000 on every city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.  
-  `void far FUN_F1A3B(int p)`  
+- <a id="ai_build_square_threats"></a>**`AI_Build_Square_Threats`**: Rebuilds ai_square_threats on both planes for wizard `player`: a tenth of the rating of each unit not the player's (0x4000 where its owner is not hostile to the player) and of each standing lair's guards, 0x8000 on each city, lair and node, 1 more for a city not the player's.  
+  `void far AI_Build_Square_Threats(int player)`  
   WIZARDS.EXE 0xF1A3B  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
