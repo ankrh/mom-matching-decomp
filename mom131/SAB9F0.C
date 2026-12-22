@@ -3,7 +3,7 @@
 /*
  * Gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (Pick_Random_Hero) for a, failing with a
  * message_buffer message for a == 0 or past the unit_count limit; then FUN_A2144 for a == 0, else
- * FUN_AC2B6.
+ * Add_Hero.
  */
 int far FUN_AB9F0(register int a, int b)
 {
@@ -56,7 +56,7 @@ int far FUN_AB9F0(register int a, int b)
             else
                 FUN_B6C92(-2, 3, a);
         }
-        FUN_AC2B6(a, j, slot, 0);
+        Add_Hero(a, j, slot, 0);
         Make_Room_In_Group(unit_count - 1);
         hero_stats[a][j].level = -20;
     }
@@ -107,7 +107,7 @@ int far FUN_ABC11(register int a)
             Select_Group_Of_Unit();
         }
     } else {
-        FUN_AC2B6(a, j, slot, 0);
+        Add_Hero(a, j, slot, 0);
         Make_Room_In_Group(unit_count - 1);
         hero_stats[a][j].level = -20;
     }
@@ -254,37 +254,45 @@ void far Stream_Of_Life_Heal_Garrison(int city)
 }
 
 /*
- * Sets up the last unit_list record (made by Add_Unit) as slot c of wizard_records[a], links it
- * there, and fills its name, f_0C and f_0E from player_heroes[b] or hero_stats[a][b]; returns 1.
+ * Makes the hero of unit_type for the wizard player at their fortress, in hero_slot, with empty
+ * item slots, its NAMES.LBX name and its level; resurrected (Resurrection) brings back the
+ * level, and for the human the name and experience, it had when it died. Returns 1.
  */
-int far FUN_AC2B6(int a, int b, int c, int d)
+int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
 {
     int i;
 
-    Add_Unit(b, a, wizard_fortresses[a].x, wizard_fortresses[a].y, wizard_fortresses[a].plane, -1);
+    /* BUG: Add_Unit's result goes unchecked, and the routine returns 1 all the same. Hero offers
+       check only for 1000 units, so past Add_Unit's limit (over 950 units for a computer wizard,
+       over 980 for the human) no unit is made: the last unit in unit_list, whoever's it is,
+       becomes the hero instead. A computer wizard still pays for it; the human is offered it,
+       and rejecting it removes that unit. */
+    Add_Unit(unit_type, player, wizard_fortresses[player].x, wizard_fortresses[player].y, wizard_fortresses[player].plane, -1);
     unit_list[unit_count - 1].finished = 0;
     unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
-    unit_list[unit_count - 1].hero_idx = c;
-    wizard_records[a].heroes[c].unit_idx = unit_count - 1;
-    Set_Hero_Item_Slots(b, wizard_records[a].heroes[c].item_slots);
+    unit_list[unit_count - 1].hero_idx = hero_slot;
+    wizard_records[player].heroes[hero_slot].unit_idx = unit_count - 1;
+    Set_Hero_Item_Slots(unit_type, wizard_records[player].heroes[hero_slot].item_slots);
     for (i = 0; i < 3; i++)
-        wizard_records[a].heroes[c].items[i] = -1;
-    if (d == 1) {
-        if (a == 0) {
-            Far_String_Copy(wizard_records[0].heroes[c].name, 0, &player_heroes[b]);
-            unit_list[unit_count - 1].experience = player_heroes[b].experience;
+        wizard_records[player].heroes[hero_slot].items[i] = -1;
+    if (resurrected == 1) {
+        if (player == 0) {
+            /* the human's heroes keep their name and experience in player_heroes */
+            Far_String_Copy(wizard_records[0].heroes[hero_slot].name, 0, &player_heroes[unit_type]);
+            unit_list[unit_count - 1].experience = player_heroes[unit_type].experience;
             unit_list[unit_count - 1].level = Calc_Unit_Level(unit_count - 1);
         } else {
-            Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
-            unit_list[unit_count - 1].level = abs(hero_stats[a][b].level) - 1;
+            Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[player].heroes[hero_slot].name, player * 35 + unit_type, 1, 13);
+            /* a dead hero's level is stored as -(level + 1) */
+            unit_list[unit_count - 1].level = abs(hero_stats[player][unit_type].level) - 1;
             unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
         }
     } else {
-        Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
-        if (hero_stats[a][b].level > 6)
-            hero_stats[a][b].level = 6;
-        unit_list[unit_count - 1].level = hero_stats[a][b].level;
-        unit_list[unit_count - 1].experience = level_experience[hero_stats[a][b].level];
+        Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[player].heroes[hero_slot].name, player * 35 + unit_type, 1, 13);
+        if (hero_stats[player][unit_type].level > 6)
+            hero_stats[player][unit_type].level = 6;
+        unit_list[unit_count - 1].level = hero_stats[player][unit_type].level;
+        unit_list[unit_count - 1].experience = level_experience[hero_stats[player][unit_type].level];
     }
     return 1;
 }
@@ -292,7 +300,7 @@ int far FUN_AC2B6(int a, int b, int c, int d)
 /*
  * Picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last one, or
  * FUN_B4B90's pick for a == 0, which also moves the new record to wizard_records[a]'s position),
- * makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the unit_count limit.
+ * makes it with Add_Hero and sets its f_00 to -20; fails past the unit_count limit.
  */
 int far FUN_AC5A0(register int a)
 {
@@ -334,7 +342,7 @@ int far FUN_AC5A0(register int a)
                 j = list[0];
             else
                 j = FUN_B4B90(count, list);
-            FUN_AC2B6(a, j, slot, 1);
+            Add_Hero(a, j, slot, 1);
             unit_list[unit_count - 1].x = wizard_records[a].summoning_circle_x;
             unit_list[unit_count - 1].y = wizard_records[a].summoning_circle_y;
             unit_list[unit_count - 1].plane = wizard_records[a].summoning_circle_plane;
@@ -357,7 +365,7 @@ int far FUN_AC5A0(register int a)
         if (slot == -1)
             return 0;
         j = list[count - 1];
-        FUN_AC2B6(a, j, slot, 1);
+        Add_Hero(a, j, slot, 1);
         Make_Room_In_Group(unit_count - 1);
     }
     hero_stats[a][j].level = -20;
@@ -400,29 +408,30 @@ int far Check_Plane_Shift(register int x, int y, int plane)
 }
 
 /*
- * Flips f_02 of the unit_list records List_Square_Units lists at (a, b) for side c, redraws
- * (Fill_Map_View_Squares, Copy_Screen_Rectangle_To_Bitmap at Square_To_Map_View_Position's screen position), then flips them back.
+ * For Plane Shift's animation: draws the map with the units on (x, y) of plane moved to the other
+ * plane, copies that square's picture, without them, into spell_animation, then puts them back.
  */
-void far FUN_AC91B(register int a, int b, int c)
+void far Capture_Square_Without_Units(register int x, int y, int plane)
 {
-    int n;
-    int x;
-    int y;
-    int list[9];
+    int count;
+    int screen_x;
+    int screen_y;
+    int units[9];
     register int i;
 
-    x = a;
-    y = b;
-    Square_To_Map_View_Position(map_view_x, map_view_y, &x, &y);
-    List_Square_Units(a, b, c, &n, list);
-    for (i = 0; i < n; i++)
-        unit_list[list[i]].plane = 1 - unit_list[list[i]].plane;
+    screen_x = x;
+    screen_y = y;
+    Square_To_Map_View_Position(map_view_x, map_view_y, &screen_x, &screen_y);
+    List_Square_Units(x, y, plane, &count, units);
+    for (i = 0; i < count; i++)
+        unit_list[units[i]].plane = 1 - unit_list[units[i]].plane;
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
-    Copy_Screen_Rectangle_To_Bitmap(x, y, x + 0x14, y + 0x12, spell_animation);
-    for (i = 0; i < n; i++)
-        unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
+    /* a map square is 20 by 18 pixels */
+    Copy_Screen_Rectangle_To_Bitmap(screen_x, screen_y, screen_x + 20, screen_y + 18, spell_animation);
+    for (i = 0; i < count; i++)
+        unit_list[units[i]].plane = (unit_list[units[i]].plane + 1) % 2;
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Set_Draw_To_Shown_Page();
 }
@@ -490,7 +499,7 @@ int far FUN_ACA3D(register int a)
             Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
             if (spell_sound != -1)
                 Play_Music_Or_Sound(spell_sound);
-            FUN_AC91B(x, y, z);
+            Capture_Square_Without_Units(x, y, z);
             if (a == 0 || Square_Is_Visible(x, y, z) != 0) {
                 for (i = 0; i < 0x65; i += 5) {
                     Copy_Bitmap(h, spell_animation);
@@ -528,7 +537,7 @@ int far FUN_ACA3D(register int a)
                 Show_Back_Page();
                 screen_transition = 0;
                 Update_Visible_Squares();
-                FUN_AC91B(x, y, map_plane);
+                Capture_Square_Without_Units(x, y, map_plane);
                 for (i = 100; i >= 0x32; i -= 10) {
                     Copy_Bitmap(h, spell_animation);
                     Set_Draw_To_Back_Page();
@@ -578,7 +587,7 @@ int far FUN_ACA3D(register int a)
             Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
             map_plane = unit_list[list[0]].plane;
             Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-            FUN_AC91B(x, y, map_plane);
+            Capture_Square_Without_Units(x, y, map_plane);
             if (spell_sound != -1)
                 Play_Music_Or_Sound(spell_sound);
             for (i = 100; i >= 0; i -= 5) {

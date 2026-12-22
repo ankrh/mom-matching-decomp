@@ -185,7 +185,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     x = 0x19;
     y = 0x11;
     strcpy(wizard_records[0].heroes[p1].name, hero_name);
-    ok = FUN_AC2B6(0, unit, p1, 0);
+    ok = Add_Hero(0, unit, p1, 0);
     if (ok == 0) {
         Load_Pictures_For_Overland();
         return 0;
@@ -378,7 +378,7 @@ int far FUN_A2A35(int p1, int p2, int p3)
     if (wizard_records[player].charismatic > 0) cost /= 2;
     amount = (long)wizard_records[player].gold * 90 / 100;
     if (amount >= cost) {
-        result = FUN_AC2B6(player, p3, p2, 0);
+        result = Add_Hero(player, p3, p2, 0);
         if (result == 0) return 0;
         Make_Room_In_Group(unit_count - 1);
         wizard_records[player].gold -= cost;
