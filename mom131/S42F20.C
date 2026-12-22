@@ -121,7 +121,7 @@ void far FUN_42F20(void)
     Reset_Window();
     Clear_Controls();
     g_C088 = 1;
-    FUN_4A5E7();
+    Allocate_Main_Screen_Minimap();
     Start_Group_Blink();
     Set_Text_Shadow_Color(0);
     Set_Unit_Draw_Priorities();
@@ -420,7 +420,7 @@ void far FUN_42F20(void)
                 Get_Group_Unit_Box(i, &x, &y, &x2, &y2);
                 Show_Overland_Unit_View(cur_group_units[i].unit, x, y, x + 18, y + 18);
                 Set_Redraw_Routine(FUN_44927, 1);
-                FUN_4A5E7();
+                Allocate_Main_Screen_Minimap();
                 Set_Standard_Cursor();
                 Start_Group_Blink();
                 Set_Unit_Draw_Priorities();
@@ -509,7 +509,7 @@ void far FUN_42F20(void)
                 Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 3, (map_view_x + map_grid_col) % 60,
                     (map_view_y + map_grid_row) % 40);
                 unit = cur_group_units[0].unit;
-                FUN_4AC99(unit);
+                Find_Go_To_Path(unit);
                 if (num_path_steps < 1) {
                     Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 0, (map_view_x + map_grid_col) % 60,
                         (map_view_y + map_grid_row) % 40);
@@ -598,7 +598,7 @@ void far FUN_42F20(void)
                         Clear_Help_Regions();
                         FUN_5EC80(val, 0, x, y);
                         Set_Redraw_Routine(FUN_44927, 1);
-                        FUN_4A5E7();
+                        Allocate_Main_Screen_Minimap();
                         Set_Standard_Cursor();
                         Reset_Map_Draw();
                         Build_Main_Screen_Minimap();
@@ -620,7 +620,7 @@ void far FUN_42F20(void)
                             y = map_grid_row * 18 + 20;
                             FUN_5B593(0, x, y);
                             Set_Redraw_Routine(FUN_44927, 1);
-                            FUN_4A5E7();
+                            Allocate_Main_Screen_Minimap();
                             Set_Standard_Cursor();
                             Reset_Map_Draw();
                             Build_Main_Screen_Minimap();
@@ -640,7 +640,7 @@ void far FUN_42F20(void)
                         Clear_Help_Regions();
                         FUN_3D460();
                         Set_Redraw_Routine(FUN_44927, 1);
-                        FUN_4A5E7();
+                        Allocate_Main_Screen_Minimap();
                         Set_Standard_Cursor();
                         Reset_Map_Draw();
                         Build_Main_Screen_Minimap();
@@ -904,7 +904,7 @@ void far FUN_44927(void)
  */
 void far FUN_44956(void)
 {
-    FUN_4A5E7();
+    Allocate_Main_Screen_Minimap();
     Disable_Redraw_Routine();
     Clear_Controls();
     Start_Group_Blink();

@@ -82,7 +82,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     bonus_b1 = 0;
     bonus_b3 = 0;
     Set_Draw_To_Back_Page();
-    FUN_4A5D0();
+    Reset_Screen_Space();
     FUN_44927();
     Save_Back_Page_To_Page_2();
     combat_x = x;

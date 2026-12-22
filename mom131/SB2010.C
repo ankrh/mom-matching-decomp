@@ -316,7 +316,7 @@ int far FUN_B29D4(int p)
                     if (p == 0 || unit_list[v1].owner == 0 ||
                         (Square_Is_Visible(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane) && enemy_spells == 1)) {
                         ai_refresh_needed = 1;
-                        FUN_4A5D0();
+                        Reset_Screen_Space();
                         FUN_B1A03(id);
                         FUN_B1D29(id);
                         FUN_B1D9F(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
@@ -337,7 +337,7 @@ int far FUN_B29D4(int p)
                         if (ok == 1) {
                             if (unit_list[v1].enchantments & spell_data[id].f_20.l) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 strcpy(message_buffer, "That unit already has ");
                                 strcat(message_buffer, buf);
@@ -346,28 +346,28 @@ int far FUN_B29D4(int p)
                             }
                             if (id == 7 && (unit_list[v1].enchantments & 0x1000L)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x16, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 2 && (unit_list[v1].enchantments & 0x400L)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x17, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x29 && (unit_list[v1].enchantments & 0x20L)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x18, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if ((spell_data[id].type == 0xf || id == 0x5d) && !Unit_Not_Fantastic_Or_Undead(v1)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 strcpy(message_buffer, "Only normal units may have ");
                                 strcat(message_buffer, buf);
@@ -376,70 +376,70 @@ int far FUN_B29D4(int p)
                             }
                             if (id == 0x63 && (unit_types[unit_list[v1].unit_type].spell_abilities & 8)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0xa4 && (unit_types[unit_list[v1].unit_type].spell_abilities & 0x20)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x83 && (unit_types[unit_list[v1].unit_type].immunities & 8)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x45 && (unit_types[unit_list[v1].unit_type].immunities & 0x20)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x8a && (unit_types[unit_list[v1].unit_type].abilities & 4)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x3e && (unit_types[unit_list[v1].unit_type].abilities & 0x40)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0xb5 && (unit_types[unit_list[v1].unit_type].abilities & 0x800)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x3f && (unit_types[unit_list[v1].unit_type].abilities & 0x1000)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x1f && (unit_types[unit_list[v1].unit_type].abilities & 0x2000)) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0xaf && !Unit_Not_Fantastic_Or_Undead(v1) && (unit_list[v1].mutations & 0x20) == 0) {
                                 flag = 0;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 FUN_B16B3();
                                 strcpy(message_buffer, "Only normal units and created undead may have ");
                                 strcat(message_buffer, buf);
@@ -452,7 +452,7 @@ int far FUN_B29D4(int p)
                     ok = AI_Pick_Unit_Spell_Target(0, &v1, id, p);
                 if (ok == 1) {
                     if (p == 0) {
-                        FUN_4A5D0();
+                        Reset_Screen_Space();
                         FUN_B1D29(id);
                         FUN_B1A03(id);
                         FUN_B1D9F(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
@@ -562,7 +562,7 @@ int far FUN_B29D4(int p)
                     if (p == 0 || city_list[v1].owner == 0 ||
                         (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0)) {
                         ai_refresh_needed = 1;
-                        FUN_4A5D0();
+                        Reset_Screen_Space();
                         Mark_Space(screen_space);
                         FUN_B7148(v1, id, p);
                     }
@@ -709,7 +709,7 @@ int far FUN_B29D4(int p)
                 if (p == 0) {
                     flag = 0;
                     ok = 1;
-                    FUN_4A5D0();
+                    Reset_Screen_Space();
                     Mark_Space(screen_space);
                     while (flag == 0 && ok == 1) {
                         ok = FUN_50200(4, &v1, &v2, &v3, &v5, &v4, buf);
@@ -735,7 +735,7 @@ int far FUN_B29D4(int p)
                                     (enemy_spells == 1 && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] && wizard_records[0].enchantments[22] > 0)) {
                                     ai_refresh_needed = 1;
                                     flag = 1;
-                                    FUN_4A5D0();
+                                    Reset_Screen_Space();
                                     Mark_Space(screen_space);
                                 }
                             }
@@ -748,7 +748,7 @@ int far FUN_B29D4(int p)
                                  wizard_records[0].enchantments[22] > 0)) {
                                 flag = 1;
                                 ai_refresh_needed = 1;
-                                FUN_4A5D0();
+                                Reset_Screen_Space();
                                 Mark_Space(screen_space);
                             }
                         }

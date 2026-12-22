@@ -34,7 +34,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
             else { chosen = -1; break; }
         }
     }
-    if (chosen != -1) FUN_4AC99(chosen);
+    if (chosen != -1) Find_Go_To_Path(chosen);
     unit = cur_unit;
     p5 = unit_list[cur_unit].x;
     p6 = unit_list[cur_unit].y;

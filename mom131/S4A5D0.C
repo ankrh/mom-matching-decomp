@@ -1,14 +1,16 @@
 #include "MOM.H"
 int shortage_flash; /* 0: negative gold, food and mana cycle red; -1 off (end of turn, hire screens) */
 char g_C094[4];
-/* Sets minimap_picture to the result of Allocate_First_Space_Block(screen_space, 0x12f). */
-void far FUN_4A5D0(void)
+/* Frees everything in screen_space but the main screen's minimap_picture, allocated first in it
+   again (0x12f paragraphs); screens call it before allocating their own buffers and as they close. */
+void far Reset_Screen_Space(void)
 {
     minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
 }
 
-/* Sets minimap_picture to the result of Allocate_First_Space_Block(screen_space, 0x12f). */
-void far FUN_4A5E7(void)
+/* The same as Reset_Screen_Space: the main screen calls it as it opens and as it comes back from a window or
+   a move, to allocate its minimap_picture first in an emptied screen_space. */
+void far Allocate_Main_Screen_Minimap(void)
 {
     minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
 }
@@ -231,57 +233,57 @@ void far Get_Group_Unit_Box(register int idx, register int *x1, register int *y1
     *y2 = *y1 + 28;
 }
 
-/*
- * If any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's
- * stack into path_x/path_y (Find_Group_Path, or Get_Wrapped_Line_Path toward f_1D, f_1E), drops the
- * steps up to the unit's own position, and sets path_shown when steps remain; returns 0 when there
- * is none.
- */
-int far FUN_4AC99(int unit)
+/* Finds the path the selected group under a go to order takes from unit's square to its destination,
+   into path_x, path_y and num_path_steps, for the map view to show (path_shown); building a road, it
+   is the rest of the straight line from the road's start. Returns 0 if no unit has a go to order;
+   callers ignore it. */
+int far Find_Go_To_Path(int unit)
 {
-    int count;
-    int x, y, f09, f0A;
-    int result, n, f03, f1D, f1E, found;
-    int path[6];
+    int num_going;
+    int x, y, dest_x, dest_y;
+    int num_to_carry, num_units, owner, road_x, road_y, unit_step;
+    int move_types[6];
     int units[9];
-    int buf[9];
+    int need_transport[9];
     register int i;
 
     x = unit_list[unit].x;
     y = unit_list[unit].y;
-    f09 = unit_list[unit].dest_x;
-    f0A = unit_list[unit].dest_y;
-    f03 = unit_list[unit].owner;
-    n = num_cur_group_units;
-    count = 0;
-    for (i = 0; i < n; i++) {
+    dest_x = unit_list[unit].dest_x;
+    dest_y = unit_list[unit].dest_y;
+    owner = unit_list[unit].owner;
+    num_units = num_cur_group_units;
+    num_going = 0;
+    for (i = 0; i < num_units; i++) {
         units[i] = cur_group_units[i].unit;
-        if (unit_list[units[i]].order == 3)
-            count++;
+        if (unit_list[units[i]].order == 3)  /* go to */
+            num_going++;
     }
-    if (count < 1)
+    if (num_going < 1)
         return 0;
-    Get_Group_Move_Types(path, units, n);
-    result = List_Units_Needing_Transport(n, units, buf);
+    Get_Group_Move_Types(move_types, units, num_units);
+    num_to_carry = List_Units_Needing_Transport(num_units, units, need_transport);
     if (unit_list[unit].road_turns_left == -1) {
-        num_path_steps = Find_Group_Path(path[0], path[1], path[2], path[3], path[4], path[5],
-            x, y, f09, f0A, map_plane, path_x, path_y, path_move_costs, 1, 0x1e, result, n, f03);
+        num_path_steps = Find_Group_Path(move_types[0], move_types[1], move_types[2], move_types[3],
+            move_types[4], move_types[5], x, y, dest_x, dest_y, map_plane, path_x, path_y,
+            path_move_costs, 1, 30, num_to_carry, num_units, owner);
     } else {
-        f1D = unit_list[unit].road_from_x;
-        f1E = unit_list[unit].road_from_y;
-        num_path_steps = Get_Wrapped_Line_Path(f1D, f1E, f09, f0A, path_x, path_y, 0x3c);
-        found = -1;
+        /* the road's line, less the squares up to and including the unit's own */
+        road_x = unit_list[unit].road_from_x;
+        road_y = unit_list[unit].road_from_y;
+        num_path_steps = Get_Wrapped_Line_Path(road_x, road_y, dest_x, dest_y, path_x, path_y, 60);
+        unit_step = -1;
         for (i = 0; i < num_path_steps; i++) {
             if (path_x[i] == x && path_y[i] == y) {
-                found = i;
+                unit_step = i;
                 break;
             }
         }
-        if (found != -1) {
-            num_path_steps = num_path_steps - found - 1;
+        if (unit_step != -1) {
+            num_path_steps = num_path_steps - unit_step - 1;
             for (i = 0; i < num_path_steps; i++) {
-                path_x[i] = path_x[found + i + 1];
-                path_y[i] = path_y[found + i + 1];
+                path_x[i] = path_x[unit_step + i + 1];
+                path_y[i] = path_y[unit_step + i + 1];
             }
         }
     }

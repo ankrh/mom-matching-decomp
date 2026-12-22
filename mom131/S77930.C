@@ -139,7 +139,7 @@ int far FUN_77CDA(int unit)
 
     if (unit_list[unit].finished == 1)
         return 0;
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Build_Main_Screen_Minimap();
     a = unit_list[unit].dest_x;
     b = unit_list[unit].dest_y;

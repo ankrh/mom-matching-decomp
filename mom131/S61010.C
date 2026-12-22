@@ -16,7 +16,7 @@ int far FUN_61010(void)
     if (event_player != 99 && event_player != human_player && wizard_records[human_player].contacted[event_player] != 1)
         return 0;
     Fade_Music_And_Stop_Sound();
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Stop_Group_Blink();
     Set_Unit_Draw_Priorities();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
@@ -46,7 +46,7 @@ int far FUN_61010(void)
     Flag_Palette_Range(0, 0xDF);
     Build_Shade_Remap_Table();
     FUN_45064();
-    FUN_4A5D0();
+    Reset_Screen_Space();
     if (event_type != 2)
         FUN_B16CC();
 }

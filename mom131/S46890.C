@@ -212,9 +212,9 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
                     unit_list[cur_unit].road_turns_left == -1) {
                     unit_list[cur_unit].order = 0;
                 } else {
-                    FUN_4A5E7();
+                    Allocate_Main_Screen_Minimap();
                     Continue_Group_Move(player, cur_unit, tx, ty, px, py, *plane);
-                    FUN_4A5E7();
+                    Allocate_Main_Screen_Minimap();
                 }
                 done = 0;
                 break;

@@ -175,7 +175,7 @@ int far FUN_A471B(int p)
     int e;
 
     ai_refresh_needed = 1;
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Mark_Space(screen_space);
     if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "Call the Void");
     else r = AI_Pick_City_Spell_Target(6, &c, 0x77, p);
@@ -352,7 +352,7 @@ int far FUN_A4EEE(int p)
     }
     if (r == 1) {
         if (p == 0) {
-            FUN_4A5D0();
+            Reset_Screen_Space();
             Mark_Space(screen_space);
             ai_refresh_needed = 1;
             FUN_B1D29(0x5D);
@@ -382,7 +382,7 @@ int far FUN_A5052(int p)
     int r;
 
     if (p == 0) {
-        FUN_4A5D0();
+        Reset_Screen_Space();
         Mark_Space(screen_space);
         done = 0;
         r = 1;
@@ -412,7 +412,7 @@ int far FUN_A5052(int p)
              square_explored[magic_nodes[node].plane][magic_nodes[node].y][magic_nodes[node].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             ai_refresh_needed = 1;
-            FUN_4A5D0();
+            Reset_Screen_Space();
             Mark_Space(screen_space);
             FUN_B1D29(0xBA);
             FUN_B1A03(0xBA);
@@ -476,7 +476,7 @@ int far FUN_A52C7(int p)
                 r = FUN_A4AEA(0x44, i, p, 1);
         }
         if (r == 1) {
-            FUN_4A5D0();
+            Reset_Screen_Space();
             ai_refresh_needed = 1;
             Mark_Space(screen_space);
             battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 8));
@@ -522,7 +522,7 @@ int far FUN_A5602(int p)
     if (r == 1) {
         if (p == 0 || Square_Is_Visible(unit_list[x].x, unit_list[x].y, unit_list[x].plane) != 0) {
             ai_refresh_needed = 1;
-            FUN_4A5D0();
+            Reset_Screen_Space();
             Mark_Space(screen_space);
             FUN_B1D29(0x13);
             FUN_B1A03(0x13);
@@ -626,7 +626,7 @@ int far FUN_A5B60(int p)
              square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             ai_refresh_needed = 1;
-            FUN_4A5D0();
+            Reset_Screen_Space();
             Mark_Space(screen_space);
             FUN_B7148(c, 0x1A, p);
         }
@@ -728,7 +728,7 @@ void far FUN_A6061(int p)
     if (background_music == 1) Play_Music_Or_Sound(spell_music);
     strcpy(message_buffer, "Nature's Wrath strikes ");
     strcat(message_buffer, p == 0 ? "you" : wizard_records[p].name);
-    FUN_4A5D0();
+    Reset_Screen_Space();
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 8));
     spell_animation = FUN_08283("Specfx", 0x17, screen_space);
     portrait_frame_picture = FUN_08283("BACKGRND", 0x12, screen_space);

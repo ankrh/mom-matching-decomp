@@ -172,7 +172,7 @@ int far FUN_A6BD1(int player)
     if (ok == 1) {
         if (player == 0 || unit_list[x].owner == 0 || Square_Is_Visible(x, y, p) != 0) {
             ai_refresh_needed = 1;
-            FUN_4A5D0();
+            Reset_Screen_Space();
             Mark_Space(screen_space);
             FUN_B1D29(0xBB);
             FUN_B1A03(0xBB);
@@ -227,7 +227,7 @@ int far FUN_A6E16(int player)
 
     ok = 0;
     if (player == 0) {
-        FUN_4A5D0();
+        Reset_Screen_Space();
         Mark_Space(screen_space);
         ok = FUN_50200(4, &v1, &v2, &v3, &v4, &v5, "Earth Lore");
     }
@@ -350,7 +350,7 @@ int far FUN_A70B8(int player)
     if (ok == 1) {
         if ((player == 0 || square_explored[p][y][x] != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;
-            FUN_4A5D0();
+            Reset_Screen_Space();
             Mark_Space(screen_space);
             FUN_B1D29(0xF);
             FUN_B1A03(0xF);
@@ -517,7 +517,7 @@ int far FUN_A7607(int player)
     if (ok == 1) {
         if (player == 0 || stop == 1 || square_explored[p][y][x] != 0) {
             ai_refresh_needed = 1;
-            FUN_4A5D0();
+            Reset_Screen_Space();
             FUN_B1D29(0x62);
             FUN_B1A03(0x62);
             FUN_B1D9F(x, y, p);
@@ -556,7 +556,7 @@ int far FUN_A7AA2(int player)
     register int ok;
 
     changed = 0;
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Mark_Space(screen_space);
     ok = 1;
     if (player == 0) {
@@ -648,7 +648,7 @@ int far FUN_A8017(int player)
     register int i;
 
     stop = 0;
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Mark_Space(screen_space);
     saveP = map_plane;
     saveX = map_view_x;
@@ -758,7 +758,7 @@ int far FUN_A8518(int player)
     int v5;
     int ok;
 
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Mark_Space(screen_space);
     if (player == 0) {
         ok = FUN_50200(0, &city, &v2, &v3, &v4, &v5, "Word of Recall");
@@ -807,7 +807,7 @@ int far FUN_A8690(int player)
     saveP = map_plane;
     saveX = map_view_x;
     saveY = map_view_y;
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Mark_Space(screen_space);
     pic = FUN_08283("soundfx", 0x6A, screen_space);
     if (player == 0) {
@@ -886,7 +886,7 @@ int far FUN_A889C(int player)
     names[2] = "Chaos Ward";
     names[3] = "Life Ward";
     names[4] = "Death Ward";
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Mark_Space(screen_space);
     if (player == 0) {
         done = 0;
@@ -1025,11 +1025,11 @@ void far Apply_Subversion(int target)
     }
 }
 
-/* For player 0, calls FUN_4A5D0, Apply_Nature_Awareness and Update_Wizard_Contacts, then Undo_Space_To_Mark(screen_space). */
+/* For player 0, calls Reset_Screen_Space, Apply_Nature_Awareness and Update_Wizard_Contacts, then Undo_Space_To_Mark(screen_space). */
 void far FUN_A8ECE(int player)
 {
     if (player == 0) {
-        FUN_4A5D0();
+        Reset_Screen_Space();
         Apply_Nature_Awareness();
         Update_Wizard_Contacts();
         Undo_Space_To_Mark(screen_space);

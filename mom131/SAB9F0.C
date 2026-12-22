@@ -41,7 +41,7 @@ int far FUN_AB9F0(register int a, int b)
             else
                 FUN_B6C92(-20, 3, a);
         }
-        FUN_4A5D0();
+        Reset_Screen_Space();
         r = FUN_A2144(slot, j, b == 1 ? 1 : 3);
         if (r == 1) {
             map_focus_x = unit_list[unit_count - 1].x;
@@ -98,7 +98,7 @@ int far FUN_ABC11(register int a)
         return 0;
     }
     if (a == 0) {
-        FUN_4A5D0();
+        Reset_Screen_Space();
         r = FUN_A2144(slot, j, 1);
         if (r == 1) {
             map_focus_x = wizard_records[a].summoning_circle_x;
@@ -326,7 +326,7 @@ int far FUN_AC5A0(register int a)
             FUN_CF636(message_buffer);
             return 0;
         } else {
-            FUN_4A5D0();
+            Reset_Screen_Space();
             Set_Draw_To_Back_Page();
             FUN_44927();
             Show_Back_Page();
@@ -477,7 +477,7 @@ int far FUN_ACA3D(register int a)
         List_Square_Units(x, y, z, &n, list);
         kind = Check_Plane_Shift(x, y, z);
         if (a == 0 || (kind == 0 && Square_Is_Visible(x, y, z) != 0)) {
-            FUN_4A5D0();
+            Reset_Screen_Space();
             Mark_Space(screen_space);
             hdl = FUN_08283("soundfx", 0x6A, screen_space);
             FUN_B1D29(0x84);
@@ -778,7 +778,7 @@ void far FUN_AD52E(int arg)
     if (r == 1) {
         if ((a == 0 || Square_Is_Visible(x, y, z) != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;
-            FUN_4A5D0();
+            Reset_Screen_Space();
             Mark_Space(screen_space);
             FUN_B1A03(0x2B);
             FUN_B1D29(0x2B);
@@ -832,7 +832,7 @@ int far FUN_AD83C(register int a)
     int ok;
     register int r;
 
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Mark_Space(screen_space);
     if (a == 0) {
         r = 1;
@@ -889,7 +889,7 @@ int far FUN_ADA97(register int a)
     int r;
     int ok;
 
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Mark_Space(screen_space);
     if (a == 0) {
         ok = 0;
@@ -938,7 +938,7 @@ int far FUN_ADCA5(int arg)
     int sx;
     register int r;
 
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Mark_Space(screen_space);
     if (a == 0) {
         do

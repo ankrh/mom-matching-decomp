@@ -21,12 +21,12 @@ void far Draw_Event_Report_Arrows(void)
 }
 
 /*
- * Calls FUN_4A5D0 and loads three Scroll resources into report_scroll_pic, scroll_up_arrow_pic and
+ * Calls Reset_Screen_Space and loads three Scroll resources into report_scroll_pic, scroll_up_arrow_pic and
  * scroll_down_arrow_pic.
  */
 void far FUN_A09F7(void)
 {
-    FUN_4A5D0();
+    Reset_Screen_Space();
     report_scroll_pic = FUN_08283("Scroll", 5, screen_space);
     scroll_up_arrow_pic = FUN_08283("Scroll", 0, screen_space);
     scroll_down_arrow_pic = FUN_08283("Scroll", 1, screen_space);

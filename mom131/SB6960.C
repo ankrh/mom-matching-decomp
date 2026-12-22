@@ -148,7 +148,7 @@ void far FUN_B6C92(int a, int b, int c)
     animation_frame = 0;
     g_CA50 = c;
     g_CA2C = a;
-    FUN_4A5D0();
+    Reset_Screen_Space();
     FUN_B16B3();
     FUN_B6960(a, c);
     Set_Redraw_Routine(Draw_Summoning_Screen, 2);
@@ -408,7 +408,7 @@ void far FUN_B73AF(int a, int b, int c)
     Fade_Music_And_Stop_Sound();
     FUN_45064();
     Disable_Redraw_Routine();
-    FUN_4A5D0();
+    Reset_Screen_Space();
     FUN_B16CC();
 }
 
@@ -554,7 +554,7 @@ void far FUN_B79D0(int a, int b)
     g_CA50 = a;
     cur_spell = b;
     Reset_Space(screen_space);
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Mark_Space(screen_space);
     FUN_B753F(b, a);
     Clear_Controls();
@@ -611,7 +611,7 @@ void far FUN_B7BA5(int a)
 
     x = 50;
     y = 20;
-    FUN_4A5D0();
+    Reset_Screen_Space();
     if (a != 0x3a) {
         wizard_target_background = FUN_08283(spellscr_caps_lbx, 0, screen_space);
     } else {

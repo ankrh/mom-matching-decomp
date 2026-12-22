@@ -252,7 +252,7 @@ void far FUN_600E7(void)
         else event_message_variant = 4;
         FUN_61010();
         if (event_message_variant == 0) {
-            FUN_4A5D0();
+            Reset_Screen_Space();
             Unflag_Palette_Range(0, 255);
             Flag_Palette_Range(0, 223);
             Build_Shade_Remap_Table();

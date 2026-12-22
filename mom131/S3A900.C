@@ -869,7 +869,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     register int x, y;
 
     Fade_Music_And_Stop_Sound();
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     FUN_B16B3();
     Copy_Shown_Page_To_Back_Page();

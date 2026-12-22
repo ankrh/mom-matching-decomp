@@ -21,7 +21,7 @@ int mercenary_unit_type;
 int hire_price; /* in gold */
 void far FUN_A1BD0(void)
 {
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     FUN_44927();
     Save_Back_Page_To_Page_2();
@@ -168,7 +168,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     merchant_item = 0;
     hero_offer_type = p3;
     Stop_Shortage_Flash();
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     FUN_44927();
@@ -299,7 +299,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     x = 0x19;
     y = 0x11;
     Stop_Shortage_Flash();
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     FUN_44927();

@@ -6,7 +6,7 @@
  */
 void far FUN_B06C0(void)
 {
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     FUN_44927();
@@ -253,7 +253,7 @@ int far FUN_B0F84(int player, int spell, int arg)
             if (player == 0) {
                 wizard_records[player].casting_cost_left = FUN_8C445(0, 0);
                 wizard_records[player].casting_cost = item_list[136].cost;
-                FUN_4A5D0();
+                Reset_Screen_Space();
             } else {
                 idx = FUN_8D987(1, wizard_records[player].spell_books, 1000);
                 wizard_records[player].casting_cost = item_list[idx].cost;
@@ -267,7 +267,7 @@ int far FUN_B0F84(int player, int spell, int arg)
             if (player == 0) {
                 wizard_records[player].casting_cost_left = FUN_8C445(0, 1);
                 wizard_records[player].casting_cost = item_list[136].cost;
-                FUN_4A5D0();
+                Reset_Screen_Space();
             } else {
                 idx = FUN_8D987(2, wizard_records[player].spell_books, 30000);
                 wizard_records[player].casting_cost = item_list[idx].cost;
@@ -420,7 +420,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
 
     if (caster != 0 && target != 0)
         return 0;
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     FUN_44927();
     Show_Back_Page();
@@ -460,7 +460,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     Copy_Shown_Page_To_Back_Page();
     Show_Back_Page();
     FUN_D0CC4(0xA0, 0x50, 1, message_buffer, 0, pic, -1, 7, 0, 0, 0, 1, 0);
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     FUN_44927();
     Show_Back_Page();

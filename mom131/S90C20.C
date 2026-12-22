@@ -645,7 +645,7 @@ void far FUN_92548(int dir, int mode, int p)
     Disable_Redraw_Routine();
     Open_EMM_Animation("book", 0);
     if (mode == 0)
-        FUN_4A5D0();
+        Reset_Screen_Space();
     Mark_Space(screen_space);
     color = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x410);
     color2 = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x578);

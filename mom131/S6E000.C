@@ -749,7 +749,7 @@ int far FUN_6F48A(int player, int winner)
         }
     }
     r = 0;
-    FUN_4A5D0();
+    Reset_Screen_Space();
     FUN_B16B3();
     Copy_Shown_Page_To_Back_Page();
     if (player == human_player) {

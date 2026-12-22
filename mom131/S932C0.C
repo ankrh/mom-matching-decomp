@@ -378,7 +378,7 @@ int far FUN_93B00(int spell, int mode)
         Show_Back_Page();
     } else {
         Reset_Space(screen_space);
-        FUN_4A5D0();
+        Reset_Screen_Space();
         pic = FUN_08283("Spellscr", 0x3C, screen_space);
         Set_Redraw_Routine(Blank_Screen, 2);
         Set_Draw_To_Back_Page();

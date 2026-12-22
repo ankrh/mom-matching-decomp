@@ -189,7 +189,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     combat_target_idx = -1;
     combat_target_type = -1;
     FUN_D887C();
-    FUN_4A5D0();
+    Reset_Screen_Space();
     if (attacker == human_player || defender == human_player) {
         Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
         FUN_B16B3();

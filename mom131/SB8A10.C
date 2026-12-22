@@ -205,7 +205,7 @@ void far FUN_B9123(int p1)
     FUN_45064();
     Fade_Out_4_Steps();
     FUN_0F19E(0, -1);
-    FUN_4A5D0();
+    Reset_Screen_Space();
     Set_Redraw_Routine(FUN_44927, 2);
     Set_Mouse_Regions(1, p1 ? &standard_mouse_regions[2] : &standard_mouse_regions[0]);
     Set_Draw_To_Back_Page();

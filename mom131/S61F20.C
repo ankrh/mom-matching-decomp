@@ -109,7 +109,7 @@ int far FUN_62084(int p1, int p2)
     if (result == 1 && player == human_player) {
         delay = 60;
         Clear_Controls();
-        FUN_4A5D0();
+        Reset_Screen_Space();
         Unflag_Palette_Range(0, 0xFF);
         Flag_Palette_Range(0, 0xDF);
         Build_Shade_Remap_Table();
@@ -137,7 +137,7 @@ int far FUN_62084(int p1, int p2)
         if (lair_sites[idx].num_items > 0 && player == human_player) {
             save = cur_screen;
             Clear_Controls();
-            FUN_4A5D0();
+            Reset_Screen_Space();
             Unflag_Palette_Range(0, 0xFF);
             Flag_Palette_Range(0, 0xDF);
             Build_Shade_Remap_Table();
