@@ -1432,7 +1432,7 @@ void far Tint_Bitmap(unsigned, int);
 int far Vector_Angle(int, int);
 int far Scale_By_Cosine(int, int);
 int far Scale_By_Sine(int, int);
-int far FUN_10902(int *, int *, int, int, int);
+int far Move_Point_Toward(int *, int *, int, int, int);
 void far Set_Mouse_Regions(int, struct Mouse_Region *);
 void far VGA_Copy_Back_Page_Line(int, int, int, int, int);
 int far Get_Pointer_X(void);

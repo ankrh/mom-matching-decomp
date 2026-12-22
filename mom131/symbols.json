@@ -340,7 +340,7 @@
   "FUN_104D9": {"WIZARDS.EXE": "0x104D9", "MAGIC.EXE": "0xF9B5", "ITEMMAKE.EXE": "0x15803"},
   "FUN_10731": {"WIZARDS.EXE": "0x10731", "MAGIC.EXE": "0xFC0D", "ITEMMAKE.EXE": "0x15A5B"},
   "Copy_Screen_To_Bitmap": {"WIZARDS.EXE": "0x108B9", "MAGIC.EXE": "0xFD95", "ITEMMAKE.EXE": "0x15BE3"},
-  "FUN_10902": {"WIZARDS.EXE": "0x10902", "MAGIC.EXE": "0xFDDE"},
+  "Move_Point_Toward": {"WIZARDS.EXE": "0x10902", "MAGIC.EXE": "0xFDDE"},
   "Approximate_Distance": {"WIZARDS.EXE": "0x109FD", "MAGIC.EXE": "0xFED9"},
   "Wrapped_Distance": {"WIZARDS.EXE": "0x10A48", "MAGIC.EXE": "0xFF24"},
   "Get_Line_Path": {"WIZARDS.EXE": "0x10AA9", "MAGIC.EXE": "0xFF85"},

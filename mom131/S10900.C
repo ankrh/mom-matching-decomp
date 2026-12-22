@@ -1,42 +1,46 @@
 /*
- * FUN_10902: steps (*px, *py) toward (tx, ty) by speed along the Vector_Angle angle (halving deltas over 255), via Scale_By_Cosine/Scale_By_Sine, clamped so it never overshoots; returns 0 if speed <= 0 or already there.
+ * Move_Point_Toward: moves the point (*x, *y) a distance of step straight toward (target_x, target_y), stopping on it rather than overshooting.
  * Approximate_Distance: approximate distance between (x1, y1) and (x2, y2): the longer axis distance plus half the shorter.
  * Wrapped_Distance: distance in squares, the longer axis distance, going the shorter way round a map that wraps east-west every width squares.
  * Get_Line_Path: writes into path_xs/path_ys the squares of a straight line from (x1, y1) to (x2, y2), without wrap, and returns their count.
  * Get_Wrapped_Line_Path: as Get_Line_Path, but going the shorter way round a map that wraps east-west every width squares, with the x values brought back into 0..width-1.
  */
 #include "MOM.H"
-int far FUN_10902(int *px, int *py, int tx, int ty, int speed)
+/* Moves the point (*x, *y) a distance of step straight toward (target_x, target_y), stopping
+   on it rather than overshooting. Returns 0 if step <= 0 or the point is already there, else
+   nothing (it falls off the end, as the original does). */
+int far Move_Point_Toward(int *x, int *y, int target_x, int target_y, int step)
 {
     int dx;
     int dy;
     int angle;
 
-    if (speed <= 0 || (*px == tx && *py == ty))
+    if (step <= 0 || (*x == target_x && *y == target_y))
         return 0;
-    dx = tx - *px;
-    dy = ty - *py;
-    if (abs(dx) > 0xFF || abs(dy) > 0xFF)
+    dx = target_x - *x;
+    dy = target_y - *y;
+    /* Vector_Angle's divide overflows on large deltas: halve them */
+    if (abs(dx) > 255 || abs(dy) > 255)
         angle = Vector_Angle(dx / 2, dy / 2);
     else
         angle = Vector_Angle(dx, dy);
-    if (*px < tx) {
-        *px += Scale_By_Cosine(angle, speed);
-        if (*px > tx)
-            *px = tx;
+    if (*x < target_x) {
+        *x += Scale_By_Cosine(angle, step);
+        if (*x > target_x)
+            *x = target_x;
     } else {
-        *px += Scale_By_Cosine(angle, speed);
-        if (*px < tx)
-            *px = tx;
+        *x += Scale_By_Cosine(angle, step);
+        if (*x < target_x)
+            *x = target_x;
     }
-    if (*py < ty) {
-        *py += Scale_By_Sine(angle, speed);
-        if (*py > ty)
-            *py = ty;
+    if (*y < target_y) {
+        *y += Scale_By_Sine(angle, step);
+        if (*y > target_y)
+            *y = target_y;
     } else {
-        *py += Scale_By_Sine(angle, speed);
-        if (*py < ty)
-            *py = ty;
+        *y += Scale_By_Sine(angle, step);
+        if (*y < target_y)
+            *y = target_y;
     }
 }
 
