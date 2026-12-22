@@ -784,7 +784,7 @@ int far FUN_A8518(int player)
 /*
  * Spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of
  * the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and
- * square_explored set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping
+ * square_explored set), then calls Enchant_Road_Square on each tile of the 5x5 square around it (x wrapping
  * at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.
  */
 int far FUN_A8690(int player)
@@ -846,7 +846,7 @@ int far FUN_A8690(int player)
             }
             for (ty = y - 2; ty <= y + 2; ty++) {
                 if (ty < 0 || ty > 40) continue;
-                FUN_BFCC7(wx, ty, p);
+                Enchant_Road_Square(wx, ty, p);
             }
         }
     }

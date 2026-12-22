@@ -182,7 +182,7 @@ void far FUN_EC67E(void)
     int i;
     human_player = 0;
     screen_transition = 0;
-    FUN_C2D99();
+    Update_City_Areas();
     FUN_38820();
     Set_Unit_Type_Upkeep_And_Sounds();
     FUN_BFDD7();

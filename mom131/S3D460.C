@@ -443,7 +443,7 @@ void far FUN_3E4F9(int a, int b)
     FUN_95BA0(a);
     Update_Road_Connections();
     FUN_BFDD7();
-    FUN_C2D99();
+    Update_City_Areas();
 }
 
 /*
@@ -484,9 +484,9 @@ void far FUN_3E6F2(int a, int b, int c, int *out)
     }
 }
 /*
- * Removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through
+ * Removes record a from city_list: calls Remove_Road on its f_0F/f_10/f_11, deletes it through
  * Far_Delete_Record and Remove_City_Production_Reports, decrements city_count and refreshes via
- * FUN_C2D99/Update_Road_Connections.
+ * Update_City_Areas/Update_Road_Connections.
  */
 void far FUN_3E82A(int a)
 {
@@ -495,14 +495,14 @@ void far FUN_3E82A(int a)
 
     done = 0;
     i = 0;
-    FUN_C2F67(city_list[a].x, city_list[a].y, city_list[a].plane);
+    Remove_Road(city_list[a].x, city_list[a].y, city_list[a].plane);
     while (i < city_count && done == 0) {
         if (i == a) {
             Far_Delete_Record(i, city_list, 0x72, city_count);
             Remove_City_Production_Reports(a);
             city_count--;
             done = 1;
-            FUN_C2D99();
+            Update_City_Areas();
             Update_Road_Connections();
         } else {
             i++;
@@ -1444,7 +1444,7 @@ void far Append_Possessive(char *name)
  * text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the
  * breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from
  * "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city cur_city via
- * FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/FUN_C3CF3, counting nonzero ones in num_breakdown_rows;
+ * FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/City_Research_Breakdown, counting nonzero ones in num_breakdown_rows;
  * page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling
  * breakdown_first_row between 0 and 0x11 when over 0x11; redraws until the full-screen area is
  * clicked.
@@ -1537,7 +1537,7 @@ void far FUN_4065A(int page)
             FUN_08C3F("LISTDAT", 0, text_buf, base + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
-        FUN_C3CF3(cur_city, breakdown_amounts);
+        City_Research_Breakdown(cur_city, breakdown_amounts);
         for (i = 0; i < 0xF; i++) {
             if (breakdown_amounts[i] != 0) {
                 num_breakdown_rows++;

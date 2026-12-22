@@ -2,37 +2,36 @@
 int tax_rate_unrest[6] = {0, 10, 20, 30, 45, 60}; /* unrest percent, indexed by tax_rate */
 
 /*
- * After Map_EMM_Data, sets the five square_movement_costs layers of tile (x, y) of plane p to 1,
- * sets its square_flags bit 0x8 and clears bit 0x10, then calls FUN_BFCC7 on plane 1.
+ * Puts a plain road on the square (a new city's, or one Engineers finish): movement cost 1 for all
+ * but sailing; on Myrror every road is enchanted, so Enchant_Road_Square enchants it at once.
  */
-void far FUN_BFB90(int x, int y, int p)
+void far Build_Road(int x, int y, int plane)
 {
     Map_EMM_Data();
-    square_movement_costs[p][0][y][x] = 1;
-    square_movement_costs[p][1][y][x] = 1;
-    square_movement_costs[p][2][y][x] = 1;
-    square_movement_costs[p][3][y][x] = 1;
-    square_movement_costs[p][4][y][x] = 1;
-    square_flags[p][y][x] = square_flags[p][y][x] | 8;
-    square_flags[p][y][x] = square_flags[p][y][x] & 0xEF;
-    if (p == 1) {
-        FUN_BFCC7(x, y, p);
+    square_movement_costs[plane][0][y][x] = 1;
+    square_movement_costs[plane][1][y][x] = 1;
+    square_movement_costs[plane][2][y][x] = 1;
+    square_movement_costs[plane][3][y][x] = 1;
+    square_movement_costs[plane][4][y][x] = 1;
+    /* written out in full: |= and &= compile differently */
+    square_flags[plane][y][x] = square_flags[plane][y][x] | 8;      /* road */
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xEF;   /* not enchanted */
+    if (plane == 1) {
+        Enchant_Road_Square(x, y, plane);
     }
 }
-/*
- * After Map_EMM_Data, if tile (x, y) of plane p has square_flags bit 0x8, sets its bit 0x10 and
- * clears its five square_movement_costs layers.
- */
-void far FUN_BFCC7(int x, int y, int p)
+/* Enchant Road on one square: a road there becomes an enchanted road, costing no movement. */
+void far Enchant_Road_Square(int x, int y, int plane)
 {
     Map_EMM_Data();
-    if (square_flags[p][y][x] & 8) {
-        square_flags[p][y][x] = square_flags[p][y][x] | 0x10;
-        square_movement_costs[p][0][y][x] = 0;
-        square_movement_costs[p][1][y][x] = 0;
-        square_movement_costs[p][2][y][x] = 0;
-        square_movement_costs[p][3][y][x] = 0;
-        square_movement_costs[p][4][y][x] = 0;
+    if (square_flags[plane][y][x] & 8) {    /* road */
+        /* written out in full: |= compiles differently */
+        square_flags[plane][y][x] = square_flags[plane][y][x] | 0x10;  /* enchanted road */
+        square_movement_costs[plane][0][y][x] = 0;
+        square_movement_costs[plane][1][y][x] = 0;
+        square_movement_costs[plane][2][y][x] = 0;
+        square_movement_costs[plane][3][y][x] = 0;
+        square_movement_costs[plane][4][y][x] = 0;
     }
 }
 /* Does nothing: an empty stub, called for each square near the human player's
@@ -1418,59 +1417,59 @@ void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *po
     }
 }
 /*
- * After Map_EMM_Data, clears the first 300 bytes of both planes of city_area_squares and
- * shared_city_area_squares, then for each city_list record (of city_count) and each tile of the
- * 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in
- * shared_city_area_squares via Far_Set_Bit if Far_Test_Bit finds it already set in
- * city_area_squares, then sets it in city_area_squares.
+ * Remakes the bit maps of the squares in some city's area (5 by 5 without the corners, not
+ * wrapping east-west) and of those in more than one city's area, which Square_Is_Shared reads.
  */
-void far FUN_C2D99(void)
+void far Update_City_Areas(void)
 {
-    int i;
+    int i;  /* a byte of the bit maps, then a city */
     int dx;
-    int p;
+    int plane;
     int dy;
-    int cp;
+    int city_plane;
+    int city_x;
+    int city_y;
     int x;
     int y;
-    int tx;
-    int ty;
-    int t;
+    int square;
 
     Map_EMM_Data();
-    for (p = 0; p < 2; p++) {
+    /* a plane's 2400 squares take 300 bytes of bits, yet the planes' maps lie 2400 bytes apart */
+    for (plane = 0; plane < 2; plane++) {
         for (i = 0; i < 300; i++) {
-            (city_area_squares + p * 2400)[i] = 0;
-            (shared_city_area_squares + p * 2400)[i] = 0;
+            (city_area_squares + plane * 2400)[i] = 0;
+            (shared_city_area_squares + plane * 2400)[i] = 0;
         }
     }
     for (i = 0; i < city_count; i++) {
-        x = city_list[i].x;
-        y = city_list[i].y;
-        cp = city_list[i].plane;
+        city_x = city_list[i].x;
+        city_y = city_list[i].y;
+        city_plane = city_list[i].plane;
         for (dy = -2; dy < 3; dy++) {
-            ty = y + dy;
-            if (ty < 0) {
+            y = city_y + dy;
+            /* two tests, not one ||: the bytes need them */
+            if (y < 0) {
                 continue;
             }
-            if (ty >= 40) {
+            if (y >= 40) {
                 continue;
             }
             for (dx = -2; dx < 3; dx++) {
-                tx = x + dx;
-                if (tx < 0) {
+                x = city_x + dx;
+                if (x < 0) {
                     continue;
                 }
-                if (tx >= 60) {
+                if (x >= 60) {
                     continue;
                 }
+                /* not one of the four corners */
                 if ((dy != -2 || (dx != -2 && dx != 2))
                     && (dy != 2 || (dx != -2 && dx != 2))) {
-                    t = ty * 60 + tx;
-                    if (Far_Test_Bit(t, city_area_squares + cp * 2400)) {
-                        Far_Set_Bit(t, shared_city_area_squares + cp * 2400);
+                    square = y * 60 + x;
+                    if (Far_Test_Bit(square, city_area_squares + city_plane * 2400)) {
+                        Far_Set_Bit(square, shared_city_area_squares + city_plane * 2400);
                     }
-                    Far_Set_Bit(t, city_area_squares + cp * 2400);
+                    Far_Set_Bit(square, city_area_squares + city_plane * 2400);
                 }
             }
         }
@@ -1489,19 +1488,20 @@ int far Square_Is_Shared(int x, int y, int plane)
     return 0;
 }
 /*
- * After Map_EMM_Data, sets the five square_movement_costs layers of tile (x, y) of plane p to 2
- * and clears its square_flags bits 0x8 and 0x10.
+ * Takes the road off the square of a city that is gone: no road or enchanted road, and movement
+ * cost 2 for all but sailing.
  */
-void far FUN_C2F67(int x, int y, int p)
+void far Remove_Road(int x, int y, int plane)
 {
     Map_EMM_Data();
-    square_movement_costs[p][0][y][x] = 2;
-    square_movement_costs[p][1][y][x] = 2;
-    square_movement_costs[p][2][y][x] = 2;
-    square_movement_costs[p][3][y][x] = 2;
-    square_movement_costs[p][4][y][x] = 2;
-    square_flags[p][y][x] = square_flags[p][y][x] & 0xF7;
-    square_flags[p][y][x] = square_flags[p][y][x] & 0xEF;
+    square_movement_costs[plane][0][y][x] = 2;
+    square_movement_costs[plane][1][y][x] = 2;
+    square_movement_costs[plane][2][y][x] = 2;
+    square_movement_costs[plane][3][y][x] = 2;
+    square_movement_costs[plane][4][y][x] = 2;
+    /* written out in full: &= compiles differently */
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF7;   /* no road */
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xEF;   /* not enchanted */
 }
 /*
  * After Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero;
@@ -1766,34 +1766,35 @@ int far FUN_C38C0(int i, int *out)
     return v;
 }
 /*
- * After Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero or
- * f_12 (owner) 5; else breaks down City_Research's sum: out[0] 2, out[1] 3, out[2] 5 and out[3] 8
- * for bytes 0x2F/0x30/0x33/0x34 that are 0 or 1 (no return value then).
+ * Fills the city's research breakdown rows (15, as the city screen lists them): 2 for a Library,
+ * 3 a Sages Guild, 5 a University, 8 a Wizards Guild. Returns 0 for an outpost or a neutral city,
+ * else no value.
  */
-int far FUN_C3CF3(int i, int *out)
+int far City_Research_Breakdown(int city, int *research)
 {
-    int k;
+    int row;
     int owner;
 
     Map_EMM_Data();
-    for (k = 0; k < 15; k++) {
-        out[k] = 0;
+    for (row = 0; row < 15; row++) {
+        research[row] = 0;
     }
-    owner = city_list[i].owner;
-    if (city_list[i].population == 0 || owner == 5) {
+    owner = city_list[city].owner;
+    if (city_list[city].population == 0 || owner == 5) {
         return 0;
     }
-    if (city_list[i].buildings[0x10] == 1 || city_list[i].buildings[0x10] == 0) {
-        out[0] = 2;
+    /* a building counts if built (1) or replaced by a better one (0) */
+    if (city_list[city].buildings[0x10] == 1 || city_list[city].buildings[0x10] == 0) {
+        research[0] = 2;    /* Library */
     }
-    if (city_list[i].buildings[0x11] == 1 || city_list[i].buildings[0x11] == 0) {
-        out[1] = 3;
+    if (city_list[city].buildings[0x11] == 1 || city_list[city].buildings[0x11] == 0) {
+        research[1] = 3;    /* Sages Guild */
     }
-    if (city_list[i].buildings[0x14] == 1 || city_list[i].buildings[0x14] == 0) {
-        out[2] = 5;
+    if (city_list[city].buildings[0x14] == 1 || city_list[city].buildings[0x14] == 0) {
+        research[2] = 5;    /* University */
     }
-    if (city_list[i].buildings[0x15] == 1 || city_list[i].buildings[0x15] == 0) {
-        out[3] = 8;
+    if (city_list[city].buildings[0x15] == 1 || city_list[city].buildings[0x15] == 0) {
+        research[3] = 8;    /* Wizards Guild */
     }
 }
 /*

@@ -112,7 +112,7 @@ fail:
                 idx = 0;
                 unit_list[units[i]].road_turns_left = -1;
                 unit_list[units[i]].order = 0;
-                FUN_BFB90(unit_list[units[i]].x, unit_list[units[i]].y, plane);
+                Build_Road(unit_list[units[i]].x, unit_list[units[i]].y, plane);
                 Update_Landmass_Road_Connections(unit_list[units[i]].x, unit_list[units[i]].y, plane);
             } else {
                 unit_list[units[i]].road_turns_left = path_move_costs[0];
@@ -331,7 +331,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
     lx = cx;
     ly = cy;
     if (fixed == 1) {
-        FUN_BFB90(cx, cy, plane);
+        Build_Road(cx, cy, plane);
         Update_Landmass_Road_Connections(cx, cy, plane);
     }
     for (i = 0; i < n; i++) {

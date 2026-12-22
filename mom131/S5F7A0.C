@@ -302,7 +302,7 @@ void far FUN_600E7(void)
             Explore_Scouting_Range(city_list[p].x, city_list[p].y, city_list[p].plane, 3);
         FUN_BFDD7();
         FUN_95BA0(p);
-        FUN_C2D99();
+        Update_City_Areas();
         Update_Road_Connections();
         FUN_61010();
         random_events->marriage_status = 0;
