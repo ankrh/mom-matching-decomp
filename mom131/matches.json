@@ -304,7 +304,7 @@
     "SB06C0.C": ["FUN_B06C0", "Draw_Overland_Spell_Book_Screen", "FUN_B0748", "FUN_B0F84", "FUN_B1427", "FUN_B16B3",
       "FUN_B16CC", "FUN_B16E5", "FUN_B1904", "FUN_B1A03", "FUN_B1D29", "FUN_B1D9F"],
     "SB2010.C": ["City_Spell_To_Spell", "Cost_Against_Dispel", "FUN_B20F4", "Square_Has_Dispel_Target", "FUN_B29D4", "Enchantment_To_Spell"],
-    "SB4B90.C": ["FUN_B4B90", "FUN_B4CDD", "FUN_B4D64", "FUN_B4FCD", "FUN_B518E", "Draw_Combat_Additional_Power",
+    "SB4B90.C": ["FUN_B4B90", "FUN_B4CDD", "Draw_Overland_Additional_Power", "FUN_B4FCD", "FUN_B518E", "Draw_Combat_Additional_Power",
       "FUN_B54BD", "FUN_B57C8", "Draw_Disjunction_Screen", "FUN_B5DC0", "FUN_B6276", "FUN_B6576"],
     "SB6960.C": ["FUN_B6960", "Draw_Summoning_Screen", "FUN_B6C92", "FUN_B6DD9", "FUN_B6F75", "FUN_B7148",
       "FUN_B73AF", "FUN_B753F", "FUN_B76DE", "FUN_B79D0", "FUN_B7BA5", "Draw_Target_Wizard_Screen", "FUN_B8101"],

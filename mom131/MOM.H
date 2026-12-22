@@ -2068,7 +2068,7 @@ void far FUN_B1D29(int);
 void far FUN_B1D9F(int, int, int);
 int far FUN_B4B90(int, int *);
 void far FUN_B4CDD(void);
-void far FUN_B4D64(void);
+void far Draw_Overland_Additional_Power(void);
 void far FUN_B4FCD(int, int);
 void far FUN_B518E(void);
 void far Draw_Combat_Additional_Power(void);

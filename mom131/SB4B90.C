@@ -99,15 +99,14 @@ void far FUN_B4CDD(void)
 }
 
 /*
- * Draws a panel placed by g_CA50, advances animation_frame mod 8, sets g_CA12 from
- * additional_power_slider and spell_data[cur_spell].f_1A, prints it twice with
- * additional_power_text, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and
- * draws the bar and the markers at animation_frame and additional_power_slider.
+ * Draws the overland spell book with the Additional Power slider over spell slot g_CA50: sets
+ * g_CA12 to the spell's cost plus the extra power picked (up to 4 times the cost) and the human
+ * wizard's casting_cost to it, casting_cost_left to it less their spell cost reduction.
  */
-void far FUN_B4D64(void)
+void far Draw_Overland_Additional_Power(void)
 {
-    char text[10];
-    char num[10];
+    char power_text[10];   /* "+" and the extra power */
+    char digits[10];
     int x;
     int y;
 
@@ -122,19 +121,19 @@ void far FUN_B4D64(void)
     Draw_Overland_Spell_Book(0x10, 0xA);
     Draw_Picture(x - 4, y + 1, background_picture);
     g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
-    strcpy(text, plus_text);
-    itoa(g_CA12, num, 10);
-    strcat(text, num);
+    strcpy(power_text, plus_text);
+    itoa(g_CA12, digits, 10);
+    strcat(power_text, digits);
     Set_Text_Shadow_Color(0xF6);
     Set_Font_Style_Shadow_Up(4, 4, 4, 4);
     Set_Text_Background_Color(6);
     Draw_String(x + 4, y + 8, additional_power_text);
-    Draw_String_Right(x + 0x90, y + 8, text);
+    Draw_String_Right(x + 0x90, y + 8, power_text);
     Set_Text_Shadow_Color(0xFB);
     Set_Font_Style_Shadow_Down(4, 4, 4, 4);
     Set_Text_Background_Color(6);
     Draw_String(x + 4, y + 8, additional_power_text);
-    Draw_String_Right(x + 0x90, y + 8, text);
+    Draw_String_Right(x + 0x90, y + 8, power_text);
     g_CA12 += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = g_CA12;
     wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
@@ -147,7 +146,7 @@ void far FUN_B4D64(void)
 }
 
 /*
- * Sets up the panel of FUN_B4D64 for a spell at slot, with a additional_power_slider slider (from
+ * Sets up the panel of Draw_Overland_Additional_Power for a spell at slot, with a additional_power_slider slider (from
  * 3) and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and
  * wizard_records[0].f_50/f_4E.
  */
@@ -173,7 +172,7 @@ void far FUN_B4FCD(int spell, int slot)
     Clear_Controls();
     Add_Slider_Control(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
     done_key = Add_Button(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
-    Set_Redraw_Routine(FUN_B4D64, 2);
+    Set_Redraw_Routine(Draw_Overland_Additional_Power, 2);
     leave_screen = 0;
     g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
     g_CA12 += spell_data[cur_spell].cost;
@@ -187,7 +186,7 @@ void far FUN_B4FCD(int spell, int slot)
         }
         if (leave_screen == 0) {
             Set_Draw_To_Back_Page();
-            FUN_B4D64();
+            Draw_Overland_Additional_Power();
             Show_Back_Page();
         }
         Wait_Ticks_After_Mark(2);

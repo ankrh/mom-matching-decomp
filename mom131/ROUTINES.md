@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1770 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1771 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -128,7 +128,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SAE020.C`](#sae020c): 21 routines, 5 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 1 named
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
-- [`SB4B90.C`](#sb4b90c): 12 routines, 2 named
+- [`SB4B90.C`](#sb4b90c): 12 routines, 3 named
 - [`SB6960.C`](#sb6960c): 13 routines, 2 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 2 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
@@ -1010,7 +1010,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`FUN_3BAEF`](#fun_3baef), [`FUN_B4D64`](#fun_b4d64).
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`FUN_3BAEF`](#fun_3baef).
 - <a id="set_font_style_shadow_heavy"></a>**`Set_Font_Style_Shadow_Heavy`**: Set_Font_Style_Shadow_Down with style 3, a shadow two pixels down-right.  
   `void far Set_Font_Style_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5A8, MAGIC.EXE 0xBA84, ITEMMAKE.EXE 0x118D2  
@@ -2073,7 +2073,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854) and 5 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`FUN_932C0`](#fun_932c0) and 5 more.
 - <a id="draw_bitmap_to_bitmap"></a>**`Draw_Bitmap_To_Bitmap`**: draws bitmap src onto bitmap dst, colour 0 transparent, with src's top left at column x, row y of dst, clipped to dst (Copy_Bitmap_Part).  
   `int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)`  
   WIZARDS.EXE 0x15438, MAGIC.EXE 0x1397A, ITEMMAKE.EXE 0x19F60  
@@ -6910,7 +6910,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Draw_Overland_Spell_Book(int x, int y)`  
   WIZARDS.EXE 0x921A7  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Mark_Space`](#mark_space), [`Set_Font_Colors`](#set_font_colors), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
-  Called by [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen), [`FUN_B4D64`](#fun_b4d64).
+  Called by [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen).
 - <a id="draw_combat_spell_book"></a>**`Draw_Combat_Spell_Book`**: Draws at (x, y) the open combat spell book of caster (a battle unit below 20, else player caster - 20): its page-turn corners and its two current pages, drawn by Draw_Combat_Spell_Book_Page in work_picture_buf1, with their titles.  
   `void far Draw_Combat_Spell_Book(register int x, int y, int caster)`  
   WIZARDS.EXE 0x923B5  
@@ -7144,7 +7144,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="spell_cost_reduction"></a>**`Spell_Cost_Reduction`**: Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost.  
   `int far Spell_Cost_Reduction(int player, int spell)`  
   WIZARDS.EXE 0x98189  
-  Called by [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`FUN_831CB`](#fun_831cb), [`FUN_8C445`](#fun_8c445), [`FUN_B4D64`](#fun_b4d64), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9C1D`](#fun_b9c1d).
+  Called by [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`FUN_831CB`](#fun_831cb), [`FUN_8C445`](#fun_8c445), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9C1D`](#fun_b9c1d).
 - <a id="count_wizard_heroes"></a>**`Count_Wizard_Heroes`**: Returns how many of its six hero places the wizard has filled.  
   `int far Count_Wizard_Heroes(int player)`  
   WIZARDS.EXE 0x982E9  
@@ -8087,15 +8087,15 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB4CDD  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Reset_Color_Cycle`](#reset_color_cycle), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`FUN_B4FCD`](#fun_b4fcd).
-- <a id="fun_b4d64"></a>**`FUN_B4D64`**: Draws a panel placed by g_CA50, advances animation_frame mod 8, sets g_CA12 from additional_power_slider and spell_data[cur_spell].f_1A, prints it twice with additional_power_text, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and draws the bar and the markers at animation_frame and additional_power_slider.  
-  `void far FUN_B4D64(void)`  
+- <a id="draw_overland_additional_power"></a>**`Draw_Overland_Additional_Power`**: Draws the overland spell book with the Additional Power slider over spell slot g_CA50: sets g_CA12 to the spell's cost plus the extra power picked (up to 4 times the cost) and the human wizard's casting_cost to it, casting_cost_left to it less their spell cost reduction.  
+  `void far Draw_Overland_Additional_Power(void)`  
   WIZARDS.EXE 0xB4D64  
   Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 2 more.  
   Called by [`FUN_B4FCD`](#fun_b4fcd).
-- <a id="fun_b4fcd"></a>**`FUN_B4FCD`**: Sets up the panel of FUN_B4D64 for a spell at slot, with a additional_power_slider slider (from 3) and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and wizard_records[0].f_50/f_4E.  
+- <a id="fun_b4fcd"></a>**`FUN_B4FCD`**: Sets up the panel of Draw_Overland_Additional_Power for a spell at slot, with a additional_power_slider slider (from 3) and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and wizard_records[0].f_50/f_4E.  
   `void far FUN_B4FCD(int spell, int slot)`  
   WIZARDS.EXE 0xB4FCD  
-  Calls [`Add_Button`](#add_button), [`Add_Slider_Control`](#add_slider_control), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_1FC38`](#fun_1fc38), [`FUN_B4CDD`](#fun_b4cdd), [`FUN_B4D64`](#fun_b4d64), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page), [`Spell_Cost_Reduction`](#spell_cost_reduction) and 2 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Slider_Control`](#add_slider_control), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`FUN_1FC38`](#fun_1fc38), [`FUN_B4CDD`](#fun_b4cdd), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page), [`Spell_Cost_Reduction`](#spell_cost_reduction) and 2 more.  
   Called by [`FUN_B0F84`](#fun_b0f84).
 - <a id="fun_b518e"></a>**`FUN_B518E`**: Loads the same screen_space/spellscr_lbx data as FUN_B4CDD (without Reset_Screen_Space), sets work_picture_buf1 from Allocate_Next_Space_Block, fills realm_bar_pictures[0..5] the same way, each passed to Draw_Picture_To_Bitmap with realm_bar_segment_pictures[i], then calls Reset_Color_Cycle.  
   `void far FUN_B518E(void)`  
