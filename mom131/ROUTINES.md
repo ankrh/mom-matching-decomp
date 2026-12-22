@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1668 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1671 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -146,7 +146,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
 - [`SD5540.C`](#sd5540c): 1 routines, 0 named
 - [`SD5A00.C`](#sd5a00c): 24 routines, 21 named
-- [`SD89F0.C`](#sd89f0c): 19 routines, 11 named
+- [`SD89F0.C`](#sd89f0c): 19 routines, 14 named
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
 - [`SDC440.C`](#sdc440c): 59 routines, 38 named
 - [`SE3F00.C`](#se3f00c): 5 routines, 0 named
@@ -9299,7 +9299,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 - <a id="fun_d8fc8"></a>**`FUN_D8FC8`**: Sets combat_map->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells with f_1536 kinds from combat_fortress_picture; then builds the f_39C/f_56A grids (by terrain e) and the tile, cost and decoration grids through the routines below.  
   `void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int i, int j, int n,`  
   WIZARDS.EXE 0xD8FC8  
-  Calls [`Fill_Combat_Terrain_Gaps`](#fill_combat_terrain_gaps), [`FUN_D994E`](#fun_d994e), [`FUN_D9D83`](#fun_d9d83), [`FUN_DA0AE`](#fun_da0ae), [`FUN_DA7F3`](#fun_da7f3), [`FUN_DAC50`](#fun_dac50), [`FUN_DB7D5`](#fun_db7d5), [`Get_Random_Seed`](#get_random_seed), [`Roll_Die`](#roll_die), [`Set_Combat_Move_Costs`](#set_combat_move_costs), [`Set_Random_Seed`](#set_random_seed), [`Trim_Combat_Rough_Ground`](#trim_combat_rough_ground).  
+  Calls [`Fill_Combat_Terrain_Gaps`](#fill_combat_terrain_gaps), [`FUN_D994E`](#fun_d994e), [`FUN_D9D83`](#fun_d9d83), [`FUN_DA0AE`](#fun_da0ae), [`Get_Random_Seed`](#get_random_seed), [`Lay_Combat_River`](#lay_combat_river), [`Roll_Die`](#roll_die), [`Scatter_Combat_Terrain`](#scatter_combat_terrain), [`Set_Combat_Map_Tiles`](#set_combat_map_tiles), [`Set_Combat_Move_Costs`](#set_combat_move_costs), [`Set_Random_Seed`](#set_random_seed), [`Trim_Combat_Rough_Ground`](#trim_combat_rough_ground).  
   Called by [`FUN_D89F0`](#fun_d89f0).
 - <a id="fun_d994e"></a>**`FUN_D994E`**: Scatters a random number of decorations (count set by a) in random clusters over free cells of combat_map's grid, recording their screen positions and random kinds in f_E72, f_F3A and f_1002 and raising f_738 and f_AD4 of each cell used, up to 4.  
   `int far FUN_D994E(int a, int b)`  
@@ -9316,8 +9316,8 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   WIZARDS.EXE 0xDA0AE  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_D8FC8`](#fun_d8fc8).
-- <a id="fun_da7f3"></a>**`FUN_DA7F3`**: If p[4] is set, walks a random path from the bottom edge of the 22x21 byte grid combat_map->f_39C towards its right edge, marking each cell it visits with 3.  
-  `void far FUN_DA7F3(int *p)`  
+- <a id="lay_combat_river"></a>**`Lay_Combat_River`**: Lays a river (terrain 3) across the combat map when river_flags, the 3x3 overland squares around the battle's ([4] its own, [1] north, [5] east), marks its own: a random walk east and north if it marks E, NE, W or SW, else east and south if NW, N, S or SE.  
+  `void far Lay_Combat_River(int *river_flags)`  
   WIZARDS.EXE 0xDA7F3  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_D8FC8`](#fun_d8fc8).
@@ -9329,8 +9329,8 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `void far Trim_Combat_Rough_Ground(int site_kind)`  
   WIZARDS.EXE 0xDAAB6  
   Called by [`FUN_D8FC8`](#fun_d8fc8).
-- <a id="fun_dac50"></a>**`FUN_DAC50`**: Sets each combat_map->f_0 tile from its combat_map->f_39C cell and that cell's neighbours: edge tiles next to 2s, joined tiles along 3s, random tiles for 2, 4 and 5, and one of 16 shapes for 1.  
-  `void far FUN_DAC50(int a)`  
+- <a id="set_combat_map_tiles"></a>**`Set_Combat_Map_Tiles`**: Picks each combat square's tile picture from its terrain and its neighbours': plain ground, its edges next to terrain 2, terrain 2, rough ground in 16 shapes by which sides adjoin more, the river's joined pieces, ocean (4) and terrain 5. terrain_kind (FUN_D89F0's) goes unused.  
+  `void far Set_Combat_Map_Tiles(int terrain_kind)`  
   WIZARDS.EXE 0xDAC50  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_D8FC8`](#fun_d8fc8).
@@ -9338,8 +9338,8 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `void far Set_Combat_Move_Costs(int site_kind, int city_walls)`  
   WIZARDS.EXE 0xDB3C8  
   Called by [`FUN_D8FC8`](#fun_d8fc8).
-- <a id="fun_db7d5"></a>**`FUN_DB7D5`**: Count times, walks a random path of Roll_Die(range) + base steps from a random cell of combat_map->f_39C, clamped to the grid, setting each cell it visits to value.  
-  `void far FUN_DB7D5(int value, int count, int range, int base)`  
+- <a id="scatter_combat_terrain"></a>**`Scatter_Combat_Terrain`**: Scatters num_patches patches of the given terrain over the combat map: each a random walk of base_steps + 1 to base_steps + step_range steps from a random square, kept on the grid.  
+  `void far Scatter_Combat_Terrain(int terrain, int num_patches, int step_range, int base_steps)`  
   WIZARDS.EXE 0xDB7D5  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_D8FC8`](#fun_d8fc8).

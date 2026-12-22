@@ -386,15 +386,15 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
             range = 10;
         if (e == 6)
             range = 5;
-        FUN_DB7D5(1, range, 8, 3);
-        FUN_DB7D5(2, count, 4, 0);
+        Scatter_Combat_Terrain(1, range, 8, 3);
+        Scatter_Combat_Terrain(2, count, 4, 0);
         if (e == 1)
-            FUN_DA7F3(f);
+            Lay_Combat_River(f);
         FUN_DA0AE(a, c);
         Trim_Combat_Rough_Ground(a);
         Fill_Combat_Terrain_Gaps();
     }
-    FUN_DAC50(e);
+    Set_Combat_Map_Tiles(e);
     Set_Combat_Move_Costs(a, j);
     if (e == 0) {
         combat_map->num_decorations = 0;
@@ -805,70 +805,73 @@ void far FUN_DA0AE(int a, int *p)
             if (combat_map->roads[y][x] != 0 && Roll_Die(2) == 1)
                 combat_map->roads[y][x] = combat_map->roads[y][x] & 0xFE;
 }
-/*
- * If p[4] is set, walks a random path from the bottom edge of the 22x21 byte grid
- * combat_map->f_39C towards its right edge, marking each cell it visits with 3.
- */
-void far FUN_DA7F3(int *p)
+/* Lays a river (terrain 3) across the combat map when river_flags, the 3x3 overland squares around
+   the battle's ([4] its own, [1] north, [5] east), marks its own: a random walk east and north if
+   it marks E, NE, W or SW, else east and south if NW, N, S or SE. FUN_D89F0 passes an array it
+   only zeroes, so no river is ever laid. */
+void far Lay_Combat_River(int *river_flags)
 {
     int x;
     int y;
-    int nx;
-    int ny;
-    int alt;
-    int ok;
+    int next_x;
+    int next_y;
+    int alternate;
+    int allowed;
     int dir;
 
-    alt = 0;
-    if (p[4] != 1)
+    alternate = 0;
+    if (river_flags[4] != 1)
         return;
-    if (p[5] == 1 || p[2] == 1 || p[3] == 1 || p[6] == 1) {
+    if (river_flags[5] == 1 || river_flags[2] == 1 || river_flags[3] == 1 || river_flags[6] == 1) {
         x = 7;
         y = 20;
         while (x < 20 && y > 0) {
             if (Roll_Die(2) != 1) {
-                if (alt == 0)
+                if (alternate == 0)
                     dir = 3;
                 else
                     dir = 2;
             } else
                 dir = Roll_Die(4) - 1;
-            alt = 1 - alt;
-            nx = x + direction_dx[dir];
-            ny = y + direction_dy[dir];
-            ok = 1;
+            alternate = 1 - alternate;
+            next_x = x + direction_dx[dir];
+            next_y = y + direction_dy[dir];
+            allowed = 1;
             if (dir == 1)
-                ok = 0;
+                allowed = 0;
             if (dir == 0)
-                ok = 0;
-            if (nx >= 0 && nx < 21 && ny >= 0 && ok == 1 && ny < 22) {
-                x = nx;
-                y = ny;
+                allowed = 0;
+            if (next_x >= 0 && next_x < 21 && next_y >= 0 && allowed == 1 && next_y < 22) {
+                x = next_x;
+                y = next_y;
                 combat_map->terrain[y][x] = 3;
             }
         }
-    } else if (p[0] == 1 || p[1] == 1 || p[7] == 1 || p[8] == 1) {
+    } else if (river_flags[0] == 1 || river_flags[1] == 1 || river_flags[7] == 1 || river_flags[8] == 1) {
         x = Roll_Die(8) + 4;
+        /* LATENT BUG: starts on row 20, the bottom edge, so the walk south ends at its first step
+           south: the river is a few squares, most off the battlefield's diamond, not one across
+           it. Only a river flag, which FUN_D89F0 never sets, would set it off. */
         y = 20;
         while (x < 20 && y < 21) {
             if (Roll_Die(2) != 1) {
-                if (alt == 0)
+                if (alternate == 0)
                     dir = 3;
                 else
                     dir = 0;
             } else
                 dir = Roll_Die(4) - 1;
-            alt = 1 - alt;
-            nx = x + direction_dx[dir];
-            ny = y + direction_dy[dir];
-            ok = 1;
+            alternate = 1 - alternate;
+            next_x = x + direction_dx[dir];
+            next_y = y + direction_dy[dir];
+            allowed = 1;
             if (dir == 1)
-                ok = 0;
+                allowed = 0;
             if (dir == 2)
-                ok = 0;
-            if (nx >= 0 && nx < 21 && ny >= 0 && ok == 1 && ny < 22) {
-                x = nx;
-                y = ny;
+                allowed = 0;
+            if (next_x >= 0 && next_x < 21 && next_y >= 0 && allowed == 1 && next_y < 22) {
+                x = next_x;
+                y = next_y;
                 combat_map->terrain[y][x] = 3;
             }
         }
@@ -929,216 +932,220 @@ void far Trim_Combat_Rough_Ground(int site_kind)
     }
 }
 
-/*
- * Sets each combat_map->f_0 tile from its combat_map->f_39C cell and that cell's neighbours: edge
- * tiles next to 2s, joined tiles along 3s, random tiles for 2, 4 and 5, and one of 16 shapes for
- * 1.
- */
-void far FUN_DAC50(int a)
+/* Picks each combat square's tile picture from its terrain and its neighbours': plain ground, its
+   edges next to terrain 2, terrain 2, rough ground in 16 shapes by which sides adjoin more, the
+   river's joined pieces, ocean (4) and terrain 5. terrain_kind (FUN_D89F0's) goes unused. */
+void far Set_Combat_Map_Tiles(int terrain_kind)
 {
-    int n0;
-    int n1;
-    int n2;
-    int n3;
-    int n4;
-    int n5;
-    int n6;
-    int n7;
-    int n8;
+    int north_west;
+    int north;
+    int north_east;
+    int west;
+    int square;
+    int east;
+    int south_west;
+    int south;
+    int south_east;
     int shape;
-    int base0;
-    int base1;
-    int base2;
-    int base3;
-    int base4;
+    int ground_base;   /* the five tile bases are all 0 */
+    int terrain_2_base;
+    int edge_base;
+    int unused_base;
+    int rough_base;
     register int x;
     register int y;
 
-    base0 = 0;
-    base1 = 0;
-    base2 = 0;
-    base3 = 0;
-    base4 = 0;
+    ground_base = 0;
+    terrain_2_base = 0;
+    edge_base = 0;
+    unused_base = 0;
+    rough_base = 0;
     for (y = 0; y < 22; y++) {
         for (x = 0; x < 21; x++) {
-            n0 = combat_map->terrain[y - 1][x - 1];
-            n1 = combat_map->terrain[y - 1][x];
-            n2 = combat_map->terrain[y - 1][x + 1];
-            n3 = combat_map->terrain[y][x - 1];
-            n4 = combat_map->terrain[y][x];
-            n5 = combat_map->terrain[y][x + 1];
-            n6 = combat_map->terrain[y + 1][x - 1];
-            n7 = combat_map->terrain[y + 1][x];
-            n8 = combat_map->terrain[y + 1][x + 1];
+            north_west = combat_map->terrain[y - 1][x - 1];
+            north = combat_map->terrain[y - 1][x];
+            north_east = combat_map->terrain[y - 1][x + 1];
+            west = combat_map->terrain[y][x - 1];
+            square = combat_map->terrain[y][x];
+            east = combat_map->terrain[y][x + 1];
+            south_west = combat_map->terrain[y + 1][x - 1];
+            south = combat_map->terrain[y + 1][x];
+            south_east = combat_map->terrain[y + 1][x + 1];
+            /* off the grid counts as open ground */
             if (y == 0) {
-                n0 = 0;
-                n1 = 0;
-                n2 = 0;
+                north_west = 0;
+                north = 0;
+                north_east = 0;
             }
             if (y == 21) {
-                n6 = 0;
-                n7 = 0;
-                n8 = 0;
+                south_west = 0;
+                south = 0;
+                south_east = 0;
             }
             if (x == 0) {
-                n0 = 0;
-                n3 = 0;
-                n6 = 0;
+                north_west = 0;
+                west = 0;
+                south_west = 0;
             }
             if (x == 20) {
-                n2 = 0;
-                n5 = 0;
-                n8 = 0;
+                north_east = 0;
+                east = 0;
+                south_east = 0;
             }
-            if (n4 == 0) {
-                if (n5 == 2) {
-                    if (n1 == 2)
-                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 27;
-                    else if (n7 == 2)
-                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 11;
+            if (square == 0) {
+                if (east == 2) {
+                    if (north == 2)
+                        combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 27;
+                    else if (south == 2)
+                        combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 11;
                     else
-                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 29;
-                } else if (n1 == 2) {
-                    if (n3 == 2)
-                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 21;
+                        combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 29;
+                } else if (north == 2) {
+                    if (west == 2)
+                        combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 21;
                     else
-                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 23;
-                } else if (n3 == 2) {
-                    if (n1 == 2)
-                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 21;
-                    else if (n7 == 2)
-                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 15;
+                        combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 23;
+                } else if (west == 2) {
+                    /* the north test here and the east and west tests below are never true:
+                       those cases were taken above */
+                    if (north == 2)
+                        combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 21;
+                    else if (south == 2)
+                        combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 15;
                     else
-                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 17;
-                } else if (n7 == 2) {
-                    if (n5 == 2)
-                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 11;
-                    else if (n3 == 2)
-                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 15;
+                        combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 17;
+                } else if (south == 2) {
+                    if (east == 2)
+                        combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 11;
+                    else if (west == 2)
+                        combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 15;
                     else
-                        combat_map->tiles[y][x] = Roll_Die(2) + base2 + 9;
-                } else if (n8 == 2)
-                    combat_map->tiles[y][x] = Roll_Die(2) + base2 + 7;
-                else if (n2 == 2)
-                    combat_map->tiles[y][x] = Roll_Die(2) + base2 + 25;
-                else if (n0 == 2)
-                    combat_map->tiles[y][x] = Roll_Die(2) + base2 + 19;
-                else if (n6 == 2)
-                    combat_map->tiles[y][x] = Roll_Die(2) + base2 + 13;
+                        combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 9;
+                } else if (south_east == 2)
+                    combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 7;
+                else if (north_east == 2)
+                    combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 25;
+                else if (north_west == 2)
+                    combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 19;
+                else if (south_west == 2)
+                    combat_map->tiles[y][x] = Roll_Die(2) + edge_base + 13;
                 else
-                    combat_map->tiles[y][x] = Roll_Die(4) + base0 - 1;
+                    combat_map->tiles[y][x] = Roll_Die(4) + ground_base - 1;
             }
             if (combat_map->terrain[y][x] == 3) {
+                /* the river runs on off the grid */
                 if (y == 0) {
-                    n0 = 3;
-                    n1 = 3;
-                    n2 = 3;
+                    north_west = 3;
+                    north = 3;
+                    north_east = 3;
                 }
                 if (y == 21) {
-                    n6 = 3;
-                    n7 = 3;
-                    n8 = 3;
+                    south_west = 3;
+                    south = 3;
+                    south_east = 3;
                 }
                 if (x == 0) {
-                    n0 = 3;
-                    n3 = 3;
-                    n6 = 3;
+                    north_west = 3;
+                    west = 3;
+                    south_west = 3;
                 }
                 if (x == 20) {
-                    n2 = 3;
-                    n5 = 3;
-                    n8 = 3;
+                    north_east = 3;
+                    east = 3;
+                    south_east = 3;
                 }
-                if (n3 == 3 && n5 == 3)
+                /* LATENT BUG: a river square with river on one side only, such as the first one
+                   Lay_Combat_River lays, gets no tile and shows whatever the last battle left there. */
+                if (west == 3 && east == 3)
                     combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 56;
-                if (n1 == 3 && n7 == 3)
+                if (north == 3 && south == 3)
                     combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 57;
-                if (n1 == 3 && n3 == 3)
+                if (north == 3 && west == 3)
                     combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 58;
-                if (n5 == 3 && n1 == 3)
+                if (east == 3 && north == 3)
                     combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 59;
-                if (n7 == 3 && n5 == 3)
+                if (south == 3 && east == 3)
                     combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 60;
-                if (n3 == 3 && n7 == 3)
+                if (west == 3 && south == 3)
                     combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 61;
                 if (y == 0) {
-                    n0 = 0;
-                    n1 = 0;
-                    n2 = 0;
+                    north_west = 0;
+                    north = 0;
+                    north_east = 0;
                 }
                 if (y == 21) {
-                    n6 = 0;
-                    n7 = 0;
-                    n8 = 0;
+                    south_west = 0;
+                    south = 0;
+                    south_east = 0;
                 }
                 if (x == 0) {
-                    n0 = 0;
-                    n3 = 0;
-                    n6 = 0;
+                    north_west = 0;
+                    west = 0;
+                    south_west = 0;
                 }
                 if (x == 20) {
-                    n2 = 0;
-                    n5 = 0;
-                    n8 = 0;
+                    north_east = 0;
+                    east = 0;
+                    south_east = 0;
                 }
             }
-            if (n4 == 2)
-                combat_map->tiles[y][x] = Roll_Die(4) + base1 + 3;
-            if (n4 == 4)
+            if (square == 2)
+                combat_map->tiles[y][x] = Roll_Die(4) + terrain_2_base + 3;
+            if (square == 4)
                 combat_map->tiles[y][x] = Roll_Die(4) + 47;
-            if (n4 == 5)
+            if (square == 5)
                 combat_map->tiles[y][x] = Roll_Die(4) + 51;
-            if (n4 == 1) {
-                if (n1 == 1) {
-                    if (n5 == 1) {
-                        if (n7 == 1) {
-                            if (n3 == 1)
+            if (square == 1) {
+                if (north == 1) {
+                    if (east == 1) {
+                        if (south == 1) {
+                            if (west == 1)
                                 shape = 4;
                             else
                                 shape = 10;
                         } else {
-                            if (n3 == 1)
+                            if (west == 1)
                                 shape = 13;
                             else
                                 shape = 12;
                         }
                     } else {
-                        if (n7 == 1) {
-                            if (n3 == 1)
+                        if (south == 1) {
+                            if (west == 1)
                                 shape = 11;
                             else
                                 shape = 1;
                         } else {
-                            if (n3 == 1)
+                            if (west == 1)
                                 shape = 14;
                             else
                                 shape = 5;
                         }
                     }
-                } else if (n5 == 1) {
-                    if (n7 == 1) {
-                        if (n3 == 1)
+                } else if (east == 1) {
+                    if (south == 1) {
+                        if (west == 1)
                             shape = 8;
                         else
                             shape = 7;
                     } else {
-                        if (n3 == 1)
+                        if (west == 1)
                             shape = 3;
                         else
                             shape = 2;
                     }
-                } else if (n7 == 1) {
-                    if (n3 == 1)
+                } else if (south == 1) {
+                    if (west == 1)
                         shape = 9;
                     else
                         shape = 0;
                 } else {
-                    if (n3 == 1)
+                    if (west == 1)
                         shape = 6;
                     else
                         shape = 15;
                 }
-                combat_map->tiles[y][x] = shape + base4 + 32;
+                combat_map->tiles[y][x] = shape + rough_base + 32;
             }
         }
     }
@@ -1244,35 +1251,33 @@ void far Set_Combat_Move_Costs(int site_kind, int city_walls)
     }
 }
 
-/*
- * Count times, walks a random path of Roll_Die(range) + base steps from a random cell of
- * combat_map->f_39C, clamped to the grid, setting each cell it visits to value.
- */
-void far FUN_DB7D5(int value, int count, int range, int base)
+/* Scatters num_patches patches of the given terrain over the combat map: each a random walk of
+   base_steps + 1 to base_steps + step_range steps from a random square, kept on the grid. */
+void far Scatter_Combat_Terrain(int terrain, int num_patches, int step_range, int base_steps)
 {
-    int i;
-    int rx;
-    int ry;
-    int x0;
-    int y0;
+    int patch;
+    int start_x;
+    int start_y;
+    int walk_x;
+    int walk_y;
     int dir;
     int unused;
-    int len;
-    int j;
+    int num_steps;
+    int step;
     register int x;
     register int y;
 
-    for (i = 0; i < count; i++) {
-        rx = Roll_Die(21) - 1;
-        ry = Roll_Die(22) - 1;
-        x0 = direction_dx[Roll_Die(4) - 1] + rx;
-        y0 = direction_dy[Roll_Die(4) - 1] + ry;
+    for (patch = 0; patch < num_patches; patch++) {
+        start_x = Roll_Die(21) - 1;
+        start_y = Roll_Die(22) - 1;
+        walk_x = direction_dx[Roll_Die(4) - 1] + start_x;
+        walk_y = direction_dy[Roll_Die(4) - 1] + start_y;
         unused = -1;
-        len = Roll_Die(range) + base;
-        for (j = 0; j < len; j++) {
+        num_steps = Roll_Die(step_range) + base_steps;
+        for (step = 0; step < num_steps; step++) {
             dir = Roll_Die(4) - 1;
-            x = x0 + direction_dx[dir];
-            y = y0 + direction_dy[dir];
+            x = walk_x + direction_dx[dir];
+            y = walk_y + direction_dy[dir];
             if (x >= 21)
                 x = 20;
             if (y >= 22)
@@ -1281,9 +1286,9 @@ void far FUN_DB7D5(int value, int count, int range, int base)
                 x = 0;
             if (y < 0)
                 y = 0;
-            x0 = x;
-            y0 = y;
-            combat_map->terrain[y][x] = value;
+            walk_x = x;
+            walk_y = y;
+            combat_map->terrain[y][x] = terrain;
         }
     }
 }
