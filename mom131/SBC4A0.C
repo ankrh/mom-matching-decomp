@@ -100,7 +100,7 @@ void far FUN_BC4F0(int unit)
                     Far_String_Copy(name, 0, &city_list[unit]);
                     strcat(message_buffer, name);
                     strcat(message_buffer, must_disband_units_text);
-                    FUN_CF636(message_buffer);
+                    Show_Warning(message_buffer);
                     if (city_list[unit].owner == 0 && grand_vizier == 0) {
                         city_list[unit].producing = 1;
                     } else {

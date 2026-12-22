@@ -221,29 +221,29 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x45, 1, 0x96);
                             Far_String_Copy(name, 0, &spell_data[spell]);
                             strcat(message_buffer, name);
-                            FUN_CF622(message_buffer);
+                            Show_Alt_Warning(message_buffer);
                         }
                         if (spell == 0x40 && battle_units[unit].race < 15) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x45, 1, 0x96);
                             Far_String_Copy(name, 0, &spell_data[spell]);
                             strcat(message_buffer, name);
-                            FUN_CF622(message_buffer);
+                            Show_Alt_Warning(message_buffer);
                         }
                         if (spell == 0x7A && battle_units[unit].race != 0x12 && battle_units[unit].race != 0x14) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x46, 1, 0x96);
-                            FUN_CF622(message_buffer);
+                            Show_Alt_Warning(message_buffer);
                         }
                         if (spell == 5 && (battle_units[unit].abilities & 0x800)) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x47, 1, 0x96);
-                            FUN_CF622(message_buffer);
+                            Show_Alt_Warning(message_buffer);
                         }
                         if (spell == 0x51 && battle_units[unit].ranged_attack_type / 10 != 2) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x48, 1, 0x96);
-                            FUN_CF622(message_buffer);
+                            Show_Alt_Warning(message_buffer);
                         }
                         if (spell_data[spell].type == 13 || spell_data[spell].type == 16
                             || spell_data[spell].type == 14) {
@@ -254,7 +254,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                     strcpy(message_buffer, "That unit already has ");
                                     strcat(message_buffer, name);
                                     strcat(message_buffer, " cast on it");
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                             } else if (battle_units[unit].combat_spells & spell_data[spell].f_20.l) {
                                 done = 0;
@@ -262,16 +262,16 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                 strcpy(message_buffer, "That unit already has ");
                                 strcat(message_buffer, name);
                                 strcat(message_buffer, " cast on it");
-                                FUN_CF622(message_buffer);
+                                Show_Alt_Warning(message_buffer);
                             } else {
                                 if (spell_data[spell].realm == 1 && (battle_units[unit].immunities & 8)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x49, 1, 0x96);
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell_data[spell].realm == 4 && (battle_units[unit].immunities & 0x40)) {
                                     done = 0;
-                                    FUN_CF622("That unit is immune to Death spells");
+                                    Show_Alt_Warning("That unit is immune to Death spells");
                                 }
                             }
                         }
@@ -286,7 +286,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             || (unit_list[battle_units[unit].unit_idx].mutations & 0x20))) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4A, 1, 0x96);
-                            FUN_CF622(message_buffer);
+                            Show_Alt_Warning(message_buffer);
                         }
                         if (spell_data[spell].type == 1 || spell_data[spell].type == 15) {
                             if (spell == 0x46) {
@@ -296,7 +296,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                     strcpy(message_buffer, "That unit already has ");
                                     strcat(message_buffer, name);
                                     strcat(message_buffer, " cast on it");
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                             } else if (mask & spell_data[spell].f_20.l) {
                                 done = 0;
@@ -304,52 +304,52 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                 strcpy(message_buffer, "That unit already has ");
                                 strcat(message_buffer, name);
                                 strcat(message_buffer, " cast on it");
-                                FUN_CF622(message_buffer);
+                                Show_Alt_Warning(message_buffer);
                             } else {
                                 if (spell == 0x63 && (battle_units[unit].spell_abilities & 8)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == 0xA4 && (battle_units[unit].spell_abilities & 0x20)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == 0x83 && (battle_units[unit].immunities & 8)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == 0x45 && (battle_units[unit].immunities & 0x20)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == 0x8A && (battle_units[unit].abilities & 4)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == 0x3E && (battle_units[unit].abilities & 0x40)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == 0xB5 && (battle_units[unit].abilities & 0x800)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == 0x3F && (battle_units[unit].abilities & 0x1000)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == 0x1F && (battle_units[unit].abilities & 0x2000)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
-                                    FUN_CF622(message_buffer);
+                                    Show_Alt_Warning(message_buffer);
                                 }
                             }
                         }
@@ -367,7 +367,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                 && battle_units[j].y == *py) {
                                 done = 0;
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x58, 1, 0x96);
-                                FUN_CF622(message_buffer);
+                                Show_Alt_Warning(message_buffer);
                             }
                         }
                     }
@@ -379,7 +379,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                 && battle_units[j].y == *py) {
                                 done = 0;
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x58, 1, 0x96);
-                                FUN_CF622(message_buffer);
+                                Show_Alt_Warning(message_buffer);
                             }
                         }
                     }

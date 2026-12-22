@@ -626,7 +626,7 @@ int far FUN_I0765C(void)
                     }
                 }
                 if (num_chosen_powers == 4)
-                    FUN_CF636("Only four powers may be enchanted into an item");
+                    Show_Warning("Only four powers may be enchanted into an item");
                 else if (toggled != 1) {
                     if (listed_powers[i + offset] == 65) {
                         List_Embeddable_Spells();

@@ -1,4 +1,4 @@
-/* FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744.
+/* FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with Show_Notice.
    FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded.
    FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
    FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
@@ -323,7 +323,7 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
         }
     }
     strcat(treasure_text, ".");
-    FUN_D0744(0xBE, p2, 3, treasure_text, 0, h, 2, 8, 0, 0, 0, 2, 0);
+    Show_Notice(0xBE, p2, 3, treasure_text, 0, h, 2, 8, 0, 0, 0, 2, 0);
 }
 
 /* Gives player the gold and mana of the treasure of lair_sites[lair]. */

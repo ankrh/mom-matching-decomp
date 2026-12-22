@@ -68,7 +68,7 @@ void far FUN_A90F0(int c, int d)
                         } else {
                             Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x2D, 1, 150);
                         }
-                        FUN_D0CC4(160, count * 25 + 40, 3, message_buffer, 0, pic, 0, 8, 0, 0, 0, 1,
+                        Show_Realm_Notice(160, count * 25 + 40, 3, message_buffer, 0, pic, 0, 8, 0, 0, 0, 1,
                                   0);
                         count++;
                     }
@@ -125,7 +125,7 @@ void far FUN_A90F0(int c, int d)
                     } else {
                         Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x2E, 1, 150);
                     }
-                    FUN_D0CC4(160, count * 25 + 40, 3, message_buffer, 0, pic, 0, 8, 0, 0, 0, 1, 0);
+                    Show_Realm_Notice(160, count * 25 + 40, 3, message_buffer, 0, pic, 0, 8, 0, 0, 0, 1, 0);
                     count++;
                 }
                 Undo_Space_To_Mark(screen_space);
@@ -256,7 +256,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                 } else {
                                     Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                                 }
-                                FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0,
+                                Show_Realm_Notice(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0,
                                           pic, 0, 8, 0, 0, 0, 1, 0);
                                 *count = *count + 1;
                                 Undo_Space_To_Mark(screen_space);
@@ -293,7 +293,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                 } else {
                                     Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                                 }
-                                FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0,
+                                Show_Realm_Notice(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0,
                                           pic, 0, 8, 0, 0, 0, 1, 0);
                                 *count = *count + 1;
                             }
@@ -316,7 +316,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         } else {
                             Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                         }
-                        FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0, pic, 0,
+                        Show_Realm_Notice(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0, pic, 0,
                                   8, 0, 0, 0, 1, 0);
                         *count = *count + 1;
                     }
@@ -342,7 +342,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         } else {
                             Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                         }
-                        FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0, pic, 0,
+                        Show_Realm_Notice(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0, pic, 0,
                                   8, 0, 0, 0, 1, 0);
                         *count = *count + 1;
                     }
@@ -372,7 +372,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                 Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                             }
                             chance = *count * 10 + 160;
-                            FUN_D0CC4(chance, *count * 25 + 20, 3, message_buffer, 0, pic, 0, 8, 0, 0,
+                            Show_Realm_Notice(chance, *count * 25 + 20, 3, message_buffer, 0, pic, 0, 8, 0, 0,
                                       0, 1, 0);
                             *count = *count + 1;
                         }

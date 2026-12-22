@@ -397,7 +397,7 @@ int far FUN_93B00(int spell, int mode)
         strcpy(message_buffer, "You have mastered the spell of ");
         Far_String_Copy(name, 0, &spell_data[spell]);
         strcat(message_buffer, name);
-        FUN_D0CC4(0, 0x28, 2, message_buffer, 0, pic, 0, 9, 0, 0, 0, 1, 0);
+        Show_Realm_Notice(0, 0x28, 2, message_buffer, 0, pic, 0, 9, 0, 0, 0, 1, 0);
         Disable_Redraw_Routine();
     }
 }

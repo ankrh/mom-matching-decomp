@@ -117,7 +117,7 @@ void far FUN_54860(void)
             redraw = 1;
         }
         if (input == hk_dest) {
-            FUN_CF622("Write it up, give me a save game.");
+            Show_Alt_Warning("Write it up, give me a save game.");
             Set_Redraw_Routine(Draw_Magic_Screen, 1);
             Clear_Help_Regions();
             Set_Magic_Screen_Help();
@@ -213,7 +213,7 @@ void far FUN_54860(void)
         for (i = 0; i < num_opponent_wizards; i++) {
             if (opponent_controls[i] == input && opponent_wizards[i] > 0) {
                 if (wizard_records[human_player].casting_spell == 0xd6) {
-                    FUN_CF622("You may not contact other wizards while you are banished.");
+                    Show_Alt_Warning("You may not contact other wizards while you are banished.");
                 } else {
                     Play_Click_Sound();
                     diplomacy_wizard = opponent_wizards[i];

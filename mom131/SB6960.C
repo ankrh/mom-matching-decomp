@@ -788,7 +788,7 @@ int far FUN_B8101(int a)
                     cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
                     if (cost > wizard_records[0].mana) {
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x44, 1, 0x96);
-                        FUN_CF622(message_buffer);
+                        Show_Alt_Warning(message_buffer);
                     } else {
                         leave_screen = 1;
                     }

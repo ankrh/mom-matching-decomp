@@ -128,7 +128,7 @@ void far FUN_418B0(void)
                 if (i < num_supported_choices) {
                     if (city_garrison_full == 1 && i < num_unit_choices) {
                         strcpy(text_buf, "There are already too many units currently in the city.");
-                        FUN_CF622(text_buf);
+                        Show_Alt_Warning(text_buf);
                         Set_Redraw_Routine(Draw_Build_Screen, 1);
                         redraw = 1;
                     } else if (build_choice_idx == i) {
@@ -146,7 +146,7 @@ void far FUN_418B0(void)
                     }
                 } else {
                     strcpy(text_buf, "There is not enough population to support new construction.");
-                    FUN_CF622(text_buf);
+                    Show_Alt_Warning(text_buf);
                     Set_Redraw_Routine(Draw_Build_Screen, 1);
                     redraw = 1;
                 }

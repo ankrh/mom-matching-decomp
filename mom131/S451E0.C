@@ -330,7 +330,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
     if (all_units_moved == 0 && num_cur_group_units > 0) {
         status = Selected_Units_Can_Change_Planes();
         if (status == 1 && Planar_Seal_In_Effect() == 1) {
-            FUN_CF636("Planar Seal prevents your units from changing planes.");
+            Show_Warning("Planar Seal prevents your units from changing planes.");
             *p4 = old;
             status = 99;
         }
@@ -340,7 +340,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
         switch (choice) {
         case -2:
             *p4 = old;
-            FUN_CF636("The selected units cannot Planar Travel at this location.");
+            Show_Warning("The selected units cannot Planar Travel at this location.");
             Reset_Map_Draw();
             break;
         case -1:
@@ -377,7 +377,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             }
             if (found == 1) {
                 *p4 = old;
-                FUN_CF636("Planar Seal prevents your units from changing planes.");
+                Show_Warning("Planar Seal prevents your units from changing planes.");
             }
         }
     }

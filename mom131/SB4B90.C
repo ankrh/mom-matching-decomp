@@ -507,7 +507,7 @@ int far FUN_B5DC0(int spell, int player)
     if (num_active_enchantments - num_wizard_enchantments[0] <= 0) {
         strcpy(message_buffer, no_global_spells_text);
         strcat(message_buffer, spell != 0x4C ? disjunct_text : bind_text);
-        FUN_CF636(message_buffer);
+        Show_Warning(message_buffer);
         picked = -1;
         row = -1;
     } else {

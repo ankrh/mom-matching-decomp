@@ -665,7 +665,7 @@ int far Activate_Nearest_Battle_Unit(int owner)
 }
 
 /*
- * Calls Clear_Controls, then passes FUN_CF622 the message "You are unable to throw spells at this
+ * Calls Clear_Controls, then passes Show_Alt_Warning the message "You are unable to throw spells at this
  * time." for 2 or "You may only cast once per turn." for 1.
  */
 void far FUN_7AAAE(int which)
@@ -673,10 +673,10 @@ void far FUN_7AAAE(int which)
     Clear_Controls();
     switch (which) {
     case 2:
-        FUN_CF622("You are unable to throw spells at this time.");
+        Show_Alt_Warning("You are unable to throw spells at this time.");
         break;
     case 1:
-        FUN_CF622("You may only cast once per turn.");
+        Show_Alt_Warning("You may only cast once per turn.");
         break;
     }
 }

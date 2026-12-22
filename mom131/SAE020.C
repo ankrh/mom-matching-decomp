@@ -240,7 +240,7 @@ void far FUN_AE656(int spell, int arg)
 
 /*
  * Builds in message_buffer a message naming the owner (player, or the node for player 5), what,
- * the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622
+ * the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with Show_Alt_Warning
  * or, when auto_combat is set, for 30 frames.
  */
 void far FUN_AE73A(int unit, int player, int item, char *what)
@@ -315,7 +315,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     strcat(message_buffer, name);
     strcat(message_buffer, " spell to fizzle.");
     if (auto_combat == 0) {
-        FUN_CF622(message_buffer);
+        Show_Alt_Warning(message_buffer);
     } else {
         Play_Warning_Sound();
         for (i = 0; i < 30; i++) {

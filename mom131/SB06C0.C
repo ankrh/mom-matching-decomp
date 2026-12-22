@@ -384,7 +384,7 @@ void far FUN_B1427(int spell, int *result)
     }
     if (spell == 0x7C && wizard_records[0].enchantments[19] > 0) {
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 17, 1, 150);
-        FUN_CF636(message_buffer);
+        Show_Warning(message_buffer);
         value = 0;
     }
     *result = value;
@@ -411,7 +411,7 @@ void far FUN_B16CC(void)
 /*
  * Unless both wizards are nonzero (then returns 0), builds in message_buffer a message from
  * target's and caster's wizard_records names, `name` and spell `spell`, and shows it with
- * FUN_D0CC4 and a picture loaded by Append_LBX_Entry_To_Space.
+ * Show_Realm_Notice and a picture loaded by Append_LBX_Entry_To_Space.
  */
 int far FUN_B16E5(int caster, int target, int spell, char *name)
 {
@@ -460,7 +460,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     strcat(message_buffer, " spell to fizzle.");
     Copy_Shown_Page_To_Back_Page();
     Show_Back_Page();
-    FUN_D0CC4(0xA0, 0x50, 1, message_buffer, 0, pic, -1, 7, 0, 0, 0, 1, 0);
+    Show_Realm_Notice(0xA0, 0x50, 1, message_buffer, 0, pic, -1, 7, 0, 0, 0, 1, 0);
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();

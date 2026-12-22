@@ -54,7 +54,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             result = 1;
         } else {
             if (owner == human_player)
-                FUN_CF636("No more outposts may be built.");
+                Show_Warning("No more outposts may be built.");
             result = 0;
         }
     } else {

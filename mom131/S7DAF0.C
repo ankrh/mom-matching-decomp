@@ -10,7 +10,7 @@ void far FUN_7DAF0(int p1, int p2, int * p3)
             Reset_Screen_Space();
             FUN_B16B3();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x43, 1, 150);
-            FUN_CF636(message_buffer);
+            Show_Warning(message_buffer);
             FUN_B16CC();
             Hero_Items_Place_New_Items(b, p3);
             cur_screen = 5;

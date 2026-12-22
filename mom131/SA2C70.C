@@ -453,7 +453,7 @@ void far FUN_A3CFC(int p1)
 /*
  * Returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from
  * List_Exchange_Spells(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in
- * the ruins." message (or "You find no new spells") with FUN_D0CC4; spell names go through an
+ * the ruins." message (or "You find no new spells") with Show_Realm_Notice; spell names go through an
  * uninitialized char local, as in the original.
  */
 int far FUN_A3D26(int p1, int p2)
@@ -520,7 +520,7 @@ int far FUN_A3D26(int p1, int p2)
             break;
         }
         msg = Append_LBX_Entry_To_Space("Spellscr", 0x3C, screen_space);
-        FUN_D0CC4(0, 0x28, 2, message_buffer, 0, msg, 0, 9, 0, 0, 0, 1, 0);
+        Show_Realm_Notice(0, 0x28, 2, message_buffer, 0, msg, 0, 9, 0, 0, 0, 1, 0);
     }
 }
 

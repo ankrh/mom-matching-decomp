@@ -97,7 +97,7 @@ void far FUN_46209(void)
                             strcat(message_buffer, name);
                         }
                         strcat(message_buffer, ".");
-                        FUN_CF636(message_buffer);
+                        Show_Warning(message_buffer);
                     }
                     city_list[cur_city].producing = 2;
                 } else {

@@ -540,7 +540,7 @@ again:
             if (num_chosen_item_powers == 4) {
                 Clear_Controls();
                 Load_LBX_Records_To_Buffer("message", 0, text, 0, 1, 0x96);
-                FUN_CF636(text);
+                Show_Warning(text);
             } else if (toggled == 1) {
             } else if (listed_item_powers[i] == 0x41) {
                 List_Known_Embeddable_Spells();

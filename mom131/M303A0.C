@@ -973,7 +973,7 @@ int far FUN_M32550(void)
             } else if (new_game_controls[i] == input) {
                 Disable_Redraw_Routine();
                 Clear_Help_Regions();
-                FUN_CF636("You can not select a Myrran race unless you have the Myrran special.");
+                Show_Warning("You can not select a Myrran race unless you have the Myrran special.");
                 Set_Redraw_Routine(Draw_Select_Race_Screen, 1);
                 Set_Help_Regions(help_regions, 14);
             }
@@ -1349,7 +1349,7 @@ int far FUN_M32FED(void)
             }
             Disable_Redraw_Routine();
             Clear_Help_Regions();
-            FUN_CF636(text);
+            Show_Warning(text);
             Set_Redraw_Routine(Draw_Custom_Picks_Screen, 1);
             Set_Help_Regions(help_regions, 25);
             pick_error = 0;
@@ -1882,7 +1882,7 @@ int far FUN_M343CF(void)
                     break;
                 }
                 Disable_Redraw_Routine();
-                FUN_CF636(text);
+                Show_Warning(text);
                 Set_Redraw_Routine(Draw_Select_Spells_Screen, 1);
                 pick_error = 0;
             }

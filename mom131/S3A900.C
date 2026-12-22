@@ -425,7 +425,7 @@ void far FUN_3A900(void)
                 bld = city_view_areas[i].building;
                 if (bld <= 0x24) {
                     if (city_list[cur_city].sold_building == 1) {
-                        FUN_CF636("You can only sell back one building each turn.");
+                        Show_Warning("You can only sell back one building each turn.");
                     } else if (Can_Sell_Building(bld, cur_city, &k) == 1) {
                         Clear_Help_Regions();
                         k = 0;
@@ -441,7 +441,7 @@ void far FUN_3A900(void)
                                 strcat(text_buf, text_part_buf);
                             }
                             strcat(text_buf, "\001.");
-                            FUN_CF636(text_buf);
+                            Show_Warning(text_buf);
                             k = 1;
                         }
                         Clear_Help_Regions();
@@ -482,7 +482,7 @@ void far FUN_3A900(void)
                             strcat(text_buf, ".");
                             Copy_Shown_Page_To_Back_Page();
                             Clear_Controls();
-                            FUN_CF636(text_buf);
+                            Show_Warning(text_buf);
                         }
                     }
                 }
@@ -899,9 +899,9 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     y = y + ((43 - y2) / 2 - y1);
     Copy_Shown_Page_To_Back_Page();
     if (completed_building == 35)
-        FUN_D0CC4(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, city_walls_build_picture, x, y, 0, 0);
+        Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, city_walls_build_picture, x, y, 0, 0);
     else
-        FUN_D0CC4(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, building_pictures[p4], x, y, 0, 0);
+        Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, building_pictures[p4], x, y, 0, 0);
     Play_Background_Music();
     Start_Building_Dissolve();
     city_screen_new_building = p4;

@@ -418,7 +418,7 @@ void far FUN_58724(int slot, int idx)
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 Copy_Shown_Page_To_Back_Page();
                 Show_Back_Page();
-                FUN_CF622("You do not have enough mana crystals to transfer this item.");
+                Show_Alt_Warning("You do not have enough mana crystals to transfer this item.");
                 Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 flag = 0;
             }
@@ -562,7 +562,7 @@ int far FUN_58E29(int slot, int item)
         }
     }
     if (ok == 1) {
-        FUN_CF622("This unit will drown if the item is removed.");
+        Show_Alt_Warning("This unit will drown if the item is removed.");
         return 0;
     }
     return 1;

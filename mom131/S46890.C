@@ -685,7 +685,7 @@ int far FUN_47FF7(int count, int *list)
             ok = 1;
             magic_nodes[node].f_2E = magic_nodes[node].f_2E ^ 2;
         } else if (owner == human_player)
-            FUN_CF636("The Guardian Spirit occupying this node kills your spirit.");
+            Show_Warning("The Guardian Spirit occupying this node kills your spirit.");
     } else
         ok = 1;
     if (ok == 1) {

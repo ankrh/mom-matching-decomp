@@ -48,14 +48,14 @@ int far FUN_A0A45(int show_empty)
         strcpy(message_buffer, "The outpost of ");
         strcat(message_buffer, deserted_outpost_names[i]);
         strcat(message_buffer, " has been deserted.");
-        FUN_CF636(message_buffer);
+        Show_Warning(message_buffer);
     }
     for (i = 0; i < num_grown_outposts; i++) {
         strcpy(message_buffer, "The outpost of ");
         Far_String_Copy(name, 0, &city_list[(unsigned char)grown_outposts[i]]);
         strcat(message_buffer, name);
         strcat(message_buffer, " has grown into a hamlet.");
-        FUN_CF636(message_buffer);
+        Show_Warning(message_buffer);
     }
     for (i = 0; i < num_grown_cities; i++) {
         for (j = 0; j < num_city_deaths; j++) {

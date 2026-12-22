@@ -448,23 +448,23 @@ int far FUN_846C8(int spell)
         return 0;
     if (spell == 0x69 && num_vortexes == 10) {
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4c, 1, 0x96);
-        FUN_CF622(message_buffer);
+        Show_Alt_Warning(message_buffer);
         ret = 1;
     }
     if (spell == 0x2f && wizard_records[0].casting_spell == 0xd6) {
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
-        FUN_CF622(message_buffer);
+        Show_Alt_Warning(message_buffer);
         ret = 1;
     }
     if (spell == 0xcd) {
         found = 0;
         if (wizard_records[0].casting_spell == 0xd6) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
-            FUN_CF622(message_buffer);
+            Show_Alt_Warning(message_buffer);
             ret = 1;
         } else if (combat_x == wizard_records[0].summoning_circle_x && combat_y == wizard_records[0].summoning_circle_y && combat_plane == wizard_records[0].summoning_circle_plane) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4d, 1, 0x96);
-            FUN_CF622(message_buffer);
+            Show_Alt_Warning(message_buffer);
             ret = 1;
         } else {
             for (i = 0; i < num_battle_units && found == 0; i++)
@@ -472,7 +472,7 @@ int far FUN_846C8(int spell)
                     found = 1;
             if (found == 0) {
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4e, 1, 0x96);
-                FUN_CF622(message_buffer);
+                Show_Alt_Warning(message_buffer);
                 ret = 1;
             }
         }
@@ -484,7 +484,7 @@ int far FUN_846C8(int spell)
                 found = 1;
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4f, 1, 0x96);
-            FUN_CF622(message_buffer);
+            Show_Alt_Warning(message_buffer);
             ret = 1;
         }
     }
@@ -501,11 +501,11 @@ int far FUN_846C8(int spell)
         }
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x50, 1, 0x96);
-            FUN_CF622(message_buffer);
+            Show_Alt_Warning(message_buffer);
             ret = 1;
         } else if (count == 9) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
-            FUN_CF622(message_buffer);
+            Show_Alt_Warning(message_buffer);
             ret = 1;
         }
     }
@@ -521,11 +521,11 @@ int far FUN_846C8(int spell)
         }
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x51, 1, 0x96);
-            FUN_CF622(message_buffer);
+            Show_Alt_Warning(message_buffer);
             ret = 1;
         } else if (count == 9) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
-            FUN_CF622(message_buffer);
+            Show_Alt_Warning(message_buffer);
             ret = 1;
         }
     }
@@ -537,7 +537,7 @@ int far FUN_846C8(int spell)
             found = 1;
         if (combat_wide_enchantments[spell_data[spell].f_20.w + found] > 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x52, 1, 0x96);
-            FUN_CF622(message_buffer);
+            Show_Alt_Warning(message_buffer);
             ret = 1;
         }
     }
@@ -548,7 +548,7 @@ int far FUN_846C8(int spell)
                 found = 1;
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x53, 1, 0x96);
-            FUN_CF622(message_buffer);
+            Show_Alt_Warning(message_buffer);
             ret = 1;
         }
     }
@@ -559,14 +559,14 @@ int far FUN_846C8(int spell)
                 found = 1;
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x53, 1, 0x96);
-            FUN_CF622(message_buffer);
+            Show_Alt_Warning(message_buffer);
             ret = 1;
         }
     }
     if (spell_data[spell].type == 0) {
         if (unit_count == 1000) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
-            FUN_CF622(message_buffer);
+            Show_Alt_Warning(message_buffer);
             ret = 1;
         } else {
             count = 0;
@@ -575,7 +575,7 @@ int far FUN_846C8(int spell)
                     count++;
             if (count == 9) {
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
-                FUN_CF622(message_buffer);
+                Show_Alt_Warning(message_buffer);
                 ret = 1;
             }
         }

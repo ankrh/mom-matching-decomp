@@ -342,7 +342,7 @@ int far FUN_A4EEE(int p)
         if (again == 1) {
             FUN_B16B3();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1D, 1, 0x96);
-            FUN_CF636(message_buffer);
+            Show_Warning(message_buffer);
         }
         again = 1;
         r = FUN_50200(0, &unit, &a, &b, &c, &d, "Chaos Channels");
@@ -394,13 +394,13 @@ int far FUN_A5052(int p)
             if (r == 1) {
                 if (magic_nodes[node].f_2E & 1) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1E, 1, 0x96);
-                    FUN_CF636(message_buffer);
+                    Show_Warning(message_buffer);
                 } else if (magic_nodes[node].owner == -1) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1F, 1, 0x96);
-                    FUN_CF636(message_buffer);
+                    Show_Warning(message_buffer);
                 } else if (magic_nodes[node].owner == 0) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x20, 1, 0x96);
-                    FUN_CF636(message_buffer);
+                    Show_Warning(message_buffer);
                 } else {
                     done = 1;
                 }
@@ -566,7 +566,7 @@ int far FUN_A57CE(int p)
                 if (city_list[c].x == wizard_fortresses->x && wizard_fortresses->y == city_list[c].y &&
                     wizard_fortresses->plane == city_list[c].plane) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x21, 1, 0x96);
-                    FUN_CF636(message_buffer);
+                    Show_Warning(message_buffer);
                 } else {
                     done = 1;
                 }

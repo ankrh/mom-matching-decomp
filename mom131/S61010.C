@@ -40,7 +40,7 @@ int far FUN_61010(void)
         Play_Music_Or_Sound(music);
     }
     pic = Load_LBX_Entry_Into_Space("EVENTS", event_type - 1, screen_space);
-    FUN_D0CC4(0xA0, 0x46, 2, event_message_text, 1, pic, 0, 8, 0, 0, 0, 1, 1);
+    Show_Realm_Notice(0xA0, 0x46, 2, event_message_text, 1, pic, 0, 8, 0, 0, 0, 1, 1);
     Fade_Music_And_Stop_Sound();
     Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xDF);

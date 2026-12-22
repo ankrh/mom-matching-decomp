@@ -344,7 +344,7 @@ void far FUN_7433F(void)
         }
     }
     strcat(message_buffer, " prevents your troops from entering the city.");
-    FUN_CF636(message_buffer);
+    Show_Warning(message_buffer);
 }
 
 /* Draws Moves given in half moves at x, y as "3", "3.5" or ".5"; align 0 draws from x, 1 ends at x. */

@@ -311,7 +311,7 @@ void far FUN_42F20(void)
                 strcpy(message_buffer, "You may not throw any spells while you are banished.  There are at least ");
                 strcat(message_buffer, buf);
                 strcat(message_buffer, " turns remaining until you may return.");
-                FUN_CF636(message_buffer);
+                Show_Warning(message_buffer);
                 Set_Redraw_Routine(Redraw_Main_Screen, 1);
             } else {
                 Stop_Group_Blink();
@@ -553,13 +553,13 @@ void far FUN_42F20(void)
                             if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
                                 FUN_46AAC(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
                             } else {
-                                FUN_CF636("The selected units cannot move on this plane.");
+                                Show_Warning("The selected units cannot move on this plane.");
                             }
                         } else {
                             if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
                                 FUN_46AAC(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
                             } else {
-                                FUN_CF636("The selected units cannot move on this plane.");
+                                Show_Warning("The selected units cannot move on this plane.");
                             }
                         }
                     }
@@ -982,7 +982,7 @@ void far FUN_449C0(int dir)
     } else if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
         FUN_46AAC(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
     } else {
-        FUN_CF636("The selected units cannot move on this plane.");
+        Show_Warning("The selected units cannot move on this plane.");
     }
     Restore_Main_Screen();
 }

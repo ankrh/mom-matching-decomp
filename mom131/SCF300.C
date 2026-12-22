@@ -163,28 +163,27 @@ void far Draw_Confirm_Box(void)
     Draw_Wrapped_Text(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
 }
 
-/* Sets warning_alt_style (the alternate box style) and shows the given message with FUN_CF64A. */
-void far FUN_CF622(char *msg)
+/* Shows the message in the warning box of the alternate style until a key or click. */
+void far Show_Alt_Warning(char *msg)
 {
     warning_alt_style = 1;
-    FUN_CF64A(msg);
+    Show_Warning_Box(msg);
 }
-/* Clears warning_alt_style (the plain box style) and shows the given message with FUN_CF64A. */
-void far FUN_CF636(char *msg)
+/* Shows the message in the plain warning box until a key or click. */
+void far Show_Warning(char *msg)
 {
     warning_alt_style = 0;
-    FUN_CF64A(msg);
+    Show_Warning_Box(msg);
 }
 /*
- * After Save_Screen_Space_To_EMM, loads the two Draw_Warning_Box box pictures
- * (warning_box_picture/warning_bottom_picture, warning_alt_box_picture/warning_alt_bottom_picture)
- * and places the given message at (0x44, centred), then tears down via Restore_Screen_Space_From_EMM.
+ * Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centred
+ * on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.
  */
-void far FUN_CF64A(char *msg)
+void far Show_Warning_Box(char *msg)
 {
-    int width;
-    int height;
-    int done;
+    int text_height;
+    int box_height;
+    int done;    /* set and never read */
 
     Save_Screen_Space_To_EMM();
     warning_box_picture = Load_LBX_Entry_Into_Space("RESOURCE", 0x26, screen_space);
@@ -197,10 +196,10 @@ void far FUN_CF64A(char *msg)
     Copy_Shown_Page_To_Back_Page();
     message_box_text = msg;
     Set_Font(4, 4, 4);
-    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, msg);
-    height = width + 0x21;
+    text_height = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, msg);
+    box_height = text_height + 0x21;
     message_box_x = 0x44;
-    message_box_y = (200 - height) / 2;
+    message_box_y = (200 - box_height) / 2;
     Set_Redraw_Routine(Draw_Warning_Box, 1);
     done = 0;
     Play_Warning_Sound();
@@ -211,7 +210,7 @@ void far FUN_CF64A(char *msg)
     Restore_Screen_Space_From_EMM();
 }
 /*
- * Draws FUN_CF64A's warning box on the back page: its frame cut to the height of message_box_text,
+ * Draws Show_Warning_Box's warning box on the back page: its frame cut to the height of message_box_text,
  * the text in shadow and face colours and its bottom, in the alternate style if warning_alt_style is set.
  */
 void far Draw_Warning_Box(void)
@@ -470,16 +469,17 @@ void far Center_List_Box(int rows, char **items, char *title)
 }
 
 /*
- * After Save_Screen_Space_To_EMM, loads from the "RESOURCE" file the three box pictures of the given style (into
- * notice_box_pictures, notice_side_pictures, notice_alt_side_pictures) and the 5 portraits of
- * notice_realm_pictures.
+ * Saves screen_space and loads into it a notice box's pictures of the given style (box, side, alternate
+ * side) and the five realm pictures: from block 0x5DC on, or from its start if keep_picture, a picture
+ * already in screen_space, lies beyond that block.
  */
-void far FUN_D05B4(int style, unsigned need)
+void far Load_Notice_Pictures(int style, unsigned keep_picture)
 {
     int i;
 
     Save_Screen_Space_To_EMM();
-    Far_Poke_Word(screen_space, 10, screen_space + 0x5DC < need ? 1 : 0x5DC);
+    /* sets the space's used blocks (header word 10), where the loads begin */
+    Far_Poke_Word(screen_space, 10, screen_space + 0x5DC < keep_picture ? 1 : 0x5DC);
     switch (style) {
     case 0:
         notice_box_pictures[0] = Append_LBX_Entry_To_Space("RESOURCE", 0x2E, screen_space);
@@ -506,16 +506,19 @@ void far FUN_D05B4(int style, unsigned need)
         notice_realm_pictures[i] = Append_LBX_Entry_To_Space("RESOURCE", i + 0x33, screen_space);
 }
 /*
- * Like FUN_D0CC4 with the box centred on the given x (less half the text width) and the fade
- * honoured, then shows it with Draw_Notice_Box (or Wait_For_Input) and tears down.
+ * Shows the message in a notice box of the given style (Draw_Notice_Box) centred on center_x at top, with
+ * up to two pictures by its side, until a key or click; color_cycle (1 or 2) cycles part of the
+ * palette, darken 1 darkens the screen behind. Style 2 shows the player's main realm's picture.
  */
-void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
-                   int pic2, int x2, int y2, int anim, int fade)
+void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, int picture1, int picture1_x,
+                   int picture1_y, int picture2, int picture2_x, int picture2_y, int color_cycle, int darken)
 {
-    int width;
-    int done;
+    int text_width;
+    int done;    /* set and never read */
 
-    FUN_D05B4(style, pic1);
+    Load_Notice_Pictures(style, picture1);
+    /* the realm the player has most spellbooks of, Life on a tie, by realm order of notice_realm_pictures:
+       Chaos, Death, Life, Nature, Sorcery */
     notice_realm = 3;
     if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[2])
         notice_realm = 2;
@@ -542,34 +545,34 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
         notice_realm = 4;
         break;
     }
-    notice_color_cycle = anim;
+    notice_color_cycle = color_cycle;
     notice_color_cycle_step = 0;
     Save_Text_Background_Colors();
     if (notice_draw_mode == 2)
         Copy_Shown_Page_To_Back_Page();
-    if (fade == 1) {
+    if (darken == 1) {
         Set_Draw_To_Back_Page();
         Draw_Rectangle_Effect(0, 0, 0x13F, 0xC7, 3);
     }
     Save_Back_Page_To_Page_2();
     message_box_text = msg;
-    notice_picture1 = pic1;
-    notice_picture2 = pic2;
+    notice_picture1 = picture1;
+    notice_picture2 = picture2;
     notice_style = style;
-    notice_alt_side = frame;
-    notice_picture1_x = x1;
-    notice_picture1_y = y1;
-    notice_picture2_x = x2;
-    notice_picture2_y = y2;
+    notice_alt_side = alt_side;
+    notice_picture1_x = picture1_x;
+    notice_picture1_y = picture1_y;
+    notice_picture2_x = picture2_x;
+    notice_picture2_y = picture2_y;
     notice_color_cycle_step = 0;
     ((void (far *)(int, int))Set_Font)(4, 0);
-    width = Get_Wrapped_Text_Width(0xAF, msg, 0);
-    message_box_x = x - (width + 0x60) / 2;
-    message_box_y = y;
+    text_width = Get_Wrapped_Text_Width(0xAF, msg, 0);
+    message_box_x = center_x - (text_width + 0x60) / 2;
+    message_box_y = top;
     Set_Redraw_Routine(Draw_Notice_Box, 1);
     Load_Picture_Base_Palette(notice_box_pictures[notice_style]);
-    if (pic1 != 0)
-        Load_Picture_Base_Palette(pic1);
+    if (picture1 != 0)
+        Load_Picture_Base_Palette(picture1);
     Flag_Palette_Range(0xE0, 0xFF);
     Unflag_Palette_Range(0xC6, 0xC6);
     Build_Shade_Remap_Table();
@@ -589,7 +592,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     Restore_Screen_Space_From_EMM();
 }
 /*
- * Draws FUN_D0744's notice box over the saved screen: the notice_style frame sized to message_box_text,
+ * Draws Show_Notice's notice box over the saved screen: the notice_style frame sized to message_box_text,
  * its side with up to two pictures, the shadowed text, and a step of notice_color_cycle before and after.
  */
 void far Draw_Notice_Box(void)
@@ -658,18 +661,19 @@ void far Draw_Notice_Box(void)
 }
 
 /*
- * Loads a style's box pictures, picks the notice_realm portrait from the largest wizard_records
- * f_5A entry, stores the message, icons and animation in message_box_text..notice_picture2_x and
- * shows it at the given y with Draw_Notice_Box (or Wait_For_Input), then tears down via Restore_Screen_Space_From_EMM.
+ * Shows the message as Show_Notice does, in a notice box with the realm picture of the player's main realm
+ * at its left (Draw_Realm_Notice_Box), at the screen's left edge whatever unused_x says, and never darkened.
  */
-void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
-                   int pic2, int x2, int y2, int anim, int fade)
+void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_side, int picture1, int picture1_x,
+                   int picture1_y, int picture2, int picture2_x, int picture2_y, int color_cycle, int darken)
 {
-    int width;
-    int done;
+    int text_width;    /* measured and never used */
+    int done;    /* set and never read */
 
-    FUN_D05B4(style, pic1);
-    fade = 0;
+    Load_Notice_Pictures(style, picture1);
+    darken = 0;
+    /* the realm the player has most spellbooks of, Life on a tie, by realm order of notice_realm_pictures:
+       Chaos, Death, Life, Nature, Sorcery */
     notice_realm = 3;
     if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[2])
         notice_realm = 2;
@@ -696,37 +700,38 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
         notice_realm = 4;
         break;
     }
-    notice_color_cycle = anim;
+    notice_color_cycle = color_cycle;
     notice_color_cycle_step = 0;
     Save_Text_Background_Colors();
     if (notice_draw_mode == 2)
         Copy_Shown_Page_To_Back_Page();
-    if (fade == 1) {
+    if (darken == 1) {
         Set_Draw_To_Back_Page();
         Draw_Rectangle_Effect(0, 0, 0x13F, 0xC7, 3);
     }
     Save_Back_Page_To_Page_2();
     message_box_text = msg;
-    notice_picture1 = pic1;
-    notice_picture2 = pic2;
+    notice_picture1 = picture1;
+    notice_picture2 = picture2;
     notice_style = style;
-    notice_alt_side = frame;
-    notice_picture1_x = x1;
-    notice_picture1_y = y1;
-    notice_picture2_x = x2;
-    notice_picture2_y = y2;
+    notice_alt_side = alt_side;
+    notice_picture1_x = picture1_x;
+    notice_picture1_y = picture1_y;
+    notice_picture2_x = picture2_x;
+    notice_picture2_y = picture2_y;
     notice_color_cycle_step = 0;
     ((void (far *)(int, int))Set_Font)(4, 0);
-    width = Get_Wrapped_Text_Width(0xAF, msg, 0);
+    text_width = Get_Wrapped_Text_Width(0xAF, msg, 0);
+    /* far enough right that the realm picture, left of the box, stays on screen */
     if (notice_realm_picture_x[notice_realm] < 0)
         message_box_x = 6 - notice_realm_picture_x[notice_realm];
     else
         message_box_x = 6;
-    message_box_y = y;
+    message_box_y = top;
     Set_Redraw_Routine(Draw_Realm_Notice_Box, 1);
     Load_Picture_Base_Palette(notice_box_pictures[notice_style]);
-    if (pic1 != 0)
-        Load_Picture_Base_Palette(pic1);
+    if (picture1 != 0)
+        Load_Picture_Base_Palette(picture1);
     Apply_Palette();
     Flag_Palette_Range(0, 0xF3);
     Unflag_Palette_Range(0xC6, 0xC6);
@@ -734,6 +739,8 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     done = 0;
     if (notice_draw_mode == 1) {
         Set_Draw_To_Back_Page();
+        /* LATENT BUG: draws Show_Notice's box, without the realm picture and with its text and side
+           misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1 */
         Draw_Notice_Box();
     } else
         Wait_For_Input();
@@ -747,7 +754,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
 }
 
 /*
- * Draws FUN_D0CC4's notice box over the saved screen, as Draw_Notice_Box does, with the notice_realm picture
+ * Draws Show_Realm_Notice's notice box over the saved screen, as Draw_Notice_Box does, with the notice_realm picture
  * and the text placed by notice_realm's entries of notice_realm_picture_x, _y and notice_realm_text_x.
  */
 void far Draw_Realm_Notice_Box(void)

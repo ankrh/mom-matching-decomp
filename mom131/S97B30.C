@@ -58,7 +58,7 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
                             city_list[src].population = city_list[src].population + 1;
                             if (i == 0) {
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0xB, 1, 0x96);
-                                FUN_CF636(message_buffer);
+                                Show_Warning(message_buffer);
                             }
                             return 0;
                         }
