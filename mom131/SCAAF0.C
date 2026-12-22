@@ -14,7 +14,7 @@ int far AI_Will_Hire_Mercenary(int player, int cost)
  * The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03
  * = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to
  * time_stop_player - 1 when set) planning chain (AI_Set_Hostility .. AI_Trim_Settlers_And_Engineers, re-choosing f_52 via
- * Cast_Overland_Spell/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units
+ * Cast_Overland_Spell/AI_Pick_Overland_Spell, counting down f_4B0), clears active units' f_10, moves each wizard's units
  * (Carry_Out_Unit_Orders) and then the neutral player 5's, and finishes with AI_Spawn_Raiders, AI_Spawn_Rampaging_Monsters, AI_Trim_Neutral_Garrisons
  * and AI_Disband_Units_In_Stasis.
  */
@@ -58,9 +58,9 @@ void far FUN_CAB1F(void)
                 AI_List_Hostile_Wizards(p);
                 AI_Survey_Cities_And_Groups(p);
             }
-            if (wizard_records[p].casting_spell == 0) FUN_DCD26(p);
+            if (wizard_records[p].casting_spell == 0) AI_Pick_Overland_Spell(p);
         }
-        if (wizard_records[p].casting_spell == 0) FUN_DCD26(p);
+        if (wizard_records[p].casting_spell == 0) AI_Pick_Overland_Spell(p);
         Map_EMM_Data();
         AI_Set_Power_Distribution(p);
         AI_Cancel_Harmful_Enchantments(p);

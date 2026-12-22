@@ -1903,7 +1903,7 @@
   "Find_Combat_Path": {"WIZARDS.EXE": "0xDBC80"},
   "Mark_Combat_Reach": {"WIZARDS.EXE": "0xDC12F"},
   "AI_Pick_Research_Spell": {"WIZARDS.EXE": "0xDC440"},
-  "FUN_DCD26": {"WIZARDS.EXE": "0xDCD26"},
+  "AI_Pick_Overland_Spell": {"WIZARDS.EXE": "0xDCD26"},
   "AI_Pick_Spell_Kind": {"WIZARDS.EXE": "0xDCE25"},
   "AI_List_Known_Spells": {"WIZARDS.EXE": "0xDDCC8"},
   "AI_Pick_Summoning_Spell": {"WIZARDS.EXE": "0xDDDD5"},

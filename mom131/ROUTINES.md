@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2154 of 2221 routines are named, 2211 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2155 of 2221 routines are named, 2211 described.
 
 ## Files
 
@@ -148,7 +148,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SD5A00.C`](#sd5a00c): 24 routines, 22 named
 - [`SD89F0.C`](#sd89f0c): 19 routines, 19 named
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
-- [`SDC440.C`](#sdc440c): 59 routines, 58 named
+- [`SDC440.C`](#sdc440c): 59 routines, 59 named
 - [`SE3F00.C`](#se3f00c): 5 routines, 5 named
 - [`SE51D0.C`](#se51d0c): 38 routines, 38 named
 - [`SEB900.C`](#seb900c): 3 routines, 3 named
@@ -7047,7 +7047,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Wizard_Net_Income(int player, int *gold, int *food, int *mana)`  
   WIZARDS.EXE 0x96496  
   Calls [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Total_Mana_Upkeep`](#total_mana_upkeep).  
-  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Set_Tax_Rate_And_Farmers`](#ai_set_tax_rate_and_farmers), [`Draw_Income_Panel`](#draw_income_panel), [`FUN_DCD26`](#fun_dcd26), [`Run_Main_Screen`](#run_main_screen).
+  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell), [`AI_Set_Tax_Rate_And_Farmers`](#ai_set_tax_rate_and_farmers), [`Draw_Income_Panel`](#draw_income_panel), [`Run_Main_Screen`](#run_main_screen).
 - <a id="total_mana_upkeep"></a>**`Total_Mana_Upkeep`**: A wizard's mana upkeep: its units' (Unit_Mana_Upkeep), its city spells' and its global enchantments', halved by Channeler.  
   `int far Total_Mana_Upkeep(int player)`  
   WIZARDS.EXE 0x966A2  
@@ -8004,7 +8004,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Start_Casting_Overland_Spell(int player, int spell, int slot)`  
   WIZARDS.EXE 0xB0F84  
   Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Cast_Overland_Spell`](#cast_overland_spell), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Far_Copy`](#far_copy), [`Reset_Screen_Space`](#reset_screen_space), [`Run_New_Item_Screen`](#run_new_item_screen), [`Run_Overland_Additional_Power`](#run_overland_additional_power), [`Show_Mastery_Started_Screen`](#show_mastery_started_screen).  
-  Called by [`FUN_DCD26`](#fun_dcd26), [`Run_Overland_Spell_Book`](#run_overland_spell_book).
+  Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell), [`Run_Overland_Spell_Book`](#run_overland_spell_book).
 - <a id="confirm_overland_spell_choice"></a>**`Confirm_Overland_Spell_Choice`**: Warns the human player when the overland spell picked from the spell book would do nothing (MESSAGE.LBX 12-17) and asks whether to cast it anyway; *answer (1 to cast) becomes the reply, or 0 for Holy Weapon under Holy Arms, and stays as it was when there is nothing to warn of.  
   `void far Confirm_Overland_Spell_Choice(int spell, int *answer)`  
   WIZARDS.EXE 0xB1427  
@@ -8791,7 +8791,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
 - <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (AI_Set_Hostility ..  
   `void far FUN_CAB1F(void)`  
   WIZARDS.EXE 0xCAB1F  
-  Calls [`AI_Allocate_Tables`](#ai_allocate_tables), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Set_Hostility`](#ai_set_hostility) and 14 more.  
+  Calls [`AI_Allocate_Tables`](#ai_allocate_tables), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups) and 14 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
@@ -9400,50 +9400,50 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xDC440  
   Calls [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Pick_By_Long_Weight`](#pick_by_long_weight), [`Spell_Research_Bonus`](#spell_research_bonus).  
   Called by [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell), [`Update_Research_Spells`](#update_research_spells).
-- <a id="fun_dcd26"></a>**`FUN_DCD26`**: Lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice AI_Pick_Spell_Kind returns (0, 0xCB, 0xD5 or a picker AI_Pick_Summoning_Spell ..  
-  `void far FUN_DCD26(int p)`  
+- <a id="ai_pick_overland_spell"></a>**`AI_Pick_Overland_Spell`**: A computer wizard picks the overland spell to cast next: the kind by chance (AI_Pick_Spell_Kind), then the spell of that kind; it casts nothing when a fiftieth of the cost exceeds a tenth of its mana plus its mana income.  
+  `void far AI_Pick_Overland_Spell(int player)`  
   WIZARDS.EXE 0xDCD26  
   Calls [`AI_List_Known_Spells`](#ai_list_known_spells), [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Disenchant`](#ai_pick_disenchant), [`AI_Pick_Disjunction`](#ai_pick_disjunction), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind), [`AI_Pick_Summoning_Spell`](#ai_pick_summoning_spell), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`Start_Casting_Overland_Spell`](#start_casting_overland_spell), [`Wizard_Net_Income`](#wizard_net_income).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="ai_pick_spell_kind"></a>**`AI_Pick_Spell_Kind`**: A computer wizard picks by weighted chance the kind of overland spell to cast this turn, as FUN_DCD26 goes on: 0 none, 1 summoning, 2 unit enchantments, 3 spells on its own cities and lands, 4 Disenchant, 5 Disjunction, 6 Summoning Circle, 7 against its target wizard, 8 and 9 enchantments, 10 Spell of Mastery.  
+- <a id="ai_pick_spell_kind"></a>**`AI_Pick_Spell_Kind`**: A computer wizard picks by weighted chance the kind of overland spell to cast this turn, as AI_Pick_Overland_Spell goes on: 0 none, 1 summoning, 2 unit enchantments, 3 spells on its own cities and lands, 4 Disenchant, 5 Disjunction, 6 Summoning Circle, 7 against its target wizard, 8 and 9 enchantments, 10 Spell of Mastery.  
   `int far AI_Pick_Spell_Kind(int player)`  
   WIZARDS.EXE 0xDCE25  
   Calls [`Count_Wizard_Heroes`](#count_wizard_heroes), [`More_Myrror_Cities_Than_Human`](#more_myrror_cities_than_human), [`Pick_By_Weight`](#pick_by_weight), [`Roll_Die`](#roll_die), [`Summoning_Circle_At_Fortress`](#summoning_circle_at_fortress).  
-  Called by [`FUN_DCD26`](#fun_dcd26).
+  Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
 - <a id="ai_list_known_spells"></a>**`AI_List_Known_Spells`**: Lists in ai_known_spells the spells the player knows, but for those of a fixed set of AI groups, and marks each listed spell's group in ai_known_spell_groups.  
   `void far AI_List_Known_Spells(int player)`  
   WIZARDS.EXE 0xDDCC8  
-  Called by [`FUN_DCD26`](#fun_dcd26).
+  Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
 - <a id="ai_pick_summoning_spell"></a>**`AI_Pick_Summoning_Spell`**: A computer wizard picks the summoning to cast among those it knows, by weighted chance, the dearer creatures likelier; also Floating Island, the hero spells, Enchant Item and Create Artifact.  
   `int far AI_Pick_Summoning_Spell(int player)`  
   WIZARDS.EXE 0xDDDD5  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Count_Dead_Heroes`](#count_dead_heroes), [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Pick_By_Weight`](#pick_by_weight).  
-  Called by [`FUN_DCD26`](#fun_dcd26).
+  Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
 - <a id="ai_pick_unit_spell"></a>**`AI_Pick_Unit_Spell`**: The computer wizard's choice of a unit spell (or Enchant Road) to cast, by fixed weights among those it knows, lowered for realms an Enchantment hinders; returns the spell number, or 0.  
   `int far AI_Pick_Unit_Spell(int player)`  
   WIZARDS.EXE 0xDE6E2  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Pick_By_Weight`](#pick_by_weight).  
-  Called by [`FUN_DCD26`](#fun_dcd26).
+  Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
 - <a id="ai_pick_opposing_enchantment"></a>**`AI_Pick_Opposing_Enchantment`**: The computer wizard's choice among the Enchantments that hinder other realms (Nature's Wrath, Life Force, Tranquility, Evil Omens), weighted by cost; returns the spell number, or 0.  
   `int far AI_Pick_Opposing_Enchantment(int player)`  
   WIZARDS.EXE 0xDECC8  
   Calls [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Pick_By_Weight`](#pick_by_weight).  
-  Called by [`FUN_DCD26`](#fun_dcd26).
+  Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
 - <a id="ai_pick_enchantment"></a>**`AI_Pick_Enchantment`**: The computer wizard's choice of an Enchantment it lacks, or of Great Unsummoning, Spell Binding or Death Wish, weighted by cost, lowered for realms an Enchantment hinders; returns the spell number, or 0.  
   `int far AI_Pick_Enchantment(int player)`  
   WIZARDS.EXE 0xDEE53  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`More_Myrror_Cities_Than_Human`](#more_myrror_cities_than_human), [`Pick_By_Weight`](#pick_by_weight).  
-  Called by [`FUN_DCD26`](#fun_dcd26).
+  Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
 - <a id="ai_pick_hostile_spell"></a>**`AI_Pick_Hostile_Spell`**: The computer wizard's choice of a spell against another wizard's cities, nodes, units or mana, weighted by cost; the city spells, Corruption, Raise Volcano and Warp Node only once it knows of a city.  
   `int far AI_Pick_Hostile_Spell(int player)`  
   WIZARDS.EXE 0xDF35C  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Pick_By_Weight`](#pick_by_weight), [`Wizard_Knows_Any_City`](#wizard_knows_any_city).  
-  Called by [`FUN_DCD26`](#fun_dcd26).
+  Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
 - <a id="ai_pick_city_spell"></a>**`AI_Pick_City_Spell`**: The computer wizard's choice of a city enchantment, Transmute or Change Terrain among those it knows that have a target now, by fixed or turn-based weights; returns the spell number, or 0.  
   `int far AI_Pick_City_Spell(int player)`  
   WIZARDS.EXE 0xDF758  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Find_Altar_Of_Battle_City`](#ai_find_altar_of_battle_city), [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`AI_Find_Earth_Gate_City`](#ai_find_earth_gate_city), [`AI_Find_Flying_Fortress_City`](#ai_find_flying_fortress_city), [`AI_Find_Gaias_Blessing_City`](#ai_find_gaias_blessing_city), [`AI_Find_Heavenly_Light_City`](#ai_find_heavenly_light_city), [`AI_Find_Inspirations_City`](#ai_find_inspirations_city), [`AI_Find_Move_Fortress_City`](#ai_find_move_fortress_city), [`AI_Find_Prosperity_City`](#ai_find_prosperity_city), [`AI_Find_Stream_Of_Life_City`](#ai_find_stream_of_life_city) and 12 more.  
-  Called by [`FUN_DCD26`](#fun_dcd26).
+  Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
 - <a id="ai_life_spells_opposed"></a>**`AI_Life_Spells_Opposed`**: Returns 1 if any wizard has Evil Omens, which hinders Life spells, else 0.  
   `int far AI_Life_Spells_Opposed(void)`  
   WIZARDS.EXE 0xDFC46  
@@ -9463,11 +9463,11 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="ai_pick_disenchant"></a>**`AI_Pick_Disenchant`**: Returns the Disenchant the player knows, Disenchant True before Disenchant Area, else 0.  
   `int far AI_Pick_Disenchant(int player)`  
   WIZARDS.EXE 0xDFD0E  
-  Called by [`FUN_DCD26`](#fun_dcd26).
+  Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
 - <a id="ai_pick_disjunction"></a>**`AI_Pick_Disjunction`**: Returns the Disjunction the player knows, Disjunction True before Disjunction, else 0.  
   `int far AI_Pick_Disjunction(int player)`  
   WIZARDS.EXE 0xDFD3D  
-  Called by [`FUN_DCD26`](#fun_dcd26).
+  Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
 - <a id="ai_find_wall_of_stone_city"></a>**`AI_Find_Wall_Of_Stone_City`**: Wall of Stone's target: stores in *city the player's most valuable city without City Walls and returns 1; returns 0 if there is none.  
   `int far AI_Find_Wall_Of_Stone_City(int player, int *city)`  
   WIZARDS.EXE 0xDFD6C  

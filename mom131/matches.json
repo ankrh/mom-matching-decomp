@@ -353,7 +353,7 @@
       "Fill_Combat_Terrain_Gaps", "Trim_Combat_Rough_Ground", "Set_Combat_Map_Tiles", "Set_Combat_Move_Costs", "Scatter_Combat_Terrain", "Combat_Square_To_Screen", "Apply_Earth_To_Mud",
       "Screen_To_Combat_Square_X", "Screen_To_Combat_Square_Y", "Screen_To_Combat_X_And_Offset", "Screen_To_Combat_Y_And_Offset", "Load_World_Data_Space", "Save_World_Data_Space"],
     "SDBC80.C": ["Find_Combat_Path", "Mark_Combat_Reach"],
-    "SDC440.C": ["AI_Pick_Research_Spell", "FUN_DCD26", "AI_Pick_Spell_Kind", "AI_List_Known_Spells", "AI_Pick_Summoning_Spell", "AI_Pick_Unit_Spell",
+    "SDC440.C": ["AI_Pick_Research_Spell", "AI_Pick_Overland_Spell", "AI_Pick_Spell_Kind", "AI_List_Known_Spells", "AI_Pick_Summoning_Spell", "AI_Pick_Unit_Spell",
       "AI_Pick_Opposing_Enchantment", "AI_Pick_Enchantment", "AI_Pick_Hostile_Spell", "AI_Pick_City_Spell", "AI_Life_Spells_Opposed", "AI_Chaos_Spells_Opposed", "AI_Death_Spells_Opposed",
       "AI_Nature_Spells_Opposed", "AI_Pick_Disenchant", "AI_Pick_Disjunction", "AI_Find_Wall_Of_Stone_City", "AI_Find_Transmute_Square", "AI_Find_Change_Terrain_Square", "AI_Find_Move_Fortress_City",
       "AI_Find_Flying_Fortress_City", "AI_Find_Earth_Gate_City", "AI_Find_Gaias_Blessing_City", "AI_Find_Wall_Of_Fire_City", "AI_Find_Wall_Of_Darkness_City", "AI_Find_Heavenly_Light_City", "AI_Find_Altar_Of_Battle_City",

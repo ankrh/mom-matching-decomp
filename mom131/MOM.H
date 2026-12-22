@@ -2237,7 +2237,7 @@ void far AI_Choose_Neutral_Production(int);
 void far AI_Consider_Buy_Production(int, int);
 int far Grand_Vizier_Choose_Production(int);
 int far AI_Pick_Research_Spell(int);
-void far FUN_DCD26(int);
+void far AI_Pick_Overland_Spell(int);
 int far AI_Pick_Spell_Kind(int);
 void far AI_List_Known_Spells(int);
 int far AI_Pick_Summoning_Spell(int);

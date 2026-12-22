@@ -132,68 +132,66 @@ int far AI_Pick_Research_Spell(int player)
 }
 
 /*
- * Lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice AI_Pick_Spell_Kind
- * returns (0, 0xCB, 0xD5 or a picker AI_Pick_Summoning_Spell .. AI_Pick_Disjunction), drops it to 0 if its
- * spell_data f_1A/50 exceeds f_25C/10 plus Wizard_Net_Income's third value, and passes it to
- * Start_Casting_Overland_Spell(p, type, unset local).
+ * A computer wizard picks the overland spell to cast next: the kind by chance (AI_Pick_Spell_Kind), then
+ * the spell of that kind; it casts nothing when a fiftieth of the cost exceeds a tenth of its mana plus its mana income.
  */
-void far FUN_DCD26(int p)
+void far AI_Pick_Overland_Spell(int player)
 {
-    int choice;
-    int x;
-    int lim;
-    char *has;
-    int a;
-    int b;
-    int c;
-    int type;
+    int kind;
+    int slot;           /* never set: Start_Casting_Overland_Spell uses it only for the human player */
+    int affordable;
+    char *spell_status; /* set and never used */
+    int gold;
+    int food;
+    int mana;
+    int spell;
 
-    has = wizard_records[p].spell_status[0] - 1;
-    AI_List_Known_Spells(p);
-    choice = AI_Pick_Spell_Kind(p);
-    switch (choice) {
+    spell_status = wizard_records[player].spell_status[0] - 1;
+    AI_List_Known_Spells(player);
+    kind = AI_Pick_Spell_Kind(player);
+    switch (kind) {
     case 0:
-        type = 0;
+        spell = 0;
         break;
     case 1:
-        type = AI_Pick_Summoning_Spell(p);
+        spell = AI_Pick_Summoning_Spell(player);
         break;
     case 2:
-        type = AI_Pick_Unit_Spell(p);
+        spell = AI_Pick_Unit_Spell(player);
         break;
     case 3:
-        type = AI_Pick_City_Spell(p);
+        spell = AI_Pick_City_Spell(player);
         break;
     case 4:
-        type = AI_Pick_Disenchant(p);
+        spell = AI_Pick_Disenchant(player);
         break;
     case 5:
-        type = AI_Pick_Disjunction(p);
+        spell = AI_Pick_Disjunction(player);
         break;
     case 6:
-        type = 0xCB;
+        spell = 0xCB;  /* Summoning Circle */
         break;
     case 7:
-        type = AI_Pick_Hostile_Spell(p);
+        spell = AI_Pick_Hostile_Spell(player);
         break;
     case 8:
-        type = AI_Pick_Opposing_Enchantment(p);
+        spell = AI_Pick_Opposing_Enchantment(player);
         break;
     case 9:
-        type = AI_Pick_Enchantment(p);
+        spell = AI_Pick_Enchantment(player);
         break;
     case 10:
-        type = 0xD5;
+        spell = 0xD5;  /* Spell of Mastery */
         break;
     }
-    Wizard_Net_Income(p, &a, &b, &c);
-    lim = wizard_records[p].mana / 10 + c;
-    if (spell_data[type].cost / 50 > lim)
-        type = 0;
-    Start_Casting_Overland_Spell(p, type, x);
+    Wizard_Net_Income(player, &gold, &food, &mana);
+    affordable = wizard_records[player].mana / 10 + mana;
+    if (spell_data[spell].cost / 50 > affordable)
+        spell = 0;
+    Start_Casting_Overland_Spell(player, spell, slot);
 }
 /*
- * A computer wizard picks by weighted chance the kind of overland spell to cast this turn, as FUN_DCD26
+ * A computer wizard picks by weighted chance the kind of overland spell to cast this turn, as AI_Pick_Overland_Spell
  * goes on: 0 none, 1 summoning, 2 unit enchantments, 3 spells on its own cities and lands, 4 Disenchant,
  * 5 Disjunction, 6 Summoning Circle, 7 against its target wizard, 8 and 9 enchantments, 10 Spell of Mastery.
  * Also sets target_wizard_idx and ai_needs_melder.
