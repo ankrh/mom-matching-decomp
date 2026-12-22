@@ -20,11 +20,8 @@ void far Draw_Event_Report_Arrows(void)
     if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
 }
 
-/*
- * Calls Reset_Screen_Space and loads three Scroll resources into report_scroll_pic, scroll_up_arrow_pic and
- * scroll_down_arrow_pic.
- */
-void far FUN_A09F7(void)
+/* Loads the event report's scroll and its up and down arrows from SCROLL.LBX into the screen space. */
+void far Load_Event_Report_Pictures(void)
 {
     Reset_Screen_Space();
     report_scroll_pic = Append_LBX_Entry_To_Space("Scroll", 5, screen_space);
@@ -43,7 +40,7 @@ int far FUN_A0A45(int show_empty)
     random = 0;
     report_scroll_y = 0;
     g_C9D2 = 0;
-    FUN_A09F7();
+    Load_Event_Report_Pictures();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     FUN_B16B3();
     Copy_Shown_Page_To_Back_Page();

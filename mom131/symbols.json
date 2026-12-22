@@ -1514,7 +1514,7 @@
   "Reset_Settings_And_Hall_Of_Fame": {"WIZARDS.EXE": "0xA07DE", "MAGIC.EXE": "0x301CE"},
   "Set_Settings_Screen_Help": {"WIZARDS.EXE": "0xA08C3", "MAGIC.EXE": "0x302B3"},
   "Draw_Event_Report_Arrows": {"WIZARDS.EXE": "0xA09B0"},
-  "FUN_A09F7": {"WIZARDS.EXE": "0xA09F7"},
+  "Load_Event_Report_Pictures": {"WIZARDS.EXE": "0xA09F7"},
   "FUN_A0A45": {"WIZARDS.EXE": "0xA0A45"},
   "Draw_Turn_Event_Report": {"WIZARDS.EXE": "0xA1129"},
   "FUN_A1BD0": {"WIZARDS.EXE": "0xA1BD0"},

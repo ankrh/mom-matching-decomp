@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1858 of 2221 routines are named, 2156 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1859 of 2221 routines are named, 2156 described.
 
 ## Files
 
@@ -118,7 +118,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 4 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 15 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 4 named
-- [`SA09B0.C`](#sa09b0c): 4 routines, 2 named
+- [`SA09B0.C`](#sa09b0c): 4 routines, 3 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 3 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
 - [`SA4010.C`](#sa4010c): 16 routines, 3 named
@@ -7436,8 +7436,8 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0xA09B0  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Picture`](#draw_picture).  
   Called by [`FUN_A0A45`](#fun_a0a45).
-- <a id="fun_a09f7"></a>**`FUN_A09F7`**: Calls Reset_Screen_Space and loads three Scroll resources into report_scroll_pic, scroll_up_arrow_pic and scroll_down_arrow_pic.  
-  `void far FUN_A09F7(void)`  
+- <a id="load_event_report_pictures"></a>**`Load_Event_Report_Pictures`**: Loads the event report's scroll and its up and down arrows from SCROLL.LBX into the screen space.  
+  `void far Load_Event_Report_Pictures(void)`  
   WIZARDS.EXE 0xA09F7  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`FUN_A0A45`](#fun_a0a45).

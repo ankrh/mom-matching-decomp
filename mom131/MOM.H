@@ -2439,7 +2439,7 @@ void far Draw_Styled_String(int, int, char *, int);
 void far Draw_Clipped_String(int, int, char *);
 void far Draw_Far_String_Clipped(int, int, void far *);
 void far Draw_Event_Report_Arrows(void);
-void far FUN_A09F7(void);
+void far Load_Event_Report_Pictures(void);
 int far FUN_A0A45(int);
 void far Draw_Turn_Event_Report(int);
 void far Draw_Far_String_Centered_Clipped(int, int, void far *);
