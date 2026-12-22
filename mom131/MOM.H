@@ -1377,7 +1377,7 @@ void far Set_Draw_To_Back_Page(void);
 void far FUN_127E3(void);
 void far FUN_13913(int, int, int);
 int far FUN_13A01(int, int, int);
-void far FUN_16452(int, int, int, int, int, int, int, int);
+void far Draw_Clipped_Frame(int, int, int, int, int, int, unsigned, unsigned);
 void far FUN_16687(int, int, int, int, int, int, int, int);
 void far FUN_16980(int, int, int, int, int, int, int, int);
 void far FUN_1387D(int, int);

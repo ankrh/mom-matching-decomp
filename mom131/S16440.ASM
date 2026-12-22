@@ -22,7 +22,7 @@ _DATA   ENDS
 
 S16440_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S16440_TEXT, DS:DGROUP
-        PUBLIC  _FUN_16452, _FUN_16687
+        PUBLIC  _Draw_Clipped_Frame, _FUN_16687
 
 ; Variables in the code segment, which both routines use while DS points at the picture
 L1644A LABEL BYTE
@@ -35,7 +35,7 @@ cs_skip_rows    EQU     <word ptr cs:L1644A>
 cs_height       EQU     <word ptr cs:L1644E>
 cs_columns_left EQU     <word ptr cs:L16450>
 
-; Stack slots of FUN_16452 and FUN_16687, after their push bp; mov bp, sp
+; Stack slots of Draw_Clipped_Frame and FUN_16687, after their push bp; mov bp, sp
 ; (far call: [bp+2] return offset, [bp+4] return segment)
 pic_x           EQU     <word ptr [bp+6]>       ; screen column of the first column drawn
 pic_y           EQU     <word ptr [bp+8]>       ; screen row of the first row drawn
@@ -46,10 +46,11 @@ skip_rows       EQU     <word ptr [bp+10h]>     ; frame rows clipped off at the 
 frame_off       EQU     <word ptr [bp+12h]>     ; the frame's first column: offset
 frame_seg       EQU     <word ptr [bp+14h]>     ; the frame's first column: segment
 
-; void far FUN_16452(int x, int y, int width, int height, int skip_columns, int skip_rows,
+; void far Draw_Clipped_Frame(int x, int y, int width, int height, int skip_columns, int skip_rows,
 ;                    unsigned frame_off, unsigned frame_seg)
 ;
-; Draws a frame (format above) at screen column x ([bp+6]), row y ([bp+8]) of the page at
+; Draws the clipped part of a picture's frame (format above), held in conventional memory and
+; without remap colours, at screen column x ([bp+6]), row y ([bp+8]) of the page at
 ; segment draw_page_seg: width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
 ; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame, which lies at
 ; frame_seg:frame_off ([bp+14h]:[bp+12h]). FUN_13A01 clips and calls it.
@@ -57,7 +58,7 @@ frame_seg       EQU     <word ptr [bp+14h]>     ; the frame's first column: segm
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK and the map mask at the
 ; last column's plane.
-_FUN_16452 PROC FAR
+_Draw_Clipped_Frame PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -107,7 +108,7 @@ _FUN_16452 PROC FAR
 
         ; Step SI over the skip_columns columns clipped off at the left, keeping AX in DX
         cmp     cx, 0
-        je      L164C6
+        je      next_column
         mov     dx, ax
 L164B0:
         lodsw
@@ -126,7 +127,7 @@ L164C4:
         mov     ax, dx
 
         ; Next column: keep its start on the page
-L164C6:
+next_column:
         push    di
 
         ; Past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by FC00h; the
@@ -148,13 +149,13 @@ L164D9:
         ; column with repeat codes
         lodsb
         cmp     al, 0FFh
-        je      L16550
+        je      column_done
         mov     dh, al
         lodsb
         mov     dl, al
         cmp     dh, 0
         jns     L164F1
-        jmp     near ptr L16593
+        jmp     near ptr repeat_column
 
         ; Plain column. BX = rows still to skip at the top
 L164F1:
@@ -178,7 +179,7 @@ L164F8:
         dec     dx
         sub     dx, cx
         jne     L164F8
-        jmp     short L16550                    ; the column ended above the clip
+        jmp     short column_done               ; the column ended above the clip
         db      90h                             ; TASM's pad after a short forward jump
 
         ; BX = rows left to draw
@@ -186,7 +187,7 @@ L16517:
         mov     bx, cs_height
 
         ; Next run: move DI down past its gap (gap * 80, as gap * 5 * 16), CX = its count
-L1651C:
+next_run:
         mov     cl, byte ptr [si+1]
         xor     ch, ch
 L16521:
@@ -217,10 +218,10 @@ L16542:
         add     di, VGA_ROW_BYTES - 1           ; down a row (movsb moved DI on by one)
         loop    L16542
         cmp     dx, 1
-        jns     L1651C
+        jns     next_run
 
         ; Column done: next column, in the next plane; after plane 3, plane 0 of the next byte
-L16550:
+column_done:
         pop     di
         dec     cs_columns_left
         je      L16565
@@ -230,7 +231,7 @@ L16550:
         mov     ah, 1
         inc     di
 L16562:
-        jmp     near ptr L164C6
+        jmp     near ptr next_column
 L16565:
         pop     ds
         pop     es
@@ -243,8 +244,8 @@ L16565:
 L1656B:
         add     si, cx
         cmp     dx, 1
-        jns     L1651C
-        jmp     short L16550
+        jns     next_run
+        jmp     short column_done
 
         ; The clip top falls in the gap: move down past the part of the gap below it
 L16574:
@@ -267,7 +268,7 @@ L1657F:
         jmp     short L16542
 
         ; Column with repeat codes. BX = rows still to skip at the top
-L16593:
+repeat_column:
         and     dx, 7FFFh
         mov     bx, cs_skip_rows
         xor     ch, ch
@@ -294,7 +295,7 @@ L165B2:
         loop    L165B2
         cmp     dx, 1
         jns     L1659E
-        jmp     short L16550
+        jmp     short column_done
 
         ; First visible pixel: BX = rows left less this one, then store it
 L165C3:
@@ -317,7 +318,7 @@ L165CF:
         loop    L165B2
         cmp     dx, 1
         jns     L1659E
-        jmp     near ptr L16550
+        jmp     near ptr column_done
 
         ; The clip top falls in the gap: move down past the part of the gap below it
 L165E6:
@@ -343,7 +344,7 @@ L16601:
         mov     bx, cs_height
 
         ; Next run: move DI down past its gap (gap * 80), CX = its count of bytes
-L16606:
+next_repeat_run:
         mov     cl, byte ptr [si+1]
         xor     ch, ch
 L1660B:
@@ -378,8 +379,8 @@ L16634:
         add     di, VGA_ROW_BYTES - 1           ; down a row (stosb moved DI on by one)
         loop    L1662C
         cmp     dx, 1
-        jns     L16606
-        jmp     near ptr L16550
+        jns     next_repeat_run
+        jmp     near ptr column_done
 
         ; Repeat code: store the next byte (code AND 1Fh) + 1 rows down
 L16642:
@@ -400,9 +401,9 @@ L1664D:
         dec     cx                              ; the code and colour bytes are used
         loop    L1662C
         cmp     dx, 1
-        jns     L16606
+        jns     next_repeat_run
 
-        ; Column done: next column, in the next plane (as at L16550)
+        ; Column done: next column, in the next plane (as at column_done)
         pop     di
         dec     cs_columns_left
         je      L16674
@@ -412,7 +413,7 @@ L1664D:
         mov     ah, 1
         inc     di
 L16671:
-        jmp     near ptr L164C6
+        jmp     near ptr next_column
 L16674:
         pop     ds
         pop     es
@@ -431,14 +432,14 @@ L1667A:
 L1667D:
         add     si, cx
         cmp     dx, 1
-        jns     L16606
-        jmp     near ptr L16550
-_FUN_16452 ENDP
+        jns     next_repeat_run
+        jmp     near ptr column_done
+_Draw_Clipped_Frame ENDP
 
 ; void far FUN_16687(int x, int y, int width, int height, int skip_columns, int skip_rows,
 ;                    unsigned frame_off, unsigned frame_seg)
 ;
-; Draws a frame as FUN_16452 does, with the same arguments ([bp+6] to [bp+14h]), but a pixel
+; Draws a frame as Draw_Clipped_Frame does, with the same arguments ([bp+6] to [bp+14h]), but a pixel
 ; of colour E8h-FFh (in a column with repeat codes, only a repeated one) is not drawn as itself:
 ; it recolours the pixel already on the page through colour-remap table (colour - E8h), the
 ; 256-byte table at segment remap_tables_seg + 16 * that number. So each column also selects its plane

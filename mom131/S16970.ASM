@@ -1,7 +1,7 @@
 ; Segment at file offset 0x16970, written in assembly (ASSEMBLY.md: TASM segments).
 ; Picture drawing from expanded memory: one frame of a picture kept in EMS, already clipped,
 ; onto the off-screen page of the unchained 256-colour screen, column by column, one plane per
-; column. The frame format and the drawing loops are those of S16440.ASM (FUN_16452 and
+; column. The frame format and the drawing loops are those of S16440.ASM (Draw_Clipped_Frame and
 ; FUN_16687), which draw a picture in conventional memory; these read the frame through the
 ; EMS page frame (segment emm_page_frame) instead, mapping four 16K pages of the picture at a time.
 ;
@@ -66,7 +66,7 @@ pic_frame       EQU     <word ptr [bp+14h]>     ; FUN_16980 only: number of the 
 ; segment header ([bp+12h]), at screen column x ([bp+6]), row y ([bp+8]) of the page at
 ; segment draw_page_seg: width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
 ; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame. Maps the frame's pages
-; into the page frame, then draws as FUN_16452 does, moving the mapping on by three pages
+; into the page frame, then draws as Draw_Clipped_Frame does, moving the mapping on by three pages
 ; (FUN_16C78) whenever a column starts past the third; a picture with remap colours goes to
 ; FUN_16CA4 instead. FUN_13A01 clips and calls it for pictures whose header has an EMS handle.
 ;

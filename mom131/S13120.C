@@ -10,7 +10,7 @@
    FUN_1387D: replaces every nonzero picture pixel with a supplied byte.
    FUN_138DC: reads a picture header and loads its palette when the header indicates one.
    FUN_13913: draws the next picture frame at (p1, p2), advancing its frame and loading its palette if present.
-   FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to clip_left..clip_bottom (FUN_16452,
+   FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to clip_left..clip_bottom (Draw_Clipped_Frame,
      FUN_16687 or FUN_16980), advancing its frame; returns 0 if wholly off-clip.
    FUN_13BBB: advances a picture's animation and decodes its frames into a destination segment.
    FUN_13D2C: masks and wraps a value using picture header bounds, then stores it in the header.
@@ -538,7 +538,7 @@ void far FUN_13913(register int p1, register int p2, int p3)
 /*
  * FUN_13A01: game logic. As FUN_13913, draws picture p3's ([bp+0Ah]) next frame at screen
  * column p1 ([bp+6]), row p2 ([bp+8]) and moves word 4 on, but clipped to the window clip_left,
- * clip_top to clip_right, clip_bottom: by FUN_16452, or FUN_16687 if it has remap colours, for a picture in
+ * clip_top to clip_right, clip_bottom: by Draw_Clipped_Frame, or FUN_16687 if it has remap colours, for a picture in
  * conventional memory, by FUN_16980 for one in EMS. Returns 0, without moving the frame on, if
  * the picture lies wholly outside the window; otherwise AX is what the drawing routine left.
  * Changes AX, BX, CX, DX (C convention); the assembly saves ES.
@@ -616,7 +616,7 @@ int far FUN_13A01(int p1, int p2, int p3)
         asm mov frame_seg, ax
         asm pop es
         if (remap == 0)
-            FUN_16452(x, y, w, h, skipx, skipy, frame_off, frame_seg);
+            Draw_Clipped_Frame(x, y, w, h, skipx, skipy, frame_off, frame_seg);
         else
             FUN_16687(x, y, w, h, skipx, skipy, frame_off, frame_seg);
     } else {
