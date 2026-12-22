@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1632 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1634 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -134,7 +134,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 14 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
-- [`SBFB90.C`](#sbfb90c): 36 routines, 31 named
+- [`SBFB90.C`](#sbfb90c): 36 routines, 33 named
 - [`SC4570.C`](#sc4570c): 19 routines, 8 named
 - [`SC60E0.C`](#sc60e0c): 14 routines, 11 named
 - [`SCAAF0.C`](#scaaf0c): 18 routines, 13 named
@@ -7097,7 +7097,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="wizard_fame"></a>**`Wizard_Fame`**: A wizard's fame: its own, plus its Legendary heroes' (3 or 4.5 per level) and 10 for Just Cause (global enchantment 18).  
   `int far Wizard_Fame(int player)`  
   WIZARDS.EXE 0x9744E  
-  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`FUN_56E4C`](#fun_56e4c), [`FUN_BE267`](#fun_be267), [`FUN_C173B`](#fun_c173b), [`Pick_Random_Hero`](#pick_random_hero).
+  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`FUN_56E4C`](#fun_56e4c), [`FUN_BE267`](#fun_be267), [`Pick_Mercenary_Offer`](#pick_mercenary_offer), [`Pick_Random_Hero`](#pick_random_hero).
 - <a id="first_empty_hero_slot"></a>**`First_Empty_Hero_Slot`**: The first of a wizard's six hero slots with no unit, or -1 if all are taken.  
   `int far First_Empty_Hero_Slot(int player)`  
   WIZARDS.EXE 0x97575  
@@ -8385,10 +8385,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBE001  
   Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_be267"></a>**`FUN_BE267`**: For each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list offer (player 0), for buying FUN_C173B's units with f_356, and for First_Empty_Hero_Slot's event.  
+- <a id="fun_be267"></a>**`FUN_BE267`**: For each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list offer (player 0), for buying Pick_Mercenary_Offer's units with f_356, and for First_Empty_Hero_Slot's event.  
   `void far FUN_BE267(void)`  
   WIZARDS.EXE 0xBE267  
-  Calls [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_485E0`](#fun_485e0), [`FUN_97B30`](#fun_97b30), [`FUN_A1D62`](#fun_a1d62), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A2A35`](#fun_a2a35), [`FUN_C173B`](#fun_c173b), [`Make_Room_In_Group`](#make_room_in_group) and 4 more.  
+  Calls [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_485E0`](#fun_485e0), [`FUN_97B30`](#fun_97b30), [`FUN_A1D62`](#fun_a1d62), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A2A35`](#fun_a2a35), [`Make_Room_In_Group`](#make_room_in_group), [`Pick_Mercenary_Offer`](#pick_mercenary_offer) and 4 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_be657"></a>**`FUN_BE657`**: For each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0, then if f_262 < 0 (or 0 with game_turn < 2) picks a new spell (FUN_95103 for player 0, FUN_DC440 for others) and sets f_25A to its cost (f_22 for 0xD5).  
   `void far FUN_BE657(void)`  
@@ -8472,7 +8472,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Terrain_Food(int city)`  
   WIZARDS.EXE 0xBFEDE  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Square_Food_In_Quarters`](#square_food_in_quarters).  
-  Called by [`City_Food`](#city_food), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Maximum_Population`](#city_maximum_population), [`City_Minimum_Farmers`](#city_minimum_farmers), [`FUN_C1C0B`](#fun_c1c0b).
+  Called by [`City_Food`](#city_food), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Maximum_Population`](#city_maximum_population), [`City_Minimum_Farmers`](#city_minimum_farmers), [`Update_Outpost_Growth`](#update_outpost_growth).
 - <a id="city_wild_game_food"></a>**`City_Wild_Game_Food`**: Returns the food the city gets from Wild Game (square_terrain_specials 0x40) on its uncorrupted squares: 2 for each, 1 for one shared with another city.  
   `int far City_Wild_Game_Food(int city)`  
   WIZARDS.EXE 0xBFF9C  
@@ -8525,8 +8525,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xC143B  
   Calls [`Square_Is_Sailable`](#square_is_sailable).
-- <a id="fun_c173b"></a>**`FUN_C173B`**: Notes on which planes the player has units, cities or a tower_sites entry, rolls a tier (1-3) from Wizard_Fame plus d100, then makes up to 20 tries (while game_turn >= 30) to pick a random spell 1..198 that passes the unit_types filters and the plane check (it compares game_turn/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tie  
-  `int far FUN_C173B(int player, int a, int b, int c, int *pok, int *pspell, int *pcost, int *ptier)`  
+- <a id="pick_mercenary_offer"></a>**`Pick_Mercenary_Offer`**: Picks the mercenaries offered to a wizard: 1-3 of a random normal unit type of a race from a plane where the wizard has units, cities or a tower, at a level rolled from Fame, and their cost.  
+  `int far Pick_Mercenary_Offer(int player, int unused_x, int unused_y, int unused_plane, int *out_count,`  
   WIZARDS.EXE 0xC173B  
   Calls [`AI_Will_Hire_Mercenary`](#ai_will_hire_mercenary), [`Roll_Die`](#roll_die), [`Wizard_Fame`](#wizard_fame).  
   Called by [`FUN_BE267`](#fun_be267).
@@ -8539,8 +8539,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xC1A99  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`Draw_Townsfolk`](#draw_townsfolk), [`FUN_3A900`](#fun_3a900), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_BD98D`](#fun_bd98d), [`FUN_CD1DD`](#fun_cd1dd).
-- <a id="fun_c1c0b"></a>**`FUN_C1C0B`**: After Map_EMM_Data, for each city_list record i with f_14 zero, sums City_Terrain_Food(i), race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per List_Uncorrupted_City_Squares tile 5 or 10 by the low nibble of square_terrain_specials (it reads tile i, not k); scales that by ai_difficulty_percent[game_difficulty][1] percent and adds d3 to f_18 if d100 is at most it, then subtrac  
-  `void far FUN_C1C0B(void)`  
+- <a id="update_outpost_growth"></a>**`Update_Outpost_Growth`**: At each turn's end, lets every outpost grow by d3 tens of people with a percent chance from its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled by the difficulty), and shrink by d2 tens with 5 percent plus more for each curse on it.  
+  `void far Update_Outpost_Growth(void)`  
   WIZARDS.EXE 0xC1C0B  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
@@ -8785,7 +8785,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="ai_will_hire_mercenary"></a>**`AI_Will_Hire_Mercenary`**: Whether computer wizard `player` hires a mercenary costing `cost` gold: not before turn 50, and only if the cost is at most half its gold.  
   `int far AI_Will_Hire_Mercenary(int player, int cost)`  
   WIZARDS.EXE 0xCAAF0  
-  Called by [`FUN_C173B`](#fun_c173b).
+  Called by [`Pick_Mercenary_Offer`](#pick_mercenary_offer).
 - <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (FUN_F419C ..  
   `void far FUN_CAB1F(void)`  
   WIZARDS.EXE 0xCAB1F  

@@ -711,24 +711,21 @@ int far Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *ou
     }
     return 0;
 }
-/*
- * Notes on which planes the player has units, cities or a tower_sites entry, rolls a tier (1-3)
- * from Wizard_Fame plus d100, then makes up to 20 tries (while game_turn >= 30) to pick a random
- * spell 1..198 that passes the unit_types filters and the plane check (it compares game_turn/2
- * against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier,
- * zeroes the second tier if it reaches the player's wizard_records f_356 or AI_Will_Hire_Mercenary
- * rejects it, halves cost if the player's f_74 is set, and stores the second tier, spell, cost and
- * tier (or 0 in the first if no spell is found).
- */
-int far FUN_C173B(int player, int a, int b, int c, int *pok, int *pspell, int *pcost, int *ptier)
+/* Picks the mercenaries offered to a wizard: 1-3 of a random normal unit type of a race from a
+   plane where the wizard has units, cities or a tower, at a level rolled from Fame, and their cost.
+   The count is 0 before turn 30, if 20 tries find none, if the wizard's gold is no more than the
+   cost (before Charismatic halves it), or if a computer player will not hire. The x, y and plane
+   arguments are unused; returns 0 when it finds none, and no value otherwise. */
+int far Pick_Mercenary_Offer(int player, int unused_x, int unused_y, int unused_plane, int *out_count,
+                  int *out_unit_type, int *out_cost, int *out_level)
 {
     int i;
-    int spell;
-    int base;
-    int tier;
+    int unit_type;
+    int fame;
+    int level;
     int roll;
     int cost;
-    int ok;
+    int count;
     int arcanus;
     int myrror;
     int tries;
@@ -759,43 +756,44 @@ int far FUN_C173B(int player, int a, int b, int c, int *pok, int *pspell, int *p
             myrror = 1;
         }
     }
-    base = Wizard_Fame(player);
-    roll = Roll_Die(100) + base;
+    fame = Wizard_Fame(player);
+    roll = Roll_Die(100) + fame;
     if (roll > 90) {
-        tier = 3;
+        level = 3;
     } else if (roll > 60) {
-        tier = 2;
+        level = 2;
     } else {
-        tier = 1;
+        level = 1;
     }
     tries = 0;
-retry:
+retry:   /* a goto, not a loop: a loop gives the variables other registers */
     tries++;
     if (tries > 20 || game_turn < 30) {
-        *pok = 0;
+        *out_count = 0;
         return 0;
     }
-    spell = Roll_Die(198) - 1;
-    if (unit_types[spell].abilities & 1) {
+    unit_type = Roll_Die(198) - 1;
+    if (unit_types[unit_type].abilities & 1) {   /* fantastic */
         goto retry;
     }
-    if (unit_types[spell].abilities & 0x20) {
+    if (unit_types[unit_type].abilities & 0x20) {   /* Create Outpost */
         goto retry;
     }
-    if (unit_types[spell].movement_flags == 2) {
+    if (unit_types[unit_type].movement_flags == 2) {   /* sails */
         goto retry;
     }
-    if (spell < 35) {
+    if (unit_type < 35) {   /* heroes */
         goto retry;
     }
-    if (spell == 131) {
+    if (unit_type == 131) {
         goto retry;
     }
-    if (unit_types[spell].race == 3 && unit_types[spell].construction > 0) {
+    if (unit_types[unit_type].race == 3 && unit_types[unit_type].construction > 0) {   /* Draconian Engineers */
         goto retry;
     }
-    if (unit_types[spell].race == 1 || unit_types[spell].race == 2 || unit_types[spell].race == 3
-        || unit_types[spell].race == 4 || unit_types[spell].race == 13) {
+    /* Beastmen, Dark Elves, Draconians, Dwarves and Trolls are Myrror's races */
+    if (unit_types[unit_type].race == 1 || unit_types[unit_type].race == 2 || unit_types[unit_type].race == 3
+        || unit_types[unit_type].race == 4 || unit_types[unit_type].race == 13) {
         if (myrror == 0) {
             goto retry;
         }
@@ -804,34 +802,34 @@ retry:
             goto retry;
         }
     }
-    if (game_turn / 2 < cost) {
+    if (game_turn / 2 < cost) {   /* the original's: cost is not yet set on the first try */
         goto retry;
     }
-    cost = unit_types[spell].cost * (tier + 3) / 2;
-    roll = Roll_Die(100) + base;
+    cost = unit_types[unit_type].cost * (level + 3) / 2;
+    roll = Roll_Die(100) + fame;
     if (roll > 90) {
-        ok = 3;
+        count = 3;
     } else if (roll > 60) {
-        ok = 2;
+        count = 2;
     } else {
-        ok = 1;
+        count = 1;
     }
-    cost = cost * ok;
+    cost = cost * count;
     if (wizard_records[player].gold <= cost) {
-        ok = 0;
+        count = 0;
     }
     if (wizard_records[player].charismatic != 0) {
         cost = cost / 2;
     }
     if (player != 0) {
         if (AI_Will_Hire_Mercenary(player, cost) == 0) {
-            ok = 0;
+            count = 0;
         }
     }
-    *pok = ok;
-    *pspell = spell;
-    *pcost = cost;
-    *ptier = tier;
+    *out_count = count;
+    *out_unit_type = unit_type;
+    *out_cost = cost;
+    *out_level = level;
 }
 /* Stores in g_9426/g_9421/g_941C the x, y and plane of the first five squares
    (Arcanus, then Myrror) with square_flags bit 0x40, and their count in g_942C. */
@@ -899,68 +897,64 @@ int far City_Minimum_Farmers(int city)
     }
     return farmers;
 }
-/*
- * After Map_EMM_Data, for each city_list record i with f_14 zero, sums City_Terrain_Food(i),
- * race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per
- * List_Uncorrupted_City_Squares tile 5 or 10 by the low nibble of square_terrain_specials (it
- * reads tile i, not k); scales that by ai_difficulty_percent[game_difficulty][1] percent and adds
- * d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for
- * bytes 0x46/0x48/0x4A/0x44.
- */
-void far FUN_C1C0B(void)
+/* At each turn's end, lets every outpost grow by d3 tens of people with a percent chance from
+   its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled by the
+   difficulty), and shrink by d2 tens with 5 percent plus more for each curse on it. */
+void far Update_Outpost_Growth(void)
 {
-    int chance;
-    int n;
-    int t;
-    int p;
+    int shrink_chance;
+    int num_squares;
+    int mineral;
+    int plane;
     int k;
     int xs[25];
     int ys[25];
-    int i;
-    int growth;
+    int city;
+    int grow_chance;
 
     Map_EMM_Data();
-    for (i = 0; i < city_count; i++) {
-        if (city_list[i].population == 0) {
-            growth = City_Terrain_Food(i);
-            growth += race_types[city_list[i].race].outpost_growth;
-            if (city_list[i].city_spells[0x11] != 0) {
-                growth += 20;
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].population == 0) {   /* an outpost */
+            grow_chance = City_Terrain_Food(city);
+            grow_chance += race_types[city_list[city].race].outpost_growth;
+            if (city_list[city].city_spells[0x11] != 0) {   /* Gaia's Blessing */
+                grow_chance += 20;
             }
-            if (city_list[i].city_spells[0x10] != 0) {
-                growth += 10;
+            if (city_list[city].city_spells[0x10] != 0) {   /* Stream of Life */
+                grow_chance += 10;
             }
-            p = city_list[i].plane;
-            n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
-            for (k = 0; k < n; k++) {
-                t = square_terrain_specials[p][ys[i]][xs[i]] & 0x0F;
-                if (t != 0) {
-                    if (t == 1 || t == 3) {
-                        growth += 5;
+            plane = city_list[city].plane;
+            num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
+            for (k = 0; k < num_squares; k++) {
+                /* the original's: reads the city's index, not k, so one square counts each time */
+                mineral = square_terrain_specials[plane][ys[city]][xs[city]] & 0x0F;
+                if (mineral != 0) {
+                    if (mineral == 1 || mineral == 3) {   /* Iron Ore, Silver Ore */
+                        grow_chance += 5;
                     } else {
-                        growth += 10;
+                        grow_chance += 10;
                     }
                 }
             }
-            chance = 5;
-            if (city_list[i].city_spells[0x03] != 0) {
-                chance += 5;
+            shrink_chance = 5;
+            if (city_list[city].city_spells[0x03] != 0) {   /* Evil Presence */
+                shrink_chance += 5;
             }
-            if (city_list[i].city_spells[0x05] != 0) {
-                chance += 10;
+            if (city_list[city].city_spells[0x05] != 0) {   /* Pestilence */
+                shrink_chance += 10;
             }
-            if (city_list[i].city_spells[0x07] != 0) {
-                chance += 10;
+            if (city_list[city].city_spells[0x07] != 0) {   /* Famine */
+                shrink_chance += 10;
             }
-            if (city_list[i].city_spells[0x01] != 0) {
-                chance += 10;
+            if (city_list[city].city_spells[0x01] != 0) {   /* Chaos Rift */
+                shrink_chance += 10;
             }
-            growth = (long)growth * ai_difficulty_percent[game_difficulty][1] / 100;
-            if (Roll_Die(100) <= growth) {
-                city_list[i].population_tens += Roll_Die(3);
+            grow_chance = (long)grow_chance * ai_difficulty_percent[game_difficulty][1] / 100;
+            if (Roll_Die(100) <= grow_chance) {
+                city_list[city].population_tens += Roll_Die(3);
             }
-            if (Roll_Die(100) <= chance) {
-                city_list[i].population_tens -= Roll_Die(2);
+            if (Roll_Die(100) <= shrink_chance) {
+                city_list[city].population_tens -= Roll_Die(2);
             }
         }
     }

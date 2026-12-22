@@ -756,7 +756,7 @@ void far Advance_Spell_Casting(void)
 
 /*
  * For each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list
- * offer (player 0), for buying FUN_C173B's units with f_356, and for First_Empty_Hero_Slot's
+ * offer (player 0), for buying Pick_Mercenary_Offer's units with f_356, and for First_Empty_Hero_Slot's
  * event.
  */
 void far FUN_BE267(void)
@@ -823,7 +823,7 @@ void far FUN_BE267(void)
         }
         if (Roll_Die(100) <= chance) {
             a = 0;
-            FUN_C173B(i, (int)&x, (int)&y, (int)&z, &count, &a, &cost, &type);
+            Pick_Mercenary_Offer(i, (int)&x, (int)&y, (int)&z, &count, &a, &cost, &type);
             x = wizard_fortresses[i].x;
             y = wizard_fortresses[i].y;
             z = wizard_fortresses[i].plane;

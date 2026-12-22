@@ -29,7 +29,7 @@ void far FUN_957C0(void)
         FUN_600E7();
         FUN_BCE47();
         Map_EMM_Data();
-        FUN_C1C0B();
+        Update_Outpost_Growth();
         FUN_BD98D();
         FUN_BEE1F();
         if (grand_vizier == 1) {
