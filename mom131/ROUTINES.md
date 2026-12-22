@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1363 of 2221 routines are named, 2055 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1364 of 2221 routines are named, 2055 described.
 
 ## Files
 
@@ -92,7 +92,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S73940.C`](#s73940c): 8 routines, 7 named
 - [`S744A0.C`](#s744a0c): 22 routines, 15 named
 - [`S767A0.C`](#s767a0c): 7 routines, 4 named
-- [`S77930.C`](#s77930c): 13 routines, 6 named
+- [`S77930.C`](#s77930c): 13 routines, 7 named
 - [`S788C0.C`](#s788c0c): 1 routines, 0 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
 - [`S799B0.C`](#s799b0c): 14 routines, 6 named
@@ -4707,7 +4707,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_has_endurance"></a>**`Unit_Has_Endurance`**: 1 if the unit has Endurance (enchantment 0x2000); else 0.  
   `int far Unit_Has_Endurance(int unit)`  
   WIZARDS.EXE 0x51F04  
-  Called by [`FUN_4F4F0`](#fun_4f4f0), [`FUN_710D0`](#fun_710d0), [`FUN_783B3`](#fun_783b3).
+  Called by [`FUN_4F4F0`](#fun_4f4f0), [`FUN_710D0`](#fun_710d0), [`Start_Road_Building`](#start_road_building).
 - <a id="items_give_planar_travel"></a>**`Items_Give_Planar_Travel`**: 1 if the unit is a hero whose items give it Planar Travel (0x10000000); else 0.  
   `int far Items_Give_Planar_Travel(register int unit)`  
   WIZARDS.EXE 0x51F32  
@@ -6057,7 +6057,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_77930"></a>**`FUN_77930`**: Processes units belonging to an owner according to their f_0B, preserving map coordinates and plane.  
   `int far FUN_77930(int owner)`  
   WIZARDS.EXE 0x77930  
-  Calls [`Count_Down_AI_Wait`](#count_down_ai_wait), [`FUN_77A15`](#fun_77a15), [`FUN_77ADB`](#fun_77adb), [`FUN_77CDA`](#fun_77cda), [`FUN_783B3`](#fun_783b3).  
+  Calls [`Count_Down_AI_Wait`](#count_down_ai_wait), [`FUN_77A15`](#fun_77a15), [`FUN_77ADB`](#fun_77adb), [`FUN_77CDA`](#fun_77cda), [`Start_Road_Building`](#start_road_building).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="fun_77a15"></a>**`FUN_77A15`**: Returns 0 if unit unit_list[p1] has f_07 == 1; otherwise lists via List_Owner_Units_At the units on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed unit's f_0B.  
   `int far FUN_77A15(int unit)`  
@@ -6108,8 +6108,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x782C4  
   Calls [`List_Owner_Units_At`](#list_owner_units_at).  
   Called by [`FUN_77930`](#fun_77930).
-- <a id="fun_783b3"></a>**`FUN_783B3`**: Returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner, totals unit_types[f_05].f_16 (+1 when Unit_Has_Endurance is 1) over those with f_0B == 2, then sets each such unit's f_0B to 3, f_1C to Road_Building_Turns(...) / total and f_1D, f_1E to the square's x, y.  
-  `int far FUN_783B3(int unit)`  
+- <a id="start_road_building"></a>**`Start_Road_Building`**: Order 2, build road (set by AI_Order_Build_Road): unless its turn is over, sets the unit and its owner's others on its square with that order building a road to dest_x, dest_y (order 3), the first path square's turns divided by their total Construction (Endurance adds 1).  
+  `int far Start_Road_Building(int unit)`  
   WIZARDS.EXE 0x783B3  
   Calls [`Find_Road_Building_Path`](#find_road_building_path), [`List_Owner_Units_At`](#list_owner_units_at), [`Road_Building_Turns`](#road_building_turns), [`Unit_Has_Endurance`](#unit_has_endurance).  
   Called by [`FUN_77930`](#fun_77930).
@@ -8707,7 +8707,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Find_Road_Building_Path(int from_x, int from_y, int to_x, int to_y, int plane, signed char *path_xs,`  
   WIZARDS.EXE 0xC5E36  
   Calls [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_710D0`](#fun_710d0), [`FUN_783B3`](#fun_783b3).
+  Called by [`FUN_710D0`](#fun_710d0), [`Start_Road_Building`](#start_road_building).
 
 ## SC60E0.C
 
@@ -10006,7 +10006,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="road_building_turns"></a>**`Road_Building_Turns`**: Turns Engineers take to build a road on the square: 0 where it has one (square_flags bit 8), -1 on ocean or shore, where none can be built; else 2 to 8 by its terrain (Grasslands 3, Mountain 8).  
   `int far Road_Building_Turns(register int x, register int y, int plane)`  
   WIZARDS.EXE 0xED393  
-  Called by [`FUN_4F4F0`](#fun_4f4f0), [`FUN_710D0`](#fun_710d0), [`FUN_783B3`](#fun_783b3), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path).
+  Called by [`FUN_4F4F0`](#fun_4f4f0), [`FUN_710D0`](#fun_710d0), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Start_Road_Building`](#start_road_building).
 - <a id="fun_ed4c4"></a>**`FUN_ED4C4`**: A value by the square's terrain: 0 for ocean, shore and Grasslands, 2 Desert and rivers, 4 Forest, Swamp and Tundra, 6 Hills, 12 Mountain; no routine calls it.  
   `int far FUN_ED4C4(int x, int y, int plane)`  
   WIZARDS.EXE 0xED4C4

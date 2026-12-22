@@ -19,7 +19,7 @@ int far FUN_77930(int owner)
             case 9: FUN_77A15(i); break;
             case 8: break;
             case 10: FUN_77ADB(i); break;
-            case 2: FUN_783B3(i); goto action;
+            case 2: Start_Road_Building(i); goto action;
             case 3: goto action;
             case 11: Count_Down_AI_Wait(i); break;
             case 16: action: FUN_77CDA(i); break;
@@ -343,15 +343,12 @@ int far Count_Down_AI_Wait(int unit)
     }
 }
 
-/*
- * Returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner,
- * totals unit_types[f_05].f_16 (+1 when Unit_Has_Endurance is 1) over those with f_0B == 2, then
- * sets each such unit's f_0B to 3, f_1C to Road_Building_Turns(...) / total and f_1D, f_1E to the
- * square's x, y.
- */
-int far FUN_783B3(int unit)
+/* Order 2, build road (set by AI_Order_Build_Road): unless its turn is over, sets the unit and its
+   owner's others on its square with that order building a road to dest_x, dest_y (order 3), the
+   first path square's turns divided by their total Construction (Endurance adds 1). */
+int far Start_Road_Building(int unit)
 {
-    int result, f9, fA, x, y, plane, owner, count, total, units[9];
+    int path_length, dest_x, dest_y, x, y, plane, owner, count, construction_total, units[9];
     register int i;
 
     if (unit_list[unit].finished == 1)
@@ -359,24 +356,25 @@ int far FUN_783B3(int unit)
     x = unit_list[unit].x;
     y = unit_list[unit].y;
     plane = unit_list[unit].plane;
-    f9 = unit_list[unit].dest_x;
-    fA = unit_list[unit].dest_y;
+    dest_x = unit_list[unit].dest_x;
+    dest_y = unit_list[unit].dest_y;
     owner = unit_list[unit].owner;
     List_Owner_Units_At(x, y, plane, owner, &count, units);
-    result = Find_Road_Building_Path(x, y, f9, fA, plane, path_x, path_y);
-    total = 0;
+    path_length = Find_Road_Building_Path(x, y, dest_x, dest_y, plane, path_x, path_y);  /* never read */
+    construction_total = 0;
     for (i = 0; i < count; i++) {
         if (unit_list[units[i]].order == 2) {
-            total = total + unit_types[unit_list[units[i]].unit_type].construction;
+            /* not +=, nor /= below: they compile differently */
+            construction_total = construction_total + unit_types[unit_list[units[i]].unit_type].construction;
             if (Unit_Has_Endurance(units[i]) == 1)
-                total++;
+                construction_total++;
         }
     }
     for (i = 0; i < count; i++) {
         if (unit_list[units[i]].order == 2) {
             unit_list[units[i]].order = 3;
             unit_list[units[i]].road_turns_left = Road_Building_Turns(path_x[0], path_y[0], plane);
-            unit_list[units[i]].road_turns_left = unit_list[units[i]].road_turns_left / total;
+            unit_list[units[i]].road_turns_left = unit_list[units[i]].road_turns_left / construction_total;
             unit_list[units[i]].road_from_x = x;
             unit_list[units[i]].road_from_y = y;
         }

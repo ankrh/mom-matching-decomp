@@ -803,7 +803,7 @@ int far Land_Square_Room(int, int, int, int);
 void far Move_Unit_Nearby_Or_Remove(int);
 int far Square_Room_For_Unit(int, int, int, int, int);
 int far Count_Down_AI_Wait(int);
-int far FUN_783B3(int);
+int far Start_Road_Building(int);
 int far Group_Can_Change_Planes_At(int, int, int);
 void far FUN_E51D0(int);
 void far AI_Halt_Near_Weak_Cities(int, int);

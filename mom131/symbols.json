@@ -1248,7 +1248,7 @@
   "Move_Unit_Nearby_Or_Remove": {"WIZARDS.EXE": "0x77F8D"},
   "Square_Room_For_Unit": {"WIZARDS.EXE": "0x7813D"},
   "Count_Down_AI_Wait": {"WIZARDS.EXE": "0x782C4"},
-  "FUN_783B3": {"WIZARDS.EXE": "0x783B3"},
+  "Start_Road_Building": {"WIZARDS.EXE": "0x783B3"},
   "Group_Can_Change_Planes_At": {"WIZARDS.EXE": "0x785E8"},
   "FUN_788C0": {"WIZARDS.EXE": "0x788C0"},
   "FUN_78920": {"WIZARDS.EXE": "0x78920"},
