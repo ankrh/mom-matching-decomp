@@ -50,7 +50,7 @@ void far FUN_B0748(void)
 
     cast = 0;
     Stop_Shortage_Flash();
-    FUN_138DC(spell_book_picture);
+    Load_Picture_Base_Palette(spell_book_picture);
     Flag_Palette_Range(0, 0xDF);
     Unflag_Palette_Range(0xE0, 0xFF);
     Build_Shade_Remap_Table();
@@ -593,7 +593,7 @@ void far FUN_B1D9F(int x, int y, int z)
     sx = x;
     sy = y;
     pic = FUN_08283("soundfx", 0x6A, screen_space);
-    frames = FUN_13DBE(spell_animation);
+    frames = Get_Picture_Frame_Count(spell_animation);
     if (frames < 12)
         frames = 12;
     save_8a = map_view_x;

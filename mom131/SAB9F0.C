@@ -493,7 +493,7 @@ int far FUN_ACA3D(register int a)
             FUN_AC91B(x, y, z);
             if (a == 0 || Square_Is_Visible(x, y, z) != 0) {
                 for (i = 0; i < 0x65; i += 5) {
-                    FUN_1312F(h, spell_animation);
+                    Copy_Bitmap(h, spell_animation);
                     Set_Draw_To_Back_Page();
                     FUN_44927();
                     Dissolve_Bitmap(h, i);
@@ -530,7 +530,7 @@ int far FUN_ACA3D(register int a)
                 FUN_6DA79();
                 FUN_AC91B(x, y, map_plane);
                 for (i = 100; i >= 0x32; i -= 10) {
-                    FUN_1312F(h, spell_animation);
+                    Copy_Bitmap(h, spell_animation);
                     Set_Draw_To_Back_Page();
                     Reset_Map_Draw();
                     FUN_44927();
@@ -542,7 +542,7 @@ int far FUN_ACA3D(register int a)
             }
             if (a == 0) {
                 for (i = 0x32; i <= 100; i += 10) {
-                    FUN_1312F(h, spell_animation);
+                    Copy_Bitmap(h, spell_animation);
                     Set_Draw_To_Back_Page();
                     Reset_Map_Draw();
                     FUN_44927();
@@ -582,7 +582,7 @@ int far FUN_ACA3D(register int a)
             if (spell_sound != -1)
                 FUN_2467B(spell_sound);
             for (i = 100; i >= 0; i -= 5) {
-                FUN_1312F(h, spell_animation);
+                Copy_Bitmap(h, spell_animation);
                 Set_Draw_To_Back_Page();
                 Reset_Map_Draw();
                 FUN_44927();

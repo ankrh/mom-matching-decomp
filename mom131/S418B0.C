@@ -101,7 +101,7 @@ void far FUN_418B0(void)
     Clear_Controls();
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
-    FUN_138DC(build_view_background_picture);
+    Load_Picture_Base_Palette(build_view_background_picture);
     Apply_Palette();
     Unflag_Palette_Range(0, 0xff);
     Flag_Palette_Range(0, 0xff);

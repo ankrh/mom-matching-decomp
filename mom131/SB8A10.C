@@ -17,7 +17,7 @@ void far FUN_B8A10(int p1)
 {
     background_picture = FUN_08266("spellose", 0x1C, screen_space);
     familiar_picture = FUN_08283("spellose", wizard_records[0].primary_realm + 0x1E, screen_space);
-    FUN_138DC(background_picture);
+    Load_Picture_Base_Palette(background_picture);
     Apply_Palette();
     Set_Draw_To_Back_Page();
     FUN_13913(0, 0, background_picture);
@@ -50,11 +50,11 @@ void far FUN_B8AF2(void)
     for (i = 0; i < 16; i++)
         colors[i] = 5;
     Restore_Back_Page_From_Page_2();
-    FUN_13D92(wizard_picture);
+    Reset_Picture_Frame(wizard_picture);
     FUN_13BBB(wizard_picture, work_picture_buf1);
     Get_Bitmap_Solid_Bounds(work_picture_buf1, &x, &y, &w, &h);
     text_x = x + w / 2 + 0x23;
-    FUN_13D92(wizard_picture);
+    Reset_Picture_Frame(wizard_picture);
     Set_Font_Colors(5, colors);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 0xF, 0, 0);
@@ -62,38 +62,38 @@ void far FUN_B8AF2(void)
     Draw_String_Centered(0xA0, 0x19, "Spell of Mastery");
     if (animation_frame < 0xC) {
         FUN_13913(0x3D, 0x44, wizard_picture);
-        FUN_13D2C(g_CA5A, animation_frame / 2);
+        Set_Picture_Frame(g_CA5A, animation_frame / 2);
         FUN_13913(text_x, 0x22, g_CA5A);
     } else if (animation_frame < 0x18) {
-        FUN_13D2C(g_CA5A, 5);
+        Set_Picture_Frame(g_CA5A, 5);
         FUN_13913(text_x, 0x22, g_CA5A);
         bar_x = 0x3D;
         ny = -y;
         if ((animation_frame - 0xC) / 2 < 2) {
-            FUN_131FA(x, 0, x + w / 4, ny / 6, work_picture_buf1);
-            FUN_131FA(x + w / 4 + 1, ny / 6, x + w / 2, ny / 3, work_picture_buf1);
-            FUN_131FA(x + w / 2 + 1, ny / 3, x + w * 3 / 4, ny / 6, work_picture_buf1);
-            FUN_131FA(x + w * 3 / 4 + 1, ny / 6, x + w, 0, work_picture_buf1);
+            Shear_Bitmap_Columns(x, 0, x + w / 4, ny / 6, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w / 4 + 1, ny / 6, x + w / 2, ny / 3, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w / 2 + 1, ny / 3, x + w * 3 / 4, ny / 6, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w * 3 / 4 + 1, ny / 6, x + w, 0, work_picture_buf1);
         } else if ((animation_frame - 0xC) / 2 < 4) {
-            FUN_131FA(x, 0, x + w / 4, ny / 4, work_picture_buf1);
-            FUN_131FA(x + w / 4 + 1, ny / 4, x + w / 2, ny / 2, work_picture_buf1);
-            FUN_131FA(x + w / 2 + 1, ny / 2, x + w * 3 / 4, ny / 4, work_picture_buf1);
-            FUN_131FA(x + w * 3 / 4 + 1, ny / 4, x + w, 0, work_picture_buf1);
+            Shear_Bitmap_Columns(x, 0, x + w / 4, ny / 4, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w / 4 + 1, ny / 4, x + w / 2, ny / 2, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w / 2 + 1, ny / 2, x + w * 3 / 4, ny / 4, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w * 3 / 4 + 1, ny / 4, x + w, 0, work_picture_buf1);
         } else {
-            FUN_131FA(x, 0, x + w / 4, ny / 2, work_picture_buf1);
-            FUN_131FA(x + w / 2 + 1, ny / 2, x + w / 2, ny, work_picture_buf1);
-            FUN_131FA(x + w / 2 + 1, ny, x + w * 3 / 4, ny / 2, work_picture_buf1);
-            FUN_131FA(x + w * 3 / 4 + 1, ny / 2, x + w, 0, work_picture_buf1);
+            Shear_Bitmap_Columns(x, 0, x + w / 4, ny / 2, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w / 2 + 1, ny / 2, x + w / 2, ny, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w / 2 + 1, ny, x + w * 3 / 4, ny / 2, work_picture_buf1);
+            Shear_Bitmap_Columns(x + w * 3 / 4 + 1, ny / 2, x + w, 0, work_picture_buf1);
         }
         Scale_Bitmap(work_picture_buf1, 100 - (animation_frame - 0xC) * 6, 100);
         bar_x = (animation_frame - 0xC) * 0x2CA / 200 + 0x3D;
         Draw_Bitmap(bar_x, 0x44, work_picture_buf1);
-        FUN_13D92(losing_wizard_animation);
+        Reset_Picture_Frame(losing_wizard_animation);
         FUN_13BBB(losing_wizard_animation, work_picture_buf1);
         Dissolve_Bitmap(work_picture_buf1, (animation_frame - 0xC) * 8);
         Draw_Bitmap(text_x, 0x22, work_picture_buf1);
     } else if (animation_frame < 0x24) {
-        FUN_13D2C(losing_wizard_animation, (animation_frame - 0x18) / 2);
+        Set_Picture_Frame(losing_wizard_animation, (animation_frame - 0x18) / 2);
         FUN_13913(text_x, 0x22, losing_wizard_animation);
     }
     FUN_13913(0xBE, 0xA0, familiar_picture);
@@ -238,11 +238,11 @@ void far FUN_B93AB(void)
     FUN_13913(0x5A, 0, g_C96C);
     if (animation_frame > 6) {
         if ((animation_frame - 6) % 60 < 10)
-            FUN_13D2C(casting_wizard_picture, ((animation_frame - 6) % 60) / 2);
+            Set_Picture_Frame(casting_wizard_picture, ((animation_frame - 6) % 60) / 2);
         else if ((animation_frame - 6) % 60 > 50)
-            FUN_13D2C(casting_wizard_picture, (60 - (animation_frame - 6) % 60) / 2);
+            Set_Picture_Frame(casting_wizard_picture, (60 - (animation_frame - 6) % 60) / 2);
         else
-            FUN_13D2C(casting_wizard_picture, 4);
+            Set_Picture_Frame(casting_wizard_picture, 4);
         FUN_13913(0x45, 0x4B, casting_wizard_picture);
         if ((num_players - 1) * 60 + 6 > animation_frame) {
             FUN_15C35();
@@ -250,7 +250,7 @@ void far FUN_B93AB(void)
                 FUN_13913(0x5F, 0x37, mastery_transition_animation);
         }
     } else {
-        FUN_13D92(casting_wizard_picture);
+        Reset_Picture_Frame(casting_wizard_picture);
         FUN_13913(0x45, 0x4B, casting_wizard_picture);
     }
 }
@@ -300,7 +300,7 @@ void far FUN_B94AC(int p1)
             while (wizard_records[++i].casting_spell == 0xD6)
                 ;
             FUN_15BC0("splmastr", wizard_records[i].portrait);
-            FUN_13D92(mastery_transition_animation);
+            Reset_Picture_Frame(mastery_transition_animation);
         }
         if (end - 6 == animation_frame) {
             Undo_Space_To_Mark(screen_space);

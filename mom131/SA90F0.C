@@ -457,7 +457,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
         Mark_Space(screen_space);
         big = FUN_B1A03(spell);
         FUN_9ED16(spell);
-        frames = FUN_13DBE(spell_animation);
+        frames = Get_Picture_Frame_Count(spell_animation);
         if (spell_sound != -1) {
             FUN_2467B(spell_sound);
         }
@@ -503,7 +503,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                         y -= 30;
                     }
                     if (frame - delay[i] < frames && frame - delay[i] >= 0) {
-                        FUN_13D2C(spell_animation, frame - delay[i]);
+                        Set_Picture_Frame(spell_animation, frame - delay[i]);
                         FUN_13A01(x, y, spell_animation);
                     }
                 }

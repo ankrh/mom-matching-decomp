@@ -125,17 +125,17 @@ void far Start_Shortage_Flash(void)
 /* Resets and draws four graphics, choosing the last by special_action. */
 void far FUN_4AB9F(void)
 {
-    FUN_13D2C(group_done_disabled_picture, 0);
+    Set_Picture_Frame(group_done_disabled_picture, 0);
     FUN_13913(0xf6, 0xb0, group_done_disabled_picture);
-    FUN_13D2C(group_patrol_disabled_picture, 0);
+    Set_Picture_Frame(group_patrol_disabled_picture, 0);
     FUN_13913(0x118, 0xb0, group_patrol_disabled_picture);
-    FUN_13D2C(group_wait_disabled_picture, 0);
+    Set_Picture_Frame(group_wait_disabled_picture, 0);
     FUN_13913(0xf6, 0xba, group_wait_disabled_picture);
     if (special_action != -1) {
-        FUN_13D2C(special_action_disabled_picture, 0);
+        Set_Picture_Frame(special_action_disabled_picture, 0);
         FUN_13913(0x118, 0xba, special_action_disabled_picture);
     } else {
-        FUN_13D2C(no_special_action_picture, 0);
+        Set_Picture_Frame(no_special_action_picture, 0);
         FUN_13913(0x118, 0xba, no_special_action_picture);
     }
 }

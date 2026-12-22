@@ -839,7 +839,7 @@ void far FUN_I08635(void)
     x = 28;
     y = 12;
     FUN_I0676A();
-    FUN_13D92(done_button_picture);
+    Reset_Picture_Frame(done_button_picture);
     FUN_13913(281, 180, done_button_picture);
     Draw_Rectangle_Effect(0, 0, 319, 199, 3);
     FUN_13913(7, 6, itemmake_item_pictures[item_picture]);
@@ -891,7 +891,7 @@ char far FUN_I08875(void)
     register int i;
     x = 28;
     y = 12;
-    FUN_138DC(spell_list_picture);
+    Load_Picture_Base_Palette(spell_list_picture);
     Build_Shade_Remap_Table();
     chosen_spell_entry = -1;
     Clear_Controls();
@@ -1080,7 +1080,7 @@ void far FUN_I08EAD(int p1)
     unsigned long flags;
     register int category;
     FUN_13BBB(itemmake_item_pictures[shown_item_picture], work_picture_buf);
-    FUN_13176(19, 19, p1);
+    Create_Blank_Bitmap(19, 19, p1);
     Draw_Bitmap_To_Bitmap(2, 2, p1, work_picture_buf);
     flags = shown_item_powers;
     category = -1;

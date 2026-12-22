@@ -326,9 +326,9 @@ void far FUN_6E90E(void)
  * conquest_defeated and conquest_conqueror and, if sound_effects is 1, the SOUNDFX sound 0x22 or
  * 0x23 picked by conquest_defeated's wizard. FUN_6EBC1(mode): unless conquest_conqueror is 5 (then
  * returns 0), with mode 1 draws conquest_lab_picture at (0x45, 0x4B) and conquest_effect_animation
- * at (0xB1, 0x3E); otherwise draws conquest_effect_animation, sets its frame to its FUN_13DA9
- * count - 1, and draws conquest_defeated_animation at (0x42, 0x10) 1 to 4 times by its FUN_13DA9
- * count (after FUN_13D2C(conquest_defeated_animation, 0) for counts 1-3); then draws
+ * at (0xB1, 0x3E); otherwise draws conquest_effect_animation, sets its frame to its Get_Picture_Frame
+ * count - 1, and draws conquest_defeated_animation at (0x42, 0x10) 1 to 4 times by its Get_Picture_Frame
+ * count (after Set_Picture_Frame(conquest_defeated_animation, 0) for counts 1-3); then draws
  * conquest_conqueror_picture and conquest_front_picture via FUN_13A01. FUN_6E3DC(winner, loser):
  * unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser>
  * banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in text_buf, loads the
@@ -402,32 +402,32 @@ int far FUN_6EBC1(int mode)
     if (conquest_conqueror == 5) {
         return 0;
     }
-    frames = FUN_13DBE(conquest_effect_animation);
-    n = FUN_13DA9(conquest_effect_animation);
+    frames = Get_Picture_Frame_Count(conquest_effect_animation);
+    n = Get_Picture_Frame(conquest_effect_animation);
     if (mode == 1) {
         FUN_13913(0x45, 0x4B, conquest_lab_picture);
         FUN_13913(0xB1, 0x3E, conquest_effect_animation);
     } else {
         FUN_13913(0xB1, 0x3E, conquest_effect_animation);
-        FUN_13D2C(conquest_effect_animation, n - 1);
-        n = FUN_13DA9(conquest_defeated_animation);
+        Set_Picture_Frame(conquest_effect_animation, n - 1);
+        n = Get_Picture_Frame(conquest_defeated_animation);
         switch (n) {
         case 0:
             FUN_13913(0x42, 0x10, conquest_defeated_animation);
             break;
         case 1:
-            FUN_13D2C(conquest_defeated_animation, 0);
+            Set_Picture_Frame(conquest_defeated_animation, 0);
             FUN_13913(0x42, 0x10, conquest_defeated_animation);
             FUN_13913(0x42, 0x10, conquest_defeated_animation);
             break;
         case 2:
-            FUN_13D2C(conquest_defeated_animation, 0);
+            Set_Picture_Frame(conquest_defeated_animation, 0);
             FUN_13913(0x42, 0x10, conquest_defeated_animation);
             FUN_13913(0x42, 0x10, conquest_defeated_animation);
             FUN_13913(0x42, 0x10, conquest_defeated_animation);
             break;
         case 3:
-            FUN_13D2C(conquest_defeated_animation, 0);
+            Set_Picture_Frame(conquest_defeated_animation, 0);
             FUN_13913(0x42, 0x10, conquest_defeated_animation);
             FUN_13913(0x42, 0x10, conquest_defeated_animation);
             FUN_13913(0x42, 0x10, conquest_defeated_animation);
@@ -607,8 +607,8 @@ void far FUN_6F0F9(void)
     Set_Draw_To_Back_Page();
     Reset_Window();
     Restore_Back_Page_From_Page_2();
-    n = FUN_13DA9(ending_wizard_picture);
-    FUN_13D2C(ending_wizard_picture, 0);
+    n = Get_Picture_Frame(ending_wizard_picture);
+    Set_Picture_Frame(ending_wizard_picture, 0);
     for (i = 0; i <= n; i++) {
         FUN_13913(0x5D, 2, ending_wizard_picture);
     }
@@ -709,7 +709,7 @@ void far FUN_6F3F4(void)
         y = defeat_frames[defeat_frame_idx].y;
         FUN_13BBB(ending_wizard_picture, defeat_scaled_picture);
         Scale_Bitmap(defeat_scaled_picture, defeat_frames[defeat_frame_idx].scale, defeat_frames[defeat_frame_idx].scale);
-        FUN_13DFC(x, y, defeat_frames[defeat_frame_idx].angle, defeat_scaled_picture);
+        Draw_Rotated_Bitmap(x, y, defeat_frames[defeat_frame_idx].angle, defeat_scaled_picture);
     }
     scene_frame++;
     defeat_frame_idx++;

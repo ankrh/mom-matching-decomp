@@ -702,7 +702,7 @@ void far FUN_92548(int dir, int mode, int p)
             FUN_917E0(spell_book_pages[n], color);
         else
             FUN_91CB6(spell_book_pages[n], color, p);
-        FUN_13176(0x7A, 0xAF, color2);
+        Create_Blank_Bitmap(0x7A, 0xAF, color2);
         Draw_Bitmap_To_Bitmap(0, 0x30, color2, color);
         marks[0] = 0x35;
         for (j = 1; j < 5; j++)
@@ -713,42 +713,42 @@ void far FUN_92548(int dir, int mode, int p)
             Draw_String_Centered_To_Bitmap(0x3E, 0x1E, spell_book_pages[n].title, color2);
         Scale_Bitmap(color2, pos[k], 100);
         if ((dir == 1 && k == 0) || (dir == 0 && k == 3)) {
-            FUN_131FA(0, 0, 3, -4, color2);
-            FUN_131FA(4, -5, 9, -10, color2);
-            FUN_131FA(0xA, -0xB, 0x15, -0x10, color2);
-            FUN_131FA(0x16, -0x10, 0x20, -0x13, color2);
-            FUN_131FA(0x21, -0x13, 0x28, -0x13, color2);
-            FUN_131FA(0x29, -0x12, 0x3E, -0xD, color2);
-            FUN_131FA(0x3F, -0xC, 0x65, 5, color2);
+            Shear_Bitmap_Columns(0, 0, 3, -4, color2);
+            Shear_Bitmap_Columns(4, -5, 9, -10, color2);
+            Shear_Bitmap_Columns(0xA, -0xB, 0x15, -0x10, color2);
+            Shear_Bitmap_Columns(0x16, -0x10, 0x20, -0x13, color2);
+            Shear_Bitmap_Columns(0x21, -0x13, 0x28, -0x13, color2);
+            Shear_Bitmap_Columns(0x29, -0x12, 0x3E, -0xD, color2);
+            Shear_Bitmap_Columns(0x3F, -0xC, 0x65, 5, color2);
             Draw_Bitmap_Clipped(x + 0x94, y - 0x1C, color2);
         }
         if ((dir == 1 && k == 1) || (dir == 0 && k == 2)) {
-            FUN_131FA(0, 0, 5, -8, color2);
-            FUN_131FA(6, -0xB, 0x10, -0x15, color2);
-            FUN_131FA(0x11, -0x16, 0x1A, -0x1B, color2);
-            FUN_131FA(0x1B, -0x1B, 0x26, -0x1D, color2);
-            FUN_131FA(0x27, -0x1D, 0x31, -0x1B, color2);
-            FUN_131FA(0x32, -0x1A, 0x3D, -0x15, color2);
-            FUN_131FA(0x3E, -0x14, 0x46, -0xC, color2);
+            Shear_Bitmap_Columns(0, 0, 5, -8, color2);
+            Shear_Bitmap_Columns(6, -0xB, 0x10, -0x15, color2);
+            Shear_Bitmap_Columns(0x11, -0x16, 0x1A, -0x1B, color2);
+            Shear_Bitmap_Columns(0x1B, -0x1B, 0x26, -0x1D, color2);
+            Shear_Bitmap_Columns(0x27, -0x1D, 0x31, -0x1B, color2);
+            Shear_Bitmap_Columns(0x32, -0x1A, 0x3D, -0x15, color2);
+            Shear_Bitmap_Columns(0x3E, -0x14, 0x46, -0xC, color2);
             Draw_Bitmap_Clipped(x + 0x94, y - 0x1E, color2);
         }
         if ((dir == 1 && k == 2) || (dir == 0 && k == 1)) {
-            FUN_131FA(0, -0x10, 9, -0x19, color2);
-            FUN_131FA(0xA, -0x19, 0x11, -0x1D, color2);
-            FUN_131FA(0x12, -0x1D, 0x1D, -0x20, color2);
-            FUN_131FA(0x1E, -0x21, 0x28, -0x1E, color2);
-            FUN_131FA(0x29, -0x1D, 0x34, -0x19, color2);
-            FUN_131FA(0x35, -0x18, 0x3F, -0xE, color2);
-            FUN_131FA(0x40, -0xC, 0x46, 0, color2);
+            Shear_Bitmap_Columns(0, -0x10, 9, -0x19, color2);
+            Shear_Bitmap_Columns(0xA, -0x19, 0x11, -0x1D, color2);
+            Shear_Bitmap_Columns(0x12, -0x1D, 0x1D, -0x20, color2);
+            Shear_Bitmap_Columns(0x1E, -0x21, 0x28, -0x1E, color2);
+            Shear_Bitmap_Columns(0x29, -0x1D, 0x34, -0x19, color2);
+            Shear_Bitmap_Columns(0x35, -0x18, 0x3F, -0xE, color2);
+            Shear_Bitmap_Columns(0x40, -0xC, 0x46, 0, color2);
             Draw_Bitmap_Clipped(x + 0x47, y - 0x1C, color2);
         }
         if ((dir == 1 && k == 3) || (dir == 0 && k == 0)) {
-            FUN_131FA(0, 0, 0x1F, -0x10, color2);
-            FUN_131FA(0x20, -0x10, 0x2F, -0x16, color2);
-            FUN_131FA(0x30, -0x16, 0x44, -0x1B, color2);
-            FUN_131FA(0x45, -0x1B, 0x52, -0x17, color2);
-            FUN_131FA(0x53, -0x17, 0x5C, -0x12, color2);
-            FUN_131FA(0x5D, -0x12, 0x65, -0xA, color2);
+            Shear_Bitmap_Columns(0, 0, 0x1F, -0x10, color2);
+            Shear_Bitmap_Columns(0x20, -0x10, 0x2F, -0x16, color2);
+            Shear_Bitmap_Columns(0x30, -0x16, 0x44, -0x1B, color2);
+            Shear_Bitmap_Columns(0x45, -0x1B, 0x52, -0x17, color2);
+            Shear_Bitmap_Columns(0x53, -0x17, 0x5C, -0x12, color2);
+            Shear_Bitmap_Columns(0x5D, -0x12, 0x65, -0xA, color2);
             Draw_Bitmap_Clipped(x + 0x23, y - 0x16, color2);
         }
         FUN_06DC3();

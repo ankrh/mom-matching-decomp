@@ -29,7 +29,7 @@ void far FUN_578B0(void)
     held_item_source = -1;
     Clear_Controls();
     Set_Draw_To_Back_Page();
-    FUN_138DC(hero_items_background_picture);
+    Load_Picture_Base_Palette(hero_items_background_picture);
     Apply_Palette();
     Save_Back_Page_To_Page_2();
     Clear_Help_Regions();
@@ -237,9 +237,9 @@ void far FUN_57E31(void)
     Set_Text_Shadow_Color(0);
     Draw_String(hero_items_x + 169, hero_items_y + 164, "GP");
     Draw_String(hero_items_x + 203, hero_items_y + 164, "MP");
-    FUN_13D2C(hero_alchemy_button_picture, 0);
+    Set_Picture_Frame(hero_alchemy_button_picture, 0);
     FUN_13913(hero_items_x + 219, hero_items_y + 155, hero_alchemy_button_picture);
-    FUN_13D2C(hero_items_ok_button_picture, 0);
+    Set_Picture_Frame(hero_items_ok_button_picture, 0);
     FUN_13913(hero_items_x + 219, hero_items_y + 175, hero_items_ok_button_picture);
     if (held_item > -1) {
         x = Get_Pointer_X() - 5;

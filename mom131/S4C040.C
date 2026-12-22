@@ -68,7 +68,7 @@ void far FUN_4C040(void)
     army_gold_upkeep = Army_Gold_Upkeep(human_player);
     army_mana_upkeep = Total_Mana_Upkeep(human_player);
     army_food_upkeep = Army_Food_Upkeep(human_player);
-    FUN_138DC(army_list_up_arrow_picture);
+    Load_Picture_Base_Palette(army_list_up_arrow_picture);
     Apply_Palette();
     Unflag_Palette_Range(0, 0xF3);
     Flag_Palette_Range(0, 0xFF);
@@ -275,13 +275,13 @@ void far FUN_4C732(void)
     Draw_Number_Centered(0x2D, 0xB7, army_mana_upkeep);
     Draw_Number_Centered(0x2D, 0xC0, army_food_upkeep);
     Draw_String_Centered(0x1E, 0xA2, "UPKEEP");
-    FUN_13D2C(army_list_up_arrow_picture, (first_shown_row == 0 && army_num_groups > 6) ?
-        (FUN_13D2C(army_list_up_arrow_picture, 1), FUN_13913(0xFA, 0x1A, army_list_up_arrow_picture), 1) :
-        (FUN_13D2C(army_list_up_arrow_picture, 0), FUN_13913(0xFA, 0x1A, army_list_up_arrow_picture), 0));
+    Set_Picture_Frame(army_list_up_arrow_picture, (first_shown_row == 0 && army_num_groups > 6) ?
+        (Set_Picture_Frame(army_list_up_arrow_picture, 1), FUN_13913(0xFA, 0x1A, army_list_up_arrow_picture), 1) :
+        (Set_Picture_Frame(army_list_up_arrow_picture, 0), FUN_13913(0xFA, 0x1A, army_list_up_arrow_picture), 0));
     FUN_13913(0x3C, 0x1A, army_list_up_arrow_picture);
-    FUN_13D2C(army_list_down_arrow_picture, (army_num_groups > 6 && (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups)) ?
-        (FUN_13D2C(army_list_down_arrow_picture, 1), FUN_13913(0xFA, 0x8B, army_list_down_arrow_picture), 1) :
-        (FUN_13D2C(army_list_down_arrow_picture, 0), FUN_13913(0xFA, 0x8B, army_list_down_arrow_picture), 0));
+    Set_Picture_Frame(army_list_down_arrow_picture, (army_num_groups > 6 && (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups)) ?
+        (Set_Picture_Frame(army_list_down_arrow_picture, 1), FUN_13913(0xFA, 0x8B, army_list_down_arrow_picture), 1) :
+        (Set_Picture_Frame(army_list_down_arrow_picture, 0), FUN_13913(0xFA, 0x8B, army_list_down_arrow_picture), 0));
     FUN_13913(0x3C, 0x8B, army_list_down_arrow_picture);
     FUN_13913(0x111, 0xA3, army_list_info_button_picture);
     FUN_13913(0x111, 0xB6, army_list_ok_button_picture);

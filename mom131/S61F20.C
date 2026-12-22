@@ -468,7 +468,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     Save_Text_Background_Colors();
     Set_Font_Colors(0, message_text_colors);
     Copy_Shown_Page_To_Back_Page();
-    FUN_138DC(p4);
+    Load_Picture_Base_Palette(p4);
     Apply_Palette();
     message_box_text = p3;
     treasure_box_has_buttons = p7;

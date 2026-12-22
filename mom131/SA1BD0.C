@@ -145,9 +145,9 @@ void far FUN_A1F6E(void)
         Set_Font(4, 4, 4, 4);
         FUN_13913(x + 0x1D, y + 0x37, name_dialog_picture);
         Draw_String_Centered(x + 0x68, y + 0x3D, "Name Your Hero");
-        FUN_13D92(blank_button_picture);
+        Reset_Picture_Frame(blank_button_picture);
         FUN_13913(x + 0xDD, y + 0x8F, blank_button_picture);
-        FUN_13D92(blank_button_picture);
+        Reset_Picture_Frame(blank_button_picture);
         FUN_13913(x + 0xDD, y + 0xA2, blank_button_picture);
         if (hero_offer_type == 0)
             Draw_String_Centered(x + 0xF6, y + 0x90, "Hire");

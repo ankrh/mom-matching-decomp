@@ -63,7 +63,7 @@ void far FUN_B6960(int a, int b)
     Mark_Space(screen_space);
     summon_background_picture = FUN_08283(spellscr_capitalized_lbx, 9, screen_space);
     handle = FUN_08283(spellscr_capitalized_lbx, pic, screen_space);
-    FUN_138DC(handle);
+    Load_Picture_Base_Palette(handle);
     Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_13913(30, 42, summon_background_picture);
@@ -87,7 +87,7 @@ void far FUN_B6960(int a, int b)
     }
     casting_wizard_picture = FUN_08283(spellscr_capitalized_lbx, wizard_records[b].portrait + 46, screen_space);
     handle = FUN_08283(spellscr_capitalized_lbx, pic, screen_space);
-    FUN_138DC(handle);
+    Load_Picture_Base_Palette(handle);
     Apply_Palette();
 }
 
@@ -416,7 +416,7 @@ void far FUN_B73AF(int a, int b, int c)
  * Loads pictures for unit type a and record b: moodwiz_lbx by wizard_records[b].f_00, backgrnd_lbx
  * 18, two 0x302 buffers, then by g_CA12/spell_animations the specfx_capitalized_lbx picture f_20 +
  * 15 (23/24/41 for 199/75/209) or diplomac_lbx 1, and specfx_capitalized_lbx 54 or 55, passed to
- * FUN_13D92 except when g_CA12 < 10.
+ * Reset_Picture_Frame except when g_CA12 < 10.
  */
 void far FUN_B753F(int a, int b)
 {
@@ -440,18 +440,18 @@ void far FUN_B753F(int a, int b)
     if (g_CA12 == 20 || spell_animations == 0) {
         spell_animation = FUN_08283(specfx_capitalized_lbx, pic + 15, screen_space);
         g_CA28 = FUN_08283(specfx_capitalized_lbx, 54, screen_space);
-        FUN_13D92(g_CA28);
+        Reset_Picture_Frame(g_CA28);
     } else if (g_CA12 == 30) {
         spell_animation = FUN_08283(specfx_capitalized_lbx, pic + 15, screen_space);
         g_CA28 = FUN_08283(specfx_capitalized_lbx, 55, screen_space);
-        FUN_13D92(g_CA28);
+        Reset_Picture_Frame(g_CA28);
     } else if (g_CA12 < 10) {
         background_picture = FUN_08283(diplomac_lbx, 1, screen_space);
         g_CA28 = FUN_08283(specfx_capitalized_lbx, 54, screen_space);
     } else if (g_CA12 < 20) {
         background_picture = FUN_08283(diplomac_lbx, 1, screen_space);
         g_CA28 = FUN_08283(specfx_capitalized_lbx, 55, screen_space);
-        FUN_13D92(g_CA28);
+        Reset_Picture_Frame(g_CA28);
     }
 }
 
@@ -484,7 +484,7 @@ void far FUN_B76DE(void)
             Draw_String_Centered(x + 62, y + 133, message_buffer);
         }
         if (g_CA12 < 14) {
-            FUN_13D92(casting_wizard_mood_picture);
+            Reset_Picture_Frame(casting_wizard_mood_picture);
             FUN_13913(x + 12, y + 12, casting_wizard_mood_picture);
             FUN_13BBB(g_CA28, work_picture_buf1);
             FUN_13BBB(background_picture, work_picture_buf2);
@@ -493,13 +493,13 @@ void far FUN_B76DE(void)
             FUN_13913(x, y, portrait_frame_picture);
         } else if (g_CA12 < 20) {
             FUN_13913(x + 12, y + 12, background_picture);
-            FUN_13D92(casting_wizard_mood_picture);
+            Reset_Picture_Frame(casting_wizard_mood_picture);
             FUN_13913(x + 12, y + 12, casting_wizard_mood_picture);
             FUN_13913(x, y, portrait_frame_picture);
         } else if (g_CA12 < 34) {
             FUN_13913(x + 10, y + 8, spell_animation);
             FUN_13BBB(g_CA28, work_picture_buf1);
-            FUN_13D92(casting_wizard_mood_picture);
+            Reset_Picture_Frame(casting_wizard_mood_picture);
             FUN_13BBB(casting_wizard_mood_picture, work_picture_buf2);
             Mask_Bitmap(0, 0, work_picture_buf2, work_picture_buf1);
             Draw_Bitmap(x + 12, y + 12, work_picture_buf2);
@@ -885,7 +885,7 @@ int far FUN_B8101(int a)
             FUN_B7D85();
             if (i < 0x24) {
                 if (i % 6 == 0) {
-                    FUN_13D92(spell_animation);
+                    Reset_Picture_Frame(spell_animation);
                 }
                 FUN_13913(px, py, spell_animation);
             }

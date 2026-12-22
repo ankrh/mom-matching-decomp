@@ -97,7 +97,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     flag = 1;
     if (mode == 2)
         flag = 0;
-    FUN_138DC(unit_view_background_picture);
+    Load_Picture_Base_Palette(unit_view_background_picture);
     Apply_Palette();
     Flag_Palette_Range(0xf4, 0xff);
     Build_Remap_Tables();
@@ -264,15 +264,15 @@ void far FUN_529D6()
         FUN_D1503();
     FUN_52AB9(unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_abilities, num_abilities, unit_item_picture_buf);
     if (unit_view_mode != 2) {
-        FUN_13D2C(blank_button_picture, 0);
+        Set_Picture_Frame(blank_button_picture, 0);
         FUN_13913(unit_view_x + 0xde, unit_view_y + 0xa2, blank_button_picture);
-        FUN_13D2C(blank_button_picture, 0);
+        Set_Picture_Frame(blank_button_picture, 0);
         FUN_13913(unit_view_x + 0xde, unit_view_y + 0x8f, blank_button_picture);
     }
     if (abilities_scroll == 1) {
-        FUN_13D2C(ability_up_arrow_picture, 0);
+        Set_Picture_Frame(ability_up_arrow_picture, 0);
         FUN_13913(unit_view_x + 0xcc, unit_view_y + 0x69, ability_up_arrow_picture);
-        FUN_13D2C(ability_down_arrow_picture, 0);
+        Set_Picture_Frame(ability_down_arrow_picture, 0);
         FUN_13913(unit_view_x + 0xcc, unit_view_y + 0xa8, ability_down_arrow_picture);
     }
 }
@@ -364,7 +364,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
                 Square_Is_Sailable(unit_list[u].x, unit_list[u].y, unit_list[u].plane) == 1))
                 FUN_13913(xoff + unit_view_x + 6, unit_view_y + 0x12, unit_water_backdrop);
             else {
-                FUN_13D2C(unit_land_backdrop, 0);
+                Set_Picture_Frame(unit_land_backdrop, 0);
                 FUN_13913(xoff + unit_view_x + 5, unit_view_y + 5, unit_land_backdrop);
             }
             FUN_6A454(xoff + unit_view_x + 0xb, unit_view_y - 3, u, m);

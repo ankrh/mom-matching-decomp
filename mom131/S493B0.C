@@ -189,10 +189,10 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
     int i;
 
     utype = unit_list[p3].unit_type;
-    FUN_13D2C(unit_types[utype].picture, 0);
+    Set_Picture_Frame(unit_types[utype].picture, 0);
     switch (p4) {
     case 0:
-        FUN_13D2C(unit_types[utype].picture, 1);
+        Set_Picture_Frame(unit_types[utype].picture, 1);
         FUN_13BBB(unit_types[utype].picture, unit_picture_buf);
         player = unit_list[p3].owner;
         if (player == 5)
@@ -204,7 +204,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
         break;
     case 1:
     default:
-        FUN_13D2C(unit_types[utype].picture, 1);
+        Set_Picture_Frame(unit_types[utype].picture, 1);
         player = unit_list[p3].owner;
         if (player == 5)
             color = 5;
@@ -217,7 +217,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
     }
     if (p4 == 1 || p4 == 0 || p4 == 2 || p4 == 3) {
         if (Unit_Has_Invisibility(p3) == 1) {
-            FUN_1387D(unit_picture_buf, 0xe9);
+            Silhouette_Bitmap(unit_picture_buf, 0xe9);
             Outline_Bitmap(unit_picture_buf, 1);
         }
         if (p4 != 3 && unit_list[p3].order == 1 && Unit_Has_Invisibility(p3) == 0 && player == human_player)
@@ -301,7 +301,7 @@ void far FUN_49C64(int x, int y, int unit)
             pic = adamantium_weapon_picture;
             break;
         }
-        FUN_13D2C(pic, weapon_icon_frame);
+        Set_Picture_Frame(pic, weapon_icon_frame);
         FUN_13913(lx, ly, pic);
     }
 }

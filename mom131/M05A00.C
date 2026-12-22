@@ -408,7 +408,7 @@ int far FUN_M05FEA(void)
     Set_Mouse_Regions(1, main_menu_mouse_region);
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
     Move_Pointer_To_Control(new_game_control);
-    FUN_13D92(main_menu_animation);
+    Reset_Picture_Frame(main_menu_animation);
     menu_selection = -1;
     Set_Redraw_Routine(FUN_M064BA, 2);
     Set_Help_Regions(help_regions, 5);
@@ -475,8 +475,8 @@ void far FUN_M064BA(void)
     hit = Get_Hovered_Control();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    n = FUN_13DA9(main_menu_animation);
-    FUN_13D2C(main_menu_animation, 0);
+    n = Get_Picture_Frame(main_menu_animation);
+    Set_Picture_Frame(main_menu_animation, 0);
     for (i = 0; i <= n; i++)
         FUN_13913(0, 0, main_menu_animation);
     FUN_13913(0, 0x29, main_menu_background);
@@ -485,34 +485,34 @@ void far FUN_M064BA(void)
     row = 0;
     if (saved_games_exist != 0) {
         if (hit == load_control)
-            FUN_13D92(load_button);
+            Reset_Picture_Frame(load_button);
         else
-            FUN_13D2C(load_button, 1);
+            Set_Picture_Frame(load_button, 1);
         FUN_13913(x, y + 12, load_button);
     } else {
         row = 1;
     }
     if (continue_save_exists != 0) {
         if (hit == continue_control)
-            FUN_13D92(continue_button);
+            Reset_Picture_Frame(continue_button);
         else
-            FUN_13D2C(continue_button, 1);
+            Set_Picture_Frame(continue_button, 1);
         FUN_13913(x, y + row * 12, continue_button);
     }
     if (hit == new_game_control)
-        FUN_13D92(new_game_button);
+        Reset_Picture_Frame(new_game_button);
     else
-        FUN_13D2C(new_game_button, 1);
+        Set_Picture_Frame(new_game_button, 1);
     FUN_13913(x, y + 24, new_game_button);
     if (hit == hall_of_fame_control)
-        FUN_13D92(hall_of_fame_button);
+        Reset_Picture_Frame(hall_of_fame_button);
     else
-        FUN_13D2C(hall_of_fame_button, 1);
+        Set_Picture_Frame(hall_of_fame_button, 1);
     FUN_13913(x, y + 36, hall_of_fame_button);
     if (hit == quit_control)
-        FUN_13D92(quit_button);
+        Reset_Picture_Frame(quit_button);
     else
-        FUN_13D2C(quit_button, 1);
+        Set_Picture_Frame(quit_button, 1);
     FUN_13913(x, y + 48, quit_button);
     main_menu_frame = (main_menu_frame + 1) % 20;
 }

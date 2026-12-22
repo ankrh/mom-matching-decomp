@@ -733,7 +733,7 @@ void far FUN_3BE07(void)
         if (unit_types[k].transport_capacity > 0) {
             FUN_13913(0xDB, 0x9D, unit_water_backdrop);
         } else {
-            FUN_13D2C(unit_land_backdrop, 0);
+            Set_Picture_Frame(unit_land_backdrop, 0);
             FUN_13913(0xDA, 0x90, unit_land_backdrop);
         }
         FUN_6A454(0xE0, 0x88, k, 0);
@@ -843,24 +843,24 @@ void far FUN_3C5A6(void)
  * Draws the buttons city_buy_button_picture (city_buy_disabled_picture when city_buy_disabled),
  * city_change_button_picture and city_ok_button_picture along row 0xBC, and the scroll arrows
  * city_spells_up_arrow_picture/city_spells_down_arrow_picture at x 0xC9 when city_spells_scroll is
- * 1 (FUN_13D2C, FUN_13913).
+ * 1 (Set_Picture_Frame, FUN_13913).
  */
 void far FUN_3C62E(void)
 {
     if (city_buy_disabled == 0) {
-        FUN_13D2C(city_buy_button_picture, 0);
+        Set_Picture_Frame(city_buy_button_picture, 0);
         FUN_13913(0xD6, 0xBC, city_buy_button_picture);
     } else {
         FUN_13913(0xD6, 0xBC, city_buy_disabled_picture);
     }
-    FUN_13D2C(city_change_button_picture, 0);
+    Set_Picture_Frame(city_change_button_picture, 0);
     FUN_13913(0xF7, 0xBC, city_change_button_picture);
-    FUN_13D2C(city_ok_button_picture, 0);
+    Set_Picture_Frame(city_ok_button_picture, 0);
     FUN_13913(0x11E, 0xBC, city_ok_button_picture);
     if (city_spells_scroll == 1) {
-        FUN_13D2C(city_spells_up_arrow_picture, 0);
+        Set_Picture_Frame(city_spells_up_arrow_picture, 0);
         FUN_13913(0xC9, 0x32, city_spells_up_arrow_picture);
-        FUN_13D2C(city_spells_down_arrow_picture, 0);
+        Set_Picture_Frame(city_spells_down_arrow_picture, 0);
         FUN_13913(0xC9, 0x55, city_spells_down_arrow_picture);
     }
 }
@@ -1035,20 +1035,20 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
 
     switch (type) {
     case 1:
-        frame0 = FUN_13DA9(building_pictures[36]);
-        frames = FUN_13DBE(building_pictures[36]);
+        frame0 = Get_Picture_Frame(building_pictures[36]);
+        frames = Get_Picture_Frame_Count(building_pictures[36]);
         break;
     case 2:
-        frame0 = FUN_13DA9(building_pictures[race_types[city_list[p1].race].house_type + 37]);
-        frames = FUN_13DBE(building_pictures[race_types[city_list[p1].race].house_type + 37]);
+        frame0 = Get_Picture_Frame(building_pictures[race_types[city_list[p1].race].house_type + 37]);
+        frames = Get_Picture_Frame_Count(building_pictures[race_types[city_list[p1].race].house_type + 37]);
         break;
     case 35:
-        frame0 = FUN_13DA9(city_walls_build_picture);
-        frames = FUN_13DBE(city_walls_build_picture);
+        frame0 = Get_Picture_Frame(city_walls_build_picture);
+        frames = Get_Picture_Frame_Count(city_walls_build_picture);
         break;
     default:
-        frame0 = FUN_13DA9(building_pictures[type]);
-        frames = FUN_13DBE(building_pictures[type]);
+        frame0 = Get_Picture_Frame(building_pictures[type]);
+        frames = Get_Picture_Frame_Count(building_pictures[type]);
         break;
     }
     bx1 = 0;
@@ -1058,19 +1058,19 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
     for (i = 0; i < frames; i++) {
         switch (type) {
         case 1:
-            FUN_13D2C(building_pictures[36], i);
+            Set_Picture_Frame(building_pictures[36], i);
             FUN_13BBB(building_pictures[36], image);
             break;
         case 2:
-            FUN_13D2C(building_pictures[race_types[city_list[p1].race].house_type + 37], i);
+            Set_Picture_Frame(building_pictures[race_types[city_list[p1].race].house_type + 37], i);
             FUN_13BBB(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
             break;
         case 35:
-            FUN_13D2C(city_walls_build_picture, i);
+            Set_Picture_Frame(city_walls_build_picture, i);
             FUN_13BBB(city_walls_build_picture, image);
             break;
         default:
-            FUN_13D2C(building_pictures[type], i);
+            Set_Picture_Frame(building_pictures[type], i);
             FUN_13BBB(building_pictures[type], image);
             break;
         }
@@ -1088,19 +1088,19 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
     *p5 = best;
     switch (type) {
     case 1:
-        FUN_13D2C(building_pictures[36], frame0);
+        Set_Picture_Frame(building_pictures[36], frame0);
         FUN_13BBB(building_pictures[36], image);
         break;
     case 2:
-        FUN_13D2C(building_pictures[race_types[city_list[p1].race].house_type + 37], frame0);
+        Set_Picture_Frame(building_pictures[race_types[city_list[p1].race].house_type + 37], frame0);
         FUN_13BBB(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
         break;
     case 35:
-        FUN_13D2C(city_walls_build_picture, frame0);
+        Set_Picture_Frame(city_walls_build_picture, frame0);
         FUN_13BBB(city_walls_build_picture, image);
         break;
     default:
-        FUN_13D2C(building_pictures[type], frame0);
+        Set_Picture_Frame(building_pictures[type], frame0);
         FUN_13BBB(building_pictures[type], image);
         break;
     }

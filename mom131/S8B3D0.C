@@ -801,7 +801,7 @@ void far FUN_8D0D2(void)
     left = 0x1C;
     top = 0xC;
     FUN_8B5BD();
-    FUN_13D92(item_done_button_picture);
+    Reset_Picture_Frame(item_done_button_picture);
     FUN_13913(0x119, 0xB4, item_done_button_picture);
     FUN_13913(left, top, spell_book_picture);
     colors[0] = 0x13;
@@ -887,7 +887,7 @@ char far FUN_8D364(void)
     strcpy(saved, message_buffer);
     left = 0x1C;
     top = 0xC;
-    FUN_138DC(spell_book_picture);
+    Load_Picture_Base_Palette(spell_book_picture);
     Build_Shade_Remap_Table();
     chosen_spell_list_entry = -1;
     Clear_Controls();

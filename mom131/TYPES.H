@@ -142,7 +142,7 @@ struct Ability_List {
 };
 /* A picture's header: width, height, current frame, frame count, loop frame, EMS handle (0 when
    in memory) and page, offset in that page, palette flag, then a byte and the drawing-mode byte
-   that precede the frame offsets (FUN_138DC; the routines copy its first 16 bytes). */
+   that precede the frame offsets (Load_Picture_Base_Palette; the routines copy its first 16 bytes). */
 struct Picture_Header {
     int width, height;
     int next_frame;      /* the frame drawn next, from 0 */

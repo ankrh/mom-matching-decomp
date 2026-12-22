@@ -300,7 +300,7 @@ int far FUN_A6F8F(int player)
 /*
  * Spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its
  * square_terrain terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4*
- * tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and
+ * tile effects, with a Get_Picture_Frame_Count-long (at least 12) animation centered there when visible and
  * spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.
  */
 int far FUN_A70B8(int player)
@@ -362,7 +362,7 @@ int far FUN_A70B8(int player)
             if (spell_sound != -1) {
                 FUN_2467B(spell_sound);
             }
-            frames = FUN_13DBE(spell_animation);
+            frames = Get_Picture_Frame_Count(spell_animation);
             if (frames < 12) {
                 frames = 12;
             }
@@ -391,7 +391,7 @@ int far FUN_A70B8(int player)
                 Set_Draw_To_Back_Page();
                 Reset_Map_Draw();
                 FUN_44927();
-                FUN_13D2C(spell_animation, i);
+                Set_Picture_Frame(spell_animation, i);
                 FUN_13A01(vx - 20, vy - 18, spell_animation);
                 FUN_06DC3();
                 Wait_Ticks_After_Mark(2);
@@ -623,7 +623,7 @@ int far FUN_A7AA2(int player)
  * Spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain
  * % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else
  * FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if
- * ok, sets the tile's square_flags bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12,
+ * ok, sets the tile's square_flags bit 0x20 (at frame 11 of a Get_Picture_Frame_Count-long, at least 12,
  * animation when visible) and calls City_Attack_Spell_Relations on the noted units; restores
  * map_view_x/map_view_y/map_plane; returns ok.
  */
@@ -704,7 +704,7 @@ int far FUN_A8017(int player)
             if (spell_sound != -1) {
                 FUN_2467B(spell_sound);
             }
-            frames = FUN_13DBE(spell_animation);
+            frames = Get_Picture_Frame_Count(spell_animation);
             if (frames < 12) {
                 frames = 12;
             }
@@ -721,7 +721,7 @@ int far FUN_A8017(int player)
                 Set_Draw_To_Back_Page();
                 Reset_Map_Draw();
                 FUN_44927();
-                FUN_13D2C(spell_animation, i);
+                Set_Picture_Frame(spell_animation, i);
                 FUN_13A01(vx - 20, vy - 18, spell_animation);
                 FUN_06DC3();
                 Wait_Ticks_After_Mark(2);

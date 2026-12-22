@@ -11,7 +11,7 @@ char g_C970[2];
 /*
  * Plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the
  * spell pages (FUN_94AA1) on either side, forwards (mode >= 1, mode 0x29A ending on
- * research_spell_book_page) or backwards (mode 0), with the frame's curl lines via FUN_131FA.
+ * research_spell_book_page) or backwards (mode 0), with the frame's curl lines via Shear_Bitmap_Columns.
  */
 void far FUN_932C0(register int mode)
 {
@@ -76,44 +76,44 @@ void far FUN_932C0(register int mode)
         FUN_94AA1(page, color, flag);
         Scale_Bitmap(color, delays[i], 100);
         if ((mode >= 1 && i == 0) || (mode == 0 && i == 3)) {
-            FUN_131FA(0, 0, 4, -6, color);
-            FUN_131FA(5, -7, 0xC, -0xC, color);
-            FUN_131FA(0xD, -0xD, 0x1D, -0x13, color);
-            FUN_131FA(0x1E, -0x13, 0x29, -0x13, color);
-            FUN_131FA(0x2A, -0x13, 0x43, -0xE, color);
-            FUN_131FA(0x44, -0xD, 0x54, -7, color);
-            FUN_131FA(0x55, -6, 0x73, 8, color);
+            Shear_Bitmap_Columns(0, 0, 4, -6, color);
+            Shear_Bitmap_Columns(5, -7, 0xC, -0xC, color);
+            Shear_Bitmap_Columns(0xD, -0xD, 0x1D, -0x13, color);
+            Shear_Bitmap_Columns(0x1E, -0x13, 0x29, -0x13, color);
+            Shear_Bitmap_Columns(0x2A, -0x13, 0x43, -0xE, color);
+            Shear_Bitmap_Columns(0x44, -0xD, 0x54, -7, color);
+            Shear_Bitmap_Columns(0x55, -6, 0x73, 8, color);
             Draw_Bitmap_Clipped(0xA5, -0x18, color);
         }
         if ((mode >= 1 && i == 1) || (mode == 0 && i == 2)) {
-            FUN_131FA(0, -4, 5, -9, color);
-            FUN_131FA(6, -0xA, 0xE, -0x12, color);
-            FUN_131FA(0xF, -0x13, 0x20, -0x1A, color);
-            FUN_131FA(0x21, -0x1A, 0x2A, -0x1C, color);
-            FUN_131FA(0x2B, -0x1C, 0x38, -0x19, color);
-            FUN_131FA(0x39, -0x19, 0x45, -0x12, color);
-            FUN_131FA(0x46, -0x12, 0x4C, -0xC, color);
+            Shear_Bitmap_Columns(0, -4, 5, -9, color);
+            Shear_Bitmap_Columns(6, -0xA, 0xE, -0x12, color);
+            Shear_Bitmap_Columns(0xF, -0x13, 0x20, -0x1A, color);
+            Shear_Bitmap_Columns(0x21, -0x1A, 0x2A, -0x1C, color);
+            Shear_Bitmap_Columns(0x2B, -0x1C, 0x38, -0x19, color);
+            Shear_Bitmap_Columns(0x39, -0x19, 0x45, -0x12, color);
+            Shear_Bitmap_Columns(0x46, -0x12, 0x4C, -0xC, color);
             Draw_Bitmap_Clipped(0xA5, -0x1A, color);
         }
         if ((mode >= 1 && i == 2) || (mode == 0 && i == 1)) {
-            FUN_131FA(0, -0x14, 6, -0x19, color);
-            FUN_131FA(7, -0x19, 0x10, -0x1E, color);
-            FUN_131FA(0x11, -0x1E, 0x18, -0x20, color);
-            FUN_131FA(0x19, -0x20, 0x20, -0x21, color);
-            FUN_131FA(0x21, -0x21, 0x2F, -0x1D, color);
-            FUN_131FA(0x30, -0x1D, 0x3D, -0x15, color);
-            FUN_131FA(0x3E, -0x14, 0x46, -0xC, color);
-            FUN_131FA(0x47, -0xB, 0x4B, 0, color);
+            Shear_Bitmap_Columns(0, -0x14, 6, -0x19, color);
+            Shear_Bitmap_Columns(7, -0x19, 0x10, -0x1E, color);
+            Shear_Bitmap_Columns(0x11, -0x1E, 0x18, -0x20, color);
+            Shear_Bitmap_Columns(0x19, -0x20, 0x20, -0x21, color);
+            Shear_Bitmap_Columns(0x21, -0x21, 0x2F, -0x1D, color);
+            Shear_Bitmap_Columns(0x30, -0x1D, 0x3D, -0x15, color);
+            Shear_Bitmap_Columns(0x3E, -0x14, 0x46, -0xC, color);
+            Shear_Bitmap_Columns(0x47, -0xB, 0x4B, 0, color);
             Draw_Bitmap_Clipped(0x50, -0x14, color);
         }
         if ((mode >= 1 && i == 3) || (mode == 0 && i == 0)) {
-            FUN_131FA(0, 0, 0x24, -0x12, color);
-            FUN_131FA(0x25, -0x12, 0x40, -0x1A, color);
-            FUN_131FA(0x41, -0x1A, 0x49, -0x1B, color);
-            FUN_131FA(0x4A, -0x1B, 0x54, -0x1A, color);
-            FUN_131FA(0x55, -0x19, 0x5C, -0x17, color);
-            FUN_131FA(0x5D, -0x16, 0x66, -0x12, color);
-            FUN_131FA(0x67, -0x11, 0x73, -6, color);
+            Shear_Bitmap_Columns(0, 0, 0x24, -0x12, color);
+            Shear_Bitmap_Columns(0x25, -0x12, 0x40, -0x1A, color);
+            Shear_Bitmap_Columns(0x41, -0x1A, 0x49, -0x1B, color);
+            Shear_Bitmap_Columns(0x4A, -0x1B, 0x54, -0x1A, color);
+            Shear_Bitmap_Columns(0x55, -0x19, 0x5C, -0x17, color);
+            Shear_Bitmap_Columns(0x5D, -0x16, 0x66, -0x12, color);
+            Shear_Bitmap_Columns(0x67, -0x11, 0x73, -6, color);
             Draw_Bitmap_Clipped(0x27, -0x16, color);
         }
         FUN_06DC3();
@@ -157,14 +157,14 @@ void far FUN_93854(void)
 
 /*
  * Calls Restore_Back_Page_From_Page_2, then draws g_C96E at (0x95, 0x85), wizard_picture at (0x45,
- * 0x4B) after FUN_13D92 on it, familiar_picture at (0xBE, 0xA0) via FUN_13913, and g_C96C at
+ * 0x4B) after Reset_Picture_Frame on it, familiar_picture at (0xBE, 0xA0) via FUN_13913, and g_C96C at
  * (0x84, -3) via FUN_13A01.
  */
 void far FUN_939B3(void)
 {
     Restore_Back_Page_From_Page_2();
     FUN_13913(0x95, 0x85, g_C96E);
-    FUN_13D92(wizard_picture);
+    Reset_Picture_Frame(wizard_picture);
     FUN_13913(0x45, 0x4B, wizard_picture);
     FUN_13913(0xBE, 0xA0, familiar_picture);
     FUN_13A01(0x84, -3, g_C96C);
@@ -182,7 +182,7 @@ void far FUN_93A35(void)
     signed char value;
     value = wizard_records[0].primary_realm;
     wizard_picture = FUN_08266("Wizlab", wizard_records[0].portrait, screen_space);
-    FUN_138DC(wizard_picture);
+    Load_Picture_Base_Palette(wizard_picture);
     g_C96E = FUN_08266("Wizlab", 19, screen_space);
     Set_Draw_To_Back_Page();
     FUN_13913(0, 0, g_C96E);
@@ -306,7 +306,7 @@ int far FUN_93B00(int spell, int mode)
         work_picture_buf1 = FUN_07E1C(screen_space, 0x145);
         spell_animation = FUN_08283("SPECFX", 0x31, screen_space);
         Far_String_Copy(text, 0, spell_descriptions[side * 4 + j - 1]);
-        FUN_13176(0x81, 0x25, work_picture_buf1);
+        Create_Blank_Bitmap(0x81, 0x25, work_picture_buf1);
         cost = Calculate_Spell_Cost(0, cur_spell, 0);
         for (k = 0; k < 16; k++)
             colors[k] = 0xC6;
@@ -426,7 +426,7 @@ void far FUN_94275(void)
         if (anim_frame < 27)
             Draw_Bitmap(0x19, g_C926 * 37 + 0x1C, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
-            FUN_13D2C(spell_animation, anim_frame - 16);
+            Set_Picture_Frame(spell_animation, anim_frame - 16);
             FUN_13913(0x14, g_C926 * 37 + 0x15, spell_animation);
         }
     } else {
@@ -434,7 +434,7 @@ void far FUN_94275(void)
         if (anim_frame < 27)
             Draw_Bitmap(0xAD, g_C926 * 37 + 0x1C, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
-            FUN_13D2C(spell_animation, anim_frame - 16);
+            Set_Picture_Frame(spell_animation, anim_frame - 16);
             FUN_13913(0xA8, g_C926 * 37 + 0x18, spell_animation);
         }
     }
@@ -591,7 +591,7 @@ void far FUN_94AA1(int n, int color, int mode)
     colors[0] = 0xB8;
     for (i = 1; i < 16; i++)
         colors[i] = 0xBA;
-    FUN_13176(0x81, 0xC8, color);
+    Create_Blank_Bitmap(0x81, 0xC8, color);
     for (i = 0; i < spell_book_pages[n].num_spells; i++) {
         if (spell_book_pages[n].spells[i] == wizard_records[0].researching_spell) {
             for (j = 0; j < 16; j++)

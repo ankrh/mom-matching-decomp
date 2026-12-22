@@ -27,7 +27,7 @@ void far FUN_4AFA0(void)
     int input;
 
     FUN_4B56E();
-    FUN_138DC(cities_screen_background_picture);
+    Load_Picture_Base_Palette(cities_screen_background_picture);
     Apply_Palette();
     Unflag_Palette_Range(0, 0xF3);
     Flag_Palette_Range(0, 0xFF);
@@ -225,25 +225,25 @@ void far FUN_4B622(void)
     Set_Draw_To_Back_Page();
     FUN_13913(0, 0, cities_screen_background_picture);
     if (first_shown_row == 0 && cities_screen_num_cities > 9) {
-        FUN_13D2C(cities_screen_up_arrow_picture, 1);
+        Set_Picture_Frame(cities_screen_up_arrow_picture, 1);
         FUN_13913(0xB, 0x1A, cities_screen_up_arrow_picture);
-        FUN_13D2C(cities_screen_up_arrow_picture, 1);
+        Set_Picture_Frame(cities_screen_up_arrow_picture, 1);
         FUN_13913(0x12B, 0x1A, cities_screen_up_arrow_picture);
     } else if (cities_screen_num_cities > 9) {
-        FUN_13D2C(cities_screen_up_arrow_picture, 0);
+        Set_Picture_Frame(cities_screen_up_arrow_picture, 0);
         FUN_13913(0xB, 0x1A, cities_screen_up_arrow_picture);
-        FUN_13D2C(cities_screen_up_arrow_picture, 0);
+        Set_Picture_Frame(cities_screen_up_arrow_picture, 0);
         FUN_13913(0x12B, 0x1A, cities_screen_up_arrow_picture);
     }
     if (cities_screen_num_cities > 9 && (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities)) {
-        FUN_13D2C(cities_screen_down_arrow_picture, 1);
+        Set_Picture_Frame(cities_screen_down_arrow_picture, 1);
         FUN_13913(0xB, 0x8B, cities_screen_down_arrow_picture);
-        FUN_13D2C(cities_screen_down_arrow_picture, 1);
+        Set_Picture_Frame(cities_screen_down_arrow_picture, 1);
         FUN_13913(0x12B, 0x8B, cities_screen_down_arrow_picture);
     } else if (cities_screen_num_cities > 9) {
-        FUN_13D2C(cities_screen_down_arrow_picture, 0);
+        Set_Picture_Frame(cities_screen_down_arrow_picture, 0);
         FUN_13913(0xB, 0x8B, cities_screen_down_arrow_picture);
-        FUN_13D2C(cities_screen_down_arrow_picture, 0);
+        Set_Picture_Frame(cities_screen_down_arrow_picture, 0);
         FUN_13913(0x12B, 0x8B, cities_screen_down_arrow_picture);
     }
     strcpy(text_buf, "The Cities Of ");

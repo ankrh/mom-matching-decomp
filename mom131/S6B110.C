@@ -139,7 +139,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     ai_defend_walls = 1;
     mouse_battle_unit = -1;
     Reset_Color_Cycle();
-    FUN_138DC(combat_panel_picture);
+    Load_Picture_Base_Palette(combat_panel_picture);
     Apply_Palette();
     Cycle_Palette_Color(0xC6, 0, 0, 0, 0x37, 0, 0, 8);
     Flag_Palette_Range(0, 0xF3);

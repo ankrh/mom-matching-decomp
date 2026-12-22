@@ -42,7 +42,7 @@ void far FUN_EB900(int entry)
         else e = next;
         if (help_record->picture_lbx[0] != 0) {
             pics[count] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, screen_space);
-            FUN_13D92(pics[count]);
+            Reset_Picture_Frame(pics[count]);
             FUN_13BBB(pics[count], pic);
             Get_Bitmap_Solid_Bounds(pic, &ox, &picDy, &w, &h);
             if (w > maxW) maxW = w;
@@ -99,7 +99,7 @@ void far FUN_EB900(int entry)
         else e = next;
         if (pics[i] != 0) {
             pics[i] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, screen_space);
-            FUN_13D92(pics[i]);
+            Reset_Picture_Frame(pics[i]);
             FUN_13BBB(pics[i], pic);
             Get_Bitmap_Solid_Bounds(pic, &ox, &oy, &w, &h);
             if (cur < 0xfa) Set_Bitmap_Remap_Flag(pic);

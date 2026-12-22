@@ -381,7 +381,7 @@ void far FUN_50B84(void)
     FUN_493B0();
     FUN_512D5();
     FUN_50F0A();
-    FUN_13D2C(panel_cancel_button_picture, 0);
+    Set_Picture_Frame(panel_cancel_button_picture, 0);
     FUN_13913(263, 181, panel_cancel_button_picture);
 }
 

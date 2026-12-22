@@ -93,7 +93,7 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
 /*
  * Marks runs of cells -5 in fixed rows/columns of the grid city_view_grid beside occupied cells,
  * joins marked crossing points road_columns[]/road_rows[], fills junctions with two or more marked
- * neighbours, then redraws (FUN_13D2C/13BBB/13D92, Erase_Unused_City_Roads, Draw_Bitmap).
+ * neighbours, then redraws (Set_Picture_Frame/13BBB/13D92, Erase_Unused_City_Roads, Draw_Bitmap).
  */
 void far FUN_C6462(int x0, int y0)
 {
@@ -389,9 +389,9 @@ void far FUN_C6462(int x0, int y0)
     if (city_view_grid[13][18] == -5) n++;
     if (n > 1) city_view_grid[14][18] = -5;
 
-    FUN_13D2C(city_ground_picture, city_ground_frame);
+    Set_Picture_Frame(city_ground_picture, city_ground_frame);
     FUN_13BBB(city_ground_picture, city_view_buf);
-    ((void (far *)(int, int))FUN_13D92)(g_CA80, 0);
+    ((void (far *)(int, int))Reset_Picture_Frame)(g_CA80, 0);
     FUN_13BBB(g_CA80, work_picture_buf);
     Erase_Unused_City_Roads(city_view_buf);
     Draw_Bitmap(x0 + 1, y0 + 0x11, city_view_buf);
@@ -791,18 +791,18 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 Add_City_View_Areas(sx, sy, v, building_data[v].shape);
                 if (city_list[player].buildings[v] == 2) {
                     pic = sold_building_pictures[building_data[v].shape];
-                    FUN_13D2C(pic, city_view_frame);
+                    Set_Picture_Frame(pic, city_view_frame);
                     Set_Bitmap_Remap_Flag(work_picture_buf);
                     FUN_13BBB(pic, work_picture_buf);
                 } else {
-                    FUN_13D2C(building_pictures[v], city_view_frame);
+                    Set_Picture_Frame(building_pictures[v], city_view_frame);
                     FUN_13BBB(building_pictures[v], work_picture_buf);
                     if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                     Set_Bitmap_Remap_Flag(work_picture_buf);
                 }
                 Draw_Bitmap(sx, sy - 0x20, work_picture_buf);
                 if (v >= 0x16 && v <= 0x18 && city_list[player].city_spells[0x46 - 0x43] != 0) {
-                    FUN_13D2C(evil_presence_picture, city_view_frame);
+                    Set_Picture_Frame(evil_presence_picture, city_view_frame);
                     FUN_13BBB(evil_presence_picture, work_picture_buf);
                     if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                     Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -810,7 +810,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 }
             }
             if (v == 0x69 && extra != 0x69) {
-                FUN_13D2C(dark_rituals_picture, city_view_frame);
+                Set_Picture_Frame(dark_rituals_picture, city_view_frame);
                 FUN_13BBB(dark_rituals_picture, work_picture_buf);
                 if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -818,7 +818,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 Add_City_View_Areas(sx, sy, 0x69, 1);
             }
             if (v == 0x64 && extra != 0x64) {
-                FUN_13D2C(city_rock_pictures[0], city_view_frame);
+                Set_Picture_Frame(city_rock_pictures[0], city_view_frame);
                 FUN_13BBB(city_rock_pictures[0], work_picture_buf);
                 if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -826,7 +826,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 Add_City_View_Areas(sx, sy, 0x64, 1);
             }
             if (v == 0x65 && extra != 0x65) {
-                FUN_13D2C(earth_gate_picture, city_view_frame);
+                Set_Picture_Frame(earth_gate_picture, city_view_frame);
                 FUN_13BBB(earth_gate_picture, work_picture_buf);
                 if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -834,7 +834,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 Add_City_View_Areas(sx, sy, 0x65, 0);
             }
             if (v == 0x66 && extra != 0x66) {
-                FUN_13D2C(stream_of_life_picture, city_view_frame);
+                Set_Picture_Frame(stream_of_life_picture, city_view_frame);
                 FUN_13BBB(stream_of_life_picture, work_picture_buf);
                 if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -843,7 +843,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 Add_City_View_Areas(sx, sy, 0x66, 0);
             }
             if (v == 0x67 && extra != 0x67) {
-                FUN_13D2C(astral_gate_picture, city_view_frame);
+                Set_Picture_Frame(astral_gate_picture, city_view_frame);
                 FUN_13BBB(astral_gate_picture, work_picture_buf);
                 if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -851,7 +851,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 Add_City_View_Areas(sx, sy, 0x67, 0);
             }
             if (v == 0x68 && extra != 0x68) {
-                FUN_13D2C(fortress_picture, city_view_frame);
+                Set_Picture_Frame(fortress_picture, city_view_frame);
                 FUN_13BBB(fortress_picture, work_picture_buf);
                 if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -859,7 +859,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 Add_City_View_Areas(sx, sy, 0x68, 4);
             }
             if (v == 0x6A && extra != 0x6A) {
-                FUN_13D2C(altar_of_battle_picture, city_view_frame);
+                Set_Picture_Frame(altar_of_battle_picture, city_view_frame);
                 FUN_13BBB(altar_of_battle_picture, work_picture_buf);
                 if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -869,7 +869,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
         }
     }
     if (city_list[player].buildings[0x42 - 0x1F] == 1) {
-        FUN_13D2C(city_walls_picture, 0);
+        Set_Picture_Frame(city_walls_picture, 0);
         FUN_13BBB(city_walls_picture, work_picture_buf);
         if (v == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
         Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -1221,12 +1221,12 @@ void far FUN_C9B02(int player, int x, int y)
     if (city_list[player].city_spells[0x56 - 0x43] != 0) FUN_13913(x + 0x9B, y + 0x53, prosperity_picture);
     if (city_list[player].city_spells[0x59 - 0x43] != 0) FUN_13913(x + 0xB0, y + 0x53, consecration_picture);
     if (city_list[player].city_spells[0x5A - 0x43] != 0) {
-        FUN_13D2C(wall_of_darkness_picture, city_wall_spell_frame);
+        Set_Picture_Frame(wall_of_darkness_picture, city_wall_spell_frame);
         FUN_13BBB(wall_of_darkness_picture, city_view_buf);
         Draw_Bitmap(x, y + 0x54, city_view_buf);
     }
     if (city_list[player].city_spells[0x43 - 0x43] != 0) {
-        FUN_13D2C(wall_of_fire_picture, city_wall_spell_frame);
+        Set_Picture_Frame(wall_of_fire_picture, city_wall_spell_frame);
         FUN_13BBB(wall_of_fire_picture, city_view_buf);
         Draw_Bitmap(x, y + 0x54, city_view_buf);
     }
@@ -1243,10 +1243,10 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
     int i;
 
     if (city_list[player].plane == 0) {
-        FUN_13D2C(arcanus_city_backdrop_picture, city_ground_frame);
+        Set_Picture_Frame(arcanus_city_backdrop_picture, city_ground_frame);
         FUN_13913(x, y, arcanus_city_backdrop_picture);
     } else {
-        FUN_13D2C(myrror_city_backdrop_picture, city_ground_frame);
+        Set_Picture_Frame(myrror_city_backdrop_picture, city_ground_frame);
         FUN_13913(x, y, myrror_city_backdrop_picture);
     }
     if (Square_Is_River(wx - 1, wy - 1, plane) == 1 || Square_Is_River(wx - 1, wy, plane) == 1
@@ -1255,10 +1255,10 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
         || Square_Is_River(wx + 1, wy - 1, plane) == 1 || Square_Is_River(wx + 1, wy, plane) == 1
         || Square_Is_River(wx + 1, wy + 1, plane) == 1) {
         if (plane == 0) {
-            FUN_13D2C(arcanus_city_river_picture, 0);
+            Set_Picture_Frame(arcanus_city_river_picture, 0);
             for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, arcanus_city_river_picture);
         } else {
-            FUN_13D2C(myrror_city_river_picture, 0);
+            Set_Picture_Frame(myrror_city_river_picture, 0);
             for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, myrror_city_river_picture);
         }
     } else if (Wrapped_Square_Is_Ocean_Or_Shore(wx - 1, wy - 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(wx - 1, wy, plane) == 1
@@ -1267,10 +1267,10 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
         || Wrapped_Square_Is_Ocean_Or_Shore(wx + 1, wy - 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(wx + 1, wy, plane) == 1
         || Wrapped_Square_Is_Ocean_Or_Shore(wx + 1, wy + 1, plane) == 1) {
         if (plane == 0) {
-            FUN_13D92(arcanus_city_ocean_picture);
+            Reset_Picture_Frame(arcanus_city_ocean_picture);
             for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, arcanus_city_ocean_picture);
         } else {
-            ((void (far *)(int, int))FUN_13D92)(myrror_city_ocean_picture, 0);
+            ((void (far *)(int, int))Reset_Picture_Frame)(myrror_city_ocean_picture, 0);
             for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, myrror_city_ocean_picture);
         }
     }
@@ -1287,19 +1287,19 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
         } else if (Square_Is_Mountain(wx - 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy - 1, plane) == 1
             || Square_Is_Mountain(wx + 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy, plane) == 1) {
             if (city_list[player].plane == 0) {
-                FUN_13D92(arcanus_city_mountain_picture);
+                Reset_Picture_Frame(arcanus_city_mountain_picture);
                 FUN_13913(x, y, arcanus_city_mountain_picture);
             } else {
-                FUN_13D92(myrror_city_mountain_picture);
+                Reset_Picture_Frame(myrror_city_mountain_picture);
                 FUN_13913(x, y, myrror_city_mountain_picture);
             }
         } else if (Square_Is_Hills(wx - 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy - 1, plane) == 1
             || Square_Is_Hills(wx + 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy, plane) == 1) {
             if (city_list[player].plane == 0) {
-                FUN_13D92(arcanus_city_hills_picture);
+                Reset_Picture_Frame(arcanus_city_hills_picture);
                 FUN_13913(x, y, arcanus_city_hills_picture);
             } else {
-                FUN_13D92(myrror_city_hills_picture);
+                Reset_Picture_Frame(myrror_city_hills_picture);
                 FUN_13913(x, y, myrror_city_hills_picture);
             }
         } else {
@@ -1376,48 +1376,48 @@ void far FUN_CA4E5(int player, int x, int y)
     plane = city_list[player].plane;
     Set_Window(x, y, x + 0x47, y + 0x41);
     if (city_list[player].city_spells[0x54 - 0x43] != 0) {
-        FUN_13D2C(small_gaias_blessing_picture, 0);
+        Set_Picture_Frame(small_gaias_blessing_picture, 0);
         FUN_13A01(x - 0x41, y, small_gaias_blessing_picture);
     } else if (city_list[player].city_spells[0x4B - 0x43] != 0) {
-        FUN_13D2C(small_flying_fortress_picture, 0);
+        Set_Picture_Frame(small_flying_fortress_picture, 0);
         FUN_13A01(x - 0x41, y, small_flying_fortress_picture);
     } else {
-        FUN_13D2C(arcanus_city_backdrop_picture, 0);
+        Set_Picture_Frame(arcanus_city_backdrop_picture, 0);
         FUN_13A01(x - 0x41, y, arcanus_city_backdrop_picture);
     }
     if (city_list[player].city_spells[0x4A - 0x43] != 0) {
-        FUN_13D2C(small_famine_picture, 0);
+        Set_Picture_Frame(small_famine_picture, 0);
         ((void (far *)(int, int, int, int))FUN_13A01)(x - 0x41, y, small_famine_picture, 0);
     }
     if (city_list[player].city_spells[0x47 - 0x43] != 0) {
-        FUN_13D2C(small_cursed_lands_picture, 0);
+        Set_Picture_Frame(small_cursed_lands_picture, 0);
         ((void (far *)(int, int, int, int))FUN_13A01)(x - 0x41, y, small_cursed_lands_picture, 0);
     }
     if (city_list[player].city_spells[0x4B - 0x43] == 0) {
         if (Square_Is_Mountain(wx - 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy - 1, plane) == 1
             || Square_Is_Mountain(wx + 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy, plane) == 1) {
-            FUN_13D2C(arcanus_city_mountain_picture, 0);
+            Set_Picture_Frame(arcanus_city_mountain_picture, 0);
             FUN_13A01(x - 0x41, y, arcanus_city_mountain_picture);
         } else if (Square_Is_Hills(wx - 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy - 1, plane) == 1
             || Square_Is_Hills(wx + 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy, plane) == 1) {
-            FUN_13D2C(arcanus_city_mountain_picture, 0);
+            Set_Picture_Frame(arcanus_city_mountain_picture, 0);
             FUN_13A01(x - 0x41, y, arcanus_city_hills_picture);
         }
     }
     if (city_list[player].city_spells[0x49 - 0x43] != 0) {
-        FUN_13D2C(arcanus_cloud_of_shadow_picture, 0);
+        Set_Picture_Frame(arcanus_cloud_of_shadow_picture, 0);
         for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, arcanus_cloud_of_shadow_picture);
     }
     if (city_list[player].city_spells[0x58 - 0x43] != 0) {
-        FUN_13D2C(arcanus_heavenly_light_picture, 0);
+        Set_Picture_Frame(arcanus_heavenly_light_picture, 0);
         for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, arcanus_heavenly_light_picture);
     }
     if (city_list[player].city_spells[0x44 - 0x43] != 0) {
-        FUN_13D2C(arcanus_chaos_rift_picture, 0);
+        Set_Picture_Frame(arcanus_chaos_rift_picture, 0);
         for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, arcanus_chaos_rift_picture);
     }
     k = race_types[city_list[player].race].house_type;
-    FUN_13D2C(city_house_pictures[k][1], 0);
+    Set_Picture_Frame(city_house_pictures[k][1], 0);
     FUN_13A01(x + 0x1E, y + 0x1E, city_house_pictures[k][1]);
     Reset_Window();
 }

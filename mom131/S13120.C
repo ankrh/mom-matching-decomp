@@ -30,37 +30,33 @@ char emm_animation_lbx_name[16];
 int emm_animation_entry;
 
 /*
- * FUN_1312F: game logic. Copies bitmap p2 ([bp+8], a segment), header and width * height pixels,
- * over bitmap p1 ([bp+6]) with Far_Copy. Returns nothing. Changes AX, BX, CX, DX, ES (C
- * convention).
+ * Copy_Bitmap: copies bitmap source, its header and all its pixels, over bitmap dest.
  */
-void far FUN_1312F(int p1, int p2)
+void far Copy_Bitmap(unsigned dest, unsigned source)
 {
     int size;
-    size = Far_Peek_Word(p2, 0) * Far_Peek_Word(p2, 2) + 16;
-    Far_Copy((void _seg *)p1 + (void near *)0, (void _seg *)p2 + (void near *)0, size);
+    size = Far_Peek_Word(source, 0) * Far_Peek_Word(source, 2) + 16;
+    Far_Copy((void _seg *)dest + (void near *)0, (void _seg *)source + (void near *)0, size);
 }
 
 /*
- * FUN_13176: game logic. Makes the block at segment p3 ([bp+0Ah]) a blank bitmap of width p1
- * ([bp+6], kept in SI) and height p2 ([bp+8]): writes its header (words 4, 6 and 8 DE0Ah, 0, 0,
- * so no remap flag) and sets its p1 * p2 pixels to 0. Returns nothing. Changes AX, BX, CX, DX
- * (C convention); the assembly saves ES and DI.
+ * Create_Blank_Bitmap: makes the space at segment bitmap a blank bitmap of width by height, all colour 0
+ * (header words 4, 6 and 8 DE0Ah, 0, 0, so no remap flag).
  */
-void far FUN_13176(register int p1, int p2, int p3)
+void far Create_Blank_Bitmap(register int width, int height, unsigned bitmap)
 {
     int count;
-    Far_Poke_Word(p3, 0, p1);
-    Far_Poke_Word(p3, 2, p2);
-    Far_Poke_Word(p3, 4, 0xDE0A);
-    Far_Poke_Word(p3, 6, 0);
-    Far_Poke_Word(p3, 8, 0);
-    count = p1 * p2;
+    Far_Poke_Word(bitmap, 0, width);
+    Far_Poke_Word(bitmap, 2, height);
+    Far_Poke_Word(bitmap, 4, 0xDE0A);
+    Far_Poke_Word(bitmap, 6, 0);
+    Far_Poke_Word(bitmap, 8, 0);
+    count = width * height;
     /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
     asm push es
     asm push di
-    /* Clear the count pixels from p3:10h, after the header, to colour 0. */
-    asm mov ax, p3
+    /* Clear the count pixels from bitmap:10h, after the header, to colour 0. */
+    asm mov ax, bitmap
     asm mov es, ax
     asm mov di, 16
     asm mov al, 0
@@ -71,148 +67,146 @@ void far FUN_13176(register int p1, int p2, int p3)
 }
 
 /*
- * FUN_131FA: game logic. Shears bitmap p5 ([bp+0Eh]): moves each column from x1 p1 ([bp+6]) to
- * x2 p3 ([bp+0Ah]) down by an offset stepping in thousandths from p2 ([bp+8]) at x1 to p4
- * ([bp+0Ch]) at x2, filling what it uncovers with 0. Returns nothing. Changes AX, BX, CX, DX, ES
- * (C convention).
+ * Shear_Bitmap_Columns: moves each column of bitmap from x1 to x2 down by an offset stepped evenly from y1
+ * at x1 to y2 at x2 (up where it is negative), filling what it uncovers with colour 0.
  */
-void far FUN_131FA(int p1, int p2, int p3, int p4, int p5)
+void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
 {
     int width;
     int height;
     int x;
     long step;
-    long acc;
-    int shift;
-    int keep;
-    char far *pix;
+    long offset_1000;  /* the column's offset, in thousandths of a pixel */
+    int offset;
+    int kept;          /* pixels of the column that stay in it */
+    char far *pixels;
     register int i;
-    register int col;
+    register int column;
 
-    width = Far_Peek_Word(p5, 0);
-    height = Far_Peek_Word(p5, 2);
-    if (p1 < 0) p1 = 0;
-    if (p3 > width) p3 = width;
-    if (p1 > p3) {
-        Swap_Ints(&p1, &p3);
-        Swap_Ints(&p2, &p4);
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
+    if (x1 < 0) x1 = 0;
+    if (x2 > width) x2 = width;
+    if (x1 > x2) {
+        Swap_Ints(&x1, &x2);
+        Swap_Ints(&y1, &y2);
     }
-    acc = (long)p2 * 1000;
-    if (p3 == p1) {
+    offset_1000 = (long)y1 * 1000;
+    if (x2 == x1) {
         step = 0;
     } else {
-        step = (long)(p4 - p2) * 1000 / (p3 - p1);
+        step = (long)(y2 - y1) * 1000 / (x2 - x1);
     }
-    pix = (char far *)Segment_To_Far_Pointer(p5 + 1);
-    col = height * p1;
-    for (x = p1; x <= p3; x++) {
-        shift = acc / 1000;
-        if (shift != 0) {
-        if (shift < 0) {
-            keep = height + shift;
-            if (keep > 0) {
-                for (i = col; i < col + keep; i++) pix[i] = pix[i - shift];
-                for (i = keep; i < height; i++) pix[i + col] = 0;
-            } else if (keep < 0) {
-                for (i = col; i < col + height; i++) pix[i] = 0;
-            }
-        } else {
-            keep = height - shift;
-            if (keep > 0) {
-                for (i = col + height - 1; i >= col + shift; i--) pix[i] = pix[i - shift];
-                for (i = 0; i < shift; i++) pix[i + col] = 0;
-            } else if (keep < 0) {
-                for (i = col; i < col + height; i++) pix[i] = 0;
+    pixels = (char far *)Segment_To_Far_Pointer(bitmap + 1);
+    column = height * x1;
+    for (x = x1; x <= x2; x++) {
+        offset = offset_1000 / 1000;
+        if (offset != 0) {
+            if (offset < 0) {
+                kept = height + offset;
+                if (kept > 0) {
+                    for (i = column; i < column + kept; i++) pixels[i] = pixels[i - offset];
+                    for (i = kept; i < height; i++) pixels[i + column] = 0;
+                } else if (kept < 0) {
+                    for (i = column; i < column + height; i++) pixels[i] = 0;
+                }
+            } else {
+                kept = height - offset;
+                if (kept > 0) {
+                    for (i = column + height - 1; i >= column + offset; i--) pixels[i] = pixels[i - offset];
+                    for (i = 0; i < offset; i++) pixels[i + column] = 0;
+                } else if (kept < 0) {
+                    for (i = column; i < column + height; i++) pixels[i] = 0;
+                }
             }
         }
-        }
-        acc += step;
-        col += height;
+        offset_1000 += step;
+        column += height;
     }
 }
 
 /*
- * FUN_133FD: game logic. Moves each column x of bitmap p2 ([bp+8]) down by the signed byte
- * p1[x] (p1 at [bp+6], near), up if it is negative, filling what it uncovers with 0. Returns
- * nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Shift_Bitmap_Columns: moves each column x of bitmap down by offsets[x] pixels (up where it is
+ * negative), filling what it uncovers with colour 0.
  */
-void far FUN_133FD(signed char * p1, int p2)
+void far Shift_Bitmap_Columns(signed char *offsets, unsigned bitmap)
 {
     int width;
     int height;
     int x;
-    int shift;
-    int keep;
-    char far *pix;
+    int offset;
+    int kept;          /* pixels of the column that stay in it */
+    char far *pixels;
     register int i;
-    register int col;
+    register int column;
 
-    width = Far_Peek_Word(p2, 0);
-    height = Far_Peek_Word(p2, 2);
-    pix = (char far *)Segment_To_Far_Pointer(p2 + 1);
-    col = 0;
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
+    pixels = (char far *)Segment_To_Far_Pointer(bitmap + 1);
+    column = 0;
     for (x = 0; x < width; x++) {
-        shift = p1[x];
-        if (shift != 0) {
-            if (shift < 0) {
-                keep = height + shift;
-                if (keep > 0) {
-                    for (i = col; i < col + keep; i++) pix[i] = pix[i - shift];
-                    for (i = keep; i < height; i++) pix[i + col] = 0;
-                } else if (keep < 0) {
-                    for (i = col; i < col + height; i++) pix[i] = 0;
+        offset = offsets[x];
+        if (offset != 0) {
+            if (offset < 0) {
+                kept = height + offset;
+                if (kept > 0) {
+                    for (i = column; i < column + kept; i++) pixels[i] = pixels[i - offset];
+                    for (i = kept; i < height; i++) pixels[i + column] = 0;
+                } else if (kept < 0) {
+                    for (i = column; i < column + height; i++) pixels[i] = 0;
                 }
             } else {
-                keep = height - shift;
-                if (keep > 0) {
-                    for (i = col + height - 1; i >= col + shift; i--) pix[i] = pix[i - shift];
-                    for (i = 0; i < shift; i++) pix[i + col] = 0;
-                } else if (keep < 0) {
-                    for (i = col; i < col + height; i++) pix[i] = 0;
+                kept = height - offset;
+                if (kept > 0) {
+                    for (i = column + height - 1; i >= column + offset; i--) pixels[i] = pixels[i - offset];
+                    for (i = 0; i < offset; i++) pixels[i + column] = 0;
+                } else if (kept < 0) {
+                    for (i = column; i < column + height; i++) pixels[i] = 0;
                 }
             }
         }
-        col += height;
+        column += height;
     }
 }
 
 /*
- * FUN_1354E: game logic. Moves each row y of bitmap p2 ([bp+8]) right by the signed byte p1[y]
- * (p1 at [bp+6], near), left if it is negative, filling what it uncovers with 0. Returns
- * nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Shift_Bitmap_Rows: moves each row y of bitmap right by offsets[y] pixels (left where it is
+ * negative), filling what it uncovers with colour 0.
  */
-void far FUN_1354E(signed char * p1, int p2)
+void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
 {
-    int width, x, shift, unused, zero, keep, delta;
-    char far *pix;
-    int total;
+    int width, y, offset, unused, zero, kept, offset_bytes;
+    char far *pixels;
+    int size;
     register int i, height;
 
-    width = Far_Peek_Word(p2, 0);
-    height = Far_Peek_Word(p2, 2);
-    pix = (char far *)Segment_To_Far_Pointer(p2 + 1);
-    zero = 0;
-    total = width * height;
-    for (x = 0; x < height; x++) {
-        shift = p1[x];
-        delta = shift * height;
-        if (shift != 0) {
-            if (shift < 0) {
-                keep = width + shift;
-                if (keep > 0) {
-                    for (i = x; i < total; i += height) pix[i] = pix[i - delta];
-                    for (i = x + height * keep; i < total; i += height) pix[i + zero] = 0;
-                } else if (keep < 0) {
-                    for (i = x; i < total; i += height) pix[i] = 0;
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
+    pixels = (char far *)Segment_To_Far_Pointer(bitmap + 1);
+    zero = 0;  /* added to an index below; the bytes need it */
+    size = width * height;
+    for (y = 0; y < height; y++) {
+        offset = offsets[y];
+        offset_bytes = offset * height;  /* columns are height bytes apart */
+        if (offset != 0) {
+            if (offset < 0) {
+                kept = width + offset;
+                if (kept > 0) {
+                    for (i = y; i < size; i += height) pixels[i] = pixels[i - offset_bytes];
+                    for (i = y + height * kept; i < size; i += height) pixels[i + zero] = 0;
+                } else if (kept < 0) {
+                    for (i = y; i < size; i += height) pixels[i] = 0;
                 }
             } else {
-                keep = height - shift;
-                if (keep > 0) {
-                    unused = pix[i];
-                    for (i = total - height + x; i >= 0; i -= height) pix[i] = pix[i - delta];
-                    for (i = x; i < delta; i += height) pix[i] = 0;
-                } else if (keep < 0) {
-                    for (i = x; i < total; i += height) pix[i] = 0;
+                /* Quirks of the original: kept takes the height, not the width; the read
+                   below uses i before it is set; and the copy reads before the first column. */
+                kept = height - offset;
+                if (kept > 0) {
+                    unused = pixels[i];
+                    for (i = size - height + y; i >= 0; i -= height) pixels[i] = pixels[i - offset_bytes];
+                    for (i = y; i < offset_bytes; i += height) pixels[i] = 0;
+                } else if (kept < 0) {
+                    for (i = y; i < size; i += height) pixels[i] = 0;
                 }
             }
         }
@@ -220,28 +214,26 @@ void far FUN_1354E(signed char * p1, int p2)
 }
 
 /*
- * FUN_136B6: game logic. As FUN_13176, makes the block at segment p3 ([bp+0Ah]) a bitmap of
- * width p1 ([bp+6], kept in SI) and height p2 ([bp+8]), but sets its pixels to colour p4
- * ([bp+0Ch]). Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves ES and
- * DI.
+ * Create_Filled_Bitmap: as Create_Blank_Bitmap, makes the space at segment bitmap a bitmap of width by height, but
+ * fills its pixels with color instead of 0.
  */
-void far FUN_136B6(register int p1, int p2, int p3, int p4)
+void far Create_Filled_Bitmap(register int width, int height, unsigned bitmap, int color)
 {
     int count;
-    Far_Poke_Word(p3, 0, p1);
-    Far_Poke_Word(p3, 2, p2);
-    Far_Poke_Word(p3, 4, 0xDE0A);
-    Far_Poke_Word(p3, 6, 0);
-    Far_Poke_Word(p3, 8, 0);
-    count = p1 * p2;
+    Far_Poke_Word(bitmap, 0, width);
+    Far_Poke_Word(bitmap, 2, height);
+    Far_Poke_Word(bitmap, 4, 0xDE0A);
+    Far_Poke_Word(bitmap, 6, 0);
+    Far_Poke_Word(bitmap, 8, 0);
+    count = width * height;
     /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
     asm push es
     asm push di
-    /* Fill the count pixels from p3:10h, after the header, with colour p4 (AL). */
-    asm mov ax, p3
+    /* Fill the count pixels from bitmap:10h, after the header, with color (AL). */
+    asm mov ax, bitmap
     asm mov es, ax
     asm mov di, 16
-    asm mov ax, p4
+    asm mov ax, color
     asm mov cx, count
     asm rep stosb
     asm pop di
@@ -249,22 +241,20 @@ void far FUN_136B6(register int p1, int p2, int p3, int p4)
 }
 
 /*
- * FUN_1373B: game logic. Adds p6 ([bp+10h]) to each pixel of bitmap p5 ([bp+0Eh]) in the
- * rectangle from column p1 ([bp+6]), row p2 ([bp+8]) to column p3 ([bp+0Ah]), row p4 ([bp+0Ch])
- * inclusive, wrapping at 256. The bitmap's height must be below 256. Returns nothing. Changes
- * AX, BX, CX, DX (C convention); the assembly saves DS, SI, ES and DI.
+ * Add_Bitmap_Rectangle_Color: adds amount to the colour of each pixel of bitmap in the rectangle from (left, top)
+ * to (right, bottom) inclusive, wrapping at 256. The bitmap's height must be below 256.
  */
-void far FUN_1373B(int p1, int p2, int p3, int p4, int p5, int p6)
+void far Add_Bitmap_Rectangle_Color(int left, int top, int right, int bottom, unsigned bitmap, int amount)
 {
     int height, width, start, rows, columns, skip, value;
-    width = Far_Peek_Word(p5, 0);
-    height = Far_Peek_Word(p5, 2);
-    rows = p4 - p2 + 1;
-    /* start: one column's skip before the rectangle's first pixel, p1 * height + p2 + 10h. */
-    start = p1 * height + 16 - height + rows + p2;
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
+    rows = bottom - top + 1;
+    /* start: one column's skip before the rectangle's first pixel, left * height + top + 10h. */
+    start = left * height + 16 - height + rows + top;
     skip = height - rows;
-    columns = p3 - p1 + 1;
-    value = p6;
+    columns = right - left + 1;
+    value = amount;  /* unused: the assembly reads amount itself */
     /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push ds
     asm push si
@@ -274,12 +264,12 @@ void far FUN_1373B(int p1, int p2, int p3, int p4, int p5, int p6)
        CX = columns, DL = rows. Read the locals before DS leaves DGROUP; ES = DS = bitmap. */
     asm mov si, start
     asm mov di, start
-    asm mov bx, p6
+    asm mov bx, amount
     asm mov ax, skip
     asm mov bh, al
     asm mov cx, columns
     asm mov dx, rows
-    asm mov ax, p5
+    asm mov ax, bitmap
     asm mov es, ax
     asm mov ds, ax
     /* For each column: skip down to the rectangle's top row in it. */
@@ -304,21 +294,20 @@ inner_loop:
 }
 
 /*
- * FUN_137D9: game logic. Recolours to p7 ([bp+12h]) each pixel of colour p6 ([bp+10h]) of
- * bitmap p5 ([bp+0Eh]) in the rectangle from column p1 ([bp+6]), row p2 ([bp+8]) to column p3
- * ([bp+0Ah]), row p4 ([bp+0Ch]) inclusive. The bitmap's height must be below 256. Returns
- * nothing. Changes AX, BX, CX, DX (C convention); the assembly saves DS, SI, ES and DI.
+ * Replace_Bitmap_Rectangle_Color: recolours to new_color each pixel of old_color of bitmap in the rectangle from
+ * (left, top) to (right, bottom) inclusive. The bitmap's height must be below 256.
  */
-void far FUN_137D9(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
+void far Replace_Bitmap_Rectangle_Color(int left, int top, int right, int bottom, unsigned bitmap, int old_color,
+                   int new_color)
 {
     int height, width, start, rows, columns, skip;
-    width = Far_Peek_Word(p5, 0);
-    height = Far_Peek_Word(p5, 2);
-    rows = p4 - p2 + 1;
-    /* start: one column's skip before the rectangle's first pixel, p1 * height + p2 + 10h. */
-    start = p1 * height + 16 - height + rows + p2;
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
+    rows = bottom - top + 1;
+    /* start: one column's skip before the rectangle's first pixel, left * height + top + 10h. */
+    start = left * height + 16 - height + rows + top;
     skip = height - rows;
-    columns = p3 - p1 + 1;
+    columns = right - left + 1;
     /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push ds
     asm push si
@@ -327,14 +316,14 @@ void far FUN_137D9(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     /* SI = DI = start; BL = the new colour, BH = skip, CX = columns, DL = rows, AH = the colour
        to replace. Read the locals before DS leaves DGROUP; ES = DS = bitmap. */
     asm mov si, start
-    asm mov bx, p7
+    asm mov bx, new_color
     asm mov ax, skip
     asm mov bh, al
     asm mov cx, columns
     asm mov dx, rows
-    asm mov ax, p6
+    asm mov ax, old_color
     asm mov ah, al
-    asm mov di, p5
+    asm mov di, bitmap
     asm mov es, di
     asm mov ds, di
     asm mov di, si
@@ -367,27 +356,25 @@ replace_next:
 }
 
 /*
- * FUN_1387D: game logic. Recolours every solid (nonzero) pixel of bitmap p1 ([bp+6]) to p2
- * ([bp+8]), as a silhouette. Returns nothing. Changes AX, BX, CX, DX (C convention); the
- * assembly saves DS, SI, ES and DI.
+ * Silhouette_Bitmap: recolours every solid (nonzero) pixel of bitmap to color, leaving its silhouette.
  */
-void far FUN_1387D(int p1, int p2)
+void far Silhouette_Bitmap(unsigned bitmap, int color)
 {
     int height, width, count;
-    width = Far_Peek_Word(p1, 0);
-    height = Far_Peek_Word(p1, 2);
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
     count = width * height;
     /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push ds
     asm push si
     asm push es
     asm push di
-    /* DS:SI and ES:DI = the first pixel, p1:10h; CX = count pixels, DL = the colour. */
-    asm mov ax, p1
+    /* DS:SI and ES:DI = the first pixel, bitmap:10h; CX = count pixels, DL = the colour. */
+    asm mov ax, bitmap
     asm mov es, ax
     asm mov di, 16
     asm mov cx, count
-    asm mov dx, p2
+    asm mov dx, color
     asm mov ds, ax
     asm mov si, 16
     /* For each pixel: if it is not 0, write DL over it; DI follows SI either way. */
@@ -408,16 +395,14 @@ replace_nonzero_next:
 }
 
 /*
- * FUN_138DC: game logic. Reads picture p1's ([bp+6], kept in SI) 16-byte header and, if word
- * 0Eh says it carries a palette, loads its palette for frame 0 (Load_Picture_Palette). Returns nothing.
- * Changes AX, BX, CX, DX, ES (C convention).
+ * Load_Picture_Base_Palette: loads picture's own palette, the colours of its frame 0, if it carries one.
  */
-void far FUN_138DC(register int p1)
+void far Load_Picture_Base_Palette(register unsigned picture)
 {
     struct Picture_Header header;
-    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)p1 + (void near *)0, 16);
+    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)picture + (void near *)0, 16);
     if (header.palette_offset != 0)
-        Load_Picture_Palette(p1, 0);
+        Load_Picture_Palette(picture, 0);
 }
 
 /*
@@ -670,83 +655,75 @@ void far FUN_13BBB(int p1, int p2)
 }
 
 /*
- * FUN_13D2C: game logic. Sets picture p1's ([bp+6], kept in SI) next frame (word 4) to p2
- * ([bp+8], kept in DI) with bit 15 cleared, wrapped into the loop from word 8 to the frame count
- * (word 6) if it is past the last frame. Returns nothing. Changes AX, BX, CX, DX, ES (C
- * convention).
+ * Set_Picture_Frame: sets the frame picture draws next (bit 15 of frame ignored); a frame past the last
+ * wraps round into the loop from the loop frame to the last.
  */
-void far FUN_13D2C(register int p1, register unsigned p2)
+void far Set_Picture_Frame(register unsigned picture, register unsigned frame)
 {
-    unsigned end, start, span;
-    p2 = p2 & 0x7fff;
-    end = Far_Peek_Word(p1, 6);
-    start = Far_Peek_Word(p1, 8);
-    span = end - start;
-    if (p2 >= end)
-        p2 = start + (p2 - end) % span;
-    Far_Poke_Word(p1, 4, p2);
+    unsigned num_frames, loop_frame, loop_length;
+    frame = frame & 0x7fff;
+    num_frames = Far_Peek_Word(picture, 6);
+    loop_frame = Far_Peek_Word(picture, 8);
+    loop_length = num_frames - loop_frame;
+    if (frame >= num_frames)
+        frame = loop_frame + (frame - num_frames) % loop_length;
+    Far_Poke_Word(picture, 4, frame);
 }
 
 /*
- * FUN_13D92: game logic. Rewinds picture p1 ([bp+6]) to frame 0 (word 4). Returns nothing.
- * Changes AX, BX, CX, DX, ES (C convention).
+ * Reset_Picture_Frame: rewinds picture to draw its frame 0 next.
  */
-void far FUN_13D92(int p1)
+void far Reset_Picture_Frame(unsigned picture)
 {
-    Far_Poke_Word(p1, 4, 0);
+    Far_Poke_Word(picture, 4, 0);
 }
 
 /*
- * FUN_13DA9: game logic. Returns in AX picture p1's ([bp+6]) next frame (word 4). Changes AX,
- * BX, CX, DX, ES (C convention).
+ * Get_Picture_Frame: returns the frame picture draws next, from 0.
  */
-int far FUN_13DA9(int p1)
+int far Get_Picture_Frame(unsigned picture)
 {
-    return Far_Peek_Word(p1, 4);
+    return Far_Peek_Word(picture, 4);
 }
 
 /*
- * FUN_13DBE: game logic. Returns in AX picture p1's ([bp+6]) number of frames (word 6). Changes
- * AX, BX, CX, DX, ES (C convention).
+ * Get_Picture_Frame_Count: returns picture's number of frames.
  */
-int far FUN_13DBE(int p1)
+int far Get_Picture_Frame_Count(unsigned picture)
 {
-    return Far_Peek_Word(p1, 6);
+    return Far_Peek_Word(picture, 6);
 }
 
 /*
- * FUN_13DD3: game logic. Returns in AX picture or bitmap p1's ([bp+6]) width (word 0). Changes
- * AX, BX, CX, DX, ES (C convention).
+ * Get_Bitmap_Width: returns the width of bitmap, or of a picture's frames.
  */
-int far FUN_13DD3(int p1)
+int far Get_Bitmap_Width(unsigned bitmap)
 {
-    return Far_Peek_Word(p1, 0);
+    return Far_Peek_Word(bitmap, 0);
 }
 
 /*
- * FUN_13DE7: game logic. Returns in AX picture or bitmap p1's ([bp+6]) height (word 2). Changes
- * AX, BX, CX, DX, ES (C convention).
+ * Get_Bitmap_Height: returns the height of bitmap, or of a picture's frames.
  */
-int far FUN_13DE7(int p1)
+int far Get_Bitmap_Height(unsigned bitmap)
 {
-    return Far_Peek_Word(p1, 2);
+    return Far_Peek_Word(bitmap, 2);
 }
 
 /*
- * FUN_13DFC: game logic. Draws bitmap p4 ([bp+0Ch], kept in SI) with its top left corner at
- * screen column p1 ([bp+6]), row p2 ([bp+8]), rotated by angle p3 ([bp+0Ah]) about its centre:
- * Rotate_Box_Corners turns the corners, Draw_Bitmap_Quad draws the quadrilateral. Returns nothing. Changes AX,
- * BX, CX, DX, ES (C convention).
+ * Draw_Rotated_Bitmap: draws bitmap at screen column x, row y, turned by angle degrees about its centre.
  */
-void far FUN_13DFC(int p1, int p2, int p3, int p4)
+void far Draw_Rotated_Bitmap(int x, int y, int angle, unsigned bitmap)
 {
-    int a, b, c, d, e, f, width;
-    register int picture, height;
-    picture = p4;
-    width = Far_Peek_Word(picture, 0);
-    height = Far_Peek_Word(picture, 2);
-    Rotate_Box_Corners(p3, width, height, &p1, &p2, &a, &b, &c, &d, &e, &f);
-    Draw_Bitmap_Quad(p1, p2, a, b, c, d, e, f, picture, height, width);
+    int x2, y2, x3, y3, x4, y4, width;
+    /* A register copy of bitmap, not a register parameter: the bytes need it in SI, height in DI. */
+    register unsigned seg, height;
+    seg = bitmap;
+    width = Far_Peek_Word(seg, 0);
+    height = Far_Peek_Word(seg, 2);
+    /* Turned, the top left corner (x, y) and the others, clockwise from it. */
+    Rotate_Box_Corners(angle, width, height, &x, &y, &x2, &y2, &x3, &y3, &x4, &y4);
+    Draw_Bitmap_Quad(x, y, x2, y2, x3, y3, x4, y4, seg, height, width);
 }
 
 /*
@@ -1557,7 +1534,7 @@ int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, unsigned char *colors, 
 /*
  * Scale_Bitmap: scales bitmap in place to x_percent of its width and y_percent of its height,
  * enlarging (Enlarge_Bitmap) and then shrinking (Shrink_Bitmap) as each needs; blanks it instead
- * (FUN_13176) if either would come to less than one pixel.
+ * (Create_Blank_Bitmap) if either would come to less than one pixel.
  */
 void far Scale_Bitmap(unsigned bitmap, register int x_percent, register int y_percent)
 {
@@ -1565,7 +1542,7 @@ void far Scale_Bitmap(unsigned bitmap, register int x_percent, register int y_pe
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
     if (x_percent <= 0 || y_percent <= 0 || width * x_percent / 100 < 1 || height * y_percent / 100 < 1) {
-        FUN_13176(width, height, bitmap);
+        Create_Blank_Bitmap(width, height, bitmap);
     } else {
         shrink_x = x_percent;
         shrink_y = y_percent;

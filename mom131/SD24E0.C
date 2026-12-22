@@ -332,7 +332,7 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 frame = (city_list[i].population - 1) / 4;
                 if (frame > 4)
                     frame = 4;
-                FUN_13D2C(pic, frame);
+                Set_Picture_Frame(pic, frame);
                 FUN_13BBB(pic, scratch_picture);
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xD6, j + 0x33);
@@ -344,7 +344,7 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 frame = (city_list[i].population - 1) / 4;
                 if (frame > 4)
                     frame = 4;
-                FUN_13D2C(pic, frame);
+                Set_Picture_Frame(pic, frame);
                 FUN_13BBB(pic, scratch_picture);
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xD6, banner_city_colors[wizard_records[kind].banner][j] - 1);
@@ -479,7 +479,7 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 if (y >= 0 && y < h && x >= 0 && x < w) {
                     sx = x * 20 + scr_x;
                     sy = y * 18 + scr_y;
-                    FUN_13D2C(pic, (node_aura_frame + j) % 6);
+                    Set_Picture_Frame(pic, (node_aura_frame + j) % 6);
                     FUN_13913(sx, sy, pic);
                 }
             }
@@ -496,9 +496,9 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             if (y >= 0 && y < h && x >= 0 && x < w) {
                 sx = x * 20 + scr_x;
                 sy = y * 18 + scr_y;
-                FUN_13D2C(warped_node_picture, 0);
+                Set_Picture_Frame(warped_node_picture, 0);
                 FUN_13BBB(warped_node_picture, scratch_picture);
-                FUN_13D2C(warped_node_picture, 0);
+                Set_Picture_Frame(warped_node_picture, 0);
                 FUN_11317(sx, sy, sx + 0x13, sy + 0x11, warped_node_buf);
                 if (terrain_frame >= 0) {
                     warped_node_seed = Get_Random_Seed();
@@ -519,8 +519,8 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 Set_Random_Seed(warped_node_seed);
                 Dissolve_Bitmap(warped_node_buf, 0x32);
                 Set_Random_Seed(saved);
-                FUN_1354E(warped_node_offsets, warped_node_buf);
-                FUN_133FD(warped_node_offsets, warped_node_buf);
+                Shift_Bitmap_Rows(warped_node_offsets, warped_node_buf);
+                Shift_Bitmap_Columns(warped_node_offsets, warped_node_buf);
                 Mask_Bitmap(0, 0, warped_node_buf, scratch_picture);
                 Draw_Bitmap(sx, sy, warped_node_buf);
             }
@@ -680,35 +680,35 @@ void far FUN_D3452(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                             FUN_13913(sx, sy, road_nw_picture);
                     } else {
                         if (p[1] & 8) {
-                            FUN_13D2C(enchanted_road_n_picture, enchanted_road_frame);
+                            Set_Picture_Frame(enchanted_road_n_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_n_picture);
                         }
                         if (p[2] & 8) {
-                            FUN_13D2C(enchanted_road_ne_picture, enchanted_road_frame);
+                            Set_Picture_Frame(enchanted_road_ne_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_ne_picture);
                         }
                         if (p[62] & 8) {
-                            FUN_13D2C(enchanted_road_e_picture, enchanted_road_frame);
+                            Set_Picture_Frame(enchanted_road_e_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_e_picture);
                         }
                         if (p[122] & 8) {
-                            FUN_13D2C(enchanted_road_se_picture, enchanted_road_frame);
+                            Set_Picture_Frame(enchanted_road_se_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_se_picture);
                         }
                         if (p[121] & 8) {
-                            FUN_13D2C(enchanted_road_s_picture, enchanted_road_frame);
+                            Set_Picture_Frame(enchanted_road_s_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_s_picture);
                         }
                         if (p[120] & 8) {
-                            FUN_13D2C(enchanted_road_sw_picture, enchanted_road_frame);
+                            Set_Picture_Frame(enchanted_road_sw_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_sw_picture);
                         }
                         if (p[60] & 8) {
-                            FUN_13D2C(enchanted_road_w_picture, enchanted_road_frame);
+                            Set_Picture_Frame(enchanted_road_w_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_w_picture);
                         }
                         if (p[0] & 8) {
-                            FUN_13D2C(enchanted_road_nw_picture, enchanted_road_frame);
+                            Set_Picture_Frame(enchanted_road_nw_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_nw_picture);
                         }
                     }
@@ -766,7 +766,7 @@ void far FUN_D3724(int scr_x, int scr_y, int w, int h, int x0, int y0)
 
 /*
  * FUN_D37D3: game logic. Builds a minimap picture of w x h squares, one pixel each, from square
- * (x0, y0) on plane, in the picture at segment pic (FUN_136B6 sets it up filled with colour 1;
+ * (x0, y0) on plane, in the picture at segment pic (Create_Filled_Bitmap sets it up filled with colour 1;
  * its pixels, column by column, start a paragraph on): each explored square in the colour
  * terrain_minimap_colors gives its tile, each city on one in its owner's colour (neutral_minimap_color for the neutral owner 5,
  * else banner_minimap_colors by wizard_records[owner].f_16), and, if mark is set, square (mark_x, mark_y) in colour 15.
@@ -797,7 +797,7 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
     vis = square_explored[plane];
     tiles = square_terrain[plane];
     buf = (char far *)Segment_To_Far_Pointer(pic + 1);
-    FUN_136B6(w, h, pic, 1);
+    Create_Filled_Bitmap(w, h, pic, 1);
     for (i = 0; i < h; i++) {
         for (j = 0; j < w; j++) {
             y = i + y0;
@@ -875,7 +875,7 @@ void far FUN_D3A4A(int plane, int pic)
     register unsigned x;
 
     pseg = pic + 0x10;
-    FUN_13176(0xF0, 0xA0, pseg);
+    Create_Blank_Bitmap(0xF0, 0xA0, pseg);
     pal = (char far *)Segment_To_Far_Pointer(palette_seg);
     dst = (char far *)Segment_To_Far_Pointer(pic);
     /* The grey map at pic:0: each of the 256 colours of palette_seg (DAC levels 0-63, red, green,

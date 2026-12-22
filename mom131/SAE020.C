@@ -81,8 +81,8 @@ void far FUN_AE126(int player)
             }
         }
     }
-    for (i = 0; i < FUN_13DBE(spell_animation) + n; i++) {
-        if ((FUN_13DBE(spell_animation) + n) / 2 == i) {
+    for (i = 0; i < Get_Picture_Frame_Count(spell_animation) + n; i++) {
+        if ((Get_Picture_Frame_Count(spell_animation) + n) / 2 == i) {
             for (j = 0; j < n; j++) {
                 if (counts[units[j]] > 0) {
                     count = counts[units[j]];
@@ -94,7 +94,7 @@ void far FUN_AE126(int player)
         FUN_767A0();
         for (k = 0; k < n; k++) {
             if (k > i) continue;
-            if (k + FUN_13DBE(spell_animation) >= i) {
+            if (k + Get_Picture_Frame_Count(spell_animation) >= i) {
                 Combat_Square_To_Screen(battle_units[units[k]].x, battle_units[units[k]].y, 4, 4, &x, &y);
                 if (big == 0) {
                     x -= 14;
@@ -103,7 +103,7 @@ void far FUN_AE126(int player)
                     x -= 28;
                     y -= 30;
                 }
-                FUN_13D2C(spell_animation, i - k);
+                Set_Picture_Frame(spell_animation, i - k);
                 FUN_13A01(x, y, spell_animation);
             }
         }
@@ -359,7 +359,7 @@ void far FUN_AEAD6(int a, int b, int arg)
     tile_spell_y = b;
     tile_spell_animation = spell_animation;
     tile_spell_animating = 1;
-    for (i = 0; i < FUN_13DBE(spell_animation); i++) {
+    for (i = 0; i < Get_Picture_Frame_Count(spell_animation); i++) {
         tile_spell_frame = i;
         Set_Draw_To_Back_Page();
         FUN_767A0();
@@ -434,13 +434,13 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
     for (i = 0; i < count; i++) {
         Mark_Time();
         if (spell == 0x60) {
-            FUN_13D2C(spell_animation, i);
+            Set_Picture_Frame(spell_animation, i);
         } else if (spell == 0x68) {
-            FUN_13D2C(spell_animation, i / 4);
+            Set_Picture_Frame(spell_animation, i / 4);
         } else if (count - 1 == i) {
-            FUN_13D2C(spell_animation, 3);
+            Set_Picture_Frame(spell_animation, 3);
         } else {
-            FUN_13D2C(spell_animation, i % 3);
+            Set_Picture_Frame(spell_animation, i % 3);
         }
         Set_Draw_To_Back_Page();
         Restore_Back_Page_From_Page_2();
@@ -482,8 +482,8 @@ void far FUN_AED48(int x, int y, int big, int a, int b)
     if (spell_sound != -1) {
         FUN_2467B(spell_sound);
     }
-    count = FUN_13DBE(spell_animation);
-    FUN_13D92(spell_animation);
+    count = Get_Picture_Frame_Count(spell_animation);
+    Reset_Picture_Frame(spell_animation);
     for (i = 0; i < count; i++) {
         Mark_Time();
         FUN_767A0();
@@ -538,15 +538,15 @@ void far FUN_AEDF4(int unit, int x, int y)
         Set_Draw_To_Back_Page();
         FUN_767A0();
         if (i > 50) {
-            FUN_13176(45, 42, work_picture_buf);
-            FUN_1312F(work_picture_buf, unit_figures_picture);
+            Create_Blank_Bitmap(45, 42, work_picture_buf);
+            Copy_Bitmap(work_picture_buf, unit_figures_picture);
             Dissolve_Bitmap(work_picture_buf, i - 50);
             Set_Bitmap_Remap_Flag(work_picture_buf);
             Draw_Bitmap_Clipped(sx, sy, work_picture_buf);
         }
         if (i <= 100) {
-            FUN_13176(45, 42, work_picture_buf);
-            FUN_1312F(work_picture_buf, unit_figures_picture);
+            Create_Blank_Bitmap(45, 42, work_picture_buf);
+            Copy_Bitmap(work_picture_buf, unit_figures_picture);
             Dissolve_Bitmap(work_picture_buf, 100 - i);
             Set_Bitmap_Remap_Flag(work_picture_buf);
             Draw_Bitmap_Clipped(tx, ty, work_picture_buf);
@@ -600,8 +600,8 @@ void far FUN_AF07F(int unit, int x, int y)
         Mark_Time();
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_13176(45, 42, work_picture_buf);
-        FUN_1312F(work_picture_buf, unit_figures_picture);
+        Create_Blank_Bitmap(45, 42, work_picture_buf);
+        Copy_Bitmap(work_picture_buf, unit_figures_picture);
         Dissolve_Bitmap(work_picture_buf, i * 20);
         Set_Window(0, 0, 0x13F, sy + 30);
         Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -617,8 +617,8 @@ void far FUN_AF07F(int unit, int x, int y)
         Mark_Time();
         Set_Draw_To_Back_Page();
         FUN_767A0();
-        FUN_13176(45, 42, work_picture_buf);
-        FUN_1312F(work_picture_buf, unit_figures_picture);
+        Create_Blank_Bitmap(45, 42, work_picture_buf);
+        Copy_Bitmap(work_picture_buf, unit_figures_picture);
         Dissolve_Bitmap(work_picture_buf, i * 20);
         Set_Window(0, 0, 0x13F, ty + 30);
         Set_Bitmap_Remap_Flag(work_picture_buf);
@@ -688,8 +688,8 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
         Set_Draw_To_Back_Page();
         FUN_767A0();
         FUN_88174(b, a);
-        FUN_13176(45, 42, work_picture_buf);
-        FUN_1312F(work_picture_buf, unit_figures_picture);
+        Create_Blank_Bitmap(45, 42, work_picture_buf);
+        Copy_Bitmap(work_picture_buf, unit_figures_picture);
         if (i > 6 && i < 14) {
             Dissolve_Bitmap(work_picture_buf, (i - 6) * 14);
             Set_Window(0, 0, 0x13F, sy + 30);
@@ -736,7 +736,7 @@ void far FUN_AF5D2(int x, int y, int arg)
         if (i == 0 && sound_effects == 1) {
             FUN_2467B(spell_sound);
         }
-        FUN_13D2C(spell_animation, FUN_0FFA8(4) - 1);
+        Set_Picture_Frame(spell_animation, FUN_0FFA8(4) - 1);
         FUN_13A01(sx, sy - 0xC7, spell_animation);
         FUN_06DC3();
     }
@@ -1000,7 +1000,7 @@ int far FUN_AFE51(int unit, int animate)
     pics[7] = FUN_08283("cmbtfx", 4, screen_space);
     for (i = 0; i < num_battle_units; i++) {
         actions[i] = FUN_0FFA8(8) - 1;
-        frames = FUN_13DBE(pics[actions[i]]);
+        frames = Get_Picture_Frame_Count(pics[actions[i]]);
         if (frames > longest) {
             longest = frames;
         }
@@ -1043,8 +1043,8 @@ int far FUN_AFE51(int unit, int animate)
                     y -= 27;
                 }
                 if (frame - delays[i] < longest && frame - delays[i] >= 0 &&
-                    FUN_13DBE(pics[actions[i]]) > frame - delays[i]) {
-                    FUN_13D2C(pics[actions[i]], frame - delays[i]);
+                    Get_Picture_Frame_Count(pics[actions[i]]) > frame - delays[i]) {
+                    Set_Picture_Frame(pics[actions[i]], frame - delays[i]);
                     FUN_13A01(x, y, pics[actions[i]]);
                 }
             }

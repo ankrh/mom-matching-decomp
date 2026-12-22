@@ -474,7 +474,7 @@ void far FUN_7A50E(int unit)
     if (battle_units[unit].status != 0) {
         return;
     }
-    FUN_13176(0x2F, 0x2A, unit_figures_picture);
+    Create_Blank_Bitmap(0x2F, 0x2A, unit_figures_picture);
     count = battle_units[unit].figures;
     frames = battle_units[unit].max_figures;
     if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].f_20.w) {
@@ -534,7 +534,7 @@ void far FUN_7A50E(int unit)
     handle = FUN_07D1E(emm_page_frame + offset, 2);
     table = Segment_To_Far_Pointer(handle);
     dir = 7;
-    FUN_13D2C(table[dir], mode);
+    Set_Picture_Frame(table[dir], mode);
     FUN_13BBB(table[dir], work_picture_buf);
     Set_Banner_Colors(f35);
     FUN_7BD5E(f50);

@@ -96,16 +96,16 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
     }
     unused = count - 1;
     for (n = 0; n < count; n++) {
-        FUN_13D2C(unit_figure_picture, 2);
+        Set_Picture_Frame(unit_figure_picture, 2);
         FUN_13BBB(unit_figure_picture, unit_picture_buf);
         for (i = 0; i < 5; i++)
             Replace_Bitmap_Color(unit_picture_buf, i + 0xD6, banner_colors[color][i]);
         if (p4 != 0) {
             if (Unit_Has_Invisibility(unit) == 1)
-                FUN_1387D(unit_picture_buf, 0xE9);
+                Silhouette_Bitmap(unit_picture_buf, 0xE9);
             FUN_49568(unit);
         } else if (unit_types[type].abilities & 0x40)
-            FUN_1387D(unit_picture_buf, 0xE9);
+            Silhouette_Bitmap(unit_picture_buf, 0xE9);
         Set_Bitmap_Remap_Flag(unit_picture_buf);
         Get_Figure_Position(count, n, &x, &y);
         Draw_Bitmap(p1 + x, p2 + y, unit_picture_buf);

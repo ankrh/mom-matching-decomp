@@ -649,7 +649,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
             showing_prompt = 0;
         }
         if (flag == 1) {
-            FUN_13176(0x7E, 0xC, work_picture_buf2);
+            Create_Blank_Bitmap(0x7E, 0xC, work_picture_buf2);
             if (i > 0x17 && i < 0x24) {
                 g_CA52 = 1;
                 ((void (far *)(int, int, int, int))Set_Font)(2, 1, 0, 0);

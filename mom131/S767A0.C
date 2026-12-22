@@ -223,9 +223,9 @@ void far FUN_76D57(void)
         FUN_13913(0x75, 0xC2, damage_bar_picture);
         Draw_Damage_Bar(active_battle_unit, 0x76, 0xC3);
     } else {
-        FUN_13D2C(vortex_picture, 1);
+        Set_Picture_Frame(vortex_picture, 1);
         FUN_13BBB(vortex_picture, work_picture_buf);
-        FUN_13D2C(vortex_picture, vortex_frame);
+        Set_Picture_Frame(vortex_picture, vortex_frame);
         x = 0x52;
         y = 0xAA;
         Get_Bitmap_Solid_Bounds(work_picture_buf, &left, &top, &width, &height);
@@ -246,13 +246,13 @@ void far FUN_76D57(void)
 }
 /*
  * Draws six pictures at fixed screen spots, picked by auto_combat, the state of unit
- * active_battle_unit and num_combat_effects, and calls FUN_13D2C(picture, 0) on some of them
+ * active_battle_unit and num_combat_effects, and calls Set_Picture_Frame(picture, 0) on some of them
  * first.
  */
 void far FUN_77093(void)
 {
     if (auto_combat == 1) {
-        FUN_13D2C(combat_auto_button, 0);
+        Set_Picture_Frame(combat_auto_button, 0);
         FUN_13913(0xAA, 0xB2, combat_auto_button);
         FUN_13913(0x90, 0xA8, combat_spell_button_disabled);
         FUN_13913(0xAA, 0xA8, combat_wait_button_disabled);
@@ -264,24 +264,24 @@ void far FUN_77093(void)
              && (battle_units[active_battle_unit].mana >= 3 || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1
                  || battle_units[active_battle_unit].charges > 0))
             || wizard_can_cast == 1) {
-            FUN_13D2C(combat_spell_button, 0);
+            Set_Picture_Frame(combat_spell_button, 0);
             FUN_13913(0x90, 0xA8, combat_spell_button);
         } else {
             FUN_13913(0x90, 0xA8, combat_spell_button_disabled);
         }
-        FUN_13D2C(combat_wait_button, 0);
+        Set_Picture_Frame(combat_wait_button, 0);
         FUN_13913(0xAA, 0xA8, combat_wait_button);
-        FUN_13D2C(combat_done_button, 0);
+        Set_Picture_Frame(combat_done_button, 0);
         FUN_13913(0xAA, 0xBC, combat_done_button);
         if (num_combat_effects > 0) {
-            FUN_13D2C(combat_info_button, 0);
+            Set_Picture_Frame(combat_info_button, 0);
             FUN_13913(0x90, 0xB2, combat_info_button);
         } else {
             FUN_13913(0x90, 0xB2, combat_info_button_disabled);
         }
-        FUN_13D2C(combat_auto_button, 0);
+        Set_Picture_Frame(combat_auto_button, 0);
         FUN_13913(0xAA, 0xB2, combat_auto_button);
-        FUN_13D2C(combat_flee_button, 0);
+        Set_Picture_Frame(combat_flee_button, 0);
         FUN_13913(0x90, 0xBC, combat_flee_button);
     }
 }

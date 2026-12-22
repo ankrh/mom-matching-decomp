@@ -17,7 +17,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     int click, other, flag, result, saved, key;
     register int i, done;
     FUN_3A663();
-    FUN_138DC(group_list_top_picture);
+    Load_Picture_Base_Palette(group_list_top_picture);
     Apply_Palette();
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();

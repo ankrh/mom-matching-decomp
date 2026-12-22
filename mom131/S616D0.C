@@ -107,7 +107,7 @@ void far FUN_619C5(void)
     int input, key;
     int done;
     Save_Back_Page_To_Page_2();
-    FUN_138DC(hero_items_background_picture);
+    Load_Picture_Base_Palette(hero_items_background_picture);
     Build_Shade_Remap_Table();
     item_popup_picture = FUN_07D1E(screen_space, 0x4B0);
     hero_items_picture_buf = FUN_07E1C(screen_space, 0x3C);
@@ -144,7 +144,7 @@ void far FUN_61AD4(int p1, int p2)
     unsigned long flags;
     int category;
     FUN_13BBB(((int *)0x913E)[item_list[p1].picture], work_picture_buf);
-    FUN_13176(19, 19, p2);
+    Create_Blank_Bitmap(19, 19, p2);
     Draw_Bitmap_To_Bitmap(2, 2, p2, work_picture_buf);
     flags = item_list[p1].powers;
     category = -1;

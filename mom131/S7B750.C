@@ -79,7 +79,7 @@ void far Highlight_Mouse_Battle_Unit(int unit)
 /*
  * Calls Set_Bitmap_Remap_Flag on work_picture_buf, then for modes 1-5 calls Clear_Bitmap_Color_Range on it with
  * (0xE8, 0xE8), followed by Greyscale_Bitmap(1), Tint_Bitmap(0x68), Tint_Bitmap(0x28) or
- * FUN_1387D(0xE9); mode 5 calls Clear_Bitmap_Color_Range with (1, 0xE4) before the (0xE8, 0xE8) call. Built with
+ * Silhouette_Bitmap(0xE9); mode 5 calls Clear_Bitmap_Color_Range with (1, 0xE4) before the (0xE8, 0xE8) call. Built with
  * -a, which word-aligns its jump table.
  */
 void far FUN_7B90E(int mode)
@@ -100,7 +100,7 @@ void far FUN_7B90E(int mode)
         break;
     case 4:
         Clear_Bitmap_Color_Range(work_picture_buf, 0xE8, 0xE8);
-        FUN_1387D(work_picture_buf, 0xE9);
+        Silhouette_Bitmap(work_picture_buf, 0xE9);
         break;
     case 5:
         Clear_Bitmap_Color_Range(work_picture_buf, 1, 0xE4);

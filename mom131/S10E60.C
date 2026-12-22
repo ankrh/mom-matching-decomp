@@ -214,7 +214,7 @@ int far Is_Debug_Disabled(void)
 /*
  * FUN_11317: game logic. Grabs the rectangle (p1, p2)-(p3, p4) of the back page into a picture
  * at segment p5: draws to the back page (Set_Draw_To_Back_Page), writes the picture's header for the
- * rectangle's width and height (FUN_13176), and copies the pixels into the paragraph after the
+ * rectangle's width and height (Create_Blank_Bitmap), and copies the pixels into the paragraph after the
  * header (Read_Screen_Rectangle).
  */
 void far FUN_11317(int p1, int p2, int p3, int p4, int p5)
@@ -226,7 +226,7 @@ void far FUN_11317(int p1, int p2, int p3, int p4, int p5)
     height = p4 - p2 + 1;
     if (width < 0) width = -width;
     if (height < 0) height = -height;
-    FUN_13176(width, height, p5);
+    Create_Blank_Bitmap(width, height, p5);
     Read_Screen_Rectangle(p5 + 1, p1, p2, p3, p4);
 }
 

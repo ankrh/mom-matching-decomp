@@ -573,52 +573,52 @@ void far FUN_64AC1(void)
     y = 13;
     if (portrait_mood != drawn_portrait_mood) {
         switch (portrait_mood) {
-        case 0: FUN_13D2C(portrait_appear_image, 0); break;
-        case 1: FUN_13D2C(portrait_appear_image, 0); break;
-        case 2: FUN_13D2C(portrait_appear_image, 0); break;
-        case 3: FUN_13D2C(mood_portrait_picture, 0); break;
-        case 4: FUN_13D2C(mood_portrait_picture, 1); break;
-        case 5: FUN_13D2C(portrait_appear_image, 0); break;
-        case 6: FUN_13D2C(portrait_appear_image, 0); break;
-        case 7: FUN_13D2C(mood_portrait_picture, 2); break;
+        case 0: Set_Picture_Frame(portrait_appear_image, 0); break;
+        case 1: Set_Picture_Frame(portrait_appear_image, 0); break;
+        case 2: Set_Picture_Frame(portrait_appear_image, 0); break;
+        case 3: Set_Picture_Frame(mood_portrait_picture, 0); break;
+        case 4: Set_Picture_Frame(mood_portrait_picture, 1); break;
+        case 5: Set_Picture_Frame(portrait_appear_image, 0); break;
+        case 6: Set_Picture_Frame(portrait_appear_image, 0); break;
+        case 7: Set_Picture_Frame(mood_portrait_picture, 2); break;
         }
     }
-    frame = FUN_13DA9(portrait_appear_image);
+    frame = Get_Picture_Frame(portrait_appear_image);
     Set_Draw_To_Back_Page();
     switch (portrait_mood) {
     case 0:
     case 1:
         if (frame < 24) {
-            FUN_13D2C(portrait_appear_image, 0);
+            Set_Picture_Frame(portrait_appear_image, 0);
             for (i = 0; i <= frame; i++) FUN_13913(x, y, portrait_appear_image);
         } else {
-            FUN_13D2C(mood_portrait_picture, 0);
+            Set_Picture_Frame(mood_portrait_picture, 0);
             FUN_13913(x, y, mood_portrait_picture);
             portrait_mood = 3;
         }
         break;
     case 2:
         if (frame < 24) {
-            FUN_13D2C(portrait_appear_image, 0);
+            Set_Picture_Frame(portrait_appear_image, 0);
             for (i = 0; i <= frame; i++) FUN_13913(x, y, portrait_appear_image);
         } else {
             portrait_mood = 4;
-            FUN_13D2C(mood_portrait_picture, 0);
+            Set_Picture_Frame(mood_portrait_picture, 0);
             FUN_13913(x, y, mood_portrait_picture);
             FUN_13913(x, y, mood_portrait_picture);
         }
         break;
     case 3:
-        FUN_13D2C(mood_portrait_picture, 0);
+        Set_Picture_Frame(mood_portrait_picture, 0);
         FUN_13913(x, y, mood_portrait_picture);
         break;
     case 4:
-        FUN_13D2C(mood_portrait_picture, 0);
+        Set_Picture_Frame(mood_portrait_picture, 0);
         FUN_13913(x, y, mood_portrait_picture);
         FUN_13913(x, y, mood_portrait_picture);
         break;
     case 7:
-        FUN_13D2C(mood_portrait_picture, 0);
+        Set_Picture_Frame(mood_portrait_picture, 0);
         FUN_13913(x, y, mood_portrait_picture);
         FUN_13913(x, y, mood_portrait_picture);
         FUN_13913(x, y, mood_portrait_picture);

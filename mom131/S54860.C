@@ -284,9 +284,9 @@ void far FUN_54EF3(void)
     }
     Set_Draw_To_Back_Page();
     FUN_13913(0, 0, magic_background_picture);
-    FUN_13D2C(magic_ok_button_picture, 0);
+    Set_Picture_Frame(magic_ok_button_picture, 0);
     FUN_13913(0x123, 0xb5, magic_ok_button_picture);
-    FUN_13D2C(magic_alchemy_button_picture, 0);
+    Set_Picture_Frame(magic_alchemy_button_picture, 0);
     FUN_13913(0xe8, 0xb5, magic_alchemy_button_picture);
     if (prev_skill_slider != skill_slider && skill_locked) skill_slider = prev_skill_slider;
     if (prev_research_slider != research_slider && research_locked) research_slider = prev_research_slider;
