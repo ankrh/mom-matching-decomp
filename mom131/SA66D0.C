@@ -747,7 +747,7 @@ int far FUN_A8017(int player)
 /*
  * Spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect
  * (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the
- * player's wizard_records f_2E/f_30/f_32, then calls FUN_979A2; returns ok.
+ * player's wizard_records f_2E/f_30/f_32, then calls Make_Room_In_Group; returns ok.
  */
 int far FUN_A8518(int player)
 {
@@ -774,7 +774,7 @@ int far FUN_A8518(int player)
         unit_list[city].x = wizard_records[player].summoning_circle_x;
         unit_list[city].y = wizard_records[player].summoning_circle_y;
         unit_list[city].plane = wizard_records[player].summoning_circle_plane;
-        FUN_979A2(city);
+        Make_Room_In_Group(city);
     }
     FUN_B16B3();
     Undo_Space_To_Mark(screen_space);

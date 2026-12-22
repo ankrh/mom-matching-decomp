@@ -57,7 +57,7 @@ int far FUN_AB9F0(register int a, int b)
                 FUN_B6C92(-2, 3, a);
         }
         FUN_AC2B6(a, j, slot, 0);
-        FUN_979A2(unit_count - 1);
+        Make_Room_In_Group(unit_count - 1);
         hero_stats[a][j].level = -20;
     }
 }
@@ -108,7 +108,7 @@ int far FUN_ABC11(register int a)
         }
     } else {
         FUN_AC2B6(a, j, slot, 0);
-        FUN_979A2(unit_count - 1);
+        Make_Room_In_Group(unit_count - 1);
         hero_stats[a][j].level = -20;
     }
 }
@@ -338,7 +338,7 @@ int far FUN_AC5A0(register int a)
             unit_list[unit_count - 1].x = wizard_records[a].summoning_circle_x;
             unit_list[unit_count - 1].y = wizard_records[a].summoning_circle_y;
             unit_list[unit_count - 1].plane = wizard_records[a].summoning_circle_plane;
-            FUN_979A2(unit_count - 1);
+            Make_Room_In_Group(unit_count - 1);
             FUN_B1A03(0x85);
             FUN_B1D29(0x85);
             FUN_B1D9F(wizard_records[a].summoning_circle_x, wizard_records[a].summoning_circle_y, wizard_records[a].summoning_circle_plane);
@@ -358,7 +358,7 @@ int far FUN_AC5A0(register int a)
             return 0;
         j = list[count - 1];
         FUN_AC2B6(a, j, slot, 1);
-        FUN_979A2(unit_count - 1);
+        Make_Room_In_Group(unit_count - 1);
     }
     hero_stats[a][j].level = -20;
 }

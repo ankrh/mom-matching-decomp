@@ -243,7 +243,7 @@ int far FUN_A2144(int p1, int p2, int p3)
                 unit_list[unit_count - 1].y = wizard_records[0].summoning_circle_y;
                 unit_list[unit_count - 1].plane = wizard_records[0].summoning_circle_plane;
             }
-            FUN_979A2(unit_count - 1);
+            Make_Room_In_Group(unit_count - 1);
             result = 1;
             done = 1;
         }
@@ -375,7 +375,7 @@ int far FUN_A2A35(int p1, int p2, int p3)
     if (amount >= cost) {
         result = FUN_AC2B6(player, p3, p2, 0);
         if (result == 0) return 0;
-        FUN_979A2(unit_count - 1);
+        Make_Room_In_Group(unit_count - 1);
         wizard_records[player].gold -= cost;
         hero_stats[player][p3].level = -20;
     }

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1370 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1372 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -112,7 +112,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S90C20.C`](#s90c20c): 13 routines, 6 named
 - [`S932C0.C`](#s932c0c): 12 routines, 1 named
 - [`S957C0.C`](#s957c0c): 3 routines, 0 named
-- [`S95BA0.C`](#s95ba0c): 26 routines, 22 named
+- [`S95BA0.C`](#s95ba0c): 26 routines, 24 named
 - [`S97B30.C`](#s97b30c): 14 routines, 12 named
 - [`S98F60.C`](#s98f60c): 15 routines, 7 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 1 named
@@ -6097,7 +6097,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Move_Unit_Nearby_Or_Remove(int unit)`  
   WIZARDS.EXE 0x77F8D  
   Calls [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Lair_At`](#find_lair_at), [`Find_Owned_City_At`](#find_owned_city_at), [`Remove_Unit`](#remove_unit), [`Square_Room_For_Unit`](#square_room_for_unit).  
-  Called by [`FUN_97921`](#fun_97921).
+  Called by [`Move_Unit_Nearby_Or_Disband`](#move_unit_nearby_or_disband).
 - <a id="square_room_for_unit"></a>**`Square_Room_For_Unit`**: The room for owner's unit on square (x, y) of plane: 9 less the units there, or 0 if they are another wizard's, already 9, or it may not stand there.  
   `int far Square_Room_For_Unit(int x, int y, int plane, int owner, int unit)`  
   WIZARDS.EXE 0x7813D  
@@ -7027,7 +7027,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="unit_gold_upkeep"></a>**`Unit_Gold_Upkeep`**: A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to 0x22) other than a Noble one or the Chosen (0x22); none for a fantastic or undead unit.  
   `int far Unit_Gold_Upkeep(int unit)`  
   WIZARDS.EXE 0x961F3  
-  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Army_Strength_Rating`](#army_strength_rating), [`FUN_538A9`](#fun_538a9), [`FUN_979A2`](#fun_979a2), [`FUN_BD217`](#fun_bd217), [`Load_Battle_Unit`](#load_battle_unit).
+  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Army_Strength_Rating`](#army_strength_rating), [`FUN_538A9`](#fun_538a9), [`FUN_BD217`](#fun_bd217), [`Load_Battle_Unit`](#load_battle_unit), [`Make_Room_In_Group`](#make_room_in_group).
 - <a id="army_gold_upkeep"></a>**`Army_Gold_Upkeep`**: A wizard's gold upkeep for its units, less its fame (Wizard_Fame), at least 0.  
   `int far Army_Gold_Upkeep(int player)`  
   WIZARDS.EXE 0x9632E  
@@ -7054,7 +7054,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="unit_mana_upkeep"></a>**`Unit_Mana_Upkeep`**: A unit's mana upkeep per turn: its unit type's for a fantastic unit (half again if undead) or the Chosen (0x22), cut to 3/4 (rounded up) by Conjurer, plus each of its enchantments'.  
   `int far Unit_Mana_Upkeep(int unit)`  
   WIZARDS.EXE 0x96718  
-  Called by [`Army_Strength_Rating`](#army_strength_rating), [`Dissipate_Unit_Spells`](#dissipate_unit_spells), [`FUN_538A9`](#fun_538a9), [`FUN_979A2`](#fun_979a2), [`FUN_BD4A9`](#fun_bd4a9), [`Total_Mana_Upkeep`](#total_mana_upkeep).
+  Called by [`Army_Strength_Rating`](#army_strength_rating), [`Dissipate_Unit_Spells`](#dissipate_unit_spells), [`FUN_538A9`](#fun_538a9), [`FUN_BD4A9`](#fun_bd4a9), [`Make_Room_In_Group`](#make_room_in_group), [`Total_Mana_Upkeep`](#total_mana_upkeep).
 - <a id="city_spells_upkeep"></a>**`City_Spells_Upkeep`**: The mana upkeep of the city spells that player cast on city.  
   `int far City_Spells_Upkeep(int city, int player)`  
   WIZARDS.EXE 0x9687A  
@@ -7070,14 +7070,14 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `void far Remove_Unit(int unit, int mode)`  
   WIZARDS.EXE 0x96984  
   Calls [`Calc_Unit_Base_Level`](#calc_unit_base_level), [`Destroy_Item`](#destroy_item), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Unit`](#disband_unit), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_6E000`](#fun_6e000), [`FUN_979A2`](#fun_979a2), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7) and 15 more.
+  Called by [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Unit`](#disband_unit), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_6E000`](#fun_6e000), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A2144`](#fun_a2144) and 15 more.
 - <a id="sort_bytes_descending"></a>**`Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first.  
   `void far Sort_Bytes_Descending(signed char *bytes, int count)`  
   WIZARDS.EXE 0x96E07
 - <a id="list_square_units"></a>**`List_Square_Units`**: Lists in units[] the unit_list indices of the units on square (x, y) of plane, skipping removed units (owner -1), and stores their number in *count; as List_Units_On_Plane_At.  
   `void far List_Square_Units(int x, int y, int plane, int *count, int *units)`  
   WIZARDS.EXE 0x96E87  
-  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Check_Plane_Shift`](#check_plane_shift), [`FUN_979A2`](#fun_979a2), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_BEAC2`](#fun_beac2), [`FUN_BF11F`](#fun_bf11f).
+  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Check_Plane_Shift`](#check_plane_shift), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_BEAC2`](#fun_beac2), [`FUN_BF11F`](#fun_bf11f), [`Make_Room_In_Group`](#make_room_in_group).
 - <a id="fun_96f0a"></a>**`FUN_96F0A`**: Sums, over a wizard's cities, each building's state (1 built, 2 sold this turn) times its building_data f_28, whose meaning is unknown; nothing calls it.  
   `int far FUN_96F0A(int player)`  
   WIZARDS.EXE 0x96F0A
@@ -7114,15 +7114,15 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Calc_Unit_Base_Level(int unit)`  
   WIZARDS.EXE 0x97822  
   Called by [`Remove_Unit`](#remove_unit).
-- <a id="fun_97921"></a>**`FUN_97921`**: Runs Move_Unit_Nearby_Or_Remove on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends its f_05 with 3 to disbanded_units (up to 20 entries, counted in num_disbanded_units).  
-  `void far FUN_97921(int idx)`  
+- <a id="move_unit_nearby_or_disband"></a>**`Move_Unit_Nearby_Or_Disband`**: Moves a unit that does not fit its square to a square nearby, or loses it; a lost unit of the human player (0) is logged in the End of Turn Summary as deserted to make room for new units.  
+  `void far Move_Unit_Nearby_Or_Disband(int unit)`  
   WIZARDS.EXE 0x97921  
   Calls [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove).  
-  Called by [`FUN_979A2`](#fun_979a2).
-- <a id="fun_979a2"></a>**`FUN_979A2`**: If more than 9 battle units share idx's tile, removes the one with the lowest Unit_Gold_Upkeep + Unit_Mana_Upkeep + f_0C (Remove_Unit mode 1 if owner 5, else FUN_97921).  
-  `void far FUN_979A2(int idx)`  
+  Called by [`Make_Room_In_Group`](#make_room_in_group).
+- <a id="make_room_in_group"></a>**`Make_Room_In_Group`**: Makes room in a group grown past 9 units by a unit that has just arrived: the unit of least upkeep and level there is moved off or lost (Move_Unit_Nearby_Or_Disband), a neutral one (owner 5) removed.  
+  `void far Make_Room_In_Group(int unit)`  
   WIZARDS.EXE 0x979A2  
-  Calls [`FUN_97921`](#fun_97921), [`List_Square_Units`](#list_square_units), [`Remove_Unit`](#remove_unit), [`Unit_Gold_Upkeep`](#unit_gold_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
+  Calls [`List_Square_Units`](#list_square_units), [`Move_Unit_Nearby_Or_Disband`](#move_unit_nearby_or_disband), [`Remove_Unit`](#remove_unit), [`Unit_Gold_Upkeep`](#unit_gold_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_A2144`](#fun_a2144), [`FUN_A2A35`](#fun_a2a35), [`FUN_A8518`](#fun_a8518), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`FUN_BE267`](#fun_be267).
 
 ## S97B30.C
@@ -7266,7 +7266,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_9bce0"></a>**`FUN_9BCE0`**: Settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5 units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city, removes the dead (their heroes go to the count/list arrays or Destroy_Item), recomputes survivors' f_11, adds experience to f_0E, then shows FUN_9D71C and the message_buffer report texts.  
   `void far FUN_9BCE0(int player, int count, int list, int heading)`  
   WIZARDS.EXE 0x9BCE0  
-  Calls [`Add_Gold`](#add_gold), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_3E6F2`](#fun_3e6f2), [`FUN_65F71`](#fun_65f71), [`FUN_74727`](#fun_74727), [`FUN_979A2`](#fun_979a2), [`FUN_9D71C`](#fun_9d71c), [`FUN_9DF98`](#fun_9df98), [`FUN_9E087`](#fun_9e087), [`FUN_9F89B`](#fun_9f89b) and 5 more.  
+  Calls [`Add_Gold`](#add_gold), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_3E6F2`](#fun_3e6f2), [`FUN_65F71`](#fun_65f71), [`FUN_74727`](#fun_74727), [`FUN_9D71C`](#fun_9d71c), [`FUN_9DF98`](#fun_9df98), [`FUN_9E087`](#fun_9e087), [`FUN_9F89B`](#fun_9f89b), [`FUN_9FACE`](#fun_9face) and 5 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9).
 - <a id="find_undead_creator"></a>**`Find_Undead_Creator`**: Returns the unit type whose picture shows with "units rise from the dead": player's highest-upkeep non-hero unit with Life Steal or Create Undead, else 10 (with or without a hero's Vampiric item).  
   `int far Find_Undead_Creator(int player)`  
@@ -7497,7 +7497,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a2a35"></a>**`FUN_A2A35`**: (no description yet)  
   `int far FUN_A2A35(int p1, int p2, int p3)`  
   WIZARDS.EXE 0xA2A35  
-  Calls [`FUN_979A2`](#fun_979a2), [`FUN_AC2B6`](#fun_ac2b6).  
+  Calls [`FUN_AC2B6`](#fun_ac2b6), [`Make_Room_In_Group`](#make_room_in_group).  
   Called by [`FUN_BE267`](#fun_be267).
 
 ## SA2C70.C
@@ -7694,10 +7694,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xA8017  
   Calls [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_CF636`](#fun_cf636) and 14 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a8518"></a>**`FUN_A8518`**: Spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls FUN_979A2; returns ok.  
+- <a id="fun_a8518"></a>**`FUN_A8518`**: Spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls Make_Room_In_Group; returns ok.  
   `int far FUN_A8518(int player)`  
   WIZARDS.EXE 0xA8518  
-  Calls [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_979A2`](#fun_979a2), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_E1330`](#fun_e1330), [`Mark_Space`](#mark_space), [`Square_Is_Visible`](#square_is_visible), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_E1330`](#fun_e1330), [`Make_Room_In_Group`](#make_room_in_group), [`Mark_Space`](#mark_space), [`Square_Is_Visible`](#square_is_visible), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a8690"></a>**`FUN_A8690`**: Spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls Enchant_Road_Square on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.  
   `int far FUN_A8690(int player)`  
@@ -7786,12 +7786,12 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_ab9f0"></a>**`FUN_AB9F0`**: Gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (FUN_98369) for a, failing with a message_buffer message for a == 0 or past the unit_count limit; then FUN_A2144 for a == 0, else FUN_AC2B6.  
   `int far FUN_AB9F0(register int a, int b)`  
   WIZARDS.EXE 0xAB9F0  
-  Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_450AA`](#fun_450aa), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_979A2`](#fun_979a2), [`FUN_98369`](#fun_98369), [`FUN_A2144`](#fun_a2144), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B16B3`](#fun_b16b3), [`FUN_B6C92`](#fun_b6c92), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).  
+  Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_450AA`](#fun_450aa), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_98369`](#fun_98369), [`FUN_A2144`](#fun_a2144), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B16B3`](#fun_b16b3), [`FUN_B6C92`](#fun_b6c92), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_abc11"></a>**`FUN_ABC11`**: Like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.  
   `int far FUN_ABC11(register int a)`  
   WIZARDS.EXE 0xABC11  
-  Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_450AA`](#fun_450aa), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_979A2`](#fun_979a2), [`FUN_A2144`](#fun_a2144), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B16B3`](#fun_b16b3), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).  
+  Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_450AA`](#fun_450aa), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_A2144`](#fun_a2144), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B16B3`](#fun_b16b3), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_abd91"></a>**`FUN_ABD91`**: Runs FUN_A41C0 on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and FUN_3E6F2's positive counts to destroyed_buildings.  
   `void far FUN_ABD91(int arg)`  
@@ -7816,7 +7816,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_ac5a0"></a>**`FUN_AC5A0`**: Picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last one, or FUN_B4B90's pick for a == 0, which also moves the new record to wizard_records[a]'s position), makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the unit_count limit.  
   `int far FUN_AC5A0(register int a)`  
   WIZARDS.EXE 0xAC5A0  
-  Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_06DC3`](#fun_06dc3), [`FUN_44927`](#fun_44927), [`FUN_450AA`](#fun_450aa), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_979A2`](#fun_979a2), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_B4B90`](#fun_b4b90) and 3 more.  
+  Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_06DC3`](#fun_06dc3), [`FUN_44927`](#fun_44927), [`FUN_450AA`](#fun_450aa), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_B4B90`](#fun_b4b90), [`FUN_CF636`](#fun_cf636) and 3 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="check_plane_shift"></a>**`Check_Plane_Shift`**: Whether Plane Shift may move the group on (x, y) of plane to the other plane: 0 if so; 1 if water there it cannot cross, 2 if enemy units stand there, 3 if more than 9 units would be together.  
   `int far Check_Plane_Shift(register int x, int y, int plane)`  
@@ -8310,7 +8310,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_bc4f0"></a>**`FUN_BC4F0`**: Adds a city_list record's f_5D to its progress f_5E and, once that reaches the FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.  
   `void far FUN_BC4F0(int unit)`  
   WIZARDS.EXE 0xBC4F0  
-  Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Far_String_Copy`](#far_string_copy), [`FUN_979A2`](#fun_979a2), [`FUN_97B30`](#fun_97b30), [`FUN_C1257`](#fun_c1257), [`FUN_CF636`](#fun_cf636), [`FUN_E4ACD`](#fun_e4acd), [`List_City_Garrison`](#list_city_garrison), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).  
+  Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Far_String_Copy`](#far_string_copy), [`FUN_97B30`](#fun_97b30), [`FUN_C1257`](#fun_c1257), [`FUN_CF636`](#fun_cf636), [`FUN_E4ACD`](#fun_e4acd), [`List_City_Garrison`](#list_city_garrison), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group).  
   Called by [`FUN_BD98D`](#fun_bd98d).
 - <a id="collect_gold_income"></a>**`Collect_Gold_Income`**: Adds each wizard's gold income for the turn to its gold (0 to 32000): 10 per Noble hero, its cities' gold less maintenance, and half the surplus food its units do not eat.  
   `void far Collect_Gold_Income(void)`  
@@ -8388,7 +8388,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_be267"></a>**`FUN_BE267`**: For each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list offer (player 0), for buying FUN_C173B's units with f_356, and for First_Empty_Hero_Slot's event.  
   `void far FUN_BE267(void)`  
   WIZARDS.EXE 0xBE267  
-  Calls [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Destroy_Item`](#destroy_item), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_485E0`](#fun_485e0), [`FUN_8D987`](#fun_8d987), [`FUN_979A2`](#fun_979a2), [`FUN_97B30`](#fun_97b30), [`FUN_98369`](#fun_98369), [`FUN_A1D62`](#fun_a1d62), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A2A35`](#fun_a2a35) and 4 more.  
+  Calls [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Destroy_Item`](#destroy_item), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_485E0`](#fun_485e0), [`FUN_8D987`](#fun_8d987), [`FUN_97B30`](#fun_97b30), [`FUN_98369`](#fun_98369), [`FUN_A1D62`](#fun_a1d62), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A2A35`](#fun_a2a35), [`FUN_C173B`](#fun_c173b) and 4 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_be657"></a>**`FUN_BE657`**: For each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0, then if f_262 < 0 (or 0 with game_turn < 2) picks a new spell (FUN_95103 for player 0, FUN_DC440 for others) and sets f_25A to its cost (f_22 for 0xD5).  
   `void far FUN_BE657(void)`  

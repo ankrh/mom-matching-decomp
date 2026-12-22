@@ -89,7 +89,7 @@ void far FUN_BC4F0(int unit)
                     FUN_97B30(city_list[unit].producing - 100, city_list[unit].owner,
                               city_list[unit].x, city_list[unit].y,
                               city_list[unit].plane, unit);
-                    FUN_979A2(unit_count - 1);
+                    Make_Room_In_Group(unit_count - 1);
                     List_City_Garrison(unit, &b, a);
                     if (city_list[unit].owner != 0 || grand_vizier == 1) {
                         city_list[unit].producing = -4;
@@ -849,7 +849,7 @@ void far FUN_BE267(void)
                         unit_list[unit_count - 1].experience = level_experience[type];
                         unit_list[unit_count - 1].finished = 0;
                         unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
-                        FUN_979A2(unit_count - 1);
+                        Make_Room_In_Group(unit_count - 1);
                     }
                     if (i == 0) {
                         map_focus_x = x;

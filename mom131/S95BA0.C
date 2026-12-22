@@ -665,60 +665,57 @@ int far Calc_Unit_Base_Level(int unit)
         level = 8;
     return level;
 }
-/*
- * Runs Move_Unit_Nearby_Or_Remove on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends its f_05
- * with 3 to disbanded_units (up to 20 entries, counted in num_disbanded_units).
- */
-void far FUN_97921(int idx)
+/* Moves a unit that does not fit its square to a square nearby, or loses it; a lost unit of the
+   human player (0) is logged in the End of Turn Summary as deserted to make room for new units. */
+void far Move_Unit_Nearby_Or_Disband(int unit)
 {
-    int was_player;
+    int was_human;
 
-    if (unit_list[idx].owner == 0)
-        was_player = 1;
+    if (unit_list[unit].owner == 0)
+        was_human = 1;
     else
-        was_player = 0;
-    Move_Unit_Nearby_Or_Remove(idx);
-    if (unit_list[idx].owner == -1 && was_player == 1 && num_disbanded_units < 20) {
-        disbanded_units[num_disbanded_units].unit_type = unit_list[idx].unit_type;
+        was_human = 0;
+    Move_Unit_Nearby_Or_Remove(unit);
+    /* reason 3: " deserted to make room for new units" */
+    if (unit_list[unit].owner == -1 && was_human == 1 && num_disbanded_units < 20) {
+        disbanded_units[num_disbanded_units].unit_type = unit_list[unit].unit_type;
         disbanded_units[num_disbanded_units].reason = 3;
         num_disbanded_units++;
     }
 }
-/*
- * If more than 9 battle units share idx's tile, removes the one with the lowest Unit_Gold_Upkeep +
- * Unit_Mana_Upkeep + f_0C (Remove_Unit mode 1 if owner 5, else FUN_97921).
- */
-void far FUN_979A2(int idx)
+/* Makes room in a group grown past 9 units by a unit that has just arrived: the unit of least
+   upkeep and level there is moved off or lost (Move_Unit_Nearby_Or_Disband), a neutral one (owner 5) removed. */
+void far Make_Room_In_Group(int unit)
 {
-    int min;
+    int least_value;
     int value;
-    int best;
+    int weakest;
     int count;
-    int x;
+    int x;      /* x, y and plane are stored but not used */
     int y;
     int plane;
-    int list[10];
+    int units[10];
     int i;
 
-    best = -999;
-    min = 999;
-    x = unit_list[idx].x;
-    y = unit_list[idx].y;
-    plane = unit_list[idx].plane;
-    List_Square_Units(unit_list[idx].x, unit_list[idx].y, unit_list[idx].plane, &count, list);
+    weakest = -999;
+    least_value = 999;
+    x = unit_list[unit].x;
+    y = unit_list[unit].y;
+    plane = unit_list[unit].plane;
+    List_Square_Units(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, &count, units);
     if (count > 9) {
         for (i = 0; i < count; i++) {
-            value = Unit_Gold_Upkeep(list[i]) + Unit_Mana_Upkeep(list[i]);
-            value += unit_list[list[i]].level;
-            if (value <= min) {
-                min = value;
-                best = list[i];
+            value = Unit_Gold_Upkeep(units[i]) + Unit_Mana_Upkeep(units[i]);
+            value += unit_list[units[i]].level;
+            if (value <= least_value) {
+                least_value = value;
+                weakest = units[i];
             }
         }
-        if (unit_list[best].owner == 5)
-            Remove_Unit(best, 1);
+        if (unit_list[weakest].owner == 5)
+            Remove_Unit(weakest, 1);
         else
-            FUN_97921(best);
+            Move_Unit_Nearby_Or_Disband(weakest);
     }
 }
 

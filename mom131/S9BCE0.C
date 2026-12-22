@@ -98,7 +98,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             unit_list[battle_units[i].unit_idx].y = wizard_records[owner].summoning_circle_y;
             unit_list[battle_units[i].unit_idx].plane = wizard_records[owner].summoning_circle_plane;
             unit_list[battle_units[i].unit_idx].finished = 1;
-            FUN_979A2(battle_units[i].unit_idx);
+            Make_Room_In_Group(battle_units[i].unit_idx);
             battle_units[i].status = 0;
             if (owner == player && owner == combat_attacker) {
                 unit_list[battle_units[i].unit_idx].owner = 100;
