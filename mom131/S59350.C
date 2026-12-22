@@ -437,7 +437,7 @@ void far FUN_5A213(void)
 /*
  * The Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips
  * the shown plane cartographer_plane, "C" or Esc leaves, a click on the map moves the view
- * (map_plane/map_view_x/map_view_y) there and leaves; between inputs it redraws via FUN_5A6F0.
+ * (map_plane/map_view_x/map_view_y) there and leaves; between inputs it redraws via Draw_Cartographer_Screen.
  */
 void far FUN_5A539(void)
 {
@@ -450,7 +450,7 @@ void far FUN_5A539(void)
     register int done, input;
 
     text_buf = FUN_07AD2(100);
-    Set_Redraw_Routine((void (far *)(void))FUN_5A6F0, 1);
+    Set_Redraw_Routine((void (far *)(void))Draw_Cartographer_Screen, 1);
     Clear_Help_Regions();
     cartographer_plane = map_plane;
     cartographer_map_x = 16;
@@ -489,7 +489,7 @@ void far FUN_5A539(void)
             Reset_Map_Draw();
         }
         if (!done) {
-            FUN_5A6F0();
+            Draw_Cartographer_Screen();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
         }
@@ -502,26 +502,26 @@ void far FUN_5A539(void)
 }
 
 /*
- * On the overview map of plane cartographer_plane, redraws it and, if the mouse is over a visible
- * city square from city_list, prints that city's name above it in its owner's color; returns 0
- * when the mouse is outside the map.
+ * The Cartographer's redraw: shows the saved map of plane cartographer_plane and, when the mouse
+ * is over an explored city's square, that city's name above it in its owner's banner colour.
+ * Returns 0 when the mouse is off the map, else nothing; as a redraw routine its value is unused.
  */
-int far FUN_5A6F0(void)
+int far Draw_Cartographer_Screen(void)
 {
     int x;
     int y;
-    char palette[4];
-    int sx;
-    int sy;
-    int colors[6];
+    char font_colors[4];
+    int square_left;
+    int square_top;
+    int owner_colors[6];
     register int i;
 
-    colors[0] = 0xac;
-    colors[1] = banner_colors[6][1];
-    colors[2] = banner_colors[6][2];
-    colors[3] = 0xc9;
-    colors[4] = banner_colors[6][4];
-    colors[5] = neutral_banner_color;
+    owner_colors[0] = 0xac;
+    owner_colors[1] = banner_colors[6][1];
+    owner_colors[2] = banner_colors[6][2];
+    owner_colors[3] = 0xc9;
+    owner_colors[4] = banner_colors[6][4];
+    owner_colors[5] = neutral_banner_color;
     Set_Draw_To_Back_Page();
     switch (cartographer_plane) {
     case 0:
@@ -531,29 +531,32 @@ int far FUN_5A6F0(void)
         Restore_Back_Page_From_Page_3();
         break;
     }
+    /* the mouse's pixel position, then the map square under it (4 pixels a square, 60 by 40) */
     x = Get_Pointer_X();
     y = Get_Pointer_Y();
+    /* four tests, each with its own return: one joined test compiles shorter */
     if (x < cartographer_map_x)
         return 0;
     if (y < cartographer_map_y)
         return 0;
-    if (cartographer_map_x + 0xf0 < x)
+    if (x > cartographer_map_x + 240)
         return 0;
-    if (cartographer_map_y + 0xa0 < y)
+    if (y > cartographer_map_y + 160)
         return 0;
     x = (x - cartographer_map_x) / 4;
     y = (y - cartographer_map_y) / 4;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].plane == cartographer_plane && city_list[i].x == x && city_list[i].y == y
             && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] != 0) {
-            sx = cartographer_map_x + x * 4;
-            sy = cartographer_map_y + y * 4;
-            palette[0] = 1;
-            palette[1] = colors[wizard_records[city_list[i].owner].banner];
-            Set_Font_Colors(0, palette);
+            square_left = cartographer_map_x + x * 4;
+            square_top = cartographer_map_y + y * 4;
+            font_colors[0] = 1;
+            font_colors[1] = owner_colors[wizard_records[city_list[i].owner].banner];
+            Set_Font_Colors(0, font_colors);
             Set_Text_Shadow_Color(1);
             Set_Font_Style_Outline(0, 15, 0, 0);
-            Draw_Far_String_Centered(sx + 2, sy - 6, &city_list[i]);
+            /* a city record begins with its name */
+            Draw_Far_String_Centered(square_left + 2, square_top - 6, &city_list[i]);
             break;
         }
     }

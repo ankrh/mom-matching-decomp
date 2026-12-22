@@ -2330,7 +2330,7 @@ void far Draw_Historian_Graph_Line(int, int, int);
 void far FUN_5A0F5(void);
 void far FUN_5A213(void);
 void far FUN_5A539(void);
-int far FUN_5A6F0(void);
+int far Draw_Cartographer_Screen(void);
 void far FUN_5A906(int);
 void far FUN_5B0A0(void);
 int far FUN_5EC80(int, int, int, int);
