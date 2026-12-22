@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1806 of 2221 routines are named, 2130 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1822 of 2221 routines are named, 2146 described.
 
 ## Files
 
@@ -44,7 +44,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S23F10.C`](#s23f10c): 12 routines, 12 named
 - [`S37F90.C`](#s37f90c): 2 routines, 2 named
 - [`S38820.C`](#s38820c): 2 routines, 0 named
-- [`S38AB0.C`](#s38ab0c): 34 routines, 6 named
+- [`S38AB0.C`](#s38ab0c): 34 routines, 22 named
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
 - [`S3A900.C`](#s3a900c): 17 routines, 14 named
 - [`S3D460.C`](#s3d460c): 40 routines, 37 named
@@ -201,7 +201,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_06ea7"></a>**`FUN_06EA7`**: Resets state, calls initialization routines, clears per-player and table entries, and records the last active player.  
   `void far FUN_06EA7(void)`  
   WIZARDS.EXE 0x6EA7  
-  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_788C0`](#fun_788c0), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_788C0`](#fun_788c0), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
   Called by [`main`](#main).
 - <a id="pick_by_weight"></a>**`Pick_By_Weight`**: Picks one of count choices at random, each as likely as its weight; returns 0 if all weigh nothing.  
   `int far Pick_By_Weight(int *weight_list, int count)`  
@@ -454,7 +454,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Far_Space(register unsigned num_blocks)`  
   WIZARDS.EXE 0x7B8F, MAGIC.EXE 0x706B, ITEMMAKE.EXE 0xD057; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Far_Poke_Word`](#far_poke_word), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`FUN_38BEE`](#fun_38bee), [`Init_Input`](#init_input), [`Init_Recorder`](#init_recorder), [`Init_Sound_Drivers`](#init_sound_drivers), [`Load_Font_File`](#load_font_file).
+  Called by [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Init_Input`](#init_input), [`Init_Recorder`](#init_recorder), [`Init_Sound_Drivers`](#init_sound_drivers), [`Load_Font_File`](#load_font_file), [`Load_Terrain_And_Map_Pictures`](#load_terrain_and_map_pictures).
 - <a id="allocate_space_no_header"></a>**`Allocate_Space_No_Header`**: Allocates a space of num_blocks paragraphs with no space header (the LBX loaders' header buffer); returns its segment, or 0 if there is not enough memory.  
   `int far Allocate_Space_No_Header(unsigned num_blocks)`  
   WIZARDS.EXE 0x7C2E, MAGIC.EXE 0x710A, ITEMMAKE.EXE 0xD0F6; also in `I0CF70.C`  
@@ -551,7 +551,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry(char *name, int entry)`  
   WIZARDS.EXE 0x824A, MAGIC.EXE 0x7726, ITEMMAKE.EXE 0xD6BC; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Init_Sound_Drivers`](#init_sound_drivers), [`Load_Font_File`](#load_font_file), [`Load_Item_Editor_Sounds`](#load_item_editor_sounds), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits), [`Load_Spell_List_Pictures`](#load_spell_list_pictures), [`Set_Unit_Type_Upkeep`](#set_unit_type_upkeep).
+  Called by [`Init_Sound_Drivers`](#init_sound_drivers), [`Load_Combat_Panel_Picture`](#load_combat_panel_picture), [`Load_Font_File`](#load_font_file), [`Load_Interface_Sounds`](#load_interface_sounds), [`Load_Item_Editor_Sounds`](#load_item_editor_sounds), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits), [`Load_Main_Screen_Pictures`](#load_main_screen_pictures), [`Load_Spell_List_Pictures`](#load_spell_list_pictures), [`Load_Terrain_And_Map_Pictures`](#load_terrain_and_map_pictures).
 - <a id="load_lbx_entry_into_space"></a>**`Load_LBX_Entry_Into_Space`**: Loads an LBX entry into the start of the given space, replacing what it held; returns the entry's segment.  
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
@@ -561,12 +561,12 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_392B5`](#fun_392b5), [`FUN_3968D`](#fun_3968d), [`FUN_396EF`](#fun_396ef), [`FUN_39AFB`](#fun_39afb), [`FUN_3A120`](#fun_3a120), [`FUN_3A3D2`](#fun_3a3d2), [`FUN_3A5A6`](#fun_3a5a6), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_52040`](#fun_52040) and 83 more.
+  Called by [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_5458B`](#fun_5458b), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
   Calls [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`FUN_38BEE`](#fun_38bee), [`Load_Building_Data`](#load_building_data), [`Load_Spell_Data`](#load_spell_data), [`Load_Terrain_Move_Costs`](#load_terrain_move_costs).
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Load_Building_Data`](#load_building_data), [`Load_Spell_Data`](#load_spell_data), [`Load_Terrain_And_Map_Pictures`](#load_terrain_and_map_pictures), [`Load_Terrain_Move_Costs`](#load_terrain_move_costs).
 - <a id="load_lbx_records_into_space"></a>**`Load_LBX_Records_Into_Space`**: Loads count records, from record first, of an LBX data entry into the start of the given space, replacing what it held; returns the records' segment.  
   `int far Load_LBX_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x82C2, MAGIC.EXE 0x779E, ITEMMAKE.EXE 0xD734; also in `I0D6B0.C`  
@@ -717,12 +717,12 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Load_LBX_To_Reserved_EMM(char *name)`  
   WIZARDS.EXE 0x991C, MAGIC.EXE 0x8DF8, ITEMMAKE.EXE 0xEC46  
   Calls [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm).  
-  Called by [`FUN_38AB0`](#fun_38ab0), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits).
+  Called by [`Load_Game_Resources`](#load_game_resources), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits).
 - <a id="load_lbx_file_to_emm"></a>**`Load_LBX_File_To_EMM`**: Loads LBX file name whole into EMM under a handle of its name, reserved (1) or not (0); quits if it is already there.  
   `int far Load_LBX_File_To_EMM(char *name, int reserved)`  
   WIZARDS.EXE 0x992F, MAGIC.EXE 0x8E0B, ITEMMAKE.EXE 0xEC59  
   Calls [`Allocate_EMM_Handle`](#allocate_emm_handle), [`EMM_Get_Free_Pages`](#emm_get_free_pages), [`EMM_Get_Page_Frame`](#emm_get_page_frame), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`Get_File_Size`](#get_file_size), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error).  
-  Called by [`FUN_38BEE`](#fun_38bee), [`Load_LBX_To_EMM`](#load_lbx_to_emm), [`Load_LBX_To_Reserved_EMM`](#load_lbx_to_reserved_emm).
+  Called by [`Load_LBX_To_EMM`](#load_lbx_to_emm), [`Load_LBX_To_Reserved_EMM`](#load_lbx_to_reserved_emm), [`Load_Terrain_And_Map_Pictures`](#load_terrain_and_map_pictures).
 - <a id="load_entry_to_emm"></a>**`Load_Entry_To_EMM`**: Loads entry of LBX file name into unreserved EMM under its own handle, named emm_name.  
   `void far Load_Entry_To_EMM(char *name, int entry, char *emm_name)`  
   WIZARDS.EXE 0x9B43, MAGIC.EXE 0x901F, ITEMMAKE.EXE 0xEE6D  
@@ -3316,7 +3316,7 @@ FUN_38820 initializes state, updates entries, and prepares the current position.
 - <a id="fun_38820"></a>**`FUN_38820`**: (no description yet)  
   `void far FUN_38820(void)`  
   WIZARDS.EXE 0x38820  
-  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Center_Map_View`](#center_map_view), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_389F2`](#fun_389f2), [`FUN_3A631`](#fun_3a631), [`FUN_485E0`](#fun_485e0), [`FUN_7DAD5`](#fun_7dad5), [`Is_Debug_Disabled`](#is_debug_disabled), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Random_Seed`](#set_random_seed) and 4 more.  
+  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Center_Map_View`](#center_map_view), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_389F2`](#fun_389f2), [`FUN_485E0`](#fun_485e0), [`FUN_7DAD5`](#fun_7dad5), [`Is_Debug_Disabled`](#is_debug_disabled), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Random_Seed`](#set_random_seed) and 4 more.  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
 - <a id="fun_389f2"></a>**`FUN_389F2`**: (no description yet)  
   `void far FUN_389F2(void)`  
@@ -3326,159 +3326,161 @@ FUN_38820 initializes state, updates entries, and prepares the current position.
 
 ## S38AB0.C
 
-FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data tables. Set_Unit_Type_Upkeep sets the gold upkeep of the hero and normal unit types from their cost. FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals. FUN_38F16 does nothing. FUN_38F1B loads MAIN and BACKGRND pictures into their globals. FUN_392B5 loads the BACKGRND.LBX pictures (entries 0, 6-16, 24-27, 32-72, 74-95) into their globals and tables. FUN_3959F does nothing. FUN_395A4 does nothing. FUN_395A9 does nothing. FUN_395AE does nothing. FUN_395B3 does nothing. FUN_395B8 does nothing. FUN_395BD loads SOUNDFX entries 0 and 2 into their globals. FUN_395E5 does nothing. FUN_395EA does nothing. Load_Spell_Data loads the SPELLDAT.LBX records into spell_data. Load_Building_Data loads the BUILDDAT.LBX records into building_data. FUN_39649 does nothing. FUN_3964E loads BACKGRND entry 3 into combat_panel_picture. FUN_3968D loads UNITS1 and UNITS2 entries into unit_types. FUN_396EF loads the CMBMAGIC, CMBTCITY, CHRIVER and CITYWALL combat pictures into their globals and tables. FUN_39AF6 does nothing. FUN_39AFB loads the CITYSCAP.LBX city-screen pictures, UNITVIEW entry 34 and BACKGRND entry 73 into their globals and tables. FUN_3A11B does nothing. FUN_3A120 loads the SPECIAL, SPECIAL2 and UNITVIEW pictures and some BACKGRND and CITYSCAP pictures into their globals and tables. FUN_3A3D2 loads the ITEMS.LBX pictures and the ITEMISC.LBX pictures (entries 0-35) into their globals and tables. FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals. FUN_3A631 initializes a block and loads unit, item, city, background and special graphics. FUN_3A64E initializes a block and loads special, item and city graphics. FUN_3A663 initializes a block and loads unit and special graphics. FUN_3A681 initializes a block, calls FUN_396EF, and loads SPECIAL2 graphics.
+Loading the game's pictures, sounds and data tables out of their LBX files: at start-up those kept for the whole game, and then, each time the game moves between the overland screens, the unit view, the group list and combat, the set of pictures that part needs, into picture_space. Also the unit types' gold upkeep, set from their cost.
 
-- <a id="fun_38ab0"></a>**`FUN_38AB0`**: (no description yet)  
-  `void far FUN_38AB0(void)`  
+- <a id="load_game_resources"></a>**`Load_Game_Resources`**: At start-up: loads the settings file, keeps the LBX files the screens reload in reserved EMM, loads the map, main screen and combat panel pictures, the sounds, spells and buildings kept for the whole game, and sets the unit types' upkeep.  
+  `void far Load_Game_Resources(void)`  
   WIZARDS.EXE 0x38AB0  
-  Calls [`FUN_38BEE`](#fun_38bee), [`FUN_38F16`](#fun_38f16), [`FUN_38F1B`](#fun_38f1b), [`FUN_3959F`](#fun_3959f), [`FUN_395A4`](#fun_395a4), [`FUN_395AE`](#fun_395ae), [`FUN_395B3`](#fun_395b3), [`FUN_395B8`](#fun_395b8), [`FUN_395BD`](#fun_395bd), [`FUN_395E5`](#fun_395e5), [`FUN_395EA`](#fun_395ea), [`FUN_39649`](#fun_39649) and 6 more.  
+  Calls [`FUN_38F16`](#fun_38f16), [`FUN_3959F`](#fun_3959f), [`FUN_395A4`](#fun_395a4), [`FUN_395AE`](#fun_395ae), [`FUN_395B3`](#fun_395b3), [`FUN_395B8`](#fun_395b8), [`FUN_395E5`](#fun_395e5), [`FUN_395EA`](#fun_395ea), [`FUN_39649`](#fun_39649), [`Load_Building_Data`](#load_building_data), [`Load_Combat_Panel_Picture`](#load_combat_panel_picture), [`Load_Interface_Sounds`](#load_interface_sounds) and 6 more.  
   Called by [`main`](#main).
 - <a id="set_unit_type_upkeep"></a>**`Set_Unit_Type_Upkeep`**: Sets the gold upkeep of every hero and normal unit type from its cost: a hero's (the first 35 types) is cost / 100, a normal unit's cost / 50.  
   `void far Set_Unit_Type_Upkeep(void)`  
   WIZARDS.EXE 0x38BA0  
-  Calls [`Load_LBX_Entry`](#load_lbx_entry).  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_38bee"></a>**`FUN_38BEE`**: (no description yet)  
-  `void far FUN_38BEE(void)`  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="load_terrain_and_map_pictures"></a>**`Load_Terrain_And_Map_Pictures`**: Loads the overland map's terrain (TERRAIN.LBX, its tiles kept in EMM), the racial unrest table (TERRSTAT entry 1, 14 races by 14) and the MAPBACK.LBX pictures of cities, lairs, nodes, roads, terrain specials and banners.  
+  `void far Load_Terrain_And_Map_Pictures(void)`  
   WIZARDS.EXE 0x38BEE  
-  Calls [`Allocate_Far_Space`](#allocate_far_space), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_38f16"></a>**`FUN_38F16`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
+  Calls [`Allocate_Far_Space`](#allocate_far_space), [`Load_LBX_Entry`](#load_lbx_entry), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="fun_38f16"></a>**`FUN_38F16`**: Empty: one of Load_Game_Resources's loading steps, left with no body.  
   `void far FUN_38F16(void)`  
   WIZARDS.EXE 0x38F16  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_38f1b"></a>**`FUN_38F1B`**: (no description yet)  
-  `void far FUN_38F1B(void)`  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="load_main_screen_pictures"></a>**`Load_Main_Screen_Pictures`**: Loads the main overland screen's pictures from MAIN.LBX (background, buttons, group panel, movement icons, level pips, bottom panels) and the Mirror's background from BACKGRND.  
+  `void far Load_Main_Screen_Pictures(void)`  
   WIZARDS.EXE 0x38F1B  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_392b5"></a>**`FUN_392B5`**: (no description yet)  
-  `void far FUN_392B5(void)`  
+  Calls [`Load_LBX_Entry`](#load_lbx_entry).  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="load_city_screen_pictures"></a>**`Load_City_Screen_Pictures`**: Loads into picture_space the city screen's BACKGRND.LBX pictures: its background and buttons, the townsfolk and resource icons, the outpost view, the treasure box and the shared square.  
+  `void far Load_City_Screen_Pictures(void)`  
   WIZARDS.EXE 0x392B5  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_3A631`](#fun_3a631).
-- <a id="fun_3959f"></a>**`FUN_3959F`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
+  Called by [`Load_Pictures_For_Overland`](#load_pictures_for_overland).
+- <a id="fun_3959f"></a>**`FUN_3959F`**: Empty: one of Load_Game_Resources's loading steps, left with no body.  
   `void far FUN_3959F(void)`  
   WIZARDS.EXE 0x3959F  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_395a4"></a>**`FUN_395A4`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="fun_395a4"></a>**`FUN_395A4`**: Empty: one of Load_Game_Resources's loading steps, left with no body.  
   `void far FUN_395A4(void)`  
   WIZARDS.EXE 0x395A4  
-  Called by [`FUN_38AB0`](#fun_38ab0).
+  Called by [`Load_Game_Resources`](#load_game_resources).
 - <a id="fun_395a9"></a>**`FUN_395A9`**: Empty, and called nowhere.  
   `void far FUN_395A9(void)`  
   WIZARDS.EXE 0x395A9
-- <a id="fun_395ae"></a>**`FUN_395AE`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
+- <a id="fun_395ae"></a>**`FUN_395AE`**: Empty: one of Load_Game_Resources's loading steps, left with no body.  
   `void far FUN_395AE(void)`  
   WIZARDS.EXE 0x395AE  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_395b3"></a>**`FUN_395B3`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="fun_395b3"></a>**`FUN_395B3`**: Empty: one of Load_Game_Resources's loading steps, left with no body.  
   `void far FUN_395B3(void)`  
   WIZARDS.EXE 0x395B3  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_395b8"></a>**`FUN_395B8`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="fun_395b8"></a>**`FUN_395B8`**: Empty: one of Load_Game_Resources's loading steps, left with no body.  
   `void far FUN_395B8(void)`  
   WIZARDS.EXE 0x395B8  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_395bd"></a>**`FUN_395BD`**: (no description yet)  
-  `void far FUN_395BD(void)`  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="load_interface_sounds"></a>**`Load_Interface_Sounds`**: Loads the warning sound (SOUNDFX.LBX entry 0) and the button click sound (entry 2).  
+  `void far Load_Interface_Sounds(void)`  
   WIZARDS.EXE 0x395BD  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_395e5"></a>**`FUN_395E5`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
+  Calls [`Load_LBX_Entry`](#load_lbx_entry).  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="fun_395e5"></a>**`FUN_395E5`**: Empty: one of Load_Game_Resources's loading steps, left with no body.  
   `void far FUN_395E5(void)`  
   WIZARDS.EXE 0x395E5  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_395ea"></a>**`FUN_395EA`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="fun_395ea"></a>**`FUN_395EA`**: Empty: one of Load_Game_Resources's loading steps, left with no body.  
   `void far FUN_395EA(void)`  
   WIZARDS.EXE 0x395EA  
-  Called by [`FUN_38AB0`](#fun_38ab0).
+  Called by [`Load_Game_Resources`](#load_game_resources).
 - <a id="load_spell_data"></a>**`Load_Spell_Data`**: Loads the 215 spell records (36 bytes each) of SPELLDAT.LBX entry 0 into spell_data.  
   `void far Load_Spell_Data(void)`  
   WIZARDS.EXE 0x395EF, MAGIC.EXE 0x66C1; also in `M05A00.C`  
   Calls [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`FUN_38AB0`](#fun_38ab0).
+  Called by [`Load_Game_Resources`](#load_game_resources).
 - <a id="load_building_data"></a>**`Load_Building_Data`**: Loads the 36 building records (52 bytes each) of BUILDDAT.LBX entry 0 into building_data.  
   `void far Load_Building_Data(void)`  
   WIZARDS.EXE 0x3961C  
   Calls [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_39649"></a>**`FUN_39649`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="fun_39649"></a>**`FUN_39649`**: Empty: one of Load_Game_Resources's loading steps, left with no body.  
   `void far FUN_39649(void)`  
   WIZARDS.EXE 0x39649  
-  Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_3964e"></a>**`FUN_3964E`**: (no description yet)  
-  `void far FUN_3964E(void)`  
+  Called by [`Load_Game_Resources`](#load_game_resources).
+- <a id="load_combat_panel_picture"></a>**`Load_Combat_Panel_Picture`**: Loads the panel drawn along the bottom of the combat screen (BACKGRND.LBX entry 3).  
+  `void far Load_Combat_Panel_Picture(void)`  
   WIZARDS.EXE 0x3964E  
-  Called by [`FUN_38AB0`](#fun_38ab0).
+  Calls [`Load_LBX_Entry`](#load_lbx_entry).  
+  Called by [`Load_Game_Resources`](#load_game_resources).
 - <a id="clear_picture_space"></a>**`Clear_Picture_Space`**: Frees every picture loaded into picture_space, leaving it empty for the next screen's pictures.  
   `void far Clear_Picture_Space(void)`  
   WIZARDS.EXE 0x39665  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_3A663`](#fun_3a663), [`FUN_3A681`](#fun_3a681).
+  Called by [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy), [`Load_Pictures_For_Combat`](#load_pictures_for_combat), [`Load_Pictures_For_Group_List`](#load_pictures_for_group_list), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view).
 - <a id="clear_world_data_rest_block"></a>**`Clear_World_Data_Rest_Block`**: Frees everything allocated from world_data_rest_block, the rest of world_data_space.  
   `void far Clear_World_Data_Rest_Block(void)`  
   WIZARDS.EXE 0x39679  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).
-- <a id="fun_3968d"></a>**`FUN_3968D`**: (no description yet)  
-  `void far FUN_3968D(void)`  
+- <a id="load_unit_pictures"></a>**`Load_Unit_Pictures`**: Loads into picture_space each unit type's picture: the first 120 from UNITS1.LBX, the other 78 from UNITS2.LBX.  
+  `void far Load_Unit_Pictures(void)`  
   WIZARDS.EXE 0x3968D  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_3A631`](#fun_3a631), [`FUN_3A663`](#fun_3a663).
-- <a id="fun_396ef"></a>**`FUN_396EF`**: (no description yet)  
-  `void far FUN_396EF(void)`  
+  Called by [`Load_Pictures_For_Group_List`](#load_pictures_for_group_list), [`Load_Pictures_For_Overland`](#load_pictures_for_overland).
+- <a id="load_combat_map_pictures"></a>**`Load_Combat_Map_Pictures`**: Loads into picture_space the combat map's pictures: missiles and the vortex (CMBMAGIC.LBX), city, lair and node scenery, roads, water and hits (CMBTCITY, CHRIVER), walls (CITYWALL) and the combat spells' effects.  
+  `void far Load_Combat_Map_Pictures(void)`  
   WIZARDS.EXE 0x396EF  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_3A681`](#fun_3a681).
+  Called by [`Load_Pictures_For_Combat`](#load_pictures_for_combat).
 - <a id="fun_39af6"></a>**`FUN_39AF6`**: Empty, and called nowhere.  
   `void far FUN_39AF6(void)`  
   WIZARDS.EXE 0x39AF6
-- <a id="fun_39afb"></a>**`FUN_39AFB`**: (no description yet)  
-  `void far FUN_39AFB(void)`  
+- <a id="load_city_view_pictures"></a>**`Load_City_View_Pictures`**: Loads into picture_space the city view's CITYSCAP.LBX pictures: its backdrops by plane and terrain, the buildings, houses, trees and rocks and the city spells' looks; also the unit backdrops (the water one from UNITVIEW) and the gold deficit icon (BACKGRND).  
+  `void far Load_City_View_Pictures(void)`  
   WIZARDS.EXE 0x39AFB  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e).
+  Called by [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view).
 - <a id="fun_3a11b"></a>**`FUN_3A11B`**: Empty: Clear_Pictures_For_Diplomacy's only loading step after Clear_Picture_Space, left with no body.  
   `void far FUN_3A11B(void)`  
   WIZARDS.EXE 0x3A11B  
   Called by [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy).
-- <a id="fun_3a120"></a>**`FUN_3A120`**: (no description yet)  
-  `void far FUN_3A120(void)`  
+- <a id="load_unit_view_pictures"></a>**`Load_Unit_View_Pictures`**: Loads into picture_space the unit view's pictures: the ability icons (SPECIAL.LBX, SPECIAL2), its background, stat icons and frames (UNITVIEW), and the build screen's rows and resource icons.  
+  `void far Load_Unit_View_Pictures(void)`  
   WIZARDS.EXE 0x3A120  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_3A64E`](#fun_3a64e), [`FUN_3A663`](#fun_3a663).
-- <a id="fun_3a3d2"></a>**`FUN_3A3D2`**: (no description yet)  
-  `void far FUN_3A3D2(void)`  
+  Called by [`Load_Pictures_For_Group_List`](#load_pictures_for_group_list), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view).
+- <a id="load_item_pictures"></a>**`Load_Item_Pictures`**: Loads into picture_space the items' pictures (ITEMS.LBX) and the ITEMISC.LBX pictures of the hero's item slots, the item popup and the item powers.  
+  `void far Load_Item_Pictures(void)`  
   WIZARDS.EXE 0x3A3D2  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e).
-- <a id="fun_3a5a6"></a>**`FUN_3A5A6`**: (no description yet)  
-  `void far FUN_3A5A6(void)`  
+  Called by [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view).
+- <a id="load_spell_book_pictures"></a>**`Load_Spell_Book_Pictures`**: Loads into picture_space the spell book's pictures (SPECIAL2.LBX entries 34-43): the book, its page arrows, the realm bar segments and the page.  
+  `void far Load_Spell_Book_Pictures(void)`  
   WIZARDS.EXE 0x3A5A6  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`FUN_3A631`](#fun_3a631), [`FUN_3A681`](#fun_3a681).
-- <a id="fun_3a631"></a>**`FUN_3A631`**: (no description yet)  
-  `void far FUN_3A631(void)`  
+  Called by [`Load_Pictures_For_Combat`](#load_pictures_for_combat), [`Load_Pictures_For_Overland`](#load_pictures_for_overland).
+- <a id="load_pictures_for_overland"></a>**`Load_Pictures_For_Overland`**: Empties picture_space and loads the overland screens' pictures into it: the units, the items, the city view and city screen, and the spell book.  
+  `void far Load_Pictures_For_Overland(void)`  
   WIZARDS.EXE 0x3A631  
-  Calls [`Clear_Picture_Space`](#clear_picture_space), [`FUN_392B5`](#fun_392b5), [`FUN_3968D`](#fun_3968d), [`FUN_39AFB`](#fun_39afb), [`FUN_3A3D2`](#fun_3a3d2), [`FUN_3A5A6`](#fun_3a5a6).  
+  Calls [`Clear_Picture_Space`](#clear_picture_space), [`Load_City_Screen_Pictures`](#load_city_screen_pictures), [`Load_City_View_Pictures`](#load_city_view_pictures), [`Load_Item_Pictures`](#load_item_pictures), [`Load_Spell_Book_Pictures`](#load_spell_book_pictures), [`Load_Unit_Pictures`](#load_unit_pictures).  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_38820`](#fun_38820), [`FUN_418B0`](#fun_418b0), [`FUN_46209`](#fun_46209), [`FUN_520E4`](#fun_520e4), [`FUN_5EC80`](#fun_5ec80), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_78920`](#fun_78920), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1) and 1 more.
-- <a id="fun_3a64e"></a>**`FUN_3A64E`**: (no description yet)  
-  `void far FUN_3A64E(void)`  
+- <a id="load_pictures_for_unit_view"></a>**`Load_Pictures_For_Unit_View`**: Empties picture_space and loads the unit view's pictures into it, with the items and the city view, for the unit view, the build screen, a hero's level-up and the hero and mercenary offers.  
+  `void far Load_Pictures_For_Unit_View(void)`  
   WIZARDS.EXE 0x3A64E  
-  Calls [`Clear_Picture_Space`](#clear_picture_space), [`FUN_39AFB`](#fun_39afb), [`FUN_3A120`](#fun_3a120), [`FUN_3A3D2`](#fun_3a3d2).  
+  Calls [`Clear_Picture_Space`](#clear_picture_space), [`Load_City_View_Pictures`](#load_city_view_pictures), [`Load_Item_Pictures`](#load_item_pictures), [`Load_Unit_View_Pictures`](#load_unit_view_pictures).  
   Called by [`FUN_418B0`](#fun_418b0), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_78920`](#fun_78920), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1).
-- <a id="fun_3a663"></a>**`FUN_3A663`**: (no description yet)  
-  `void far FUN_3A663(void)`  
+- <a id="load_pictures_for_group_list"></a>**`Load_Pictures_For_Group_List`**: Empties picture_space and loads the units' and the unit view's pictures into it, for the list of the units on a square.  
+  `void far Load_Pictures_For_Group_List(void)`  
   WIZARDS.EXE 0x3A663  
-  Calls [`Clear_Picture_Space`](#clear_picture_space), [`FUN_3968D`](#fun_3968d), [`FUN_3A120`](#fun_3a120).  
+  Calls [`Clear_Picture_Space`](#clear_picture_space), [`Load_Unit_Pictures`](#load_unit_pictures), [`Load_Unit_View_Pictures`](#load_unit_view_pictures).  
   Called by [`FUN_5EC80`](#fun_5ec80).
 - <a id="clear_pictures_for_diplomacy"></a>**`Clear_Pictures_For_Diplomacy`**: Frees the pictures in picture_space for the diplomacy screen, which loads its own into other spaces; its loading step, FUN_3A11B, is empty.  
   `void far Clear_Pictures_For_Diplomacy(void)`  
   WIZARDS.EXE 0x3A674  
   Calls [`Clear_Picture_Space`](#clear_picture_space), [`FUN_3A11B`](#fun_3a11b).  
   Called by [`FUN_64C83`](#fun_64c83).
-- <a id="fun_3a681"></a>**`FUN_3A681`**: (no description yet)  
-  `void far FUN_3A681(void)`  
+- <a id="load_pictures_for_combat"></a>**`Load_Pictures_For_Combat`**: Empties picture_space and loads the combat map's and the spell book's pictures into it.  
+  `void far Load_Pictures_For_Combat(void)`  
   WIZARDS.EXE 0x3A681  
-  Calls [`Clear_Picture_Space`](#clear_picture_space), [`FUN_396EF`](#fun_396ef), [`FUN_3A5A6`](#fun_3a5a6).  
+  Calls [`Clear_Picture_Space`](#clear_picture_space), [`Load_Combat_Map_Pictures`](#load_combat_map_pictures), [`Load_Spell_Book_Pictures`](#load_spell_book_pictures).  
   Called by [`FUN_52040`](#fun_52040), [`FUN_6B110`](#fun_6b110).
 
 ## S3A8F0.C
@@ -4035,7 +4037,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 - <a id="fun_46209"></a>**`FUN_46209`**: (no description yet)  
   `void far FUN_46209(void)`  
   WIZARDS.EXE 0x46209  
-  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Center_Map_View`](#center_map_view), [`Delete_Dead_Units`](#delete_dead_units), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_3A631`](#fun_3a631), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_45798`](#fun_45798), [`FUN_485E0`](#fun_485e0), [`FUN_957C0`](#fun_957c0), [`FUN_A0A45`](#fun_a0a45) and 9 more.  
+  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Center_Map_View`](#center_map_view), [`Delete_Dead_Units`](#delete_dead_units), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_45798`](#fun_45798), [`FUN_485E0`](#fun_485e0), [`FUN_957C0`](#fun_957c0), [`FUN_A0A45`](#fun_a0a45), [`FUN_B29D4`](#fun_b29d4) and 9 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
 - <a id="reset_computer_unit_turns"></a>**`Reset_Computer_Unit_Turns`**: Starts the turn of every unit but the human player's (a loaded game keeps theirs as saved), as Reset_Unit_Turns does for all, then runs Update_Wizard_Contacts.  
   `void far Reset_Computer_Unit_Turns(void)`  
@@ -4724,12 +4726,12 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_52040"></a>**`FUN_52040`**: Loads the unit's portrait (a hero picture or a PORTRAIT entry), then runs the unit information screen FUN_5219F for it.  
   `void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x52040  
-  Calls [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_3A64E`](#fun_3a64e), [`FUN_3A681`](#fun_3a681), [`FUN_5219F`](#fun_5219f), [`FUN_6A2D5`](#fun_6a2d5), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_5219F`](#fun_5219f), [`FUN_6A2D5`](#fun_6a2d5), [`Load_Pictures_For_Combat`](#load_pictures_for_combat), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6B110`](#fun_6b110).
 - <a id="fun_520e4"></a>**`FUN_520E4`**: Prepares the unit portrait and displays its information screen with the alternate screen setup.  
   `void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x520E4  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_5219F`](#fun_5219f), [`FUN_6A2D5`](#fun_6a2d5), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_5219F`](#fun_5219f), [`FUN_6A2D5`](#fun_6a2d5), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`Show_Overland_Unit_View`](#show_overland_unit_view).
 - <a id="fun_5219f"></a>**`FUN_5219F`**: Displays a unit information screen and handles ability selection and unit dismissal.  
   `void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
@@ -5061,7 +5063,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5ec80"></a>**`FUN_5EC80`**: Shows a list of units at the selected unit's location and returns the chosen unit.  
   `int far FUN_5EC80(int p1, int p2, int p3, int p4)`  
   WIZARDS.EXE 0x5EC80  
-  Calls [`Add_Group_List_Controls`](#add_group_list_controls), [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Group_List`](#draw_group_list), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631), [`FUN_3A663`](#fun_3a663) and 17 more.  
+  Calls [`Add_Group_List_Controls`](#add_group_list_controls), [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Group_List`](#draw_group_list), [`FUN_1FC38`](#fun_1fc38), [`Get_Hovered_Control`](#get_hovered_control), [`Load_Picture_Base_Palette`](#load_picture_base_palette) and 17 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_50200`](#fun_50200).
 - <a id="draw_group_list"></a>**`Draw_Group_List`**: Draws the group list window: the owner's title in its banner colour, then per unit its picture, name and statistics with their icons, filling help_regions for each statistic and the window.  
   `void far Draw_Group_List(void)`  
@@ -5230,7 +5232,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_63790"></a>**`FUN_63790`**: Runs the diplomacy session with the wizard diplomacy_wizard: returns 0 at once for messages 54 and 1; otherwise opens the screen, shows the pending message or the main menu until done, then restores the game screen.  
   `int far FUN_63790(void)`  
   WIZARDS.EXE 0x63790  
-  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631), [`FUN_6395A`](#fun_6395a), [`FUN_63B23`](#fun_63b23) and 10 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_1FC38`](#fun_1fc38), [`FUN_6395A`](#fun_6395a), [`FUN_63B23`](#fun_63b23), [`FUN_6423A`](#fun_6423a) and 10 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
 - <a id="fun_6395a"></a>**`FUN_6395A`**: Draws the diplomacy screen and displays the current message for modes 0 through 2.  
   `void far FUN_6395A(void)`  
@@ -5414,7 +5416,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_67690"></a>**`FUN_67690`**: Runs the diplomacy screen with player diplomacy_wizard for its pending message wizard_records f_16A (none for 54 or 1), redirecting treaty/exchange proposals to FUN_67DB6 and applying the reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.  
   `int far FUN_67690(void)`  
   WIZARDS.EXE 0x67690  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631) and 18 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_1FC38`](#fun_1fc38), [`FUN_6395A`](#fun_6395a) and 18 more.  
   Called by [`FUN_690DF`](#fun_690df).
 - <a id="fun_67a20"></a>**`FUN_67A20`**: Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or trades via List_Exchange_Spells/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest x3, Break_  
   `int far FUN_67A20(void)`  
@@ -6132,7 +6134,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_78920"></a>**`FUN_78920`**: Advances a hero's level and displays the level-up panel.  
   `int far FUN_78920(int p1)`  
   WIZARDS.EXE 0x78920  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Picture_Area`](#add_picture_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e) and 18 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Picture_Area`](#add_picture_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_1FC38`](#fun_1fc38), [`FUN_B16B3`](#fun_b16b3), [`FUN_B16CC`](#fun_b16cc) and 18 more.  
   Called by [`FUN_BF11F`](#fun_bf11f).
 - <a id="draw_hero_level_up_panel"></a>**`Draw_Hero_Level_Up_Panel`**: Draws the level-up panel of the hero FUN_78920 levelled up: its portrait, "has made a level", the Hit Points, Resistance, Attack and (at Myrmidon, Commander, Lord, Super Hero) Defense gains, and the listed abilities.  
   `void far Draw_Hero_Level_Up_Panel(void)`  
@@ -7416,7 +7418,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Load_Settings_File(void)`  
   WIZARDS.EXE 0xA06B7, MAGIC.EXE 0x300A7  
   Calls [`Find_File`](#find_file), [`Get_File_Size`](#get_file_size), [`Reset_Settings_And_Hall_Of_Fame`](#reset_settings_and_hall_of_fame).  
-  Called by [`FUN_38AB0`](#fun_38ab0), [`FUN_M05FEA`](#fun_m05fea), [`main`](#main).
+  Called by [`FUN_M05FEA`](#fun_m05fea), [`Load_Game_Resources`](#load_game_resources), [`main`](#main).
 - <a id="reset_settings_and_hall_of_fame"></a>**`Reset_Settings_And_Hall_Of_Fame`**: Sets MAGIC.SET's settings to their defaults (options on but Strategic Combat Only; Intro, 4 opponents, medium land, normal magic), marks every save slot empty and clears the Hall of Fame.  
   `void far Reset_Settings_And_Hall_Of_Fame(void)`  
   WIZARDS.EXE 0xA07DE, MAGIC.EXE 0x301CE  
@@ -7492,7 +7494,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a27a1"></a>**`FUN_A27A1`**: (no description yet)  
   `int far FUN_A27A1(int p1, int p2, int p3, int p4)`  
   WIZARDS.EXE 0xA27A1  
-  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls`](#draw_controls), [`Draw_Mercenary_Offer`](#draw_mercenary_offer), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_44927`](#fun_44927), [`FUN_5458B`](#fun_5458b), [`FUN_97B30`](#fun_97b30) and 23 more.  
+  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls`](#draw_controls), [`Draw_Mercenary_Offer`](#draw_mercenary_offer), [`FUN_1FC38`](#fun_1fc38), [`FUN_44927`](#fun_44927), [`FUN_5458B`](#fun_5458b), [`FUN_97B30`](#fun_97b30), [`FUN_A1EB4`](#fun_a1eb4), [`FUN_B16B3`](#fun_b16b3) and 23 more.  
   Called by [`FUN_BE267`](#fun_be267).
 - <a id="fun_a2a35"></a>**`FUN_A2A35`**: (no description yet)  
   `int far FUN_A2A35(int p1, int p2, int p3)`  
@@ -9905,7 +9907,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_ec67e"></a>**`FUN_EC67E`**: Initializes game state and clears per-player and record entries.  
   `void far FUN_EC67E(void)`  
   WIZARDS.EXE 0xEC67E  
-  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_788C0`](#fun_788c0), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_788C0`](#fun_788c0), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
   Called by [`FUN_EBF00`](#fun_ebf00).
 
 ## SEC810.C

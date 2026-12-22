@@ -196,7 +196,7 @@ void far FUN_EC67E(void)
     Update_All_Cities();
     num_cur_group_units = 0;
     Play_Background_Music();
-    FUN_3A631();
+    Load_Pictures_For_Overland();
     Update_Road_Connections();
     Delete_Dead_Units();
     Reset_Computer_Unit_Turns();

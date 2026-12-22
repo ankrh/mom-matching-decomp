@@ -174,7 +174,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_44927();
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    FUN_3A64E();
+    Load_Pictures_For_Unit_View();
     FUN_A1EB4(unit);
     Set_Redraw_Routine(Draw_Hero_Offer, 2);
     Set_Pressed_Text_Offset(1, 1);
@@ -184,7 +184,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     strcpy(wizard_records[0].heroes[p1].name, hero_name);
     ok = FUN_AC2B6(0, unit, p1, 0);
     if (ok == 0) {
-        FUN_3A631();
+        Load_Pictures_For_Overland();
         return 0;
     }
     hire_price = unit_types[unit].cost + unit_list[unit_count - 1].level * unit_types[unit].cost / 4;
@@ -194,7 +194,7 @@ int far FUN_A2144(int p1, int p2, int p3)
             unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
         }
         Remove_Unit(unit_count - 1, 1);
-        FUN_3A631();
+        Load_Pictures_For_Overland();
         return 0;
     }
     if (wizard_records[0].charismatic > 0) hire_price /= 2;
@@ -263,7 +263,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     }
     Clear_Controls();
     Disable_Redraw_Routine();
-    FUN_3A631();
+    Load_Pictures_For_Overland();
     FUN_B16B3();
     Start_Shortage_Flash();
     Clear_Help_Regions();
@@ -307,7 +307,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_44927();
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    FUN_3A64E();
+    Load_Pictures_For_Unit_View();
     mercenary_unit_type = unit;
     num_mercenaries = p2;
     hire_price = p4;
@@ -357,7 +357,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
         }
     }
     Clear_Controls();
-    FUN_3A631();
+    Load_Pictures_For_Overland();
     FUN_B16B3();
     Disable_Redraw_Routine();
     Undo_Space_To_Mark(screen_space);

@@ -50,7 +50,7 @@ void far FUN_418B0(void)
     int other, input, redraw, n, value, help, first, escape, count, list[9];
     register int i, done;
 
-    FUN_3A64E();
+    Load_Pictures_For_Unit_View();
     Clear_Help_Regions();
     build_screen_x = 0;
     build_screen_y = 0;
@@ -184,7 +184,7 @@ void far FUN_418B0(void)
     Unflag_Palette_Range(0, 0xff);
     Flag_Palette_Range(0, 0xdf);
     Build_Shade_Remap_Table();
-    FUN_3A631();
+    Load_Pictures_For_Overland();
 }
 
 /* Allocates the build screen's buffers from the near heap: text_buf, the chosen unit's abilities,

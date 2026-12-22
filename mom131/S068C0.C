@@ -182,7 +182,7 @@ void far main(void)
     Disable_Cancel();
     Allocate_Game_Data(0x11f8);
     Load_Game(8);
-    FUN_38AB0();
+    Load_Game_Resources();
     /* Pseudo-registers: EMS function 59h called in the routine itself (ASSEMBLY.md). */
     _AX = 0x5901;
     geninterrupt(0x67);
@@ -353,7 +353,7 @@ void far FUN_06EA7(void)
     Update_All_Cities();
     num_cur_group_units = 0;
     Play_Background_Music();
-    FUN_3A631();
+    Load_Pictures_For_Overland();
     Update_Road_Connections();
     Delete_Dead_Units();
     Reset_Computer_Unit_Turns();

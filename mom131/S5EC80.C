@@ -16,7 +16,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
 {
     int click, other, flag, result, saved, key;
     register int i, done;
-    FUN_3A663();
+    Load_Pictures_For_Group_List();
     Load_Picture_Base_Palette(group_list_top_picture);
     Apply_Palette();
     Set_Draw_To_Back_Page();
@@ -86,7 +86,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     Reset_Window();
     Clear_Controls();
     Clear_Help_Regions();
-    FUN_3A631();
+    Load_Pictures_For_Overland();
     return result;
 }
 

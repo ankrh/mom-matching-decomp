@@ -110,7 +110,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     combat_plane = p12;
     combat_attacker = p06;
     combat_defender = p08;
-    FUN_3A681();
+    Load_Pictures_For_Combat();
     FUN_D89F0(p0E, p10, p12);
     n32 = FUN_75D93(p0C, p0A);
     Clear_Controls();
@@ -538,7 +538,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Save_Back_Page_To_Page_2();
     Fade_Music_And_Stop_Sound();
     Load_World_Data_Space();
-    FUN_3A631();
+    Load_Pictures_For_Overland();
     Mark_Time();
     Wait_Ticks_After_Mark(1);
     Play_Background_Music();

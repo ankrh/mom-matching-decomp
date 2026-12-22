@@ -28,7 +28,7 @@ void far FUN_38820(void)
     Center_Map_View(&map_view_x, &map_view_y, wizard_fortresses->x, wizard_fortresses->y, map_plane);
     Set_Unit_Draw_Priorities(); Clear_Group_Draw_Priority();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-    FUN_3A631();
+    Load_Pictures_For_Overland();
     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
     FUN_7DAD5(); Update_All_City_Economies();
     if (!Is_Debug_Disabled()) Set_Random_Seed(10039L);

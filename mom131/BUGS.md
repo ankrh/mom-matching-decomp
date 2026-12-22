@@ -67,9 +67,10 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (11)
+## Latent bugs (12)
 
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: the music's state table, timbre file name and timbre cache are set up even with no music driver, from handle -1 and the unset description pointer (the interrupt vectors at 0:0); harmless only because no music is then played
+- [`Load_City_View_Pictures`](ROUTINES.md#load_city_view_pictures) in `S38AB0.C`: the house, tree and rock tables are filled and drawn from 1 but declared one short, so each last entry lands on the unused [0] of the table after it, and the last house row's on g_9342. The city view draws right; a variable kept in g_9342 would be lost.
 - [`Draw_City_View_Screen`](ROUTINES.md#draw_city_view_screen) in `S3D460.C`: "Units" and the hovered unit's name are drawn at a fixed row, not below city_view_y like the rest; they would be misplaced if FUN_3D460 set city_view_y other than 0.
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: as above, wizard_cost is never zeroed here

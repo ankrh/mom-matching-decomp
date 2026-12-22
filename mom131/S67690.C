@@ -145,7 +145,7 @@ int far FUN_67690(void)
     Clear_Controls();
     cur_screen = 6;
     Load_World_Data_Space();
-    FUN_3A631();
+    Load_Pictures_For_Overland();
     Play_Background_Music();
 }
 

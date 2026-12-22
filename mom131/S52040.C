@@ -30,7 +30,7 @@ int unit_view_x;
  */
 void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
 {
-    FUN_3A64E();
+    Load_Pictures_For_Unit_View();
     Mark_Space(screen_space);
     Allocate_Unit_View_Buffers();
     if (unit_list[unit].unit_type > 0x22)
@@ -40,7 +40,7 @@ void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
     unit_view_no_zoom = 1;
     FUN_5219F(x, y, a, b, c, d, mode, unit);
     Undo_Space_To_Mark(screen_space);
-    FUN_3A681();
+    Load_Pictures_For_Combat();
 }
 
 /*
@@ -50,7 +50,7 @@ void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
 {
     int result;
     register int i = unit;
-    FUN_3A64E();
+    Load_Pictures_For_Unit_View();
     result = Allocate_First_Space_Block(screen_space, 1);
     Mark_Space(screen_space);
     Allocate_Unit_View_Buffers();
@@ -61,7 +61,7 @@ void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
         hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, screen_space);
     FUN_5219F(x, y, a, b, c, d, mode, i);
     Undo_Space_To_Mark(screen_space);
-    FUN_3A631();
+    Load_Pictures_For_Overland();
 }
 
 /* Displays a unit information screen and handles ability selection and unit dismissal. */

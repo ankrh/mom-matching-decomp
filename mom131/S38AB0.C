@@ -1,35 +1,8 @@
 /*
- * FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data tables.
- * Set_Unit_Type_Upkeep sets the gold upkeep of the hero and normal unit types from their cost.
- * FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals.
- * FUN_38F16 does nothing.
- * FUN_38F1B loads MAIN and BACKGRND pictures into their globals.
- * FUN_392B5 loads the BACKGRND.LBX pictures (entries 0, 6-16, 24-27, 32-72, 74-95) into their globals and tables.
- * FUN_3959F does nothing.
- * FUN_395A4 does nothing.
- * FUN_395A9 does nothing.
- * FUN_395AE does nothing.
- * FUN_395B3 does nothing.
- * FUN_395B8 does nothing.
- * FUN_395BD loads SOUNDFX entries 0 and 2 into their globals.
- * FUN_395E5 does nothing.
- * FUN_395EA does nothing.
- * Load_Spell_Data loads the SPELLDAT.LBX records into spell_data.
- * Load_Building_Data loads the BUILDDAT.LBX records into building_data.
- * FUN_39649 does nothing.
- * FUN_3964E loads BACKGRND entry 3 into combat_panel_picture.
- * FUN_3968D loads UNITS1 and UNITS2 entries into unit_types.
- * FUN_396EF loads the CMBMAGIC, CMBTCITY, CHRIVER and CITYWALL combat pictures into their globals and tables.
- * FUN_39AF6 does nothing.
- * FUN_39AFB loads the CITYSCAP.LBX city-screen pictures, UNITVIEW entry 34 and BACKGRND entry 73 into their globals and tables.
- * FUN_3A11B does nothing.
- * FUN_3A120 loads the SPECIAL, SPECIAL2 and UNITVIEW pictures and some BACKGRND and CITYSCAP pictures into their globals and tables.
- * FUN_3A3D2 loads the ITEMS.LBX pictures and the ITEMISC.LBX pictures (entries 0-35) into their globals and tables.
- * FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals.
- * FUN_3A631 initializes a block and loads unit, item, city, background and special graphics.
- * FUN_3A64E initializes a block and loads special, item and city graphics.
- * FUN_3A663 initializes a block and loads unit and special graphics.
- * FUN_3A681 initializes a block, calls FUN_396EF, and loads SPECIAL2 graphics.
+ * Loading the game's pictures, sounds and data tables out of their LBX files: at start-up those
+ * kept for the whole game, and then, each time the game moves between the overland screens, the
+ * unit view, the group list and combat, the set of pictures that part needs, into picture_space.
+ * Also the unit types' gold upkeep, set from their cost.
  */
 #include "MOM.H"
 int item_pictures[116];
@@ -317,7 +290,10 @@ int move_planar_travel_picture;	/* Planar Travel or Plane Shift */
 int g_9986;
 int move_walking_picture;	/* a group with no movement ability */
 char g_998A[2];
-void far FUN_38AB0(void)
+/* At start-up: loads the settings file, keeps the LBX files the screens reload in reserved EMM,
+   loads the map, main screen and combat panel pictures, the sounds, spells and buildings kept
+   for the whole game, and sets the unit types' upkeep. */
+void far Load_Game_Resources(void)
 {
     Load_Settings_File();
     Load_LBX_To_Reserved_EMM("MAIN.LBX");
@@ -335,21 +311,21 @@ void far FUN_38AB0(void)
     Load_LBX_To_Reserved_EMM("CMBMAGIC.LBX");
     Load_LBX_To_Reserved_EMM("CMBTCITY.LBX");
     Load_LBX_To_Reserved_EMM("CITYWALL.LBX");
-    FUN_38BEE();
+    Load_Terrain_And_Map_Pictures();
     FUN_38F16();
-    FUN_38F1B();
+    Load_Main_Screen_Pictures();
     FUN_395A4();
     FUN_395AE();
     FUN_3959F();
     FUN_395B3();
-    FUN_3964E();
+    Load_Combat_Panel_Picture();
     FUN_395B8();
     FUN_395E5();
     FUN_395EA();
     Load_Spell_Data();
     Load_Building_Data();
     FUN_39649();
-    FUN_395BD();
+    Load_Interface_Sounds();
     Set_Unit_Type_Upkeep();
 }
 
@@ -367,121 +343,127 @@ void far Set_Unit_Type_Upkeep(void)
     }
 }
 
-/* Load_LBX_Entry is defined void but returns Load_LBX_Entry_By_Mode's result in AX (as in S23F10.C) */
-#define LBX_LOAD ((int (far *)(char *, int))Load_LBX_Entry)
-
-void far FUN_38BEE(void)
+/* Loads the overland map's terrain (TERRAIN.LBX, its tiles kept in EMM), the racial unrest table
+   (TERRSTAT entry 1, 14 races by 14) and the MAPBACK.LBX pictures of cities, lairs, nodes,
+   roads, terrain specials and banners. */
+void far Load_Terrain_And_Map_Pictures(void)
 {
-    int h;
+    int unrest_seg;
     register int i;
 
-    terrain_picture_table = (unsigned char (far *)[2])Segment_To_Far_Pointer(LBX_LOAD("TERRAIN.LBX", 1));
+    terrain_picture_table = (unsigned char (far *)[2])Segment_To_Far_Pointer(Load_LBX_Entry("TERRAIN.LBX", 1));
     scratch_picture = Allocate_Far_Space(70);
-    terrain_minimap_colors = (unsigned char far *)Segment_To_Far_Pointer(LBX_LOAD("TERRAIN.LBX", 2));
+    terrain_minimap_colors = (unsigned char far *)Segment_To_Far_Pointer(Load_LBX_Entry("TERRAIN.LBX", 2));
     terrain_ems_handle = Load_LBX_File_To_EMM("TERRAIN.LBX", 1);
-    h = Load_LBX_Records("TERRSTAT", 1, 0, 1, 196);
-    racial_unrest[0] = (char far *)Segment_To_Far_Pointer(h);
+    unrest_seg = Load_LBX_Records("TERRSTAT", 1, 0, 1, 196);
+    racial_unrest[0] = (char far *)Segment_To_Far_Pointer(unrest_seg);
     for (i = 1; i < 14; i++)
         racial_unrest[i] = racial_unrest[i - 1] + 14;
     for (i = 1; i < 15; i++)
-        unexplored_edge_pictures[i] = LBX_LOAD("MAPBACK.LBX", i - 1);
+        unexplored_edge_pictures[i] = Load_LBX_Entry("MAPBACK.LBX", i - 1);
     for (i = 0; i < 6; i++)
-        unit_banner_pictures[i] = LBX_LOAD("MAPBACK", i + 14);
-    walled_city_picture = LBX_LOAD("MAPBACK", 20);
-    unwalled_city_picture = LBX_LOAD("MAPBACK", 21);
-    tower_picture = LBX_LOAD("MAPBACK", 69);
-    owned_tower_picture = LBX_LOAD("MAPBACK", 70);
-    cave_picture = LBX_LOAD("MAPBACK", 71);
-    dungeon_picture = LBX_LOAD("MAPBACK", 74);
-    ancient_temple_picture = LBX_LOAD("MAPBACK", 72);
-    abandoned_keep_picture = LBX_LOAD("MAPBACK", 73);
-    monster_lair_picture = LBX_LOAD("MAPBACK", 71);
-    ancient_ruins_picture = LBX_LOAD("MAPBACK", 74);
-    fallen_temple_picture = LBX_LOAD("MAPBACK", 75);
+        unit_banner_pictures[i] = Load_LBX_Entry("MAPBACK", i + 14);
+    walled_city_picture = Load_LBX_Entry("MAPBACK", 20);
+    unwalled_city_picture = Load_LBX_Entry("MAPBACK", 21);
+    tower_picture = Load_LBX_Entry("MAPBACK", 69);
+    owned_tower_picture = Load_LBX_Entry("MAPBACK", 70);
+    cave_picture = Load_LBX_Entry("MAPBACK", 71);
+    dungeon_picture = Load_LBX_Entry("MAPBACK", 74);
+    ancient_temple_picture = Load_LBX_Entry("MAPBACK", 72);
+    abandoned_keep_picture = Load_LBX_Entry("MAPBACK", 73);
+    monster_lair_picture = Load_LBX_Entry("MAPBACK", 71);
+    ancient_ruins_picture = Load_LBX_Entry("MAPBACK", 74);
+    fallen_temple_picture = Load_LBX_Entry("MAPBACK", 75);
     for (i = 1; i < 10; i++)
-        terrain_special_pictures[i] = LBX_LOAD("MAPBACK", i + 77);
-    g_CB6C = LBX_LOAD("MAPBACK", 76);
-    corruption_picture = LBX_LOAD("MAPBACK", 77);
-    g_CB68 = LBX_LOAD("MAPBACK", 87);
-    g_CB8E = LBX_LOAD("MAPBACK", 88);
-    g_CBC2 = LBX_LOAD("MAPBACK", 45);
+        terrain_special_pictures[i] = Load_LBX_Entry("MAPBACK", i + 77);
+    g_CB6C = Load_LBX_Entry("MAPBACK", 76);
+    corruption_picture = Load_LBX_Entry("MAPBACK", 77);
+    g_CB68 = Load_LBX_Entry("MAPBACK", 87);
+    g_CB8E = Load_LBX_Entry("MAPBACK", 88);
+    g_CBC2 = Load_LBX_Entry("MAPBACK", 45);
+    /* road_n_picture .. road_nw_picture, eight globals in a row, filled as one table */
     for (i = 0; i < 8; i++)
-        (&road_n_picture)[i] = LBX_LOAD("MAPBACK", i + 46);
-    g_CBB0 = LBX_LOAD("MAPBACK", 54);
+        (&road_n_picture)[i] = Load_LBX_Entry("MAPBACK", i + 46);
+    g_CBB0 = Load_LBX_Entry("MAPBACK", 54);
+    /* enchanted_road_n_picture .. enchanted_road_nw_picture, likewise */
     for (i = 0; i < 8; i++)
-        (&enchanted_road_n_picture)[i] = LBX_LOAD("MAPBACK", i + 55);
+        (&enchanted_road_n_picture)[i] = Load_LBX_Entry("MAPBACK", i + 55);
     warped_node_buf = Allocate_Far_Space(24);
     for (i = 0; i < 5; i++)
-        node_aura_pictures[i] = LBX_LOAD("MAPBACK", i + 63);
-    g_BD80 = LBX_LOAD("MAPBACK", 89);
-    wild_game_overlay_picture = LBX_LOAD("MAPBACK", 90);
-    nightshade_picture = LBX_LOAD("MAPBACK", 91);
-    wild_game_picture = LBX_LOAD("MAPBACK", 92);
-    warped_node_picture = LBX_LOAD("MAPBACK", 93);
+        node_aura_pictures[i] = Load_LBX_Entry("MAPBACK", i + 63);
+    g_BD80 = Load_LBX_Entry("MAPBACK", 89);
+    wild_game_overlay_picture = Load_LBX_Entry("MAPBACK", 90);
+    nightshade_picture = Load_LBX_Entry("MAPBACK", 91);
+    wild_game_picture = Load_LBX_Entry("MAPBACK", 92);
+    warped_node_picture = Load_LBX_Entry("MAPBACK", 93);
 }
 
-/* Empty: one of FUN_38AB0's loading steps, left with no body. */
+/* Empty: one of Load_Game_Resources's loading steps, left with no body. */
 void far FUN_38F16(void)
 {
 }
 
-void far FUN_38F1B(void)
+/* Loads the main overland screen's pictures from MAIN.LBX (background, buttons, group panel,
+   movement icons, level pips, bottom panels) and the Mirror's background from BACKGRND. */
+void far Load_Main_Screen_Pictures(void)
 {
     register int i;
-    main_screen_background_picture = LBX_LOAD("MAIN", 0);
-    game_button_picture = LBX_LOAD("MAIN", 1);
-    spells_button_picture = LBX_LOAD("MAIN", 2);
-    armies_button_picture = LBX_LOAD("MAIN", 3);
-    cities_button_picture = LBX_LOAD("MAIN", 4);
-    magic_button_picture = LBX_LOAD("MAIN", 5);
-    info_button_picture = LBX_LOAD("MAIN", 6);
-    plane_button_picture = LBX_LOAD("MAIN", 7);
-    group_done_button_picture = LBX_LOAD("MAIN", 8);
-    group_patrol_button_picture = LBX_LOAD("MAIN", 9);
-    group_wait_button_picture = LBX_LOAD("MAIN", 10);
-    group_build_button_picture = LBX_LOAD("MAIN", 11);
-    group_purify_button_picture = LBX_LOAD("MAIN", 42);
-    group_meld_button_picture = LBX_LOAD("MAIN", 49);
-    group_done_disabled_picture = LBX_LOAD("MAIN", 12);
-    group_patrol_disabled_picture = LBX_LOAD("MAIN", 13);
-    group_wait_disabled_picture = LBX_LOAD("MAIN", 14);
-    no_special_action_picture = LBX_LOAD("MAIN", 15);
-    special_action_disabled_picture = LBX_LOAD("MAIN", 43);
-    low_level_pip_picture = LBX_LOAD("MAIN", 51);
-    mid_level_pip_picture = LBX_LOAD("MAIN", 52);
-    high_level_pip_picture = LBX_LOAD("MAIN", 53);
-    magic_weapon_picture = LBX_LOAD("MAIN", 54);
-    mithril_weapon_picture = LBX_LOAD("MAIN", 55);
-    adamantium_weapon_picture = LBX_LOAD("MAIN", 56);
-    move_sailing_picture = LBX_LOAD("MAIN", 18);
-    move_swimming_picture = LBX_LOAD("MAIN", 19);
-    move_mountaineer_picture = LBX_LOAD("MAIN", 20);
-    move_forester_picture = LBX_LOAD("MAIN", 21);
-    move_flying_picture = LBX_LOAD("MAIN", 22);
-    move_path_finding_picture = LBX_LOAD("MAIN", 23);
-    move_planar_travel_picture = LBX_LOAD("MAIN", 36);
-    g_9986 = LBX_LOAD("MAIN", 37);
-    move_walking_picture = LBX_LOAD("MAIN", 38);
+    main_screen_background_picture = Load_LBX_Entry("MAIN", 0);
+    game_button_picture = Load_LBX_Entry("MAIN", 1);
+    spells_button_picture = Load_LBX_Entry("MAIN", 2);
+    armies_button_picture = Load_LBX_Entry("MAIN", 3);
+    cities_button_picture = Load_LBX_Entry("MAIN", 4);
+    magic_button_picture = Load_LBX_Entry("MAIN", 5);
+    info_button_picture = Load_LBX_Entry("MAIN", 6);
+    plane_button_picture = Load_LBX_Entry("MAIN", 7);
+    group_done_button_picture = Load_LBX_Entry("MAIN", 8);
+    group_patrol_button_picture = Load_LBX_Entry("MAIN", 9);
+    group_wait_button_picture = Load_LBX_Entry("MAIN", 10);
+    group_build_button_picture = Load_LBX_Entry("MAIN", 11);
+    group_purify_button_picture = Load_LBX_Entry("MAIN", 42);
+    group_meld_button_picture = Load_LBX_Entry("MAIN", 49);
+    group_done_disabled_picture = Load_LBX_Entry("MAIN", 12);
+    group_patrol_disabled_picture = Load_LBX_Entry("MAIN", 13);
+    group_wait_disabled_picture = Load_LBX_Entry("MAIN", 14);
+    no_special_action_picture = Load_LBX_Entry("MAIN", 15);
+    special_action_disabled_picture = Load_LBX_Entry("MAIN", 43);
+    low_level_pip_picture = Load_LBX_Entry("MAIN", 51);
+    mid_level_pip_picture = Load_LBX_Entry("MAIN", 52);
+    high_level_pip_picture = Load_LBX_Entry("MAIN", 53);
+    magic_weapon_picture = Load_LBX_Entry("MAIN", 54);
+    mithril_weapon_picture = Load_LBX_Entry("MAIN", 55);
+    adamantium_weapon_picture = Load_LBX_Entry("MAIN", 56);
+    move_sailing_picture = Load_LBX_Entry("MAIN", 18);
+    move_swimming_picture = Load_LBX_Entry("MAIN", 19);
+    move_mountaineer_picture = Load_LBX_Entry("MAIN", 20);
+    move_forester_picture = Load_LBX_Entry("MAIN", 21);
+    move_flying_picture = Load_LBX_Entry("MAIN", 22);
+    move_path_finding_picture = Load_LBX_Entry("MAIN", 23);
+    move_planar_travel_picture = Load_LBX_Entry("MAIN", 36);
+    g_9986 = Load_LBX_Entry("MAIN", 37);
+    move_walking_picture = Load_LBX_Entry("MAIN", 38);
     for (i = 0; i < 9; i++)
-        group_unit_backdrop_pictures[i] = LBX_LOAD("MAIN", i + 24);
-    next_turn_pressed_picture = LBX_LOAD("MAIN", 58);
-    income_panel_picture = LBX_LOAD("MAIN", 34);
-    next_turn_panel_picture = LBX_LOAD("MAIN", 35);
-    casting_panel_picture = LBX_LOAD("MAIN", 40);
-    panel_cancel_button_picture = LBX_LOAD("MAIN", 41);
-    cancel_panel_picture = LBX_LOAD("MAIN", 47);
-    bottom_panel_backdrop_picture = LBX_LOAD("MAIN", 44);
-    road_building_panel_picture = LBX_LOAD("MAIN", 45);
-    panel_ok_button_picture = LBX_LOAD("MAIN", 46);
-    ok_cancel_panel_picture = LBX_LOAD("MAIN", 48);
-    surveyor_panel_picture = LBX_LOAD("MAIN", 57);
-    mirror_background_picture = LBX_LOAD("BACKGRND", 4);
-    path_marker_picture = LBX_LOAD("MAIN", 50);
+        group_unit_backdrop_pictures[i] = Load_LBX_Entry("MAIN", i + 24);
+    next_turn_pressed_picture = Load_LBX_Entry("MAIN", 58);
+    income_panel_picture = Load_LBX_Entry("MAIN", 34);
+    next_turn_panel_picture = Load_LBX_Entry("MAIN", 35);
+    casting_panel_picture = Load_LBX_Entry("MAIN", 40);
+    panel_cancel_button_picture = Load_LBX_Entry("MAIN", 41);
+    cancel_panel_picture = Load_LBX_Entry("MAIN", 47);
+    bottom_panel_backdrop_picture = Load_LBX_Entry("MAIN", 44);
+    road_building_panel_picture = Load_LBX_Entry("MAIN", 45);
+    panel_ok_button_picture = Load_LBX_Entry("MAIN", 46);
+    ok_cancel_panel_picture = Load_LBX_Entry("MAIN", 48);
+    surveyor_panel_picture = Load_LBX_Entry("MAIN", 57);
+    mirror_background_picture = Load_LBX_Entry("BACKGRND", 4);
+    path_marker_picture = Load_LBX_Entry("MAIN", 50);
     for (i = 0; i < 6; i++)
-        g_942E[i] = LBX_LOAD("MAIN", i + 59);
+        g_942E[i] = Load_LBX_Entry("MAIN", i + 59);
 }
 
-void far FUN_392B5(void)
+/* Loads into picture_space the city screen's BACKGRND.LBX pictures: its background and buttons,
+   the townsfolk and resource icons, the outpost view, the treasure box and the shared square. */
+void far Load_City_Screen_Pictures(void)
 {
     register int i;
     city_screen_background_picture = Append_LBX_Entry_To_Space("BACKGRND", 6, picture_space);
@@ -505,6 +487,7 @@ void far FUN_392B5(void)
     for (i = 0; i < 5; i++)
         resource_one_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 40, picture_space);
     food_deficit_one_picture = Append_LBX_Entry_To_Space("BACKGRND", 94, picture_space);
+    /* the sixth, past the table's end, is gold_deficit_ten_picture, declared just after it */
     for (i = 0; i < 6; i++)
         resource_ten_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 88, picture_space);
     food_deficit_ten_picture = Append_LBX_Entry_To_Space("BACKGRND", 95, picture_space);
@@ -520,12 +503,12 @@ void far FUN_392B5(void)
     shared_square_picture = Append_LBX_Entry_To_Space("BACKGRND", 0, picture_space);
 }
 
-/* Empty: one of FUN_38AB0's loading steps, left with no body. */
+/* Empty: one of Load_Game_Resources's loading steps, left with no body. */
 void far FUN_3959F(void)
 {
 }
 
-/* Empty: one of FUN_38AB0's loading steps, left with no body. */
+/* Empty: one of Load_Game_Resources's loading steps, left with no body. */
 void far FUN_395A4(void)
 {
 }
@@ -535,33 +518,34 @@ void far FUN_395A9(void)
 {
 }
 
-/* Empty: one of FUN_38AB0's loading steps, left with no body. */
+/* Empty: one of Load_Game_Resources's loading steps, left with no body. */
 void far FUN_395AE(void)
 {
 }
 
-/* Empty: one of FUN_38AB0's loading steps, left with no body. */
+/* Empty: one of Load_Game_Resources's loading steps, left with no body. */
 void far FUN_395B3(void)
 {
 }
 
-/* Empty: one of FUN_38AB0's loading steps, left with no body. */
+/* Empty: one of Load_Game_Resources's loading steps, left with no body. */
 void far FUN_395B8(void)
 {
 }
 
-void far FUN_395BD(void)
+/* Loads the warning sound (SOUNDFX.LBX entry 0) and the button click sound (entry 2). */
+void far Load_Interface_Sounds(void)
 {
-    g_941A = LBX_LOAD("SOUNDFX", 0);
-    button_click_sound = LBX_LOAD("SOUNDFX", 2);
+    g_941A = Load_LBX_Entry("SOUNDFX", 0);
+    button_click_sound = Load_LBX_Entry("SOUNDFX", 2);
 }
 
-/* Empty: one of FUN_38AB0's loading steps, left with no body. */
+/* Empty: one of Load_Game_Resources's loading steps, left with no body. */
 void far FUN_395E5(void)
 {
 }
 
-/* Empty: one of FUN_38AB0's loading steps, left with no body. */
+/* Empty: one of Load_Game_Resources's loading steps, left with no body. */
 void far FUN_395EA(void)
 {
 }
@@ -578,14 +562,15 @@ void far Load_Building_Data(void)
     building_data = (struct Building_Type far *)Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT.LBX", 0, 0, 36, 52));
 }
 
-/* Empty: one of FUN_38AB0's loading steps, left with no body. */
+/* Empty: one of Load_Game_Resources's loading steps, left with no body. */
 void far FUN_39649(void)
 {
 }
 
-void far FUN_3964E(void)
+/* Loads the panel drawn along the bottom of the combat screen (BACKGRND.LBX entry 3). */
+void far Load_Combat_Panel_Picture(void)
 {
-    combat_panel_picture = LBX_LOAD("BACKGRND", 3);
+    combat_panel_picture = Load_LBX_Entry("BACKGRND", 3);
 }
 
 /* Frees every picture loaded into picture_space, leaving it empty for the next screen's pictures. */
@@ -600,16 +585,21 @@ void far Clear_World_Data_Rest_Block(void)
     Allocate_First_Space_Block(world_data_rest_block, 1);
 }
 
-void far FUN_3968D(void)
+/* Loads into picture_space each unit type's picture: the first 120 from UNITS1.LBX, the other 78
+   from UNITS2.LBX. */
+void far Load_Unit_Pictures(void)
 {
-    int i;
-    for (i = 0; i < 120; i++)
-        unit_types[i].picture = Append_LBX_Entry_To_Space("UNITS1", i, picture_space);
-    for (i = 120; i < 198; i++)
-        unit_types[i].picture = Append_LBX_Entry_To_Space("UNITS2", i - 120, picture_space);
+    int unit_type;
+    for (unit_type = 0; unit_type < 120; unit_type++)
+        unit_types[unit_type].picture = Append_LBX_Entry_To_Space("UNITS1", unit_type, picture_space);
+    for (unit_type = 120; unit_type < 198; unit_type++)
+        unit_types[unit_type].picture = Append_LBX_Entry_To_Space("UNITS2", unit_type - 120, picture_space);
 }
 
-void far FUN_396EF(void)
+/* Loads into picture_space the combat map's pictures: missiles and the vortex (CMBMAGIC.LBX),
+   city, lair and node scenery, roads, water and hits (CMBTCITY, CHRIVER), walls (CITYWALL) and
+   the combat spells' effects. */
+void far Load_Combat_Map_Pictures(void)
 {
     register int i;
     register int j;
@@ -650,6 +640,7 @@ void far FUN_396EF(void)
         myrror_river_pictures[i] = Append_LBX_Entry_To_Space("CHRIVER", i, picture_space);
     for (i = 0; i < 4; i++)
         myrror_ocean_pictures[i] = Append_LBX_Entry_To_Space("CHRIVER", i + 12, picture_space);
+    /* the ninth, past the table's end, is combat_chaos_node_still_picture, declared just after it */
     for (i = 0; i < 9; i++)
         combat_chaos_node_pictures[i] = Append_LBX_Entry_To_Space("CHRIVER", i + 24, picture_space);
     for (i = 0; i < 14; i++)
@@ -668,7 +659,10 @@ void far FUN_39AF6(void)
 {
 }
 
-void far FUN_39AFB(void)
+/* Loads into picture_space the city view's CITYSCAP.LBX pictures: its backdrops by plane and
+   terrain, the buildings, houses, trees and rocks and the city spells' looks; also the unit
+   backdrops (the water one from UNITVIEW) and the gold deficit icon (BACKGRND). */
+void far Load_City_View_Pictures(void)
 {
     int i, j;
 
@@ -712,6 +706,9 @@ void far FUN_39AFB(void)
     for (i = 32; i <= 34; i++)
         building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x29, picture_space);
     city_ground_picture = Append_LBX_Entry_To_Space("CITYSCAP", 5, picture_space);
+    /* LATENT BUG: the house, tree and rock tables are filled and drawn from 1 but declared one
+       short, so each last entry lands on the unused [0] of the table after it, and the last
+       house row's on g_9342. The city view draws right; a variable kept in g_9342 would be lost. */
     for (i = 0; i < 3; i++)
         for (j = 0; j < 5; j++)
             city_house_pictures[i][j + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i * 5 + j + 0x19, picture_space);
@@ -748,7 +745,9 @@ void far FUN_3A11B(void)
 {
 }
 
-void far FUN_3A120(void)
+/* Loads into picture_space the unit view's pictures: the ability icons (SPECIAL.LBX, SPECIAL2),
+   its background, stat icons and frames (UNITVIEW), and the build screen's rows and resource icons. */
+void far Load_Unit_View_Pictures(void)
 {
     register int i;
     for (i = 0; i < 111; i++)
@@ -780,16 +779,21 @@ void far FUN_3A120(void)
     for (i = 0; i < 5; i++)
         resource_one_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 40, picture_space);
     food_deficit_one_picture = Append_LBX_Entry_To_Space("BACKGRND", 94, picture_space);
+    /* the sixth, past the table's end, is gold_deficit_ten_picture, declared just after it */
     for (i = 0; i < 6; i++)
         resource_ten_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 88, picture_space);
     food_deficit_ten_picture = Append_LBX_Entry_To_Space("BACKGRND", 95, picture_space);
 }
 
-void far FUN_3A3D2(void)
+/* Loads into picture_space the items' pictures (ITEMS.LBX) and the ITEMISC.LBX pictures of the
+   hero's item slots, the item popup and the item powers. */
+void far Load_Item_Pictures(void)
 {
     register int i;
     for (i = 0; i < 116; i++)
         item_pictures[i] = Append_LBX_Entry_To_Space("ITEMS", i, picture_space);
+    /* g_976E[18], past the table's end, is merging_picture, declared just after it, and
+       g_976E[19] .. [21] below are g_9794 after that */
     for (i = 0; i < 19; i++)
         g_976E[i] = Append_LBX_Entry_To_Space("ITEMISC", i, picture_space);
     g_976E[19] = Append_LBX_Entry_To_Space("ITEMISC", 33, picture_space);
@@ -811,7 +815,9 @@ void far FUN_3A3D2(void)
     g_9768 = Append_LBX_Entry_To_Space("ITEMISC", 31, picture_space);
 }
 
-void far FUN_3A5A6(void)
+/* Loads into picture_space the spell book's pictures (SPECIAL2.LBX entries 34-43): the book, its
+   page arrows, the realm bar segments and the page. */
+void far Load_Spell_Book_Pictures(void)
 {
     register int i;
     spell_book_picture = Append_LBX_Entry_To_Space("special2", 34, picture_space);
@@ -822,29 +828,35 @@ void far FUN_3A5A6(void)
     spell_book_page_picture = Append_LBX_Entry_To_Space("special2", 43, picture_space);
 }
 
-void far FUN_3A631(void)
+/* Empties picture_space and loads the overland screens' pictures into it: the units, the items,
+   the city view and city screen, and the spell book. */
+void far Load_Pictures_For_Overland(void)
 {
     Clear_Picture_Space();
-    FUN_3968D();
-    FUN_3A3D2();
-    FUN_39AFB();
-    FUN_392B5();
-    FUN_3A5A6();
+    Load_Unit_Pictures();
+    Load_Item_Pictures();
+    Load_City_View_Pictures();
+    Load_City_Screen_Pictures();
+    Load_Spell_Book_Pictures();
 }
 
-void far FUN_3A64E(void)
+/* Empties picture_space and loads the unit view's pictures into it, with the items and the city
+   view, for the unit view, the build screen, a hero's level-up and the hero and mercenary offers. */
+void far Load_Pictures_For_Unit_View(void)
 {
     Clear_Picture_Space();
-    FUN_3A120();
-    FUN_3A3D2();
-    FUN_39AFB();
+    Load_Unit_View_Pictures();
+    Load_Item_Pictures();
+    Load_City_View_Pictures();
 }
 
-void far FUN_3A663(void)
+/* Empties picture_space and loads the units' and the unit view's pictures into it, for the list
+   of the units on a square. */
+void far Load_Pictures_For_Group_List(void)
 {
     Clear_Picture_Space();
-    FUN_3968D();
-    FUN_3A120();
+    Load_Unit_Pictures();
+    Load_Unit_View_Pictures();
 }
 
 /* Frees the pictures in picture_space for the diplomacy screen, which loads its own into other
@@ -855,10 +867,11 @@ void far Clear_Pictures_For_Diplomacy(void)
     FUN_3A11B();
 }
 
-void far FUN_3A681(void)
+/* Empties picture_space and loads the combat map's and the spell book's pictures into it. */
+void far Load_Pictures_For_Combat(void)
 {
     Clear_Picture_Space();
-    FUN_396EF();
-    FUN_3A5A6();
+    Load_Combat_Map_Pictures();
+    Load_Spell_Book_Pictures();
 }
 

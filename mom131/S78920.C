@@ -12,7 +12,7 @@ int far FUN_78920(int p1)
     int done, input, cancel, y, bottom, music;
     register int i, x;
     if (unit_list[p1].level > 7) return 0;
-    Fade_Music_And_Stop_Sound(); Reset_Screen_Space(); FUN_B16B3(); Copy_Shown_Page_To_Back_Page(); Save_Back_Page_To_Page_2(); FUN_3A64E();
+    Fade_Music_And_Stop_Sound(); Reset_Screen_Space(); FUN_B16B3(); Copy_Shown_Page_To_Back_Page(); Save_Back_Page_To_Page_2(); Load_Pictures_For_Unit_View();
     level_up_unit = p1; level_up_x = 31; level_up_y = 41;
     Clear_Controls(); Disable_Redraw_Routine(); Set_Redraw_Routine(Draw_Hero_Level_Up_Panel, 1);
     unit_list[level_up_unit].level = unit_list[level_up_unit].level + 1;
@@ -47,7 +47,7 @@ int far FUN_78920(int p1)
         if (input == cancel) done = -1;
         if (!done) { Restore_Back_Page_From_Page_2(); Draw_Hero_Level_Up_Panel(); Show_Back_Page(); Wait_Ticks_After_Mark(1); }
     }
-    FUN_3A631(); Clear_Help_Regions(); Reset_Window(); Clear_Controls(); Disable_Redraw_Routine(); Reset_Screen_Space(); FUN_B16CC(); Play_Background_Music();
+    Load_Pictures_For_Overland(); Clear_Help_Regions(); Reset_Window(); Clear_Controls(); Disable_Redraw_Routine(); Reset_Screen_Space(); FUN_B16CC(); Play_Background_Music();
 }
 
 /* Draws the level-up panel of the hero FUN_78920 levelled up: its portrait, "has made a level", the

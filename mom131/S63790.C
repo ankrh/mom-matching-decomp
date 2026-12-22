@@ -92,7 +92,7 @@ int far FUN_63790(void)
     screen_transition = 2;
     Load_World_Data_Space();
     FUN_9545B(1);
-    FUN_3A631();
+    Load_Pictures_For_Overland();
     Play_Background_Music();
 }
 
