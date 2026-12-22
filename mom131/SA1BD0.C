@@ -74,7 +74,7 @@ void far FUN_A1D62(void)
     reject = FUN_1DB79(x + 0xfc, y + 0x8c, "Reject", merchant_button, (char *)-1, -1);
     Set_Redraw_Routine(FUN_A1C40, 2);
     done = 0;
-    FUN_1FC82(2);
+    Set_Input_Delay(2);
     while (!done) {
         input = FUN_1FC38();
         if (input == reject) {
@@ -218,7 +218,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_08C3F("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
     Set_Help_Regions(help_regions, 0x17);
     done = 0;
-    FUN_1FC82(2);
+    Set_Input_Delay(2);
     while (!done) {
         Set_Ability_Help(unit_abilities, num_abilities, 0);
         Mark_Time();
@@ -330,7 +330,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_06DC3();
     screen_transition = 0;
     done = 0;
-    FUN_1FC82(2);
+    Set_Input_Delay(2);
     FUN_08C3F("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
     Set_Help_Regions(help_regions, 0x17);
     while (!done) {

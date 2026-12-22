@@ -73,14 +73,14 @@ int far FUN_4F4F0(void)
     FUN_4A5FE();
     Clear_Help_Regions();
     FUN_7B5B1();
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     done = 0;
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
         FUN_4F897();
         input = FUN_1FC38();
-        scroll = FUN_1BDB9();
+        scroll = Get_Hovered_Control();
         if (input == map_cancel_control) {
             FUN_071FF();
             cur_screen = 5;

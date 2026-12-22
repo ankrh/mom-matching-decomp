@@ -117,7 +117,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    FUN_1FC82(4);
+    Set_Input_Delay(4);
     unit_view_first_draw = 1;
     Set_Draw_To_Back_Page();
     FUN_529D6();
@@ -153,7 +153,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         key2 = Add_Hotkey("X");
         Set_Ability_Help(unit_abilities, num_abilities, 0);
         input = FUN_1FC38();
-        secondary = FUN_1BDB9();
+        secondary = Get_Hovered_Control();
         if (input == key2) {}
         FUN_543D4(input, &count);
         for (i = 0; i < 3; i++) {
@@ -165,7 +165,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     FUN_616D0(selected, unit_view_x + 0x10, unit_view_y + 0x74 + (i + 1) * 17);
                     Disable_Redraw_Routine();
                     Set_Redraw_Routine(FUN_529D6, 1);
-                    FUN_1FC82(2);
+                    Set_Input_Delay(2);
                     redraw = 1;
                     Undo_Space_To_Mark(screen_space);
                     Mark_Space(screen_space);

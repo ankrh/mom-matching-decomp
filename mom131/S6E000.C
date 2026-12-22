@@ -235,7 +235,7 @@ int far FUN_6E3DC(int winner, int loser)
         Wait_Ticks_After_Mark(5);
     }
     scene_frame = 0;
-    FUN_1FC82(3);
+    Set_Input_Delay(3);
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
@@ -526,7 +526,7 @@ void far FUN_6EE2F(int player)
     Set_Redraw_Routine(FUN_6F0F9, 4);
     done = 0;
     scene_frame = 0;
-    FUN_1FC82(3);
+    Set_Input_Delay(3);
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
@@ -623,7 +623,7 @@ void far FUN_6F208(int player)
     Set_Redraw_Routine(FUN_6F3F4, 4);
     done = 0;
     scene_frame = 0;
-    FUN_1FC82(3);
+    Set_Input_Delay(3);
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
@@ -740,7 +740,7 @@ void far FUN_6F66A(int player)
     scene_frame = 0;
     done = 0;
     scene_frame = 0;
-    FUN_1FC82(3);
+    Set_Input_Delay(3);
     while (done == 0) {
         Mark_Time();
         Clear_Controls();

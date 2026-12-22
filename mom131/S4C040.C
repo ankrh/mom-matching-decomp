@@ -60,7 +60,7 @@ void far FUN_4C040(void)
     Army_List_Fill_Rows();
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_4C732, 1);
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     first = 0;
     if (num_cur_group_units == 0)
         first = 1;
@@ -103,7 +103,7 @@ void far FUN_4C040(void)
             downL = FUN_1DB79(0x3C, 0x8B, "", army_list_down_arrow_picture, "", -1);
         }
         input = FUN_1FC38();
-        hover = FUN_1BDB9();
+        hover = Get_Hovered_Control();
         if (input == ok || input == esc) {
             FUN_071FF();
             done = 1;
@@ -161,7 +161,7 @@ void far FUN_4C040(void)
                 Army_List_Find_Groups();
                 Army_List_Fill_Rows();
                 FUN_4D060();
-                FUN_1FC82(1);
+                Set_Input_Delay(1);
                 army_gold_upkeep = Army_Gold_Upkeep(human_player);
                 army_mana_upkeep = Total_Mana_Upkeep(human_player);
                 army_food_upkeep = Army_Food_Upkeep(human_player);

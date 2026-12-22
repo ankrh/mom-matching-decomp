@@ -165,7 +165,7 @@ void far FUN_42F20(void)
     }
     redraw = 0;
     asked = 0;
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     Reset_Color_Cycle();
     Clear_Help_Regions();
     FUN_7B220();

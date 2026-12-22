@@ -97,7 +97,7 @@ void far FUN_3D460(void)
     hovered_city_control = -1;
     num_city_view_areas = 0;
     Clear_Controls();
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     redraw = 0;
     done = 0;
     while (done == 0) {
@@ -113,7 +113,7 @@ void far FUN_3D460(void)
         cancel = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         key = Add_Hotkey("X");
         input = FUN_1FC38();
-        hovered_city_control = FUN_1BDB9();
+        hovered_city_control = Get_Hovered_Control();
         if (input == key) {
             FUN_0D0F5(0, 0, cur_city, "city");
             FUN_0D0F5(0, 1, city_list[cur_city].x, "X");

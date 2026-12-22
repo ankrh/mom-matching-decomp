@@ -27,7 +27,7 @@ int far FUN_61010(void)
     event_message_record = FUN_07B09(500);
     FUN_6118C();
     Clear_Controls();
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     if (event_music == 1) {
         if (event_is_good[event_type] == 1)
             song = 0x6A;

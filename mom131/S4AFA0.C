@@ -50,13 +50,13 @@ void far FUN_4AFA0(void)
     List_City_Garrison(first_shown_row, &count, units);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_4B622, 1);
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     FUN_4B4E3();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Count_Shown_City_Rows();
     cities_screen_cur_row = 0;
     FUN_7B2B9();
-    FUN_1FC82(2);
+    Set_Input_Delay(2);
     redraw = 0;
     done = 0;
     while (done == 0) {
@@ -93,7 +93,7 @@ void far FUN_4AFA0(void)
             dn_r = FUN_1DB79(0x12B, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
         }
         input = FUN_1FC38();
-        sel = FUN_1BDB9();
+        sel = Get_Hovered_Control();
         if (input == -1 || input == ok || input == esc) {
             FUN_071FF();
             done = 1;

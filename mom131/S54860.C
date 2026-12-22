@@ -103,7 +103,7 @@ void far FUN_54860(void)
     show_more = 0;
     if (num_active_enchantments > 18) show_more = 1;
     summoning_circle_city = Find_Summoning_Circle_City(human_player);
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     quit = 0;
     hk_ok = Add_Key_String("RVL");
     hk_alch = Add_Key_String("PWR");
@@ -675,7 +675,7 @@ void far FUN_56437(int x, int y)
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     FUN_06DC3();
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     done = 0;
     while (!done) {
         Mark_Time();

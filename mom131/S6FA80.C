@@ -40,7 +40,7 @@ void far FUN_6FA80(void)
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     Reset_Map_Draw();
     FUN_4A5FE();
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     Clear_Help_Regions();
     FUN_7B5E4();
     done = 0;
@@ -50,7 +50,7 @@ void far FUN_6FA80(void)
         FUN_6FCAF();
         cancel = Add_Hotkey("\033");
         ctl = FUN_1FC38();
-        ctl2 = FUN_1BDB9();
+        ctl2 = Get_Hovered_Control();
         if (ctl == map_cancel_control || ctl == cancel) {
             FUN_071FF();
             cur_screen = 5;

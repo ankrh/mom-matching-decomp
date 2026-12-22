@@ -47,7 +47,7 @@ int far FUN_63790(void)
     Apply_Palette();
     done = 0;
     Set_Redraw_Routine(FUN_6395A, 3);
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     Clear_Controls();
     diplomacy_mode = 6;
     cur_message = wizard_records[0].diplomacy_message[diplomacy_wizard];
@@ -192,7 +192,7 @@ void far FUN_63B23(void)
             continue;
         }
         Set_Redraw_Routine(FUN_63A7D, 3);
-        FUN_1FC82(1);
+        Set_Input_Delay(1);
         strcpy(message_text, serve_prompt);
         for (i = 0; i < 7; i++) strcpy(menu_options[i], diplomacy_menu_options[i]);
         Set_Font(1, 4, 3);
@@ -219,7 +219,7 @@ void far FUN_63B23(void)
         }
     }
     Set_Redraw_Routine(FUN_6395A, 3);
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
 }
 
 void far FUN_63CC5(void)
@@ -368,7 +368,7 @@ void far FUN_6423A(int msg, int result)
         }
     } else cur_message = m;
     Set_Redraw_Routine(FUN_6462E, 3);
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     message_variant = -1;
     FUN_682D9(cur_message, diplomacy_wizard);
     done = 0;
@@ -418,7 +418,7 @@ int far FUN_643DB(int mode)
         strcat(message_text, " I would accept.");
     }
     Set_Redraw_Routine(FUN_6462E, 3);
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     choice = 0;
     ((void (far *)(int, int))Set_Font)(4, 4);
     Set_Text_Shadow_Color(0);

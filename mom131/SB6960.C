@@ -14,7 +14,7 @@
    the FUN_B6DD9/FUN_B6F75 screen, returns 0 if spell_animations is 0, else calls FUN_D1167 at city a's map
    position and redraws 8 frames, or for spell 0x1A 30 frames offset by FUN_0FFA8(i) / 5.
    FUN_B73AF: shows that screen for city a (FUN_B1D29(b) first unless b is 0x1A), sets a click
-   area per city_view_areas entry into city_view_area_controls and redraws it with g_CA2C = FUN_1BDB9() for up to 250
+   area per city_view_areas entry into city_view_area_controls and redraws it with g_CA2C = Get_Hovered_Control() for up to 250
    frames or until a key.
    FUN_B753F: loads pictures for unit type a and record b: moodwiz_lbx by wizard_records[b].f_00, backgrnd_lbx 18,
    two 0x302 buffers, then by g_CA12/spell_animations the specfx_capitalized_lbx picture f_20 + 15 (23/24/41 for 199/75/209)
@@ -395,7 +395,7 @@ void far FUN_B73AF(int a, int b, int c)
     }
     key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
     for (i = 0; i < 250 && FUN_1FC38() == 0; i++) {
-        g_CA2C = FUN_1BDB9();
+        g_CA2C = Get_Hovered_Control();
         Mark_Time();
         Set_Draw_To_Back_Page();
         FUN_B6F75();
@@ -748,7 +748,7 @@ int far FUN_B8101(int a)
     leave_screen = 0;
     while (leave_screen == 0) {
         key = FUN_1FC38();
-        g_CA2C = FUN_1BDB9();
+        g_CA2C = Get_Hovered_Control();
         if (key == done_key) {
             leave_screen = 1;
             done = 1;

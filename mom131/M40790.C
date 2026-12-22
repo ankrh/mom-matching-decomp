@@ -13,7 +13,7 @@
  *            scrolled by up/down arrows (list_box_up_button, list_box_down_button) if the mode is 1, until a row (returning
  *            its item index) or Escape/a click elsewhere (returning -1) is picked.
  * FUN_CFD81: draws the list_box_rows-row list box framed by list_box_left..list_box_bottom, the row list_box_highlighted_row
- *            highlighted (picked from FUN_1BDB9), and its list_box_items item texts from list_box_first_item on.
+ *            highlighted (picked from Get_Hovered_Control), and its list_box_items item texts from list_box_first_item on.
  * FUN_D04A1: counts the items of a list (into list_box_num_items) and centres on screen a list box sized
  *            to its widest item or title and the given rows, setting list_box_left..list_box_bottom.
  * FUN_D05B4: after FUN_D20A6, loads from the "RESOURCE" file the three box pictures of the given
@@ -374,7 +374,7 @@ void far FUN_CFD81(void)
     int i;
     int picked;
 
-    picked = FUN_1BDB9();
+    picked = Get_Hovered_Control();
     if (picked > list_box_num_items || picked > list_box_rows)
         picked = 0;
     if (picked > 0)

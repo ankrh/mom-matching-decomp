@@ -1,7 +1,7 @@
 /* FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices.
    FUN_M05F2A loads main screen and vortex assets, fourteen wizard assets, and opens SPELLDAT.
    FUN_M05FEA: the main menu: returns a pending pending_menu_choice choice if set; else scans SAVE1..9.GAM into save_slots (saved_games_exist when any of 1..8 exists, continue_save_exists when SAVE9 does), sets up the buttons, hotkeys and help entries, and loops redrawing with FUN_M064BA until a control is chosen, returning menu_selection (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).
-   FUN_M064BA: clears the screen and redraws a menu: background main_menu_animation (all its frames) and main_menu_background, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0 when FUN_1BDB9's hit is its control, else frame 1; then steps main_menu_frame modulo 20.
+   FUN_M064BA: clears the screen and redraws a menu: background main_menu_animation (all its frames) and main_menu_background, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0 when Get_Hovered_Control's hit is its control, else frame 1; then steps main_menu_frame modulo 20.
    * main: MAGIC.EXE's main: reads CONFIG.MOM's sound settings into drivers, clears the MAGIC.SET flag of each missing SAVE1..8.GAM, starts the fonts and sound drivers, plays the intro unless argv[1] is "JENNY", sets up the screens and music, then runs FUN_M05E3F.
    FUN_07215 does nothing.
    FUN_M06694 loads 0x302 six-byte TERRSTAT records and stores their far pointer in terrain_move_costs.
@@ -406,12 +406,12 @@ int far FUN_M05FEA(void)
     esc = Add_Hotkey("\x1b", -1);
     Set_Mouse_Regions(1, main_menu_mouse_region);
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
-    FUN_1BBD1(new_game_control);
+    Move_Pointer_To_Control(new_game_control);
     FUN_13D92(main_menu_animation);
     menu_selection = -1;
     Set_Redraw_Routine(FUN_M064BA, 2);
     Set_Help_Regions(help_regions, 5);
-    FUN_1FC82(4);
+    Set_Input_Delay(4);
     while (done == 0) {
         Mark_Time();
         hit = FUN_1FC38();
@@ -465,7 +465,7 @@ void far FUN_M064BA(void)
     int i;
     int n;
 
-    hit = FUN_1BDB9();
+    hit = Get_Hovered_Control();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     n = FUN_13DA9(main_menu_animation);

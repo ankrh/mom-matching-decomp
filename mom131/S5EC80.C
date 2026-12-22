@@ -59,7 +59,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     FUN_D1167(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5, p3, p4, p3 + 19, p4 + 16, 1);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_5EF82, 1);
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     Clear_Help_Regions();
     FUN_7B537();
     done = 0;
@@ -69,7 +69,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
         FUN_5F637(p2);
         key = Add_Hotkey("X");
         click = FUN_1FC38();
-        other = FUN_1BDB9();
+        other = Get_Hovered_Control();
         if (click == group_list_escape_control) done = 1;
         for (i = 0; i < group_list_count; i++) {
             if (group_list_row_controls[i] == click) {

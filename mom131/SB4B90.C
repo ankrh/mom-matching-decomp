@@ -511,7 +511,7 @@ int far FUN_B5DC0(int spell, int player)
         leave_screen = 0;
         while (leave_screen == 0) {
             key = FUN_1FC38();
-            g_CA2C = FUN_1BDB9();
+            g_CA2C = Get_Hovered_Control();
             if ((g_CA2C - 1) % 3 >= num_wizard_enchantments[(g_CA2C - 1) / 3 + 1]) {
                 g_CA2C = 0;
             }

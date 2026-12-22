@@ -46,7 +46,7 @@ int far FUN_67690(void)
     Apply_Palette();
     done = 0;
     Set_Redraw_Routine(FUN_6395A, 3);
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     Clear_Controls();
     diplomacy_mode = 6;
     cur_message = wizard_records[0].diplomacy_message[diplomacy_wizard];
@@ -264,7 +264,7 @@ int far FUN_67DB6(void)
         break;
     }
     Set_Redraw_Routine(FUN_6823F, 3);
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     sel = def;
     Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
@@ -330,7 +330,7 @@ int far FUN_67DB6(void)
     if (sel == cancel)
         sel = -1;
     Set_Redraw_Routine(FUN_6395A, 3);
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     return sel;
 }
 

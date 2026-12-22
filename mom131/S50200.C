@@ -73,7 +73,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     FUN_4A5FE();
     Clear_Help_Regions();
     FUN_7B57E();
-    FUN_1FC82(4);
+    Set_Input_Delay(4);
     done = 0;
     while (done == 0) {
         Mark_Time();
@@ -83,7 +83,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         b = -1000;
         c = -1000;
         input = FUN_1FC38();
-        v6 = FUN_1BDB9();
+        v6 = Get_Hovered_Control();
         if (input == spell_target_cancel_control) {
             FUN_071FF();
             result = 0;

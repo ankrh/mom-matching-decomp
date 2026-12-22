@@ -259,7 +259,7 @@ void far FUN_3A900(void)
     production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
     production_turns_left = FUN_42C28(production_left, cur_city);
     Reset_Color_Cycle();
-    FUN_1FC82(2);
+    Set_Input_Delay(2);
     redraw = 0;
     done = 0;
     hovered_city_control = -1;
@@ -268,7 +268,7 @@ void far FUN_3A900(void)
         FUN_3C421();
         esc = Add_Hotkey("X");
         input = FUN_1FC38();
-        hovered_city_control = FUN_1BDB9();
+        hovered_city_control = Get_Hovered_Control();
         for (i = 0; i < 7; i++) {
             if (city_resource_controls[i] == input) {
                 FUN_4065A(i);
@@ -290,7 +290,7 @@ void far FUN_3A900(void)
                 redraw = 1;
                 Clear_Controls();
                 num_city_view_areas = 0;
-                FUN_1FC82(2);
+                Set_Input_Delay(2);
                 break;
             }
         }

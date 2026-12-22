@@ -4,43 +4,35 @@
    FUN_1F4B7: draws every entry of a list (records of `stride` bytes) as controls under a title
    control, waits for a click on an enabled entry and returns its index (-1 if cancelled).
    FUN_21202(n, state): redraws control n of control_table by its type f_08 and the given state: picture and
-   centred text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls FUN_1C3FF/FUN_1E4F3.
+   centred text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls FUN_1C3FF/Set_Slider_From_Pointer.
    FUN_222C8(n, x, y): for an on-screen point, makes control n of control_table the highlighted one (highlighted_control), redrawing the old one unhighlighted and the new one highlighted, and redraws the pointer at (x, y) (the current point for type 4); with mouse_input clear, draws n highlighted once between Set_Draw_To_Shown_Page and Set_Draw_To_Back_Page.
    FUN_225C1: reads two coordinates and passes them through three routines, then calls cleanup routines.
-   FUN_225AF: resets the control table and sets input_delay to 1 via FUN_1FC82.
+   Reset_Controls: empties the control table and drops any pending click, skipping input once (Set_Input_Delay(1)).
    FUN_22575: calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set, using redraw_ticks.
    FUN_2253B: calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set.
    Call_Redraw_Routine: draws the current screen with the routine Set_Redraw_Routine set (redraw_routine), if redraw_on is set.
    Enable_Redraw_Routine: sets redraw_on to 1.
    Disable_Redraw_Routine: clears redraw_on.
-   FUN_19FF0: when recorder_ready is set, calls Clear_Recorder_Buffer and Start_Recorder and sets recorder_mode to 1.
-   * FUN_1A00C: if recorder_ready is set, calls Rewind_Playback and Start_Recorder and sets recorder_mode to -1.
-   * FUN_1A028: clears recorder_mode, then calls Stop_Recorder.
+   Start_Recording: starts recording the pointer and buttons into an emptied recorder buffer (recorder_mode 1).
+   * Start_Playback: starts playing back the recording from its start (recorder_mode -1).
+   * Stop_Recording_Or_Playback: stops recording or playing back (recorder_mode 0, Stop_Recorder).
    FUN_1A038: calls FUN_07B8F with a*4/16+1, stores the result in recorder_buffer_seg, sets recorder_ready to 1,
    g_8292 to b and recorder_max_entries to a.
-   * FUN_1A069: if recorder_ready is set, reads recorder_max_entries * 4 bytes of the named file into segment recorder_buffer_seg,
-   *            calls Find_Recording_End and clears recorder_mode.
-   * FUN_1A0BD: if recorder_ready is set, writes recorder_max_entries * 4 bytes at recorder_buffer_seg:0 to the named file ("wb")
-   *            and clears recorder_mode.
+   * Load_Recording: loads a recording from the named file into the recorder buffer and finds its end (Find_Recording_End).
+   * Save_Recording: saves the whole recorder buffer to the named file.
    * FUN_1A15E: finds the first of the help_region_count records at cur_help_regions whose rectangle holds the point
    *            (Get_Pointer_X, Get_Pointer_Y), calls FUN_EB900 with its id and returns 0; else returns 1.
    FUN_1A2E4: handles control keys and text entry, returning the selected control or its value.
-   FUN_1BBD1: unless mouse_input is set, takes the centre of entry n of control_table and, if it is on the
-   320x200 screen, stores it in keyboard_pointer_x/keyboard_pointer_y, offsets it by Get_Cursor_Hotspot's result (cursor_hotspot) and
-   passes it to Set_Cursor_For_Point, Set_Pointer_Position, Restore_Under_Cursor, Save_Under_Cursor and Draw_Cursor_Shown_Page.
-   * FUN_1BCE9: reads the point (Get_Pointer_X, Get_Pointer_Y), passes it to Set_Cursor_For_Point, stores Get_Cursor_Hotspot's
-   offset in cursor_hotspot and returns the first entry of control_table (from 1) whose rectangle holds the
-   offset point, or 0.
-   FUN_1BDB9: finds the entry of control_table under the point (FUN_1BCE9); for type 9 stores f_18 at
-   pointer f_1A and returns f_16; for type 10 with f_12 clear returns 0; for type 12 (unless
-   highlighted_control is also a type 12 entry) stores the point's cell (offset / f_18, / f_1A) at f_1C and
-   f_1E; otherwise returns the entry's index.
-   FUN_1BF2B: waits until Key_Waiting returns nonzero, then returns Read_Game_Key's result.
+   Move_Pointer_To_Control: without a mouse, moves the keyboard pointer to the centre of control n, if that is on the screen.
+   * Find_Control_At_Pointer: returns the first control whose rectangle holds the pointer's hot spot, or 0.
+   Get_Hovered_Control: returns the control under the pointer as a screen shows it hovered: a set-value area (type 9)
+   stores its value and gives its return value, a list entry that cannot be selected gives 0, and a grid
+   (type 12) stores the cell under the pointer.
+   Wait_For_Key: waits for a key and returns the game's code for it.
    FUN_1BF42: clears pressed_control, drains input, and when mouse_input is set waits for release and clears state.
    FUN_1BF7E: waits for input while handling special keys, restores the control count and returns -1.
-   FUN_1C109: maps a direction key (L R U D, diagonals W X Y Z) to a step, hands vertical steps
-   to FUN_1F72E when list_active is set, else moves the pointer to the centre of the control_table entry
-   Find_Control_In_Direction finds from the one under it (if on screen) and returns that entry's index.
+   Move_To_Control_In_Direction: for a direction (L R U D, diagonals W X Y Z) moves the keyboard pointer to the nearest control
+   that way (Find_Control_In_Direction; in a list, up and down step along it with Move_To_Adjacent_List_Entry) and returns it.
    FUN_1C3FF: runs the text-entry edit loop for field n of control_table (cursor keys, delete, backspace,
    typed chars up to f_20 chars and the field's width) until Enter, Esc or a click, then stores the text.
    FUN_1C841: adds a text-entry field (FUN_1D008) at x, y of width w and runs its edit loop on text
@@ -72,20 +64,19 @@
    FUN_1EA13: runs a scrolling list of vis type 10 entries (records of stride bytes at list, flags
    enabling them) with up/down arrow buttons, scrolling by page or line until a pick or Esc; stores
    the selection at *sel and returns the picked row (or -1 after restoring *sel).
-   FUN_1F72E: moves focus to the next (dir 1) or previous enabled type 10 entry of control_table from
-   the one under the point (or from control_table[1]'s stored index), wrapping or flagging list_scroll when
-   list_scrolls is set, then moves the pointer to its centre and stores its f_18 at f_1A; returns it.
+   Move_To_Adjacent_List_Entry: steps the keyboard selection in a list to the next (direction 1) or previous selectable entry,
+   wrapping round or, for a scrolling list, setting list_scroll at an end; moves the pointer there, selects it and returns it.
    Get_Control_Count: returns control_count, the number of entries in the control table control_table.
    FUN_1FB6F: allocates the control table control_table, sets mouse_input by mode (0/2: 0 and pointer to
    158,100; 1: Set_Mouse_Regions(1, mouse_setup_region) then Init_Mouse's result as a flag), then resets the table.
    FUN_1FC38: counts down input_delay or handles a control using the selected input mode.
-   FUN_1FC82: sets input_delay to its argument, then calls Take_Click and Take_Click_Point.
-   Get_Input_Delay: returns input_delay, the value FUN_1FC82 sets.
+   Set_Input_Delay: makes FUN_1FC38 skip input for its next `delay` calls (input_delay) and drops any pending click.
+   Get_Input_Delay: returns input_delay, the value Set_Input_Delay sets.
    FUN_1FCFF: redraws every entry of control_table by its type (the focused one via FUN_21202), clamping slider values, blinking the text-entry cursor, outlining entries when show_control_outlines is set and the cur_help_regions rectangles when show_help_outlines is set, then restores the clip window.
    Set_List_Title_Help: stores its argument in list_title_help_entry.
    Clear_List_Title_Help: resets list_title_help_entry to -1.
-   FUN_1E4F3: maps the pointer position along slider entry n of control_table (horizontal if f_20 is 0,
-   else vertical) onto the range f_1C..f_1E, clamps it to f_16..f_18 and stores it at f_1A:f_22.
+   Set_Slider_From_Pointer: sets slider control n's value from the pointer's place along it (horizontal if f_20 is 0,
+   else vertical), scaled to its range f_1C..f_1E and kept within f_16..f_18, at far f_1A:f_22.
    f_1C..f_1E (to f_16 when below 0 percent), not below f_16, using inline asm for the far access.
    f_1C..f_1E (to f_18 when above 100 percent), not above f_18, using inline asm for the far access.
    key char) and returns its index.
@@ -198,7 +189,7 @@ int far FUN_1906C(void)
     my = Get_Pointer_Y();
     cursor_hotspot = Get_Cursor_Hotspot();
     if (Key_Waiting() != 0) {
-        key = FUN_1A959(&field);
+        key = Read_Control_Key(&field);
         if (key == 0) {
             Mouse_Moves_And_Clicks();
             return 0;
@@ -284,7 +275,7 @@ int far FUN_1906C(void)
                     highlighted_control = -1;
                     return i;
                 }
-                i = FUN_1BCE9();
+                i = Find_Control_At_Pointer();
                 if (i == 0) {
                     return 0;
                 }
@@ -370,7 +361,7 @@ int far FUN_1906C(void)
                 }
             }
             if (key == '+' || key == '-') {
-                i = FUN_1BCE9();
+                i = Find_Control_At_Pointer();
                 if (i != 0 && control_table[i].type == 6) {
                     if (key == '+') {
                         Raise_Slider_Value(i);
@@ -541,7 +532,7 @@ int far FUN_1906C(void)
             field = 0;
             unused = -1;
             key = 0;
-            field = FUN_1BCE9();
+            field = Find_Control_At_Pointer();
             if (field == 0) {
                 if (highlighted_control != -1) {
                     if (control_table[highlighted_control].type == 6) {
@@ -664,7 +655,8 @@ int far FUN_1906C(void)
     }
 }
 
-void far FUN_19FF0(void)
+/* Starts recording the pointer and mouse buttons into an emptied recorder buffer, if FUN_1A038 set one up. */
+void far Start_Recording(void)
 {
     if (recorder_ready != 0) {
         Clear_Recorder_Buffer();
@@ -672,7 +664,8 @@ void far FUN_19FF0(void)
         recorder_mode = 1;
     }
 }
-void far FUN_1A00C(void)
+/* Starts playing back the recording from its start, if FUN_1A038 set up a recorder buffer. */
+void far Start_Playback(void)
 {
     if (recorder_ready != 0) {
         Rewind_Playback();
@@ -680,7 +673,8 @@ void far FUN_1A00C(void)
         recorder_mode = -1;
     }
 }
-void far FUN_1A028(void)
+/* Stops recording or playing back. */
+void far Stop_Recording_Or_Playback(void)
 {
     recorder_mode = 0;
     Stop_Recorder();
@@ -692,27 +686,30 @@ void far FUN_1A038(int a, int b)
     g_8292 = b;
     recorder_max_entries = a;
 }
-void far FUN_1A069(char *name)
+/* Loads a recording from file_name into the recorder buffer (4 bytes an entry), finds its end, and
+   leaves the recorder idle. */
+void far Load_Recording(char *file_name)
 {
-    int fh;
-    int result;
+    int file;
+    int end_offset;  /* unused; the original stores it all the same */
 
     if (recorder_ready != 0) {
-        fh = DOS_Open_File(name, "rb");
-        DOS_Read_File(0, recorder_buffer_seg, recorder_max_entries << 2, 1, fh);
-        DOS_Close_File(fh);
-        result = Find_Recording_End();
+        file = DOS_Open_File(file_name, "rb");
+        DOS_Read_File(0, recorder_buffer_seg, recorder_max_entries << 2, 1, file);
+        DOS_Close_File(file);
+        end_offset = Find_Recording_End();
         recorder_mode = 0;
     }
 }
-void far FUN_1A0BD(char *name)
+/* Saves the whole recorder buffer (4 bytes an entry) to file_name and leaves the recorder idle. */
+void far Save_Recording(char *file_name)
 {
-    int fp;
+    int file;
 
     if (recorder_ready != 0) {
-        fp = DOS_Open_File(name, "wb");
-        DOS_Write_File(0, recorder_buffer_seg, recorder_max_entries << 2, 1, fp);
-        DOS_Close_File(fp);
+        file = DOS_Open_File(file_name, "wb");
+        DOS_Write_File(0, recorder_buffer_seg, recorder_max_entries << 2, 1, file);
+        DOS_Close_File(file);
         recorder_mode = 0;
     }
 }
@@ -828,11 +825,11 @@ int far FUN_1A2E4(void)
     Get_Cursor_Shape(x, y);
     cursor_hotspot = Get_Cursor_Hotspot();
     oldfield = 0;
-    oldfield = FUN_1BCE9();
+    oldfield = Find_Control_At_Pointer();
     field = 0;
     key = 0;
     if (Key_Waiting()) {
-        key = FUN_1A959(&field);
+        key = Read_Control_Key(&field);
         if (key == (char)0x91) FUN_10E66();
         if (key == (char)0x92) {
             Restore_Under_Cursor();
@@ -869,7 +866,7 @@ int far FUN_1A2E4(void)
         } else {
             if (key == 0x0c) {
                 x = keyboard_pointer_x; y = keyboard_pointer_y;
-                i = FUN_1BCE9();
+                i = Find_Control_At_Pointer();
                 if (i > 0) {
                     if (control_table[i].type == 11) {
                         if (text_field_active == 0) {
@@ -913,7 +910,7 @@ int far FUN_1A2E4(void)
                 }
             }
             if (key == '+' || key == '-') {
-                i = FUN_1BCE9();
+                i = Find_Control_At_Pointer();
                 if (i != 0) {
                     if (control_table[i].type == 6) {
                         if (key == '+') Raise_Slider_Value(i);
@@ -946,14 +943,18 @@ int far FUN_1A2E4(void)
     return 0;
 }
 
-int far FUN_1A959(int *field)
+/* Reads a key and finds the control it picks: the next with that hotkey after the one it last picked
+   (moving the keyboard pointer to it), the next key of a key string typed with Alt (whose keys are the Alt+letter
+   codes less 0x5F), or, for a direction key, the control Move_To_Control_In_Direction moves to. Stores the control (0 for
+   none) at *control and returns the key, upper-cased if it picked a control by its hotkey. */
+int far Read_Control_Key(int *control)
 {
-    char buf[30];
-    int result;
+    char keys[30];
+    int moved_to;
     int j;
-    int scan;
+    int restart_key_strings;
     char key;
-    char orig;
+    char typed_key;
     int i;
 
     key = Read_Game_Key();
@@ -961,10 +962,12 @@ int far FUN_1A959(int *field)
         last_hotkey_control = 0;
     }
     i = last_hotkey_control + 1;
-    orig = key;
-    if (key > 0x60 && key < 0x7B) {
-        key -= 0x20;
+    typed_key = key;
+    if (key > 'a' - 1 && key < 'z' + 1) {  /* not >= 'a' && <= 'z': those compile otherwise */
+        key -= 'a' - 'A';
     }
+    /* A key string partly typed waits for its next key; otherwise search on from the control the last
+       hotkey picked, then from the start. Alt+A..Z (A0h..B9h) less 0x5F is 'A'..'Z'. */
     if (key_string_control != 0) {
         i = key_string_control;
         key -= 0x5F;
@@ -1013,14 +1016,14 @@ int far FUN_1A959(int *field)
         }
     }
     last_hotkey_control = i;
-    scan = 1;
+    restart_key_strings = 1;
     if (i < control_count) {
-        *field = i;
-        if (control_table[i].x1 < 0x140 && control_table[i].y1 < 0xC8) {
+        *control = i;
+        if (control_table[i].x1 < 320 && control_table[i].y1 < 200) {
             Hold_Cursor_Drawing();
             keyboard_pointer_x = control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2;
             keyboard_pointer_y = control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2;
-            if (keyboard_pointer_x < 0x140 && keyboard_pointer_y < 0xC8) {
+            if (keyboard_pointer_x < 320 && keyboard_pointer_y < 200) {
                 Set_Cursor_For_Point(keyboard_pointer_x, keyboard_pointer_y);
                 cursor_hotspot = Get_Cursor_Hotspot();
                 keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
@@ -1033,46 +1036,48 @@ int far FUN_1A959(int *field)
             Resume_Cursor_Drawing();
         }
         if (control_table[i].type == 8) {
-            strcpy(buf, (char *)control_table[i].f_16);
+            /* A key string: picked once its last key is typed; until then it waits for its next key. */
+            strcpy(keys, (char *)control_table[i].f_16);
             control_table[i].f_18++;
             if (control_table[i].f_18 >= control_table[i].f_1A) {
                 control_table[i].f_18 = 0;
-                control_table[i].hotkey = buf[0];
+                control_table[i].hotkey = keys[0];
                 key_string_control = 0;
             } else {
-                control_table[i].hotkey = buf[control_table[i].f_18];
+                control_table[i].hotkey = keys[control_table[i].f_18];
                 key_string_control = i;
-                *field = 0;
+                *control = 0;
                 key = 0;
             }
-            scan = 0;
+            restart_key_strings = 0;
         }
     } else {
-        result = *field;
+        /* The arrow keys and keypad 7, 9, 1 and 3 move the pointer to a control that way. */
+        moved_to = *control;
         switch (key) {
-        case 1: result = FUN_1C109(0x4C); break;
-        case 2: result = FUN_1C109(0x52); break;
-        case 3: result = FUN_1C109(0x55); break;
-        case 4: result = FUN_1C109(0x44); break;
-        case 0x1A: result = FUN_1C109(0x57); break;
-        case 0x19: result = FUN_1C109(0x58); break;
-        case 0x1C: result = FUN_1C109(0x59); break;
-        case 0x1D: result = FUN_1C109(0x5A); break;
+        case 1: moved_to = Move_To_Control_In_Direction('L'); break;
+        case 2: moved_to = Move_To_Control_In_Direction('R'); break;
+        case 3: moved_to = Move_To_Control_In_Direction('U'); break;
+        case 4: moved_to = Move_To_Control_In_Direction('D'); break;
+        case 0x1A: moved_to = Move_To_Control_In_Direction('W'); break;
+        case 0x19: moved_to = Move_To_Control_In_Direction('X'); break;
+        case 0x1C: moved_to = Move_To_Control_In_Direction('Y'); break;
+        case 0x1D: moved_to = Move_To_Control_In_Direction('Z'); break;
         default: break;
         }
-        *field = result;
+        *control = moved_to;
     }
-    if (scan) {
+    if (restart_key_strings) {
         for (j = 0; j < control_count; j++) {
             if (control_table[j].type == 8) {
-                strcpy(buf, (char *)control_table[j].f_16);
+                strcpy(keys, (char *)control_table[j].f_16);
                 control_table[j].f_18 = 0;
-                control_table[j].hotkey = buf[0];
+                control_table[j].hotkey = keys[0];
             }
         }
     }
-    if (control_table[*field].hotkey != key) {
-        key = orig;
+    if (control_table[*control].hotkey != key) {
+        key = typed_key;
     }
     return key;
 }
@@ -1298,14 +1303,15 @@ int far Find_Control_In_Direction(int dir_x, int dir_y, int from_control, int x,
     }
     return nearest;
 }
-void far FUN_1BBD1(int n)
+/* Without a mouse, moves the keyboard pointer to the centre of the control, if that is on the screen. */
+void far Move_Pointer_To_Control(int control)
 {
     int x;
     int y;
 
     if (mouse_input == 0) {
-        x = control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2;
-        y = control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2;
+        x = control_table[control].x1 + (control_table[control].x2 - control_table[control].x1) / 2;
+        y = control_table[control].y1 + (control_table[control].y2 - control_table[control].y1) / 2;
         if (y >= 0 && y < 200 && x >= 0 && x < 320) {
             keyboard_pointer_x = x;
             keyboard_pointer_y = y;
@@ -1320,12 +1326,14 @@ void far FUN_1BBD1(int n)
         }
     }
 }
-int far FUN_1BCE9(void)
+/* Returns the first control whose rectangle holds the pointer's hot spot (setting the cursor shape
+   for the point and cursor_hotspot), 0 for none. */
+int far Find_Control_At_Pointer(void)
 {
     int i;
     int x;
     int y;
-    int result;
+    int found;
     int x1;
     int y1;
     int x2;
@@ -1333,50 +1341,54 @@ int far FUN_1BCE9(void)
 
     x = Get_Pointer_X();
     y = Get_Pointer_Y();
-    result = 0;
+    found = 0;
     Set_Cursor_For_Point(x, y);
     cursor_hotspot = Get_Cursor_Hotspot();
-    for (i = 1; i < control_count; i = i + 1) {
+    for (i = 1; i < control_count; i = i + 1) {  /* not i++: that compiles otherwise */
         x1 = control_table[i].x1;
         y1 = control_table[i].y1;
         x2 = control_table[i].x2;
         y2 = control_table[i].y2;
         if (x + cursor_hotspot >= x1 && x + cursor_hotspot <= x2 &&
             y + cursor_hotspot >= y1 && y + cursor_hotspot <= y2) {
-            result = i;
+            found = i;
             break;
         }
     }
-    return result;
+    return found;
 }
-int far FUN_1BDB9(void)
+/* Returns the control under the pointer, as a screen's redraw shows it hovered: a set-value area
+   stores its value and gives its return value, a list entry that cannot be selected gives 0, and a
+   grid stores the cell under the pointer (unless a grid is highlighted). */
+int far Get_Hovered_Control(void)
 {
     int x;
     int y;
-    int i;
+    int control;
 
     x = Get_Pointer_X();
     y = Get_Pointer_Y();
-    i = 0;
+    control = 0;
     Set_Cursor_For_Point(x, y);
     cursor_hotspot = Get_Cursor_Hotspot();
-    i = FUN_1BCE9();
-    if (control_table[i].type == 9) {
-        *(int *)control_table[i].f_1A = control_table[i].f_18;
-        return control_table[i].f_16;
+    control = Find_Control_At_Pointer();
+    if (control_table[control].type == 9) {
+        *(int *)control_table[control].f_1A = control_table[control].f_18;
+        return control_table[control].f_16;
     } else {
-        if (control_table[i].type == 10 && control_table[i].enabled == 0) {
+        if (control_table[control].type == 10 && control_table[control].enabled == 0) {
             return 0;
         }
-        if (control_table[i].type == 12
+        if (control_table[control].type == 12
             && (highlighted_control == -1 || control_table[highlighted_control].type != 12)) {
-            *control_table[i].f_1C = (Get_Pointer_X() - control_table[i].x1) / control_table[i].f_18;
-            *control_table[i].f_1E = (Get_Pointer_Y() - control_table[i].y1) / control_table[i].f_1A;
+            *control_table[control].f_1C = (Get_Pointer_X() - control_table[control].x1) / control_table[control].f_18;
+            *control_table[control].f_1E = (Get_Pointer_Y() - control_table[control].y1) / control_table[control].f_1A;
         }
-        return i;
+        return control;
     }
 }
-int far FUN_1BF2B(void)
+/* Waits for a key and returns the game's code for it (Read_Game_Key). */
+int far Wait_For_Key(void)
 {
     while (!Key_Waiting()) {
     }
@@ -1472,58 +1484,61 @@ int far FUN_1BF7E(void)
     return -1;
 }
 
-int far FUN_1C109(char key)
+/* For a direction (L, R, U, D, or W X Y Z for up-left, up-right, down-left, down-right) moves the
+   keyboard pointer to the nearest control that way from the one under it (up and down in a list step
+   along its entries, Move_To_Adjacent_List_Entry) and returns that control, else the one under the pointer. */
+int far Move_To_Control_In_Direction(char direction)
 {
     int x;
     int y;
-    int best;
-    int dx;
-    int dy;
-    register int result;
+    int under_pointer;
+    int dir_x;
+    int dir_y;
+    register int control;
     register int i;
 
-    switch (key) {
+    switch (direction) {
     case 'L':
-        dx = -1;
-        dy = 0;
+        dir_x = -1;
+        dir_y = 0;
         break;
     case 'R':
-        dx = 1;
-        dy = 0;
+        dir_x = 1;
+        dir_y = 0;
         break;
     case 'U':
-        dx = 0;
-        dy = -1;
+        dir_x = 0;
+        dir_y = -1;
         break;
     case 'D':
-        dx = 0;
-        dy = 1;
+        dir_x = 0;
+        dir_y = 1;
         break;
     case 'W':
-        dx = -1;
-        dy = -1;
+        dir_x = -1;
+        dir_y = -1;
         break;
     case 'X':
-        dx = 1;
-        dy = -1;
+        dir_x = 1;
+        dir_y = -1;
         break;
     case 'Y':
-        dx = -1;
-        dy = 1;
+        dir_x = -1;
+        dir_y = 1;
         break;
     case 'Z':
-        dx = 1;
-        dy = 1;
+        dir_x = 1;
+        dir_y = 1;
         break;
     default:
-        dx = 0;
-        dy = 0;
+        dir_x = 0;
+        dir_y = 0;
         break;
     }
-    if (list_active != 0 && dy != 0) {
-        result = 0;
-        result = FUN_1F72E(dy);
-        return result;
+    if (list_active != 0 && dir_y != 0) {
+        control = 0;
+        control = Move_To_Adjacent_List_Entry(dir_y);
+        return control;
     }
     if (mouse_input != 0) {
         x = Get_Pointer_X();
@@ -1532,25 +1547,25 @@ int far FUN_1C109(char key)
         x = keyboard_pointer_x;
         y = keyboard_pointer_y;
     }
-    best = 0;
+    under_pointer = 0;
     for (i = control_count - 1; i > 0; i--) {
         if (control_table[i].type < 12) {
             if (control_table[i].y1 <= y + cursor_hotspot && control_table[i].y2 >= y + cursor_hotspot &&
                 control_table[i].x1 <= x + cursor_hotspot && control_table[i].x2 >= x + cursor_hotspot) {
                 if (control_table[i].type != 10) {
-                    best = i;
+                    under_pointer = i;
                 } else if (control_table[i].enabled != 0) {
-                    best = i;
+                    under_pointer = i;
                 }
             }
         }
     }
-    result = best;
-    if (dx != 0 || dy != 0) {
-        result = Find_Control_In_Direction(dx, dy, best, x, y);
-        if (result != best && result != 0) {
-            keyboard_pointer_x = control_table[result].x1 + (control_table[result].x2 - control_table[result].x1) / 2;
-            keyboard_pointer_y = control_table[result].y1 + (control_table[result].y2 - control_table[result].y1) / 2;
+    control = under_pointer;
+    if (dir_x != 0 || dir_y != 0) {
+        control = Find_Control_In_Direction(dir_x, dir_y, under_pointer, x, y);
+        if (control != under_pointer && control != 0) {
+            keyboard_pointer_x = control_table[control].x1 + (control_table[control].x2 - control_table[control].x1) / 2;
+            keyboard_pointer_y = control_table[control].y1 + (control_table[control].y2 - control_table[control].y1) / 2;
             Hold_Cursor_Drawing();
             if (keyboard_pointer_x > 0 && keyboard_pointer_x < 320 && keyboard_pointer_y > 0 && keyboard_pointer_y < 200) {
                 Set_Cursor_For_Point(keyboard_pointer_x, keyboard_pointer_y);
@@ -1562,14 +1577,14 @@ int far FUN_1C109(char key)
                 Draw_Cursor_Shown_Page(keyboard_pointer_x, keyboard_pointer_y);
                 Set_Pointer_Position(keyboard_pointer_x, keyboard_pointer_y);
             } else {
-                result = best;
+                control = under_pointer;
                 keyboard_pointer_x = x;
                 keyboard_pointer_y = y;
             }
             Resume_Cursor_Drawing();
         }
     }
-    return result;
+    return control;
 }
 void far FUN_1C3FF(int n)
 {
@@ -1746,7 +1761,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
         Take_Click();
         Take_Click_Point();
     }
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     n = FUN_1D008(x, y, w, text, maxlen, a6, a7, a8, colors, "", a10);
     highlighted_control = n;
     text_entry_cursor = 0;
@@ -2337,53 +2352,55 @@ int far Add_Far_Slider_Control(int x, int y, int range_min, int range_max, int m
     control_count = control_count + 1;
     return control_count - 1;
 }
-void far FUN_1E4F3(int n)
+/* Sets the slider control's value from the pointer: its place along the slider (left to right, or bottom
+   to top) scaled to the slider's range f_1C..f_1E, kept within f_16..f_18, stored at far f_1A:f_22. */
+void far Set_Slider_From_Pointer(int control)
 {
-    int w;
-    int val;
-    int dst_seg;
-    int dst_off;
-    long t;
-    int pos;
+    int length;
+    int value;
+    int value_seg;
+    int value_offset;
+    long scaled;
+    int pointer;
 
-    if (control_table[n].f_20 == 0) {
-        w = control_table[n].x2 - control_table[n].x1;
-        pos = Get_Pointer_X() + cursor_hotspot;
-        t = (long)(pos - control_table[n].x1)
-            * (long)((int)control_table[n].f_1E - (int)control_table[n].f_1C) / (long)w;
-        if (control_table[n].x2 <= pos) {
-            val = (int)control_table[n].f_1E;
-        } else if (control_table[n].x1 >= pos) {
-            val = (int)control_table[n].f_1C;
+    if (control_table[control].f_20 == 0) {
+        length = control_table[control].x2 - control_table[control].x1;
+        pointer = Get_Pointer_X() + cursor_hotspot;
+        scaled = (long)(pointer - control_table[control].x1)
+            * (long)((int)control_table[control].f_1E - (int)control_table[control].f_1C) / (long)length;
+        if (control_table[control].x2 <= pointer) {
+            value = (int)control_table[control].f_1E;
+        } else if (control_table[control].x1 >= pointer) {
+            value = (int)control_table[control].f_1C;
         } else {
-            val = (int)control_table[n].f_1C + (int)t;
+            value = (int)control_table[control].f_1C + (int)scaled;
         }
     } else {
-        w = control_table[n].y2 - control_table[n].y1;
-        pos = Get_Pointer_Y() + cursor_hotspot;
-        t = (long)(control_table[n].y2 - pos)
-            * (long)((int)control_table[n].f_1E - (int)control_table[n].f_1C) / (long)w;
-        if (control_table[n].y2 <= pos) {
-            val = (int)control_table[n].f_1C;
-        } else if (control_table[n].y1 >= pos) {
-            val = (int)control_table[n].f_1E;
+        length = control_table[control].y2 - control_table[control].y1;
+        pointer = Get_Pointer_Y() + cursor_hotspot;
+        scaled = (long)(control_table[control].y2 - pointer)
+            * (long)((int)control_table[control].f_1E - (int)control_table[control].f_1C) / (long)length;
+        if (control_table[control].y2 <= pointer) {
+            value = (int)control_table[control].f_1C;
+        } else if (control_table[control].y1 >= pointer) {
+            value = (int)control_table[control].f_1E;
         } else {
-            val = (int)t;
+            value = (int)scaled;  /* the original leaves out f_1C here, unlike the horizontal case */
         }
     }
-    if (control_table[n].f_16 > val) {
-        val = control_table[n].f_16;
+    if (control_table[control].f_16 > value) {
+        value = control_table[control].f_16;
     }
-    if (control_table[n].f_18 < val) {
-        val = control_table[n].f_18;
+    if (control_table[control].f_18 < value) {
+        value = control_table[control].f_18;
     }
-    dst_seg = control_table[n].f_1A;
-    dst_off = (int)control_table[n].f_22;
+    value_seg = control_table[control].f_1A;
+    value_offset = (int)control_table[control].f_22;
     /* Assembly: a far access that saves ES (ASSEMBLY.md). */
     asm push es
-    asm mov ax, val
-    asm mov cx, dst_seg
-    asm mov bx, dst_off
+    asm mov ax, value
+    asm mov cx, value_seg
+    asm mov bx, value_offset
     asm mov es, cx
     asm mov es:[bx], ax
     asm pop es
@@ -2524,7 +2541,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     list_scroll = 0;
     c1 = Get_Font_Color_Set_2();
     c2 = Get_Font_Color_Set_1();
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     Clear_Controls();
     right = x + w;
     fh = Get_Font_Height();
@@ -2670,7 +2687,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
         }
         if (list_hover_selects != 0) {
-            hit = FUN_1BDB9();
+            hit = Get_Hovered_Control();
             if (hit > 0) *sel = control_table[hit].f_18;
         }
         if (list_scroll == 1) {
@@ -2782,7 +2799,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     int r;
 
     list_active = 1;
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     Clear_Controls();
     right = x + w;
     fh = Get_Font_Height();
@@ -2830,7 +2847,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
         if (done != 0) break;
         Call_Redraw_Routine();
         if (list_hover_selects != 0) {
-            hit = FUN_1BDB9();
+            hit = Get_Hovered_Control();
             if (hit > 0) *sel = control_table[hit].f_18;
         }
         Apply_Palette();
@@ -2854,25 +2871,30 @@ void far Disable_List_Hover_Select(void)
 {
     list_hover_selects = 0;
 }
-int far FUN_1F72E(int dir)
+/* Steps the keyboard selection in a list to the next (direction 1) or previous selectable list entry from
+   the one under the pointer (or from the list's selection), wrapping round, or, for a scrolling list
+   (list_scrolls), asking it to scroll at an end (list_scroll 1 or -1); moves the pointer to the entry,
+   selects it and returns it (0 for none). */
+int far Move_To_Adjacent_List_Entry(int direction)
 {
     int i;
-    int start;
+    int from_control;
     int j;
 
-    start = FUN_1BDB9();
-    i = start;
-    if (start != 0) {
-        if (dir == 1) {
+    from_control = Get_Hovered_Control();
+    i = from_control;
+    if (from_control != 0) {
+        if (direction == 1) {
+            /* (i++, ...) rather than ++i: ++i compiles otherwise. */
             while ((i++, control_count - 1) > i && control_table[i].type == 10) {
                 if (control_table[i].enabled != 0) break;
             }
             if (i >= control_count - 1 || control_table[i].type != 10) {
                 if (list_scrolls == 0) {
                     for (i = 1; control_table[i].enabled == 0 && i < control_count - 1; i++) ;
-                    if (i >= control_count - 1) i = start;
+                    if (i >= control_count - 1) i = from_control;
                 } else {
-                    i = start;
+                    i = from_control;
                     list_scroll = 1;
                 }
             }
@@ -2897,15 +2919,16 @@ int far FUN_1F72E(int dir)
                     i = control_count - 2;
                     for (; control_table[i].type != 10 && i > 0; i--) ;
                     for (; control_table[i].enabled == 0 && i > 0; i--) ;
-                    if (i == 0) i = start;
+                    if (i == 0) i = from_control;
                 }
             }
         }
     } else if (*(int *)control_table[1].f_1A >= 0) {
-        start = *(int *)control_table[1].f_1A + 1;
-        if (start < 0 || start > control_count - 1) start = 0;
-        i = start;
-        if (dir == 1) {
+        /* Not over the list: start from the entry of its selection (entries follow control 0). */
+        from_control = *(int *)control_table[1].f_1A + 1;
+        if (from_control < 0 || from_control > control_count - 1) from_control = 0;
+        i = from_control;
+        if (direction == 1) {
             while ((i++, control_count - 1) > i && control_table[i].type == 10) {
                 if (control_table[i].enabled != 0) break;
             }
@@ -2913,7 +2936,7 @@ int far FUN_1F72E(int dir)
                 list_scroll = 1;
             } else if (i >= control_count - 1) {
                 for (i = 1; control_table[i].enabled == 0 && i < control_count - 1; i++) ;
-                if (i >= control_count - 1) i = start;
+                if (i >= control_count - 1) i = from_control;
             }
         } else if (i == 1 && list_scrolls != 0) {
             list_scroll = -1;
@@ -2929,10 +2952,11 @@ int far FUN_1F72E(int dir)
             if (i == 0) {
                 i = control_count - 2;
                 for (; control_table[i].enabled == 0 && i > 0; i--) ;
-                if (i == 0) i = start;
+                if (i == 0) i = from_control;
             }
         }
     } else {
+        /* No selection yet: the first selectable entry. */
         for (j = 1; j < control_count; j++) {
             if (control_table[j].enabled != 0) {
                 i = j;
@@ -3029,9 +3053,11 @@ int far FUN_1FC38(void)
     return result;
 }
 
-void far FUN_1FC82(int n)
+/* Makes FUN_1FC38 skip input for its next `delay` calls and drops any pending click, so a click that
+   opened a screen does not act on it too. */
+void far Set_Input_Delay(int delay)
 {
-    input_delay = n;
+    input_delay = delay;
     Take_Click();
     Take_Click_Point();
 }
@@ -3473,7 +3499,7 @@ void far FUN_21202(int n, int state)
         break;
     case 6:
         if (state == 1) {
-            FUN_1E4F3(n);
+            Set_Slider_From_Pointer(n);
         }
         break;
     case 9:
@@ -3628,10 +3654,11 @@ void far FUN_22575(void)
     }
 }
 
-void far FUN_225AF(void)
+/* Empties the control table and drops any pending click, skipping input for one call of FUN_1FC38. */
+void far Reset_Controls(void)
 {
     Clear_Controls();
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
 }
 
 void far FUN_225C1(void)

@@ -593,7 +593,7 @@ int far FUN_M31510(void)
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(FUN_M31741, 1);
     FUN_M35DF4(setup_difficulty < 1 ? 0 : 1);
-    FUN_1FC82(2);
+    Set_Input_Delay(2);
     while (done == 0) {
         input = FUN_1FC38();
         Mark_Time();
@@ -636,8 +636,8 @@ void far FUN_M31741(void)
     register int sel;
 
     sel = Get_Pressed_Control();
-    if (FUN_1BDB9())
-        shown_wizard = FUN_1BDB9() - 1;
+    if (Get_Hovered_Control())
+        shown_wizard = Get_Hovered_Control() - 1;
     FUN_13913(0, 0, screen_background);
     FUN_13913(0xA5, 0x11, new_game_panel);
     Set_Font_Style_Shadow_Down(5, 5);
@@ -743,7 +743,7 @@ int far FUN_M31D36(void)
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(FUN_M31741, 1);
     FUN_M35DC1();
-    FUN_1FC82(2);
+    Set_Input_Delay(2);
     while (done == 0) {
         input = FUN_1FC38();
         Mark_Time();
@@ -1069,7 +1069,7 @@ void far FUN_M329A7(void)
     Draw_String_Centered(0x4D, 0x78, wizard_records[0].name);
     Set_Font_Colors(4, lo);
     Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
-    sel = FUN_1BDB9();
+    sel = Get_Hovered_Control();
     abilities = &wizard_records[0].alchemy;
     x = 0x24;
     for (i = 0; i < wizard_records[0].spell_books[3]; i++) {

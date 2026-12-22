@@ -99,7 +99,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     Clear_Help_Regions();
     FUN_7B54B();
     g_C2A6 = 0;
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     done = 0;
     while (done == 0) {
         Mark_Time();

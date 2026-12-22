@@ -179,7 +179,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_767A0();
     FUN_06DC3();
     FUN_6D3EE();
-    FUN_1FC82(3);
+    Set_Input_Delay(3);
     List_Combat_Enchantment_Icons();
     Clear_Help_Regions();
     FUN_7B617();

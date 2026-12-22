@@ -108,7 +108,7 @@ void far FUN_418B0(void)
     Build_Remap_Table_Range(0, 1);
     Draw_Rectangle_Effect(0, 0, 0x13f, 0xc7, 3);
     Save_Back_Page_To_Page_2();
-    FUN_1FC82(1);
+    Set_Input_Delay(1);
     done = 0;
     while (done == 0) {
         Mark_Time();
@@ -116,7 +116,7 @@ void far FUN_418B0(void)
         FUN_41DEC();
         escape = Add_Hotkey("\033");
         input = FUN_1FC38();
-        other = FUN_1BDB9();
+        other = Get_Hovered_Control();
         if (input == build_cancel_control || input == escape) {
             FUN_071FF();
             done = 1;
