@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1081 of 2221 routines are named, 1993 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1085 of 2221 routines are named, 1993 described.
 
 ## Files
 
@@ -103,7 +103,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7DAD0.C`](#s7dad0c): 3 routines, 0 named
 - [`S7DAF0.C`](#s7daf0c): 5 routines, 4 named
 - [`S7E920.C`](#s7e920c): 6 routines, 3 named
-- [`S80330.C`](#s80330c): 9 routines, 3 named
+- [`S80330.C`](#s80330c): 9 routines, 7 named
 - [`S83180.C`](#s83180c): 12 routines, 4 named
 - [`S858B0.C`](#s858b0c): 16 routines, 7 named
 - [`S886A0.C`](#s886a0c): 9 routines, 1 named
@@ -5610,7 +5610,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   `int far Battle_Unit_Is_Visible(int unit)`  
   WIZARDS.EXE 0x6D74C  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance).  
-  Called by [`FUN_80330`](#fun_80330), [`FUN_814CD`](#fun_814cd), [`FUN_8162B`](#fun_8162b), [`FUN_81810`](#fun_81810), [`FUN_81987`](#fun_81987), [`FUN_8528D`](#fun_8528d), [`FUN_89ED6`](#fun_89ed6).
+  Called by [`FUN_80330`](#fun_80330), [`FUN_8528D`](#fun_8528d), [`FUN_89ED6`](#fun_89ed6), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Pick_Warp_Wood_Target`](#pick_warp_wood_target).
 - <a id="add_collateral_damage"></a>**`Add_Collateral_Damage`**: In a city combat, adds to collateral_damage one for each live attacking unit within the city walls' block.  
   `int far Add_Collateral_Damage(void)`  
   WIZARDS.EXE 0x6D85B  
@@ -6506,7 +6506,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="fun_80330"></a>**`FUN_80330`**: Picks a target for a combat spell by its kind (spell_data f_15): the index of the best scoring battle_units record (or a spot in *x, *y for summons), 0x63 if no target is needed, else -1.  
   `int far FUN_80330(int spell, int arg, int *x, int *y)`  
   WIZARDS.EXE 0x80330  
-  Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_814CD`](#fun_814cd), [`FUN_8162B`](#fun_8162b), [`FUN_81987`](#fun_81987), [`FUN_8528D`](#fun_8528d), [`FUN_85606`](#fun_85606), [`FUN_87036`](#fun_87036), [`Pick_Disrupt_Target`](#pick_disrupt_target) and 5 more.  
+  Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_8528D`](#fun_8528d), [`FUN_85606`](#fun_85606), [`FUN_87036`](#fun_87036), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Disrupt_Target`](#pick_disrupt_target), [`Pick_Earth_To_Mud_Target`](#pick_earth_to_mud_target), [`Pick_Healing_Target`](#pick_healing_target) and 5 more.  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_89ED6`](#fun_89ed6), [`FUN_B9C1D`](#fun_b9c1d).
 - <a id="pick_true_light_darkness_target"></a>**`Pick_True_Light_Darkness_Target`**: The computer's target for True Light (spell 0x80) or Darkness: 0x63, cast with no unit target, if any live battle unit is a Life (race 19) or Death (race 20) creature, else -1.  
   `int far Pick_True_Light_Darkness_Target(int spell)`  
@@ -6516,22 +6516,22 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `int far Pick_Healing_Target(int owner)`  
   WIZARDS.EXE 0x813C3  
   Called by [`FUN_80330`](#fun_80330).
-- <a id="fun_814cd"></a>**`FUN_814CD`**: Returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18, no 0x40000000 in its combined flags, and Battle_Unit_Is_Visible true that scores highest (f_01 * f_03 * f_0D if f_02 / 10 is 2, else -10), else -1.  
-  `int far FUN_814CD(int arg)`  
+- <a id="pick_warp_wood_target"></a>**`Pick_Warp_Wood_Target`**: The computer's target for wizard player's Warp Wood: the visible enemy battle unit, without Magic Immunity or Righteousness, with the most missile strength left (range times ammo times figures), else -1.  
+  `int far Pick_Warp_Wood_Target(int player)`  
   WIZARDS.EXE 0x814CD  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible).  
   Called by [`FUN_80330`](#fun_80330).
-- <a id="fun_8162b"></a>**`FUN_8162B`**: Returns the index of the battle_units record with f_35 != arg, f_34 zero, f_0B below 0x0F, no 0x20 in f_18, no 0x40000000 in its combined flags, no 0x380 in f_22, Battle_Unit_Is_Visible true and Battle_Unit_Resistance below 10 that scores highest (((f_00 + f_01) * f_0D * (10 - that) + 9) / 10), else -1.  
-  `int far FUN_8162B(int arg)`  
+- <a id="pick_warp_creature_target"></a>**`Pick_Warp_Creature_Target`**: The computer's target for wizard player's Warp Creature: the visible enemy normal unit or hero, not warped yet, with the most melee plus ranged strength times its chance to fail to resist, else -1.  
+  `int far Pick_Warp_Creature_Target(int player)`  
   WIZARDS.EXE 0x8162B  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Resistance`](#battle_unit_resistance).  
   Called by [`FUN_80330`](#fun_80330).
-- <a id="fun_81810"></a>**`FUN_81810`**: Returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18, no 0x40000000 in its combined flags, Battle_Unit_Is_Visible true and Battle_Unit_Resistance at most 10 that scores highest ((f_00 + f_01) * f_0D), else -1.  
-  `int far FUN_81810(int arg)`  
+- <a id="pick_disintegrate_target"></a>**`Pick_Disintegrate_Target`**: The computer's target for wizard player's Disintegrate: the visible enemy battle unit, of resistance 10 or less, with the most melee plus ranged strength, else -1.  
+  `int far Pick_Disintegrate_Target(int player)`  
   WIZARDS.EXE 0x81810  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Resistance`](#battle_unit_resistance).
-- <a id="fun_81987"></a>**`FUN_81987`**: Returns the index of the battle_units record with f_34 zero that scores highest above 0, else -1: Battle_Unit_Rating plus bonuses for f_22 bits if f_35 == arg, or, if f_35 != arg and Battle_Unit_Is_Visible is true, for its combined flags and f_22 bits (some weighted by attacker_spell_realms).  
-  `int far FUN_81987(int arg)`  
+- <a id="pick_dispel_magic_target"></a>**`Pick_Dispel_Magic_Target`**: The computer's target for wizard player's Dispel Magic or Dispel Magic True: of player's cursed units and the visible enchanted enemy ones, the one with the best Battle_Unit_Rating adjusted for the spells on it, else -1.  
+  `int far Pick_Dispel_Magic_Target(int player)`  
   WIZARDS.EXE 0x81987  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating).  
   Called by [`FUN_80330`](#fun_80330).
@@ -7210,7 +7210,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="battle_unit_resistance"></a>**`Battle_Unit_Resistance`**: Battle unit u's resistance against a spell or effect of realm realm (-1 for one of no realm, such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist Elements, Bless and Resist Magic added.  
   `int far Battle_Unit_Resistance(struct Battle_Unit u, int realm)`  
   WIZARDS.EXE 0x9900D  
-  Called by [`FUN_80330`](#fun_80330), [`FUN_8162B`](#fun_8162b), [`FUN_81810`](#fun_81810), [`FUN_81DBE`](#fun_81dbe), [`FUN_98FCB`](#fun_98fcb), [`FUN_B02BC`](#fun_b02bc), [`FUN_B9C1D`](#fun_b9c1d).
+  Called by [`FUN_80330`](#fun_80330), [`FUN_81DBE`](#fun_81dbe), [`FUN_98FCB`](#fun_98fcb), [`FUN_B02BC`](#fun_b02bc), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target).
 - <a id="attack_immunity_flags"></a>**`Attack_Immunity_Flags`**: The immunities (immunity_table bits) that battle unit unit's ranged (ranged > 0) or melee attack is subject to: 8 Illusions, 4 Missiles, 1 Fire, 0x20 Magic, 0x100 Weapon.  
   `int far Attack_Immunity_Flags(int unit, int ranged)`  
   WIZARDS.EXE 0x99150  
@@ -8280,7 +8280,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Battle_Unit_Rating(int unit)`  
   WIZARDS.EXE 0xBB9DF  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Defense_Rating`](#defense_rating), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`FUN_80330`](#fun_80330), [`FUN_81987`](#fun_81987), [`FUN_8528D`](#fun_8528d), [`FUN_854F9`](#fun_854f9), [`FUN_85606`](#fun_85606), [`FUN_886A0`](#fun_886a0), [`FUN_9EAAF`](#fun_9eaaf), [`FUN_B9C1D`](#fun_b9c1d).
+  Called by [`FUN_80330`](#fun_80330), [`FUN_8528D`](#fun_8528d), [`FUN_854F9`](#fun_854f9), [`FUN_85606`](#fun_85606), [`FUN_886A0`](#fun_886a0), [`FUN_9EAAF`](#fun_9eaaf), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target).
 - <a id="calculate_realm_threats"></a>**`Calculate_Realm_Threats`**: For the combat AI, sizes up each side's threat by realm: adds to attacker_spell_realms / defender_spell_realms the realms of the damage and curse spells its wizard can afford now, then fills its realm strength from its units.  
   `void far Calculate_Realm_Threats(void)`  
   WIZARDS.EXE 0xBBB4E  

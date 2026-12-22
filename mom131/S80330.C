@@ -216,10 +216,10 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             }
         }
         if (spell == 0x51) {
-            result = FUN_814CD(arg);
+            result = Pick_Warp_Wood_Target(arg);
         }
         if (spell == 0x59) {
-            result = FUN_8162B(arg);
+            result = Pick_Warp_Creature_Target(arg);
         }
         if (spell == 1) {
             result = Pick_Earth_To_Mud_Target(arg, x, y);
@@ -240,7 +240,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
         }
         break;
     case 18:
-        result = FUN_81987(arg);
+        result = Pick_Dispel_Magic_Target(arg);
         break;
     case 0:
         if (unit_count != 1000) {
@@ -324,29 +324,26 @@ int far Pick_Healing_Target(int owner)
     return result;
 }
 
-/*
- * Returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18, no
- * 0x40000000 in its combined flags, and Battle_Unit_Is_Visible true that scores highest (f_01 *
- * f_03 * f_0D if f_02 / 10 is 2, else -10), else -1.
- */
-int far FUN_814CD(int arg)
+/* The computer's target for wizard player's Warp Wood: the visible enemy battle unit, without Magic Immunity
+   or Righteousness, with the most missile strength left (range times ammo times figures), else -1. */
+int far Pick_Warp_Wood_Target(int player)
 {
     int best;
     int result;
-    unsigned long flags;
+    unsigned long enchantments;
     int i;
     int score;
 
     result = -1;
     best = -1;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].immunities & 0x20) continue;
-        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-        if ((flags & 0x40000000L) != 0) continue;
-        if (battle_units[i].owner == arg) continue;
-        if (battle_units[i].status == 0) {
+        if (battle_units[i].immunities & 0x20) continue;    /* Magic Immunity */
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        if (enchantments & 0x40000000L) continue;           /* Righteousness */
+        if (battle_units[i].owner == player) continue;
+        if (battle_units[i].status == 0) {      /* nested, not a continue: the bytes need it */
             if (!Battle_Unit_Is_Visible(i)) continue;
-            if (battle_units[i].ranged_attack_type / 10 == 2) {
+            if (battle_units[i].ranged_attack_type / 10 == 2) {     /* arrows or bullets */
                 score = battle_units[i].range * battle_units[i].ammo * battle_units[i].figures;
             } else {
                 score = -10;
@@ -360,35 +357,32 @@ int far FUN_814CD(int arg)
     return result;
 }
 
-/*
- * Returns the index of the battle_units record with f_35 != arg, f_34 zero, f_0B below 0x0F, no
- * 0x20 in f_18, no 0x40000000 in its combined flags, no 0x380 in f_22, Battle_Unit_Is_Visible true
- * and Battle_Unit_Resistance below 10 that scores highest (((f_00 + f_01) * f_0D * (10 - that) +
- * 9) / 10), else -1.
- */
-int far FUN_8162B(int arg)
+/* The computer's target for wizard player's Warp Creature: the visible enemy normal unit or hero, not warped
+   yet, with the most melee plus ranged strength times its chance to fail to resist, else -1. */
+int far Pick_Warp_Creature_Target(int player)
 {
     int score;
     int best;
     int result;
-    unsigned long flags;
+    unsigned long enchantments;
     register int i;
-    register int penalty;
+    register int resistance;
 
     result = -1;
     best = -1;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].immunities & 0x20) continue;
-        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-        if ((flags & 0x40000000L) != 0) continue;
+        if (battle_units[i].immunities & 0x20) continue;    /* Magic Immunity */
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        if (enchantments & 0x40000000L) continue;           /* Righteousness */
+        /* any of Warp Creature's three effects */
         if ((battle_units[i].combat_spells & 0x80) || (battle_units[i].combat_spells & 0x100) || (battle_units[i].combat_spells & 0x200)) continue;
-        if (battle_units[i].owner == arg) continue;
+        if (battle_units[i].owner == player) continue;
         if (battle_units[i].status != 0) continue;
-        if (battle_units[i].race >= 0x0F) continue;
+        if (battle_units[i].race >= 0x0F) continue;         /* a fantastic unit */
         if (!Battle_Unit_Is_Visible(i)) continue;
-        penalty = Battle_Unit_Resistance(battle_units[i], spell_data[89].realm);
-        if (penalty >= 10) continue;
-        score = ((battle_units[i].melee + battle_units[i].range) * battle_units[i].figures * (10 - penalty) + 9) / 10;
+        resistance = Battle_Unit_Resistance(battle_units[i], spell_data[89].realm);
+        if (resistance >= 10) continue;
+        score = ((battle_units[i].melee + battle_units[i].range) * battle_units[i].figures * (10 - resistance) + 9) / 10;
         if (score > best) {
             best = score;
             result = i;
@@ -397,15 +391,12 @@ int far FUN_8162B(int arg)
     return result;
 }
 
-/*
- * Returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18, no
- * 0x40000000 in its combined flags, Battle_Unit_Is_Visible true and Battle_Unit_Resistance at most
- * 10 that scores highest ((f_00 + f_01) * f_0D), else -1.
- */
-int far FUN_81810(int arg)
+/* The computer's target for wizard player's Disintegrate: the visible enemy battle unit, of resistance 10 or
+   less, with the most melee plus ranged strength, else -1. Nothing calls it: FUN_80330 picks that target itself. */
+int far Pick_Disintegrate_Target(int player)
 {
-    unsigned long flags;
-    int penalty;
+    unsigned long enchantments;
+    int resistance;
     int best;
     int result;
     register int i;
@@ -414,14 +405,14 @@ int far FUN_81810(int arg)
     result = -1;
     best = -1;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].immunities & 0x20) continue;
-        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-        if ((flags & 0x40000000L) != 0) continue;
-        if (battle_units[i].owner == arg) continue;
+        if (battle_units[i].immunities & 0x20) continue;    /* Magic Immunity */
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        if (enchantments & 0x40000000L) continue;           /* Righteousness */
+        if (battle_units[i].owner == player) continue;
         if (battle_units[i].status != 0) continue;
         if (!Battle_Unit_Is_Visible(i)) continue;
-        penalty = Battle_Unit_Resistance(battle_units[i], spell_data[112].realm);
-        if (penalty > 10) continue;
+        resistance = Battle_Unit_Resistance(battle_units[i], spell_data[112].realm);
+        if (resistance > 10) continue;
         score = (battle_units[i].melee + battle_units[i].range) * battle_units[i].figures;
         if (score > best) {
             best = score;
@@ -431,77 +422,79 @@ int far FUN_81810(int arg)
     return result;
 }
 
-/*
- * Returns the index of the battle_units record with f_34 zero that scores highest above 0, else
- * -1: Battle_Unit_Rating plus bonuses for f_22 bits if f_35 == arg, or, if f_35 != arg and
- * Battle_Unit_Is_Visible is true, for its combined flags and f_22 bits (some weighted by
- * attacker_spell_realms).
- */
-int far FUN_81987(int arg)
+/* The computer's target for wizard player's Dispel Magic or Dispel Magic True: of player's cursed units and the visible
+   enchanted enemy ones, the one with the best Battle_Unit_Rating adjusted for the spells on it, else -1. */
+int far Pick_Dispel_Magic_Target(int player)
 {
     int result;
     int best;
-    long flags;
-    int *own_list;
-    int *foe_list;
-    int foe;
-    int own;
-    int count;
+    long enchantments;
+    int *enemy_realm_strength;      /* of these five only player_realms is used once set */
+    int *player_realm_strength;
+    int player_realms;
+    int enemy_realms;
+    int bonus;
     register int score;
     register int i;
 
     best = 0;
     result = -1;
-    if (arg == combat_attacker) {
-        own = defender_spell_realms;
-        own_list = defender_realm_strength;
-        foe = attacker_spell_realms;
-        foe_list = attacker_realm_strength;
+    /* both branches take the attacker's realms as player's, also when player defends: a quirk of the original */
+    if (player == combat_attacker) {
+        enemy_realms = defender_spell_realms;
+        enemy_realm_strength = defender_realm_strength;
+        player_realms = attacker_spell_realms;
+        player_realm_strength = attacker_realm_strength;
     } else {
-        foe = attacker_spell_realms;
-        foe_list = attacker_realm_strength;
-        own = defender_spell_realms;
-        own_list = defender_realm_strength;
+        player_realms = attacker_spell_realms;
+        player_realm_strength = attacker_realm_strength;
+        enemy_realms = defender_spell_realms;
+        enemy_realm_strength = defender_realm_strength;
     }
-    count = g_9294;
+    bonus = g_9294;
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
-        flags = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
-        if (battle_units[i].status == 0 && battle_units[i].owner == arg && (battle_units[i].combat_spells & 0x87FF)) {
+        enchantments = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
+        /* player's own unit under a curse */
+        if (battle_units[i].status == 0 && battle_units[i].owner == player && (battle_units[i].combat_spells & 0x87FF)) {
             score = Battle_Unit_Rating(i);
-            if (battle_units[i].combat_spells & 0x1) score += 20;
-            if ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion != 2) score += 30;
-            if (battle_units[i].combat_spells & 0x8) score += 40;
-            if (battle_units[i].combat_spells & 0x10) score += 10;
-            if (battle_units[i].combat_spells & 0x20) score += 10;
-            if (battle_units[i].combat_spells & 0x40) score += 40;
-            if (battle_units[i].combat_spells & 0x80) score += 15;
-            if (battle_units[i].combat_spells & 0x100) score += 10;
-            if (battle_units[i].combat_spells & 0x200) score += 10;
-            if (battle_units[i].combat_spells & 0x400) score += 10;
+            if (battle_units[i].combat_spells & 0x1) score += 20;       /* Vertigo */
+            if ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion != 2) score += 30;   /* Confusion */
+            if (battle_units[i].combat_spells & 0x8) score += 40;       /* Mind Storm */
+            if (battle_units[i].combat_spells & 0x10) score += 10;      /* Shatter */
+            if (battle_units[i].combat_spells & 0x20) score += 10;      /* Weakness */
+            if (battle_units[i].combat_spells & 0x40) score += 40;      /* Black Sleep */
+            if (battle_units[i].combat_spells & 0x80) score += 15;      /* Warp Creature: melee, */
+            if (battle_units[i].combat_spells & 0x100) score += 10;     /* defense */
+            if (battle_units[i].combat_spells & 0x200) score += 10;     /* and resistance */
+            if (battle_units[i].combat_spells & 0x400) score += 10;     /* Mind Twist */
         }
-        if (battle_units[i].status == 0 && battle_units[i].owner != arg) {
-            if (flags > 0 || (battle_units[i].combat_spells & 0x6800)
+        /* an enemy unit with an enchantment, Haste, Creature Binding or Possession, or one that Confusion
+           has made change sides. "> 0" is signed, so it fails for a unit with Invulnerability, the top bit */
+        if (battle_units[i].status == 0 && battle_units[i].owner != player) {
+            if (enchantments > 0 || (battle_units[i].combat_spells & 0x6800)
                 || ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion == 2)) {
                 if (!Battle_Unit_Is_Visible(i)) continue;
                 score = Battle_Unit_Rating(i);
-                if (flags & 0x1L) score += 20;
-                if ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion != 2) score += 30;
-                if (flags & 0x2L) score += 10;
-                if (flags & 0x8L) score += 10;
-                if (flags & 0x20L) score += 10;
-                if ((flags & 0x400L) && ((foe & 2) || (foe & 0))) score += 20;
-                if (flags & 0x800L) score += 10;
-                if (flags & 0x1000L) score += 20;
-                if (flags & 0x4000L) score -= 10;
-                if (flags & 0x8000L) score += 10;
-                if (flags & 0x80000L) score += 25;
-                if ((flags & 0x400000L) && (foe & 1)) score += 30;
-                if (flags & 0x4000000L) score += 30;
-                if ((flags & 0x40000000L) && ((foe & 2) || (foe & 8))) score += 30;
-                if (flags & 0x80000000L) score += 40;
-                if (battle_units[i].combat_spells & 0x2000) score += 70;
-                if (battle_units[i].combat_spells & 0x4000) score += 70;
+                /* three tests below mask player_realms, which has bit 1 << realm, with other values, such as
+                   the realm's number (2 Chaos, 0 Nature, 1 Sorcery): a quirk of the original */
+                if (enchantments & 0x1L) score += 20;           /* Immolation */
+                if ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion != 2) score += 30;   /* Confusion */
+                if (enchantments & 0x2L) score += 10;           /* Guardian Wind */
+                if (enchantments & 0x8L) score += 10;           /* Cloak of Fear */
+                if (enchantments & 0x20L) score += 10;          /* Wraith Form */
+                if ((enchantments & 0x400L) && ((player_realms & 2) || (player_realms & 0))) score += 20;   /* Elemental Armor */
+                if (enchantments & 0x800L) score += 10;         /* Stone Skin */
+                if (enchantments & 0x1000L) score += 20;        /* Iron Skin */
+                if (enchantments & 0x4000L) score -= 10;        /* Spell Lock */
+                if (enchantments & 0x8000L) score += 10;        /* Invisibility */
+                if (enchantments & 0x80000L) score += 25;       /* Magic Immunity */
+                if ((enchantments & 0x400000L) && (player_realms & 1)) score += 30;     /* True Sight */
+                if (enchantments & 0x4000000L) score += 30;     /* Lionheart */
+                if ((enchantments & 0x40000000L) && ((player_realms & 2) || (player_realms & 8))) score += 30;  /* Righteousness */
+                if (enchantments & 0x80000000L) score += 40;    /* Invulnerability */
+                if (battle_units[i].combat_spells & 0x2000) score += 70;    /* Creature Binding */
+                if (battle_units[i].combat_spells & 0x4000) score += 70;    /* Possession */
             }
         }
         if (score > best) {
