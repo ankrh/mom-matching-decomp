@@ -350,7 +350,7 @@ void far FUN_06EA7(void)
     Set_Unit_Type_Upkeep_And_Sounds();
     FUN_BFDD7();
     FUN_C1A08();
-    FUN_95A5C();
+    Update_All_Cities();
     num_cur_group_units = 0;
     FUN_45064();
     FUN_3A631();

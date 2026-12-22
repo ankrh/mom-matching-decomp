@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1758 of 2221 routines are named, 2121 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1760 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -111,7 +111,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
 - [`S90C20.C`](#s90c20c): 13 routines, 12 named
 - [`S932C0.C`](#s932c0c): 12 routines, 5 named
-- [`S957C0.C`](#s957c0c): 3 routines, 0 named
+- [`S957C0.C`](#s957c0c): 3 routines, 2 named
 - [`S95BA0.C`](#s95ba0c): 26 routines, 25 named
 - [`S97B30.C`](#s97b30c): 14 routines, 13 named
 - [`S98F60.C`](#s98f60c): 15 routines, 11 named
@@ -201,7 +201,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_06ea7"></a>**`FUN_06EA7`**: Resets state, calls initialization routines, clears per-player and table entries, and records the last active player.  
   `void far FUN_06EA7(void)`  
   WIZARDS.EXE 0x6EA7  
-  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_788C0`](#fun_788c0), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
   Called by [`main`](#main).
 - <a id="pick_by_weight"></a>**`Pick_By_Weight`**: Picks one of count choices at random, each as likely as its weight; returns 0 if all weigh nothing.  
   `int far Pick_By_Weight(int *weight_list, int count)`  
@@ -6996,20 +6996,20 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 
 ## S957C0.C
 
-FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_stop_player is set, charges that player 200 of f_25C), caps each player's f_356 and f_25C at 30000 and advances game_turn. FUN_95A5C updates all records, raising f_15 to the calculated value when needed. FUN_95AB6 updates matching records, raising f_15 to the calculated value when needed.
+The end of a turn, and recomputing the cities' economy and farmers.
 
 - <a id="fun_957c0"></a>**`FUN_957C0`**: long turn_random_seed = 0x2A57; random number state kept from one turn's end to the next  
   `void far FUN_957C0(void)`  
   WIZARDS.EXE 0x957C0  
   Calls [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Down_Peace_Turns`](#count_down_peace_turns), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities), [`Delete_Dead_Units`](#delete_dead_units), [`Disband_Cheap_Units`](#disband_cheap_units) and 32 more.  
   Called by [`FUN_46209`](#fun_46209).
-- <a id="fun_95a5c"></a>**`FUN_95A5C`**: (no description yet)  
-  `void far FUN_95A5C(void)`  
+- <a id="update_all_cities"></a>**`Update_All_Cities`**: Recomputes every city's economy, raises its farmers to the fewest that feed it, then lowers them to leave room for its rebels (City_Rebels; its count is not kept).  
+  `void far Update_All_Cities(void)`  
   WIZARDS.EXE 0x95A5C  
   Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Update_City_Economy`](#update_city_economy).  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
-- <a id="fun_95ab6"></a>**`FUN_95AB6`**: (no description yet)  
-  `void far FUN_95AB6(int player)`  
+- <a id="update_wizard_cities"></a>**`Update_Wizard_Cities`**: As Update_All_Cities, for the cities of one wizard only.  
+  `void far Update_Wizard_Cities(int wizard)`  
   WIZARDS.EXE 0x95AB6  
   Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Update_City_Economy`](#update_city_economy).
 
@@ -7019,7 +7019,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `void far Update_City_Economy(int city)`  
   WIZARDS.EXE 0x95BA0  
   Calls [`City_Building_Maintenance`](#city_building_maintenance), [`City_Food`](#city_food), [`City_Gold`](#city_gold), [`City_Power`](#city_power), [`City_Production`](#city_production), [`City_Research`](#city_research), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_418B0`](#fun_418b0), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_BC4A0`](#fun_bc4a0), [`FUN_BD98D`](#fun_bd98d).
+  Called by [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_418B0`](#fun_418b0), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_BC4A0`](#fun_bc4a0), [`FUN_BD98D`](#fun_bd98d), [`Update_All_Cities`](#update_all_cities), [`Update_Wizard_Cities`](#update_wizard_cities).
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
   WIZARDS.EXE 0x95E3B  
@@ -8538,7 +8538,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Minimum_Farmers(int city)`  
   WIZARDS.EXE 0xC1A99  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`Draw_Townsfolk`](#draw_townsfolk), [`FUN_3A900`](#fun_3a900), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_BD98D`](#fun_bd98d).
+  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`Draw_Townsfolk`](#draw_townsfolk), [`FUN_3A900`](#fun_3a900), [`FUN_BD98D`](#fun_bd98d), [`Update_All_Cities`](#update_all_cities), [`Update_Wizard_Cities`](#update_wizard_cities).
 - <a id="update_outpost_growth"></a>**`Update_Outpost_Growth`**: At each turn's end, lets every outpost grow by d3 tens of people with a percent chance from its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled by the difficulty), and shrink by d2 tens with 5 percent plus more for each curse on it.  
   `void far Update_Outpost_Growth(void)`  
   WIZARDS.EXE 0xC1C0B  
@@ -8569,7 +8569,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="city_rebels"></a>**`City_Rebels`**: Returns the city's rebels: its population times its unrest percent, less those its buildings, spells and garrison calm; also cuts its farmers to fit beside them.  
   `int far City_Rebels(int city)`  
   WIZARDS.EXE 0xC22BC  
-  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Population_Growth`](#city_population_growth), [`City_Production`](#city_production), [`City_Production_Breakdown`](#city_production_breakdown), [`Draw_Townsfolk`](#draw_townsfolk), [`FUN_3A900`](#fun_3a900), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6).
+  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Population_Growth`](#city_population_growth), [`City_Production`](#city_production), [`City_Production_Breakdown`](#city_production_breakdown), [`Draw_Townsfolk`](#draw_townsfolk), [`FUN_3A900`](#fun_3a900), [`Update_All_Cities`](#update_all_cities), [`Update_Wizard_Cities`](#update_wizard_cities).
 - <a id="survey_city_site"></a>**`Survey_City_Site`**: Surveys a city site's explored squares for the Surveyor and the computer players' settlers; squares in another city's area count half; a city standing there adds its own bonuses.  
   `void far Survey_City_Site(int x, int y, int plane, int *max_population, int *production_bonus, int *gold_bonus,`  
   WIZARDS.EXE 0xC2746  
@@ -9903,7 +9903,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_ec67e"></a>**`FUN_EC67E`**: Initializes game state and clears per-player and record entries.  
   `void far FUN_EC67E(void)`  
   WIZARDS.EXE 0xEC67E  
-  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_788C0`](#fun_788c0), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
   Called by [`FUN_EBF00`](#fun_ebf00).
 
 ## SEC810.C

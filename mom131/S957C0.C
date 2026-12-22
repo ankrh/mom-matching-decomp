@@ -1,7 +1,5 @@
 /*
- * FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_stop_player is set, charges that player 200 of f_25C), caps each player's f_356 and f_25C at 30000 and advances game_turn.
- * FUN_95A5C updates all records, raising f_15 to the calculated value when needed.
- * FUN_95AB6 updates matching records, raising f_15 to the calculated value when needed.
+ * The end of a turn, and recomputing the cities' economy and farmers.
  */
 #include "MOM.H"
 char g_5E90[2] = {0, 0};
@@ -95,29 +93,32 @@ void far FUN_957C0(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }
 
-void far FUN_95A5C(void)
+/* Recomputes every city's economy, raises its farmers to the fewest that feed it, then
+   lowers them to leave room for its rebels (City_Rebels; its count is not kept). */
+void far Update_All_Cities(void)
 {
-    int value;
+    int min_farmers;
     int i;
     for (i = 0; i < city_count; i++) {
         Update_City_Economy(i);
-        value = City_Minimum_Farmers(i);
-        if (city_list[i].farmers < value)
-            city_list[i].farmers = value;
+        min_farmers = City_Minimum_Farmers(i);
+        if (city_list[i].farmers < min_farmers)
+            city_list[i].farmers = min_farmers;
         City_Rebels(i);
     }
 }
 
-void far FUN_95AB6(int player)
+/* As Update_All_Cities, for the cities of one wizard only. */
+void far Update_Wizard_Cities(int wizard)
 {
-    int value;
+    int min_farmers;
     int i;
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == player) {
+        if (city_list[i].owner == wizard) {
             Update_City_Economy(i);
-            value = City_Minimum_Farmers(i);
-            if (city_list[i].farmers < value)
-                city_list[i].farmers = value;
+            min_farmers = City_Minimum_Farmers(i);
+            if (city_list[i].farmers < min_farmers)
+                city_list[i].farmers = min_farmers;
             City_Rebels(i);
         }
     }
