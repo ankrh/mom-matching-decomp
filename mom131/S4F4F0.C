@@ -65,7 +65,7 @@ int far FUN_4F4F0(void)
     text_part_buf = Near_Allocate_Next(100);
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Reset_Map_Draw();
-    FUN_4A5FE();
+    Build_Main_Screen_Minimap();
     Clear_Help_Regions();
     FUN_7B5B1();
     Set_Input_Delay(1);
@@ -111,7 +111,7 @@ int far FUN_4F4F0(void)
             map_view_x = map_view_target_x;
             map_view_y = map_view_target_y;
             FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
-            FUN_4A5FE();
+            Build_Main_Screen_Minimap();
             Set_Standard_Cursor();
             Reset_Map_Draw();
         }

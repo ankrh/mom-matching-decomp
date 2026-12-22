@@ -70,7 +70,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     FUN_50F0A();
     Reset_Map_Draw();
-    FUN_4A5FE();
+    Build_Main_Screen_Minimap();
     Clear_Help_Regions();
     FUN_7B57E();
     Set_Input_Delay(4);
@@ -93,7 +93,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             FUN_071FF();
             FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
             Reset_Map_Draw();
-            FUN_4A5FE();
+            Build_Main_Screen_Minimap();
             Disable_Redraw_Routine();
             Set_Redraw_Routine(FUN_50B84, 1);
             FUN_50F0A();
@@ -193,7 +193,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 Clear_Help_Regions();
                                 FUN_7B57E();
                                 Reset_Map_Draw();
-                                FUN_4A5FE();
+                                Build_Main_Screen_Minimap();
                                 redraw = 1;
                             }
                             break;
@@ -215,7 +215,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 Set_Redraw_Routine(FUN_50B84, 1);
                                 FUN_50F0A();
                                 Reset_Map_Draw();
-                                FUN_4A5FE();
+                                Build_Main_Screen_Minimap();
                                 Clear_Help_Regions();
                                 FUN_7B57E();
                                 redraw = 1;
@@ -243,7 +243,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             map_view_target_y = minimap_grid_row + sy;
             Clamp_Map_View_Target();
             FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
-            FUN_4A5FE();
+            Build_Main_Screen_Minimap();
             FUN_50F0A();
             Reset_Map_Draw();
             redraw = 1;
@@ -265,7 +265,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             Build_Spell_Target_Prompt(spell_target_kind, spell);
                             FUN_50F0A();
                             Reset_Map_Draw();
-                            FUN_4A5FE();
+                            Build_Main_Screen_Minimap();
                             Clear_Help_Regions();
                             FUN_7B57E();
                             redraw = 1;
@@ -281,7 +281,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             Build_Spell_Target_Prompt(spell_target_kind, spell);
                             FUN_50F0A();
                             Reset_Map_Draw();
-                            FUN_4A5FE();
+                            Build_Main_Screen_Minimap();
                             Clear_Help_Regions();
                             FUN_7B57E();
                             redraw = 1;
@@ -319,7 +319,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         Build_Spell_Target_Prompt(spell_target_kind, spell);
                         FUN_50F0A();
                         Reset_Map_Draw();
-                        FUN_4A5FE();
+                        Build_Main_Screen_Minimap();
                         Clear_Help_Regions();
                         FUN_7B57E();
                         redraw = 1;
@@ -376,7 +376,7 @@ void far FUN_50B84(void)
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(251, 21, 58, 30);
-    FUN_4AB9F();
+    Draw_Disabled_Order_Buttons();
     Draw_Menu_Bar_Buttons();
     Draw_Gold_And_Mana();
     FUN_512D5();

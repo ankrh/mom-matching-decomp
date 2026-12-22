@@ -135,7 +135,7 @@ void far FUN_42F20(void)
     g_C044 = 0;
     g_C042 = 1;
     Reset_Map_Draw();
-    FUN_4A5FE();
+    Build_Main_Screen_Minimap();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Set_Standard_Cursor();
     Update_Special_Action();
@@ -265,7 +265,7 @@ void far FUN_42F20(void)
             unit = cur_group_units[0].unit;
             map_plane = unit_list[unit].plane;
             FUN_4E4C0(&map_view_x, &map_view_y, unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
-            FUN_4A5FE();
+            Build_Main_Screen_Minimap();
             Set_Standard_Cursor();
             Reset_Map_Draw();
         }
@@ -396,7 +396,7 @@ void far FUN_42F20(void)
             FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_44956();
             Reset_Map_Draw();
-            FUN_4A5FE();
+            Build_Main_Screen_Minimap();
             Disable_Redraw_Routine();
             Set_Redraw_Routine(FUN_44927, 1);
             Set_Standard_Cursor();
@@ -427,7 +427,7 @@ void far FUN_42F20(void)
                 Clear_Group_Draw_Priority();
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
                 Reset_Map_Draw();
-                FUN_4A5FE();
+                Build_Main_Screen_Minimap();
                 redraw = 1;
                 Clear_Help_Regions();
                 FUN_7B220();
@@ -601,7 +601,7 @@ void far FUN_42F20(void)
                         FUN_4A5E7();
                         Set_Standard_Cursor();
                         Reset_Map_Draw();
-                        FUN_4A5FE();
+                        Build_Main_Screen_Minimap();
                         Clear_Help_Regions();
                         FUN_7B220();
                     }
@@ -623,7 +623,7 @@ void far FUN_42F20(void)
                             FUN_4A5E7();
                             Set_Standard_Cursor();
                             Reset_Map_Draw();
-                            FUN_4A5FE();
+                            Build_Main_Screen_Minimap();
                             redraw = 1;
                             Clear_Help_Regions();
                             FUN_7B220();
@@ -643,7 +643,7 @@ void far FUN_42F20(void)
                         FUN_4A5E7();
                         Set_Standard_Cursor();
                         Reset_Map_Draw();
-                        FUN_4A5FE();
+                        Build_Main_Screen_Minimap();
                         redraw = 1;
                         Clear_Help_Regions();
                         FUN_7B220();
@@ -665,7 +665,7 @@ void far FUN_42F20(void)
             map_view_x = map_view_target_x;
             map_view_y = map_view_target_y;
             FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
-            FUN_4A5FE();
+            Build_Main_Screen_Minimap();
             Set_Standard_Cursor();
             Reset_Map_Draw();
             redraw = 1;
@@ -912,7 +912,7 @@ void far FUN_44956(void)
     Clear_Group_Draw_Priority();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Set_Standard_Cursor();
-    FUN_4A5FE();
+    Build_Main_Screen_Minimap();
     Set_Redraw_Routine(FUN_44927, 1);
     Reset_Map_Draw();
     Clear_Help_Regions();

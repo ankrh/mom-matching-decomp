@@ -49,13 +49,13 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
         FUN_44E70(group_grid_left, group_grid_top);
         Draw_Group_Order_Buttons();
     } else {
-        FUN_4A662();
-        FUN_4AB9F();
-        FUN_4AB36();
+        Draw_Income_Panel();
+        Draw_Disabled_Order_Buttons();
+        Draw_Next_Turn_Panel();
     }
     Draw_Gold_And_Mana();
     if (path_shown == 1)
-        FUN_4AEA5(num_path_steps, path_x, path_y);
+        Draw_Path_Markers(num_path_steps, path_x, path_y);
     Draw_Menu_Bar_Buttons();
     Draw_Selected_Units_Moves();
 }

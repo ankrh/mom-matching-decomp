@@ -277,7 +277,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         Set_Unit_Draw_Priorities();
         Fill_Map_View_Squares(*px, *py, plane);
         Reset_Map_Draw();
-        FUN_4A5FE();
+        Build_Main_Screen_Minimap();
         FUN_4948F(px, py, plane, *px, *py, player);
         FUN_06DC3();
         Copy_Shown_Page_To_Back_Page();
@@ -419,7 +419,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
                 if (j == 1 && player == human_player) {
                     Reset_Map_Draw();
                     Explore_Scouting_Range(cx, cy, plane, moves);
-                    FUN_4A5FE();
+                    Build_Main_Screen_Minimap();
                 }
                 Set_Window(0, 20, 239, 199);
                 FUN_4D7A0(0, 20, 12, 10, px, py, plane, *px, *py, player);

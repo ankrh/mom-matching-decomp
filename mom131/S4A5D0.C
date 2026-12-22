@@ -13,36 +13,37 @@ void far FUN_4A5E7(void)
     minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
 }
 
-/*
- * At screen position (58, 30) calls Set_Minimap_Size, gets a map position from Get_Minimap_Origin
- * for (map_view_x + 6) % 60, map_view_y + 5, and draws it with Build_Minimap on plane map_plane with
- * minimap_picture.
- */
-void far FUN_4A5FE(void)
+/* Builds minimap_picture, the main screen's 58 by 30 minimap, round the square at the center of
+   the 12 by 10 map view. */
+void far Build_Main_Screen_Minimap(void)
 {
-    int a;
-    int b;
-    int x;
-    int y;
+    int origin_x;
+    int origin_y;
+    int width;
+    int height;
 
-    x = 58;
-    y = 30;
-    Set_Minimap_Size(x, y);
-    Get_Minimap_Origin(&a, &b, (map_view_x + 6) % 60, map_view_y + 5, x, y);
-    Build_Minimap(a, b, map_plane, minimap_picture, x, y, 0, 0, 0);
+    width = 58;
+    height = 30;
+    Set_Minimap_Size(width, height);
+    Get_Minimap_Origin(&origin_x, &origin_y, (map_view_x + 6) % 60, map_view_y + 5, width, height);
+    Build_Minimap(origin_x, origin_y, map_plane, minimap_picture, width, height, 0, 0, 0);
 }
 
-/* Draws gold, food, mana and active global effects, and sets their help regions. */
-void far FUN_4A662(void)
+/* Draws the main screen's income panel when no group is selected: the human player's net Gold,
+   Food and Mana a turn, a shortage flashing red, and the lasting conjunction, moon or Mana Short. */
+void far Draw_Income_Panel(void)
 {
     int gold, food, mana;
     char colors[4];
-    int list[6];
-    int selected, i;
+    int unused[6];  /* filled but never read; kept for the stack frame */
+    int event;      /* the event shown: 0 Blue, 1 Red, 2 Green Conjunction, 3 Bad Moon, 4 Good Moon, 5 Mana Short; -1 none */
+    int i;
+
     help_regions[15].help_entry = -1;
     help_regions[16].help_entry = -1;
     help_regions[24].help_entry = -1;
-    if (num_cur_group_units >= 1) return;
+    if (num_cur_group_units >= 1)
+        return;
     help_regions[7].help_entry = -1;
     help_regions[8].help_entry = -1;
     help_regions[9].help_entry = -1;
@@ -52,51 +53,131 @@ void far FUN_4A662(void)
     help_regions[24].help_entry = 0xeb;
     Draw_Picture(0xf0, 0x4c, income_panel_picture);
     Wizard_Net_Income(human_player, &gold, &food, &mana);
-    colors[0] = 0xc6;
+    colors[0] = 0xc6;  /* the palette color Cycle_Palette_Color flashes below */
     colors[1] = 0xc6;
     colors[2] = 0xc6;
     Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(0);
+
     if (gold < 0) {
-        if (shortage_flash > -1) Set_Font_Style_Outline(0,15,0,0); else Set_Font_Style_Outline(0,2,0,0);
+        if (shortage_flash > -1)
+            Set_Font_Style_Outline(0, 15, 0, 0);
+        else
+            Set_Font_Style_Outline(0, 2, 0, 0);
         Set_Text_Background_Color(0);
-    } else { Set_Font_Style_Outline(0,4,0,0); Set_Text_Background_Color(0xb8); }
-    Draw_Number_Right(0x111,0x65,gold); Draw_String(0x116,0x65,"Gold");
-    if (food < 0) {
-        if (shortage_flash > -1) Set_Font_Style_Outline(0,15,0,0); else Set_Font_Style_Outline(0,2,0,0);
-        Set_Text_Background_Color(0);
-    } else { Set_Font_Style_Outline(0,4,0,0); Set_Text_Background_Color(0xb8); }
-    Draw_Number_Right(0x111,0x85,food); Draw_String(0x116,0x85,"Food");
-    if (mana < 0) {
-        if (shortage_flash > -1) Set_Font_Style_Outline(0,15,0,0); else Set_Font_Style_Outline(0,2,0,0);
-        Set_Text_Background_Color(0);
-    } else { Set_Font_Style_Outline(0,4,0,0); Set_Text_Background_Color(0xb8); }
-    Draw_Number_Right(0x111,0xa5,mana); Draw_String(0x116,0xa5,"Mana");
-    Set_Font_Space_Width(1);
-    selected = 0;
-    for (i = 0; i < 6; i++) list[i] = -1;
-    help_regions[18].help_entry = -1; help_regions[19].help_entry = -1;
-    help_regions[20].help_entry = -1; help_regions[21].help_entry = -1;
-    help_regions[22].help_entry = -1; help_regions[23].help_entry = -1;
-    selected = -1;
-    if (random_events->blue_conjunction_status == 2) { colors[0]=0; colors[1]=0xac; Set_Font_Colors(0,colors); Set_Text_Shadow_Color(0); Set_Font_Style_Outline(0,15,0,0); Draw_String_Centered(0x118,0x9d,"Conjunction"); selected=0; }
-    if (random_events->red_conjunction_status == 2) { colors[0]=0; colors[1]=0xc9; Set_Font_Colors(0,colors); Set_Text_Shadow_Color(0); Set_Font_Style_Outline(0,15,0,0); Draw_String_Centered(0x118,0x9e,"Conjunction"); selected=1; }
-    if (random_events->green_conjunction_status == 2) { colors[0]=0; colors[1]=0xd9; Set_Font_Colors(0,colors); Set_Text_Shadow_Color(0); Set_Font_Style_Outline(0,15,0,0); Draw_String_Centered(0x118,0x9e,"Conjunction"); selected=2; }
-    if (random_events->bad_moon_status == 2) { colors[0]=0; colors[1]=9; Set_Font_Colors(0,colors); Set_Text_Shadow_Color(0); Set_Font_Style_Outline(0,15,0,0); Draw_String_Centered(0x118,0x9e,"Bad Moon"); selected=3; }
-    if (random_events->good_moon_status == 2) { colors[0]=0; colors[1]=15; Set_Font_Colors(0,colors); Set_Text_Shadow_Color(0); Set_Font_Style_Outline(0,15,0,0); Draw_String_Centered(0x118,0x9e,"Good Moon"); selected=4; }
-    if (random_events->mana_short_status == 2) { colors[0]=0; colors[1]=0x7b; Set_Font_Colors(0,colors); Set_Text_Shadow_Color(0); Set_Font_Style_Outline(0,15,0,0); Draw_String_Centered(0x118,0x9e,"Mana Short"); selected=5; }
-    if (selected > -1) {
-        help_regions[selected+18].help_entry = selected + 0x302;
-        help_regions[selected+18].x1 = 0x104;
-        help_regions[selected+18].y1 = 0x9d;
-        help_regions[selected+18].x2 = 0x12c;
-        help_regions[selected+18].y2 = 0xa3;
+    } else {
+        Set_Font_Style_Outline(0, 4, 0, 0);
+        Set_Text_Background_Color(0xb8);
     }
-    if (shortage_flash > -1) Cycle_Palette_Color(0xc6,0x28,0,0,0x3f,0,0,3);
+    Draw_Number_Right(0x111, 0x65, gold);
+    Draw_String(0x116, 0x65, "Gold");
+
+    if (food < 0) {
+        if (shortage_flash > -1)
+            Set_Font_Style_Outline(0, 15, 0, 0);
+        else
+            Set_Font_Style_Outline(0, 2, 0, 0);
+        Set_Text_Background_Color(0);
+    } else {
+        Set_Font_Style_Outline(0, 4, 0, 0);
+        Set_Text_Background_Color(0xb8);
+    }
+    Draw_Number_Right(0x111, 0x85, food);
+    Draw_String(0x116, 0x85, "Food");
+
+    if (mana < 0) {
+        if (shortage_flash > -1)
+            Set_Font_Style_Outline(0, 15, 0, 0);
+        else
+            Set_Font_Style_Outline(0, 2, 0, 0);
+        Set_Text_Background_Color(0);
+    } else {
+        Set_Font_Style_Outline(0, 4, 0, 0);
+        Set_Text_Background_Color(0xb8);
+    }
+    Draw_Number_Right(0x111, 0xa5, mana);
+    Draw_String(0x116, 0xa5, "Mana");
+
+    Set_Font_Space_Width(1);
+    event = 0;
+    for (i = 0; i < 6; i++)
+        unused[i] = -1;
+    help_regions[18].help_entry = -1;
+    help_regions[19].help_entry = -1;
+    help_regions[20].help_entry = -1;
+    help_regions[21].help_entry = -1;
+    help_regions[22].help_entry = -1;
+    help_regions[23].help_entry = -1;
+    event = -1;
+    /* a later event is drawn over an earlier one; the Blue Conjunction's row is one pixel higher */
+    if (random_events->blue_conjunction_status == 2) {
+        colors[0] = 0;
+        colors[1] = 0xac;
+        Set_Font_Colors(0, colors);
+        Set_Text_Shadow_Color(0);
+        Set_Font_Style_Outline(0, 15, 0, 0);
+        Draw_String_Centered(0x118, 0x9d, "Conjunction");
+        event = 0;
+    }
+    if (random_events->red_conjunction_status == 2) {
+        colors[0] = 0;
+        colors[1] = 0xc9;
+        Set_Font_Colors(0, colors);
+        Set_Text_Shadow_Color(0);
+        Set_Font_Style_Outline(0, 15, 0, 0);
+        Draw_String_Centered(0x118, 0x9e, "Conjunction");
+        event = 1;
+    }
+    if (random_events->green_conjunction_status == 2) {
+        colors[0] = 0;
+        colors[1] = 0xd9;
+        Set_Font_Colors(0, colors);
+        Set_Text_Shadow_Color(0);
+        Set_Font_Style_Outline(0, 15, 0, 0);
+        Draw_String_Centered(0x118, 0x9e, "Conjunction");
+        event = 2;
+    }
+    if (random_events->bad_moon_status == 2) {
+        colors[0] = 0;
+        colors[1] = 9;
+        Set_Font_Colors(0, colors);
+        Set_Text_Shadow_Color(0);
+        Set_Font_Style_Outline(0, 15, 0, 0);
+        Draw_String_Centered(0x118, 0x9e, "Bad Moon");
+        event = 3;
+    }
+    if (random_events->good_moon_status == 2) {
+        colors[0] = 0;
+        colors[1] = 15;
+        Set_Font_Colors(0, colors);
+        Set_Text_Shadow_Color(0);
+        Set_Font_Style_Outline(0, 15, 0, 0);
+        Draw_String_Centered(0x118, 0x9e, "Good Moon");
+        event = 4;
+    }
+    if (random_events->mana_short_status == 2) {
+        colors[0] = 0;
+        colors[1] = 0x7b;
+        Set_Font_Colors(0, colors);
+        Set_Text_Shadow_Color(0);
+        Set_Font_Style_Outline(0, 15, 0, 0);
+        Draw_String_Centered(0x118, 0x9e, "Mana Short");
+        event = 5;
+    }
+    if (event > -1) {
+        help_regions[event + 18].help_entry = event + 0x302;
+        help_regions[event + 18].x1 = 0x104;
+        help_regions[event + 18].y1 = 0x9d;
+        help_regions[event + 18].x2 = 0x12c;
+        help_regions[event + 18].y2 = 0xa3;
+    }
+    if (shortage_flash > -1)
+        Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 3);
 }
 
-/* Sets a help region and draws graphics when all_units_moved is 1. */
-void far FUN_4AB36(void)
+/* Draws the main screen's Next Turn panel, with its help, once all the human player's units have
+   moved: the button pressed while the turn is ending (cur_screen -1), else the units' glow steps on. */
+void far Draw_Next_Turn_Panel(void)
 {
     help_regions[11].help_entry = -1;
     if (all_units_moved == 1) {
@@ -122,8 +203,9 @@ void far Start_Shortage_Flash(void)
     shortage_flash = 0;
 }
 
-/* Resets and draws four graphics, choosing the last by special_action. */
-void far FUN_4AB9F(void)
+/* Draws the main screen's group order buttons disabled, when no group is selected or a spell's
+   target is being chosen: Done, Patrol, Wait and the special action, blank when there is none. */
+void far Draw_Disabled_Order_Buttons(void)
 {
     Set_Picture_Frame(group_done_disabled_picture, 0);
     Draw_Picture(0xf6, 0xb0, group_done_disabled_picture);
@@ -207,14 +289,16 @@ int far FUN_4AC99(int unit)
         path_shown = 1;
 }
 
-/* Transforms coordinate pairs and draws path_marker_picture at each accepted position. */
-void far FUN_4AEA5(int count, signed char *xs, signed char *ys)
+/* Marks the group's path on the map view: a path marker on each of its num_steps squares that is
+   in view. */
+void far Draw_Path_Markers(int num_steps, signed char *steps_x, signed char *steps_y)
 {
     int x, y;
     register int i;
-    for (i = 0; i < count; i++) {
-        x = xs[i];
-        y = ys[i];
+
+    for (i = 0; i < num_steps; i++) {
+        x = steps_x[i];
+        y = steps_y[i];
         if (Square_To_Map_View_Position(map_view_x, map_view_y, &x, &y) == 1)
             Draw_Picture(x + 8, y + 6, path_marker_picture);
     }

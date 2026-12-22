@@ -39,7 +39,7 @@ void far FUN_6FA80(void)
     Set_Unit_Draw_Priorities();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Reset_Map_Draw();
-    FUN_4A5FE();
+    Build_Main_Screen_Minimap();
     Set_Input_Delay(1);
     Clear_Help_Regions();
     FUN_7B5E4();
@@ -60,7 +60,7 @@ void far FUN_6FA80(void)
             FUN_071FF();
             FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
             Reset_Map_Draw();
-            FUN_4A5FE();
+            Build_Main_Screen_Minimap();
             Disable_Redraw_Routine();
             Set_Redraw_Routine(FUN_6FD69, 1);
         }
@@ -72,7 +72,7 @@ void far FUN_6FA80(void)
             map_view_x = map_view_target_x;
             map_view_y = map_view_target_y;
             FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
-            FUN_4A5FE();
+            Build_Main_Screen_Minimap();
             Set_Standard_Cursor();
             Reset_Map_Draw();
         }
