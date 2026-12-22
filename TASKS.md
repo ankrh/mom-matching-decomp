@@ -1,10 +1,5 @@
 # Tasks
 
-- **README** A README at the root for fans: what the project is and how far it has come, that it
-  holds no game files and needs the reader's own copy of the game (Steam's Master of Magic
-  Classic) and Borland C++ 3.1, how to check the work (SETUP.md), and the project's licence and
-  legal notice, which the user decides. May start any time.
-
 The rest in this order: each starts when the one before it is done, unless it says otherwise.
 
 ## Readability (AGENTS.md: Names)
@@ -22,3 +17,5 @@ The rest in this order: each starts when the one before it is done, unless it sa
   the headers `MOM.H` and `TYPES.H` for what they hold, each name first given one home in the tools.
 - **ASM-GAME** The same for the rest of the assembly, using the names NAMES-DATA and NAMES-CODE
   gave, with record fields by name through TASM `STRUC`s that a tool generates from `TYPES.H`.
+- **README-FINAL** Bring `README.md` up to date with the finished project: how far it came,
+  what the source and its documents now hold, and how to check it.

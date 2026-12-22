@@ -1,0 +1,68 @@
+# Master of Magic, reconstructed
+
+Master of Magic (Simtex, 1994) is a fantasy strategy game for DOS. This project rebuilds its
+source code: C, with a little assembly, that the compiler the game was made with, Borland C++
+3.1, turns back into exactly the game's own program files, byte for byte.
+
+The aim is a source a reader can follow: how combat works out a hit, how the AI picks a target
+for a spell, what each field of a saved game holds. It is arranged as a programmer of 1994 most
+likely wrote it, not just in whatever form happens to match.
+
+## How far it has come
+
+Master of Magic 1.31, the version sold today as Master of Magic Classic, comes first.
+
+- **Matching: done.** Every routine of the game's three programs compiles to the game's own
+  code: WIZARDS.EXE (the main game, 2,080 routines), MAGIC.EXE (setting up a new game, 796) and
+  ITEMMAKE.EXE (the item editor, 695). Linked, the source gives back all three files byte for
+  byte.
+- **Naming: under way.** The data, record fields and types have names in the game's own terms
+  (`GLOSSARY.md`). Routines are being named and commented from the bottom of the call graph up,
+  by AI agents whose every change is checked against the game's bytes. Until a routine has its
+  name it is called by its address, such as `FUN_37F90`.
+- **Later:** naming the source files, then the rest of the assembly; later versions of the game,
+  such as the community patches, after that.
+
+`mom131/ROUTINES.md` lists every routine with what it does, its addresses, callers and callees,
+and how many are named so far. `mom131/BUGS.md` lists the bugs of the original that the source
+marks, including latent ones that the game never sets off.
+
+## What is here
+
+- `mom131/`: the source of version 1.31, one file per code segment of the programs. `MOM.H`
+  declares the globals and routines, `TYPES.H` the game's records (units, cities, wizards,
+  spells and so on). `ASSEMBLY.md` gives the evidence for each piece of assembly.
+- `GLOSSARY.md`: the game's terms, from the game's own text and MoMwiki, and the names they
+  give in the source.
+- `tools/`: the tools that compile, compare and link the source (Python), and those that ran the
+  agents.
+
+## What you need
+
+The repository holds none of the game's files. To check the work you need:
+
+- your own copy of Master of Magic 1.31, from any source, whose WIZARDS.EXE, MAGIC.EXE and
+  ITEMMAKE.EXE are the same files as Steam's Master of Magic Classic ships: the setup's check
+  tells you whether yours are;
+- Borland C++ 3.1, which the project does not supply;
+- Python 3.9 or later, and DOSBox-X, which the setup fetches on 64-bit Windows.
+
+`SETUP.md` gives the steps. In short:
+
+```
+python tools/setup_toolchain.py setup --borland PATH/TO/BORLANDC --game PATH/TO/GAME
+python tools/matching/match_dos.py verify mom131
+python tools/matching/link_dos.py mom131
+```
+
+The second command checks every routine against the game; the third relinks WIZARDS.EXE from the
+source and compares it with the game's file byte for byte.
+
+## Licence and legal notice
+
+This repository has no licence: no right to copy, change or share its contents is granted.
+
+This is a fan project, not affiliated with or endorsed by the holders of the rights to Master of
+Magic, whose name and trademarks belong to them. The repository holds none of the game's files,
+art or sound; checking the work needs a copy of the game you own. It exists for study and
+preservation.
