@@ -80,7 +80,7 @@ void far FUN_9FE90(void)
     drawn = 0;
     load_screen_fade_in = 0;
     Set_Redraw_Routine(Draw_Settings_Screen, 1);
-    FUN_A08C3();
+    Set_Settings_Screen_Help();
     while (done == 0) {
         key = FUN_1FC38();
         Mark_Time();
@@ -293,10 +293,10 @@ void far Reset_Settings_And_Hall_Of_Fame(void)
     }
 }
 
-/* Loads 21 help records from hlpentry.lbx entry 34 into help_regions and registers them. */
-void far FUN_A08C3(void)
+/* Sets the settings screen's help: its 21 regions from HLPENTRY.LBX entry 34. */
+void far Set_Settings_Screen_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", 0x22, (char *)help_regions, 0, 21, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", 34,(char *)help_regions, 0, 21, 10);
     Set_Help_Regions(help_regions, 21);
 }
 

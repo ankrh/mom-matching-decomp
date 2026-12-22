@@ -1512,7 +1512,7 @@
   "Draw_Settings_Screen": {"WIZARDS.EXE": "0xA0248", "MAGIC.EXE": "0x2FC38"},
   "Load_Settings_File": {"WIZARDS.EXE": "0xA06B7", "MAGIC.EXE": "0x300A7"},
   "Reset_Settings_And_Hall_Of_Fame": {"WIZARDS.EXE": "0xA07DE", "MAGIC.EXE": "0x301CE"},
-  "FUN_A08C3": {"WIZARDS.EXE": "0xA08C3", "MAGIC.EXE": "0x302B3"},
+  "Set_Settings_Screen_Help": {"WIZARDS.EXE": "0xA08C3", "MAGIC.EXE": "0x302B3"},
   "Draw_Event_Report_Arrows": {"WIZARDS.EXE": "0xA09B0"},
   "FUN_A09F7": {"WIZARDS.EXE": "0xA09F7"},
   "FUN_A0A45": {"WIZARDS.EXE": "0xA0A45"},
