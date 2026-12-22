@@ -91,7 +91,7 @@ int far FUN_63790(void)
     Fade_Out_4_Steps();
     screen_transition = 2;
     Load_World_Data_Space();
-    FUN_9545B(1);
+    Replace_Known_Research_Spell(1);
     Load_Pictures_For_Overland();
     Play_Background_Music();
 }

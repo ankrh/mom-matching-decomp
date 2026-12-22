@@ -65,7 +65,7 @@ int far FUN_A2C70(int p1)
     Sort_Research_Spells(p1, count);
     if (wizard_records[p1].researching_spell == 0 && count > 0 && game_turn > 1) {
         if (p1 == 0) {
-            FUN_95103();
+            Choose_Research_Spell();
         } else {
             AI_Pick_Research_Spell(p1);
         }

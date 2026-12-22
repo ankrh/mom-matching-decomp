@@ -77,7 +77,7 @@ void far FUN_59350(int p1)
         Run_Cartographer_Screen();
         break;
     case 2:
-        FUN_946DC();
+        Run_Apprentice_Screen();
         break;
     case 3:
         Run_Historian_Screen();

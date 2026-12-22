@@ -156,7 +156,7 @@ int far FUN_62084(int p1, int p2)
     confirm_box_y_offset = 0;
     notice_draw_mode = 0;
     if (player == human_player)
-        FUN_9545B(0);
+        Replace_Known_Research_Spell(0);
     return result;
 }
 

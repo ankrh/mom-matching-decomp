@@ -879,7 +879,7 @@ void far FUN_BE267(void)
 
 /*
  * For each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0, then if f_262 < 0
- * (or 0 with game_turn < 2) picks a new spell (FUN_95103 for player 0, AI_Pick_Research_Spell for others) and
+ * (or 0 with game_turn < 2) picks a new spell (Choose_Research_Spell for player 0, AI_Pick_Research_Spell for others) and
  * sets f_25A to its cost (f_22 for 0xD5).
  */
 void far FUN_BE657(void)
@@ -896,7 +896,7 @@ void far FUN_BE657(void)
         if (wizard_records[i].researching_spell < 0 || (wizard_records[i].researching_spell == 0 && game_turn < 2)) {
             if (i == 0) {
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                FUN_95103();
+                Choose_Research_Spell();
                 Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 if (cast == 1) {
                     Fade_Music_And_Stop_Sound();
@@ -913,7 +913,7 @@ void far FUN_BE657(void)
 /*
  * Takes half of spell_data's f_1C for a spell off the player's wizard_records f_22, marks it 2 in
  * f_264, drops it from the f_34 list, and if it was the f_262 being cast resets the cast (f_25A,
- * f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
+ * f_262) via FUN_A2C70, then reports to player 0 via Show_Learned_Spell.
  */
 void far FUN_BE765(int player, int spell, int flag)
 {
@@ -957,7 +957,7 @@ void far FUN_BE765(int player, int spell, int flag)
         }
     }
     if (player == 0 && flag == 1) {
-        FUN_93B00(spell, found);
+        Show_Learned_Spell(spell, found);
         if (found == 0) {
             Fade_Music_And_Stop_Sound();
             Play_Background_Music();

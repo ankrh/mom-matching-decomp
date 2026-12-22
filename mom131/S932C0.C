@@ -205,26 +205,25 @@ void far Load_Wizlab_Pictures(void)
 }
 
 /*
- * Announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds
- * the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and
- * description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the
- * pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You
- * have mastered the spell of" message.
+ * Shows the player a newly learned spell: with spell animations on, the Wizlab scene, then the
+ * spell appearing with a sparkle on its page of the spell book and, if it was the spell being
+ * researched, the pages turned on to the research pages; else the "You have mastered the spell of"
+ * notice. Returns 0 when it was researched and no research choice is left; no caller uses the value.
  */
-int far FUN_93B00(int spell, int mode)
+int far Show_Learned_Spell(int spell, int was_researched)
 {
     int k;
     int cost;
-    int side;
+    int side;           /* the spell's page: 0 left, 1 right */
     int found;
-    int win;
-    char num[10];
-    int done;
-    int count;
-    int pic;
-    char name[20];
+    int click_area;
+    char cost_text[10];
+    int input;
+    int num_choices;
+    int notice_picture;
+    char spell_name[20];
     char colors[16];
-    char text[110];
+    char description[110];
     register int i, j;
 
     cur_spell = spell;
@@ -242,7 +241,7 @@ int far FUN_93B00(int spell, int mode)
         screen_transition = 2;
         Show_Back_Page();
         Clear_Controls();
-        i = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
+        i = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);  /* any click ends the scene */
         Set_Redraw_Routine(Draw_Wizlab_Frame, 2);
         for (k = 0; k < 60 && Get_Input() == 0; k++) {
             Mark_Time();
@@ -268,6 +267,8 @@ int far FUN_93B00(int spell, int mode)
         Draw_Picture(0, 0, spell_book_screen_picture);
         Save_Back_Page_To_Page_2();
         Set_Draw_To_Shown_Page();
+        /* the spell's place among the known spells' pages (all but the two research pages):
+           its pair from cur_spell_book_page, its side and its row g_C926 (j stops one past it) */
         found = 0;
         for (i = 0; i < num_spell_book_pages - 2 && found == 0; i++) {
             for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
@@ -286,7 +287,11 @@ int far FUN_93B00(int spell, int mode)
                 }
             }
         }
+        /* not found: list it as learnable and look again, the research page included */
         if (found == 0) {
+            /* LATENT BUG: the realm should be (spell - 1) / 40; for the first spell of a realm this
+               would make the first spell of the realm before it learnable instead. The callers have
+               already marked the spell known, so it is always found and this never runs. */
             wizard_records[0].spell_status[(spell - 2) / 40][(spell - 1) % 40] = 1;
             Build_Overland_Spell_Book(2, 4);
             for (i = 0; i < num_spell_book_pages - 1 && found == 0; i++) {
@@ -315,28 +320,30 @@ int far FUN_93B00(int spell, int mode)
         work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x708);
         work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x145);
         spell_animation = Append_LBX_Entry_To_Space("SPECFX", 0x31, screen_space);
-        Far_String_Copy(text, 0, spell_descriptions[side * 4 + j - 1]);
+        /* the spell's entry as it first appears, all in the highlight colour: name, cost, description */
+        Far_String_Copy(description, 0, spell_descriptions[side * 4 + j - 1]);
         Create_Blank_Bitmap(0x81, 0x25, work_picture_buf1);
         cost = Calculate_Spell_Cost(0, cur_spell, 0);
         for (k = 0; k < 16; k++)
             colors[k] = 0xC6;
         Set_Font_Colors(7, colors);
-        Far_String_Copy(name, 0, &spell_data[cur_spell]);
-        Draw_String_To_Bitmap(0, 0, name, work_picture_buf1);
+        Far_String_Copy(spell_name, 0, &spell_data[cur_spell]);
+        Draw_String_To_Bitmap(0, 0, spell_name, work_picture_buf1);
         Set_Font_Colors(6, colors);
         Draw_String_To_Bitmap(0, 0xB, "SP Cost :", work_picture_buf1);
-        itoa(cost, num, 10);
-        Draw_String_Right_To_Bitmap(0x2A, 0xB, num, work_picture_buf1);
+        itoa(cost, cost_text, 10);
+        Draw_String_Right_To_Bitmap(0x2A, 0xB, cost_text, work_picture_buf1);
         Set_Font_Line_Spacing(0);
         Set_Font_Char_Spacing(1);
-        Draw_Wrapped_Text_To_Bitmap(0, 0x11, 0x80, text, 0, work_picture_buf1);
+        Draw_Wrapped_Text_To_Bitmap(0, 0x11, 0x80, description, 0, work_picture_buf1);
         Clear_Controls();
         anim_frame = 0;
-        win = Add_Click_Area(0, 0, 0x13F, 0xC7, (char *)-1, -1);
-        done = 0;
+        click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, (char *)-1, -1);
+        input = 0;
         Set_Redraw_Routine(Draw_Learned_Spell_Frame, 2);
-        for (anim_frame = 0; anim_frame < 45 && done == 0; anim_frame++) {
-            done = Get_Input();
+        /* 45 frames, or until a click */
+        for (anim_frame = 0; anim_frame < 45 && input == 0; anim_frame++) {
+            input = Get_Input();
             if (anim_frame < 15)
                 Cycle_Palette_Color(0xC6, 0x12, 0xE, 9, 0x26, 0x26, 0x35, 2);
             Set_Draw_To_Back_Page();
@@ -347,12 +354,14 @@ int far FUN_93B00(int spell, int mode)
         }
         Undo_Space_To_Mark(screen_space);
         Disable_Redraw_Routine();
-        if (mode == 1) {
-            count = 0;
+        if (was_researched == 1) {
+            /* on to the research pages, for the choice of the next spell to research: one pair
+               on, then, if still short of them, straight to the research pages */
+            num_choices = 0;
             for (i = 0; i < 8; i++)
                 if (wizard_records[0].research_spells[i] > 0)
-                    count++;
-            if (count == 0) {
+                    num_choices++;
+            if (num_choices == 0) {
                 Fade_Music_And_Stop_Sound();
                 Play_Background_Music();
                 return 0;
@@ -390,14 +399,14 @@ int far FUN_93B00(int spell, int mode)
     } else {
         Reset_Space(screen_space);
         Reset_Screen_Space();
-        pic = Append_LBX_Entry_To_Space("Spellscr", 0x3C, screen_space);
+        notice_picture = Append_LBX_Entry_To_Space("Spellscr", 0x3C, screen_space);
         Set_Redraw_Routine(Blank_Screen, 2);
         Set_Draw_To_Back_Page();
         Redraw_Main_Screen();
         strcpy(message_buffer, "You have mastered the spell of ");
-        Far_String_Copy(name, 0, &spell_data[spell]);
-        strcat(message_buffer, name);
-        Show_Realm_Notice(0, 0x28, 2, message_buffer, 0, pic, 0, 9, 0, 0, 0, 1, 0);
+        Far_String_Copy(spell_name, 0, &spell_data[spell]);
+        strcat(message_buffer, spell_name);
+        Show_Realm_Notice(0, 0x28, 2, message_buffer, 0, notice_picture, 0, 9, 0, 0, 0, 1, 0);
         Disable_Redraw_Routine();
     }
 }
@@ -491,12 +500,11 @@ void far Load_Spell_Descriptions(int turn_to_page)
 }
 
 /*
- * Runs the spell book browser: opens at page research_spell_book_page with left/right page-turn
- * and Esc click areas, keeps the "hlpentry" help spells of both pages current in help_regions,
- * turns pages two at a time with Animate_Spell_Book_Page_Turn until Esc, then stores the page back in
- * research_spell_book_page.
+ * Runs the Apprentice advisor: the player's whole spell book, known spells and research pages,
+ * opened at the research pages, its pages turned with the corner arrows until a click below
+ * them or Esc; each spell shown has its help.
  */
-void far FUN_946DC(void)
+void far Run_Apprentice_Screen(void)
 {
     int input;
     int esc;
@@ -528,6 +536,8 @@ void far FUN_946DC(void)
     Set_Help_Regions(help_regions, 10);
     while (done == 0) {
         input = Get_Input();
+        /* the open pair's spells' help: regions 2-5 the left page's, 6-9 the right page's; spell
+           0xD6 has its help at record 0x291 */
         for (i = 0; i < 4; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == 0xD6)
@@ -574,6 +584,7 @@ void far FUN_946DC(void)
             Show_Back_Page();
         }
     }
+    /* kept, though the next building of the book sets it back to the research pages */
     research_spell_book_page = cur_spell_book_page;
     Clear_Help_Regions();
     Disable_Redraw_Routine();
@@ -708,18 +719,18 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
 }
 
 /*
- * Asks for a new spell to research: returns 0 if no f_34 research choice is positive, else draws
- * the scroll and the research pages from research_spell_book_page with a click area per choice,
- * keeps the "hlpentry" help spells current, and sets f_262 to the clicked choice.
+ * Has the player choose the next spell to research on the spell book's research pages ("Choose a
+ * new spell to research"), making it researching_spell. Returns 0 at once when there is no research
+ * choice; otherwise returns nothing, and no caller uses the value.
  */
-int far FUN_95103(void)
+int far Choose_Research_Spell(void)
 {
     int input;
     int x;
     int y;
-    int areas[8];
+    int choice_areas[8];   /* by research choice: rows 0-3 of the left page, then of the right */
     register int i;
-    register int done;
+    register int done;     /* first the count of research choices */
 
     done = 0;
     for (i = 0; i < 8; i++)
@@ -744,7 +755,7 @@ int far FUN_95103(void)
     for (i = 0; i < 8; i++) {
         x = i / 4 * 0x93 + 0x19;
         y = i % 4 * 0x25 + 0x19;
-        areas[i] = Add_Click_Area(x, y, x + 0x6E, y + 0x21, "", -1);
+        choice_areas[i] = Add_Click_Area(x, y, x + 0x6E, y + 0x21, "", -1);
     }
     screen_transition = 3;
     Set_Draw_To_Back_Page();
@@ -753,10 +764,12 @@ int far FUN_95103(void)
     done = 0;
     Load_LBX_Records_To_Buffer("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
     Set_Help_Regions(help_regions, 10);
+    /* no page arrows here, so none of their help */
     help_regions[0].help_entry = -1;
     help_regions[1].help_entry = -1;
     while (done == 0) {
         input = Get_Input();
+        /* the spells' help, as in Run_Apprentice_Screen */
         for (i = 0; i < 4; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == 0xD6)
@@ -776,7 +789,7 @@ int far FUN_95103(void)
                 help_regions[i + 6].help_entry = -1;
         }
         for (i = 0; i < 8; i++) {
-            if (areas[i] == input && wizard_records[0].research_spells[i] > 0) {
+            if (choice_areas[i] == input && wizard_records[0].research_spells[i] > 0) {
                 wizard_records[0].researching_spell = wizard_records[0].research_spells[i];
                 done = 1;
             }
@@ -791,22 +804,28 @@ int far FUN_95103(void)
     Disable_Redraw_Routine();
 }
 
-/* Updates the selected spell's cost and optionally refreshes the display when its status is 2. */
-void far FUN_9545B(int mode)
+/*
+ * Has the player choose new research when the spell being researched has become known (as
+ * treasure or in diplomacy), and sets its research cost. faded 1: called with the screen faded
+ * out, so it first fades in on a black screen and afterwards fades back out to black.
+ */
+void far Replace_Known_Research_Spell(int faded)
 {
-    register int m = mode, spell;
+    register int fade = faded, spell;   /* the copy, first in a register, is needed for the bytes */
     spell = abs(wizard_records[0].researching_spell);
+    /* LATENT BUG: with no spell being researched (0) this reads spell_status[0][-1], the high byte of
+       researching_spell itself; that is then 0, never 2, so nothing goes wrong */
     if (wizard_records[0].spell_status[(spell - 1) / 40][(spell - 1) % 40] == 2) {
-        if (m == 1) {
+        if (fade == 1) {
             Set_Draw_To_Back_Page();
             VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             Draw_Controls_And_Flip();
             Copy_Shown_Page_To_Back_Page();
             Fade_In_4_Steps();
         }
-        FUN_95103();
+        Choose_Research_Spell();
         wizard_records[0].research_left = wizard_records[0].researching_spell == 0xD5 ? wizard_records[0].spell_of_mastery_research : spell_data[wizard_records[0].researching_spell].research_cost;
-        if (m == 1) {
+        if (fade == 1) {
             Fade_Out_4_Steps();
             Set_Draw_To_Back_Page();
             VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
