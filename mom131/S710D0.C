@@ -271,7 +271,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         }
     }
     if (visible == 1) {
-        FUN_489B8(px, py, unit_list[unit].x, unit_list[unit].y, plane);
+        Show_Square_In_Map_View(px, py, unit_list[unit].x, unit_list[unit].y, plane);
         map_view_x = *px;
         map_view_y = *py;
         Set_Unit_Draw_Priorities();

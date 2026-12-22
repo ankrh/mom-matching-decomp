@@ -366,7 +366,7 @@ int far FUN_A70B8(int player)
             if (frames < 12) {
                 frames = 12;
             }
-            FUN_489B8(&map_view_x, &map_view_y, x, y, p);
+            Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, p);
             map_plane = p;
             Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
             vx = x;
@@ -417,7 +417,7 @@ int far FUN_A70B8(int player)
         map_view_x = saveX;
         map_view_y = saveY;
         map_plane = saveP;
-        FUN_489B8(&map_view_x, &map_view_y, map_view_x, map_view_y, map_plane);
+        Show_Square_In_Map_View(&map_view_x, &map_view_y, map_view_x, map_view_y, map_plane);
         Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     }
     return ok;
@@ -708,7 +708,7 @@ int far FUN_A8017(int player)
             if (frames < 12) {
                 frames = 12;
             }
-            FUN_489B8(&map_view_x, &map_view_y, x, y, p);
+            Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, p);
             map_plane = p;
             vx = x;
             vy = y;

@@ -324,7 +324,7 @@ void far FUN_42F20(void)
         if (input == patrol_control) {
             FUN_071FF();
             Start_Group_Blink();
-            FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 1, 0, 0);
+            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 1, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_44956();
             if (all_units_moved == 1) {
@@ -344,7 +344,7 @@ void far FUN_42F20(void)
                 FUN_44956();
                 break;
             case 2:
-                FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 8, 0, 0);
+                Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 8, 0, 0);
                 FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
                 FUN_44956();
                 if (all_units_moved == 1) {
@@ -370,7 +370,7 @@ void far FUN_42F20(void)
         if (input == done_control) {
             FUN_071FF();
             Start_Group_Blink();
-            FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 4, 0, 0);
+            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 4, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_44956();
             if (all_units_moved == 1) {
@@ -382,7 +382,7 @@ void far FUN_42F20(void)
         if (input == wait_control) {
             FUN_071FF();
             Start_Group_Blink();
-            FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 5, 0, 0);
+            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 5, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_44956();
             if (all_units_moved == 1) {
@@ -506,12 +506,12 @@ void far FUN_42F20(void)
         if (input == map_grid_control && num_cur_group_units != 0) {
             count = Selected_Units_Moves();
             if (count < 1) {
-                FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 3, (map_view_x + map_grid_col) % 60,
+                Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 3, (map_view_x + map_grid_col) % 60,
                     (map_view_y + map_grid_row) % 40);
                 unit = cur_group_units[0].unit;
                 FUN_4AC99(unit);
                 if (num_path_steps < 1) {
-                    FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 0, (map_view_x + map_grid_col) % 60,
+                    Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 0, (map_view_x + map_grid_col) % 60,
                         (map_view_y + map_grid_row) % 40);
                 }
                 Set_Standard_Cursor();
@@ -537,7 +537,7 @@ void far FUN_42F20(void)
                             }
                         }
                         if (found == 1 && map_grid_col == dx && dy - map_view_y == map_grid_row) {
-                            FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 0, 0, 0);
+                            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 0, 0, 0);
                             g_C064 = 0;
                             path_shown = 0;
                         }

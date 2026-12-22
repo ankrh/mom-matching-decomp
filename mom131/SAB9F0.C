@@ -483,7 +483,7 @@ int far FUN_ACA3D(register int a)
             FUN_B1D29(0x84);
             spell_animation = Allocate_Next_Space_Block(screen_space, 0x1E);
             h = Allocate_Next_Space_Block(screen_space, 0x1E);
-            FUN_489B8(&map_view_x, &map_view_y, x, y, z);
+            Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, z);
             map_plane = z;
             sx = x;
             sy = y;

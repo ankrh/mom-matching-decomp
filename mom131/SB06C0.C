@@ -599,7 +599,7 @@ void far FUN_B1D9F(int x, int y, int z)
     save_8a = map_view_x;
     save_88 = map_view_y;
     save_86 = map_plane;
-    FUN_489B8(&map_view_x, &map_view_y, x, y, z);
+    Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, z);
     map_plane = z;
     Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
     if (spell_sound != -1)

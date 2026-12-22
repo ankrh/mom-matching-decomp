@@ -2,10 +2,8 @@
    FUN_485E9 selects units at a position, centers the map on the lead unit, and updates the selection.
    Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit.
    Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move.
-   FUN_489B8 centers or adjusts the viewport around a position and redraws the map.
    Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge.
    FUN_48B72 does nothing with the list of the group's selected units and returns zero.
-   FUN_48B83 sets the order f_0B (with f_07, f_08, f_09/f_0A, f_1C) of the selected cur_group_units units by action p5 (0 clear, 1/2 and 5 orders, 3 move to p6, p7, 4 and 8 special), then redraws the map at *p2, *p3, *p4.
    FUN_49009 moves the selected ready cur_group_units units from cur_group_units's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them.
    Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
  */
@@ -40,7 +38,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     unit = cur_unit;
     p5 = unit_list[cur_unit].x;
     p6 = unit_list[cur_unit].y;
-    FUN_489B8(p2, p3, p5, p6, p4);
+    Show_Square_In_Map_View(p2, p3, p5, p6, p4);
     FUN_473EA();
     List_Selected_Group_Units(&count, list);
     FUN_48B72(count, list);
@@ -109,48 +107,46 @@ void far Build_Group_At_Square(int player, int plane, int x, int y)
     num_cur_group_units = count;
 }
 
-void far FUN_489B8(int * a, int * b, int p3, int p4, int p5)
+/* Brings square x, y into the map view (top left square *view_x, *view_y, 12 by 10 squares): centres
+   the view on it if it is out of view, else scrolls one square if it lies on the edge; redraws the plane's map. */
+void far Show_Square_In_Map_View(register int * view_x, register int * view_y, int x, int y, int plane)
 {
-    int x;
-    int y;
-    int found;
-    register int *p1;
-    register int *p2;
-    p1 = a;
-    p2 = b;
-    y = p4;
-    found = 0;
-    if (*p2 <= y && *p2 + 10 > y) {
-        x = p3;
-        if (*p1 <= x && *p1 + 12 > x) {
-            x -= *p1;
-            found = 1;
+    int col;
+    int row;
+    int in_view;
+    row = y;
+    in_view = 0;
+    if (*view_y <= row && *view_y + 10 > row) {
+        col = x;
+        if (*view_x <= col && *view_x + 12 > col) {
+            col -= *view_x;
+            in_view = 1;
         } else {
-            x += 60;
-            if (*p1 <= x && *p1 + 12 > x) {
-                x -= *p1;
-                found = 1;
+            col += 60;  /* the view may wrap past the last column */
+            if (*view_x <= col && *view_x + 12 > col) {
+                col -= *view_x;
+                in_view = 1;
             }
         }
     }
-    if (!found) {
-        x = p3 - 6;
-        if (x > 0) *p1 = x;
-        else *p1 = (x + 60) % 60;
-        y = p4 - 5;
-        if (y > 0) *p2 = y;
-        else *p2 = 0;
-        if (*p2 + 10 >= 40) *p2 = 30;
-        map_view_target_x = *p1;
-        map_view_target_y = *p2;
+    if (!in_view) {
+        col = x - 6;
+        if (col > 0) *view_x = col;
+        else *view_x = (col + 60) % 60;
+        row = y - 5;
+        if (row > 0) *view_y = row;
+        else *view_y = 0;
+        if (*view_y + 10 >= 40) *view_y = 30;
+        map_view_target_x = *view_x;
+        map_view_target_y = *view_y;
         map_view_pixel_x = map_view_target_x * 20;
         map_view_pixel_y = map_view_target_y * 18;
     } else {
-        Scroll_Map_View_At_Edge(p1, p2, p3, p4, 12, 10);
+        Scroll_Map_View_At_Edge(view_x, view_y, x, y, 12, 10);
     }
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    Fill_Map_View_Squares(*p1, *p2, p5);
+    Fill_Map_View_Squares(*view_x, *view_y, plane);
 }
 
 /* Scrolls the map view (top left square *view_x, *view_y, width by height squares) one square
@@ -194,7 +190,9 @@ int far FUN_48B72(int count, int * list)
     return 0;
 }
 
-void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
+/* Gives the group's selected units an order: 0 none (all units), 1 Patrol, 2 build road, 3 go to square
+   dest_x, dest_y (all units ordered 0, 3 or 4), 4 Done, 5 Wait, 8 Purify; then redraws the map at *view_x, *view_y, *plane. */
+void far Set_Group_Order(int player, int * view_x, int * view_y, int * plane, int order, int dest_x, int dest_y)
 {
     register int i;
     register int unit;
@@ -204,14 +202,14 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
     count = 0;
     g_C042 = 1;
     g_C044 = 0;
-    switch (p5) {
+    switch (order) {
     case 1:
     case 2:
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (cur_group_units[i].selected != 0 && unit_list[unit].moves > 0
                 && unit_list[unit].finished == 0) {
-                unit_list[unit].order = p5;
+                unit_list[unit].order = order;
                 unit_list[unit].finished = 1;
                 cur_group_units[i].selected = 0;
                 unit_list[unit].dest_x = 0;
@@ -269,8 +267,8 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
             unit = cur_group_units[i].unit;
             if (unit_list[unit].order == 4 || unit_list[unit].order == 3 || unit_list[unit].order == 0) {
                 unit_list[unit].order = 3;
-                unit_list[unit].dest_x = p6;
-                unit_list[unit].dest_y = p7;
+                unit_list[unit].dest_x = dest_x;
+                unit_list[unit].dest_y = dest_y;
                 unit_list[unit].road_turns_left = -1;
             }
         }
@@ -280,7 +278,7 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
             if (cur_group_units[i].selected == 1) {
                 unit = cur_group_units[i].unit;
                 type = unit_list[unit].unit_type;
-                if (unit_types[type].abilities & 0x4000) {
+                if (unit_types[type].abilities & 0x4000) {  /* can Purify */
                     cur_group_units[i].selected = 0;
                     unit_list[unit].finished = 1;
                     unit_list[unit].order = 8;
@@ -296,7 +294,7 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
     Start_Group_Blink();
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    Fill_Map_View_Squares(*p2, *p3, *p4);
+    Fill_Map_View_Squares(*view_x, *view_y, *plane);
 }
 
 int far FUN_49009(int p1, int p2, int p3)

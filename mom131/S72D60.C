@@ -268,7 +268,7 @@ void far FUN_73838(void)
     int oldx, oldy, x, y;
     oldx = map_view_x;
     oldy = map_view_y;
-    FUN_489B8(&x, &y, combat_x, combat_y, combat_plane);
+    Show_Square_In_Map_View(&x, &y, combat_x, combat_y, combat_plane);
     map_view_x = x;
     map_view_y = y;
     Set_Unit_Draw_Priorities();

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1304 of 2221 routines are named, 2028 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1306 of 2221 routines are named, 2030 described.
 
 ## Files
 
@@ -54,7 +54,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S451E0.C`](#s451e0c): 20 routines, 16 named
 - [`S46070.C`](#s46070c): 7 routines, 5 named
 - [`S46890.C`](#s46890c): 16 routines, 7 named
-- [`S485E0.C`](#s485e0c): 10 routines, 4 named
+- [`S485E0.C`](#s485e0c): 10 routines, 6 named
 - [`S493B0.C`](#s493b0c): 15 routines, 9 named
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 3 named
 - [`S4AFA0.C`](#s4afa0c): 8 routines, 4 named
@@ -4137,7 +4137,7 @@ FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses
 
 ## S485E0.C
 
-FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at a position, centers the map on the lead unit, and updates the selection. Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit. Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move. FUN_489B8 centers or adjusts the viewport around a position and redraws the map. Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge. FUN_48B72 does nothing with the list of the group's selected units and returns zero. FUN_48B83 sets the order f_0B (with f_07, f_08, f_09/f_0A, f_1C) of the selected cur_group_units units by action p5 (0 clear, 1/2 and 5 orders, 3 move to p6, p7, 4 and 8 special), then redraws the map at *p2, *p3, *p4. FUN_49009 moves the selected ready cur_group_units units from cur_group_units's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them. Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
+FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at a position, centers the map on the lead unit, and updates the selection. Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit. Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move. Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge. FUN_48B72 does nothing with the list of the group's selected units and returns zero. FUN_49009 moves the selected ready cur_group_units units from cur_group_units's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them. Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
 
 - <a id="fun_485e0"></a>**`FUN_485E0`**: Does nothing and returns 0; callers pass it a player, often just before choosing that player's group.  
   `int far FUN_485E0(int player)`  
@@ -4146,7 +4146,7 @@ FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at
 - <a id="fun_485e9"></a>**`FUN_485E9`**: (no description yet)  
   `int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)`  
   WIZARDS.EXE 0x485E9  
-  Calls [`Build_Group_At_Square`](#build_group_at_square), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`FUN_473EA`](#fun_473ea), [`FUN_489B8`](#fun_489b8), [`FUN_48B72`](#fun_48b72), [`FUN_4AC99`](#fun_4ac99), [`List_Selected_Group_Units`](#list_selected_group_units), [`Sort_Group_Set_Cur_Unit`](#sort_group_set_cur_unit).  
+  Calls [`Build_Group_At_Square`](#build_group_at_square), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`FUN_473EA`](#fun_473ea), [`FUN_48B72`](#fun_48b72), [`FUN_4AC99`](#fun_4ac99), [`List_Selected_Group_Units`](#list_selected_group_units), [`Show_Square_In_Map_View`](#show_square_in_map_view), [`Sort_Group_Set_Cur_Unit`](#sort_group_set_cur_unit).  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46AAC`](#fun_46aac), [`FUN_46F75`](#fun_46f75), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_5B593`](#fun_5b593).
 - <a id="sort_group_set_cur_unit"></a>**`Sort_Group_Set_Cur_Unit`**: Sorts the group strongest first (Melee plus Range, a transport counting 50 so transports lead) and makes its first selected unit, else its first unit, the current unit.  
   `void far Sort_Group_Set_Cur_Unit(void)`  
@@ -4157,21 +4157,21 @@ FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at
   `void far Build_Group_At_Square(int player, int plane, int x, int y)`  
   WIZARDS.EXE 0x48876  
   Called by [`FUN_485E9`](#fun_485e9).
-- <a id="fun_489b8"></a>**`FUN_489B8`**: (no description yet)  
-  `void far FUN_489B8(int * a, int * b, int p3, int p4, int p5)`  
+- <a id="show_square_in_map_view"></a>**`Show_Square_In_Map_View`**: Brings square x, y into the map view (top left square *view_x, *view_y, 12 by 10 squares): centres the view on it if it is out of view, else scrolls one square if it lies on the edge; redraws the plane's map.  
+  `void far Show_Square_In_Map_View(register int * view_x, register int * view_y, int x, int y, int plane)`  
   WIZARDS.EXE 0x489B8  
   Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Scroll_Map_View_At_Edge`](#scroll_map_view_at_edge), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
   Called by [`FUN_485E9`](#fun_485e9), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f).
 - <a id="scroll_map_view_at_edge"></a>**`Scroll_Map_View_At_Edge`**: Scrolls the map view (top left square *view_x, *view_y, width by height squares) one square wherever square x, y lies on its edge, the columns wrapping round; returns 1 if it scrolled.  
   `int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, int x, int y, int width, int height)`  
   WIZARDS.EXE 0x48ACF  
-  Called by [`FUN_489B8`](#fun_489b8), [`FUN_719EF`](#fun_719ef).
+  Called by [`FUN_719EF`](#fun_719ef), [`Show_Square_In_Map_View`](#show_square_in_map_view).
 - <a id="fun_48b72"></a>**`FUN_48B72`**: Does nothing and returns 0; FUN_485E9 passes it the count and list of the group's selected units.  
   `int far FUN_48B72(int count, int * list)`  
   WIZARDS.EXE 0x48B72  
   Called by [`FUN_485E9`](#fun_485e9).
-- <a id="fun_48b83"></a>**`FUN_48B83`**: (no description yet)  
-  `void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)`  
+- <a id="set_group_order"></a>**`Set_Group_Order`**: Gives the group's selected units an order: 0 none (all units), 1 Patrol, 2 build road, 3 go to square dest_x, dest_y (all units ordered 0, 3 or 4), 4 Done, 5 Wait, 8 Purify; then redraws the map at *view_x, *view_y, *plane.  
+  `void far Set_Group_Order(int player, int * view_x, int * view_y, int * plane, int order, int dest_x, int dest_y)`  
   WIZARDS.EXE 0x48B83  
   Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink).  
   Called by [`FUN_42F20`](#fun_42f20).
@@ -4447,7 +4447,7 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
   `void far Start_Group_Blink(void)`  
   WIZARDS.EXE 0x4D9ED  
   Calls [`Reset_Map_Draw`](#reset_map_draw).  
-  Called by [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_46209`](#fun_46209), [`FUN_46890`](#fun_46890), [`FUN_46AAC`](#fun_46aac), [`FUN_46C43`](#fun_46c43), [`FUN_48B83`](#fun_48b83), [`FUN_4F4F0`](#fun_4f4f0) and 2 more.
+  Called by [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_46209`](#fun_46209), [`FUN_46890`](#fun_46890), [`FUN_46AAC`](#fun_46aac), [`FUN_46C43`](#fun_46c43), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_62084`](#fun_62084) and 2 more.
 - <a id="fun_4da0b"></a>**`FUN_4DA0B`**: Unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via Build_Minimap.  
   `void far FUN_4DA0B(int p1, int p2, int plane)`  
   WIZARDS.EXE 0x4DA0B  
@@ -4480,11 +4480,11 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
   `void far Set_Unit_Draw_Priorities(void)`  
   WIZARDS.EXE 0x4E310  
   Calls [`Unit_Has_Invisibility`](#unit_has_invisibility).  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_46C43`](#fun_46c43), [`FUN_489B8`](#fun_489b8), [`FUN_48B83`](#fun_48b83), [`FUN_4D7A0`](#fun_4d7a0) and 10 more.
+  Called by [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_46C43`](#fun_46c43), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4E4C0`](#fun_4e4c0), [`FUN_4E57D`](#fun_4e57d) and 10 more.
 - <a id="clear_group_draw_priority"></a>**`Clear_Group_Draw_Priority`**: Gives the active group's units draw priority 0, so the map view leaves them to the group blink.  
   `void far Clear_Group_Draw_Priority(void)`  
   WIZARDS.EXE 0x4E3F2  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46AAC`](#fun_46aac), [`FUN_46C43`](#fun_46c43), [`FUN_489B8`](#fun_489b8), [`FUN_48B83`](#fun_48b83), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4E4C0`](#fun_4e4c0) and 3 more.
+  Called by [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46AAC`](#fun_46aac), [`FUN_46C43`](#fun_46c43), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4E4C0`](#fun_4e4c0), [`FUN_4E57D`](#fun_4e57d), [`FUN_5219F`](#fun_5219f) and 3 more.
 - <a id="unsealed_tower_at_square"></a>**`Unsealed_Tower_At_Square`**: Returns 1 if one of the 6 towers stands on square (x, y) and Planar Seal is not in effect, else 0; the plane is unused, as a tower stands on both.  
   `int far Unsealed_Tower_At_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0x4E426  
@@ -5814,7 +5814,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_719ef"></a>**`FUN_719EF`**: Moves a player's stack of units along a path (path_x, path_y), animating each step on the map when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.  
   `void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, int count)`  
   WIZARDS.EXE 0x719EF  
-  Calls [`Build_Road`](#build_road), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_489B8`](#fun_489b8), [`FUN_4948F`](#fun_4948f), [`FUN_498CB`](#fun_498cb), [`FUN_4A5FE`](#fun_4a5fe), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4E247`](#fun_4e247), [`FUN_4E66F`](#fun_4e66f) and 17 more.  
+  Calls [`Build_Road`](#build_road), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_4948F`](#fun_4948f), [`FUN_498CB`](#fun_498cb), [`FUN_4A5FE`](#fun_4a5fe), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4E247`](#fun_4e247), [`FUN_4E66F`](#fun_4e66f), [`FUN_4E759`](#fun_4e759) and 17 more.  
   Called by [`FUN_710D0`](#fun_710d0).
 - <a id="make_contacts_in_scouting_range"></a>**`Make_Contacts_In_Scouting_Range`**: A player's units at (x, y, plane) see within scouting_range squares: each other wizard's unit or city seen makes the two computer wizards contacted, and each city seen (or within 3 squares) becomes known to the player.  
   `int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int scouting_range)`  
@@ -5866,7 +5866,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_73838"></a>**`FUN_73838`**: (no description yet)  
   `void far FUN_73838(void)`  
   WIZARDS.EXE 0x73838  
-  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_489B8`](#fun_489b8), [`FUN_4948F`](#fun_4948f), [`FUN_4A5FE`](#fun_4a5fe), [`Mark_Time`](#mark_time), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).
+  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_4948F`](#fun_4948f), [`FUN_4A5FE`](#fun_4a5fe), [`Mark_Time`](#mark_time), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Show_Square_In_Map_View`](#show_square_in_map_view), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).
 
 ## S73940.C
 
@@ -7677,7 +7677,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a70b8"></a>**`FUN_A70B8`**: Spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its square_terrain terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a Get_Picture_Frame_Count-long (at least 12) animation centered there when visible and spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.  
   `int far FUN_A70B8(int player)`  
   WIZARDS.EXE 0xA70B8  
-  Calls [`Count_Volcanoes`](#count_volcanoes), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_44927`](#fun_44927), [`FUN_489B8`](#fun_489b8), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_C46FA`](#fun_c46fa) and 23 more.  
+  Calls [`Count_Volcanoes`](#count_volcanoes), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_44927`](#fun_44927), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_C46FA`](#fun_c46fa), [`FUN_C4786`](#fun_c4786) and 23 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a7607"></a>**`FUN_A7607`**: Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in destroyed_buildings; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wizard  
   `int far FUN_A7607(int player)`  
@@ -7692,7 +7692,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a8017"></a>**`FUN_A8017`**: Spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's square_flags bit 0x20 (at frame 11 of a Get_Picture_Frame_Count-long, at least 12, animation wh  
   `int far FUN_A8017(int player)`  
   WIZARDS.EXE 0xA8017  
-  Calls [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_489B8`](#fun_489b8), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29) and 14 more.  
+  Calls [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_CF636`](#fun_cf636) and 14 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a8518"></a>**`FUN_A8518`**: Spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls FUN_979A2; returns ok.  
   `int far FUN_A8518(int player)`  
@@ -7831,7 +7831,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_aca3d"></a>**`FUN_ACA3D`**: Fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless Check_Plane_Shift objects (a message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.  
   `int far FUN_ACA3D(register int a)`  
   WIZARDS.EXE 0xACA3D  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Check_Plane_Shift`](#check_plane_shift), [`Copy_Bitmap`](#copy_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Explore_Square`](#explore_square), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_489B8`](#fun_489b8) and 18 more.  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Check_Plane_Shift`](#check_plane_shift), [`Copy_Bitmap`](#copy_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Explore_Square`](#explore_square), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_06DC3`](#fun_06dc3), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_4A5D0`](#fun_4a5d0) and 18 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_ad0c0"></a>**`FUN_AD0C0`**: Sets bit 0x20 of square_flags at 3 + Roll_Die(3) random places (up to 50 tries each) that are not within 2 of a city_list entry of side a on that plane and pass Square_Is_Sailable/Square_Has_Corruption.  
   `void far FUN_AD0C0(int arg)`  
@@ -8041,7 +8041,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_b1d9f"></a>**`FUN_B1D9F`**: Plays the spell_animation animation at map square x,y,z (at least 12 frames, from the fourth frame on) over spell_sound, with map_view_x/map_view_y/map_plane set there and restored.  
   `void far FUN_B1D9F(int x, int y, int z)`  
   WIZARDS.EXE 0xB1D9F  
-  Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_489B8`](#fun_489b8), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Square_To_Map_View_Position`](#square_to_map_view_position), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
+  Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Show_Square_In_Map_View`](#show_square_in_map_view), [`Square_To_Map_View_Position`](#square_to_map_view_position), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8518`](#fun_a8518), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_AD52E`](#fun_ad52e), [`FUN_AD83C`](#fun_ad83c) and 1 more.
 
 ## SB2010.C
