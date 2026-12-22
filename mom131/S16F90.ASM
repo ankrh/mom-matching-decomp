@@ -33,7 +33,7 @@ PIC_REPEAT      EQU     0E0h    ; columns with repeat codes: this byte and up is
 PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
                                 ; (colour - PIC_REMAP) of the 24 at segment remap_tables_seg
 
-        EXTRN   _FUN_09720:FAR                  ; map 4 EMS pages of a handle (S09490.ASM)
+        EXTRN   _EMM_Map_Four_Pages_Multiple:FAR                  ; map 4 EMS pages of a handle (S09490.ASM)
         EXTRN   _FUN_0BE8D:FAR                  ; AX = next value of a 16-bit shift register (S0B9C0.ASM)
 
 DGROUP  GROUP   _DATA
@@ -237,7 +237,7 @@ ems_bitmap      EQU     <word ptr [bp+0Ah]>     ; segment of the bitmap decoded 
 ;
 ; Decodes frame frame ([bp+8]) of a picture held in EMS, whose header in conventional memory is
 ; at segment pic ([bp+6]), into bitmap ([bp+0Ah], a segment), as FUN_16FDA does for a picture in
-; conventional memory. Maps the picture's first four pages into the EMS page frame (FUN_09720)
+; conventional memory. Maps the picture's first four pages into the EMS page frame (EMM_Map_Four_Pages_Multiple)
 ; to read the frame's offset, then the four pages from the frame's on, and moves the mapping on
 ; by three pages (FUN_171B8) whenever a column starts past the third. FUN_13BBB calls it for
 ; pictures whose header has an EMS handle.
@@ -275,7 +275,7 @@ _FUN_17084 PROC FAR
         ; EMS: map the picture's first four pages, to read its header
         push    dx
         push    bx
-        call    _FUN_09720
+        call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
         ; SI = the frame's entry in the header's frame table, at 12h + 4 * frame
@@ -328,7 +328,7 @@ L170F9:
         mov     cs_ems_handle, dx
         push    dx
         push    bx
-        call    _FUN_09720
+        call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
         ; ES:DI = the bitmap's first pixel; DS = the page frame again
@@ -452,7 +452,7 @@ _FUN_17084 ENDP
 ; far. It takes the handle from DX, not cs_ems_handle: DX holds the handle only until FUN_17084
 ; has decoded a column with pixels, which leaves DX 0.
 ;
-; Returns SI less C000h. Changes SI, cs_ems_page and the flags; saves AX and BX (FUN_09720
+; Returns SI less C000h. Changes SI, cs_ems_page and the flags; saves AX and BX (EMM_Map_Four_Pages_Multiple
 ; saves the rest).
 _FUN_171B8 PROC NEAR
         push    bx
@@ -464,7 +464,7 @@ _FUN_171B8 PROC NEAR
         mov     cs_ems_page, bx
         push    dx
         push    bx
-        call    _FUN_09720
+        call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
         ; The same bytes now lie three pages lower in the page frame

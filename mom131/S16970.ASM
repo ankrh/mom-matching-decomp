@@ -13,7 +13,7 @@
 
         INCLUDE HARDWARE.INC
 
-        EXTRN   _FUN_09720:FAR                  ; map 4 EMS pages of a handle (S09490.ASM)
+        EXTRN   _EMM_Map_Four_Pages_Multiple:FAR                  ; map 4 EMS pages of a handle (S09490.ASM)
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -103,7 +103,7 @@ _FUN_16980 PROC FAR
         ; EMS: map the picture's first four pages, to read its header
         push    dx
         push    bx
-        call    _FUN_09720
+        call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
         ; SI = the frame's entry in the header's frame table, at 12h + 4 * frame
@@ -163,7 +163,7 @@ L169F5:
         mov     cs_ems_handle, dx
         push    dx
         push    bx
-        call    _FUN_09720
+        call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
         ; Remap colours: FUN_16CA4 draws it, from DS:SI, with the first six arguments
@@ -567,7 +567,7 @@ _FUN_16980 ENDP
 ; would map a page too far.
 ;
 ; Returns SI less C000h. Changes SI, cs_ems_page and the flags; saves AX, BX and DX
-; (FUN_09720 saves the rest).
+; (EMM_Map_Four_Pages_Multiple saves the rest).
 _FUN_16C78 PROC NEAR
         push    bx
         push    ax
@@ -582,7 +582,7 @@ _FUN_16C78 PROC NEAR
         mov     dx, cs_ems_handle
         push    dx
         push    bx
-        call    _FUN_09720
+        call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
         ; The same bytes now lie three pages lower in the page frame

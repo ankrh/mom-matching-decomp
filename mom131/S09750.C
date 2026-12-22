@@ -25,17 +25,17 @@
    FUN_0A8D5: looks name a up among the num_emm_handles 12-byte emm_handles records; on a match sets found_emm_reserved
    to the record's f_09 and returns its f_0A, else returns 0.
    FUN_0A92A: passes f_0A of each of the num_emm_handles 12-byte emm_handles records, then
-   emm_overlay_handle if it is nonzero, to FUN_095C2.
-   FUN_0A960: calls FUN_095C2 with f_0A of each of the num_emm_handles emm_handles records whose f_09 is 1.
+   emm_overlay_handle if it is nonzero, to EMM_Release_Handle.
+   FUN_0A960: calls EMM_Release_Handle with f_0A of each of the num_emm_handles emm_handles records whose f_09 is 1.
    FUN_0A995: looks name a up with FUN_0A8D5; if found and FUN_074B0(a".LBX", a) is nonzero,
-   adds FUN_0952C(h) to reserved_emm_left when found_emm_reserved is 1, passes h to FUN_095C2, and shifts the emm_handles
+   adds EMM_Get_Handle_Pages(h) to reserved_emm_left when found_emm_reserved is 1, passes h to EMM_Release_Handle, and shifts the emm_handles
    records down from index h (the handle, as the code has it), dropping one from num_emm_handles.
    FUN_0AA80: returns the word at ds:0xE5FA.
-   FUN_0AA8A: registers LBX name b of size a and kind c in the emm_handles table via FUN_09550 (or
+   FUN_0AA8A: registers LBX name b of size a and kind c in the emm_handles table via EMM_Allocate_Named_Handle (or
    finds it there), reporting EMM overruns or a too-small reload through FUN_07689; returns the handle.
-   FUN_0ACC7: calls FUN_0965B(0, a, 0x10000L, 0x4000, vga_file_handle).
-   FUN_0ACE9: calls FUN_095DC(0, a, 0x10000L, 0x4000, vga_file_handle).
-   FUN_0AD61: calls FUN_096E5(emm_data_handle, 0), mapping page 0 of EMM handle emm_data_handle.
+   FUN_0ACC7: calls EMM_Write(0, a, 0x10000L, 0x4000, vga_file_handle).
+   FUN_0ACE9: calls EMM_Read(0, a, 0x10000L, 0x4000, vga_file_handle).
+   FUN_0AD61: calls EMM_Map_Four_Pages(emm_data_handle, 0), mapping page 0 of EMM handle emm_data_handle.
    FUN_0AD74: resets emm_data_used, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs
    exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment emm_page_frame and
    advances emm_data_used by n+2; returns the segment after the header.
@@ -47,8 +47,8 @@
    handle's page count with EMS function 4Ch ("EMM 2long" if the file is bigger).
    FUN_0B03F: stores a in emm_required_kb.
    FUN_0B04A: writes "You must have at least <emm_required_kb>K of expanded memory." into buffer a.
-   FUN_0AD0B: calls FUN_0965B(a, DS, 0x10000L, b, vga_file_handle), passing ds:a as the far address.
-   FUN_0AD36: calls FUN_095DC(buf, DS, 0x10000L, len, vga_file_handle), reading into the near buffer buf. */
+   FUN_0AD0B: calls EMM_Write(a, DS, 0x10000L, b, vga_file_handle), passing ds:a as the far address.
+   FUN_0AD36: calls EMM_Read(buf, DS, 0x10000L, len, vga_file_handle), reading into the near buffer buf. */
 #include <dos.h>
 #include "MOM.H"
 int saved_emm_data_used;   /* emm_data_used as FUN_0AEC6 saved it */
@@ -76,11 +76,11 @@ void far FUN_0975B(void)
     char buf[100];
     register int i;
 
-    if (FUN_0949C() != 0) {
-        n = FUN_094F4();
+    if (EMM_Detect() != 0) {
+        n = EMM_Get_Handle_Count();
         yo_moma_handle = 0;
         for (i = 1; i < n && yo_moma_handle == 0; i++) {
-            if (FUN_0958C(buf, i) != 0 && stricmp(yo_moma_name, buf) == 0)
+            if (EMM_Get_Handle_Name(buf, i) != 0 && stricmp(yo_moma_name, buf) == 0)
                 yo_moma_handle = i;
         }
         num_emm_handles = 0;
@@ -98,14 +98,14 @@ void far FUN_0975B(void)
         }
         emm_ready = 1;
         for (i = yo_moma_handle + 1; i < 50 && num_emm_handles < 40; i++) {
-            if (FUN_0958C(buf, i) != 0 && buf[0] != 0) {
+            if (EMM_Get_Handle_Name(buf, i) != 0 && buf[0] != 0) {
                 emm_handles[num_emm_handles].reserved = 0;
                 strcpy(emm_handles[num_emm_handles].name, buf);
                 emm_handles[num_emm_handles].handle = i;
                 num_emm_handles++;
             }
         }
-        if ((int)FUN_09510() < reserved_emm_left) {
+        if ((int)EMM_Get_Free_Pages() < reserved_emm_left) {
             FUN_0B04A(buf);
             FUN_07689(buf);
         }
@@ -163,11 +163,11 @@ int far FUN_0992F(char *name, int kind)
             pages = size / 0x4000L;
             if (size % 0x4000L)
                 pages++;
-            if (kind == 0 && FUN_09510() < reserved_emm_left + pages)
+            if (kind == 0 && EMM_Get_Free_Pages() < reserved_emm_left + pages)
                 return 0;
             handle = FUN_0AA8A(pages, base, kind);
             if (handle != 0) {
-                dst = FUN_096DA();
+                dst = EMM_Get_Page_Frame();
                 page = 0;
                 if (dst != 0) {
                     fh = LBX_Open(lbx_name);
@@ -176,14 +176,14 @@ int far FUN_0992F(char *name, int kind)
                         chunk = 0x4000;
                         while (size >= 0x4000L) {
                             size -= 0x4000L;
-                            FUN_096E5(handle, page);
+                            EMM_Map_Four_Pages(handle, page);
                             LBX_Read_Segment(dst, chunk, fh);
                             page++;
                             offset += 0x4000L;
                         }
                         if (size > 0) {
                             chunk = size;
-                            FUN_096E5(handle, page);
+                            EMM_Map_Four_Pages(handle, page);
                             LBX_Read_Segment(dst, chunk, fh);
                         }
                         LBX_Close(fh);
@@ -245,19 +245,19 @@ void far FUN_09B76(char *name, int entry, int mode, char *base_name)
         handle = FUN_0AA8A(pages, base, 0);
         if (handle == 0)
             FUN_0919A((int)lbx_name, 12, 0);
-        dst = FUN_096DA();
+        dst = EMM_Get_Page_Frame();
         page = 0;
         left = size;
         chunk = 0x4000;
         while (left >= 0x4000L) {
             left -= 0x4000L;
-            FUN_096E5(handle, page);
+            EMM_Map_Four_Pages(handle, page);
             LBX_Read_Segment(dst, chunk, fh);
             page++;
         }
         if (left > 0) {
             chunk = left % 0x10L;
-            FUN_096E5(handle, page);
+            EMM_Map_Four_Pages(handle, page);
             LBX_Read_Segment(dst, chunk, fh);
         }
     }
@@ -317,19 +317,19 @@ void far FUN_09DA4(char *name, int entry, int mode, char *base_name, long skip, 
         handle = ((int (far *)(int, char *))FUN_0AA8A)(pages, base);
         if (handle == 0)
             FUN_0919A((int)lbx_name, 12, 0);
-        dst = FUN_096DA();
+        dst = EMM_Get_Page_Frame();
         page = 0;
         left = size;
         chunk = 0x4000;
         while (left >= 0x4000L) {
             left -= 0x4000L;
-            FUN_096E5(handle, page);
+            EMM_Map_Four_Pages(handle, page);
             LBX_Read_Segment(dst, chunk, fh);
             page++;
         }
         if (left > 0) {
             chunk = left;
-            FUN_096E5(handle, page);
+            EMM_Map_Four_Pages(handle, page);
             LBX_Read_Segment(dst, chunk, fh);
         }
     }
@@ -352,22 +352,22 @@ int far FUN_09FCB(int a, int b, int c, int d, int e)
     if (h == 0)
         goto done;
     if (found_emm_reserved == 1) {
-        FUN_095DC(&flag, 0, 6L, 2, h);
+        EMM_Read(&flag, 0, 6L, 2, h);
         if (flag != 0)
             FUN_0919A(a, 13, b);
         else
             result = FUN_0A269(h, a, b, s, d, e);
         goto done;
     }
-    FUN_095DC(&n, 0, 0, 0, 2, h);
+    EMM_Read(&n, 0, 0, 0, 2, h);
     if (b >= n)
         return 0;
     if (e == 0)
         pos = ((long)b << 2) + 8;
     else
         pos = ((long)b << 2) + 0x208;
-    FUN_095DC(&start, 0, pos, 4, h);
-    FUN_095DC(&len, 0, pos + 4, 4, h);
+    EMM_Read(&start, 0, pos, 4, h);
+    EMM_Read(&len, 0, pos + 4, 4, h);
     len -= start;
     if (len > 0) {
         paras = len / 16;
@@ -401,13 +401,13 @@ int far FUN_09FCB(int a, int b, int c, int d, int e)
             chunk = 0x8000;
             while (len > 0x8000L) {
                 len -= 0x8000L;
-                FUN_095DC(0, dst, start, chunk, h);
+                EMM_Read(0, dst, start, chunk, h);
                 start += 0x8000L;
                 dst += 0x800;
             }
             if (len > 0) {
                 chunk = len % 0x8000L;
-                FUN_095DC(0, dst, start, chunk, h);
+                EMM_Read(0, dst, start, chunk, h);
             }
         }
     }
@@ -425,11 +425,11 @@ int far FUN_0A269(int h, int a, int b, int c, int d, int e)
     register int s = c;
     register int result = 0;
 
-    FUN_095DC(&n, 0, 0, 0, 2, h);
+    EMM_Read(&n, 0, 0, 0, 2, h);
     if (b >= n)
         FUN_0919A(a, 8, b);
     pos = ((long)b << 2) + 8;
-    FUN_095DC(&start, 0, pos, 4, h);
+    EMM_Read(&start, 0, pos, 4, h);
     paras = 1;
     switch (d) {
     case 0:
@@ -456,7 +456,7 @@ int far FUN_0A269(int h, int a, int b, int c, int d, int e)
     }
     quot = start / 0x4000L;
     rem = start % 0x4000L;
-    FUN_095DC(0, result, start, 16, h);
+    EMM_Read(0, result, start, 16, h);
     Far_Poke_Byte(result, 10, h);
     Far_Poke_Byte(result, 11, quot);
     Far_Poke_Word(result, 12, rem);
@@ -479,19 +479,19 @@ int far FUN_0A46A(int a, int b, int c, int d, int e, int f, int g)
     result = 0;
     h = FUN_0A8D5(a);
     if (h != 0) {
-        FUN_095DC(&n, 0, 0, 0, 2, h);
+        EMM_Read(&n, 0, 0, 0, 2, h);
         if (b >= n) {
 fail:
             return 0;
         }
         pos = (long)b * 4 + 8;
-        FUN_095DC(&start, 0, pos, 4, h);
-        FUN_095DC(&len, 0, pos + 4, 4, h);
+        EMM_Read(&start, 0, pos, 4, h);
+        EMM_Read(&len, 0, pos + 4, 4, h);
         len -= start;
         if (len > 0) {
             pos = start;
-            FUN_095DC(&nrecs, 0, pos, 2, h);
-            FUN_095DC(&recsize, 0, pos + 2, 2, h);
+            EMM_Read(&nrecs, 0, pos, 2, h);
+            EMM_Read(&recsize, 0, pos + 2, 2, h);
             if (recsize == 0 || g != recsize)
                 goto fail;
             if (e + f > nrecs)
@@ -527,13 +527,13 @@ fail:
                 chunk = 0x8000;
                 while (len > 0x8000L) {
                     len -= 0x8000L;
-                    FUN_095DC(0, dst, start, chunk, h);
+                    EMM_Read(0, dst, start, chunk, h);
                     start += 0x8000L;
                     dst += 0x800;
                 }
                 if (len > 0) {
                     chunk = len % 0x8000L;
-                    FUN_095DC(0, dst, start, chunk, h);
+                    EMM_Read(0, dst, start, chunk, h);
                 }
             }
         }
@@ -555,18 +555,18 @@ int far FUN_0A72C(int a, int b, int c, int d, int e, int f)
 
     h = FUN_0A8D5(a);
     if (h != 0) {
-        FUN_095DC(&n, 0, 0, 0, 2, h);
+        EMM_Read(&n, 0, 0, 0, 2, h);
         if (b >= n) {
             return 0;
         }
         pos = ((long)b << 2) + 8;
-        FUN_095DC(&start, 0, pos, 4, h);
-        FUN_095DC(&len, 0, pos + 4, 4, h);
+        EMM_Read(&start, 0, pos, 4, h);
+        EMM_Read(&len, 0, pos + 4, 4, h);
         len -= start;
         if (len > 0) {
             pos = start;
-            FUN_095DC(&nrecs, 0, pos, 2, h);
-            FUN_095DC(&recsize, 0, pos + 2, 2, h);
+            EMM_Read(&nrecs, 0, pos, 2, h);
+            EMM_Read(&recsize, 0, pos + 2, 2, h);
             if (recsize == 0 || f != recsize) {
                 return 0;
             }
@@ -577,7 +577,7 @@ int far FUN_0A72C(int a, int b, int c, int d, int e, int f)
             len = (long)e * recsize;
             paras = len / 16 + 1;
             chunk = len % 0x8000;
-            FUN_095DC(c, 0, start, chunk, h);
+            EMM_Read(c, 0, start, chunk, h);
         }
     } else {
         return 0;
@@ -604,10 +604,10 @@ void far FUN_0A92A(void)
     int i;
 
     for (i = 0; i < num_emm_handles; i++) {
-        FUN_095C2(emm_handles[i].handle);
+        EMM_Release_Handle(emm_handles[i].handle);
     }
     if (emm_overlay_handle != 0) {
-        FUN_095C2(emm_overlay_handle);
+        EMM_Release_Handle(emm_overlay_handle);
     }
 }
 void far FUN_0A960(void)
@@ -616,7 +616,7 @@ void far FUN_0A960(void)
 
     for (i = 0; i < num_emm_handles; i++) {
         if (emm_handles[i].reserved == 1) {
-            FUN_095C2(emm_handles[i].handle);
+            EMM_Release_Handle(emm_handles[i].handle);
         }
     }
 }
@@ -639,9 +639,9 @@ void far FUN_0A995(char *name)
         return;
     }
     if (found_emm_reserved == 1) {
-        reserved_emm_left += FUN_0952C(idx);
+        reserved_emm_left += EMM_Get_Handle_Pages(idx);
     }
-    FUN_095C2(idx);
+    EMM_Release_Handle(idx);
     for (i = idx; i < num_emm_handles - 1; i++) {
         strcpy(emm_handles[i].name, emm_handles[i + 1].name);
         emm_handles[i].handle = emm_handles[i + 1].handle;
@@ -676,7 +676,7 @@ int far FUN_0AA8A(int size, register char *name, int kind)
         if (kind == 1) {
             emm_handles[num_emm_handles].name[0] = -emm_handles[num_emm_handles].name[0];
         }
-        handle = FUN_09550(size, emm_handles[num_emm_handles].name);
+        handle = EMM_Allocate_Named_Handle(size, emm_handles[num_emm_handles].name);
         if (handle != 0) {
             strcpy(emm_handles[num_emm_handles].name, name);
             emm_handles[num_emm_handles].reserved = kind;
@@ -697,7 +697,7 @@ int far FUN_0AA8A(int size, register char *name, int kind)
         }
     } else {
         handle = emm_handles[found].handle;
-        if (FUN_0952C(handle) < size) {
+        if (EMM_Get_Handle_Pages(handle) < size) {
             itoa(emm_handles[found].handle, near_number_text, 10);
             itoa(handle, near_number_text2, 10);
             itoa(size, near_number_text3, 10);
@@ -716,12 +716,12 @@ int far FUN_0AA8A(int size, register char *name, int kind)
 
 void far FUN_0ACC7(int a)
 {
-    FUN_0965B(0, a, 0x10000L, 0x4000, vga_file_handle);
+    EMM_Write(0, a, 0x10000L, 0x4000, vga_file_handle);
 }
 
 void far FUN_0ACE9(int a)
 {
-    FUN_095DC(0, a, 0x10000L, 0x4000, vga_file_handle);
+    EMM_Read(0, a, 0x10000L, 0x4000, vga_file_handle);
 }
 
 void far FUN_0AD0B(char *buf, int page)
@@ -731,7 +731,7 @@ void far FUN_0AD0B(char *buf, int page)
     /* Assembly: the DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax
-    FUN_0965B((int)buf, data_seg, 0x10000L, page, vga_file_handle);
+    EMM_Write((int)buf, data_seg, 0x10000L, page, vga_file_handle);
 }
 void far FUN_0AD36(char *buf, int len)
 {
@@ -740,11 +740,11 @@ void far FUN_0AD36(char *buf, int len)
     /* Assembly: the DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax
-    FUN_095DC(buf, data_seg, 0x10000L, len, vga_file_handle);
+    EMM_Read(buf, data_seg, 0x10000L, len, vga_file_handle);
 }
 void far FUN_0AD61(void)
 {
-    FUN_096E5(emm_data_handle, 0);
+    EMM_Map_Four_Pages(emm_data_handle, 0);
 }
 
 int far FUN_0AD74(int n)
@@ -831,7 +831,7 @@ void far FUN_0AEDC(char *name, int handle)
     emm_pages = _BX;
     if (pages > emm_pages)
         FUN_07689("EMM 2long");
-    dst = FUN_096DA();
+    dst = EMM_Get_Page_Frame();
     page = 0;
     if (dst != 0) {
         fh = LBX_Open(name);
@@ -840,14 +840,14 @@ void far FUN_0AEDC(char *name, int handle)
             chunk = 0x4000;
             while (size >= 0x4000L) {
                 size -= 0x4000L;
-                FUN_096E5(handle, page);
+                EMM_Map_Four_Pages(handle, page);
                 LBX_Read_Segment(dst, chunk, fh);
                 page++;
                 offset += 0x4000L;
             }
             if (size > 0) {
                 chunk = size;
-                FUN_096E5(handle, page);
+                EMM_Map_Four_Pages(handle, page);
                 LBX_Read_Segment(dst, chunk, fh);
             }
             LBX_Close(fh);

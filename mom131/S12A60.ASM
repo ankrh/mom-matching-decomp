@@ -32,7 +32,7 @@ PIC_REPEAT      EQU     0E0h    ; columns with repeat codes: this byte and up is
 PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
                                 ; (colour - PIC_REMAP) of the 24 at segment remap_tables_seg
 
-        EXTRN   _FUN_09720:FAR                  ; map 4 EMS pages of a handle (S09490.ASM)
+        EXTRN   _EMM_Map_Four_Pages_Multiple:FAR                  ; map 4 EMS pages of a handle (S09490.ASM)
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -616,7 +616,7 @@ _FUN_12D5C PROC FAR
         ; EMS: map the picture's first four pages, to read its header
         push    dx
         push    bx
-        call    _FUN_09720
+        call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
         ; SI = the frame's entry in the header's frame table, at 12h + 4 * frame
@@ -885,7 +885,7 @@ _FUN_12D5C ENDP
 ; SI, the offset in the page frame (C000h or more), back by three pages.
 ;
 ; Returns SI less C000h. Changes CX, DX, SI, cs_ems_page and the flags; keeps AX (the plane in
-; AH, through CX) and BX (the columns left); FUN_09720 saves the rest.
+; AH, through CX) and BX (the columns left); EMM_Map_Four_Pages_Multiple saves the rest.
 _FUN_12F1F PROC NEAR
         push    bx
         mov     cx, ax
@@ -899,7 +899,7 @@ _FUN_12F1F PROC NEAR
         mov     dx, cs_ems_handle
         push    dx
         push    bx
-        call    _FUN_09720
+        call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
         ; The same bytes now lie three pages lower in the page frame

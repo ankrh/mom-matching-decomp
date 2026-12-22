@@ -31,9 +31,9 @@
  *   FUN_DBA32/FUN_DBA68 results, sorts it in with FUN_D8466 and counts it (error past 256).
  * FUN_D8466: inserts entry num_combat_draw_entries into the order list combat_draw_order before the first entry whose combat_draw_entries
  *   long f_1A is not below its own, shifting the rest up; returns 0 if there is no such entry.
- * FUN_D84F1: calls FUN_09720(n * 3 / 2, figurex_emm_handle), then Far_Poke_Word on emm_page_frame + n * 0x38 (+0x200 if
+ * FUN_D84F1: calls EMM_Map_Four_Pages_Multiple(n * 3 / 2, figurex_emm_handle), then Far_Poke_Word on emm_page_frame + n * 0x38 (+0x200 if
  *   n is odd) with 4/6/8/10 and 0x12FA/0x4ECF/0x637/1.
- * FUN_D858D: calls FUN_09720(0, tilexxx_emm_handle), then Far_Poke_Word on emm_page_frame with 4/6/8/10 and
+ * FUN_D858D: calls EMM_Map_Four_Pages_Multiple(0, tilexxx_emm_handle), then Far_Poke_Word on emm_page_frame with 4/6/8/10 and
  *   0x12FA/0x4ECF/0xBFF/1.
  * FUN_D85F0: does nothing (an empty routine).
  * FUN_D85F5: for each battle_units unit with f_34 0, draws its emm_page_frame picture as FUN_D7E43 does, facing
@@ -1211,7 +1211,7 @@ void far FUN_D84F1(int n)
         offset = 0x200;
     }
     offset += n * 0x38;
-    FUN_09720(half, figurex_emm_handle);
+    EMM_Map_Four_Pages_Multiple(half, figurex_emm_handle);
     Far_Poke_Word(emm_page_frame + offset, 4, 0x12FA);
     Far_Poke_Word(emm_page_frame + offset, 6, 0x4ECF);
     Far_Poke_Word(emm_page_frame + offset, 8, 0x637);
@@ -1219,7 +1219,7 @@ void far FUN_D84F1(int n)
 }
 void far FUN_D858D(void)
 {
-    FUN_09720(0, tilexxx_emm_handle);
+    EMM_Map_Four_Pages_Multiple(0, tilexxx_emm_handle);
     Far_Poke_Word(emm_page_frame, 4, 0x12FA);
     Far_Poke_Word(emm_page_frame, 6, 0x4ECF);
     Far_Poke_Word(emm_page_frame, 8, 0xBFF);

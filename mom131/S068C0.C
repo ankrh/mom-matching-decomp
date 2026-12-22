@@ -206,8 +206,8 @@ void far main(void)
     geninterrupt(0x67);
     ems = _BX;
     if (ems != 0) {
-        emm_overlay_handle = FUN_09550(ems, "OVERXYZ");
-        FUN_095C2(emm_overlay_handle);
+        emm_overlay_handle = EMM_Allocate_Named_Handle(ems, "OVERXYZ");
+        EMM_Release_Handle(emm_overlay_handle);
         _OvrInitEms(0, 0, ems);
     } else
         emm_overlay_handle = 0;

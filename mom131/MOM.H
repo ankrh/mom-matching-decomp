@@ -2134,8 +2134,8 @@ void far FUN_171E3(int, int, int, int, int, int, int);
 void far Far_Poke_Word(unsigned, unsigned, int);
 void far Far_Poke_Byte(unsigned, unsigned, int);
 int far Far_Peek_Byte(unsigned, unsigned);
-void far FUN_096E5(int, int);
-void far FUN_09720(int, int);
+void far EMM_Map_Four_Pages(int, int);
+void far EMM_Map_Four_Pages_Multiple(int, int);
 int far DOS_Open_File(char *, char *);
 /* Left unprototyped: callers pass the buffer as a far pointer or as offset and segment words,
    and the seek's position with or without an extra word. */
@@ -2394,10 +2394,10 @@ extern int recorder_ready;
 void far FUN_18F24(void);
 void far FUN_18F49(void);
 extern int num_emm_handles;
-void far FUN_095C2(int);
+void far EMM_Release_Handle(int);
 /* No prototype: FUN_09FCB passes its long file offset 0 as two int words. */
-int far FUN_095DC();
-void far FUN_0965B(int, int, long, int, int);
+void far EMM_Read();
+void far EMM_Write(unsigned, unsigned, long, unsigned, int);
 /* No prototype: callers pass the name as an int and only error 5 passes the fourth argument,
    which the routine reads as a plain parameter. */
 void far FUN_0919A();
@@ -2414,13 +2414,13 @@ extern int reserved_emm_left;
 void far Normalize_LBX_Name(char *);
 void far Set_Required_Free_Memory(int);
 int far FUN_074B0(char *, char *);
-int far FUN_0952C(int);
-int far FUN_09550(int, char *);
+int far EMM_Get_Handle_Pages(int);
+int far EMM_Allocate_Named_Handle(int, char *);
 int far FUN_0AA8A(int, char *, int);
 void far FUN_0A995(char *);
 long far FUN_07396(char *);
-unsigned far FUN_09510(void);
-int far FUN_096DA(void);
+unsigned far EMM_Get_Free_Pages(void);
+unsigned far EMM_Get_Page_Frame(void);
 int far LBX_Open(char *);
 int far LBX_Read_Segment(unsigned, unsigned, int);
 void far LBX_Close(int);
@@ -2461,9 +2461,9 @@ int far FUN_0D5BA(int, int, char *, int);
 int far FUN_0D6D3(int, int, int);
 extern char yo_moma_name[];
 extern char new_yo_moma_name[];
-int far FUN_0949C(void);
-int far FUN_094F4(void);
-int far FUN_0958C(char *, int);
+int far EMM_Detect(void);
+int far EMM_Get_Handle_Count(void);
+int far EMM_Get_Handle_Name(char *, int);
 void far FUN_0975B(void);
 extern int lbx_header_allocated;
 extern int lbx_file_handle;

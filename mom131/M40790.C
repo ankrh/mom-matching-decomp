@@ -822,7 +822,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
         FUN_102E1(&sx1, &sx2);
     if (sy1 > sy2)
         FUN_102E1(&sy1, &sy2);
-    FUN_096E5(vga_file_handle, 0);
+    EMM_Map_Four_Pages(vga_file_handle, 0);
     screenSeg = emm_page_frame;
     FUN_07CC2(screen_space);
     pic = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0xC35);

@@ -4,8 +4,8 @@
 ; handle's logical pages into the 64K page frame, and copy bytes between conventional memory and
 ; a handle's pages through the frame.
 ;
-; Every routine is far and takes its arguments on the stack in C's order. All but FUN_096DA and
-; FUN_09720 save ES and DS (most also SI and DI) whether or not they change them. EMS reports
+; Every routine is far and takes its arguments on the stack in C's order. All but EMM_Get_Page_Frame and
+; EMM_Map_Four_Pages_Multiple save ES and DS (most also SI and DI) whether or not they change them. EMS reports
 ; failure in AH rather than the carry flag; the routines that return a value turn it into 0.
 
         INCLUDE HARDWARE.INC
@@ -19,16 +19,16 @@ _DATA   ENDS
 
 S09490_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S09490_TEXT, DS:DGROUP
-        PUBLIC  _FUN_0949C, _FUN_094F4, _FUN_09510, _FUN_0952C, _FUN_09550
-        PUBLIC  _FUN_0958C, _FUN_095C2, _FUN_095DC, _FUN_0965B, _FUN_096DA
-        PUBLIC  _FUN_096E5, _FUN_09720
+        PUBLIC  _EMM_Detect, _EMM_Get_Handle_Count, _EMM_Get_Free_Pages, _EMM_Get_Handle_Pages, _EMM_Allocate_Named_Handle
+        PUBLIC  _EMM_Get_Handle_Name, _EMM_Release_Handle, _EMM_Read, _EMM_Write, _EMM_Get_Page_Frame
+        PUBLIC  _EMM_Map_Four_Pages, _EMM_Map_Four_Pages_Multiple
 
-; Scratch word in the code segment: the first logical page that FUN_095DC and FUN_0965B map,
+; Scratch word in the code segment: the first logical page that EMM_Read and EMM_Write map,
 ; kept here while BX is reloaded for each of the four mappings.
 L0949A LABEL BYTE
         db      0, 0
 
-; int far FUN_0949C(void)
+; int far EMM_Detect(void)
 ;
 ; Checks for a usable expanded memory driver, the way the LIM specification describes: the
 ; driver's device "EMMXXXX0" (emm_device_name) must open, be a device rather than a file, and be ready;
@@ -38,7 +38,7 @@ L0949A LABEL BYTE
 ;
 ; Returns AX = -1 (true) if EMS 4.0 is there, 0 if not. If an IOCTL call fails or the device is
 ; not ready, the device stays open. Changes BX, DX and the flags.
-_FUN_0949C PROC FAR
+_EMM_Detect PROC FAR
         push    si
         push    di
         push    es
@@ -101,9 +101,9 @@ L094EC:
         pop     di
         pop     si
         ret
-_FUN_0949C ENDP
+_EMM_Detect ENDP
 
-; int far FUN_094F4(void)
+; int far EMM_Get_Handle_Count(void)
 ;
 ; Gives the number of EMS handles open in the system, its own and other programs', as the upper
 ; bound for the scan of handle names at startup.
@@ -111,7 +111,7 @@ _FUN_0949C ENDP
 ; No arguments.
 ;
 ; Returns the count in AX, or 0 if the driver failed. Changes BX and the flags.
-_FUN_094F4 PROC FAR
+_EMM_Get_Handle_Count PROC FAR
         push    es
         push    ds
         push    si
@@ -139,9 +139,9 @@ L09508:
         pop     ds
         pop     es
         ret
-_FUN_094F4 ENDP
+_EMM_Get_Handle_Count ENDP
 
-; unsigned far FUN_09510(void)
+; unsigned far EMM_Get_Free_Pages(void)
 ;
 ; Gives the number of EMS pages (16K each) not yet allocated to any handle.
 ;
@@ -149,7 +149,7 @@ _FUN_094F4 ENDP
 ;
 ; Returns the count in AX, or 0 if the driver failed. Changes BX, DX (all pages, on success)
 ; and the flags.
-_FUN_09510 PROC FAR
+_EMM_Get_Free_Pages PROC FAR
         push    es
         push    ds
         push    si
@@ -177,19 +177,19 @@ L09524:
         pop     ds
         pop     es
         ret
-_FUN_09510 ENDP
+_EMM_Get_Free_Pages ENDP
 
-; Stack slot of FUN_0952C, after its push bp; mov bp, sp
+; Stack slot of EMM_Get_Handle_Pages, after its push bp; mov bp, sp
 pages_handle    EQU     <word ptr [bp+6]>       ; EMS handle
 
-; int far FUN_0952C(int handle)
+; int far EMM_Get_Handle_Pages(int handle)
 ;
 ; Gives the number of EMS pages (16K each) allocated to a handle.
 ;
 ; handle, at [bp+6]: the EMS handle.
 ;
 ; Returns the count in AX, or 0 if the driver failed. Changes BX, DX and the flags.
-_FUN_0952C PROC FAR
+_EMM_Get_Handle_Pages PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -222,14 +222,14 @@ L09547:
         pop     es
         pop     bp
         ret
-_FUN_0952C ENDP
+_EMM_Get_Handle_Pages ENDP
 
-; Stack slots of FUN_09550, after its push bp; mov bp, sp
+; Stack slots of EMM_Allocate_Named_Handle, after its push bp; mov bp, sp
 alloc_pages     EQU     <word ptr [bp+6]>       ; pages (16K each) to allocate
 alloc_name      EQU     <word ptr [bp+8]>       ; near pointer (DS) to the handle's name
 alloc_handle    EQU     <word ptr [bp-2]>       ; local: the new handle
 
-; int far FUN_09550(int pages, char *name)
+; int far EMM_Allocate_Named_Handle(int pages, char *name)
 ;
 ; Allocates EMS pages under a new handle and names it, so that a later run of the game (or the
 ; other executable) finds the data there by name: "YO MOMA", "VGAFILEH", an LBX file's name.
@@ -239,7 +239,7 @@ alloc_handle    EQU     <word ptr [bp-2]>       ; local: the new handle
 ;
 ; Returns the new handle in AX, or 0 if either call failed. If the naming fails the pages stay
 ; allocated. Changes BX, DX and the flags; SI is restored.
-_FUN_09550 PROC FAR
+_EMM_Allocate_Named_Handle PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -283,13 +283,13 @@ L09581:
         mov     sp, bp
         pop     bp
         ret
-_FUN_09550 ENDP
+_EMM_Allocate_Named_Handle ENDP
 
-; Stack slots of FUN_0958C, after its push bp; mov bp, sp
+; Stack slots of EMM_Get_Handle_Name, after its push bp; mov bp, sp
 name_buffer     EQU     <word ptr [bp+6]>       ; near pointer (DS) to a buffer of 9 bytes
 name_handle     EQU     <word ptr [bp+8]>       ; EMS handle
 
-; int far FUN_0958C(char *buffer, int handle)
+; int far EMM_Get_Handle_Name(char *buffer, int handle)
 ;
 ; Reads an EMS handle's name, to find the game's own handles left by an earlier run.
 ;
@@ -298,7 +298,7 @@ name_handle     EQU     <word ptr [bp+8]>       ; EMS handle
 ;
 ; Returns AX = -1 (true) with the name in the buffer, NUL-terminated, or 0 if the driver failed
 ; (a handle that is not open). Changes BX, DX and the flags; DI and ES are restored.
-_FUN_0958C PROC FAR
+_EMM_Get_Handle_Name PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -340,19 +340,19 @@ L095B9:
         pop     es
         pop     bp
         ret
-_FUN_0958C ENDP
+_EMM_Get_Handle_Name ENDP
 
-; Stack slot of FUN_095C2, after its push bp; mov bp, sp
+; Stack slot of EMM_Release_Handle, after its push bp; mov bp, sp
 free_handle     EQU     <word ptr [bp+6]>       ; EMS handle, or 0 for none
 
-; void far FUN_095C2(int handle)
+; void far EMM_Release_Handle(int handle)
 ;
 ; Frees an EMS handle and its pages.
 ;
 ; handle, at [bp+6]: the EMS handle; 0 (no handle, or the system's own) is skipped.
 ;
 ; Returns nothing; the driver's status is ignored. Changes AX, DX and the flags.
-_FUN_095C2 PROC FAR
+_EMM_Release_Handle PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -374,9 +374,9 @@ L095D6:
         pop     es
         pop     bp
         ret
-_FUN_095C2 ENDP
+_EMM_Release_Handle ENDP
 
-; Stack slots of FUN_095DC, after its push bp; mov bp, sp
+; Stack slots of EMM_Read, after its push bp; mov bp, sp
 get_dst_off     EQU     <word ptr [bp+6]>       ; destination: offset
 get_dst_seg     EQU     <word ptr [bp+8]>       ; destination: segment, 0 for DS
 get_pos_lo      EQU     <word ptr [bp+0Ah]>     ; byte position in the handle, low word
@@ -384,7 +384,7 @@ get_pos_hi      EQU     <word ptr [bp+0Ch]>     ; byte position in the handle, h
 get_count       EQU     <word ptr [bp+0Eh]>     ; bytes to copy
 get_handle      EQU     <word ptr [bp+10h]>     ; EMS handle
 
-; void far FUN_095DC(unsigned dst_off, unsigned dst_seg, long position, unsigned count,
+; void far EMM_Read(unsigned dst_off, unsigned dst_seg, long position, unsigned count,
 ;                    int handle)
 ;
 ; Copies bytes out of an EMS handle into conventional memory: LBX headers and entries cached in
@@ -401,7 +401,7 @@ get_handle      EQU     <word ptr [bp+10h]>     ; EMS handle
 ; BX, CX, DX, the flags and the word at L0949A; SI, DI, ES and DS are restored. Reserves a word
 ; at [bp-2] that it never uses. Copies upwards: the direction flag must be clear, as Borland C
 ; leaves it.
-_FUN_095DC PROC FAR
+_EMM_Read PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -477,9 +477,9 @@ L095F1:
         mov     sp, bp
         pop     bp
         ret
-_FUN_095DC ENDP
+_EMM_Read ENDP
 
-; Stack slots of FUN_0965B, after its push bp; mov bp, sp
+; Stack slots of EMM_Write, after its push bp; mov bp, sp
 put_src_off     EQU     <word ptr [bp+6]>       ; source: offset
 put_src_seg     EQU     <word ptr [bp+8]>       ; source: segment, 0 for DS
 put_pos_lo      EQU     <word ptr [bp+0Ah]>     ; byte position in the handle, low word
@@ -487,10 +487,10 @@ put_pos_hi      EQU     <word ptr [bp+0Ch]>     ; byte position in the handle, h
 put_count       EQU     <word ptr [bp+0Eh]>     ; bytes to copy
 put_handle      EQU     <word ptr [bp+10h]>     ; EMS handle
 
-; void far FUN_0965B(unsigned src_off, unsigned src_seg, long position, unsigned count,
+; void far EMM_Write(unsigned src_off, unsigned src_seg, long position, unsigned count,
 ;                    int handle)
 ;
-; Copies bytes from conventional memory into an EMS handle: the reverse of FUN_095DC, used to
+; Copies bytes from conventional memory into an EMS handle: the reverse of EMM_Read, used to
 ; save the screen and cached data in EMM. Maps the four logical pages from the one holding
 ; position on into the page frame and copies there, so position's offset in its page plus count
 ; must not pass 64K.
@@ -503,7 +503,7 @@ put_handle      EQU     <word ptr [bp+10h]>     ; EMS handle
 ; Returns nothing; the mapping status is ignored, and the four pages stay mapped. Changes AX,
 ; BX, CX, DX, the flags and the word at L0949A; SI, DI, ES and DS are restored. Reserves a word
 ; at [bp-2] that it never uses. Copies upwards: the direction flag must be clear.
-_FUN_0965B PROC FAR
+_EMM_Write PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -579,30 +579,30 @@ L09670:
         mov     sp, bp
         pop     bp
         ret
-_FUN_0965B ENDP
+_EMM_Write ENDP
 
-; int far FUN_096DA(void)
+; unsigned far EMM_Get_Page_Frame(void)
 ;
-; Gives the EMS page frame's segment, emm_page_frame, which FUN_0949C recorded. Game logic (it reads a
-; global), not hardware or DOS. Loads DS with DGROUP itself, so a caller may have DS elsewhere.
+; Gives the EMS page frame's segment, emm_page_frame, which EMM_Detect recorded. Loads DS with
+; DGROUP itself, so a caller may have DS elsewhere.
 ;
 ; No arguments.
 ;
 ; Returns the segment in AX. Changes nothing else; DS is restored.
-_FUN_096DA PROC FAR
+_EMM_Get_Page_Frame PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, word ptr _emm_page_frame
         pop     ds
         ret
-_FUN_096DA ENDP
+_EMM_Get_Page_Frame ENDP
 
-; Stack slots of FUN_096E5, after its push bp; mov bp, sp
+; Stack slots of EMM_Map_Four_Pages, after its push bp; mov bp, sp
 map_handle      EQU     <word ptr [bp+6]>       ; EMS handle
 map_first       EQU     <word ptr [bp+8]>       ; first logical page to map
 
-; void far FUN_096E5(int handle, int first)
+; void far EMM_Map_Four_Pages(int handle, int first)
 ;
 ; Maps four logical pages of an EMS handle, first to first + 3, into the four physical pages of
 ; the page frame, with one call each: 64K of the handle at emm_page_frame:0, for the loaders that read a
@@ -611,7 +611,7 @@ map_first       EQU     <word ptr [bp+8]>       ; first logical page to map
 ; handle, at [bp+6]: the EMS handle. first, at [bp+8]: the first logical page.
 ;
 ; Returns nothing; the status is ignored. Changes AX, BX, DX and the flags.
-_FUN_096E5 PROC FAR
+_EMM_Map_Four_Pages PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -651,23 +651,23 @@ _FUN_096E5 PROC FAR
         pop     es
         pop     bp
         ret
-_FUN_096E5 ENDP
+_EMM_Map_Four_Pages ENDP
 
-; Stack slots of FUN_09720, after its push bp; mov bp, sp
+; Stack slots of EMM_Map_Four_Pages_Multiple, after its push bp; mov bp, sp
 mapm_first      EQU     <word ptr [bp+6]>       ; first logical page to map
 mapm_handle     EQU     <word ptr [bp+8]>       ; EMS handle
 
-; void far FUN_09720(int first, int handle)
+; void far EMM_Map_Four_Pages_Multiple(int first, int handle)
 ;
 ; Maps logical pages first to first + 3 of an EMS handle into physical pages 0 to 3 in one EMS
 ; 4.0 call, through emm_page_map: four (logical, physical) word pairs whose physical pages stay 0 to
-; 3. Its arguments come in the reverse order of FUN_096E5's. The assembly drawing code (S12A60,
+; 3. Its arguments come in the reverse order of EMM_Map_Four_Pages's. The assembly drawing code (S12A60,
 ; S16970, S16F90) calls it, so it loads DS with DGROUP itself and saves every register it uses.
 ;
 ; first, at [bp+6]: the first logical page. handle, at [bp+8]: the EMS handle.
 ;
 ; Returns nothing; the status is ignored. Changes only the flags.
-_FUN_09720 PROC FAR
+_EMM_Map_Four_Pages_Multiple PROC FAR
         push    bp
         mov     bp, sp
         push    ax
@@ -705,7 +705,7 @@ _FUN_09720 PROC FAR
         pop     ax
         pop     bp
         ret
-_FUN_09720 ENDP
+_EMM_Map_Four_Pages_Multiple ENDP
 
 S09490_TEXT ENDS
         END

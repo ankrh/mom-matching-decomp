@@ -19,7 +19,7 @@
  *
  * None of these routines programs a port, an interrupt or DOS itself, so the file needs no number
  * of HARDWARE.INC. FUN_D266B and FUN_D3A4A read the terrain tiles' pictures out of the EMS page
- * frame (segment emm_page_frame), after FUN_09720 has mapped the tile's four logical pages into it, in
+ * frame (segment emm_page_frame), after EMM_Map_Four_Pages_Multiple has mapped the tile's four logical pages into it, in
  * inline assembly; the other routines are the game's own logic.
  *
  * The far routines take their arguments in C order on the stack: after push bp; mov bp, sp the
@@ -179,7 +179,7 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
  * (square_explored) draws its tile (square_terrain, + 0x2FA on plane 1) by terrain_picture_table[tile], whose first byte is the
  * first of the four EMS logical pages (handle terrain_ems_handle) that hold the tile's picture, bit 0x80
  * marking an animated tile, and whose second the picture's index in those 64K (terrain_picture_idx, + frame
- * terrain_frame if animated). It maps the four pages into the page frame (FUN_09720) and draws the
+ * terrain_frame if animated). It maps the four pages into the page frame (EMM_Map_Four_Pages_Multiple) and draws the
  * picture at segment emm_page_frame + index * 24 (FUN_152D2). Unless redraw_all_squares asks for every square, it
  * skips tiles that do not animate. An unexplored square is filled with colour 0 (FUN_0B9E0).
  * With the debug flag debug_landmasses set it also prints each square's square_landmass value and its x.
@@ -240,7 +240,7 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 /* Map the tile's four EMS logical pages into the page frame. last stays -1, so
                    this maps them for every square. */
                 if (last != flags)
-                    FUN_09720(flags, terrain_ems_handle);
+                    EMM_Map_Four_Pages_Multiple(flags, terrain_ems_handle);
                 FUN_152D2(sx, sy, tseg);
             } else {
                 FUN_0B9E0(sx, sy, sx + 0x13, sy + 0x11, 0);
@@ -952,7 +952,7 @@ void far FUN_D3A4A(int plane, int pic)
                 /* Map the tile's four EMS logical pages into the page frame (every time: last
                    stays -1). */
                 if (last != flags)
-                    FUN_09720(flags, terrain_ems_handle);
+                    EMM_Map_Four_Pages_Multiple(flags, terrain_ems_handle);
                 /* Assembly: DS switched, sampling the tile's picture with stosb (ASSEMBLY.md). */
                 /* Samples pixels 0, 5, 10 and 15 of columns 0, 5, 10 and 15 of the 20 x 18 tile
                    (18 bytes a column), through the grey map, into the square's 4 x 4 block. */
