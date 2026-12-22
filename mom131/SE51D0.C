@@ -16,7 +16,7 @@
  * AI_Halt_Near_Weak_Cities: halts each of the AI's own groups under a go to order that stands within a square of another's city on the plane holding fewer than 4 units, clearing its units' and the group's orders.
  * FUN_E875E: while the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E8AAE: returns 0 if any of the num_players players has f_482[20] set; otherwise, for each ai_own_groups entry not on the plane opposite player's wizard_fortresses home that FUN_785E8 accepts, at a tower_sites location or at one of player's city_list sites with f_43[20] set, moves the entry and the unit_list units at its location to that opposite plane.
- * FUN_E8CD7: for each eligible ai_own_groups entry on a nonzero region, calls FUN_EF68C with the last neighbouring in-bounds tile accepted by Wrapped_Square_Is_Ocean_Or_Shore, if any.
+ * FUN_E8CD7: for each eligible ai_own_groups entry on a nonzero region, calls AI_Group_Send_Transports with the last neighbouring in-bounds tile accepted by Wrapped_Square_Is_Ocean_Or_Shore, if any.
  * FUN_E8E27: for each ai_group_types type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by AI_Order_Go_To.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible ai_group_units entries according to their type and count.
  * FUN_E90C2: picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the ai_strongest_slots lists (and, for those Unit_Is_Flying or Unit_Can_Cross_Water accepts, in the ai_water_crosser_slots lists), each sorted by cost.
@@ -1304,7 +1304,7 @@ void far FUN_E8CD7(void)
                 }
             }
         }
-        if (found == 1) FUN_EF68C(i, tx, ty);
+        if (found == 1) AI_Group_Send_Transports(i, tx, ty);
     }
 }
 
