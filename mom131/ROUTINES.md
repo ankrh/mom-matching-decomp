@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1990 of 2221 routines are named, 2191 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1991 of 2221 routines are named, 2191 described.
 
 ## Files
 
@@ -119,7 +119,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 20 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 5 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 3 named
-- [`SA1BD0.C`](#sa1bd0c): 9 routines, 4 named
+- [`SA1BD0.C`](#sa1bd0c): 9 routines, 5 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
 - [`SA4010.C`](#sa4010c): 16 routines, 4 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
@@ -1865,7 +1865,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="set_draw_to_shown_page"></a>**`Set_Draw_To_Shown_Page`**: Points drawing at the page being shown: draw_page_seg = segment of page shown_page, so that what is drawn appears at once.  
   `void far Set_Draw_To_Shown_Page(void)`  
   WIZARDS.EXE 0x12778, MAGIC.EXE 0x10CBA, ITEMMAKE.EXE 0x172A0  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC91B`](#fun_ac91b), [`FUN_B06C0`](#fun_b06c0), [`FUN_B57C8`](#fun_b57c8), [`FUN_B7BA5`](#fun_b7ba5), [`FUN_B9123`](#fun_b9123), [`FUN_EBF00`](#fun_ebf00) and 10 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC91B`](#fun_ac91b), [`FUN_B06C0`](#fun_b06c0), [`FUN_B57C8`](#fun_b57c8), [`FUN_B7BA5`](#fun_b7ba5), [`FUN_B9123`](#fun_b9123), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516) and 10 more.
 - <a id="set_draw_to_back_page"></a>**`Set_Draw_To_Back_Page`**: Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.  
   `void far Set_Draw_To_Back_Page(void)`  
   WIZARDS.EXE 0x1278A, MAGIC.EXE 0x10CCC, ITEMMAKE.EXE 0x172B2  
@@ -3874,7 +3874,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Redraw_Main_Screen(void)`  
   WIZARDS.EXE 0x44927  
   Calls [`Draw_Main_Screen`](#draw_main_screen), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A0A45`](#fun_a0a45), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A6061`](#fun_a6061), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8) and 18 more.
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A6061`](#fun_a6061), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017) and 18 more.
 - <a id="restore_main_screen"></a>**`Restore_Main_Screen`**: Sets the overland main screen up again after an advisor, a plane change or a group's orders or move: its minimap, controls, the group's blinking, the map view, the redraw routine and the help.  
   `void far Restore_Main_Screen(void)`  
   WIZARDS.EXE 0x44956  
@@ -7454,10 +7454,10 @@ The end of a turn, and recomputing the cities' economy and farmers.
 
 ## SA1BD0.C
 
-FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold. FUN_A1D62 handles the purchase or rejection of the merchant's item. Load_Hire_Screen loads hire screen resources and a hero's name. FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them. FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired. FUN_A2A35 checks funds and hires a unit, deducting its cost.
+Load_Merchant_Screen initializes resources for the HIRE screen. Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold. FUN_A1D62 handles the purchase or rejection of the merchant's item. Load_Hire_Screen loads hire screen resources and a hero's name. FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them. FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired. FUN_A2A35 checks funds and hires a unit, deducting its cost.
 
-- <a id="fun_a1bd0"></a>**`FUN_A1BD0`**: int hire_price; in gold  
-  `void far FUN_A1BD0(void)`  
+- <a id="load_merchant_screen"></a>**`Load_Merchant_Screen`**: Loads the merchant's offer screen: saves the overland view behind it, loads its HIRE panel and button pictures, and allocates the buffers for the item's picture.  
+  `void far Load_Merchant_Screen(void)`  
   WIZARDS.EXE 0xA1BD0  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_A1D62`](#fun_a1d62).
@@ -7469,7 +7469,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a1d62"></a>**`FUN_A1D62`**: (no description yet)  
   `void far FUN_A1D62(void)`  
   WIZARDS.EXE 0xA1D62  
-  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Destroy_Item`](#destroy_item), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_B16CC`](#fun_b16cc), [`Get_Input`](#get_input), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Input_Delay`](#set_input_delay) and 5 more.  
+  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Destroy_Item`](#destroy_item), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`FUN_B16CC`](#fun_b16cc), [`Get_Input`](#get_input), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Load_Merchant_Screen`](#load_merchant_screen), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Input_Delay`](#set_input_delay) and 5 more.  
   Called by [`FUN_BE267`](#fun_be267).
 - <a id="load_hire_screen"></a>**`Load_Hire_Screen`**: Loads the hero or mercenary hire screen: its pictures and the unit view's buffers, and for a hero (unit types 0 to 34) its name from NAMES.LBX into hero_name, else the unit's figure.  
   `void far Load_Hire_Screen(register int unit_type)`  

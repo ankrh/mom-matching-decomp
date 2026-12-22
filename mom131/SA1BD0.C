@@ -1,5 +1,5 @@
 /*
- * FUN_A1BD0 initializes resources for the HIRE screen.
+ * Load_Merchant_Screen initializes resources for the HIRE screen.
  * Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold.
  * FUN_A1D62 handles the purchase or rejection of the merchant's item.
  * Load_Hire_Screen loads hire screen resources and a hero's name.
@@ -17,7 +17,9 @@ int hire_background;
 int num_mercenaries;
 int mercenary_unit_type;
 int hire_price; /* in gold */
-void far FUN_A1BD0(void)
+/* Loads the merchant's offer screen: saves the overland view behind it, loads its HIRE panel
+ * and button pictures, and allocates the buffers for the item's picture. */
+void far Load_Merchant_Screen(void)
 {
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
@@ -63,7 +65,7 @@ void far FUN_A1D62(void)
     register int done, input;
     Stop_Shortage_Flash();
     Set_Pressed_Text_Offset(1, 1);
-    FUN_A1BD0();
+    Load_Merchant_Screen();
     x = 5;
     y = 15;
     Clear_Controls();
