@@ -88,17 +88,17 @@ int far Run_New_Game_Screens(void)
         case -1:
             return 0;
         case 0:
-            screen = FUN_M30B4E();
+            screen = Choose_New_Game_Options();
             break;
         case 1:
-            screen = FUN_M31510();
+            screen = Select_Wizard();
             if (screen == 2)
                 custom_wizard = 1;
             else
                 custom_wizard = 0;
             break;
         case 2:
-            screen = FUN_M31D36();
+            screen = Select_Custom_Portrait();
             break;
         case 3:
             screen = Enter_Wizards_Name();
@@ -115,13 +115,13 @@ int far Run_New_Game_Screens(void)
             }
             break;
         case 4:
-            screen = FUN_M32FED();
+            screen = Choose_Custom_Picks();
             break;
         case 5:
             screen = FUN_M343CF();
             break;
         case 6:
-            screen = FUN_M32550();
+            screen = Select_Race();
             if (screen == -1) {
                 if (custom_wizard)
                     screen = 5;
@@ -130,7 +130,7 @@ int far Run_New_Game_Screens(void)
             }
             break;
         case 7:
-            screen = FUN_M32148();
+            screen = Select_Banner();
             break;
         case 99:
             done = -1;
@@ -324,16 +324,18 @@ void far Draw_Load_Screen(void)
     Draw_String_Centered(0xA0, 0xC1, "Copyright  Simtex Software, 1995   V1.31");
 }
 
-int far FUN_M30B4E(void)
+/* The new-game options screen: the player sets difficulty, opponents, land size and magic, which
+   MAGIC.SET keeps. Returns 1 on OK, to go on to Select Wizard, or -1 on Cancel. */
+int far Choose_New_Game_Options(void)
 {
-    char buf[30];
+    char found_file[30];
     int faded;
-    int done;
+    int done; /* stays 0: the screen is left only by returning */
     register int input;
-    register int fp;
+    register int settings_file;
 
     fade_in_pending = 1;
-    if (fade_in_pending != 0)
+    if (fade_in_pending != 0) /* always true */
         Fade_Out_4_Steps();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Shown_Page();
@@ -348,12 +350,12 @@ int far FUN_M30B4E(void)
     opponents_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 5, screen_space);
     land_size_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 6, screen_space);
     magic_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 7, screen_space);
-    if (Find_File("MAGIC.SET", buf) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2) {
+    if (Find_File("MAGIC.SET", found_file) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2) {
         Reset_Settings_And_Hall_Of_Fame();
     } else {
-        fp = fopen("MAGIC.SET", "rb");
-        fread(&sound_effects, 0x1D2, 1, fp);
-        fclose(fp);
+        settings_file = fopen("MAGIC.SET", "rb");
+        fread(&sound_effects, 0x1D2, 1, settings_file);
+        fclose(settings_file);
     }
     if (setup_difficulty < 0 || setup_difficulty > 4)
         setup_difficulty = 0;
@@ -388,9 +390,9 @@ int far FUN_M30B4E(void)
             return -1;
         }
         if (input == new_game_ok_control) {
-            fp = fopen("MAGIC.SET", "wb");
-            fwrite(&sound_effects, 0x1D2, 1, fp);
-            fclose(fp);
+            settings_file = fopen("MAGIC.SET", "wb");
+            fwrite(&sound_effects, 0x1D2, 1, settings_file);
+            fclose(settings_file);
             Disable_Redraw_Routine();
             Clear_Help_Regions();
             Randomize_Spell_Book_Pictures();
@@ -434,7 +436,7 @@ int far FUN_M30B4E(void)
 }
 
 /*
- * Draws the new-game options screen (FUN_M30B4E's redraw routine): a button with the shadowed
+ * Draws the new-game options screen (Choose_New_Game_Options's redraw routine): a button with the shadowed
  * setting for difficulty, opponents, land size and magic, each shown pressed while clicked.
  */
 void far Draw_New_Game_Screen(void)
@@ -527,24 +529,28 @@ void far Randomize_Spell_Book_Pictures(void)
     }
 }
 
-int far FUN_M31510(void)
+/* The Select Wizard screen: the player picks one of the 14 preset wizards, or Custom (not on Intro).
+   Returns 3, on to Wizard's Name with that wizard set up, 2 for Custom, on to Select Picture, or 0 on Esc. */
+int far Select_Wizard(void)
 {
     int faded;
-    int done;
+    int done; /* stays 0: the screen is left only by returning */
     int input;
     int esc;
     register int i;
-    register int count;
+    register int right_column_buttons; /* 7 portraits, or 8 with Custom */
 
-    count = 0;
+    right_column_buttons = 0;
     if (setup_difficulty < 1)
-        count = 7;
+        right_column_buttons = 7;
     else
-        count = 8;
+        right_column_buttons = 8;
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
     for (i = 0; i < 15; i++)
         (&new_game_pictures)[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 9, screen_space);
-    if (count == 0)
+    /* BUG: right_column_buttons is 7 or 8 here, never 0, so NEWGAME.LBX 8 is never loaded and Select
+       Wizard always shows NEWGAME.LBX 39, the Select Picture screen's panel. */
+    if (right_column_buttons == 0)
         new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 8, screen_space);
     else
         new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x27, screen_space);
@@ -559,7 +565,7 @@ int far FUN_M31510(void)
     new_game_controls[14] = -1000;
     for (i = 0; i < 7; i++)
         new_game_controls[i] = Add_Click_Area(0xA8, i * 22 + 0x1A, 0xED, i * 22 + 0x2A, wizards_exe_name + 11, -1);
-    for (i = 0; i < count; i++)
+    for (i = 0; i < right_column_buttons; i++)
         new_game_controls[i + 7] = Add_Click_Area(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(Draw_Select_Wizard_Screen, 1);
@@ -694,7 +700,9 @@ void far Draw_Select_Wizard_Screen(void)
     }
 }
 
-int far FUN_M31D36(void)
+/* The Select Picture screen for a Custom wizard: the player picks one of the 14 portraits, which
+   also gives player 0 that wizard's name. Returns 3, on to Wizard's Name, or 1 on Esc, back to Select Wizard. */
+int far Select_Custom_Portrait(void)
 {
     int input;
     int i;
@@ -804,11 +812,13 @@ void far Draw_Wizards_Name_Screen(void)
     }
 }
 
-int far FUN_M32148(void)
+/* The Select Banner screen: the player picks player 0's banner. Returns 99, the new-game screens
+   done, or 6 on Esc, back to Select Race. */
+int far Select_Banner(void)
 {
     int faded;
     int input;
-    char lo[8] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
+    char unused_colors[8] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
     int esc;
     register int i;
     register int done;
@@ -837,6 +847,8 @@ int far FUN_M32148(void)
             return 6;
         for (i = 0; i < 5; i++) {
             if (new_game_controls[i] == input) {
+                /* the panel's banners from the top: green, blue, red, purple, yellow;
+                   banners: 0 blue, 1 green, 2 purple, 3 red, 4 yellow */
                 switch (i) {
                 case 0:
                     wizard_records[0].banner = 1;
@@ -874,7 +886,7 @@ int far FUN_M32148(void)
 }
 
 /*
- * Draws the Select Banner screen (FUN_M32148's redraw routine): player 0's portrait, name, spell
+ * Draws the Select Banner screen (Select_Banner's redraw routine): player 0's portrait, name, spell
  * books (Life, Sorcery, Nature, Death, Chaos in turn) and retorts beside the banner panel.
  */
 void far Draw_Select_Banner_Screen(void)
@@ -919,18 +931,20 @@ void far Draw_Select_Banner_Screen(void)
     Draw_Retort_List();
 }
 
-int far FUN_M32550(void)
+/* The Select Race screen: the player picks starting_race, an Arcanian race or, with the Myrran
+   retort, a Myrran one, whose name then blinks. Returns 7, on to Select Banner, or -1 on Esc. */
+int far Select_Race(void)
 {
-    int arcanian[9] = { 0, 5, 6, 7, 8, 9, 10, 11, 12 };
+    int arcanian_races[9] = { 0, 5, 6, 7, 8, 9, 10, 11, 12 };
     int faded;
     int done;
     int input;
-    int myrran[5] = { 1, 2, 3, 4, 13 };
-    char lo[8] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
-    char selected[2] = { 0x14, 0xb0 };
-    char normal[2] = { 0x19, 0x32 };
-    char shadow[2] = { 0x02, 0x02 };
-    signed char *abilities;
+    int myrran_races[5] = { 1, 2, 3, 4, 13 };
+    char unused_colors[8] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
+    char hovered_colors[2] = { 0x14, 0xb0 };
+    char race_colors[2] = { 0x19, 0x32 };
+    char race_shadow_colors[2] = { 0x02, 0x02 };
+    signed char *retorts; /* player 0's, from alchemy on, in RETORT_ order */
     int esc;
     register int i, j;
 
@@ -945,7 +959,7 @@ int far FUN_M32550(void)
     Clear_Controls();
     done = 0;
     faded = 0;
-    abilities = &wizard_records[0].alchemy;
+    retorts = &wizard_records[0].alchemy;
     for (i = 0; i < 9; i++)
         new_game_controls[i] = Add_Click_Area(0xD3, i * 10 + 0x26, 0x10E, i * 10 + 0x2D, wizards_exe_name + 11, -1);
     for (i = 0; i < 5; i++)
@@ -960,14 +974,14 @@ int far FUN_M32550(void)
             return -1;
         for (i = 0; i < 9; i++) {
             if (new_game_controls[i] == input) {
-                starting_race = arcanian[i];
+                starting_race = arcanian_races[i];
                 done = 1;
             }
         }
         for (i = 9; i < 14; i++) {
-            if (abilities[9] == 1) {
+            if (retorts[9] == 1) { /* Myrran */
                 if (new_game_controls[i] == input) {
-                    starting_race = myrran[i - 9];
+                    starting_race = myrran_races[i - 9];
                     done = 1;
                 }
             } else if (new_game_controls[i] == input) {
@@ -989,30 +1003,31 @@ int far FUN_M32550(void)
             Wait_Ticks_After_Mark(2);
         }
     }
+    /* blink the chosen race's name for four frames (a Myrran one in the opposite colours first) */
     for (i = 0; i < 4; i++) {
         Mark_Time();
         for (j = 0; j < 9; j++) {
-            if (arcanian[j] == starting_race) {
-                Set_Font_Colors(2, shadow);
-                Draw_String(0xDD, j * 10 + 0x27, magic_exe_race_types[arcanian[j]].name);
+            if (arcanian_races[j] == starting_race) {
+                Set_Font_Colors(2, race_shadow_colors);
+                Draw_String(0xDD, j * 10 + 0x27, magic_exe_race_types[arcanian_races[j]].name);
                 if (i == 0 || i == 2)
-                    Set_Font_Colors(2, normal);
+                    Set_Font_Colors(2, race_colors);
                 else
-                    Set_Font_Colors(2, selected);
-                Draw_String(0xDC, j * 10 + 0x26, magic_exe_race_types[arcanian[j]].name);
-                j = 9;
+                    Set_Font_Colors(2, hovered_colors);
+                Draw_String(0xDC, j * 10 + 0x26, magic_exe_race_types[arcanian_races[j]].name);
+                j = 9; /* ends the loop; a break would not compile the same */
             }
         }
         for (j = 9; j < 14; j++) {
-            if (myrran[j - 9] == starting_race) {
-                Set_Font_Colors(2, shadow);
-                Draw_String(0xDD, (j - 9) * 10 + 0x94, magic_exe_race_types[myrran[j - 9]].name);
+            if (myrran_races[j - 9] == starting_race) {
+                Set_Font_Colors(2, race_shadow_colors);
+                Draw_String(0xDD, (j - 9) * 10 + 0x94, magic_exe_race_types[myrran_races[j - 9]].name);
                 if (i == 0 || i == 2)
-                    Set_Font_Colors(2, selected);
+                    Set_Font_Colors(2, hovered_colors);
                 else
-                    Set_Font_Colors(2, normal);
-                Draw_String(0xDC, (j - 9) * 10 + 0x93, magic_exe_race_types[myrran[j - 9]].name);
-                j = 14;
+                    Set_Font_Colors(2, race_colors);
+                Draw_String(0xDC, (j - 9) * 10 + 0x93, magic_exe_race_types[myrran_races[j - 9]].name);
+                j = 14; /* ends the loop, likewise */
             }
         }
         Apply_Palette();
@@ -1029,7 +1044,7 @@ int far FUN_M32550(void)
 }
 
 /*
- * Draws the Select Race screen (FUN_M32550's redraw routine): player 0's portrait, name, spell
+ * Draws the Select Race screen (Select_Race's redraw routine): player 0's portrait, name, spell
  * books and retorts, and the Arcanian and Myrran race names, the Myrran ones greyed without the
  * Myrran retort.
  */
@@ -1207,19 +1222,21 @@ void far Draw_Preset_Spell_Books(int preset)
     }
 }
 
-int far FUN_M32FED(void)
+/* The custom wizard's picks screen: the player spends 11 picks on spell books (with the sliders) and
+   retorts, warned of picks not allowed. Returns 5, on to the spells screen, or 3 on Esc, back to Wizard's Name. */
+int far Choose_Custom_Picks(void)
 {
     char text[150];
-    char names[5][10] = { "Life", "Death", "Chaos", "Nature", "Sorcery" };
+    char realm_names[5][10] = { "Life", "Death", "Chaos", "Nature", "Sorcery" }; /* retort_requirements' order */
     int faded;
-    int done;
+    int done; /* also a scratch flag while a retort is picked */
     int input;
-    int picked;
-    int *req;
-    int count;
-    signed char *abilities;
-    char num[6];
-    int realms[5] = { 1, 2, 8, 9, 15 };
+    int num_retorts;
+    int *requirements; /* retort_requirements as one row of 18 * 7 */
+    int realms_listed;
+    signed char *retorts; /* player 0's, from alchemy on, in RETORT_ order */
+    char number_text[6];
+    int two_pick_retorts[5] = { 1, 2, 8, 9, 15 }; /* screen places of the retorts costing 2 picks */
     int esc;
     register int i, j;
 
@@ -1234,7 +1251,7 @@ int far FUN_M32FED(void)
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     Disable_Cancel();
-    abilities = &wizard_records[0].alchemy;
+    retorts = &wizard_records[0].alchemy;
     done = 0;
     faded = 0;
     shown_wizard = 0;
@@ -1248,9 +1265,9 @@ int far FUN_M32FED(void)
     sorcery_book_slider = 0;
     pick_error = 0;
     last_selection = 0;
-    req = retort_requirements[0];
+    requirements = retort_requirements[0];
     for (i = 0; i < 18; i++)
-        abilities[i] = 0;
+        retorts[i] = 0;
     new_game_controls[0] = ((t_1E2E5)Add_Slider_Control)(0xBE, 0x2F, 0, 0x60, 0, 0x5F, 0x60, 0x16, &life_book_slider, wizards_exe_name + 11, -1);
     new_game_controls[1] = ((t_1E2E5)Add_Slider_Control)(0xBE, 0x49, 0, 0x60, 0, 0x5F, 0x60, 0x16, &death_book_slider, wizards_exe_name + 11, -1);
     new_game_controls[2] = ((t_1E2E5)Add_Slider_Control)(0xBE, 0x63, 0, 0x60, 0, 0x5F, 0x60, 0x16, &chaos_book_slider, wizards_exe_name + 11, -1);
@@ -1276,10 +1293,11 @@ int far FUN_M32FED(void)
             return 3;
         if (input == new_game_ok_control && all_picks_made != 0)
             done = 1;
-        picked = 0;
+        num_retorts = 0;
         for (i = 0; i < 18; i++)
-            if (abilities[i] == 1)
-                picked++;
+            if (retorts[i] == 1)
+                num_retorts++;
+        /* the Life slider with Death books, or the Death slider with Life books */
         if ((input == new_game_controls[0] && wizard_records[0].spell_books[4] != 0)
             || (input == new_game_controls[1] && wizard_records[0].spell_books[3] != 0))
             pick_error = 4;
@@ -1296,41 +1314,44 @@ int far FUN_M32FED(void)
                 strcat(text, magic_exe_retort_names[unmet_retort]);
                 strcat(text, " you need:   ");
                 if (retort_requirements[unmet_retort][1] == 1 && retort_requirements[unmet_retort][0] == 0) {
+                    /* picks in one given realm: a Mastery, Infernal or Divine Power */
                     for (i = 0; i < 5; i++) {
-                        if (req[unmet_retort * 7 + i + 2] > 0) {
-                            itoa(req[unmet_retort * 7 + i + 2], num, 10);
-                            strcat(text, num);
+                        if (requirements[unmet_retort * 7 + i + 2] > 0) {
+                            itoa(requirements[unmet_retort * 7 + i + 2], number_text, 10);
+                            strcat(text, number_text);
                             strcat(text, " picks in ");
-                            strcat(text, names[i]);
+                            strcat(text, realm_names[i]);
                             strcat(text, " Magic");
                         }
                     }
                 } else if (retort_requirements[unmet_retort][0] > 0) {
-                    itoa(req[unmet_retort * 7], num, 10);
-                    strcat(text, num);
+                    /* picks in any realms */
+                    itoa(requirements[unmet_retort * 7], number_text, 10);
+                    strcat(text, number_text);
                     strcat(text, " pick");
-                    if (req[unmet_retort * 7] > 1)
+                    if (requirements[unmet_retort * 7] > 1)
                         strcat(text, "s in any ");
                     else
-                        strcat(text, "s in any " + 1);
-                    if (req[unmet_retort * 7 + 1] > 1) {
-                        itoa(req[unmet_retort * 7 + 1], num, 10);
-                        strcat(text, num);
+                        strcat(text, "s in any " + 1); /* " in any " */
+                    if (requirements[unmet_retort * 7 + 1] > 1) {
+                        itoa(requirements[unmet_retort * 7 + 1], number_text, 10);
+                        strcat(text, number_text);
                         strcat(text, " Realms of Magic");
                     } else
                         strcat(text, "Realm of Magic");
                 } else {
-                    count = 0;
+                    /* picks in each of several given realms: Node Mastery */
+                    realms_listed = 0;
                     for (j = 0; j < 5; j++) {
-                        if (req[unmet_retort * 7 + j + 2] > 0) {
-                            if (count > 0)
+                        if (requirements[unmet_retort * 7 + j + 2] > 0) {
+                            if (realms_listed > 0)
                                 strcat(text, ", ");
-                            itoa(req[unmet_retort * 7 + j + 2], num, 10);
-                            strcat(text, num);
+                            itoa(requirements[unmet_retort * 7 + j + 2], number_text, 10);
+                            strcat(text, number_text);
                             strcat(text, " pick in ");
-                            strcat(text, names[j]);
+                            strcat(text, realm_names[j]);
                             strcat(text, " Magic");
-                            count++;
+                            realms_listed++;
                         }
                     }
                 }
@@ -1356,31 +1377,33 @@ int far FUN_M32FED(void)
         }
         for (i = 0; i < 18; i++) {
             if (retort_controls[i] == input) {
-                if (abilities[retort_screen_order[i]] == 1) {
-                    abilities[retort_screen_order[i]] = 0;
+                if (retorts[retort_screen_order[i]] == 1) {
+                    retorts[retort_screen_order[i]] = 0;
                 } else if (picks_left > 0) {
-                    if (picked > 5) {
+                    if (num_retorts > 5) {
                         pick_error = 2;
                     } else {
-                        done = 0;
+                        done = 0; /* here: 1 once the retort's cost is dealt with */
                         for (j = 0; j < 5; j++) {
-                            if (realms[j] == i) {
+                            if (two_pick_retorts[j] == i) {
                                 if (picks_left < 2)
                                     pick_error = 6;
                                 else
-                                    abilities[retort_screen_order[i]] = 1;
+                                    retorts[retort_screen_order[i]] = 1;
                                 done = 1;
                             }
                         }
-                        if (done == 0 && i == 7) {
+                        if (done == 0 && i == 7) { /* Myrran, costing 3 */
+                            /* BUG: with 1 or 2 picks left the warning (pick_error 6) says Myrran
+                               needs 2 picks, though it costs 3. */
                             if (picks_left < 3)
                                 pick_error = 6;
                             else
-                                abilities[9] = 1;
+                                retorts[9] = 1;
                             done = 1;
                         }
                         if (done == 0)
-                            abilities[retort_screen_order[i]] = 1;
+                            retorts[retort_screen_order[i]] = 1;
                         done = 0;
                     }
                 } else
@@ -1404,7 +1427,7 @@ int far FUN_M32FED(void)
 }
 
 /*
- * Draws the custom wizard's picks screen (FUN_M32FED's redraw routine): sets player 0's spell
+ * Draws the custom wizard's picks screen (Choose_Custom_Picks's redraw routine): sets player 0's spell
  * books from the sliders as far as the 11 picks allow, works out which retorts may be picked,
  * drops those no longer allowed (setting pick_error 3), and draws the books, retorts and picks left.
  */

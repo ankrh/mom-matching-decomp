@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1942 of 2221 routines are named, 2173 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1948 of 2221 routines are named, 2179 described.
 
 ## Files
 
@@ -159,7 +159,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 6 named
 - [`M05A00.C`](#m05a00c): 9 routines, 7 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
-- [`M303A0.C`](#m303a0c): 38 routines, 28 named
+- [`M303A0.C`](#m303a0c): 38 routines, 34 named
 - [`M364B0.C`](#m364b0c): 54 routines, 50 named
 - [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 20 named
@@ -192,12 +192,12 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Fade_Out_4_Steps(void)`  
   WIZARDS.EXE 0x6E38, MAGIC.EXE 0x35CB9, ITEMMAKE.EXE 0x8DEE; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_63790`](#fun_63790), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B8F98`](#fun_b8f98), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac) and 5 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_63790`](#fun_63790), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B8F98`](#fun_b8f98), [`FUN_B9123`](#fun_b9123) and 5 more.
 - <a id="fade_in_4_steps"></a>**`Fade_In_4_Steps`**: Fades the whole screen in from black in four steps (75%, 50%, 25%, 0% faded), one tick each; it starts at 75%, as if the screen were already black.  
   `void far Fade_In_4_Steps(void)`  
   WIZARDS.EXE 0x6E70, MAGIC.EXE 0x35CF1, ITEMMAKE.EXE 0x8E26; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`main`](#main), [`Run_Main_Menu`](#run_main_menu), [`Show_Back_Page`](#show_back_page).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`main`](#main), [`Run_Main_Menu`](#run_main_menu), [`Show_Back_Page`](#show_back_page).
 - <a id="fun_06ea7"></a>**`FUN_06EA7`**: Resets state, calls initialization routines, clears per-player and table entries, and records the last active player.  
   `void far FUN_06EA7(void)`  
   WIZARDS.EXE 0x6EA7  
@@ -256,14 +256,14 @@ Segment at file offset 0x7240, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="mark_time"></a>**`Mark_Time`**: Takes the mark: copies the BIOS timer's tick count (ticks since midnight, 18.2 a second) into timer_mark_lo (low word) and timer_mark_hi (high word).  
   `void far Mark_Time(void)`  
   WIZARDS.EXE 0x7246, MAGIC.EXE 0x6722, ITEMMAKE.EXE 0xC70E  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Cast_Call_Chaos`](#cast_call_chaos), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Draw_Text_Entry`](#draw_text_entry), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps) and 85 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Draw_Text_Entry`](#draw_text_entry), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps) and 85 more.
 - <a id="ticks_since_mark"></a>**`Ticks_Since_Mark`**: Returns in AX the timer ticks since the mark (Mark_Time), from the low words only, so modulo 65536.  
   `int far Ticks_Since_Mark(void)`  
   WIZARDS.EXE 0x725C, MAGIC.EXE 0x6738, ITEMMAKE.EXE 0xC724
 - <a id="wait_ticks_after_mark"></a>**`Wait_Ticks_After_Mark`**: Waits until delay_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), so that a frame begun at the mark lasts that long.  
   `void far Wait_Ticks_After_Mark(int delay_ticks)`  
   WIZARDS.EXE 0x726C, MAGIC.EXE 0x6748, ITEMMAKE.EXE 0xC734  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Cast_Call_Chaos`](#cast_call_chaos), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Draw_Text_Entry`](#draw_text_entry), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps) and 85 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Draw_Text_Entry`](#draw_text_entry), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps) and 85 more.
 - <a id="pause_until_ticks_or_input"></a>**`Pause_Until_Ticks_Or_Input`**: Pauses until pause_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), or until the player presses a key, holds a mouse button or clicks.  
   `int far Pause_Until_Ticks_Or_Input(int pause_ticks)`  
   WIZARDS.EXE 0x72A2, MAGIC.EXE 0x677E, ITEMMAKE.EXE 0xC76A  
@@ -292,7 +292,7 @@ Every routine is far, takes its arguments on the stack in C's order (near pointe
   `long far Get_File_Size(char *path)`  
   WIZARDS.EXE 0x7396, MAGIC.EXE 0x6872, ITEMMAKE.EXE 0xC85E  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game`](#load_game), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_Settings_File`](#load_settings_file), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`Load_Game`](#load_game), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_Settings_File`](#load_settings_file), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
 - <a id="get_file_time_stamp"></a>**`Get_File_Time_Stamp`**: Returns the time a file was last written, found with DOS's find first.  
   `long far Get_File_Time_Stamp(char *path)`  
   WIZARDS.EXE 0x73FE, MAGIC.EXE 0x68DA, ITEMMAKE.EXE 0xC8C6  
@@ -312,7 +312,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Find_File(char *pattern, char *found)`  
   WIZARDS.EXE 0x74B0, MAGIC.EXE 0x698C, ITEMMAKE.EXE 0xC978  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`FUN_9FE90`](#fun_9fe90), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Run_Main_Menu`](#run_main_menu), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_9FE90`](#fun_9fe90), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M30516`](#fun_m30516), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Run_Main_Menu`](#run_main_menu), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="get_free_disk_space"></a>**`Get_Free_Disk_Space`**: Returns in DX:AX the free disk space, in bytes, on the current drive, or -1 (0FFFFFFFFh) if DOS reports the drive invalid.  
   `long far Get_Free_Disk_Space(void)`  
   WIZARDS.EXE 0x7530, MAGIC.EXE 0x6A0C, ITEMMAKE.EXE 0xC9F8
@@ -556,12 +556,12 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084) and 49 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5B320`](#fun_5b320) and 49 more.
 - <a id="append_lbx_entry_to_space"></a>**`Append_LBX_Entry_To_Space`**: Loads an LBX entry into the given space after the blocks it already uses; returns the entry's segment.  
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen) and 83 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Cartographer_Map`](#draw_cartographer_map) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -942,7 +942,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_fill_rectangle"></a>**`VGA_Fill_Rectangle`**: Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both included, on the page that draw_page_seg points at with colour [bp+0Eh] (low byte).  
   `void far VGA_Fill_Rectangle(int x1, int y1, int x2, int y2, int colour)`  
   WIZARDS.EXE 0xB9E0, MAGIC.EXE 0xAEBC, ITEMMAKE.EXE 0x10D0A  
-  Called by [`Blank_Screen`](#blank_screen), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_Terrain`](#draw_map_terrain) and 30 more.
+  Called by [`Blank_Screen`](#blank_screen), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu) and 30 more.
 - <a id="vga_draw_pixel"></a>**`VGA_Draw_Pixel`**: Sets pixel (x [bp+6], y [bp+8]) of the page that draw_page_seg points at to colour [bp+0Ah] (low byte).  
   `void far VGA_Draw_Pixel(int x, int y, int colour)`  
   WIZARDS.EXE 0xBAE4, MAGIC.EXE 0xAFC0, ITEMMAKE.EXE 0x10E0E  
@@ -1446,7 +1446,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Load_Palette(int palette, int first, int last)`  
   WIZARDS.EXE 0xF19E, MAGIC.EXE 0xE67A, ITEMMAKE.EXE 0x144C8  
   Calls [`Flag_Palette_Range`](#flag_palette_range), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Set_Font`](#set_font).  
-  Called by [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e) and 2 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516) and 2 more.
 - <a id="build_shade_remap_table"></a>**`Build_Shade_Remap_Table`**: Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens with: each colour maps to the palette entry nearest that colour shaded 50% toward black.  
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
@@ -1514,7 +1514,7 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
 - <a id="apply_palette"></a>**`Apply_Palette`**: Loads the shadow palette (palette_seg) into the DAC: writes each entry whose flag is set, at most PAL_RETRACE_ENTRIES of them after each start of a vertical retrace so that the change does not show as snow, then clears all 256 flags.  
   `void far Apply_Palette(void)`  
   WIZARDS.EXE 0xF818, MAGIC.EXE 0xECF4, ITEMMAKE.EXE 0x14B42  
-  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_5EC80`](#fun_5ec80), [`FUN_62F3C`](#fun_62f3c), [`FUN_63790`](#fun_63790) and 28 more.
+  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_5EC80`](#fun_5ec80), [`FUN_62F3C`](#fun_62f3c) and 28 more.
 - <a id="apply_faded_palette"></a>**`Apply_Faded_Palette`**: Fades the DAC toward black: writes each flagged entry of the shadow palette (palette_seg) as its colour times (100 - percent) / 100, 128 entries per vertical retrace, and clears all the flags.  
   `void far Apply_Faded_Palette(int percent)`  
   WIZARDS.EXE 0xF878, MAGIC.EXE 0xED54, ITEMMAKE.EXE 0x14BA2  
@@ -1865,7 +1865,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="set_draw_to_shown_page"></a>**`Set_Draw_To_Shown_Page`**: Points drawing at the page being shown: draw_page_seg = segment of page shown_page, so that what is drawn appears at once.  
   `void far Set_Draw_To_Shown_Page(void)`  
   WIZARDS.EXE 0x12778, MAGIC.EXE 0x10CBA, ITEMMAKE.EXE 0x172A0  
-  Called by [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC91B`](#fun_ac91b), [`FUN_B06C0`](#fun_b06c0), [`FUN_B57C8`](#fun_b57c8), [`FUN_B7BA5`](#fun_b7ba5), [`FUN_B9123`](#fun_b9123) and 10 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC91B`](#fun_ac91b), [`FUN_B06C0`](#fun_b06c0), [`FUN_B57C8`](#fun_b57c8), [`FUN_B7BA5`](#fun_b7ba5) and 10 more.
 - <a id="set_draw_to_back_page"></a>**`Set_Draw_To_Back_Page`**: Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.  
   `void far Set_Draw_To_Back_Page(void)`  
   WIZARDS.EXE 0x1278A, MAGIC.EXE 0x10CCC, ITEMMAKE.EXE 0x172B2  
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f) and 57 more.
+  Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -2337,7 +2337,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_mouse_regions"></a>**`Set_Mouse_Regions`**: Sets the screen's cursor regions: count records at regions (mouse_region_count, cur_mouse_regions), each a shape, a hotspot and a rectangle; region 0 is the default.  
   `void far Set_Mouse_Regions(int count, struct Mouse_Region *regions)`  
   WIZARDS.EXE 0x181FC, MAGIC.EXE 0x1673E, ITEMMAKE.EXE 0x1CD24  
-  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_578B0`](#fun_578b0), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B593`](#fun_5b593) and 44 more.
+  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_578B0`](#fun_578b0), [`FUN_585CC`](#fun_585cc) and 44 more.
 - <a id="set_cursor_for_point"></a>**`Set_Cursor_For_Point`**: Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges included), or of region 0.  
   `void far Set_Cursor_For_Point(unsigned x, unsigned y)`  
   WIZARDS.EXE 0x18240, MAGIC.EXE 0x16782, ITEMMAKE.EXE 0x1CD68  
@@ -2564,7 +2564,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_cancel"></a>**`Disable_Cancel`**: Esc and a right-click no longer cancel the controls (Get_Mouse_Input does not return -1 for them).  
   `void far Disable_Cancel(void)`  
   WIZARDS.EXE 0x1A104, MAGIC.EXE 0x18646, ITEMMAKE.EXE 0x1EB5B; also in `I1DB90.C`  
-  Called by [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M32FED`](#fun_m32fed), [`main`](#main).
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_M05E3F`](#fun_m05e3f), [`main`](#main).
 - <a id="enable_cancel"></a>**`Enable_Cancel`**: Esc and a right-click cancel the controls again.  
   `void far Enable_Cancel(void)`  
   WIZARDS.EXE 0x1A10F, MAGIC.EXE 0x18651, ITEMMAKE.EXE 0x1EB66; also in `I1DB90.C`
@@ -2577,11 +2577,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer).  
   `void far Set_Help_Regions(struct Help_Region *regions, int count)`  
   WIZARDS.EXE 0x1A130, MAGIC.EXE 0x18672, ITEMMAKE.EXE 0x1EB87; also in `I1DB90.C`  
-  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`FUN_799B0`](#fun_799b0), [`FUN_83F12`](#fun_83f12), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_M066EE`](#fun_m066ee), [`FUN_M32550`](#fun_m32550), [`FUN_M32FED`](#fun_m32fed) and 34 more.
+  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_799B0`](#fun_799b0), [`FUN_83F12`](#fun_83f12), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_M066EE`](#fun_m066ee), [`Run_Main_Menu`](#run_main_menu) and 34 more.
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437) and 35 more.
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f) and 35 more.
 - <a id="show_help_at_pointer"></a>**`Show_Help_At_Pointer`**: Shows the help of the first help region (Set_Help_Regions) under the pointer that has help.  
   `int far Show_Help_At_Pointer(void)`  
   WIZARDS.EXE 0x1A15E, MAGIC.EXE 0x186A0, ITEMMAKE.EXE 0x1EBB5; also in `I1DB90.C`  
@@ -2737,7 +2737,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_hotkey"></a>**`Add_Hotkey`**: Adds a click area off screen, so that only the key *key picks it.  
   `int far Add_Hotkey(char *key)`  
   WIZARDS.EXE 0x1DF57, MAGIC.EXE 0x1C499, ITEMMAKE.EXE 0x229AD; also in `I1DB90.C`  
-  Called by [`Add_City_Buttons`](#add_city_buttons), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437), [`FUN_578B0`](#fun_578b0), [`FUN_5A539`](#fun_5a539) and 15 more.
+  Called by [`Add_City_Buttons`](#add_city_buttons), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437), [`FUN_578B0`](#fun_578b0) and 15 more.
 - <a id="add_set_value_area"></a>**`Add_Set_Value_Area`**: Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address `variable` and makes Get_Mouse_Input return return_value.  
   `int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,`  
   WIZARDS.EXE 0x1E04D, MAGIC.EXE 0x1C58F, ITEMMAKE.EXE 0x22AA3; also in `I1DB90.C`  
@@ -2750,7 +2750,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Add_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w,`  
   WIZARDS.EXE 0x1E2E5, MAGIC.EXE 0x1C827, ITEMMAKE.EXE 0x22D3B; also in `I1DB90.C`  
   Calls [`Add_Far_Slider_Control`](#add_far_slider_control).  
-  Called by [`Add_Alchemy_Panel_Controls`](#add_alchemy_panel_controls), [`Add_Magic_Screen_Controls`](#add_magic_screen_controls), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B54BD`](#fun_b54bd), [`FUN_M32FED`](#fun_m32fed).
+  Called by [`Add_Alchemy_Panel_Controls`](#add_alchemy_panel_controls), [`Add_Magic_Screen_Controls`](#add_magic_screen_controls), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B54BD`](#fun_b54bd).
 - <a id="add_far_slider_control"></a>**`Add_Far_Slider_Control`**: Adds a slider control w x h at x, y for the int at value_seg:value (DS if 0): the slider's ends stand for range_min..range_max, the value is kept within min_value..max_value.  
   `int far Add_Far_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w, int h,`  
   WIZARDS.EXE 0x1E316, MAGIC.EXE 0x1C858, ITEMMAKE.EXE 0x22D6C; also in `I1DB90.C`  
@@ -2771,7 +2771,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_controls"></a>**`Clear_Controls`**: Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls and the active text field.  
   `void far Clear_Controls(void)`  
   WIZARDS.EXE 0x1E9D3, MAGIC.EXE 0x1CF15, ITEMMAKE.EXE 0x23429; also in `I1DB90.C`  
-  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Edit_Text`](#edit_text), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a) and 92 more.
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Edit_Text`](#edit_text), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900) and 92 more.
 - <a id="set_list_color_set_2"></a>**`Set_List_Color_Set_2`**: Sets list_color_set_2, the third argument the list entries' text is drawn with (Set_Font), to color_set if it is 1 to 14, else to 0.  
   `void far Set_List_Color_Set_2(int color_set)`  
   WIZARDS.EXE 0x1E9F6, MAGIC.EXE 0x1CF38, ITEMMAKE.EXE 0x2344C; also in `I1DB90.C`
@@ -2809,7 +2809,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Get_Input(void)`  
   WIZARDS.EXE 0x1FC38, MAGIC.EXE 0x1E17A, ITEMMAKE.EXE 0x2468E; also in `I1DB90.C`  
   Calls [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f) and 72 more.
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0) and 72 more.
 - <a id="set_input_delay"></a>**`Set_Input_Delay`**: Makes Get_Input skip input for its next `delay` calls and drops any pending click, so a click that opened a screen does not act on it too.  
   `void far Set_Input_Delay(int delay)`  
   WIZARDS.EXE 0x1FC82, MAGIC.EXE 0x1E1C4, ITEMMAKE.EXE 0x246D8; also in `I1DB90.C`  
@@ -2848,7 +2848,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_redraw_routine"></a>**`Set_Redraw_Routine`**: Makes draw the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each frame, and turns it on; a frame then lasts ticks timer ticks (1 to 9, else 2).  
   `void far Set_Redraw_Routine(void (far *draw)(void), int ticks)`  
   WIZARDS.EXE 0x224B9, MAGIC.EXE 0x209FB, ITEMMAKE.EXE 0x26F0F; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0) and 78 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0) and 78 more.
 - <a id="save_redraw_routine"></a>**`Save_Redraw_Routine`**: Remembers the redraw routine, so a pop-up can set its own and Restore_Redraw_Routine bring it back.  
   `void far Save_Redraw_Routine(void)`  
   WIZARDS.EXE 0x224E9, MAGIC.EXE 0x20A2B, ITEMMAKE.EXE 0x26F3F; also in `I1DB90.C`  
@@ -2860,7 +2860,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_redraw_routine"></a>**`Disable_Redraw_Routine`**: Stops the redraw routine being called.  
   `void far Disable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22515, MAGIC.EXE 0x20A57, ITEMMAKE.EXE 0x26F6B; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Build_The_Worlds`](#build_the_worlds), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0) and 64 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0) and 64 more.
 - <a id="enable_redraw_routine"></a>**`Enable_Redraw_Routine`**: Has the redraw routine called again.  
   `void far Enable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22520, MAGIC.EXE 0x20A62, ITEMMAKE.EXE 0x26F76; also in `I1DB90.C`
@@ -2886,7 +2886,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Controls_And_Flip(void)`  
   WIZARDS.EXE 0x225C1, MAGIC.EXE 0x20B03, ITEMMAKE.EXE 0x27017; also in `I1DB90.C`  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Controls`](#draw_controls), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_104D9`](#fun_104d9), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_9545B`](#fun_9545b) and 25 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_104D9`](#fun_104d9), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0) and 25 more.
 
 ## S22610.ASM
 
@@ -7422,7 +7422,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="reset_settings_and_hall_of_fame"></a>**`Reset_Settings_And_Hall_Of_Fame`**: Sets MAGIC.SET's settings to their defaults (options on but Strategic Combat Only; Intro, 4 opponents, medium land, normal magic), marks every save slot empty and clears the Hall of Fame.  
   `void far Reset_Settings_And_Hall_Of_Fame(void)`  
   WIZARDS.EXE 0xA07DE, MAGIC.EXE 0x301CE  
-  Called by [`FUN_9FE90`](#fun_9fe90), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Settings_File`](#load_settings_file).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_9FE90`](#fun_9fe90), [`Load_Settings_File`](#load_settings_file).
 - <a id="set_settings_screen_help"></a>**`Set_Settings_Screen_Help`**: Sets the settings screen's help: its 21 regions from HLPENTRY.LBX entry 34.  
   `void far Set_Settings_Screen_Help(void)`  
   WIZARDS.EXE 0xA08C3, MAGIC.EXE 0x302B3  
@@ -8959,7 +8959,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Add_Unit`](#add_unit), [`Change_Planes`](#change_planes), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_5B320`](#fun_5b320), [`FUN_7DAF0`](#fun_7daf0), [`FUN_8C445`](#fun_8c445), [`FUN_A0A45`](#fun_a0a45), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052) and 23 more.
+  Called by [`Add_Unit`](#add_unit), [`Change_Planes`](#change_planes), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_5B320`](#fun_5b320), [`FUN_7DAF0`](#fun_7daf0), [`FUN_8C445`](#fun_8c445), [`FUN_A0A45`](#fun_a0a45), [`FUN_A4EEE`](#fun_a4eee) and 23 more.
 - <a id="show_warning_box"></a>**`Show_Warning_Box`**: Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centred on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.  
   `void far Show_Warning_Box(char *msg)`  
   WIZARDS.EXE 0xCF64A, MAGIC.EXE 0x40ADA, ITEMMAKE.EXE 0x9685; also in `M40790.C`  
@@ -10370,7 +10370,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="run_new_game_screens"></a>**`Run_New_Game_Screens`**: Runs the new-game screens in turn (options, Select Wizard or Select Picture, Wizard's Name, custom picks and spells, race, banner), then builds the worlds and starts the game; returns 0 if cancelled.  
   `int far Run_New_Game_Screens(void)`  
   MAGIC.EXE 0x303A0  
-  Calls [`Build_The_Worlds`](#build_the_worlds), [`Clear_Help_Regions`](#clear_help_regions), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_M30B4E`](#fun_m30b4e), [`FUN_M31510`](#fun_m31510), [`FUN_M31D36`](#fun_m31d36), [`FUN_M32148`](#fun_m32148), [`FUN_M32550`](#fun_m32550), [`FUN_M32FED`](#fun_m32fed), [`FUN_M343CF`](#fun_m343cf), [`Init_New_Game`](#init_new_game), [`Init_Random_Events`](#init_random_events) and 2 more.  
+  Calls [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Help_Regions`](#clear_help_regions), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_M343CF`](#fun_m343cf), [`Init_New_Game`](#init_new_game), [`Init_Random_Events`](#init_random_events), [`Save_Game`](#save_game), [`Select_Banner`](#select_banner), [`Select_Custom_Portrait`](#select_custom_portrait), [`Select_Race`](#select_race) and 2 more.  
   Called by [`FUN_M05E3F`](#fun_m05e3f).
 - <a id="start_game_from_save"></a>**`Start_Game_From_Save`**: Starts the game saved in slot (as in Save_Game) by running WIZARDS.EXE with "JENNY": a slot other than 8 is first loaded and saved again as slot 8, the save that WIZARDS.EXE resumes.  
   `void far Start_Game_From_Save(register int slot)`  
@@ -10387,23 +10387,23 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   MAGIC.EXE 0x308FC  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_M30516`](#fun_m30516).
-- <a id="fun_m30b4e"></a>**`FUN_M30B4E`**: (no description yet)  
-  `int far FUN_M30B4E(void)`  
+- <a id="choose_new_game_options"></a>**`Choose_New_Game_Options`**: The new-game options screen: the player sets difficulty, opponents, land size and magic, which MAGIC.SET keeps.  
+  `int far Choose_New_Game_Options(void)`  
   MAGIC.EXE 0x30B4E  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file) and 14 more.  
   Called by [`Run_New_Game_Screens`](#run_new_game_screens).
-- <a id="draw_new_game_screen"></a>**`Draw_New_Game_Screen`**: Draws the new-game options screen (FUN_M30B4E's redraw routine): a button with the shadowed setting for difficulty, opponents, land size and magic, each shown pressed while clicked.  
+- <a id="draw_new_game_screen"></a>**`Draw_New_Game_Screen`**: Draws the new-game options screen (Choose_New_Game_Options's redraw routine): a button with the shadowed setting for difficulty, opponents, land size and magic, each shown pressed while clicked.  
   `void far Draw_New_Game_Screen(void)`  
   MAGIC.EXE 0x30F7E  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_M30B4E`](#fun_m30b4e).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options).
 - <a id="randomize_spell_book_pictures"></a>**`Randomize_Spell_Book_Pictures`**: Chooses at random which of its realm's three pictures each spell book shows on the new-game screens, for the books under the portrait and each realm's row of the picks screen.  
   `void far Randomize_Spell_Book_Pictures(void)`  
   MAGIC.EXE 0x31442  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M30B4E`](#fun_m30b4e).
-- <a id="fun_m31510"></a>**`FUN_M31510`**: (no description yet)  
-  `int far FUN_M31510(void)`  
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options).
+- <a id="select_wizard"></a>**`Select_Wizard`**: The Select Wizard screen: the player picks one of the 14 preset wizards, or Custom (not on Intro).  
+  `int far Select_Wizard(void)`  
   MAGIC.EXE 0x31510  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 7 more.  
   Called by [`Run_New_Game_Screens`](#run_new_game_screens).
@@ -10411,9 +10411,9 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   `void far Draw_Select_Wizard_Screen(void)`  
   MAGIC.EXE 0x31741  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_M31510`](#fun_m31510), [`FUN_M31D36`](#fun_m31d36).
-- <a id="fun_m31d36"></a>**`FUN_M31D36`**: (no description yet)  
-  `int far FUN_M31D36(void)`  
+  Called by [`Select_Custom_Portrait`](#select_custom_portrait), [`Select_Wizard`](#select_wizard).
+- <a id="select_custom_portrait"></a>**`Select_Custom_Portrait`**: The Select Picture screen for a Custom wizard: the player picks one of the 14 portraits, which also gives player 0 that wizard's name.  
+  `int far Select_Custom_Portrait(void)`  
   MAGIC.EXE 0x31D36  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 6 more.  
   Called by [`Run_New_Game_Screens`](#run_new_game_screens).
@@ -10427,26 +10427,26 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   MAGIC.EXE 0x3202F  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String_Centered`](#draw_string_centered), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down).  
   Called by [`Enter_Wizards_Name`](#enter_wizards_name).
-- <a id="fun_m32148"></a>**`FUN_M32148`**: (no description yet)  
-  `int far FUN_M32148(void)`  
+- <a id="select_banner"></a>**`Select_Banner`**: The Select Banner screen: the player picks player 0's banner.  
+  `int far Select_Banner(void)`  
   MAGIC.EXE 0x32148  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 5 more.  
   Called by [`Run_New_Game_Screens`](#run_new_game_screens).
-- <a id="draw_select_banner_screen"></a>**`Draw_Select_Banner_Screen`**: Draws the Select Banner screen (FUN_M32148's redraw routine): player 0's portrait, name, spell books (Life, Sorcery, Nature, Death, Chaos in turn) and retorts beside the banner panel.  
+- <a id="draw_select_banner_screen"></a>**`Draw_Select_Banner_Screen`**: Draws the Select Banner screen (Select_Banner's redraw routine): player 0's portrait, name, spell books (Life, Sorcery, Nature, Death, Chaos in turn) and retorts beside the banner panel.  
   `void far Draw_Select_Banner_Screen(void)`  
   MAGIC.EXE 0x3237C  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String_Centered`](#draw_string_centered), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down).  
-  Called by [`FUN_M32148`](#fun_m32148).
-- <a id="fun_m32550"></a>**`FUN_M32550`**: (no description yet)  
-  `int far FUN_M32550(void)`  
+  Called by [`Select_Banner`](#select_banner).
+- <a id="select_race"></a>**`Select_Race`**: The Select Race screen: the player picks starting_race, an Arcanian race or, with the Myrran retort, a Myrran one, whose name then blinks.  
+  `int far Select_Race(void)`  
   MAGIC.EXE 0x32550  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_String`](#draw_string), [`Get_Input`](#get_input) and 9 more.  
   Called by [`Run_New_Game_Screens`](#run_new_game_screens).
-- <a id="draw_select_race_screen"></a>**`Draw_Select_Race_Screen`**: Draws the Select Race screen (FUN_M32550's redraw routine): player 0's portrait, name, spell books and retorts, and the Arcanian and Myrran race names, the Myrran ones greyed without the Myrran retort.  
+- <a id="draw_select_race_screen"></a>**`Draw_Select_Race_Screen`**: Draws the Select Race screen (Select_Race's redraw routine): player 0's portrait, name, spell books and retorts, and the Arcanian and Myrran race names, the Myrran ones greyed without the Myrran retort.  
   `void far Draw_Select_Race_Screen(void)`  
   MAGIC.EXE 0x329A7  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Hovered_Control`](#get_hovered_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down).  
-  Called by [`FUN_M32550`](#fun_m32550).
+  Called by [`Select_Race`](#select_race).
 - <a id="draw_retort_list"></a>**`Draw_Retort_List`**: Draws player 0's retorts as a shadowed list under the portrait, "A, B and C.", starting two pixels higher when there are more than five.  
   `void far Draw_Retort_List(void)`  
   MAGIC.EXE 0x32DAA  
@@ -10457,16 +10457,16 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   MAGIC.EXE 0x32EF4  
   Calls [`Draw_Picture`](#draw_picture).  
   Called by [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen).
-- <a id="fun_m32fed"></a>**`FUN_M32FED`**: (no description yet)  
-  `int far FUN_M32FED(void)`  
+- <a id="choose_custom_picks"></a>**`Choose_Custom_Picks`**: The custom wizard's picks screen: the player spends 11 picks on spell books (with the sliders) and retorts, warned of picks not allowed.  
+  `int far Choose_Custom_Picks(void)`  
   MAGIC.EXE 0x32FED  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Slider_Control`](#add_slider_control), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Cancel`](#disable_cancel), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen) and 9 more.  
   Called by [`Run_New_Game_Screens`](#run_new_game_screens).
-- <a id="draw_custom_picks_screen"></a>**`Draw_Custom_Picks_Screen`**: Draws the custom wizard's picks screen (FUN_M32FED's redraw routine): sets player 0's spell books from the sliders as far as the 11 picks allow, works out which retorts may be picked, drops those no longer allowed (setting pick_error 3), and draws the books, retorts and picks left.  
+- <a id="draw_custom_picks_screen"></a>**`Draw_Custom_Picks_Screen`**: Draws the custom wizard's picks screen (Choose_Custom_Picks's redraw routine): sets player 0's spell books from the sliders as far as the 11 picks allow, works out which retorts may be picked, drops those no longer allowed (setting pick_error 3), and draws the books, retorts and picks left.  
   `void far Draw_Custom_Picks_Screen(void)`  
   MAGIC.EXE 0x33830  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_M32FED`](#fun_m32fed).
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks).
 - <a id="fun_m343cf"></a>**`FUN_M343CF`**: (no description yet)  
   `int far FUN_M343CF(void)`  
   MAGIC.EXE 0x343CF  
@@ -10490,7 +10490,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="set_up_preset_wizard"></a>**`Set_Up_Preset_Wizard`**: Makes player 0 the preset wizard of the given portrait: its spell books (reordered from the preset's realm order), its retort if any, its name, and the default starting spells its books allow.  
   `void far Set_Up_Preset_Wizard(int portrait)`  
   MAGIC.EXE 0x35A14  
-  Called by [`FUN_M31510`](#fun_m31510).
+  Called by [`Select_Wizard`](#select_wizard).
 - [`Fade_Out_4_Steps`](#fade_out_4_steps): compiled here too, from the same code as in `S068C0.C`.
 - [`Fade_In_4_Steps`](#fade_in_4_steps): compiled here too, from the same code as in `S068C0.C`.
 - <a id="set_load_screen_help"></a>**`Set_Load_Screen_Help`**: Sets the load screen's help: its 4 regions from HLPENTRY.LBX entry 26.  
@@ -10502,32 +10502,32 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   `void far Set_New_Game_Screen_Help(void)`  
   MAGIC.EXE 0x35D5B  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_M30B4E`](#fun_m30b4e).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options).
 - <a id="set_select_banner_help"></a>**`Set_Select_Banner_Help`**: Sets the Select Banner screen's help: its one region from HLPENTRY.LBX entry 30.  
   `void far Set_Select_Banner_Help(void)`  
   MAGIC.EXE 0x35D8E  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_M32148`](#fun_m32148).
+  Called by [`Select_Banner`](#select_banner).
 - <a id="set_select_picture_help"></a>**`Set_Select_Picture_Help`**: Sets the Select Picture screen's help: its one region from HLPENTRY.LBX entry 31.  
   `void far Set_Select_Picture_Help(void)`  
   MAGIC.EXE 0x35DC1  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_M31D36`](#fun_m31d36).
+  Called by [`Select_Custom_Portrait`](#select_custom_portrait).
 - <a id="set_select_wizard_help"></a>**`Set_Select_Wizard_Help`**: Sets the Select Wizard screen's help: its 15 regions from HLPENTRY.LBX entry 32, with the last, the Custom button's, set to help record 0x2A1 when custom_shown (Custom is offered above Intro).  
   `void far Set_Select_Wizard_Help(int custom_shown)`  
   MAGIC.EXE 0x35DF4  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_M31510`](#fun_m31510).
+  Called by [`Select_Wizard`](#select_wizard).
 - <a id="set_custom_picks_help"></a>**`Set_Custom_Picks_Help`**: Sets the custom wizard's picks screen's help: its 25 regions from HLPENTRY.LBX entry 33.  
   `void far Set_Custom_Picks_Help(void)`  
   MAGIC.EXE 0x35E33  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_M32FED`](#fun_m32fed).
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks).
 - <a id="set_select_race_help"></a>**`Set_Select_Race_Help`**: Sets the Select Race screen's help: its 14 regions from HLPENTRY.LBX entry 35.  
   `void far Set_Select_Race_Help(void)`  
   MAGIC.EXE 0x35E66  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_M32550`](#fun_m32550).
+  Called by [`Select_Race`](#select_race).
 - [`Add_List_Separator`](#add_list_separator): compiled here too, from the same code as in `S61F20.C`.
 - [`FUN_071FA`](#fun_071fa): compiled here too, from the same code as in `S068C0.C`.
 - [`FUN_071F5`](#fun_071f5): compiled here too, from the same code as in `S068C0.C`.

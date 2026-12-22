@@ -2337,7 +2337,7 @@ int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols
     return control_count - 1;
 }
 /* Adds a slider control for the int *value in the data segment (Add_Far_Slider_Control with segment 0). Declared
-   void, yet Add_Far_Slider_Control's control index stays in AX, and FUN_M32FED reads it through t_1E2E5. */
+   void, yet Add_Far_Slider_Control's control index stays in AX, and Choose_Custom_Picks reads it through t_1E2E5. */
 void far Add_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w,
                    int h, int *value, char *key, int help_entry)
 {
