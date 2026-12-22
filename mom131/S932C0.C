@@ -154,7 +154,7 @@ void far FUN_93854(void)
     FUN_1530B(0xAD, -20, color);
     if (spell_book_mode == 0) {
         FUN_0C602(5, 9, 0, 0);
-        FUN_0C62F(1);
+        Set_Text_Shadow_Color(1);
         FUN_0CC63(0x2B, 0xB7, "Choose a new spell to research");
     }
     FUN_07CF0(screen_space);

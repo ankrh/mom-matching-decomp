@@ -64,7 +64,7 @@ void far FUN_4A662(void)
     colors[1] = 0xc6;
     colors[2] = 0xc6;
     FUN_0C6BD(0, colors);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     if (gold < 0) {
         if (shortage_flash > -1) FUN_0C5D5(0,15,0,0); else FUN_0C5D5(0,2,0,0);
         FUN_0C701(0);
@@ -87,12 +87,12 @@ void far FUN_4A662(void)
     help_regions[20].help_entry = -1; help_regions[21].help_entry = -1;
     help_regions[22].help_entry = -1; help_regions[23].help_entry = -1;
     selected = -1;
-    if (random_events->blue_conjunction_status == 2) { colors[0]=0; colors[1]=0xac; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9d,"Conjunction"); selected=0; }
-    if (random_events->red_conjunction_status == 2) { colors[0]=0; colors[1]=0xc9; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Conjunction"); selected=1; }
-    if (random_events->green_conjunction_status == 2) { colors[0]=0; colors[1]=0xd9; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Conjunction"); selected=2; }
-    if (random_events->bad_moon_status == 2) { colors[0]=0; colors[1]=9; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Bad Moon"); selected=3; }
-    if (random_events->good_moon_status == 2) { colors[0]=0; colors[1]=15; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Good Moon"); selected=4; }
-    if (random_events->mana_short_status == 2) { colors[0]=0; colors[1]=0x7b; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Mana Short"); selected=5; }
+    if (random_events->blue_conjunction_status == 2) { colors[0]=0; colors[1]=0xac; FUN_0C6BD(0,colors); Set_Text_Shadow_Color(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9d,"Conjunction"); selected=0; }
+    if (random_events->red_conjunction_status == 2) { colors[0]=0; colors[1]=0xc9; FUN_0C6BD(0,colors); Set_Text_Shadow_Color(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Conjunction"); selected=1; }
+    if (random_events->green_conjunction_status == 2) { colors[0]=0; colors[1]=0xd9; FUN_0C6BD(0,colors); Set_Text_Shadow_Color(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Conjunction"); selected=2; }
+    if (random_events->bad_moon_status == 2) { colors[0]=0; colors[1]=9; FUN_0C6BD(0,colors); Set_Text_Shadow_Color(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Bad Moon"); selected=3; }
+    if (random_events->good_moon_status == 2) { colors[0]=0; colors[1]=15; FUN_0C6BD(0,colors); Set_Text_Shadow_Color(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Good Moon"); selected=4; }
+    if (random_events->mana_short_status == 2) { colors[0]=0; colors[1]=0x7b; FUN_0C6BD(0,colors); Set_Text_Shadow_Color(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Mana Short"); selected=5; }
     if (selected > -1) {
         help_regions[selected+18].help_entry = selected + 0x302;
         help_regions[selected+18].x1 = 0x104;

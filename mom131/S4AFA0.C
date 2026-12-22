@@ -271,7 +271,7 @@ void far FUN_4B622(void)
     colors2[4] = 0xB0;
     FUN_0C6BD(4, colors2);
     FUN_0CA11(0xA0, 3, text_buf);
-    FUN_0C62F(0xE7);
+    Set_Text_Shadow_Color(0xE7);
     colors[0] = 0xEC;
     colors[1] = 0x81;
     colors[2] = 0x81;
@@ -294,9 +294,9 @@ void far FUN_4B622(void)
     for (i = 0; i < num_shown_rows; i++) {
         city = cities_screen_shown_cities[i];
         if (i == cities_screen_cur_row)
-            FUN_0C62F(0xE7);
+            Set_Text_Shadow_Color(0xE7);
         else
-            FUN_0C62F(0xE7);
+            Set_Text_Shadow_Color(0xE7);
         if (i == cities_screen_cur_row) {
             g_C0BE = 0;
             y = i * 14 + 0x19;
@@ -327,7 +327,7 @@ void far FUN_4B622(void)
     }
     if (cities_screen_num_cities > 0) {
         city = cities_screen_shown_cities[cities_screen_cur_row];
-        FUN_0C62F(0xE7);
+        Set_Text_Shadow_Color(0xE7);
         colors[0] = 0xEC;
         colors[1] = 0x81;
         colors[2] = 0x81;

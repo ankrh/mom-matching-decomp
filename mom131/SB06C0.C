@@ -90,7 +90,7 @@ void far FUN_B0748(void)
     if (found == 0)
         cur_spell_book_page = casting_spell_book_page;
     Set_Redraw_Routine(FUN_B072F, 2);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C54E(0, 3, 0, 0);
     Clear_Controls();
     Set_Help_Regions(help_regions, 15);

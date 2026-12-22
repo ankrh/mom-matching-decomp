@@ -142,7 +142,7 @@ void far FUN_42F20(void)
     g_C088 = 1;
     FUN_4A5E7();
     FUN_4D9ED();
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_4E310();
     Clear_Group_Draw_Priority();
     Disable_Redraw_Routine();

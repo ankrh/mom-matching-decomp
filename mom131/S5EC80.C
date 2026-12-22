@@ -111,7 +111,7 @@ void far FUN_5EF82(void)
     colors[5] = banner_colors[6][wizard_records[group_list_owner].banner];
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15, 0, 0);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     for (i = 0; i < 50; i++)
         help_regions[i].help_entry = -1;
     Set_Draw_To_Back_Page();
@@ -130,7 +130,7 @@ void far FUN_5EF82(void)
         strcat(text_buf, " Units");
     }
     FUN_0C5D5(4, 15, 0, 0);
-    FUN_0C62F(252);
+    Set_Text_Shadow_Color(252);
     FUN_0CA11(group_list_left + 118, group_list_top + 7, text_buf);
     x = group_list_left + group_list_rows_left;
     y = group_list_top + group_list_rows_top;
@@ -149,7 +149,7 @@ void far FUN_5EF82(void)
         colors[3] = -1;
         FUN_0C6BD(2, colors);
         FUN_0C5D5(2, 15, 0, 0);
-        FUN_0C62F(251);
+        Set_Text_Shadow_Color(251);
         FUN_0CC63(x + 24, y + 5, text_buf);
         saved = unit_list[group_list_units[i]].unit_type;
         FUN_8EAB9(group_list_units[i], battle_unit);
@@ -158,7 +158,7 @@ void far FUN_5EF82(void)
         colors[1] = 0xFC;
         FUN_0C6BD(1, colors);
         FUN_0DE88(1, 15, 0, 0);
-        FUN_0C62F(252);
+        Set_Text_Shadow_Color(252);
         px = group_list_left + 140;
         py = y + 7;
         values[0] = battle_unit->melee;

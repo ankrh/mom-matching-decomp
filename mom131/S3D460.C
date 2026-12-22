@@ -233,7 +233,7 @@ void far FUN_3D97D(void)
     FUN_13913(city_view_x - 1, city_view_y, city_view_background_picture);
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C662(1);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     strcpy(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
     Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
@@ -242,7 +242,7 @@ void far FUN_3D97D(void)
     buf[0] = 0xBE;
     buf[1] = 0xB3;
     FUN_0C6BD(0, buf);
-    FUN_0C62F(0x13);
+    Set_Text_Shadow_Color(0x13);
     FUN_0C54E(1, 0xF, 0, 0);
     FUN_0CC63(city_view_x + 6, city_view_y + 0x13, race_types[city_list[cur_city].race].name);
     FUN_0CC63(city_view_x + 6, 0x2B, "Units");
@@ -314,7 +314,7 @@ int far FUN_3DDE0(int a, int b, int c)
                 FUN_0C662(1);
             }
             FUN_0C701(8);
-            FUN_0C62F(0);
+            Set_Text_Shadow_Color(0);
             if (city_view_areas[i].building == 0x68) {
                 strcpy(buf, wizard_records[c].name);
                 Append_Possessive(buf);
@@ -331,7 +331,7 @@ int far FUN_3DDE0(int a, int b, int c)
                 FUN_0C5D5(1, 2, 0, 0);
             }
             FUN_0C701(0xA6);
-            FUN_0C62F(0);
+            Set_Text_Shadow_Color(0);
             FUN_0CA11(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, "Destroyed");
             FUN_0C88F(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 6, &building_data[city_view_areas[i].building]);
         } else {
@@ -342,7 +342,7 @@ int far FUN_3DDE0(int a, int b, int c)
                 FUN_0C5D5(1, 0, 0, 0);
             }
             FUN_0C701(8);
-            FUN_0C62F(0);
+            Set_Text_Shadow_Color(0);
             FUN_0C88F(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, &building_data[city_view_areas[i].building]);
         }
     }
@@ -553,7 +553,7 @@ void far FUN_3E8CB(int a, int b, int *names, int *owners, int n)
         FUN_0C701(2);
         FUN_0CC63(x, y, city_spell_names[names[i]]);
     }
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
 }
 
 /* Ends city spell city_spell (a city_spells index) on city city, as when its caster turns it off. */
@@ -1103,7 +1103,7 @@ void far FUN_3FDDD(int a, int b)
         }
         FUN_0C6BD(0, buf);
         FUN_0C57B(1, 0xF, 0, 0);
-        FUN_0C62F(6);
+        Set_Text_Shadow_Color(6);
         FUN_0C701(7);
         FUN_0C662(1);
         FUN_0CC63(a, b + i * 7, city_spell_names[((int *)city_spell_list)[i + first_shown_city_spell]]);

@@ -106,7 +106,7 @@ void far FUN_56E4C(void)
     Set_Draw_To_Back_Page();
     FUN_13913(mirror_left, mirror_top, mirror_background_picture);
     FUN_13913(mirror_left + 11, mirror_top + 11, wizard_portrait_pictures[0]);
-    FUN_0C62F(0xEA);
+    Set_Text_Shadow_Color(0xEA);
     colors[0] = 0x96;
     for (i = 1; i < 6; i++)
         colors[i] = i + 0xB1;
@@ -193,7 +193,7 @@ void far FUN_56E4C(void)
             list[count++] = i;
     }
     if (count > 0) {
-        FUN_0C62F(0xEA);
+        Set_Text_Shadow_Color(0xEA);
         FUN_0C54E(1, 15, 0, 0);
         FUN_0C662(1);
         strcpy(text_buf, "");

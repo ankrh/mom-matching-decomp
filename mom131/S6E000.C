@@ -303,7 +303,7 @@ void far FUN_6E80F(void)
         FUN_6ED67();
     }
     FUN_0C602(5, 5, 0, 0);
-    FUN_0C62F(1);
+    Set_Text_Shadow_Color(1);
     FUN_0CA11(0xA0, 6, text_buf);
     scene_frame++;
 }
@@ -581,7 +581,7 @@ void far FUN_6F0F9(void)
     FUN_13913(0, 0, win_overlay_picture);
     FUN_15C35();
     FUN_0C602(5, 5, 0, 0);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     if (scene_frame < 15) {
         strcpy(text_buf, "Having conquered both the");
     } else if (scene_frame < 30) {
@@ -769,7 +769,7 @@ void far FUN_6F78B(void)
     Restore_Back_Page_From_Page_2();
     FUN_13913(x, y, conquest_front_picture);
     FUN_13913(x + 8, y + 8, conquest_defeated_animation);
-    FUN_0C62F(0x10);
+    Set_Text_Shadow_Color(0x10);
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(0xbe);
     FUN_0E3D1(x + 7, y + 0x72, 0xa5, text_buf, 2);

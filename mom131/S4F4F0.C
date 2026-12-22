@@ -62,7 +62,7 @@ int far FUN_4F4F0(void)
     road_dest_x = road_start_x;
     road_dest_y = road_start_y;
     FUN_4D9ED();
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_4F98D, 1);
     minimap_picture = FUN_07D1E(screen_space, 153);
@@ -175,17 +175,17 @@ void far FUN_4FA0E(void)
     FUN_13913(240, 76, road_building_panel_picture);
     FUN_13913(240, 173, ok_cancel_panel_picture);
     FUN_0C54E(1, 0, 0, 0);
-    FUN_0C62F(166);
+    Set_Text_Shadow_Color(166);
     colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;
     FUN_0C6BD(1, colors);
     FUN_0C54E(4, 0, 0, 0);
-    FUN_0C62F(148);
+    Set_Text_Shadow_Color(148);
     FUN_0CA11(280, 80, "Road");
     FUN_0CA11(280, 90, "Building");
     colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;
     FUN_0C6BD(1, colors);
     FUN_0C54E(1, 15, 0, 0);
-    FUN_0C62F(148);
+    Set_Text_Shadow_Color(148);
     strcpy(text_buf, "");
     if (road_turns == -1)
         strcpy(text_buf, "Blocked.  Roads can not be built across large bodies of water.");

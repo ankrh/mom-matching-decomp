@@ -146,7 +146,7 @@ void far FUN_8B5BD(void)
                 continue;
             }
             if (listed_power_chosen[j + base] == 1) {
-                FUN_0C62F(0x12);
+                Set_Text_Shadow_Color(0x12);
                 FUN_0C6BD(3, colors_on);
                 FUN_0C57B(3, 0xF, 0, 0);
                 if (listed_item_powers[j + base] == 0x41) {
@@ -161,7 +161,7 @@ void far FUN_8B5BD(void)
                 } else {
                     FUN_0CC63(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
                 }
-                FUN_0C62F(0x10);
+                Set_Text_Shadow_Color(0x10);
                 FUN_0C6BD(3, colors_on);
                 FUN_0C54E(3, 0xF, 0, 0);
                 if (listed_item_powers[j + base] == 0x41) {
@@ -177,7 +177,7 @@ void far FUN_8B5BD(void)
                     FUN_0CC63(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
                 }
             } else {
-                FUN_0C62F(0x12);
+                Set_Text_Shadow_Color(0x12);
                 FUN_0C6BD(3, colors_off);
                 FUN_0C57B(3, 0xF, 0, 0);
                 if (row != 2) {
@@ -188,7 +188,7 @@ void far FUN_8B5BD(void)
                 } else {
                     FUN_0CC63(x, y, itempow_records + listed_item_powers[j + base] * 0x1E);
                 }
-                FUN_0C62F(0x10);
+                Set_Text_Shadow_Color(0x10);
                 FUN_0C6BD(3, colors_off);
                 FUN_0C54E(3, 0xF, 0, 0);
                 if (row != 2) {
@@ -205,7 +205,7 @@ void far FUN_8B5BD(void)
     }
     FUN_0C6BD(3, item_text_colors);
     FUN_0C54E(3, 0xF, 4, 4);
-    FUN_0C62F(0x11);
+    Set_Text_Shadow_Color(0x11);
     x = FUN_0CC63(0xC6, 0xB9, "Cost: ");
     percent = Spell_Cost_Reduction(0, 0xCF);
     total = new_item_cost;
@@ -818,7 +818,7 @@ void far FUN_8D0D2(void)
     colors[2] = 0xB2;
     colors[3] = 0xB3;
     colors[4] = 0xB3;
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C701(0x13);
     FUN_0C6BD(4, colors);
     /* called with two arguments; MOM.H's prototype, which another file uses, has four */
@@ -839,10 +839,10 @@ void far FUN_8D0D2(void)
     }
     for (i = 0; i < 0x1C && i + first_shown_spell_entry < g_C926; i++) {
         if (chosen_spell_list_entry == i) {
-            FUN_0C62F(0xBA);
+            Set_Text_Shadow_Color(0xBA);
             FUN_0C6BD(3, colors_sel);
         } else {
-            FUN_0C62F(0xC0);
+            Set_Text_Shadow_Color(0xC0);
             FUN_0C6BD(3, colors);
         }
         /* called with two arguments; MOM.H's prototype, which FUN_8B5BD uses, has four */
@@ -867,7 +867,7 @@ void far FUN_8D0D2(void)
         row = 1;
     }
     FUN_13913(left + 0x9B - col * 0x8C, top + row * 10 - 4, charges_label_picture);
-    FUN_0C62F(0xC0);
+    Set_Text_Shadow_Color(0xC0);
     FUN_0C6BD(3, colors);
     ((void (far *)(int, int))FUN_0C54E)(3, 0xF);
     FUN_0CA11(left + 0xCC - col * 0x8C, top + row * 10 + 1, "Charges");

@@ -333,7 +333,7 @@ void far FUN_I0676A(void)
                 continue;
             }
             if (listed_power_selected[i + base] == 1) {
-                FUN_0C62F(18);
+                Set_Text_Shadow_Color(18);
                 FUN_0C6BD(3, on);
                 FUN_0C57B(3, 15, 0, 0);
                 if (listed_powers[i + base] == 0x41) {
@@ -349,7 +349,7 @@ void far FUN_I0676A(void)
                 } else {
                     FUN_0CC63(x, y, item_power_records[listed_powers[i + base]].name);
                 }
-                FUN_0C62F(16);
+                Set_Text_Shadow_Color(16);
                 FUN_0C6BD(3, on);
                 FUN_0C54E(3, 15, 0, 0);
                 if (listed_powers[i + base] == 0x41) {
@@ -366,7 +366,7 @@ void far FUN_I0676A(void)
                     FUN_0CC63(x, y, item_power_records[listed_powers[i + base]].name);
                 }
             } else {
-                FUN_0C62F(18);
+                Set_Text_Shadow_Color(18);
                 FUN_0C6BD(3, off);
                 FUN_0C57B(3, 15, 0, 0);
                 if (row != 2) {
@@ -377,7 +377,7 @@ void far FUN_I0676A(void)
                 } else {
                     FUN_0CC63(x, y, item_power_records[listed_powers[i + base]].name);
                 }
-                FUN_0C62F(16);
+                Set_Text_Shadow_Color(16);
                 FUN_0C6BD(3, off);
                 FUN_0C54E(3, 15, 0, 0);
                 if (row != 2) {
@@ -394,7 +394,7 @@ void far FUN_I0676A(void)
     }
     FUN_0C6BD(3, item_editor_text_colors);
     FUN_0C54E(3, 15, 4, 4);
-    FUN_0C62F(17);
+    Set_Text_Shadow_Color(17);
     x = FUN_0CC63(198, 185, "Cost: ");
     x = FUN_0C96B(x - 1, 185, item_cost);
     strcpy(text, "Item #");
@@ -870,14 +870,14 @@ void far FUN_I08635(void)
     colors[2] = 0xb2;
     colors[3] = 0xb3;
     colors[4] = 0xb3;
-    FUN_0C62F(19);
+    Set_Text_Shadow_Color(19);
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15);
     FUN_0C701(19);
     FUN_0CA11(160, 2, "Choose a spell to embed in this item");
     for (i = 1; i < 5; i++)
         colors[i] = 0x27;
-    FUN_0C62F(192);
+    Set_Text_Shadow_Color(192);
     FUN_0C6BD(3, colors);
     FUN_0C54E(3, 15);
     for (i = first_spell_entry; first_spell_entry + 26 > i && i < num_embeddable_spells; i++) {

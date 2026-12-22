@@ -226,7 +226,7 @@ void far FUN_5B9BC(void)
     }
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C701(26);
-    FUN_0C62F(1);
+    Set_Text_Shadow_Color(1);
     if (outpost_just_founded == 1) FUN_0CA11(x + 124, y + 6, "New Outpost Founded");
     else {
         strcpy(text_buf, "Outpost Of ");
@@ -238,7 +238,7 @@ void far FUN_5B9BC(void)
     colors[0] = 0xbe;
     colors[1] = 0xb3;
     FUN_0C6BD(0, colors);
-    FUN_0C62F(19);
+    Set_Text_Shadow_Color(19);
     FUN_0C54E(1, 15, 0, 0);
     FUN_0CC63(x + 6, y + 23, race_types[city_list[cur_city].race].name);
 }
@@ -307,7 +307,7 @@ void far FUN_5BCC9(int idx)
     FUN_0C662(1);
     FUN_0C701(0x67);
     result = FUN_1C841(x + 16, y + 21, 0x4b, name, 12, 0, 0, 0, colors, -1);
-    FUN_0D89A(name);
+    Trim_String(name);
     if (strlen(name) < 1) {
         strcpy(name, old);
     }

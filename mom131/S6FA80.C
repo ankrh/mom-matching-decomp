@@ -26,7 +26,7 @@ void far FUN_6FA80(void)
     register int done;
 
     Stop_Group_Blink();
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_6FD69, 1);
     saved_plane = map_plane;
@@ -136,7 +136,7 @@ void far FUN_6FE21(void)
     x = Get_Pointer_X();
     y = Get_Pointer_Y();
     FUN_0C54E(4, 0, 0, 0);
-    FUN_0C62F(0x94);
+    Set_Text_Shadow_Color(0x94);
     FUN_0CA11(280, 80, "Surveyor");
     if (x < 240 && y > 20) {
         x = (x / 20 + map_view_x) % 60;
@@ -522,7 +522,7 @@ void far FUN_70E12(void)
     colors[2] = 0xa1;
     FUN_0C6BD(1, colors);
     FUN_0C54E(1, 15, 0, 0);
-    FUN_0C62F(0x94);
+    Set_Text_Shadow_Color(0x94);
     FUN_0C662(1);
     FUN_0C63A(1);
 }
@@ -530,7 +530,7 @@ void far FUN_70E12(void)
 void far FUN_70E6B(void)
 {
     FUN_0C54E(1, 0, 0, 0);
-    FUN_0C62F(0x94);
+    Set_Text_Shadow_Color(0x94);
     FUN_0C662(1);
     FUN_0C63A(1);
 }

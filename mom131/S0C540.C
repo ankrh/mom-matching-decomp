@@ -101,11 +101,12 @@ void far FUN_0C602(int a, int b, int c, int d)
 }
 
 /*
- * FUN_0C62F: game logic. Sets the colour of the style's shadow and outline copies (text_shadow_color).
+ * Set_Text_Shadow_Color: game logic. Sets the colour (a DAC entry) of the font style's shadow and outline
+ * copies (text_shadow_color).
  */
-void far FUN_0C62F(int value)
+void far Set_Text_Shadow_Color(int color)
 {
-    text_shadow_color = value;
+    text_shadow_color = color;
 }
 
 /*
@@ -628,9 +629,10 @@ int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
 }
 
 /*
- * FUN_0D035: game logic. Sets text_background_transparent: FUN_0CE6D draws with colour index 0 transparent.
+ * Set_Text_Background_Transparent: game logic. Sets text_background_transparent, so that FUN_0CE6D draws text with
+ * colour index 0 transparent (FUN_0E042). Nothing in the game calls it.
  */
-void far FUN_0D035(void)
+void far Set_Text_Background_Transparent(void)
 {
     text_background_transparent = 1;
 }
@@ -1013,47 +1015,54 @@ done:
 }
 
 /*
- * FUN_0D7F5: game logic. Returns the current font, as FUN_0DE88 recorded it (cur_font).
+ * Get_Current_Font: game logic. Returns the current font, 0-7, as FUN_0DE88 recorded it (cur_font).
  */
-int far FUN_0D7F5(void)
+int far Get_Current_Font(void)
 {
-    int value;
+    int font;
 
-    value = cur_font;
-    return value;
+    /* through a local: a plain return of cur_font compiles to fewer bytes */
+    font = cur_font;
+    return font;
 }
 
 /*
- * FUN_0D80A: game logic. Returns the current font's first colour set (font_color_set_0).
+ * Get_Font_Color_Set_0: game logic. Returns the colour set (0-15) of the current font's current colours and
+ * colour block 0 (font_color_set_0).
  */
-int far FUN_0D80A(void)
+int far Get_Font_Color_Set_0(void)
 {
-    int value;
+    int color_set;
 
-    value = font_color_set_0;
-    return value;
+    /* through a local, as Get_Current_Font */
+    color_set = font_color_set_0;
+    return color_set;
 }
 
 /*
- * FUN_0D81F: game logic. Returns the current font's second colour set (font_color_set_1).
+ * Get_Font_Color_Set_1: game logic. Returns the colour set (0-15) of the current font's colour block 1
+ * (font_color_set_1).
  */
-int far FUN_0D81F(void)
+int far Get_Font_Color_Set_1(void)
 {
-    int value;
+    int color_set;
 
-    value = font_color_set_1;
-    return value;
+    /* through a local, as Get_Current_Font */
+    color_set = font_color_set_1;
+    return color_set;
 }
 
 /*
- * FUN_0D834: game logic. Returns the current font's third colour set (font_color_set_2).
+ * Get_Font_Color_Set_2: game logic. Returns the colour set (0-15) of the current font's colour block 2
+ * (font_color_set_2).
  */
-int far FUN_0D834(void)
+int far Get_Font_Color_Set_2(void)
 {
-    int value;
+    int color_set;
 
-    value = font_color_set_2;
-    return value;
+    /* through a local, as Get_Current_Font */
+    color_set = font_color_set_2;
+    return color_set;
 }
 
 /*
@@ -1077,26 +1086,27 @@ int far FUN_0D866(void)
 }
 
 /*
- * FUN_0D89A: game logic. Trims the string s (near, DS) in place: moves it left past its leading
- * spaces (strcpy) and cuts off its trailing space (the last character, if a space).
+ * Trim_String: game logic. Trims the string str (near, DS) in place: moves it left past its
+ * leading spaces and cuts off its trailing space (the last character, if a space). Used on a
+ * typed-in wizard's or city's name.
  */
-void far FUN_0D89A(char *s)
+void far Trim_String(char *str)
 {
+    int leading;
+    int trailing_space;
     int i;
-    int last;
-    int j;
 
-    for (i = 0; s[i] == ' '; i++)
+    for (leading = 0; str[leading] == ' '; leading++)
         ;
-    strcpy(s, s + i);
-    for (j = 0, last = -1; s[j] != 0; j++) {
-        if (s[j] == ' ')
-            last = j;
+    strcpy(str, str + leading);
+    for (i = 0, trailing_space = -1; str[i] != 0; i++) {
+        if (str[i] == ' ')
+            trailing_space = i;
         else
-            last = -1;
+            trailing_space = -1;
     }
-    if (last != -1)
-        s[last] = 0;
+    if (trailing_space != -1)
+        str[trailing_space] = 0;
 }
 
 /*

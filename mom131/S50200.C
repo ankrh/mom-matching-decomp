@@ -61,7 +61,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     g_C142 = 1;
     spell_target_start_plane = map_plane;
     Stop_Group_Blink();
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_50B84, 1);
     FUN_50CC9();
@@ -637,15 +637,15 @@ void far FUN_512D5(void)
     font[2] = 0xa1;
     FUN_0C6BD(1, font);
     FUN_0C54E(4, 0, 0, 0);
-    FUN_0C62F(0x94);
+    Set_Text_Shadow_Color(0x94);
     FUN_0CA11(280, 80, "Casting");
     FUN_0C54E(1, 0, 15, 15);
-    FUN_0C62F(0x94);
+    Set_Text_Shadow_Color(0x94);
     casting_cycle_down--;
     if (casting_cycle_down < 0) casting_cycle_down = count - 1;
     casting_cycle_up++;
     if (casting_cycle_up == count) casting_cycle_up = 0;
     FUN_0E3D1(249, 114, 60, spell_target_prompt, 0);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
 }
 

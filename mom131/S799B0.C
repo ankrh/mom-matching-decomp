@@ -175,7 +175,7 @@ void far FUN_79C5B(void)
     Reset_Window();
     str[0] = 0xFA;
     str[1] = 0xB1;
-    FUN_0C62F(0xFE);
+    Set_Text_Shadow_Color(0xFE);
     FUN_0C6BD(2, str);
     FUN_0C54E(2, 0xF, 0, 0);
     FUN_0C662(2);

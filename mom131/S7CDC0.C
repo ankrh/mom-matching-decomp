@@ -118,7 +118,7 @@ void far FUN_7D1A1(void)
     Reset_Window();
     Restore_Back_Page_From_Page_2();
     FUN_0C54E(3, 4, 0, 0);
-    FUN_0C62F(250);
+    Set_Text_Shadow_Color(250);
     FUN_0C701(246);
     FUN_0CA11(160, 3, wizard_records[human_player].name);
     total = 0;
@@ -128,7 +128,7 @@ void far FUN_7D1A1(void)
             if (wizard_records[human_player].spell_status[j][i] == 2) value++;
     total += value;
     FUN_0C54E(2, 4, 0, 0);
-    FUN_0C62F(250);
+    Set_Text_Shadow_Color(250);
     FUN_0C701(246);
     itoa(value, text_part_buf, 10);
     strcpy(text_buf, text_part_buf);

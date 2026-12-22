@@ -788,7 +788,7 @@ int far FUN_M31F20(void)
     FUN_0DE88(3, 8, 8);
     strcpy(name, wizard_records[0].name);
     result = FUN_1C841(0xC3, 0x24, 0x50, name, 10, 0, 0, 1, name_cursor_colors, -1);
-    FUN_0D89A(name);
+    Trim_String(name);
     if (strlen(name) < 1)
         strcpy(name, wizard_records[0].name);
     strcpy(wizard_records[0].name, name);

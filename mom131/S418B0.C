@@ -323,11 +323,11 @@ void far FUN_41FAE(void)
         if (i < num_supported_choices) {
             colors[0] = 0xfb;
             colors[1] = 1;
-            FUN_0C62F(0xf4);
+            Set_Text_Shadow_Color(0xf4);
             if (i == build_choice_idx) {
                 colors[0] = 0xf4;
                 colors[1] = 0xff;
-                FUN_0C62F(0xf8);
+                Set_Text_Shadow_Color(0xf8);
             }
             if (city_garrison_full == 1 && i < num_unit_choices) {
                 colors[0] = 4;
@@ -336,7 +336,7 @@ void far FUN_41FAE(void)
         } else {
             colors[0] = 0xfb;
             colors[1] = 5;
-            FUN_0C62F(0xf4);
+            Set_Text_Shadow_Color(0xf4);
         }
         FUN_0C6BD(2, colors);
         FUN_0C54E(2, 0xf, 0, 0);

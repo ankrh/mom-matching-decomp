@@ -91,7 +91,7 @@ void far FUN_7CA92(void)
     Restore_Back_Page_From_Page_2();
     FUN_0C6BD(2, colors);
     FUN_0C54E(5, 15, 0, 0);
-    FUN_0C62F(250);
+    Set_Text_Shadow_Color(250);
     strcpy(text_buf, "Hall");
     strcat(text_buf, space);
     strcat(text_buf, "Of");
@@ -103,7 +103,7 @@ void far FUN_7CA92(void)
     colors[0] = 0xF6;
     FUN_0C6BD(2, colors);
     FUN_0C54E(2, 15, 0, 0);
-    FUN_0C62F(250);
+    Set_Text_Shadow_Color(250);
     x = 72;
     y = 42;
     for (i = 0; i < 10; i++) {

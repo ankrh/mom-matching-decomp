@@ -265,7 +265,7 @@ void far FUN_4C732(void)
     c2[4] = 0xB0;
     FUN_0C6BD(4, c2);
     FUN_0CA11(0xA0, 7, text_buf);
-    FUN_0C62F(0xE7);
+    Set_Text_Shadow_Color(0xE7);
     c2[0] = 0xEC;
     c2[1] = 0x81;
     c2[2] = 0x81;
@@ -292,7 +292,7 @@ void far FUN_4C732(void)
         help_regions[15].help_entry = -1;
     }
     unit = army_list_units[army_list_selected];
-    FUN_0C62F(0xF0);
+    Set_Text_Shadow_Color(0xF0);
     for (i = 0; i < 6; i++) {
         slot = wizard_records[human_player].heroes[i].unit_idx;
         if (slot > -1 && unit_list[slot].owner != -1) {
@@ -311,7 +311,7 @@ void far FUN_4C732(void)
             help_regions[i + 6].help_entry = 0xF3;
         }
     }
-    FUN_0C62F(0xE7);
+    Set_Text_Shadow_Color(0xE7);
     k = 0;
     for (i = 0; i < num_shown_rows; i++) {
         for (j = 0; j < army_row_unit_counts[i]; j++) {
@@ -340,7 +340,7 @@ void far FUN_4C732(void)
         } else {
             strcpy(text_buf, unit_types[type].name);
         }
-        FUN_0C62F(0xE7);
+        Set_Text_Shadow_Color(0xE7);
         c2[0] = 0xEC;
         c2[1] = 0x81;
         c2[2] = 0x81;
@@ -361,7 +361,7 @@ void far FUN_4C732(void)
                     FUN_0CC63(0x90, i * 6 + 0xAC, army_enchantment_names[i]);
             }
         }
-        FUN_0C62F(0);
+        Set_Text_Shadow_Color(0);
         FUN_4D060();
     }
 }

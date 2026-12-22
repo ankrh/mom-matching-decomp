@@ -52,7 +52,7 @@ void far FUN_A1C40(void)
     strcat(message_buffer, " gold pieces.");
     FUN_0C701(0xA3);
     FUN_0C54E(4, 4, 0, 0);
-    FUN_0C62F(0xFD);
+    Set_Text_Shadow_Color(0xFD);
     FUN_0E3D1(x + 0x39, y + 9, 0xB6, message_buffer, 0);
     FUN_152D2(x + 0x0E, y + 0x41, item_picture_work_buf);
 }

@@ -124,7 +124,7 @@ void far FUN_6395A(void)
     case 1:
     case 2:
         FUN_0C54E(4, 4);
-        FUN_0C62F(0);
+        Set_Text_Shadow_Color(0);
         FUN_0C701(187);
         FUN_0C63A(1);
         FUN_682D9(cur_message, diplomacy_wizard);
@@ -160,7 +160,7 @@ void far FUN_63A7D(void)
     FUN_13913(95, 1, portrait_frame_picture);
     FUN_64FAD();
     FUN_0C54E(4, 4);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C701(187);
     FUN_0C63A(1);
     height = FUN_0ECA8(245, message_text);
@@ -421,7 +421,7 @@ int far FUN_643DB(int mode)
     FUN_1FC82(1);
     choice = 0;
     ((void (far *)(int, int))FUN_0DE88)(4, 4);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C701(187);
     FUN_0C63A(1);
     height = FUN_0ECA8(245, message_text, 0);
@@ -445,7 +445,7 @@ void far FUN_6462E(void)
     FUN_64FAD();
     FUN_13913(95, 1, portrait_frame_picture);
     FUN_0C54E(4, 4);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C701(187);
     FUN_0C63A(1);
     FUN_0E3D1(38, 140, 245, message_text, 0);

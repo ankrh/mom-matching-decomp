@@ -267,7 +267,7 @@ int far FUN_67DB6(void)
     FUN_1FC82(1);
     sel = def;
     FUN_0C54E(4, 4);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C701(187);
     FUN_0C63A(1);
     height = FUN_0ECA8(245, message_text);
@@ -307,7 +307,7 @@ int far FUN_67DB6(void)
                     strcat(message_text, " as an incentive");
                 strcat(message_text, "?");
                 FUN_0C54E(4, 4);
-                FUN_0C62F(0);
+                Set_Text_Shadow_Color(0);
                 FUN_0C701(187);
                 FUN_0C63A(1);
                 height = FUN_0ECA8(245, message_text);
@@ -343,7 +343,7 @@ void far FUN_6823F(void)
     FUN_13913(95, 1, portrait_frame_picture);
     FUN_64FAD();
     FUN_0C54E(4, 4);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C701(187);
     FUN_0C63A(1);
     height = FUN_0ECA8(245, message_text);

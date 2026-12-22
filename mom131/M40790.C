@@ -436,7 +436,7 @@ void far FUN_CFD81(void)
     Reset_Window();
     ((void (far *)(int, int))FUN_0C54E)(4, 1);
     for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
-        FUN_0C701(i == list_box_highlighted_row ? (FUN_0C62F(0xB2), 0xB6) : (FUN_0C62F(0xB6), 0x35));
+        FUN_0C701(i == list_box_highlighted_row ? (Set_Text_Shadow_Color(0xB2), 0xB6) : (Set_Text_Shadow_Color(0xB6), 0x35));
         if (list_box_scrolling == 1)
             FUN_0CC63(list_box_left + FUN_13DD3(list_box_left_picture) + FUN_13DD3(list_box_scroll_bar_picture) + 4,
                       list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i + 2,

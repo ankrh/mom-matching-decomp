@@ -138,7 +138,7 @@ void far FUN_B6AFF(void)
         FUN_13A01(x + 76, y + 18, summoned_picture);
     }
     FUN_13913(x + 64, y + 80, summon_front_picture);
-    FUN_0C62F(16);
+    Set_Text_Shadow_Color(16);
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(190);
     if (g_CA2C > 0) {
@@ -209,14 +209,14 @@ void far FUN_B6DD9(int a, int b)
     city_spell_view_picture = FUN_08266(spellscr_lower_lbx, 73, screen_space);
     Set_Draw_To_Back_Page();
     FUN_13913(53, 38, city_spell_view_picture);
-    FUN_0C62F(17);
+    Set_Text_Shadow_Color(17);
     FUN_0C54E(5, 5, 0, 0);
     strcpy(message_buffer, city_size_names[city_list[g_CA50].size]);
     strcat(message_buffer, of_text);
     Far_String_Copy(name, 0, &city_list[g_CA50]);
     strcat(message_buffer, name);
     FUN_0CA11(160, 44, message_buffer);
-    FUN_0C62F(17);
+    Set_Text_Shadow_Color(17);
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(24);
     if (b == 0) {
@@ -460,7 +460,7 @@ void far FUN_B76DE(void)
         return;
     }
     FUN_44927();
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C5D5(5, 0, 0, 0);
     if (spell_animations == 1) {
         if (g_CA12 < 34) {
@@ -653,7 +653,7 @@ void far FUN_B7D85(void)
                 FUN_0CA11(px + 0x15, py + 0x31, relation_treaty_names[rel]);
             } else {
                 if (opponent_wizards[i] == g_CA2C) {
-                    FUN_0C62F(0xfe);
+                    Set_Text_Shadow_Color(0xfe);
                     FUN_0C6BD(4, colors);
                     itoa(wizard_records[i + 1].casting_cost - wizard_records[i + 1].casting_cost_left, text, 10);
                     strcat(text, mp_text);
@@ -665,7 +665,7 @@ void far FUN_B7D85(void)
             }
         }
     }
-    FUN_0C62F(0x97);
+    Set_Text_Shadow_Color(0x97);
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 0xf, 0, 0);
     FUN_0C63A(1);

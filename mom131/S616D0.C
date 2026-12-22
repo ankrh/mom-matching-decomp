@@ -75,7 +75,7 @@ void far FUN_617FC(int p1, int p2, int p3)
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(0x2E);
     FUN_0C662(1);
-    FUN_0C62F(0x2F);
+    Set_Text_Shadow_Color(0x2F);
     FUN_0DD64(0x1F, 0xC, &item_list[p1], p2);
     FUN_5E5CF(p1, names, values, &count);
     FUN_13BBB(row_marker_picture, p3);
@@ -93,7 +93,7 @@ void far FUN_617FC(int p1, int p2, int p3)
         y0 = 0x21;
     }
     FUN_0C662(1);
-    FUN_0C62F(0x2F);
+    Set_Text_Shadow_Color(0x2F);
     for (i = 0; i < count; i++) {
         FUN_15438(0xB, i * step + 0x22, p2, p3);
         FUN_0D8F9(0x14, y0 + i * step, names[i], p2);

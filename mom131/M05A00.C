@@ -256,7 +256,7 @@ void far FUN_M05E3F(void)
     pending_menu_choice = -1;
     Disable_Cancel();
     while (!done) {
-        FUN_0C62F(0);
+        Set_Text_Shadow_Color(0);
         Clear_Help_Regions();
         choice = FUN_M05FEA();
         Clear_Help_Regions();

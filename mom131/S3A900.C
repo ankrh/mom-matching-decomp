@@ -646,7 +646,7 @@ void far FUN_3BAEF(void)
     if (city_list[cur_city].producing == 1 || city_list[cur_city].producing == 2) {
         FUN_13913(0x104, 0x95, production_note_backdrop_picture);
         FUN_0C57B(0, 0, 0, 0);
-        FUN_0C62F(4);
+        Set_Text_Shadow_Color(4);
         FUN_0C701(0x1A);
         FUN_0C63A(0);
         if (city_list[cur_city].producing == 1)
@@ -671,12 +671,12 @@ void far FUN_3BE07(void)
     strcat(text_buf, text_part_buf);
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C701(0x1A);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0CA11(0x69, 3, text_buf);
     colors[0] = 0xBE;
     colors[1] = 0xB3;
     FUN_0C6BD(0, colors);
-    FUN_0C62F(0x13);
+    Set_Text_Shadow_Color(0x13);
     FUN_0C54E(1, 0xF, 0, 0);
     strcpy(text_buf, race_types[city_list[cur_city].race].name);
     if (random_events->plague_status == 2 && random_events->plague_city == cur_city) {
@@ -721,7 +721,7 @@ void far FUN_3BE07(void)
     colors[0] = 0xBE;
     colors[1] = 0xB3;
     FUN_0C6BD(0, colors);
-    FUN_0C62F(0x13);
+    Set_Text_Shadow_Color(0x13);
     FUN_0C54E(1, 0xF, 0, 0);
     if (production_turns_left > 0 && city_list[cur_city].producing != 2 && city_list[cur_city].producing != 1) {
         FUN_0CA4C(0x11E, 0x8C, production_turns_left);
@@ -769,7 +769,7 @@ void far FUN_3BE07(void)
         FUN_0C662(1);
     }
     FUN_0C701(0x1A);
-    FUN_0C62F(4);
+    Set_Text_Shadow_Color(4);
     k = FUN_0ECA8(0x2C, producing_name);
     if (k <= 0) {
         FUN_0CC63(0xD8, 0xB3, producing_name);
@@ -777,7 +777,7 @@ void far FUN_3BE07(void)
         k = 0xB3 - (k - 6);
         FUN_0E3D1(0xD8, k, 0x2C, producing_name, 2);
     }
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
 }
 
 void far FUN_3C421(void)
@@ -928,7 +928,7 @@ void far FUN_3C94E(int p1)
     FUN_0C662(1);
     FUN_0C701(103);
     result = FUN_1C841(x + 16, y + 21, 75, name, 12, 0, 0, 0, colors, -1);
-    FUN_0D89A(name);
+    Trim_String(name);
     if (strlen(name) < 1)
         strcpy(name, oldname);
     Far_String_Copy(&city_list[city], name, 0);

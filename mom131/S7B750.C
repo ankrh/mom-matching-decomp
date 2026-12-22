@@ -439,7 +439,7 @@ void far FUN_7C326(void)
     FUN_0C6BD(0, buf);
     FUN_0C54E(0, 0xF, 0, 0);
     FUN_0C701(0xB6);
-    FUN_0C62F(2);
+    Set_Text_Shadow_Color(2);
     type = battle_units[mouse_battle_unit].unit_idx;
     owner = unit_list[type].owner;
     n = unit_list[type].hero_idx;

@@ -24,7 +24,7 @@ int glow_delay = 0;	/* 0-1; glow_step advances when it wraps to 0 */
 unsigned char realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"}, {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !", "#$#\"! !\""}, {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12}, {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15}, {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}}, {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"}, {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
 void far FUN_493B0(void)
 {
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     if (wizard_records[human_player].gold > 9999 || wizard_records[human_player].mana > 9999)
         FUN_0C54E(0, 0, 0, 0);
     else
@@ -35,7 +35,7 @@ void far FUN_493B0(void)
     FUN_0C54E(0, 0, 0, 0);
     FUN_0CC63(0x10c, 0x44, "GP");
     FUN_0CC63(0x132, 0x44, "MP");
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
 }
 
 void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
@@ -231,7 +231,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
         colors[0] = 10;
         colors[1] = 15;
         FUN_0C6BD(0, colors);
-        FUN_0C62F(4);
+        Set_Text_Shadow_Color(4);
         FUN_0C54E(0, 0xf, 0, 0);
         switch (unit_list[p3].order) {
         case 2:
@@ -317,12 +317,12 @@ void far FUN_49E47(void)
         return;
     help_region17_entry = 0xec;
     FUN_0C54E(1, 1, 0, 0);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C701(0);
     FUN_0CC63(0xf6, 0xa7, "Moves:");
     FUN_743C3(0x113, 0xa7, moves, 0);
     FUN_0DE88(1, 1, 0, 0);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C701(0);
     FUN_0CC63(0xf6, 0xa8, "Moves:");
     FUN_743C3(0x113, 0xa8, moves, 0);

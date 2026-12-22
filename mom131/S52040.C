@@ -331,7 +331,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
     colors[1] = 0xff;
     FUN_0C6BD(1, colors);
     FUN_0C5D5(1, 0xf, 0, 0);
-    FUN_0C62F(0xfb);
+    Set_Text_Shadow_Color(0xfb);
     xoff = 0;
     if (m == 0) {
         w = city_list[cur_city].producing;
@@ -359,7 +359,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[4] = 0xff;
         FUN_0C6BD(4, colors);
         FUN_0C5D5(4, 0xf, 0, 0);
-        FUN_0C62F(0xfb);
+        Set_Text_Shadow_Color(0xfb);
         if (m != 0 && unit_list[u].hero_idx != -1) {
             owner = unit_list[u].owner;
             FUN_13913(unit_view_x + 9, unit_view_y + 7, hero_portrait_pic);
@@ -400,7 +400,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[1] = 0xff;
         FUN_0C6BD(1, colors);
         FUN_0C5D5(1, 0xf, 0, 0);
-        FUN_0C62F(0xfb);
+        Set_Text_Shadow_Color(0xfb);
         off = 0;
         if (m == 0)
             off = -7;
@@ -442,7 +442,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[4] = 0xff;
         FUN_0C6BD(4, colors);
         FUN_0C5D5(4, 0xf, 0, 0);
-        FUN_0C62F(0xfb);
+        Set_Text_Shadow_Color(0xfb);
         FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Melee");
         Get_Melee_Icon(battle_unit->weapon_quality, &icon);
         color = 0xf;
@@ -486,7 +486,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[4] = 0xff;
         FUN_0C6BD(4, colors);
         FUN_0C5D5(4, 0xf, 0, 0);
-        FUN_0C62F(0xfb);
+        Set_Text_Shadow_Color(0xfb);
         FUN_0C662(1);
         Far_String_Copy(message_buffer, 0, &building_data[u2]);
         if (FUN_0E26A(message_buffer) > 100)
@@ -498,7 +498,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[1] = 0xff;
         FUN_0C6BD(2, colors);
         FUN_0C5D5(2, 0xf, 0, 0);
-        FUN_0C62F(0xfb);
+        Set_Text_Shadow_Color(0xfb);
         if (building_data[u2].maintenance == 0)
             FUN_0CA4C(xoff + unit_view_x + 0x5c, unit_view_y + 0x30, building_data[u2].maintenance);
         else {
@@ -514,7 +514,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[4] = 0xff;
         FUN_0C6BD(4, colors);
         FUN_0C5D5(4, 0xf, 0, 0);
-        FUN_0C62F(0xfb);
+        Set_Text_Shadow_Color(0xfb);
         FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x3a, "Allows");
         ax = xoff + unit_view_x + 0x3c;
         ay = unit_view_y + 0x3b;
@@ -544,7 +544,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         colors[4] = 0xff;
         FUN_0C6BD(4, colors);
         FUN_0C5D5(4, 0xf, 0, 0);
-        FUN_0C62F(0xfb);
+        Set_Text_Shadow_Color(0xfb);
         FUN_0C662(2);
         FUN_0E3D1(xoff + unit_view_x + 9, unit_view_y + 0x6b, 0x93, building_description, 0);
         break;
@@ -766,7 +766,7 @@ void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start
     colors[3] = 0xff;
     FUN_0C6BD(2, colors);
     FUN_0C5D5(2, 0xf, 0, 0);
-    FUN_0C62F(0xfb);
+    Set_Text_Shadow_Color(0xfb);
     FUN_0C662(1);
     py = y;
     for (i = 0; i < n; i++) {

@@ -110,7 +110,7 @@ void far FUN_85B59(void)
     width = FUN_08283("cmbtfx",0x1C, screen_space);
     FUN_07CF0(screen_space);
     FUN_13913(0xEE, 0xA4, width);
-    FUN_0C62F(0xF0);
+    Set_Text_Shadow_Color(0xF0);
     FUN_0C701(0xE3);
     FUN_0C54E(0, 0, 0, 0);
     FUN_0C662(1);
@@ -963,7 +963,7 @@ void far FUN_88041(void)
     FUN_0C6BD(0, colors);
     FUN_0C54E(1, 0xF, 0, 0);
     FUN_0C701(0xB6);
-    FUN_0C62F(2);
+    Set_Text_Shadow_Color(2);
     width = FUN_0ED06(0x96, message_buffer, 2);
     height = FUN_0ECA8(0x96, message_buffer, 2);
     x1 = 0xA0 - width / 2 - 5;
@@ -1009,7 +1009,7 @@ void far FUN_88174(int unit, int spell)
     FUN_0C6BD(0, colors);
     FUN_0C54E(1, 0xF, 0, 0);
     FUN_0C701(0xB6);
-    FUN_0C62F(2);
+    Set_Text_Shadow_Color(2);
     width = FUN_0E26A(message_buffer);
     x1 = 0xA0 - width / 2 - 5;
     x2 = width / 2 + 0xA5;

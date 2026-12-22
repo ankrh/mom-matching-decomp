@@ -397,7 +397,7 @@ void far FUN_54EF3(void)
     wizard_records[0].skill_percent = skill_slider * 2;
     Mana_Research_Skill_Income(&a, &c, &b, 0);
     FUN_0C54E(2, 3, 0, 0);
-    FUN_0C62F(0x13);
+    Set_Text_Shadow_Color(0x13);
     FUN_0C701(0xb9);
     itoa(a, text_buf, 10);
     strcat(text_buf, " MP");
@@ -413,7 +413,7 @@ void far FUN_54EF3(void)
     strcat(text_buf, " SP");
     FUN_0C9DC(0x94, 0xa0, text_buf);
     FUN_0C54E(1, 3, 0, 0);
-    FUN_0C62F(0xf0);
+    Set_Text_Shadow_Color(0xf0);
     FUN_0C701(0xe4);
     FUN_0C662(1);
     FUN_0CC63(5, 0xb1, "Casting Skill:");
@@ -426,13 +426,13 @@ void far FUN_54EF3(void)
     FUN_0CC63(5, 0xb9, "Magic Reserve:");
     if (wizard_records[0].mana > 19999) {
         FUN_0C54E(0, 3, 0, 0);
-        FUN_0C62F(0xf0);
+        Set_Text_Shadow_Color(0xf0);
         FUN_0C701(0xe4);
         FUN_0C662(1);
     }
     FUN_0CA4C(0x5a, 0xb9, wizard_records[0].mana);
     FUN_0C54E(1, 3, 0, 0);
-    FUN_0C62F(0xf0);
+    Set_Text_Shadow_Color(0xf0);
     FUN_0C701(0xe4);
     FUN_0C662(1);
     FUN_0CC63(5, 0xc1, "Power Base:");
@@ -446,7 +446,7 @@ void far FUN_54EF3(void)
         FUN_0CC63(0x9c, 0xc1, "None");
     else
         FUN_0C863(0x9c, 0xc1, &city_list[summoning_circle_city]);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     for (i = 0; i < 4; i++)
         FUN_13913(i * 0x4d + 0x18, 4, wizard_gem_picture);
     x = 0x44;
@@ -491,7 +491,7 @@ void far FUN_54EF3(void)
                 FUN_0C6BD(0, buffer);
                 FUN_0C5D5(0, 15, 0, 0);
                 FUN_0C701(0xb6);
-                FUN_0C62F(1);
+                Set_Text_Shadow_Color(1);
                 FUN_0C88F(i * 0x4d + 0x2d, 4,
                     &spell_data[wizard_records[opponent_wizards[i]].casting_spell]);
             }
@@ -513,7 +513,7 @@ next_column:
             buffer[5] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
             FUN_0C6BD(2, buffer);
             FUN_0C54E(2, 15, 0, 0);
-            FUN_0C62F(0x13);
+            Set_Text_Shadow_Color(0x13);
             FUN_0C701(0xb9);
             FUN_0C863(0xab, i * 10 + 0x50, &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
             help_regions[i + 16].help_entry = active_enchantment_spells[i + first_shown_enchantment];
@@ -530,7 +530,7 @@ next_column:
                 buffer[5] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
                 FUN_0C6BD(0, buffer);
                 FUN_0C54E(0, 15, 0, 0);
-                FUN_0C62F(0x13);
+                Set_Text_Shadow_Color(0x13);
                 FUN_0C701(0xb9);
                 FUN_0C863(i % 2 * 0x45 + 0xab, i / 2 * 9 + 0x51,
                     &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
@@ -728,7 +728,7 @@ void far FUN_56668(void)
         alchemy_frame = (alchemy_frame + 7) % 8;
     FUN_13913(alchemy_x - 5, alchemy_y, alchemy_panel_picture);
     FUN_0C6BD(1, buffer);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C54E(3, 15, 0, 0);
     if (alchemy_gold_to_mana == 1) {
         if (wizard_records[0].gold <= 1) {

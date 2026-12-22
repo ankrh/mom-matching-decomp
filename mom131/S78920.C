@@ -71,14 +71,14 @@ void far FUN_78C3C(void)
     colors[0] = 0xf0; colors[1] = 0xb2; colors[2] = 0xb3; colors[3] = 0xb4; colors[4] = 0xb4;
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15, 0, 0);
-    FUN_0C62F(0xf0);
+    Set_Text_Shadow_Color(0xf0);
     strcpy(text_buf, wizard_records[owner].heroes[unit_list[level_up_unit].hero_idx].name);
     strcat(text_buf, " has made a level.");
     FUN_0CC63(level_up_x + 48, level_up_y + 9, text_buf);
     colors[0] = 0xf0; colors[1] = 0xb2; colors[2] = 0xb2; colors[3] = 0xb2; colors[4] = 0xb2;
     FUN_0C6BD(2, colors);
     FUN_0C54E(2, 15, 0, 0);
-    FUN_0C62F(0xf0);
+    Set_Text_Shadow_Color(0xf0);
     FUN_13913(level_up_x + 47, level_up_y + 25, row_marker_picture);
     FUN_0CC63(level_up_x + 55, level_up_y + 24, "+1 Hit Points");
     FUN_13913(level_up_x + 47, level_up_y + 35, row_marker_picture);

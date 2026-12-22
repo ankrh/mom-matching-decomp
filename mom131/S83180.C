@@ -319,7 +319,7 @@ int far FUN_83F12(int unit, int *slot)
     Set_Redraw_Routine(FUN_831AD, 2);
     FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
     Set_Help_Regions(help_regions, 15);
-    FUN_0C62F(0);
+    Set_Text_Shadow_Color(0);
     FUN_0C54E(0, 3, 0, 0);
     Clear_Controls();
     x = 16;
