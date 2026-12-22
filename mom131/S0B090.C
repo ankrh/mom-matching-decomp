@@ -35,7 +35,7 @@ void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int
 {
     Startup_Hook();
     FUN_0975B();
-    FUN_0B988();
+    Set_Graphics_Mode();
     if (p1 == -1) {
         FUN_0B188("FONTS.LBX");
         ((int (far *)())FUN_23FD3)(0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1);

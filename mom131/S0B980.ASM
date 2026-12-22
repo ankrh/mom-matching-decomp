@@ -9,9 +9,9 @@ _DATA   ENDS
 
 S0B980_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S0B980_TEXT, DS:DGROUP
-        PUBLIC  _FUN_0B988
+        PUBLIC  _Set_Graphics_Mode
 
-; void far FUN_0B988(void)
+; void far Set_Graphics_Mode(void)
 ;
 ; Sets BIOS mode 13h and then unchains it: the 256 KB of video memory become four planes of
 ; 64 KB, each byte of segment A000h addressing one byte in every plane (planar, "mode X"
@@ -21,7 +21,7 @@ S0B980_TEXT SEGMENT WORD PUBLIC 'CODE'
 ; Takes no arguments, returns nothing. Changes AX, CX, DX and the direction flag (cleared);
 ; saves SI, DI, ES and DS. Leaves the sequencer's index at its map mask register, so that a
 ; later write to SC_DATA picks the planes to draw to.
-_FUN_0B988 PROC FAR
+_Set_Graphics_Mode PROC FAR
         push    si
         push    di
         push    es
@@ -80,7 +80,7 @@ _FUN_0B988 PROC FAR
         pop     di
         pop     si
         ret
-_FUN_0B988 ENDP
+_Set_Graphics_Mode ENDP
 
 S0B980_TEXT ENDS
         END

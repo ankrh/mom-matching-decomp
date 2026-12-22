@@ -599,7 +599,7 @@ pl_src_seg      EQU     <word ptr [bp+6]>       ; segment of the planar image, a
 ; Copies a full-screen image held plane by plane in ordinary memory, at src_seg:0 ([bp+6]),
 ; to the page draw_page_seg: 16000 bytes for plane 0, then plane 1, 2 and 3, 64000 bytes in all.
 ; Writes only the sequencer's data port, so the sequencer's index must already be at its map
-; mask (FUN_0B988 leaves it there).
+; mask (Set_Graphics_Mode leaves it there).
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, CX and DX; saves DS, ES, SI
 ; and DI. Leaves the map mask at plane 3 only.

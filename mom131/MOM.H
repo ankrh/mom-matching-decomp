@@ -2198,7 +2198,7 @@ unsigned far FUN_232D8(int);
 void far FUN_232DE(int, int far *, unsigned);
 int far FUN_23FD3(int, int, int, int, int, int, int, int, int);
 void far Startup_Hook(void);
-void far FUN_0B988(void);
+void far Set_Graphics_Mode(void);
 void far FUN_0B091(int, int, char *, int, int, int, int, int, int, int, int);
 void far FUN_0B12E(int, int, int, char *);
 void far FUN_11371(int, int, int, int, int);

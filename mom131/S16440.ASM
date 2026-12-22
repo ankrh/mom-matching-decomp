@@ -1,6 +1,6 @@
 ; Segment at file offset 0x16440, written in assembly (ASSEMBLY.md: TASM segments).
 ; Picture drawing: one frame of a picture, already clipped, onto the off-screen page of the
-; unchained 256-colour screen (FUN_0B988's mode), column by column, one plane per column.
+; unchained 256-colour screen (Set_Graphics_Mode's mode), column by column, one plane per column.
 ; FUN_16687 also draws colours E8h-FFh as remaps of the pixels beneath (shadows, tints).
 ;
 ; A frame is a run of columns, left to right. A column is either the one byte FFh (nothing to
