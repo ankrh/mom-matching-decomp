@@ -949,8 +949,8 @@ int far FUN_M32550(void)
     screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
     new_game_panel = FUN_08283("NEWGAME.LBX", 0x36, screen_space);
     new_game_pictures = FUN_08283("NEWGAME.LBX", 0x37, screen_space);
-    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
-    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
+    warning_box_picture = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
+    warning_bottom_picture = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
     for (i = 0; i < 15; i++)
         new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
     FUN_181FC(1, new_game_mouse_region);
@@ -1224,8 +1224,8 @@ int far FUN_M32FED(void)
     ok_button_disabled = FUN_08283("NEWGAME.LBX", 0x2B, screen_space);
     for (i = 0; i < 15; i++)
         new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
-    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
-    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
+    warning_box_picture = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
+    warning_bottom_picture = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
     selection_mark = FUN_08283("NEWGAME.LBX", 0x34, screen_space);
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
@@ -1700,8 +1700,8 @@ int far FUN_M343CF(void)
     ok_button_disabled = FUN_08283("NEWGAME.LBX", 0x2B, screen_space);
     for (i = 0; i < 15; i++)
         new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
-    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
-    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
+    warning_box_picture = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
+    warning_bottom_picture = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
     selection_mark = FUN_08283("NEWGAME.LBX", 0x34, screen_space);
     picks_left = 0;
     pick_error = 0;

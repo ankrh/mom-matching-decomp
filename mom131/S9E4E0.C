@@ -45,11 +45,11 @@
    (0 if field 0x12 is 5): +25/+10/-200 by wizard_records f_18 (f_18 4: +25 or -200 by its byte 0x1A0 +
    field 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list
    records on the same square_landmass square type (-200 if theirs is 0), at least 10 if f_18 is 3.
-   FUN_9FACE: shows a yes/no box with the message (g_CB4E), loading its "RESOURCE"/"compix" images,
+   FUN_9FACE: shows a yes/no box with the message (message_box_text), loading its "RESOURCE"/"compix" images,
    and loops FUN_9FCBF until a key: returns 1 for the confirm_yes_button button, 0 for the other or escape.
-   FUN_9FCBF: with FUN_0B250 limited to rows g_CB50 + FUN_0ECA8(0xA6, g_CB4E) + 12, draws
-   confirm_box_picture/confirm_box_bottom_picture at (g_CB52, g_CB50), then draws g_CB4E three times with FUN_0E3D1 at
-   offsets 9-10 from (g_CB52, g_CB50), with g_6F78/g_6F7D colours.
+   FUN_9FCBF: with FUN_0B250 limited to rows message_box_y + FUN_0ECA8(0xA6, message_box_text) + 12, draws
+   confirm_box_picture/confirm_box_bottom_picture at (message_box_x, message_box_y), then draws message_box_text three times with FUN_0E3D1 at
+   offsets 9-10 from (message_box_x, message_box_y), with message_shadow_colors/message_text_colors colours.
  */
 #include "MOM.H"
 
@@ -711,23 +711,23 @@ int far FUN_9FACE(char *msg)
     register int done;
 
     FUN_0C778();
-    FUN_0C6BD(0, g_6F7D);
+    FUN_0C6BD(0, message_text_colors);
     FUN_D20A6();
     confirm_box_picture = FUN_08266("RESOURCE", 0, screen_space);
     confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
     confirm_yes_button = FUN_08283("compix", 0x51, screen_space);
     confirm_no_button = FUN_08283("compix", 0x52, screen_space);
     FUN_127E3();
-    g_CB4E = msg;
+    message_box_text = msg;
     FUN_0DE88(4, 4, 15);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
     height = width + 0x22;
-    g_CB52 = g_6F96 + 0x44;
-    g_CB50 = (200 - height) / 2 + g_6F98;
+    message_box_x = confirm_box_x_offset + 0x44;
+    message_box_y = (200 - height) / 2 + confirm_box_y_offset;
     FUN_1E9D3();
-    yes = FUN_1DB79(g_CB52 + 0x65, g_CB50 + width + 15, "", confirm_yes_button, "N", -1);
-    no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, "", confirm_no_button, "R", -1);
-    box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB9, g_CB50 + 0x3F, "", -1);
+    yes = FUN_1DB79(message_box_x + 0x65, message_box_y + width + 15, "", confirm_yes_button, "N", -1);
+    no = FUN_1DB79(message_box_x + 0x12, message_box_y + width + 15, "", confirm_no_button, "R", -1);
+    box = FUN_1DCC9(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
     background = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
     FUN_224B9(FUN_9FCBF, 1);
     done = 0;
@@ -756,19 +756,19 @@ void far FUN_9FCBF(void)
     int width;
 
     FUN_0DE88(4, 4, 15);
-    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, g_CB4E);
+    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
     FUN_1278A();
-    FUN_0B250(0, 0, 0x13F, g_CB50 + width + 12);
-    FUN_13A01(g_CB52, g_CB50, confirm_box_picture);
+    FUN_0B250(0, 0, 0x13F, message_box_y + width + 12);
+    FUN_13A01(message_box_x, message_box_y, confirm_box_picture);
     FUN_0B2A7();
-    FUN_13913(g_CB52, g_CB50 + width + 10, confirm_box_bottom_picture);
-    FUN_0C6BD(4, g_6F78);
+    FUN_13913(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
+    FUN_0C6BD(4, message_shadow_colors);
     FUN_0DE88(4, 15, 15);
-    FUN_0E3D1(g_CB52 + 10, g_CB50 + 10, 0xA6, g_CB4E, 0);
-    FUN_0E3D1(g_CB52 + 9, g_CB50 + 10, 0xA6, g_CB4E, 0);
+    FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
+    FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
     FUN_0C701(0x12);
-    FUN_0C6BD(4, g_6F7D);
+    FUN_0C6BD(4, message_text_colors);
     FUN_0DE88(4, 4, 15);
-    FUN_0E3D1(g_CB52 + 9, g_CB50 + 9, 0xA6, g_CB4E, 0);
+    FUN_0E3D1(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
 }
 

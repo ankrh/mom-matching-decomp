@@ -3,7 +3,7 @@
    FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
    FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via FUN_736A0, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
    FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via FUN_63138 until a click or key, and returns 1 for yes, 0 for no/escape.
-   FUN_63138 draws the treasure message box: g_CB4E's text sized by FUN_0ECA8 (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1.
+   FUN_63138 draws the treasure message box: message_box_text's text sized by FUN_0ECA8 (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1.
    FUN_62B9B selects "an" or "a" according to the first character of a string.
    FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
    FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from FUN_635C8 via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n.
@@ -79,7 +79,7 @@ int far FUN_62084(int p1, int p2)
     int ids[2];
 
     FUN_1E9D3();
-    g_6F9A = 0;
+    notice_draw_mode = 0;
     result = 1;
     if (player == human_player) {
         if (event_music == 1) {
@@ -93,12 +93,12 @@ int far FUN_62084(int p1, int p2)
             return 99;
     }
     delay = 100;
-    g_6F9A = 0;
+    notice_draw_mode = 0;
     combat_x = lair_sites[combat_target_idx].x;
     combat_y = lair_sites[combat_target_idx].y;
     combat_plane = lair_sites[combat_target_idx].plane;
     if (result == 1 && (lair_sites[idx].guard1_count & 15) > 0) {
-        g_6F9A = 0;
+        notice_draw_mode = 0;
         result = FUN_736A0(idx, player);
         if (player == human_player)
             FUN_103D1(2, &lair_sites[idx].flags);
@@ -121,7 +121,7 @@ int far FUN_62084(int p1, int p2)
         if (player == human_player)
             FUN_62617(idx, delay, items, spell, prisoner, total, count, ids);
         FUN_62B1B(idx, player);
-        g_6F9A = 0;
+        notice_draw_mode = 0;
         if (prisoner != -1 && player == human_player) {
             FUN_4D9D7();
             if (FUN_A2144(prisoner, slot, 2) == 1) {
@@ -154,9 +154,9 @@ int far FUN_62084(int p1, int p2)
             FUN_BE765(player, spell, 1);
         FUN_61F97(idx);
     }
-    g_6F96 = 0;
-    g_6F98 = 0;
-    g_6F9A = 0;
+    confirm_box_x_offset = 0;
+    confirm_box_y_offset = 0;
+    notice_draw_mode = 0;
     if (player == human_player)
         FUN_9545B(0);
     return result;
@@ -460,11 +460,11 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     int result;
 
     FUN_0C778();
-    FUN_0C6BD(0, g_6F7D);
+    FUN_0C6BD(0, message_text_colors);
     FUN_127E3();
     FUN_138DC(p4);
     FUN_0F818();
-    g_CB4E = p3;
+    message_box_text = p3;
     treasure_box_has_buttons = p7;
     notice_picture1 = p4;
     notice_picture1_x = p5;
@@ -472,22 +472,22 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     notice_color_cycle = p8;
     FUN_0DE88(4, 4, 15);
     FUN_0EE3F(0, 0, 0x39, 0x2D);
-    w = FUN_0ECA8(0xA6, g_CB4E);
+    w = FUN_0ECA8(0xA6, message_box_text);
     h = w + 0x22;
-    g_CB52 = 0x44;
-    g_CB50 = (200 - h) / 2;
+    message_box_x = 0x44;
+    message_box_y = (200 - h) / 2;
     y = w;
     if (y < 70)
         y = 75;
-    y += g_CB50 + 6;
+    y += message_box_y + 6;
     FUN_1E9D3();
     yes = -1000;
     no = -1000;
     box = -1000;
     if (treasure_box_has_buttons == 1) {
-        yes = FUN_1DB79(g_CB52 + 100, y + 5, "", confirm_yes_button, "Y", -1);
-        no = FUN_1DB79(g_CB52 + 0x11, y + 5, "", confirm_no_button, "N", -1);
-        box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB8, y + 0x1C, "", -1);
+        yes = FUN_1DB79(message_box_x + 100, y + 5, "", confirm_yes_button, "Y", -1);
+        no = FUN_1DB79(message_box_x + 0x11, y + 5, "", confirm_no_button, "N", -1);
+        box = FUN_1DCC9(message_box_x, message_box_y, message_box_x + 0xB8, y + 0x1C, "", -1);
     }
     esc = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
     FUN_224B9(FUN_63138, 1);
@@ -521,34 +521,34 @@ void far FUN_63138(void)
 
     FUN_0DE88(4, 4, 15);
     FUN_0EE3F(0, 0, 0x39, 0x2D);
-    w = FUN_0ECA8(0xA6, g_CB4E);
+    w = FUN_0ECA8(0xA6, message_box_text);
     FUN_0EE34();
     FUN_1278A();
     h = w;
     if (h < 70)
         h = 75;
-    h += g_CB50 + 6;
+    h += message_box_y + 6;
     FUN_0B250(0, 0, 0x13F, h);
-    FUN_13A01(g_CB52, g_CB50, treasure_box_top_picture);
+    FUN_13A01(message_box_x, message_box_y, treasure_box_top_picture);
     FUN_0B2A7();
-    FUN_13913(g_CB52 + 7, g_CB50 + 7, notice_picture1);
+    FUN_13913(message_box_x + 7, message_box_y + 7, notice_picture1);
     if (treasure_box_has_buttons == 0)
-        FUN_13913(g_CB52, h, treasure_box_bottom_picture);
+        FUN_13913(message_box_x, h, treasure_box_bottom_picture);
     else
-        FUN_13913(g_CB52, h, treasure_box_yes_no_picture);
-    FUN_0C6BD(4, g_6F78);
+        FUN_13913(message_box_x, h, treasure_box_yes_no_picture);
+    FUN_0C6BD(4, message_shadow_colors);
     FUN_0DE88(4, 15, 15);
     FUN_0C63A(2);
-    FUN_0EE3F(g_CB52, g_CB50, g_CB52 + 0x3A, g_CB50 + 0x37);
-    FUN_0E3D1(g_CB52 + 10, g_CB50 + 11, 0xA6, g_CB4E, 0);
-    FUN_0EE3F(g_CB52, g_CB50, g_CB52 + 0x39, g_CB50 + 0x37);
-    FUN_0E3D1(g_CB52 + 9, g_CB50 + 11, 0xA6, g_CB4E, 0);
+    FUN_0EE3F(message_box_x, message_box_y, message_box_x + 0x3A, message_box_y + 0x37);
+    FUN_0E3D1(message_box_x + 10, message_box_y + 11, 0xA6, message_box_text, 0);
+    FUN_0EE3F(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
+    FUN_0E3D1(message_box_x + 9, message_box_y + 11, 0xA6, message_box_text, 0);
     FUN_0C701(0x12);
-    FUN_0C6BD(4, g_6F7D);
+    FUN_0C6BD(4, message_text_colors);
     FUN_0DE88(4, 4, 15);
     FUN_0C63A(2);
-    FUN_0EE3F(g_CB52, g_CB50, g_CB52 + 0x39, g_CB50 + 0x37);
-    FUN_0E3D1(g_CB52 + 9, g_CB50 + 10, 0xA6, g_CB4E, 0);
+    FUN_0EE3F(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
+    FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
     if (notice_color_cycle == 1) {
         FUN_0FA92(0xF7, 8, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;

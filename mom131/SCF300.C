@@ -1,16 +1,16 @@
 /*
  * FUN_CF300: shows the given message in a box with two buttons (confirm_yes_button gives 1, confirm_no_button or a
  *            click elsewhere gives 0), redrawing it with FUN_CF4F1 until one is picked.
- * FUN_CF4F1: draws the g_CB4E string at (g_CB52, g_CB50) with a box sized to its width,
+ * FUN_CF4F1: draws the message_box_text string at (message_box_x, message_box_y) with a box sized to its width,
  *            then the text in shadow and face colours.
- * FUN_CF622: sets g_CB54 (the alternate box style) and shows the given message with FUN_CF64A.
- * FUN_CF636: clears g_CB54 (the plain box style) and shows the given message with FUN_CF64A.
- * FUN_CF64A: after FUN_D20A6, loads the two FUN_CF752 box pictures (g_CB08/g_CB06, g_CB04/warning_alt_bottom_picture)
+ * FUN_CF622: sets warning_alt_style (the alternate box style) and shows the given message with FUN_CF64A.
+ * FUN_CF636: clears warning_alt_style (the plain box style) and shows the given message with FUN_CF64A.
+ * FUN_CF64A: after FUN_D20A6, loads the two FUN_CF752 box pictures (warning_box_picture/warning_bottom_picture, warning_alt_box_picture/warning_alt_bottom_picture)
  *            and places the given message at (0x44, centred), then tears down via FUN_D20F0.
  * FUN_CF752: like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked
- *            by whether g_CB54 is set.
+ *            by whether warning_alt_style is set.
  * FUN_CF89D: loads the list box pictures and shows a FUN_CFD81 list of the given items and title,
- *            scrolled by up/down arrows (g_CB14, g_CB12) if the mode is 1, until a row (returning
+ *            scrolled by up/down arrows (list_box_up_button, list_box_down_button) if the mode is 1, until a row (returning
  *            its item index) or Escape/a click elsewhere (returning -1) is picked.
  * FUN_CFD81: draws the list_box_rows-row list box framed by list_box_left..list_box_bottom, the row list_box_highlighted_row
  *            highlighted (picked from FUN_1BDB9), and its list_box_items item texts from list_box_first_item on.
@@ -20,13 +20,13 @@
  *            style (into notice_box_pictures, notice_side_pictures, notice_alt_side_pictures) and the 5 portraits of notice_realm_pictures.
  * FUN_D0744: like FUN_D0CC4 with the box centred on the given x (less half the text width) and
  *            the fade honoured, then shows it with FUN_D0967 (or FUN_1BF7E) and tears down.
- * FUN_D0967: draws the g_CB4E string in a style notice_style box with up to two icons
+ * FUN_D0967: draws the message_box_text string in a style notice_style box with up to two icons
  *            (notice_picture1, notice_picture2), stepping the notice_color_cycle animation frame notice_color_cycle_step before and after.
- * FUN_D0CC4: loads a style's box pictures, picks the g_CB4C portrait from the largest wizard_records f_5A
- *            entry, stores the message, icons and animation in g_CB4E..notice_picture2_x and shows it at
+ * FUN_D0CC4: loads a style's box pictures, picks the notice_realm portrait from the largest wizard_records f_5A
+ *            entry, stores the message, icons and animation in message_box_text..notice_picture2_x and shows it at
  *            the given y with FUN_D0967 (or FUN_1BF7E), then tears down via FUN_D20F0.
- * FUN_D0EFB: like FUN_D0967 with the g_CB4C portrait placed and the text offset by the
- *            g_6FC4/g_6FCE/g_6FD8 tables, stepping only the notice_color_cycle == 1 animation.
+ * FUN_D0EFB: like FUN_D0967 with the notice_realm portrait placed and the text offset by the
+ *            notice_realm_picture_x/notice_realm_picture_y/notice_realm_text_x tables, stepping only the notice_color_cycle == 1 animation.
  * FUN_D1167: FUN_D119D with the grabbed rectangle also as the end one, so it zooms in place.
  * FUN_D119D: grabs the given screen rectangle into a picture and zooms it out in 5 steps from the
  *            start rectangle to the end one, hatching each step's frame with FUN_D1558 if asked.
@@ -35,8 +35,8 @@
  * FUN_D1558: under a fixed random seed, fills colour strips from three randomly swapped colour
  *            pairs and hatches the shape between the given corners with them, every 2 pixels.
  * FUN_D1F53: places a picture centred above a point, kept inside the screen, and steps its
- *            g_6FE2-of-steps growth from that point, scaling the picture to match.
- * FUN_D209B: restarts the FUN_D1F53 growth by setting its step counter g_6FE2 to 1.
+ *            picture_grow_step-of-steps growth from that point, scaling the picture to match.
+ * FUN_D209B: restarts the FUN_D1F53 growth by setting its step counter picture_grow_step to 1.
  * FUN_D20A6: runs FUN_10336 on 64K between the segment FUN_EBE80 returns and screen_space, in two 0x8000-byte halves.
  * FUN_D20F0: the reverse of FUN_D20A6, running FUN_10336 from screen_space to the FUN_EBE80 segment.
  */
@@ -82,46 +82,46 @@ int notice_box_pictures[4];
 int notice_color_cycle;
 int notice_color_cycle_step;
 int warning_alt_bottom_picture;
-int g_CB04;
-int g_CB06;
-int g_CB08;
-int g_CB0A;
-int g_CB0C;
-int g_CB0E;
-int g_CB10;
-int g_CB12;
-int g_CB14;
-int g_CB16[9];
-int g_CB28;
-int g_CB2A[9];
-int g_CB3C;
-int g_CB3E;
-int g_CB40;
-int g_CB42;
-int g_CB44;
-int g_CB46;
-int g_CB48;
-int g_CB4A;
-int g_CB4C;
-char *g_CB4E;
-int g_CB50;
-int g_CB52;
-int g_CB54;
-char g_6F78[5] = {17, 17, 17, 17, 17};
-char g_6F7D[5] = {6, 9, 11, 13, 15};
-char g_6F82[5] = {20, -78, -77, -76, -76};
-char g_6F87[5] = {102, -5, -5, -5, -5};
-char g_6F8C[5] = {-28, -28, -28, -28, -28};
-char g_6F91[5] = "-----";
-int g_6F96 = 0;
-int g_6F98 = 0;
-int g_6F9A = 0;
-char g_6F9C[4][5] = {{-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {20, 20, 20, 20, 20}};
-char g_6FB0[4][5] = {{25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}};
-int g_6FC4[5] = {-2, 0, -22, 8, 2};
-int g_6FCE[5] = {2, -20, -4, -12, -3};
-int g_6FD8[5] = {70, 73, 62, 68, 70};
-int g_6FE2 = 1;
+int warning_alt_box_picture;
+int warning_bottom_picture;
+int warning_box_picture;
+int list_box_down_arrow_picture;
+int list_box_up_arrow_picture;
+int list_box_scroll_bottom_picture;
+int list_box_scroll_top_picture;
+int list_box_down_button;
+int list_box_up_button;
+int list_box_row_right_pictures[9];
+int list_box_last_row_right_picture;
+int list_box_row_pictures[9];
+int list_box_last_row_picture;
+int list_box_scroll_bar_picture;
+int list_box_bottom_right_picture;
+int list_box_right_picture;
+int list_box_bottom_picture;
+int list_box_top_picture;
+int list_box_bottom_left_picture;
+int list_box_left_picture;
+int notice_realm;
+char *message_box_text;
+int message_box_y;
+int message_box_x;
+int warning_alt_style;
+char message_shadow_colors[5] = {17, 17, 17, 17, 17};
+char message_text_colors[5] = {6, 9, 11, 13, 15};
+char list_box_title_colors[5] = {20, -78, -77, -76, -76};
+char list_box_title_shadow_colors[5] = {102, -5, -5, -5, -5};
+char warning_shadow_colors[5] = {-28, -28, -28, -28, -28};
+char warning_alt_shadow_colors[5] = "-----";
+int confirm_box_x_offset = 0;
+int confirm_box_y_offset = 0;
+int notice_draw_mode = 0;
+char notice_shadow_colors[4][5] = {{-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {20, 20, 20, 20, 20}};
+char notice_text_colors[4][5] = {{25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}};
+int notice_realm_picture_x[5] = {-2, 0, -22, 8, 2};
+int notice_realm_picture_y[5] = {2, -20, -4, -12, -3};
+int notice_realm_text_x[5] = {70, 73, 62, 68, 70};
+int picture_grow_step = 1;
 
 int far FUN_CF300(char *msg)
 {
@@ -136,23 +136,23 @@ int far FUN_CF300(char *msg)
     register int done;
 
     FUN_0C778();
-    FUN_0C6BD(0, g_6F7D);
+    FUN_0C6BD(0, message_text_colors);
     FUN_D20A6();
     confirm_box_picture = FUN_08266("RESOURCE", 0, screen_space);
     confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
     confirm_yes_button = FUN_08283("RESOURCE", 3, screen_space);
     confirm_no_button = FUN_08283("RESOURCE", 4, screen_space);
     FUN_127E3();
-    g_CB4E = msg;
+    message_box_text = msg;
     FUN_0DE88(4, 4, 15);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
     height = width + 0x22;
-    g_CB52 = g_6F96 + 0x44;
-    g_CB50 = (200 - height) / 2 + g_6F98;
+    message_box_x = confirm_box_x_offset + 0x44;
+    message_box_y = (200 - height) / 2 + confirm_box_y_offset;
     FUN_1E9D3();
-    yes = FUN_1DB79(g_CB52 + 0x65, g_CB50 + width + 15, "", confirm_yes_button, "Y", -1);
-    no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, "", confirm_no_button, "N", -1);
-    box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB9, g_CB50 + 0x3F, "", -1);
+    yes = FUN_1DB79(message_box_x + 0x65, message_box_y + width + 15, "", confirm_yes_button, "Y", -1);
+    no = FUN_1DB79(message_box_x + 0x12, message_box_y + width + 15, "", confirm_no_button, "N", -1);
+    box = FUN_1DCC9(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
     anywhere = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1B", -1);
     FUN_224B9(FUN_CF4F1, 1);
     done = 0;
@@ -181,30 +181,30 @@ void far FUN_CF4F1(void)
     int width;
 
     FUN_0DE88(4, 4, 15);
-    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, g_CB4E);
+    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
     FUN_1278A();
-    FUN_0B250(0, 0, 0x13F, g_CB50 + width + 12);
-    FUN_13A01(g_CB52, g_CB50, confirm_box_picture);
+    FUN_0B250(0, 0, 0x13F, message_box_y + width + 12);
+    FUN_13A01(message_box_x, message_box_y, confirm_box_picture);
     FUN_0B2A7();
-    FUN_13913(g_CB52, g_CB50 + width + 10, confirm_box_bottom_picture);
-    FUN_0C6BD(4, g_6F78);
+    FUN_13913(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
+    FUN_0C6BD(4, message_shadow_colors);
     FUN_0DE88(4, 15, 15);
-    FUN_0E3D1(g_CB52 + 10, g_CB50 + 10, 0xA6, g_CB4E, 0);
-    FUN_0E3D1(g_CB52 + 9, g_CB50 + 10, 0xA6, g_CB4E, 0);
+    FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
+    FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
     FUN_0C701(18);
-    FUN_0C6BD(4, g_6F7D);
+    FUN_0C6BD(4, message_text_colors);
     FUN_0DE88(4, 4, 15);
-    FUN_0E3D1(g_CB52 + 9, g_CB50 + 9, 0xA6, g_CB4E, 0);
+    FUN_0E3D1(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
 }
 
 void far FUN_CF622(char *msg)
 {
-    g_CB54 = 1;
+    warning_alt_style = 1;
     FUN_CF64A(msg);
 }
 void far FUN_CF636(char *msg)
 {
-    g_CB54 = 0;
+    warning_alt_style = 0;
     FUN_CF64A(msg);
 }
 void far FUN_CF64A(char *msg)
@@ -214,20 +214,20 @@ void far FUN_CF64A(char *msg)
     int done;
 
     FUN_D20A6();
-    g_CB08 = FUN_08266("RESOURCE", 0x26, screen_space);
-    g_CB06 = FUN_08283("RESOURCE", 0x27, screen_space);
-    g_CB04 = FUN_08283("RESOURCE", 0x31, screen_space);
+    warning_box_picture = FUN_08266("RESOURCE", 0x26, screen_space);
+    warning_bottom_picture = FUN_08283("RESOURCE", 0x27, screen_space);
+    warning_alt_box_picture = FUN_08283("RESOURCE", 0x31, screen_space);
     warning_alt_bottom_picture = FUN_08283("RESOURCE", 0x32, screen_space);
     FUN_224E9();
     FUN_0C778();
-    FUN_0C6BD(0, g_6F7D);
+    FUN_0C6BD(0, message_text_colors);
     FUN_127E3();
-    g_CB4E = msg;
+    message_box_text = msg;
     FUN_0DE88(4, 4, 4);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
     height = width + 0x21;
-    g_CB52 = 0x44;
-    g_CB50 = (200 - height) / 2;
+    message_box_x = 0x44;
+    message_box_y = (200 - height) / 2;
     FUN_224B9(FUN_CF752, 1);
     done = 0;
     FUN_07215();
@@ -242,25 +242,25 @@ void far FUN_CF752(void)
     int width;
 
     FUN_0DE88(4, 4, 4);
-    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, g_CB4E);
+    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
     FUN_1278A();
-    FUN_0B250(0, 0, 0x13F, g_CB50 + width + 12);
-    if (g_CB54 == 0)
-        FUN_13A01(g_CB52, g_CB50, g_CB08);
+    FUN_0B250(0, 0, 0x13F, message_box_y + width + 12);
+    if (warning_alt_style == 0)
+        FUN_13A01(message_box_x, message_box_y, warning_box_picture);
     else
-        FUN_13A01(g_CB52, g_CB50, g_CB04);
+        FUN_13A01(message_box_x, message_box_y, warning_alt_box_picture);
     FUN_0B2A7();
-    FUN_0C6BD(4, g_CB54 == 0 ? g_6F8C : g_6F91);
+    FUN_0C6BD(4, warning_alt_style == 0 ? warning_shadow_colors : warning_alt_shadow_colors);
     FUN_0DE88(4, 15, 15);
-    FUN_0E3D1(g_CB52 + 11, g_CB50 + 11, 0xA6, g_CB4E, 2);
-    FUN_0E3D1(g_CB52 + 10, g_CB50 + 11, 0xA6, g_CB4E, 2);
+    FUN_0E3D1(message_box_x + 11, message_box_y + 11, 0xA6, message_box_text, 2);
+    FUN_0E3D1(message_box_x + 10, message_box_y + 11, 0xA6, message_box_text, 2);
     FUN_0C701(0xB8);
     FUN_0DE88(4, 4, 4);
-    FUN_0E3D1(g_CB52 + 10, g_CB50 + 10, 0xA6, g_CB4E, 2);
-    if (g_CB54 == 0)
-        FUN_13913(g_CB52, g_CB50 + width + 10, g_CB06);
+    FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 2);
+    if (warning_alt_style == 0)
+        FUN_13913(message_box_x, message_box_y + width + 10, warning_bottom_picture);
     else
-        FUN_13913(g_CB52, g_CB50 + width + 10, warning_alt_bottom_picture);
+        FUN_13913(message_box_x, message_box_y + width + 10, warning_alt_bottom_picture);
 }
 
 int far FUN_CF89D(int rows, char **items, int mode, char *title)
@@ -278,26 +278,26 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     FUN_127E3();
     FUN_1291A();
     FUN_D20A6();
-    g_CB4A = FUN_08266("RESOURCE", 5, screen_space);
-    g_CB48 = FUN_08283("RESOURCE", 6, screen_space);
-    g_CB46 = FUN_08283("RESOURCE", 7, screen_space);
-    g_CB44 = FUN_08283("RESOURCE", 9, screen_space);
-    g_CB42 = FUN_08283("RESOURCE", 8, screen_space);
-    g_CB40 = FUN_08283("RESOURCE", 10, screen_space);
-    g_CB3E = FUN_08283("RESOURCE", 11, screen_space);
-    g_CB14 = FUN_08283("RESOURCE", 0x20, screen_space);
-    g_CB12 = FUN_08283("RESOURCE", 0x21, screen_space);
-    g_CB10 = FUN_08283("RESOURCE", 0x22, screen_space);
-    g_CB0E = FUN_08283("RESOURCE", 0x23, screen_space);
-    g_CB0C = FUN_08283("RESOURCE", 0x24, screen_space);
-    g_CB0A = FUN_08283("RESOURCE", 0x25, screen_space);
+    list_box_left_picture = FUN_08266("RESOURCE", 5, screen_space);
+    list_box_bottom_left_picture = FUN_08283("RESOURCE", 6, screen_space);
+    list_box_top_picture = FUN_08283("RESOURCE", 7, screen_space);
+    list_box_bottom_picture = FUN_08283("RESOURCE", 9, screen_space);
+    list_box_right_picture = FUN_08283("RESOURCE", 8, screen_space);
+    list_box_bottom_right_picture = FUN_08283("RESOURCE", 10, screen_space);
+    list_box_scroll_bar_picture = FUN_08283("RESOURCE", 11, screen_space);
+    list_box_up_button = FUN_08283("RESOURCE", 0x20, screen_space);
+    list_box_down_button = FUN_08283("RESOURCE", 0x21, screen_space);
+    list_box_scroll_top_picture = FUN_08283("RESOURCE", 0x22, screen_space);
+    list_box_scroll_bottom_picture = FUN_08283("RESOURCE", 0x23, screen_space);
+    list_box_up_arrow_picture = FUN_08283("RESOURCE", 0x24, screen_space);
+    list_box_down_arrow_picture = FUN_08283("RESOURCE", 0x25, screen_space);
     for (i = 0; i < 5; i++) {
-        g_CB2A[i] = FUN_08283("RESOURCE", i + 12, screen_space);
-        g_CB16[i] = FUN_08283("RESOURCE", 0x16, screen_space);
+        list_box_row_pictures[i] = FUN_08283("RESOURCE", i + 12, screen_space);
+        list_box_row_right_pictures[i] = FUN_08283("RESOURCE", 0x16, screen_space);
     }
     for (i = 5; i < 10; i++) {
-        g_CB2A[i] = g_CB2A[i - 5];
-        g_CB16[i] = g_CB16[i - 5];
+        list_box_row_pictures[i] = list_box_row_pictures[i - 5];
+        list_box_row_right_pictures[i] = list_box_row_right_pictures[i - 5];
     }
     list_box_scrolling = mode;
     list_box_rows = rows;
@@ -338,26 +338,26 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
             list_box_row_controls[i] = -1000;
         for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
             if (list_box_scrolling == 1)
-                list_box_row_controls[i] = FUN_1DCC9(list_box_left + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
-                                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i,
-                                      list_box_right - FUN_13DD3(g_CB42),
-                                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (i + 1) - 1,
+                list_box_row_controls[i] = FUN_1DCC9(list_box_left + FUN_13DD3(list_box_left_picture) + FUN_13DD3(list_box_scroll_bar_picture),
+                                      list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i,
+                                      list_box_right - FUN_13DD3(list_box_right_picture),
+                                      list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * (i + 1) - 1,
                                       "", -1);
             else
-                list_box_row_controls[i] = FUN_1DCC9(list_box_left + FUN_13DD3(g_CB4A),
-                                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i,
-                                      list_box_right - FUN_13DD3(g_CB42),
-                                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (i + 1) - 1,
+                list_box_row_controls[i] = FUN_1DCC9(list_box_left + FUN_13DD3(list_box_left_picture),
+                                      list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i,
+                                      list_box_right - FUN_13DD3(list_box_right_picture),
+                                      list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * (i + 1) - 1,
                                       "", -1);
         }
         if (list_box_scrolling == 1) {
             if (list_box_first_item > 0)
-                up = FUN_1DB79(list_box_left + FUN_13DD3(g_CB4A) + 4, list_box_top + FUN_13DE7(g_CB46) + 3,
-                               "", g_CB14, "", -1);
+                up = FUN_1DB79(list_box_left + FUN_13DD3(list_box_left_picture) + 4, list_box_top + FUN_13DE7(list_box_top_picture) + 3,
+                               "", list_box_up_button, "", -1);
             if (list_box_first_item + rows < list_box_num_items)
-                down = FUN_1DB79(list_box_left + FUN_13DD3(g_CB4A) + 4,
-                                 list_box_bottom - FUN_13DE7(g_CB44) - 2 - FUN_13DE7(g_CB12),
-                                 "", g_CB12, "", -1);
+                down = FUN_1DB79(list_box_left + FUN_13DD3(list_box_left_picture) + 4,
+                                 list_box_bottom - FUN_13DE7(list_box_bottom_picture) - 2 - FUN_13DE7(list_box_down_button),
+                                 "", list_box_down_button, "", -1);
         }
         box = FUN_1DCC9(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
         cancel = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1B", -1);
@@ -380,56 +380,56 @@ void far FUN_CFD81(void)
         list_box_highlighted_row = picked - 1;
     FUN_1295D();
     FUN_0B250(list_box_left, list_box_top, list_box_right, list_box_bottom);
-    FUN_13A01(list_box_left, list_box_top, g_CB4A);
-    FUN_13A01(list_box_left + FUN_13DD3(g_CB4A), list_box_top, g_CB46);
+    FUN_13A01(list_box_left, list_box_top, list_box_left_picture);
+    FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture), list_box_top, list_box_top_picture);
     FUN_0B250(list_box_left, list_box_top, list_box_right - 5, list_box_bottom);
     if (list_box_scrolling == 0) {
         for (i = 0; i < list_box_rows - 1; i++) {
-            FUN_13D2C(g_CB16[i], i == list_box_highlighted_row ? (FUN_13D2C(g_CB2A[i], 1), 1)
-                                             : (FUN_13D2C(g_CB2A[i], 0), 0));
-            FUN_13A01(list_box_left + FUN_13DD3(g_CB4A),
-                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB2A[i]);
-            FUN_13A01(list_box_right - FUN_13DD3(g_CB42) + 1,
-                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB16[i]);
+            FUN_13D2C(list_box_row_right_pictures[i], i == list_box_highlighted_row ? (FUN_13D2C(list_box_row_pictures[i], 1), 1)
+                                             : (FUN_13D2C(list_box_row_pictures[i], 0), 0));
+            FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture),
+                      list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i, list_box_row_pictures[i]);
+            FUN_13A01(list_box_right - FUN_13DD3(list_box_right_picture) + 1,
+                      list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i, list_box_row_right_pictures[i]);
         }
-        FUN_13D2C(g_CB28, list_box_rows - 1 == list_box_highlighted_row ? (FUN_13D2C(g_CB3C, 1), 1)
-                                               : (FUN_13D2C(g_CB3C, 0), 0));
-        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A),
-                  list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (list_box_rows - 1), g_CB3C);
-        FUN_13A01(list_box_right - FUN_13DD3(g_CB42) + 1,
-                  list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (list_box_rows - 1), g_CB28);
+        FUN_13D2C(list_box_last_row_right_picture, list_box_rows - 1 == list_box_highlighted_row ? (FUN_13D2C(list_box_last_row_picture, 1), 1)
+                                               : (FUN_13D2C(list_box_last_row_picture, 0), 0));
+        FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture),
+                  list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * (list_box_rows - 1), list_box_last_row_picture);
+        FUN_13A01(list_box_right - FUN_13DD3(list_box_right_picture) + 1,
+                  list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * (list_box_rows - 1), list_box_last_row_right_picture);
     } else {
         for (i = 0; i < list_box_rows - 1; i++) {
-            FUN_13D2C(g_CB16[i], i == list_box_highlighted_row ? (FUN_13D2C(g_CB2A[i], 1), 1)
-                                             : (FUN_13D2C(g_CB2A[i], 0), 0));
-            FUN_13A01(list_box_left + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
-                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB2A[i]);
-            FUN_13A01(list_box_right - FUN_13DD3(g_CB42) + 1,
-                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB16[i]);
+            FUN_13D2C(list_box_row_right_pictures[i], i == list_box_highlighted_row ? (FUN_13D2C(list_box_row_pictures[i], 1), 1)
+                                             : (FUN_13D2C(list_box_row_pictures[i], 0), 0));
+            FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture) + FUN_13DD3(list_box_scroll_bar_picture),
+                      list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i, list_box_row_pictures[i]);
+            FUN_13A01(list_box_right - FUN_13DD3(list_box_right_picture) + 1,
+                      list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i, list_box_row_right_pictures[i]);
         }
-        FUN_13D2C(g_CB28, list_box_rows - 1 == list_box_highlighted_row ? (FUN_13D2C(g_CB3C, 1), 1)
-                                               : (FUN_13D2C(g_CB3C, 0), 0));
-        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
-                  list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (list_box_rows - 1), g_CB3C);
-        FUN_13A01(list_box_right - FUN_13DD3(g_CB42) + 1,
-                  list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (list_box_rows - 1), g_CB28);
-        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A),
-                  list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB10), g_CB3E);
-        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A) + 4, list_box_top + FUN_13DE7(g_CB46) + 3, g_CB0C);
-        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A) + 4,
-                  list_box_bottom - FUN_13DE7(g_CB44) - 2 - FUN_13DE7(g_CB0A), g_CB0A);
-        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A), list_box_top + FUN_13DE7(g_CB46), g_CB10);
-        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A), list_box_bottom - FUN_13DE7(g_CB44), g_CB0E);
+        FUN_13D2C(list_box_last_row_right_picture, list_box_rows - 1 == list_box_highlighted_row ? (FUN_13D2C(list_box_last_row_picture, 1), 1)
+                                               : (FUN_13D2C(list_box_last_row_picture, 0), 0));
+        FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture) + FUN_13DD3(list_box_scroll_bar_picture),
+                  list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * (list_box_rows - 1), list_box_last_row_picture);
+        FUN_13A01(list_box_right - FUN_13DD3(list_box_right_picture) + 1,
+                  list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * (list_box_rows - 1), list_box_last_row_right_picture);
+        FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture),
+                  list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_scroll_top_picture), list_box_scroll_bar_picture);
+        FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture) + 4, list_box_top + FUN_13DE7(list_box_top_picture) + 3, list_box_up_arrow_picture);
+        FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture) + 4,
+                  list_box_bottom - FUN_13DE7(list_box_bottom_picture) - 2 - FUN_13DE7(list_box_down_arrow_picture), list_box_down_arrow_picture);
+        FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture), list_box_top + FUN_13DE7(list_box_top_picture), list_box_scroll_top_picture);
+        FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture), list_box_bottom - FUN_13DE7(list_box_bottom_picture), list_box_scroll_bottom_picture);
     }
     FUN_0B250(list_box_left, list_box_top, list_box_right, list_box_bottom);
-    FUN_13A01(list_box_left + FUN_13DD3(g_CB4A), list_box_bottom - FUN_13DE7(g_CB44) + 1, g_CB44);
-    FUN_13A01(list_box_left, list_box_bottom - FUN_13DE7(g_CB48) + 1, g_CB48);
-    FUN_13A01(list_box_right - FUN_13DD3(g_CB42) + 1, list_box_top, g_CB42);
-    FUN_13A01(list_box_right - FUN_13DD3(g_CB40) + 1, list_box_bottom - FUN_13DE7(g_CB40) + 1, g_CB40);
-    FUN_0C6BD(4, g_6F87);
+    FUN_13A01(list_box_left + FUN_13DD3(list_box_left_picture), list_box_bottom - FUN_13DE7(list_box_bottom_picture) + 1, list_box_bottom_picture);
+    FUN_13A01(list_box_left, list_box_bottom - FUN_13DE7(list_box_bottom_left_picture) + 1, list_box_bottom_left_picture);
+    FUN_13A01(list_box_right - FUN_13DD3(list_box_right_picture) + 1, list_box_top, list_box_right_picture);
+    FUN_13A01(list_box_right - FUN_13DD3(list_box_bottom_right_picture) + 1, list_box_bottom - FUN_13DE7(list_box_bottom_right_picture) + 1, list_box_bottom_right_picture);
+    FUN_0C6BD(4, list_box_title_shadow_colors);
     FUN_0C701(0xFB);
     FUN_0CA11((list_box_left + list_box_right) / 2 + 1, list_box_top + 5, list_box_title);
-    FUN_0C6BD(4, g_6F82);
+    FUN_0C6BD(4, list_box_title_colors);
     FUN_0C701(0x14);
     FUN_0CA11((list_box_left + list_box_right) / 2, list_box_top + 4, list_box_title);
     FUN_0B2A7();
@@ -437,12 +437,12 @@ void far FUN_CFD81(void)
     for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
         FUN_0C701(i == list_box_highlighted_row ? (FUN_0C62F(0xB2), 0xB6) : (FUN_0C62F(0xB6), 0x35));
         if (list_box_scrolling == 1)
-            FUN_0CC63(list_box_left + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E) + 4,
-                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i + 2,
+            FUN_0CC63(list_box_left + FUN_13DD3(list_box_left_picture) + FUN_13DD3(list_box_scroll_bar_picture) + 4,
+                      list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i + 2,
                       list_box_items[i + list_box_first_item]);
         else
-            FUN_0CC63(list_box_left + FUN_13DD3(g_CB4A) + 4,
-                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i + 2,
+            FUN_0CC63(list_box_left + FUN_13DD3(list_box_left_picture) + 4,
+                      list_box_top + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_row_pictures[0]) * i + 2,
                       list_box_items[i + list_box_first_item]);
     }
 }
@@ -464,13 +464,13 @@ void far FUN_D04A1(int rows, char **items, char *title)
             maxWidth = FUN_0E26A(items[i]);
     }
     if (list_box_scrolling != 0)
-        maxWidth += FUN_13DD3(g_CB3E);
+        maxWidth += FUN_13DD3(list_box_scroll_bar_picture);
     titleWidth = FUN_0E26A(title);
     if (titleWidth > maxWidth)
         maxWidth = titleWidth;
     maxWidth += 8;
-    width = maxWidth + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB42);
-    height = FUN_13DE7(g_CB2A[0]) * rows + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB44);
+    width = maxWidth + FUN_13DD3(list_box_left_picture) + FUN_13DD3(list_box_right_picture);
+    height = FUN_13DE7(list_box_row_pictures[0]) * rows + FUN_13DE7(list_box_top_picture) + FUN_13DE7(list_box_bottom_picture);
     list_box_left = (320 - width) / 2;
     list_box_top = (200 - height) / 2;
     list_box_right = list_box_left + width - 1;
@@ -515,43 +515,43 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     int done;
 
     FUN_D05B4(style, pic1);
-    g_CB4C = 3;
-    if (wizard_records[0].spell_books[g_CB4C] < wizard_records[0].spell_books[2])
-        g_CB4C = 2;
-    if (wizard_records[0].spell_books[g_CB4C] < wizard_records[0].spell_books[4])
-        g_CB4C = 4;
-    if (wizard_records[0].spell_books[g_CB4C] < wizard_records[0].spell_books[0])
-        g_CB4C = 0;
-    if (wizard_records[0].spell_books[g_CB4C] < wizard_records[0].spell_books[1])
-        g_CB4C = 1;
-    switch (g_CB4C) {
+    notice_realm = 3;
+    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[2])
+        notice_realm = 2;
+    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[4])
+        notice_realm = 4;
+    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[0])
+        notice_realm = 0;
+    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[1])
+        notice_realm = 1;
+    switch (notice_realm) {
     case 2:
-        g_CB4C = 0;
+        notice_realm = 0;
         break;
     case 4:
-        g_CB4C = 1;
+        notice_realm = 1;
         break;
     case 3:
-        g_CB4C = 2;
+        notice_realm = 2;
         break;
     case 0:
-        g_CB4C = 3;
+        notice_realm = 3;
         break;
     case 1:
-        g_CB4C = 4;
+        notice_realm = 4;
         break;
     }
     notice_color_cycle = anim;
     notice_color_cycle_step = 0;
     FUN_0C778();
-    if (g_6F9A == 2)
+    if (notice_draw_mode == 2)
         FUN_127E3();
     if (fade == 1) {
         FUN_1278A();
         FUN_0B89D(0, 0, 0x13F, 0xC7, 3);
     }
     FUN_1291A();
-    g_CB4E = msg;
+    message_box_text = msg;
     notice_picture1 = pic1;
     notice_picture2 = pic2;
     notice_style = style;
@@ -563,8 +563,8 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     notice_color_cycle_step = 0;
     ((void (far *)(int, int))FUN_0DE88)(4, 0);
     width = FUN_0ED06(0xAF, msg, 0);
-    g_CB52 = x - (width + 0x60) / 2;
-    g_CB50 = y;
+    message_box_x = x - (width + 0x60) / 2;
+    message_box_y = y;
     FUN_224B9(FUN_D0967, 1);
     FUN_138DC(notice_box_pictures[notice_style]);
     if (pic1 != 0)
@@ -574,7 +574,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     FUN_0F280();
     FUN_0F818();
     done = 0;
-    if (g_6F9A == 1) {
+    if (notice_draw_mode == 1) {
         FUN_1278A();
         FUN_D0967();
     } else
@@ -606,41 +606,41 @@ void far FUN_D0967(void)
     }
     FUN_1295D();
     ((void (far *)(int, int))FUN_0DE88)(4, 0);
-    width = FUN_0ED06(0xAF, g_CB4E, 0);
+    width = FUN_0ED06(0xAF, message_box_text, 0);
     FUN_1278A();
-    FUN_0B250(0, 0, width + g_CB52 + off + 12, 0xC7);
-    FUN_13A01(g_CB52, g_CB50, notice_box_pictures[notice_style]);
+    FUN_0B250(0, 0, width + message_box_x + off + 12, 0xC7);
+    FUN_13A01(message_box_x, message_box_y, notice_box_pictures[notice_style]);
     if (notice_style == 2)
-        FUN_13913(g_CB52 - 23, g_CB50 - 19, notice_realm_pictures[g_CB4C]);
+        FUN_13913(message_box_x - 23, message_box_y - 19, notice_realm_pictures[notice_realm]);
     FUN_0B2A7();
-    FUN_0B9E0(g_CB52 + width + off + 12, g_CB50, g_CB52 + width + off + 0x3E, g_CB50 + 0x37, 0);
+    FUN_0B9E0(message_box_x + width + off + 12, message_box_y, message_box_x + width + off + 0x3E, message_box_y + 0x37, 0);
     if (notice_alt_side == 0)
-        FUN_13913(g_CB52 + width + off + 12, g_CB50, notice_side_pictures[notice_style]);
+        FUN_13913(message_box_x + width + off + 12, message_box_y, notice_side_pictures[notice_style]);
     else
-        FUN_13913(g_CB52 + width + off + 12, g_CB50, notice_alt_side_pictures[notice_style]);
+        FUN_13913(message_box_x + width + off + 12, message_box_y, notice_alt_side_pictures[notice_style]);
     if (notice_picture1 != 0) {
         FUN_13BBB(notice_picture1, work_picture_buf);
-        FUN_152D2(g_CB52 + width + notice_picture1_x + off + 16, g_CB50 + notice_picture1_y, work_picture_buf);
+        FUN_152D2(message_box_x + width + notice_picture1_x + off + 16, message_box_y + notice_picture1_y, work_picture_buf);
     }
     if (notice_picture2 != 0) {
         FUN_13BBB(notice_picture2, work_picture_buf);
-        FUN_152D2(g_CB52 + width + notice_picture2_x + off + 16, g_CB50 + notice_picture2_y, work_picture_buf);
+        FUN_152D2(message_box_x + width + notice_picture2_x + off + 16, message_box_y + notice_picture2_y, work_picture_buf);
     }
     if (notice_style == 3) {
-        FUN_0C6BD(4, g_6F78);
+        FUN_0C6BD(4, message_shadow_colors);
         FUN_0DE88(4, 15, 15);
-        FUN_0E3D1(g_CB52 + off + 11, g_CB50 + 9, width + 1, g_CB4E, 0);
-        FUN_0E3D1(g_CB52 + off + 10, g_CB50 + 9, width + 1, g_CB4E, 0);
+        FUN_0E3D1(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
+        FUN_0E3D1(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
         FUN_0DE88(4, 4, 15);
         FUN_0C701(0x15);
     } else {
-        FUN_0C6BD(4, g_6F9C[notice_style]);
+        FUN_0C6BD(4, notice_shadow_colors[notice_style]);
         FUN_0DE88(4, 15, 15);
-        FUN_0E3D1(g_CB52 + off + 11, g_CB50 + 9, width + 1, g_CB4E, 0);
-        FUN_0E3D1(g_CB52 + off + 10, g_CB50 + 9, width + 1, g_CB4E, 0);
-        FUN_0C6BD(4, g_6FB0[notice_style]);
+        FUN_0E3D1(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
+        FUN_0E3D1(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
+        FUN_0C6BD(4, notice_text_colors[notice_style]);
     }
-    FUN_0E3D1(g_CB52 + off + 10, g_CB50 + 8, width + 1, g_CB4E, 0);
+    FUN_0E3D1(message_box_x + off + 10, message_box_y + 8, width + 1, message_box_text, 0);
     if (notice_color_cycle == 1) {
         FUN_0FA92(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
@@ -659,43 +659,43 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
 
     FUN_D05B4(style, pic1);
     fade = 0;
-    g_CB4C = 3;
-    if (wizard_records[0].spell_books[g_CB4C] < wizard_records[0].spell_books[2])
-        g_CB4C = 2;
-    if (wizard_records[0].spell_books[g_CB4C] < wizard_records[0].spell_books[4])
-        g_CB4C = 4;
-    if (wizard_records[0].spell_books[g_CB4C] < wizard_records[0].spell_books[0])
-        g_CB4C = 0;
-    if (wizard_records[0].spell_books[g_CB4C] < wizard_records[0].spell_books[1])
-        g_CB4C = 1;
-    switch (g_CB4C) {
+    notice_realm = 3;
+    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[2])
+        notice_realm = 2;
+    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[4])
+        notice_realm = 4;
+    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[0])
+        notice_realm = 0;
+    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[1])
+        notice_realm = 1;
+    switch (notice_realm) {
     case 2:
-        g_CB4C = 0;
+        notice_realm = 0;
         break;
     case 4:
-        g_CB4C = 1;
+        notice_realm = 1;
         break;
     case 3:
-        g_CB4C = 2;
+        notice_realm = 2;
         break;
     case 0:
-        g_CB4C = 3;
+        notice_realm = 3;
         break;
     case 1:
-        g_CB4C = 4;
+        notice_realm = 4;
         break;
     }
     notice_color_cycle = anim;
     notice_color_cycle_step = 0;
     FUN_0C778();
-    if (g_6F9A == 2)
+    if (notice_draw_mode == 2)
         FUN_127E3();
     if (fade == 1) {
         FUN_1278A();
         FUN_0B89D(0, 0, 0x13F, 0xC7, 3);
     }
     FUN_1291A();
-    g_CB4E = msg;
+    message_box_text = msg;
     notice_picture1 = pic1;
     notice_picture2 = pic2;
     notice_style = style;
@@ -707,11 +707,11 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     notice_color_cycle_step = 0;
     ((void (far *)(int, int))FUN_0DE88)(4, 0);
     width = FUN_0ED06(0xAF, msg, 0);
-    if (g_6FC4[g_CB4C] < 0)
-        g_CB52 = 6 - g_6FC4[g_CB4C];
+    if (notice_realm_picture_x[notice_realm] < 0)
+        message_box_x = 6 - notice_realm_picture_x[notice_realm];
     else
-        g_CB52 = 6;
-    g_CB50 = y;
+        message_box_x = 6;
+    message_box_y = y;
     FUN_224B9(FUN_D0EFB, 1);
     FUN_138DC(notice_box_pictures[notice_style]);
     if (pic1 != 0)
@@ -721,7 +721,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     FUN_0F3DE(0xC6, 0xC6);
     FUN_0F280();
     done = 0;
-    if (g_6F9A == 1) {
+    if (notice_draw_mode == 1) {
         FUN_1278A();
         FUN_D0967();
     } else
@@ -746,32 +746,32 @@ void far FUN_D0EFB(void)
     }
     FUN_1295D();
     ((void (far *)(int, int))FUN_0DE88)(4, 0);
-    width = FUN_0ED06(0xAF, g_CB4E, 0);
-    x = width + g_CB52 + g_6FD8[g_CB4C];
+    width = FUN_0ED06(0xAF, message_box_text, 0);
+    x = width + message_box_x + notice_realm_text_x[notice_realm];
     FUN_1278A();
     FUN_0B250(0, 0, x, 0xC7);
-    FUN_13A01(g_CB52, g_CB50, notice_box_pictures[notice_style]);
-    FUN_13913(g_CB52 + g_6FC4[g_CB4C] - 1, g_CB50 + g_6FCE[g_CB4C], notice_realm_pictures[g_CB4C]);
+    FUN_13A01(message_box_x, message_box_y, notice_box_pictures[notice_style]);
+    FUN_13913(message_box_x + notice_realm_picture_x[notice_realm] - 1, message_box_y + notice_realm_picture_y[notice_realm], notice_realm_pictures[notice_realm]);
     FUN_0B2A7();
-    FUN_0B9E0(x + 2, g_CB50, x + 0x2F, g_CB50 + 0x37, 0);
+    FUN_0B9E0(x + 2, message_box_y, x + 0x2F, message_box_y + 0x37, 0);
     if (notice_alt_side == 0)
-        FUN_13913(x + 1, g_CB50, notice_side_pictures[notice_style]);
+        FUN_13913(x + 1, message_box_y, notice_side_pictures[notice_style]);
     else
-        FUN_13913(x + 1, g_CB50, notice_alt_side_pictures[notice_style]);
+        FUN_13913(x + 1, message_box_y, notice_alt_side_pictures[notice_style]);
     if (notice_picture1 != 0) {
         FUN_13BBB(notice_picture1, work_picture_buf);
-        FUN_152D2(x + notice_picture1_x + 7, g_CB50 + notice_picture1_y, work_picture_buf);
+        FUN_152D2(x + notice_picture1_x + 7, message_box_y + notice_picture1_y, work_picture_buf);
     }
     if (notice_picture2 != 0) {
         FUN_13BBB(notice_picture2, work_picture_buf);
-        FUN_152D2(notice_picture2_x + x + 7, g_CB50 + notice_picture2_y, work_picture_buf);
+        FUN_152D2(notice_picture2_x + x + 7, message_box_y + notice_picture2_y, work_picture_buf);
     }
-    FUN_0C6BD(4, g_6F9C[notice_style]);
+    FUN_0C6BD(4, notice_shadow_colors[notice_style]);
     FUN_0DE88(4, 15, 15);
-    FUN_0E3D1(g_CB52 + g_6FD8[g_CB4C] + 1, g_CB50 + 9, width + 1, g_CB4E, 0);
-    FUN_0E3D1(g_CB52 + g_6FD8[g_CB4C], g_CB50 + 9, width + 1, g_CB4E, 0);
-    FUN_0C6BD(4, g_6FB0[notice_style]);
-    FUN_0E3D1(g_CB52 + g_6FD8[g_CB4C], g_CB50 + 8, width + 1, g_CB4E, 0);
+    FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm] + 1, message_box_y + 9, width + 1, message_box_text, 0);
+    FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 9, width + 1, message_box_text, 0);
+    FUN_0C6BD(4, notice_text_colors[notice_style]);
+    FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 8, width + 1, message_box_text, 0);
     if (notice_color_cycle == 1) {
         FUN_0FA92(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
@@ -1040,23 +1040,23 @@ void far FUN_D1F53(int x, int y, int pic, int steps, int *outX, int *outY)
         bottom = 0x13B;
         top = 0x13B - h + 1;
     }
-    if (g_6FE2 > steps)
-        g_6FE2 = steps;
-    if (g_6FE2 == steps) {
+    if (picture_grow_step > steps)
+        picture_grow_step = steps;
+    if (picture_grow_step == steps) {
         *outX = left;
         *outY = top;
     } else {
-        *outX = (long)g_6FE2 * (left - x) / steps + x;
-        *outY = (long)g_6FE2 * (top - y) / steps + y;
-        pct = g_6FE2 * 100 / steps;
+        *outX = (long)picture_grow_step * (left - x) / steps + x;
+        *outY = (long)picture_grow_step * (top - y) / steps + y;
+        pct = picture_grow_step * 100 / steps;
         FUN_15AE7(pic, pct, pct);
     }
-    g_6FE2++;
+    picture_grow_step++;
 }
 
 void far FUN_D209B(void)
 {
-    g_6FE2 = 1;
+    picture_grow_step = 1;
 }
 
 void far FUN_D20A6(void)
