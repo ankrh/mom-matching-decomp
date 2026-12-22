@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1409 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1410 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -137,7 +137,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SBFB90.C`](#sbfb90c): 36 routines, 31 named
 - [`SC4570.C`](#sc4570c): 19 routines, 8 named
 - [`SC60E0.C`](#sc60e0c): 14 routines, 11 named
-- [`SCAAF0.C`](#scaaf0c): 18 routines, 12 named
+- [`SCAAF0.C`](#scaaf0c): 18 routines, 13 named
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
 - [`SCE470.C`](#sce470c): 8 routines, 6 named
@@ -4668,15 +4668,15 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
-  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_719EF`](#fun_719ef) and 12 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0) and 12 more.
 - <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0.  
   `int far Unit_Has_Wind_Walking(int unit_idx)`  
   WIZARDS.EXE 0x51C3C  
-  Called by [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_719EF`](#fun_719ef), [`FUN_74727`](#fun_74727), [`FUN_CB7C7`](#fun_cb7c7), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Units_Ordered_To`](#list_units_ordered_to) and 7 more.
+  Called by [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_719EF`](#fun_719ef), [`FUN_74727`](#fun_74727), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Units_Ordered_To`](#list_units_ordered_to) and 7 more.
 - <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Cross_Water(register int unit)`  
   WIZARDS.EXE 0x51C9B  
-  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_74727`](#fun_74727), [`FUN_CB7C7`](#fun_cb7c7), [`FUN_E6B00`](#fun_e6b00) and 5 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_74727`](#fun_74727), [`FUN_E6B00`](#fun_e6b00) and 5 more.
 - <a id="unit_is_sailing"></a>**`Unit_Is_Sailing`**: 1 if the unit's type sails (movement flag 2), as ships do; else 0.  
   `int far Unit_Is_Sailing(int unit)`  
   WIZARDS.EXE 0x51D11  
@@ -7180,7 +7180,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Unit_Rating(int unit)`  
   WIZARDS.EXE 0x98918  
   Calls [`Defense_Rating`](#defense_rating), [`Load_Battle_Unit`](#load_battle_unit), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`FUN_CB7C7`](#fun_cb7c7), [`FUN_E7D99`](#fun_e7d99), [`FUN_E875E`](#fun_e875e), [`FUN_E90C2`](#fun_e90c2), [`FUN_EFDBD`](#fun_efdbd), [`FUN_F1A3B`](#fun_f1a3b).
+  Called by [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`FUN_E7D99`](#fun_e7d99), [`FUN_E875E`](#fun_e875e), [`FUN_E90C2`](#fun_e90c2), [`FUN_EFDBD`](#fun_efdbd), [`FUN_F1A3B`](#fun_f1a3b).
 - <a id="set_unit_type_upkeep_and_sounds"></a>**`Set_Unit_Type_Upkeep_And_Sounds`**: Sets the gold upkeep of the heroes and normal unit types (all before the first fantastic one, 0x9A) to cost / 50 rounded up, none for each race's Spearmen, and every unit type's sounds.  
   `void far Set_Unit_Type_Upkeep_And_Sounds(void)`  
   WIZARDS.EXE 0x98A30  
@@ -8789,7 +8789,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (FUN_F419C ..  
   `void far FUN_CAB1F(void)`  
   WIZARDS.EXE 0xCAB1F  
-  Calls [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`FUN_77930`](#fun_77930), [`FUN_B29D4`](#fun_b29d4), [`FUN_CB353`](#fun_cb353), [`FUN_CB7C7`](#fun_cb7c7), [`FUN_CCBB3`](#fun_ccbb3) and 14 more.  
+  Calls [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`FUN_77930`](#fun_77930), [`FUN_B29D4`](#fun_b29d4), [`FUN_CB353`](#fun_cb353), [`FUN_CCBB3`](#fun_ccbb3) and 14 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
@@ -8808,8 +8808,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Count_Known_Spells(int player)`  
   WIZARDS.EXE 0xCB787  
   Called by [`FUN_F3F51`](#fun_f3f51).
-- <a id="fun_cb7c7"></a>**`FUN_CB7C7`**: For wizard p, scores city_list entries (own in ai_city_own_value, allied/owner-5 in ai_city_enemy_value), groups p's unit_list units by location into ai_own_groups stacks (flags, strength, area) adding their value to ai_city_own_strength, groups other units into enemy_groups adding value to ai_city_enemy_strength for matching/nearby entries, then counts p's units with f_14 > 0 in ai_num_transports  
-  `void far FUN_CB7C7(int p)`  
+- <a id="ai_survey_cities_and_groups"></a>**`AI_Survey_Cities_And_Groups`**: Surveys the map for computer wizard `player` (5: the neutrals): values its and its enemies' cities, gathers its own and all other units by square into groups, rates the forces at each city and counts its transports.  
+  `void far AI_Survey_Cities_And_Groups(int player)`  
   WIZARDS.EXE 0xCB7C7  
   Calls [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying), [`Unit_Rating`](#unit_rating).  
   Called by [`FUN_CAB1F`](#fun_cab1f).

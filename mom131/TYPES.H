@@ -159,7 +159,7 @@ struct Enemy_Group {
     signed char f_03;
     unsigned strength;  /* sum of its units' AI combat values; transports, settlers and engineers add 0 */
 };
-/* One of the AI wizard's own groups, the units on one map square (FUN_CB7C7). */
+/* One of the AI wizard's own groups, the units on one map square (AI_Survey_Cities_And_Groups). */
 struct Ai_Group {
     char x, y, plane;
     unsigned char flags;

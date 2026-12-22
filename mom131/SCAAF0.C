@@ -46,7 +46,7 @@ void far FUN_CAB1F(void)
         FUN_F3F51(p);
         g_6F60 = 0;
         AI_List_Hostile_Wizards(p);
-        FUN_CB7C7(p);
+        AI_Survey_Cities_And_Groups(p);
         AI_Evaluate_Landmasses(p);
         FUN_F1EA4(p);
         if (wizard_records[p].casting_cost_left <= 0 && wizard_records[p].casting_spell != 0) {
@@ -56,7 +56,7 @@ void far FUN_CAB1F(void)
             if (ai_refresh_needed == 1) {
                 FUN_F3E70();
                 AI_List_Hostile_Wizards(p);
-                FUN_CB7C7(p);
+                AI_Survey_Cities_And_Groups(p);
             }
             if (wizard_records[p].casting_spell == 0) FUN_DCD26(p);
         }
@@ -276,67 +276,71 @@ int far Count_Known_Spells(int player)
     return count;
 }
 
-/*
- * For wizard p, scores city_list entries (own in ai_city_own_value, allied/owner-5 in
- * ai_city_enemy_value), groups p's unit_list units by location into ai_own_groups stacks (flags,
- * strength, area) adding their value to ai_city_own_strength, groups other units into enemy_groups
- * adding value to ai_city_enemy_strength for matching/nearby entries, then counts p's units with
- * f_14 > 0 in ai_num_transports.
- */
-void far FUN_CB7C7(int p)
+/* Surveys the map for computer wizard `player` (5: the neutrals): values its and its enemies' cities,
+   gathers its own and all other units by square into groups, rates the forces at each city and
+   counts its transports. */
+void far AI_Survey_Cities_And_Groups(int player)
 {
-    int i;
+    int city;
     int owner;
     int j;
     int found;
-    int value;
-    int a0c;
-    int a0e;
-    int a10;
-    int a12;
-    int a14;
+    int rating;
+    int flying;
+    int wind_walking;
+    int hero_or_ship;
+    int melds;
+    int crosses_water;
     int k;
     register int unit;
 
-    for (i = 0; i < city_count; i++) {
-        ai_city_enemy_strength[i] = 0;
-        ai_city_own_strength[i] = 0;
-        ai_city_enemy_value[i] = 0;
-        ai_city_own_value[i] = 0;
-        owner = city_list[i].owner;
-        if (owner == p) {
-            ai_city_own_value[i] = city_list[i].population;
-            if (city_list[i].race == 1 || city_list[i].race == 2 || city_list[i].race == 3 ||
-                city_list[i].race == 4 || city_list[i].race == 14)
-                ai_city_own_value[i] *= 2;
-            ai_city_own_value[i] += city_list[i].num_buildings * 2;
-            if (wizard_fortresses[p].x == city_list[i].x && wizard_fortresses[p].y == city_list[i].y &&
-                wizard_fortresses[p].plane == city_list[i].plane)
-                ai_city_own_value[i] += game_turn * 2;
-        } else if ((wizard_records[p].hostility[owner] >= 2 && wizard_records[p].peace_turns[owner] == 0) || owner == 5) {
-            ai_city_enemy_value[i] = city_list[i].population;
-            if (city_list[i].race == 1 || city_list[i].race == 2 || city_list[i].race == 3 ||
-                city_list[i].race == 4 || city_list[i].race == 14)
-                ai_city_enemy_value[i] *= 2;
-            ai_city_enemy_value[i] += city_list[i].num_buildings * 2;
-            if (wizard_fortresses[owner].x == city_list[i].x && wizard_fortresses[owner].y == city_list[i].y &&
-                wizard_fortresses[owner].plane == city_list[i].plane && owner != 5)
-                ai_city_enemy_value[i] += 200;
+    for (city = 0; city < city_count; city++) {
+        ai_city_enemy_strength[city] = 0;
+        ai_city_own_strength[city] = 0;
+        ai_city_enemy_value[city] = 0;
+        ai_city_own_value[city] = 0;
+        owner = city_list[city].owner;
+        if (owner == player) {
+            /* population, doubled for the Myrran races Beastmen, Dark Elf, Draconian and Dwarven;
+               Troll is 13, and the 14 tested matches no city's race */
+            ai_city_own_value[city] = city_list[city].population;
+            if (city_list[city].race == 1 || city_list[city].race == 2 || city_list[city].race == 3 ||
+                city_list[city].race == 4 || city_list[city].race == 14)
+                ai_city_own_value[city] *= 2;
+            ai_city_own_value[city] += city_list[city].num_buildings * 2;
+            if (wizard_fortresses[player].x == city_list[city].x && wizard_fortresses[player].y == city_list[city].y &&
+                wizard_fortresses[player].plane == city_list[city].plane)
+                ai_city_own_value[city] += game_turn * 2;
+        } else if ((wizard_records[player].hostility[owner] >= 2 && wizard_records[player].peace_turns[owner] == 0) || owner == 5) {
+            ai_city_enemy_value[city] = city_list[city].population;
+            if (city_list[city].race == 1 || city_list[city].race == 2 || city_list[city].race == 3 ||
+                city_list[city].race == 4 || city_list[city].race == 14)
+                ai_city_enemy_value[city] *= 2;
+            ai_city_enemy_value[city] += city_list[city].num_buildings * 2;
+            if (wizard_fortresses[owner].x == city_list[city].x && wizard_fortresses[owner].y == city_list[city].y &&
+                wizard_fortresses[owner].plane == city_list[city].plane && owner != 5)
+                ai_city_enemy_value[city] += 200;
+            /* the original's slip: `unit`, not yet set here, indexes city_list; `city` was likely meant */
             if (city_list[unit].owner == 0)
-                ai_city_enemy_value[i] *= 2;
+                ai_city_enemy_value[city] *= 2;
         }
     }
     ai_num_own_groups = 0;
     ai_num_enemy_groups = 0;
     for (unit = 0; unit < unit_count; unit++) {
-        value = Unit_Rating(unit);
-        a0c = Unit_Is_Flying(unit);
-        a0e = Unit_Has_Wind_Walking(unit);
-        a14 = Unit_Can_Cross_Water(unit);
-        if (unit_list[unit].unit_type < 40) a10 = 1; else a10 = 0;
-        if (unit_types[unit_list[unit].unit_type].abilities & 0x400) a12 = 1; else a12 = 0;
-        if (unit_list[unit].owner == p) {
+        rating = Unit_Rating(unit);
+        flying = Unit_Is_Flying(unit);
+        wind_walking = Unit_Has_Wind_Walking(unit);
+        crosses_water = Unit_Can_Cross_Water(unit);
+        /* unit types 0-39: the heroes, the ships, the Catapult and Barbarian Spearmen */
+        if (unit_list[unit].unit_type < 40) hero_or_ship = 1; else hero_or_ship = 0;
+        if (unit_types[unit_list[unit].unit_type].abilities & 0x400) melds = 1; else melds = 0;  /* Meld With Node */
+        if (unit_list[unit].owner == player) {
             if (ai_num_own_groups < 80) {
+                /* group flags: 1 a transport, 2 Construction, 4 Purify, 8 all fly or cross water,
+                   0x10 Wind Walking, 0x20 a unit type below 40, 0x40 Meld With Node, 0x80 Create
+                   Outpost (for the neutrals, also a fantastic unit). `x = x | n`, `x = x + 1` and
+                   `x = x - 1` on these char fields, not `|=`, `++` or `--`: the bytes need them. */
                 found = 0;
                 for (j = 0; j < ai_num_own_groups && found == 0; j++) {
                     if (unit_list[unit].x == ai_own_groups[j].x && unit_list[unit].y == ai_own_groups[j].y &&
@@ -345,45 +349,45 @@ void far FUN_CB7C7(int p)
                         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
                             ai_own_groups[j].flags = ai_own_groups[j].flags | 1;
                             ai_own_groups[j].transport_room += unit_types[unit_list[unit].unit_type].transport_capacity;
-                            value = 0;
-                        } else if (a14 == 0 && a0c == 0) {
+                            rating = 0;
+                        } else if (crosses_water == 0 && flying == 0) {
                             ai_own_groups[j].transport_room = ai_own_groups[j].transport_room - 1;
                         }
                         if (unit_types[unit_list[unit].unit_type].construction > 0) {
                             ai_own_groups[j].flags = ai_own_groups[j].flags | 2;
-                            value = 0;
+                            rating = 0;
                         }
-                        if (unit_types[unit_list[unit].unit_type].abilities & 0x4000)
+                        if (unit_types[unit_list[unit].unit_type].abilities & 0x4000)  /* Purify */
                             ai_own_groups[j].flags = ai_own_groups[j].flags | 4;
-                        if (unit_types[unit_list[unit].unit_type].abilities & 0x20) {
+                        if (unit_types[unit_list[unit].unit_type].abilities & 0x20) {  /* Create Outpost */
                             ai_own_groups[j].flags = ai_own_groups[j].flags | 0x80;
-                            value = 0;
+                            rating = 0;
                         }
-                        if (p == 5 && (unit_types[unit_list[unit].unit_type].abilities & 1)) {
+                        if (player == 5 && (unit_types[unit_list[unit].unit_type].abilities & 1)) {  /* fantastic */
                             ai_own_groups[j].flags = ai_own_groups[j].flags | 0x80;
-                            value = 0;
+                            rating = 0;
                         }
                         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
                             ai_own_groups[j].flags = ai_own_groups[j].flags | 1;
-                            value = 0;
+                            rating = 0;
                         }
-                        if (a0c == 0 && a14 == 0)
+                        if (flying == 0 && crosses_water == 0)
                             ai_own_groups[j].flags = ai_own_groups[j].flags & 0xF7;
-                        if (a0e == 1) {
+                        if (wind_walking == 1) {
                             ai_own_groups[j].flags = ai_own_groups[j].flags | 0x10;
                             ai_own_groups[j].transport_room = 8;
                         }
-                        if (a10 == 1) {
+                        if (hero_or_ship == 1) {
                             ai_own_groups[j].flags = ai_own_groups[j].flags | 0x20;
-                            value = value * 2 / 3;
+                            rating = rating * 2 / 3;
                         }
-                        if (a12 == 1)
+                        if (melds == 1)
                             ai_own_groups[j].flags = ai_own_groups[j].flags | 0x40;
                         if (unit_types[unit_list[unit].unit_type].construction > 0) {
-                            value = 0;
+                            rating = 0;
                             ai_own_groups[j].flags = ai_own_groups[j].flags | 2;
                         }
-                        ai_own_groups[j].strength += value;
+                        ai_own_groups[j].strength += rating;
                         if (unit_list[unit].order == 2)
                             ai_own_groups[j].group_order = 2;
                         else if (ai_own_groups[j].group_order != 2 && unit_list[unit].order == 3)
@@ -404,37 +408,39 @@ void far FUN_CB7C7(int p)
                     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
                         ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 1;
                         ai_own_groups[ai_num_own_groups].transport_room += unit_types[unit_list[unit].unit_type].transport_capacity;
-                        value = 0;
-                    } else if (a14 == 0 && a0c == 0) {
+                        rating = 0;
+                    } else if (crosses_water == 0 && flying == 0) {
                         ai_own_groups[ai_num_own_groups].transport_room = ai_own_groups[ai_num_own_groups].transport_room - 1;
                     }
                     if (unit_types[unit_list[unit].unit_type].construction > 0) {
                         ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 2;
-                        value = 0;
+                        rating = 0;
                     }
-                    if (unit_types[unit_list[unit].unit_type].abilities & 0x4000)
+                    if (unit_types[unit_list[unit].unit_type].abilities & 0x4000)  /* Purify */
                         ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 4;
-                    if (unit_types[unit_list[unit].unit_type].abilities & 0x20) {
+                    if (unit_types[unit_list[unit].unit_type].abilities & 0x20) {  /* Create Outpost */
                         ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 0x80;
-                        value = 0;
+                        rating = 0;
                     }
-                    if (a0c == 0 && a14 == 0)
+                    if (flying == 0 && crosses_water == 0)
                         ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags & 0xF7;
-                    if (a0e == 1) {
+                    if (wind_walking == 1) {
                         ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 0x10;
                         ai_own_groups[ai_num_own_groups].transport_room = 8;
                     }
-                    if (a10 == 1)
+                    if (hero_or_ship == 1)
                         ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 0x20;
-                    if (a12 == 1)
+                    if (melds == 1)
                         ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 0x40;
-                    ai_own_groups[ai_num_own_groups].strength = value;
+                    ai_own_groups[ai_num_own_groups].strength = rating;
                     ai_own_groups[ai_num_own_groups].group_order = unit_list[unit].order;
                     if (unit_list[unit].order == 2)
                         ai_own_groups[ai_num_own_groups].group_order = 2;
                     else if (ai_own_groups[ai_num_own_groups].group_order != 2 && unit_list[unit].order == 3)
                         ai_own_groups[ai_num_own_groups].group_order = 3;
-                    if (p == 5) {
+                    /* the neutrals keep a new group only if its unit can Create Outpost and it stands
+                       outside a city */
+                    if (player == 5) {
                         found = 0;
                         if ((ai_own_groups[ai_num_own_groups].flags & 0x80) == 0)
                             found = 1;
@@ -453,10 +459,11 @@ void far FUN_CB7C7(int p)
                 for (j = 0; j < city_count; j++) {
                     if (unit_list[unit].x == city_list[j].x && unit_list[unit].y == city_list[j].y &&
                         unit_list[unit].plane == city_list[j].plane)
-                        ai_city_own_strength[j] += value;
+                        ai_city_own_strength[j] += rating;
                 }
             }
         } else if (ai_num_enemy_groups < 240) {
+            /* a unit in a city joins no enemy group */
             found = 0;
             for (j = 0; j < city_count && found == 0; j++) {
                 if (unit_list[unit].x == city_list[j].x && unit_list[unit].y == city_list[j].y &&
@@ -467,12 +474,12 @@ void far FUN_CB7C7(int p)
                 if (unit_list[unit].x == enemy_groups[j].x && unit_list[unit].y == enemy_groups[j].y &&
                     unit_list[unit].plane == enemy_groups[j].plane) {
                     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
-                        value = 0;
-                    if (unit_types[unit_list[unit].unit_type].abilities & 0x20)
-                        value = 0;
+                        rating = 0;
+                    if (unit_types[unit_list[unit].unit_type].abilities & 0x20)  /* Create Outpost */
+                        rating = 0;
                     if (unit_types[unit_list[unit].unit_type].construction > 0)
-                        value = 0;
-                    enemy_groups[j].strength += value;
+                        rating = 0;
+                    enemy_groups[j].strength += rating;
                     found = 1;
                 }
             }
@@ -481,34 +488,37 @@ void far FUN_CB7C7(int p)
                 enemy_groups[ai_num_enemy_groups].y = unit_list[unit].y;
                 enemy_groups[ai_num_enemy_groups].plane = unit_list[unit].plane;
                 if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
-                    value = 0;
-                if (unit_types[unit_list[unit].unit_type].abilities & 0x20)
-                    value = 0;
+                    rating = 0;
+                if (unit_types[unit_list[unit].unit_type].abilities & 0x20)  /* Create Outpost */
+                    rating = 0;
                 if (unit_types[unit_list[unit].unit_type].construction > 0)
-                    value = 0;
-                enemy_groups[ai_num_enemy_groups].strength = value;
+                    rating = 0;
+                enemy_groups[ai_num_enemy_groups].strength = rating;
                 ai_num_enemy_groups++;
             }
+            /* full rating to a city it stands in, half to one within two squares */
             for (j = 0; j < city_count; j++) {
                 if (unit_list[unit].plane == city_list[j].plane) {
                     if (unit_list[unit].x == city_list[j].x && unit_list[unit].y == city_list[j].y)
-                        ai_city_enemy_strength[j] += value;
+                        ai_city_enemy_strength[j] += rating;
                     else if (abs(unit_list[unit].x - city_list[j].x) < 3 &&
                              abs(unit_list[unit].y - city_list[j].y) < 3)
-                        ai_city_enemy_strength[j] += value / 2;
+                        ai_city_enemy_strength[j] += rating / 2;
                 }
             }
         }
     }
+    /* The original's slips: the enemy-group count bounds a city loop, and the last city's owner
+       stands for each one's; then `j`, left from the loops above, where `unit` was meant. */
     for (unit = 0; unit < ai_num_enemy_groups; unit++)
-        if (wizard_records[p].hostility[owner] == 2)
+        if (wizard_records[player].hostility[owner] == 2)
             ai_city_enemy_strength[unit] *= 2;
     for (unit = 0; unit < ai_num_own_groups; unit++)
-        if (ai_own_groups[unit].flags & 0x10)
+        if (ai_own_groups[unit].flags & 0x10)  /* Wind Walking carries the group over water */
             ai_own_groups[j].flags = ai_own_groups[j].flags | 8;
     ai_num_transports = 0;
     for (unit = 0; unit < unit_count; unit++)
-        if (unit_list[unit].owner == p && unit_types[unit_list[unit].unit_type].transport_capacity > 0)
+        if (unit_list[unit].owner == player && unit_types[unit_list[unit].unit_type].transport_capacity > 0)
             ai_num_transports++;
 }
 

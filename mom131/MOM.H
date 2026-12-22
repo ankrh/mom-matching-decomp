@@ -208,7 +208,7 @@ void far AI_Evaluate_Landmasses(int);
 int far FUN_CB353(int);
 int far Wizard_Knows_Spell(int, int);
 int far Count_Known_Spells(int);
-void far FUN_CB7C7(int);
+void far AI_Survey_Cities_And_Groups(int);
 void far AI_List_Hostile_Wizards(int);
 int far AI_Find_Weakest_Landmass(int *, int *);
 int far Count_Units_At(int, int, int);

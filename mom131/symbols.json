@@ -1784,7 +1784,7 @@
   "FUN_CB353": {"WIZARDS.EXE": "0xCB353"},
   "Wizard_Knows_Spell": {"WIZARDS.EXE": "0xCB742"},
   "Count_Known_Spells": {"WIZARDS.EXE": "0xCB787"},
-  "FUN_CB7C7": {"WIZARDS.EXE": "0xCB7C7"},
+  "AI_Survey_Cities_And_Groups": {"WIZARDS.EXE": "0xCB7C7"},
   "AI_List_Hostile_Wizards": {"WIZARDS.EXE": "0xCCA7A"},
   "AI_Find_Weakest_Landmass": {"WIZARDS.EXE": "0xCCACF"},
   "Count_Units_At": {"WIZARDS.EXE": "0xCCB59"},
