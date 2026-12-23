@@ -2400,11 +2400,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Key_Waiting(void)`  
   WIZARDS.EXE 0x1856B, MAGIC.EXE 0x16AAD, ITEMMAKE.EXE 0x1D093  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`Flush_Input`](#flush_input), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Pause_Until_Ticks_Or_Input`](#pause_until_ticks_or_input), [`Wait_For_Input`](#wait_for_input), [`Wait_For_Key`](#wait_for_key).
+  Called by [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`Flush_Input`](#flush_input), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Pause_Until_Ticks_Or_Input`](#pause_until_ticks_or_input), [`Unused_Wait_For_Key`](#unused_wait_for_key), [`Wait_For_Input`](#wait_for_input).
 - <a id="read_game_key"></a>**`Read_Game_Key`**: Waits for a keystroke (BIOS, enhanced keyboard) and returns in AX the game's code for it: 1Bh Esc; 1, 2, 3, 4 Left, Right, Up, Down (grey or keypad); 5, 6, 7, 8, 9, 0Ah grey PgUp, PgDn, Home, End, Ins, Del; 0Bh Backspace; 0Ch Enter (either); 0Dh Tab; 0Eh-17h F1-F10; 91h, 92h F11, F12; 19h, 1Ah, 1Ch, 1Dh, 1Eh keypad 9, 7, 1, 3, 5; 2Bh, 2Dh keypad + and -; 80h-83h Ctrl+Right, Left, Up, Down; 84h-87h  
   `int far Read_Game_Key(void)`  
   WIZARDS.EXE 0x1858B, MAGIC.EXE 0x16ACD, ITEMMAKE.EXE 0x1D0B3  
-  Called by [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`Flush_Input`](#flush_input), [`Read_Control_Key`](#read_control_key), [`Wait_For_Input`](#wait_for_input), [`Wait_For_Key`](#wait_for_key).
+  Called by [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`Flush_Input`](#flush_input), [`Read_Control_Key`](#read_control_key), [`Unused_Wait_For_Key`](#unused_wait_for_key), [`Wait_For_Input`](#wait_for_input).
 - <a id="get_pointer_x"></a>**`Get_Pointer_X`**: Game logic: returns the pointer's x (pointer_x), 0-319, in AX.  
   `int far Get_Pointer_X(void)`  
   WIZARDS.EXE 0x187EA, MAGIC.EXE 0x16D2C, ITEMMAKE.EXE 0x1D312  
@@ -2633,8 +2633,8 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   WIZARDS.EXE 0x1BDB9, MAGIC.EXE 0x1A2FB, ITEMMAKE.EXE 0x2080F; also in `I1DB90.C`  
   Calls [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
   Called by [`Draw_List_Box`](#draw_list_box), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Pick_Spell_Target`](#pick_spell_target), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_City_View_Screen`](#run_city_view_screen) and 9 more.
-- <a id="wait_for_key"></a>**`Wait_For_Key`**: Waits for a key and returns the game's code for it (Read_Game_Key).  
-  `int far Wait_For_Key(void)`  
+- <a id="unused_wait_for_key"></a>**`Unused_Wait_For_Key`**: Waits for a key and returns the game's code for it (Read_Game_Key).  
+  `int far Unused_Wait_For_Key(void)`  
   WIZARDS.EXE 0x1BF2B, MAGIC.EXE 0x1A46D, ITEMMAKE.EXE 0x20981; also in `I1DB90.C`  
   Calls [`Key_Waiting`](#key_waiting), [`Read_Game_Key`](#read_game_key).
 - <a id="flush_input"></a>**`Flush_Input`**: Throws away pending input: forgets the pressed control, reads away every waiting key and, with a mouse, redraws the screen until the buttons are released and drops the click.  
@@ -11124,7 +11124,7 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - [`Move_Pointer_To_Control`](#move_pointer_to_control): compiled here too, from the same code as in `S19060.C`.
 - [`Find_Control_At_Pointer`](#find_control_at_pointer): compiled here too, from the same code as in `S19060.C`.
 - [`Get_Hovered_Control`](#get_hovered_control): compiled here too, from the same code as in `S19060.C`.
-- [`Wait_For_Key`](#wait_for_key): compiled here too, from the same code as in `S19060.C`.
+- [`Unused_Wait_For_Key`](#unused_wait_for_key): compiled here too, from the same code as in `S19060.C`.
 - [`Flush_Input`](#flush_input): compiled here too, from the same code as in `S19060.C`.
 - [`Wait_For_Input`](#wait_for_input): compiled here too, from the same code as in `S19060.C`.
 - [`Move_To_Control_In_Direction`](#move_to_control_in_direction): compiled here too, from the same code as in `S19060.C`.

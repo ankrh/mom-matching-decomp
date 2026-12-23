@@ -544,7 +544,7 @@
   "Move_Pointer_To_Control": {"WIZARDS.EXE": "0x1BBD1", "MAGIC.EXE": "0x1A113", "ITEMMAKE.EXE": "0x20627"},
   "Find_Control_At_Pointer": {"WIZARDS.EXE": "0x1BCE9", "MAGIC.EXE": "0x1A22B", "ITEMMAKE.EXE": "0x2073F"},
   "Get_Hovered_Control": {"WIZARDS.EXE": "0x1BDB9", "MAGIC.EXE": "0x1A2FB", "ITEMMAKE.EXE": "0x2080F"},
-  "Wait_For_Key": {"WIZARDS.EXE": "0x1BF2B", "MAGIC.EXE": "0x1A46D", "ITEMMAKE.EXE": "0x20981"},
+  "Unused_Wait_For_Key": {"WIZARDS.EXE": "0x1BF2B", "MAGIC.EXE": "0x1A46D", "ITEMMAKE.EXE": "0x20981"},
   "Flush_Input": {"WIZARDS.EXE": "0x1BF42", "MAGIC.EXE": "0x1A484", "ITEMMAKE.EXE": "0x20998"},
   "Wait_For_Input": {"WIZARDS.EXE": "0x1BF7E", "MAGIC.EXE": "0x1A4C0", "ITEMMAKE.EXE": "0x209D4"},
   "Move_To_Control_In_Direction": {"WIZARDS.EXE": "0x1C109", "MAGIC.EXE": "0x1A64B", "ITEMMAKE.EXE": "0x20B5F"},

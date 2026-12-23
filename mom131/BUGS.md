@@ -273,7 +273,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (118)
+## Latent bugs (119)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -312,6 +312,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Clipped_EMM_Remap_Frame`](ROUTINES.md#draw_clipped_emm_remap_frame) in `S16970.ASM`: past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by FC00h, but, as in Draw_Clipped_Remap_Frame, the first and last moves are the wrong way round, so DS gets CX instead; only a remap frame of over 31K would set it off
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: an empty text (j 0) reads the byte before text_field_buffer, here and below; only were that byte (input_delay's high byte, always 0 here) '_' would the 0 go before it.
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control highlighted yet (each press's first pass) this reads control -1's type, far past the control table's end in its segment; were that word 6, the redraw routine would only run once more.
+- [`Get_Keyboard_Input`](ROUTINES.md#get_keyboard_input) in `S19060.C`: tests the variable of control (here 0, never set up), not of control i, so Enter would set a toggle by a stray word instead of flipping it; nothing adds a toggle button.
 - [`Edit_Text_Entry`](ROUTINES.md#edit_text_entry) in `S19060.C`: len -= len, not len--: a text already too wide for the box is emptied rather than cut to fit; every text the game puts in a box was typed in it or fits it.
 - [`Edit_Text`](ROUTINES.md#edit_text) in `S19060.C`: len -= len, not len--: a name already too wide for the box is emptied rather than cut to fit; every name the game passes fits its box.
 - [`Set_Slider_From_Pointer`](ROUTINES.md#set_slider_from_pointer) in `S19060.C`: leaves out the range's start f_1C, unlike the horizontal case, so a vertical slider whose range does not start at 0 sets too low a value; the game's only vertical sliders, the magic screen's power distribution staffs, start at 0.

@@ -822,7 +822,9 @@ int far Get_Keyboard_Input(void)
                             text_field_control = i;
                         }
                     } else if (text_field_active != 0 && control_table[i].type != 11) {
-                        /* Leaves the text field. The original reads control j's length, not the text field's. */
+                        /* Leaves the text field for another control, dropping the '_' cursor from the end of its text.
+                           BUG: the loop stops at control j's f_20, not the text field's, so without a mouse, Enter on
+                           another control (as on the save screen) stores the name typed cut short, or empty. */
                         for (j = 0; text_field_buffer[j] != 0 && control_table[j].f_20 > j; j++) {
                         }
                         if (text_field_buffer[j - 1] == '_') {
@@ -851,7 +853,8 @@ int far Get_Keyboard_Input(void)
                     case 9:
                         return control_table[i].f_16;
                     case 1:
-                        /* The original tests the hotkey's control, not control i. */
+                        /* LATENT BUG: tests the variable of control (here 0, never set up), not of control i, so
+                           Enter would set a toggle by a stray word instead of flipping it; nothing adds a toggle button. */
                         if (*(int *)control_table[control].f_1A == 0) {
                             *(int *)control_table[i].f_1A = 1;
                         } else {
@@ -1376,7 +1379,7 @@ int far Get_Hovered_Control(void)
     }
 }
 /* Waits for a key and returns the game's code for it (Read_Game_Key). */
-int far Wait_For_Key(void)
+int far Unused_Wait_For_Key(void)
 {
     while (!Key_Waiting()) {
     }
