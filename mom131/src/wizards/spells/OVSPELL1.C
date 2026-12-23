@@ -1,6 +1,6 @@
 #include "GLOBALS.H"
 int ai_refresh_needed; /* 1: the spell just cast reused the scratch memory or changed units; AI rebuilds its tables */
-char g_C9F2[2];
+char unused_C9F2[2];
 
 /*
  * Cruel Unminding: destroys 1-10% (at least 1) of the wizard's casting skill for good, setting its

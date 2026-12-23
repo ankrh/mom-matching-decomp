@@ -3053,7 +3053,7 @@ extern int report_scroll_y, report_text_height, report_text_top, report_view_hei
 extern int hire_price, mercenary_unit_type, num_mercenaries, hire_background, merchant_button, unused_hire_picture, hero_offer_type, merchant_item;
 extern char *hero_name;
 /* OVSPELL1.C */
-extern char g_C9F2[];
+extern char unused_C9F2[];
 extern int ai_refresh_needed;
 /* POWERSCR.C */
 extern int spell_screen_picture, selection_highlight, g_CA2C, cancel_button, g_CA28, background_picture, mastery_transition_animation, enchantment_list_scroll[], additional_power_slider, cur_spell, animation_frame;
