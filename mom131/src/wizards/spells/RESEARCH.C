@@ -135,10 +135,10 @@ int far Random_Treasure_Spell(int player, int rarity)
 
     num_realms = 0;
     found = 0;
-    /* BUG: i == 6 never holds (i == 5, Arcane, was surely meant), so Arcane counts only if
-       spell_books[5], the bytes past the array (alchemy and warlord), is positive: only a wizard
-       with Alchemy or Warlord can find an Arcane spell as treasure. Fixed in CP 1.60 (W507FIX,
-       W329FIX). */
+    /* BUG: only a wizard with Alchemy or Warlord can find an Arcane spell as a lair's treasure.
+       i == 6 never holds (i == 5, Arcane, was surely meant), so Arcane counts only if
+       spell_books[5], the bytes past the array (alchemy and warlord), is positive. Fixed in
+       CP 1.60 (W507FIX, W329FIX). */
     for (i = 0; i < 6; i++) {
         if (i == 6 || wizard_records[player].spell_books[i] > 0) {
             num_realms++;
@@ -176,8 +176,9 @@ int far Random_Treasure_Spell(int player, int rarity)
                 }
             }
         }
-        /* BUG: 0, not 1: the realm tried stays in the draw while num_realms drops, so the next pass may
-           try it again and never reach a realm that still has a spell to find */
+        /* BUG: a lair can give no treasure spell although a realm of the wizard's books still has
+           one to find. skip[realm] is set to 0, not 1: the realm tried stays in the draw while
+           num_realms drops, so a later pass may try it again and never reach the last realms. */
         skip[realm] = 0;
         num_realms--;
     }
@@ -236,9 +237,10 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
         }
         if (wizard_records[other_wizard].spell_status[realm][index] != 2 || wizard_records[wizard].spell_status[realm][index] == 2)
             continue;
-        /* BUG: nothing keeps num_listed under 60: when, late in a game, the other wizard knows more
-           than 60 spells the wizard lacks in Arcane and the realms both have books in, the rest are
-           written past list's end, over what else lies on the stack. Fixed in CP 1.60 (W683FIX). */
+        /* BUG: late in a game, a spell exchange or a fallen wizard's ruins can corrupt the game
+           when the other wizard knows more than 60 spells the wizard lacks in Arcane and the realms
+           both have books in. Nothing keeps num_listed under 60, so the rest are written past
+           list's end, over what else lies on the stack. Fixed in CP 1.60 (W683FIX). */
         list[num_listed++] = i;
     }
     count = 0;
@@ -436,12 +438,12 @@ void far Add_Spell_Book(int wizard, int realm)
     new_spells[8][0] = 0; new_spells[8][1] = 0; new_spells[8][2] = 2; new_spells[8][3] = 1;
     new_spells[9][0] = 0; new_spells[9][1] = 0; new_spells[9][2] = 2; new_spells[9][3] = 1;
     num_books = wizard_records[wizard].spell_books[realm];
-    /* BUG: only exactly 10 books is skipped. For a wizard with 11 or more books of the realm the
-       row read lies past the table's end, on other values of the stack. Ten or more books at
-       creation make every spell of the realm learnable, so then there is nothing to add; but a
-       wizard that came to 11 books through lairs may still have unknown spells, and its next
-       book of the realm makes as many of them learnable as that stack value gives, counting
-       it down. Fixed in CP 1.60 (W170FIX). */
+    /* BUG: a wizard that came to 11 or more books of a realm through lairs gets, with its next
+       book of the realm, as many of the realm's unknown spells to learn as a stray stack value
+       gives. Only num_books == 10 is skipped; for 11 or more, the row of new_spells read lies
+       past the table's end, and the loop counts that stack value down. Ten or more books at
+       creation make every spell of the realm learnable, so then nothing is added. Fixed in
+       CP 1.60 (W170FIX). */
     if (num_books != 10) {
         for (rarity = 0; rarity < 4; rarity++) {
             num_unknown = 0;
@@ -507,11 +509,12 @@ int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)
         Redraw_And_Show_Main_Screen();
         Copy_Shown_Page_To_Back_Page();
         Save_Back_Page_To_Page_2();
-        /* BUG: spell_name is a single uninitialized char, and its value, sign-extended, is taken as
-           the near address to copy each spell's name to: the name lands in the first or last 128
-           bytes of the data segment, wherever that stack byte points, overwriting what lies there
-           (possibly Borland's null-pointer check area, so "Null pointer assignment" on exit). The
-           message reads it back from there. Fixed in CP 1.60 (W684FIX). */
+        /* BUG: when the player finds spells in a fallen wizard's ruins, each spell's name is written
+           over other game data, which can corrupt the game or end it with "Null pointer
+           assignment". spell_name is a single uninitialized char, and its value, sign-extended,
+           is the near address Far_String_Copy copies the name to and the message reads it back
+           from: the first or last 128 bytes of the data segment, where Borland's null-pointer
+           check area may lie. Fixed in CP 1.60 (W684FIX). */
         switch (num_found) {
         case 0:
             strcpy(message_buffer, "You find no new spells in the ruins.");
