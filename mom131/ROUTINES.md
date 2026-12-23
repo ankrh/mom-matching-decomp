@@ -3870,7 +3870,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   WIZARDS.EXE 0x448C7  
   Calls [`Add_Click_Area`](#add_click_area), [`Get_Group_Unit_Box`](#get_group_unit_box).  
   Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls).
-- <a id="redraw_main_screen"></a>**`Redraw_Main_Screen`**: Redraws the human player's overland main screen, at the current map view and plane, into the back page; the main screen's redraw routine.  
+- <a id="redraw_main_screen"></a>**`Redraw_Main_Screen`**: Redraws the human player's overland main screen, at the current map view and plane, into the back page: the main screen's redraw routine, and the backdrop of the windows and screens over the map.  
   `void far Redraw_Main_Screen(void)`  
   WIZARDS.EXE 0x44927  
   Calls [`Draw_Main_Screen`](#draw_main_screen), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  

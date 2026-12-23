@@ -84,8 +84,8 @@ int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, in
         return 0;
     List_Group_Units_To_Move(&num_units, units);
     cur_unit = units[0];
-    if (g_C042 == 1) {
-        g_C042 = 0;
+    if (restart_group_move == 1) {
+        restart_group_move = 0;
         group_move_started = 0;
     }
     if (group_move_started == 0)
@@ -191,7 +191,7 @@ void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)
     Reset_Map_Draw();
     Empty_Player_Group_Hook(player);
     while (done == 0) {
-        g_C064 = 0;
+        moving_on_go_to = 0;
         none_left = Select_Next_Unit(player, plane);
         if (none_left == 1) {
             all_units_moved = 1;
@@ -209,7 +209,7 @@ void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)
             case 3:
                 dest_x = unit_list[cur_unit].dest_x;
                 dest_y = unit_list[cur_unit].dest_y;
-                g_C064 = 1;
+                moving_on_go_to = 1;
                 if (unit_list[cur_unit].x == dest_x && unit_list[cur_unit].y == dest_y &&
                     unit_list[cur_unit].road_turns_left == -1) {
                     unit_list[cur_unit].order = 0;  /* arrived */
@@ -233,7 +233,7 @@ void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)
         Stop_Group_Blink();
         Fill_Map_View_Squares(*view_x, *view_y, *plane);
     }
-    g_C042 = 1;
+    restart_group_move = 1;
 }
 
 /* Makes cur_unit the player's unfinished unit nearest map_focus_x/y on *plane, skipping those

@@ -1,7 +1,7 @@
 #include "MOM.H"
 int g_C03E;
 int g_C040;
-int g_C042;
+int restart_group_move; /* 1: the group's next move clears group_move_started */
 int group_move_started;
 int g_C046;
 int g_C048;
@@ -10,7 +10,7 @@ int g_C04C;
 int special_action; /* -1 none, 0 build road, 1 found an outpost, 2 Purify, 9 Meld */
 int next_turn_control;
 int group_unit_controls[9];
-int g_C064;
+int moving_on_go_to; /* 1 while Advance_To_Next_Unit carries a unit on along its go-to order; nothing acts on it */
 int num_path_steps; /* squares in path_x/path_y */
 int path_shown; /* 1 while the group's go-to path is drawn */
 int done_control;
@@ -28,7 +28,7 @@ char g_C080[2];
 int group_grid_top;
 int group_grid_left;
 int minimap_picture;
-int g_C088;
+int main_screen_changed; /* set to 1 after each change to the main screen; never read */
 int debug_strategic_combat = 0; /* debug key K flips it with strategic_combat_only; never read */
 int debug_auto_end_turn = 0; /* debug key A: 1 ends each turn by itself after a few idle loops, with no random events */
 int starting_city_named = 0; /* 1 once the player has named the starting city */
@@ -120,7 +120,7 @@ void far Run_Main_Screen(void)
 
     Reset_Window();
     Clear_Controls();
-    g_C088 = 1;
+    main_screen_changed = 1;
     Allocate_Main_Screen_Minimap();
     Start_Group_Blink();
     Set_Text_Shadow_Color(0);
@@ -133,14 +133,14 @@ void far Run_Main_Screen(void)
     cities_screen_first_row = 0;
     g_C03E = 0;
     group_move_started = 0;
-    g_C042 = 1;
+    restart_group_move = 1;
     Reset_Map_Draw();
     Build_Main_Screen_Minimap();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Set_Standard_Cursor();
     Update_Special_Action();
-    if (g_C064 != 1) {
-        g_C064 = 0;
+    if (moving_on_go_to != 1) {
+        moving_on_go_to = 0;
     }
     if (g_C040 != 1) {
         g_C040 = 0;
@@ -159,6 +159,7 @@ void far Run_Main_Screen(void)
         Mark_Time();
         Clear_Controls();
         Add_Main_Screen_Controls();
+        /* X and # are tested below but do nothing; ! and @ are never tested */
         x_key = Add_Hotkey(x_hotkey);
         no_key = -1000;
         exclamation_key = Add_Hotkey(exclamation_hotkey);
@@ -413,7 +414,7 @@ void far Run_Main_Screen(void)
                 Play_Click_Sound_2();
                 Toggle_Group_Unit(i);
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-                g_C088 = 1;
+                main_screen_changed = 1;
                 break;
             }
         }
@@ -525,10 +526,10 @@ void far Run_Main_Screen(void)
                 }
                 Set_Standard_Cursor();
                 Reset_Map_Draw();
-                g_C088 = 1;
+                main_screen_changed = 1;
             }
             if (path_shown == 1) {
-                g_C088 = 1;
+                main_screen_changed = 1;
                 unit = cur_group_units[0].unit;
                 if (unit_list[unit].plane == map_plane) {
                     unit_y = unit_list[unit].y;
@@ -547,13 +548,13 @@ void far Run_Main_Screen(void)
                         }
                         if (in_view == 1 && map_grid_col == unit_col && unit_y - map_view_y == map_grid_row) {
                             Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 0, 0, 0);
-                            g_C064 = 0;
+                            moving_on_go_to = 0;
                             path_shown = 0;
                         }
                     }
                 }
             } else {
-                g_C088 = 1;
+                main_screen_changed = 1;
                 if (all_units_moved == 0) {
                     x = (map_view_x + map_grid_col) % 60;
                     y = map_view_y + map_grid_row;
@@ -618,7 +619,7 @@ void far Run_Main_Screen(void)
                         Set_Main_Screen_Help();
                     }
                     skip_draw = 1;
-                    g_C088 = 1;
+                    main_screen_changed = 1;
                 } else if (square_entry < 1100) {
                     cur_city = square_entry - 1000;
                     if (city_list[cur_city].owner == human_player) {
@@ -639,7 +640,7 @@ void far Run_Main_Screen(void)
                             skip_draw = 1;
                             Clear_Help_Regions();
                             Set_Main_Screen_Help();
-                            g_C088 = 1;
+                            main_screen_changed = 1;
                         } else {
                             screen_transition = 4;
                             transition_zoom_x = map_grid_col * 20;
@@ -659,7 +660,7 @@ void far Run_Main_Screen(void)
                         skip_draw = 1;
                         Clear_Help_Regions();
                         Set_Main_Screen_Help();
-                        g_C088 = 1;
+                        main_screen_changed = 1;
                     }
                 } else {
                 }
@@ -900,7 +901,7 @@ void far Add_Group_Unit_Controls(void)
 }
 
 /* Redraws the human player's overland main screen, at the current map view and plane, into the
-   back page; the main screen's redraw routine. */
+   back page: the main screen's redraw routine, and the backdrop of the windows and screens over the map. */
 void far Redraw_Main_Screen(void)
 {
     Reset_Window();
@@ -927,7 +928,7 @@ void far Restore_Main_Screen(void)
     Reset_Map_Draw();
     Clear_Help_Regions();
     Set_Main_Screen_Help();
-    g_C088 = 1;
+    main_screen_changed = 1;
 }
 
 /* Moves the human player's selected group one square in direction, laid out as the numeric keypad

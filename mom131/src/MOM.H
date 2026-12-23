@@ -2872,11 +2872,11 @@ extern struct Ability_List *build_abilities;
 extern void *g_BFF4;
 extern char *building_description;
 /* S42F20.C */
-extern int g_C088, minimap_picture, group_grid_left, group_grid_top;
+extern int main_screen_changed, minimap_picture, group_grid_left, group_grid_top;
 extern char g_C080[];
 extern int game_control, spells_control, armies_control, cities_control, magic_control, info_control, plane_control, special_action_control, patrol_control, wait_control, done_control;
-extern int path_shown, num_path_steps, g_C064, group_unit_controls[], next_turn_control, special_action, g_C04C, g_C04A, g_C048, g_C046, group_move_started;
-extern int g_C042, g_C040, g_C03E;
+extern int path_shown, num_path_steps, moving_on_go_to, group_unit_controls[], next_turn_control, special_action, g_C04C, g_C04A, g_C048, g_C046, group_move_started;
+extern int restart_group_move, g_C040, g_C03E;
 /* S44E70.C */
 extern int background_music_track;
 /* S46070.C */

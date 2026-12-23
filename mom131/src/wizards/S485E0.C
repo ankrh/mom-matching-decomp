@@ -204,7 +204,7 @@ void far Set_Group_Order(int player, int * view_x, int * view_y, int * plane, in
     int type;
 
     count = 0;
-    g_C042 = 1;
+    restart_group_move = 1;
     group_move_started = 0;
     switch (order) {
     case 1:
