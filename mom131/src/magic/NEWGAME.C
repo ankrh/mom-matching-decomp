@@ -141,6 +141,9 @@ int far Run_New_Game_Screens(void)
         case 6:
             screen = Select_Race();
             if (screen == -1) {
+                /* BUG: a custom wizard with fewer than 2 books in every realm cannot Esc from Select Race
+                   back to the picks screen: Esc always goes to screen 5, and Select_Starting_Spells, with
+                   no realm to show, returns 6 at once, back to Select Race. Fixed in CP 1.60 (M786FIX). */
                 if (custom_wizard)
                     screen = 5;
                 else
