@@ -439,7 +439,7 @@
   "Outline_Bitmap": {"WIZARDS.EXE": "0x15FEC", "MAGIC.EXE": "0x1452E", "ITEMMAKE.EXE": "0x1AB14"},
   "Outline_Bitmap_Skip_Remaps": {"WIZARDS.EXE": "0x160C6", "MAGIC.EXE": "0x14608", "ITEMMAKE.EXE": "0x1ABEE"},
   "Replace_Bitmap_Color_Scattered": {"WIZARDS.EXE": "0x161A8", "MAGIC.EXE": "0x146EA", "ITEMMAKE.EXE": "0x1ACD0"},
-  "Draw_Rectangle_To_Bitmap": {"WIZARDS.EXE": "0x16217", "MAGIC.EXE": "0x14759", "ITEMMAKE.EXE": "0x1AD3F"},
+  "Unused_Draw_Rectangle_To_Bitmap": {"WIZARDS.EXE": "0x16217", "MAGIC.EXE": "0x14759", "ITEMMAKE.EXE": "0x1AD3F"},
   "Get_Bitmap_Solid_Bounds": {"WIZARDS.EXE": "0x16368", "MAGIC.EXE": "0x148AA", "ITEMMAKE.EXE": "0x1AE90"},
   "Draw_Clipped_Frame": {"WIZARDS.EXE": "0x16452", "MAGIC.EXE": "0x14994", "ITEMMAKE.EXE": "0x1AF7A"},
   "Draw_Clipped_Remap_Frame": {"WIZARDS.EXE": "0x16687", "MAGIC.EXE": "0x14BC9", "ITEMMAKE.EXE": "0x1B1AF"},

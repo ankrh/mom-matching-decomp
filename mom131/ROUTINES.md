@@ -2164,11 +2164,11 @@ The routines are far and take their arguments in C order on the stack: after pus
   WIZARDS.EXE 0x161A8, MAGIC.EXE 0x146EA, ITEMMAKE.EXE 0x1ACD0  
   Calls [`Far_Peek_Word`](#far_peek_word).  
   Called by [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture).
-- <a id="draw_rectangle_to_bitmap"></a>**`Draw_Rectangle_To_Bitmap`**: draws the outline of a box_width by box_height rectangle with its top left at (left, top) in color into bitmap, skipping pixels outside it and on its row 0 and column 0.  
-  `void far Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)`  
+- <a id="unused_draw_rectangle_to_bitmap"></a>**`Unused_Draw_Rectangle_To_Bitmap`**: draws the outline of a box_width by box_height rectangle with its top left at (left, top) in color into bitmap, skipping pixels outside it and on its row 0 and column 0.  
+  `void far Unused_Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)`  
   WIZARDS.EXE 0x16217, MAGIC.EXE 0x14759, ITEMMAKE.EXE 0x1AD3F  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).
-- <a id="get_bitmap_solid_bounds"></a>**`Get_Bitmap_Solid_Bounds`**: finds the smallest rectangle holding every solid (nonzero) pixel of bitmap, its left column, top row, width and height; callers centre the figure, building or portrait by it.  
+- <a id="get_bitmap_solid_bounds"></a>**`Get_Bitmap_Solid_Bounds`**: finds the smallest rectangle holding every solid (nonzero) pixel of bitmap, its left column, top row, width and height; callers place a picture drawn into a bitmap by it (a new building, a battle unit's figure, a help entry's picture, the wizard losing to Spell of Mastery).  
   `void far Get_Bitmap_Solid_Bounds(unsigned bitmap, int *left, int *top, int *box_width, int *box_height)`  
   WIZARDS.EXE 0x16368, MAGIC.EXE 0x148AA, ITEMMAKE.EXE 0x1AE90  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  

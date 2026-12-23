@@ -1423,7 +1423,7 @@ void far Outline_Bitmap(unsigned, int);
 void far Get_Bitmap_Solid_Bounds(unsigned, int *, int *, int *, int *);
 void far Outline_Bitmap_Skip_Remaps(unsigned, int);
 void far Replace_Bitmap_Color_Scattered(unsigned, int, unsigned char *);
-void far Draw_Rectangle_To_Bitmap(unsigned, int, int, int, int, int);
+void far Unused_Draw_Rectangle_To_Bitmap(unsigned, int, int, int, int, int);
 void far Replace_Bitmap_Color(unsigned, int, int);
 void far Dissolve_Bitmap(unsigned, int);
 void far Clear_Bitmap_Color_Range(unsigned, int, int);

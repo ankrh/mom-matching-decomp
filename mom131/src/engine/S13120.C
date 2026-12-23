@@ -2013,10 +2013,10 @@ remap_next:
 }
 
 /*
- * Draw_Rectangle_To_Bitmap: draws the outline of a box_width by box_height rectangle with its top left at
+ * Unused_Draw_Rectangle_To_Bitmap: draws the outline of a box_width by box_height rectangle with its top left at
  * (left, top) in color into bitmap, skipping pixels outside it and on its row 0 and column 0.
  */
-void far Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)
+void far Unused_Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)
 {
     int height, width, size;  /* size is never used */
     char far *pixels;
@@ -2025,8 +2025,10 @@ void far Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_wi
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
     size = height * width;
-    /* LATENT BUG: the pixels are indexed from the header's start, not after it, and a column is
-       stepped by box_height, not the bitmap's height; nothing calls this routine */
+    /* LATENT BUG: the pixels are indexed from the header's start, not after it, a column is
+       stepped by box_height, not the bitmap's height, and the bitmap's row 0 and column 0 are
+       left out (> 0, not >= 0), so the rectangle would land in the wrong place and could overwrite
+       the header; nothing calls this routine */
     pixels = (char far *)Segment_To_Far_Pointer(bitmap);
     if (left < width && left > 0) {
         for (y = top; y < top + box_height; y++) {
@@ -2056,7 +2058,8 @@ void far Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_wi
 
 /*
  * Get_Bitmap_Solid_Bounds: finds the smallest rectangle holding every solid (nonzero) pixel of bitmap, its
- * left column, top row, width and height; callers centre the figure, building or portrait by it.
+ * left column, top row, width and height; callers place a picture drawn into a bitmap by it (a new
+ * building, a battle unit's figure, a help entry's picture, the wizard losing to Spell of Mastery).
  */
 void far Get_Bitmap_Solid_Bounds(unsigned bitmap, int *left, int *top, int *box_width, int *box_height)
 {
