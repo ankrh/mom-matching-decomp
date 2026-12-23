@@ -113,7 +113,7 @@ int spell_book_left_arrow_picture; /* realm_bar_segment_pictures[11] */
 int city_spell_view_picture;
 int spell_book_picture; /* the two-page book of the casting and item-making spell lists */
 int report_scroll_bottom_picture;
-char g_9472[12];
+char unused_9472[12];
 int mana_locked; /* 1 when the player has locked the mana slider */
 int research_locked; /* 1 when the player has locked the research slider */
 int skill_locked; /* 1 when the player has locked the skill slider */
@@ -123,7 +123,7 @@ int alchemy_to_gold_button_picture;
 int alchemy_to_mana_button_picture;
 int alchemy_cancel_button_picture;
 int alchemy_ok_button_picture;
-char g_9490[4];
+char unused_9490[4];
 int alchemy_slider_picture;
 int alchemy_panel_picture;
 int blank_button_picture; /* blank button the label is printed on */
@@ -147,12 +147,12 @@ int surveyor_panel_picture;
 int ok_cancel_panel_picture;
 int road_building_panel_picture;
 int panel_ok_button_picture;
-char g_9520[2];
+char unused_9520[2];
 int bottom_panel_backdrop_picture;
 int cancel_panel_picture;
 int panel_cancel_button_picture;
 int casting_panel_picture;
-char g_952A[2];
+char unused_952A[2];
 int next_turn_panel_picture;
 int income_panel_picture;
 int outpost_empty_house_pictures[3]; /* by house_type; drawn for each of the 10 places past population_tens */
@@ -160,8 +160,8 @@ int outpost_full_house_pictures[3]; /* by house_type; drawn for each population_
 int name_dialog_picture;
 int outpost_background_picture;
 int unit_view_button_panel_picture;
-char g_9542[6];
-int g_9548;
+char unused_9542[6];
+int unused_unit_view_picture; /* UNITVIEW 30, loaded with the unit view's pictures; nothing draws it */
 int spell_book_pictures[18]; /* [realm * 3 + 0 .. 2], three looks per realm */
 int mirror_background_picture;
 int army_list_ok_button_picture;
@@ -187,9 +187,9 @@ int mana_staff_full_picture;
 int mana_staff_empty_picture;
 int wizard_gem_picture;
 int defeated_wizard_gem_picture;
-char g_95C4[10];
+char unused_95C4[10];
 int magic_background_picture;
-char g_95D0[32];
+char unused_95D0[32];
 int shared_square_picture;
 int path_marker_picture;
 int hero_portrait_pictures[40]; /* by the wizard's hero slot */
@@ -767,7 +767,7 @@ void far Load_Unit_View_Pictures(void)
         bonus_stat_icon_pictures[i] = Append_LBX_Entry_To_Space("UNITVIEW", i + 35, picture_space);
     group_list_top_picture = Append_LBX_Entry_To_Space("UNITVIEW", 28, picture_space);
     group_list_bottom_picture = Append_LBX_Entry_To_Space("UNITVIEW", 29, picture_space);
-    g_9548 = Append_LBX_Entry_To_Space("UNITVIEW", 30, picture_space);
+    unused_unit_view_picture = Append_LBX_Entry_To_Space("UNITVIEW", 30, picture_space);
     blank_button_picture = Append_LBX_Entry_To_Space("BACKGRND", 24, picture_space);
     gold_deficit_one_picture = Append_LBX_Entry_To_Space("BACKGRND", 73, picture_space);
     maintenance_gold_picture = Append_LBX_Entry_To_Space("BACKGRND", 42, picture_space);
