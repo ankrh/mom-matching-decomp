@@ -194,7 +194,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     hire_price = unit_types[hero].cost + unit_list[unit_count - 1].level * unit_types[hero].cost / 4;
     if (wizard_records[0].gold < hire_price && offer_type == 0) {
         if (unit_list[unit_count - 1].level < 4) {
-            unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1; /* not ++: the bytes need it */
+            unit_list[unit_count - 1].level += 1; /* not ++: the bytes need it */
             unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
         }
         Remove_Unit(unit_count - 1, 1);
@@ -232,7 +232,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
             done = 1;
             Play_Click_Sound_2();
             if (unit_list[unit_count - 1].level < 4 && offer_type == 0) {
-                unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1;
+                unit_list[unit_count - 1].level += 1;
                 unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
             }
             Remove_Unit(unit_count - 1, 1);
