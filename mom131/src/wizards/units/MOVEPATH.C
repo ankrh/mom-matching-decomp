@@ -231,6 +231,11 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
             unit_list[unit].dest_y = 0;
             keep_going = 0;
         }
+        /* BUG: a computer player's stack sent to attack splits up: when the stack's moves run out
+           on the way, its faster units go on alone in the same turn. On order 16 (move) the test
+           that keeps the order from becoming 3 also skips finished = 1, so units with moves left
+           stay unfinished, and Continue_Unit_Move moves them on without those that have none.
+           Fixed in CP 1.60 (W424AI). */
         if (keep_going == 1 && unit_list[unit].order != 0x10) { /* not on a move order */
             unit_list[unit].order = 3; /* go to */
             unit_list[unit].dest_x = dest_x;
