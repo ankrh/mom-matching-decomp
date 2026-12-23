@@ -2843,7 +2843,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_list_title_help"></a>**`Clear_List_Title_Help`**: Takes the help off the lists' title control again.  
   `void far Clear_List_Title_Help(void)`  
   WIZARDS.EXE 0x224AE, MAGIC.EXE 0x209F0, ITEMMAKE.EXE 0x26F04; also in `I1DB90.C`
-- <a id="set_redraw_routine"></a>**`Set_Redraw_Routine`**: Makes draw the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each frame, and turns it on; a frame then lasts ticks timer ticks (1 to 9, else 2).  
+- <a id="set_redraw_routine"></a>**`Set_Redraw_Routine`**: Makes `draw` the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each frame, and turns it on; a frame then lasts `ticks` timer ticks (1 to 9, else 2).  
   `void far Set_Redraw_Routine(void (far *draw)(void), int ticks)`  
   WIZARDS.EXE 0x224B9, MAGIC.EXE 0x209FB, ITEMMAKE.EXE 0x26F0F; also in `I1DB90.C`  
   Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Ask_For_Incentive`](#ask_for_incentive), [`Ask_Raze_City`](#ask_raze_city), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Wizards_Name`](#enter_wizards_name), [`Exchange_Spells`](#exchange_spells), [`Get_Proposal_Reply`](#get_proposal_reply) and 78 more.

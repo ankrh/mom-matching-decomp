@@ -10,8 +10,8 @@ int keyboard_pointer_x;
 int cursor_hotspot;
 int saved_control_count;
 int control_count;
-long saved_redraw_routine;
-long redraw_routine;   /* a far routine, called by Call_Redraw_Routine */
+void (far *saved_redraw_routine)(void);
+void (far *redraw_routine)(void);   /* the screen's redraw routine, called by Call_Redraw_Routine */
 struct Control far *control_table;
 int redraw_on = 0;
 int last_hotkey_control = 0;
@@ -3214,6 +3214,7 @@ void far Draw_Controls(void)
             switch (control_table[i].type) {
             case 0:
                 Reset_Picture_Frame(control_table[i].f_20);
+                /* the casts of Draw_Picture, which takes three arguments, are kept: the bytes push a fourth, 0 */
                 ((void (far *)(int, int, int, int))Draw_Picture)(control_table[i].x1, control_table[i].y1, control_table[i].f_20, 0);
                 Set_Font(control_table[i].font, control_table[i].color_set);
                 h = (Get_Font_Height() - 1) / 2;
@@ -3364,7 +3365,7 @@ void far Draw_Controls(void)
                         Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case 1:
-                        ((void (far *)(int, int, int))Set_Font_Style_Shadow_Up)(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        Set_Font_Style_Shadow_Up(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case -1:
                         Set_Font_Style_Shadow_Down(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
@@ -3384,7 +3385,7 @@ void far Draw_Controls(void)
                         Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case 1:
-                        ((void (far *)(int, int, int))Set_Font_Style_Shadow_Up)(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        Set_Font_Style_Shadow_Up(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case -1:
                         Set_Font_Style_Shadow_Down(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
@@ -3471,6 +3472,7 @@ void far Set_Control_Highlight(int n, int highlighted)
     case 0:
         if (highlighted == 0) {
             Reset_Picture_Frame(control_table[n].f_20);
+            /* the casts of Draw_Picture, which takes three arguments, are kept: the bytes push a fourth, 0 */
             ((void (far *)(int, int, int, int))Draw_Picture)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
@@ -3695,21 +3697,22 @@ void far Highlight_Control(int n, int x, int y)
     }
 }
 
-/* Gives the title control of the lists (Run_List_Menu, Run_Scrolling_List) the HELP.LBX record help_entry. */
+/* Gives the title control of the lists (Run_List_Menu, Run_Scrolling_List) the HELP.LBX record help_entry.
+   Nothing calls it. */
 void far Set_List_Title_Help(int help_entry)
 {
     list_title_help_entry = help_entry;
 }
-/* Takes the help off the lists' title control again. */
+/* Takes the help off the lists' title control again. Nothing calls it. */
 void far Clear_List_Title_Help(void)
 {
     list_title_help_entry = -1;
 }
-/* Makes draw the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each frame, and
-   turns it on; a frame then lasts ticks timer ticks (1 to 9, else 2). */
+/* Makes `draw` the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each
+   frame, and turns it on; a frame then lasts `ticks` timer ticks (1 to 9, else 2). */
 void far Set_Redraw_Routine(void (far *draw)(void), int ticks)
 {
-    redraw_routine = (long)draw;
+    redraw_routine = draw;
     redraw_on = 1;
     if (ticks > 0 && ticks < 10) {
         redraw_ticks = ticks;
@@ -3737,7 +3740,7 @@ void far Disable_Redraw_Routine(void)
     redraw_on = 0;
 }
 
-/* Has the redraw routine called again. */
+/* Has the redraw routine called again. Nothing calls it. */
 void far Enable_Redraw_Routine(void)
 {
     redraw_on = 1;
@@ -3747,7 +3750,7 @@ void far Enable_Redraw_Routine(void)
 void far Call_Redraw_Routine(void)
 {
     if (redraw_on)
-        (*(void (far **)(void))&redraw_routine)();  /* redraw_routine is held as a long */
+        redraw_routine();
 }
 
 /* Redraw_Screen for a frame of one timer tick: redraws the screen (its redraw routine, if on) with the
@@ -3784,7 +3787,8 @@ void far Redraw_Screen(void)
     }
 }
 
-/* Empties the control table and drops any pending click, skipping input for one call of Get_Input. */
+/* Empties the control table and drops any pending click, skipping input for one call of Get_Input.
+   Nothing calls it. */
 void far Reset_Controls(void)
 {
     Clear_Controls();

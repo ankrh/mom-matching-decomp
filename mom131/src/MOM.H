@@ -3162,7 +3162,7 @@ extern int emm_animation_entry;
 extern char emm_animation_lbx_name[];
 /* S19060.C */
 extern struct Control far *control_table;
-extern long redraw_routine, saved_redraw_routine;
+extern void (far *redraw_routine)(void), (far *saved_redraw_routine)(void);
 extern int control_count, saved_control_count, cursor_hotspot, keyboard_pointer_x, keyboard_pointer_y, input_delay;
 extern char text_field_buffer[];
 extern int click_x, click_y, click_button;
