@@ -90,7 +90,9 @@ same3:
 
 /*
  * Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens
- * with: each colour maps to the palette entry nearest that colour shaded 50% toward black.
+ * with: each colour flagged in the shadow palette maps to the flagged entry nearest that colour
+ * shaded 50% toward black, and the table's other bytes stay as they were. Callers flag the colours
+ * to shade (most often 0-DFh) just before.
  */
 void far Build_Shade_Remap_Table(void)
 {
@@ -100,6 +102,8 @@ void far Build_Shade_Remap_Table(void)
 /*
  * Builds all 24 colour-remap tables for the loaded palette: table 0 the shade (50% black), tables
  * 1-23 tinted by their specification in remap_specs_seg, 4 bytes each: red, green, blue, percent.
+ * As in Build_Shade_Remap_Table, a percent of 1-99 remaps only the colours flagged in the shadow
+ * palette, onto flagged entries.
  */
 void far Build_Remap_Tables(void)
 {
@@ -157,7 +161,7 @@ void far Unflag_Palette_Range(int first, int last)
 }
 
 /* Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC. */
-void far Blacken_Palette_Range(int first, int last)
+void far Unused_Blacken_Palette_Range(int first, int last)
 {
     int count;
     count = last - first + 1;
@@ -182,14 +186,14 @@ void far Blacken_Palette_Range(int first, int last)
 }
 
 /* Saves the shadow palette's colours (300h bytes, not the flags) in saved_palette_seg. */
-void far Save_Palette(void)
+void far Unused_Save_Palette(void)
 {
     Far_Copy((void _seg *)saved_palette_seg + (void near *)0,
               (void _seg *)palette_seg + (void near *)0, 0x300);
 }
 
-/* Restores the shadow palette's colours from the copy Save_Palette saved and flags all 256 entries. */
-void far Restore_Palette(void)
+/* Restores the shadow palette's colours from the copy Unused_Save_Palette saved and flags all 256 entries. */
+void far Unused_Restore_Palette(void)
 {
     Far_Copy((void _seg *)palette_seg + (void near *)0,
               (void _seg *)saved_palette_seg + (void near *)0, 0x300);
@@ -200,7 +204,7 @@ void far Restore_Palette(void)
  * Copies count colours (3 bytes each: red, green, blue, 0-63) from colors into the shadow palette
  * from entry first on, and flags those entries for the DAC.
  */
-void far Set_Palette_Colors(register int first, register int count, unsigned char *colors)
+void far Unused_Set_Palette_Colors(register int first, register int count, unsigned char *colors)
 {
     int data_seg;
     /* Assembly: DS copy (ASSEMBLY.md). */
@@ -249,6 +253,8 @@ void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int 
         case 2: color_cycle_pos = b1; break;
         }
     }
+    /* LATENT BUG: a gradient whose two ends are the same colour divides by zero and stops the
+       game with a divide error; every caller gives two different colours. */
     switch (main_component) {
     case 0:
         red = color_cycle_pos;
@@ -325,7 +331,7 @@ void far Step_Color_Cycle(register int *first_end, register int *second_end)
  * Fills count shadow palette entries from first on with the even gradient from (r1, g1, b1) to
  * (r2, g2, b2) (0-63 each), both ends included, and flags them for the DAC.
  */
-void far Fill_Palette_Gradient(int first, register int count, int r1, int g1, int b1, int r2, int g2, int b2)
+void far Unused_Fill_Palette_Gradient(int first, register int count, int r1, int g1, int b1, int r2, int g2, int b2)
 {
     int data_seg; /* DS, stored but not used */
     int red, green, blue;
@@ -335,6 +341,8 @@ void far Fill_Palette_Gradient(int first, register int count, int r1, int g1, in
     asm mov ax, ds
     asm mov data_seg, ax
     for (i = 0; i < count; i++) {
+        /* LATENT BUG: a gradient of one entry divides by zero and stops the game with a divide
+           error; nothing calls this routine. */
         red = (r2 - r1) * i / (count - 1) + r1;
         green = (g2 - g1) * i / (count - 1) + g1;
         blue = (b2 - b1) * i / (count - 1) + b1;

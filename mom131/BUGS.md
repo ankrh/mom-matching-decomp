@@ -383,7 +383,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (165)
+## Latent bugs (167)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -417,6 +417,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Wrap_Text`](ROUTINES.md#wrap_text) in `S0E3D0.C`: the first digit is read twice and the second never, so the line goes to 11 times the first digit ("12" gives 11, not 12); no text the game wraps uses these codes
 - [`Get_Wrapped_Text_Height`](ROUTINES.md#get_wrapped_text_height) in `S0E3D0.C`: a text that runs past the screen's bottom returns here with the 0x15 marks Wrap_Text put in it, so drawing it later would stop at its first wrap; no text the game measures is that tall
 - [`Draw_Wrapped_Text_To_Bitmap`](ROUTINES.md#draw_wrapped_text_to_bitmap) in `S0E3D0.C`: the cast passes width where Draw_String_Right_To_Bitmap and Draw_String_Centered_To_Bitmap take the bitmap's segment, so right-aligned or centred text would be drawn into the memory at segment width, not the bitmap; every caller aligns its text left. The bytes need the cast.
+- [`Cycle_Palette_Color`](ROUTINES.md#cycle_palette_color) in `S0F190.C`: a gradient whose two ends are the same colour divides by zero and stops the game with a divide error; every caller gives two different colours.
+- [`Unused_Fill_Palette_Gradient`](ROUTINES.md#unused_fill_palette_gradient) in `S0F190.C`: a gradient of one entry divides by zero and stops the game with a divide error; nothing calls this routine.
 - [`Load_Picture_Palette`](ROUTINES.md#load_picture_palette) in `S0F7E0.ASM`: page 1 should get the next logical page, as Draw_EMM_Animation_Frame maps it, so a palette past the first 16K would read the wrong bytes; the game's pictures in expanded memory keep their palettes within it
 - [`Short_Pause`](ROUTINES.md#short_pause) in `S0FED0.C`: asks for 30 ticks (about 1.6 seconds), but Wait_Ticks_After_Mark never waits past 4 ticks after the mark, so the pause lasts about 0.2 seconds.
 - [`Shear_Bitmap_Columns`](ROUTINES.md#shear_bitmap_columns) in `S13120.C`: x2 is held to the width, one past the last column, so a shear that reaches the right edge also shifts the height bytes after the bitmap's pixels; the spell book's turning leaf, narrowed to 55%, does, but those bytes are the unused rest of the leaf's own block

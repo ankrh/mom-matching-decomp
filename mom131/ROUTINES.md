@@ -412,7 +412,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="far_poke_byte"></a>**`Far_Poke_Byte`**: Writes the low byte of far_value at far_seg:far_off.  
   `void far Far_Poke_Byte(unsigned far_seg, unsigned far_off, int far_value)`  
   WIZARDS.EXE 0x7A68, MAGIC.EXE 0x6F44, ITEMMAKE.EXE 0xCF30  
-  Called by [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Styled_String`](#draw_styled_string), [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap), [`Fill_Palette_Gradient`](#fill_palette_gradient), [`Flag_Palette_Range`](#flag_palette_range), [`Load_Font_File`](#load_font_file), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture), [`Restore_Text_Background_Colors`](#restore_text_background_colors), [`Select_Color_Block`](#select_color_block), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width) and 7 more.
+  Called by [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Styled_String`](#draw_styled_string), [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap), [`Flag_Palette_Range`](#flag_palette_range), [`Load_Font_File`](#load_font_file), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture), [`Restore_Text_Background_Colors`](#restore_text_background_colors), [`Select_Color_Block`](#select_color_block), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Outline`](#set_font_style_outline) and 7 more.
 - <a id="far_poke_word"></a>**`Far_Poke_Word`**: Writes the word far_value at far_seg:far_off.  
   `void far Far_Poke_Word(unsigned far_seg, unsigned far_off, int far_value)`  
   WIZARDS.EXE 0x7A7D, MAGIC.EXE 0x6F59, ITEMMAKE.EXE 0xCF45  
@@ -1447,7 +1447,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   WIZARDS.EXE 0xF19E, MAGIC.EXE 0xE67A, ITEMMAKE.EXE 0x144C8  
   Calls [`Flag_Palette_Range`](#flag_palette_range), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Set_Font`](#set_font).  
   Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`main`](#main), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Learned_Spell`](#show_learned_spell) and 2 more.
-- <a id="build_shade_remap_table"></a>**`Build_Shade_Remap_Table`**: Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens with: each colour maps to the palette entry nearest that colour shaded 50% toward black.  
+- <a id="build_shade_remap_table"></a>**`Build_Shade_Remap_Table`**: Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens with: each colour flagged in the shadow palette maps to the flagged entry nearest that colour shaded 50% toward black, and the table's other bytes stay as they were.  
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
   Calls [`Build_Remap_Table`](#build_remap_table).  
@@ -1466,25 +1466,25 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Flag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3BB, MAGIC.EXE 0xE897, ITEMMAKE.EXE 0x146E5  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Animate_Combat_Spell`](#animate_combat_spell), [`Apply_Random_Events`](#apply_random_events), [`Enter_Lair`](#enter_lair), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Fill_Palette_Gradient`](#fill_palette_gradient), [`Load_Palette`](#load_palette) and 20 more.
+  Called by [`Animate_Combat_Spell`](#animate_combat_spell), [`Apply_Random_Events`](#apply_random_events), [`Enter_Lair`](#enter_lair), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Load_Palette`](#load_palette), [`Run_Army_List_Screen`](#run_army_list_screen) and 20 more.
 - <a id="unflag_palette_range"></a>**`Unflag_Palette_Range`**: Clears the changed flags of shadow palette entries first..last, so that Apply_Palette leaves those DAC entries as they are.  
   `void far Unflag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3DE, MAGIC.EXE 0xE8BA, ITEMMAKE.EXE 0x14708  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
   Called by [`Apply_Random_Events`](#apply_random_events), [`Enter_Lair`](#enter_lair), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Combat`](#run_combat), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Notice`](#show_notice) and 3 more.
-- <a id="blacken_palette_range"></a>**`Blacken_Palette_Range`**: Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC.  
-  `void far Blacken_Palette_Range(int first, int last)`  
+- <a id="unused_blacken_palette_range"></a>**`Unused_Blacken_Palette_Range`**: Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC.  
+  `void far Unused_Blacken_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF400, MAGIC.EXE 0xE8DC, ITEMMAKE.EXE 0x1472A
-- <a id="save_palette"></a>**`Save_Palette`**: Saves the shadow palette's colours (300h bytes, not the flags) in saved_palette_seg.  
-  `void far Save_Palette(void)`  
+- <a id="unused_save_palette"></a>**`Unused_Save_Palette`**: Saves the shadow palette's colours (300h bytes, not the flags) in saved_palette_seg.  
+  `void far Unused_Save_Palette(void)`  
   WIZARDS.EXE 0xF435, MAGIC.EXE 0xE911, ITEMMAKE.EXE 0x1475F  
   Calls [`Far_Copy`](#far_copy).
-- <a id="restore_palette"></a>**`Restore_Palette`**: Restores the shadow palette's colours from the copy Save_Palette saved and flags all 256 entries.  
-  `void far Restore_Palette(void)`  
+- <a id="unused_restore_palette"></a>**`Unused_Restore_Palette`**: Restores the shadow palette's colours from the copy Unused_Save_Palette saved and flags all 256 entries.  
+  `void far Unused_Restore_Palette(void)`  
   WIZARDS.EXE 0xF454, MAGIC.EXE 0xE930, ITEMMAKE.EXE 0x1477E  
   Calls [`Far_Copy`](#far_copy), [`Flag_Palette_Range`](#flag_palette_range).
-- <a id="set_palette_colors"></a>**`Set_Palette_Colors`**: Copies count colours (3 bytes each: red, green, blue, 0-63) from colors into the shadow palette from entry first on, and flags those entries for the DAC.  
-  `void far Set_Palette_Colors(register int first, register int count, unsigned char *colors)`  
+- <a id="unused_set_palette_colors"></a>**`Unused_Set_Palette_Colors`**: Copies count colours (3 bytes each: red, green, blue, 0-63) from colors into the shadow palette from entry first on, and flags those entries for the DAC.  
+  `void far Unused_Set_Palette_Colors(register int first, register int count, unsigned char *colors)`  
   WIZARDS.EXE 0xF480, MAGIC.EXE 0xE95C, ITEMMAKE.EXE 0x147AA  
   Calls [`Far_Copy`](#far_copy), [`Flag_Palette_Range`](#flag_palette_range).
 - <a id="reset_color_cycle"></a>**`Reset_Color_Cycle`**: Restarts colour cycling: the next Cycle_Palette_Color starts from the first colour of its gradient.  
@@ -1500,8 +1500,8 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Step_Color_Cycle(register int *first_end, register int *second_end)`  
   WIZARDS.EXE 0xF69F, MAGIC.EXE 0xEB7B, ITEMMAKE.EXE 0x149C9  
   Called by [`Cycle_Palette_Color`](#cycle_palette_color).
-- <a id="fill_palette_gradient"></a>**`Fill_Palette_Gradient`**: Fills count shadow palette entries from first on with the even gradient from (r1, g1, b1) to (r2, g2, b2) (0-63 each), both ends included, and flags them for the DAC.  
-  `void far Fill_Palette_Gradient(int first, register int count, int r1, int g1, int b1, int r2, int g2, int b2)`  
+- <a id="unused_fill_palette_gradient"></a>**`Unused_Fill_Palette_Gradient`**: Fills count shadow palette entries from first on with the even gradient from (r1, g1, b1) to (r2, g2, b2) (0-63 each), both ends included, and flags them for the DAC.  
+  `void far Unused_Fill_Palette_Gradient(int first, register int count, int r1, int g1, int b1, int r2, int g2, int b2)`  
   WIZARDS.EXE 0xF733, MAGIC.EXE 0xEC0F, ITEMMAKE.EXE 0x14A5D  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Flag_Palette_Range`](#flag_palette_range).
 
