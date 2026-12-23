@@ -1113,7 +1113,7 @@ extern int pressed_text_y_offset;
 extern int list_title_help_entry;
 extern int text_field_active;
 extern int text_field_control;
-extern int list_color_set_2;
+extern int list_color_set_1;
 extern int list_hover_selects;
 extern int clip_left;
 extern int clip_top;
@@ -1545,7 +1545,7 @@ int far Add_Clipped_Click_Area(int, int, int, int, char *, int);
 int far Add_Hotkey();
 int far Add_Set_Value_Area(int, int, int, int, int, int, int, char *, int);
 void far Clear_Controls(void);
-void far Set_List_Color_Set_2(int);
+void far Set_List_Color_Set_1(int);
 int far Run_Scrolling_List(int, int, int, char *, char *, int, int *, int *, int, int, int, int, int, int,
                   int, int, int *, int *, int, char *, int);
 int far Get_Input(void);

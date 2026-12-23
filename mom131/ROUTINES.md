@@ -2762,7 +2762,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Raise_Slider_Value(int n)`  
   WIZARDS.EXE 0x1E770, MAGIC.EXE 0x1CCB2, ITEMMAKE.EXE 0x231C6; also in `I1DB90.C`  
   Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input).
-- <a id="lower_slider_value"></a>**`Lower_Slider_Value`**: The '-' key on slider control n: lowers the int at far f_1A:f_22 by 5 percent of the range  
+- <a id="lower_slider_value"></a>**`Lower_Slider_Value`**: The '-' key on slider control n: lowers its value by 5 percent of the slider's range, not below its minimum (f_16).  
   `void far Lower_Slider_Value(int n)`  
   WIZARDS.EXE 0x1E8A2, MAGIC.EXE 0x1CDE4, ITEMMAKE.EXE 0x232F8; also in `I1DB90.C`  
   Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input).
@@ -2770,8 +2770,8 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Clear_Controls(void)`  
   WIZARDS.EXE 0x1E9D3, MAGIC.EXE 0x1CF15, ITEMMAKE.EXE 0x23429; also in `I1DB90.C`  
   Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Spell_As_Wizard_Or_Unit`](#cast_spell_as_wizard_or_unit), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed) and 92 more.
-- <a id="set_list_color_set_2"></a>**`Set_List_Color_Set_2`**: Sets list_color_set_2, the third argument the list entries' text is drawn with (Set_Font), to color_set if it is 1 to 14, else to 0.  
-  `void far Set_List_Color_Set_2(int color_set)`  
+- <a id="set_list_color_set_1"></a>**`Set_List_Color_Set_1`**: Sets list_color_set_1, the list entries' colour set for colour block 1 (Set_Font's color_set_1), to color_set if it is 1 to 14, else to 0.  
+  `void far Set_List_Color_Set_1(int color_set)`  
   WIZARDS.EXE 0x1E9F6, MAGIC.EXE 0x1CF38, ITEMMAKE.EXE 0x2344C; also in `I1DB90.C`
 - <a id="run_scrolling_list"></a>**`Run_Scrolling_List`**: Runs a scrolling list: shows `rows` of the list's entries (strings `stride` bytes apart at `list`, ended by an empty one; `selectable` flags each, 0 for all) under the title, with page up and page down buttons, scrolling a line when the keys step past either end, until an entry is picked or Esc.  
   `int far Run_Scrolling_List(int x, int y, int width, char *title, char *list, int stride, int *selection,`  
@@ -2782,10 +2782,10 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   WIZARDS.EXE 0x1F4B7, MAGIC.EXE 0x1D9F9, ITEMMAKE.EXE 0x23F0D; also in `I1DB90.C`  
   Calls [`Add_List_Entry`](#add_list_entry), [`Apply_Palette`](#apply_palette), [`Call_Redraw_Routine`](#call_redraw_routine), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Get_Current_Font`](#get_current_font), [`Get_Font_Color_Set_0`](#get_font_color_set_0), [`Get_Font_Color_Set_2`](#get_font_color_set_2), [`Get_Font_Height`](#get_font_height), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Get_Hovered_Control`](#get_hovered_control) and 8 more.  
   Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Choose_Diplomacy_Target_Wizard`](#choose_diplomacy_target_wizard), [`Exchange_Spells`](#exchange_spells), [`Get_Proposal_Reply`](#get_proposal_reply), [`Offer_Tribute`](#offer_tribute), [`Propose_Treaty`](#propose_treaty), [`Run_Diplomacy_Menu`](#run_diplomacy_menu), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
-- <a id="disable_list_hover_select"></a>**`Disable_List_Hover_Select`**: Clears list_hover_selects for the next list.  
+- <a id="disable_list_hover_select"></a>**`Disable_List_Hover_Select`**: Stops the next list (Run_List_Menu, Run_Scrolling_List) selecting the entry under the pointer, by clearing list_hover_selects, which the list sets again as it ends.  
   `void far Disable_List_Hover_Select(void)`  
   WIZARDS.EXE 0x1F723, MAGIC.EXE 0x1DC65, ITEMMAKE.EXE 0x24179; also in `I1DB90.C`
-- <a id="move_to_adjacent_list_entry"></a>**`Move_To_Adjacent_List_Entry`**: Steps the keyboard selection in a list to the next (direction 1) or previous selectable list entry from the one under the pointer (or from the list's selection), wrapping round, or, for a scrolling list (list_scrolls), asking it to scroll at an end (list_scroll 1 or -1); moves the pointer to the entry, selects it and returns it (0 for none).  
+- <a id="move_to_adjacent_list_entry"></a>**`Move_To_Adjacent_List_Entry`**: The up and down keys, diagonals too, in a list (Move_To_Control_In_Direction): steps to the next (direction 1, down) or previous (-1, up) selectable list entry from the one under the pointer (or from the list's selection), wrapping round, or, for a scrolling list (list_scrolls), asks it to scroll at an end (list_scroll 1 or -1); moves the pointer to the entry and selects it, unless the pointer is   
   `int far Move_To_Adjacent_List_Entry(int direction)`  
   WIZARDS.EXE 0x1F72E, MAGIC.EXE 0x1DC70, ITEMMAKE.EXE 0x24184; also in `I1DB90.C`  
   Calls [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Under_Cursor`](#restore_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Under_Cursor`](#save_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point), [`Set_Pointer_Position`](#set_pointer_position).  
@@ -2794,7 +2794,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Clear_Controls_After(int n)`  
   WIZARDS.EXE 0x1FB53, MAGIC.EXE 0x1E095, ITEMMAKE.EXE 0x245A9; also in `I1DB90.C`  
   Called by [`Run_Magic_Screen`](#run_magic_screen), [`Show_Hero_Offer`](#show_hero_offer).
-- <a id="get_control_count"></a>**`Get_Control_Count`**: Returns the number of entries in the control table, entry 0 included.  
+- <a id="get_control_count"></a>**`Get_Control_Count`**: Returns the number of entries in the control table, entry 0 included: the index the next control added gets.  
   `int far Get_Control_Count(void)`  
   WIZARDS.EXE 0x1FB65, MAGIC.EXE 0x1E0A7, ITEMMAKE.EXE 0x245BB; also in `I1DB90.C`  
   Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas).
@@ -11155,7 +11155,7 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - [`Raise_Slider_Value`](#raise_slider_value): compiled here too, from the same code as in `S19060.C`.
 - [`Lower_Slider_Value`](#lower_slider_value): compiled here too, from the same code as in `S19060.C`.
 - [`Clear_Controls`](#clear_controls): compiled here too, from the same code as in `S19060.C`.
-- [`Set_List_Color_Set_2`](#set_list_color_set_2): compiled here too, from the same code as in `S19060.C`.
+- [`Set_List_Color_Set_1`](#set_list_color_set_1): compiled here too, from the same code as in `S19060.C`.
 - [`Run_Scrolling_List`](#run_scrolling_list): compiled here too, from the same code as in `S19060.C`.
 - [`Run_List_Menu`](#run_list_menu): compiled here too, from the same code as in `S19060.C`.
 - [`Disable_List_Hover_Select`](#disable_list_hover_select): compiled here too, from the same code as in `S19060.C`.

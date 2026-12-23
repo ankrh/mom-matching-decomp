@@ -26,7 +26,7 @@ struct Mouse_Region mouse_setup_region = {0, 0, 0, 0x13F, 199, 0};
 int pressed_control = 0;
 int list_hover_selects = 1;
 int list_scrolls = 0;
-int list_color_set_2 = 0;
+int list_color_set_1 = 0;
 int list_scroll = 0;   /* 1 a line down, -1 a line up, 0 none */
 int cancel_disabled = 0;
 int return_on_press = 0;
@@ -2495,7 +2495,8 @@ void far Raise_Slider_Value(int n)
     asm pop es
 }
 
-/* The '-' key on slider control n: lowers the int at far f_1A:f_22 by 5 percent of the range */
+/* The '-' key on slider control n: lowers its value by 5 percent of the slider's range, not below
+   its minimum (f_16). */
 void far Lower_Slider_Value(int n)
 {
     int percent;
@@ -2545,14 +2546,14 @@ void far Clear_Controls(void)
     text_field_active = 0;
     text_field_control = -1;
 }
-/* Sets list_color_set_2, the third argument the list entries' text is drawn with (Set_Font), to
-   color_set if it is 1 to 14, else to 0. */
-void far Set_List_Color_Set_2(int color_set)
+/* Sets list_color_set_1, the list entries' colour set for colour block 1 (Set_Font's color_set_1),
+   to color_set if it is 1 to 14, else to 0. Nothing calls it. */
+void far Set_List_Color_Set_1(int color_set)
 {
     if (color_set > 0 && color_set < 15) {
-        list_color_set_2 = color_set;
+        list_color_set_1 = color_set;
     } else {
-        list_color_set_2 = 0;
+        list_color_set_1 = 0;
     }
 }
 /*
@@ -2560,7 +2561,7 @@ void far Set_List_Color_Set_2(int color_set)
  * by an empty one; `selectable` flags each, 0 for all) under the title, with page up and page down buttons,
  * scrolling a line when the keys step past either end, until an entry is picked or Esc. Keeps the
  * highlighted entry at *selection; returns the picked entry, or -1 for Esc with *selection restored.
- * Nothing in the game calls it.
+ * Nothing calls it.
  */
 int far Run_Scrolling_List(int x, int y, int width, char *title, char *list, int stride, int *selection,
                   int *selectable, int rows, int up_x, int up_y, int up_picture, int down_x, int down_y,
@@ -2959,15 +2960,17 @@ int far Run_List_Menu(int x, int y, int width, char *title, char *list, int stri
     return picked - 1;
 }
 
-/* Clears list_hover_selects for the next list. */
+/* Stops the next list (Run_List_Menu, Run_Scrolling_List) selecting the entry under the pointer, by
+   clearing list_hover_selects, which the list sets again as it ends. Nothing calls it. */
 void far Disable_List_Hover_Select(void)
 {
     list_hover_selects = 0;
 }
-/* Steps the keyboard selection in a list to the next (direction 1) or previous selectable list entry from
-   the one under the pointer (or from the list's selection), wrapping round, or, for a scrolling list
-   (list_scrolls), asking it to scroll at an end (list_scroll 1 or -1); moves the pointer to the entry,
-   selects it and returns it (0 for none). */
+/* The up and down keys, diagonals too, in a list (Move_To_Control_In_Direction): steps to the next
+   (direction 1, down) or previous (-1, up) selectable list entry from the one under the pointer (or
+   from the list's selection), wrapping round, or, for a scrolling list (list_scrolls), asks it to
+   scroll at an end (list_scroll 1 or -1); moves the pointer to the entry and selects it, unless the
+   pointer is there already, and returns it (0 for none). */
 int far Move_To_Adjacent_List_Entry(int direction)
 {
     int i;
@@ -3017,7 +3020,10 @@ int far Move_To_Adjacent_List_Entry(int direction)
             }
         }
     } else if (*(int *)control_table[1].f_1A >= 0) {
-        /* Not over the list: start from the entry of its selection (entries follow control 0). */
+        /* Not over the list: start from the entry of its selection (entries follow control 0).
+           LATENT BUG: in a Run_Scrolling_List scrolled down, the selected entry's control is the selection
+           less the top entry shown, plus 1, so the keys step from the wrong entry, or the first; nothing calls
+           Run_Scrolling_List. */
         from_control = *(int *)control_table[1].f_1A + 1;
         if (from_control < 0 || from_control > control_count - 1) from_control = 0;
         i = from_control;
@@ -3084,7 +3090,8 @@ void far Clear_Controls_After(int n)
     control_count = n + 1;
     highlighted_control = -1;
 }
-/* Returns the number of entries in the control table, entry 0 included. */
+/* Returns the number of entries in the control table, entry 0 included: the index the next control
+   added gets. */
 int far Get_Control_Count(void)
 {
     return control_count;
@@ -3161,17 +3168,17 @@ void far Set_Input_Delay(int delay)
     Take_Click();
     Take_Click_Point();
 }
-/* Returns input_delay, the calls to Get_Input left before it reads input again. */
+/* Returns input_delay, the calls to Get_Input left before it reads input again. Nothing calls it. */
 int far Get_Input_Delay(void)
 {
     return input_delay;
 }
-/* Makes list entry control n unselectable; other kinds of control are left alone. */
+/* Makes list entry control n unselectable; other kinds of control are left alone. Nothing calls it. */
 void far Disable_List_Entry(int n)
 {
     if (control_table[n].type == 10) control_table[n].enabled = 0;
 }
-/* Makes list entry control n selectable again; other kinds of control are left alone. */
+/* Makes list entry control n selectable again; other kinds of control are left alone. Nothing calls it. */
 void far Enable_List_Entry(int n)
 {
     if (control_table[n].type == 10) control_table[n].enabled = 1;
@@ -3287,7 +3294,7 @@ void far Draw_Controls(void)
                 }
                 break;
             case 10:
-                Set_Font(control_table[i].font, control_table[i].color_set, list_color_set_2);
+                Set_Font(control_table[i].font, control_table[i].color_set, list_color_set_1);
                 w = Get_Font_Line_Spacing() / 2;
                 if (w == 0) {
                     w = 1;
@@ -3297,7 +3304,7 @@ void far Draw_Controls(void)
                     if (control_table[i].enabled != 0) {
                         Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                     } else {
-                        Set_Font(control_table[i].font, control_table[i].color_set_2, list_color_set_2);
+                        Set_Font(control_table[i].font, control_table[i].color_set_2, list_color_set_1);
                         Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                     }
                 } else {
@@ -3570,7 +3577,7 @@ void far Set_Control_Highlight(int n, int highlighted)
             *(int *)control_table[n].f_1A = control_table[n].f_18;
         }
         i = n;
-        Set_Font(control_table[i].font, control_table[i].color_set, list_color_set_2);
+        Set_Font(control_table[i].font, control_table[i].color_set, list_color_set_1);
         w = Get_Font_Line_Spacing() / 2;
         if (w == 0) {
             w = 1;
@@ -3580,7 +3587,7 @@ void far Set_Control_Highlight(int n, int highlighted)
             if (control_table[i].enabled != 0) {
                 Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
             } else {
-                Set_Font(control_table[i].font, control_table[i].color_set_2, list_color_set_2);
+                Set_Font(control_table[i].font, control_table[i].color_set_2, list_color_set_1);
                 Draw_String(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                 Select_Color_Block_0();
             }
