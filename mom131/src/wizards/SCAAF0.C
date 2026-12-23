@@ -850,9 +850,9 @@ void far Build_Landmass_Square_Lists(void)
     Map_EMM_Data();
 }
 
-/* Like Build_Landmass_Square_Lists, but lists only each landmass's coastal squares, those with sea on one of the
-   eight squares around them, in coastal_square_heads, coastal_square_next, coastal_square_x and
-   coastal_square_y. */
+/* Like Build_Landmass_Square_Lists, but lists only each landmass's coastal squares, those with sea
+   (Square_Is_Sea) on one of the eight squares around them, in coastal_square_heads,
+   coastal_square_next, coastal_square_x and coastal_square_y; done as a game starts or is loaded. */
 void far Build_Coastal_Square_Lists(void)
 {
     int x;
@@ -867,6 +867,9 @@ void far Build_Coastal_Square_Lists(void)
     register int plane;
 
     Map_AI_Tables();
+    /* BUG: only the heads of landmasses 0-59 are cleared, but world building numbers landmasses
+       past 59. Such a landmass's head keeps whatever was left in it, so its coastal squares may be
+       chained on to another landmass's list, and the AI given another island's coast as its own. */
     for (i = 0; i < 60; i++) {
         coastal_square_heads[0][i] = -1;
         coastal_square_heads[1][i] = -1;
@@ -877,8 +880,12 @@ void far Build_Coastal_Square_Lists(void)
         for (y = 0; y < 40; y++) {
             for (x = 0; x < 60; x++) {
                 landmass = square_landmass[plane][y][x];
-                if (landmass == 0) continue;  /* sea */
+                if (landmass == 0) continue;  /* sea or polar Tundra */
                 coastal = 0;
+                /* LATENT BUG: the neighbours are neither wrapped east-west nor kept on the map, so a
+                   square in column 0 or 59 or row 0 or 39 would be judged by squares of the row
+                   above or below, of the other plane or outside the map. No square on an edge has
+                   a landmass (the polar Tundra rows have none), so none is judged. */
                 for (dx = -1; dx < 2 && coastal == 0; dx++) {
                     for (dy = -1; dy < 2 && coastal == 0; dy++) {
                         if (Square_Is_Sea(x + dx, y + dy, plane) == 1) {

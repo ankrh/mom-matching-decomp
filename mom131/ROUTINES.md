@@ -8861,7 +8861,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xCD798  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
-- <a id="build_coastal_square_lists"></a>**`Build_Coastal_Square_Lists`**: Like Build_Landmass_Square_Lists, but lists only each landmass's coastal squares, those with sea on one of the eight squares around them, in coastal_square_heads, coastal_square_next, coastal_square_x and coastal_square_y.  
+- <a id="build_coastal_square_lists"></a>**`Build_Coastal_Square_Lists`**: Like Build_Landmass_Square_Lists, but lists only each landmass's coastal squares, those with sea (Square_Is_Sea) on one of the eight squares around them, in coastal_square_heads, coastal_square_next, coastal_square_x and coastal_square_y; done as a game starts or is loaded.  
   `void far Build_Coastal_Square_Lists(void)`  
   WIZARDS.EXE 0xCD965  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Map_EMM_Data`](#map_emm_data), [`Square_Is_Sea`](#square_is_sea).  
