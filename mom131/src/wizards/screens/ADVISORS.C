@@ -337,9 +337,9 @@ void far Draw_Historian_Graph_Line(int player, int num_turns, int first_turn)
             prev_x = x;
             prev_y = y;
         } else {
-            /* BUG: the first point reads historian[0], not historian[first_turn]: after 24 years, when
-               the graph skips the oldest scores to start on a year, the line's first pixel is at the
-               height of the oldest kept score, up to 23 turns older than the graph's first */
+            /* BUG: from 1424, when the Historian's graph skips its oldest turns to start on a year, each
+               wizard's line starts at the height of the oldest kept score, up to 23 turns older than
+               the graph's first. The first point's prev_y reads historian[0], not historian[first_turn]. */
             prev_x = 16;
             prev_y = 181 - (unsigned char)wizard_records[player].historian[0];
             if (prev_y < 22) prev_y = 22;
