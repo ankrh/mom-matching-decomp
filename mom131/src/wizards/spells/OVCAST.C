@@ -9,10 +9,10 @@ int far City_Spell_To_Spell(int slot)
 {
     int i, spell;
 
-    spell = 0;
+    spell = SPELL_NONE;
     if (slot >= 9 && slot <= 13)
-        spell = 72;  /* Spell Ward */
-    for (i = 1; i < 215 && spell == 0; i++) {
+        spell = SPELL_SPELL_WARD;
+    for (i = 1; i < 215 && spell == SPELL_NONE; i++) {
         if ((spell_data[i].type == 2 || spell_data[i].type == 3) && spell_data[i].effect.w == slot)
             spell = i;
     }
@@ -67,43 +67,43 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
     unit_picture = Append_LBX_Entry_To_Space("SpEcFx", 0x33, screen_space);
     city_picture = Append_LBX_Entry_To_Space("SpEcFx", 0x34, screen_space);
     /* set one by one: an initialized local array would be copied from the data segment */
-    enchantment_spells[0] = 0x63;   /* Immolation */
-    enchantment_spells[1] = 0x2c;   /* Guardian Wind */
-    enchantment_spells[2] = 0xb3;   /* Berserk */
-    enchantment_spells[3] = 0xa4;   /* Cloak of Fear */
-    enchantment_spells[4] = 0xaf;   /* Black Channels */
-    enchantment_spells[5] = 0xb5;   /* Wraith Form */
-    enchantment_spells[6] = 0x1f;   /* Regeneration */
-    enchantment_spells[7] = 0x10;   /* Path Finding */
-    enchantment_spells[8] = 8;      /* Water Walking */
-    enchantment_spells[9] = 2;      /* Resist Elements */
-    enchantment_spells[10] = 0x15;  /* Elemental Armor */
-    enchantment_spells[11] = 7;     /* Stone Skin */
-    enchantment_spells[12] = 0x18;  /* Iron Skin */
-    enchantment_spells[13] = 0x7b;  /* Endurance */
-    enchantment_spells[14] = 0x36;  /* Spell Lock */
-    enchantment_spells[15] = 0x3e;  /* Invisibility */
-    enchantment_spells[16] = 0x3f;  /* Wind Walking */
-    enchantment_spells[17] = 0x38;  /* Flight */
-    enchantment_spells[18] = 0x29;  /* Resist Magic */
-    enchantment_spells[19] = 0x45;  /* Magic Immunity */
-    enchantment_spells[20] = 0x5e;  /* Flame Blade */
-    enchantment_spells[21] = 0x56;  /* Eldritch Weapon */
-    enchantment_spells[22] = 0x83;  /* True Sight */
-    enchantment_spells[23] = 0x7c;  /* Holy Weapon */
-    enchantment_spells[24] = 0x82;  /* Heroism */
-    enchantment_spells[25] = 0x79;  /* Bless */
-    enchantment_spells[26] = 0x8d;  /* Lionheart */
-    enchantment_spells[27] = 4;     /* Giant Strength */
-    enchantment_spells[28] = 0x8a;  /* Planar Travel */
-    enchantment_spells[29] = 0x7e;  /* Holy Armor */
-    enchantment_spells[30] = 0x90;  /* Righteousness */
-    enchantment_spells[31] = 0x8f;  /* Invulnerability */
+    enchantment_spells[0] = SPELL_IMMOLATION;
+    enchantment_spells[1] = SPELL_GUARDIAN_WIND;
+    enchantment_spells[2] = SPELL_BERSERK;
+    enchantment_spells[3] = SPELL_CLOAK_OF_FEAR;
+    enchantment_spells[4] = SPELL_BLACK_CHANNELS;
+    enchantment_spells[5] = SPELL_WRAITH_FORM;
+    enchantment_spells[6] = SPELL_REGENERATION;
+    enchantment_spells[7] = SPELL_PATH_FINDING;
+    enchantment_spells[8] = SPELL_WATER_WALKING;
+    enchantment_spells[9] = SPELL_RESIST_ELEMENTS;
+    enchantment_spells[10] = SPELL_ELEMENTAL_ARMOR;
+    enchantment_spells[11] = SPELL_STONE_SKIN;
+    enchantment_spells[12] = SPELL_IRON_SKIN;
+    enchantment_spells[13] = SPELL_ENDURANCE;
+    enchantment_spells[14] = SPELL_SPELL_LOCK;
+    enchantment_spells[15] = SPELL_INVISIBILITY;
+    enchantment_spells[16] = SPELL_WIND_WALKING;
+    enchantment_spells[17] = SPELL_FLIGHT;
+    enchantment_spells[18] = SPELL_RESIST_MAGIC;
+    enchantment_spells[19] = SPELL_MAGIC_IMMUNITY;
+    enchantment_spells[20] = SPELL_FLAME_BLADE;
+    enchantment_spells[21] = SPELL_ELDRITCH_WEAPON;
+    enchantment_spells[22] = SPELL_TRUE_SIGHT;
+    enchantment_spells[23] = SPELL_HOLY_WEAPON;
+    enchantment_spells[24] = SPELL_HEROISM;
+    enchantment_spells[25] = SPELL_BLESS;
+    enchantment_spells[26] = SPELL_LIONHEART;
+    enchantment_spells[27] = SPELL_GIANT_STRENGTH;
+    enchantment_spells[28] = SPELL_PLANAR_TRAVEL;
+    enchantment_spells[29] = SPELL_HOLY_ARMOR;
+    enchantment_spells[30] = SPELL_RIGHTEOUSNESS;
+    enchantment_spells[31] = SPELL_INVULNERABILITY;
 
     for (i = 0; i < 30; i++) {
         if ((magic_nodes[i].flags & NODE_WARPED) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
             magic_nodes[i].plane == plane) {
-            chance = Cost_Against_Dispel(spell_data[186].cost, -1, 2) + strength;  /* Warp Node */
+            chance = Cost_Against_Dispel(spell_data[SPELL_WARP_NODE].cost, -1, 2) + strength;
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance)
                 magic_nodes[i].flags = magic_nodes[i].flags ^ NODE_WARPED;
@@ -168,7 +168,7 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                     }
                 }
             } else if (unit_list[i].mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) {
-                chance = Cost_Against_Dispel(spell_data[68].cost, unit_list[i].owner, spell_data[68].realm) + strength;  /* Stasis */
+                chance = Cost_Against_Dispel(spell_data[SPELL_STASIS].cost, unit_list[i].owner, spell_data[SPELL_STASIS].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     /* BUG: tests mutations == MUTATION_STASIS_FIRST_TURN, not & it: a unit in its first turn
@@ -236,7 +236,7 @@ int far Cast_Overland_Spell(int player)
     ok = 1;
     ai_refresh_needed = 0;
     spell = wizard_records[player].casting_spell;
-    if (spell == 0)
+    if (spell == SPELL_NONE)
         return 0;
     Far_String_Copy(spell_name, 0, spell_data + spell);
 
@@ -277,14 +277,14 @@ int far Cast_Overland_Spell(int player)
     }
     if (ok == 1) {
         cur_spell = spell;
-        if (spell == 0xd5) {  /* Spell of Mastery */
+        if (spell == SPELL_SPELL_OF_MASTERY) {
             End_Game_By_Spell_Of_Mastery(player);
             ai_refresh_needed = 1;
         } else {
             switch (spell_data[spell].type) {
             case 0:  /* summoning: the unit appears at the Summoning Circle, if there is room for it */
                 if (unit_count < 980 && (player == 0 || unit_count < 950)) {
-                    if (spell == 0x2b) {  /* Floating Island */
+                    if (spell == SPELL_FLOATING_ISLAND) {
                         ai_refresh_needed = 1;
                         Cast_Floating_Island(player);
                     } else {
@@ -293,7 +293,7 @@ int far Cast_Overland_Spell(int player)
                     }
                     valid = (spell - 1) % 40;  /* the spell's rarity, 0 Common .. 3 Very Rare */
                     valid = valid / 10;
-                    if (spell != 0x2b && (player == 0 || (enemy_spells == 1 && wizard_records[0].contacted[player] == 1 && wizard_records[0].enchantments[22] > 0))) {  /* Detect Magic */
+                    if (spell != SPELL_FLOATING_ISLAND &&(player == 0 || (enemy_spells == 1 && wizard_records[0].contacted[player] == 1 && wizard_records[0].enchantments[22] > 0))) {  /* Detect Magic */
                         Run_Summoning_Screen(spell_data[spell].effect.w, valid, player);
                         ai_refresh_needed = 1;
                     }
@@ -361,14 +361,14 @@ int far Cast_Overland_Spell(int player)
                                 strcat(message_buffer, " cast on it");
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 7 && (unit_list[target].enchantments & ENCHANTMENT_IRON_SKIN)) {  /* Stone Skin */
+                            if (spell == SPELL_STONE_SKIN && (unit_list[target].enchantments & ENCHANTMENT_IRON_SKIN)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x16, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 2 && (unit_list[target].enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)) {  /* Resist Elements */
+                            if (spell == SPELL_RESIST_ELEMENTS && (unit_list[target].enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -378,7 +378,7 @@ int far Cast_Overland_Spell(int player)
                             /* BUG: tests Wraith Form where, like the two tests above, the stronger spell, Magic
                                Immunity (bit 19), is meant: Resist Magic cannot be cast on a unit with Wraith
                                Form, but can be on one that already has Magic Immunity. */
-                            if (spell == 0x29 && (unit_list[target].enchantments & ENCHANTMENT_WRAITH_FORM)) {
+                            if (spell == SPELL_RESIST_MAGIC &&(unit_list[target].enchantments & ENCHANTMENT_WRAITH_FORM)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -386,7 +386,7 @@ int far Cast_Overland_Spell(int player)
                                 Show_Warning(message_buffer);
                             }
                             /* Chaos Channels (0x5D) is a special spell (type 5), which never comes here */
-                            if ((spell_data[spell].type == 0xf || spell == 0x5d) && !Unit_Not_Fantastic_Or_Undead(target)) {
+                            if ((spell_data[spell].type == 0xf || spell == SPELL_CHAOS_CHANNELS) && !Unit_Not_Fantastic_Or_Undead(target)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -397,63 +397,63 @@ int far Cast_Overland_Spell(int player)
                             }
                             /* the unit's type has the spell's effect already: Immolation, Cloak of Fear, True Sight,
                                Magic Immunity, Planar Travel, Invisibility, Wraith Form, Wind Walking, Regeneration */
-                            if (spell == 0x63 && (unit_types[unit_list[target].unit_type].spell_abilities & ABILITY_IMMOLATION)) {
+                            if (spell == SPELL_IMMOLATION && (unit_types[unit_list[target].unit_type].spell_abilities & ABILITY_IMMOLATION)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0xa4 && (unit_types[unit_list[target].unit_type].spell_abilities & ABILITY_CAUSE_FEAR_SPELL)) {
+                            if (spell == SPELL_CLOAK_OF_FEAR && (unit_types[unit_list[target].unit_type].spell_abilities & ABILITY_CAUSE_FEAR_SPELL)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x83 && (unit_types[unit_list[target].unit_type].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
+                            if (spell == SPELL_TRUE_SIGHT && (unit_types[unit_list[target].unit_type].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x45 && (unit_types[unit_list[target].unit_type].immunities & ABILITY_MAGIC_IMMUNITY)) {
+                            if (spell == SPELL_MAGIC_IMMUNITY && (unit_types[unit_list[target].unit_type].immunities & ABILITY_MAGIC_IMMUNITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x8a && (unit_types[unit_list[target].unit_type].abilities & ABILITY_PLANE_SHIFT)) {
+                            if (spell == SPELL_PLANAR_TRAVEL && (unit_types[unit_list[target].unit_type].abilities & ABILITY_PLANE_SHIFT)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x3e && (unit_types[unit_list[target].unit_type].abilities & ABILITY_INVISIBILITY)) {
+                            if (spell == SPELL_INVISIBILITY && (unit_types[unit_list[target].unit_type].abilities & ABILITY_INVISIBILITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0xb5 && (unit_types[unit_list[target].unit_type].abilities & ABILITY_NON_CORPOREAL)) {
+                            if (spell == SPELL_WRAITH_FORM && (unit_types[unit_list[target].unit_type].abilities & ABILITY_NON_CORPOREAL)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x3f && (unit_types[unit_list[target].unit_type].abilities & ABILITY_WIND_WALKING)) {
+                            if (spell == SPELL_WIND_WALKING && (unit_types[unit_list[target].unit_type].abilities & ABILITY_WIND_WALKING)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x1f && (unit_types[unit_list[target].unit_type].abilities & ABILITY_REGENERATION)) {
+                            if (spell == SPELL_REGENERATION && (unit_types[unit_list[target].unit_type].abilities & ABILITY_REGENERATION)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -461,7 +461,7 @@ int far Cast_Overland_Spell(int player)
                                 Show_Warning(message_buffer);
                             }
                             /* Black Channels: normal units and undead only */
-                            if (spell == 0xaf && !Unit_Not_Fantastic_Or_Undead(target) && (unit_list[target].mutations & MUTATION_UNDEAD) == 0) {
+                            if (spell == SPELL_BLACK_CHANNELS && !Unit_Not_Fantastic_Or_Undead(target) && (unit_list[target].mutations & MUTATION_UNDEAD) == 0) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -483,9 +483,9 @@ int far Cast_Overland_Spell(int player)
                         Redraw_And_Show_Main_Screen();
                     }
                     unit_list[target].enchantments = unit_list[target].enchantments | spell_data[spell].effect.l;
-                    if (spell == 0x82)  /* Heroism */
+                    if (spell == SPELL_HEROISM)
                         unit_list[target].level = Calc_Unit_Level(target);
-                    if (spell == 0xaf)  /* Black Channels makes the unit undead */
+                    if (spell == SPELL_BLACK_CHANNELS)  /* Black Channels makes the unit undead */
                         unit_list[target].mutations = unit_list[target].mutations | MUTATION_UNDEAD;
                 }
                 break;
@@ -497,7 +497,7 @@ int far Cast_Overland_Spell(int player)
                         valid = 1;
                         ok = Pick_Spell_Target(5, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
                         if (ok == 1) {
-                            if (spell == 0xcb) {  /* Summoning Circle: not where it already is */
+                            if (spell == SPELL_SUMMONING_CIRCLE) {  /* Summoning Circle: not where it already is */
                                 if (city_list[target].x == wizard_records[0].summoning_circle_x && city_list[target].y == wizard_records[0].summoning_circle_y &&
                                     city_list[target].plane == wizard_records[0].summoning_circle_plane) {
                                     valid = 0;
@@ -526,7 +526,7 @@ int far Cast_Overland_Spell(int player)
                         ai_refresh_needed = 1;
                         Open_City_Spell_View(target, spell, player);
                     }
-                    if (spell == 0xcb) {
+                    if (spell == SPELL_SUMMONING_CIRCLE) {
                         wizard_records[player].summoning_circle_x = city_list[target].x;
                         wizard_records[player].summoning_circle_y = city_list[target].y;
                         wizard_records[player].summoning_circle_plane = city_list[target].plane;
@@ -538,9 +538,9 @@ int far Cast_Overland_Spell(int player)
                     if (player == 0 || city_list[target].owner == 0 ||
                         (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[22] > 0))
                         Run_City_Spell_View(target, spell, player);
-                    if (player == 0 && spell == 0xc)  /* Nature's Eye */
+                    if (player == 0 && spell == SPELL_NATURES_EYE)
                         Explore_Scouting_Range(city_list[target].x, city_list[target].y, city_list[target].plane, 5);
-                    if (spell == 0x9b)  /* Consecration */
+                    if (spell == SPELL_CONSECRATION)
                         Apply_Consecration(target);
                 }
                 break;
@@ -570,7 +570,7 @@ int far Cast_Overland_Spell(int player)
                                 strcat(message_buffer, spell_name);
                                 strcat(message_buffer, " cast on it");
                                 Show_Warning(message_buffer);
-                            } else if (spell == 0xb7 && city_list[target].owner < num_players && wizard_records[city_list[target].owner].spell_books[4] > 0) {
+                            } else if (spell == SPELL_EVIL_PRESENCE &&city_list[target].owner < num_players && wizard_records[city_list[target].owner].spell_books[4] > 0) {
                                 /* Evil Presence: not on a city of a wizard with Death books */
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1a, 1, 0x96);
@@ -610,77 +610,77 @@ int far Cast_Overland_Spell(int player)
                 spells = (unsigned char far *)wizard_records[player].enchantments;
                 tmp = spell_data[spell].effect.w;
                 spells[tmp] = player + 1;
-                if (spell == 0x50)  /* Time Stop */
+                if (spell == SPELL_TIME_STOP)
                     time_stop_player = player + 1;
-                if (spell == 0x22)  /* Nature Awareness */
+                if (spell == SPELL_NATURE_AWARENESS)
                     Cast_Nature_Awareness(player);
-                if (spell == 0x9a)  /* Holy Arms */
+                if (spell == SPELL_HOLY_ARMS)
                     Remove_Holy_Weapon_Enchantments(player);
-                if (spell == 0x9e) {  /* Crusade: the wizard's units go up a level */
+                if (spell == SPELL_CRUSADE) {  /* Crusade: the wizard's units go up a level */
                     for (i = 0; i < unit_count; i++) {
                         if (unit_list[i].owner == player)
                             unit_list[i].level = Calc_Unit_Level(i);
                     }
                 }
-                if (spell == 0xd1)  /* Awareness */
+                if (spell == SPELL_AWARENESS)
                     Awareness_Reveal_Cities(player);
                 Enchantment_Spell_Relations(player, spell, 1);
                 break;
             case 5:  /* special spell: its own routine casts it */
                 ai_refresh_needed = 1;
-                if (spell == 0xd6)
+                if (spell == SPELL_SPELL_OF_RETURN)
                     Cast_Spell_Of_Return(player);
-                if (spell == 0x55)
+                if (spell == SPELL_CORRUPTION)
                     ok = Cast_Corruption(player);
-                if (spell == 0xa)
+                if (spell == SPELL_EARTH_LORE)
                     ok = Cast_Earth_Lore(player);
-                if (spell == 0xf)
+                if (spell == SPELL_CHANGE_TERRAIN)
                     ok = Cast_Change_Terrain(player);
-                if (spell == 0x44)
+                if (spell == SPELL_STASIS)
                     ok = Cast_Stasis(player);
-                if (spell == 0x13)
+                if (spell == SPELL_NATURES_CURES)
                     ok = Cast_Natures_Cures(player);
-                if (spell == 0x1c)
+                if (spell == SPELL_MOVE_FORTRESS)
                     ok = Cast_Move_Fortress(player);
-                if (spell == 0x12)
+                if (spell == SPELL_TRANSMUTE)
                     ok = Cast_Transmute(player);
-                if (spell == 3)
+                if (spell == SPELL_WALL_OF_STONE)
                     ok = Cast_Wall_Of_Stone(player);
-                if (spell == 0x1a)
+                if (spell == SPELL_EARTHQUAKE)
                     ok = Cast_Earthquake(player);
-                if (spell == 0x2f)
+                if (spell == SPELL_WORD_OF_RECALL)
                     ok = Cast_Word_Of_Recall(player);
-                if (spell == 0x37)
+                if (spell == SPELL_ENCHANT_ROAD)
                     ok = Cast_Enchant_Road(player);
-                if (spell == 0x48)
+                if (spell == SPELL_SPELL_WARD)
                     ok = Cast_Spell_Ward(player);
-                if (spell == 0x4c)
+                if (spell == SPELL_SPELL_BINDING)
                     ok = Cast_Spell_Binding(player);
-                if (spell == 0x5d)
+                if (spell == SPELL_CHAOS_CHANNELS)
                     ok = Cast_Chaos_Channels(player);
-                if (spell == 0xba)
+                if (spell == SPELL_WARP_NODE)
                     ok = Cast_Warp_Node(player);
-                if (spell == 0x62)
+                if (spell == SPELL_RAISE_VOLCANO)
                     ok = Cast_Raise_Volcano(player);
-                if (spell == 0x77)
+                if (spell == SPELL_CALL_THE_VOID)
                     ok = Cast_Call_The_Void(player);
-                if (spell == 0x84)
+                if (spell == SPELL_PLANE_SHIFT)
                     ok = Cast_Plane_Shift(player);
-                if (spell == 0x85)
+                if (spell == SPELL_RESURRECTION)
                     ok = Cast_Resurrection(player);
-                if (spell == 0x8e)
+                if (spell == SPELL_INCARNATION)
                     ok = Cast_Incarnation(player);
-                if (spell == 0x4b)
+                if (spell == SPELL_GREAT_UNSUMMONING)
                     ok = Cast_Great_Unsummoning(player);
-                if (spell == 0xc7)
+                if (spell == SPELL_DEATH_WISH)
                     ok = Cast_Death_Wish(player);
-                if (spell == 0xbb)
+                if (spell == SPELL_BLACK_WIND)
                     ok = Cast_Black_Wind(player);
-                if (spell == 0xad)
+                if (spell == SPELL_LYCANTHROPY)
                     ok = Cast_Lycanthropy(player);
-                if (spell == 0xd0)  /* Summon Hero */
+                if (spell == SPELL_SUMMON_HERO)
                     ok = Cast_Summon_Hero_Or_Champion(player, 1);
-                if (spell == 0xd4)  /* Summon Champion */
+                if (spell == SPELL_SUMMON_CHAMPION)
                     ok = Cast_Summon_Hero_Or_Champion(player, 2);
                 break;
             case 6:
@@ -712,12 +712,12 @@ int far Cast_Overland_Spell(int player)
                                 if (target == 0)
                                     Show_Overland_Fizzle_Message(0, player, wizard_records[0].casting_spell, "Spell Blast");
                                 wizard_records[player].mana -= blast_cost;
-                                if (wizard_records[target].casting_spell != 0xd6) {
-                                    wizard_records[target].casting_spell = 0;
+                                if (wizard_records[target].casting_spell != SPELL_SPELL_OF_RETURN) {
+                                    wizard_records[target].casting_spell = SPELL_NONE;
                                     wizard_records[target].casting_cost_left = 0;
                                     wizard_records[target].casting_cost = 0;
                                 } else  /* Spell of Return starts over */
-                                    wizard_records[target].casting_cost_left = Calculate_Spell_Cost(target, 0xd6, 0);
+                                    wizard_records[target].casting_cost_left = Calculate_Spell_Cost(target, SPELL_SPELL_OF_RETURN, 0);
                             }
                             break;
                         case 1:
@@ -793,7 +793,7 @@ int far Cast_Overland_Spell(int player)
                     /* the strength is the mana spent, doubled by Runemaster and tripled for Disenchant True */
                     if (wizard_records[player].runemaster > 0)
                         wizard_records[player].casting_cost *= 2;
-                    if (spell == 0x34)
+                    if (spell == SPELL_DISENCHANT_TRUE)
                         wizard_records[player].casting_cost *= 3;
                     Apply_Overland_Disenchant_Area(target, target_y, target_plane, player, wizard_records[player].casting_cost);
                 }
@@ -807,7 +807,7 @@ int far Cast_Overland_Spell(int player)
                     if (ok == 1) {
                         if (wizard_records[player].runemaster > 0)
                             wizard_records[player].casting_cost *= 2;
-                        if (spell == 0x3d)
+                        if (spell == SPELL_DISJUNCTION_TRUE)
                             wizard_records[player].casting_cost *= 3;
                         tmp = Enchantment_To_Spell(target_y);
                         /* item holds the chance in 250 here */
@@ -840,7 +840,7 @@ int far Cast_Overland_Spell(int player)
     }
     wizard_records[player].casting_cost_left = 0;
     wizard_records[player].casting_cost = 0;
-    wizard_records[player].casting_spell = 0;
+    wizard_records[player].casting_spell = SPELL_NONE;
 }
 
 /* Returns the spell (spell_data index) of an enchantment slot 0..23 of a wizard's enchantments. */
@@ -849,30 +849,30 @@ int far Enchantment_To_Spell(int slot)
     int spell;
 
     switch (slot) {
-    case 0: spell = 197; break;   /* Eternal Night */
-    case 1: spell = 198; break;   /* Evil Omens */
-    case 2: spell = 188; break;   /* Zombie Mastery */
-    case 3: spell = 59; break;    /* Aura of Majesty */
-    case 4: spell = 57; break;    /* Wind Mastery */
-    case 5: spell = 79; break;    /* Suppress Magic */
-    case 6: spell = 80; break;    /* Time Stop */
-    case 7: spell = 34; break;    /* Nature Awareness */
-    case 8: spell = 40; break;    /* Nature's Wrath */
-    case 9: spell = 38; break;    /* Herb Mastery */
-    case 10: spell = 116; break;  /* Chaos Surge */
-    case 11: spell = 117; break;  /* Doom Mastery */
-    case 12: spell = 114; break;  /* Great Wasting */
-    case 13: spell = 113; break;  /* Meteor Storm */
-    case 14: spell = 120; break;  /* Armageddon */
-    case 15: spell = 157; break;  /* Tranquility */
-    case 16: spell = 156; break;  /* Life Force */
-    case 17: spell = 158; break;  /* Crusade */
-    case 18: spell = 127; break;  /* Just Cause */
-    case 19: spell = 154; break;  /* Holy Arms */
-    case 20: spell = 135; break;  /* Planar Seal */
-    case 21: spell = 160; break;  /* Charm of Life */
-    case 22: spell = 206; break;  /* Detect Magic */
-    case 23: spell = 209; break;  /* Awareness */
+    case 0: spell = SPELL_ETERNAL_NIGHT; break;
+    case 1: spell = SPELL_EVIL_OMENS; break;
+    case 2: spell = SPELL_ZOMBIE_MASTERY; break;
+    case 3: spell = SPELL_AURA_OF_MAJESTY; break;
+    case 4: spell = SPELL_WIND_MASTERY; break;
+    case 5: spell = SPELL_SUPPRESS_MAGIC; break;
+    case 6: spell = SPELL_TIME_STOP; break;
+    case 7: spell = SPELL_NATURE_AWARENESS; break;
+    case 8: spell = SPELL_NATURES_WRATH; break;
+    case 9: spell = SPELL_HERB_MASTERY; break;
+    case 10: spell = SPELL_CHAOS_SURGE; break;
+    case 11: spell = SPELL_DOOM_MASTERY; break;
+    case 12: spell = SPELL_GREAT_WASTING; break;
+    case 13: spell = SPELL_METEOR_STORM; break;
+    case 14: spell = SPELL_ARMAGEDDON; break;
+    case 15: spell = SPELL_TRANQUILITY; break;
+    case 16: spell = SPELL_LIFE_FORCE; break;
+    case 17: spell = SPELL_CRUSADE; break;
+    case 18: spell = SPELL_JUST_CAUSE; break;
+    case 19: spell = SPELL_HOLY_ARMS; break;
+    case 20: spell = SPELL_PLANAR_SEAL; break;
+    case 21: spell = SPELL_CHARM_OF_LIFE; break;
+    case 22: spell = SPELL_DETECT_MAGIC; break;
+    case 23: spell = SPELL_AWARENESS; break;
     }
     return spell;
 }
