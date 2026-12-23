@@ -414,6 +414,7 @@ struct Battle_Unit {
 #define ABILITY_ILLUSION            0x0040  /* attacks the target cannot block */
 #define ABILITY_STONING_TOUCH       0x0080
 #define ABILITY_DEATH_TOUCH         0x0200
+#define ABILITY_DISPEL_EVIL         0x0800  /* each figure of a Chaos or Death creature it hits resists or is destroyed */
 #define ATTACK_EACH_FIGURE          0x1000  /* a spell: one hit on each figure, as Fireball */
 #define ATTACK_NO_CARRY_OVER        0x2000  /* a hit kills one figure at most */
 #define ABILITY_ELDRITCH_WEAPON     0x4000  /* the target's To Block is one less */

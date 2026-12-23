@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (388)
+## Bugs (389)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -238,6 +238,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: "figures > max_figures" is never true ("<" was meant), so a unit that has lost whole figures but whose front figure is unhurt does not count as hurt, and Mass Healing scores lower for it.
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: count is never added to the score, which stays 0 whatever the odds or the fallen, so the computer weighs Animate Dead by its roll alone and seldom casts it.
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: no "else" follows, as in Word of Recall, so a banished computer wizard with a hero to recall scores Recall Hero -100 + 100 = 0 plus the rest, not -100, and may still cast it.
+- [`Calculate_Realm_Threats`](ROUTINES.md#calculate_realm_threats) in `SB9B60.C`: attacker_spell_realms and defender_spell_realms are only ever added to, never cleared, so each keeps the realms of the attackers (defenders) of all earlier combats too: AI_Score_Combat_Spell and Pick_Dispel_Magic_Target then score the computer's spells by realms that side may not have
 - [`Advance_City_Production`](ROUTINES.md#advance_city_production) in `SBC4A0.C`: Add_Unit refuses a unit once there are more than 950 units for a computer wizard and more than 980 for anyone, but the city's production is spent all the same: the unit is lost without the warning below, and Make_Room_In_Group works on the last unit already there.
 - [`Disband_Units_For_Food`](ROUTINES.md#disband_units_for_food) in `SBC4A0.C`: an undead unit eats no food (Army_Food_Upkeep) but is not passed over here: it is disbanded for lack of food all the same, and counted as one food saved.
 - [`Disband_Units_For_Food`](ROUTINES.md#disband_units_for_food) in `SBC4A0.C`: tests and logs the disbanded unit i, not the passenger: every passenger counts as a food eater, fantastic or not, and the report lists the disbanded unit's type once for each passenger drowned
@@ -393,7 +394,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (177)
+## Latent bugs (178)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -530,6 +531,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Disjunction_Screen`](ROUTINES.md#run_disjunction_screen) in `SB4B90.C`: returns no value, though the overland spell casting stores it (for Spell Binding, through Cast_Spell_Binding) as whether the spell was cast; it reads that only after a Chaos or Death spell, for Nature's Wrath, and Disjunction (Arcane), Disjunction True and Spell Binding (Sorcery) are neither
 - [`Run_Target_Wizard_Screen`](ROUTINES.md#run_target_wizard_screen) in `SB6960.C`: target is never set when the player cancels; the one caller stores the result but reads it no further
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: here and in the like tests below, the masks are not the realms' bits (1 << realm), mostly their numbers: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4); Bless's and Righteousness's test Life and Sorcery, not Death and Chaos; True Sight's Nature, not Sorcery. As bonus is always 0, what they test adds nothing to the score.
+- [`List_Castable_Combat_Spells`](ROUTINES.md#list_castable_combat_spells) in `SB9B60.C`: "< 19", not "< 20" as Build_Combat_Spell_Book has it, would leave out the own spells of a hero that was battle unit 19, but heroes enter combat in the two armies of at most 9 units each, so none is
 - [`End_Of_Turn_Unit_Effects`](ROUTINES.md#end_of_turn_unit_effects) in `SBC4A0.C`: for a unit that is no hero (hero_idx -1) this sets slot_done[-1], the stack word below the array, the top of stats, which is not read again after the first loop
 - [`Unused_Find_Fortress_Unit_Square`](ROUTINES.md#unused_find_fortress_unit_square) in `SBFB90.C`: the plane is not compared, so a city on the same square of the other plane can be taken for the fortress city
 - [`Unused_Find_Fortress_Unit_Square`](ROUTINES.md#unused_find_fortress_unit_square) in `SBFB90.C`: x is not wrapped round the world, nor y kept on the map, here or below: beside an edge, units across it are missed and a square off the map can be stored

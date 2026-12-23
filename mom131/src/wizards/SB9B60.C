@@ -981,6 +981,9 @@ void far Calculate_Realm_Threats(void)
     int i;
     int type;
 
+    /* BUG: attacker_spell_realms and defender_spell_realms are only ever added to, never cleared, so
+       each keeps the realms of the attackers (defenders) of all earlier combats too: AI_Score_Combat_Spell
+       and Pick_Dispel_Magic_Target then score the computer's spells by realms that side may not have */
     cost_multiplier = Combat_Cost_Multiplier(combat_attacker);
     List_Castable_Combat_Spells(combat_attacker + 20, spells, cost_multiplier);
     for (i = 0; i < g_C926; i++) {
@@ -1037,42 +1040,42 @@ void far Calculate_Realm_Strength(int player, int *realm_strength)
             realm_strength[0] += battle_units[i].range * battle_units[i].figures;
         }
         /* Fire Ball Spell or Doombolt Spell: Chaos */
-        if ((battle_units[i].spell_abilities & 2) || (battle_units[i].spell_abilities & 4)) {
+        if ((battle_units[i].spell_abilities & ABILITY_FIREBALL_SPELL) || (battle_units[i].spell_abilities & ABILITY_DOOM_BOLT_SPELL)) {
             total += 10;
             realm_strength[2] += 10;
         }
         /* Immolation, the ability or the enchantment: Chaos */
-        if ((battle_units[i].spell_abilities & 8) || (enchantments & 1)) {
+        if ((battle_units[i].spell_abilities & ABILITY_IMMOLATION) || (enchantments & ENCHANTMENT_IMMOLATION)) {
             total += 20;
             realm_strength[2] += 20;
         }
         /* Life Steal: Death */
-        if ((battle_units[i].attack_flags & 8) || (battle_units[i].melee_attack_flags & 8) || (battle_units[i].ranged_attack_flags & 8)) {
+        if ((battle_units[i].attack_flags & ABILITY_LIFE_STEAL) || (battle_units[i].melee_attack_flags & ABILITY_LIFE_STEAL) || (battle_units[i].ranged_attack_flags & ABILITY_LIFE_STEAL)) {
             total += (battle_units[i].ability_strength + 3) * battle_units[i].figures;
             realm_strength[4] += (battle_units[i].ability_strength + 3) * battle_units[i].figures;
         }
         /* Destruction: Chaos */
-        if ((battle_units[i].attack_flags & 0x20) || (battle_units[i].melee_attack_flags & 0x20) || (battle_units[i].ranged_attack_flags & 0x20)) {
+        if ((battle_units[i].attack_flags & ABILITY_DESTRUCTION) || (battle_units[i].melee_attack_flags & ABILITY_DESTRUCTION) || (battle_units[i].ranged_attack_flags & ABILITY_DESTRUCTION)) {
             total += battle_units[i].figures * 5;
             realm_strength[2] += battle_units[i].figures * 5;
         }
         /* Stoning Touch: Nature */
-        if ((battle_units[i].attack_flags & 0x80) || (battle_units[i].melee_attack_flags & 0x80) || (battle_units[i].ranged_attack_flags & 0x80)) {
+        if ((battle_units[i].attack_flags & ABILITY_STONING_TOUCH) || (battle_units[i].melee_attack_flags & ABILITY_STONING_TOUCH) || (battle_units[i].ranged_attack_flags & ABILITY_STONING_TOUCH)) {
             total += battle_units[i].figures * 5;
             realm_strength[0] += battle_units[i].figures * 5;
         }
         /* Cause Fear Spell or Cloak of Fear: Death */
-        if ((battle_units[i].spell_abilities & 0x20) || (enchantments & 8)) {
+        if ((battle_units[i].spell_abilities & ABILITY_CAUSE_FEAR_SPELL) || (enchantments & ENCHANTMENT_CLOAK_OF_FEAR)) {
             total += battle_units[i].figures;
             realm_strength[4] += battle_units[i].figures;
         }
         /* Death Touch: Death */
-        if ((battle_units[i].attack_flags & 0x200) || (battle_units[i].melee_attack_flags & 0x200) || (battle_units[i].ranged_attack_flags & 0x200)) {
+        if ((battle_units[i].attack_flags & ABILITY_DEATH_TOUCH) || (battle_units[i].melee_attack_flags & ABILITY_DEATH_TOUCH) || (battle_units[i].ranged_attack_flags & ABILITY_DEATH_TOUCH)) {
             total += battle_units[i].figures * 5;
             realm_strength[4] += battle_units[i].figures * 5;
         }
         /* Dispel Evil: Life */
-        if ((battle_units[i].attack_flags & 0x800) || (battle_units[i].melee_attack_flags & 0x800) || (battle_units[i].ranged_attack_flags & 0x800)) {
+        if ((battle_units[i].attack_flags & ABILITY_DISPEL_EVIL) || (battle_units[i].melee_attack_flags & ABILITY_DISPEL_EVIL) || (battle_units[i].ranged_attack_flags & ABILITY_DISPEL_EVIL)) {
             total += battle_units[i].figures * 5;
             realm_strength[3] += battle_units[i].figures * 5;
         }
@@ -1108,7 +1111,7 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
         player = battle_units[caster].owner;
         max_cost = battle_units[caster].mana;
     }
-    if (caster < 20 && (battle_units[caster].immunities & 0x6000)) {
+    if (caster < 20 && (battle_units[caster].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) {
         /* Caster: every spell of its race's realm (races 16 Nature to 20 Death) */
         for (i = 0; i < 40; i++) {
             spell = (battle_units[caster].race - 16) * 40 + i + 1;
@@ -1131,7 +1134,9 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
                 }
             }
         }
-        /* a hero's own spells; 19, not 20, as the original has it */
+        /* a hero's own spells. LATENT BUG: "< 19", not "< 20" as Build_Combat_Spell_Book has it,
+           would leave out the own spells of a hero that was battle unit 19, but heroes enter combat
+           in the two armies of at most 9 units each, so none is */
         if (caster < 19) {
             for (k = 0; k < 4; k++) {
                 spell = hero_stats[player][unit_list[battle_units[caster].unit_idx].unit_type].spells[k];
