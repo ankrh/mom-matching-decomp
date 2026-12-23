@@ -737,10 +737,9 @@ int far Banish_Wizard(int defeated, int conqueror)
     wizard_records[defeated].casting_cost_left = Calculate_Spell_Cost(defeated, 0xD6, 0);
     wizard_records[defeated].casting_cost = Calculate_Spell_Cost(defeated, 0xD6, 0);
     turns = wizard_records[defeated].casting_cost_left / wizard_records[defeated].skill;
-    if (defeated != human_player) {
-        if (Calculate_Wizard_Skill(defeated) + Hero_Caster_Skill_Bonus(defeated) < 40 || wizard_records[defeated].mana < 1) {
-            return 99;
-        }
+    if (defeated != human_player
+        && (Calculate_Wizard_Skill(defeated) + Hero_Caster_Skill_Bonus(defeated) < 40 || wizard_records[defeated].mana < 1)) {
+        return 99;
     }
     wizard_fortresses[defeated].active = 0;
     wizard_records[conqueror].fame += 5;
