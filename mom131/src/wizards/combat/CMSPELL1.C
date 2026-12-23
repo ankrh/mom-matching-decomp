@@ -43,8 +43,10 @@ void far Apply_Disenchant_Area(int caster, int strength)
     wide_spells[12] = SPELL_ENTANGLE;
     wide_spells[13] = SPELL_MANA_LEAK;
     wide_spells[14] = SPELL_BLUR;
-    /* BUG: for a unit caster (a hero) the side is read through i, not yet set, instead of caster: the
-       side of whichever unit i happens to name, so a hero may dispel its own side's spells instead.
+    /* BUG: a hero's Disenchant Area may dispel its own side's spells and spare the enemy's. For a
+       unit caster the side is read as battle_units[i].owner, with i not yet set, instead of
+       battle_units[caster].owner: i, kept in a register, still holds Apply_Combat_Spell's unit, 99
+       for a spell with no target, so the byte is read from far past the end of battle_units.
        Fixed in CP 1.60 (IW103). */
     side = caster > 19 ? caster - 20 : battle_units[i].owner;
     notices = 0;
@@ -119,9 +121,10 @@ void far Apply_Disenchant_Area(int caster, int strength)
 
     /* the city's spells cast by another wizard */
     city_spells = (unsigned char far *)combat_map->city_enchantments;
-    /* BUG: slot 25 holds the city's count of Nightshade squares, not a spell: unless the count
-       equals side + 1, Disenchant Area rolls against it as spell 0 and, on a success, sets it to 0
-       and announces that None has been dispelled. Fixed in CP 1.60 (W742FIX). */
+    /* BUG: Disenchant Area in a city with Nightshade may announce that None has been dispelled.
+       Slot 25 of city_spells holds the city's count of Nightshade squares, not a spell: unless the
+       count equals side + 1, it is rolled against as spell 0, which City_Spell_To_Spell gives for
+       it, and on a success set to 0 and announced. Fixed in CP 1.60 (W742FIX). */
     for (k = 0; k < 26; k++) {
         if (city_spells[k] > 0 && city_spells[k] != side + 1) {
             spell = City_Spell_To_Spell(k);
@@ -233,9 +236,12 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
     enchantment_spells[31] = SPELL_INVULNERABILITY;
     Copy_Shown_Page_To_Back_Page();
 
-    /* BUG: for a unit caster (a hero) the side is read through unit, not yet set, instead of caster:
-       the side of whichever unit it happens to name, so a hero may dispel its own side's spells.
-       Fixed in CP 1.60 (IW103). */
+    /* BUG: a hero's Dispel Magic, or the one its Disenchant Area casts on each square, may dispel
+       the enchantments of its own side's units and lift the curses on the enemy's. For a unit
+       caster the side is read as battle_units[unit].owner, with unit not yet set, instead of
+       battle_units[caster].owner: unit, kept in a register, still holds the caller's value there,
+       Apply_Combat_Spell's spell (42 or 202, past the end of battle_units) or
+       Apply_Disenchant_Area's last chance. Fixed in CP 1.60 (IW103). */
     side = caster > 19 ? caster - 20 : battle_units[unit].owner;
     enemy = side == combat_attacker ? combat_defender : combat_attacker;
 
@@ -252,15 +258,15 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
         }
     }
 
-    /* BUG: the unit's status is not tested: a unit that died, fled or was recalled on this square
-       loses its enchantments to the dispel as the one still fighting there does, using up the
-       notices. Fixed in CP 1.60 (W655FIX). */
+    /* BUG: Dispel Magic also dispels, and announces, the enchantments of units that have fallen or
+       been recalled on the square, besides those of the unit fighting there. The loop tests each
+       unit's x and y but not its status. Fixed in CP 1.60 (W655FIX). */
     for (unit = 0; unit < num_battle_units; unit++) {
         if (battle_units[unit].x != x) continue;
         if (battle_units[unit].y != y) continue;
-        /* BUG: tests only the Spell Lock in the unit's own enchantments, not one cast on it in this
-           battle (combat_enchantments): a unit given Spell Lock in combat has its enchantments
-           dispelled as if it had none. Fixed in CP 1.60 (IW104, W326FIX). */
+        /* BUG: an enemy unit given Spell Lock in this battle has its enchantments dispelled as if it
+           had no Spell Lock. The test reads only its lasting enchantments in unit_list, not
+           battle_units[unit].combat_enchantments. Fixed in CP 1.60 (IW104, W326FIX). */
         if (battle_units[unit].owner != side) {
             /* an enemy unit: under Spell Lock (spell 54) only the Spell Lock can go, unannounced */
             if (unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_SPELL_LOCK) {
@@ -271,9 +277,9 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 }
             } else {
                 /* the unit's lasting enchantments, at five times their cost */
-                /* BUG: j stops at 30, though enchantment_spells[31] holds Invulnerability's spell (and the
-                   signed "> 0" would fail its top bit anyway): Invulnerability is never dispelled, here or
-                   in the loop below. Fixed in CP 1.60 (W261FIX). */
+                /* BUG: Dispel Magic never dispels Invulnerability. j stops at 30, here and in the loop
+                   below, though bit 31 and enchantment_spells[31] are Invulnerability's, and the signed
+                   "> 0" tests would fail on that top bit anyway. Fixed in CP 1.60 (W261FIX). */
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
                     if ((unit_list[battle_units[unit].unit_idx].enchantments & mask) > 0) {
@@ -314,9 +320,10 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                     } else {
                         if (combat_wide_enchantments[0x17] > 0 && mask == ENCHANTMENT_INVISIBILITY) continue;
                     }
-                    /* BUG: tests the caster's Holy Arms, not the unit owner's: while the caster has Holy Arms
-                       an enemy unit's Holy Weapon is never dispelled, and the one the enemy's Holy Arms
-                       gives may be. Fixed in CP 1.60 (IW105). */
+                    /* BUG: while the caster has Holy Arms, Dispel Magic never dispels an enemy unit's Holy
+                       Weapon, and while only the enemy has it, the Holy Weapon its Holy Arms gives may be
+                       dispelled. The test reads the caster's wizard_records[side], not the unit owner's.
+                       Fixed in CP 1.60 (IW105). */
                     if (mask == ENCHANTMENT_HOLY_WEAPON && wizard_records[side].enchantments[19] > 0) continue;
                     if ((long)(battle_units[unit].combat_enchantments & mask) > 0) {
                         chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost, battle_units[unit].owner,
@@ -488,9 +495,10 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
         Cast_Call_Chaos(caster, animate);
     } else {
         if (animate == 0) {
-            /* LATENT BUG: frame and num_frames are read here before they are set, so unseen, the spell
-               takes effect only if their leftover values happen to agree; every caller animates.
-               Fixed in CP 1.60 (IW057). */
+            /* LATENT BUG: Flame Strike, Holy Word, Death Spell or Mass Healing cast unseen would take
+               effect only by chance. frame and num_frames are read here before they are set, so the
+               spell takes effect only if their leftover values agree; nothing sets it off, as every
+               call of Apply_Combat_Spell passes animate 1. Fixed in CP 1.60 (IW057). */
             if (spell == SPELL_DEATH_SPELL && (num_frames + 4) / 2 == frame) {
                 Apply_Death_Spell(side);
             }
@@ -771,9 +779,12 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
 {
     int num_fallen;
     int choice;
-    /* BUG: room for 8, but a side can have 9 normal units fallen (with summoned ones still fighting),
-       more after Animate Dead: the ninth's index is stored past the end of fallen, over the
-       routine's other locals, and its name copied to where the word past the end of names points. */
+    /* BUG: with nine or more of the side's units to raise (summoned units keeping the battle on,
+       more joined by Animate Dead), Raise Dead writes past its lists, over the start of the data
+       segment and from the tenth over its own locals. fallen and names hold 8: the ninth's index
+       lands on choice, set only afterwards, and its name is copied to names[8], the address in
+       fallen[0], a battle unit index; a tenth's lands on num_fallen, so any later one is stored over
+       the routine's stack frame. */
     int fallen[8];
     char *names[8];
     int i;
@@ -788,16 +799,18 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
     num_fallen = 0;
     for (i = 0; i < num_battle_units; i++) {
         /* fallen but not destroyed (6), normal, not a combat summon (plane 9) */
-        /* BUG: status > 0 also takes units that have not fallen: one recalled (1), fled (2) or
-           sitting the battle out (3, carried by a ship or a transport in a city combat), so Raise
-           Dead can bring such a unit into the battle at half strength. Fixed in CP 1.60 (W731FIX,
-           W127FIX). */
+        /* BUG: Raise Dead also offers units that have not fallen, one recalled from the battle or one
+           sitting it out (carried by a ship, or a transport in a city combat), and brings it into
+           the battle at half strength. status > 0 takes status 1 (recalled) and 3 (sitting out)
+           besides the fallen 4 and 5. Fixed in CP 1.60 (W731FIX, W127FIX). */
         if (battle_units[i].status > 0 && battle_units[i].owner == side && battle_units[i].race < 15 &&
             battle_units[i].status != 6 && unit_list[battle_units[i].unit_idx].plane != 9) {
             fallen[num_fallen] = i;
-            /* BUG: names[] is never pointed at any buffer, so each unit's name is copied to wherever
-               the stack's leftover words point, overwriting the game's data there, and the list box,
-               which also misses the empty string that should end its list, shows what they point at. */
+            /* BUG: Raise Dead copies each unit's name over whatever game data the stack's leftover
+               words point at, and its list box may be widened by, or with seven or more scroll on to,
+               junk text after the fallen units. names[] is never pointed at any buffer, so strcpy
+               writes to wherever names[num_fallen] points, and no empty string ends the list for
+               Center_List_Box. */
             strcpy(names[num_fallen], unit_types[unit_list[battle_units[i].unit_idx].unit_type].name);
             num_fallen++;
         }
@@ -818,9 +831,9 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
     Draw_Combat_Screen();
     Show_Back_Page();
     if (choice != -1) {
-        /* BUG: side 0 is taken to have picked (x, y), but when Auto casts Raise Dead for the player
-           the square given is (0, 0), so the unit comes back there, in the battlefield's corner,
-           whether or not that square is free. */
+        /* BUG: when Auto casts Raise Dead for the player, the unit comes back at (0, 0), in the
+           battlefield's corner, whether or not that square is free. Side 0 is taken to have picked
+           (x, y), but Pick_Combat_Spell_Target gives Raise Dead the square (0, 0). */
         if (side != 0) {
             /* a free square in columns 11-13 for the attacker, 8-10 for the defender, rows 9-11 */
             do {
@@ -881,9 +894,10 @@ void far Apply_Animate_Dead(int side, int caster)
     int choice;
     int x;
     int y;
-    /* BUG: room for 17, but both sides' full stacks can lie fallen (with summoned units still
-       fighting): the eighteenth's index is stored past the end of fallen, over the routine's other
-       locals, and its name copied to where the word past the end of names points. */
+    /* BUG: with all eighteen units of both sides' full stacks to animate (summoned units keeping
+       the battle on), Animate Dead copies the eighteenth's name over the start of the data segment.
+       fallen and names hold 17: the eighteenth's index lands on y, set only afterwards, and its
+       name is copied to names[17], the address in fallen[0], a battle unit index. */
     int fallen[17];
     char *names[17];
     int i;
@@ -899,24 +913,27 @@ void far Apply_Animate_Dead(int side, int caster)
     for (i = 0; i < num_battle_units; i++) {
         /* fallen but not destroyed (6), not a Death creature, an enemy with Magic Immunity,
            a hero or a combat summon (plane 9) */
-        /* BUG: status > 0 also takes units that have not fallen: one fled (2) or sitting the battle
-           out (3, carried by a ship or a transport in a city combat), of either side, so Animate
-           Dead can bring it into the battle as the caster's undead unit. Fixed in CP 1.60
-           (W127FIX). */
+        /* BUG: Animate Dead also offers units of either side that have not fallen, one recalled from
+           the battle or one sitting it out (carried by a ship, or a transport in a city combat), and
+           brings it into the battle as the caster's undead unit. status > 0 takes status 1
+           (recalled) and 3 (sitting out) besides the fallen 4 and 5. Fixed in CP 1.60 (W127FIX). */
         if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 20 &&
             (!(battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) || battle_units[i].owner == side) &&
             unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9) {
             fallen[num_fallen] = i;
-            /* BUG: names[] is never pointed at any buffer, so each unit's name is copied to wherever
-               the stack's leftover words point, overwriting the game's data there, and the list box,
-               which also misses the empty string that should end its list, shows what they point at. */
+            /* BUG: Animate Dead copies each unit's name over whatever game data the stack's leftover
+               words point at, and its list box may be widened by, or with seven or more scroll on to,
+               junk text after the fallen units. names[] is never pointed at any buffer, so strcpy
+               writes to wherever names[num_fallen] points, and no empty string ends the list for
+               Center_List_Box. */
             strcpy(names[num_fallen], unit_types[unit_list[battle_units[i].unit_idx].unit_type].name);
             num_fallen++;
         }
     }
-    /* LATENT BUG: unlike Apply_Raise_Dead this asks whatever side casts; the computer never casts Animate
-       Dead (Pick_Combat_Spell_Target finds it no target), but if it did, the player would pick the
-       unit the enemy gets, or waste the enemy's spell with Esc. */
+    /* LATENT BUG: a computer wizard's Animate Dead would have the player pick the unit it raises, or
+       waste its spell with Esc. Unlike Apply_Raise_Dead this shows the list box whatever side
+       casts; nothing sets it off, as Pick_Combat_Spell_Target finds Animate Dead no target, so
+       AI_Score_Combat_Spell scores it -1 and AI_Choose_Combat_Spell never picks it. */
     if (num_fallen < 7) {
         choice = Show_List_Box(num_fallen, names, 0, "Select a unit to Animate");
     } else {    /* six rows, scrolling */
