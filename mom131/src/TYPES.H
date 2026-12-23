@@ -105,11 +105,16 @@ struct Unit_Type {
 };
 /* Bits of a unit type's (and a battle unit's) abilities. */
 #define ABILITY_FANTASTIC 0x0001  /* a fantastic unit, summoned by a spell: it costs mana, not gold or food */
+#define ABILITY_PLANE_SHIFT 0x0004
 #define ABILITY_CREATE_OUTPOST 0x0020
+#define ABILITY_WIND_WALKING 0x1000
+#define ABILITY_REGENERATION 0x2000
 #define ABILITY_PURIFY 0x4000
 /* Bits of a unit type's spell_abilities (spell_ability_table). */
 #define ABILITY_FIREBALL_SPELL  0x02
 #define ABILITY_DOOM_BOLT_SPELL 0x04
+#define ABILITY_IMMOLATION      0x08
+#define ABILITY_CAUSE_FEAR_SPELL 0x20
 /* A table of named flags: name, flag bit, ability_icon_pictures index, value (List_Unit_Type_Abilities). */
 struct Unit_Ability {
     char *name;
@@ -467,7 +472,7 @@ struct Magic_Node {
     signed char flags;
     char pad2F;
 };
-/* Bits of a Magic_Node's f_2E */
+/* Bits of a Magic_Node's flags */
 #define NODE_WARPED 0x01  /* under Warp Node */
 /* A unit on the overland map (Add_Unit adds one). */
 struct Overland_Unit {
@@ -499,9 +504,13 @@ struct Overland_Unit {
 };
 /* Bits of an Overland_Unit's mutations */
 #define MUTATION_UNDEAD 0x20
+#define MUTATION_STASIS_FIRST_TURN 0x40  /* Stasis, in the turn it was cast */
+#define MUTATION_STASIS 0x80             /* Stasis, later turns: the unit rolls each turn to go free */
 /* Unit enchantments: bits of Overland_Unit enchantments, and of a battle unit's combat_enchantments
    and item_enchantments */
 #define ENCHANTMENT_WRAITH_FORM      0x00000020L
+#define ENCHANTMENT_ELEMENTAL_ARMOR  0x00000400L
+#define ENCHANTMENT_IRON_SKIN        0x00001000L
 #define ENCHANTMENT_SPELL_LOCK       0x00004000L
 #define ENCHANTMENT_INVISIBILITY     0x00008000L
 #define ENCHANTMENT_HOLY_WEAPON      0x00800000L

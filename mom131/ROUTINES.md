@@ -8058,12 +8058,12 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `int far Cost_Against_Dispel(int cost, int wizard, int realm)`  
   WIZARDS.EXE 0xB207C  
   Called by [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Disjunction`](#apply_disjunction), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Apply_Spell_Binding`](#apply_spell_binding), [`Cast_Overland_Spell`](#cast_overland_spell), [`Cast_Spell_Binding`](#cast_spell_binding), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Roll_Spell_Fizzle`](#roll_spell_fizzle), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).
-- <a id="apply_overland_disenchant_area"></a>**`Apply_Overland_Disenchant_Area`**: Casts Disenchant Area (or Disenchant True) of the given strength on map square x,y,plane for a wizard: may unwarp a Warped node there, and dispel other wizards' city spells and unit enchantments there and Stasis on the wizard's own units, each with chance 250*strength/(cost+strength) in 250, showing the human player (wizard 0) a notice for each Stasis and up to five other spells dispelled.  
-  `void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int wizard, int strength)`  
+- <a id="apply_overland_disenchant_area"></a>**`Apply_Overland_Disenchant_Area`**: Casts Disenchant Area (or Disenchant True) of the given strength on map square x,y,plane for the caster: may end Warp Node on a node there, and dispel other wizards' city spells and unit enchantments there and Stasis on the caster's own units, each with chance 250*strength/(cost+strength) in 250, showing the human player (caster 0) a notice for each Stasis and up to five other spells dispelled.  
+  `void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int strength)`  
   WIZARDS.EXE 0xB20F4  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`City_Spell_To_Spell`](#city_spell_to_spell), [`Cost_Against_Dispel`](#cost_against_dispel), [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die), [`Show_Realm_Notice`](#show_realm_notice).  
   Called by [`Cast_Overland_Spell`](#cast_overland_spell).
-- <a id="square_has_dispel_target"></a>**`Square_Has_Dispel_Target`**: Returns 1 if map square x,y,plane is a target for Disenchant Area: it holds a city, a warped node (f_2E bit 0) or a unit; else 0.  
+- <a id="square_has_dispel_target"></a>**`Square_Has_Dispel_Target`**: Returns 1 if map square x,y,plane is a target for Disenchant Area: it holds a city, a node under Warp Node or a unit; else 0.  
   `int far Square_Has_Dispel_Target(int x, int y, int plane)`  
   WIZARDS.EXE 0xB28AD  
   Called by [`Cast_Overland_Spell`](#cast_overland_spell).

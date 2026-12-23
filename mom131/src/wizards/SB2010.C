@@ -49,11 +49,12 @@ int far Cost_Against_Dispel(int cost, int wizard, int realm)
     return cost * multiplier;
 }
 
-/* Casts Disenchant Area (or Disenchant True) of the given strength on map square x,y,plane for a
-   wizard: may unwarp a Warped node there, and dispel other wizards' city spells and unit enchantments
-   there and Stasis on the wizard's own units, each with chance 250*strength/(cost+strength) in 250,
-   showing the human player (wizard 0) a notice for each Stasis and up to five other spells dispelled. */
-void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int wizard, int strength)
+/* Casts Disenchant Area (or Disenchant True) of the given strength on map square x,y,plane for the
+   caster: may end Warp Node on a node there, and dispel other wizards' city spells and unit
+   enchantments there and Stasis on the caster's own units, each with chance
+   250*strength/(cost+strength) in 250, showing the human player (caster 0) a notice for each Stasis
+   and up to five other spells dispelled. */
+void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int strength)
 {
     int slot, spell;
     unsigned char far *city_spells;
@@ -100,12 +101,12 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int wizard, int
     enchantment_spells[31] = 0x8f;  /* Invulnerability */
 
     for (i = 0; i < 30; i++) {
-        if ((magic_nodes[i].flags & 1) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
+        if ((magic_nodes[i].flags & NODE_WARPED) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
             magic_nodes[i].plane == plane) {
             chance = Cost_Against_Dispel(spell_data[186].cost, -1, 2) + strength;  /* Warp Node */
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance)
-                magic_nodes[i].flags = magic_nodes[i].flags ^ 1;
+                magic_nodes[i].flags = magic_nodes[i].flags ^ NODE_WARPED;
         }
     }
 
@@ -113,13 +114,13 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int wizard, int
         if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
             city_spells = city_list[i].city_spells;
             for (slot = 0; slot < 26; slot++) {
-                if (city_spells[slot] > 0 && city_spells[slot] != wizard + 1) {
+                if (city_spells[slot] > 0 && city_spells[slot] != caster + 1) {
                     spell = City_Spell_To_Spell(slot);
                     chance = Cost_Against_Dispel(spell_data[spell].cost, city_spells[slot] - 1, spell_data[spell].realm) + strength;
                     chance = 250L * strength / chance;
                     if (Roll_Die(250) <= chance) {
                         city_spells[slot] = 0;
-                        if (wizard == 0 && notices < 5) {
+                        if (caster == 0 && notices < 5) {
                             if (notices < 4) {
                                 Far_String_Copy(message_buffer, 0, spell_data + spell);
                                 strcat(message_buffer, " has been dispelled.");
@@ -136,13 +137,13 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int wizard, int
 
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-            if (unit_list[i].owner != wizard) {
-                if (unit_list[i].enchantments & 0x4000L) {
+            if (unit_list[i].owner != caster) {
+                if (unit_list[i].enchantments & ENCHANTMENT_SPELL_LOCK) {
                     /* Spell Lock: it alone can be dispelled, at a cost of 150 */
                     chance = Cost_Against_Dispel(150, unit_list[i].owner, 1) + strength;
                     chance = 250L * strength / chance;
                     if (Roll_Die(250) <= chance)
-                        unit_list[i].enchantments = unit_list[i].enchantments ^ 0x4000L;
+                        unit_list[i].enchantments = unit_list[i].enchantments ^ ENCHANTMENT_SPELL_LOCK;
                 } else {
                     /* BUG: stops before bit 31, so Invulnerability is never dispelled; and as
                        enchantments is signed, the > 0 test below would miss that bit anyway. */
@@ -153,7 +154,7 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int wizard, int
                             chance = 250L * strength / chance;
                             if (Roll_Die(250) <= chance) {
                                 unit_list[i].enchantments = unit_list[i].enchantments ^ bit;
-                                if (wizard == 0 && notices < 5) {
+                                if (caster == 0 && notices < 5) {
                                     if (notices < 4) {
                                         Far_String_Copy(message_buffer, 0, spell_data + enchantment_spells[slot]);
                                         strcat(message_buffer, " has been dispelled.");
@@ -166,14 +167,15 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int wizard, int
                         }
                     }
                 }
-            } else if (unit_list[i].mutations & 0xc0) {  /* Stasis, first turn 0x40, later 0x80 */
+            } else if (unit_list[i].mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) {
                 chance = Cost_Against_Dispel(spell_data[68].cost, unit_list[i].owner, spell_data[68].realm) + strength;  /* Stasis */
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
-                    /* BUG: tests mutations == 0x40, not & 0x40: a unit in its first turn of Stasis that also
-                       has magic weapons, Chaos Channels or is undead gets 0x80 set and stays in Stasis. */
-                    unit_list[i].mutations = unit_list[i].mutations == 0x40 ? unit_list[i].mutations ^ 0x40 : unit_list[i].mutations ^ 0x80;
-                    if (wizard == 0) {
+                    /* BUG: tests mutations == MUTATION_STASIS_FIRST_TURN, not & it: a unit in its first turn
+                       of Stasis that also has magic weapons, Chaos Channels or is undead gets MUTATION_STASIS
+                       set as well, and stays in Stasis. */
+                    unit_list[i].mutations = unit_list[i].mutations == MUTATION_STASIS_FIRST_TURN ? unit_list[i].mutations ^ MUTATION_STASIS_FIRST_TURN : unit_list[i].mutations ^ MUTATION_STASIS;
+                    if (caster == 0) {
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x14, 1, 0x96);
                         Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, unit_picture, 4, 8, 0, 0, 0, 1, 0);
                     }
@@ -183,8 +185,8 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int wizard, int
     }
 }
 
-/* Returns 1 if map square x,y,plane is a target for Disenchant Area: it holds a city, a warped
-   node (f_2E bit 0) or a unit; else 0. */
+/* Returns 1 if map square x,y,plane is a target for Disenchant Area: it holds a city, a node under
+   Warp Node or a unit; else 0. */
 int far Square_Has_Dispel_Target(int x, int y, int plane)
 {
     int i, found;
@@ -198,7 +200,7 @@ int far Square_Has_Dispel_Target(int x, int y, int plane)
     }
     if (!found) {
         for (i = 0; i < 30; i++) {
-            if ((magic_nodes[i].flags & 1) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
+            if ((magic_nodes[i].flags & NODE_WARPED) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
                 magic_nodes[i].plane == plane) {
                 found = 1;
                 break;
@@ -359,24 +361,24 @@ int far Cast_Overland_Spell(int player)
                                 strcat(message_buffer, " cast on it");
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 7 && (unit_list[target].enchantments & 0x1000L)) {  /* Stone Skin on Iron Skin */
+                            if (spell == 7 && (unit_list[target].enchantments & ENCHANTMENT_IRON_SKIN)) {  /* Stone Skin */
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x16, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 2 && (unit_list[target].enchantments & 0x400L)) {  /* Resist Elements on Elemental Armor */
+                            if (spell == 2 && (unit_list[target].enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)) {  /* Resist Elements */
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x17, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            /* BUG: tests 0x20, Wraith Form, where, like the two tests above, the stronger spell,
-                               Magic Immunity (0x80000), is meant: Resist Magic cannot be cast on a unit with
-                               Wraith Form, but can be on one that already has Magic Immunity. */
-                            if (spell == 0x29 && (unit_list[target].enchantments & 0x20L)) {
+                            /* BUG: tests Wraith Form where, like the two tests above, the stronger spell, Magic
+                               Immunity (bit 19), is meant: Resist Magic cannot be cast on a unit with Wraith
+                               Form, but can be on one that already has Magic Immunity. */
+                            if (spell == 0x29 && (unit_list[target].enchantments & ENCHANTMENT_WRAITH_FORM)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -395,71 +397,71 @@ int far Cast_Overland_Spell(int player)
                             }
                             /* the unit's type has the spell's effect already: Immolation, Cloak of Fear, True Sight,
                                Magic Immunity, Planar Travel, Invisibility, Wraith Form, Wind Walking, Regeneration */
-                            if (spell == 0x63 && (unit_types[unit_list[target].unit_type].spell_abilities & 8)) {
+                            if (spell == 0x63 && (unit_types[unit_list[target].unit_type].spell_abilities & ABILITY_IMMOLATION)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0xa4 && (unit_types[unit_list[target].unit_type].spell_abilities & 0x20)) {
+                            if (spell == 0xa4 && (unit_types[unit_list[target].unit_type].spell_abilities & ABILITY_CAUSE_FEAR_SPELL)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x83 && (unit_types[unit_list[target].unit_type].immunities & 8)) {
+                            if (spell == 0x83 && (unit_types[unit_list[target].unit_type].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x45 && (unit_types[unit_list[target].unit_type].immunities & 0x20)) {
+                            if (spell == 0x45 && (unit_types[unit_list[target].unit_type].immunities & ABILITY_MAGIC_IMMUNITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x8a && (unit_types[unit_list[target].unit_type].abilities & 4)) {
+                            if (spell == 0x8a && (unit_types[unit_list[target].unit_type].abilities & ABILITY_PLANE_SHIFT)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x3e && (unit_types[unit_list[target].unit_type].abilities & 0x40)) {
+                            if (spell == 0x3e && (unit_types[unit_list[target].unit_type].abilities & ABILITY_INVISIBILITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0xb5 && (unit_types[unit_list[target].unit_type].abilities & 0x800)) {
+                            if (spell == 0xb5 && (unit_types[unit_list[target].unit_type].abilities & ABILITY_NON_CORPOREAL)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x3f && (unit_types[unit_list[target].unit_type].abilities & 0x1000)) {
+                            if (spell == 0x3f && (unit_types[unit_list[target].unit_type].abilities & ABILITY_WIND_WALKING)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == 0x1f && (unit_types[unit_list[target].unit_type].abilities & 0x2000)) {
+                            if (spell == 0x1f && (unit_types[unit_list[target].unit_type].abilities & ABILITY_REGENERATION)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            /* Black Channels: normal units and undead (mutations 0x20) only */
-                            if (spell == 0xaf && !Unit_Not_Fantastic_Or_Undead(target) && (unit_list[target].mutations & 0x20) == 0) {
+                            /* Black Channels: normal units and undead only */
+                            if (spell == 0xaf && !Unit_Not_Fantastic_Or_Undead(target) && (unit_list[target].mutations & MUTATION_UNDEAD) == 0) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -484,7 +486,7 @@ int far Cast_Overland_Spell(int player)
                     if (spell == 0x82)  /* Heroism */
                         unit_list[target].level = Calc_Unit_Level(target);
                     if (spell == 0xaf)  /* Black Channels makes the unit undead */
-                        unit_list[target].mutations = unit_list[target].mutations | 0x20;
+                        unit_list[target].mutations = unit_list[target].mutations | MUTATION_UNDEAD;
                 }
                 break;
             case 2:  /* city enchantment, on a friendly city */
