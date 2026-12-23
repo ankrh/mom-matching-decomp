@@ -204,7 +204,7 @@
     "S67690.C": ["Run_Wizard_Initiated_Diplomacy", "Computer_Wizard_Diplomacy", "Get_Proposal_Reply", "Draw_Diplomacy_Proposal_Screen", "Build_Diplomacy_Message"],
     "S687F0.C": ["Queue_New_Contact_Greetings", "Choose_Diplomacy_Messages", "Consider_Treaty_Break_Or_War", "Break_Treaty_Or_Declare_War", "Choose_War_Request_Target", "Deliver_Diplomacy_Messages",
       "React_To_Units_Near_Cities", "Count_Down_Peace_Turns", "Raise_Diplomacy_Interests"],
-    "S695A0.C": ["Propose_Treaty_Or_Exchange", "Consider_War_Or_Propose_Peace", "Recover_Interests_Clear_Messages", "Empty_Wizard_Refuses_Offers", "Roll_Army_Strength_Advantage", "Roll_Population_Advantage"],
+    "S695A0.C": ["Propose_Treaty_Or_Exchange", "Consider_War_Or_Propose_Peace", "Recover_Interests_Clear_Messages", "Empty_Wizard_Refuses_Offers", "Unused_Roll_Army_Advantage", "Unused_Roll_Population_Advantage"],
     "S6A210.C": ["Load_Battle_Unit_From_Unit_Type", "Allocate_Unit_View_Buffers", "Load_Unit_Figure_Picture", "Get_Unit_Enchantment_Names", "Draw_Unit_Figures", "Get_Figure_Position",
       "Ask_Turn_Off_Unit_Enchantment", "Toggle_Unit_Enchantment", "Unused_Disband_Stranded_Unit", "List_Wind_Walking_Passengers"],
     "S6B110.C": ["Run_Combat"],

@@ -16,8 +16,9 @@ int far Propose_Treaty_Or_Exchange(int target, int player)
     register int i, wizard = player;
 
     /* BUG: [0] where [wizard] is meant, and && where || is: the human's reaction to itself is
-       always 0, so this only stops a wizard it and the human have not both met, never one at war with the
-       human, which may then still propose a spell exchange; the treaty test and Empty_Wizard_Refuses_Offers never run */
+       always 0, so only a wizard that has not met the human, or that the human has not met, is
+       stopped; one at war with the human is not, and may still propose a spell exchange. The treaty
+       test and Empty_Wizard_Refuses_Offers never run */
     if ((wizard_records[human_player].contacted[wizard] == 0 || wizard_records[wizard].contacted[human_player] == 0) &&
         (wizard_records[0].diplomacy_reaction[0] == 0 || wizard_records[0].treaty[wizard] >= 3 || Empty_Wizard_Refuses_Offers(wizard) == 1)) {
         wizard_records[0].diplomacy_message[wizard] = 0;
@@ -99,7 +100,8 @@ int far Propose_Treaty_Or_Exchange(int target, int player)
         }
         break;
     }
-    /* the larger the human beside wizard, the likelier an incentive: gold 3 times in 4, else a spell */
+    /* a wizard neither Maniacal nor Ruthless may add an incentive, the likelier the larger the
+       human beside it: gold 3 times in 4, else a spell */
     if (wizard_records[wizard].population_rating != 0 && (proposal == 1 || proposal == 2) && wizard_records[wizard].personality > 1 &&
         Roll_Die(100) <= wizard_records[0].population_rating * 30 / wizard_records[wizard].population_rating && Roll_Die(8) == 1) {
         if (Roll_Die(4) > 1)
@@ -174,7 +176,8 @@ int far Consider_War_Or_Propose_Peace(int wizard)
 
 /*
  * At each turn's end, raises every wizard's treaty, spell exchange and peace interest toward each
- * computer wizard, short of final war, by 1-5 below 50 (twice below 0), then clears all pending messages and offers.
+ * computer wizard, short of final war, by 1-5 below 50 (twice below 0), holding peace interest to
+ * -200..200, then clears every wizard's pending reactions, messages and offers.
  */
 void far Recover_Interests_Clear_Messages(void)
 {
@@ -213,7 +216,7 @@ void far Recover_Interests_Clear_Messages(void)
     }
 }
 
-/* A stub that never answers yes: Propose_Treaty_Or_Exchange, lacking contact, also drops its offer to a player for whom this returns 1. */
+/* A stub that always returns 0: Propose_Treaty_Or_Exchange would drop its offer to a wizard for whom it returned 1. */
 int far Empty_Wizard_Refuses_Offers(int player)
 {
     return 0;
@@ -221,9 +224,9 @@ int far Empty_Wizard_Refuses_Offers(int player)
 
 /*
  * Rolls how far player's army strength (the Astrologer's) is above other's: a random 1..percent
- * by which it exceeds it, capped at 300, negative where it falls short, 0 if equal.
+ * by which it exceeds it, capped at 300, negative where it falls short, 0 within 1 percent.
  */
-int far Roll_Army_Strength_Advantage(int player, int other)
+int far Unused_Roll_Army_Advantage(int player, int other)
 {
     long strength, other_strength, percent;
     register int advantage;
@@ -246,9 +249,9 @@ int far Roll_Army_Strength_Advantage(int player, int other)
 
 /*
  * Rolls how far player's population rating is above other's: a random 1..percent by which it
- * exceeds it, capped at 300, negative where it falls short, 0 if equal.
+ * exceeds it, capped at 300, negative where it falls short, 0 within 1 percent.
  */
-int far Roll_Population_Advantage(int player, int other)
+int far Unused_Roll_Population_Advantage(int player, int other)
 {
     long population, other_population, percent;
     register int advantage;

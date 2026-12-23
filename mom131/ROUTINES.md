@@ -5496,21 +5496,21 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   WIZARDS.EXE 0x69AFD  
   Calls [`Break_Treaty`](#break_treaty), [`Declare_War`](#declare_war), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Roll_Die`](#roll_die).  
   Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages).
-- <a id="recover_interests_clear_messages"></a>**`Recover_Interests_Clear_Messages`**: At each turn's end, raises every wizard's treaty, spell exchange and peace interest toward each computer wizard, short of final war, by 1-5 below 50 (twice below 0), then clears all pending messages and offers.  
+- <a id="recover_interests_clear_messages"></a>**`Recover_Interests_Clear_Messages`**: At each turn's end, raises every wizard's treaty, spell exchange and peace interest toward each computer wizard, short of final war, by 1-5 below 50 (twice below 0), holding peace interest to -200..200, then clears every wizard's pending reactions, messages and offers.  
   `void far Recover_Interests_Clear_Messages(void)`  
   WIZARDS.EXE 0x69CE8  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Process_End_Of_Turn`](#process_end_of_turn).
-- <a id="empty_wizard_refuses_offers"></a>**`Empty_Wizard_Refuses_Offers`**: A stub that never answers yes: Propose_Treaty_Or_Exchange, lacking contact, also drops its offer to a player for whom this returns 1.  
+- <a id="empty_wizard_refuses_offers"></a>**`Empty_Wizard_Refuses_Offers`**: A stub that always returns 0: Propose_Treaty_Or_Exchange would drop its offer to a wizard for whom it returned 1.  
   `int far Empty_Wizard_Refuses_Offers(int player)`  
   WIZARDS.EXE 0x69FAF  
   Called by [`Propose_Treaty_Or_Exchange`](#propose_treaty_or_exchange).
-- <a id="roll_army_strength_advantage"></a>**`Roll_Army_Strength_Advantage`**: Rolls how far player's army strength (the Astrologer's) is above other's: a random 1..percent by which it exceeds it, capped at 300, negative where it falls short, 0 if equal.  
-  `int far Roll_Army_Strength_Advantage(int player, int other)`  
+- <a id="unused_roll_army_advantage"></a>**`Unused_Roll_Army_Advantage`**: Rolls how far player's army strength (the Astrologer's) is above other's: a random 1..percent by which it exceeds it, capped at 300, negative where it falls short, 0 within 1 percent.  
+  `int far Unused_Roll_Army_Advantage(int player, int other)`  
   WIZARDS.EXE 0x69FB8  
   Calls [`Roll_Die`](#roll_die).
-- <a id="roll_population_advantage"></a>**`Roll_Population_Advantage`**: Rolls how far player's population rating is above other's: a random 1..percent by which it exceeds it, capped at 300, negative where it falls short, 0 if equal.  
-  `int far Roll_Population_Advantage(int player, int other)`  
+- <a id="unused_roll_population_advantage"></a>**`Unused_Roll_Population_Advantage`**: Rolls how far player's population rating is above other's: a random 1..percent by which it exceeds it, capped at 300, negative where it falls short, 0 within 1 percent.  
+  `int far Unused_Roll_Population_Advantage(int player, int other)`  
   WIZARDS.EXE 0x6A0CA  
   Calls [`Roll_Die`](#roll_die).
 
