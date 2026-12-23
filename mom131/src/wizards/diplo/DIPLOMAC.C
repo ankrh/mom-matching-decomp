@@ -154,6 +154,10 @@ int far Ask_Break_Alliance_With_Enemy(void)
     enemy = last_enemy; /* a copy the bytes need */
     if (enemy == 0) return 1;
     cur_message = 47;
+    /* BUG: the request to break the Alliance (message 47) does not name the player's ally it is
+       at war with, but whichever wizard an earlier request to go to war named, or the player. The
+       enemy is stored in break_alliance_target, which nothing reads, while the message's wizard
+       name (code 133) comes from war_request_target. Fixed in CP 1.60 (W062DIPL). */
     wizard_records[0].break_alliance_target[diplomacy_wizard] = enemy;
     message_variant = -1;
     reply = Get_Proposal_Reply();
@@ -432,6 +436,10 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
     if (wizard != 0 && other_wizard != 0 && change > 0 && game_turn > 200) change = change * 2;
     if (wizard != 0 && other_wizard != 0 && change < 0 && game_turn > 200) change = change / (game_difficulty / 2 + 1);
     if (change != 0) {
+        /* BUG: a large loss of mood can leave a wizard friendly instead of at Hate: a Maniacal
+           wizard of mood 10 whose fortress city is attacked (-60, doubled and half again to -180)
+           ends at 65. relations is a signed char, so relations + change is stored in a byte and wraps
+           past -128 before the -100 clamp reads it. Fixed in CP 1.60 (W384FIX). */
         wizard_records[other_wizard].relations[wizard] = wizard_records[other_wizard].relations[wizard] + change;
         if (wizard_records[other_wizard].relations[wizard] < -100) wizard_records[other_wizard].relations[wizard] = -100;
         if (wizard_records[other_wizard].relations[wizard] > 100) wizard_records[other_wizard].relations[wizard] = 100;
@@ -478,6 +486,10 @@ int far Declare_War(int wizard, int enemy)
     if (wizard > 5 || enemy > 5) return 0;
     if (wizard_records[wizard].treaty[enemy] >= 3) return 0;
     Break_Treaty(wizard, enemy);
+    /* BUG: two wizards who go to war often enough (8 times from the lowest starting base
+       relations, -90) then drift toward Harmony instead of Hate. Each war lowers base_relations, a
+       signed char, by 5 with no clamp, so it wraps past -128 to about 126; only Break_Treaty's
+       alliance branch clamps it at -100. Fixed in CP 1.60 (W388FIX). */
     wizard_records[wizard].base_relations[enemy] -= 5;
     wizard_records[enemy].base_relations[wizard] -= 5;
     wizard_records[wizard].relations[enemy] = -75 - Roll_Die(25);
