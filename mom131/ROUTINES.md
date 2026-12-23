@@ -496,14 +496,14 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   Calls [`Far_Peek_Word`](#far_peek_word).  
   Called by [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
-  `int far *far Segment_To_Far_Pointer(int segment)`  
+  `void far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
   Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap), [`Build_Overland_Spell_Book`](#build_overland_spell_book) and 33 more.
-- <a id="make_far_address"></a>**`Make_Far_Address`**: Returns the far address segment:offset as a long.  
-  `unsigned long far Make_Far_Address(unsigned segment, unsigned offset)`  
+- <a id="unused_make_far_address"></a>**`Unused_Make_Far_Address`**: Returns the far address segment:offset as a long.  
+  `unsigned long far Unused_Make_Far_Address(unsigned segment, unsigned offset)`  
   WIZARDS.EXE 0x7F43, MAGIC.EXE 0x741F, ITEMMAKE.EXE 0xD40B; also in `I0CF70.C`
-- <a id="release_space"></a>**`Release_Space`**: Frees a space that Allocate_Far_Space, Allocate_Space_No_Header or Allocate_Entry_Space allocated, given by its segment: farmalloc's block starts a paragraph before it, at offset 4.  
-  `void far Release_Space(int segment)`  
+- <a id="unused_release_space"></a>**`Unused_Release_Space`**: Frees a space that Allocate_Far_Space, Allocate_Space_No_Header or Allocate_Entry_Space allocated, given by its segment (farmalloc's block starts a paragraph before it, at offset 4).  
+  `void far Unused_Release_Space(int segment)`  
   WIZARDS.EXE 0x7F72, MAGIC.EXE 0x744E, ITEMMAKE.EXE 0xD43A; also in `I0CF70.C`
 - <a id="allocation_error"></a>**`Allocation_Error`**: Quits with a memory allocation error: kind 1 Allocate_Far_Space failed, 2 the space was short by amount blocks, 3 the space was corrupted, 4 the EMM was short; without debug, "Insufficient memory".  
   `void far Allocation_Error(int kind, register int amount)`  
@@ -11073,8 +11073,8 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - [`Allocate_Next_Space_Block`](#allocate_next_space_block): compiled here too, from the same code as in `S07AA0.C`.
 - [`Space_Free_Blocks`](#space_free_blocks): compiled here too, from the same code as in `S07AA0.C`.
 - [`Segment_To_Far_Pointer`](#segment_to_far_pointer): compiled here too, from the same code as in `S07AA0.C`.
-- [`Make_Far_Address`](#make_far_address): compiled here too, from the same code as in `S07AA0.C`.
-- [`Release_Space`](#release_space): compiled here too, from the same code as in `S07AA0.C`.
+- [`Unused_Make_Far_Address`](#unused_make_far_address): compiled here too, from the same code as in `S07AA0.C`.
+- [`Unused_Release_Space`](#unused_release_space): compiled here too, from the same code as in `S07AA0.C`.
 - [`Allocation_Error`](#allocation_error): compiled here too, from the same code as in `S07AA0.C`.
 
 ## I0D6B0.C

@@ -55,7 +55,10 @@ void far Near_Allocation_Error(int excess_bytes)
     strcpy(near_buffer, "Near Allocation too large by ");
     itoa(excess_bytes, near_number_text, 10);
     strcat(near_buffer, near_number_text);
-    /* the original passes only the suffix here (the code pushes one argument) */
+    /* LATENT BUG: strcat is given only " bytes", so the message lacks it, and the string that a
+       stale stack word points at is copied over the data after the " bytes" text; no near
+       allocation the game makes is too large. The cast is kept: the bytes push one argument,
+       which strcat's prototype cannot give */
     ((void far (*)(char *))strcat)(" bytes");
     Quit_With_Message(near_buffer);
 }
@@ -132,6 +135,9 @@ int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)
     space_size = Far_Peek_Word(space, 8);
     if (!Check_Space_Signature(space))
         Allocation_Error(3, blocks);
+    /* LATENT BUG: the space's own header block is left out of the test, so a block one paragraph
+       too large passes and runs 16 bytes past the end of the space, into the next allocation;
+       every space the game allocates from is far larger than what it asks of it */
     if (space_size < blocks)
         Allocation_Error(2, blocks - space_size);
     Far_Poke_Word(space, 10, blocks + 1);
@@ -182,10 +188,10 @@ unsigned far Space_Free_Blocks(register unsigned space)
 }
 
 /* Returns a far pointer to the start of a space or block given by its segment. */
-int far *far Segment_To_Far_Pointer(int segment)
+void far *far Segment_To_Far_Pointer(int segment)
 {
     union {
-        int far *pointer;
+        void far *pointer;
         struct { unsigned offset_word, segment_word; } words;
     } result;
     int seg = segment;  /* the copy is the original's: the code passes the segment through a local */
@@ -195,7 +201,7 @@ int far *far Segment_To_Far_Pointer(int segment)
 }
 
 /* Returns the far address segment:offset as a long. */
-unsigned long far Make_Far_Address(unsigned segment, unsigned offset)
+unsigned long far Unused_Make_Far_Address(unsigned segment, unsigned offset)
 {
     unsigned long result;
     unsigned seg = segment;  /* the copies are the original's: the code passes both through locals */
@@ -204,9 +210,9 @@ unsigned long far Make_Far_Address(unsigned segment, unsigned offset)
     return result;
 }
 
-/* Frees a space that Allocate_Far_Space, Allocate_Space_No_Header or Allocate_Entry_Space allocated, given by its segment:
-   farmalloc's block starts a paragraph before it, at offset 4. */
-void far Release_Space(int segment)
+/* Frees a space that Allocate_Far_Space, Allocate_Space_No_Header or Allocate_Entry_Space allocated,
+   given by its segment (farmalloc's block starts a paragraph before it, at offset 4). */
+void far Unused_Release_Space(int segment)
 {
     last_far_alloc = MK_FP(segment - 1, 4);
     farfree(last_far_alloc);
