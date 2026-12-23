@@ -145,8 +145,10 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     damage_score[3] = 20; defense_score[3] = 15; offense_score[3] = 20; curse_score[3] = 15; summoning_score[3] = 25;
     damage_score[4] = 30; defense_score[4] = 10; offense_score[4] = 20; curse_score[4] = 0; summoning_score[4] = 10;
     damage_score[5] = 40; defense_score[5] = 0; offense_score[5] = 10; curse_score[5] = 0; summoning_score[5] = -10;
-    /* BUG: defender_spell_threat and attacker_spell_threat are set nowhere, so bonus is always 0: the enemy's spell realms add nothing
-       to a protective spell's score, and Counter Magic scores only its 30 for them. Fixed in
+    /* BUG: the damage and curse spells the enemy can cast add nothing to the computer's score of the
+       protective spells against them (Resist Elements, Elemental Armor, Resist Magic, Magic Immunity,
+       Bless, True Sight, Righteousness), and Counter Magic gets only its 30 for them.
+       defender_spell_threat and attacker_spell_threat are set nowhere, so bonus is always 0. Fixed in
        CP 1.60 (W313AI, W202AI). */
     /* enemy_enchantment_score, 500 while the enemy's Wrack, Mana Leak or Call Lightning is in effect, is
        set and never read */
@@ -178,10 +180,12 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     switch (spell) {
     case SPELL_RESIST_ELEMENTS:
         score += (enemy_realm_strength[0] + enemy_realm_strength[2]) / 4;
-        /* LATENT BUG: here and in the like tests below, the masks are not the realms' bits (1 << realm),
-           mostly their numbers: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4);
-           Bless's and Righteousness's test Life and Sorcery, not Death and Chaos; True Sight's Nature,
-           not Sorcery. As bonus is always 0, what they test adds nothing to the score. Fixed in
+        /* LATENT BUG: Resist Elements and Elemental Armor would score more against an enemy with Sorcery
+           spells, not Nature and Chaos ones; Bless and Righteousness against Life and Sorcery, not Death
+           and Chaos; True Sight against Nature, not Sorcery. Here and in the like tests below, the masks
+           of enemy_realms are not the realms' bits (1 << realm) but mostly their numbers: "& 0" and
+           "& 2", not "& 1" and "& 4"; "& 8" and "& 2", not "& 16" and "& 4"; "& 1", not "& 2". They
+           only gate adding bonus, which is always 0, so nothing comes of them. Fixed in
            CP 1.60 (IW117). */
         if ((enemy_realms & 0) || (enemy_realms & 2)) {
             score += bonus;
@@ -310,10 +314,11 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
                 && (battle_units[i].combat_spells & (int)0x97FF) > 0) {
                 count++;
             }
-            /* BUG: the "> 0" tests of the enchantments are signed, so they fail when Invulnerability, the
-               top bit, is among them, whatever else is: here and in Dispel Magic and Disenchant Area, an
-               enemy unit's enchantments do not count once they include Invulnerability, and the computer
-               is less keen to dispel them. Fixed in CP 1.60 (W355AI, W207AI). */
+            /* BUG: an enemy unit's enchantments, whatever else they hold, count for nothing toward the
+               computer's Dispel Magic True, Dispel Magic and Disenchant Area once they include
+               Invulnerability, so the computer is less ready to cast these. The "> 0" tests of
+               combat_enchantments and unit_list[].enchantments, here and in those two cases, are signed,
+               and Invulnerability is their top bit. Fixed in CP 1.60 (W355AI, W207AI). */
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((long)battle_units[i].combat_enchantments > 0
                     || (battle_units[i].combat_spells
@@ -709,8 +714,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_MASS_HEALING:    /* Mass Healing: by player's hurt units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            /* BUG: "figures > max_figures" is never true ("<" was meant), so a unit that has lost whole figures
-               but whose front figure is unhurt does not count as hurt, and Mass Healing scores lower for it. */
+            /* BUG: a unit of the computer's that has lost whole figures but whose front figure is unhurt
+               does not count as hurt, so Mass Healing scores 10 less for each such unit, and is not cast
+               when there is no other. "figures > max_figures" is never true; "<" was meant. */
             if (battle_units[i].status == 0 && battle_units[i].owner == player
                 && (battle_units[i].figures > battle_units[i].max_figures || battle_units[i].front_figure_damage > 0)) {
                 count++;
@@ -916,9 +922,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
                 count++;
             }
         }
-        /* BUG: count is never added to the score, which stays 0 whatever the odds or the fallen, so the
-           computer weighs Animate Dead by its roll alone and seldom casts it. Fixed in CP 1.60
-           (W199AI). */
+        /* BUG: the computer weighs Animate Dead by its roll and casting cost reduction alone, whatever
+           the odds or the fallen units it could raise, and seldom casts it. count is never added to
+           score, which stays 0. Fixed in CP 1.60 (W199AI). */
         break;
     case SPELL_DISPEL_MAGIC:    /* Dispel Magic: as Dispel Magic True */
         count = 0;
@@ -995,8 +1001,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         }
         break;
     case SPELL_RECALL_HERO:     /* Recall Hero: as Word of Recall, for a hero */
-        /* BUG: no "else" follows, as in Word of Recall, so a banished computer wizard with a hero to recall
-           scores Recall Hero -100 + 100 = 0 plus the rest, not -100, and may still cast it. */
+        /* BUG: a banished computer wizard with a hero to recall may still cast Recall Hero, which scores
+           0 plus its roll and casting cost reduction, not -100. No "else" follows the Spell of Return
+           test, as it does in Word of Recall, so the hero count's +100 undoes its -100. */
         if (wizard_records[player].casting_spell == SPELL_SPELL_OF_RETURN) {
             score = -100;
         }
@@ -1059,9 +1066,11 @@ void far Calculate_Realm_Threats(void)
     int i;
     int type;
 
-    /* BUG: attacker_spell_realms and defender_spell_realms are only ever added to, never cleared, so
-       each keeps the realms of the attackers (defenders) of all earlier combats too: AI_Score_Combat_Spell
-       and Pick_Dispel_Magic_Target then score the computer's spells by realms that side may not have.
+    /* BUG: the computer weighs its combat spells by spell realms a side may not have: it may cast Counter
+       Magic against an enemy with no spells to counter, and weighs dispelling enchantments by realms
+       of earlier battles. attacker_spell_realms and defender_spell_realms are only ever ORed into,
+       never cleared, so each keeps the realms of the attackers (defenders) of all earlier combats too,
+       which AI_Score_Combat_Spell and Pick_Dispel_Magic_Target read.
        Fixed in CP 1.60 (W481AI). */
     cost_multiplier = Combat_Cost_Multiplier(combat_attacker);
     List_Castable_Combat_Spells(combat_attacker + 20, spells, cost_multiplier);
@@ -1216,9 +1225,10 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
                 }
             }
         }
-        /* a hero's own spells. LATENT BUG: "< 19", not "< 20" as Build_Combat_Spell_Book has it,
-           would leave out the own spells of a hero that was battle unit 19, but heroes enter combat
-           in the two armies of at most 9 units each, so none is. Fixed in CP 1.60 (W720FIX). */
+        /* a hero's own spells. LATENT BUG: a hero that was battle unit 19 would not be offered its own
+           spells. The test is "< 19", not "< 20" as Build_Combat_Spell_Book has it, but heroes enter
+           combat only in the two armies of at most 9 units each, battle units 0 to 17, and units added
+           later are summoned, never heroes. Fixed in CP 1.60 (W720FIX). */
         if (caster < 19) {
             for (k = 0; k < 4; k++) {
                 spell = hero_stats[player][unit_list[battle_units[caster].unit_idx].unit_type].spells[k];
