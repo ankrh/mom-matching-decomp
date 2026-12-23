@@ -4,8 +4,8 @@ int *ally_list; /* wizard indexes of the diplomacy wizard's allies */
 int *war_target_list; /* wizard indexes the diplomacy wizard may declare war on */
 int last_acceptance_score; /* below -75 refused, below 0 a counter-offer, else accepted */
 char g_C310[2];
-char *g_C312[6];
-char *g_C31E;
+char *unused_diplomacy_texts[6];
+char *unused_diplomacy_buffer;
 int debug_diplomacy = 0;
 int num_war_targets = 0;
 char *diplomacy_menu_options[7] = {"[ Propose Treaty", "[ Threaten/Break Treaty", "[ Offer Tribute", "[ Exchange Spells", "[ Good Bye", "", ""};
@@ -709,8 +709,8 @@ void far Load_Diplomacy_Pictures(void)
     message_text = Near_Allocate_First(220);
     message_cache = Near_Allocate_Next(220);
     for (i = 0; i < 7; i++) menu_options[i] = Near_Allocate_Next(100);
-    for (i = 0; i < 6; i++) g_C312[i] = Near_Allocate_Next(50);
-    g_C31E = Near_Allocate_Next(20);
+    for (i = 0; i < 6; i++) unused_diplomacy_texts[i] = Near_Allocate_Next(50);
+    unused_diplomacy_buffer = Near_Allocate_Next(20);
     war_target_list = Near_Allocate_Next(20);
     ally_list = Near_Allocate_Next(20);
     left_relation_images = Near_Allocate_Next(22);

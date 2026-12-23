@@ -2964,7 +2964,7 @@ extern int item_popup_picture, item_popup_item, item_popup_x, item_popup_y, item
 extern int found_items_at_square, found_items_x, found_items_y, found_items_plane, treasure_box_has_buttons;
 extern char *treasure_text;
 /* DIPLOSCR.C */
-extern char *g_C31E, *g_C312[], g_C310[];
+extern char *unused_diplomacy_buffer, *unused_diplomacy_texts[], g_C310[];
 extern int last_acceptance_score, *war_target_list, *ally_list, num_allies;
 /* DIPLOMAC.C */
 extern unsigned char num_tradable_spells, tradable_spells[], tradable_spell_costs[], num_exchange_wanted, exchange_wanted_spells[], exchange_wanted_costs[], num_exchange_choices, exchange_choice_spells[];
