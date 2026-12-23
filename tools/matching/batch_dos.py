@@ -475,11 +475,31 @@ def judge(run_dir, at, base, asm_ok, span):
 # ---------------------------------------------------------------------------------------------
 # Integration into the version
 
+def once(text, ours, define):
+    """text less each #define of a name it has defined above as often as ours does (once, if
+    ours has none): two runs that gave a header the same flag in two places, merged cleanly."""
+    mine = {}
+    for ln in ours.split('\n'):
+        m = define.match(ln)
+        if m:
+            mine[m.group(1)] = mine.get(m.group(1), 0) + 1
+    seen, kept = {}, []
+    for ln in text.split('\n'):
+        m = define.match(ln)
+        if m:
+            n = m.group(1)
+            if seen.get(n, 0) >= max(1, mine.get(n, 0)):
+                continue
+            seen[n] = seen.get(n, 0) + 1
+        kept.append(ln)
+    return '\n'.join(kept)
+
+
 def merge(ours, base, theirs, tmp, inserts=False):
     """git merge-file of three texts: (merged text, number of conflicts). With inserts, a conflict
     where both sides only added lines at one place (two runs' new #defines in a header) is
     resolved as ours, then the lines of theirs that ours lacks, less a #define of a name ours
-    defines."""
+    defines; and a #define of theirs of a name defined above it is dropped."""
     paths = []
     for name, text in (('ours', ours), ('base', base), ('theirs', theirs)):
         p = os.path.join(tmp, name)
@@ -487,9 +507,11 @@ def merge(ours, base, theirs, tmp, inserts=False):
         paths.append(p)
     r = subprocess.run(['git', 'merge-file', '-p', '--diff3'] + paths, capture_output=True)
     out = r.stdout.decode('latin1')
-    if not inserts or r.returncode <= 0:
-        return out, r.returncode
     define = re.compile(r'^\s*#\s*define\s+(\w+)')
+    if inserts and r.returncode == 0:
+        return once(out, ours, define), 0
+    if not inserts or r.returncode < 0:
+        return out, r.returncode
     defined = {m.group(1) for ln in ours.split('\n') for m in [define.match(ln)] if m}
     lines, result, left, i = out.split('\n'), [], 0, 0
     while i < len(lines):
@@ -508,7 +530,7 @@ def merge(ours, base, theirs, tmp, inserts=False):
             result += a + [ln for ln in c if ln not in a and not (
                 define.match(ln) and define.match(ln).group(1) in defined)]
         i = e + 1
-    return '\n'.join(result), left
+    return once('\n'.join(result), ours, define), left
 
 
 DECL = re.compile(r'\b(FUN_' + NAME_PREFIX + r'[0-9A-F]{5})\s*\(|^extern\b.*?\b(g_' + NAME_PREFIX + r'[0-9A-F]{4})\b')
