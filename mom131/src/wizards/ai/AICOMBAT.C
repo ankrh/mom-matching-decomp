@@ -117,9 +117,10 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
     int cast_result;            /* Cast_Combat_Spell's: 1 if the unit cast nothing, 2 if it cast */
     int go_for_target;          /* 0: the unit headed for the city gate instead */
 
-    /* BUG: a caster ordered 0x6C mostly has no target (target_idx -1), so given no front square it takes
-       one read from the memory before battle_units; when its cast comes to nothing and it goes for a target
-       below, how far it moves is left to chance */
+    /* BUG: a computer caster whose spell comes to nothing, when its side holds to no front square, may
+       stop short of the enemy it then goes for. Given (0, 0), it takes the square of its target_idx, mostly
+       -1 for order 0x6C, and battle_units[-1] wraps to memory far past the table in its segment: that stray
+       square limits its moves in AI_Move_Battle_Unit_Along_Path. */
     if (front_x == 0 && front_y == 0) {
         front_x = battle_units[battle_units[unit].target_idx].x;
         front_y = battle_units[battle_units[unit].target_idx].y;
@@ -131,9 +132,9 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
         if (battle_units[unit].melee != 0) {
             if ((ai_wall_flags & AI_WALLS_CITY_WALLS) && battle_units[unit].target_idx == -1) {
                 go_for_target = 0;
-                /* BUG: never true, as target_idx is -1 here: an attacking computer unit with no target
-                   before City Walls never takes the enemy standing in the gate (8, 12) for its target,
-                   but only heads for the gate */
+                /* BUG: an attacking computer unit with no target before City Walls never takes the enemy
+                   standing in the gate (8, 12) for its target, but only heads for the gate. The test
+                   target_idx != -1 is never true here, where target_idx is -1. */
                 if (battle_units[unit].owner == combat_attacker && battle_units[unit].target_idx != -1) {
                     for (last_moves = 0; last_moves < num_battle_units; last_moves++) {
                         if (battle_units[last_moves].x == 8 && battle_units[last_moves].y == 12
@@ -311,15 +312,16 @@ int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)
     }
     for (i = 0; i < num_vortexes; i++)
         combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
-    /* BUG: AI_Take_Combat_Turn asks this before it gives its units their targets, so on a side's first
-       combat turn the unit's target_idx is still -1 (Load_Battle_Unit's), and the path is sought to a
-       square read from the memory before battle_units: the front square the side holds to is left to chance.
-       Fixed in CP 1.60 (W262FIX). */
+    /* BUG: on a computer side's first combat turn, the front square its units hold to is a stray one, short
+       of which they may stop. AI_Take_Combat_Turn asks this before it gives its units their targets, so
+       target_idx is still -1 (Load_Battle_Unit's) and the path is sought to the square of battle_units[-1],
+       which wraps to memory far past the table in its segment. Fixed in CP 1.60 (W262FIX). */
     Find_Combat_Path(battle_units[unit].x, battle_units[unit].y,
               battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y);
     /* step along the path until the unit's moves run out.
-       BUG: with no path at all (as for a unit hemmed in), step -1 is read, from before combat_path_x and
-       combat_path_y, and the front square is again left to chance. Fixed in CP 1.60 (W262FIX). */
+       BUG: when the unit has no path (as when hemmed in), the front square its side holds to is a stray
+       one. With combat_path_length 0, step -1 is read, from before combat_path_x and combat_path_y.
+       Fixed in CP 1.60 (W262FIX). */
     for (i = 0; i < combat_path_length && (i == 0 || battle_units[unit].moves - combat_path_costs[combat_path_y[i - 1] * 21 + combat_path_x[i - 1]] > 0); i++)
         ;
     *dest_x = combat_path_x[i - 1];
@@ -358,9 +360,10 @@ void far AI_Take_Combat_Turn(int player)
                 battle_units[i].status = 4;
         }
     }
-    /* BUG: own_firepower and enemy_firepower are never set to 0 first (AI_Set_Battle_Unit_Orders
-       does so), so whatever the stack holds decides whether the defender gives up its walls below
-       and whether the side holds to a front square. Fixed in CP 1.60 (IW066). */
+    /* BUG: whether a computer defender gives up its walls, and whether a computer side holds to a front
+       square, turn on stale values, not on the sides' firepower. own_firepower and enemy_firepower are
+       never set to 0 first (AI_Set_Battle_Unit_Orders does so), so the Range is added to whatever the
+       stack holds. Fixed in CP 1.60 (IW066). */
     own_firepower += Last_Ranged_Battle_Unit_Range(player);
     if (player == combat_attacker)
         enemy_firepower += Last_Ranged_Battle_Unit_Range(combat_defender);
@@ -410,9 +413,9 @@ void far AI_Take_Combat_Turn(int player)
             }
         }
         Sort_Battle_Units_By_Moves(list, num_listed);
-        /* BUG: with no unit ordered 0x64 or 0x67 (only ranged units), list[0] was never set, and the
-           front square is that of whatever battle unit, or memory past them, the stack happens to name.
-           Fixed in CP 1.60 (W262FIX). */
+        /* BUG: a computer side whose units all have ranged attacks holds to a stray front square. With no
+           unit ordered 0x64 or 0x67, list[0] is never set, and the front square is that of whatever battle
+           unit, or memory past them, the stack names. Fixed in CP 1.60 (W262FIX). */
         Find_Battle_Unit_Destination(list[(num_listed - 1) / 2], &front_x, &front_y);
     } else {
         front_x = 0;
@@ -520,10 +523,10 @@ int far AI_Set_Battle_Unit_Target(int unit, int no_cast)
                     continue;
                 if (battle_units[i].owner != battle_units[unit].owner)
                     continue;
-                /* BUG: target is -1 when the unit found no enemy to fight (as a hero shunning stronger
-                   ones does), and an ally's target_idx may be -1, or 99 after Summon Demons: these read
-                   outside battle_units, so whether the unit joins an ally's target (even -1) is left to chance;
-                   the check above has target > -1 && target < 36 */
+                /* BUG: a computer melee unit may by chance take up an ally's target though it found no enemy
+                   to fight (as a hero shunning stronger ones), or give up its own target for none. target
+                   may be -1, and an ally's target_idx -1, or 99 after Summon Demons: these read outside
+                   battle_units, unchecked, where the loop above checks target > -1 && target < 36. */
                 if (unit_list[battle_units[battle_units[i].target_idx].unit_idx].unit_type == unit_list[battle_units[target].unit_idx].unit_type
                     && battle_units[battle_units[i].target_idx].status == 0
                     && battle_units[battle_units[i].target_idx].defense == battle_units[target].defense)
@@ -606,9 +609,9 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
         target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
             done = 1;
-            /* BUG: AI_Carry_Out_Battle_Unit_Order carries out no order 0x6A, so a computer unit with Healing Spell (as
-               Priests have) spends it here, heals no one and does nothing else this turn. Fixed in
-               CP 1.60 (IW063). */
+            /* BUG: a computer unit with Healing Spell (as Priests have) spends it, heals no one and does
+               nothing else this turn. It is cleared here for order 0x6A, which AI_Carry_Out_Battle_Unit_Order
+               does not carry out. Fixed in CP 1.60 (IW063). */
             battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_HEALING_SPELL;
             *order = 0x6A;
         }
@@ -881,9 +884,9 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
         } else
             start = combat_path_length - 1;
     }
-    /* BUG: when the unit starts next to its target, it attacks at step 0 and tests here again with
-       combat_path_x[-1] and combat_path_y[-1], outside the path: whether it attacks once more turns
-       on the path cost of a stray square, not only on whether it has moves left. */
+    /* BUG: a computer unit that starts next to its target may stop attacking it though it has moves left.
+       Having attacked at step 0, it tests here again with combat_path_x[-1] and combat_path_y[-1],
+       outside the path, so the path cost of a stray square is taken from its moves, not 0 for its own. */
     for (step = start; step < combat_path_length
          && (first == 1 || battle_units[unit].moves - combat_path_costs[combat_path_y[step - 1] * 21 + combat_path_x[step - 1]] > 0); step++) {
         if ((combat_path_x[step] > max_x || combat_path_x[step] < min_x || combat_path_y[step] > max_y || combat_path_y[step] < min_y)
@@ -893,9 +896,10 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
         battle_units[unit].facing_x = combat_path_x[step];
         battle_units[unit].facing_y = combat_path_y[step];
         reached = 0;
-        /* LATENT BUG: with no target (-1 or -666) this reads battle_units[target], which is no battle unit:
-           the far index wraps to memory far past the table, in its segment; were that to hold a live
-           unit's status on a square of the path, the unit would attack a battle unit that does not exist. */
+        /* LATENT BUG: a computer unit moving with no target would attack a battle unit that does not exist.
+           With target -1 or -666 this reads battle_units[target], whose far index wraps to memory far past
+           the table, in its segment; only a live unit's status and a square of the path there would set
+           it off, and no battle unit lies there. */
         if (battle_units[unit].facing_x == battle_units[target].x && battle_units[unit].facing_y == battle_units[target].y
             && battle_units[target].status == 0)
             reached = 1;
