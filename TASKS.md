@@ -7,12 +7,18 @@ Each starts when the one before it is done, unless it says otherwise.
 - **READABLE-2** A second pass over the routines where the source still
   shows forms no 1994 programmer would write: names and comments checked against what the callers,
   named after them, turned out to do; flag tests against bare hex as named flags in `TYPES.H`;
-  calls through function-pointer casts as plain calls with real prototypes; the fields and globals
-  still named by offset given names; then one agent per file on control flow alone, `goto`s, the
-  longest routines and the forms commented as kept for the bytes first.
+  calls through function-pointer casts as plain calls with real prototypes; then one agent per file
+  on control flow alone, `goto`s, the longest routines and the forms commented as kept for the
+  bytes first.
 - **NAMES-FILES** Name each source file (8.3) for what its routines do, once they are named, and
   the headers `MOM.H` and `TYPES.H` for what they hold, each name first given one home in the tools;
   subsystem folders within the program folders where they help a reader.
+- **NAMES-OFFSETS** Name the globals and record fields still named by offset (`g_`, `f_`), by
+  global rather than by file: each agent reads every use of its batch across the version.
+- **SPELL-NAMES** Spell numbers compared or passed as bare numbers (`spell == 0x63`) as named
+  constants, named by `GLOSSARY.md`.
+- **BUG-REVIEW** Check that each `BUG:` and `LATENT BUG:` note is real and rightly marked, and give
+  their symptoms one consistent wording, in the game's terms (user, 2026-12-23).
 - **ASM-GAME** The same for the rest of the assembly, using the names NAMES-DATA and NAMES-CODE
   gave, with record fields by name through TASM `STRUC`s that a tool generates from `TYPES.H`.
 - **README-FINAL** Bring `README.md` up to date with the finished project: how far it came,
