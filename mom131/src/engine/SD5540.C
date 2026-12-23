@@ -1,8 +1,10 @@
 /* The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE. */
 #include "MOM.H"
 
-/* Allocates the game's memory at start-up: EMM handles, the map layers and the unit, city, hero,
-   node, site, item and spell tables; the screen space gets 0x203 blocks more than asked for. */
+/* Allocates the game's memory at start-up: its EMM handles, the screen, picture and music buffers,
+   the map layers, the path and city area tables, and the city, hero, unit, node, site, event, item
+   and spell tables, and points the AI's per-player tables at their buffers; the screen space gets
+   0x203 blocks (paragraphs) more than the caller asks for. */
 void far Allocate_Game_Data(unsigned screen_space_blocks)
 {
     register int space;
@@ -50,15 +52,15 @@ void far Allocate_Game_Data(unsigned screen_space_blocks)
     spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x1E5));
     unit_picture_buf = Allocate_Far_Space(0x3C);
     music_buf = Allocate_Far_Space(0x15E);
-    ai_target_landmass_arcanus = g_B916;
-    ai_target_landmass_myrror = g_B922;
-    ai_landmass_plan_countdown = g_B92E;
+    ai_target_landmass_arcanus = ai_target_landmass_arcanus_buf;
+    ai_target_landmass_myrror = ai_target_landmass_myrror_buf;
+    ai_landmass_plan_countdown = ai_landmass_plan_countdown_buf;
     g_8FA6 = g_B93E;
     g_8FA8 = g_B952;
     g_8FA2 = g_B966;
     g_8FA4 = g_B97A;
-    ai_new_landmass_arcanus = g_B98E;
-    ai_new_landmass_myrror = g_B9A2;
+    ai_new_landmass_arcanus = ai_new_landmass_arcanus_buf;
+    ai_new_landmass_myrror = ai_new_landmass_myrror_buf;
     ai_new_landmass_x_arcanus = ai_new_landmass_x_arcanus_buf;
     ai_new_landmass_x_myrror = ai_new_landmass_x_myrror_buf;
     ai_new_landmass_y_arcanus = ai_new_landmass_y_arcanus_buf;

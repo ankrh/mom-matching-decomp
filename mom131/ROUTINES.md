@@ -9172,7 +9172,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 
 The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 
-- <a id="allocate_game_data"></a>**`Allocate_Game_Data`**: Allocates the game's memory at start-up: EMM handles, the map layers and the unit, city, hero, node, site, item and spell tables; the screen space gets 0x203 blocks more than asked for.  
+- <a id="allocate_game_data"></a>**`Allocate_Game_Data`**: Allocates the game's memory at start-up: its EMM handles, the screen, picture and music buffers, the map layers, the path and city area tables, and the city, hero, unit, node, site, event, item and spell tables, and points the AI's per-player tables at their buffers; the screen space gets 0x203 blocks (paragraphs) more than the caller asks for.  
   `void far Allocate_Game_Data(unsigned screen_space_blocks)`  
   WIZARDS.EXE 0xD5540, MAGIC.EXE 0x489B0  
   Calls [`Allocate_EMM_Handle`](#allocate_emm_handle), [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Space_Free_Blocks`](#space_free_blocks).  
