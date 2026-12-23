@@ -1,13 +1,4 @@
 #include "GLOBALS.H"
-
-/* Assembly: a far access that saves ES (ASSEMBLY.md). Reads the word at seg:off into var. */
-#define READ_FAR_WORD(seg, off, var) \
-    asm push es; asm mov cx, seg; asm mov bx, off; asm mov es, cx; \
-    asm mov ax, word ptr es:[bx]; asm mov var, ax; asm pop es
-/* Assembly: a far access that saves ES (ASSEMBLY.md). Writes value to the word at seg:off. */
-#define WRITE_FAR_WORD(seg, off, value) \
-    asm push es; asm mov ax, value; asm mov cx, seg; asm mov bx, off; asm mov es, cx; \
-    asm mov word ptr es:[bx], ax; asm pop es
 struct Help_Region *cur_help_regions;
 int click_button;
 int click_y;
@@ -2500,7 +2491,14 @@ void far Set_Slider_From_Pointer(int control)
     }
     value_seg = control_table[control].u.slider.value_seg;
     value_offset = control_table[control].u.slider.value;
-    WRITE_FAR_WORD(value_seg, value_offset, value);
+    /* Assembly: a far access that saves ES (ASSEMBLY.md). */
+    asm push es
+    asm mov ax, value
+    asm mov cx, value_seg
+    asm mov bx, value_offset
+    asm mov es, cx
+    asm mov es:[bx], ax
+    asm pop es
 }
 /* The '+' key on slider control n: raises its value by 5 percent of the slider's range, not above
    its maximum. */
@@ -2515,7 +2513,14 @@ void far Raise_Slider_Value(int n)
 
     value_seg = control_table[n].u.slider.value_seg;
     value_off = control_table[n].u.slider.value;
-    READ_FAR_WORD(value_seg, value_off, value);
+    /* Assembly: far accesses that save ES, this read and the write below (ASSEMBLY.md). */
+    asm push es
+    asm mov cx, value_seg
+    asm mov bx, value_off
+    asm mov es, cx
+    asm mov ax, word ptr es:[bx]
+    asm mov value, ax
+    asm pop es
     range = control_table[n].u.slider.range_max - control_table[n].u.slider.range_min;
     percent = (int)((value - control_table[n].u.slider.range_min) * 100L / range);
     percent += 5;
@@ -2528,7 +2533,13 @@ void far Raise_Slider_Value(int n)
     if (control_table[n].u.slider.max_value < value) {
         value = control_table[n].u.slider.max_value;
     }
-    WRITE_FAR_WORD(value_seg, value_off, value);
+    asm push es
+    asm mov ax, value
+    asm mov cx, value_seg
+    asm mov bx, value_off
+    asm mov es, cx
+    asm mov word ptr es:[bx], ax
+    asm pop es
 }
 
 /* The '-' key on slider control n: lowers its value by 5 percent of the slider's range, not below
@@ -2544,7 +2555,14 @@ void far Lower_Slider_Value(int n)
 
     value_seg = control_table[n].u.slider.value_seg;
     value_off = control_table[n].u.slider.value;
-    READ_FAR_WORD(value_seg, value_off, value);
+    /* Assembly: far accesses that save ES, this read and the write below (ASSEMBLY.md). */
+    asm push es
+    asm mov cx, value_seg
+    asm mov bx, value_off
+    asm mov es, cx
+    asm mov ax, word ptr es:[bx]
+    asm mov value, ax
+    asm pop es
     range = control_table[n].u.slider.range_max - control_table[n].u.slider.range_min;
     percent = (int)((value - control_table[n].u.slider.range_min) * 100L / range);
     percent -= 5;
@@ -2557,7 +2575,13 @@ void far Lower_Slider_Value(int n)
     if (control_table[n].u.slider.min_value > value) {
         value = control_table[n].u.slider.min_value;
     }
-    WRITE_FAR_WORD(value_seg, value_off, value);
+    asm push es
+    asm mov ax, value
+    asm mov cx, value_seg
+    asm mov bx, value_off
+    asm mov es, cx
+    asm mov word ptr es:[bx], ax
+    asm pop es
 }
 /* Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls
    and the active text field. */
@@ -3360,8 +3384,7 @@ void far Draw_Controls(void)
                 /* keeps the slider's value within its minimum and maximum */
                 value_seg = control_table[i].u.slider.value_seg;
                 value_off = control_table[i].u.slider.value;
-                /* Assembly: a far access that saves ES (ASSEMBLY.md), loading the segment through AX,
-                   unlike READ_FAR_WORD. */
+                /* Assembly: far accesses that save ES, this read and the write below (ASSEMBLY.md). */
                 asm push es
                 asm mov ax, value_seg
                 asm mov bx, value_off
@@ -3375,7 +3398,13 @@ void far Draw_Controls(void)
                 if (control_table[i].u.slider.max_value < value) {
                     value = control_table[i].u.slider.max_value;
                 }
-                WRITE_FAR_WORD(value_seg, value_off, value);
+                asm push es
+                asm mov ax, value
+                asm mov cx, value_seg
+                asm mov bx, value_off
+                asm mov es, cx
+                asm mov word ptr es:[bx], ax
+                asm pop es
                 break;
             case 11:
                 if (text_field_control != i) {
