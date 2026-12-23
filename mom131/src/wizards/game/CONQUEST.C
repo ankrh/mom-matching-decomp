@@ -733,9 +733,9 @@ int far Banish_Wizard(int defeated, int conqueror)
     char turns_text[50];
 
     strcpy(space, " ");
-    wizard_records[defeated].casting_spell = 0xD6;  /* Spell of Return */
-    wizard_records[defeated].casting_cost_left = Calculate_Spell_Cost(defeated, 0xD6, 0);
-    wizard_records[defeated].casting_cost = Calculate_Spell_Cost(defeated, 0xD6, 0);
+    wizard_records[defeated].casting_spell = SPELL_SPELL_OF_RETURN;
+    wizard_records[defeated].casting_cost_left = Calculate_Spell_Cost(defeated, SPELL_SPELL_OF_RETURN, 0);
+    wizard_records[defeated].casting_cost = Calculate_Spell_Cost(defeated, SPELL_SPELL_OF_RETURN, 0);
     turns = wizard_records[defeated].casting_cost_left / wizard_records[defeated].skill;
     if (defeated != human_player
         && (Calculate_Wizard_Skill(defeated) + Hero_Caster_Skill_Bonus(defeated) < 40 || wizard_records[defeated].mana < 1)) {
