@@ -380,39 +380,38 @@ int far Battle_Unit_Range_Icon(int unit)
 
     icon = -1;
     ranged_attack_type = battle_units[unit].ranged_attack_type;
-    if (ranged_attack_type != -1) {
-        if (ranged_attack_type / 10 == 1 || ranged_attack_type / 10 == 2 || ranged_attack_type / 10 == 3) {
-            /* Get_Range_Icon's switch: its cases 100-103 never get past the test above */
-            switch (ranged_attack_type) {
-            case 100:
-                icon = 8;
-                break;
-            case 30:
-            case 31:
-            case 32:
-            case 33:
-            case 34:
-            case 35:
-            case 36:
-            case 37:
-            case 38:
-                icon = 1;
-                break;
-            case 101:
-            case 102:
-            case 103:
-                icon = 7;
-                break;
-            case 10:
-            case 11:
-            case 21:
-            case 22:
-                icon = 6;
-                break;
-            default:
-                icon = 5;
-                break;
-            }
+    if (ranged_attack_type != -1 &&
+        (ranged_attack_type / 10 == 1 || ranged_attack_type / 10 == 2 || ranged_attack_type / 10 == 3)) {
+        /* Get_Range_Icon's switch: its cases 100-103 never get past the test above */
+        switch (ranged_attack_type) {
+        case 100:
+            icon = 8;
+            break;
+        case 30:
+        case 31:
+        case 32:
+        case 33:
+        case 34:
+        case 35:
+        case 36:
+        case 37:
+        case 38:
+            icon = 1;
+            break;
+        case 101:
+        case 102:
+        case 103:
+            icon = 7;
+            break;
+        case 10:
+        case 11:
+        case 21:
+        case 22:
+            icon = 6;
+            break;
+        default:
+            icon = 5;
+            break;
         }
     }
     return icon;
