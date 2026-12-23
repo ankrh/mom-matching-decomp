@@ -3044,8 +3044,8 @@ extern int combat_report_heading, population_killed, *destroyed_building_list, n
 /* SETTINGS.C */
 extern int load_screen_background, quit_game_button, load_game_button, ok_button, saved_game_box, settings_button, num_saved_game_slots, save_slot_highlight, load_game_button_disabled, load_screen_fade_in, load_game_control;
 extern int selected_save_slot, selected_saved_game, ok_control, quit_game_control, save_game_control, saved_game_slots[], save_game_button_disabled, *settings_options, option_on_marks[], option_off_marks[];
-extern int g_C986[];
-extern char g_C982[];
+extern int unused_settings_pictures[];
+extern char unused_C982[];
 extern int settings_control;
 /* CHANCELR.C */
 extern int report_scroll_y, report_text_height, report_text_top, report_view_height, report_min_bottom, report_scroll_down_steps, report_scroll_pic, scroll_up_arrow_pic, scroll_down_arrow_pic;

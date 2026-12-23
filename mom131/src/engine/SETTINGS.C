@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 int settings_control;
-char g_C982[4];
-int g_C986[3];
+char unused_C982[4];
+int unused_settings_pictures[3];
 int option_off_marks[3];
 int option_on_marks[3];
 int *settings_options;
@@ -50,7 +50,7 @@ void far Run_Settings_Screen(void)
     for (i = 0; i < 3; i++)
         option_off_marks[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 16, screen_space);
     for (i = 0; i < 2; i++) /* LOAD.LBX 19 and 20, which nothing draws */
-        g_C986[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 19, screen_space);
+        unused_settings_pictures[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 19, screen_space);
     if (Find_File("MAGIC.SET", found_name) == 0) {
         Reset_Settings_And_Hall_Of_Fame();
     } else {
