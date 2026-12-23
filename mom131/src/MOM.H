@@ -3086,7 +3086,7 @@ extern int unexplored_edge_pictures[];
 extern char g_CBDC[];
 extern int unwalled_city_picture, walled_city_picture, owned_tower_picture, tower_picture;
 extern char g_CBD2[];
-extern int fallen_temple_picture, ancient_ruins_picture, monster_lair_picture, abandoned_keep_picture, ancient_temple_picture, dungeon_picture, cave_picture, g_CBC2, road_nw_picture, road_w_picture, road_sw_picture[];
+extern int fallen_temple_picture, ancient_ruins_picture, monster_lair_picture, abandoned_keep_picture, ancient_temple_picture, dungeon_picture, cave_picture, g_CBC2, road_nw_picture, road_w_picture, road_sw_picture;
 extern int road_s_picture, road_se_picture, road_e_picture, road_ne_picture, road_n_picture, g_CBB0, enchanted_road_nw_picture, enchanted_road_w_picture, enchanted_road_sw_picture, enchanted_road_s_picture, enchanted_road_se_picture;
 extern int enchanted_road_e_picture, enchanted_road_ne_picture, enchanted_road_n_picture, unit_banner_pictures[], warped_node_buf, g_CB8E, node_aura_pictures[], terrain_special_pictures[], g_CB6C, corruption_picture;
 extern int g_CB68, wild_game_picture, nightshade_picture, wild_game_overlay_picture, scratch_picture, warped_node_picture, redraw_all_squares, saved_map_redraw_countdown, saved_map_x, saved_map_y;

@@ -15,7 +15,7 @@ int saved_map_redraw_countdown;
 int redraw_all_squares;         /* 1 draws every square of the map window, 0 only animated tiles */
 int warped_node_picture;
 int scratch_picture;         /* segment of a 70-paragraph picture, copied and recoloured before drawing */
-int wild_game_overlay_picture;         /* drawn over wild_game_picture where square_terrain_specials has bit 0x10 */
+int wild_game_overlay_picture;         /* drawn over wild_game_picture where square_terrain_specials has SPECIAL_WILD_GAME_OVERLAY */
 int nightshade_picture;
 int wild_game_picture;
 int g_CB68;
@@ -40,7 +40,7 @@ int road_ne_picture;
 int road_e_picture;
 int road_se_picture;
 int road_s_picture;
-int road_sw_picture[1];      /* also read as the lair pictures, [lair type 4-10] in cave_picture-fallen_temple_picture */
+int road_sw_picture;
 int road_w_picture;
 int road_nw_picture;
 int g_CBC2;
@@ -58,7 +58,7 @@ int walled_city_picture;         /* chosen when the city's City Walls entry is n
 int unwalled_city_picture;
 char g_CBDC[38];
 int unexplored_edge_pictures[16];     /* by square_explored value 1-14; [0] and [15] unused */
-unsigned char (far *terrain_picture_table)[2];     /* per tile: [0] first of its 4 EMS logical pages, bit 0x80 animated; [1] its picture's index there */
+unsigned char (far *terrain_picture_table)[2];     /* per tile: [0] first of its 4 EMS logical pages, with TERRAIN_PICTURE_ANIMATED; [1] its picture's index there */
 int terrain_picture_idx;         /* the tile being drawn's picture index in its EMS pages */
 int terrain_ems_handle;
 char g_CC2A[4];
@@ -76,10 +76,10 @@ unsigned char banner_minimap_colors[6] = {171, 216, 205, 201, 210, 50};   /* by 
 unsigned char neutral_minimap_color = 50;
 unsigned char banner_city_colors[7][5] = {"`abcd", "HIJKL", {205, 206, 207, 208, 209}, {201, 165, 203, 166, 45}, {209, 210, 211, 212, 213}, {29, 29, 28, 28, 27}, {29, 29, 28, 28, 27}};     /* by banner: 5 shades, each colour + 1 */
 signed char warped_node_offsets[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};     /* -1..1 each */
-long warped_node_seed = 0xF9F9B;     /* kept apart from the game's own random seed */
+long warped_node_seed = 0xF9F9B;     /* the game's random seed before a warped node's drift rolls, which its dissolve runs on */
 
 /*
- * Reset_Map_Draw: forgets the map window's last position, so that the next Draw_Map_Window redraws every square.
+ * Forgets the map window's last position, so that the next Draw_Map_Window redraws every square.
  */
 void far Reset_Map_Draw(void)
 {
@@ -88,8 +88,9 @@ void far Reset_Map_Draw(void)
 }
 
 /*
- * Save_Map_Draw_State: saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets
- * the last x, so that the next Draw_Map_Window (of a small window drawn over the map) redraws every square.
+ * Saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets
+ * the last x, so that the next Draw_Map_Window (Redraw_Map_Around_Square's 3 x 3 block over the map
+ * view) redraws every square.
  */
 void far Save_Map_Draw_State(void)
 {
@@ -100,7 +101,7 @@ void far Save_Map_Draw_State(void)
 }
 
 /*
- * Restore_Map_Draw_State: restores the map window's last position and redraw countdown that Save_Map_Draw_State saved.
+ * Restores the map window's last position and redraw countdown that Save_Map_Draw_State saved.
  */
 void far Restore_Map_Draw_State(void)
 {
@@ -180,7 +181,7 @@ void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int
                 ems_page = 0;       /* a dead store of the original's */
                 ems_page = terrain_picture_table[tile][0];
                 terrain_picture_idx = terrain_picture_table[tile][1];
-                if (ems_page & 0x80) {
+                if (ems_page & TERRAIN_PICTURE_ANIMATED) {
                     /* An animated tile: its frames follow one another. */
                     terrain_picture_idx += terrain_frame;
                     ems_page = ems_page & 0x7F;
@@ -211,9 +212,9 @@ void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int
             }
             if (debug_landmasses != 0) {
                 Map_AI_Tables();
-                ((void (far *)(int, int))Set_Font)(0, 0);
+                Set_Font(0, 0);
                 Draw_Number(draw_x, draw_y + 12, square_landmass[map_plane][y][wrapped_x]);
-                ((void (far *)(int, int))Set_Font)(0, 2);
+                Set_Font(0, 2);
                 Draw_Number(draw_x, draw_y, wrapped_x);
             }
         }
@@ -221,7 +222,7 @@ void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int
 }
 
 /*
- * Advance_Map_Animation: every second call (animation_toggle), advances the map's animation frames: terrain
+ * Every second call (animation_toggle), advances the map's animation frames: terrain
  * (terrain_frame, 0-3), node auras (node_aura_frame, 0-29999) and enchanted roads (enchanted_road_frame, 0-5).
  */
 void far Advance_Map_Animation(void)
@@ -257,7 +258,7 @@ void far Draw_Map_Unexplored_Edges(int screen_x, int screen_y, int width, int he
             else
                 wrapped_x = x;
             tile = square_terrain[plane][y][wrapped_x];
-            if (redraw_all_squares == 1 || (terrain_picture_table[tile][0] & 0x80)) {
+            if (redraw_all_squares == 1 || (terrain_picture_table[tile][0] & TERRAIN_PICTURE_ANIMATED)) {
                 explored = (unsigned char)square_explored[plane][y][wrapped_x];
                 if (explored != 0 && explored != 15)
                     Draw_Picture(draw_x, draw_y, unexplored_edge_pictures[explored]);
@@ -284,7 +285,10 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
     int i;
     int j;
 
-    /* The city screen's map (cur_screen 0) or the overland map window. */
+    /* The city screen's map (cur_screen 0) or the overland map window. LATENT BUG: the city
+       screen's window is the overland one moved by (0xD7, -0x10), running off the screen, not
+       its 5 x 5 map's (0xD7, 4)-(0x13A, 0x5D), so a city just right of or below that map is
+       drawn past it; the city screen's background, drawn after, covers what spills over. */
     if (cur_screen == 0)
         Set_Window(0xD7, 4, 0x1C6, 0xB7);
     else
@@ -305,9 +309,12 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
             owner = city_list[i].owner;
             draw_x = x * 20 + screen_x - 6;
             draw_y = y * 18 + screen_y - 6;
-            /* The two branches repeat the picture's choice, as the original does. */
-            if (owner == 5) {
-                if (city_list[i].buildings[0x42 - 0x1F])    /* City Walls */
+            /* The two branches repeat the picture's choice, as the original does. BUG: a city
+               without City Walls has -1 there, not 0, so the test holds for every city: all are
+               drawn with walled_city_picture (MAPBACK 20), walls or none, and
+               unwalled_city_picture (MAPBACK 21) is never shown. */
+            if (owner == 5) {     /* the neutral player */
+                if (city_list[i].buildings[35])    /* City Walls */
                     picture = walled_city_picture;
                 else
                     picture = unwalled_city_picture;
@@ -319,7 +326,7 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xD6, j + 0x33);
             } else {
-                if (city_list[i].buildings[0x42 - 0x1F])    /* City Walls */
+                if (city_list[i].buildings[35])    /* City Walls */
                     picture = walled_city_picture;
                 else
                     picture = unwalled_city_picture;
@@ -404,8 +411,9 @@ void far Draw_Map_Lairs(int screen_x, int screen_y, int width, int height, int m
             if (y >= 0 && y < height && x >= 0 && x < width) {
                 draw_x = x * 20 + screen_x;
                 draw_y = y * 18 + screen_y;
-                /* road_sw_picture[4-10] runs on into cave_picture-fallen_temple_picture, by lair type. */
-                Draw_Picture(draw_x, draw_y, road_sw_picture[lair_sites[i].type]);
+                /* cave_picture .. fallen_temple_picture, seven globals in a row, read as one table
+                   by lair type 4-10. */
+                Draw_Picture(draw_x, draw_y, (&cave_picture)[lair_sites[i].type - 4]);
             }
         }
     }
@@ -457,8 +465,7 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
                 }
             }
         }
-        /* f_2E bit 0: the node is warped. */
-        if ((magic_nodes[node].flags & 1) > 0) {
+        if ((magic_nodes[node].flags & NODE_WARPED) > 0) {
             x = magic_nodes[node].aura_x[0];
             y = magic_nodes[node].aura_y[0];
             if (square_explored[plane][y][x] == 0)
@@ -493,7 +500,9 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
                         warped_node_offsets[k] = offset;
                     }
                 }
-                /* The dissolve uses warped_node_seed, sparing the game's own random sequence. */
+                /* The dissolve runs on warped_node_seed, the seed from before the drift rolls,
+                   and the game's seed is put back after it, so only the drift rolls advance the
+                   game's random sequence. */
                 saved_seed = Get_Random_Seed();
                 Set_Random_Seed(warped_node_seed);
                 Dissolve_Bitmap(warped_node_buf, 50);
@@ -508,8 +517,8 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
 }
 
 /*
- * Draws Corruption, Wild Game (not under a city; bit 0x10 adds a second picture) and Nightshade on the
- * explored squares of the map window.
+ * Draws Corruption, Wild Game (not under a city; SPECIAL_WILD_GAME_OVERLAY adds a second picture)
+ * and Nightshade on the explored squares of the map window.
  */
 void far Draw_Map_Corruption_And_Specials(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
@@ -533,10 +542,10 @@ void far Draw_Map_Corruption_And_Specials(int screen_x, int screen_y, int width,
                 wrapped_x = x;
             if (square_explored[plane][y][wrapped_x] != 0) {
                 flags = square_flags[plane][y][wrapped_x];
-                if (flags & 0x20)       /* Corruption */
+                if (flags & SQUARE_CORRUPTION)
                     Draw_Picture(draw_x, draw_y, corruption_picture);
                 specials = square_terrain_specials[plane][y][wrapped_x];
-                if (specials & 0x40) {      /* Wild Game */
+                if (specials & SPECIAL_WILD_GAME) {
                     has_city = 0;
                     for (i = 0; i < city_count; i++) {
                         if (city_list[i].x == wrapped_x && city_list[i].y == y
@@ -545,11 +554,11 @@ void far Draw_Map_Corruption_And_Specials(int screen_x, int screen_y, int width,
                     }
                     if (has_city == 0) {
                         Draw_Picture(draw_x, draw_y, wild_game_picture);
-                        if (specials & 0x10)
+                        if (specials & SPECIAL_WILD_GAME_OVERLAY)
                             Draw_Picture(draw_x, draw_y, wild_game_overlay_picture);
                     }
                 }
-                if (specials & 0x80)        /* Nightshade */
+                if (specials & SPECIAL_NIGHTSHADE)
                     Draw_Picture(draw_x, draw_y, nightshade_picture);
             }
             draw_x += 20;
@@ -629,58 +638,62 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
                 wrapped_x = x;
             if (square_explored[plane][y][wrapped_x] != 0) {
                 /* p points at the north-west neighbour's square_flags: rows are 60 squares apart, so
-                   p[61] is the square itself and p[0]-p[122] its 3 x 3 block. */
+                   p[61] is the square itself and p[0]-p[122] its 3 x 3 block. BUG: the block does
+                   not wrap round the map's west and east edges: on column 0 the three western
+                   neighbours are read from column 59 a row north, on column 59 the three eastern
+                   ones from column 0 a row south, so a road there branches toward the wrong
+                   squares. On rows 0 and 39 the north or south neighbours are read from off the plane. */
                 p = &square_flags[plane][y - 1][wrapped_x - 1];
-                road = p[61] & 8;
+                road = p[61] & SQUARE_ROAD;
                 if (road != 0) {
-                    enchanted = p[61] & 0x10;
+                    enchanted = p[61] & SQUARE_ENCHANTED_ROAD;
                     if (enchanted == 0) {
-                        if (p[1] & 8)
+                        if (p[1] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, road_n_picture);
-                        if (p[2] & 8)
+                        if (p[2] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, road_ne_picture);
-                        if (p[62] & 8)
+                        if (p[62] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, road_e_picture);
-                        if (p[122] & 8)
+                        if (p[122] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, road_se_picture);
-                        if (p[121] & 8)
+                        if (p[121] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, road_s_picture);
-                        if (p[120] & 8)
-                            Draw_Picture(draw_x, draw_y, road_sw_picture[0]);
-                        if (p[60] & 8)
+                        if (p[120] & SQUARE_ROAD)
+                            Draw_Picture(draw_x, draw_y, road_sw_picture);
+                        if (p[60] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, road_w_picture);
-                        if (p[0] & 8)
+                        if (p[0] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, road_nw_picture);
                     } else {
-                        if (p[1] & 8) {
+                        if (p[1] & SQUARE_ROAD) {
                             Set_Picture_Frame(enchanted_road_n_picture, enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, enchanted_road_n_picture);
                         }
-                        if (p[2] & 8) {
+                        if (p[2] & SQUARE_ROAD) {
                             Set_Picture_Frame(enchanted_road_ne_picture, enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, enchanted_road_ne_picture);
                         }
-                        if (p[62] & 8) {
+                        if (p[62] & SQUARE_ROAD) {
                             Set_Picture_Frame(enchanted_road_e_picture, enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, enchanted_road_e_picture);
                         }
-                        if (p[122] & 8) {
+                        if (p[122] & SQUARE_ROAD) {
                             Set_Picture_Frame(enchanted_road_se_picture, enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, enchanted_road_se_picture);
                         }
-                        if (p[121] & 8) {
+                        if (p[121] & SQUARE_ROAD) {
                             Set_Picture_Frame(enchanted_road_s_picture, enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, enchanted_road_s_picture);
                         }
-                        if (p[120] & 8) {
+                        if (p[120] & SQUARE_ROAD) {
                             Set_Picture_Frame(enchanted_road_sw_picture, enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, enchanted_road_sw_picture);
                         }
-                        if (p[60] & 8) {
+                        if (p[60] & SQUARE_ROAD) {
                             Set_Picture_Frame(enchanted_road_w_picture, enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, enchanted_road_w_picture);
                         }
-                        if (p[0] & 8) {
+                        if (p[0] & SQUARE_ROAD) {
                             Set_Picture_Frame(enchanted_road_nw_picture, enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, enchanted_road_nw_picture);
                         }
@@ -696,8 +709,9 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
 
 /*
  * Draws the unit shown on each square of the map window, as Fill_Map_View_Squares chose it in
- * map_view_squares; cities' and nodes' entries there (1000 up) are skipped. A 3-wide window reads
- * the grid from where (map_x, map_y) lies in the map view; any other from the grid's top left.
+ * map_view_squares; cities' and nodes' entries there (1000 up) are skipped. A 3-wide window
+ * (Redraw_Map_Around_Square's block) reads the grid from where (map_x, map_y) lies in the map view;
+ * any other (the map view itself, or the city screen's 5 x 5 map) from the grid's top left.
  */
 void far Draw_Map_Units(int screen_x, int screen_y, int width, int height, int map_x, int map_y)
 {
@@ -808,9 +822,12 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
             pixel_x += 60;
         if (pixel_x >= 60)
             pixel_x -= 60;
+        /* BUG: the map does not wrap north to south, but the mark's row is wrapped by 40 as if
+           it did: with the map view near the bottom of the map and the active group near its
+           top, Draw_Group_Blink's mark lands in the minimap's blank band below the map. The
+           second wrap changes x, not y, harmlessly: a row of 40 or more fails the test below. */
         if (pixel_y < 0)
             pixel_y += 40;
-        /* The original's slip: it wraps x, not y; the bounds test below catches it. */
         if (pixel_y >= 40)
             pixel_x -= 40;
         if (pixel_y >= 0 && pixel_y < height && pixel_x >= 0 && pixel_x < width)

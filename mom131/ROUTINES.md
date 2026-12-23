@@ -9054,15 +9054,15 @@ None of these routines programs a port, an interrupt or DOS itself, so the file 
 
 The far routines take their arguments in C order on the stack: after push bp; mov bp, sp the first is at [bp+6], the next at [bp+8] and so on. Each may change AX, BX, CX, DX, ES and the flags, as Borland's convention allows, and keeps SI, DI, DS and BP.
 
-- <a id="reset_map_draw"></a>**`Reset_Map_Draw`**: forgets the map window's last position, so that the next Draw_Map_Window redraws every square.  
+- <a id="reset_map_draw"></a>**`Reset_Map_Draw`**: Forgets the map window's last position, so that the next Draw_Map_Window redraws every square.  
   `void far Reset_Map_Draw(void)`  
   WIZARDS.EXE 0xD24E0  
   Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Plane_Shift`](#cast_plane_shift), [`Change_Planes`](#change_planes), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen) and 23 more.
-- <a id="save_map_draw_state"></a>**`Save_Map_Draw_State`**: saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets the last x, so that the next Draw_Map_Window (of a small window drawn over the map) redraws every square.  
+- <a id="save_map_draw_state"></a>**`Save_Map_Draw_State`**: Saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets the last x, so that the next Draw_Map_Window (Redraw_Map_Around_Square's 3 x 3 block over the map view) redraws every square.  
   `void far Save_Map_Draw_State(void)`  
   WIZARDS.EXE 0xD24F1  
   Called by [`Redraw_Map_Around_Square`](#redraw_map_around_square).
-- <a id="restore_map_draw_state"></a>**`Restore_Map_Draw_State`**: restores the map window's last position and redraw countdown that Save_Map_Draw_State saved.  
+- <a id="restore_map_draw_state"></a>**`Restore_Map_Draw_State`**: Restores the map window's last position and redraw countdown that Save_Map_Draw_State saved.  
   `void far Restore_Map_Draw_State(void)`  
   WIZARDS.EXE 0xD250E  
   Called by [`Redraw_Map_Around_Square`](#redraw_map_around_square).
@@ -9076,7 +9076,7 @@ The far routines take their arguments in C order on the stack: after push bp; mo
   WIZARDS.EXE 0xD266B  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Number`](#draw_number), [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Map_AI_Tables`](#map_ai_tables), [`Set_Font`](#set_font), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`Draw_Map_Window`](#draw_map_window).
-- <a id="advance_map_animation"></a>**`Advance_Map_Animation`**: every second call (animation_toggle), advances the map's animation frames: terrain (terrain_frame, 0-3), node auras (node_aura_frame, 0-29999) and enchanted roads (enchanted_road_frame, 0-5).  
+- <a id="advance_map_animation"></a>**`Advance_Map_Animation`**: Every second call (animation_toggle), advances the map's animation frames: terrain (terrain_frame, 0-3), node auras (node_aura_frame, 0-29999) and enchanted roads (enchanted_road_frame, 0-5).  
   `void far Advance_Map_Animation(void)`  
   WIZARDS.EXE 0xD2837  
   Called by [`Draw_Map_Window`](#draw_map_window).
@@ -9105,7 +9105,7 @@ The far routines take their arguments in C order on the stack: after push bp; mo
   WIZARDS.EXE 0xD2E21  
   Calls [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Random_Seed`](#get_random_seed), [`Mask_Bitmap`](#mask_bitmap), [`Roll_Die`](#roll_die), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Random_Seed`](#set_random_seed), [`Shift_Bitmap_Columns`](#shift_bitmap_columns), [`Shift_Bitmap_Rows`](#shift_bitmap_rows).  
   Called by [`Draw_Map_Window`](#draw_map_window).
-- <a id="draw_map_corruption_and_specials"></a>**`Draw_Map_Corruption_And_Specials`**: Draws Corruption, Wild Game (not under a city; bit 0x10 adds a second picture) and Nightshade on the explored squares of the map window.  
+- <a id="draw_map_corruption_and_specials"></a>**`Draw_Map_Corruption_And_Specials`**: Draws Corruption, Wild Game (not under a city; SPECIAL_WILD_GAME_OVERLAY adds a second picture) and Nightshade on the explored squares of the map window.  
   `void far Draw_Map_Corruption_And_Specials(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xD3182  
   Calls [`Draw_Picture`](#draw_picture).  

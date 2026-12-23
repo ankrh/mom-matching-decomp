@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (321)
+## Bugs (323)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -236,6 +236,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: the third line draws the left side again where the top side belongs, so the beam has no top edge
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: top and bottom go by the left edges, which misplaces them (and divides by zero if the left edges are equal), and the third line is a dot where the bottom side belongs
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: right works out to x itself instead of the left edge, so the top and bottom sides are dots and only the right side is drawn
+- [`Draw_Map_Cities`](ROUTINES.md#draw_map_cities) in `SD24E0.C`: a city without City Walls has -1 there, not 0, so the test holds for every city: all are drawn with walled_city_picture (MAPBACK 20), walls or none, and unwalled_city_picture (MAPBACK 21) is never shown.
+- [`Build_Minimap`](ROUTINES.md#build_minimap) in `SD24E0.C`: the map does not wrap north to south, but the mark's row is wrapped by 40 as if it did: with the map view near the bottom of the map and the active group near its top, Draw_Group_Blink's mark lands in the minimap's blank band below the map. The second wrap changes x, not y, harmlessly: a row of 40 or more fails the test below.
 - [`Draw_Combat_Map`](ROUTINES.md#draw_combat_map) in `SD5A00.C`: a square of mud is drawn as mud alone, so Earth to Mud over square (6, 11) takes away a sorcery or chaos node's picture or an outpost's ground, over (8, 13) a city's ground or Flying Fortress's cloud, and on mud Cracks Call's and an appearing unit's animations are not drawn.
 - [`Draw_Combat_Map`](ROUTINES.md#draw_combat_map) in `SD5A00.C`: Combat_Square_To_Screen puts the node's square 14 pixels right of x, and undoing the offsets does not bring x back, so on a sorcery or chaos node a road, Cracks Call's or an appearing unit's animation on square (6, 11) is drawn 14 pixels too far right.
 - [`Add_Combat_Terrain_Features`](ROUTINES.md#add_combat_terrain_features) in `SD5A00.C`: counts by num_decorations and picks by decoration_kinds, not num_features and feature_pictures: a battlefield shows as many features as it has decorations, those past num_features at stale places left in screen_space, and those past num_decorations not at all, though they still make walking over their squares dearer.
@@ -326,7 +328,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (135)
+## Latent bugs (136)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -436,6 +438,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Unused_Find_Fortress_Unit_Square`](ROUTINES.md#unused_find_fortress_unit_square) in `SBFB90.C`: x is not wrapped round the world, nor y kept on the map, here or below: beside an edge, units across it are missed and a square off the map can be stored
 - [`Unused_Find_Fortress_Unit_Square`](ROUTINES.md#unused_find_fortress_unit_square) in `SBFB90.C`: 0 even when a square beside the fortress was stored
 - [`Show_Realm_Notice`](ROUTINES.md#show_realm_notice) in `SCF300.C`: draws Show_Notice's box, without the realm picture and with its text and side misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1
+- [`Draw_Map_Cities`](ROUTINES.md#draw_map_cities) in `SD24E0.C`: the city screen's window is the overland one moved by (0xD7, -0x10), running off the screen, not its 5 x 5 map's (0xD7, 4)-(0x13A, 0x5D), so a city just right of or below that map is drawn past it; the city screen's background, drawn after, covers what spills over.
 - [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused space; harmless while nothing is kept there.
 - [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which Set_Up_Combat_Map never sets, would set it off.
 - [`Set_Combat_Map_Tiles`](ROUTINES.md#set_combat_map_tiles) in `SD89F0.C`: a river square with river on one side only, such as the first one Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.
