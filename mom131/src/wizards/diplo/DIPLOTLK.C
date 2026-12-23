@@ -100,6 +100,11 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                         }
                         if (cur_message == 47)
                             Declare_War(0, requested_target);
+                        /* BUG: a player who accepts a computer wizard's wizard pact, alliance or peace
+                           at once still gets its incentive, gold or a spell that was never offered.
+                           Get_Proposal_Reply offers incentive_gold and incentive_spell only after a
+                           refusal, but returns 0 for an acceptance either way, and this pays them on
+                           any 0. Fixed in CP 1.60 (W077DIPL). */
                         if (cur_message == 45 || cur_message == 46 || cur_message == 49) {
                             Add_Gold(human_player, wizard_records[0].incentive_gold[diplomacy_wizard]);
                             if (wizard_records[0].incentive_spell[diplomacy_wizard] != SPELL_NONE)
