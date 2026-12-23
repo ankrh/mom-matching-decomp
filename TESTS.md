@@ -5,7 +5,8 @@
   initialized data differs, or whose code is not as long as its segment; a routine defined twice; a
   C name bound to an address that symbols.json does not name, other than that address's FUN_ or g_
   name; a global declared, or a name bound, inside another global's bytes; an .ASM segment whose
-  bytes outside its matched routines differ.
+  bytes outside its matched routines differ; a source file outside the folder of the programs
+  matches.json builds it into.
 - `python tools/matching/link_dos.py mom131`: a relinked WIZARDS.EXE that differs from the game's
   in any byte: link order, overlay stubs and the order of their thunks, the segment table, the
   order of relocations (BCC's object records, which a fixup the source lacks moves), and the

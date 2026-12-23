@@ -64,6 +64,10 @@ alignment (-a), which the game was compiled with, puts a pad byte before a switc
 table falls (user, 2026-12-19). Some resident segments hold several object files (the one at file
 offset 0x2A00 does); split such a segment only on evidence from its code, such as another executable
 holding part of it alone.
+A version's source lies in `src/` of its directory, beside its documents and data: the headers at
+its top, each .C and .ASM file in a folder by the programs that build it, `engine/` for two or
+three, else `wizards/`, `magic/` or `itemmake/` (user, 2026-12-22). Its file names are unique in
+the version.
 Global declarations and routine prototypes live in `MOM.H`, record layouts in `TYPES.H`, which
 `MOM.H` includes first: one of each per version, and every file includes `MOM.H`; each field
 keeps one type throughout (user, 2026-12-18). Where a file's uninitialized data shows its globals
