@@ -157,9 +157,10 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
             }
         }
     }
-    /* BUG: only the units in play get a weight; the winner's units left aboard ship keep stack
-       garbage in weights, so the winner's hits below may fall on them, where Apply_Battle_Unit_Damage
-       ignores them and they are lost, and a garbage weight skews which of the others are hit */
+    /* BUG: on water, the winner's units left aboard ship can draw its hits, which are then lost, and
+       skew which of its other units are hit. Only the units in play (status 0) get a weight; the
+       others keep stack garbage in weights, which Pick_By_Weight may pick, and
+       Apply_Battle_Unit_Damage ignores a unit not in play. */
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
             weights[i] = 30 - battle_units[i].defense;
@@ -192,9 +193,11 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
             }
         }
     }
-    /* BUG: "=" where "+=" is meant, for both sides: of each kind of spell only the last realm with
-       books counts, so a single Death book cuts the healing of all a wizard's Life books to 15 a
-       book. Fixed in CP 1.60 (IW052). */
+    /* BUG: of each kind of spell, a wizard's damage, boost and healing come from only the last realm
+       it has books in: a single Death book takes away all the healing of its Life books. "=" where
+       "+=" is meant, for both sides: each realm with books sets attacker_spell_damage, _boost and
+       _healing afresh, and one Death book's 15 healing is 0 after the / 20. Fixed in CP 1.60
+       (IW052). */
     /* the spell books by realm: Nature, Sorcery, Chaos, Life, Death; of each kind of spell, the last
        realm with books that gives it sets it. A node (terrain 2 Sorcery, 3 Nature, 4 Chaos) bars the
        attacker's other realms. */
@@ -337,9 +340,10 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     /* up to three rounds of ranged fire */
     for (i = 0; i < 3 && (attacker_ranged > 10 || defender_ranged > 10) && attacker_defense > 0 && defender_defense > 0; i++) {
         if (attacker_mana > 10) {
-            /* BUG: spell damage (and boost and healing) times spend is an int product, wrapping
-               past 32767 with many books and a high casting skill: the spell does too little or,
-               negative, harms its own side. Fixed in CP 1.60 (W654FIX). */
+            /* BUG: a wizard with many spell books and a high casting skill casts spells that do too
+               little or, turned negative, work against its own side. Spell damage (and boost and
+               healing) times spend is an int product, here and in the melee rounds, and wraps past
+               32767. Fixed in CP 1.60 (W654FIX). */
             attacker_bonus_damage = attacker_spell_damage * attacker_spend / 5;
             attacker_boost = attacker_spell_boost * attacker_spend / 5;
             attacker_healing = attacker_spell_healing * attacker_spend / 5;
@@ -359,8 +363,9 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
             defender_bonus_damage = defender_spell_damage * defender_spend / 5;
             defender_boost = defender_spell_boost * defender_spend / 5;
             defender_healing = defender_spell_healing * defender_spend / 5;
-            /* BUG: "=" where the attacker's has "+=": the defender's spell damage is lost, only
-               the percent boost to its ranged attack counts. Fixed in CP 1.60 (IW051). */
+            /* BUG: a defending wizard's spells add no damage in the ranged rounds; only their
+               percent boost to its side's ranged attack counts. "=" where the attacker's has "+=":
+               the boost's damage replaces defender_bonus_damage. Fixed in CP 1.60 (IW051). */
             defender_bonus_damage = defender_ranged * defender_boost / 100;
             defender_spell_healing = defender_spell_healing / 2;
             wizard_records[combat_defender].mana -= Combat_Cost_Multiplier(combat_defender) * defender_spend / 10;
@@ -391,19 +396,23 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
         }
     }
     /* melee rounds until one side's melee is spent */
-    /* BUG: unlike the ranged rounds, these go on when a side's defense has fallen to 0 or below:
-       its melee then grows instead of shrinking, and at exactly 0 they divide by zero */
+    /* BUG: a side whose defense is worn to 0 or below fights on, its melee growing instead of
+       shrinking, and is likely to win; a defense of exactly 0 stops the game with a divide error.
+       Unlike the ranged rounds, the loop does not stop when attacker_defense or defender_defense
+       falls to 0 or below, and divides by them. */
     while (attacker_melee > 10 && defender_melee > 10) {
         if (attacker_mana > 10) {
             attacker_bonus_damage = attacker_spell_damage * attacker_spend / 5;
             attacker_boost = attacker_spell_boost * attacker_spend / 5;
-            /* BUG: the healing comes from the spell boost, not attacker_spell_healing, here and
-               for the defender, and the boost below goes on the ranged attack, not the melee */
+            /* BUG: in the melee rounds a wizard's spells heal by their boost, not their healing,
+               and the boost raises its side's ranged attack, not its melee. The healing comes from
+               attacker_spell_boost, not attacker_spell_healing, here and for the defender, and the
+               boost below multiplies attacker_ranged. */
             attacker_healing = attacker_spell_boost * attacker_spend / 5;
             attacker_bonus_damage += (int)(attacker_ranged * attacker_boost / 100);
-            /* BUG: the wizard pays for the whole spend, but only half of it comes off attacker_mana,
-               here and for the defender: a long melee can cost the wizard more mana than it could
-               spend, and leave its mana below 0. Fixed in CP 1.60 (IW051). */
+            /* BUG: a long melee can cost a wizard more mana than it could spend, and leave its mana
+               below 0. The wizard pays for the whole spend, but only half of it comes off
+               attacker_mana, here and for the defender. Fixed in CP 1.60 (IW051). */
             wizard_records[combat_attacker].mana -= Combat_Cost_Multiplier(combat_attacker) * attacker_spend / 10;
             attacker_mana -= attacker_spend / 2;
             if (attacker_mana / 2 < attacker_spend) {
@@ -418,7 +427,8 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
             defender_bonus_damage = defender_spell_damage * defender_spend / 5;
             defender_boost = defender_spell_boost * defender_spend / 5;
             defender_healing = defender_spell_boost * defender_spend / 5;
-            /* BUG: "=" again: the defender's spell damage is lost. Fixed in CP 1.60 (IW051). */
+            /* BUG: a defending wizard's spells add no damage in the melee rounds either. "=" again:
+               the boost's damage replaces defender_bonus_damage. Fixed in CP 1.60 (IW051). */
             defender_bonus_damage = defender_ranged * defender_boost / 100;
             wizard_records[combat_defender].mana -= Combat_Cost_Multiplier(combat_defender) * defender_spend / 10;
             defender_mana -= defender_spend / 2;
@@ -440,8 +450,9 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
         defender_defense -= defender_damage;
     }
     /* the winner keeps the share of its hit points that its defense kept */
-    /* BUG: when both sides' melee is spent at once, or neither side had any, winner and the hit
-       points are never set: the stack garbage decides who wins and how badly it is hurt */
+    /* BUG: when both sides' melee is spent in the same round, or neither side had any, who wins and
+       how badly its units are hurt is left to chance. winner, hit_points_left and hit_points_kept
+       are then never set and keep stack garbage. */
     if (attacker_melee > 10) {
         winner = combat_attacker;
         defense_percent = attacker_defense * 100 / attacker_start_defense;
@@ -525,9 +536,9 @@ void far Heal_Battle_Unit(int unit, int amount, int life_steal)
     if (battle_units[unit].front_figure_damage < 0) {
         leftover = battle_units[unit].front_figure_damage;
         battle_units[unit].front_figure_damage = 0;
-        /* BUG: with life_steal the amount is not capped, so the figures it brings back include
-           those slain by irreversible damage, which damage[2] still counts. Fixed in CP 1.60
-           (W700FIX). */
+        /* BUG: Life Steal and Life Drain bring back figures that irreversible damage slew. With
+           life_steal the amount is not capped at damage[0] + damage[1], so the figures revived
+           include those damage[2] still counts. Fixed in CP 1.60 (W700FIX). */
         while (leftover < 0 && battle_units[unit].max_figures > battle_units[unit].figures) {
             battle_units[unit].figures++;
             leftover += battle_units[unit].hit_points;
@@ -539,9 +550,11 @@ void far Heal_Battle_Unit(int unit, int amount, int life_steal)
     if (!life_steal && leftover < 0) {
         leftover = 0;
     }
-    /* BUG: a revived figure's remaining damage (leftover > 0) also becomes extra hit points, life_steal
-       or not: healing that brings back a figure can lift the unit above its full hit points. Fixed
-       in CP 1.60 (W113FIX). */
+    /* BUG: healing that brings back a figure, Life Steal or not, can also give every figure extra
+       hit points: the unit heals by more than the amount, and later healing can lift it above its
+       full hit points. A revived figure's remaining damage (leftover > 0) is spread over
+       max_figures into extra_hit_points as well as kept as front_figure_damage. Fixed in CP 1.60
+       (W113FIX). */
     leftover = abs(leftover);
     if (battle_units[unit].max_figures <= leftover) {
         battle_units[unit].extra_hit_points += leftover / battle_units[unit].max_figures;
