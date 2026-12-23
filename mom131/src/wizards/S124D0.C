@@ -13,9 +13,10 @@ void far Draw_Screen_Shake_Frame(register int shift_x, register int shift_y)
     }
 }
 
-/* Venetian-blind wipe: shows the back page in bands of 20 rows, each band revealed from its
-   bottom row up, one row of every band at a time. No caller in WIZARDS.EXE. */
-void far Blinds_Wipe_To_Back_Page(void)
+/* Venetian-blind wipe: copies the back page onto the shown page in bands of 20 rows, each band
+   revealed from its bottom row up, one row of every band at a time, then saves the new
+   background under the cursor. Has no caller. */
+void far Unused_Blinds_Wipe_To_Back_Page(void)
 {
     int row;
     int band_top;
@@ -28,9 +29,10 @@ void far Blinds_Wipe_To_Back_Page(void)
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
-/* Wipe in squares: shows the back page as a grid of 20-by-20 squares, each revealed from its
-   edges in to its centre, one ring of every square at a time. No caller in WIZARDS.EXE. */
-void far Squares_Wipe_To_Back_Page(void)
+/* Wipe in squares: copies the back page onto the shown page as a grid of 20-by-20 squares,
+   each revealed from its edges in to its centre, one ring of every square at a time, then
+   saves the new background under the cursor. Has no caller. */
+void far Unused_Squares_Wipe_To_Back_Page(void)
 {
     register int left, top;
     int inset;
@@ -64,8 +66,9 @@ void far Copy_Back_Page_Square_Ring(register int left, register int top, int ins
 }
 
 /* Interlaced slide: the back page slides onto the screen in 40 steps of 8 pixels, its even
-   rows in from the left and its odd rows from the right. No caller in WIZARDS.EXE. */
-void far Interlaced_Slide_To_Back_Page(void)
+   rows in from the left and its odd rows from the right; then flips the pages and saves the
+   background under the cursor. Has no caller. */
+void far Unused_Interlaced_Slide_To_Back(void)
 {
     register int step;
 
@@ -78,8 +81,9 @@ void far Interlaced_Slide_To_Back_Page(void)
 }
 
 /* The interlaced slide with a slanted front: each of the screen's 100 row pairs slides in over
-   40 steps, one step after the pair above it, 139 steps in all. No caller in WIZARDS.EXE. */
-void far Banded_Slide_To_Back_Page(void)
+   40 steps, one step after the pair above it, 139 steps in all; then flips the pages and saves
+   the background under the cursor. Has no caller. */
+void far Unused_Banded_Slide_To_Back_Page(void)
 {
     int pairs, lead_step;
     register int step, first_pair;
@@ -107,9 +111,9 @@ void far Banded_Slide_To_Back_Page(void)
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
-/* Scrolls the screen left in 40 steps of 8 pixels, bringing the back page in from the right.
-   No caller in WIZARDS.EXE. */
-void far Scroll_Left_To_Back_Page(void)
+/* Scrolls the screen left in 40 steps of 8 pixels, bringing the back page in from the right;
+   then flips the pages and saves the background under the cursor. Has no caller. */
+void far Unused_Scroll_Left_To_Back_Page(void)
 {
     register int step;
 
@@ -120,9 +124,9 @@ void far Scroll_Left_To_Back_Page(void)
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
-/* Scrolls the screen right in 40 steps of 8 pixels, bringing the back page in from the left.
-   No caller in WIZARDS.EXE. */
-void far Scroll_Right_To_Back_Page(void)
+/* Scrolls the screen right in 40 steps of 8 pixels, bringing the back page in from the left;
+   then flips the pages and saves the background under the cursor. Has no caller. */
+void far Unused_Scroll_Right_To_Back_Page(void)
 {
     register int step;
 

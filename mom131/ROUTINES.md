@@ -1770,30 +1770,30 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   WIZARDS.EXE 0x11C93, ITEMMAKE.EXE 0x16A59  
   Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`End_Screen_Transition`](#end_screen_transition).  
   Called by [`Show_Back_Page`](#show_back_page).
-- <a id="vga_interlaced_slide_shift"></a>**`VGA_Interlaced_Slide_Shift`**: One step of the interlaced slide (Interlaced_Slide_To_Back_Page): on the shown page, moves the odd rows 8 pixels (2 bytes per plane) left and the even rows 8 pixels right, in place.  
+- <a id="vga_interlaced_slide_shift"></a>**`VGA_Interlaced_Slide_Shift`**: One step of the interlaced slide (Unused_Interlaced_Slide_To_Back): on the shown page, moves the odd rows 8 pixels (2 bytes per plane) left and the even rows 8 pixels right, in place.  
   `void far VGA_Interlaced_Slide_Shift(void)`  
   WIZARDS.EXE 0x11D42, ITEMMAKE.EXE 0x16B08  
-  Called by [`Interlaced_Slide_To_Back_Page`](#interlaced_slide_to_back_page).
+  Called by [`Unused_Interlaced_Slide_To_Back`](#unused_interlaced_slide_to_back).
 - <a id="vga_interlaced_slide_fill"></a>**`VGA_Interlaced_Slide_Fill`**: Fills the edges VGA_Interlaced_Slide_Shift left behind at step ([bp+6]) of the interlaced slide, so that the back page slides onto the shown page: the even rows' left 2 bytes (per plane) from the back page's bytes 78 - 2*step and on, the odd rows' right 2 bytes from its bytes 2*step and on, of the same row.  
   `void far VGA_Interlaced_Slide_Fill(int step)`  
   WIZARDS.EXE 0x11DD5, ITEMMAKE.EXE 0x16B9B  
-  Called by [`Interlaced_Slide_To_Back_Page`](#interlaced_slide_to_back_page).
+  Called by [`Unused_Interlaced_Slide_To_Back`](#unused_interlaced_slide_to_back).
 - <a id="vga_banded_slide_shift"></a>**`VGA_Banded_Slide_Shift`**: VGA_Interlaced_Slide_Shift for a band of the shown page: moves the odd rows 8 pixels left and the even rows 8 pixels right, in place, for pairs ([bp+8]) row pairs from the even row at offset start ([bp+6], a multiple of 2 * VGA_ROW_BYTES).  
   `void far VGA_Banded_Slide_Shift(int start, int pairs)`  
   WIZARDS.EXE 0x11E87, ITEMMAKE.EXE 0x16C4D  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page).
+  Called by [`Unused_Banded_Slide_To_Back_Page`](#unused_banded_slide_to_back_page).
 - <a id="vga_banded_slide_fill"></a>**`VGA_Banded_Slide_Fill`**: VGA_Interlaced_Slide_Fill for VGA_Banded_Slide_Shift's band of pairs ([bp+0Ah]) row pairs from offset start ([bp+8]): fills the edges from the back page, with the band's first row pair at step ([bp+6]) and each later pair one step behind the one above it, so the slide's front is slanted.  
   `void far VGA_Banded_Slide_Fill(int step, int start, int pairs)`  
   WIZARDS.EXE 0x11F3A, ITEMMAKE.EXE 0x16D00  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page).
+  Called by [`Unused_Banded_Slide_To_Back_Page`](#unused_banded_slide_to_back_page).
 - <a id="middle_out_wipe_to_back_page"></a>**`Middle_Out_Wipe_To_Back_Page`**: Wipes the back page onto the shown page from the middle outward, one pixel column at a time on each side: byte columns 40 to 79 on the right and, with each, its mirror 39 to 0 on the left, each plane (pixel) of the pair in turn down all 200 rows, with a busy wait of 2000 LOOPs after each, so the speed depends on the CPU.  
   `void far Middle_Out_Wipe_To_Back_Page(void)`  
   WIZARDS.EXE 0x12010, ITEMMAKE.EXE 0x16DD6  
   Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`End_Screen_Transition`](#end_screen_transition).
-- <a id="vga_copy_back_page_line"></a>**`VGA_Copy_Back_Page_Line`**: Copies the pixels of the line from (x1, y1) to (x2, y2) ([bp+6] to [bp+0Ch]) from the back page to the shown page; the wipes of Blinds_Wipe_To_Back_Page and Squares_Wipe_To_Back_Page are made of such lines.  
+- <a id="vga_copy_back_page_line"></a>**`VGA_Copy_Back_Page_Line`**: Copies the pixels of the line from (x1, y1) to (x2, y2) ([bp+6] to [bp+0Ch]) from the back page to the shown page; the wipes of Unused_Blinds_Wipe_To_Back_Page and Unused_Squares_Wipe_To_Back_Page are made of such lines.  
   `void far VGA_Copy_Back_Page_Line(int x1, int y1, int x2, int y2, int dense)`  
   WIZARDS.EXE 0x120EA, ITEMMAKE.EXE 0x16EB0  
-  Called by [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Back_Page_Square_Ring`](#copy_back_page_square_ring).
+  Called by [`Copy_Back_Page_Square_Ring`](#copy_back_page_square_ring), [`Unused_Blinds_Wipe_To_Back_Page`](#unused_blinds_wipe_to_back_page).
 - <a id="begin_screen_transition"></a>**`Begin_Screen_Transition`**: Begins a transition: saves DS (DGROUP) in transition_dgroup for End_Screen_Transition, which may be called with DS elsewhere, and holds off the mouse handler's cursor redraw (Hold_Cursor_Drawing), which would change the VGA's registers in mid-copy.  
   `void far Begin_Screen_Transition(void)`  
   WIZARDS.EXE 0x12291, ITEMMAKE.EXE 0x17057  
@@ -1804,14 +1804,14 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   WIZARDS.EXE 0x1229E, ITEMMAKE.EXE 0x17064  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
   Called by [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Left_To_Right_Wipe_To_Back_Page`](#left_to_right_wipe_to_back_page), [`Middle_Out_Wipe_To_Back_Page`](#middle_out_wipe_to_back_page).
-- <a id="scroll_screen_left_step"></a>**`Scroll_Screen_Left_Step`**: One step of the scroll to the left (Scroll_Left_To_Back_Page): moves the shown page 8 pixels (2 bytes per plane) left, in place, and puts the back page's bytes 2*step and 2*step+1 (per plane) of each row at its right edge, so that after steps 0 to 39 the back page has scrolled in from the right.  
+- <a id="scroll_screen_left_step"></a>**`Scroll_Screen_Left_Step`**: One step of the scroll to the left (Unused_Scroll_Left_To_Back_Page): moves the shown page 8 pixels (2 bytes per plane) left, in place, and puts the back page's bytes 2*step and 2*step+1 (per plane) of each row at its right edge, so that after steps 0 to 39 the back page has scrolled in from the right.  
   `void far Scroll_Screen_Left_Step(int step)`  
   WIZARDS.EXE 0x122DD, ITEMMAKE.EXE 0x170A3  
-  Called by [`Scroll_Left_To_Back_Page`](#scroll_left_to_back_page).
-- <a id="scroll_screen_right_step"></a>**`Scroll_Screen_Right_Step`**: One step of the scroll to the right (Scroll_Right_To_Back_Page): moves the shown page 8 pixels (2 bytes per plane) right, in place, and puts the back page's bytes 78 - 2*step and 79 - 2*step (per plane) of each row at its left edge, so that after steps 0 to 39 the back page has scrolled in from the left.  
+  Called by [`Unused_Scroll_Left_To_Back_Page`](#unused_scroll_left_to_back_page).
+- <a id="scroll_screen_right_step"></a>**`Scroll_Screen_Right_Step`**: One step of the scroll to the right (Unused_Scroll_Right_To_Back_Page): moves the shown page 8 pixels (2 bytes per plane) right, in place, and puts the back page's bytes 78 - 2*step and 79 - 2*step (per plane) of each row at its left edge, so that after steps 0 to 39 the back page has scrolled in from the left.  
   `void far Scroll_Screen_Right_Step(int step)`  
   WIZARDS.EXE 0x1238D, ITEMMAKE.EXE 0x17153  
-  Called by [`Scroll_Right_To_Back_Page`](#scroll_right_to_back_page).
+  Called by [`Unused_Scroll_Right_To_Back_Page`](#unused_scroll_right_to_back_page).
 - <a id="copy_stored_screen_shifted"></a>**`Copy_Stored_Screen_Shifted`**: Copies the screen stored in page 2 (A800h) to the back page moved x ([bp+6]) pixels right and y ([bp+8]) pixels down.  
   `void far Copy_Stored_Screen_Shifted(int x, int y)`  
   WIZARDS.EXE 0x12446, ITEMMAKE.EXE 0x1720C  
@@ -1824,33 +1824,33 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   WIZARDS.EXE 0x124D9  
   Calls [`Copy_Stored_Screen_Shifted`](#copy_stored_screen_shifted), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Open_City_Spell_View`](#open_city_spell_view).
-- <a id="blinds_wipe_to_back_page"></a>**`Blinds_Wipe_To_Back_Page`**: Venetian-blind wipe: shows the back page in bands of 20 rows, each band revealed from its bottom row up, one row of every band at a time.  
-  `void far Blinds_Wipe_To_Back_Page(void)`  
+- <a id="unused_blinds_wipe_to_back_page"></a>**`Unused_Blinds_Wipe_To_Back_Page`**: Venetian-blind wipe: copies the back page onto the shown page in bands of 20 rows, each band revealed from its bottom row up, one row of every band at a time, then saves the new background under the cursor.  
+  `void far Unused_Blinds_Wipe_To_Back_Page(void)`  
   WIZARDS.EXE 0x1252B  
   Calls [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Save_Under_Cursor`](#save_under_cursor), [`VGA_Copy_Back_Page_Line`](#vga_copy_back_page_line).
-- <a id="squares_wipe_to_back_page"></a>**`Squares_Wipe_To_Back_Page`**: Wipe in squares: shows the back page as a grid of 20-by-20 squares, each revealed from its edges in to its centre, one ring of every square at a time.  
-  `void far Squares_Wipe_To_Back_Page(void)`  
+- <a id="unused_squares_wipe_to_back_page"></a>**`Unused_Squares_Wipe_To_Back_Page`**: Wipe in squares: copies the back page onto the shown page as a grid of 20-by-20 squares, each revealed from its edges in to its centre, one ring of every square at a time, then saves the new background under the cursor.  
+  `void far Unused_Squares_Wipe_To_Back_Page(void)`  
   WIZARDS.EXE 0x1257E  
   Calls [`Copy_Back_Page_Square_Ring`](#copy_back_page_square_ring), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Save_Under_Cursor`](#save_under_cursor).
 - <a id="copy_back_page_square_ring"></a>**`Copy_Back_Page_Square_Ring`**: Copies from the back page to the shown page the outline of the 20-by-20 square whose top left corner is (left, top), drawn inset pixels in from its edges.  
   `void far Copy_Back_Page_Square_Ring(register int left, register int top, int inset)`  
   WIZARDS.EXE 0x125D6  
   Calls [`VGA_Copy_Back_Page_Line`](#vga_copy_back_page_line).  
-  Called by [`Squares_Wipe_To_Back_Page`](#squares_wipe_to_back_page).
-- <a id="interlaced_slide_to_back_page"></a>**`Interlaced_Slide_To_Back_Page`**: Interlaced slide: the back page slides onto the screen in 40 steps of 8 pixels, its even rows in from the left and its odd rows from the right.  
-  `void far Interlaced_Slide_To_Back_Page(void)`  
+  Called by [`Unused_Squares_Wipe_To_Back_Page`](#unused_squares_wipe_to_back_page).
+- <a id="unused_interlaced_slide_to_back"></a>**`Unused_Interlaced_Slide_To_Back`**: Interlaced slide: the back page slides onto the screen in 40 steps of 8 pixels, its even rows in from the left and its odd rows from the right; then flips the pages and saves the background under the cursor.  
+  `void far Unused_Interlaced_Slide_To_Back(void)`  
   WIZARDS.EXE 0x12658  
   Calls [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Save_Under_Cursor`](#save_under_cursor), [`VGA_Interlaced_Slide_Fill`](#vga_interlaced_slide_fill), [`VGA_Interlaced_Slide_Shift`](#vga_interlaced_slide_shift).
-- <a id="banded_slide_to_back_page"></a>**`Banded_Slide_To_Back_Page`**: The interlaced slide with a slanted front: each of the screen's 100 row pairs slides in over 40 steps, one step after the pair above it, 139 steps in all.  
-  `void far Banded_Slide_To_Back_Page(void)`  
+- <a id="unused_banded_slide_to_back_page"></a>**`Unused_Banded_Slide_To_Back_Page`**: The interlaced slide with a slanted front: each of the screen's 100 row pairs slides in over 40 steps, one step after the pair above it, 139 steps in all; then flips the pages and saves the background under the cursor.  
+  `void far Unused_Banded_Slide_To_Back_Page(void)`  
   WIZARDS.EXE 0x1268D  
   Calls [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Save_Under_Cursor`](#save_under_cursor), [`VGA_Banded_Slide_Fill`](#vga_banded_slide_fill), [`VGA_Banded_Slide_Shift`](#vga_banded_slide_shift).
-- <a id="scroll_left_to_back_page"></a>**`Scroll_Left_To_Back_Page`**: Scrolls the screen left in 40 steps of 8 pixels, bringing the back page in from the right.  
-  `void far Scroll_Left_To_Back_Page(void)`  
+- <a id="unused_scroll_left_to_back_page"></a>**`Unused_Scroll_Left_To_Back_Page`**: Scrolls the screen left in 40 steps of 8 pixels, bringing the back page in from the right; then flips the pages and saves the background under the cursor.  
+  `void far Unused_Scroll_Left_To_Back_Page(void)`  
   WIZARDS.EXE 0x12718  
   Calls [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Save_Under_Cursor`](#save_under_cursor), [`Scroll_Screen_Left_Step`](#scroll_screen_left_step).
-- <a id="scroll_right_to_back_page"></a>**`Scroll_Right_To_Back_Page`**: Scrolls the screen right in 40 steps of 8 pixels, bringing the back page in from the left.  
-  `void far Scroll_Right_To_Back_Page(void)`  
+- <a id="unused_scroll_right_to_back_page"></a>**`Unused_Scroll_Right_To_Back_Page`**: Scrolls the screen right in 40 steps of 8 pixels, bringing the back page in from the left; then flips the pages and saves the background under the cursor.  
+  `void far Unused_Scroll_Right_To_Back_Page(void)`  
   WIZARDS.EXE 0x12748  
   Calls [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Save_Under_Cursor`](#save_under_cursor), [`Scroll_Screen_Right_Step`](#scroll_screen_right_step).
 
@@ -1876,7 +1876,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Flip_Screen_Pages(void)`  
   WIZARDS.EXE 0x127AF, MAGIC.EXE 0x10CF1, ITEMMAKE.EXE 0x172D7  
   Calls [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Wait_For_Vertical_Retrace`](#wait_for_vertical_retrace).  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Interlaced_Slide_To_Back_Page`](#interlaced_slide_to_back_page), [`Scroll_Left_To_Back_Page`](#scroll_left_to_back_page), [`Scroll_Right_To_Back_Page`](#scroll_right_to_back_page).
+  Called by [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Unused_Banded_Slide_To_Back_Page`](#unused_banded_slide_to_back_page), [`Unused_Interlaced_Slide_To_Back`](#unused_interlaced_slide_to_back), [`Unused_Scroll_Left_To_Back_Page`](#unused_scroll_left_to_back_page), [`Unused_Scroll_Right_To_Back_Page`](#unused_scroll_right_to_back_page).
 - <a id="copy_shown_page_to_back_page"></a>**`Copy_Shown_Page_To_Back_Page`**: Copies the shown page to the back page: while a mouse cursor is shown, a slice at a time that keeps the cursor moving and out of the copy (Copy_Shown_Page_In_Slices), else in one move (Copy_Shown_Page_In_One_Move).  
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
@@ -2408,11 +2408,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_pointer_x"></a>**`Get_Pointer_X`**: Game logic: returns the pointer's x (pointer_x), 0-319, in AX.  
   `int far Get_Pointer_X(void)`  
   WIZARDS.EXE 0x187EA, MAGIC.EXE 0x16D2C, ITEMMAKE.EXE 0x1D312  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input) and 17 more.
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Hero_Items_Draw`](#hero_items_draw), [`Highlight_Control`](#highlight_control) and 17 more.
 - <a id="get_pointer_y"></a>**`Get_Pointer_Y`**: Game logic: returns the pointer's y (pointer_y), 0-199, in AX.  
   `int far Get_Pointer_Y(void)`  
   WIZARDS.EXE 0x187F5, MAGIC.EXE 0x16D37, ITEMMAKE.EXE 0x1D31D  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input) and 17 more.
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Hero_Items_Draw`](#hero_items_draw), [`Highlight_Control`](#highlight_control) and 17 more.
 - <a id="set_pointer_position"></a>**`Set_Pointer_Position`**: Moves the pointer: stores its position (pointer_x, pointer_y) and, with a mouse, moves the driver's pointer there too (Set_Mouse_Driver_Position).  
   `void far Set_Pointer_Position(int x, int y)`  
   WIZARDS.EXE 0x18800, MAGIC.EXE 0x16D42, ITEMMAKE.EXE 0x1D328  
@@ -2457,7 +2457,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="save_under_cursor"></a>**`Save_Under_Cursor`**: Saves the background of the shown page under a cursor at (x, y) into cursor_background: CURSOR_SAVE_WORDS words of each plane in each of CURSOR_SIZE rows, fewer at the right and bottom edges, after a header of the top-left byte's offset, the words per row and the rows (layout at cursor_background).  
   `void far Save_Under_Cursor(int x, int y)`  
   WIZARDS.EXE 0x18906, MAGIC.EXE 0x16E48, ITEMMAKE.EXE 0x1D42E  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control), [`Interlaced_Slide_To_Back_Page`](#interlaced_slide_to_back_page), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry) and 6 more.
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key), [`Run_Main_Menu`](#run_main_menu), [`Unused_Banded_Slide_To_Back_Page`](#unused_banded_slide_to_back_page) and 6 more.
 - <a id="save_back_page_under_cursor"></a>**`Save_Back_Page_Under_Cursor`**: As Save_Under_Cursor, but from the back page (1 - shown_page) into back_page_cursor_background, and with no cursor shape it saves only the first time if neither the shape (cursor_shape) nor the one before (prev_cursor_shape) is set.  
   `void far Save_Back_Page_Under_Cursor(int x, int y)`  
   WIZARDS.EXE 0x189D9, MAGIC.EXE 0x16F1B, ITEMMAKE.EXE 0x1D501  

@@ -684,7 +684,7 @@ _Left_To_Right_Wipe_To_Back_Page ENDP
 
 ; void far VGA_Interlaced_Slide_Shift(void)
 ;
-; One step of the interlaced slide (Interlaced_Slide_To_Back_Page): on the shown page, moves the odd rows 8 pixels
+; One step of the interlaced slide (Unused_Interlaced_Slide_To_Back): on the shown page, moves the odd rows 8 pixels
 ; (2 bytes per plane) left and the even rows 8 pixels right, in place. The two bytes each row
 ; leaves at its trailing edge stay as they were, for VGA_Interlaced_Slide_Fill to fill. Does not hold off the
 ; mouse handler's cursor redraw.
@@ -887,7 +887,7 @@ ib_pairs        EQU     <word ptr [bp+8]>       ; row pairs in the band
 ;
 ; VGA_Interlaced_Slide_Shift for a band of the shown page: moves the odd rows 8 pixels left and the even rows 8
 ; pixels right, in place, for pairs ([bp+8]) row pairs from the even row at offset start
-; ([bp+6], a multiple of 2 * VGA_ROW_BYTES). One step of the banded slide (Banded_Slide_To_Back_Page), with
+; ([bp+6], a multiple of 2 * VGA_ROW_BYTES). One step of the banded slide (Unused_Banded_Slide_To_Back_Page), with
 ; VGA_Banded_Slide_Fill. Does not hold off the mouse handler's cursor redraw.
 ;
 ; Returns nothing. Assumes the direction flag clear and pairs at least 1. Changes AX, CX and
@@ -1239,7 +1239,7 @@ ln_dense        EQU     <word ptr [bp+0Eh]>     ; nonzero: half steps, twice the
 ; void far VGA_Copy_Back_Page_Line(int x1, int y1, int x2, int y2, int dense)
 ;
 ; Copies the pixels of the line from (x1, y1) to (x2, y2) ([bp+6] to [bp+0Ch]) from the back
-; page to the shown page; the wipes of Blinds_Wipe_To_Back_Page and Squares_Wipe_To_Back_Page are made of such lines. Swaps
+; page to the shown page; the wipes of Unused_Blinds_Wipe_To_Back_Page and Unused_Squares_Wipe_To_Back_Page are made of such lines. Swaps
 ; the ends (in the argument slots) so that x grows, then steps along the longer axis one pixel
 ; at a time and along the other by a fraction, both in 8.8 fixed point starting at one half.
 ; With dense ([bp+0Eh]) nonzero it takes twice as many half steps, so no pixel is skipped by
@@ -1522,7 +1522,7 @@ sl_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; d
 
 ; void far Scroll_Screen_Left_Step(int step)
 ;
-; One step of the scroll to the left (Scroll_Left_To_Back_Page): moves the shown page 8 pixels (2 bytes per
+; One step of the scroll to the left (Unused_Scroll_Left_To_Back_Page): moves the shown page 8 pixels (2 bytes per
 ; plane) left, in place, and puts the back page's bytes 2*step and 2*step+1 (per plane) of each
 ; row at its right edge, so that after steps 0 to 39 the back page has scrolled in from the
 ; right. It starts one row down: row 0 is never touched, and the last row moved is row 200,
@@ -1629,7 +1629,7 @@ sr_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; d
 
 ; void far Scroll_Screen_Right_Step(int step)
 ;
-; One step of the scroll to the right (Scroll_Right_To_Back_Page): moves the shown page 8 pixels (2 bytes per
+; One step of the scroll to the right (Unused_Scroll_Right_To_Back_Page): moves the shown page 8 pixels (2 bytes per
 ; plane) right, in place, and puts the back page's bytes 78 - 2*step and 79 - 2*step (per
 ; plane) of each row at its left edge, so that after steps 0 to 39 the back page has scrolled
 ; in from the left. Does not hold off the mouse handler's cursor redraw.
