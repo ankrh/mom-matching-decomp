@@ -324,10 +324,12 @@ _Decode_EMM_Frame_To_Bitmap PROC FAR
         mov     dx, ax
         lodsw
         inc     dx
-        adc     ax, 0                           ; LATENT BUG: inc sets no carry, so this adds add si's
-                                                ; (clear) instead: a frame whose offset's low word is
-                                                ; FFFFh would be read 64K too early; no picture of the
-                                                ; game's is known to have one
+        adc     ax, 0                           ; LATENT BUG: a picture in EMS with a frame at an offset
+                                                ; whose low word is FFFFh would be decoded from the bytes
+                                                ; 64K before that frame. inc dx sets no carry, so adc
+                                                ; adds that of add si, size Picture_Header, which is
+                                                ; clear, not the low word's wrap to 0; no picture of the
+                                                ; game's is known to have such a frame.
 
         ; Split the offset into AX = 16K pages from the picture's start, DX = offset in page
         shl     dx, 1
@@ -494,24 +496,28 @@ _Map_Next_EMM_Frame_Pages PROC NEAR
         mov     bx, cs:cs_ems_page
         add     bx, 3
         mov     cs:cs_ems_page, bx
-        push    dx                              ; BUG: the handle is taken from DX, not cs_ems_handle;
-                                                ; DX holds it only until a column with pixels has been
-                                                ; decoded, which leaves DX 0, so a frame long enough to
-                                                ; need this move maps handle 0's pages (or keeps the old
-                                                ; mapping if the driver refuses) and its later columns
-                                                ; are decoded from the wrong bytes. Decode_EMM_Frame_To_Bitmap
-                                                ; sets cs_ems_handle and nothing reads it; EMMFRM.ASM's
-                                                ; Advance_Clipped_EMM_Pages loads its own
+        push    dx                              ; BUG: a picture in EMS whose frame runs on past the third
+                                                ; 16K page of the page frame comes out garbled in its
+                                                ; bitmap from the first column there on. The handle is
+                                                ; pushed from DX, not from cs_ems_handle, where
+                                                ; Decode_EMM_Frame_To_Bitmap keeps it and nothing reads
+                                                ; it; DX holds it only until a column with pixels has
+                                                ; been decoded, which leaves DX 0, so handle 0's pages
+                                                ; are mapped (or the old mapping kept if the driver
+                                                ; refuses) and the later columns are read from the
+                                                ; wrong bytes.
         push    bx
         call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
         ; The same bytes now lie three pages lower in the page frame
         sub     si, 3 * EMS_PAGE_SIZE
-        inc     cs:cs_ems_page                  ; LATENT BUG: one more, so cs_ems_page holds the old
-                                                ; page + 4, not + 3, and a second move in one frame
-                                                ; would map a page too far; only a frame of some 64K,
-                                                ; a whole screen unpacked, would need one
+        inc     cs:cs_ems_page                  ; LATENT BUG: a frame of a picture in EMS that needed a
+                                                ; second move of the mapping would be decoded from a page
+                                                ; too far on after it. This inc makes cs_ems_page the old
+                                                ; page + 4, not + 3; a second move needs a column more
+                                                ; than 64K into the frame, and no frame the game decodes
+                                                ; into a bitmap is near that size.
         pop     ax
         pop     bx
         ret
@@ -894,9 +900,12 @@ _Flip_Bitmap_Horizontally PROC FAR
         add     ax, BMP_PIXELS
         mov     si, ax
         mov     di, BMP_PIXELS
-        shr     bx, 1                           ; LATENT BUG: a bitmap one column wide has no pairs,
-                                                ; and the dec below takes 0 to FFFFh, so it would swap
-                                                ; on past the bitmap; the alchemy picture is wide
+        shr     bx, 1                           ; LATENT BUG: flipping a bitmap one column wide would run
+                                                ; on, swapping bytes far past the bitmap. BX, the pairs
+                                                ; of columns, is 0, and dec bx after the first pass takes
+                                                ; it to FFFFh rather than ending the loop;
+                                                ; Draw_Alchemy_Panel, the only caller, flips the alchemy
+                                                ; bar, which is wide.
         mov     dx, cx
 
         ; Next pair: swap the two columns pixel by pixel, top to bottom
@@ -1249,9 +1258,11 @@ shrink_next_row:
         mov     cx, cs:cs_scale_fraction
         add     cx, cs:cs_scale_step
         mov     ax, cs:cs_scale_old_height
-        mul     ch                              ; LATENT BUG: multiplies only the old height's low
-                                                ; byte, so a bitmap 256 or more tall would step to
-                                                ; the wrong columns; the game's are at most 200
+        mul     ch                              ; LATENT BUG: shrinking a bitmap 256 or more pixels tall
+                                                ; would take its new columns from the wrong old ones.
+                                                ; mul ch multiplies the whole columns stepped by AL,
+                                                ; only the low byte of cs_scale_old_height; the game's
+                                                ; bitmaps are at most 200 tall, the screen's height.
         add     si, ax
         xor     ch, ch
         mov     cs:cs_scale_fraction, cx
