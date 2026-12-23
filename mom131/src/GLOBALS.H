@@ -326,7 +326,7 @@ void far Get_Bitmap_Color_Brightness(unsigned, unsigned char *);
 void far Shrink_Bitmap(unsigned, int, int);
 void far Enlarge_Bitmap(unsigned, int, int);
 void far *far farmalloc(unsigned long);
-extern int dialog_box_color, g_785C, dialog_color_set, dialog_font;
+extern int dialog_box_color, unused_dialog_style_setting, dialog_color_set, dialog_font;
 void far Set_Dialog_Style(int, int, int, int);
 int far Three_Button_Dialog(char *, char *, char *, char *, int, int, int, int);
 void far farfree(void far *);

@@ -2437,7 +2437,7 @@
   "random_seed": {"WIZARDS.EXE": "ds:0x7846", "MAGIC.EXE": "ds:0x431E", "ITEMMAKE.EXE": "ds:0xC46"},
   "bit_masks": {"WIZARDS.EXE": "ds:0x784A", "MAGIC.EXE": "ds:0x4322", "ITEMMAKE.EXE": "ds:0xC4A"},
   "dialog_box_color": {"WIZARDS.EXE": "ds:0x785A", "MAGIC.EXE": "ds:0x4332", "ITEMMAKE.EXE": "ds:0xC5A"},
-  "g_785C": {"WIZARDS.EXE": "ds:0x785C", "MAGIC.EXE": "ds:0x4334", "ITEMMAKE.EXE": "ds:0xC5C"},
+  "unused_dialog_style_setting": {"WIZARDS.EXE": "ds:0x785C", "MAGIC.EXE": "ds:0x4334", "ITEMMAKE.EXE": "ds:0xC5C"},
   "dialog_color_set": {"WIZARDS.EXE": "ds:0x785E", "MAGIC.EXE": "ds:0x4336", "ITEMMAKE.EXE": "ds:0xC5E"},
   "dialog_font": {"WIZARDS.EXE": "ds:0x7860", "MAGIC.EXE": "ds:0x4338", "ITEMMAKE.EXE": "ds:0xC60"},
   "debug_disabled": {"WIZARDS.EXE": "ds:0x7876", "MAGIC.EXE": "ds:0x434E", "ITEMMAKE.EXE": "ds:0xC76"},

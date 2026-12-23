@@ -11,7 +11,7 @@
 unsigned long random_seed = 0x35683568;
 int bit_masks[8] = {1, 2, 4, 8, 16, 32, 64, 128};
 int dialog_box_color = 100;
-int g_785C = 50;
+int unused_dialog_style_setting = 50;
 int dialog_color_set = 0;
 int dialog_font = 0;
 
@@ -707,13 +707,13 @@ done:
 
 /*
  * Sets the look of Three_Button_Dialog's dialog: the boxes' colour, its font and the colour set given to
- * Set_Font; nothing in the game calls it. unused_setting goes to g_785C, which nothing reads.
+ * Set_Font; nothing in the game calls it. unused_setting goes to unused_dialog_style_setting, which nothing reads.
  */
 void far Set_Dialog_Style(int box_color, int unused_setting, int font, int color_set)
 {
     dialog_font = font;
     dialog_box_color = box_color;
-    g_785C = unused_setting;
+    unused_dialog_style_setting = unused_setting;
     dialog_color_set = color_set;
 }
 
