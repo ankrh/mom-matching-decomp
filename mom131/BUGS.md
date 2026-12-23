@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (306)
+## Bugs (307)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -34,6 +34,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Can_Remove_Item_Without_Drowning`](ROUTINES.md#can_remove_item_without_drowning) in `S578B0.C`: Wraith Form, by spell or by another item, is not looked for, though it carries a hero over water: such a hero on water may give up none of its other items, "This unit will drown".
 - [`Draw_Historian_Graph_Line`](ROUTINES.md#draw_historian_graph_line) in `S59350.C`: the first point reads turn 0's score, not first_turn's: once the history is longer than the graph, its line starts at the height of the game's first turn
 - [`Run_Outpost_Screen`](ROUTINES.md#run_outpost_screen) in `S5B320.C`: with 12 city spells (any multiple of 6) scrolling up from the first page shows an empty page; the copy in S3A900.C steps back to the last full page
+- [`List_Unit_Abilities`](ROUTINES.md#list_unit_abilities) in `S5C1E0.C`: reads battle_units, the combat units' scratch memory, at the unit type's index, not unit_types[type]: whether a unit with a magical ranged attack lists its Spell shots or not hangs on whatever lies there, not on its Caster ability
 - [`Show_Group_List`](ROUTINES.md#show_group_list) in `S5EC80.C`: skip_draw is read before it is ever set, so whether the first frame is redrawn depends on what the stack held; the zoom has already shown the window, so it hardly shows.
 - [`Apply_Random_Events`](ROUTINES.md#apply_random_events) in `S5F7A0.C`: only the human player places the item; a computer wizard's Gift goes to none of its heroes and stays in the item table, held by nobody
 - [`Show_Lair_Treasure`](ROUTINES.md#show_lair_treasure) in `S61F20.C`: > 1, where Roll_Lair_Treasure counts gold > 0: ruins holding just 1 gold of a city's loot leave it out of the list, which then reads "Inside you find ." (the gold is still given)

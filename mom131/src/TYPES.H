@@ -118,7 +118,8 @@ struct Unit_Type {
 #define ABILITY_DOOM_BOLT_SPELL 0x04
 #define ABILITY_IMMOLATION      0x08
 #define ABILITY_CAUSE_FEAR_SPELL 0x20
-/* A table of named flags: name, flag bit, ability_icon_pictures index, value (List_Unit_Type_Abilities). */
+/* An ability the unit view and build screen list: its name, its bit, its picture and its help
+   entry (List_Unit_Abilities, List_Unit_Type_Abilities). */
 struct Unit_Ability {
     char *name;
     int flag;               /* the ability's bit in the unit type's word its table is tested against */
@@ -139,7 +140,6 @@ struct Ranged_Attack_Ability {
     unsigned char picture;           /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
     int help_entry;                  /* HELP.LBX entry */
 };
-/* A unit enchantment or curse the unit view lists: its spell's name, flag bit, picture, help entry. */
 /* One of the three Chaos Channels effects, listed when its bit is set in a unit's mutations. */
 struct Chaos_Channel_Ability {
     char *name;
@@ -147,6 +147,7 @@ struct Chaos_Channel_Ability {
     unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
     int help_entry;         /* HELP.LBX entry */
 };
+/* A unit enchantment, curse or item enchantment the unit view lists: its spell's name, flag bit, picture, help entry. */
 struct Unit_Spell {
     char *name;
     long flag;              /* the spell's bit in unit_list enchantments, or the battle unit's combat_spells or item_enchantments */
@@ -154,12 +155,13 @@ struct Unit_Spell {
     char pad7;
     int help_entry;         /* HELP.LBX entry */
 };
-/* The list List_Unit_Type_Abilities fills: names, then per entry a long, a ability_icon_pictures word and a value. */
+/* The list List_Unit_Abilities and List_Unit_Type_Abilities fill for the unit view and build
+   screen: per entry its text, its unit enchantment, its picture and its help entry. */
 struct Ability_List {
     char names[40][30];
     long enchantments[40];  /* the unit enchantment's bit (dispellable); -1 other, -99 item or slot */
     int pictures[40];
-    int help_entries[40];   /* HELP.LBX entry; negated for an empty hero item slot */
+    int help_entries[40];   /* HELP.LBX entry; a hero's item: its item_list index; negated for an empty hero item slot */
 };
 /* A picture's header: width, height, current frame, frame count, loop frame, EMS handle (0 when
    in memory) and page, offset in that page, palette flag, then a byte and the drawing-mode byte
@@ -337,6 +339,7 @@ struct Battle_Unit {
 #define ABILITY_DEATH_IMMUNITY      0x0040
 #define ABILITY_CASTER_20           0x2000  /* Caster: 20 mana for spells in combat */
 #define ABILITY_CASTER_40           0x4000  /* Caster: 40 mana for spells in combat */
+#define ABILITY_SUMMON_DEMONS       0x1800  /* Summon Demons: its uses left, 0x800 each */
 /* Battle_Unit spell_abilities bits; ABILITY_FIREBALL_SPELL and ABILITY_DOOM_BOLT_SPELL as a unit type's */
 #define ABILITY_HEALING_SPELL       0x01
 #define ABILITY_WEB_SPELL           0x10
@@ -348,8 +351,10 @@ struct Battle_Unit {
 #define ABILITY_INVISIBILITY        0x0040
 #define ABILITY_NON_CORPOREAL       0x0800
 /* Battle_Unit attack_flags bits, and those of a damage spell's record (Spell_Data f_20) */
+#define ABILITY_POISON              0x0004
 #define ABILITY_LIFE_STEAL          0x0008
 #define ABILITY_AUTOMATIC_DAMAGE    0x0010  /* every point of strength hits, and none is blocked */
+#define ABILITY_STONING_TOUCH       0x0080
 #define ATTACK_EACH_FIGURE          0x1000  /* a spell: one hit on each figure, as Fireball */
 #define ATTACK_NO_CARRY_OVER        0x2000  /* a hit kills one figure at most */
 #define ABILITY_ELDRITCH_WEAPON     0x4000  /* the target's To Block is one less */
@@ -594,9 +599,32 @@ struct Hero_Stats {
     signed char spells[4];  /* spell_data indices, 0 none */
     char padB;
 };
-/* Bits of a hero's abilities (Hero_Stats, Hero_Template). */
+/* Bits of a hero's abilities (Hero_Stats, Hero_Template); a SUPER_ bit is the ability's stronger
+   form, which the unit view marks with super_ability_mark. */
+#define HERO_LEADERSHIP         0x00000001L
+#define HERO_SUPER_LEADERSHIP   0x00000002L
+#define HERO_LEGENDARY          0x00000008L
+#define HERO_SUPER_LEGENDARY    0x00000010L
+#define HERO_BLADEMASTER        0x00000040L
+#define HERO_SUPER_BLADEMASTER  0x00000080L
+#define HERO_ARMSMASTER         0x00000200L
+#define HERO_SUPER_ARMSMASTER   0x00000400L
+#define HERO_CONSTITUTION       0x00001000L
+#define HERO_SUPER_CONSTITUTION 0x00002000L
+#define HERO_MIGHT              0x00008000L
+#define HERO_SUPER_MIGHT        0x00010000L
+#define HERO_ARCANE_POWER       0x00040000L
+#define HERO_SUPER_ARCANE_POWER 0x00080000L
+#define HERO_SAGE               0x00200000L
+#define HERO_SUPER_SAGE         0x00400000L
+#define HERO_PRAYERMASTER       0x01000000L
+#define HERO_SUPER_PRAYERMASTER 0x02000000L
+#define HERO_SUPER_AGILITY      0x04000000L
+#define HERO_LUCKY              0x08000000L
+#define HERO_CHARMED            0x10000000L
 #define HERO_NOBLE 0x20000000L  /* Noble: 10 gold a turn, and no gold upkeep */
 #define HERO_FEMALE 0x40000000L /* a heroine: summoned with MONSTER.LBX's female picture */
+#define HERO_AGILITY            0x80000000L
 struct Wizard_Hero {
     int unit_idx;       /* unit_list index, -1 for an empty place */
     char name[14];

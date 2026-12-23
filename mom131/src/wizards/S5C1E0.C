@@ -11,7 +11,8 @@ struct Unit_Spell combat_spell_table[15] = {{plural_suffix + 541, 1, 101, 0, 0x1
 struct Unit_Spell item_enchantment_table[21] = {{lucky_name + 120, 0x80000, 0, 0, 0x22C}, {plural_suffix + 263, 64, 1, 0, 0x22D}, {plural_suffix + 634, 0x4000, 2, 0, 0x22E}, {plural_suffix + 423, 0x400000, 3, 0, 0x22F}, {plural_suffix + 274, 128, 4, 0, 0x230}, {plural_suffix + 287, 0x100, 5, 0, 0x231}, {plural_suffix + 454, 0x2000000, 6, 0, 0x232}, {plural_suffix + 460, 0x4000000, 7, 0, 0x233}, {empty_string + 48, 0x8000, 8, 0, 0x234}, {plural_suffix + 486, 0x10000000, 9, 0, 0x235}, {plural_suffix + 354, 0x2000, 10, 0, 0x236}, {plural_suffix + 511, 0x40000000, 11, 0, 0x237}, {plural_suffix + 525, -0x80000000, 12, 0, 0x238}, {plural_suffix + 317, 0x200, 13, 0, 0x239}, {plural_suffix + 301, 0x400, 14, 0, 0x23A}, {plural_suffix + 222, 8, 15, 0, 0x23B}, {plural_suffix + 375, 0x20000, 16, 0, 0x23C}, {plural_suffix + 382, 0x40000, 17, 0, 0x23D}, {plural_suffix + 200, 2, 21, 0, 0x23E}, {plural_suffix + 471, 0x8000000, 20, 0, 0x23F}, {merging_name, 0x20000000, 18, 0, 0x240}};
 char *unit_level_names[6] = {merging_name + 8, merging_name + 16, merging_name + 24, merging_name + 32, merging_name + 38, merging_name + 50}; /* by level: Recruit to Ultra Elite, then Champion */
 char *hero_level_names[9] = {merging_name + 59, merging_name + 64, merging_name + 73, merging_name + 81, merging_name + 50, merging_name + 91, merging_name + 96, merging_name + 107, merging_name + 118}; /* by level: Hero to Demi-God */
-/* Fills list with unit unit's abilities for the unit view, and stores how many in *count.
+/* Fills list with unit unit's experience level, a hero's items, abilities and enchantments for the
+   unit view and the offers to hire a hero or mercenaries, and stores how many in *count.
    Its stats, movement and abilities come from battle_unit, which the caller loads with unit. */
 void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
 {
@@ -37,7 +38,8 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
     type = unit_list[unit].unit_type;
     *count = 0;
     n = 0;
-    if (unit_list[unit].level >= 0 && type < 0x9a && (unit_list[unit].mutations & 0x20) == 0) {
+    /* a fantastic unit (from 0x9A, Magic Spirit) or an undead one has no experience level */
+    if (unit_list[unit].level >= 0 && type < 0x9a && (unit_list[unit].mutations & MUTATION_UNDEAD) == 0) {
         if (unit_list[unit].hero_idx != -1)
             strcpy(list->names[n], hero_level_names[unit_list[unit].level]);
         else
@@ -85,70 +87,70 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
             hero_ability = hero_stats[owner][type].abilities & hero_abilities[i].flag;
             if (hero_ability) {
                 switch (hero_ability) {
-                case 1L:
+                case HERO_LEADERSHIP:
                     strcpy(list->names[n], leadership_name);
                     value = (unit_list[unit].level + 1) / 3;
                     break;
-                case 2L:
+                case HERO_SUPER_LEADERSHIP:
                     strcpy(list->names[n], leadership_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) / 2;
                     break;
-                case 8L:
+                case HERO_LEGENDARY:
                     strcpy(list->names[n], legendary_name);
                     value = (unit_list[unit].level + 1) * 3;
                     break;
-                case 16L:
+                case HERO_SUPER_LEGENDARY:
                     strcpy(list->names[n], legendary_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 9 / 2;
                     break;
-                case 0x40L:
+                case HERO_BLADEMASTER:
                     strcpy(list->names[n], blademaster_name);
                     value = (unit_list[unit].level + 1) / 2;
                     break;
-                case 0x80L:
+                case HERO_SUPER_BLADEMASTER:
                     strcpy(list->names[n], blademaster_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 4;
                     break;
-                case 0x200L:
+                case HERO_ARMSMASTER:
                     strcpy(list->names[n], armsmaster_name);
                     value = (unit_list[unit].level + 1) * 2;
                     break;
-                case 0x400L:
+                case HERO_SUPER_ARMSMASTER:
                     strcpy(list->names[n], armsmaster_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3;
                     break;
-                case 0x1000L:
+                case HERO_CONSTITUTION:
                     strcpy(list->names[n], constitution_name);
                     value = unit_list[unit].level + 1;
                     break;
-                case 0x2000L:
+                case HERO_SUPER_CONSTITUTION:
                     strcpy(list->names[n], constitution_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
-                case 0x8000L:
+                case HERO_MIGHT:
                     strcpy(list->names[n], might_name);
                     value = unit_list[unit].level + 1;
                     break;
-                case 0x10000L:
+                case HERO_SUPER_MIGHT:
                     strcpy(list->names[n], might_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
-                case 0x40000L:
+                case HERO_ARCANE_POWER:
                     strcpy(list->names[n], arcane_power_name);
                     value = unit_list[unit].level + 1;
                     break;
-                case 0x80000L:
+                case HERO_SUPER_ARCANE_POWER:
                     strcpy(list->names[n], arcane_power_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
-                case 0x200000L:
+                case HERO_SAGE:
                     strcpy(list->names[n], sage_name);
                     strcat(list->names[n], space_text);
                     value = (unit_list[unit].level + 1) * 3;
@@ -157,7 +159,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
                     strcat(list->names[n], research_points_suffix);
                     value = -1;
                     break;
-                case 0x400000L:
+                case HERO_SUPER_SAGE:
                     strcpy(list->names[n], sage_name);
                     strcat(list->names[n], super_ability_mark);
                     strcat(list->names[n], space_text);
@@ -167,33 +169,33 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
                     strcat(list->names[n], research_points_suffix);
                     value = -1;
                     break;
-                case 0x1000000L:
+                case HERO_PRAYERMASTER:
                     strcpy(list->names[n], prayermaster_name);
                     value = unit_list[unit].level + 1;
                     break;
-                case 0x2000000L:
+                case HERO_SUPER_PRAYERMASTER:
                     strcpy(list->names[n], prayermaster_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
-                case 0x80000000UL:
+                case HERO_AGILITY:
                     strcpy(list->names[n], agility_name);
                     value = unit_list[unit].level + 1;
                     break;
-                case 0x04000000L:
+                case HERO_SUPER_AGILITY:
                     strcpy(list->names[n], agility_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
-                case 0x08000000L:
+                case HERO_LUCKY:
                     strcpy(list->names[n], lucky_name);
                     value = -1;
                     break;
-                case 0x10000000L:
+                case HERO_CHARMED:
                     strcpy(list->names[n], charmed_name);
                     value = -1;
                     break;
-                case 0x20000000L:
+                case HERO_NOBLE:
                     strcpy(list->names[n], noble_name);
                     value = -1;
                     break;
@@ -238,7 +240,10 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
     /* ammo by ranged attack type: 10s rock, 20 arrow, other 20s bullet, 30s spell; a caster shows mana instead */
     ammo_kind = battle_unit->ranged_attack_type / 10;
     if (ammo_kind == 1 || ammo_kind == 2 || ammo_kind == 3) {
-        if ((ammo_kind == 3 && (battle_units[type].immunities & 0x6000)) ||
+        /* BUG: reads battle_units, the combat units' scratch memory, at the unit type's index, not
+           unit_types[type]: whether a unit with a magical ranged attack lists its Spell shots or
+           not hangs on whatever lies there, not on its Caster ability */
+        if ((ammo_kind == 3 && (battle_units[type].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) ||
             (unit_list[unit].hero_idx != -1 && hero_stats[unit_list[unit].owner][type].caster > 0)) {
             /* empty: the compiler needs this form for the bytes */
         } else {
@@ -299,35 +304,35 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         list->help_entries[n] = 0x222;
         n++;
     }
-    if (battle_unit->movement_flags & 0x80) {
+    if (battle_unit->movement_flags & ABILITY_MERGING) {
         strcpy(list->names[n], merging_name);
         list->enchantments[n] = -1L;
         list->pictures[n] = merging_picture;
         list->help_entries[n] = 0x223;
         n++;
     }
-    if (battle_unit->movement_flags & 0x10) {
+    if (battle_unit->movement_flags & ABILITY_TELEPORTING) {
         strcpy(list->names[n], teleporting_name);
         list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[0];
         list->help_entries[n] = 0x224;
         n++;
     }
-    if ((battle_unit->movement_flags & 0x20) && (battle_unit->movement_flags & 0x40)) {
+    if ((battle_unit->movement_flags & ABILITY_FORESTER) && (battle_unit->movement_flags & ABILITY_MOUNTAINEER)) {
         strcpy(list->names[n], path_finding_name);
         list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[20];
         list->help_entries[n] = 0x225;
         n++;
     } else {
-        if (battle_unit->movement_flags & 0x40) {
+        if (battle_unit->movement_flags & ABILITY_MOUNTAINEER) {
             strcpy(list->names[n], mountaineer_name);
             list->enchantments[n] = -1L;
             list->pictures[n] = ability_icon_pictures[2];
             list->help_entries[n] = 0x226;
             n++;
         }
-        if (battle_unit->movement_flags & 0x20) {
+        if (battle_unit->movement_flags & ABILITY_FORESTER) {
             strcpy(list->names[n], forester_name);
             list->enchantments[n] = -1L;
             list->pictures[n] = ability_icon_pictures[1];
@@ -344,9 +349,9 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
             n++;
         }
     }
-    if (unit_types[type].immunities & 0x1800) {
+    if (unit_types[type].immunities & ABILITY_SUMMON_DEMONS) {
         strcpy(list->names[n], summon_demons_name);
-        value = 0;
+        value = 0;  /* its uses: 0x1000 counts two, 0x800 one */
         if (unit_types[type].immunities & 0x1000)
             value = 2;
         if (unit_types[type].immunities & 0x800)
@@ -359,7 +364,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         list->help_entries[n] = 0x228;
         n++;
     }
-    if (unit_types[type].immunities & 0x6000) {
+    if (unit_types[type].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40)) {
         strcpy(list->names[n], caster_name);
         strcat(list->names[n], space_text);
         if (battle_unit->caster > battle_unit->mana) {
@@ -403,13 +408,13 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
     for (i = 0; i < 11 && n < 0x27; i++) {
         if (battle_unit->attack_flags & attack_flag_table[i].flag) {
             strcpy(list->names[n], attack_flag_table[i].name);
-            if (attack_flag_table[i].flag == 4) {
+            if (attack_flag_table[i].flag == ABILITY_POISON) {
                 value = battle_unit->poison_strength;
                 itoa(value, buf, 10);
                 strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
             }
-            if (attack_flag_table[i].flag == 0x80) {
+            if (attack_flag_table[i].flag == ABILITY_STONING_TOUCH) {
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
                 strcat(list->names[n], space_text);
@@ -421,6 +426,9 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
             n++;
         }
     }
+    /* a Thrown, Breath or Gaze attack with its strength; a gaze that the target resists (Stoning
+       0x67, Death 0x69) with ability_strength instead; Doom Gaze 0x68 (Chaos Spawn) also lists
+       the Death and Stoning Gazes on either side of it in the table */
     for (i = 0; i < 6 && n < 0x27; i++) {
         if (battle_unit->ranged_attack_type == ranged_attack_abilities[i].ranged_attack_type) {
             strcpy(list->names[n], ranged_attack_abilities[i].name);
@@ -477,7 +485,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         }
     }
     mutations = unit_list[unit].mutations;
-    if (mutations & 0x20) {
+    if (mutations & MUTATION_UNDEAD) {
         strcpy(list->names[n], undead_name);
         list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[120];
@@ -485,7 +493,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         n++;
     }
     mutations = unit_list[unit].mutations;
-    if (mutations & 0xC0) {
+    if (mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) {
         strcpy(list->names[n], "Stasis");
         list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[115];
@@ -586,21 +594,21 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
         list->help_entries[n] = 0x222;
         n++;
     }
-    if (unit_types[type].movement_flags & 0x10) {
+    if (unit_types[type].movement_flags & ABILITY_TELEPORTING) {
         strcpy(list->names[n], teleporting_name);
         list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[0];
         list->help_entries[n] = 0x224;
         n++;
     }
-    if (unit_types[type].movement_flags & 0x20) {
+    if (unit_types[type].movement_flags & ABILITY_FORESTER) {
         strcpy(list->names[n], forester_name);
         list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[1];
         list->help_entries[n] = 0x227;
         n++;
     }
-    if (unit_types[type].movement_flags & 0x40) {
+    if (unit_types[type].movement_flags & ABILITY_MOUNTAINEER) {
         strcpy(list->names[n], mountaineer_name);
         list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[2];
@@ -637,13 +645,13 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
     for (i = 0; i < 11; i++) {
         if (unit_types[type].attack_flags & attack_flag_table[i].flag) {
             strcpy(list->names[n], attack_flag_table[i].name);
-            if (attack_flag_table[i].flag == 4) {
+            if (attack_flag_table[i].flag == ABILITY_POISON) {
                 value = battle_unit->poison_strength;
                 itoa(value, buf, 10);
                 strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
             }
-            if (attack_flag_table[i].flag == 0x80) {
+            if (attack_flag_table[i].flag == ABILITY_STONING_TOUCH) {
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
                 strcat(list->names[n], space_text);
@@ -655,6 +663,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
             n++;
         }
     }
+    /* Thrown, Breath and Gaze attacks, as List_Unit_Abilities lists them */
     for (i = 0; i < 6 && n < 0x27; i++) {
         if (battle_unit->ranged_attack_type == ranged_attack_abilities[i].ranged_attack_type) {
             strcpy(list->names[n], ranged_attack_abilities[i].name);

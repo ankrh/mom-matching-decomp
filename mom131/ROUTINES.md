@@ -5041,7 +5041,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
 
 ## S5C1E0.C
 
-- <a id="list_unit_abilities"></a>**`List_Unit_Abilities`**: Fills list with unit unit's abilities for the unit view, and stores how many in *count.  
+- <a id="list_unit_abilities"></a>**`List_Unit_Abilities`**: Fills list with unit unit's experience level, a hero's items, abilities and enchantments for the unit view and the offers to hire a hero or mercenaries, and stores how many in *count.  
   `void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)`  
   WIZARDS.EXE 0x5C1E0  
   Calls [`Far_String_Copy`](#far_string_copy).  
