@@ -52,9 +52,6 @@ assembly in its source, for readers of the source as well as agents; a one-line 
 each piece names its kind there, and a new kind is added there with its evidence (user,
 2026-12-19).
 
-A matched source writes Simtex's DS copy (`ASSEMBLY.md`) as `asm mov ax, ds` and `asm mov x, ax`
-(user, 2026-12-19).
-
 ## Source layout
 
 The source has one file per code segment of its executables, with its routines in address

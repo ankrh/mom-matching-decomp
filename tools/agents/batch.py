@@ -32,8 +32,8 @@ and the headers), AGENTS.md, ASSEMBLY.md, the target listing and the harness, an
 repository; match.py checks the target and the whole version in one build, as the judge does. A
 run counts when the pristine harness finds the same, it edits no other source, writes no code as
 bytes, and uses assembly only in a routine where the inventory finds signs of it (else the run is
-held as asm_review); comments, and the copy of DS through AX that AGENTS.md has written as two asm
-lines, do not count. The driver then takes the run's file and headers as they are where the
+held as asm_review); comments, and Simtex's copy of DS through AX (ASSEMBLY.md) as two asm lines, do
+not count. The driver then takes the run's file and headers as they are where the
 version's copies have not changed since the run started, else merges them element by element
 (merge_elements; a conflict re-queues the routine once, and a later run starts from it, seeded),
 adds the names the routine bound to symbols.json, lays the file out again
@@ -113,7 +113,7 @@ DEFAULT_RUNS = os.path.join(os.path.dirname(REPO), 'matching-runs')
 BIND = re.compile(r'^\s+_(\w+) = (code|ds):0x([0-9A-F]+)$', re.M)
 PAUSE_MIN, MAX_PAUSES = 30, 12       # an agent stopped with no reset time waits; at most this many
 HOLD, MARGIN_S = 0.95, 60            # in a row. Past HOLD of a window, no run starts till it resets
-# AGENTS.md: Simtex's copy of DS through AX, which a matched source writes as two asm lines
+# Simtex's copy of DS through AX (ASSEMBLY.md), as two asm lines
 DS_COPY = re.compile(r'\basm\s+mov\s+ax\s*,\s*ds\s*[;\n]\s*asm\s+mov\s+\w+\s*,\s*ax\b', re.I)
 COMMENT = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
 
